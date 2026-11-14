@@ -2,7 +2,8 @@
 
 Builds the STL files next to this script:
 
-* ``base-indoor.stl``: port windows (Ethernet, USB, USB-C/HDMI) and side vents, for an office or a network cabinet (IP20).
+* ``base-indoor.stl``: port windows (Ethernet, USB, USB-C/HDMI) and side vents, for an office or a network cabinet
+  (IP20).
 * ``base-sealed.stl``: no windows, one M16 cable-gland hole, for a factory floor (dust and splashes, about IP54 with a
   gasket in the lid groove).
 * ``lid-indoor.stl`` and ``lid-sealed.stl``: lid with a locating lip, fan vents (indoor only), LED light-pipe hole and a
@@ -37,11 +38,11 @@ FIT = 0.25  # clearance between the lid lip and the walls
 SEG = 48
 
 
-def box(x: float, y: float, z: float, at=(0.0, 0.0, 0.0)) -> Manifold:
+def box(x: float, y: float, z: float, at: tuple[float, float, float] = (0.0, 0.0, 0.0)) -> Manifold:
     return Manifold.cube((x, y, z)).translate(at)
 
 
-def cyl(h: float, r: float, at=(0.0, 0.0, 0.0)) -> Manifold:
+def cyl(h: float, r: float, at: tuple[float, float, float] = (0.0, 0.0, 0.0)) -> Manifold:
     return Manifold.cylinder(h, r, r, SEG).translate(at)
 
 
@@ -53,7 +54,12 @@ def rounded(x: float, y: float, h: float, r: float) -> Manifold:
 
 OX, OY = INNER[0] + 2 * WALL, INNER[1] + 2 * WALL
 OZ = FLOOR + INNER[2]
-CORNER = [(WALL + 4.0, WALL + 4.0), (OX - WALL - 4.0, WALL + 4.0), (WALL + 4.0, OY - WALL - 4.0), (OX - WALL - 4.0, OY - WALL - 4.0)]
+CORNER = [
+    (WALL + 4.0, WALL + 4.0),
+    (OX - WALL - 4.0, WALL + 4.0),
+    (WALL + 4.0, OY - WALL - 4.0),
+    (OX - WALL - 4.0, OY - WALL - 4.0),
+]
 
 
 def board_xy(px: float, py: float) -> tuple[float, float]:
@@ -98,7 +104,9 @@ def base(sealed: bool) -> Manifold:
 def lid(sealed: bool) -> Manifold:
     plate = rounded(OX, OY, LID, 4.0)
     lip_o = box(INNER[0] - 2 * FIT, INNER[1] - 2 * FIT, 4.0, (WALL + FIT, WALL + FIT, LID))
-    lip_i = box(INNER[0] - 2 * FIT - 3.2, INNER[1] - 2 * FIT - 3.2, 5.0, (WALL + FIT + 1.6, WALL + FIT + 1.6, LID - 0.5))
+    lip_i = box(
+        INNER[0] - 2 * FIT - 3.2, INNER[1] - 2 * FIT - 3.2, 5.0, (WALL + FIT + 1.6, WALL + FIT + 1.6, LID - 0.5)
+    )
     part = plate + (lip_o - lip_i)
     for cx, cy in CORNER:  # screw holes, with room in the lip for the bosses
         part -= cyl(10, 4.4, (cx, cy, LID))
