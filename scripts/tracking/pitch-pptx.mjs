@@ -2,7 +2,7 @@
 // (the 198 call, the hand work of the agent, sending resources without a sound estimate, no location, no picture, no
 // decision indicators, the yearly volume and the 30,319 outings without intervention of 2022-2025, by day and night, volunteers, citizens and
 // institutions not connected), then how e-Himaya works and every value it adds, the local AI tools, and the vision
-// once the system is in use. No development phases: functions, added value, before and after. The room's present
+// once the system is in use, with the early-warning simulation of an institution after its slide (early-warning-slides.mjs). No development phases: functions, added value, before and after. The room's present
 // system (recording reports and following events) is never put down: e-Himaya is a layer that supports it.
 //
 //   node scripts/tracking/pitch-pptx.mjs <out.pptx>            (DECK_SETS=day for the day set alone)
@@ -10,6 +10,7 @@
 // Look, colour sets and writer: deck-kit.mjs. The AI part is ai-tools-slides.mjs, the same slides as the AI deck.
 import {createKit, DISP, DISPM, MONO, SYSTEM, ind} from './deck-kit.mjs';
 import {planAi, drawAi} from './ai-tools-slides.mjs';
+import {planEw, drawEw} from './early-warning-slides.mjs';
 import {fileURLToPath} from 'node:url';
 
 // the animated backgrounds (trust-backgrounds.py): Tunisia's network on the cover, the ring of citizens and agents round the emblem at the end
@@ -150,7 +151,9 @@ P.today = K.add('journey'); P.volume = K.add('big'); P.outings = K.add('big'); P
 P.act.push(K.add('act', {a: 1}));
 P.layer = K.add('layer'); P.glance = K.add('glance'); P.tomorrow = K.add('journey'); P.bridge = [K.add('bridge'), K.add('bridge')];
 P.act.push(K.add('act', {a: 2}));
-P.values = VALUES.map(() => K.add('value'));
+// the early-warning simulation follows the institutions' slide (Yamen, 2026-11-14)
+P.values = []; let EW;
+VALUES.forEach(v => { P.values.push(K.add('value')); if (v.k === 'orgs') EW = planEw(K); });
 P.act.push(K.add('act', {a: 3}));
 const AI = planAi(K);
 P.act.push(K.add('act', {a: 4}));
@@ -466,7 +469,9 @@ for (const mode of K.MODES) {
     });
     if (i < VALUES.length - 1) K.button(s, 'التالية', 1.62, 0.6, 1.0, P.values[i + 1]);
     else K.button(s, 'الذكاء المحلي', 1.62, 0.6, 1.4, P.act[3]);
+    if (v.k === 'orgs') K.button(s, 'محاكاة الإنذار المبكر', 2.74, 0.6, 1.95, EW.intro);
     K.button(s, 'الفهرس', 0.5, 0.6, 1.0, P.agenda, true); K.counter(s, n);
+    if (v.k === 'orgs') drawEw(K, EW, {crumb: `ء-حماية · ${ind(3)} ${ACTS[2].name} · الإنذار المبكر`, back: n, after: P.values[i + 1]});
   });
 
   divider(3);
@@ -554,4 +559,4 @@ for (const mode of K.MODES) {
 
 await K.write(out, {cover: '<p:fade/>', agenda: '<p:fade/>', act: '<p:push dir="l"/>', journey: '<p:fade/>', big: '<p:fade/>', grid: '<p:fade/>',
   cost: '<p:fade/>', layer: '<p:fade/>', glance: '<p:fade/>', bridge: '<p:push dir="l"/>', value: '<p:fade/>', why: '<p:fade/>', aimap: '<p:fade/>', tool: '<p:fade/>',
-  compare: '<p:fade/>', guards: '<p:fade/>', profiles: '<p:fade/>', answer: '<p:fade/>', vision: '<p:fade/>', kpis: '<p:fade/>', end: '<p:fade/>', thanks: '<p:fade/>'});
+  ewintro: '<p:fade/>', ew: '<p:fade/>', ewvideo: '<p:fade/>', compare: '<p:fade/>', guards: '<p:fade/>', profiles: '<p:fade/>', answer: '<p:fade/>', vision: '<p:fade/>', kpis: '<p:fade/>', end: '<p:fade/>', thanks: '<p:fade/>'});
