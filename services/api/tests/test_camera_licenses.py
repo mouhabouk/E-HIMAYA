@@ -449,7 +449,11 @@ async def test_a_refused_card_can_be_retried_or_cancelled(client: httpx.AsyncCli
 
 @pytest.fixture
 async def issuer_above_zero() -> AsyncIterator[None]:
+    # Put the thresholds row back exactly as it was: a row this fixture created would otherwise stay behind empty and
+    # hide every other threshold's default from the tests that follow.
     async with get_system_sessionmaker()() as s, s.begin():
+        query = "SELECT value::text, version FROM platform.setting WHERE key = 'operations.thresholds'"
+        saved = (await s.execute(text(query))).first()
         await s.execute(
             text(
                 "INSERT INTO platform.setting (key, value) VALUES ('operations.thresholds', "
@@ -460,12 +464,16 @@ async def issuer_above_zero() -> AsyncIterator[None]:
     settings_service.invalidate()
     yield
     async with get_system_sessionmaker()() as s, s.begin():
-        await s.execute(
-            text(
-                "UPDATE platform.setting SET value = value - 'orgs.camera_auto_issue_max' "
-                "WHERE key = 'operations.thresholds'"
+        if saved is None:
+            await s.execute(text("DELETE FROM platform.setting WHERE key = 'operations.thresholds'"))
+        else:
+            await s.execute(
+                text(
+                    "UPDATE platform.setting SET value = CAST(:v AS jsonb), version = :n "
+                    "WHERE key = 'operations.thresholds'"
+                ),
+                {"v": saved[0], "n": saved[1]},
             )
-        )
     settings_service.invalidate()
 
 
