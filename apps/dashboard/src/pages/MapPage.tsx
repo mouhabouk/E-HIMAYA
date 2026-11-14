@@ -21,6 +21,7 @@ import {
   useHotspotsLayer,
   useIncidentsLayer,
   useInspectionSitesLayer,
+  useOrgCamerasLayer,
   useParLayer,
   useStreamsLayer,
   useVehiclesLayer,
@@ -93,6 +94,7 @@ const STREAMS_LAYER_KEY = "ehimaya.mapStreamsLayer";
 const INSPECTIONS_LAYER_KEY = "ehimaya.mapInspectionsLayer";
 const VEHICLES_LAYER_KEY = "ehimaya.mapVehiclesLayer";
 const PAR_LAYER_KEY = "ehimaya.mapParLayer";
+const ORG_CAMERAS_LAYER_KEY = "ehimaya.mapOrgCamerasLayer";
 // Drones (L5b): the camera's view and the path in purple, work areas in green, no-fly zones in red.
 const DRONE_VIEW = "#7c3aed";
 const DRONE_WORK = "#16a34a";
@@ -249,7 +251,10 @@ export function MapPage() {
   const parAllowed = useCan("map.par", canSeeFieldUnits(roles));
   const [parLayer, setParLayer] = useLayer(PAR_LAYER_KEY, wants("par"));
   const parTeams = useParLayer(parAllowed && parLayer, canReadPar(roles));
-  const systemLayers = [hotspots, incidents, coastal, crisis, streams, inspectionSites, vehicles, parTeams];
+  // Yamen 2026-11-14: the institutions' early-warning cameras, coloured by their activation.
+  const [orgCamerasLayer, setOrgCamerasLayer] = useLayer(ORG_CAMERAS_LAYER_KEY, wants("orgcameras"));
+  const orgCameras = useOrgCamerasLayer(orgLayerAllowed && orgCamerasLayer);
+  const systemLayers = [hotspots, incidents, coastal, crisis, streams, inspectionSites, vehicles, parTeams, orgCameras];
   const systemError = systemLayers.find((l) => l.error);
   // A minute is fine enough for "a fire or smoke in the last hour".
   const clock = useNow(60_000);
@@ -728,6 +733,20 @@ export function MapPage() {
           </span>,
         ),
       );
+      prevention.push(
+        extra(
+          "orgcameras",
+          t("mapLayers.orgCameras.toggle"),
+          orgCamerasLayer,
+          setOrgCamerasLayer,
+          src("/streams/cameras", "mapLayers.screen.orgCameras"),
+          orgCamerasLayer ? (
+            <span className="muted" role="status" aria-live="polite">
+              {t("mapLayers.orgCameras.count", { count: fmt.number(orgCameras.count) })}
+            </span>
+          ) : undefined,
+        ),
+      );
     }
     const seasons: FolderExtra[] = coastalAllowed
       ? [extra("coastal", t("mapLayers.coastal.toggle"), coastalLayer, setCoastalLayer, src("/coastal", "mapLayers.screen.coastal"))]
@@ -783,6 +802,8 @@ export function MapPage() {
     showWeather,
     orgLayerAllowed,
     orgLayer,
+    orgCamerasLayer,
+    orgCameras,
     orgsQuery.isFetching,
     pois.length,
     coastalAllowed,

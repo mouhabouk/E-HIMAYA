@@ -229,8 +229,36 @@ async def escalate_due(session: AsyncSession, now: datetime | None = None) -> in
             continue
         row.state = ESCALATED
         await _report(session, row, now)
+        # No one answered: both the safety officer and the owner learn that the Civil Protection was told
+        # automatically (Yamen 2026-11-14); the report's outcome follows in their reports list.
+        await _told_room(session, row)
     await session.flush()
     return len(due)
+
+
+TOLD_TITLE = outbox.localized(
+    "ء-حماية: أُبلغت الحماية المدنية", "e-Himaya : la Protection civile est avisée", "e-Himaya: Civil Protection told"
+)
+TOLD_BODY = outbox.localized(
+    "لم يُجب أحد في الأجل: أُبلغت الحماية المدنية آليا بإنذار الكاميرا. تابع النتيجة في التطبيق.",
+    "Sans réponse dans le délai, la Protection civile a été avisée automatiquement. "
+    "Suivez la suite dans l'application.",
+    "No answer in time: the Civil Protection was told automatically. Follow the outcome in the app.",
+)
+
+
+async def _told_room(session: AsyncSession, row: Prealert) -> None:
+    users = {*await _officers(session, row.org_id), *await _owners(session, row.org_id)}
+    for user_id in users:
+        outbox.push(
+            session,
+            user_id,
+            "prealert_reported",
+            {"prealert_id": str(row.id), "org_id": str(row.org_id), "report_id": str(row.report_id)},
+            alert=True,
+            title=TOLD_TITLE,
+            body=TOLD_BODY,
+        )
 
 
 async def _report(session: AsyncSession, row: Prealert, now: datetime) -> Report:

@@ -26,7 +26,12 @@ enum PushKind {
   teamStatus('team_status'),
   // Review point 25 (phase D): a camera of the user's institution saw a fire or smoke; the room
   // is told when the owner confirms or when the delay runs out.
-  prealert;
+  prealert,
+  // Yamen 2026-11-14: nobody answered the pre-alert, the Civil Protection was told automatically;
+  // and the early-warning cameras' requests, codes, reminders and end of activation.
+  prealertReported('prealert_reported'),
+  cameraRequest('camera_request'),
+  cameraLicense('camera_license');
 
   const PushKind([this._wire]);
   final String? _wire;
@@ -124,5 +129,15 @@ class PushPayload {
             (data['prealert_id'] ?? '').isNotEmpty =>
       Routes.prealert(data['org_id']!, data['prealert_id']!),
     PushKind.prealert => Routes.institutions,
+    PushKind.prealertReported
+        when (data['org_id'] ?? '').isNotEmpty &&
+            (data['prealert_id'] ?? '').isNotEmpty =>
+      Routes.prealert(data['org_id']!, data['prealert_id']!),
+    PushKind.cameraRequest || PushKind.cameraLicense
+        when (data['org_id'] ?? '').isNotEmpty =>
+      Routes.orgCameras(data['org_id']!),
+    PushKind.prealertReported ||
+    PushKind.cameraRequest ||
+    PushKind.cameraLicense => Routes.institutions,
   };
 }

@@ -212,6 +212,21 @@ final cases = <Case>[
     'c-prealert',
     '/institutions/7b0c6a2e-3d1f-4e55-9a10-1f2d3c4b5a60/prealerts/p-1',
   ),
+  // Early-warning cameras (Yamen 2026-11-14): the screen, the written request and a code.
+  Case(
+    'c-org-cameras',
+    '/institutions/7b0c6a2e-3d1f-4e55-9a10-1f2d3c4b5a60/cameras',
+  ),
+  Case(
+    'w-org-camera-request',
+    '/institutions/7b0c6a2e-3d1f-4e55-9a10-1f2d3c4b5a60/cameras',
+    taps: ['ew-request'],
+  ),
+  Case(
+    'w-org-camera-code',
+    '/institutions/7b0c6a2e-3d1f-4e55-9a10-1f2d3c4b5a60/cameras',
+    taps: ['ew-redeem'],
+  ),
   Case('w-medical-openings', Routes.reports, taps: ['openings-r-1']),
   Case(
     'c-sign-in-institution',

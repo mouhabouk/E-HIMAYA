@@ -7821,4 +7821,212 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get staffRepositionLeaderOnly =>
       'Le chef d\'équipe confirme les étapes.';
+
+  @override
+  String get ewTitle => 'Caméras d\'alerte précoce';
+
+  @override
+  String get ewOpenSub =>
+      'Une caméra thermique vous alerte puis la Protection civile : essai et activation';
+
+  @override
+  String get ewIntro =>
+      'La caméra thermique détecte fumée, chaleur et feu. Elle alerte le responsable sécurité, puis le propriétaire, puis la Protection civile automatiquement sans réponse. La première caméra est en essai gratuit ; ensuite une demande écrite et un code d\'activation sont nécessaires.';
+
+  @override
+  String get ewAdd => 'Ajouter une caméra';
+
+  @override
+  String get ewSerial => 'N° de série (sur la plaque)';
+
+  @override
+  String get ewLabel => 'Nom de la caméra (ex. : entrepôt)';
+
+  @override
+  String get ewAdded => 'Caméra ajoutée';
+
+  @override
+  String get ewBridgeOnce =>
+      'Voici le fichier du pont, affiché une seule fois. Envoyez-le au technicien : il complète l\'adresse locale et le mot de passe de la caméra.';
+
+  @override
+  String get ewCopy => 'Copier';
+
+  @override
+  String get ewCopied => 'Copié';
+
+  @override
+  String get ewRedeem => 'Saisir un code';
+
+  @override
+  String get ewCodeField => 'Code reçu par e-mail';
+
+  @override
+  String get ewRequest => 'Demande écrite d\'activation';
+
+  @override
+  String get ewRequestHelp =>
+      'Indiquez la référence et la date du courrier officiel, puis une ligne par groupe d\'appareils : leurs numéros de série et la durée. Après accord et paiement, un code par ligne arrive par e-mail.';
+
+  @override
+  String get ewReference => 'Référence du courrier';
+
+  @override
+  String get ewLetterDate => 'Date du courrier';
+
+  @override
+  String get ewLineSerials => 'Numéros de série';
+
+  @override
+  String get ewLineSerialsHint => 'Séparés par une virgule ou un espace';
+
+  @override
+  String get ewMonths => 'Durée (mois)';
+
+  @override
+  String get ewAddLine => 'Autre ligne, autre durée';
+
+  @override
+  String get ewSend => 'Envoyer la demande';
+
+  @override
+  String get ewRequestSent =>
+      'Demande envoyée. Vous serez averti de la décision.';
+
+  @override
+  String get ewWithdraw => 'Retirer';
+
+  @override
+  String get ewCameras => 'Caméras';
+
+  @override
+  String get ewNoCamera => 'Aucune caméra pour l\'instant.';
+
+  @override
+  String get ewLicenses => 'Codes d\'activation';
+
+  @override
+  String get ewRequests => 'Demandes écrites';
+
+  @override
+  String get ewTrialOver =>
+      'L\'essai est terminé. Envoyez une demande écrite pour activer les caméras.';
+
+  @override
+  String get ewStateActive => 'Activée';
+
+  @override
+  String get ewStateTrial => 'Essai';
+
+  @override
+  String get ewStateInactive => 'Non activée';
+
+  @override
+  String get ewStateCp => 'Appareil de la Protection civile';
+
+  @override
+  String get ewInactiveNote => 'Garde ce qu\'elle voit, n\'alerte personne';
+
+  @override
+  String get ewNeverConnected => 'Pont jamais connecté';
+
+  @override
+  String get ewLicenseActive => 'En cours';
+
+  @override
+  String get ewLicenseIssued => 'À saisir';
+
+  @override
+  String get ewLicenseRevoked => 'Retiré';
+
+  @override
+  String get ewLicenseLapsed => 'Code expiré';
+
+  @override
+  String get ewLicenseEnded => 'Terminé';
+
+  @override
+  String get ewRequestPending => 'En cours d\'examen';
+
+  @override
+  String get ewRequestApproved => 'Acceptée';
+
+  @override
+  String get ewRequestRejected => 'Refusée';
+
+  @override
+  String get ewRequestWithdrawn => 'Retirée';
+
+  @override
+  String get errorCameraNotLicensed =>
+      'Cette caméra n\'est couverte par aucune activation. Envoyez une demande ou saisissez un code.';
+
+  @override
+  String get errorSerialInUse => 'Ce numéro de série est déjà enregistré.';
+
+  @override
+  String get errorCodeNotFound => 'Code incorrect.';
+
+  @override
+  String get errorCodeUsed => 'Ce code a déjà été utilisé.';
+
+  @override
+  String get errorDuplicateSerial => 'Numéro de série en double.';
+
+  @override
+  String get errorLetterInFuture => 'La date du courrier est dans le futur.';
+
+  @override
+  String ewTrialAvailable(int days) {
+    return 'La première caméra ajoutée fonctionne gratuitement $days jours.';
+  }
+
+  @override
+  String ewTrialRunning(int days, String date) {
+    return 'Essai : encore $days jour(s) (jusqu\'au $date).';
+  }
+
+  @override
+  String ewUntil(String date) {
+    return 'Activée jusqu\'au $date';
+  }
+
+  @override
+  String ewLastSeen(String date) {
+    return 'Dernier signal $date';
+  }
+
+  @override
+  String ewCodeUntil(String date) {
+    return 'À saisir avant le $date';
+  }
+
+  @override
+  String ewLine(int devices, int months) {
+    return '$devices appareil(s), $months mois';
+  }
+
+  @override
+  String ewRedeemed(int devices, int months) {
+    return '$devices appareil(s) activé(s) pour $months mois.';
+  }
+
+  @override
+  String ewLetter(String reference, String date) {
+    return 'Courrier $reference du $date';
+  }
+
+  @override
+  String get prealertReportedTitle => 'Protection civile avisée';
+
+  @override
+  String get prealertReportedBody =>
+      'Sans réponse dans le délai, la Protection civile a été avisée automatiquement. Suivez la suite dans l\'application.';
+
+  @override
+  String get ewPushTitle => 'Caméras d\'alerte précoce';
+
+  @override
+  String get ewPushBody =>
+      'Mise à jour de l\'activation de vos caméras. Ouvrez l\'application.';
 }

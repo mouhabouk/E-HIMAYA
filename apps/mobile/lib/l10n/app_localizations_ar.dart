@@ -7663,4 +7663,211 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get staffRepositionLeaderOnly => 'رئيس الفريق يؤكد الخطوات.';
+
+  @override
+  String get ewTitle => 'كاميرات الإنذار المبكر';
+
+  @override
+  String get ewOpenSub =>
+      'كاميرا حرارية تنبّهك ثم الحماية المدنية: التجربة والتفعيل';
+
+  @override
+  String get ewIntro =>
+      'الكاميرا الحرارية تكشف الدخان والحرارة والنار. تنبّه مسؤول السلامة، ثم صاحب المؤسسة، ثم تُبلَّغ الحماية المدنية آليا إن لم يُجب أحد. أول كاميرا مجانية لفترة تجريبية، وبعدها يلزم طلب كتابي ورمز تفعيل.';
+
+  @override
+  String get ewAdd => 'إضافة كاميرا';
+
+  @override
+  String get ewSerial => 'الرقم التسلسلي (على لوحة الجهاز)';
+
+  @override
+  String get ewLabel => 'اسم الكاميرا (مثلا: المخزن)';
+
+  @override
+  String get ewAdded => 'أُضيفت الكاميرا';
+
+  @override
+  String get ewBridgeOnce =>
+      'هذا ملف إعداد الجسر، يظهر مرة واحدة. أرسله إلى التقني: يكمل عنوان الكاميرا المحلي وكلمة سرها ثم ينسخه في الجسر.';
+
+  @override
+  String get ewCopy => 'نسخ';
+
+  @override
+  String get ewCopied => 'نُسخ';
+
+  @override
+  String get ewRedeem => 'إدخال رمز تفعيل';
+
+  @override
+  String get ewCodeField => 'الرمز الوارد على البريد الإلكتروني';
+
+  @override
+  String get ewRequest => 'طلب كتابي للتفعيل';
+
+  @override
+  String get ewRequestHelp =>
+      'أدخل مرجع المكتوب الرسمي وتاريخه، ثم سطرا لكل مجموعة أجهزة: أرقامها التسلسلية ومدة تفعيلها. بعد الموافقة والخلاص يصل رمز لكل سطر إلى بريد المؤسسة.';
+
+  @override
+  String get ewReference => 'مرجع المكتوب';
+
+  @override
+  String get ewLetterDate => 'تاريخ المكتوب';
+
+  @override
+  String get ewLineSerials => 'الأرقام التسلسلية';
+
+  @override
+  String get ewLineSerialsHint => 'افصل بينها بفاصلة أو مسافة';
+
+  @override
+  String get ewMonths => 'مدة التفعيل (أشهر)';
+
+  @override
+  String get ewAddLine => 'سطر آخر بمدة مختلفة';
+
+  @override
+  String get ewSend => 'إرسال الطلب';
+
+  @override
+  String get ewRequestSent => 'أُرسل الطلب. يصلك إشعار عند القرار.';
+
+  @override
+  String get ewWithdraw => 'سحب';
+
+  @override
+  String get ewCameras => 'الكاميرات';
+
+  @override
+  String get ewNoCamera => 'لا توجد كاميرا بعد.';
+
+  @override
+  String get ewLicenses => 'رموز التفعيل';
+
+  @override
+  String get ewRequests => 'الطلبات الكتابية';
+
+  @override
+  String get ewTrialOver =>
+      'انتهت الفترة التجريبية. قدّم طلبا كتابيا لتفعيل الكاميرات.';
+
+  @override
+  String get ewStateActive => 'مفعّلة';
+
+  @override
+  String get ewStateTrial => 'تجريبية';
+
+  @override
+  String get ewStateInactive => 'غير مفعّل';
+
+  @override
+  String get ewStateCp => 'جهاز الحماية المدنية';
+
+  @override
+  String get ewInactiveNote => 'تحفظ ما تراه ولا تنبّه أحدا';
+
+  @override
+  String get ewNeverConnected => 'الجسر لم يتصل بعد';
+
+  @override
+  String get ewLicenseActive => 'سارٍ';
+
+  @override
+  String get ewLicenseIssued => 'في انتظار الإدخال';
+
+  @override
+  String get ewLicenseRevoked => 'مسحوب';
+
+  @override
+  String get ewLicenseLapsed => 'انتهت صلاحية الرمز';
+
+  @override
+  String get ewLicenseEnded => 'منتهٍ';
+
+  @override
+  String get ewRequestPending => 'قيد الدراسة';
+
+  @override
+  String get ewRequestApproved => 'مقبول';
+
+  @override
+  String get ewRequestRejected => 'مرفوض';
+
+  @override
+  String get ewRequestWithdrawn => 'مسحوب';
+
+  @override
+  String get errorCameraNotLicensed =>
+      'هذه الكاميرا غير مشمولة بتفعيل سارٍ. قدّم طلبا كتابيا أو أدخل رمزا.';
+
+  @override
+  String get errorSerialInUse => 'هذا الرقم التسلسلي مسجّل في مؤسسة أخرى.';
+
+  @override
+  String get errorCodeNotFound => 'الرمز غير صحيح.';
+
+  @override
+  String get errorCodeUsed => 'استُعمل هذا الرمز من قبل.';
+
+  @override
+  String get errorDuplicateSerial => 'رقم تسلسلي مكرر في الطلب.';
+
+  @override
+  String get errorLetterInFuture => 'تاريخ المكتوب في المستقبل.';
+
+  @override
+  String ewTrialAvailable(int days) {
+    return 'أول كاميرا تُضاف تعمل مجانا لمدة $days يوما للتجربة.';
+  }
+
+  @override
+  String ewTrialRunning(int days, String date) {
+    return 'الفترة التجريبية: بقي $days يوم (إلى $date).';
+  }
+
+  @override
+  String ewUntil(String date) {
+    return 'مفعّلة إلى $date';
+  }
+
+  @override
+  String ewLastSeen(String date) {
+    return 'آخر اتصال $date';
+  }
+
+  @override
+  String ewCodeUntil(String date) {
+    return 'أدخله قبل $date';
+  }
+
+  @override
+  String ewLine(int devices, int months) {
+    return '$devices جهاز لمدة $months شهر';
+  }
+
+  @override
+  String ewRedeemed(int devices, int months) {
+    return 'فُعّل $devices جهاز لمدة $months شهر.';
+  }
+
+  @override
+  String ewLetter(String reference, String date) {
+    return 'المكتوب $reference بتاريخ $date';
+  }
+
+  @override
+  String get prealertReportedTitle => 'أُبلغت الحماية المدنية';
+
+  @override
+  String get prealertReportedBody =>
+      'لم يُجب أحد في الأجل: أُبلغت الحماية المدنية آليا بإنذار الكاميرا. تابع النتيجة في التطبيق.';
+
+  @override
+  String get ewPushTitle => 'كاميرات الإنذار المبكر';
+
+  @override
+  String get ewPushBody =>
+      'تحديث حول تفعيل كاميرات مؤسستك. افتح التطبيق للتفاصيل.';
 }

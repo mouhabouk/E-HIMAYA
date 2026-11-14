@@ -135,6 +135,7 @@ import { AdminBoardPage, CitizensPage, ForecastPage, VisionPage } from "./pages/
 import { SafetyTipsPage } from "./pages/SafetyTipsPage";
 import { StreamArchivePage } from "./pages/StreamArchivePage";
 import { CamerasPage } from "./pages/CamerasPage";
+import { ISSUER_CHOICES } from "./components/LicenseIssuersCard";
 import { StreamDetailPage } from "./pages/StreamDetailPage";
 import { StreamsPage } from "./pages/StreamsPage";
 import { StreamWallPage } from "./pages/StreamWallPage";
@@ -470,7 +471,15 @@ export function AppRoutes() {
           path="streams/archive"
           element={reports(<StreamArchivePage />)}
         />
-        <Route path="streams/cameras" element={reports(<CamerasPage />)} />
+        {/* Early-warning cameras (Yamen 2026-11-14): the prevention service and the roles named issuers decide here too. */}
+        <Route
+          path="streams/cameras"
+          element={
+            <Gate allow={(roles) => canReadOrgs(roles) || ISSUER_CHOICES.some((r) => roles.includes(r))}>
+              <CamerasPage />
+            </Gate>
+          }
+        />
         <Route path="streams/:id" element={reports(<StreamDetailPage />)} />
         <Route
           path="settings"

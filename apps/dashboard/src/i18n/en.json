@@ -4083,7 +4083,9 @@
           "invitation_days": "Validity of an institution invitation",
           "reservation_due_soon_days": "Warning before reservations fall due",
           "prealert_seconds": "Safety officer's delay before the owner is alerted",
-          "prealert_owner_seconds": "Owner's delay before the alert is raised to the room"
+          "prealert_owner_seconds": "Owner's delay before the alert is raised to the room",
+          "camera_trial_days": "Trial of an institution's first camera",
+          "camera_code_days": "Validity of a mailed activation code"
         },
         "snacr": {
           "target": {
@@ -4136,6 +4138,12 @@
           "readiness_amber": "Readiness: amber under"
         }
       }
+    },
+    "licenseIssuers": {
+      "title": "Who issues camera activation codes",
+      "help": "The administrative roles that approve the institutions' written requests, and issue and revoke the activation codes of early-warning cameras.",
+      "label": "Authorised roles",
+      "atLeastOne": "Choose at least one role."
     }
   },
   "accounts": {
@@ -8709,7 +8717,51 @@
     "monitoredOwner": "The institution (safety officer, owner, then the room)",
     "monitoredRoom": "The Civil Protection (straight to the room)",
     "bridgeKey": "Add these two lines to the institution's bridge file (bridge.json) if the camera detects fire by itself (thermal camera). The key is shown once:",
-    "renewKey": "Renew the alarm bridge key"
+    "renewKey": "Renew the alarm bridge key",
+    "ew": {
+      "inventory": "Institutions' early-warning cameras",
+      "inventoryHelp": "Every camera an institution in your scope added, and its activation. A camera not activated keeps what it sees and alerts no one.",
+      "state": {
+        "active": "Active",
+        "trial": "Trial",
+        "inactive": "Not activated",
+        "cp": "Civil Protection device"
+      },
+      "licenseState": {
+        "issued": "Code sent",
+        "active": "Running",
+        "ended": "Ended",
+        "revoked": "Revoked",
+        "lapsed": "Code unused"
+      },
+      "onMap": "Show on the interactive map",
+      "noCamera": "No institution camera in this scope.",
+      "serial": "Serial number",
+      "until": "Active until",
+      "untilDate": "until {{date}}",
+      "bridgeSeen": "Bridge's last heartbeat",
+      "neverSeen": "Never connected",
+      "requests": "Written activation requests",
+      "requestsHelp": "Check the official letter and the payment, then approve with the receipt number: the system generates one code per line and e-mails it to the institution.",
+      "readOnly": "Requests are decided by the role the system administrator chose.",
+      "noRequest": "No pending request.",
+      "letter": "Letter {{reference}} of {{date}}",
+      "line": "{{devices}} device(s) for {{months}} month(s)",
+      "approve": "Approve and issue codes",
+      "reject": "Reject",
+      "issue": "Issue the codes",
+      "paymentRef": "Receipt number",
+      "approveHelp": "The code goes to the institution's e-mail, valid 7 days, once.",
+      "reason": "Reason",
+      "licenses": "Codes and subscriptions",
+      "noLicense": "No code issued yet.",
+      "code": "Code",
+      "devices": "Devices",
+      "period": "Period",
+      "codeUntil": "Use before {{date}}",
+      "revoke": "Revoke activation",
+      "actions": "Actions"
+    }
   },
   "dictation": {
     "record": "Dictate",
@@ -10884,7 +10936,8 @@
       "coverage": "Live coverage",
       "fleet": "Fleet report",
       "inspections": "Periodic inspections",
-      "par": "Crew accountability (PAR)"
+      "par": "Crew accountability (PAR)",
+      "orgCameras": "Institution cameras"
     },
     "unplaced": "{{n}} with no known position yet",
     "inspections": {
@@ -10917,6 +10970,10 @@
       "legendLate": "Check due or in grace time",
       "legendAlarm": "Not confirmed or missing equipment",
       "legendPaused": "Check paused"
+    },
+    "orgCameras": {
+      "toggle": "Institutions' early-warning cameras",
+      "count": "{{count}} camera(s) on the map"
     }
   }
 }

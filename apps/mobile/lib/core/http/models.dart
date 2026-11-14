@@ -1297,3 +1297,91 @@ class OrgPrealert {
   String? get reportId => json['report_id'] as String?;
   bool get hasFrame => json['has_frame'] == true;
 }
+
+/// Early-warning cameras (Yamen 2026-11-14): one camera of the institution and its activation.
+class OrgCamera {
+  const OrgCamera(this.json);
+
+  final Map<String, Object?> json;
+
+  String get id => json['id']! as String;
+  String? get label => json['label'] as String?;
+  String? get serialNumber => json['serial_number'] as String?;
+
+  /// `active` (a licence), `trial`, `inactive` (alarms kept, no one alerted), `cp` (a Civil
+  /// Protection device, outside the licences).
+  String get state => json['state'] as String? ?? 'inactive';
+  DateTime? get until => _date(json['until']);
+  DateTime? get bridgeSeenAt => _date(json['bridge_seen_at']);
+}
+
+/// A written request: the formal letter and its lines (serial numbers and months).
+class CameraRequestRow {
+  const CameraRequestRow(this.json);
+
+  final Map<String, Object?> json;
+
+  String get id => json['id']! as String;
+  String get reference => json['reference'] as String? ?? '';
+  String get letterDate => json['letter_date'] as String? ?? '';
+  int get devices => (json['devices'] as num?)?.toInt() ?? 0;
+
+  /// `pending` | `approved` | `rejected` | `withdrawn`.
+  String get state => json['state'] as String? ?? 'pending';
+  String? get reason => json['reason'] as String?;
+  List<({List<String> serials, int months})> get lines => [
+    for (final l in (json['lines'] as List<Object?>? ?? const []))
+      if (l is Map<String, Object?>)
+        (
+          serials: [
+            for (final s in (l['serials'] as List<Object?>? ?? const [])) '$s',
+          ],
+          months: (l['months'] as num?)?.toInt() ?? 0,
+        ),
+  ];
+}
+
+/// One activation code: its last four characters, devices, months and period.
+class CameraLicenseRow {
+  const CameraLicenseRow(this.json);
+
+  final Map<String, Object?> json;
+
+  String get id => json['id']! as String;
+  String get codeHint => json['code_hint'] as String? ?? '';
+  int get devices => (json['devices'] as num?)?.toInt() ?? 0;
+  int get months => (json['months'] as num?)?.toInt() ?? 0;
+  List<String> get serials => [
+    for (final s in (json['serials'] as List<Object?>? ?? const [])) '$s',
+  ];
+
+  /// `issued` | `active` | `ended` | `revoked` | `lapsed`.
+  String get state => json['state'] as String? ?? 'issued';
+  DateTime? get endsAt => _date(json['ends_at']);
+  DateTime? get codeExpiresAt => _date(json['code_expires_at']);
+}
+
+/// The institution's early-warning cameras: the trial, the cameras, the codes and the requests.
+class CamerasOverview {
+  const CamerasOverview(this.json);
+
+  final Map<String, Object?> json;
+
+  bool get trialAvailable => json['trial_available'] == true;
+  int get trialDays => (json['trial_days'] as num?)?.toInt() ?? 30;
+  Map<String, Object?>? get _trial => json['trial'] as Map<String, Object?>?;
+  DateTime? get trialEndsAt => _date(_trial?['ends_at']);
+  int? get trialDaysLeft => (_trial?['days_left'] as num?)?.toInt();
+  List<OrgCamera> get cameras => [
+    for (final c in (json['cameras'] as List<Object?>? ?? const []))
+      if (c is Map<String, Object?>) OrgCamera(c),
+  ];
+  List<CameraLicenseRow> get licenses => [
+    for (final c in (json['licenses'] as List<Object?>? ?? const []))
+      if (c is Map<String, Object?>) CameraLicenseRow(c),
+  ];
+  List<CameraRequestRow> get requests => [
+    for (final c in (json['requests'] as List<Object?>? ?? const []))
+      if (c is Map<String, Object?>) CameraRequestRow(c),
+  ];
+}

@@ -179,7 +179,16 @@ async def raise_alert(
     session: AsyncSession, stream: LiveStream, label: str, confidence: float, at: datetime, media: Media | None
 ) -> None:
     """What a confirmed fire or smoke changes, whoever confirmed it (the vision service, or the camera itself through
-    its bridge): the incident timeline, the institution's pre-alert or the room at once, and the live feed."""
+    its bridge): the incident timeline, the institution's pre-alert or the room at once, and the live feed.
+
+    A camera the institution added that is not activated (trial and licences over, Yamen 2026-11-14) keeps what it
+    saw (the stored frame, the bridge's event) and alerts no one."""
+    from app.modules.orgs import cameras
+
+    if not cameras.warns(stream):
+        log.info("stream.alert_inactive_camera", stream_id=str(stream.id), label=label)
+        stream.vision_alerts = {**(stream.vision_alerts or {}), label: at.isoformat()}
+        return
     stream.vision_alerts = {**(stream.vision_alerts or {}), label: at.isoformat()}
     await _timeline(session, stream, label, confidence, media)
     if stream.org_id is not None and stream.report_id is None:

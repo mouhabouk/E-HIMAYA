@@ -7753,4 +7753,211 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffRepositionLeaderOnly => 'The team leader confirms the steps.';
+
+  @override
+  String get ewTitle => 'Early-warning cameras';
+
+  @override
+  String get ewOpenSub =>
+      'A thermal camera alerts you, then the Civil Protection: trial and activation';
+
+  @override
+  String get ewIntro =>
+      'The thermal camera detects smoke, heat and fire. It alerts the safety officer, then the owner, then the Civil Protection automatically without an answer. The first camera has a free trial; after it a written request and an activation code are needed.';
+
+  @override
+  String get ewAdd => 'Add a camera';
+
+  @override
+  String get ewSerial => 'Serial number (on the device plate)';
+
+  @override
+  String get ewLabel => 'Camera name (e.g. warehouse)';
+
+  @override
+  String get ewAdded => 'Camera added';
+
+  @override
+  String get ewBridgeOnce =>
+      'This is the bridge\'s file, shown once. Send it to the technician: they fill in the camera\'s local address and password.';
+
+  @override
+  String get ewCopy => 'Copy';
+
+  @override
+  String get ewCopied => 'Copied';
+
+  @override
+  String get ewRedeem => 'Enter a code';
+
+  @override
+  String get ewCodeField => 'Code received by e-mail';
+
+  @override
+  String get ewRequest => 'Written activation request';
+
+  @override
+  String get ewRequestHelp =>
+      'Give the official letter\'s reference and date, then one line per group of devices: their serial numbers and the duration. After approval and payment, one code per line arrives by e-mail.';
+
+  @override
+  String get ewReference => 'Letter reference';
+
+  @override
+  String get ewLetterDate => 'Letter date';
+
+  @override
+  String get ewLineSerials => 'Serial numbers';
+
+  @override
+  String get ewLineSerialsHint => 'Separated by a comma or a space';
+
+  @override
+  String get ewMonths => 'Duration (months)';
+
+  @override
+  String get ewAddLine => 'Another line, another duration';
+
+  @override
+  String get ewSend => 'Send the request';
+
+  @override
+  String get ewRequestSent => 'Request sent. You will be told of the decision.';
+
+  @override
+  String get ewWithdraw => 'Withdraw';
+
+  @override
+  String get ewCameras => 'Cameras';
+
+  @override
+  String get ewNoCamera => 'No camera yet.';
+
+  @override
+  String get ewLicenses => 'Activation codes';
+
+  @override
+  String get ewRequests => 'Written requests';
+
+  @override
+  String get ewTrialOver =>
+      'The trial is over. Send a written request to activate the cameras.';
+
+  @override
+  String get ewStateActive => 'Active';
+
+  @override
+  String get ewStateTrial => 'Trial';
+
+  @override
+  String get ewStateInactive => 'Not activated';
+
+  @override
+  String get ewStateCp => 'Civil Protection device';
+
+  @override
+  String get ewInactiveNote => 'Keeps what it sees, alerts no one';
+
+  @override
+  String get ewNeverConnected => 'Bridge never connected';
+
+  @override
+  String get ewLicenseActive => 'Running';
+
+  @override
+  String get ewLicenseIssued => 'To enter';
+
+  @override
+  String get ewLicenseRevoked => 'Revoked';
+
+  @override
+  String get ewLicenseLapsed => 'Code expired';
+
+  @override
+  String get ewLicenseEnded => 'Ended';
+
+  @override
+  String get ewRequestPending => 'Under review';
+
+  @override
+  String get ewRequestApproved => 'Approved';
+
+  @override
+  String get ewRequestRejected => 'Rejected';
+
+  @override
+  String get ewRequestWithdrawn => 'Withdrawn';
+
+  @override
+  String get errorCameraNotLicensed =>
+      'This camera is not covered by an activation. Send a request or enter a code.';
+
+  @override
+  String get errorSerialInUse => 'This serial number is already registered.';
+
+  @override
+  String get errorCodeNotFound => 'Wrong code.';
+
+  @override
+  String get errorCodeUsed => 'This code was already used.';
+
+  @override
+  String get errorDuplicateSerial => 'A serial number appears twice.';
+
+  @override
+  String get errorLetterInFuture => 'The letter is dated in the future.';
+
+  @override
+  String ewTrialAvailable(int days) {
+    return 'The first camera added works free for $days days.';
+  }
+
+  @override
+  String ewTrialRunning(int days, String date) {
+    return 'Trial: $days day(s) left (until $date).';
+  }
+
+  @override
+  String ewUntil(String date) {
+    return 'Active until $date';
+  }
+
+  @override
+  String ewLastSeen(String date) {
+    return 'Last seen $date';
+  }
+
+  @override
+  String ewCodeUntil(String date) {
+    return 'Enter it before $date';
+  }
+
+  @override
+  String ewLine(int devices, int months) {
+    return '$devices device(s), $months month(s)';
+  }
+
+  @override
+  String ewRedeemed(int devices, int months) {
+    return '$devices device(s) activated for $months month(s).';
+  }
+
+  @override
+  String ewLetter(String reference, String date) {
+    return 'Letter $reference of $date';
+  }
+
+  @override
+  String get prealertReportedTitle => 'Civil Protection told';
+
+  @override
+  String get prealertReportedBody =>
+      'No answer in time: the Civil Protection was told automatically. Follow the outcome in the app.';
+
+  @override
+  String get ewPushTitle => 'Early-warning cameras';
+
+  @override
+  String get ewPushBody =>
+      'An update on your cameras\' activation. Open the app.';
 }

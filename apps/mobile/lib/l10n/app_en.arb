@@ -4128,5 +4128,134 @@
     }
   },
   "staffRepositionClosed": "Order cancelled",
-  "staffRepositionLeaderOnly": "The team leader confirms the steps."
+  "staffRepositionLeaderOnly": "The team leader confirms the steps.",
+  "ewTitle": "Early-warning cameras",
+  "ewOpenSub": "A thermal camera alerts you, then the Civil Protection: trial and activation",
+  "ewIntro": "The thermal camera detects smoke, heat and fire. It alerts the safety officer, then the owner, then the Civil Protection automatically without an answer. The first camera has a free trial; after it a written request and an activation code are needed.",
+  "ewAdd": "Add a camera",
+  "ewSerial": "Serial number (on the device plate)",
+  "ewLabel": "Camera name (e.g. warehouse)",
+  "ewAdded": "Camera added",
+  "ewBridgeOnce": "This is the bridge's file, shown once. Send it to the technician: they fill in the camera's local address and password.",
+  "ewCopy": "Copy",
+  "ewCopied": "Copied",
+  "ewRedeem": "Enter a code",
+  "ewCodeField": "Code received by e-mail",
+  "ewRequest": "Written activation request",
+  "ewRequestHelp": "Give the official letter's reference and date, then one line per group of devices: their serial numbers and the duration. After approval and payment, one code per line arrives by e-mail.",
+  "ewReference": "Letter reference",
+  "ewLetterDate": "Letter date",
+  "ewLineSerials": "Serial numbers",
+  "ewLineSerialsHint": "Separated by a comma or a space",
+  "ewMonths": "Duration (months)",
+  "ewAddLine": "Another line, another duration",
+  "ewSend": "Send the request",
+  "ewRequestSent": "Request sent. You will be told of the decision.",
+  "ewWithdraw": "Withdraw",
+  "ewCameras": "Cameras",
+  "ewNoCamera": "No camera yet.",
+  "ewLicenses": "Activation codes",
+  "ewRequests": "Written requests",
+  "ewTrialOver": "The trial is over. Send a written request to activate the cameras.",
+  "ewStateActive": "Active",
+  "ewStateTrial": "Trial",
+  "ewStateInactive": "Not activated",
+  "ewStateCp": "Civil Protection device",
+  "ewInactiveNote": "Keeps what it sees, alerts no one",
+  "ewNeverConnected": "Bridge never connected",
+  "ewLicenseActive": "Running",
+  "ewLicenseIssued": "To enter",
+  "ewLicenseRevoked": "Revoked",
+  "ewLicenseLapsed": "Code expired",
+  "ewLicenseEnded": "Ended",
+  "ewRequestPending": "Under review",
+  "ewRequestApproved": "Approved",
+  "ewRequestRejected": "Rejected",
+  "ewRequestWithdrawn": "Withdrawn",
+  "errorCameraNotLicensed": "This camera is not covered by an activation. Send a request or enter a code.",
+  "errorSerialInUse": "This serial number is already registered.",
+  "errorCodeNotFound": "Wrong code.",
+  "errorCodeUsed": "This code was already used.",
+  "errorDuplicateSerial": "A serial number appears twice.",
+  "errorLetterInFuture": "The letter is dated in the future.",
+  "ewTrialAvailable": "The first camera added works free for {days} days.",
+  "@ewTrialAvailable": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "ewTrialRunning": "Trial: {days} day(s) left (until {date}).",
+  "@ewTrialRunning": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ewUntil": "Active until {date}",
+  "@ewUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ewLastSeen": "Last seen {date}",
+  "@ewLastSeen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ewCodeUntil": "Enter it before {date}",
+  "@ewCodeUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ewLine": "{devices} device(s), {months} month(s)",
+  "@ewLine": {
+    "placeholders": {
+      "devices": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "ewRedeemed": "{devices} device(s) activated for {months} month(s).",
+  "@ewRedeemed": {
+    "placeholders": {
+      "devices": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "ewLetter": "Letter {reference} of {date}",
+  "@ewLetter": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prealertReportedTitle": "Civil Protection told",
+  "prealertReportedBody": "No answer in time: the Civil Protection was told automatically. Follow the outcome in the app.",
+  "ewPushTitle": "Early-warning cameras",
+  "ewPushBody": "An update on your cameras' activation. Open the app."
 }

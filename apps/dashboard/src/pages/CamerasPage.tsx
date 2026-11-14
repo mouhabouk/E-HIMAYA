@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
+import { EarlyWarningCameras } from "../components/EarlyWarningCameras";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Pill, type Tone } from "../components/Icon";
 import { PageTitle } from "../components/PageTitle";
@@ -286,6 +287,7 @@ export function CamerasPage() {
           </div>
         )}
       </section>
+      <EarlyWarningCameras gouvernorat={gouvernorat} />
       {canRegister && gouvernorat !== null && (
         <RegisterForm gouvernorat={gouvernorat} />
       )}

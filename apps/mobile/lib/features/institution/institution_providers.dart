@@ -408,3 +408,9 @@ final orgPrealertsProvider = FutureProvider.autoDispose
     .family<List<OrgPrealert>, String>(
       (ref, orgId) => ref.watch(apiProvider).orgPrealerts(orgId),
     );
+
+/// Early-warning cameras of the institution (Yamen 2026-11-14).
+final orgCamerasProvider = FutureProvider.autoDispose
+    .family<CamerasOverview, String>(
+      (ref, orgId) => ref.watch(apiProvider).orgCameras(orgId),
+    );

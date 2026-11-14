@@ -67,6 +67,72 @@ export interface Prealert {
   has_frame: boolean;
 }
 
+/** Early-warning cameras (Yamen 2026-11-14): active licence, trial, not activated, or a Civil Protection device. */
+export type CameraLicenseState = "active" | "trial" | "inactive" | "cp";
+
+export interface OrgCamera {
+  id: string;
+  label: string | null;
+  serial_number: string | null;
+  origin: "staff" | "org";
+  monitored_by: string;
+  status: string;
+  state: CameraLicenseState;
+  until: string | null;
+  license_id: string | null;
+  bridge_seen_at: string | null;
+  created_at: string;
+  org_id: string;
+  org_name: string;
+  gouvernorat_code: number | null;
+  lat: number | null;
+  lon: number | null;
+}
+
+export interface CameraInventory {
+  items: OrgCamera[];
+  counts: Record<CameraLicenseState, number>;
+}
+
+/** An institution's written request: the formal letter and its lines (serial numbers and months). */
+export interface CameraRequest {
+  id: string;
+  org_id: string;
+  org_name: string | null;
+  gouvernorat_code: number | null;
+  reference: string;
+  letter_date: string;
+  lines: { serials: string[]; months: number }[];
+  devices: number;
+  note: string | null;
+  state: "pending" | "approved" | "rejected" | "withdrawn";
+  submitted_at: string;
+  decided_at: string | null;
+  payment_ref: string | null;
+  reason: string | null;
+}
+
+/** One line of an approved request: its code (last four characters only), devices and months. */
+export interface CameraLicense {
+  id: string;
+  org_id: string;
+  org_name: string | null;
+  request_id: string;
+  reference: string | null;
+  serials: string[];
+  devices: number;
+  months: number;
+  code_hint: string;
+  code_expires_at: string;
+  state: "issued" | "active" | "ended" | "revoked" | "lapsed";
+  issued_at: string;
+  starts_at: string | null;
+  ends_at: string | null;
+  revoke_reason: string | null;
+}
+
+const licensePath = "/api/v1/staff/camera-licenses";
+
 /** Typed calls for docs/api/phase-6-contract.md §4 (staff streams). */
 export function streamsApi(api: ApiClient) {
   return {
@@ -107,6 +173,40 @@ export function streamsApi(api: ApiClient) {
         query: { gouvernorat: gouvernorat ?? undefined },
         signal,
       }),
+
+    /** Every institution's camera in scope with its activation state and place (inventory and map layer). */
+    cameraInventory: (gouvernorat: number | null, signal?: AbortSignal) =>
+      api.request<CameraInventory>(`${licensePath}/cameras`, {
+        query: { gouvernorat: gouvernorat ?? undefined },
+        signal,
+      }),
+
+    /** The written requests (pending by default); `can_issue` when the caller is a role named issuer. */
+    cameraRequests: (state: CameraRequest["state"] | "all", gouvernorat: number | null, signal?: AbortSignal) =>
+      api.request<{ items: CameraRequest[]; can_issue: boolean }>(`${licensePath}/requests`, {
+        query: { state, gouvernorat: gouvernorat ?? undefined },
+        signal,
+      }),
+
+    /** Approve a paid request: the system generates one code per line and mails them to the institution. */
+    approveCameraRequest: (id: string, paymentRef: string) =>
+      api.request<CameraLicense[]>(`${licensePath}/requests/${enc(id)}/approve`, {
+        method: "POST",
+        body: { payment_ref: paymentRef },
+      }),
+
+    rejectCameraRequest: (id: string, reason: string) =>
+      api.request<CameraRequest>(`${licensePath}/requests/${enc(id)}/reject`, { method: "POST", body: { reason } }),
+
+    cameraLicenses: (gouvernorat: number | null, signal?: AbortSignal) =>
+      api.request<{ items: CameraLicense[]; can_issue: boolean }>(licensePath, {
+        query: { gouvernorat: gouvernorat ?? undefined },
+        signal,
+      }),
+
+    /** Withdraw an activation: its devices stop warning at once (audited, the institution is told). */
+    revokeCameraLicense: (id: string, reason: string) =>
+      api.request<CameraLicense>(`${licensePath}/${enc(id)}/revoke`, { method: "POST", body: { reason } }),
 
     /** A new signing key for the camera's bridge, shown once; the old one stops working (audited). */
     renewEventKey: (id: string) =>
@@ -151,4 +251,9 @@ export const streamKeys = {
   detail: (id: string) => ["stream", id] as const,
   prealerts: (gouvernorat: number | null) =>
     ["prealerts", gouvernorat] as const,
+  cameraLicensesAll: ["camera-licenses"] as const,
+  cameraInventory: (gouvernorat: number | null) => ["camera-licenses", "cameras", gouvernorat] as const,
+  cameraRequests: (state: string, gouvernorat: number | null) =>
+    ["camera-licenses", "requests", state, gouvernorat] as const,
+  cameraLicenses: (gouvernorat: number | null) => ["camera-licenses", "licenses", gouvernorat] as const,
 };

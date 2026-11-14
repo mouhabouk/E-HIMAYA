@@ -19,6 +19,12 @@ String pushSubject(PushPayload p) {
     PushKind.callout => first(['callout_id', 'id']),
     PushKind.reportStatus ||
     PushKind.teamStatus => first(['report_id', 'id', 'tracking_code', 'code']),
+    PushKind.prealertReported => first(['prealert_id']),
+    // A request's decision, a code's state, each reminder (7 days, 1 day) and the end are distinct.
+    PushKind.cameraRequest =>
+      '${first(['request_id']) ?? ''}:${d['state'] ?? ''}',
+    PushKind.cameraLicense =>
+      '${first(['license_id', 'id']) ?? ''}:${d['days'] ?? ''}:${d['state'] ?? ''}',
     _ => first(['id']),
   };
   return '${p.kind.wire}:${id ?? ''}';

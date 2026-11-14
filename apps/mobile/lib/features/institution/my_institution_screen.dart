@@ -217,6 +217,15 @@ class _SummaryBody extends ConsumerWidget {
             ),
           ),
         _Prealerts(orgId: s.id),
+        // Early-warning cameras (Yamen 2026-11-14): the trial, the written request, the codes.
+        NavCard(
+          key: const Key('org-early-warning'),
+          icon: Icons.videocam_outlined,
+          tone: Tone.red,
+          title: l10n.ewTitle,
+          subtitle: l10n.ewOpenSub,
+          onTap: () => context.push(Routes.orgCameras(s.id)),
+        ),
         SectionTitle(l10n.orgAlerts),
         if (s.alerts.isEmpty && s.alertsCount == 0) Text(l10n.orgNoAlerts),
         if (s.alerts.isEmpty && s.alertsCount > 0)

@@ -96,6 +96,10 @@ SPECS: dict[str, Spec] = {
     # the owner's, before the room is told automatically.
     "orgs.prealert_seconds": Spec("partners", "seconds", 60, 30, 600),
     "orgs.prealert_owner_seconds": Spec("partners", "seconds", 60, 30, 600),
+    # Early-warning cameras (Yamen 2026-11-14): the trial of an institution's first camera, and how long an
+    # activation code mailed to it stays usable.
+    "orgs.camera_trial_days": Spec("partners", "days", 30, 7, 90),
+    "orgs.camera_code_days": Spec("partners", "days", 7, 1, 30),
 }
 
 DEFAULTS: dict[str, int] = {name: spec.default for name, spec in SPECS.items()}

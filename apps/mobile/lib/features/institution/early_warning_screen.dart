@@ -1,0 +1,554 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
+
+import '../../core/http/ehimaya_api.dart';
+import '../../core/http/error_messages.dart';
+import '../../core/http/models.dart';
+import '../../core/ui/components.dart';
+import '../../core/ui/emergency_action.dart';
+import '../../core/ui/tokens.dart';
+import '../../l10n/app_localizations.dart';
+import 'institution_providers.dart';
+
+/// Early-warning cameras of the institution (Yamen 2026-11-14).
+///
+/// The first thermal camera, added by its serial number, warns for a trial (30 days). Then the
+/// owner sends the written request (the formal letter's reference and date, and lines of serial
+/// numbers and months); once the Civil Protection approves it and the payment is made, a code per
+/// line arrives by e-mail and is entered here: those devices warn for their months. A camera out
+/// of its trial or licence is «not activated»: it keeps what it sees and alerts no one.
+class EarlyWarningScreen extends ConsumerWidget {
+  const EarlyWarningScreen({super.key, required this.orgId});
+
+  final String orgId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final data = ref.watch(orgCamerasProvider(orgId));
+    final admin = ref.watch(myOrgRoleProvider(orgId)) == 'admin';
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.ewTitle),
+        actions: const [StandardAppBarActions()],
+      ),
+      body: data.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(errorMessageFor(l10n, e)),
+          ),
+        ),
+        data: (o) => RefreshIndicator(
+          onRefresh: () => ref.refresh(orgCamerasProvider(orgId).future),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(l10n.ewIntro),
+              const SizedBox(height: 12),
+              _TrialCard(overview: o),
+              if (admin) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.icon(
+                      key: const Key('ew-add'),
+                      onPressed: () => _addCamera(context, ref),
+                      icon: const Icon(Icons.add_a_photo_outlined),
+                      label: Text(l10n.ewAdd),
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('ew-redeem'),
+                      onPressed: () => _redeem(context, ref),
+                      icon: const Icon(Icons.key),
+                      label: Text(l10n.ewRedeem),
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('ew-request'),
+                      onPressed: () => showModalBottomSheet<void>(
+                        context: context,
+                        isScrollControlled: true,
+                        builder: (_) => _RequestSheet(orgId: orgId),
+                      ),
+                      icon: const Icon(Icons.description_outlined),
+                      label: Text(l10n.ewRequest),
+                    ),
+                  ],
+                ),
+              ],
+              SectionTitle(l10n.ewCameras),
+              if (o.cameras.isEmpty) Text(l10n.ewNoCamera),
+              for (final c in o.cameras) _CameraRow(camera: c),
+              if (o.licenses.isNotEmpty) ...[
+                SectionTitle(l10n.ewLicenses),
+                for (final lic in o.licenses) _LicenseRow(license: lic),
+              ],
+              if (o.requests.isNotEmpty) ...[
+                SectionTitle(l10n.ewRequests),
+                for (final r in o.requests)
+                  _RequestRow(orgId: orgId, request: r, admin: admin),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addCamera(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final serial = TextEditingController();
+    final label = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.ewAdd),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              key: const Key('ew-serial'),
+              controller: serial,
+              textCapitalization: TextCapitalization.characters,
+              decoration: InputDecoration(labelText: l10n.ewSerial),
+            ),
+            TextField(
+              key: const Key('ew-label'),
+              controller: label,
+              decoration: InputDecoration(labelText: l10n.ewLabel),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.ewAdd),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final added = await ref
+          .read(apiProvider)
+          .addOrgCamera(
+            orgId,
+            serialNumber: serial.text.trim(),
+            label: label.text.trim().isEmpty
+                ? serial.text.trim()
+                : label.text.trim(),
+          );
+      ref.invalidate(orgCamerasProvider(orgId));
+      if (!context.mounted) return;
+      final config = const JsonEncoder.withIndent('  ')
+          .convert(added['bridge_config']);
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.ewAdded),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.ewBridgeOnce),
+                const SizedBox(height: 8),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: SelectableText(
+                    config,
+                    key: const Key('ew-bridge-config'),
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: config));
+                messenger.showSnackBar(SnackBar(content: Text(l10n.ewCopied)));
+              },
+              icon: const Icon(Icons.copy),
+              label: Text(l10n.ewCopy),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(MaterialLocalizations.of(ctx).closeButtonLabel),
+            ),
+          ],
+        ),
+      );
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessageFor(l10n, e))));
+    }
+  }
+
+  Future<void> _redeem(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final code = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.ewRedeem),
+        content: TextField(
+          key: const Key('ew-code'),
+          controller: code,
+          textCapitalization: TextCapitalization.characters,
+          decoration: InputDecoration(
+            labelText: l10n.ewCodeField,
+            hintText: 'EH-XXXX-XXXX-XXXX-XXXX',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.ewRedeem),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final lic = await ref
+          .read(apiProvider)
+          .redeemCameraCode(orgId, code.text.trim());
+      ref.invalidate(orgCamerasProvider(orgId));
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.ewRedeemed(lic.devices, lic.months))),
+      );
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessageFor(l10n, e))));
+    }
+  }
+}
+
+String _day(BuildContext context, DateTime d) =>
+    DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
+        .format(d.toLocal());
+
+class _TrialCard extends StatelessWidget {
+  const _TrialCard({required this.overview});
+
+  final CamerasOverview overview;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ends = overview.trialEndsAt;
+    final String text;
+    final Tone tone;
+    if (overview.trialAvailable) {
+      text = l10n.ewTrialAvailable(overview.trialDays);
+      tone = Tone.sky;
+    } else if (ends != null && ends.isAfter(DateTime.now())) {
+      text = l10n.ewTrialRunning(
+        overview.trialDaysLeft ?? 0,
+        _day(context, ends),
+      );
+      tone = Tone.amber;
+    } else {
+      text = l10n.ewTrialOver;
+      tone = Tone.slate;
+    }
+    return AppCard(
+      key: const Key('ew-trial'),
+      color: tone.colors(context).tint,
+      child: Text(text),
+    );
+  }
+}
+
+String _stateLabel(AppLocalizations l10n, String state) => switch (state) {
+  'active' => l10n.ewStateActive,
+  'trial' => l10n.ewStateTrial,
+  'cp' => l10n.ewStateCp,
+  _ => l10n.ewStateInactive,
+};
+
+Tone _stateTone(String state) => switch (state) {
+  'active' => Tone.green,
+  'trial' => Tone.amber,
+  'cp' => Tone.navy,
+  _ => Tone.slate,
+};
+
+class _CameraRow extends StatelessWidget {
+  const _CameraRow({required this.camera});
+
+  final OrgCamera camera;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final until = camera.until;
+    final seen = camera.bridgeSeenAt;
+    return NavCard(
+      key: Key('ew-camera-${camera.id}'),
+      icon: Icons.videocam_outlined,
+      tone: _stateTone(camera.state),
+      title: '${camera.label ?? ''} · ${camera.serialNumber ?? ''}',
+      subtitle: [
+        if (until != null && camera.state != 'inactive')
+          l10n.ewUntil(_day(context, until)),
+        if (camera.state == 'inactive') l10n.ewInactiveNote,
+        if (seen == null)
+          l10n.ewNeverConnected
+        else
+          l10n.ewLastSeen(_day(context, seen)),
+      ].join(' · '),
+      trailing: Pill(
+        _stateLabel(l10n, camera.state),
+        tone: _stateTone(camera.state),
+      ),
+    );
+  }
+}
+
+class _LicenseRow extends StatelessWidget {
+  const _LicenseRow({required this.license});
+
+  final CameraLicenseRow license;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ends = license.endsAt;
+    final codeUntil = license.codeExpiresAt;
+    final (label, tone) = switch (license.state) {
+      'active' => (l10n.ewLicenseActive, Tone.green),
+      'issued' => (l10n.ewLicenseIssued, Tone.amber),
+      'revoked' => (l10n.ewLicenseRevoked, Tone.red),
+      'lapsed' => (l10n.ewLicenseLapsed, Tone.slate),
+      _ => (l10n.ewLicenseEnded, Tone.slate),
+    };
+    return NavCard(
+      key: Key('ew-license-${license.id}'),
+      icon: Icons.key,
+      tone: tone,
+      title:
+          '${l10n.ewLine(license.devices, license.months)} · …${license.codeHint}',
+      subtitle: [
+        if (ends != null && license.state == 'active')
+          l10n.ewUntil(_day(context, ends)),
+        if (codeUntil != null && license.state == 'issued')
+          l10n.ewCodeUntil(_day(context, codeUntil)),
+        license.serials.join(' · '),
+      ].join('\n'),
+      trailing: Pill(label, tone: tone),
+    );
+  }
+}
+
+class _RequestRow extends ConsumerWidget {
+  const _RequestRow({
+    required this.orgId,
+    required this.request,
+    required this.admin,
+  });
+
+  final String orgId;
+  final CameraRequestRow request;
+  final bool admin;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final (label, tone) = switch (request.state) {
+      'approved' => (l10n.ewRequestApproved, Tone.green),
+      'rejected' => (l10n.ewRequestRejected, Tone.red),
+      'withdrawn' => (l10n.ewRequestWithdrawn, Tone.slate),
+      _ => (l10n.ewRequestPending, Tone.amber),
+    };
+    return NavCard(
+      key: Key('ew-request-${request.id}'),
+      icon: Icons.description_outlined,
+      tone: tone,
+      title: l10n.ewLetter(request.reference, request.letterDate),
+      subtitle: [
+        for (final l in request.lines) l10n.ewLine(l.serials.length, l.months),
+        if (request.reason != null) request.reason!,
+      ].join('\n'),
+      trailing: admin && request.state == 'pending'
+          ? TextButton(
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                try {
+                  await ref
+                      .read(apiProvider)
+                      .withdrawCameraRequest(orgId, request.id);
+                  ref.invalidate(orgCamerasProvider(orgId));
+                } on Object catch (e) {
+                  messenger.showSnackBar(
+                    SnackBar(content: Text(errorMessageFor(l10n, e))),
+                  );
+                }
+              },
+              child: Text(l10n.ewWithdraw),
+            )
+          : Pill(label, tone: tone),
+    );
+  }
+}
+
+/// The written request: the letter's reference and date, then one line per group of devices
+/// (their serial numbers and how many months), e.g. two devices for 12 months and three for 24.
+class _RequestSheet extends ConsumerStatefulWidget {
+  const _RequestSheet({required this.orgId});
+
+  final String orgId;
+
+  @override
+  ConsumerState<_RequestSheet> createState() => _RequestSheetState();
+}
+
+class _Line {
+  final serials = TextEditingController();
+  int months = 12;
+}
+
+class _RequestSheetState extends ConsumerState<_RequestSheet> {
+  final _reference = TextEditingController();
+  DateTime _date = DateTime.now();
+  final List<_Line> _lines = [_Line()];
+  bool _busy = false;
+
+  List<String> _serialsOf(_Line l) => [
+    for (final s in l.serials.text.split(RegExp(r'[\s,;،]+')))
+      if (s.trim().isNotEmpty) s.trim().toUpperCase(),
+  ];
+
+  Future<void> _send() async {
+    final l10n = AppLocalizations.of(context);
+    final lines = [
+      for (final l in _lines)
+        if (_serialsOf(l).isNotEmpty)
+          (serials: _serialsOf(l), months: l.months),
+    ];
+    if (_reference.text.trim().isEmpty || lines.isEmpty) return;
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    try {
+      await ref
+          .read(apiProvider)
+          .sendCameraRequest(
+            widget.orgId,
+            reference: _reference.text.trim(),
+            letterDate: DateFormat('yyyy-MM-dd').format(_date),
+            lines: lines,
+          );
+      ref.invalidate(orgCamerasProvider(widget.orgId));
+      navigator.pop();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.ewRequestSent)));
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessageFor(l10n, e))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 16,
+        bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.ewRequest, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text(l10n.ewRequestHelp),
+            TextField(
+              key: const Key('ew-reference'),
+              controller: _reference,
+              decoration: InputDecoration(labelText: l10n.ewReference),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.ewLetterDate),
+              subtitle: Text(_day(context, _date)),
+              trailing: const Icon(Icons.event),
+              onTap: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: _date,
+                  firstDate: DateTime.now().subtract(const Duration(days: 365)),
+                  lastDate: DateTime.now(),
+                );
+                if (picked != null) setState(() => _date = picked);
+              },
+            ),
+            for (final (i, line) in _lines.indexed) ...[
+              const Divider(),
+              TextField(
+                key: Key('ew-line-$i'),
+                controller: line.serials,
+                minLines: 1,
+                maxLines: 4,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  labelText: l10n.ewLineSerials,
+                  helperText: l10n.ewLineSerialsHint,
+                ),
+              ),
+              Row(
+                children: [
+                  Expanded(child: Text(l10n.ewMonths)),
+                  DropdownButton<int>(
+                    value: line.months,
+                    items: [
+                      for (final m in const [1, 3, 6, 12, 24, 36, 48, 60])
+                        DropdownMenuItem(value: m, child: Text('$m')),
+                    ],
+                    onChanged: (m) => setState(() => line.months = m ?? 12),
+                  ),
+                ],
+              ),
+            ],
+            if (_lines.length < 10)
+              TextButton.icon(
+                onPressed: () => setState(() => _lines.add(_Line())),
+                icon: const Icon(Icons.add),
+                label: Text(l10n.ewAddLine),
+              ),
+            const SizedBox(height: 8),
+            FilledButton(
+              key: const Key('ew-send'),
+              onPressed: _busy ? null : _send,
+              child: Text(l10n.ewSend),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

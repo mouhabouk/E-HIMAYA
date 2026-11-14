@@ -442,6 +442,67 @@ class EHimayaApi {
         return r.data!['url']! as String;
       });
 
+  /// Early-warning cameras (Yamen 2026-11-14): the trial, the cameras, the codes, the requests.
+  Future<CamerasOverview> orgCameras(String orgId) => guardApi(() async {
+    final r = await _dio.get<Map<String, Object?>>('${_org(orgId)}/cameras');
+    return CamerasOverview(r.data!);
+  });
+
+  /// Adds a thermal camera by its serial number (the first one opens the trial). The answer holds
+  /// the bridge's whole `bridge.json`, shown once.
+  Future<Map<String, Object?>> addOrgCamera(
+    String orgId, {
+    required String serialNumber,
+    required String label,
+  }) => guardApi(() async {
+    final r = await _dio.post<Map<String, Object?>>(
+      '${_org(orgId)}/cameras',
+      data: {'serial_number': serialNumber, 'label': label},
+    );
+    return r.data!;
+  });
+
+  /// The written request: the formal letter's reference and date, and its lines.
+  Future<CameraRequestRow> sendCameraRequest(
+    String orgId, {
+    required String reference,
+    required String letterDate,
+    required List<({List<String> serials, int months})> lines,
+    String? note,
+  }) => guardApi(() async {
+    final r = await _dio.post<Map<String, Object?>>(
+      '${_org(orgId)}/camera-requests',
+      data: {
+        'reference': reference,
+        'letter_date': letterDate,
+        'lines': [
+          for (final l in lines) {'serials': l.serials, 'months': l.months},
+        ],
+        'note': ?note,
+      },
+    );
+    return CameraRequestRow(r.data!);
+  });
+
+  Future<void> withdrawCameraRequest(
+    String orgId,
+    String requestId,
+  ) => guardApi(() async {
+    await _dio.post<Object?>(
+      '${_org(orgId)}/camera-requests/${Uri.encodeComponent(requestId)}/withdraw',
+    );
+  });
+
+  /// Enters a code received by e-mail: its devices warn from today for its months.
+  Future<CameraLicenseRow> redeemCameraCode(String orgId, String code) =>
+      guardApi(() async {
+        final r = await _dio.post<Map<String, Object?>>(
+          '${_org(orgId)}/camera-licenses/redeem',
+          data: {'code': code},
+        );
+        return CameraLicenseRow(r.data!);
+      });
+
   static String _org(String orgId) =>
       '/api/v1/orgs/${Uri.encodeComponent(orgId)}';
 

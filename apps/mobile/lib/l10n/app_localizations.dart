@@ -13665,6 +13665,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The team leader confirms the steps.'**
   String get staffRepositionLeaderOnly;
+
+  /// No description provided for @ewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Early-warning cameras'**
+  String get ewTitle;
+
+  /// No description provided for @ewOpenSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A thermal camera alerts you, then the Civil Protection: trial and activation'**
+  String get ewOpenSub;
+
+  /// No description provided for @ewIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The thermal camera detects smoke, heat and fire. It alerts the safety officer, then the owner, then the Civil Protection automatically without an answer. The first camera has a free trial; after it a written request and an activation code are needed.'**
+  String get ewIntro;
+
+  /// No description provided for @ewAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a camera'**
+  String get ewAdd;
+
+  /// No description provided for @ewSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial number (on the device plate)'**
+  String get ewSerial;
+
+  /// No description provided for @ewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera name (e.g. warehouse)'**
+  String get ewLabel;
+
+  /// No description provided for @ewAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera added'**
+  String get ewAdded;
+
+  /// No description provided for @ewBridgeOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the bridge\'s file, shown once. Send it to the technician: they fill in the camera\'s local address and password.'**
+  String get ewBridgeOnce;
+
+  /// No description provided for @ewCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get ewCopy;
+
+  /// No description provided for @ewCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get ewCopied;
+
+  /// No description provided for @ewRedeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a code'**
+  String get ewRedeem;
+
+  /// No description provided for @ewCodeField.
+  ///
+  /// In en, this message translates to:
+  /// **'Code received by e-mail'**
+  String get ewCodeField;
+
+  /// No description provided for @ewRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Written activation request'**
+  String get ewRequest;
+
+  /// No description provided for @ewRequestHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the official letter\'s reference and date, then one line per group of devices: their serial numbers and the duration. After approval and payment, one code per line arrives by e-mail.'**
+  String get ewRequestHelp;
+
+  /// No description provided for @ewReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter reference'**
+  String get ewReference;
+
+  /// No description provided for @ewLetterDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter date'**
+  String get ewLetterDate;
+
+  /// No description provided for @ewLineSerials.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial numbers'**
+  String get ewLineSerials;
+
+  /// No description provided for @ewLineSerialsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Separated by a comma or a space'**
+  String get ewLineSerialsHint;
+
+  /// No description provided for @ewMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (months)'**
+  String get ewMonths;
+
+  /// No description provided for @ewAddLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Another line, another duration'**
+  String get ewAddLine;
+
+  /// No description provided for @ewSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the request'**
+  String get ewSend;
+
+  /// No description provided for @ewRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. You will be told of the decision.'**
+  String get ewRequestSent;
+
+  /// No description provided for @ewWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get ewWithdraw;
+
+  /// No description provided for @ewCameras.
+  ///
+  /// In en, this message translates to:
+  /// **'Cameras'**
+  String get ewCameras;
+
+  /// No description provided for @ewNoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera yet.'**
+  String get ewNoCamera;
+
+  /// No description provided for @ewLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation codes'**
+  String get ewLicenses;
+
+  /// No description provided for @ewRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Written requests'**
+  String get ewRequests;
+
+  /// No description provided for @ewTrialOver.
+  ///
+  /// In en, this message translates to:
+  /// **'The trial is over. Send a written request to activate the cameras.'**
+  String get ewTrialOver;
+
+  /// No description provided for @ewStateActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get ewStateActive;
+
+  /// No description provided for @ewStateTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial'**
+  String get ewStateTrial;
+
+  /// No description provided for @ewStateInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not activated'**
+  String get ewStateInactive;
+
+  /// No description provided for @ewStateCp.
+  ///
+  /// In en, this message translates to:
+  /// **'Civil Protection device'**
+  String get ewStateCp;
+
+  /// No description provided for @ewInactiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps what it sees, alerts no one'**
+  String get ewInactiveNote;
+
+  /// No description provided for @ewNeverConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge never connected'**
+  String get ewNeverConnected;
+
+  /// No description provided for @ewLicenseActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get ewLicenseActive;
+
+  /// No description provided for @ewLicenseIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'To enter'**
+  String get ewLicenseIssued;
+
+  /// No description provided for @ewLicenseRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get ewLicenseRevoked;
+
+  /// No description provided for @ewLicenseLapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Code expired'**
+  String get ewLicenseLapsed;
+
+  /// No description provided for @ewLicenseEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get ewLicenseEnded;
+
+  /// No description provided for @ewRequestPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get ewRequestPending;
+
+  /// No description provided for @ewRequestApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get ewRequestApproved;
+
+  /// No description provided for @ewRequestRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get ewRequestRejected;
+
+  /// No description provided for @ewRequestWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get ewRequestWithdrawn;
+
+  /// No description provided for @errorCameraNotLicensed.
+  ///
+  /// In en, this message translates to:
+  /// **'This camera is not covered by an activation. Send a request or enter a code.'**
+  String get errorCameraNotLicensed;
+
+  /// No description provided for @errorSerialInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This serial number is already registered.'**
+  String get errorSerialInUse;
+
+  /// No description provided for @errorCodeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong code.'**
+  String get errorCodeNotFound;
+
+  /// No description provided for @errorCodeUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This code was already used.'**
+  String get errorCodeUsed;
+
+  /// No description provided for @errorDuplicateSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'A serial number appears twice.'**
+  String get errorDuplicateSerial;
+
+  /// No description provided for @errorLetterInFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'The letter is dated in the future.'**
+  String get errorLetterInFuture;
+
+  /// No description provided for @ewTrialAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The first camera added works free for {days} days.'**
+  String ewTrialAvailable(int days);
+
+  /// No description provided for @ewTrialRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial: {days} day(s) left (until {date}).'**
+  String ewTrialRunning(int days, String date);
+
+  /// No description provided for @ewUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Active until {date}'**
+  String ewUntil(String date);
+
+  /// No description provided for @ewLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen {date}'**
+  String ewLastSeen(String date);
+
+  /// No description provided for @ewCodeUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter it before {date}'**
+  String ewCodeUntil(String date);
+
+  /// No description provided for @ewLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{devices} device(s), {months} month(s)'**
+  String ewLine(int devices, int months);
+
+  /// No description provided for @ewRedeemed.
+  ///
+  /// In en, this message translates to:
+  /// **'{devices} device(s) activated for {months} month(s).'**
+  String ewRedeemed(int devices, int months);
+
+  /// No description provided for @ewLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter {reference} of {date}'**
+  String ewLetter(String reference, String date);
+
+  /// No description provided for @prealertReportedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Civil Protection told'**
+  String get prealertReportedTitle;
+
+  /// No description provided for @prealertReportedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer in time: the Civil Protection was told automatically. Follow the outcome in the app.'**
+  String get prealertReportedBody;
+
+  /// No description provided for @ewPushTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Early-warning cameras'**
+  String get ewPushTitle;
+
+  /// No description provided for @ewPushBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An update on your cameras\' activation. Open the app.'**
+  String get ewPushBody;
 }
 
 class _AppLocalizationsDelegate

@@ -8,6 +8,7 @@ import { AppFeedbackCard } from "../components/AppFeedbackCard";
 import { AppReleaseCard, ModerationTermsCard } from "../components/PhaseASettings";
 import { ReasonField } from "../components/Phase9Bits";
 import { LocationHistoryCard } from "../components/SafetySettings";
+import { LicenseIssuersCard } from "../components/LicenseIssuersCard";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { errorMessageKey, isApiError } from "../lib/api";
@@ -255,6 +256,7 @@ export function SettingsPage() {
   const locationHistory = settingOf(items, "safety.location_history");
   const thresholds = settingOf(items, "operations.thresholds");
   const announcement = settingOf(items, ANNOUNCEMENT_KEY);
+  const issuers = settingOf(items, "orgs.license_issuers");
   const anyEditable = items.some((s) => s.editable);
   const seconds = t("settings.seconds");
 
@@ -389,6 +391,8 @@ export function SettingsPage() {
       {locationHistory && (
         <LocationHistoryCard key={`${locationHistory.key}-${locationHistory.version}`} setting={locationHistory} />
       )}
+
+      {issuers && <LicenseIssuersCard key={`${issuers.key}-${issuers.version}`} setting={issuers} />}
 
       {thresholds && specs.data && specs.data.length > 0 && <ThresholdsCards setting={thresholds} specs={specs.data} />}
 

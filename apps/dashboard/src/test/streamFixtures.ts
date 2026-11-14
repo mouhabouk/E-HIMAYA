@@ -28,6 +28,15 @@ export function fakeStreamsApi(): StreamsApi {
       Promise.resolve({ camera: "s-1", key: "ab".repeat(32) }),
     ),
     prealerts: vi.fn(() => Promise.resolve([])),
+    // Early-warning cameras (Yamen 2026-11-14).
+    cameraInventory: vi.fn(() =>
+      Promise.resolve({ items: [], counts: { active: 0, trial: 0, inactive: 0, cp: 0 } }),
+    ),
+    cameraRequests: vi.fn(() => Promise.resolve({ items: [], can_issue: false })),
+    approveCameraRequest: vi.fn(),
+    rejectCameraRequest: vi.fn(),
+    cameraLicenses: vi.fn(() => Promise.resolve({ items: [], can_issue: false })),
+    revokeCameraLicense: vi.fn(),
   };
 }
 

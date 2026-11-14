@@ -93,6 +93,13 @@ enum ApiErrorCode {
   referralNotAllowed('referral_not_allowed'),
   recipientsChanged('recipients_changed'),
   invalidRecipient('invalid_recipient'),
+  // Early-warning cameras (Yamen 2026-11-14).
+  cameraNotLicensed('camera_not_licensed'),
+  serialInUse('serial_in_use'),
+  codeNotFound('code_not_found'),
+  codeUsed('code_used'),
+  duplicateSerial('duplicate_serial'),
+  letterInFuture('letter_in_future'),
   // Phase 9 §3: anonymous report quota of this installation reached (non-SOS reports only).
   anonQuotaExhausted('anon_quota_exhausted'),
   // Local: checksum mismatch detected by the server after upload.

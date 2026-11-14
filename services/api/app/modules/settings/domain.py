@@ -48,6 +48,9 @@ MENU_ORDER = "menu.order"
 # Phase 5 (Yamen 2026-11-01): a message the system administrator shows at once in the apps, the portal and the
 # dashboard (no new release of the apps).
 ANNOUNCEMENT = "app.announcement"
+# Early-warning cameras (Yamen 2026-11-14): the administrative roles that approve an institution's written request
+# and issue its activation codes, chosen by the system administrator (the prevention service by default).
+LICENSE_ISSUERS = "orgs.license_issuers"
 SURFACES = ("citizen_app", "field_app", "portal", "dashboard")
 # The groups of the menu: the first screen («home») and the 20 systems of the menu's one source (Yamen 2026-11-13).
 MENU_GROUPS: tuple[str, ...] = ("home", *(s.key for s in menu_systems()))
@@ -137,6 +140,30 @@ def _terms(value: Any) -> Any:
             raise ValueError("each word has 2 to 64 characters")
         if item.strip() not in cleaned:
             cleaned.append(item.strip())
+    return cleaned
+
+
+# Staff roles that may be named issuers of activation codes: administrative roles, never a technical one.
+ISSUER_CHOICES: tuple[Role, ...] = (
+    Role.ORG_AUDITOR,
+    Role.OPS_MANAGER,
+    Role.LOCAL_COMMITTEE,
+    Role.CENTRAL_COMMITTEE,
+    Role.PERSONNEL_OFFICER,
+    Role.MAINTENANCE_OFFICER,
+)
+
+
+def _issuers(value: Any) -> Any:
+    allowed = {r.value for r in ISSUER_CHOICES}
+    if not isinstance(value, list) or not 1 <= len(value) <= len(allowed):
+        raise ValueError("a list of at least one role")
+    cleaned: list[str] = []
+    for item in value:
+        if item not in allowed:
+            raise ValueError(f"one of {sorted(allowed)}")
+        if item not in cleaned:
+            cleaned.append(item)
     return cleaned
 
 
@@ -285,6 +312,7 @@ DEFAULTS: dict[str, Any] = {
     LEARNING_SCHEDULE: {key: {"enabled": False, "every_days": 7} for key in LEARNING_TASKS},
     THRESHOLDS: thresholds.DEFAULTS,
     MENU_ORDER: {"groups": [], "items": {}, "systems": {}},
+    LICENSE_ISSUERS: [Role.ORG_AUDITOR.value],
     ANNOUNCEMENT: {
         "active": False,
         "tone": "info",
@@ -312,6 +340,7 @@ EDITORS: dict[str, frozenset[Role]] = {
     THRESHOLDS: frozenset({Role.SYSADMIN, Role.CENTRAL_COMMITTEE}),
     MENU_ORDER: frozenset({Role.SYSADMIN}),
     ANNOUNCEMENT: frozenset({Role.SYSADMIN}),
+    LICENSE_ISSUERS: frozenset({Role.SYSADMIN}),
 }
 # Keys no one may change in phase 9: enabling them needs a formal approval outside the platform (§7.4).
 FORMAL_APPROVAL = frozenset({NOTIFY_REAL_SEND})
@@ -332,6 +361,7 @@ VALIDATORS: dict[str, Callable[[Any], Any]] = {
     LEARNING_SCHEDULE: _learning_schedule,
     THRESHOLDS: thresholds.validate,
     MENU_ORDER: _model(MenuOrder),
+    LICENSE_ISSUERS: _issuers,
     ANNOUNCEMENT: lambda v: Announcement.model_validate(v).model_dump(mode="json"),
 }
 
