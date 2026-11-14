@@ -135,7 +135,7 @@ import { AdminBoardPage, CitizensPage, ForecastPage, VisionPage } from "./pages/
 import { SafetyTipsPage } from "./pages/SafetyTipsPage";
 import { StreamArchivePage } from "./pages/StreamArchivePage";
 import { CamerasPage } from "./pages/CamerasPage";
-import { ISSUER_CHOICES } from "./components/LicenseIssuersCard";
+import { AUDITOR_CHOICES } from "./components/LicenseIssuersCard";
 import { StreamDetailPage } from "./pages/StreamDetailPage";
 import { StreamsPage } from "./pages/StreamsPage";
 import { StreamWallPage } from "./pages/StreamWallPage";
@@ -475,7 +475,7 @@ export function AppRoutes() {
         <Route
           path="streams/cameras"
           element={
-            <Gate allow={(roles) => canReadOrgs(roles) || ISSUER_CHOICES.some((r) => roles.includes(r))}>
+            <Gate allow={(roles) => canReadOrgs(roles) || AUDITOR_CHOICES.some((r) => roles.includes(r))}>
               <CamerasPage />
             </Gate>
           }

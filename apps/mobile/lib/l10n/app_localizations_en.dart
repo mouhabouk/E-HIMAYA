@@ -7960,4 +7960,104 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ewPushBody =>
       'An update on your cameras\' activation. Open the app.';
+
+  @override
+  String get ewOrder => 'Order and pay online';
+
+  @override
+  String get ewOrderHelp =>
+      'Choose the number of devices and the duration of each line. Serial numbers are optional: a device not named takes any free place. After payment, the activation codes arrive at the institution\'s address.';
+
+  @override
+  String get ewPriceList => 'Prices';
+
+  @override
+  String ewPriceTier(int devices, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      devices,
+      locale: localeName,
+      other: '$devices devices, one year: $price',
+      one: '1 device, one year: $price',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ewPriceExtra(String price) {
+    return 'Each extra device, one year: $price';
+  }
+
+  @override
+  String get ewPriceProRata => 'A shorter period is paid pro rata.';
+
+  @override
+  String get ewTrialOnce =>
+      'The free trial is once per institution and per device: deleting the app or a new account does not renew it.';
+
+  @override
+  String get ewDevices => 'Number of devices';
+
+  @override
+  String get ewSerialsOptional => 'Serial numbers (optional)';
+
+  @override
+  String ewTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String ewPay(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get ewPayOpened =>
+      'The payment page is open. When you come back the state updates; the codes arrive by e-mail once the payment is confirmed.';
+
+  @override
+  String get ewPayCannotOpen =>
+      'The payment page could not be opened. Try again from the request.';
+
+  @override
+  String ewOnlineRequest(String amount) {
+    return 'Online form · $amount';
+  }
+
+  @override
+  String get ewRequestAwaitingPayment => 'Awaiting payment';
+
+  @override
+  String get ewRequestCancelled => 'Cancelled';
+
+  @override
+  String get ewPaymentFailed => 'Payment not completed: try again.';
+
+  @override
+  String get ewPayAgain => 'Pay';
+
+  @override
+  String get ewCancel => 'Cancel the request';
+
+  @override
+  String get ewTnd => 'TND';
+
+  @override
+  String get errorCameraTrialUsed =>
+      'This device already had its trial. Send a request or enter a code.';
+
+  @override
+  String get errorCountBelowSerials =>
+      'The number of devices is below the serial numbers listed.';
+
+  @override
+  String get errorOnlinePaymentOff =>
+      'Online payment is not available: send a written request.';
+
+  @override
+  String get errorOrgWithoutEmail =>
+      'Add an e-mail address to the institution to receive the codes.';
+
+  @override
+  String get errorPaymentProviderRefused =>
+      'The payment provider refused the request. Try again later.';
 }

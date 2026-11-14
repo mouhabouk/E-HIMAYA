@@ -7870,4 +7870,104 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ewPushBody =>
       'تحديث حول تفعيل كاميرات مؤسستك. افتح التطبيق للتفاصيل.';
+
+  @override
+  String get ewOrder => 'طلب إلكتروني ودفع';
+
+  @override
+  String get ewOrderHelp =>
+      'اختر عدد الأجهزة ومدة كل سطر. الأرقام التسلسلية اختيارية: الجهاز الذي لا يُذكر يأخذ أي مكان شاغر. بعد الدفع تصل رموز التفعيل إلى بريد المؤسسة.';
+
+  @override
+  String get ewPriceList => 'الأسعار';
+
+  @override
+  String ewPriceTier(int devices, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      devices,
+      locale: localeName,
+      other: '$devices أجهزة لسنة: $price',
+      two: 'جهازان لسنة: $price',
+      one: 'جهاز واحد لسنة: $price',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ewPriceExtra(String price) {
+    return 'كل جهاز إضافي لسنة: $price';
+  }
+
+  @override
+  String get ewPriceProRata => 'المدة الأقصر من سنة تُدفع بالتناسب.';
+
+  @override
+  String get ewTrialOnce =>
+      'التجربة المجانية مرة واحدة لكل مؤسسة ولكل جهاز: لا تتجدد بحذف التطبيق ولا بحساب جديد.';
+
+  @override
+  String get ewDevices => 'عدد الأجهزة';
+
+  @override
+  String get ewSerialsOptional => 'الأرقام التسلسلية (اختياري)';
+
+  @override
+  String ewTotal(String amount) {
+    return 'المجموع: $amount';
+  }
+
+  @override
+  String ewPay(String amount) {
+    return 'ادفع $amount';
+  }
+
+  @override
+  String get ewPayOpened =>
+      'فُتحت صفحة الدفع. عند عودتك تتحدّث الحالة، وتصل الرموز بالبريد بعد تأكيد الدفع.';
+
+  @override
+  String get ewPayCannotOpen => 'تعذّر فتح صفحة الدفع. أعد المحاولة من الطلب.';
+
+  @override
+  String ewOnlineRequest(String amount) {
+    return 'استمارة إلكترونية · $amount';
+  }
+
+  @override
+  String get ewRequestAwaitingPayment => 'في انتظار الدفع';
+
+  @override
+  String get ewRequestCancelled => 'ملغى';
+
+  @override
+  String get ewPaymentFailed => 'لم يتمّ الدفع: أعد المحاولة.';
+
+  @override
+  String get ewPayAgain => 'الدفع';
+
+  @override
+  String get ewCancel => 'إلغاء الطلب';
+
+  @override
+  String get ewTnd => 'د.ت';
+
+  @override
+  String get errorCameraTrialUsed =>
+      'هذا الجهاز استُعمل في تجربة من قبل. أرسل طلبا أو أدخل رمزا.';
+
+  @override
+  String get errorCountBelowSerials =>
+      'عدد الأجهزة أقل من الأرقام التسلسلية المذكورة.';
+
+  @override
+  String get errorOnlinePaymentOff =>
+      'الدفع الإلكتروني غير متاح: أرسل طلبا كتابيا.';
+
+  @override
+  String get errorOrgWithoutEmail =>
+      'أضف بريدا إلكترونيا للمؤسسة لتصلها الرموز.';
+
+  @override
+  String get errorPaymentProviderRefused =>
+      'رفضت بوابة الدفع الطلب. أعد المحاولة لاحقا.';
 }

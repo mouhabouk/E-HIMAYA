@@ -1594,6 +1594,18 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /camera-licenses/{license_id}/revoke",
             act_as=R.ORG_AUDITOR,
         ),
+        # The auditor's panel of the online payments (Yamen 2026-11-15): reading and exporting it is the page's
+        # ``GET /camera-licenses``; recording a refund is this button. ``orgs.payment_auditors`` names the roles.
+        button(
+            "orgs.camera_payments_refund",
+            (
+                "تسجيل استرداد مبلغ دفع إلكتروني",
+                "Enregistrer un remboursement en ligne",
+                "Record an online payment refund",
+            ),
+            "POST /camera-licenses/payments/{payment_id}/refunded",
+            act_as=R.INSPECTOR_GENERAL,
+        ),
         flags="personal",
     ),
     page(

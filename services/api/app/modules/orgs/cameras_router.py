@@ -2,8 +2,11 @@
 ``app.modules.orgs.cameras``.
 
 ``router`` (an institution's members): the cameras and their state, the trial, the written requests and the codes.
-Its administrators add a camera (its bridge's key and publish token are shown once), send a request, withdraw a
-pending one and enter a code.
+Its administrators add a camera (its bridge's key and publish token are shown once), fill the electronic form and pay
+it online (``app.modules.orgs.payments``) or send a written request, withdraw a pending one and enter a code.
+
+``payments_router`` (no sign-in): where the payment provider sends the payer back and calls the API; both only make
+the API ask the provider. The simulator's checkout page ([SIM]) is served there too.
 
 ``staff_router``: the institutions readers (the room, the prevention service) see the requests, the licences and the
 inventory of every institution's cameras in their scope (the map layer reads it too); the roles the system
@@ -11,10 +14,11 @@ administrator named issuers (``orgs.license_issuers``) approve, reject and revok
 """
 
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from geoalchemy2 import Geometry
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import cast, func, select
@@ -25,13 +29,13 @@ from app.core.db import as_system, get_session
 from app.core.security import Principal, require_roles
 from app.modules.audit import service as audit
 from app.modules.audit.service import actor_of
-from app.modules.orgs import cameras, service
+from app.modules.orgs import cameras, payments, payments_audit, service
 from app.modules.orgs.domain import OrgRole
-from app.modules.orgs.models import CameraLicense, CameraRequest, CameraTrial, Member, Organization
+from app.modules.orgs.models import CameraLicense, CameraPayment, CameraRequest, CameraTrial, Member, Organization
 from app.modules.orgs.service import CurrentUser
 from app.modules.orgs.staff_router import ORG_READ_ROLES
 from app.modules.settings import service as settings_service
-from app.modules.settings.domain import ISSUER_CHOICES
+from app.modules.settings.domain import AUDITOR_CHOICES, ISSUER_CHOICES
 from app.modules.streams import camera_events
 from app.modules.streams import service as streams
 from app.modules.streams.domain import Source
@@ -40,12 +44,15 @@ from app.modules.streams.schemas import FixedSourceOut
 
 router = APIRouter(prefix="/api/v1", tags=["institutions"])
 staff_router = APIRouter(prefix="/api/v1/staff/camera-licenses", tags=["staff-institutions"])
+payments_router = APIRouter(prefix="/api/v1/payments", tags=["institutions"])
 
 Session = Annotated[AsyncSession, Depends(get_session)]
 # The institutions' readers, and whichever role the system administrator may name issuer (it must see what it decides).
 OrgReader = Annotated[Principal, Depends(require_roles(*dict.fromkeys((*ORG_READ_ROLES, *ISSUER_CHOICES))))]
 # Who may be named an issuer; the setting picks among them (checked in the handler).
 IssuerCandidate = Annotated[Principal, Depends(require_roles(*ISSUER_CHOICES))]
+# Who may be named an auditor of the online payments; the setting picks among them (checked in the handler).
+AuditorCandidate = Annotated[Principal, Depends(require_roles(*AUDITOR_CHOICES))]
 
 Serial = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[A-Za-z0-9._/-]{3,64}$")]
 Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=300)]
@@ -84,8 +91,17 @@ class TrialOut(BaseModel):
 
 
 class LineIn(BaseModel):
-    serials: list[Serial] = Field(min_length=1, max_length=50)
+    # How many devices; their serial numbers are optional (a seat goes to any of the institution's cameras).
+    count: int | None = Field(default=None, ge=1, le=50)
+    serials: list[Serial] = Field(default_factory=list, max_length=50)
     months: int = Field(ge=1, le=60)
+
+
+class OrderIn(BaseModel):
+    """The app's electronic form, paid online."""
+
+    lines: list[LineIn] = Field(min_length=1, max_length=10)
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
 
 
 class RequestIn(BaseModel):
@@ -96,8 +112,19 @@ class RequestIn(BaseModel):
 
 
 class LineOut(BaseModel):
+    count: int
     serials: list[str]
     months: int
+
+
+class PaymentOut(BaseModel):
+    id: uuid.UUID
+    provider: Literal["sim", "clictopay", "konnect"]
+    state: Literal["created", "paid", "failed", "cancelled", "refund_due", "refunded"]
+    amount_millimes: int
+    checkout_url: str | None
+    created_at: datetime
+    paid_at: datetime | None
 
 
 class RequestOut(BaseModel):
@@ -105,12 +132,16 @@ class RequestOut(BaseModel):
     org_id: uuid.UUID
     org_name: str | None = None
     gouvernorat_code: int | None = None
-    reference: str
-    letter_date: date
+    channel: Literal["letter", "online"]
+    reference: str | None
+    letter_date: date | None
     lines: list[LineOut]
     devices: int
+    amount_millimes: int | None
+    # The latest online payment (online requests).
+    payment: PaymentOut | None = None
     note: str | None
-    state: Literal["pending", "approved", "rejected", "withdrawn"]
+    state: Literal["awaiting_payment", "pending", "approved", "rejected", "withdrawn", "cancelled"]
     submitted_at: datetime
     decided_at: datetime | None
     payment_ref: str | None
@@ -140,6 +171,10 @@ class OverviewOut(BaseModel):
     # The institution never had a trial: its first camera opens one.
     trial_available: bool
     trial_days: int
+    # The electronic form can be paid online; the price list (orgs.camera_prices) the app shows and prices with:
+    # a year for a number of devices, each device beyond the largest tier, pro rata of the months.
+    online_payment: bool
+    prices: dict[str, Any]
     cameras: list[CameraOut]
     licenses: list[LicenseOut]
     requests: list[RequestOut]
@@ -158,8 +193,13 @@ class RedeemIn(BaseModel):
 
 
 class ApproveIn(BaseModel):
-    # The number of the receipt of the payment, kept with the decision.
-    payment_ref: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+    # The number of the receipt of the payment, kept with the decision (an online request already has its own).
+    payment_ref: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)] | None = None
+
+
+class OrderOut(BaseModel):
+    request: RequestOut
+    payment: PaymentOut
 
 
 class ReasonIn(BaseModel):
@@ -209,16 +249,52 @@ def _camera_out(stream: LiveStream, state: cameras.CameraState) -> CameraOut:
     )
 
 
-def _request_out(row: CameraRequest, org: Organization | None = None) -> RequestOut:
+def _payment_out(row: CameraPayment) -> PaymentOut:
+    return PaymentOut(
+        id=row.id,
+        provider=row.provider,
+        state=row.state,
+        amount_millimes=row.amount_millimes,
+        checkout_url=row.checkout_url if row.state == payments.CREATED else None,
+        created_at=row.created_at,
+        paid_at=row.paid_at,
+    )
+
+
+async def _latest_payments(session: AsyncSession, request_ids: list[uuid.UUID]) -> dict[uuid.UUID, CameraPayment]:
+    out: dict[uuid.UUID, CameraPayment] = {}
+    if request_ids:
+        for row in await session.scalars(
+            select(CameraPayment)
+            .where(CameraPayment.request_id.in_(request_ids))
+            .order_by(CameraPayment.created_at.desc())
+        ):
+            out.setdefault(row.request_id, row)
+    return out
+
+
+def _request_out(
+    row: CameraRequest, org: Organization | None = None, payment: CameraPayment | None = None
+) -> RequestOut:
     return RequestOut(
         id=row.id,
         org_id=row.org_id,
         org_name=org.name if org else None,
         gouvernorat_code=org.gouvernorat_code if org else None,
+        channel=row.channel,
         reference=row.reference,
         letter_date=row.letter_date,
-        lines=[LineOut(serials=list(line["serials"]), months=int(line["months"])) for line in row.lines],
-        devices=sum(len(line["serials"]) for line in row.lines),
+        lines=[
+            LineOut(
+                count=int(line.get("count") or len(line.get("serials") or [])),
+                serials=list(line.get("serials") or []),
+                months=int(line["months"]),
+            )
+            for line in row.lines
+        ],
+        devices=cameras.devices(row.lines),
+        amount_millimes=row.amount_millimes,
+        payment=_payment_out(payment) if payment is not None else None,
         note=row.note,
         state=row.state,
         submitted_at=row.submitted_at,
@@ -236,7 +312,7 @@ def _license_out(row: CameraLicense, org: Organization | None = None, reference:
         request_id=row.request_id,
         reference=reference,
         serials=list(row.serials),
-        devices=len(row.serials),
+        devices=row.seats,
         months=row.months,
         code_hint=row.code_hint,
         code_expires_at=row.code_expires_at,
@@ -278,6 +354,8 @@ async def _overview(session: AsyncSession, org: Organization) -> OverviewOut:
     )
     own_trial = trial if trial is not None and trial.org_id == org.id else None
     streams = await _org_streams(session, org.id)
+    states = cameras.assign(streams, own_trial, licences, now)
+    paid = await _latest_payments(session, [r.id for r in requests])
     return OverviewOut(
         trial=TrialOut(
             serial_number=trial.serial_number,
@@ -289,9 +367,11 @@ async def _overview(session: AsyncSession, org: Organization) -> OverviewOut:
         else None,
         trial_available=trial is None,
         trial_days=await settings_service.threshold(session, "orgs.camera_trial_days"),
-        cameras=[_camera_out(s, cameras.state_of(s, own_trial, licences, now)) for s in streams],
+        online_payment=payments.available(),
+        prices=await cameras.prices(session),
+        cameras=[_camera_out(s, states[s.id]) for s in streams],
         licenses=[_license_out(lic) for lic in licences],
-        requests=[_request_out(r) for r in requests],
+        requests=[_request_out(r, payment=paid.get(r.id)) for r in requests],
     )
 
 
@@ -365,9 +445,8 @@ async def add_camera(org_id: uuid.UUID, body: CameraIn, user: CurrentUser, sessi
         target=f"org:{org.id}",
         details={"stream": str(stream.id), "serial": serial, "trial": trial is not None},
     )
-    licences = list(await session.scalars(select(CameraLicense).where(CameraLicense.org_id == org.id)))
-    own_trial = trial or await cameras.trial_of(session, org)
-    camera = _camera_out(stream, cameras.state_of(stream, own_trial, licences, now))
+    _, _, _, states = await cameras._org_state(session, org.id, now)
+    camera = _camera_out(stream, states[stream.id])
     bridge = FixedSourceOut(
         id=stream.id,
         path=stream.path,
@@ -438,6 +517,86 @@ async def send_request(org_id: uuid.UUID, body: RequestIn, user: CurrentUser, se
     return out
 
 
+@router.post("/orgs/{org_id}/camera-orders", response_model=OrderOut, status_code=status.HTTP_201_CREATED)
+async def order(org_id: uuid.UUID, body: OrderIn, user: CurrentUser, session: Session) -> OrderOut:
+    """The electronic form: lines of devices and months, priced, then paid at the payment provider (the app opens
+    ``payment.checkout_url``). No letter and no visit to the office."""
+    org, _ = await service.membership(session, user, org_id, OrgRole.ADMIN)
+    service.require_active(org)
+    if not payments.available():
+        raise HTTPException(status.HTTP_409_CONFLICT, "online_payment_off")
+    submitter = await session.get(Member, (org.id, user.user_id))
+    if cameras.contact_address(org, submitter.email if submitter else None) is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "org_without_email")
+    lines = cameras.clean_lines([line.model_dump() for line in body.lines])
+    row = CameraRequest(
+        org_id=org.id,
+        channel=cameras.ONLINE,
+        lines=lines,
+        amount_millimes=await cameras.quote(session, lines),
+        note=body.note or None,
+        state=cameras.AWAITING_PAYMENT,
+        submitted_by=user.user_id,
+    )
+    session.add(row)
+    await session.flush()
+    await session.refresh(row)
+    payment = await payments.open_payment(session, org, row, user.user_id)
+    await audit.record(
+        session,
+        actor=user.actor,
+        action="org.camera_request.order",
+        target=f"org:{org.id}",
+        details={"request": str(row.id), "devices": cameras.devices(lines), "amount": row.amount_millimes},
+    )
+    out = OrderOut(request=_request_out(row, payment=payment), payment=_payment_out(payment))
+    await session.commit()
+    return out
+
+
+async def _own_request(session: AsyncSession, org: Organization, request_id: uuid.UUID) -> CameraRequest:
+    row = await session.scalar(
+        select(CameraRequest).where(CameraRequest.id == request_id, CameraRequest.org_id == org.id).with_for_update()
+    )
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
+    return row
+
+
+@router.post("/orgs/{org_id}/camera-requests/{request_id}/pay", response_model=PaymentOut)
+async def pay_again(org_id: uuid.UUID, request_id: uuid.UUID, user: CurrentUser, session: Session) -> PaymentOut:
+    """A new attempt at the provider for an unpaid online request (the earlier one failed or was abandoned)."""
+    org, _ = await service.membership(session, user, org_id, OrgRole.ADMIN)
+    row = await _own_request(session, org, request_id)
+    for old in await session.scalars(
+        select(CameraPayment).where(CameraPayment.request_id == row.id, CameraPayment.state == payments.CREATED)
+    ):
+        await payments.check(session, old)
+        if old.state == payments.CREATED:
+            old.state, old.updated_at = payments.CANCELLED, datetime.now(UTC)
+    if row.state != cameras.AWAITING_PAYMENT:
+        raise HTTPException(status.HTTP_409_CONFLICT, f"request_{row.state}")
+    payment = await payments.open_payment(session, org, row, user.user_id)
+    out = _payment_out(payment)
+    await session.commit()
+    return out
+
+
+@router.get("/orgs/{org_id}/camera-requests/{request_id}", response_model=RequestOut)
+async def request_state(org_id: uuid.UUID, request_id: uuid.UUID, user: CurrentUser, session: Session) -> RequestOut:
+    """The request and its latest payment; an open payment is checked with the provider first (the app calls this
+    when the payer comes back from the checkout page)."""
+    org, _ = await service.membership(session, user, org_id)
+    row = await _own_request(session, org, request_id)
+    latest = (await _latest_payments(session, [row.id])).get(row.id)
+    if latest is not None:
+        async with as_system(session):
+            await payments.check(session, latest)
+    out = _request_out(row, payment=latest)
+    await session.commit()
+    return out
+
+
 @router.post("/orgs/{org_id}/camera-requests/{request_id}/withdraw", response_model=RequestOut)
 async def withdraw_request(org_id: uuid.UUID, request_id: uuid.UUID, user: CurrentUser, session: Session) -> RequestOut:
     org, _ = await service.membership(session, user, org_id, OrgRole.ADMIN)
@@ -446,9 +605,16 @@ async def withdraw_request(org_id: uuid.UUID, request_id: uuid.UUID, user: Curre
     )
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
-    if row.state != cameras.PENDING:
+    if row.state == cameras.AWAITING_PAYMENT:  # an online form never paid
+        for payment in await session.scalars(
+            select(CameraPayment).where(CameraPayment.request_id == row.id, CameraPayment.state == payments.CREATED)
+        ):
+            payment.state, payment.updated_at = payments.CANCELLED, datetime.now(UTC)
+        row.state = cameras.CANCELLED
+    elif row.state != cameras.PENDING or row.channel == cameras.ONLINE:  # a paid request waits for its decision
         raise HTTPException(status.HTTP_409_CONFLICT, f"request_{row.state}")
-    row.state = cameras.WITHDRAWN
+    else:
+        row.state = cameras.WITHDRAWN
     await audit.record(session, actor=user.actor, action="org.camera_request.withdraw", target=f"org:{org.id}")
     out = _request_out(row)
     await session.commit()
@@ -470,7 +636,7 @@ async def redeem(org_id: uuid.UUID, body: RedeemIn, user: CurrentUser, session: 
         actor=user.actor,
         action="org.camera_license.redeem",
         target=f"org:{org.id}",
-        details={"license": str(lic.id), "devices": len(lic.serials), "months": lic.months},
+        details={"license": str(lic.id), "devices": lic.seats, "months": lic.months},
     )
     out = _license_out(lic)
     await session.commit()
@@ -492,7 +658,7 @@ def _scoped(query, principal: Principal, gouvernorat: int | None):  # type: igno
 async def staff_requests(
     principal: OrgReader,
     session: Session,
-    state: Literal["pending", "approved", "rejected", "withdrawn", "all"] = "pending",
+    state: Literal["awaiting_payment", "pending", "approved", "rejected", "withdrawn", "cancelled", "all"] = "pending",
     gouvernorat: Annotated[int | None, Query(ge=1, le=99)] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 100,
 ) -> RequestPage:
@@ -502,7 +668,10 @@ async def staff_requests(
     query = _scoped(query, principal, gouvernorat)
     rows = (await session.execute(query.order_by(CameraRequest.submitted_at.desc()).limit(limit))).all()
     await audit.record(session, actor=actor_of(principal), action="camera_request.list", target="camera-requests")
-    page = RequestPage(items=[_request_out(r, o) for r, o in rows], can_issue=await _can_issue(session, principal))
+    paid = await _latest_payments(session, [r.id for r, _ in rows])
+    page = RequestPage(
+        items=[_request_out(r, o, paid.get(r.id)) for r, o in rows], can_issue=await _can_issue(session, principal)
+    )
     await session.commit()
     return page
 
@@ -538,8 +707,11 @@ async def approve(
     address = cameras.contact_address(org, submitter.email if submitter else None)
     if address is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "org_without_email")
+    payment_ref = body.payment_ref or request.payment_ref
+    if payment_ref is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "payment_ref_required")
     actor = actor_of(principal)
-    issued = await cameras.approve(session, org, request, actor, body.payment_ref, address)
+    issued = await cameras.approve(session, org, request, actor, payment_ref, address)
     await audit.record(
         session,
         actor=actor,
@@ -623,6 +795,190 @@ async def revoke(license_id: uuid.UUID, body: ReasonIn, principal: IssuerCandida
     return out
 
 
+# ---------------------------------------------------------------- the auditor's panel (Yamen 2026-11-15)
+
+
+class AuditRowOut(BaseModel):
+    id: uuid.UUID
+    created_at: datetime
+    paid_at: datetime | None
+    org_id: uuid.UUID
+    org_name: str
+    org_identifier: str
+    gouvernorat_code: int | None
+    gouvernorat_name: str | None
+    request_id: uuid.UUID
+    request_state: str
+    devices: int
+    months: list[int]
+    provider: str
+    provider_ref: str | None
+    amount_millimes: int
+    state: str
+    amount_matches: bool
+    issued: bool
+    flags: list[str]
+
+
+class PriceChangeOut(BaseModel):
+    at: datetime
+    actor: str
+    reason: str | None
+    before: Any
+    after: Any
+
+
+class AuditOut(BaseModel):
+    date_from: date
+    date_to: date
+    items: list[AuditRowOut]
+    totals: dict[str, dict[str, int]]
+    flagged: int
+    truncated: bool
+    prices: dict[str, Any]
+    prices_updated_by: str | None
+    prices_updated_at: datetime | None
+    price_changes: list[PriceChangeOut]
+
+
+async def _check_auditor(session: AsyncSession, principal: Principal) -> None:
+    if not {r.value for r in principal.roles} & await payments_audit.auditor_roles(session):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "not_payment_auditor")
+
+
+async def _audit_report(
+    session: AsyncSession,
+    principal: Principal,
+    date_from: date | None,
+    date_to: date | None,
+    gouvernorat: int | None,
+    state: str | None,
+    provider: str | None,
+) -> payments_audit.Report:
+    await _check_auditor(session, principal)
+    end = date_to or datetime.now(UTC).date()
+    start = date_from or end - timedelta(days=30)
+    if start > end or (end - start).days > 366:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "period_invalid")
+    scope = gouvernorat if principal.is_national else principal.gouvernorat_code
+    return await payments_audit.report(session, start, end, scope, state, provider)
+
+
+AuditState = Literal["created", "paid", "failed", "cancelled", "refund_due", "refunded"]
+AuditProvider = Literal["sim", "clictopay", "konnect"]
+
+
+@staff_router.get("/payments", response_model=AuditOut)
+async def payments_audit_panel(
+    principal: AuditorCandidate,
+    session: Session,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    gouvernorat: Annotated[int | None, Query(ge=1, le=99)] = None,
+    state: AuditState | None = None,
+    provider: AuditProvider | None = None,
+) -> AuditOut:
+    """The auditor's panel: the payments of a period (30 days by default) with their checks, the totals by state,
+    the price list in force and each change of it."""
+    found = await _audit_report(session, principal, date_from, date_to, gouvernorat, state, provider)
+    await audit.record(
+        session,
+        actor=actor_of(principal),
+        action="camera_payment.audit",
+        target="camera-payments",
+        details={"from": str(found.date_from), "to": str(found.date_to), "rows": len(found.rows)},
+    )
+    out = AuditOut(
+        date_from=found.date_from,
+        date_to=found.date_to,
+        items=[AuditRowOut.model_validate(row, from_attributes=True) for row in found.rows],
+        totals=found.totals,
+        flagged=found.flagged,
+        truncated=found.truncated,
+        prices=found.prices,
+        prices_updated_by=found.prices_updated_by,
+        prices_updated_at=found.prices_updated_at,
+        price_changes=[PriceChangeOut.model_validate(c, from_attributes=True) for c in found.price_changes],
+    )
+    await session.commit()
+    return out
+
+
+@staff_router.get("/payments/export")
+async def payments_audit_export(
+    principal: AuditorCandidate,
+    session: Session,
+    format: Literal["xlsx", "pdf"] = "xlsx",
+    date_from: date | None = None,
+    date_to: date | None = None,
+    gouvernorat: Annotated[int | None, Query(ge=1, le=99)] = None,
+    state: AuditState | None = None,
+    provider: AuditProvider | None = None,
+) -> Response:
+    """The same panel as an Excel workbook (payments, totals, prices) or a PDF with the printed footer."""
+    found = await _audit_report(session, principal, date_from, date_to, gouvernorat, state, provider)
+    await audit.record(
+        session,
+        actor=actor_of(principal),
+        action="camera_payment.export",
+        target="camera-payments",
+        details={"from": str(found.date_from), "to": str(found.date_to), "rows": len(found.rows), "format": format},
+    )
+    await session.commit()
+    stem = f"ehimaya-camera-payments-{found.date_from}-{found.date_to}"
+    if format == "xlsx":
+        return Response(
+            payments_audit.render_xlsx(found),
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{stem}.xlsx"'},
+        )
+    return Response(
+        payments_audit.render_pdf(found),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{stem}.pdf"'},
+    )
+
+
+@staff_router.post("/payments/{payment_id}/refunded", response_model=AuditRowOut)
+async def payment_refunded(
+    payment_id: uuid.UUID, body: ReasonIn, principal: AuditorCandidate, session: Session
+) -> AuditRowOut:
+    """The auditor records that a payment due back (paid after a cancellation, or a rejected paid request) was
+    refunded at the provider; the reason holds the refund's reference."""
+    await _check_auditor(session, principal)
+    async with as_system(session):
+        row = (
+            await session.execute(
+                select(CameraPayment, Organization)
+                .join(Organization, Organization.id == CameraPayment.org_id)
+                .where(CameraPayment.id == payment_id)
+                .with_for_update(of=CameraPayment)
+            )
+        ).first()
+        if row is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
+        payment, org = row
+        _in_scope(principal, org)
+        if payment.state != payments.REFUND_DUE:
+            raise HTTPException(status.HTTP_409_CONFLICT, f"payment_{payment.state}")
+        payment.state, payment.updated_at = payments.REFUNDED, datetime.now(UTC)
+        await session.flush()
+    await audit.record(
+        session,
+        actor=actor_of(principal),
+        action="camera_payment.refunded",
+        target=f"org:{org.id}",
+        reason=body.reason,
+        details={"payment": str(payment.id), "millimes": payment.amount_millimes},
+    )
+    found = await payments_audit.report(
+        session, payment.created_at.date(), payment.created_at.date(), org.gouvernorat_code
+    )
+    out = next(AuditRowOut.model_validate(r, from_attributes=True) for r in found.rows if r.id == payment.id)
+    await session.commit()
+    return out
+
+
 @staff_router.get("/cameras", response_model=InventoryOut)
 async def inventory(
     principal: OrgReader,
@@ -651,10 +1007,16 @@ async def inventory(
         for trial in await session.scalars(select(CameraTrial).where(CameraTrial.org_id.in_(org_ids))):
             if trial.org_id is not None:
                 trials[trial.org_id] = trial
+    per_org: dict[uuid.UUID, list[LiveStream]] = {}
+    for stream, org, _, _ in rows:
+        per_org.setdefault(org.id, []).append(stream)
+    states: dict[uuid.UUID, cameras.CameraState] = {}
+    for oid, group in per_org.items():
+        states.update(cameras.assign(group, trials.get(oid), licences.get(oid, []), now))
     items: list[InventoryItem] = []
     counts = {"active": 0, "trial": 0, "inactive": 0, "cp": 0}
     for stream, org, lat, lon in rows:
-        state = cameras.state_of(stream, trials.get(org.id), licences.get(org.id, []), now)
+        state = states[stream.id]
         counts[state.state] += 1
         items.append(
             InventoryItem(
@@ -669,3 +1031,90 @@ async def inventory(
     await audit.record(session, actor=actor_of(principal), action="camera_license.inventory", target="camera-licenses")
     await session.commit()
     return InventoryOut(items=items, counts=counts)
+
+
+# ---------------------------------------------------------------- the payment provider's side (no sign-in)
+
+
+_PAGE = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>e-Himaya</title>
+<style>
+body{{font-family:system-ui,"Noto Sans Arabic",sans-serif;background:#f5f7fb;color:#182038;margin:0;padding:24px}}
+main{{max-width:480px;margin:40px auto;background:#fff;border:1px solid #e3e7ef;border-radius:18px;padding:24px}}
+h1{{font-size:22px;margin:0 0 8px}}p{{line-height:1.7}}
+.sim{{background:#fff4dc;color:#8a5a00;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}}
+button{{font:inherit;font-size:16px;padding:12px 18px;border-radius:12px;border:0;margin:6px 0;width:100%}}
+.pay{{background:#188038;color:#fff}}.fail{{background:#e3e7ef}}
+</style></head><body><main>{body}</main></body></html>"""
+
+
+async def _payment(session: AsyncSession, payment_id: uuid.UUID) -> CameraPayment:
+    row = await session.scalar(select(CameraPayment).where(CameraPayment.id == payment_id).with_for_update())
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
+    return row
+
+
+@payments_router.get("/return/{payment_id}", response_class=HTMLResponse, include_in_schema=False)
+async def payment_return(payment_id: uuid.UUID, session: Session) -> HTMLResponse:
+    """Where the provider sends the payer back: the API asks the provider, then says what happened."""
+    async with as_system(session):
+        payment = await payments.check(session, await _payment(session, payment_id))
+        state = payment.state
+    await session.commit()
+    if state == payments.PAID:
+        text = (
+            "<h1>تمّ الدفع · Paiement reçu</h1><p>تصلكم رموز التفعيل بالبريد الإلكتروني. عودوا إلى تطبيق ء-حماية.</p>"
+            "<p>Les codes d'activation vous parviennent par e-mail. Revenez à l'application e-Himaya.</p>"
+        )
+    elif state == payments.CREATED:
+        text = "<h1>الدفع قيد التأكيد · Paiement en cours</h1><p>عودوا إلى التطبيق بعد قليل.</p>"
+    else:
+        text = "<h1>لم يتمّ الدفع · Paiement non abouti</h1><p>يمكنكم إعادة المحاولة من التطبيق.</p>"
+    return HTMLResponse(_PAGE.format(body=text))
+
+
+@payments_router.api_route("/notify/{payment_id}", methods=["GET", "POST"], include_in_schema=False)
+async def payment_notify(payment_id: uuid.UUID, session: Session) -> dict[str, bool]:
+    """The provider's call (webhook): its content is ignored; the API asks the provider itself."""
+    async with as_system(session):
+        await payments.check(session, await _payment(session, payment_id))
+    await session.commit()
+    return {"ok": True}
+
+
+def _sim_only() -> None:
+    if get_settings().payment_provider != "sim":
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
+
+
+@payments_router.get("/sim/{payment_id}", response_class=HTMLResponse, include_in_schema=False)
+async def sim_checkout(payment_id: uuid.UUID, session: Session) -> HTMLResponse:
+    """SIMULATION: the checkout page of the simulated provider (never in production)."""
+    _sim_only()
+    async with as_system(session):
+        payment = await _payment(session, payment_id)
+        amount = payment.amount_millimes / 1000
+    await session.commit()
+    body = (
+        '<p><span class="sim">[SIM] محاكاة · simulation</span></p>'
+        f"<h1>دفع إلكتروني · Paiement en ligne</h1><p>المبلغ · Montant : <b>{amount:,.3f} TND</b></p>"
+        "<p>صفحة محاكاة لبوابة الدفع: لا تُطلب بطاقة ولا يُقتطع أي مبلغ.</p>"
+        f'<form method="post" action="{payment_id}/paid"><button class="pay">ادفع · Payer [SIM]</button></form>'
+        f'<form method="post" action="{payment_id}/failed">'
+        '<button class="fail">رفض البطاقة · Refus [SIM]</button></form>'
+    )
+    return HTMLResponse(_PAGE.format(body=body))
+
+
+@payments_router.post("/sim/{payment_id}/{outcome}", include_in_schema=False)
+async def sim_settle(
+    payment_id: uuid.UUID, outcome: Literal["paid", "failed"], session: Session, request: Request
+) -> RedirectResponse:
+    """SIMULATION: the simulated provider's answer, then back to the return page like a real provider."""
+    _sim_only()
+    async with as_system(session):
+        payment = await _payment(session, payment_id)
+        await payments.settle(session, payment, outcome)
+    await session.commit()
+    return RedirectResponse(f"{get_settings().api_public_url}/api/v1/payments/return/{payment_id}", status_code=303)

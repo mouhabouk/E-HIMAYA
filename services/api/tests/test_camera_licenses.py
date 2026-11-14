@@ -2,6 +2,7 @@
 """Early-warning cameras of the institutions: one trial per identifier, the written request, the codes the system
 generates and mails, activation and deactivation, the reminders, the inventory and its map layer."""
 
+import io
 import re
 import uuid
 from collections.abc import AsyncIterator, Callable
@@ -10,6 +11,7 @@ from typing import Any
 
 import httpx
 import pytest
+from pydantic import SecretStr
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -353,3 +355,266 @@ async def test_the_system_administrator_names_the_issuers(
         f"{base}/reject", json={"reason": "وصل غير مطابق"}, headers=staff(["ops_manager"], gouvernorat=11)
     )
     assert r.status_code == 200 and r.json()["state"] == "rejected" and r.json()["reason"] == "وصل غير مطابق"
+
+
+# ---------------------------------------------------------------- the electronic form, paid online (Yamen 2026-11-15)
+
+
+def test_the_price_list() -> None:
+    grid = {"tiers": [{"devices": 1, "year_tnd": 50}, {"devices": 2, "year_tnd": 90}], "extra_device_year_tnd": 40}
+    assert cameras.line_price(grid, 1, 12) == 50_000
+    assert cameras.line_price(grid, 2, 12) == 90_000
+    assert cameras.line_price(grid, 3, 12) == 130_000  # the largest tier, then 40 TND a device
+    assert cameras.line_price(grid, 1, 6) == 25_000
+    assert cameras.line_price(grid, 2, 24) == 180_000
+
+
+async def order(
+    client: httpx.AsyncClient, admin: dict[str, str], org_id: str, lines: list[dict[str, Any]]
+) -> dict[str, Any]:
+    r = await client.post(f"/api/v1/orgs/{org_id}/camera-orders", json={"lines": lines}, headers=admin)
+    assert r.status_code == 201, r.text
+    return r.json()  # type: ignore[no-any-return]
+
+
+async def sim_pay(client: httpx.AsyncClient, payment_id: str, outcome: str = "paid") -> None:
+    page = await client.get(f"/api/v1/payments/sim/{payment_id}")
+    assert page.status_code == 200 and "[SIM]" in page.text
+    r = await client.post(f"/api/v1/payments/sim/{payment_id}/{outcome}")
+    assert r.status_code == 303 and r.headers["location"].endswith(f"/api/v1/payments/return/{payment_id}")
+    back = await client.get(f"/api/v1/payments/return/{payment_id}")
+    assert back.status_code == 200
+
+
+async def test_online_order_pays_and_issues_codes_at_once(
+    client: httpx.AsyncClient, staff: Staff, user: User, session: AsyncSession
+) -> None:
+    admin = user()
+    org_id = await active_org(client, staff, admin, location=TUNIS)
+    view = await overview(client, admin, org_id)
+    assert view["online_payment"] and view["prices"]["tiers"][0] == {"devices": 1, "year_tnd": 50.0}
+    # The trial camera, then a form for two devices for a year, no serial numbers: 90 TND.
+    trial_sn = serial()
+    assert (await add_camera(client, admin, org_id, trial_sn)).status_code == 201
+    bad = await client.post(
+        f"/api/v1/orgs/{org_id}/camera-orders",
+        json={"lines": [{"count": 1, "serials": [serial(), serial()], "months": 12}]},
+        headers=admin,
+    )
+    assert bad.status_code == 422 and bad.json()["detail"] == "count_below_serials"
+    placed = await order(client, admin, org_id, [{"count": 2, "months": 12}])
+    req, payment = placed["request"], placed["payment"]
+    assert req["channel"] == "online" and req["state"] == "awaiting_payment" and req["reference"] is None
+    assert req["amount_millimes"] == 90_000 and payment["amount_millimes"] == 90_000
+    assert payment["provider"] == "sim" and payment["checkout_url"].endswith(f"/api/v1/payments/sim/{payment['id']}")
+    # Paid at the (simulated) provider: the codes go out without an issuer.
+    await sim_pay(client, payment["id"])
+    r = await client.get(f"/api/v1/orgs/{org_id}/camera-requests/{req['id']}", headers=admin)
+    assert r.status_code == 200, r.text
+    done = r.json()
+    assert done["state"] == "approved" and done["payment"]["state"] == "paid" and done["payment_ref"].startswith("sim:")
+    codes = await mailed_codes(session)
+    assert len(codes) == 1
+    r = await client.post(f"/api/v1/orgs/{org_id}/camera-licenses/redeem", json={"code": codes[0]}, headers=admin)
+    assert r.status_code == 200 and r.json()["devices"] == 2 and r.json()["serials"] == []
+    # Two seats: any one more device, the trial camera keeps its trial and holds the second seat after it.
+    first = await add_camera(client, admin, org_id, serial())
+    assert first.status_code == 201 and first.json()["camera"]["state"] == "active"
+    states = sorted(c["state"] for c in (await overview(client, admin, org_id))["cameras"])
+    assert states == ["active", "active"]
+    r = await add_camera(client, admin, org_id, serial())
+    assert r.status_code == 409 and r.json()["detail"] == "camera_not_licensed"
+
+
+async def test_a_refused_card_can_be_retried_or_cancelled(client: httpx.AsyncClient, staff: Staff, user: User) -> None:
+    admin = user()
+    org_id = await active_org(client, staff, admin, location=TUNIS)
+    placed = await order(client, admin, org_id, [{"count": 1, "months": 6}])
+    req = placed["request"]
+    assert req["amount_millimes"] == 25_000
+    await sim_pay(client, placed["payment"]["id"], "failed")
+    state = (await client.get(f"/api/v1/orgs/{org_id}/camera-requests/{req['id']}", headers=admin)).json()
+    assert state["state"] == "awaiting_payment" and state["payment"]["state"] == "failed"
+    r = await client.post(f"/api/v1/orgs/{org_id}/camera-requests/{req['id']}/pay", headers=admin)
+    assert r.status_code == 200 and r.json()["state"] == "created" and r.json()["id"] != placed["payment"]["id"]
+    retry = r.json()["id"]
+    r = await client.post(f"/api/v1/orgs/{org_id}/camera-requests/{req['id']}/withdraw", headers=admin)
+    assert r.status_code == 200 and r.json()["state"] == "cancelled"
+    # Paid after the cancel (the payer was still on the provider's page): due back, never lost, no code goes out.
+    await sim_pay(client, retry)
+    state = (await client.get(f"/api/v1/orgs/{org_id}/camera-requests/{req['id']}", headers=admin)).json()
+    assert state["state"] == "cancelled" and state["payment"]["id"] == retry
+    assert state["payment"]["state"] == "refund_due"
+
+
+@pytest.fixture
+async def issuer_above_zero() -> AsyncIterator[None]:
+    async with get_system_sessionmaker()() as s, s.begin():
+        await s.execute(
+            text(
+                "INSERT INTO platform.setting (key, value) VALUES ('operations.thresholds', "
+                "'{\"orgs.camera_auto_issue_max\": 0}') ON CONFLICT (key) DO UPDATE "
+                "SET value = platform.setting.value || EXCLUDED.value"
+            )
+        )
+    settings_service.invalidate()
+    yield
+    async with get_system_sessionmaker()() as s, s.begin():
+        await s.execute(
+            text(
+                "UPDATE platform.setting SET value = value - 'orgs.camera_auto_issue_max' "
+                "WHERE key = 'operations.thresholds'"
+            )
+        )
+    settings_service.invalidate()
+
+
+async def test_above_the_limit_a_paid_request_waits_for_an_issuer(
+    client: httpx.AsyncClient, staff: Staff, user: User, session: AsyncSession, issuer_above_zero: None
+) -> None:
+    admin = user()
+    org_id = await active_org(client, staff, admin, location=TUNIS)
+    placed = await order(client, admin, org_id, [{"count": 1, "serials": [serial()], "months": 12}])
+    await sim_pay(client, placed["payment"]["id"])
+    req = (await client.get(f"/api/v1/orgs/{org_id}/camera-requests/{placed['request']['id']}", headers=admin)).json()
+    assert req["state"] == "pending" and req["payment"]["state"] == "paid"
+    # A paid request is not withdrawn by the institution; the issuer approves it with its online receipt.
+    r = await client.post(f"/api/v1/orgs/{org_id}/camera-requests/{req['id']}/withdraw", headers=admin)
+    assert r.status_code == 409
+    r = await client.post(
+        f"/api/v1/staff/camera-licenses/requests/{req['id']}/approve", json={}, headers=staff(ISSUER, gouvernorat=11)
+    )
+    assert r.status_code == 200, r.text
+    assert len(await mailed_codes(session)) == 1
+
+
+async def test_one_trial_per_device(client: httpx.AsyncClient, staff: Staff, user: User) -> None:
+    admin = user()
+    org_id = await active_org(client, staff, admin, location=TUNIS)
+    sn = serial()
+    r = await add_camera(client, admin, org_id, sn)
+    assert r.status_code == 201
+    # The device leaves (its stream ends) and turns up in another institution: no second trial for it.
+    async with get_system_sessionmaker()() as s, s.begin():
+        await s.execute(
+            text("UPDATE reports.live_stream SET status = 'ended' WHERE id = :id"), {"id": r.json()["camera"]["id"]}
+        )
+    other_admin = user()
+    other = await active_org(client, staff, other_admin, location=TUNIS)
+    r = await add_camera(client, other_admin, other, sn)
+    assert r.status_code == 409 and r.json()["detail"] == "camera_trial_used"
+    assert (await add_camera(client, other_admin, other, serial())).status_code == 201
+
+
+async def test_clictopay_is_asked_not_trusted() -> None:
+    from app.core.config import get_settings
+    from app.modules.orgs.models import CameraPayment
+    from app.modules.orgs.payments import ClicToPayProvider
+
+    calls: list[str] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.path.rsplit("/", 1)[-1])
+        form = dict(x.split("=", 1) for x in request.content.decode().split("&"))
+        assert form["userName"] == "merchant" and form["password"] == "secret"
+        if request.url.path.endswith("register.do"):
+            assert form["amount"] == "90000" and form["currency"] == "788"
+            return httpx.Response(200, json={"orderId": "ord-1", "formUrl": "https://pay.example/ord-1"})
+        return httpx.Response(200, json={"orderStatus": 2, "amount": 90000})
+
+    settings = get_settings().model_copy(
+        update={"clictopay_user": "merchant", "clictopay_password": SecretStr("secret")}
+    )
+    gateway = ClicToPayProvider(settings, httpx.AsyncClient(transport=httpx.MockTransport(answer)))
+    payment = CameraPayment(id=uuid.uuid4(), amount_millimes=90_000)
+    checkout = await gateway.start(payment, "e-Himaya", "https://api/return", "https://api/notify")
+    assert checkout.provider_ref == "ord-1" and checkout.url == "https://pay.example/ord-1"
+    payment.provider_ref = checkout.provider_ref
+    gateway = ClicToPayProvider(settings, httpx.AsyncClient(transport=httpx.MockTransport(answer)))
+    assert await gateway.outcome(payment) == "paid"
+    payment.amount_millimes = 1  # an amount that does not match is never paid
+    gateway = ClicToPayProvider(settings, httpx.AsyncClient(transport=httpx.MockTransport(answer)))
+    assert await gateway.outcome(payment) == "failed"
+    assert calls == ["register.do", "getOrderStatusExtended.do", "getOrderStatusExtended.do"]
+
+
+# ---------------------------------------------------------------- the auditor's panel (Yamen 2026-11-15)
+
+
+@pytest.fixture
+async def restore_auditors() -> AsyncIterator[None]:
+    yield
+    async with get_system_sessionmaker()() as s, s.begin():
+        await s.execute(text("DELETE FROM platform.setting WHERE key = 'orgs.payment_auditors'"))
+    settings_service.invalidate()
+
+
+async def test_the_auditor_reviews_payments_and_prices_and_exports_them(
+    client: httpx.AsyncClient, staff: Staff, user: User, restore_auditors: None
+) -> None:
+    from openpyxl import load_workbook
+
+    admin = user()
+    org_id = await active_org(client, staff, admin, location=TUNIS)
+    paid = await order(client, admin, org_id, [{"count": 2, "months": 12}])
+    await sim_pay(client, paid["payment"]["id"])
+    late = await order(client, admin, org_id, [{"count": 1, "months": 6}])
+    r = await client.post(f"/api/v1/orgs/{org_id}/camera-requests/{late['request']['id']}/withdraw", headers=admin)
+    assert r.status_code == 200
+    await sim_pay(client, late["payment"]["id"])  # paid after the cancel: due back
+
+    url = "/api/v1/staff/camera-licenses/payments"
+    # Only the roles the system administrator named (the general inspectorate by default).
+    assert (await client.get(url, headers=staff(["operator"], gouvernorat=11))).status_code == 403
+    r = await client.get(url, headers=staff(ISSUER, gouvernorat=11))
+    assert r.status_code == 403 and r.json()["detail"] == "not_payment_auditor"
+    auditor = staff(["inspector_general"], gouvernorat=None)
+    r = await client.get(url, headers=auditor)
+    assert r.status_code == 200, r.text
+    panel = r.json()
+    mine = {i["id"]: i for i in panel["items"] if i["org_id"] == org_id}
+    first, second = mine[paid["payment"]["id"]], mine[late["payment"]["id"]]
+    assert first["state"] == "paid" and first["issued"] and first["amount_matches"] and first["devices"] == 2
+    assert first["amount_millimes"] == 90_000 and "simulation" in first["flags"]
+    assert second["state"] == "refund_due" and "refund_due" in second["flags"] and not second["issued"]
+    assert panel["totals"]["paid"]["millimes"] >= 90_000 and panel["prices"]["extra_device_year_tnd"] == 40.0
+    # A regional auditor sees the payments of their gouvernorat only.
+    regional = (await client.get(url, headers=staff(["inspector_general"], gouvernorat=12))).json()
+    assert all(i["org_id"] != org_id for i in regional["items"])
+    assert (
+        await client.get(url, params={"date_from": "2026-01-01", "date_to": "2025-01-01"}, headers=auditor)
+    ).status_code == 422
+
+    # Excel: the payments, the totals, the prices; PDF: the printed page.
+    r = await client.get(f"{url}/export", params={"format": "xlsx"}, headers=auditor)
+    assert r.status_code == 200 and "spreadsheetml" in r.headers["content-type"]
+    book = load_workbook(io.BytesIO(r.content))
+    assert book.sheetnames == ["PAIEMENTS", "SYNTHESE", "TARIFS"]
+    ids = [row[14] for row in book["PAIEMENTS"].iter_rows(min_row=2, values_only=True)]
+    assert paid["payment"]["id"] in ids and late["payment"]["id"] in ids
+    r = await client.get(f"{url}/export", params={"format": "pdf"}, headers=auditor)
+    assert r.status_code == 200 and r.content.startswith(b"%PDF")
+
+    # The refund done at the provider is recorded once, with its reference.
+    refund = f"{url}/{late['payment']['id']}/refunded"
+    r = await client.post(refund, json={"reason": "استرجاع ClicToPay رقم 5521"}, headers=auditor)
+    assert r.status_code == 200 and r.json()["state"] == "refunded" and r.json()["flags"] == ["simulation"]
+    assert (await client.post(refund, json={"reason": "مرة ثانية"}, headers=auditor)).status_code == 409
+
+    # The system administrator names other auditors, among the administrative roles only.
+    sysadmin = staff(["sysadmin"], gouvernorat=None)
+    items = (await client.get("/api/v1/staff/settings", headers=sysadmin)).json()["items"]
+    item = next(i for i in items if i["key"] == "orgs.payment_auditors")
+    assert item["value"] == ["inspector_general"]
+    put = "/api/v1/staff/settings/orgs.payment_auditors"
+    bad = await client.put(
+        put, json={"value": ["sysadmin"], "version": item["version"], "reason": "x y"}, headers=sysadmin
+    )
+    assert bad.status_code == 422
+    r = await client.put(
+        put, json={"value": ["org_auditor"], "version": item["version"], "reason": "قرار الإدارة"}, headers=sysadmin
+    )
+    assert r.status_code == 200, r.text
+    settings_service.invalidate()
+    assert (await client.get(url, headers=staff(ISSUER, gouvernorat=11))).status_code == 200
+    assert (await client.get(url, headers=auditor)).status_code == 403

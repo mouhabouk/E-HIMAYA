@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 
 import '../../core/http/ehimaya_api.dart';
 import '../../core/http/error_messages.dart';
@@ -21,13 +21,41 @@ import 'institution_providers.dart';
 /// numbers and months); once the Civil Protection approves it and the payment is made, a code per
 /// line arrives by e-mail and is entered here: those devices warn for their months. A camera out
 /// of its trial or licence is «not activated»: it keeps what it sees and alerts no one.
-class EarlyWarningScreen extends ConsumerWidget {
+///
+/// Or, without going to the administration (Yamen 2026-11-15): the electronic form, with the
+/// price list, paid online at the provider's page; the codes come by e-mail once the payment is
+/// confirmed. Coming back to the app refreshes the screen.
+class EarlyWarningScreen extends ConsumerStatefulWidget {
   const EarlyWarningScreen({super.key, required this.orgId});
 
   final String orgId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EarlyWarningScreen> createState() => _EarlyWarningScreenState();
+}
+
+class _EarlyWarningScreenState extends ConsumerState<EarlyWarningScreen> {
+  late final AppLifecycleListener _lifecycle;
+
+  String get orgId => widget.orgId;
+
+  @override
+  void initState() {
+    super.initState();
+    // Back from the payment page: the server has asked the provider by now.
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.invalidate(orgCamerasProvider(orgId)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final data = ref.watch(orgCamerasProvider(orgId));
     final admin = ref.watch(myOrgRoleProvider(orgId)) == 'admin';
@@ -58,6 +86,18 @@ class EarlyWarningScreen extends ConsumerWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
+                    if (o.onlinePayment)
+                      FilledButton.icon(
+                        key: const Key('ew-order'),
+                        onPressed: () => showModalBottomSheet<void>(
+                          context: context,
+                          isScrollControlled: true,
+                          builder: (_) =>
+                              _OrderSheet(orgId: orgId, prices: o.prices),
+                        ),
+                        icon: const Icon(Icons.shopping_cart_outlined),
+                        label: Text(l10n.ewOrder),
+                      ),
                     FilledButton.icon(
                       key: const Key('ew-add'),
                       onPressed: () => _addCamera(context, ref),
@@ -82,6 +122,10 @@ class EarlyWarningScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
+              ],
+              if (o.onlinePayment) ...[
+                const SizedBox(height: 12),
+                _PriceList(prices: o.prices),
               ],
               SectionTitle(l10n.ewCameras),
               if (o.cameras.isEmpty) Text(l10n.ewNoCamera),
@@ -275,7 +319,14 @@ class _TrialCard extends StatelessWidget {
     return AppCard(
       key: const Key('ew-trial'),
       color: tone.colors(context).tint,
-      child: Text(text),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(text),
+          const SizedBox(height: 4),
+          Text(l10n.ewTrialOnce, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
     );
   }
 }
@@ -379,18 +430,40 @@ class _RequestRow extends ConsumerWidget {
       'approved' => (l10n.ewRequestApproved, Tone.green),
       'rejected' => (l10n.ewRequestRejected, Tone.red),
       'withdrawn' => (l10n.ewRequestWithdrawn, Tone.slate),
+      'cancelled' => (l10n.ewRequestCancelled, Tone.slate),
+      'awaiting_payment' => (l10n.ewRequestAwaitingPayment, Tone.amber),
       _ => (l10n.ewRequestPending, Tone.amber),
     };
+    final amount = request.amountMillimes;
+    final failed = request.payment?.state == 'failed';
     return NavCard(
       key: Key('ew-request-${request.id}'),
-      icon: Icons.description_outlined,
+      icon: request.online
+          ? Icons.shopping_cart_outlined
+          : Icons.description_outlined,
       tone: tone,
-      title: l10n.ewLetter(request.reference, request.letterDate),
+      title: request.online
+          ? l10n.ewOnlineRequest(dinars(l10n, amount ?? 0))
+          : l10n.ewLetter(request.reference, request.letterDate),
       subtitle: [
-        for (final l in request.lines) l10n.ewLine(l.serials.length, l.months),
+        for (final l in request.lines) l10n.ewLine(l.count, l.months),
+        if (failed && request.state == 'awaiting_payment') l10n.ewPaymentFailed,
         if (request.reason != null) request.reason!,
       ].join('\n'),
-      trailing: admin && request.state == 'pending'
+      trailing: admin && request.state == 'awaiting_payment'
+          ? PopupMenuButton<String>(
+              key: Key('ew-request-menu-${request.id}'),
+              tooltip: label,
+              onSelected: (choice) => choice == 'pay'
+                  ? _pay(context, ref)
+                  : _withdraw(context, ref),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'pay', child: Text(l10n.ewPayAgain)),
+                PopupMenuItem(value: 'cancel', child: Text(l10n.ewCancel)),
+              ],
+              child: Pill(label, tone: tone),
+            )
+          : admin && request.state == 'pending' && !request.online
           ? TextButton(
               onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
@@ -408,6 +481,275 @@ class _RequestRow extends ConsumerWidget {
               child: Text(l10n.ewWithdraw),
             )
           : Pill(label, tone: tone),
+    );
+  }
+
+  /// The open payment's page, or a new payment when the last one failed or has no page.
+  Future<void> _pay(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final open = request.payment;
+      final url =
+          open != null && open.state == 'created' && open.checkoutUrl != null
+          ? open.checkoutUrl!
+          : (await ref.read(apiProvider).payCameraRequest(orgId, request.id))
+                .checkoutUrl;
+      ref.invalidate(orgCamerasProvider(orgId));
+      final opened =
+          url != null && await ref.read(urlOpenerProvider)(Uri.parse(url));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(opened ? l10n.ewPayOpened : l10n.ewPayCannotOpen),
+        ),
+      );
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessageFor(l10n, e))));
+    }
+  }
+
+  Future<void> _withdraw(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(apiProvider).withdrawCameraRequest(orgId, request.id);
+      ref.invalidate(orgCamerasProvider(orgId));
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessageFor(l10n, e))));
+    }
+  }
+}
+
+/// An amount in millimes, in dinars with its three decimals and Latin digits ("90.000 د.ت").
+String dinars(AppLocalizations l10n, int millimes) =>
+    '${NumberFormat('#,##0.000', 'en').format(millimes / 1000)} ${l10n.ewTnd}';
+
+/// The price list the system administrator set: shown to the institution before it orders.
+class _PriceList extends StatelessWidget {
+  const _PriceList({required this.prices});
+
+  final CameraPrices prices;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AppCard(
+      key: const Key('ew-prices'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.ewPriceList,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 4),
+          for (final t in prices.tiers)
+            Text(
+              l10n.ewPriceTier(
+                t.devices,
+                dinars(l10n, (t.yearTnd * 1000).round()),
+              ),
+            ),
+          Text(
+            l10n.ewPriceExtra(
+              dinars(l10n, (prices.extraDeviceYearTnd * 1000).round()),
+            ),
+          ),
+          Text(
+            l10n.ewPriceProRata,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The electronic form (Yamen 2026-11-15): per line, how many devices and for how long (their
+/// serial numbers are optional: a device covered by none takes any free place), the live total
+/// from the price list, then the provider's payment page.
+class _OrderSheet extends ConsumerStatefulWidget {
+  const _OrderSheet({required this.orgId, required this.prices});
+
+  final String orgId;
+  final CameraPrices prices;
+
+  @override
+  ConsumerState<_OrderSheet> createState() => _OrderSheetState();
+}
+
+class _OrderLine {
+  int count = 1;
+  int months = 12;
+  final serials = TextEditingController();
+}
+
+class _OrderSheetState extends ConsumerState<_OrderSheet> {
+  final List<_OrderLine> _lines = [_OrderLine()];
+  bool _busy = false;
+
+  List<String> _serialsOf(_OrderLine l) => [
+    for (final s in l.serials.text.split(RegExp(r'[\s,;،]+')))
+      if (s.trim().isNotEmpty) s.trim().toUpperCase(),
+  ];
+
+  int get _total => _lines.fold(
+    0,
+    (sum, l) => sum + widget.prices.lineMillimes(l.count, l.months),
+  );
+
+  @override
+  void dispose() {
+    for (final l in _lines) {
+      l.serials.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _order() async {
+    final l10n = AppLocalizations.of(context);
+    for (final l in _lines) {
+      if (_serialsOf(l).length > l.count) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.errorCountBelowSerials)));
+        return;
+      }
+    }
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    try {
+      final placed = await ref
+          .read(apiProvider)
+          .orderCameras(
+            widget.orgId,
+            lines: [
+              for (final l in _lines)
+                (count: l.count, serials: _serialsOf(l), months: l.months),
+            ],
+          );
+      ref.invalidate(orgCamerasProvider(widget.orgId));
+      final url = placed.payment.checkoutUrl;
+      final opened =
+          url != null && await ref.read(urlOpenerProvider)(Uri.parse(url));
+      navigator.pop();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(opened ? l10n.ewPayOpened : l10n.ewPayCannotOpen),
+        ),
+      );
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessageFor(l10n, e))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 16,
+        bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.ewOrder, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text(l10n.ewOrderHelp),
+            const SizedBox(height: 8),
+            _PriceList(prices: widget.prices),
+            for (final (i, line) in _lines.indexed) ...[
+              const Divider(),
+              Row(
+                children: [
+                  Expanded(child: Text(l10n.ewDevices)),
+                  IconButton(
+                    key: Key('ew-order-less-$i'),
+                    tooltip: '−',
+                    onPressed: line.count > 1
+                        ? () => setState(() => line.count--)
+                        : null,
+                    icon: const Icon(Icons.remove_circle_outline),
+                  ),
+                  Text(
+                    '${line.count}',
+                    key: Key('ew-order-count-$i'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  IconButton(
+                    key: Key('ew-order-more-$i'),
+                    tooltip: '+',
+                    onPressed: line.count < 50
+                        ? () => setState(() => line.count++)
+                        : null,
+                    icon: const Icon(Icons.add_circle_outline),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(child: Text(l10n.ewMonths)),
+                  DropdownButton<int>(
+                    key: Key('ew-order-months-$i'),
+                    value: line.months,
+                    items: [
+                      for (final m in const [1, 3, 6, 12, 24, 36, 48, 60])
+                        DropdownMenuItem(value: m, child: Text('$m')),
+                    ],
+                    onChanged: (m) => setState(() => line.months = m ?? 12),
+                  ),
+                ],
+              ),
+              TextField(
+                key: Key('ew-order-serials-$i'),
+                controller: line.serials,
+                minLines: 1,
+                maxLines: 3,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  labelText: l10n.ewSerialsOptional,
+                  helperText: l10n.ewLineSerialsHint,
+                ),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Text(
+                  dinars(
+                    l10n,
+                    widget.prices.lineMillimes(line.count, line.months),
+                  ),
+                ),
+              ),
+            ],
+            if (_lines.length < 10)
+              TextButton.icon(
+                onPressed: () => setState(() => _lines.add(_OrderLine())),
+                icon: const Icon(Icons.add),
+                label: Text(l10n.ewAddLine),
+              ),
+            const Divider(),
+            Text(
+              l10n.ewTotal(dinars(l10n, _total)),
+              key: const Key('ew-order-total'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              key: const Key('ew-pay'),
+              onPressed: _busy || _total <= 0 ? null : _order,
+              icon: const Icon(Icons.lock_outline),
+              label: Text(l10n.ewPay(dinars(l10n, _total))),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

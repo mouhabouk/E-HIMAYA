@@ -484,6 +484,38 @@ class EHimayaApi {
     return CameraRequestRow(r.data!);
   });
 
+  /// The electronic form (Yamen 2026-11-15): lines of a number of devices, optional serials and
+  /// months. The server prices it and opens a payment; the app opens its `checkout_url`.
+  Future<({CameraRequestRow request, CameraPaymentRow payment})> orderCameras(
+    String orgId, {
+    required List<({int count, List<String> serials, int months})> lines,
+  }) => guardApi(() async {
+    final r = await _dio.post<Map<String, Object?>>(
+      '${_org(orgId)}/camera-orders',
+      data: {
+        'lines': [
+          for (final l in lines)
+            {'count': l.count, 'serials': l.serials, 'months': l.months},
+        ],
+      },
+    );
+    return (
+      request: CameraRequestRow(r.data!['request']! as Map<String, Object?>),
+      payment: CameraPaymentRow(r.data!['payment']! as Map<String, Object?>),
+    );
+  });
+
+  /// A new payment of a request still awaiting one (the card was declined, or the page closed).
+  Future<CameraPaymentRow> payCameraRequest(
+    String orgId,
+    String requestId,
+  ) => guardApi(() async {
+    final r = await _dio.post<Map<String, Object?>>(
+      '${_org(orgId)}/camera-requests/${Uri.encodeComponent(requestId)}/pay',
+    );
+    return CameraPaymentRow(r.data!);
+  });
+
   Future<void> withdrawCameraRequest(
     String orgId,
     String requestId,

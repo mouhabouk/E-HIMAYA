@@ -520,6 +520,10 @@ export const ERROR_CODES = [
   "body_not_found",
   "official_not_found",
   "party_not_found",
+  // Early-warning cameras: the online payments and their auditor (Yamen 2026-11-15).
+  "not_payment_auditor",
+  "period_invalid",
+  "payment_ref_required",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

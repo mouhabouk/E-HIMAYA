@@ -12,6 +12,7 @@ import {
 } from "../lib/streamsApi";
 import { ErrorBox, Loading } from "./Feedback";
 import { Pill, type Tone } from "./Icon";
+import { PAYMENT_TONE } from "./PaymentAuditPanel";
 
 export const CAMERA_STATE_TONE: Record<CameraLicenseState, Tone> = {
   active: "green",
@@ -28,7 +29,10 @@ const LICENSE_TONE: Record<CameraLicense["state"], Tone> = {
   lapsed: "slate",
 };
 
-/** One pending written request: its letter and lines, approve with the receipt's number or reject with a reason. */
+/**
+ * One pending request: a written letter, or an electronic form already paid online. Approve with the receipt's number
+ * (a paid form holds its own: nothing to type) or reject with a reason (a paid form is then refunded).
+ */
 function RequestRow({ request, canIssue }: { request: CameraRequest; canIssue: boolean }) {
   const { t } = useTranslation();
   const fmt = useFormat();
@@ -49,27 +53,49 @@ function RequestRow({ request, canIssue }: { request: CameraRequest; canIssue: b
         : api.rejectCameraRequest(request.id, text.trim()),
     onSuccess: done,
   });
+  const paidOnline = request.payment_ref !== null;
+  const needed = mode === "reject" ? 2 : paidOnline ? 0 : 1;
   const submit = (e: SyntheticEvent) => {
     e.preventDefault();
-    if (text.trim().length >= (mode === "reject" ? 2 : 1)) decide.mutate();
+    if (text.trim().length >= needed) decide.mutate();
   };
   return (
     <li className="card" data-testid={`camera-request-${request.id}`}>
       <p>
         <strong>{request.org_name ?? "—"}</strong> ·{" "}
-        {t("cameras.ew.letter", { reference: request.reference, date: fmt.date(request.letter_date) })}
+        {request.channel === "online"
+          ? t("cameras.ew.online", { amount: request.amount_millimes === null ? "—" : fmt.dinars(request.amount_millimes) })
+          : t("cameras.ew.letter", {
+              reference: request.reference ?? "—",
+              date: request.letter_date ? fmt.date(request.letter_date) : "—",
+            })}{" "}
+        {request.payment && (
+          <Pill tone={PAYMENT_TONE[request.payment.state]}>{t(`cameras.audit.payment.${request.payment.state}`)}</Pill>
+        )}
       </p>
       <ul>
         {request.lines.map((line, i) => (
           <li key={i}>
-            {t("cameras.ew.line", { devices: fmt.number(line.serials.length), months: fmt.number(line.months) })}
-            {" — "}
-            <span className="muted" dir="ltr">
-              {line.serials.join(" · ")}
-            </span>
+            {t("cameras.ew.line", {
+              devices: fmt.number(line.count),
+              months: fmt.number(line.months),
+            })}
+            {line.serials.length > 0 && (
+              <>
+                {" — "}
+                <span className="muted" dir="ltr">
+                  {line.serials.join(" · ")}
+                </span>
+              </>
+            )}
           </li>
         ))}
       </ul>
+      {paidOnline && (
+        <p className="muted">
+          {t("cameras.ew.receipt")} <span dir="ltr">{request.payment_ref}</span>
+        </p>
+      )}
       {request.note && <p className="muted">{request.note}</p>}
       {canIssue && mode === null && (
         <div className="form-row">
@@ -86,18 +112,24 @@ function RequestRow({ request, canIssue }: { request: CameraRequest; canIssue: b
           <div className="field">
             <label htmlFor={`${id}-text`}>
               {mode === "approve" ? t("cameras.ew.paymentRef") : t("cameras.ew.reason")}{" "}
-              <span className="required">*</span>
+              {needed > 0 && <span className="required">*</span>}
             </label>
             <input
               id={`${id}-text`}
               value={text}
               maxLength={mode === "approve" ? 60 : 300}
-              required
+              required={needed > 0}
               onChange={(e) => setText(e.target.value)}
             />
-            {mode === "approve" && <p className="muted">{t("cameras.ew.approveHelp")}</p>}
+            {mode === "approve" && (
+              <p className="muted">{paidOnline ? t("cameras.ew.approvePaidHelp") : t("cameras.ew.approveHelp")}</p>
+            )}
           </div>
-          <button type="submit" className="btn btn--primary btn--small" disabled={decide.isPending || !text.trim()}>
+          <button
+            type="submit"
+            className="btn btn--primary btn--small"
+            disabled={decide.isPending || text.trim().length < needed}
+          >
             {mode === "approve" ? t("cameras.ew.issue") : t("cameras.ew.reject")}
           </button>
           <button type="button" className="btn btn--small" onClick={() => setMode(null)}>

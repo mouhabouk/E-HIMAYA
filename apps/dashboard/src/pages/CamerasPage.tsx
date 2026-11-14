@@ -3,6 +3,8 @@ import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 import { EarlyWarningCameras } from "../components/EarlyWarningCameras";
+import { ISSUER_CHOICES } from "../components/LicenseIssuersCard";
+import { PaymentAuditPanel } from "../components/PaymentAuditPanel";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Pill, type Tone } from "../components/Icon";
 import { PageTitle } from "../components/PageTitle";
@@ -10,7 +12,7 @@ import { SimTag } from "../components/StreamBits";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { useFormat, useGouvernorats } from "../lib/hooks";
-import { canRegisterCameras } from "../lib/roles";
+import { canReadOrgs, canRegisterCameras } from "../lib/roles";
 import { prealertState } from "../lib/prealert";
 import {
   streamKeys,
@@ -198,12 +200,16 @@ export function CamerasPage() {
       ? Number(chosen)
       : null
     : (user?.identity.gouvernoratCode ?? null);
+  const roles = user?.identity.roles ?? [];
+  // An auditor of the payments only (the general inspectorate) sees the auditor's panel and nothing else here.
+  const reader = canReadOrgs(roles) || ISSUER_CHOICES.some((r) => roles.includes(r));
   const query = useQuery({
     queryKey: streamKeys.prealerts(gouvernorat),
     queryFn: ({ signal }) => api.prealerts(gouvernorat, signal),
     refetchInterval: 15_000,
+    enabled: reader,
   });
-  const canRegister = canRegisterCameras(user?.identity.roles ?? []);
+  const canRegister = canRegisterCameras(roles);
   return (
     <div className="page cameras-page">
       <div className="page__head">
@@ -230,6 +236,7 @@ export function CamerasPage() {
           </select>
         </div>
       )}
+      {reader && (
       <section className="card" aria-labelledby="sec-prealerts">
         <h2 id="sec-prealerts">{t("cameras.prealerts")}</h2>
         {query.isPending && <Loading />}
@@ -287,7 +294,9 @@ export function CamerasPage() {
           </div>
         )}
       </section>
-      <EarlyWarningCameras gouvernorat={gouvernorat} />
+      )}
+      {reader && <EarlyWarningCameras gouvernorat={gouvernorat} />}
+      <PaymentAuditPanel gouvernorat={gouvernorat} />
       {canRegister && gouvernorat !== null && (
         <RegisterForm gouvernorat={gouvernorat} />
       )}

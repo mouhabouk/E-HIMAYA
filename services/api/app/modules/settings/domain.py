@@ -51,6 +51,11 @@ ANNOUNCEMENT = "app.announcement"
 # Early-warning cameras (Yamen 2026-11-14): the administrative roles that approve an institution's written request
 # and issue its activation codes, chosen by the system administrator (the prevention service by default).
 LICENSE_ISSUERS = "orgs.license_issuers"
+# Price list of the early-warning cameras (Yamen 2026-11-15): one year for 1 device, 2 devices..., then per device.
+CAMERA_PRICES = "orgs.camera_prices"
+# The roles that see the auditor's panel of the online payments (Yamen 2026-11-15): the payments, the prices and their
+# changes, with Excel and PDF exports; chosen by the system administrator (the general inspectorate by default).
+PAYMENT_AUDITORS = "orgs.payment_auditors"
 SURFACES = ("citizen_app", "field_app", "portal", "dashboard")
 # The groups of the menu: the first screen («home») and the 20 systems of the menu's one source (Yamen 2026-11-13).
 MENU_GROUPS: tuple[str, ...] = ("home", *(s.key for s in menu_systems()))
@@ -154,8 +159,22 @@ ISSUER_CHOICES: tuple[Role, ...] = (
 )
 
 
+# Who may audit the online payments: the issuers' roles and the general inspectorate, never a technical role.
+AUDITOR_CHOICES: tuple[Role, ...] = (*ISSUER_CHOICES, Role.INSPECTOR_GENERAL)
+
+
+def _roles_among(choices: tuple[Role, ...]) -> Callable[[Any], Any]:
+    def check(value: Any) -> Any:
+        return _roles(value, {r.value for r in choices})
+
+    return check
+
+
 def _issuers(value: Any) -> Any:
-    allowed = {r.value for r in ISSUER_CHOICES}
+    return _roles(value, {r.value for r in ISSUER_CHOICES})
+
+
+def _roles(value: Any, allowed: set[str]) -> Any:
     if not isinstance(value, list) or not 1 <= len(value) <= len(allowed):
         raise ValueError("a list of at least one role")
     cleaned: list[str] = []
@@ -165,6 +184,28 @@ def _issuers(value: Any) -> Any:
         if item not in cleaned:
             cleaned.append(item)
     return cleaned
+
+
+def _camera_prices(value: Any) -> Any:
+    """``{"tiers": [{"devices": 1, "year_tnd": 50}, ...], "extra_device_year_tnd": 40}``: the price of one year for a
+    number of devices, and of each device beyond the largest tier. Dinars, at most three decimals (millimes)."""
+
+    def dinars(raw: Any) -> float:
+        if isinstance(raw, bool) or not isinstance(raw, int | float) or not 0 <= raw <= 1_000_000:
+            raise ValueError("an amount in dinars between 0 and 1000000")
+        return round(float(raw), 3)
+
+    if not isinstance(value, dict) or not isinstance(value.get("tiers"), list) or not 1 <= len(value["tiers"]) <= 20:
+        raise ValueError("tiers: a list of 1 to 20 prices")
+    tiers: list[dict[str, Any]] = []
+    for tier in value["tiers"]:
+        devices = tier.get("devices") if isinstance(tier, dict) else None
+        if isinstance(devices, bool) or not isinstance(devices, int) or not 1 <= devices <= 50:
+            raise ValueError("devices: an integer between 1 and 50")
+        if tiers and devices <= tiers[-1]["devices"]:
+            raise ValueError("tiers in increasing number of devices")
+        tiers.append({"devices": devices, "year_tnd": dinars(tier.get("year_tnd"))})
+    return {"tiers": tiers, "extra_device_year_tnd": dinars(value.get("extra_device_year_tnd", 0))}
 
 
 def _int_between(low: int, high: int) -> Callable[[Any], Any]:
@@ -313,6 +354,11 @@ DEFAULTS: dict[str, Any] = {
     THRESHOLDS: thresholds.DEFAULTS,
     MENU_ORDER: {"groups": [], "items": {}, "systems": {}},
     LICENSE_ISSUERS: [Role.ORG_AUDITOR.value],
+    CAMERA_PRICES: {
+        "tiers": [{"devices": 1, "year_tnd": 50}, {"devices": 2, "year_tnd": 90}],
+        "extra_device_year_tnd": 40,
+    },
+    PAYMENT_AUDITORS: [Role.INSPECTOR_GENERAL.value],
     ANNOUNCEMENT: {
         "active": False,
         "tone": "info",
@@ -341,6 +387,8 @@ EDITORS: dict[str, frozenset[Role]] = {
     MENU_ORDER: frozenset({Role.SYSADMIN}),
     ANNOUNCEMENT: frozenset({Role.SYSADMIN}),
     LICENSE_ISSUERS: frozenset({Role.SYSADMIN}),
+    CAMERA_PRICES: frozenset({Role.SYSADMIN}),
+    PAYMENT_AUDITORS: frozenset({Role.SYSADMIN}),
 }
 # Keys no one may change in phase 9: enabling them needs a formal approval outside the platform (§7.4).
 FORMAL_APPROVAL = frozenset({NOTIFY_REAL_SEND})
@@ -362,6 +410,8 @@ VALIDATORS: dict[str, Callable[[Any], Any]] = {
     THRESHOLDS: thresholds.validate,
     MENU_ORDER: _model(MenuOrder),
     LICENSE_ISSUERS: _issuers,
+    CAMERA_PRICES: _camera_prices,
+    PAYMENT_AUDITORS: _roles_among(AUDITOR_CHOICES),
     ANNOUNCEMENT: lambda v: Announcement.model_validate(v).model_dump(mode="json"),
 }
 

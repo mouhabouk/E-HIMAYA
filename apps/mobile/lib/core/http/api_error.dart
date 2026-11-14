@@ -100,6 +100,12 @@ enum ApiErrorCode {
   codeUsed('code_used'),
   duplicateSerial('duplicate_serial'),
   letterInFuture('letter_in_future'),
+  // The electronic form paid online (Yamen 2026-11-15).
+  cameraTrialUsed('camera_trial_used'),
+  countBelowSerials('count_below_serials'),
+  onlinePaymentOff('online_payment_off'),
+  orgWithoutEmail('org_without_email'),
+  paymentProviderRefused('payment_provider_refused'),
   // Phase 9 §3: anonymous report quota of this installation reached (non-SOS reports only).
   anonQuotaExhausted('anon_quota_exhausted'),
   // Local: checksum mismatch detected by the server after upload.

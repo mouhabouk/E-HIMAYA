@@ -456,16 +456,19 @@ class CameraTrial(Base):
 
 
 class CameraRequest(Base):
-    """The institution's written request for activation codes: the letter, and lines of serial numbers and months."""
+    """The institution's request for activation codes: a formal letter (``channel`` letter) or the app's electronic
+    form paid online (``online``), and lines of devices (a count, optionally their serial numbers) and months."""
 
     __tablename__ = "camera_request"
     __table_args__ = _SCHEMA
 
     id: Mapped[uuid.UUID] = _uuid_pk()
     org_id: Mapped[uuid.UUID] = _org_fk()
-    reference: Mapped[str] = mapped_column(Text)
-    letter_date: Mapped[date] = mapped_column(Date)
+    channel: Mapped[str] = mapped_column(Text, server_default="letter")
+    reference: Mapped[str | None] = mapped_column(Text)
+    letter_date: Mapped[date | None] = mapped_column(Date)
     lines: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    amount_millimes: Mapped[int | None] = mapped_column(BigInteger)
     note: Mapped[str | None] = mapped_column(Text)
     state: Mapped[str] = mapped_column(Text, server_default="pending")
     submitted_by: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("identity.account.user_id"))
@@ -490,6 +493,8 @@ class CameraLicense(Base):
     )
     line: Mapped[int] = mapped_column(SmallInteger)
     serials: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    # Devices it activates: the listed serial numbers first, then the institution's other cameras.
+    seats: Mapped[int] = mapped_column(SmallInteger)
     months: Mapped[int] = mapped_column(SmallInteger)
     code_hash: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
     code_hint: Mapped[str] = mapped_column(Text)
@@ -506,3 +511,25 @@ class CameraLicense(Base):
     reminded_7_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     reminded_1_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ended_notice_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CameraPayment(Base):
+    """The online payment of a request at the payment provider; confirmed by asking the provider."""
+
+    __tablename__ = "camera_payment"
+    __table_args__ = _SCHEMA
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    org_id: Mapped[uuid.UUID] = _org_fk()
+    request_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("org.camera_request.id", ondelete="CASCADE")
+    )
+    provider: Mapped[str] = mapped_column(Text)
+    amount_millimes: Mapped[int] = mapped_column(BigInteger)
+    state: Mapped[str] = mapped_column(Text, server_default="created")
+    provider_ref: Mapped[str | None] = mapped_column(Text)
+    checkout_url: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("identity.account.user_id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

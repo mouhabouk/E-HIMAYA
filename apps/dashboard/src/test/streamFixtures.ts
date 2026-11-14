@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { ApiError } from "../lib/api";
 import type { StreamsApi } from "../lib/streamsApi";
 import type { StreamSessionOptions } from "../lib/streamSession";
 import type {
@@ -37,6 +38,10 @@ export function fakeStreamsApi(): StreamsApi {
     rejectCameraRequest: vi.fn(),
     cameraLicenses: vi.fn(() => Promise.resolve({ items: [], can_issue: false })),
     revokeCameraLicense: vi.fn(),
+    // The auditor's panel (Yamen 2026-11-15): not an auditor by default, so the panel stays away.
+    paymentAudit: vi.fn(() => Promise.reject(new ApiError(403, "not_payment_auditor"))),
+    paymentAuditExport: vi.fn(),
+    markPaymentRefunded: vi.fn(),
   };
 }
 

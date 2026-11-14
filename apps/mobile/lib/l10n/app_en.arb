@@ -4257,5 +4257,68 @@
   "prealertReportedTitle": "Civil Protection told",
   "prealertReportedBody": "No answer in time: the Civil Protection was told automatically. Follow the outcome in the app.",
   "ewPushTitle": "Early-warning cameras",
-  "ewPushBody": "An update on your cameras' activation. Open the app."
+  "ewPushBody": "An update on your cameras' activation. Open the app.",
+  "ewOrder": "Order and pay online",
+  "ewOrderHelp": "Choose the number of devices and the duration of each line. Serial numbers are optional: a device not named takes any free place. After payment, the activation codes arrive at the institution's address.",
+  "ewPriceList": "Prices",
+  "ewPriceTier": "{devices, plural, =1{1 device, one year: {price}} other{{devices} devices, one year: {price}}}",
+  "@ewPriceTier": {
+    "placeholders": {
+      "devices": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "ewPriceExtra": "Each extra device, one year: {price}",
+  "@ewPriceExtra": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "ewPriceProRata": "A shorter period is paid pro rata.",
+  "ewTrialOnce": "The free trial is once per institution and per device: deleting the app or a new account does not renew it.",
+  "ewDevices": "Number of devices",
+  "ewSerialsOptional": "Serial numbers (optional)",
+  "ewTotal": "Total: {amount}",
+  "@ewTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ewPay": "Pay {amount}",
+  "@ewPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ewPayOpened": "The payment page is open. When you come back the state updates; the codes arrive by e-mail once the payment is confirmed.",
+  "ewPayCannotOpen": "The payment page could not be opened. Try again from the request.",
+  "ewOnlineRequest": "Online form · {amount}",
+  "@ewOnlineRequest": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ewRequestAwaitingPayment": "Awaiting payment",
+  "ewRequestCancelled": "Cancelled",
+  "ewPaymentFailed": "Payment not completed: try again.",
+  "ewPayAgain": "Pay",
+  "ewCancel": "Cancel the request",
+  "ewTnd": "TND",
+  "errorCameraTrialUsed": "This device already had its trial. Send a request or enter a code.",
+  "errorCountBelowSerials": "The number of devices is below the serial numbers listed.",
+  "errorOnlinePaymentOff": "Online payment is not available: send a written request.",
+  "errorOrgWithoutEmail": "Add an e-mail address to the institution to receive the codes.",
+  "errorPaymentProviderRefused": "The payment provider refused the request. Try again later."
 }

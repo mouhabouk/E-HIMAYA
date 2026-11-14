@@ -14031,6 +14031,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An update on your cameras\' activation. Open the app.'**
   String get ewPushBody;
+
+  /// No description provided for @ewOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order and pay online'**
+  String get ewOrder;
+
+  /// No description provided for @ewOrderHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the number of devices and the duration of each line. Serial numbers are optional: a device not named takes any free place. After payment, the activation codes arrive at the institution\'s address.'**
+  String get ewOrderHelp;
+
+  /// No description provided for @ewPriceList.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices'**
+  String get ewPriceList;
+
+  /// No description provided for @ewPriceTier.
+  ///
+  /// In en, this message translates to:
+  /// **'{devices, plural, =1{1 device, one year: {price}} other{{devices} devices, one year: {price}}}'**
+  String ewPriceTier(int devices, String price);
+
+  /// No description provided for @ewPriceExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Each extra device, one year: {price}'**
+  String ewPriceExtra(String price);
+
+  /// No description provided for @ewPriceProRata.
+  ///
+  /// In en, this message translates to:
+  /// **'A shorter period is paid pro rata.'**
+  String get ewPriceProRata;
+
+  /// No description provided for @ewTrialOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'The free trial is once per institution and per device: deleting the app or a new account does not renew it.'**
+  String get ewTrialOnce;
+
+  /// No description provided for @ewDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of devices'**
+  String get ewDevices;
+
+  /// No description provided for @ewSerialsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial numbers (optional)'**
+  String get ewSerialsOptional;
+
+  /// No description provided for @ewTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {amount}'**
+  String ewTotal(String amount);
+
+  /// No description provided for @ewPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String ewPay(String amount);
+
+  /// No description provided for @ewPayOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment page is open. When you come back the state updates; the codes arrive by e-mail once the payment is confirmed.'**
+  String get ewPayOpened;
+
+  /// No description provided for @ewPayCannotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment page could not be opened. Try again from the request.'**
+  String get ewPayCannotOpen;
+
+  /// No description provided for @ewOnlineRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Online form · {amount}'**
+  String ewOnlineRequest(String amount);
+
+  /// No description provided for @ewRequestAwaitingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting payment'**
+  String get ewRequestAwaitingPayment;
+
+  /// No description provided for @ewRequestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get ewRequestCancelled;
+
+  /// No description provided for @ewPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment not completed: try again.'**
+  String get ewPaymentFailed;
+
+  /// No description provided for @ewPayAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get ewPayAgain;
+
+  /// No description provided for @ewCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the request'**
+  String get ewCancel;
+
+  /// No description provided for @ewTnd.
+  ///
+  /// In en, this message translates to:
+  /// **'TND'**
+  String get ewTnd;
+
+  /// No description provided for @errorCameraTrialUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This device already had its trial. Send a request or enter a code.'**
+  String get errorCameraTrialUsed;
+
+  /// No description provided for @errorCountBelowSerials.
+  ///
+  /// In en, this message translates to:
+  /// **'The number of devices is below the serial numbers listed.'**
+  String get errorCountBelowSerials;
+
+  /// No description provided for @errorOnlinePaymentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment is not available: send a written request.'**
+  String get errorOnlinePaymentOff;
+
+  /// No description provided for @errorOrgWithoutEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an e-mail address to the institution to receive the codes.'**
+  String get errorOrgWithoutEmail;
+
+  /// No description provided for @errorPaymentProviderRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment provider refused the request. Try again later.'**
+  String get errorPaymentProviderRefused;
 }
 
 class _AppLocalizationsDelegate

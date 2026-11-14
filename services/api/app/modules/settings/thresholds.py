@@ -10,7 +10,18 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 Unit = Literal[
-    "count", "days", "hours", "metres", "minutes", "percent", "per_km2", "months", "years", "seconds", "milliseconds"
+    "count",
+    "days",
+    "hours",
+    "metres",
+    "minutes",
+    "percent",
+    "per_km2",
+    "months",
+    "years",
+    "seconds",
+    "milliseconds",
+    "millimes",
 ]
 
 
@@ -100,6 +111,9 @@ SPECS: dict[str, Spec] = {
     # activation code mailed to it stays usable.
     "orgs.camera_trial_days": Spec("partners", "days", 30, 7, 90),
     "orgs.camera_code_days": Spec("partners", "days", 7, 1, 30),
+    # Online request of early-warning cameras: how many devices a paid request may hold for its codes to go out without
+    # an issuer (Yamen 2026-11-15: at once after the payment; 0: always an issuer). Prices: ``orgs.camera_prices``.
+    "orgs.camera_auto_issue_max": Spec("partners", "count", 50, 0, 500),
 }
 
 DEFAULTS: dict[str, int] = {name: spec.default for name, spec in SPECS.items()}

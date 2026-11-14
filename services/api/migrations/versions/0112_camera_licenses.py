@@ -7,12 +7,17 @@ docs/guides/early-warning-cameras.md).
   after that its alarms are kept and alert no one, and the app and the dashboard show «not activated».
 * ``org.camera_trial``: one trial of one camera per institution, held by its identifier (tax number or RNE), so a new
   account of the same institution gets no second trial. The trial stays when the institution is removed.
-* ``org.camera_request``: the institution's written request (the letter's reference and date) and its lines, each a
-  list of serial numbers and a number of months; decided by the administrative role the system administrator chooses
-  (``orgs.license_issuers``), who records the payment's receipt.
+* ``org.camera_request``: the institution's request and its lines (a number of devices, optionally their serial
+  numbers, and a number of months). Two channels: ``letter`` (the formal letter's reference and date, paid at the
+  office, decided by the administrative role the system administrator chooses, ``orgs.license_issuers``) and
+  ``online`` (the electronic form of the app, paid online; the codes go out on payment, or wait for an issuer above
+  ``orgs.camera_auto_issue_max`` devices).
+* ``org.camera_payment``: the online payment of a request at the payment provider (ClicToPay, Konnect, or the
+  simulator), confirmed by asking the provider, never by trusting the redirect.
 * ``org.camera_license``: one per line of an approved request. The system generates a code, mails it to the
   institution and keeps only its blind index and its last four characters; the code is used once, by that institution,
-  within ``orgs.camera_code_days`` (7). Redeemed, it activates the listed serial numbers for its months. Reminders go
+  within ``orgs.camera_code_days`` (7). Redeemed, it activates ``seats`` devices for its months: the listed serial
+numbers first, then the institution's other cameras in the order they were added. Reminders go
   out 7 days and 1 day before the end, and a notice when the alerts stop.
 
 Revision ID: 0112_camera_licenses
@@ -57,17 +62,22 @@ CREATE TABLE org.camera_trial (
     CONSTRAINT ck_camera_trial_period CHECK (ends_at > started_at)
 );
 CREATE INDEX ix_camera_trial_org ON org.camera_trial (org_id);
+-- One trial per device as well, whatever the institution.
+CREATE UNIQUE INDEX ux_camera_trial_serial ON org.camera_trial (upper(serial_number));
 CREATE INDEX ix_camera_trial_due ON org.camera_trial (ends_at) WHERE ended_notice_at IS NULL;
 
 CREATE TABLE org.camera_request (
     id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     org_id        uuid NOT NULL REFERENCES org.organization(id) ON DELETE CASCADE,
-    reference     text NOT NULL CHECK (char_length(reference) BETWEEN 1 AND 60),
-    letter_date   date NOT NULL,
-    -- [{"serials": ["DS2TD...", ...], "months": 12}, ...]
+    channel       text NOT NULL DEFAULT 'letter' CHECK (channel IN ('letter', 'online')),
+    reference     text CHECK (char_length(reference) BETWEEN 1 AND 60),
+    letter_date   date,
+    -- [{"count": 3, "serials": ["DS2TD...", ...], "months": 12}, ...]; serials may be fewer than count, or none
     lines         jsonb NOT NULL CHECK (jsonb_typeof(lines) = 'array' AND jsonb_array_length(lines) BETWEEN 1 AND 10),
+    amount_millimes bigint CHECK (amount_millimes >= 0),
     note          text CHECK (char_length(note) <= 500),
-    state         text NOT NULL DEFAULT 'pending' CHECK (state IN ('pending', 'approved', 'rejected', 'withdrawn')),
+    state         text NOT NULL DEFAULT 'pending' CHECK (
+        state IN ('awaiting_payment', 'pending', 'approved', 'rejected', 'withdrawn', 'cancelled')),
     submitted_by  uuid NOT NULL REFERENCES identity.account(user_id),
     submitted_at  timestamptz NOT NULL DEFAULT now(),
     decided_by    text,
@@ -76,7 +86,9 @@ CREATE TABLE org.camera_request (
     reason        text CHECK (char_length(reason) <= 300),
     CONSTRAINT ck_camera_request_decided CHECK ((state IN ('approved', 'rejected')) = (decided_at IS NOT NULL)),
     CONSTRAINT ck_camera_request_approved CHECK (state <> 'approved' OR payment_ref IS NOT NULL),
-    CONSTRAINT ck_camera_request_rejected CHECK (state <> 'rejected' OR reason IS NOT NULL)
+    CONSTRAINT ck_camera_request_rejected CHECK (state <> 'rejected' OR reason IS NOT NULL),
+    CONSTRAINT ck_camera_request_letter CHECK (channel = 'online' OR (reference IS NOT NULL AND letter_date IS NOT NULL)),
+    CONSTRAINT ck_camera_request_online CHECK (channel = 'letter' OR amount_millimes IS NOT NULL)
 );
 CREATE INDEX ix_camera_request_org ON org.camera_request (org_id, submitted_at DESC);
 CREATE INDEX ix_camera_request_pending ON org.camera_request (submitted_at) WHERE state = 'pending';
@@ -86,7 +98,8 @@ CREATE TABLE org.camera_license (
     org_id           uuid NOT NULL REFERENCES org.organization(id) ON DELETE CASCADE,
     request_id       uuid NOT NULL REFERENCES org.camera_request(id) ON DELETE CASCADE,
     line             smallint NOT NULL CHECK (line BETWEEN 0 AND 9),
-    serials          text[] NOT NULL CHECK (cardinality(serials) BETWEEN 1 AND 50),
+    serials          text[] NOT NULL CHECK (cardinality(serials) <= 50),
+    seats            smallint NOT NULL CHECK (seats BETWEEN 1 AND 50),
     months           smallint NOT NULL CHECK (months BETWEEN 1 AND 60),
     code_hash        bytea NOT NULL UNIQUE,
     code_hint        text NOT NULL CHECK (char_length(code_hint) = 4),
@@ -106,19 +119,42 @@ CREATE TABLE org.camera_license (
     CONSTRAINT ux_camera_license_line UNIQUE (request_id, line),
     CONSTRAINT ck_camera_license_redeemed CHECK (
         (state IN ('issued', 'lapsed')) = (starts_at IS NULL) AND (starts_at IS NULL) = (ends_at IS NULL)),
-    CONSTRAINT ck_camera_license_revoked CHECK ((state = 'revoked') = (revoked_at IS NOT NULL))
+    CONSTRAINT ck_camera_license_revoked CHECK ((state = 'revoked') = (revoked_at IS NOT NULL)),
+    CONSTRAINT ck_camera_license_seats CHECK (seats >= cardinality(serials))
 );
 CREATE INDEX ix_camera_license_org ON org.camera_license (org_id, issued_at DESC);
 CREATE INDEX ix_camera_license_due ON org.camera_license (ends_at) WHERE state = 'active';
 CREATE INDEX ix_camera_license_code_due ON org.camera_license (code_expires_at) WHERE state = 'issued';
 
+CREATE TABLE org.camera_payment (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    org_id           uuid NOT NULL REFERENCES org.organization(id) ON DELETE CASCADE,
+    request_id       uuid NOT NULL REFERENCES org.camera_request(id) ON DELETE CASCADE,
+    provider         text NOT NULL CHECK (provider IN ('sim', 'clictopay', 'konnect')),
+    amount_millimes  bigint NOT NULL CHECK (amount_millimes > 0),
+    state            text NOT NULL DEFAULT 'created' CHECK (
+        state IN ('created', 'paid', 'failed', 'cancelled', 'refund_due', 'refunded')),
+    provider_ref     text CHECK (char_length(provider_ref) <= 120),
+    checkout_url     text CHECK (char_length(checkout_url) <= 2000),
+    created_by       uuid NOT NULL REFERENCES identity.account(user_id),
+    created_at       timestamptz NOT NULL DEFAULT now(),
+    paid_at          timestamptz,
+    updated_at       timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT ux_camera_payment_ref UNIQUE (provider, provider_ref),
+    CONSTRAINT ck_camera_payment_paid CHECK ((state IN ('paid', 'refund_due', 'refunded')) = (paid_at IS NOT NULL))
+);
+CREATE INDEX ix_camera_payment_request ON org.camera_payment (request_id, created_at DESC);
+CREATE INDEX ix_camera_payment_open ON org.camera_payment (created_at) WHERE state = 'created';
+
 -- The change journal (migration 0097), like every table of its schema.
 SELECT audit.journal_attach('org.camera_trial'::regclass, false);
 SELECT audit.journal_attach('org.camera_request'::regclass, false);
 SELECT audit.journal_attach('org.camera_license'::regclass, false);
+SELECT audit.journal_attach('org.camera_payment'::regclass, false);
 """
 
 DOWNGRADE = """
+DROP TABLE org.camera_payment;
 DROP TABLE org.camera_license;
 DROP TABLE org.camera_request;
 DROP TABLE org.camera_trial;

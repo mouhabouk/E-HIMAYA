@@ -1315,30 +1315,96 @@ class OrgCamera {
   DateTime? get bridgeSeenAt => _date(json['bridge_seen_at']);
 }
 
-/// A written request: the formal letter and its lines (serial numbers and months).
+/// One online payment of a request (Yamen 2026-11-15): its state comes from the provider, asked
+/// by the server, never from the payer.
+class CameraPaymentRow {
+  const CameraPaymentRow(this.json);
+
+  final Map<String, Object?> json;
+
+  String get id => json['id']! as String;
+
+  /// `created` | `paid` | `failed` | `cancelled` | `refund_due` | `refunded`.
+  String get state => json['state'] as String? ?? 'created';
+  int get amountMillimes => (json['amount_millimes'] as num?)?.toInt() ?? 0;
+  String? get checkoutUrl => json['checkout_url'] as String?;
+}
+
+/// A request: a written letter (reference and date) or the app's electronic form paid online
+/// (amount and payment); its lines hold a number of devices, optional serials and months.
 class CameraRequestRow {
   const CameraRequestRow(this.json);
 
   final Map<String, Object?> json;
 
   String get id => json['id']! as String;
+
+  /// `letter` | `online`.
+  String get channel => json['channel'] as String? ?? 'letter';
+  bool get online => channel == 'online';
   String get reference => json['reference'] as String? ?? '';
   String get letterDate => json['letter_date'] as String? ?? '';
   int get devices => (json['devices'] as num?)?.toInt() ?? 0;
+  int? get amountMillimes => (json['amount_millimes'] as num?)?.toInt();
+  CameraPaymentRow? get payment => switch (json['payment']) {
+    final Map<String, Object?> p => CameraPaymentRow(p),
+    _ => null,
+  };
 
-  /// `pending` | `approved` | `rejected` | `withdrawn`.
+  /// `awaiting_payment` | `pending` | `approved` | `rejected` | `withdrawn` | `cancelled`.
   String get state => json['state'] as String? ?? 'pending';
   String? get reason => json['reason'] as String?;
-  List<({List<String> serials, int months})> get lines => [
+  List<({int count, List<String> serials, int months})> get lines => [
     for (final l in (json['lines'] as List<Object?>? ?? const []))
       if (l is Map<String, Object?>)
         (
+          count:
+              (l['count'] as num?)?.toInt() ??
+              (l['serials'] as List<Object?>? ?? const []).length,
           serials: [
             for (final s in (l['serials'] as List<Object?>? ?? const [])) '$s',
           ],
           months: (l['months'] as num?)?.toInt() ?? 0,
         ),
   ];
+}
+
+/// The camera price list (`orgs.camera_prices`): one year for 1, 2… devices, then each device
+/// beyond the largest number. The same sum as the server's, shown live in the form; the server
+/// prices the request again and that amount is the one paid.
+class CameraPrices {
+  const CameraPrices(this.json);
+
+  final Map<String, Object?> json;
+
+  List<({int devices, double yearTnd})> get tiers {
+    final out = [
+      for (final t in (json['tiers'] as List<Object?>? ?? const []))
+        if (t is Map<String, Object?>)
+          (
+            devices: (t['devices'] as num?)?.toInt() ?? 1,
+            yearTnd: (t['year_tnd'] as num?)?.toDouble() ?? 0,
+          ),
+    ]..sort((a, b) => a.devices.compareTo(b.devices));
+    return out;
+  }
+
+  double get extraDeviceYearTnd =>
+      (json['extra_device_year_tnd'] as num?)?.toDouble() ?? 0;
+
+  /// Millimes for [count] devices over [months] (pro rata of a year).
+  int lineMillimes(int count, int months) {
+    final grid = tiers;
+    if (grid.isEmpty || count < 1) return 0;
+    ({int devices, double yearTnd})? base;
+    for (final t in grid) {
+      if (t.devices <= count) base = t;
+    }
+    final double year = base == null
+        ? grid.first.yearTnd / grid.first.devices * count
+        : base.yearTnd + (count - base.devices) * extraDeviceYearTnd;
+    return (year * 1000 * months / 12).round();
+  }
 }
 
 /// One activation code: its last four characters, devices, months and period.
@@ -1368,6 +1434,11 @@ class CamerasOverview {
   final Map<String, Object?> json;
 
   bool get trialAvailable => json['trial_available'] == true;
+
+  /// The electronic form paid online is offered (a payment provider is set up).
+  bool get onlinePayment => json['online_payment'] == true;
+  CameraPrices get prices =>
+      CameraPrices(json['prices'] as Map<String, Object?>? ?? const {});
   int get trialDays => (json['trial_days'] as num?)?.toInt() ?? 30;
   Map<String, Object?>? get _trial => json['trial'] as Map<String, Object?>?;
   DateTime? get trialEndsAt => _date(_trial?['ends_at']);

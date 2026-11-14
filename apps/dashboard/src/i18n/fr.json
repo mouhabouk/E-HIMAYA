@@ -740,7 +740,10 @@
     "not_a_workshop_stay": "Le coût se saisit sur une sortie d'atelier.",
     "cost_required": "Saisissez un montant, un type ou une facture.",
     "month_in_future": "Le mois est dans le futur.",
-    "axis_no_area": "L'axe n'a pas de zone tracée : tracez-la d'abord."
+    "axis_no_area": "L'axe n'a pas de zone tracée : tracez-la d'abord.",
+    "not_payment_auditor": "Ce panneau est réservé aux rôles désignés par l'administrateur système pour l'audit des paiements.",
+    "period_invalid": "Période invalide : un an au plus, le début avant la fin.",
+    "payment_ref_required": "Saisissez le numéro de la quittance."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -4144,6 +4147,26 @@
       "help": "Les rôles administratifs qui acceptent les demandes écrites des établissements, émettent et retirent les codes d'activation des caméras d'alerte précoce.",
       "label": "Rôles habilités",
       "atLeastOne": "Choisissez au moins un rôle."
+    },
+    "cameraPrices": {
+      "title": "Tarifs des caméras d'alerte précoce",
+      "help": "Le prix d'un an pour 1 appareil, 2 appareils…, puis pour chaque appareil au-delà. L'établissement le voit dans son formulaire ; une durée plus courte se paie au prorata. Chaque modification est conservée et visible des auditeurs.",
+      "devices": "Nombre d'appareils",
+      "year": "Prix d'un an (TND)",
+      "remove": "Supprimer",
+      "add": "Ajouter une ligne",
+      "extra": "Chaque appareil en plus, un an (TND)",
+      "error": {
+        "empty": "Au moins une ligne.",
+        "devices": "Entre 1 et 50 appareils.",
+        "order": "Lignes par nombre d'appareils croissant.",
+        "amount": "Un montant en dinars entre 0 et 1000000."
+      }
+    },
+    "paymentAuditors": {
+      "title": "Qui audite les paiements en ligne",
+      "help": "Les rôles qui voient le panneau de l'auditeur sur l'écran des caméras des établissements : paiements, tarifs et leurs modifications, exports Excel et PDF, remboursements.",
+      "label": "Rôles autorisés"
     }
   },
   "accounts": {
@@ -8760,7 +8783,59 @@
       "period": "Période",
       "codeUntil": "À utiliser avant le {{date}}",
       "revoke": "Retirer l'activation",
-      "actions": "Actions"
+      "actions": "Actions",
+      "online": "Formulaire en ligne payé : {{amount}}",
+      "receipt": "Référence du paiement :",
+      "approvePaidHelp": "Payé en ligne : la référence du paiement est conservée, aucun numéro de quittance. Les codes partent à l'adresse de l'établissement."
+    },
+    "audit": {
+      "title": "Panneau de l'auditeur : paiements en ligne et tarifs",
+      "help": "Chaque paiement de la période et ses contrôles : le montant est-il celui de la demande, les codes sont-ils émis ou l'argent rendu. Les tarifs en vigueur et chacune de leurs modifications. L'administrateur système accorde ce panneau au rôle de son choix.",
+      "from": "Du",
+      "to": "Au",
+      "state": "État",
+      "allStates": "Tous les états",
+      "excel": "Exporter en Excel",
+      "pdf": "Exporter en PDF",
+      "payment": {
+        "created": "Ouvert",
+        "paid": "Payé",
+        "failed": "Refusé",
+        "cancelled": "Annulé",
+        "refund_due": "À rembourser",
+        "refunded": "Remboursé"
+      },
+      "flagged": "Avec remarque : {{count}}",
+      "prices": "Tarifs en vigueur",
+      "tier": "{{devices}} appareil(s), un an : {{price}}",
+      "extra": "Chaque appareil en plus, un an : {{price}}",
+      "pricesBy": "Dernière modification : {{name}}, {{date}}",
+      "pricesDefault": "Tarifs par défaut, jamais modifiés.",
+      "changes": "Modifications des tarifs ({{count}})",
+      "payments": "Paiements ({{count}})",
+      "truncated": "Liste limitée aux 5000 premiers paiements : réduisez la période.",
+      "none": "Aucun paiement sur cette période.",
+      "opened": "Ouvert le",
+      "provider": "Prestataire",
+      "amount": "Montant",
+      "checks": "Contrôle",
+      "paidAt": "Payé le {{date}}",
+      "providerName": {
+        "sim": "Simulation [SIM]",
+        "clictopay": "ClicToPay",
+        "konnect": "Konnect"
+      },
+      "ok": "Conforme",
+      "flag": {
+        "amount_differs": "Montant différent de la demande",
+        "paid_not_issued": "Payé, codes non émis",
+        "waiting_issuer": "Payé, en attente de l'émetteur",
+        "refund_due": "À rembourser",
+        "simulation": "Simulation [SIM]"
+      },
+      "refunded": "Enregistrer le remboursement",
+      "refundRef": "Référence du remboursement chez le prestataire",
+      "record": "Enregistrer"
     }
   },
   "dictation": {

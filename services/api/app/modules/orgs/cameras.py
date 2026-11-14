@@ -2,17 +2,23 @@
 docs/guides/early-warning-cameras.md).
 
 * **Trial.** An institution adds its first thermal camera from its app (serial number and a name): it warns for
-  ``orgs.camera_trial_days`` (30). One trial per institution, held by its tax or RNE identifier, so a new account of
-  the same institution gets no second one.
-* **Written request.** After (or before) the trial, the owner sends from the app the reference and date of the
-  formal letter and its lines: each line lists the serial numbers of the devices and a number of months (e.g. two
-  devices for 12 months and three for 24). The letter itself goes to the Civil Protection on paper as usual.
+  ``orgs.camera_trial_days`` (30). One trial per institution, held by its tax or RNE identifier (not by the app or
+  the account), so removing the app, the account or the institution and starting again gets no second one; and one
+  trial per device (its serial number), whatever the institution.
+* **Request.** After (or before) the trial, the owner asks for codes from the app, in one of two ways:
+
+  - **Electronic form, paid online** (Yamen 2026-11-15): lines of a number of devices and a number of months (their
+    serial numbers are optional), the price computed from the price list ``orgs.camera_prices``, and the payment at the
+    provider (``app.modules.orgs.payments``). Once the provider confirms the payment, the codes go out at once, or
+    wait for an issuer when the request holds more than ``orgs.camera_auto_issue_max`` devices.
+  - **Formal letter**: its reference and date and the same lines; the letter goes on paper and is paid at the office.
 * **Approval and codes.** The administrative role the system administrator chose (``orgs.license_issuers``)
   approves the request once paid (the receipt's number is recorded) or rejects it with a reason. On approval the
   system generates one code per line and mails them to the institution; only a blind index and the last four
   characters are kept. A code is used once, by that institution, within ``orgs.camera_code_days`` (7).
-* **Activation.** The owner enters the code in the app: the licence's serial numbers warn for its months from that
-  day. A camera warns while it is in its trial or in an active licence that lists its serial number; otherwise it is
+* **Activation.** The owner enters the code in the app: the licence's ``seats`` devices warn for its months from that
+  day, its listed serial numbers first, then the institution's other cameras in the order they were added (a camera
+  still in its trial takes a seat last). A camera warns while it is in its trial or holds a seat; otherwise it is
   «not activated»: its alarms are stored (the bridge's events, the frames) and alert no one. The issuing role can
   revoke a licence with a reason.
 * **Reminders.** 7 days and 1 day before the end of a trial or a licence, the institution's administrators and safety
@@ -32,14 +38,14 @@ from typing import Any
 
 import structlog
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.crypto import get_cipher
 from app.core.db import as_system
 from app.modules.notify import outbox
 from app.modules.orgs.domain import OrgRole
-from app.modules.orgs.models import CameraLicense, CameraRequest, CameraTrial, Member, Organization
+from app.modules.orgs.models import CameraLicense, CameraPayment, CameraRequest, CameraTrial, Member, Organization
 from app.modules.settings import domain as settings_domain
 from app.modules.settings import service as settings_service
 from app.modules.streams.models import LiveStream
@@ -49,6 +55,8 @@ log = structlog.get_logger()
 ORG, STAFF = "org", "staff"
 ISSUED, ACTIVE, ENDED, REVOKED, LAPSED = "issued", "active", "ended", "revoked", "lapsed"
 PENDING, APPROVED, REJECTED, WITHDRAWN = "pending", "approved", "rejected", "withdrawn"
+AWAITING_PAYMENT, CANCELLED = "awaiting_payment", "cancelled"
+LETTER, ONLINE = "letter", "online"
 OPEN_STREAM = ("pending", "live")
 # No 0/O, 1/I/L: the code is typed from an e-mail.
 ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -56,6 +64,7 @@ CODE_GROUPS, GROUP_LEN = 4, 4
 CODE_CONTEXT = "org.camera_license.code"
 REMIND_DAYS = (7, 1)  # days before the end
 INTERVAL_S = 600
+UNPAID_AFTER = timedelta(days=1)
 ACTOR = "system:camera-licenses"
 
 
@@ -100,51 +109,87 @@ class CameraState:
     licence_id: uuid.UUID | None
 
 
-async def recompute(session: AsyncSession, org_id: uuid.UUID, now: datetime | None = None) -> list[LiveStream]:
-    """Set ``active_until`` of every open camera the institution added, from its trial and its active licences."""
-    now = now or datetime.now(UTC)
+def assign(
+    streams: Iterable[LiveStream], trial: CameraTrial | None, licences: Iterable[CameraLicense], now: datetime
+) -> dict[uuid.UUID, CameraState]:
+    """The state of each of an institution's cameras. A licence's listed serial numbers take its seats first; its other
+    seats go to the institution's remaining cameras in the order they were added, a camera still in its trial last
+    (it keeps the later of its trial's end and its seat's)."""
+    live = sorted(
+        (lic for lic in licences if lic.state == ACTIVE and lic.ends_at is not None and lic.ends_at > now),
+        key=lambda lic: lic.ends_at or now,
+        reverse=True,
+    )
+    unnamed = {lic.id: max(0, lic.seats - len(lic.serials)) for lic in live}
+    out: dict[uuid.UUID, CameraState] = {}
+    own = sorted((s for s in streams if s.origin == ORG), key=lambda s: s.created_at or now)
+    for stream in streams:
+        if stream.origin != ORG:
+            out[stream.id] = CameraState("cp", None, None)
+
+    def in_trial(stream: LiveStream) -> bool:
+        return trial is not None and trial.stream_id == stream.id and trial.ends_at > now
+
+    for stream in own:
+        serial = normalize_serial(stream.serial_number or "")
+        named = next((lic for lic in live if serial in lic.serials), None)
+        if named is not None:
+            out[stream.id] = CameraState("active", named.ends_at, named.id)
+    for stream in sorted(own, key=in_trial):  # cameras out of their trial take the free seats first
+        if stream.id in out:
+            continue
+        seat = next((lic for lic in live if unnamed[lic.id] > 0), None)
+        if seat is not None:
+            unnamed[seat.id] -= 1
+            until = seat.ends_at
+            if in_trial(stream) and trial is not None and until is not None:
+                until = max(until, trial.ends_at)
+            out[stream.id] = CameraState("active", until, seat.id)
+        elif in_trial(stream) and trial is not None:
+            out[stream.id] = CameraState("trial", trial.ends_at, None)
+        else:
+            out[stream.id] = CameraState("inactive", stream.active_until, None)
+    return out
+
+
+def free_seats(licences: Iterable[CameraLicense], states: dict[uuid.UUID, CameraState], now: datetime) -> int:
+    """Seats of the active licences that no camera holds yet and no listed serial number reserves."""
+    live = [lic for lic in licences if lic.state == ACTIVE and lic.ends_at is not None and lic.ends_at > now]
+    held: dict[uuid.UUID, int] = {}
+    for state in states.values():
+        if state.licence_id is not None:
+            held[state.licence_id] = held.get(state.licence_id, 0) + 1
+    return sum(max(0, lic.seats - max(len(lic.serials), held.get(lic.id, 0))) for lic in live)
+
+
+async def _org_state(
+    session: AsyncSession, org_id: uuid.UUID, now: datetime, lock: bool = False
+) -> tuple[list[LiveStream], CameraTrial | None, list[CameraLicense], dict[uuid.UUID, CameraState]]:
+    query = select(LiveStream).where(
+        LiveStream.org_id == org_id, LiveStream.origin == ORG, LiveStream.status.in_(OPEN_STREAM)
+    )
     async with as_system(session):
-        streams = list(
-            await session.scalars(
-                select(LiveStream)
-                .where(LiveStream.org_id == org_id, LiveStream.origin == ORG, LiveStream.status.in_(OPEN_STREAM))
-                .with_for_update()
-            )
-        )
+        streams = list(await session.scalars(query.with_for_update() if lock else query))
     trial = await session.scalar(select(CameraTrial).where(CameraTrial.org_id == org_id))
     licences = list(
         await session.scalars(
             select(CameraLicense).where(CameraLicense.org_id == org_id, CameraLicense.state == ACTIVE)
         )
     )
-    for stream in streams:
-        until: datetime | None = None
-        if trial is not None and trial.stream_id == stream.id:
-            until = trial.ends_at
-        serial = normalize_serial(stream.serial_number or "")
-        for lic in licences:
-            if lic.ends_at is not None and serial in lic.serials:
-                until = lic.ends_at if until is None else max(until, lic.ends_at)
-        stream.active_until = until
+    return streams, trial, licences, assign(streams, trial, licences, now)
+
+
+async def recompute(session: AsyncSession, org_id: uuid.UUID, now: datetime | None = None) -> list[LiveStream]:
+    """Set ``active_until`` of every open camera the institution added, from its trial and its active licences."""
+    now = now or datetime.now(UTC)
+    streams, _, _, states = await _org_state(session, org_id, now, lock=True)
+    # The streams are the room's rows: written, and flushed, in the system's scope (RLS).
+    async with as_system(session):
+        for stream in streams:
+            state = states[stream.id]
+            stream.active_until = state.until if state.state in ("active", "trial") else None
+        await session.flush()
     return streams
-
-
-def state_of(
-    stream: LiveStream, trial: CameraTrial | None, licences: Iterable[CameraLicense], now: datetime
-) -> CameraState:
-    if stream.origin != ORG:
-        return CameraState("cp", None, None)
-    serial = normalize_serial(stream.serial_number or "")
-    best: CameraLicense | None = None
-    for lic in licences:
-        if lic.state == ACTIVE and lic.ends_at is not None and lic.ends_at > now and serial in lic.serials:
-            if best is None or (best.ends_at is not None and lic.ends_at > best.ends_at):
-                best = lic
-    if best is not None:
-        return CameraState("active", best.ends_at, best.id)
-    if trial is not None and trial.stream_id == stream.id and trial.ends_at > now:
-        return CameraState("trial", trial.ends_at, None)
-    return CameraState("inactive", stream.active_until, None)
 
 
 # ---------------------------------------------------------------- the institution's steps
@@ -160,14 +205,19 @@ async def trial_of(session: AsyncSession, org: Organization) -> CameraTrial | No
 
 async def admit_camera(session: AsyncSession, org: Organization, serial: str, now: datetime) -> CameraTrial | None:
     """Check that the institution may add this device: its first camera opens the trial (returned, to be tied to the
-    stream once created); any other needs an active licence listing its serial number."""
-    licences = await session.scalars(
-        select(CameraLicense).where(CameraLicense.org_id == org.id, CameraLicense.state == ACTIVE)
-    )
-    if any(serial in lic.serials for lic in licences):
+    stream once created); any other needs an active licence listing its serial number or a free seat."""
+    _, _, licences, states = await _org_state(session, org.id, now)
+    if any(serial in lic.serials for lic in licences) or free_seats(licences, states, now) > 0:
         return None
     if await trial_of(session, org) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "camera_not_licensed")
+    # One trial per device too: a device already tried by any institution (or a re-created one) gets none.
+    async with as_system(session):
+        tried = await session.scalar(
+            select(CameraTrial.id).where(func.upper(CameraTrial.serial_number) == serial).limit(1)
+        )
+    if tried is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "camera_trial_used")
     days = await settings_service.threshold(session, "orgs.camera_trial_days")
     trial = CameraTrial(
         identifier_type=org.identifier_type,
@@ -182,17 +232,51 @@ async def admit_camera(session: AsyncSession, org: Organization, serial: str, no
 
 
 def clean_lines(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Upper-case serial numbers, no device twice in one request."""
+    """Upper-case serial numbers, no device twice in one request, a count of at least its serial numbers."""
     seen: set[str] = set()
     out: list[dict[str, Any]] = []
     for line in lines:
-        serials = [normalize_serial(s) for s in line["serials"]]
+        serials = [normalize_serial(s) for s in line.get("serials") or []]
         for serial in serials:
             if serial in seen:
                 raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "duplicate_serial")
             seen.add(serial)
-        out.append({"serials": serials, "months": int(line["months"])})
+        count = int(line.get("count") or len(serials))
+        if count < max(1, len(serials)):
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "count_below_serials")
+        out.append({"count": count, "serials": serials, "months": int(line["months"])})
     return out
+
+
+def devices(lines: Iterable[dict[str, Any]]) -> int:
+    return sum(int(line.get("count") or len(line.get("serials") or [])) for line in lines)
+
+
+def line_price(prices: dict[str, Any], count: int, months: int) -> int:
+    """Millimes for ``count`` devices over ``months``: the year price of the largest tier not above ``count``, each
+    device beyond it at ``extra_device_year_tnd``, pro rata of the months."""
+    tiers = sorted(prices["tiers"], key=lambda t: t["devices"])
+    base = next((t for t in reversed(tiers) if t["devices"] <= count), None)
+    if base is None:  # fewer devices than the smallest tier: its price per device
+        year = tiers[0]["year_tnd"] / tiers[0]["devices"] * count
+    else:
+        year = base["year_tnd"] + (count - base["devices"]) * prices["extra_device_year_tnd"]
+    total: float = year * 1000 * months / 12
+    return round(total)
+
+
+async def prices(session: AsyncSession) -> dict[str, Any]:
+    value = await settings_service.get(session, settings_domain.CAMERA_PRICES)
+    return value if isinstance(value, dict) else settings_domain.DEFAULTS[settings_domain.CAMERA_PRICES]
+
+
+async def quote(session: AsyncSession, lines: Iterable[dict[str, Any]]) -> int:
+    """The price of the lines in millimes, from the price list ``orgs.camera_prices``."""
+    grid = await prices(session)
+    return sum(
+        line_price(grid, int(line.get("count") or len(line.get("serials") or [])), int(line["months"]))
+        for line in lines
+    )
 
 
 async def redeem(session: AsyncSession, org: Organization, raw_code: str, user_id: uuid.UUID) -> CameraLicense:
@@ -248,7 +332,8 @@ async def approve(
             org_id=org.id,
             request_id=request.id,
             line=index,
-            serials=list(line["serials"]),
+            serials=list(line.get("serials") or []),
+            seats=int(line.get("count") or len(line.get("serials") or [])),
             months=int(line["months"]),
             code_hash=code_hash(code),
             code_hint=normalize_code(code)[-4:],
@@ -285,13 +370,22 @@ def _codes_mail(
 ) -> tuple[str, str]:
     rows = []
     for lic, code in issued:
-        rows.append(
-            f"- {code} : {len(lic.serials)} جهاز/appareil(s), {lic.months} شهر/mois\n  " + ", ".join(lic.serials)
+        listed = ("\n  " + ", ".join(lic.serials)) if lic.serials else ""
+        rows.append(f"- {code} : {lic.seats} جهاز/appareil(s), {lic.months} شهر/mois{listed}")
+    if request.channel == ONLINE:
+        head = (
+            f"وصلنا دفعكم الإلكتروني (المرجع {request.payment_ref}).\n"
+            f"Votre paiement en ligne est reçu (référence {request.payment_ref}).\n\n"
+        )
+    else:
+        letter = request.letter_date.isoformat() if request.letter_date else ""
+        head = (
+            f"قُبل طلبكم المرجع {request.reference} المؤرخ في {letter}.\n"
+            f"Votre demande {request.reference} du {letter} est acceptée.\n\n"
         )
     text = (
         f"{org.name}\n\n"
-        f"قُبل طلبكم المرجع {request.reference} المؤرخ في {request.letter_date.isoformat()}.\n"
-        f"Votre demande {request.reference} du {request.letter_date.isoformat()} est acceptée.\n\n"
+        + head
         + "\n".join(rows)
         + f"\n\nأدخلوا كل رمز في تطبيق ء-حماية (فضاء المؤسسة ← كاميرات الإنذار المبكر) قبل {until.date().isoformat()}."
         f"\nSaisissez chaque code dans l'application e-Himaya avant le {until.date().isoformat()}."
@@ -302,6 +396,11 @@ def _codes_mail(
 
 async def reject(session: AsyncSession, org: Organization, request: CameraRequest, actor: str, reason: str) -> None:
     request.state, request.decided_by, request.decided_at, request.reason = REJECTED, actor, datetime.now(UTC), reason
+    if request.channel == ONLINE:  # paid online: the money goes back (refunded at the provider, recorded by an auditor)
+        for payment in await session.scalars(
+            select(CameraPayment).where(CameraPayment.request_id == request.id, CameraPayment.state == "paid")
+        ):
+            payment.state, payment.updated_at = "refund_due", datetime.now(UTC)
     await _tell(
         session,
         org.id,
@@ -399,6 +498,9 @@ ENDED_BODY = outbox.localized(
 )
 
 
+tell = _tell
+
+
 async def _remind(
     session: AsyncSession, row: CameraTrial | CameraLicense, org_id: uuid.UUID, what: str, now: datetime
 ) -> bool:
@@ -479,6 +581,19 @@ async def sweep(session: AsyncSession, now: datetime | None = None) -> int:
             done += 1
         if trial.ends_at <= now:
             touched.add(trial.org_id)
+    # An online request never paid: cancelled after a day (its payments are abandoned at the provider).
+    for request in await session.scalars(
+        select(CameraRequest)
+        .where(CameraRequest.state == AWAITING_PAYMENT, CameraRequest.submitted_at <= now - UNPAID_AFTER)
+        .limit(200)
+        .with_for_update(skip_locked=True)
+    ):
+        request.state = CANCELLED
+        for payment in await session.scalars(
+            select(CameraPayment).where(CameraPayment.request_id == request.id, CameraPayment.state == "created")
+        ):
+            payment.state, payment.updated_at = "cancelled", now
+        done += 1
     for org_id in touched:
         await recompute(session, org_id, now)
     await session.flush()
@@ -486,11 +601,12 @@ async def sweep(session: AsyncSession, now: datetime | None = None) -> int:
 
 
 async def _licensed(session: AsyncSession, trial: CameraTrial) -> bool:
-    licences = await session.scalars(
-        select(CameraLicense).where(CameraLicense.org_id == trial.org_id, CameraLicense.state == ACTIVE)
-    )
-    serial = normalize_serial(trial.serial_number)
-    return any(serial in lic.serials for lic in licences)
+    """The trial's camera holds a seat of an active licence (it keeps warning after the trial)."""
+    if trial.org_id is None or trial.stream_id is None:
+        return False
+    _, _, _, states = await _org_state(session, trial.org_id, datetime.now(UTC))
+    state = states.get(trial.stream_id)
+    return state is not None and state.licence_id is not None
 
 
 async def licenses_forever(sessionmaker: async_sessionmaker[AsyncSession]) -> None:

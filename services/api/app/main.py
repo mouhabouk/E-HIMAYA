@@ -114,6 +114,7 @@ from app.modules.ops.field_router import staff_router as field_staff_router
 from app.modules.ops.gallery import router as gallery_router
 from app.modules.ops.router import router as ops_router
 from app.modules.orgs.cameras import licenses_forever
+from app.modules.orgs.cameras_router import payments_router as orgs_payments_router
 from app.modules.orgs.cameras_router import router as orgs_cameras_router
 from app.modules.orgs.cameras_router import staff_router as orgs_cameras_staff_router
 from app.modules.orgs.field_router import router as orgs_field_router
@@ -376,6 +377,7 @@ def create_app() -> FastAPI:
         orgs_prealert_staff_router,
         orgs_cameras_router,
         orgs_cameras_staff_router,
+        orgs_payments_router,
         orgs_field_router,
         ai_router,
         dictation_router,

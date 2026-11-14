@@ -8029,4 +8029,104 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ewPushBody =>
       'Mise à jour de l\'activation de vos caméras. Ouvrez l\'application.';
+
+  @override
+  String get ewOrder => 'Commande en ligne et paiement';
+
+  @override
+  String get ewOrderHelp =>
+      'Choisissez le nombre d\'appareils et la durée de chaque ligne. Les numéros de série sont facultatifs : un appareil non cité prend une place libre. Après le paiement, les codes d\'activation arrivent à l\'adresse de l\'établissement.';
+
+  @override
+  String get ewPriceList => 'Tarifs';
+
+  @override
+  String ewPriceTier(int devices, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      devices,
+      locale: localeName,
+      other: '$devices appareils, un an : $price',
+      one: '1 appareil, un an : $price',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ewPriceExtra(String price) {
+    return 'Chaque appareil en plus, un an : $price';
+  }
+
+  @override
+  String get ewPriceProRata => 'Une durée plus courte se paie au prorata.';
+
+  @override
+  String get ewTrialOnce =>
+      'L\'essai gratuit est unique par établissement et par appareil : il ne se renouvelle ni en supprimant l\'application ni avec un nouveau compte.';
+
+  @override
+  String get ewDevices => 'Nombre d\'appareils';
+
+  @override
+  String get ewSerialsOptional => 'Numéros de série (facultatif)';
+
+  @override
+  String ewTotal(String amount) {
+    return 'Total : $amount';
+  }
+
+  @override
+  String ewPay(String amount) {
+    return 'Payer $amount';
+  }
+
+  @override
+  String get ewPayOpened =>
+      'La page de paiement est ouverte. À votre retour l\'état se met à jour ; les codes arrivent par e-mail une fois le paiement confirmé.';
+
+  @override
+  String get ewPayCannotOpen =>
+      'Impossible d\'ouvrir la page de paiement. Réessayez depuis la demande.';
+
+  @override
+  String ewOnlineRequest(String amount) {
+    return 'Formulaire en ligne · $amount';
+  }
+
+  @override
+  String get ewRequestAwaitingPayment => 'En attente de paiement';
+
+  @override
+  String get ewRequestCancelled => 'Annulée';
+
+  @override
+  String get ewPaymentFailed => 'Paiement non abouti : réessayez.';
+
+  @override
+  String get ewPayAgain => 'Payer';
+
+  @override
+  String get ewCancel => 'Annuler la demande';
+
+  @override
+  String get ewTnd => 'DT';
+
+  @override
+  String get errorCameraTrialUsed =>
+      'Cet appareil a déjà eu son essai. Envoyez une demande ou saisissez un code.';
+
+  @override
+  String get errorCountBelowSerials =>
+      'Le nombre d\'appareils est inférieur aux numéros de série cités.';
+
+  @override
+  String get errorOnlinePaymentOff =>
+      'Le paiement en ligne n\'est pas disponible : envoyez une demande écrite.';
+
+  @override
+  String get errorOrgWithoutEmail =>
+      'Ajoutez une adresse e-mail à l\'établissement pour recevoir les codes.';
+
+  @override
+  String get errorPaymentProviderRefused =>
+      'Le prestataire de paiement a refusé la demande. Réessayez plus tard.';
 }

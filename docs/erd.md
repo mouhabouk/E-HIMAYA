@@ -2563,6 +2563,7 @@ erDiagram
         uuid request_id FK
         smallint line
         array serials
+        smallint seats
         smallint months
         blob code_hash
         text code_hint
@@ -2580,12 +2581,28 @@ erDiagram
         datetime reminded_1_at
         datetime ended_notice_at
     }
+    org__camera_payment {
+        uuid id PK
+        uuid org_id FK
+        uuid request_id FK
+        text provider
+        bigint amount_millimes
+        text state
+        text provider_ref
+        text checkout_url
+        uuid created_by FK
+        datetime created_at
+        datetime paid_at
+        datetime updated_at
+    }
     org__camera_request {
         uuid id PK
         uuid org_id FK
+        text channel
         text reference
         date letter_date
         jsonb lines
+        bigint amount_millimes
         text note
         text state
         uuid submitted_by FK
@@ -2880,6 +2897,7 @@ erDiagram
     geo__gouvernorat ||--o{ org__organization : "gouvernorat_code"
     identity__account ||--o{ org__activity : "created_by"
     identity__account ||--o{ org__camera_license : "redeemed_by"
+    identity__account ||--o{ org__camera_payment : "created_by"
     identity__account ||--o{ org__camera_request : "submitted_by"
     identity__account ||--o{ org__certificate : "created_by"
     identity__account ||--o{ org__certificate : "submitted_by"
@@ -2892,6 +2910,7 @@ erDiagram
     identity__account ||--o{ org__prealert : "decided_by"
     identity__account ||--o{ org__prevention_visit : "requested_by"
     org__camera_request ||--o{ org__camera_license : "request_id"
+    org__camera_request ||--o{ org__camera_payment : "request_id"
     org__certificate ||--o{ org__certificate : "superseded_by"
     org__certificate ||--o{ org__certificate_stamp : "certificate_id"
     org__document ||--o{ org__document_version : "document_id"
@@ -2900,6 +2919,7 @@ erDiagram
     org__equipment ||--o{ org__maintenance : "equipment_id"
     org__organization ||--o{ org__activity : "org_id"
     org__organization ||--o{ org__camera_license : "org_id"
+    org__organization ||--o{ org__camera_payment : "org_id"
     org__organization ||--o{ org__camera_request : "org_id"
     org__organization ||--o{ org__camera_trial : "org_id"
     org__organization ||--o{ org__certificate : "org_id"
