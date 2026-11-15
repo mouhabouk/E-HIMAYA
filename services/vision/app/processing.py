@@ -135,6 +135,18 @@ def select(
     return detections
 
 
+def one_per_object(detections: list[Detection], family: frozenset[str], iou_threshold: float) -> list[Detection]:
+    """Classes of one family (person, person lying, person in water, body part) describe the same object: where
+    their boxes overlap by ``iou_threshold`` or more, only the best score stays. Other labels are left as they are."""
+    members = [d for d in detections if d.label in family]
+    if len({d.label for d in members}) < 2:
+        return detections
+    boxes = np.array([d.box for d in members], dtype=np.float32)
+    scores = np.array([d.confidence for d in members], dtype=np.float32)
+    kept = {id(members[i]) for i in nms(boxes, scores, iou_threshold)}
+    return [d for d in detections if d.label not in family or id(d) in kept]
+
+
 def group(detections: list[Detection]) -> list[dict[str, object]]:
     """Contract shape: one entry per label, ``confidence`` = best box, ``boxes`` = ``[[x1,y1,x2,y2,conf], …]``."""
     by_label: dict[str, list[Detection]] = {}

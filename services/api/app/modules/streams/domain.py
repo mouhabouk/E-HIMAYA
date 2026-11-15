@@ -45,7 +45,10 @@ FIXED_SOURCES = frozenset({Source.DRONE, Source.CAMERA, Source.SIM})
 ACTIVE = (StreamStatus.PENDING.value, StreamStatus.LIVE.value)
 # A fixed source whose publisher dropped may reconnect (flaky drone links); one stopped by staff may not.
 RECONNECTABLE = frozenset({EndReason.PUBLISHER_STOPPED.value, EndReason.ERROR.value})
-VISION_LABELS = ("fire", "smoke", "person")
+# The person family (2026-11-15): the search-and-rescue detector tells a person lying on the ground, a person in
+# water and a body part (30 % or less visible) apart. Suggestions for the operator, never an alert (FR-C-11).
+PERSON_LABELS = ("person", "person_lying", "person_in_water", "body_part")
+VISION_LABELS = ("fire", "smoke", *PERSON_LABELS)
 ALERT_LABELS = ("fire", "smoke")
 # Confirmation window: a label is confirmed in CONFIRM_HITS of the last CONFIRM_FRAMES analysed frames.
 CONFIRM_FRAMES = 5

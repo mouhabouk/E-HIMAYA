@@ -2550,7 +2550,10 @@
     "label": {
       "fire": "Feu",
       "smoke": "Fumée",
-      "person": "Personne"
+      "person": "Personne",
+      "person_lying": "Personne allongée (possible)",
+      "person_in_water": "Personne dans l'eau (possible)",
+      "body_part": "Partie du corps (possible)"
     },
     "band": {
       "high": "Confiance élevée (seuil d’alerte)",

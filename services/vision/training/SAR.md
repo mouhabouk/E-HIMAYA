@@ -72,6 +72,13 @@ A version is proposed to the committee only if, on the fixed test splits: it bea
 scenario (any-person AP50 and recall at 0.45), its false boxes on images without anybody do not grow, and a 720p frame
 stays under 150 ms on the service CPU. C2A is synthetic and never counts in the test figures.
 
+## In the platform
+
+The four labels are known end to end: the vision service (`app/models.py` `PERSON_LABELS`, one box per person
+across the family), the API (`streams/domain.py`, migration 0114; the persons of a frame are the boxes of the whole
+family), and the dashboard (names worded as possibilities, one line style per kind next to the name). They never
+raise an alert. Installing a version: see "Victim detector" in the service README.
+
 ## The loop (training centre)
 
 `training/from_manifest.py` is the GPU trainer of the training centre (`docs/learning.md`): it downloads the job's

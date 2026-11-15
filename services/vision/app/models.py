@@ -30,7 +30,10 @@ from app.processing import Detection
 
 log = structlog.get_logger()
 
-LABELS = ("fire", "smoke", "person")
+# The person family (decided 2026-11-15): the search-and-rescue detector tells a person lying on the ground, a person
+# in water and a body part (30 % or less visible) apart. They stay suggestions for the operator (FR-C-11).
+PERSON_LABELS = ("person", "person_lying", "person_in_water", "body_part")
+LABELS = ("fire", "smoke", *PERSON_LABELS)
 FORMATS = ("yolox",)
 
 
@@ -138,7 +141,7 @@ class OnnxDetector:
             power = self.manifest.score_power.get(label or "")
             if power is not None:
                 scores[:, index] = np.power(np.clip(scores[:, index], 0.0, 1.0), power)
-        return processing.select(
+        found = processing.select(
             boxes,
             scores,
             self.manifest.labels,
@@ -147,6 +150,8 @@ class OnnxDetector:
             iou_threshold=settings.nms_iou,
             max_per_label=settings.max_boxes_per_label,
         )
+        # One person is one box: the classes of the person family compete for it, the best score keeps it.
+        return processing.one_per_object(found, frozenset(PERSON_LABELS), settings.nms_iou)
 
 
 class Detectors:

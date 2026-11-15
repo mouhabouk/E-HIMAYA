@@ -12,7 +12,10 @@ import { useServices } from "../context/services";
 import { boardsKeys, type DangerLevel, type ServiceState } from "../lib/boardsApi";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { localized } from "../lib/localized";
+import { PERSON_LABELS } from "../lib/streamTypes";
 
+/** Shown next to "person" only once such a detection exists (the search-and-rescue detector is installed). */
+const FINER_PERSON_LABELS = PERSON_LABELS.filter((l) => l !== "person");
 const DANGER_TONE: Record<DangerLevel, string> = { high: "tone-red", medium: "tone-amber", low: "tone-slate" };
 const FIRE_TONE: Record<string, string> = {
   extreme: "tone-red",
@@ -98,6 +101,9 @@ export function VisionPage() {
             <Kpi label={t("streams.label.fire")} value={fmt.number(data.counts.fire)} />
             <Kpi label={t("streams.label.smoke")} value={fmt.number(data.counts.smoke)} />
             <Kpi label={t("streams.label.person")} value={fmt.number(data.counts.person)} />
+            {FINER_PERSON_LABELS.filter((l) => (data.counts[l] ?? 0) > 0).map((l) => (
+              <Kpi key={l} label={t(`streams.label.${l}`)} value={fmt.number(data.counts[l] ?? 0)} />
+            ))}
             <Kpi label={t("boards.vision.confirmed")} value={fmt.number(data.confirmed)} />
             <Kpi label={t("boards.danger.high")} value={fmt.number(data.danger.high)} tone="tone-red" />
             <Kpi label={t("boards.danger.medium")} value={fmt.number(data.danger.medium)} tone="tone-amber" />

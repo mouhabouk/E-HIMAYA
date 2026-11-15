@@ -22,7 +22,7 @@ from app.modules.ops.models import Assignment, Incident, Resource
 from app.modules.orgs import sites
 from app.modules.reports.domain import Status
 from app.modules.reports.models import Media, Report
-from app.modules.streams.domain import ALERT_LABELS
+from app.modules.streams.domain import ALERT_LABELS, PERSON_LABELS
 from app.modules.streams.models import LiveStream, StreamDetection
 
 # Open incidents of the same gouvernorat counted for an escalation suggestion.
@@ -205,9 +205,14 @@ async def _people_detected(session: AsyncSession, report_ids: list[uuid.UUID]) -
     owned = StreamDetection.stream_id.in_(
         select(LiveStream.id).where(LiveStream.report_id.in_(report_ids))
     ) | StreamDetection.media_id.in_(select(Media.id).where(Media.report_id.in_(report_ids)))
-    persons = await session.scalar(
-        select(func.max(func.jsonb_array_length(StreamDetection.boxes))).where(owned, StreamDetection.label == "person")
+    # One frame or image holds one row per label: the persons of a frame are the boxes of the whole person family.
+    per_frame = (
+        select(func.sum(func.jsonb_array_length(StreamDetection.boxes)).label("persons"))
+        .where(owned, StreamDetection.label.in_(PERSON_LABELS))
+        .group_by(StreamDetection.stream_id, StreamDetection.media_id, StreamDetection.at)
+        .subquery()
     )
+    persons = await session.scalar(select(func.max(per_frame.c.persons)))
     fire = (
         await session.execute(
             select(StreamDetection.label, StreamDetection.confidence)

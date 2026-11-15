@@ -2843,6 +2843,9 @@ button.map-poi {
   border-style: dashed;
 }
 .det--person,
+.det--person_lying,
+.det--person_in_water,
+.det--body_part,
 .det--other {
   color: var(--det-person);
   border-style: dotted;
@@ -2876,6 +2879,18 @@ button.map-poi {
 .det-box--other {
   stroke: #38bdf8;
   stroke-dasharray: 2 3;
+}
+/* The person family keeps the person colour; the line tells the kind apart (not colour alone), next to its name. */
+.det-box--person_lying {
+  stroke: #38bdf8;
+}
+.det-box--person_in_water {
+  stroke: #38bdf8;
+  stroke-dasharray: 10 4;
+}
+.det-box--body_part {
+  stroke: #38bdf8;
+  stroke-dasharray: 8 3 2 3;
 }
 
 .player {

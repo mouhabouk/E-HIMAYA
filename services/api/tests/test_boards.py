@@ -23,7 +23,7 @@ async def test_the_vision_centre(client: httpx.AsyncClient, staff: Staff) -> Non
     r = await client.get("/api/v1/staff/vision/overview?hours=24", headers=staff(["operator"]))
     assert r.status_code == 200, r.text
     body = r.json()
-    assert set(body["counts"]) == {"fire", "smoke", "person"}
+    assert set(body["counts"]) == {"fire", "smoke", "person", "person_lying", "person_in_water", "body_part"}
     assert set(body["danger"]) == {"high", "medium", "low"}
     assert all(i["gouvernorat_code"] in (GABES, None) for i in body["items"])
     assert (

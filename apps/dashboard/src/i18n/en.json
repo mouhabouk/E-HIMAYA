@@ -2550,7 +2550,10 @@
     "label": {
       "fire": "Fire",
       "smoke": "Smoke",
-      "person": "Person"
+      "person": "Person",
+      "person_lying": "Person lying (possible)",
+      "person_in_water": "Person in water (possible)",
+      "body_part": "Body part (possible)"
     },
     "band": {
       "high": "High confidence (alert threshold)",
