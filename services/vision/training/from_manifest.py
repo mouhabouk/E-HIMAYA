@@ -192,6 +192,8 @@ def main(argv: list[str] | None = None) -> None:
         command += ["--size", str(size)]
     if "--val-fraction" not in train_args:
         command += ["--val-fraction", "0.1"]
+    if "--val-metric" not in train_args and args.task == "victims":
+        command += ["--val-metric", "box"]  # nearly every image holds somebody: image-level AP ranks nothing
     run(command + train_args)
     best = run_dir / "best.pth" if (run_dir / "best.pth").exists() else run_dir / "final.pth"
     model = args.work / f"{args.task}-candidate.onnx"

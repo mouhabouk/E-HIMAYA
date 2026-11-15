@@ -24,7 +24,7 @@ Search and rescue (no pseudo-labelled set; drone footage: larger input and zoome
     PYTHONPATH=<YOLOX checkout> python training/train.py --classes person,person_lying,person_in_water,body_part \
         --yolo work/sar/nomad/train:person,person_lying,person_in_water,body_part --yolo ... \
         --weights yolox_tiny.pth --size 640 --zoom 0.5 --repeat person_in_water:3 --repeat body_part:2 \
-        --val-fraction 0.1 --out work/sar-run --device cuda
+        --val-fraction 0.1 --val-metric box --out work/sar-run --device cuda
 """
 
 import argparse
@@ -45,6 +45,8 @@ from torch.utils.data import DataLoader, Dataset
 CLASSES: tuple[str, ...] = ("fire", "smoke")
 SIZE = 416
 MAX_LABELS = 120
+VALIDATION_SCORE = 0.01  # boxes under this score are not counted by the box-level validation
+VALIDATION_CANDIDATES = 300  # best boxes kept per image and class before NMS
 ARCHS = {"tiny": (0.33, 0.375), "s": (0.33, 0.50)}  # YOLOX depth and width multipliers
 
 
@@ -273,27 +275,103 @@ def hsv_jitter(image: np.ndarray) -> np.ndarray:
     return np.asarray(Image.fromarray(hsv.astype(np.uint8), "HSV").convert("RGB"))
 
 
+def box_iou(box: np.ndarray, others: np.ndarray) -> np.ndarray:
+    """IoU of one ``x1, y1, x2, y2`` box with ``M x 4`` boxes."""
+    width = np.maximum(0.0, np.minimum(box[2], others[:, 2]) - np.maximum(box[0], others[:, 0]))
+    height = np.maximum(0.0, np.minimum(box[3], others[:, 3]) - np.maximum(box[1], others[:, 1]))
+    inter = width * height
+    areas = np.maximum(others[:, 2] - others[:, 0], 0) * np.maximum(others[:, 3] - others[:, 1], 0)
+    return inter / np.maximum((box[2] - box[0]) * (box[3] - box[1]) + areas - inter, 1e-9)
+
+
+def image_matches(
+    boxes: np.ndarray, scores: np.ndarray, truth: np.ndarray, iou: float = 0.5, nms_iou: float = 0.65
+) -> tuple[np.ndarray, np.ndarray]:
+    """One class of one image: greedy NMS, then each kept box (best score first) takes the free ground-truth box it
+    overlaps most, if by ``iou`` or more. Returns the kept scores and whether each one is a true positive."""
+    order = np.argsort(-scores)
+    boxes, scores = boxes[order], scores[order]
+    alive = np.ones(len(boxes), dtype=bool)
+    kept: list[int] = []
+    for i in range(len(boxes)):
+        if alive[i]:
+            kept.append(i)
+            alive[i + 1 :] &= box_iou(boxes[i], boxes[i + 1 :]) < nms_iou
+    taken = np.zeros(len(truth), dtype=bool)
+    hits = np.zeros(len(kept), dtype=bool)
+    for n, i in enumerate(kept):
+        if len(truth):
+            overlap = np.where(taken, 0.0, box_iou(boxes[i], truth))
+            j = int(overlap.argmax())
+            if overlap[j] >= iou:
+                taken[j] = hits[n] = True
+    return scores[kept], hits
+
+
+def average_precision(scores: np.ndarray, hits: np.ndarray, total: int) -> float:
+    """Area under the precision-recall curve (precision made non-increasing), ``total`` ground-truth boxes."""
+    if not total:
+        return 0.0
+    order = np.argsort(-scores)
+    true = np.cumsum(hits[order])
+    precision = true / np.arange(1, len(true) + 1)
+    precision = np.maximum.accumulate(precision[::-1])[::-1] if len(precision) else precision
+    recall = np.concatenate(([0.0], true / total))
+    return float(((recall[1:] - recall[:-1]) * precision).sum())
+
+
 @torch.no_grad()
-def validate(model: torch.nn.Module, samples: list[tuple[Path, np.ndarray]], device: str) -> dict[str, float]:
-    """Image-level average precision per class on held-out images: the score of an image is its best box score
-    (objectness x class), the decision the service takes on each frame."""
+def validate(
+    model: torch.nn.Module, samples: list[tuple[Path, np.ndarray]], device: str, metric: str = "image"
+) -> dict[str, float]:
+    """Average precision per class on held-out images.
+
+    ``image``: the score of an image is its best box score (objectness x class), the decision the service takes on
+    each frame (fire and smoke). ``box``: AP50 of the boxes themselves, for sets where nearly every image holds the
+    object (people seen from a drone), on which the image-level score is 1 from the first epoch and ranks nothing.
+    """
     was_training = model.training
     model.eval()
     model.head.decode_in_inference = True
     best = np.zeros((len(samples), len(CLASSES)), dtype=np.float32)
     truth = np.zeros_like(best, dtype=bool)
+    wanted: list[list[np.ndarray]] = [[] for _ in CLASSES]  # per class, per image: ground-truth boxes in pixels
+    found: list[list[tuple[np.ndarray, np.ndarray]]] = [[] for _ in CLASSES]
     for start in range(0, len(samples), 16):
         chunk = samples[start : start + 16]
         batch = np.full((len(chunk), 3, SIZE, SIZE), 114, dtype=np.float32)
         for i, (path, boxes) in enumerate(chunk):
-            image, _ = load(path, boxes, SIZE)  # longest side = SIZE, top-left letterbox like app/processing.py
+            image, pixels = load(path, boxes, SIZE)  # longest side = SIZE, top-left letterbox like app/processing.py
             batch[i, :, : image.shape[0], : image.shape[1]] = image[:, :, ::-1].transpose(2, 0, 1)
             for c in range(len(CLASSES)):
                 truth[start + i, c] = bool((boxes[:, 0] == c).any())
+            if metric == "box":
+                for c in range(len(CLASSES)):
+                    wanted[c].append(pixels[pixels[:, 0] == c, 1:5])
         output = model(torch.from_numpy(batch).to(device)).cpu().numpy()  # B x N x (5 + C)
-        best[start : start + len(chunk)] = (output[:, :, 4:5] * output[:, :, 5:]).max(axis=1)
+        scores = output[:, :, 4:5] * output[:, :, 5:]
+        best[start : start + len(chunk)] = scores.max(axis=1)
+        if metric == "box":
+            corners = np.concatenate(
+                (output[:, :, :2] - output[:, :, 2:4] / 2, output[:, :, :2] + output[:, :, 2:4] / 2), axis=2
+            )
+            for i in range(len(chunk)):
+                for c in range(len(CLASSES)):
+                    top = np.argsort(-scores[i, :, c])[:VALIDATION_CANDIDATES]
+                    top = top[scores[i, top, c] >= VALIDATION_SCORE]
+                    found[c].append(image_matches(corners[i, top], scores[i, top, c], wanted[c][start + i]))
     model.train(was_training)
     result = {}
+    if metric == "box":
+        for c, name in enumerate(CLASSES):
+            total = sum(len(t) for t in wanted[c])
+            if not total:
+                continue
+            all_scores = np.concatenate([f[0] for f in found[c]])
+            all_hits = np.concatenate([f[1] for f in found[c]])
+            result[f"ap_{name}"] = round(average_precision(all_scores, all_hits, total), 4)
+        result["map"] = round(float(np.mean(list(result.values()))), 4) if result else 0.0
+        return result
     for c, name in enumerate(CLASSES):
         order = np.argsort(-best[:, c])
         hits = truth[order, c]
@@ -355,6 +433,12 @@ def main() -> None:
     parser.add_argument("--zoom", type=float, default=0.0, help="share of samples cropped around a box (drone)")
     parser.add_argument("--mixup", type=float, default=0.0, help="mixup probability during the mosaic epochs")
     parser.add_argument("--val-fraction", type=float, default=0.0, help="held-out share for picking the best epoch")
+    parser.add_argument(
+        "--val-metric",
+        choices=("image", "box"),
+        default="image",
+        help="what picks the best epoch: image-level AP (fire, smoke) or box AP50 (people from a drone)",
+    )
     parser.add_argument("--exclude", type=Path, help="JSON list/object of image file names to leave out")
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--threads", type=int, default=4)
@@ -466,7 +550,7 @@ def main() -> None:
                 )
         means = {k: round(v / max(1, step + 1), 4) for k, v in totals.items()}
         if held_out:
-            means.update(validate(ema.model, held_out, args.device))
+            means.update(validate(ema.model, held_out, args.device, args.val_metric))
             if means["map"] > best_map:
                 best_map = means["map"]
                 torch.save(

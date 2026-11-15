@@ -337,3 +337,46 @@ def test_layouts_as_found_in_the_real_downloads(tmp_path: Path) -> None:
     (c2a / "All labels with Pose information" / "labels").mkdir(parents=True)
     (c2a / "All labels with Pose information" / "labels" / "flood_image0001_0.txt").write_text("0 0.5 0.5 0.1 0.1 2\n")
     assert convert("c2a", c2a, tmp_path / "out")["boxes"]["train"] == {"person_lying": 1}
+
+
+def test_box_validation_counts_boxes_not_images() -> None:
+    """The epoch is picked on box AP50: a duplicate is removed, a box off its target is a false positive."""
+    pytest.importorskip("torch")
+    import train
+
+    truth = np.array([[10, 10, 50, 50], [100, 100, 140, 140]], dtype=np.float32)
+    boxes = np.array([[10, 10, 50, 50], [12, 12, 50, 50], [200, 200, 240, 240]], dtype=np.float32)
+    scores, hits = train.image_matches(boxes, np.array([0.9, 0.8, 0.7], dtype=np.float32), truth)
+    assert scores.tolist() == pytest.approx([0.9, 0.7])  # the near-duplicate went with NMS
+    assert hits.tolist() == [True, False]
+    assert train.average_precision(scores, hits, total=2) == pytest.approx(0.5)  # one of two people found
+    assert train.average_precision(np.zeros(0), np.zeros(0, dtype=bool), total=2) == 0.0
+
+
+def test_box_validation_scores_a_model_by_its_boxes(tmp_path: Path) -> None:
+    """A model that puts every box on its person scores 1; the same boxes shifted off score 0, although the
+    image-level score (somebody in the image) is 1 for both."""
+    torch = pytest.importorskip("torch")
+    import train
+
+    train.configure(("person", "person_lying"), 64)
+    Image.new("RGB", (64, 64), (90, 120, 90)).save(tmp_path / "a_000000.jpg")
+    truth = np.array([[0, 0.125, 0.125, 0.375, 0.375], [1, 0.5, 0.5, 0.875, 0.75]], dtype=np.float32)
+    samples = [(tmp_path / "a_000000.jpg", truth)]
+
+    class Fixed(torch.nn.Module):
+        def __init__(self, shift: float) -> None:
+            super().__init__()
+            self.head = torch.nn.Module()
+            self.shift = shift
+
+        def forward(self, batch: object) -> object:
+            rows = [[16 + self.shift, 16, 16, 16, 1, 0.9, 0], [44 + self.shift, 40, 24, 16, 1, 0, 0.8]]
+            return torch.tensor([rows], dtype=torch.float32)
+
+    try:
+        assert train.validate(Fixed(0), samples, "cpu", "box") == {"ap_person": 1.0, "ap_person_lying": 1.0, "map": 1.0}
+        assert train.validate(Fixed(30), samples, "cpu", "box")["map"] == 0.0
+        assert train.validate(Fixed(30), samples, "cpu", "image")["map"] == 1.0
+    finally:
+        train.configure(("fire", "smoke"), 416)

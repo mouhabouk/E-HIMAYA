@@ -52,8 +52,11 @@ PYTHONPATH=<YOLOX checkout> python training/train.py --classes person,person_lyi
     --yolo work/sar/c2a/train:person,person_lying,person_in_water,body_part \
     --yolo work/sar/wisard/train:person,person_lying,person_in_water,body_part \
     --weights yolox_tiny.pth --size 640 --zoom 0.5 --repeat person_in_water:3 --repeat body_part:2 \
-    --mixup 0.3 --val-fraction 0.1 --epochs 40 --batch 32 --device cuda --out work/sar-run
+    --mixup 0.3 --val-fraction 0.1 --val-metric box --epochs 40 --batch 32 --device cuda --out work/sar-run
 PYTHONPATH=<YOLOX checkout> python training/export_onnx.py --checkpoint work/sar-run/best.pth --out person-sar.onnx
+
+# The best epoch is picked on box AP50 (--val-metric box): nearly every drone image holds somebody, so the
+# image-level score used for fire and smoke is 1 from the first epoch and ranks nothing.
 
 # 4. Same measurement as phase 0, on the same test splits
 python eval/evaluate_sar.py --model person-sar.onnx --labels person,person_lying,person_in_water,body_part \
