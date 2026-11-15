@@ -6329,6 +6329,33 @@
       },
       "CameraOut": {
         "properties": {
+          "bridge_offline": {
+            "anyOf": [
+              {
+                "enum": [
+                  "silent",
+                  "stopped"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bridge Offline"
+          },
+          "bridge_offline_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bridge Offline At"
+          },
           "bridge_seen_at": {
             "anyOf": [
               {
@@ -24783,6 +24810,33 @@
       },
       "InventoryItem": {
         "properties": {
+          "bridge_offline": {
+            "anyOf": [
+              {
+                "enum": [
+                  "silent",
+                  "stopped"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bridge Offline"
+          },
+          "bridge_offline_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bridge Offline At"
+          },
           "bridge_seen_at": {
             "anyOf": [
               {
@@ -75431,6 +75485,41 @@
           }
         },
         "summary": "Heartbeat",
+        "tags": [
+          "camera-bridge"
+        ]
+      }
+    },
+    "/api/v1/camera-events/stopping": {
+      "post": {
+        "description": "The bridge is being stopped (the computer shuts down, the service stops; Yamen 2026-11-15): an institution's\nactivated camera tells the institution at once rather than after ``orgs.bridge_offline_minutes``.",
+        "operationId": "stopping_api_v1_camera_events_stopping_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeartbeatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stopping",
         "tags": [
           "camera-bridge"
         ]

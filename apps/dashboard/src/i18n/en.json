@@ -4091,6 +4091,7 @@
           "prealert_seconds": "Safety officer's delay before the owner is alerted",
           "prealert_owner_seconds": "Owner's delay before the alert is raised to the room",
           "camera_trial_months": "Free months of the first camera after the bridge is paid",
+          "bridge_offline_minutes": "Tell the institution when its camera bridge goes silent",
           "camera_code_days": "Validity of a mailed activation code"
         },
         "snacr": {

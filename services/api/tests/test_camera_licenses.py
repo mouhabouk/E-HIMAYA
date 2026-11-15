@@ -7,7 +7,7 @@ import io
 import re
 import uuid
 from collections.abc import AsyncIterator, Callable
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -662,3 +662,77 @@ async def test_the_auditor_reviews_payments_and_prices_and_exports_them(
     settings_service.invalidate()
     assert (await client.get(url, headers=staff(ISSUER, gouvernorat=11))).status_code == 200
     assert (await client.get(url, headers=auditor)).status_code == 403
+
+
+async def test_the_institution_alone_is_told_when_its_bridge_goes_silent(
+    client: httpx.AsyncClient, staff: Staff, user: User, session: AsyncSession
+) -> None:
+    """Yamen 2026-11-15: the computer of the bridge may be switched off at the end of the day. The institution is told,
+    once, and again when it is back; the room is not: the bridge is the institution's, Civil Protection a partner."""
+    from app.modules.streams.camera_events import sign
+
+    admin = user()
+    org_id = await active_org(client, staff, admin, location=TUNIS)
+    await pay_bridge(client, admin, org_id)
+    added = (await add_camera(client, admin, org_id, serial())).json()
+    cam, key = added["bridge"]["id"], added["bridge"]["event_key"]
+
+    async def signed(path: str, word: str) -> int:
+        at = datetime.now(UTC).isoformat()
+        r = await client.post(
+            f"/api/v1/camera-events{path}", json={"camera": cam, "at": at, "sig": sign(key, cam, at, word)}
+        )
+        return r.status_code
+
+    async def told() -> list[tuple[str | None, str | None]]:
+        await session.rollback()
+        rows = await session.execute(
+            text(
+                "SELECT payload->'data'->>'state', payload->'data'->>'what' FROM notify.outbox "
+                "WHERE channel = 'push' AND payload->'data'->>'org_id' = :o "
+                "AND payload->'data'->>'state' IN ('offline', 'online') ORDER BY id"
+            ),
+            {"o": org_id},
+        )
+        return [(a, b) for a, b in rows.all()]
+
+    async def watch(minutes: int) -> int:
+        async with get_system_sessionmaker()() as s, s.begin():
+            return await cameras.watch_bridges(s, datetime.now(UTC) + timedelta(minutes=minutes))
+
+    assert await signed("/heartbeat", "heartbeat") == 204
+    await watch(5)  # one heartbeat missed: nothing yet
+    assert await told() == []
+    assert await watch(16) >= 1  # (other tests' silent bridges count too)
+    await watch(30)
+    assert await told() == [("offline", "silent")]  # told once
+    await session.rollback()
+    body = (
+        await session.execute(
+            text(
+                "SELECT payload->'body'->>'ar' FROM notify.outbox WHERE channel = 'push' "
+                "AND payload->'data'->>'org_id' = :o AND payload->'data'->>'state' = 'offline'"
+            ),
+            {"o": org_id},
+        )
+    ).scalar()
+    assert body is None or ("مسؤوليتها" in body and "شريك" in body)
+    view = await overview(client, admin, org_id)
+    assert view["cameras"][0]["bridge_offline"] == "silent"
+    # The bridge answers again: told once more; then the computer is shut down: told at once.
+    assert await signed("/heartbeat", "heartbeat") == 204
+    assert await told() == [("offline", "silent"), ("online", None)]
+    assert (await overview(client, admin, org_id))["cameras"][0]["bridge_offline"] is None
+    assert await signed("/stopping", "stopping") == 204
+    assert await told() == [("offline", "silent"), ("online", None), ("offline", "stopped")]
+    assert (await overview(client, admin, org_id))["cameras"][0]["bridge_offline"] == "stopped"
+    assert await signed("/stopping", "heartbeat") == 401  # signed for another word
+    # The room hears nothing of it: no notice to any staff member.
+    await session.rollback()
+    staff_notes = (
+        await session.execute(
+            text("SELECT count(*) FROM notify.outbox WHERE channel = 'staff_push' AND payload::text LIKE :c"),
+            {"c": f"%{cam}%"},
+        )
+    ).scalar()
+    assert staff_notes == 0

@@ -58,6 +58,7 @@ def serve() -> int:
     )
     server.serve_forever()
     bridge.flush_once()
+    bridge.stopping_once()
     queue.close()
     return 0
 

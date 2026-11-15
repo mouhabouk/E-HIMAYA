@@ -80,6 +80,9 @@ class CameraOut(BaseModel):
     until: datetime | None
     license_id: uuid.UUID | None
     bridge_seen_at: datetime | None
+    # The institution was told its bridge stopped answering (Yamen 2026-11-15): silent (no heartbeat) or stopped.
+    bridge_offline: Literal["silent", "stopped"] | None = None
+    bridge_offline_at: datetime | None = None
     created_at: datetime
 
 
@@ -256,6 +259,8 @@ def _camera_out(stream: LiveStream, state: cameras.CameraState) -> CameraOut:
         until=state.until,
         license_id=state.licence_id,
         bridge_seen_at=stream.bridge_seen_at,
+        bridge_offline=stream.bridge_offline_reason,
+        bridge_offline_at=stream.bridge_offline_at,
         created_at=stream.created_at,
     )
 

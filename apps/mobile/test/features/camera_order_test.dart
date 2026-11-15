@@ -242,4 +242,59 @@ void main() {
       expect(sent.json, {'lines': <Object?>[], 'accept_terms': true});
     },
   );
+
+  testWidgets(
+    'a silent bridge shows under its camera, with the institution\'s responsibility',
+    (tester) async {
+      final view = _overview()
+        ..['cameras'] = [
+          {
+            'id': 'c-1',
+            'label': 'Warehouse',
+            'serial_number': 'DS2TD1',
+            'origin': 'org',
+            'monitored_by': 'owner',
+            'status': 'live',
+            'state': 'active',
+            'until': '2027-01-01T00:00:00Z',
+            'bridge_seen_at': '2026-11-15T00:00:00Z',
+            'bridge_offline': 'silent',
+            'bridge_offline_at': '2026-11-15T00:15:00Z',
+            'created_at': '2026-11-01T00:00:00Z',
+          },
+        ];
+      final adapter = FakeAdapter((req) => FakeResponse(200, json: view));
+      final api = EHimayaApi(
+        Dio(BaseOptions(baseUrl: 'http://api.test'))
+          ..httpClientAdapter = adapter,
+      );
+      SharedPreferences.setMockInitialValues({});
+      final sp = await SharedPreferences.getInstance();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            apiProvider.overrideWithValue(api),
+            sharedPreferencesProvider.overrideWithValue(sp),
+            myOrgRoleProvider('o-1').overrideWithValue('admin'),
+          ],
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: EarlyWarningScreen(orgId: 'o-1'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('ew-camera-c-1')),
+        200,
+      );
+      expect(find.text('Bridge offline'), findsOneWidget);
+      expect(
+        find.textContaining('The Civil Protection is not told'),
+        findsOneWidget,
+      );
+    },
+  );
 }

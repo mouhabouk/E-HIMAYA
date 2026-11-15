@@ -37,6 +37,7 @@ from app.core.ratelimit import enforce, opaque
 from app.core.security import Principal, require_roles
 from app.modules.audit import service as audit
 from app.modules.audit.service import actor_of
+from app.modules.orgs import cameras as org_cameras
 from app.modules.streams import detections
 from app.modules.streams.domain import Source
 from app.modules.streams.models import CameraEvent, LiveStream
@@ -153,6 +154,7 @@ async def receive_event(body: EventIn, session: SystemSession) -> EventOut:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_temperature")
     confidence = float(body.confidence)
     stream.bridge_seen_at = now
+    await org_cameras.bridge_back(session, stream)
     event = CameraEvent(
         stream_id=stream.id,
         at=at,
@@ -191,6 +193,22 @@ async def heartbeat(body: HeartbeatIn, session: SystemSession) -> Response:
     if now - at > CLOCK_SKEW:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "clock_skew")
     stream.bridge_seen_at = now
+    await org_cameras.bridge_back(session, stream)
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/stopping", status_code=status.HTTP_204_NO_CONTENT)
+async def stopping(body: HeartbeatIn, session: SystemSession) -> Response:
+    """The bridge is being stopped (the computer shuts down, the service stops; Yamen 2026-11-15): an institution's
+    activated camera tells the institution at once rather than after ``orgs.bridge_offline_minutes``."""
+    stream = await _camera(session, body.camera, body.sig, body.at, "stopping")
+    now = datetime.now(UTC)
+    at = _parse_at(body.at, now)
+    if now - at > CLOCK_SKEW:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "clock_skew")
+    if stream.origin == org_cameras.ORG and stream.active_until is not None and stream.active_until > now:
+        await org_cameras.bridge_offline(session, [stream], org_cameras.STOPPED, now)
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

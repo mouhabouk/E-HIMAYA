@@ -200,3 +200,24 @@ def test_a_second_copy_says_the_port_is_taken(tmp_path: Path, monkeypatch: pytes
         assert cli.serve() == 3
     finally:
         holder.close()
+
+
+def test_a_stopping_bridge_says_so(tmp_path: Path) -> None:
+    """Shut down or stopped, the bridge tells the system at once (Yamen 2026-11-15); a dead network ends it quietly."""
+    sent: list[tuple[str, dict[str, str]]] = []
+
+    def post(path: str, body: dict[str, str]) -> int:
+        sent.append((path, body))
+        return 204
+
+    s = settings(tmp_path)
+    Bridge(s, Queue(s.queue, 10), post=post).stopping_once()
+    ((path, body),) = sent
+    assert path == "/api/v1/camera-events/stopping" and body["camera"] == CAM
+    expected = hmac.new(bytes.fromhex(KEY), f"{CAM}|{body['at']}|stopping".encode(), hashlib.sha256).hexdigest()
+    assert body["sig"] == expected
+
+    def down(path: str, body: dict[str, str]) -> int:
+        raise OSError("network unreachable")
+
+    Bridge(s, Queue(s.queue, 10), post=down).stopping_once()  # no exception
