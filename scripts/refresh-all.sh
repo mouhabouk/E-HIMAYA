@@ -17,6 +17,10 @@
 #   atlas.pptx, atlas-day.pptx
 #                             the atlas as a deck in the same template: each card's flowchart playing step by step
 #                             beside its functional card, its screenshot on click (scripts/atlas/atlas-pptx.mjs)
+#   approved-guide.html, approved-guide.pdf
+#                             the approved guide to build and run the system from zero: the install steps, the phases,
+#                             every tool with its version, licence, cost and download link, then the commands of the install
+#                             guides (scripts/guide/build.py)
 #   sim-guide.html            the guide to the [SIM] data and how each item becomes real, with what is still [SIM] in
 #                             the database (scripts/sim_guide/build.py); docs/sql/sim-guide.md is rewritten with it
 #
@@ -68,6 +72,9 @@ python3 "$ROOT/scripts/atlas/web.py" --xlsx "$OUT/ehimaya-ui-reference.xlsx" --b
 
 echo "5b/6 [SIM] data guide"
 python3 "$ROOT/scripts/sim_guide/build.py" --html "$OUT/sim-guide.html"
+
+echo "5c/6 approved guide, from Ubuntu to the system in service"
+python3 "$ROOT/scripts/guide/build.py" "$OUT" --pdf
 
 if [ "$ATLAS" != "--no-atlas" ]; then
   echo "6/6 flowchart atlas"
