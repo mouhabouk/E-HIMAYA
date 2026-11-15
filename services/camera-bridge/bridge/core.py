@@ -4,6 +4,7 @@ the camera's video is sent to the system for a while so the room can watch it.""
 
 import json
 import logging
+import os
 import shutil
 import subprocess
 import threading
@@ -47,6 +48,13 @@ def http_post(settings: Settings) -> Post:
     return post
 
 
+def find_ffmpeg(settings: Settings) -> str | None:
+    """ffmpeg's path: the one the file names (it must exist), else the PATH's."""
+    if settings.ffmpeg:
+        return settings.ffmpeg if os.path.isfile(settings.ffmpeg) else None
+    return shutil.which("ffmpeg")
+
+
 class Bridge:
     def __init__(
         self,
@@ -86,7 +94,7 @@ class Bridge:
     def start_video(self, cam: Camera) -> None:
         if not (cam.rtsp_url and cam.publish_url and self.settings.stream_after_alarm_s):
             return
-        ffmpeg = shutil.which("ffmpeg")
+        ffmpeg = find_ffmpeg(self.settings)
         if ffmpeg is None:
             log.warning("ffmpeg not installed: no video after the alarm of %s", cam.label)
             return
@@ -118,6 +126,8 @@ class Bridge:
                 ],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
+                # On a Windows PC: no console window opens for ffmpeg when the bridge runs in a session.
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0,
             )
         log.info("video of %s sent for %d s", cam.label, self.settings.stream_after_alarm_s)
 

@@ -740,7 +740,13 @@
     "not_a_workshop_stay": "Le coût se saisit sur une sortie d'atelier.",
     "cost_required": "Saisissez un montant, un type ou une facture.",
     "month_in_future": "Le mois est dans le futur.",
-    "axis_no_area": "L'axe n'a pas de zone tracée : tracez-la d'abord."
+    "axis_no_area": "L'axe n'a pas de zone tracée : tracez-la d'abord.",
+    "not_payment_auditor": "Ce panneau est réservé aux rôles désignés par l'administrateur système pour l'audit des paiements.",
+    "period_invalid": "Période invalide : un an au plus, le début avant la fin.",
+    "payment_ref_required": "Saisissez le numéro de la quittance.",
+    "bridge_not_paid": "Le pont n'est pas encore payé : les mois gratuits de la première caméra commencent après son paiement.",
+    "terms_not_accepted": "Les conditions d'achat doivent être acceptées.",
+    "lines_required": "Ajoutez au moins une ligne."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -4083,7 +4089,9 @@
           "invitation_days": "Validité d’une invitation d’établissement",
           "reservation_due_soon_days": "Alerte avant l’échéance des réserves",
           "prealert_seconds": "Délai du responsable sécurité avant d'alerter le propriétaire",
-          "prealert_owner_seconds": "Délai du propriétaire avant que l'alerte ne remonte à la salle"
+          "prealert_owner_seconds": "Délai du propriétaire avant que l'alerte ne remonte à la salle",
+          "camera_trial_months": "Mois gratuits de la première caméra après paiement du pont",
+          "camera_code_days": "Validité d'un code d'activation envoyé"
         },
         "snacr": {
           "target": {
@@ -4136,6 +4144,34 @@
           "readiness_amber": "Disponibilité : orange sous"
         }
       }
+    },
+    "licenseIssuers": {
+      "title": "Qui émet les codes d'activation des caméras",
+      "help": "Les rôles administratifs qui acceptent les demandes écrites des établissements, émettent et retirent les codes d'activation des caméras d'alerte précoce.",
+      "label": "Rôles habilités",
+      "atLeastOne": "Choisissez au moins un rôle."
+    },
+    "cameraPrices": {
+      "title": "Tarifs des caméras d'alerte précoce",
+      "help": "Le prix d'un an pour 1 appareil, 2 appareils…, puis pour chaque appareil au-delà. L'établissement le voit dans son formulaire ; une durée plus courte se paie au prorata. Chaque modification est conservée et visible des auditeurs.",
+      "devices": "Nombre d'appareils",
+      "year": "Prix d'un an (TND)",
+      "remove": "Supprimer",
+      "add": "Ajouter une ligne",
+      "extra": "Chaque appareil en plus, un an (TND)",
+      "bridge": "Pont, une fois avec le premier achat (TND)",
+      "bridgeHelp": "Une fois le pont payé, la première caméra thermique de l'établissement fonctionne gratuitement pendant les mois fixés dans les seuils (3 par défaut).",
+      "error": {
+        "empty": "Au moins une ligne.",
+        "devices": "Entre 1 et 50 appareils.",
+        "order": "Lignes par nombre d'appareils croissant.",
+        "amount": "Un montant en dinars entre 0 et 1000000."
+      }
+    },
+    "paymentAuditors": {
+      "title": "Qui audite les paiements en ligne",
+      "help": "Les rôles qui voient le panneau de l'auditeur sur l'écran des caméras des établissements : paiements, tarifs et leurs modifications, exports Excel et PDF, remboursements.",
+      "label": "Rôles autorisés"
     }
   },
   "accounts": {
@@ -8709,7 +8745,106 @@
     "monitoredOwner": "L'établissement (responsable sécurité, propriétaire, puis la salle)",
     "monitoredRoom": "La Protection civile (directement à la salle)",
     "bridgeKey": "Ajoutez ces deux lignes au fichier du pont de l'établissement (bridge.json) si la caméra détecte le feu elle-même (caméra thermique). La clé n'est affichée qu'une fois :",
-    "renewKey": "Renouveler la clé du pont d'alarme"
+    "renewKey": "Renouveler la clé du pont d'alarme",
+    "ew": {
+      "bridge": "Pont (premier achat) : une fois payé, la première caméra est gratuite trois mois",
+      "inventory": "Inventaire des caméras d'alerte précoce des établissements",
+      "inventoryHelp": "Chaque caméra ajoutée par un établissement de votre périmètre et son activation. Une caméra non activée garde ce qu'elle voit et n'alerte personne.",
+      "state": {
+        "active": "Activée",
+        "trial": "Essai",
+        "inactive": "Non activée",
+        "cp": "Appareil de la Protection civile"
+      },
+      "licenseState": {
+        "issued": "Code envoyé",
+        "active": "En cours",
+        "ended": "Terminé",
+        "revoked": "Retiré",
+        "lapsed": "Code non utilisé"
+      },
+      "onMap": "Voir sur la carte interactive",
+      "noCamera": "Aucune caméra d'établissement dans ce périmètre.",
+      "serial": "N° de série",
+      "until": "Activée jusqu'au",
+      "untilDate": "jusqu'au {{date}}",
+      "bridgeSeen": "Dernier signal du pont",
+      "neverSeen": "Jamais connecté",
+      "requests": "Demandes écrites d'activation",
+      "requestsHelp": "Vérifiez le courrier officiel et le paiement, puis acceptez avec le n° de quittance : le système génère un code par ligne et l'envoie à l'e-mail de l'établissement.",
+      "readOnly": "Les demandes sont décidées par le rôle choisi par l'administrateur système.",
+      "noRequest": "Aucune demande en attente.",
+      "letter": "Courrier n° {{reference}} du {{date}}",
+      "line": "{{devices}} appareil(s) pour {{months}} mois",
+      "approve": "Accepter et émettre les codes",
+      "reject": "Refuser",
+      "issue": "Émettre les codes",
+      "paymentRef": "N° de quittance",
+      "approveHelp": "Le code part à l'e-mail de l'établissement, valable 7 jours, une seule fois.",
+      "reason": "Motif",
+      "licenses": "Codes et abonnements",
+      "noLicense": "Aucun code émis.",
+      "code": "Code",
+      "devices": "Appareils",
+      "period": "Période",
+      "codeUntil": "À utiliser avant le {{date}}",
+      "revoke": "Retirer l'activation",
+      "actions": "Actions",
+      "online": "Formulaire en ligne payé : {{amount}}",
+      "receipt": "Référence du paiement :",
+      "approvePaidHelp": "Payé en ligne : la référence du paiement est conservée, aucun numéro de quittance. Les codes partent à l'adresse de l'établissement."
+    },
+    "audit": {
+      "title": "Panneau de l'auditeur : paiements en ligne et tarifs",
+      "help": "Chaque paiement de la période et ses contrôles : le montant est-il celui de la demande, les codes sont-ils émis ou l'argent rendu. Les tarifs en vigueur et chacune de leurs modifications. L'administrateur système accorde ce panneau au rôle de son choix.",
+      "from": "Du",
+      "to": "Au",
+      "state": "État",
+      "allStates": "Tous les états",
+      "excel": "Exporter en Excel",
+      "pdf": "Exporter en PDF",
+      "payment": {
+        "created": "Ouvert",
+        "paid": "Payé",
+        "failed": "Refusé",
+        "cancelled": "Annulé",
+        "refund_due": "À rembourser",
+        "refunded": "Remboursé"
+      },
+      "flagged": "Avec remarque : {{count}}",
+      "prices": "Tarifs en vigueur",
+      "tier": "{{devices}} appareil(s), un an : {{price}}",
+      "extra": "Chaque appareil en plus, un an : {{price}}",
+      "bridgePrice": "Pont (une fois) : {{price}}",
+      "withBridge": "avec le pont",
+      "pricesBy": "Dernière modification : {{name}}, {{date}}",
+      "pricesDefault": "Tarifs par défaut, jamais modifiés.",
+      "changes": "Modifications des tarifs ({{count}})",
+      "payments": "Paiements ({{count}})",
+      "truncated": "Liste limitée aux 5000 premiers paiements : réduisez la période.",
+      "none": "Aucun paiement sur cette période.",
+      "opened": "Ouvert le",
+      "provider": "Prestataire",
+      "amount": "Montant",
+      "checks": "Contrôle",
+      "paidAt": "Payé le {{date}}",
+      "providerName": {
+        "sim": "Simulation [SIM]",
+        "clictopay": "ClicToPay",
+        "konnect": "Konnect"
+      },
+      "ok": "Conforme",
+      "flag": {
+        "amount_differs": "Montant différent de la demande",
+        "paid_not_issued": "Payé, codes non émis",
+        "waiting_issuer": "Payé, en attente de l'émetteur",
+        "refund_due": "À rembourser",
+        "simulation": "Simulation [SIM]"
+      },
+      "refunded": "Enregistrer le remboursement",
+      "refundRef": "Référence du remboursement chez le prestataire",
+      "record": "Enregistrer"
+    }
   },
   "dictation": {
     "record": "Dicter",
@@ -10884,7 +11019,8 @@
       "coverage": "Couverture en direct",
       "fleet": "Rapport de la flotte",
       "inspections": "Inspections périodiques",
-      "par": "Contrôle des équipes (PAR)"
+      "par": "Contrôle des équipes (PAR)",
+      "orgCameras": "Caméras des établissements"
     },
     "unplaced": "{{n}} sans position connue",
     "inspections": {
@@ -10917,6 +11053,10 @@
       "legendLate": "Contrôle proche ou délai de grâce",
       "legendAlarm": "Non confirmé ou matériel manquant",
       "legendPaused": "Contrôle suspendu"
+    },
+    "orgCameras": {
+      "toggle": "Caméras d'alerte précoce des établissements",
+      "count": "{{count}} caméra(s) sur la carte"
     }
   }
 }

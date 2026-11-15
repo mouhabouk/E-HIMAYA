@@ -187,9 +187,12 @@ class PushController {
         _ref.invalidate(myAddressWarningsProvider);
       case PushKind.medicalReferral || PushKind.medicalOpinion:
         _ref.invalidate(medicalFilesProvider);
-      case PushKind.prealert:
+      case PushKind.prealert || PushKind.prealertReported:
         final org = p.data['org_id'];
         if (org != null) _ref.invalidate(orgPrealertsProvider(org));
+      case PushKind.cameraRequest || PushKind.cameraLicense:
+        final org = p.data['org_id'];
+        if (org != null) _ref.invalidate(orgCamerasProvider(org));
     }
   }
 

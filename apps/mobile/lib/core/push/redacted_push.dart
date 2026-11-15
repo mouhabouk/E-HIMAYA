@@ -55,6 +55,14 @@ class RedactedPushResolver {
           title: _l10n.prealertPushTitle,
           body: _l10n.prealertPushBody,
         ),
+        PushKind.prealertReported => p.withText(
+          title: _l10n.prealertReportedTitle,
+          body: _l10n.prealertReportedBody,
+        ),
+        PushKind.cameraRequest || PushKind.cameraLicense => p.withText(
+          title: _l10n.ewPushTitle,
+          body: _l10n.ewPushBody,
+        ),
         PushKind.alert ||
         PushKind.alertCancelled ||
         PushKind.safetyCheckReminder => null,

@@ -2,7 +2,6 @@
   "api_url": "https://api.ehimaya.tn",
   "listen": "0.0.0.0",
   "port": 8099,
-  "queue": "/var/lib/ehimaya-bridge/queue.sqlite3",
   "heartbeat_s": 300,
   "stream_after_alarm_s": 600,
   "cameras": [

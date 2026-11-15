@@ -61,6 +61,12 @@ class LiveStream(Base):
     # the bridge's last heartbeat.
     event_key_enc: Mapped[bytes | None] = mapped_column(LargeBinary)
     bridge_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Early-warning cameras (Yamen 2026-11-14): the device's serial number, who added it (``staff`` or the
+    # institution, ``org``), and until when an institution's camera warns (its trial or an active licence; NULL or
+    # past = not activated: alarms are kept and alert no one). A device the Civil Protection registered always warns.
+    serial_number: Mapped[str | None] = mapped_column(Text)
+    origin: Mapped[str] = mapped_column(Text, server_default="staff")
+    active_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # A team's stream (phase D, review point 17): the mission and its incident.
     assignment_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("ops.assignment.id", ondelete="SET NULL")

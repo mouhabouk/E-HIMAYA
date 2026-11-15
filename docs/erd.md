@@ -2557,6 +2557,76 @@ erDiagram
         text created_by_name
         datetime created_at
     }
+    org__camera_license {
+        uuid id PK
+        uuid org_id FK
+        uuid request_id FK
+        smallint line
+        array serials
+        smallint seats
+        smallint months
+        blob code_hash
+        text code_hint
+        datetime code_expires_at
+        text state
+        text issued_by
+        datetime issued_at
+        uuid redeemed_by FK
+        datetime starts_at
+        datetime ends_at
+        text revoked_by
+        datetime revoked_at
+        text revoke_reason
+        datetime reminded_7_at
+        datetime reminded_1_at
+        datetime ended_notice_at
+    }
+    org__camera_payment {
+        uuid id PK
+        uuid org_id FK
+        uuid request_id FK
+        text provider
+        bigint amount_millimes
+        text state
+        text provider_ref
+        text checkout_url
+        uuid created_by FK
+        datetime created_at
+        datetime paid_at
+        datetime updated_at
+    }
+    org__camera_request {
+        uuid id PK
+        uuid org_id FK
+        text channel
+        text reference
+        date letter_date
+        jsonb lines
+        boolean bridge
+        datetime terms_accepted_at
+        bigint amount_millimes
+        text note
+        text state
+        uuid submitted_by FK
+        datetime submitted_at
+        text decided_by
+        datetime decided_at
+        text payment_ref
+        text reason
+    }
+    org__camera_trial {
+        uuid id PK
+        text identifier_type
+        text identifier
+        uuid org_id FK
+        uuid stream_id FK
+        text serial_number
+        datetime started_at
+        datetime ends_at
+        datetime reminded_7_at
+        datetime reminded_1_at
+        datetime ended_notice_at
+    }
     org__certificate {
         uuid id PK
         uuid org_id FK
@@ -2828,6 +2898,9 @@ erDiagram
     geo__delegation ||--o{ org__organization : "delegation_id"
     geo__gouvernorat ||--o{ org__organization : "gouvernorat_code"
     identity__account ||--o{ org__activity : "created_by"
+    identity__account ||--o{ org__camera_license : "redeemed_by"
+    identity__account ||--o{ org__camera_payment : "created_by"
+    identity__account ||--o{ org__camera_request : "submitted_by"
     identity__account ||--o{ org__certificate : "created_by"
     identity__account ||--o{ org__certificate : "submitted_by"
     identity__account ||--o{ org__document_version : "uploaded_by"
@@ -2838,6 +2911,8 @@ erDiagram
     identity__account ||--o{ org__organization : "created_by"
     identity__account ||--o{ org__prealert : "decided_by"
     identity__account ||--o{ org__prevention_visit : "requested_by"
+    org__camera_request ||--o{ org__camera_license : "request_id"
+    org__camera_request ||--o{ org__camera_payment : "request_id"
     org__certificate ||--o{ org__certificate : "superseded_by"
     org__certificate ||--o{ org__certificate_stamp : "certificate_id"
     org__document ||--o{ org__document_version : "document_id"
@@ -2845,6 +2920,10 @@ erDiagram
     org__document ||--o{ org__maintenance : "document_id"
     org__equipment ||--o{ org__maintenance : "equipment_id"
     org__organization ||--o{ org__activity : "org_id"
+    org__organization ||--o{ org__camera_license : "org_id"
+    org__organization ||--o{ org__camera_payment : "org_id"
+    org__organization ||--o{ org__camera_request : "org_id"
+    org__organization ||--o{ org__camera_trial : "org_id"
     org__organization ||--o{ org__certificate : "org_id"
     org__organization ||--o{ org__digest : "org_id"
     org__organization ||--o{ org__document : "org_id"
@@ -2862,6 +2941,7 @@ erDiagram
     org__prevention_visit ||--o{ org__certificate : "visit_id"
     org__prevention_visit ||--o{ org__prevention_photo : "visit_id"
     org__prevention_visit ||--o{ org__prevention_reservation : "visit_id"
+    reports__live_stream ||--o{ org__camera_trial : "stream_id"
     reports__live_stream ||--o{ org__prealert : "stream_id"
     reports__media ||--o{ org__prealert : "media_id"
     reports__report ||--o{ org__prealert : "report_id"
@@ -3444,6 +3524,9 @@ erDiagram
         text monitored_by
         blob event_key_enc
         datetime bridge_seen_at
+        text serial_number
+        text origin
+        datetime active_until
         uuid assignment_id FK
         uuid incident_id FK
         boolean news

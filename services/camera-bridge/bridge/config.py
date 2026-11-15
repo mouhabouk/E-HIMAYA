@@ -1,4 +1,6 @@
-"""The bridge's settings: one JSON file (``BRIDGE_CONFIG``, default ``/etc/ehimaya-bridge/bridge.json``).
+"""The bridge's settings: one JSON file (``BRIDGE_CONFIG``; by default ``/etc/ehimaya-bridge/bridge.json`` on Linux and
+``C:\\ProgramData\\ehimaya-bridge\\bridge.json`` on a Windows computer, with the queue beside it unless ``queue`` says
+otherwise). The bridge runs the same on a small Linux computer or on an institution's PC (Yamen 2026-11-15).
 
 ```json
 {
@@ -14,7 +16,9 @@
 }
 ```
 
-The camera keys and passwords stay on this computer (file mode 600); the system never learns the passwords.
+The camera keys and passwords stay on this computer (file mode 600, or on Windows a folder only SYSTEM and the
+administrators can read); the system never learns the passwords. ``ffmpeg`` (optional) is the full path of ffmpeg when
+it is not on the service's PATH (Windows: the folder of the bridge, e.g. ``C:/ehimaya-bridge/ffmpeg/bin/ffmpeg.exe``).
 """
 
 import json
@@ -25,6 +29,28 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 VENDORS = ("hikvision", "dahua", "generic")
+
+
+def _windows() -> bool:
+    return os.name == "nt"
+
+
+def default_dir(windows: bool | None = None) -> tuple[Path, Path]:
+    """The folders of the settings file and of the queue on this computer."""
+    if _windows() if windows is None else windows:
+        base = Path(os.environ.get("PROGRAMDATA", "C:/ProgramData")) / "ehimaya-bridge"
+        return base, base
+    return Path("/etc/ehimaya-bridge"), Path("/var/lib/ehimaya-bridge")
+
+
+def default_config(windows: bool | None = None) -> Path:
+    return default_dir(windows)[0] / "bridge.json"
+
+
+def default_queue(windows: bool | None = None) -> Path:
+    return default_dir(windows)[1] / "queue.sqlite3"
+
+
 _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 _KEY = re.compile(r"^[0-9a-f]{64}$")
 
@@ -57,17 +83,19 @@ class Settings:
     cameras: tuple[Camera, ...]
     listen: str = "0.0.0.0"  # noqa: S104 (the institution's network; see the guide's firewall step)
     port: int = 8099
-    queue: Path = Path("/var/lib/ehimaya-bridge/queue.sqlite3")
+    queue: Path = field(default_factory=default_queue)
     queue_max: int = 5000
     heartbeat_s: int = 300
     # Video sent to the system after an alarm, so the room can watch: this many seconds (0: never).
     stream_after_alarm_s: int = 600
     timeout_s: float = 15.0
+    # ffmpeg's full path when it is not on the PATH (a Windows service sees only the machine's PATH).
+    ffmpeg: str = ""
     by_host: dict[str, Camera] = field(default_factory=dict)
 
     @staticmethod
     def load(path: Path | None = None) -> "Settings":
-        path = path or Path(os.environ.get("BRIDGE_CONFIG", "/etc/ehimaya-bridge/bridge.json"))
+        path = path or Path(os.environ.get("BRIDGE_CONFIG") or default_config())
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
@@ -119,10 +147,11 @@ class Settings:
             cameras=tuple(cameras),
             listen=str(raw.get("listen", "0.0.0.0")),  # noqa: S104
             port=int(raw.get("port", 8099)),
-            queue=Path(str(raw.get("queue", "/var/lib/ehimaya-bridge/queue.sqlite3"))),
+            queue=Path(str(raw["queue"])) if raw.get("queue") else default_queue(),
             queue_max=int(raw.get("queue_max", 5000)),
             heartbeat_s=max(30, int(raw.get("heartbeat_s", 300))),
             stream_after_alarm_s=max(0, int(raw.get("stream_after_alarm_s", 600))),
             timeout_s=float(raw.get("timeout_s", 15.0)),
+            ffmpeg=str(raw.get("ffmpeg", "")),
             by_host={c.host: c for c in cameras},
         )

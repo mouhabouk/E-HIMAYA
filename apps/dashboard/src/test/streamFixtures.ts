@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { ApiError } from "../lib/api";
 import type { StreamsApi } from "../lib/streamsApi";
 import type { StreamSessionOptions } from "../lib/streamSession";
 import type {
@@ -28,6 +29,19 @@ export function fakeStreamsApi(): StreamsApi {
       Promise.resolve({ camera: "s-1", key: "ab".repeat(32) }),
     ),
     prealerts: vi.fn(() => Promise.resolve([])),
+    // Early-warning cameras (Yamen 2026-11-14).
+    cameraInventory: vi.fn(() =>
+      Promise.resolve({ items: [], counts: { active: 0, trial: 0, inactive: 0, cp: 0 } }),
+    ),
+    cameraRequests: vi.fn(() => Promise.resolve({ items: [], can_issue: false })),
+    approveCameraRequest: vi.fn(),
+    rejectCameraRequest: vi.fn(),
+    cameraLicenses: vi.fn(() => Promise.resolve({ items: [], can_issue: false })),
+    revokeCameraLicense: vi.fn(),
+    // The auditor's panel (Yamen 2026-11-15): not an auditor by default, so the panel stays away.
+    paymentAudit: vi.fn(() => Promise.reject(new ApiError(403, "not_payment_auditor"))),
+    paymentAuditExport: vi.fn(),
+    markPaymentRefunded: vi.fn(),
   };
 }
 

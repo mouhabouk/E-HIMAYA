@@ -39,6 +39,8 @@ FREE = (
     "/@public/layers",
     "/@public/me",
     "/@public/notifications",
+    # The payment provider's return, webhook and the simulated checkout: no account, the API asks the provider.
+    "/@public/payments",
 )
 
 

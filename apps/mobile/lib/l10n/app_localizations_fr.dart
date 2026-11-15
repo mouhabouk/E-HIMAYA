@@ -7821,4 +7821,353 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get staffRepositionLeaderOnly =>
       'Le chef d\'équipe confirme les étapes.';
+
+  @override
+  String get ewTitle => 'Caméras d\'alerte précoce';
+
+  @override
+  String get ewOpenSub =>
+      'Une caméra thermique vous alerte puis la Protection civile : essai et activation';
+
+  @override
+  String get ewIntro =>
+      'La caméra thermique détecte fumée, chaleur et feu. Elle alerte le responsable sécurité, puis le propriétaire, puis la Protection civile automatiquement sans réponse. La première caméra est en essai gratuit ; ensuite une demande écrite et un code d\'activation sont nécessaires.';
+
+  @override
+  String get ewAdd => 'Ajouter une caméra';
+
+  @override
+  String get ewSerial => 'N° de série (sur la plaque)';
+
+  @override
+  String get ewLabel => 'Nom de la caméra (ex. : entrepôt)';
+
+  @override
+  String get ewAdded => 'Caméra ajoutée';
+
+  @override
+  String get ewBridgeOnce =>
+      'Voici le fichier du pont, affiché une seule fois. Envoyez-le au technicien : il complète l\'adresse locale et le mot de passe de la caméra, puis le place dans C:\\ProgramData\\ehimaya-bridge\\bridge.json sur un PC Windows (ou /etc/ehimaya-bridge/bridge.json sous Linux). Si le pont tourne déjà, il ajoute seulement l\'entrée de cette caméra à la liste cameras et redémarre le service.';
+
+  @override
+  String get ewCopy => 'Copier';
+
+  @override
+  String get ewCopied => 'Copié';
+
+  @override
+  String get ewRedeem => 'Saisir un code';
+
+  @override
+  String get ewCodeField => 'Code reçu par e-mail';
+
+  @override
+  String get ewRequest => 'Demande écrite d\'activation';
+
+  @override
+  String get ewRequestHelp =>
+      'Indiquez la référence et la date du courrier officiel, puis une ligne par groupe d\'appareils : leurs numéros de série et la durée. Après accord et paiement, un code par ligne arrive par e-mail.';
+
+  @override
+  String get ewReference => 'Référence du courrier';
+
+  @override
+  String get ewLetterDate => 'Date du courrier';
+
+  @override
+  String get ewLineSerials => 'Numéros de série';
+
+  @override
+  String get ewLineSerialsHint => 'Séparés par une virgule ou un espace';
+
+  @override
+  String get ewMonths => 'Durée (mois)';
+
+  @override
+  String get ewAddLine => 'Autre ligne, autre durée';
+
+  @override
+  String get ewSend => 'Envoyer la demande';
+
+  @override
+  String get ewRequestSent =>
+      'Demande envoyée. Vous serez averti de la décision.';
+
+  @override
+  String get ewWithdraw => 'Retirer';
+
+  @override
+  String get ewCameras => 'Caméras';
+
+  @override
+  String get ewNoCamera => 'Aucune caméra pour l\'instant.';
+
+  @override
+  String get ewLicenses => 'Codes d\'activation';
+
+  @override
+  String get ewRequests => 'Demandes écrites';
+
+  @override
+  String get ewTrialOver =>
+      'L\'essai est terminé. Envoyez une demande écrite pour activer les caméras.';
+
+  @override
+  String get ewStateActive => 'Activée';
+
+  @override
+  String get ewStateTrial => 'Essai';
+
+  @override
+  String get ewStateInactive => 'Non activée';
+
+  @override
+  String get ewStateCp => 'Appareil de la Protection civile';
+
+  @override
+  String get ewInactiveNote => 'Garde ce qu\'elle voit, n\'alerte personne';
+
+  @override
+  String get ewNeverConnected => 'Pont jamais connecté';
+
+  @override
+  String get ewLicenseActive => 'En cours';
+
+  @override
+  String get ewLicenseIssued => 'À saisir';
+
+  @override
+  String get ewLicenseRevoked => 'Retiré';
+
+  @override
+  String get ewLicenseLapsed => 'Code expiré';
+
+  @override
+  String get ewLicenseEnded => 'Terminé';
+
+  @override
+  String get ewRequestPending => 'En cours d\'examen';
+
+  @override
+  String get ewRequestApproved => 'Acceptée';
+
+  @override
+  String get ewRequestRejected => 'Refusée';
+
+  @override
+  String get ewRequestWithdrawn => 'Retirée';
+
+  @override
+  String get errorCameraNotLicensed =>
+      'Cette caméra n\'est couverte par aucune activation. Envoyez une demande ou saisissez un code.';
+
+  @override
+  String get errorSerialInUse => 'Ce numéro de série est déjà enregistré.';
+
+  @override
+  String get errorCodeNotFound => 'Code incorrect.';
+
+  @override
+  String get errorCodeUsed => 'Ce code a déjà été utilisé.';
+
+  @override
+  String get errorDuplicateSerial => 'Numéro de série en double.';
+
+  @override
+  String get errorLetterInFuture => 'La date du courrier est dans le futur.';
+
+  @override
+  String ewTrialAvailable(int months) {
+    return 'Une fois le pont payé, la première caméra ajoutée fonctionne gratuitement $months mois.';
+  }
+
+  @override
+  String ewTrialRunning(int days, String date) {
+    return 'Essai : encore $days jour(s) (jusqu\'au $date).';
+  }
+
+  @override
+  String ewUntil(String date) {
+    return 'Activée jusqu\'au $date';
+  }
+
+  @override
+  String ewLastSeen(String date) {
+    return 'Dernier signal $date';
+  }
+
+  @override
+  String ewCodeUntil(String date) {
+    return 'À saisir avant le $date';
+  }
+
+  @override
+  String ewLine(int devices, int months) {
+    return '$devices appareil(s), $months mois';
+  }
+
+  @override
+  String ewRedeemed(int devices, int months) {
+    return '$devices appareil(s) activé(s) pour $months mois.';
+  }
+
+  @override
+  String ewLetter(String reference, String date) {
+    return 'Courrier $reference du $date';
+  }
+
+  @override
+  String get prealertReportedTitle => 'Protection civile avisée';
+
+  @override
+  String get prealertReportedBody =>
+      'Sans réponse dans le délai, la Protection civile a été avisée automatiquement. Suivez la suite dans l\'application.';
+
+  @override
+  String get ewPushTitle => 'Caméras d\'alerte précoce';
+
+  @override
+  String get ewPushBody =>
+      'Mise à jour de l\'activation de vos caméras. Ouvrez l\'application.';
+
+  @override
+  String get ewOrder => 'Commande en ligne et paiement';
+
+  @override
+  String get ewOrderHelp =>
+      'Choisissez le nombre d\'appareils et la durée de chaque ligne. Les numéros de série sont facultatifs : un appareil non cité prend une place libre. Après le paiement, les codes d\'activation arrivent à l\'adresse de l\'établissement.';
+
+  @override
+  String get ewPriceList => 'Tarifs';
+
+  @override
+  String ewPriceTier(int devices, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      devices,
+      locale: localeName,
+      other: '$devices appareils, un an : $price',
+      one: '1 appareil, un an : $price',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ewPriceExtra(String price) {
+    return 'Chaque appareil en plus, un an : $price';
+  }
+
+  @override
+  String get ewPriceProRata => 'Une durée plus courte se paie au prorata.';
+
+  @override
+  String get ewTrialOnce =>
+      'L\'essai gratuit est unique par établissement et par appareil : il ne se renouvelle ni en supprimant l\'application ni avec un nouveau compte.';
+
+  @override
+  String get ewDevices => 'Nombre d\'appareils';
+
+  @override
+  String get ewSerialsOptional => 'Numéros de série (facultatif)';
+
+  @override
+  String ewTotal(String amount) {
+    return 'Total : $amount';
+  }
+
+  @override
+  String ewPay(String amount) {
+    return 'Payer $amount';
+  }
+
+  @override
+  String get ewPayOpened =>
+      'La page de paiement est ouverte. À votre retour l\'état se met à jour ; les codes arrivent par e-mail une fois le paiement confirmé.';
+
+  @override
+  String get ewPayCannotOpen =>
+      'Impossible d\'ouvrir la page de paiement. Réessayez depuis la demande.';
+
+  @override
+  String ewOnlineRequest(String amount) {
+    return 'Formulaire en ligne · $amount';
+  }
+
+  @override
+  String get ewRequestAwaitingPayment => 'En attente de paiement';
+
+  @override
+  String get ewRequestCancelled => 'Annulée';
+
+  @override
+  String get ewPaymentFailed => 'Paiement non abouti : réessayez.';
+
+  @override
+  String get ewPayAgain => 'Payer';
+
+  @override
+  String get ewCancel => 'Annuler la demande';
+
+  @override
+  String get ewTnd => 'DT';
+
+  @override
+  String get errorCameraTrialUsed =>
+      'Cet appareil a déjà eu son essai. Envoyez une demande ou saisissez un code.';
+
+  @override
+  String get errorCountBelowSerials =>
+      'Le nombre d\'appareils est inférieur aux numéros de série cités.';
+
+  @override
+  String get errorOnlinePaymentOff =>
+      'Le paiement en ligne n\'est pas disponible : envoyez une demande écrite.';
+
+  @override
+  String get errorOrgWithoutEmail =>
+      'Ajoutez une adresse e-mail à l\'établissement pour recevoir les codes.';
+
+  @override
+  String get errorPaymentProviderRefused =>
+      'Le prestataire de paiement a refusé la demande. Réessayez plus tard.';
+
+  @override
+  String ewTrialNeedsBridge(String price, int months) {
+    return 'Achetez d\'abord le pont ($price, une fois) : votre première caméra thermique fonctionne ensuite gratuitement $months mois.';
+  }
+
+  @override
+  String ewBridgeLine(String price) {
+    return 'Pont (une fois, avec le premier achat) : $price';
+  }
+
+  @override
+  String ewBridgeFree(int months) {
+    return 'Une fois le pont payé, votre première caméra thermique fonctionne gratuitement $months mois ; ensuite la grille de prix s\'applique.';
+  }
+
+  @override
+  String ewAcceptTerms(int months) {
+    return 'J\'ai lu et j\'accepte les conditions d\'achat : le pont est payé une fois avec le premier achat, la première caméra thermique est gratuite $months mois après son paiement, puis la grille de prix s\'applique.';
+  }
+
+  @override
+  String get ewRequestBridge =>
+      'Cette demande comprend le pont (premier achat), payé avec elle.';
+
+  @override
+  String get ewRemoveLine => 'Retirer cette ligne';
+
+  @override
+  String get ewBridgeIncluded => 'Pont inclus';
+
+  @override
+  String get errorBridgeNotPaid =>
+      'Le pont n\'est pas encore payé : les mois gratuits de la première caméra commencent après son paiement.';
+
+  @override
+  String get errorTermsNotAccepted =>
+      'Acceptez d\'abord les conditions d\'achat.';
+
+  @override
+  String get errorLinesRequired => 'Ajoutez au moins une ligne.';
 }

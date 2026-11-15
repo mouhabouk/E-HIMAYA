@@ -1,0 +1,28 @@
+<!--
+  Windows service of the camera bridge on an institution's PC (Yamen 2026-11-15, docs/guides/camera-bridge.md §6ب),
+  run by WinSW v2.12.0. Put WinSW-x64.exe in C:\ehimaya-bridge as ehimaya-bridge.exe, this file beside it, then in an
+  administrator PowerShell:  cd C:\ehimaya-bridge ; .\ehimaya-bridge.exe install ; .\ehimaya-bridge.exe start
+  The settings stay in C:\ProgramData\ehimaya-bridge (the bridge's default on Windows), readable by SYSTEM and the
+  administrators only. Adjust <executable> if Python is installed elsewhere.
+-->
+<service>
+  <id>ehimaya-bridge</id>
+  <name>e-Himaya camera bridge</name>
+  <description>Relays the fire alarms of the institution's thermal cameras to e-Himaya</description>
+  <executable>C:\Program Files\Python312\python.exe</executable>
+  <arguments>-m bridge serve</arguments>
+  <workingdirectory>C:\ehimaya-bridge</workingdirectory>
+  <env name="BRIDGE_CONFIG" value="C:\ProgramData\ehimaya-bridge\bridge.json"/>
+  <env name="PYTHONUNBUFFERED" value="1"/>
+  <!-- ffmpeg in the bridge's folder: a service does not see what a user installed for themselves. -->
+  <env name="PATH" value="C:\ehimaya-bridge\ffmpeg\bin;%PATH%"/>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="5 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>15 sec</stoptimeout>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>8</keepFiles>
+  </log>
+</service>

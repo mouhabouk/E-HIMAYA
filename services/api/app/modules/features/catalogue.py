@@ -1573,12 +1573,38 @@ CATALOGUE: tuple[Spec, ...] = (
         "orgs",
         "/orgs",
         ("المؤسسات", "Établissements", "Institutions"),
-        ("* /orgs", "* /org-events", "GET /prealerts"),
+        ("* /orgs", "* /org-events", "GET /prealerts", "GET /camera-licenses"),
         button(
             "orgs.review",
             ("دراسة التسجيل", "Examiner l'inscription", "Review the registration"),
             "POST /orgs/{org_id}/review",
             act_as=R.ORG_AUDITOR,
+        ),
+        # Early-warning cameras (Yamen 2026-11-14): the written requests, the codes and their withdrawal; the
+        # setting ``orgs.license_issuers`` (the system administrator) names the roles that hold them.
+        button(
+            "orgs.camera_licenses",
+            (
+                "قبول طلبات تفعيل الكاميرات وإصدار الرموز",
+                "Activer les caméras, émettre les codes",
+                "Approve camera activations, issue codes",
+            ),
+            "POST /camera-licenses/requests/{request_id}/approve",
+            "POST /camera-licenses/requests/{request_id}/reject",
+            "POST /camera-licenses/{license_id}/revoke",
+            act_as=R.ORG_AUDITOR,
+        ),
+        # The auditor's panel of the online payments (Yamen 2026-11-15): reading and exporting it is the page's
+        # ``GET /camera-licenses``; recording a refund is this button. ``orgs.payment_auditors`` names the roles.
+        button(
+            "orgs.camera_payments_refund",
+            (
+                "تسجيل استرداد مبلغ دفع إلكتروني",
+                "Enregistrer un remboursement en ligne",
+                "Record an online payment refund",
+            ),
+            "POST /camera-licenses/payments/{payment_id}/refunded",
+            act_as=R.INSPECTOR_GENERAL,
         ),
         flags="personal",
     ),
@@ -2283,6 +2309,10 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /@public/orgs/{org_id}/reports",
             "* /@public/orgs/{org_id}/messages",
             "* /@public/orgs/{org_id}/prealerts",
+            # Early-warning cameras (Yamen 2026-11-14): the trial, the written request, the codes.
+            "* /@public/orgs/{org_id}/cameras",
+            "* /@public/orgs/{org_id}/camera-requests",
+            "* /@public/orgs/{org_id}/camera-licenses",
         ),
         flags="fixed",
     ),
