@@ -227,6 +227,7 @@ CREATE POLICY restock_request_all ON inv.restock_request USING ({_OWN}) WITH CHE
 SELECT audit.journal_attach('inv.kit_item', false);
 SELECT audit.journal_attach('inv.kit_standard', false);
 SELECT audit.journal_attach('inv.restock_request', false);
+SELECT audit.journal_attach('inv.kit_lot', false);
 """  # noqa: S608 (constant SQL fragments, nothing is interpolated from input)
 
 DOWNGRADE = """

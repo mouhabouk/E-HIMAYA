@@ -177,7 +177,7 @@ export function ConsumablesView({ gouvernorat }: { gouvernorat: number | null })
       <section className="card" aria-labelledby="kit-usage">
         <div className="card__head">
           <h2 id="kit-usage">{t("consumables.usage.title")}</h2>
-          <div className="field">
+          <div className="field kit-month">
             <label htmlFor={monthId}>{t("consumables.usage.month")}</label>
             <input
               id={monthId}
@@ -217,6 +217,7 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
     onSuccess: saveDownload,
   });
   const data = q.data;
+  const several = data ? new Set(data.units.map((u) => u.gouvernorat_code)).size > 1 : false;
   const used = data ? RECORD_KEYS.filter((k) => data.units.some((u) => (u.record[k] ?? 0) > 0)) : [];
   return (
     <section className="card" aria-labelledby="kit-accounting">
@@ -271,7 +272,7 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
                   <tr key={u.unit_id}>
                     <th scope="row" dir="auto">
                       {u.unit_name}
-                      {gouvernorat === null && (
+                      {several && (
                         <span className="muted inventory-sub">{gouvernorats.nameOf(u.gouvernorat_code)}</span>
                       )}
                     </th>

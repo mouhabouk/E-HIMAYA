@@ -55,6 +55,8 @@ EXCLUDED: frozenset[str] = frozenset(
         "weather.grid_point",
         # OS13: the FWI percentiles of each point, recomputed from the archive (derived data).
         "weather.fwi_climate",
+        # OS6: the movements of a vehicle's kit are themselves the log of its lots (who, when, why, which mission).
+        "inv.kit_event",
         "coastal.presence",
         "coastal.marine_hour",
         "coastal.beach_day",
