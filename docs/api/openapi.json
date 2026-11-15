@@ -25830,7 +25830,8 @@
               "report_lives",
               "report_rejected",
               "derja_words",
-              "fire_smoke"
+              "fire_smoke",
+              "victims"
             ],
             "title": "Task",
             "type": "string"
@@ -110808,7 +110809,7 @@
     },
     "/api/v1/staff/learning/datasets/{task}": {
       "get": {
-        "description": "The anonymised data set, to train outside the platform: the report texts (CSV) or the image manifest of the\nfire and smoke detector (JSON, links valid six hours). Every export is audited.",
+        "description": "The anonymised data set, to train outside the platform: the report texts (CSV) or the image manifest of the\nfire and smoke detector or of the victim detector (JSON, links valid six hours). Every export is audited.",
         "operationId": "dataset_api_v1_staff_learning_datasets__task__get",
         "parameters": [
           {
@@ -110818,7 +110819,8 @@
             "schema": {
               "enum": [
                 "reports",
-                "fire_smoke"
+                "fire_smoke",
+                "victims"
               ],
               "title": "Task",
               "type": "string"
