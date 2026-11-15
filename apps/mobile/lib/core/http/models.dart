@@ -1345,6 +1345,9 @@ class CameraRequestRow {
   String get reference => json['reference'] as String? ?? '';
   String get letterDate => json['letter_date'] as String? ?? '';
   int get devices => (json['devices'] as num?)?.toInt() ?? 0;
+
+  /// The request carries the institution's bridge (its first purchase).
+  bool get bridge => json['bridge'] == true;
   int? get amountMillimes => (json['amount_millimes'] as num?)?.toInt();
   CameraPaymentRow? get payment => switch (json['payment']) {
     final Map<String, Object?> p => CameraPaymentRow(p),
@@ -1391,6 +1394,10 @@ class CameraPrices {
 
   double get extraDeviceYearTnd =>
       (json['extra_device_year_tnd'] as num?)?.toDouble() ?? 0;
+
+  /// The bridge, paid once with the institution's first purchase (Yamen 2026-11-15).
+  int get bridgeMillimes =>
+      (((json['bridge_tnd'] as num?)?.toDouble() ?? 0) * 1000).round();
 
   /// Millimes for [count] devices over [months] (pro rata of a year).
   int lineMillimes(int count, int months) {
@@ -1439,7 +1446,15 @@ class CamerasOverview {
   bool get onlinePayment => json['online_payment'] == true;
   CameraPrices get prices =>
       CameraPrices(json['prices'] as Map<String, Object?>? ?? const {});
-  int get trialDays => (json['trial_days'] as num?)?.toInt() ?? 30;
+
+  /// The free months of the first camera, once the bridge is paid.
+  int get trialMonths => (json['trial_months'] as num?)?.toInt() ?? 3;
+
+  /// The bridge is paid: the first camera may be added (its free months).
+  bool get bridgePaid => json['bridge_paid'] == true;
+
+  /// A new request carries the bridge (the institution's first purchase).
+  bool get needsBridge => json['needs_bridge'] == true;
   Map<String, Object?>? get _trial => json['trial'] as Map<String, Object?>?;
   DateTime? get trialEndsAt => _date(_trial?['ends_at']);
   int? get trialDaysLeft => (_trial?['days_left'] as num?)?.toInt();

@@ -524,6 +524,9 @@ export const ERROR_CODES = [
   "not_payment_auditor",
   "period_invalid",
   "payment_ref_required",
+  "bridge_not_paid",
+  "terms_not_accepted",
+  "lines_required",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

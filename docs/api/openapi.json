@@ -3603,6 +3603,10 @@
             "title": "Amount Millimes",
             "type": "integer"
           },
+          "bridge": {
+            "title": "Bridge",
+            "type": "boolean"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -3723,6 +3727,7 @@
           "request_id",
           "request_state",
           "devices",
+          "bridge",
           "months",
           "provider",
           "provider_ref",
@@ -31868,14 +31873,18 @@
         "type": "object"
       },
       "OrderIn": {
-        "description": "The app's electronic form, paid online.",
+        "description": "The app's electronic form, paid online. The institution's first purchase carries the bridge (the API adds it)\nand may hold no line: the bridge alone opens the first camera's free months.",
         "properties": {
+          "accept_terms": {
+            "default": false,
+            "title": "Accept Terms",
+            "type": "boolean"
+          },
           "lines": {
             "items": {
               "$ref": "#/components/schemas/LineIn"
             },
             "maxItems": 10,
-            "minItems": 1,
             "title": "Lines",
             "type": "array"
           },
@@ -31892,9 +31901,6 @@
             "title": "Note"
           }
         },
-        "required": [
-          "lines"
-        ],
         "title": "OrderIn",
         "type": "object"
       },
@@ -65544,6 +65550,10 @@
       },
       "app__modules__orgs__cameras_router__OverviewOut": {
         "properties": {
+          "bridge_paid": {
+            "title": "Bridge Paid",
+            "type": "boolean"
+          },
           "cameras": {
             "items": {
               "$ref": "#/components/schemas/CameraOut"
@@ -65557,6 +65567,10 @@
             },
             "title": "Licenses",
             "type": "array"
+          },
+          "needs_bridge": {
+            "title": "Needs Bridge",
+            "type": "boolean"
           },
           "online_payment": {
             "title": "Online Payment",
@@ -65588,15 +65602,17 @@
             "title": "Trial Available",
             "type": "boolean"
           },
-          "trial_days": {
-            "title": "Trial Days",
+          "trial_months": {
+            "title": "Trial Months",
             "type": "integer"
           }
         },
         "required": [
           "trial",
           "trial_available",
-          "trial_days",
+          "trial_months",
+          "bridge_paid",
+          "needs_bridge",
           "online_payment",
           "prices",
           "cameras",
@@ -65623,6 +65639,11 @@
       },
       "app__modules__orgs__cameras_router__RequestIn": {
         "properties": {
+          "accept_terms": {
+            "default": false,
+            "title": "Accept Terms",
+            "type": "boolean"
+          },
           "letter_date": {
             "format": "date",
             "title": "Letter Date",
@@ -65633,7 +65654,6 @@
               "$ref": "#/components/schemas/LineIn"
             },
             "maxItems": 10,
-            "minItems": 1,
             "title": "Lines",
             "type": "array"
           },
@@ -65658,8 +65678,7 @@
         },
         "required": [
           "reference",
-          "letter_date",
-          "lines"
+          "letter_date"
         ],
         "title": "RequestIn",
         "type": "object"
@@ -65676,6 +65695,11 @@
               }
             ],
             "title": "Amount Millimes"
+          },
+          "bridge": {
+            "default": false,
+            "title": "Bridge",
+            "type": "boolean"
           },
           "channel": {
             "enum": [

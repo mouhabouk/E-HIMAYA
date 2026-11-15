@@ -1,8 +1,11 @@
 """Early-warning cameras of the institutions: the trial, the written request, the activation codes (Yamen 2026-11-14,
 docs/guides/early-warning-cameras.md).
 
-* **Trial.** An institution adds its first thermal camera from its app (serial number and a name): it warns for
-  ``orgs.camera_trial_days`` (30). One trial per institution, held by its tax or RNE identifier (not by the app or
+* **Bridge and trial** (Yamen 2026-11-15). The cameras need the institution's bridge, which is paid: the first purchase
+  carries it (``orgs.camera_prices.bridge_tnd``, once), alone or with licences. Once the bridge is paid, the
+  institution adds its first thermal camera from its app (serial number and a name): it warns free for
+  ``orgs.camera_trial_months`` (3). The form says so and the owner accepts these terms before paying. One trial per
+  institution, held by its tax or RNE identifier (not by the app or
   the account), so removing the app, the account or the institution and starting again gets no second one; and one
   trial per device (its serial number), whatever the institution.
 * **Request.** After (or before) the trial, the owner asks for codes from the app, in one of two ways:
@@ -203,14 +206,48 @@ async def trial_of(session: AsyncSession, org: Organization) -> CameraTrial | No
     )
 
 
+def bridge_paid_clause() -> Any:
+    """A request whose bridge is paid: an online one once its payment arrived (pending an issuer, or approved), a
+    letter once approved (paid at the office)."""
+    return CameraRequest.bridge.is_(True) & (
+        ((CameraRequest.channel == ONLINE) & CameraRequest.state.in_((PENDING, APPROVED)))
+        | ((CameraRequest.channel == LETTER) & (CameraRequest.state == APPROVED))
+    )
+
+
+async def bridge_paid(session: AsyncSession, org: Organization) -> bool:
+    """The institution paid for its bridge (its first purchase)."""
+    found = await session.scalar(
+        select(CameraRequest.id).where(CameraRequest.org_id == org.id, bridge_paid_clause()).limit(1)
+    )
+    return found is not None
+
+
+async def needs_bridge(session: AsyncSession, org: Organization) -> bool:
+    """A new request carries the bridge while no paid one does, nor any letter still waiting (paid at the office)."""
+    found = await session.scalar(
+        select(CameraRequest.id)
+        .where(
+            CameraRequest.org_id == org.id,
+            bridge_paid_clause()
+            | (CameraRequest.bridge.is_(True) & (CameraRequest.channel == LETTER) & (CameraRequest.state == PENDING)),
+        )
+        .limit(1)
+    )
+    return found is None
+
+
 async def admit_camera(session: AsyncSession, org: Organization, serial: str, now: datetime) -> CameraTrial | None:
-    """Check that the institution may add this device: its first camera opens the trial (returned, to be tied to the
-    stream once created); any other needs an active licence listing its serial number or a free seat."""
+    """Check that the institution may add this device: its first camera, once the bridge is paid, opens the trial
+    (returned, to be tied to the stream once created); any other needs an active licence listing its serial number or
+    a free seat."""
     _, _, licences, states = await _org_state(session, org.id, now)
     if any(serial in lic.serials for lic in licences) or free_seats(licences, states, now) > 0:
         return None
     if await trial_of(session, org) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "camera_not_licensed")
+    if not await bridge_paid(session, org):
+        raise HTTPException(status.HTTP_409_CONFLICT, "bridge_not_paid")
     # One trial per device too: a device already tried by any institution (or a re-created one) gets none.
     async with as_system(session):
         tried = await session.scalar(
@@ -218,14 +255,14 @@ async def admit_camera(session: AsyncSession, org: Organization, serial: str, no
         )
     if tried is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "camera_trial_used")
-    days = await settings_service.threshold(session, "orgs.camera_trial_days")
+    months = await settings_service.threshold(session, "orgs.camera_trial_months")
     trial = CameraTrial(
         identifier_type=org.identifier_type,
         identifier=org.identifier,
         org_id=org.id,
         serial_number=serial,
         started_at=now,
-        ends_at=now + timedelta(days=days),
+        ends_at=add_months(now, months),
     )
     session.add(trial)
     return trial
@@ -270,13 +307,19 @@ async def prices(session: AsyncSession) -> dict[str, Any]:
     return value if isinstance(value, dict) else settings_domain.DEFAULTS[settings_domain.CAMERA_PRICES]
 
 
-async def quote(session: AsyncSession, lines: Iterable[dict[str, Any]]) -> int:
-    """The price of the lines in millimes, from the price list ``orgs.camera_prices``."""
+def bridge_price(prices: dict[str, Any]) -> int:
+    """Millimes of the bridge, paid once with the institution's first purchase."""
+    return round(float(prices.get("bridge_tnd") or 0) * 1000)
+
+
+async def quote(session: AsyncSession, lines: Iterable[dict[str, Any]], bridge: bool = False) -> int:
+    """Millimes of the lines, and of the bridge when the request carries it, from ``orgs.camera_prices``."""
     grid = await prices(session)
-    return sum(
+    total = sum(
         line_price(grid, int(line.get("count") or len(line.get("serials") or [])), int(line["months"]))
         for line in lines
     )
+    return total + (bridge_price(grid) if bridge else 0)
 
 
 async def redeem(session: AsyncSession, org: Organization, raw_code: str, user_id: uuid.UUID) -> CameraLicense:
@@ -321,7 +364,8 @@ def contact_address(org: Organization, fallback: str | None) -> str | None:
 async def approve(
     session: AsyncSession, org: Organization, request: CameraRequest, actor: str, payment_ref: str, address: str
 ) -> list[tuple[CameraLicense, str]]:
-    """Approve a paid request: one licence and one code per line, mailed to the institution (codes never stored)."""
+    """Approve a paid request: one licence and one code per line, mailed to the institution (codes never stored). A
+    request that carries the bridge also says that the first camera now warns free for its months."""
     now = datetime.now(UTC)
     days = await settings_service.threshold(session, "orgs.camera_code_days")
     request.state, request.decided_by, request.decided_at, request.payment_ref = APPROVED, actor, now, payment_ref
@@ -345,7 +389,20 @@ async def approve(
         session.add(lic)
         issued.append((lic, code))
     await session.flush()
-    outbox.email(session, address, *_codes_mail(org, request, issued, now + timedelta(days=days)))
+    free = await settings_service.threshold(session, "orgs.camera_trial_months") if request.bridge else 0
+    outbox.email(session, address, *_codes_mail(org, request, issued, now + timedelta(days=days), free))
+    if issued:
+        body = outbox.localized(
+            "أُرسلت رموز التفعيل إلى البريد الإلكتروني للمؤسسة. أدخلها في التطبيق خلال الأجل.",
+            "Les codes d'activation ont été envoyés par e-mail. Saisissez-les dans l'application.",
+            "The activation codes were e-mailed to the institution. Enter them in the app.",
+        )
+    else:  # the bridge alone: the first camera's free months
+        body = outbox.localized(
+            f"دُفع ثمن الجسر. أضف أول كاميرا حرارية من التطبيق: تعمل مجانا {free} أشهر.",
+            f"Le pont est payé. Ajoutez votre première caméra thermique : {free} mois gratuits.",
+            f"The bridge is paid. Add your first thermal camera: {free} months free.",
+        )
     await _tell(
         session,
         org.id,
@@ -356,17 +413,17 @@ async def approve(
             "e-Himaya : demande d'activation acceptée",
             "e-Himaya: camera activation approved",
         ),
-        outbox.localized(
-            "أُرسلت رموز التفعيل إلى البريد الإلكتروني للمؤسسة. أدخلها في التطبيق خلال الأجل.",
-            "Les codes d'activation ont été envoyés par e-mail. Saisissez-les dans l'application.",
-            "The activation codes were e-mailed to the institution. Enter them in the app.",
-        ),
+        body,
     )
     return issued
 
 
 def _codes_mail(
-    org: Organization, request: CameraRequest, issued: list[tuple[CameraLicense, str]], until: datetime
+    org: Organization,
+    request: CameraRequest,
+    issued: list[tuple[CameraLicense, str]],
+    until: datetime,
+    free_months: int = 0,
 ) -> tuple[str, str]:
     rows = []
     for lic, code in issued:
@@ -383,14 +440,20 @@ def _codes_mail(
             f"قُبل طلبكم المرجع {request.reference} المؤرخ في {letter}.\n"
             f"Votre demande {request.reference} du {letter} est acceptée.\n\n"
         )
-    text = (
-        f"{org.name}\n\n"
-        + head
-        + "\n".join(rows)
-        + f"\n\nأدخلوا كل رمز في تطبيق ء-حماية (فضاء المؤسسة ← كاميرات الإنذار المبكر) قبل {until.date().isoformat()}."
-        f"\nSaisissez chaque code dans l'application e-Himaya avant le {until.date().isoformat()}."
-        "\nكل رمز صالح لمرة واحدة ولمؤسستكم فقط. Chaque code ne sert qu'une fois, pour votre établissement."
-    )
+    if request.bridge:
+        head += (
+            f"يشمل الطلب الجسر. أول كاميرا حرارية تضيفونها من التطبيق تعمل مجانا {free_months} أشهر.\n"
+            f"La demande comprend le pont. La première caméra thermique ajoutée fonctionne {free_months} mois"
+            " gratuitement.\n\n"
+        )
+    text = f"{org.name}\n\n" + head
+    if rows:
+        day = until.date().isoformat()
+        text += (
+            "\n".join(rows) + f"\n\nأدخلوا كل رمز في تطبيق ء-حماية (فضاء المؤسسة ← كاميرات الإنذار المبكر) قبل {day}."
+            f"\nSaisissez chaque code dans l'application e-Himaya avant le {until.date().isoformat()}."
+            "\nكل رمز صالح لمرة واحدة ولمؤسستكم فقط. Chaque code ne sert qu'une fois, pour votre établissement."
+        )
     return "ء-حماية: رموز تفعيل كاميرات الإنذار المبكر / codes d'activation", text
 
 

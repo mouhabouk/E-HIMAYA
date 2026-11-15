@@ -4178,10 +4178,10 @@
   "errorCodeUsed": "This code was already used.",
   "errorDuplicateSerial": "A serial number appears twice.",
   "errorLetterInFuture": "The letter is dated in the future.",
-  "ewTrialAvailable": "The first camera added works free for {days} days.",
+  "ewTrialAvailable": "After the bridge is paid, the first camera added works free for {months} months.",
   "@ewTrialAvailable": {
     "placeholders": {
-      "days": {
+      "months": {
         "type": "int"
       }
     }
@@ -4320,5 +4320,46 @@
   "errorCountBelowSerials": "The number of devices is below the serial numbers listed.",
   "errorOnlinePaymentOff": "Online payment is not available: send a written request.",
   "errorOrgWithoutEmail": "Add an e-mail address to the institution to receive the codes.",
-  "errorPaymentProviderRefused": "The payment provider refused the request. Try again later."
+  "errorPaymentProviderRefused": "The payment provider refused the request. Try again later.",
+  "ewTrialNeedsBridge": "First buy the bridge ({price}, once): your first thermal camera then works free for {months} months.",
+  "@ewTrialNeedsBridge": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "ewBridgeLine": "Bridge (once, with the first purchase): {price}",
+  "@ewBridgeLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "ewBridgeFree": "After the bridge is paid, your first thermal camera works free for {months} months; then the price list applies.",
+  "@ewBridgeFree": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "ewAcceptTerms": "I have read and accept the purchase terms: the bridge is paid once with the first purchase, the first thermal camera is free for {months} months after it is paid, then the price list applies.",
+  "@ewAcceptTerms": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "ewRequestBridge": "This request includes the bridge (first purchase), paid with it.",
+  "ewRemoveLine": "Remove this line",
+  "ewBridgeIncluded": "Bridge included",
+  "errorBridgeNotPaid": "The bridge is not paid yet: the first camera's free months start once it is paid.",
+  "errorTermsNotAccepted": "Accept the purchase terms first.",
+  "errorLinesRequired": "Add at least one line."
 }

@@ -27,7 +27,9 @@ Map<String, Object?> _overview({bool withCamera = true}) => {
         }
       : null,
   'trial_available': !withCamera,
-  'trial_days': 30,
+  'trial_months': 3,
+  'bridge_paid': true,
+  'needs_bridge': false,
   'cameras': [
     if (withCamera)
       {
@@ -139,6 +141,11 @@ void main() {
       find.byKey(const Key('ew-line-0')),
       'ds2td2, DS2TD3',
     );
+    // The purchase terms are accepted before the request goes.
+    await tester.ensureVisible(find.byKey(const Key('ew-accept')));
+    await tester.tap(find.byKey(const Key('ew-accept')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('ew-send')));
     await tester.tap(find.byKey(const Key('ew-send')));
     await tester.pumpAndSettle();
     final sent =
@@ -147,6 +154,7 @@ void main() {
                 .json!
             as Map<String, Object?>;
     expect(sent['reference'], 'M/2026/114');
+    expect(sent['accept_terms'], isTrue);
     expect(sent['lines'], [
       {
         'serials': ['DS2TD2', 'DS2TD3'],

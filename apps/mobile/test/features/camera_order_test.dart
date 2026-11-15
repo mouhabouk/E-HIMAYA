@@ -19,12 +19,18 @@ const _grid = {
     {'devices': 2, 'year_tnd': 90},
   ],
   'extra_device_year_tnd': 40,
+  'bridge_tnd': 250,
 };
 
-Map<String, Object?> _overview({List<Object?> requests = const []}) => {
-  'trial_available': false,
-  'trial_days': 30,
-  'trial': {'ends_at': '2026-01-01T00:00:00Z', 'days_left': 0},
+Map<String, Object?> _overview({
+  List<Object?> requests = const [],
+  bool first = false,
+}) => {
+  'trial_available': first,
+  'trial_months': 3,
+  'bridge_paid': !first,
+  'needs_bridge': first,
+  'trial': first ? null : {'ends_at': '2026-01-01T00:00:00Z', 'days_left': 0},
   'cameras': const [],
   'licenses': const [],
   'requests': requests,
@@ -135,6 +141,11 @@ void main() {
       await tester.tap(find.byKey(const Key('ew-order-more-0')));
       await tester.pumpAndSettle();
       expect(find.text('Total: 130.000 TND'), findsOneWidget);
+      // The bridge is already paid: no bridge in this form.
+      expect(find.byKey(const Key('ew-bridge-terms')), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('ew-accept')));
+      await tester.tap(find.byKey(const Key('ew-accept')));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const Key('ew-pay')));
       await tester.tap(find.byKey(const Key('ew-pay')));
       await tester.pumpAndSettle();
@@ -146,8 +157,89 @@ void main() {
         'lines': [
           {'count': 3, 'serials': <String>[], 'months': 12},
         ],
+        'accept_terms': true,
       });
       expect(opened, [Uri.parse('https://pay.test/p-9')]);
+    },
+  );
+
+  testWidgets(
+    'the first purchase: the bridge, the free months stated, the terms accepted before paying',
+    (tester) async {
+      final adapter = FakeAdapter((req) {
+        if (req.path.endsWith('/camera-orders')) {
+          return const FakeResponse(
+            201,
+            json: {
+              'request': {
+                'id': 'r-1',
+                'channel': 'online',
+                'bridge': true,
+                'state': 'awaiting_payment',
+                'amount_millimes': 250000,
+                'lines': <Object?>[],
+              },
+              'payment': {
+                'id': 'p-1',
+                'state': 'created',
+                'amount_millimes': 250000,
+                'checkout_url': 'https://pay.test/p-1',
+              },
+            },
+          );
+        }
+        return FakeResponse(200, json: _overview(first: true));
+      });
+      final api = EHimayaApi(
+        Dio(BaseOptions(baseUrl: 'http://api.test'))
+          ..httpClientAdapter = adapter,
+      );
+      SharedPreferences.setMockInitialValues({});
+      final sp = await SharedPreferences.getInstance();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            apiProvider.overrideWithValue(api),
+            sharedPreferencesProvider.overrideWithValue(sp),
+            myOrgRoleProvider('o-1').overrideWithValue('admin'),
+            urlOpenerProvider.overrideWithValue((url) async => true),
+          ],
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: EarlyWarningScreen(orgId: 'o-1'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('First buy the bridge (250.000 TND, once)'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('ew-order')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('ew-bridge-terms')), findsOneWidget);
+      expect(find.textContaining('free for 3 months'), findsWidgets);
+      expect(find.text('Total: 250.000 TND'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('ew-pay')));
+      expect(
+        tester
+            .widget<ButtonStyleButton>(find.byKey(const Key('ew-pay')))
+            .enabled,
+        isFalse,
+      );
+      await tester.ensureVisible(find.byKey(const Key('ew-accept')));
+      await tester.tap(find.byKey(const Key('ew-accept')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('ew-pay')));
+      await tester.tap(find.byKey(const Key('ew-pay')));
+      await tester.pumpAndSettle();
+      final sent = adapter.requests.firstWhere(
+        (r) => r.path.endsWith('/camera-orders'),
+      );
+      expect(sent.json, {'lines': <Object?>[], 'accept_terms': true});
     },
   );
 }

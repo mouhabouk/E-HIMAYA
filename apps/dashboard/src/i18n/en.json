@@ -743,7 +743,10 @@
     "axis_no_area": "The axis has no drawn area: draw it first.",
     "not_payment_auditor": "This panel is for the roles the system administrator named to audit payments.",
     "period_invalid": "Invalid period: one year at most, the start before the end.",
-    "payment_ref_required": "Enter the receipt number."
+    "payment_ref_required": "Enter the receipt number.",
+    "bridge_not_paid": "The bridge is not paid yet: the first camera's free months start once it is paid.",
+    "terms_not_accepted": "The purchase terms must be accepted.",
+    "lines_required": "Add at least one line."
   },
   "kpi": {
     "title": "Key indicators",
@@ -4087,7 +4090,7 @@
           "reservation_due_soon_days": "Warning before reservations fall due",
           "prealert_seconds": "Safety officer's delay before the owner is alerted",
           "prealert_owner_seconds": "Owner's delay before the alert is raised to the room",
-          "camera_trial_days": "Trial of an institution's first camera",
+          "camera_trial_months": "Free months of the first camera after the bridge is paid",
           "camera_code_days": "Validity of a mailed activation code"
         },
         "snacr": {
@@ -4156,6 +4159,8 @@
       "remove": "Remove",
       "add": "Add a line",
       "extra": "Each extra device, one year (TND)",
+      "bridge": "Bridge, once with the first purchase (TND)",
+      "bridgeHelp": "Once the bridge is paid, the institution's first thermal camera works free for the months set in the thresholds (3 by default).",
       "error": {
         "empty": "At least one line.",
         "devices": "Between 1 and 50 devices.",
@@ -8742,6 +8747,7 @@
     "bridgeKey": "Add these two lines to the institution's bridge file (bridge.json) if the camera detects fire by itself (thermal camera). The key is shown once:",
     "renewKey": "Renew the alarm bridge key",
     "ew": {
+      "bridge": "Bridge (first purchase): once paid, the first camera is free for three months",
       "inventory": "Institutions' early-warning cameras",
       "inventoryHelp": "Every camera an institution in your scope added, and its activation. A camera not activated keeps what it sees and alerts no one.",
       "state": {
@@ -8809,6 +8815,8 @@
       "prices": "Prices in force",
       "tier": "{{devices}} device(s), one year: {{price}}",
       "extra": "Each extra device, one year: {{price}}",
+      "bridgePrice": "Bridge (once): {{price}}",
+      "withBridge": "with the bridge",
       "pricesBy": "Last changed by {{name}}, {{date}}",
       "pricesDefault": "Default prices, never changed.",
       "changes": "Price changes ({{count}})",

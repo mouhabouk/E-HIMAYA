@@ -130,7 +130,9 @@ Map<String, Object?> _earlyWarning() => {
     'days_left': 18,
   },
   'trial_available': false,
-  'trial_days': 30,
+  'trial_months': 3,
+  'bridge_paid': true,
+  'needs_bridge': false,
   'cameras': [
     _camera('c-1', 'قاعة النسيج [SIM]', 'DS2TD2636B1', 'trial', 18),
     _camera('c-2', 'المخزن [SIM]', 'DS2TD2636B2', 'active', 352),

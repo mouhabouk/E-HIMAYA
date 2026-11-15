@@ -106,6 +106,10 @@ enum ApiErrorCode {
   onlinePaymentOff('online_payment_off'),
   orgWithoutEmail('org_without_email'),
   paymentProviderRefused('payment_provider_refused'),
+  // The paid bridge of the first purchase and its terms (Yamen 2026-11-15).
+  bridgeNotPaid('bridge_not_paid'),
+  termsNotAccepted('terms_not_accepted'),
+  linesRequired('lines_required'),
   // Phase 9 §3: anonymous report quota of this installation reached (non-SOS reports only).
   anonQuotaExhausted('anon_quota_exhausted'),
   // Local: checksum mismatch detected by the server after upload.

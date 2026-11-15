@@ -93,7 +93,7 @@ class _EarlyWarningScreenState extends ConsumerState<EarlyWarningScreen> {
                           context: context,
                           isScrollControlled: true,
                           builder: (_) =>
-                              _OrderSheet(orgId: orgId, prices: o.prices),
+                              _OrderSheet(orgId: orgId, overview: o),
                         ),
                         icon: const Icon(Icons.shopping_cart_outlined),
                         label: Text(l10n.ewOrder),
@@ -115,7 +115,8 @@ class _EarlyWarningScreenState extends ConsumerState<EarlyWarningScreen> {
                       onPressed: () => showModalBottomSheet<void>(
                         context: context,
                         isScrollControlled: true,
-                        builder: (_) => _RequestSheet(orgId: orgId),
+                        builder: (_) =>
+                            _RequestSheet(orgId: orgId, overview: o),
                       ),
                       icon: const Icon(Icons.description_outlined),
                       label: Text(l10n.ewRequest),
@@ -303,8 +304,14 @@ class _TrialCard extends StatelessWidget {
     final ends = overview.trialEndsAt;
     final String text;
     final Tone tone;
-    if (overview.trialAvailable) {
-      text = l10n.ewTrialAvailable(overview.trialDays);
+    if (overview.trialAvailable && !overview.bridgePaid) {
+      text = l10n.ewTrialNeedsBridge(
+        dinars(l10n, overview.prices.bridgeMillimes),
+        overview.trialMonths,
+      );
+      tone = Tone.sky;
+    } else if (overview.trialAvailable) {
+      text = l10n.ewTrialAvailable(overview.trialMonths);
       tone = Tone.sky;
     } else if (ends != null && ends.isAfter(DateTime.now())) {
       text = l10n.ewTrialRunning(
@@ -446,6 +453,7 @@ class _RequestRow extends ConsumerWidget {
           ? l10n.ewOnlineRequest(dinars(l10n, amount ?? 0))
           : l10n.ewLetter(request.reference, request.letterDate),
       subtitle: [
+        if (request.bridge) l10n.ewBridgeIncluded,
         for (final l in request.lines) l10n.ewLine(l.count, l.months),
         if (failed && request.state == 'awaiting_payment') l10n.ewPaymentFailed,
         if (request.reason != null) request.reason!,
@@ -555,6 +563,7 @@ class _PriceList extends StatelessWidget {
               dinars(l10n, (prices.extraDeviceYearTnd * 1000).round()),
             ),
           ),
+          Text(l10n.ewBridgeLine(dinars(l10n, prices.bridgeMillimes))),
           Text(
             l10n.ewPriceProRata,
             style: Theme.of(context).textTheme.bodySmall,
@@ -565,14 +574,78 @@ class _PriceList extends StatelessWidget {
   }
 }
 
+/// The terms of the first purchase (Yamen 2026-11-15): the bridge, paid once, then the first
+/// thermal camera free for its months.
+class _BridgeTerms extends StatelessWidget {
+  const _BridgeTerms({required this.overview, this.letter = false});
+
+  final CamerasOverview overview;
+  final bool letter;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AppCard(
+      key: const Key('ew-bridge-terms'),
+      color: Tone.sky.colors(context).tint,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.ewBridgeLine(dinars(l10n, overview.prices.bridgeMillimes)),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 4),
+          Text(l10n.ewBridgeFree(overview.trialMonths)),
+          if (letter) ...[
+            const SizedBox(height: 4),
+            Text(
+              l10n.ewRequestBridge,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The owner accepts the purchase terms before paying or sending.
+class _AcceptTerms extends StatelessWidget {
+  const _AcceptTerms({
+    required this.months,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final int months;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return CheckboxListTile(
+      key: const Key('ew-accept'),
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      value: value,
+      onChanged: (v) => onChanged(v ?? false),
+      title: Text(l10n.ewAcceptTerms(months)),
+    );
+  }
+}
+
 /// The electronic form (Yamen 2026-11-15): per line, how many devices and for how long (their
 /// serial numbers are optional: a device covered by none takes any free place), the live total
 /// from the price list, then the provider's payment page.
 class _OrderSheet extends ConsumerStatefulWidget {
-  const _OrderSheet({required this.orgId, required this.prices});
+  const _OrderSheet({required this.orgId, required this.overview});
 
   final String orgId;
-  final CameraPrices prices;
+  final CamerasOverview overview;
+
+  CameraPrices get prices => overview.prices;
 
   @override
   ConsumerState<_OrderSheet> createState() => _OrderSheetState();
@@ -585,8 +658,14 @@ class _OrderLine {
 }
 
 class _OrderSheetState extends ConsumerState<_OrderSheet> {
-  final List<_OrderLine> _lines = [_OrderLine()];
+  // The first purchase may be the bridge alone (its free months): no line to start with.
+  late final List<_OrderLine> _lines = [
+    if (!widget.overview.needsBridge) _OrderLine(),
+  ];
   bool _busy = false;
+  bool _accepted = false;
+
+  bool get _bridge => widget.overview.needsBridge;
 
   List<String> _serialsOf(_OrderLine l) => [
     for (final s in l.serials.text.split(RegExp(r'[\s,;،]+')))
@@ -594,7 +673,7 @@ class _OrderSheetState extends ConsumerState<_OrderSheet> {
   ];
 
   int get _total => _lines.fold(
-    0,
+    _bridge ? widget.prices.bridgeMillimes : 0,
     (sum, l) => sum + widget.prices.lineMillimes(l.count, l.months),
   );
 
@@ -627,6 +706,7 @@ class _OrderSheetState extends ConsumerState<_OrderSheet> {
               for (final l in _lines)
                 (count: l.count, serials: _serialsOf(l), months: l.months),
             ],
+            acceptTerms: _accepted,
           );
       ref.invalidate(orgCamerasProvider(widget.orgId));
       final url = placed.payment.checkoutUrl;
@@ -665,11 +745,24 @@ class _OrderSheetState extends ConsumerState<_OrderSheet> {
             Text(l10n.ewOrderHelp),
             const SizedBox(height: 8),
             _PriceList(prices: widget.prices),
+            if (_bridge) ...[
+              const SizedBox(height: 8),
+              _BridgeTerms(overview: widget.overview),
+            ],
             for (final (i, line) in _lines.indexed) ...[
               const Divider(),
               Row(
                 children: [
                   Expanded(child: Text(l10n.ewDevices)),
+                  if (_bridge || _lines.length > 1)
+                    IconButton(
+                      key: Key('ew-order-remove-$i'),
+                      tooltip: l10n.ewRemoveLine,
+                      onPressed: () => setState(() {
+                        _lines.removeAt(i).serials.dispose();
+                      }),
+                      icon: const Icon(Icons.delete_outline),
+                    ),
                   IconButton(
                     key: Key('ew-order-less-$i'),
                     tooltip: '−',
@@ -740,10 +833,15 @@ class _OrderSheetState extends ConsumerState<_OrderSheet> {
               key: const Key('ew-order-total'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
+            _AcceptTerms(
+              months: widget.overview.trialMonths,
+              value: _accepted,
+              onChanged: (v) => setState(() => _accepted = v),
+            ),
             const SizedBox(height: 8),
             FilledButton.icon(
               key: const Key('ew-pay'),
-              onPressed: _busy || _total <= 0 ? null : _order,
+              onPressed: _busy || _total <= 0 || !_accepted ? null : _order,
               icon: const Icon(Icons.lock_outline),
               label: Text(l10n.ewPay(dinars(l10n, _total))),
             ),
@@ -757,9 +855,10 @@ class _OrderSheetState extends ConsumerState<_OrderSheet> {
 /// The written request: the letter's reference and date, then one line per group of devices
 /// (their serial numbers and how many months), e.g. two devices for 12 months and three for 24.
 class _RequestSheet extends ConsumerStatefulWidget {
-  const _RequestSheet({required this.orgId});
+  const _RequestSheet({required this.orgId, required this.overview});
 
   final String orgId;
+  final CamerasOverview overview;
 
   @override
   ConsumerState<_RequestSheet> createState() => _RequestSheetState();
@@ -775,6 +874,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
   DateTime _date = DateTime.now();
   final List<_Line> _lines = [_Line()];
   bool _busy = false;
+  bool _accepted = false;
 
   List<String> _serialsOf(_Line l) => [
     for (final s in l.serials.text.split(RegExp(r'[\s,;،]+')))
@@ -788,7 +888,9 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
         if (_serialsOf(l).isNotEmpty)
           (serials: _serialsOf(l), months: l.months),
     ];
-    if (_reference.text.trim().isEmpty || lines.isEmpty) return;
+    final bridge = widget.overview.needsBridge;
+    if (_reference.text.trim().isEmpty || (lines.isEmpty && !bridge)) return;
+    if (!_accepted) return;
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -800,6 +902,7 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
             reference: _reference.text.trim(),
             letterDate: DateFormat('yyyy-MM-dd').format(_date),
             lines: lines,
+            acceptTerms: _accepted,
           );
       ref.invalidate(orgCamerasProvider(widget.orgId));
       navigator.pop();
@@ -829,6 +932,10 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
             Text(l10n.ewRequest, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(l10n.ewRequestHelp),
+            if (widget.overview.needsBridge) ...[
+              const SizedBox(height: 8),
+              _BridgeTerms(overview: widget.overview, letter: true),
+            ],
             TextField(
               key: const Key('ew-reference'),
               controller: _reference,
@@ -882,10 +989,15 @@ class _RequestSheetState extends ConsumerState<_RequestSheet> {
                 icon: const Icon(Icons.add),
                 label: Text(l10n.ewAddLine),
               ),
+            _AcceptTerms(
+              months: widget.overview.trialMonths,
+              value: _accepted,
+              onChanged: (v) => setState(() => _accepted = v),
+            ),
             const SizedBox(height: 8),
             FilledButton(
               key: const Key('ew-send'),
-              onPressed: _busy ? null : _send,
+              onPressed: _busy || !_accepted ? null : _send,
               child: Text(l10n.ewSend),
             ),
           ],

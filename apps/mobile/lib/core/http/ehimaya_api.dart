@@ -469,6 +469,7 @@ class EHimayaApi {
     required String letterDate,
     required List<({List<String> serials, int months})> lines,
     String? note,
+    bool acceptTerms = false,
   }) => guardApi(() async {
     final r = await _dio.post<Map<String, Object?>>(
       '${_org(orgId)}/camera-requests',
@@ -479,16 +480,20 @@ class EHimayaApi {
           for (final l in lines) {'serials': l.serials, 'months': l.months},
         ],
         'note': ?note,
+        'accept_terms': acceptTerms,
       },
     );
     return CameraRequestRow(r.data!);
   });
 
   /// The electronic form (Yamen 2026-11-15): lines of a number of devices, optional serials and
-  /// months. The server prices it and opens a payment; the app opens its `checkout_url`.
+  /// months. The server prices it and opens a payment; the app opens its `checkout_url`. The
+  /// institution's first purchase carries the bridge (added by the server) and may hold no line.
+  /// [acceptTerms]: the owner accepted the terms shown (bridge price, free months).
   Future<({CameraRequestRow request, CameraPaymentRow payment})> orderCameras(
     String orgId, {
     required List<({int count, List<String> serials, int months})> lines,
+    bool acceptTerms = false,
   }) => guardApi(() async {
     final r = await _dio.post<Map<String, Object?>>(
       '${_org(orgId)}/camera-orders',
@@ -497,6 +502,7 @@ class EHimayaApi {
           for (final l in lines)
             {'count': l.count, 'serials': l.serials, 'months': l.months},
         ],
+        'accept_terms': acceptTerms,
       },
     );
     return (

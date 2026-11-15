@@ -98,17 +98,21 @@ class LineIn(BaseModel):
 
 
 class OrderIn(BaseModel):
-    """The app's electronic form, paid online."""
+    """The app's electronic form, paid online. The institution's first purchase carries the bridge (the API adds it)
+    and may hold no line: the bridge alone opens the first camera's free months."""
 
-    lines: list[LineIn] = Field(min_length=1, max_length=10)
+    lines: list[LineIn] = Field(default_factory=list, max_length=10)
     note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
+    # The owner accepted the terms shown in the form: the bridge's price and the first camera's free months.
+    accept_terms: bool = False
 
 
 class RequestIn(BaseModel):
     reference: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
     letter_date: date
-    lines: list[LineIn] = Field(min_length=1, max_length=10)
+    lines: list[LineIn] = Field(default_factory=list, max_length=10)
     note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
+    accept_terms: bool = False
 
 
 class LineOut(BaseModel):
@@ -137,6 +141,8 @@ class RequestOut(BaseModel):
     letter_date: date | None
     lines: list[LineOut]
     devices: int
+    # The request carries the institution's bridge (its first purchase).
+    bridge: bool = False
     amount_millimes: int | None
     # The latest online payment (online requests).
     payment: PaymentOut | None = None
@@ -168,9 +174,13 @@ class LicenseOut(BaseModel):
 
 class OverviewOut(BaseModel):
     trial: TrialOut | None
-    # The institution never had a trial: its first camera opens one.
+    # The institution never had a trial: its first camera opens one, once the bridge is paid.
     trial_available: bool
-    trial_days: int
+    trial_months: int
+    # The bridge is paid (the first camera may be added); otherwise a new request carries it (``needs_bridge``,
+    # false while a letter carrying it waits for the office).
+    bridge_paid: bool
+    needs_bridge: bool
     # The electronic form can be paid online; the price list (orgs.camera_prices) the app shows and prices with:
     # a year for a number of devices, each device beyond the largest tier, pro rata of the months.
     online_payment: bool
@@ -293,6 +303,7 @@ def _request_out(
             for line in row.lines
         ],
         devices=cameras.devices(row.lines),
+        bridge=row.bridge,
         amount_millimes=row.amount_millimes,
         payment=_payment_out(payment) if payment is not None else None,
         note=row.note,
@@ -366,7 +377,9 @@ async def _overview(session: AsyncSession, org: Organization) -> OverviewOut:
         if trial is not None
         else None,
         trial_available=trial is None,
-        trial_days=await settings_service.threshold(session, "orgs.camera_trial_days"),
+        trial_months=await settings_service.threshold(session, "orgs.camera_trial_months"),
+        bridge_paid=await cameras.bridge_paid(session, org),
+        needs_bridge=await cameras.needs_bridge(session, org),
         online_payment=payments.available(),
         prices=await cameras.prices(session),
         cameras=[_camera_out(s, states[s.id]) for s in streams],
@@ -485,6 +498,20 @@ def bridge_config(bridge: FixedSourceOut, serial: str) -> dict[str, Any]:
     }
 
 
+async def _purchase(
+    session: AsyncSession, org: Organization, body_lines: list[LineIn], accepted: bool
+) -> tuple[list[dict[str, Any]], bool]:
+    """The lines of a purchase and whether it carries the bridge: the institution's first purchase does, and may then
+    hold no line (the bridge alone, for the first camera's free months). The owner must accept the terms shown."""
+    if not accepted:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "terms_not_accepted")
+    lines = cameras.clean_lines([line.model_dump() for line in body_lines])
+    bridge = await cameras.needs_bridge(session, org)
+    if not lines and not bridge:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "lines_required")
+    return lines, bridge
+
+
 @router.post("/orgs/{org_id}/camera-requests", response_model=RequestOut, status_code=status.HTTP_201_CREATED)
 async def send_request(org_id: uuid.UUID, body: RequestIn, user: CurrentUser, session: Session) -> RequestOut:
     """The written request: the formal letter's reference and date, and its lines (serial numbers and months)."""
@@ -492,12 +519,14 @@ async def send_request(org_id: uuid.UUID, body: RequestIn, user: CurrentUser, se
     service.require_active(org)
     if body.letter_date > datetime.now(UTC).date():
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "letter_in_future")
-    lines = cameras.clean_lines([line.model_dump() for line in body.lines])
+    lines, bridge = await _purchase(session, org, body.lines, body.accept_terms)
     row = CameraRequest(
         org_id=org.id,
         reference=body.reference,
         letter_date=body.letter_date,
         lines=lines,
+        bridge=bridge,
+        terms_accepted_at=datetime.now(UTC),
         note=body.note or None,
         state=cameras.PENDING,
         submitted_by=user.user_id,
@@ -510,7 +539,12 @@ async def send_request(org_id: uuid.UUID, body: RequestIn, user: CurrentUser, se
         actor=user.actor,
         action="org.camera_request.send",
         target=f"org:{org.id}",
-        details={"request": str(row.id), "lines": len(lines), "devices": sum(len(x["serials"]) for x in lines)},
+        details={
+            "request": str(row.id),
+            "lines": len(lines),
+            "devices": sum(len(x["serials"]) for x in lines),
+            "bridge": bridge,
+        },
     )
     out = _request_out(row)
     await session.commit()
@@ -528,12 +562,14 @@ async def order(org_id: uuid.UUID, body: OrderIn, user: CurrentUser, session: Se
     submitter = await session.get(Member, (org.id, user.user_id))
     if cameras.contact_address(org, submitter.email if submitter else None) is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "org_without_email")
-    lines = cameras.clean_lines([line.model_dump() for line in body.lines])
+    lines, bridge = await _purchase(session, org, body.lines, body.accept_terms)
     row = CameraRequest(
         org_id=org.id,
         channel=cameras.ONLINE,
         lines=lines,
-        amount_millimes=await cameras.quote(session, lines),
+        bridge=bridge,
+        terms_accepted_at=datetime.now(UTC),
+        amount_millimes=await cameras.quote(session, lines, bridge),
         note=body.note or None,
         state=cameras.AWAITING_PAYMENT,
         submitted_by=user.user_id,
@@ -547,7 +583,12 @@ async def order(org_id: uuid.UUID, body: OrderIn, user: CurrentUser, session: Se
         actor=user.actor,
         action="org.camera_request.order",
         target=f"org:{org.id}",
-        details={"request": str(row.id), "devices": cameras.devices(lines), "amount": row.amount_millimes},
+        details={
+            "request": str(row.id),
+            "devices": cameras.devices(lines),
+            "bridge": bridge,
+            "amount": row.amount_millimes,
+        },
     )
     out = OrderOut(request=_request_out(row, payment=payment), payment=_payment_out(payment))
     await session.commit()
@@ -810,6 +851,7 @@ class AuditRowOut(BaseModel):
     request_id: uuid.UUID
     request_state: str
     devices: int
+    bridge: bool
     months: list[int]
     provider: str
     provider_ref: str | None

@@ -119,6 +119,8 @@ export interface CameraRequest {
   letter_date: string | null;
   lines: { count: number; serials: string[]; months: number }[];
   devices: number;
+  /** The request carries the institution's bridge (its first purchase). */
+  bridge: boolean;
   amount_millimes: number | null;
   payment: CameraPayment | null;
   note: string | null;
@@ -133,6 +135,8 @@ export interface CameraRequest {
 export interface CameraPrices {
   tiers: { devices: number; year_tnd: number }[];
   extra_device_year_tnd: number;
+  /** The bridge, paid once with the institution's first purchase (Yamen 2026-11-15). */
+  bridge_tnd?: number;
 }
 
 /** One payment as the auditor reads it, with the checks made on it. */
@@ -148,6 +152,7 @@ export interface PaymentAuditRow {
   request_id: string;
   request_state: CameraRequest["state"];
   devices: number;
+  bridge: boolean;
   months: number[];
   provider: CameraPayment["provider"];
   provider_ref: string | null;

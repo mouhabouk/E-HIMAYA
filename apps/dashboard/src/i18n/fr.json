@@ -743,7 +743,10 @@
     "axis_no_area": "L'axe n'a pas de zone tracée : tracez-la d'abord.",
     "not_payment_auditor": "Ce panneau est réservé aux rôles désignés par l'administrateur système pour l'audit des paiements.",
     "period_invalid": "Période invalide : un an au plus, le début avant la fin.",
-    "payment_ref_required": "Saisissez le numéro de la quittance."
+    "payment_ref_required": "Saisissez le numéro de la quittance.",
+    "bridge_not_paid": "Le pont n'est pas encore payé : les mois gratuits de la première caméra commencent après son paiement.",
+    "terms_not_accepted": "Les conditions d'achat doivent être acceptées.",
+    "lines_required": "Ajoutez au moins une ligne."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -4087,7 +4090,7 @@
           "reservation_due_soon_days": "Alerte avant l’échéance des réserves",
           "prealert_seconds": "Délai du responsable sécurité avant d'alerter le propriétaire",
           "prealert_owner_seconds": "Délai du propriétaire avant que l'alerte ne remonte à la salle",
-          "camera_trial_days": "Essai de la première caméra d'un établissement",
+          "camera_trial_months": "Mois gratuits de la première caméra après paiement du pont",
           "camera_code_days": "Validité d'un code d'activation envoyé"
         },
         "snacr": {
@@ -4156,6 +4159,8 @@
       "remove": "Supprimer",
       "add": "Ajouter une ligne",
       "extra": "Chaque appareil en plus, un an (TND)",
+      "bridge": "Pont, une fois avec le premier achat (TND)",
+      "bridgeHelp": "Une fois le pont payé, la première caméra thermique de l'établissement fonctionne gratuitement pendant les mois fixés dans les seuils (3 par défaut).",
       "error": {
         "empty": "Au moins une ligne.",
         "devices": "Entre 1 et 50 appareils.",
@@ -8742,6 +8747,7 @@
     "bridgeKey": "Ajoutez ces deux lignes au fichier du pont de l'établissement (bridge.json) si la caméra détecte le feu elle-même (caméra thermique). La clé n'est affichée qu'une fois :",
     "renewKey": "Renouveler la clé du pont d'alarme",
     "ew": {
+      "bridge": "Pont (premier achat) : une fois payé, la première caméra est gratuite trois mois",
       "inventory": "Inventaire des caméras d'alerte précoce des établissements",
       "inventoryHelp": "Chaque caméra ajoutée par un établissement de votre périmètre et son activation. Une caméra non activée garde ce qu'elle voit et n'alerte personne.",
       "state": {
@@ -8809,6 +8815,8 @@
       "prices": "Tarifs en vigueur",
       "tier": "{{devices}} appareil(s), un an : {{price}}",
       "extra": "Chaque appareil en plus, un an : {{price}}",
+      "bridgePrice": "Pont (une fois) : {{price}}",
+      "withBridge": "avec le pont",
       "pricesBy": "Dernière modification : {{name}}, {{date}}",
       "pricesDefault": "Tarifs par défaut, jamais modifiés.",
       "changes": "Modifications des tarifs ({{count}})",

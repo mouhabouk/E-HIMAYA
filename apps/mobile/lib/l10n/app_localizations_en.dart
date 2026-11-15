@@ -7908,8 +7908,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLetterInFuture => 'The letter is dated in the future.';
 
   @override
-  String ewTrialAvailable(int days) {
-    return 'The first camera added works free for $days days.';
+  String ewTrialAvailable(int months) {
+    return 'After the bridge is paid, the first camera added works free for $months months.';
   }
 
   @override
@@ -8060,4 +8060,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorPaymentProviderRefused =>
       'The payment provider refused the request. Try again later.';
+
+  @override
+  String ewTrialNeedsBridge(String price, int months) {
+    return 'First buy the bridge ($price, once): your first thermal camera then works free for $months months.';
+  }
+
+  @override
+  String ewBridgeLine(String price) {
+    return 'Bridge (once, with the first purchase): $price';
+  }
+
+  @override
+  String ewBridgeFree(int months) {
+    return 'After the bridge is paid, your first thermal camera works free for $months months; then the price list applies.';
+  }
+
+  @override
+  String ewAcceptTerms(int months) {
+    return 'I have read and accept the purchase terms: the bridge is paid once with the first purchase, the first thermal camera is free for $months months after it is paid, then the price list applies.';
+  }
+
+  @override
+  String get ewRequestBridge =>
+      'This request includes the bridge (first purchase), paid with it.';
+
+  @override
+  String get ewRemoveLine => 'Remove this line';
+
+  @override
+  String get ewBridgeIncluded => 'Bridge included';
+
+  @override
+  String get errorBridgeNotPaid =>
+      'The bridge is not paid yet: the first camera\'s free months start once it is paid.';
+
+  @override
+  String get errorTermsNotAccepted => 'Accept the purchase terms first.';
+
+  @override
+  String get errorLinesRequired => 'Add at least one line.';
 }

@@ -51,6 +51,8 @@ class Row:
     request_id: uuid.UUID
     request_state: str
     devices: int
+    # The request carries the institution's bridge (its first purchase).
+    bridge: bool
     months: list[int]
     provider: str
     provider_ref: str | None
@@ -167,6 +169,7 @@ async def report(
                 request_id=request.id,
                 request_state=request.state,
                 devices=cameras.devices(request.lines),
+                bridge=request.bridge,
                 months=sorted({int(line.get("months", 12)) for line in request.lines}),
                 provider=payment.provider,
                 provider_ref=payment.provider_ref,
@@ -224,6 +227,7 @@ def price_lines(prices: dict[str, Any]) -> list[tuple[str, str]]:
         for tier in prices.get("tiers", [])
     ]
     out.append(("كل جهاز إضافي لسنة", f"{float(prices.get('extra_device_year_tnd', 0)):.3f}"))
+    out.append(("الجسر (مرة واحدة مع أول اقتناء)", f"{float(prices.get('bridge_tnd', 0)):.3f}"))
     return out
 
 
@@ -287,7 +291,7 @@ def render_html(report_: Report) -> str:
     rows = "".join(
         f"<tr{' class=flag' if r.flags else ''}><td class='num'>{_when(r.created_at)}</td>"
         f"<td class='num'>{_when(r.paid_at)}</td><td>{e(r.org_name)}</td><td class='num'>{e(r.org_identifier)}</td>"
-        f"<td>{e(r.gouvernorat_name or '')}</td><td class='num'>{r.devices}</td>"
+        f"<td>{e(r.gouvernorat_name or '')}</td><td class='num'>{r.devices}{' + جسر' if r.bridge else ''}</td>"
         f"<td class='num'>{', '.join(str(m) for m in r.months)}</td>"
         f"<td>{e(PROVIDER_AR.get(r.provider, r.provider))}</td>"
         f"<td class='num'>{e(r.provider_ref or '')}</td><td class='num'>{dinars(r.amount_millimes)}</td>"
@@ -350,6 +354,7 @@ def render_xlsx(report_: Report) -> bytes:
         "المعرّف",
         "الولاية",
         "الأجهزة",
+        "الجسر",
         "الأشهر",
         "المزوّد",
         "مرجع المزوّد",
@@ -373,6 +378,7 @@ def render_xlsx(report_: Report) -> bytes:
                 r.org_identifier,
                 r.gouvernorat_name or "",
                 r.devices,
+                "نعم" if r.bridge else "",
                 ", ".join(str(m) for m in r.months),
                 PROVIDER_AR.get(r.provider, r.provider),
                 r.provider_ref or "",
@@ -388,11 +394,11 @@ def render_xlsx(report_: Report) -> bytes:
         if r.flags:
             for cell in ws[ws.max_row]:
                 cell.fill = amber
-        ws.cell(ws.max_row, 10).number_format = "#,##0.000"
+        ws.cell(ws.max_row, 11).number_format = "#,##0.000"
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = ws.dimensions
     for col, width in zip(
-        "ABCDEFGHIJKLMNOP", (17, 17, 32, 14, 12, 8, 8, 14, 22, 12, 10, 12, 10, 34, 38, 38), strict=True
+        "ABCDEFGHIJKLMNOPQ", (17, 17, 32, 14, 12, 8, 6, 8, 14, 22, 12, 10, 12, 10, 34, 38, 38), strict=True
     ):
         ws.column_dimensions[col].width = width
 

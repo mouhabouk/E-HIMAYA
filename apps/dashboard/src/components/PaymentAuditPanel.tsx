@@ -58,6 +58,12 @@ export function PriceLines({ prices }: { prices: unknown }) {
           price: fmt.dinars((grid.extra_device_year_tnd ?? 0) * 1000),
         })}
       </span>
+      {grid.bridge_tnd !== undefined && (
+        <span>
+          {" · "}
+          {t("cameras.audit.bridgePrice", { price: fmt.dinars(grid.bridge_tnd * 1000) })}
+        </span>
+      )}
     </>
   );
 }
@@ -303,6 +309,7 @@ export function PaymentAuditPanel({ gouvernorat }: { gouvernorat: number | null 
                           devices: fmt.number(r.devices),
                           months: r.months.map((m) => fmt.number(m)).join("، "),
                         })}
+                        {r.bridge && <div className="muted">{t("cameras.audit.withBridge")}</div>}
                       </td>
                       <td>
                         {t(`cameras.audit.providerName.${r.provider}`)}

@@ -7977,8 +7977,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorLetterInFuture => 'La date du courrier est dans le futur.';
 
   @override
-  String ewTrialAvailable(int days) {
-    return 'La première caméra ajoutée fonctionne gratuitement $days jours.';
+  String ewTrialAvailable(int months) {
+    return 'Une fois le pont payé, la première caméra ajoutée fonctionne gratuitement $months mois.';
   }
 
   @override
@@ -8129,4 +8129,45 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorPaymentProviderRefused =>
       'Le prestataire de paiement a refusé la demande. Réessayez plus tard.';
+
+  @override
+  String ewTrialNeedsBridge(String price, int months) {
+    return 'Achetez d\'abord le pont ($price, une fois) : votre première caméra thermique fonctionne ensuite gratuitement $months mois.';
+  }
+
+  @override
+  String ewBridgeLine(String price) {
+    return 'Pont (une fois, avec le premier achat) : $price';
+  }
+
+  @override
+  String ewBridgeFree(int months) {
+    return 'Une fois le pont payé, votre première caméra thermique fonctionne gratuitement $months mois ; ensuite la grille de prix s\'applique.';
+  }
+
+  @override
+  String ewAcceptTerms(int months) {
+    return 'J\'ai lu et j\'accepte les conditions d\'achat : le pont est payé une fois avec le premier achat, la première caméra thermique est gratuite $months mois après son paiement, puis la grille de prix s\'applique.';
+  }
+
+  @override
+  String get ewRequestBridge =>
+      'Cette demande comprend le pont (premier achat), payé avec elle.';
+
+  @override
+  String get ewRemoveLine => 'Retirer cette ligne';
+
+  @override
+  String get ewBridgeIncluded => 'Pont inclus';
+
+  @override
+  String get errorBridgeNotPaid =>
+      'Le pont n\'est pas encore payé : les mois gratuits de la première caméra commencent après son paiement.';
+
+  @override
+  String get errorTermsNotAccepted =>
+      'Acceptez d\'abord les conditions d\'achat.';
+
+  @override
+  String get errorLinesRequired => 'Ajoutez au moins une ligne.';
 }

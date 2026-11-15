@@ -74,6 +74,7 @@ function RequestRow({ request, canIssue }: { request: CameraRequest; canIssue: b
         )}
       </p>
       <ul>
+        {request.bridge && <li>{t("cameras.ew.bridge")}</li>}
         {request.lines.map((line, i) => (
           <li key={i}>
             {t("cameras.ew.line", {

@@ -13963,8 +13963,8 @@ abstract class AppLocalizations {
   /// No description provided for @ewTrialAvailable.
   ///
   /// In en, this message translates to:
-  /// **'The first camera added works free for {days} days.'**
-  String ewTrialAvailable(int days);
+  /// **'After the bridge is paid, the first camera added works free for {months} months.'**
+  String ewTrialAvailable(int months);
 
   /// No description provided for @ewTrialRunning.
   ///
@@ -14181,6 +14181,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The payment provider refused the request. Try again later.'**
   String get errorPaymentProviderRefused;
+
+  /// No description provided for @ewTrialNeedsBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'First buy the bridge ({price}, once): your first thermal camera then works free for {months} months.'**
+  String ewTrialNeedsBridge(String price, int months);
+
+  /// No description provided for @ewBridgeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge (once, with the first purchase): {price}'**
+  String ewBridgeLine(String price);
+
+  /// No description provided for @ewBridgeFree.
+  ///
+  /// In en, this message translates to:
+  /// **'After the bridge is paid, your first thermal camera works free for {months} months; then the price list applies.'**
+  String ewBridgeFree(int months);
+
+  /// No description provided for @ewAcceptTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and accept the purchase terms: the bridge is paid once with the first purchase, the first thermal camera is free for {months} months after it is paid, then the price list applies.'**
+  String ewAcceptTerms(int months);
+
+  /// No description provided for @ewRequestBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'This request includes the bridge (first purchase), paid with it.'**
+  String get ewRequestBridge;
+
+  /// No description provided for @ewRemoveLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this line'**
+  String get ewRemoveLine;
+
+  /// No description provided for @ewBridgeIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge included'**
+  String get ewBridgeIncluded;
+
+  /// No description provided for @errorBridgeNotPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'The bridge is not paid yet: the first camera\'s free months start once it is paid.'**
+  String get errorBridgeNotPaid;
+
+  /// No description provided for @errorTermsNotAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the purchase terms first.'**
+  String get errorTermsNotAccepted;
+
+  /// No description provided for @errorLinesRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one line.'**
+  String get errorLinesRequired;
 }
 
 class _AppLocalizationsDelegate

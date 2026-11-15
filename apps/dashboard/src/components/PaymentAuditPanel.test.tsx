@@ -25,6 +25,7 @@ function row(overrides: Partial<PaymentAuditRow> = {}): PaymentAuditRow {
     request_id: "r-1",
     request_state: "approved",
     devices: 2,
+    bridge: false,
     months: [12],
     provider: "clictopay",
     provider_ref: "ord-77",
@@ -111,6 +112,7 @@ describe("CameraPricesCard", () => {
     expect(checkPrices([{ devices: "51", price: "50" }], "40")).toBe("devices");
     expect(checkPrices([{ devices: "1", price: "" }], "40")).toBe("amount");
     expect(checkPrices([], "40")).toBe("empty");
+    expect(checkPrices([{ devices: "1", price: "50" }], "40", "")).toBe("amount");
   });
 
   it("shows the price list for the system administrator", () => {
@@ -129,8 +131,10 @@ describe("CameraPricesCard", () => {
       { auth: fakeAuth({ sub: "u-1", realm_access: { roles: ["sysadmin"] }, scope_level: "national" }) },
     );
     const card = screen.getByTestId("camera-prices");
-    expect(within(card).getAllByRole("spinbutton").length).toBe(3);
+    // One tier (devices, price), the extra device and the bridge.
+    expect(within(card).getAllByRole("spinbutton").length).toBe(4);
+    expect(within(card).getByLabelText("الجسر، مرة واحدة مع أول اقتناء (د.ت)")).toHaveValue(0);
     fireEvent.click(within(card).getByRole("button", { name: "إضافة سطر" }));
-    expect(within(card).getAllByRole("spinbutton").length).toBe(5);
+    expect(within(card).getAllByRole("spinbutton").length).toBe(6);
   });
 });

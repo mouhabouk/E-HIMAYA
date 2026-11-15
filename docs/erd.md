@@ -2602,6 +2602,8 @@ erDiagram
         text reference
         date letter_date
         jsonb lines
+        boolean bridge
+        datetime terms_accepted_at
         bigint amount_millimes
         text note
         text state

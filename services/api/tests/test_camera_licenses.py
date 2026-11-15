@@ -1,6 +1,7 @@
-# covers: early-warning cameras, trial, written request, activation codes (Yamen 2026-11-14)
-"""Early-warning cameras of the institutions: one trial per identifier, the written request, the codes the system
-generates and mails, activation and deactivation, the reminders, the inventory and its map layer."""
+# covers: early-warning cameras, paid bridge, trial, written request, activation codes (Yamen 2026-11-14, 2026-11-15)
+"""Early-warning cameras of the institutions: the paid bridge of the first purchase, then one trial of three months per
+identifier, the written request, the codes the system generates and mails, activation and deactivation, the reminders,
+the inventory and its map layer."""
 
 import io
 import re
@@ -26,6 +27,7 @@ from tests.test_streams import go_live
 Staff = Callable[..., dict[str, str]]
 ISSUER = ["org_auditor"]
 CODE = re.compile(r"EH-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}")
+BRIDGE = 250_000  # the default price of the bridge, in millimes
 
 
 @pytest.fixture
@@ -71,7 +73,7 @@ async def approved(
 ) -> dict[str, Any]:
     r = await client.post(
         f"/api/v1/orgs/{org_id}/camera-requests",
-        json={"reference": "م/2026/114", "letter_date": date.today().isoformat(), "lines": lines},
+        json={"reference": "م/2026/114", "letter_date": date.today().isoformat(), "lines": lines, "accept_terms": True},
         headers=admin,
     )
     assert r.status_code == 201, r.text
@@ -89,8 +91,24 @@ async def test_first_camera_opens_the_one_trial(client: httpx.AsyncClient, staff
     admin = user()
     org_id = await active_org(client, staff, admin, location=TUNIS)
     before = await overview(client, admin, org_id)
-    assert before["trial_available"] and before["trial"] is None and before["trial_days"] == 30
+    assert before["trial_available"] and before["trial"] is None and before["trial_months"] == 3
+    assert not before["bridge_paid"] and before["needs_bridge"] and before["prices"]["bridge_tnd"] == 250.0
+    # No free months before the bridge is paid (Yamen 2026-11-15).
     sn = serial()
+    r = await add_camera(client, admin, org_id, sn)
+    assert r.status_code == 409 and r.json()["detail"] == "bridge_not_paid"
+    # The form: the terms (the bridge's price, the free months) must be accepted; a later purchase needs a line.
+    url = f"/api/v1/orgs/{org_id}/camera-orders"
+    r = await client.post(url, json={"lines": []}, headers=admin)
+    assert r.status_code == 422 and r.json()["detail"] == "terms_not_accepted"
+    placed = await pay_bridge(client, admin, org_id)
+    assert placed["request"]["bridge"] and placed["request"]["amount_millimes"] == BRIDGE
+    assert placed["request"]["lines"] == [] and placed["request"]["devices"] == 0
+    paid = await overview(client, admin, org_id)
+    assert paid["bridge_paid"] and not paid["needs_bridge"] and paid["licenses"] == []
+    assert paid["requests"][0]["state"] == "approved"
+    r = await client.post(url, json={"lines": [], "accept_terms": True}, headers=admin)
+    assert r.status_code == 422 and r.json()["detail"] == "lines_required"
     r = await add_camera(client, admin, org_id, sn.lower())
     assert r.status_code == 201, r.text
     body = r.json()
@@ -99,12 +117,13 @@ async def test_first_camera_opens_the_one_trial(client: httpx.AsyncClient, staff
     cfg = body["bridge_config"]["cameras"][0]
     assert cfg["camera"] == body["bridge"]["id"] and len(cfg["key"]) == 64 and "token=" in cfg["publish_url"]
     after = await overview(client, admin, org_id)
-    assert not after["trial_available"] and 29 <= after["trial"]["days_left"] <= 30
+    assert not after["trial_available"] and 88 <= after["trial"]["days_left"] <= 92  # three months
     # A second device needs a licence; the same device cannot be in two places; a plain member cannot add.
     r = await add_camera(client, admin, org_id, serial())
     assert r.status_code == 409 and r.json()["detail"] == "camera_not_licensed"
     other_admin = user()
     other = await active_org(client, staff, other_admin, location=TUNIS)
+    await pay_bridge(client, other_admin, other)
     r = await add_camera(client, other_admin, other, sn)
     assert r.status_code == 409 and r.json()["detail"] == "serial_in_use"
     member = await add_member(client, admin, org_id, user, "member")
@@ -121,6 +140,7 @@ async def test_request_codes_activation_and_revocation(
     # Bad requests: a device twice, a letter dated tomorrow.
     url = f"/api/v1/orgs/{org_id}/camera-requests"
     dup = {
+        "accept_terms": True,
         "reference": "x",
         "letter_date": date.today().isoformat(),
         "lines": [{"serials": [two[0], two[0]], "months": 12}],
@@ -138,10 +158,12 @@ async def test_request_codes_activation_and_revocation(
             "reference": "م/2026/114",
             "letter_date": date.today().isoformat(),
             "lines": [{"serials": two, "months": 12}, {"serials": three, "months": 24}],
+            "accept_terms": True,
         },
         headers=admin,
     )
     assert r.status_code == 201 and r.json()["devices"] == 5 and r.json()["state"] == "pending"
+    assert r.json()["bridge"]  # the institution's first purchase carries its bridge
     req = r.json()
     # The room reads it; only a role named issuer decides (the prevention service by default); scope applies.
     page = (
@@ -220,6 +242,7 @@ async def test_an_inactive_camera_keeps_quiet(
 ) -> None:
     admin = user()
     org_id = await active_org(client, staff, admin, location=TUNIS)
+    await pay_bridge(client, admin, org_id)
     r = await add_camera(client, admin, org_id, serial())
     cam = r.json()["bridge"]
     await go_live(client, cam["path"])
@@ -344,6 +367,7 @@ async def test_the_system_administrator_names_the_issuers(
             "reference": "1",
             "letter_date": date.today().isoformat(),
             "lines": [{"serials": [serial()], "months": 6}],
+            "accept_terms": True,
         },
         headers=admin,
     )
@@ -372,7 +396,9 @@ def test_the_price_list() -> None:
 async def order(
     client: httpx.AsyncClient, admin: dict[str, str], org_id: str, lines: list[dict[str, Any]]
 ) -> dict[str, Any]:
-    r = await client.post(f"/api/v1/orgs/{org_id}/camera-orders", json={"lines": lines}, headers=admin)
+    r = await client.post(
+        f"/api/v1/orgs/{org_id}/camera-orders", json={"lines": lines, "accept_terms": True}, headers=admin
+    )
     assert r.status_code == 201, r.text
     return r.json()  # type: ignore[no-any-return]
 
@@ -386,6 +412,13 @@ async def sim_pay(client: httpx.AsyncClient, payment_id: str, outcome: str = "pa
     assert back.status_code == 200
 
 
+async def pay_bridge(client: httpx.AsyncClient, admin: dict[str, str], org_id: str) -> dict[str, Any]:
+    """The institution's first purchase: the bridge alone, paid online (no codes, the first camera's free months)."""
+    placed = await order(client, admin, org_id, [])
+    await sim_pay(client, placed["payment"]["id"])
+    return placed
+
+
 async def test_online_order_pays_and_issues_codes_at_once(
     client: httpx.AsyncClient, staff: Staff, user: User, session: AsyncSession
 ) -> None:
@@ -393,12 +426,13 @@ async def test_online_order_pays_and_issues_codes_at_once(
     org_id = await active_org(client, staff, admin, location=TUNIS)
     view = await overview(client, admin, org_id)
     assert view["online_payment"] and view["prices"]["tiers"][0] == {"devices": 1, "year_tnd": 50.0}
-    # The trial camera, then a form for two devices for a year, no serial numbers: 90 TND.
+    # The bridge and the trial camera, then a form for two devices for a year, no serial numbers: 90 TND.
+    await pay_bridge(client, admin, org_id)
     trial_sn = serial()
     assert (await add_camera(client, admin, org_id, trial_sn)).status_code == 201
     bad = await client.post(
         f"/api/v1/orgs/{org_id}/camera-orders",
-        json={"lines": [{"count": 1, "serials": [serial(), serial()], "months": 12}]},
+        json={"lines": [{"count": 1, "serials": [serial(), serial()], "months": 12}], "accept_terms": True},
         headers=admin,
     )
     assert bad.status_code == 422 and bad.json()["detail"] == "count_below_serials"
@@ -431,7 +465,7 @@ async def test_a_refused_card_can_be_retried_or_cancelled(client: httpx.AsyncCli
     org_id = await active_org(client, staff, admin, location=TUNIS)
     placed = await order(client, admin, org_id, [{"count": 1, "months": 6}])
     req = placed["request"]
-    assert req["amount_millimes"] == 25_000
+    assert req["amount_millimes"] == 25_000 + BRIDGE and req["bridge"]
     await sim_pay(client, placed["payment"]["id"], "failed")
     state = (await client.get(f"/api/v1/orgs/{org_id}/camera-requests/{req['id']}", headers=admin)).json()
     assert state["state"] == "awaiting_payment" and state["payment"]["state"] == "failed"
@@ -499,6 +533,7 @@ async def test_above_the_limit_a_paid_request_waits_for_an_issuer(
 async def test_one_trial_per_device(client: httpx.AsyncClient, staff: Staff, user: User) -> None:
     admin = user()
     org_id = await active_org(client, staff, admin, location=TUNIS)
+    await pay_bridge(client, admin, org_id)
     sn = serial()
     r = await add_camera(client, admin, org_id, sn)
     assert r.status_code == 201
@@ -509,6 +544,7 @@ async def test_one_trial_per_device(client: httpx.AsyncClient, staff: Staff, use
         )
     other_admin = user()
     other = await active_org(client, staff, other_admin, location=TUNIS)
+    await pay_bridge(client, other_admin, other)
     r = await add_camera(client, other_admin, other, sn)
     assert r.status_code == 409 and r.json()["detail"] == "camera_trial_used"
     assert (await add_camera(client, other_admin, other, serial())).status_code == 201
@@ -583,7 +619,7 @@ async def test_the_auditor_reviews_payments_and_prices_and_exports_them(
     mine = {i["id"]: i for i in panel["items"] if i["org_id"] == org_id}
     first, second = mine[paid["payment"]["id"]], mine[late["payment"]["id"]]
     assert first["state"] == "paid" and first["issued"] and first["amount_matches"] and first["devices"] == 2
-    assert first["amount_millimes"] == 90_000 and "simulation" in first["flags"]
+    assert first["amount_millimes"] == 90_000 + BRIDGE and first["bridge"] and "simulation" in first["flags"]
     assert second["state"] == "refund_due" and "refund_due" in second["flags"] and not second["issued"]
     assert panel["totals"]["paid"]["millimes"] >= 90_000 and panel["prices"]["extra_device_year_tnd"] == 40.0
     # A regional auditor sees the payments of their gouvernorat only.
@@ -598,7 +634,7 @@ async def test_the_auditor_reviews_payments_and_prices_and_exports_them(
     assert r.status_code == 200 and "spreadsheetml" in r.headers["content-type"]
     book = load_workbook(io.BytesIO(r.content))
     assert book.sheetnames == ["PAIEMENTS", "SYNTHESE", "TARIFS"]
-    ids = [row[14] for row in book["PAIEMENTS"].iter_rows(min_row=2, values_only=True)]
+    ids = [row[15] for row in book["PAIEMENTS"].iter_rows(min_row=2, values_only=True)]
     assert paid["payment"]["id"] in ids and late["payment"]["id"] in ids
     r = await client.get(f"{url}/export", params={"format": "pdf"}, headers=auditor)
     assert r.status_code == 200 and r.content.startswith(b"%PDF")

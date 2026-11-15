@@ -6,12 +6,16 @@ docs/guides/early-warning-cameras.md).
   its app) and ``active_until``: an institution's camera warns only while it is in its trial or in an active licence;
   after that its alarms are kept and alert no one, and the app and the dashboard show «not activated».
 * ``org.camera_trial``: one trial of one camera per institution, held by its identifier (tax number or RNE), so a new
-  account of the same institution gets no second trial. The trial stays when the institution is removed.
+  account of the same institution gets no second trial. The trial stays when the institution is removed. It opens only
+  once the institution paid for its bridge (Yamen 2026-11-15): the first purchase carries the bridge, and the first
+  camera then warns free for ``orgs.camera_trial_months`` (3).
 * ``org.camera_request``: the institution's request and its lines (a number of devices, optionally their serial
   numbers, and a number of months). Two channels: ``letter`` (the formal letter's reference and date, paid at the
   office, decided by the administrative role the system administrator chooses, ``orgs.license_issuers``) and
   ``online`` (the electronic form of the app, paid online; the codes go out on payment, or wait for an issuer above
-  ``orgs.camera_auto_issue_max`` devices).
+  ``orgs.camera_auto_issue_max`` devices). ``bridge``: the request carries the bridge (the institution's first
+  purchase; it may then hold no line, the bridge alone for the free months); ``terms_accepted_at``: when the owner
+  accepted the terms shown in the form (the bridge's price and the free months).
 * ``org.camera_payment``: the online payment of a request at the payment provider (ClicToPay, Konnect, or the
   simulator), confirmed by asking the provider, never by trusting the redirect.
 * ``org.camera_license``: one per line of an approved request. The system generates a code, mails it to the
@@ -73,7 +77,9 @@ CREATE TABLE org.camera_request (
     reference     text CHECK (char_length(reference) BETWEEN 1 AND 60),
     letter_date   date,
     -- [{"count": 3, "serials": ["DS2TD...", ...], "months": 12}, ...]; serials may be fewer than count, or none
-    lines         jsonb NOT NULL CHECK (jsonb_typeof(lines) = 'array' AND jsonb_array_length(lines) BETWEEN 1 AND 10),
+    lines         jsonb NOT NULL CHECK (jsonb_typeof(lines) = 'array' AND jsonb_array_length(lines) BETWEEN 0 AND 10),
+    bridge        boolean NOT NULL DEFAULT false,
+    terms_accepted_at timestamptz,
     amount_millimes bigint CHECK (amount_millimes >= 0),
     note          text CHECK (char_length(note) <= 500),
     state         text NOT NULL DEFAULT 'pending' CHECK (
@@ -88,7 +94,8 @@ CREATE TABLE org.camera_request (
     CONSTRAINT ck_camera_request_approved CHECK (state <> 'approved' OR payment_ref IS NOT NULL),
     CONSTRAINT ck_camera_request_rejected CHECK (state <> 'rejected' OR reason IS NOT NULL),
     CONSTRAINT ck_camera_request_letter CHECK (channel = 'online' OR (reference IS NOT NULL AND letter_date IS NOT NULL)),
-    CONSTRAINT ck_camera_request_online CHECK (channel = 'letter' OR amount_millimes IS NOT NULL)
+    CONSTRAINT ck_camera_request_online CHECK (channel = 'letter' OR amount_millimes IS NOT NULL),
+    CONSTRAINT ck_camera_request_something CHECK (bridge OR jsonb_array_length(lines) >= 1)
 );
 CREATE INDEX ix_camera_request_org ON org.camera_request (org_id, submitted_at DESC);
 CREATE INDEX ix_camera_request_pending ON org.camera_request (submitted_at) WHERE state = 'pending';

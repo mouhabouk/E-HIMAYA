@@ -7818,8 +7818,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorLetterInFuture => 'تاريخ المكتوب في المستقبل.';
 
   @override
-  String ewTrialAvailable(int days) {
-    return 'أول كاميرا تُضاف تعمل مجانا لمدة $days يوما للتجربة.';
+  String ewTrialAvailable(int months) {
+    return 'بعد دفع ثمن الجسر، تعمل أول كاميرا تُضاف مجانا لمدة $months أشهر.';
   }
 
   @override
@@ -7970,4 +7970,43 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errorPaymentProviderRefused =>
       'رفضت بوابة الدفع الطلب. أعد المحاولة لاحقا.';
+
+  @override
+  String ewTrialNeedsBridge(String price, int months) {
+    return 'اقتنِ الجسر أولا ($price، مرة واحدة): بعد دفعه تعمل أول كاميرا حرارية مجانا لمدة $months أشهر.';
+  }
+
+  @override
+  String ewBridgeLine(String price) {
+    return 'الجسر (مرة واحدة، مع أول اقتناء): $price';
+  }
+
+  @override
+  String ewBridgeFree(int months) {
+    return 'بعد دفع ثمن الجسر تعمل أول كاميرا حرارية للمؤسسة مجانا لمدة $months أشهر، ثم تُطبّق قائمة الأسعار.';
+  }
+
+  @override
+  String ewAcceptTerms(int months) {
+    return 'اطّلعت على شروط الاقتناء وأوافق عليها: الجسر يُدفع مرة واحدة مع أول اقتناء، وأول كاميرا حرارية مجانية لمدة $months أشهر بعد دفعه، ثم تُطبّق قائمة الأسعار.';
+  }
+
+  @override
+  String get ewRequestBridge => 'يشمل هذا الطلب الجسر (أول اقتناء) ويُدفع معه.';
+
+  @override
+  String get ewRemoveLine => 'حذف هذا السطر';
+
+  @override
+  String get ewBridgeIncluded => 'يشمل الجسر';
+
+  @override
+  String get errorBridgeNotPaid =>
+      'لم يُدفع ثمن الجسر بعد: الأشهر المجانية لأول كاميرا تبدأ بعد دفعه.';
+
+  @override
+  String get errorTermsNotAccepted => 'وافق أولا على شروط الاقتناء.';
+
+  @override
+  String get errorLinesRequired => 'أضف سطرا واحدا على الأقل.';
 }

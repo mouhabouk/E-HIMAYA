@@ -187,8 +187,9 @@ def _roles(value: Any, allowed: set[str]) -> Any:
 
 
 def _camera_prices(value: Any) -> Any:
-    """``{"tiers": [{"devices": 1, "year_tnd": 50}, ...], "extra_device_year_tnd": 40}``: the price of one year for a
-    number of devices, and of each device beyond the largest tier. Dinars, at most three decimals (millimes)."""
+    """``{"tiers": [{"devices": 1, "year_tnd": 50}, ...], "extra_device_year_tnd": 40, "bridge_tnd": 250}``: the price
+    of one year for a number of devices, of each device beyond the largest tier, and of the bridge, paid once with the
+    institution's first purchase (Yamen 2026-11-15). Dinars, at most three decimals (millimes)."""
 
     def dinars(raw: Any) -> float:
         if isinstance(raw, bool) or not isinstance(raw, int | float) or not 0 <= raw <= 1_000_000:
@@ -205,7 +206,11 @@ def _camera_prices(value: Any) -> Any:
         if tiers and devices <= tiers[-1]["devices"]:
             raise ValueError("tiers in increasing number of devices")
         tiers.append({"devices": devices, "year_tnd": dinars(tier.get("year_tnd"))})
-    return {"tiers": tiers, "extra_device_year_tnd": dinars(value.get("extra_device_year_tnd", 0))}
+    return {
+        "tiers": tiers,
+        "extra_device_year_tnd": dinars(value.get("extra_device_year_tnd", 0)),
+        "bridge_tnd": dinars(value.get("bridge_tnd", 0)),
+    }
 
 
 def _int_between(low: int, high: int) -> Callable[[Any], Any]:
@@ -357,6 +362,7 @@ DEFAULTS: dict[str, Any] = {
     CAMERA_PRICES: {
         "tiers": [{"devices": 1, "year_tnd": 50}, {"devices": 2, "year_tnd": 90}],
         "extra_device_year_tnd": 40,
+        "bridge_tnd": 250,
     },
     PAYMENT_AUDITORS: [Role.INSPECTOR_GENERAL.value],
     ANNOUNCEMENT: {

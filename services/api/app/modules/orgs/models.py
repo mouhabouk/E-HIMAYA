@@ -468,6 +468,10 @@ class CameraRequest(Base):
     reference: Mapped[str | None] = mapped_column(Text)
     letter_date: Mapped[date | None] = mapped_column(Date)
     lines: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    # The institution's first purchase carries its bridge (it may then hold no line: the bridge alone opens the
+    # first camera's free months); and when the owner accepted the terms shown in the form.
+    bridge: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     amount_millimes: Mapped[int | None] = mapped_column(BigInteger)
     note: Mapped[str | None] = mapped_column(Text)
     state: Mapped[str] = mapped_column(Text, server_default="pending")
