@@ -473,3 +473,38 @@ def test_nomad_activity_tolerates_the_released_typos(tmp_path: Path) -> None:
     assert activity[("Actor013_a90", 728)] == "laying"
     assert activity[("Actor013_a90", 901)] == "walking"
     assert ("Actor013_a90", 729) not in activity
+
+
+def test_tile_dataset_cuts_frames_keeps_visible_boxes_and_groups(tmp_path: Path) -> None:
+    """tile_dataset.py: a 3000 x 1500 frame in 1280 tiles (20 % overlap): the box lands in the tiles that hold at
+    least half of it, normalised to the tile, body_part (3) relabelled as person (0); empty tiles follow the share."""
+    import tile_dataset as td
+
+    assert td.grid(3000, 1280, 0.2) == [0, 860, 1720]
+    assert td.grid(1000, 1280, 0.2) == [0]
+    src = tmp_path / "split"
+    image(src / "images" / "nomad-Actor001_000007.jpg", (3000, 1500))
+    (src / "labels").mkdir()
+    # a 100 x 200 px box at x 100-200, y 100-300: only in the left column of tiles
+    (src / "labels" / "nomad-Actor001_000007.txt").write_text(
+        f"3 {150 / 3000} {200 / 1500} {100 / 3000} {200 / 1500}\n"
+    )
+    options = {"size": 1280, "overlap": 0.2, "min_visible": 0.5, "negatives": 0.0, "relabel": {3: 0}, "quality": 90}
+    summary = td.tile_split(src, tmp_path / "tiles", options)
+    assert summary["frames"] == 1
+    assert summary["empty_tiles"] == 0
+    assert summary["boxes_by_class_id"] == {"0": 1}  # one tile row of 2 (1500 high: y 0 and 220): only y 0 holds it
+    names = sorted(p.stem for p in (tmp_path / "tiles" / "images").glob("*.jpg"))
+    assert names == ["nomad-Actor001_00000700"]
+    line = (tmp_path / "tiles" / "labels" / "nomad-Actor001_00000700.txt").read_text().split()
+    assert line[0] == "0"
+    assert [round(float(v), 4) for v in line[1:]] == [
+        round(150 / 1280, 4),
+        round(200 / 1280, 4),
+        round(100 / 1280, 4),
+        round(200 / 1280, 4),
+    ]
+    with Image.open(tmp_path / "tiles" / "images" / "nomad-Actor001_00000700.jpg") as tile:
+        assert tile.size == (1280, 1280)
+    every = td.tile_split(src, tmp_path / "all", {**options, "negatives": 1.0})
+    assert every["tiles"] == 6 and every["empty_tiles"] == 5

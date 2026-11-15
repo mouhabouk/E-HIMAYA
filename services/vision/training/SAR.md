@@ -45,6 +45,12 @@ python eval/evaluate_sar.py --model /models/person/model.onnx --labels person \
     --out eval/sar/v0-coco-person.json
 python eval/evaluate_sar.py ... --tiles 2 --out eval/sar/v0-coco-person-tiles2.json
 
+# 2b. Large frames as 1280-pixel tiles of the train split (v0.3): a person 30 to 90 m below the drone is 3 to 8 px
+#     once a 5472 x 3078 frame is shrunk to 640. The tiles then replace that split's folder in the --yolo list.
+#     --relabel 3:0 folds body_part into person (too few examples to learn) while the four outputs keep their order.
+python training/tile_dataset.py --src work/sar/nomad/train --out work/tiles/nomad/train \
+    --size 1280 --overlap 0.2 --negatives 0.02 --relabel 3:0 --workers 8
+
 # 3. Training (GPU), from the COCO weights
 PYTHONPATH=<YOLOX checkout> python training/train.py --classes person,person_lying,person_in_water,body_part \
     --yolo work/sar/nomad/train:person,person_lying,person_in_water,body_part \
