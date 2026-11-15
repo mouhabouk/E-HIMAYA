@@ -357,7 +357,7 @@ def main(argv: list[str] | None = None) -> None:
         print("## all\n" + "\n".join(markdown(results["all"])))
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(results, ensure_ascii=False, indent=2))
+        args.out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

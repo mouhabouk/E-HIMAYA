@@ -310,7 +310,7 @@ def heridal(src: Path, args: argparse.Namespace) -> Iterator[Item]:
     official_test: set[str] = set()
     for listing in src.rglob("test.txt"):
         if listing.parent.name == "Main":  # VOC ImageSets/Main/test.txt
-            official_test |= {line.strip() for line in listing.read_text().splitlines() if line.strip()}
+            official_test |= {line.strip() for line in listing.read_text(encoding="utf-8").splitlines() if line.strip()}
     for image in images_under(src):
         xml = xmls.get(image.stem)
         if xml is None:  # 37 images ship without an XML: unknown, not negative
@@ -515,7 +515,7 @@ def convert(key: str, src: Path, out: Path, args: argparse.Namespace) -> dict[st
         stem = f"{slug(name)}-{group}_{indexes[group]:06d}"
         indexes[group] += 1
         write_image(item.source, root / split / "images" / f"{stem}.jpg")
-        (root / split / "labels" / f"{stem}.txt").write_text("\n".join(b.yolo() for b in item.boxes))
+        (root / split / "labels" / f"{stem}.txt").write_text("\n".join(b.yolo() for b in item.boxes), encoding="utf-8")
         meta = {
             "image": f"{stem}.jpg",
             "group": group,
@@ -529,7 +529,9 @@ def convert(key: str, src: Path, out: Path, args: argparse.Namespace) -> dict[st
         images[split] += 1
         counters[split].update(b.cls for b in item.boxes)
     for split in ("train", "test"):
-        (root / split / "meta.jsonl").write_text("\n".join(metas[split]) + ("\n" if metas[split] else ""))
+        (root / split / "meta.jsonl").write_text(
+            "\n".join(metas[split]) + ("\n" if metas[split] else ""), encoding="utf-8"
+        )
     summary = {
         "dataset": key,
         "name": name,
@@ -538,7 +540,7 @@ def convert(key: str, src: Path, out: Path, args: argparse.Namespace) -> dict[st
         "boxes": {s: dict(c) for s, c in counters.items()},
         "groups": len(indexes),
     }
-    (root / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
+    (root / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     return summary
 
 

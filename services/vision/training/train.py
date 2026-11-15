@@ -305,6 +305,19 @@ def validate(model: torch.nn.Module, samples: list[tuple[Path, np.ndarray]], dev
     return result
 
 
+class WorkerInit:
+    """Seeds each loader worker and re-applies the run's classes and input size. Picklable, because on Windows and
+    macOS workers are spawned: they re-import this module and would otherwise fall back to the default 416 input."""
+
+    def __init__(self, base_seed: int, classes: tuple[str, ...], size: int) -> None:
+        self.base_seed, self.classes, self.size = base_seed, classes, size
+
+    def __call__(self, worker: int) -> None:
+        configure(self.classes, self.size)
+        random.seed(self.base_seed + worker)
+        np.random.seed(self.base_seed + worker)
+
+
 class EMA:
     def __init__(self, model: torch.nn.Module, decay: float = 0.9998) -> None:
         self.model = deepcopy(model).eval()
@@ -427,10 +440,7 @@ def main() -> None:
             num_workers=args.workers,
             drop_last=True,
             persistent_workers=False,
-            worker_init_fn=lambda w, e=epoch: (
-                random.seed(args.seed * 1000 + e * 10 + w),
-                np.random.seed(args.seed * 1000 + e * 10 + w),
-            ),
+            worker_init_fn=WorkerInit(args.seed * 1000 + epoch * 10, CLASSES, SIZE),
         )
         started, totals = time.perf_counter(), {}
         for step, (images, targets) in enumerate(loader):

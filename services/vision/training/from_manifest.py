@@ -98,7 +98,7 @@ def write_set(manifest: dict[str, Any], classes: tuple[str, ...], out: Path, wei
                     os.link(cached, target)
                 except OSError:
                     target.write_bytes(cached.read_bytes())
-            (labels / f"{name}_{k}.txt").write_text("\n".join(rows))
+            (labels / f"{name}_{k}.txt").write_text("\n".join(rows), encoding="utf-8")
         counts["images"] += 1
         counts["confirmed"] += bool(item.get("confirmed"))
         counts["boxes"] += len(rows)
@@ -120,7 +120,7 @@ def evaluate(task: str, model: Path, classes: tuple[str, ...], size: int, tests:
         for test in tests:
             command += ["--dir", str(test)]
         run(command)
-        result = json.loads(out.read_text())
+        result = json.loads(out.read_text(encoding="utf-8"))
         overall = result.get("all") or next(iter(result["sets"].values()))
         return {"map50": overall["any_person"]["ap50"], "evaluation": result}
     # Fire and smoke: the service's own evaluation, on a temporary models folder holding only the candidate.
@@ -137,7 +137,7 @@ def evaluate(task: str, model: Path, classes: tuple[str, ...], size: int, tests:
             "input_size": [size, size],
             "labels": list(classes),
         }
-        (target / "manifest.json").write_text(json.dumps(manifest))
+        (target / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         env = {**os.environ, "VISION_MODELS_DIR": tmp, "VISION_ENABLED_MODELS": '["fire-smoke"]'}
         for test in tests:
             out = work / f"evaluation-{test.parent.name}.json"
@@ -145,7 +145,7 @@ def evaluate(task: str, model: Path, classes: tuple[str, ...], size: int, tests:
             command += ["--classes", ",".join(classes), "--json", str(out)]
             print("$ " + " ".join(command), flush=True)
             subprocess.run(command, check=True, env=env)
-            figures[test.parent.name] = json.loads(out.read_text())
+            figures[test.parent.name] = json.loads(out.read_text(encoding="utf-8"))
     aps = [v[c]["ap50"] for v in figures.values() for c in classes if c in v]
     return {"map50": round(sum(aps) / len(aps), 4) if aps else None, "evaluation": figures}
 
@@ -174,10 +174,10 @@ def main(argv: list[str] | None = None) -> None:
     args.work.mkdir(parents=True, exist_ok=True)
 
     if args.manifest:
-        manifest = json.loads(args.manifest.read_text())
+        manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     else:
         manifest = json.loads(request(f"{api}/learning/datasets/{args.task}", token))
-        (args.work / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False))
+        (args.work / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
     data = args.work / "set"
     counts = write_set(manifest, classes, data, args.confirmed_weight, lambda url: request(url, token, timeout=120))
     print(f"set: {counts}", flush=True)
@@ -197,11 +197,15 @@ def main(argv: list[str] | None = None) -> None:
     model = args.work / f"{args.task}-candidate.onnx"
     run([sys.executable, str(HERE / "export_onnx.py"), "--checkpoint", str(best), "--out", str(model)])
 
-    history = [json.loads(line) for line in (run_dir / "history.jsonl").read_text().splitlines() if line.strip()]
+    history = [
+        json.loads(line)
+        for line in (run_dir / "history.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     best_epoch = max(history, key=lambda h: h.get("map", -1)) if history else {}
     metrics: dict[str, Any] = {"set": counts, "validation": best_epoch}
     metrics.update(evaluate(args.task, model, classes, size, args.test, args.work))
-    (args.work / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2))
+    (args.work / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in metrics.items() if k != "evaluation"}, ensure_ascii=False, indent=2))
     if args.job:
         name = f"{args.task}-candidate ({model.name})"
