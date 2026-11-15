@@ -447,3 +447,29 @@ def test_wisard_full_archive_folder_names_and_empty_flights(tmp_path: Path) -> N
         "200704-Baker-FLIR": "thermal",
         "210812-Hannegan-Enterprise": "rgb",
     }
+
+
+def test_nomad_activity_tolerates_the_released_typos(tmp_path: Path) -> None:
+    """activityLabels.json has ["0174.0334"], ["0876", "1320}"], ["3010", "2026"] and ["0728"] among its ranges."""
+    (tmp_path / "activityLabels.json").write_text(
+        json.dumps(
+            [
+                {
+                    "id": 13,
+                    "labels": {
+                        "90": {
+                            "Hiding": [["0174.0334"], ["0524", "0522"]],
+                            "Walking": [["0900", "0901}"]],
+                            "Laying": [["0728"]],
+                        }
+                    },
+                }
+            ]
+        )
+    )
+    activity = sd.nomad_activity(tmp_path)
+    assert activity[("Actor013_a90", 174)] == activity[("Actor013_a90", 334)] == "hiding"
+    assert activity[("Actor013_a90", 523)] == "hiding"
+    assert activity[("Actor013_a90", 728)] == "laying"
+    assert activity[("Actor013_a90", 901)] == "walking"
+    assert ("Actor013_a90", 729) not in activity

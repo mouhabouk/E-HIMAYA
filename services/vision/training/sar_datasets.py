@@ -325,8 +325,13 @@ def nomad_activity(src: Path) -> dict[tuple[str, int | None], str]:
                         continue
                     video = f"{prefix}_a{altitude}" if str(altitude).isdigit() else str(altitude)
                     for cls, ranges in classes.items():
-                        for start, end in ranges or []:
-                            for frame in range(int(start), int(end) + 1):
+                        for span in ranges or []:
+                            # The released file has typos: ["0174.0334"] (a dot for a comma), ["0876", "1320}"],
+                            # ["3010", "2026"] (reversed) and ["0728"] (one frame).
+                            bounds = [int(d) for value in span for d in re.findall(r"\d+", str(value))]
+                            if not bounds:
+                                continue
+                            for frame in range(min(bounds), max(bounds) + 1):
                                 key = (video, frame)
                                 if "water" in name.lower() or key not in out:
                                     out[key] = str(cls).strip().lower()
