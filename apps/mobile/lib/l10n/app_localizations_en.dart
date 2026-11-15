@@ -7753,4 +7753,362 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffRepositionLeaderOnly => 'The team leader confirms the steps.';
+
+  @override
+  String get ewTitle => 'Early-warning cameras';
+
+  @override
+  String get ewOpenSub =>
+      'A thermal camera alerts you, then the Civil Protection: trial and activation';
+
+  @override
+  String get ewIntro =>
+      'The thermal camera detects smoke, heat and fire. It alerts the safety officer, then the owner, then the Civil Protection automatically without an answer. The first camera has a free trial; after it a written request and an activation code are needed.';
+
+  @override
+  String get ewAdd => 'Add a camera';
+
+  @override
+  String get ewSerial => 'Serial number (on the device plate)';
+
+  @override
+  String get ewLabel => 'Camera name (e.g. warehouse)';
+
+  @override
+  String get ewAdded => 'Camera added';
+
+  @override
+  String get ewBridgeOnce =>
+      'This is the bridge\'s file, shown once. Send it to the technician: they fill in the camera\'s local address and password, then put it in C:\\ProgramData\\ehimaya-bridge\\bridge.json on a Windows PC (or /etc/ehimaya-bridge/bridge.json on Linux). If the bridge already runs, they add only this camera\'s entry to the cameras list and restart the service.';
+
+  @override
+  String get ewCopy => 'Copy';
+
+  @override
+  String get ewCopied => 'Copied';
+
+  @override
+  String get ewRedeem => 'Enter a code';
+
+  @override
+  String get ewCodeField => 'Code received by e-mail';
+
+  @override
+  String get ewRequest => 'Written activation request';
+
+  @override
+  String get ewRequestHelp =>
+      'Give the official letter\'s reference and date, then one line per group of devices: their serial numbers and the duration. After approval and payment, one code per line arrives by e-mail.';
+
+  @override
+  String get ewReference => 'Letter reference';
+
+  @override
+  String get ewLetterDate => 'Letter date';
+
+  @override
+  String get ewLineSerials => 'Serial numbers';
+
+  @override
+  String get ewLineSerialsHint => 'Separated by a comma or a space';
+
+  @override
+  String get ewMonths => 'Duration (months)';
+
+  @override
+  String get ewAddLine => 'Another line, another duration';
+
+  @override
+  String get ewSend => 'Send the request';
+
+  @override
+  String get ewRequestSent => 'Request sent. You will be told of the decision.';
+
+  @override
+  String get ewWithdraw => 'Withdraw';
+
+  @override
+  String get ewCameras => 'Cameras';
+
+  @override
+  String get ewNoCamera => 'No camera yet.';
+
+  @override
+  String get ewLicenses => 'Activation codes';
+
+  @override
+  String get ewRequests => 'Written requests';
+
+  @override
+  String get ewTrialOver =>
+      'The trial is over. Send a written request to activate the cameras.';
+
+  @override
+  String get ewStateActive => 'Active';
+
+  @override
+  String get ewStateTrial => 'Trial';
+
+  @override
+  String get ewStateInactive => 'Not activated';
+
+  @override
+  String get ewStateCp => 'Civil Protection device';
+
+  @override
+  String get ewInactiveNote => 'Keeps what it sees, alerts no one';
+
+  @override
+  String get ewNeverConnected => 'Bridge never connected';
+
+  @override
+  String get ewLicenseActive => 'Running';
+
+  @override
+  String get ewLicenseIssued => 'To enter';
+
+  @override
+  String get ewLicenseRevoked => 'Revoked';
+
+  @override
+  String get ewLicenseLapsed => 'Code expired';
+
+  @override
+  String get ewLicenseEnded => 'Ended';
+
+  @override
+  String get ewRequestPending => 'Under review';
+
+  @override
+  String get ewRequestApproved => 'Approved';
+
+  @override
+  String get ewRequestRejected => 'Rejected';
+
+  @override
+  String get ewRequestWithdrawn => 'Withdrawn';
+
+  @override
+  String get errorCameraNotLicensed =>
+      'This camera is not covered by an activation. Send a request or enter a code.';
+
+  @override
+  String get errorSerialInUse => 'This serial number is already registered.';
+
+  @override
+  String get errorCodeNotFound => 'Wrong code.';
+
+  @override
+  String get errorCodeUsed => 'This code was already used.';
+
+  @override
+  String get errorDuplicateSerial => 'A serial number appears twice.';
+
+  @override
+  String get errorLetterInFuture => 'The letter is dated in the future.';
+
+  @override
+  String ewTrialAvailable(int months) {
+    return 'After the bridge is paid, the first camera added works free for $months months.';
+  }
+
+  @override
+  String ewTrialRunning(int days, String date) {
+    return 'Trial: $days day(s) left (until $date).';
+  }
+
+  @override
+  String ewUntil(String date) {
+    return 'Active until $date';
+  }
+
+  @override
+  String ewLastSeen(String date) {
+    return 'Last seen $date';
+  }
+
+  @override
+  String ewCodeUntil(String date) {
+    return 'Enter it before $date';
+  }
+
+  @override
+  String ewLine(int devices, int months) {
+    return '$devices device(s), $months month(s)';
+  }
+
+  @override
+  String ewRedeemed(int devices, int months) {
+    return '$devices device(s) activated for $months month(s).';
+  }
+
+  @override
+  String ewLetter(String reference, String date) {
+    return 'Letter $reference of $date';
+  }
+
+  @override
+  String get prealertReportedTitle => 'Civil Protection told';
+
+  @override
+  String get prealertReportedBody =>
+      'No answer in time: the Civil Protection was told automatically. Follow the outcome in the app.';
+
+  @override
+  String get ewPushTitle => 'Early-warning cameras';
+
+  @override
+  String get ewPushBody =>
+      'An update on your cameras\' activation. Open the app.';
+
+  @override
+  String get ewOrder => 'Order and pay online';
+
+  @override
+  String get ewOrderHelp =>
+      'Choose the number of devices and the duration of each line. Serial numbers are optional: a device not named takes any free place. After payment, the activation codes arrive at the institution\'s address.';
+
+  @override
+  String get ewPriceList => 'Prices';
+
+  @override
+  String ewPriceTier(int devices, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      devices,
+      locale: localeName,
+      other: '$devices devices, one year: $price',
+      one: '1 device, one year: $price',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ewPriceExtra(String price) {
+    return 'Each extra device, one year: $price';
+  }
+
+  @override
+  String get ewPriceProRata => 'A shorter period is paid pro rata.';
+
+  @override
+  String get ewTrialOnce =>
+      'The free trial is once per institution and per device: deleting the app or a new account does not renew it.';
+
+  @override
+  String get ewDevices => 'Number of devices';
+
+  @override
+  String get ewSerialsOptional => 'Serial numbers (optional)';
+
+  @override
+  String ewTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String ewPay(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get ewPayOpened =>
+      'The payment page is open. When you come back the state updates; the codes arrive by e-mail once the payment is confirmed.';
+
+  @override
+  String get ewPayCannotOpen =>
+      'The payment page could not be opened. Try again from the request.';
+
+  @override
+  String ewOnlineRequest(String amount) {
+    return 'Online form · $amount';
+  }
+
+  @override
+  String get ewRequestAwaitingPayment => 'Awaiting payment';
+
+  @override
+  String get ewRequestCancelled => 'Cancelled';
+
+  @override
+  String get ewPaymentFailed => 'Payment not completed: try again.';
+
+  @override
+  String get ewPayAgain => 'Pay';
+
+  @override
+  String get ewCancel => 'Cancel the request';
+
+  @override
+  String get ewTnd => 'TND';
+
+  @override
+  String get errorCameraTrialUsed =>
+      'This device already had its trial. Send a request or enter a code.';
+
+  @override
+  String get errorCountBelowSerials =>
+      'The number of devices is below the serial numbers listed.';
+
+  @override
+  String get errorOnlinePaymentOff =>
+      'Online payment is not available: send a written request.';
+
+  @override
+  String get errorOrgWithoutEmail =>
+      'Add an e-mail address to the institution to receive the codes.';
+
+  @override
+  String get errorPaymentProviderRefused =>
+      'The payment provider refused the request. Try again later.';
+
+  @override
+  String ewTrialNeedsBridge(String price, int months) {
+    return 'First buy the bridge ($price, once): your first thermal camera then works free for $months months.';
+  }
+
+  @override
+  String ewBridgeLine(String price) {
+    return 'Bridge (once, with the first purchase): $price';
+  }
+
+  @override
+  String ewBridgeFree(int months) {
+    return 'After the bridge is paid, your first thermal camera works free for $months months; then the price list applies.';
+  }
+
+  @override
+  String ewAcceptTerms(int months) {
+    return 'I have read and accept the purchase terms: the bridge is paid once with the first purchase, the first thermal camera is free for $months months after it is paid, then the price list applies. I know the bridge and the cameras are inside my institution and its responsibility, that their outages are reported to me alone, and that the Civil Protection is a partner of the warning, not an insurer.';
+  }
+
+  @override
+  String get ewRequestBridge =>
+      'This request includes the bridge (first purchase), paid with it.';
+
+  @override
+  String get ewRemoveLine => 'Remove this line';
+
+  @override
+  String get ewBridgeIncluded => 'Bridge included';
+
+  @override
+  String get errorBridgeNotPaid =>
+      'The bridge is not paid yet: the first camera\'s free months start once it is paid.';
+
+  @override
+  String get errorTermsNotAccepted => 'Accept the purchase terms first.';
+
+  @override
+  String get errorLinesRequired => 'Add at least one line.';
+
+  @override
+  String get ewBridgeSilent =>
+      'The bridge is offline: the camera does not warn. The bridge is inside your institution and its responsibility; check the computer, the power and the internet. The Civil Protection is not told.';
+
+  @override
+  String get ewBridgeStopped =>
+      'The bridge was stopped (computer shut down or service stopped): the camera does not warn. The bridge is your institution\'s responsibility; the Civil Protection is not told.';
+
+  @override
+  String get ewBridgeOfflinePill => 'Bridge offline';
 }

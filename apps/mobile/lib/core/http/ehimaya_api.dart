@@ -442,6 +442,105 @@ class EHimayaApi {
         return r.data!['url']! as String;
       });
 
+  /// Early-warning cameras (Yamen 2026-11-14): the trial, the cameras, the codes, the requests.
+  Future<CamerasOverview> orgCameras(String orgId) => guardApi(() async {
+    final r = await _dio.get<Map<String, Object?>>('${_org(orgId)}/cameras');
+    return CamerasOverview(r.data!);
+  });
+
+  /// Adds a thermal camera by its serial number (the first one opens the trial). The answer holds
+  /// the bridge's whole `bridge.json`, shown once.
+  Future<Map<String, Object?>> addOrgCamera(
+    String orgId, {
+    required String serialNumber,
+    required String label,
+  }) => guardApi(() async {
+    final r = await _dio.post<Map<String, Object?>>(
+      '${_org(orgId)}/cameras',
+      data: {'serial_number': serialNumber, 'label': label},
+    );
+    return r.data!;
+  });
+
+  /// The written request: the formal letter's reference and date, and its lines.
+  Future<CameraRequestRow> sendCameraRequest(
+    String orgId, {
+    required String reference,
+    required String letterDate,
+    required List<({List<String> serials, int months})> lines,
+    String? note,
+    bool acceptTerms = false,
+  }) => guardApi(() async {
+    final r = await _dio.post<Map<String, Object?>>(
+      '${_org(orgId)}/camera-requests',
+      data: {
+        'reference': reference,
+        'letter_date': letterDate,
+        'lines': [
+          for (final l in lines) {'serials': l.serials, 'months': l.months},
+        ],
+        'note': ?note,
+        'accept_terms': acceptTerms,
+      },
+    );
+    return CameraRequestRow(r.data!);
+  });
+
+  /// The electronic form (Yamen 2026-11-15): lines of a number of devices, optional serials and
+  /// months. The server prices it and opens a payment; the app opens its `checkout_url`. The
+  /// institution's first purchase carries the bridge (added by the server) and may hold no line.
+  /// [acceptTerms]: the owner accepted the terms shown (bridge price, free months).
+  Future<({CameraRequestRow request, CameraPaymentRow payment})> orderCameras(
+    String orgId, {
+    required List<({int count, List<String> serials, int months})> lines,
+    bool acceptTerms = false,
+  }) => guardApi(() async {
+    final r = await _dio.post<Map<String, Object?>>(
+      '${_org(orgId)}/camera-orders',
+      data: {
+        'lines': [
+          for (final l in lines)
+            {'count': l.count, 'serials': l.serials, 'months': l.months},
+        ],
+        'accept_terms': acceptTerms,
+      },
+    );
+    return (
+      request: CameraRequestRow(r.data!['request']! as Map<String, Object?>),
+      payment: CameraPaymentRow(r.data!['payment']! as Map<String, Object?>),
+    );
+  });
+
+  /// A new payment of a request still awaiting one (the card was declined, or the page closed).
+  Future<CameraPaymentRow> payCameraRequest(
+    String orgId,
+    String requestId,
+  ) => guardApi(() async {
+    final r = await _dio.post<Map<String, Object?>>(
+      '${_org(orgId)}/camera-requests/${Uri.encodeComponent(requestId)}/pay',
+    );
+    return CameraPaymentRow(r.data!);
+  });
+
+  Future<void> withdrawCameraRequest(
+    String orgId,
+    String requestId,
+  ) => guardApi(() async {
+    await _dio.post<Object?>(
+      '${_org(orgId)}/camera-requests/${Uri.encodeComponent(requestId)}/withdraw',
+    );
+  });
+
+  /// Enters a code received by e-mail: its devices warn from today for its months.
+  Future<CameraLicenseRow> redeemCameraCode(String orgId, String code) =>
+      guardApi(() async {
+        final r = await _dio.post<Map<String, Object?>>(
+          '${_org(orgId)}/camera-licenses/redeem',
+          data: {'code': code},
+        );
+        return CameraLicenseRow(r.data!);
+      });
+
   static String _org(String orgId) =>
       '/api/v1/orgs/${Uri.encodeComponent(orgId)}';
 

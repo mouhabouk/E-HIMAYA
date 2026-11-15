@@ -47,6 +47,7 @@ export const MAP_LAYER_IDS = [
   "streams",
   "weather",
   "orgs",
+  "orgcameras",
   "inspections",
   "vehicles",
   "par",
@@ -287,6 +288,59 @@ export function useStreamsLayer(enabled: boolean): SystemLayer {
     });
   }, [enabled, q.data, t]);
   return { pois, polygons: EMPTY, hexes: EMPTY, error: enabled ? q.error : null, refetch: () => void q.refetch() };
+}
+
+// ---------------------------------------------------------------- early-warning cameras (Yamen 2026-11-14)
+
+// A camera on its mount.
+const CAMERA_ICON = "M4 7h11l3-2v10l-3-2H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm4 7h2v4h4v2H6v-2h2v-4z";
+const CAMERA_COLOURS = { active: "#00806A", trial: "#F08C00", inactive: "#5B6B7F", cp: "#1F3A68" } as const;
+
+/** Every institution's camera in scope, coloured by its activation (active, trial, not activated, Civil Protection). */
+export function useOrgCamerasLayer(enabled: boolean): SystemLayer & { count: number } {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const fmt = useFormat();
+  const q = useQuery({
+    queryKey: streamKeys.cameraInventory(null),
+    queryFn: ({ signal }) => api.cameraInventory(null, signal),
+    enabled,
+    staleTime: 60_000,
+  });
+  const pois = useMemo<MapPoi[]>(() => {
+    if (!enabled) return [];
+    return (q.data?.items ?? []).flatMap((c) =>
+      c.lat === null || c.lon === null
+        ? []
+        : [
+            {
+              id: `orgcamera-${c.id}`,
+              lon: c.lon,
+              lat: c.lat,
+              kind: "place" as const,
+              title: `${c.org_name} · ${c.label ?? c.serial_number ?? ""}`,
+              subtitle: [
+                t(`cameras.ew.state.${c.state}`),
+                c.until ? t("cameras.ew.untilDate", { date: fmt.date(c.until) }) : null,
+                c.serial_number,
+              ]
+                .filter(Boolean)
+                .join(" · "),
+              iconPath: CAMERA_ICON,
+              colour: CAMERA_COLOURS[c.state],
+              href: "/streams/cameras",
+            },
+          ],
+    );
+  }, [enabled, q.data, t, fmt]);
+  return {
+    pois,
+    polygons: EMPTY,
+    hexes: EMPTY,
+    error: enabled ? q.error : null,
+    refetch: () => void q.refetch(),
+    count: pois.length,
+  };
 }
 
 // ---------------------------------------------------------------- the field layers (Yamen 2026-11-13)

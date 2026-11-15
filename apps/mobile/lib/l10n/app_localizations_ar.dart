@@ -7663,4 +7663,361 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get staffRepositionLeaderOnly => 'رئيس الفريق يؤكد الخطوات.';
+
+  @override
+  String get ewTitle => 'كاميرات الإنذار المبكر';
+
+  @override
+  String get ewOpenSub =>
+      'كاميرا حرارية تنبّهك ثم الحماية المدنية: التجربة والتفعيل';
+
+  @override
+  String get ewIntro =>
+      'الكاميرا الحرارية تكشف الدخان والحرارة والنار. تنبّه مسؤول السلامة، ثم صاحب المؤسسة، ثم تُبلَّغ الحماية المدنية آليا إن لم يُجب أحد. أول كاميرا مجانية لفترة تجريبية، وبعدها يلزم طلب كتابي ورمز تفعيل.';
+
+  @override
+  String get ewAdd => 'إضافة كاميرا';
+
+  @override
+  String get ewSerial => 'الرقم التسلسلي (على لوحة الجهاز)';
+
+  @override
+  String get ewLabel => 'اسم الكاميرا (مثلا: المخزن)';
+
+  @override
+  String get ewAdded => 'أُضيفت الكاميرا';
+
+  @override
+  String get ewBridgeOnce =>
+      'هذا ملف إعداد الجسر، يظهر مرة واحدة. أرسله إلى التقني: يكمل عنوان الكاميرا المحلي وكلمة سرها، ثم يضعه في C:\\ProgramData\\ehimaya-bridge\\bridge.json على حاسوب ويندوز (أو /etc/ehimaya-bridge/bridge.json على لينكس). إن كان الجسر يعمل من قبل، يضيف مدخل هذه الكاميرا فقط إلى قائمة cameras ثم يعيد تشغيل الخدمة.';
+
+  @override
+  String get ewCopy => 'نسخ';
+
+  @override
+  String get ewCopied => 'نُسخ';
+
+  @override
+  String get ewRedeem => 'إدخال رمز تفعيل';
+
+  @override
+  String get ewCodeField => 'الرمز الوارد على البريد الإلكتروني';
+
+  @override
+  String get ewRequest => 'طلب كتابي للتفعيل';
+
+  @override
+  String get ewRequestHelp =>
+      'أدخل مرجع المكتوب الرسمي وتاريخه، ثم سطرا لكل مجموعة أجهزة: أرقامها التسلسلية ومدة تفعيلها. بعد الموافقة والخلاص يصل رمز لكل سطر إلى بريد المؤسسة.';
+
+  @override
+  String get ewReference => 'مرجع المكتوب';
+
+  @override
+  String get ewLetterDate => 'تاريخ المكتوب';
+
+  @override
+  String get ewLineSerials => 'الأرقام التسلسلية';
+
+  @override
+  String get ewLineSerialsHint => 'افصل بينها بفاصلة أو مسافة';
+
+  @override
+  String get ewMonths => 'مدة التفعيل (أشهر)';
+
+  @override
+  String get ewAddLine => 'سطر آخر بمدة مختلفة';
+
+  @override
+  String get ewSend => 'إرسال الطلب';
+
+  @override
+  String get ewRequestSent => 'أُرسل الطلب. يصلك إشعار عند القرار.';
+
+  @override
+  String get ewWithdraw => 'سحب';
+
+  @override
+  String get ewCameras => 'الكاميرات';
+
+  @override
+  String get ewNoCamera => 'لا توجد كاميرا بعد.';
+
+  @override
+  String get ewLicenses => 'رموز التفعيل';
+
+  @override
+  String get ewRequests => 'الطلبات الكتابية';
+
+  @override
+  String get ewTrialOver =>
+      'انتهت الفترة التجريبية. قدّم طلبا كتابيا لتفعيل الكاميرات.';
+
+  @override
+  String get ewStateActive => 'مفعّلة';
+
+  @override
+  String get ewStateTrial => 'تجريبية';
+
+  @override
+  String get ewStateInactive => 'غير مفعّل';
+
+  @override
+  String get ewStateCp => 'جهاز الحماية المدنية';
+
+  @override
+  String get ewInactiveNote => 'تحفظ ما تراه ولا تنبّه أحدا';
+
+  @override
+  String get ewNeverConnected => 'الجسر لم يتصل بعد';
+
+  @override
+  String get ewLicenseActive => 'سارٍ';
+
+  @override
+  String get ewLicenseIssued => 'في انتظار الإدخال';
+
+  @override
+  String get ewLicenseRevoked => 'مسحوب';
+
+  @override
+  String get ewLicenseLapsed => 'انتهت صلاحية الرمز';
+
+  @override
+  String get ewLicenseEnded => 'منتهٍ';
+
+  @override
+  String get ewRequestPending => 'قيد الدراسة';
+
+  @override
+  String get ewRequestApproved => 'مقبول';
+
+  @override
+  String get ewRequestRejected => 'مرفوض';
+
+  @override
+  String get ewRequestWithdrawn => 'مسحوب';
+
+  @override
+  String get errorCameraNotLicensed =>
+      'هذه الكاميرا غير مشمولة بتفعيل سارٍ. قدّم طلبا كتابيا أو أدخل رمزا.';
+
+  @override
+  String get errorSerialInUse => 'هذا الرقم التسلسلي مسجّل في مؤسسة أخرى.';
+
+  @override
+  String get errorCodeNotFound => 'الرمز غير صحيح.';
+
+  @override
+  String get errorCodeUsed => 'استُعمل هذا الرمز من قبل.';
+
+  @override
+  String get errorDuplicateSerial => 'رقم تسلسلي مكرر في الطلب.';
+
+  @override
+  String get errorLetterInFuture => 'تاريخ المكتوب في المستقبل.';
+
+  @override
+  String ewTrialAvailable(int months) {
+    return 'بعد دفع ثمن الجسر، تعمل أول كاميرا تُضاف مجانا لمدة $months أشهر.';
+  }
+
+  @override
+  String ewTrialRunning(int days, String date) {
+    return 'الفترة التجريبية: بقي $days يوم (إلى $date).';
+  }
+
+  @override
+  String ewUntil(String date) {
+    return 'مفعّلة إلى $date';
+  }
+
+  @override
+  String ewLastSeen(String date) {
+    return 'آخر اتصال $date';
+  }
+
+  @override
+  String ewCodeUntil(String date) {
+    return 'أدخله قبل $date';
+  }
+
+  @override
+  String ewLine(int devices, int months) {
+    return '$devices جهاز لمدة $months شهر';
+  }
+
+  @override
+  String ewRedeemed(int devices, int months) {
+    return 'فُعّل $devices جهاز لمدة $months شهر.';
+  }
+
+  @override
+  String ewLetter(String reference, String date) {
+    return 'المكتوب $reference بتاريخ $date';
+  }
+
+  @override
+  String get prealertReportedTitle => 'أُبلغت الحماية المدنية';
+
+  @override
+  String get prealertReportedBody =>
+      'لم يُجب أحد في الأجل: أُبلغت الحماية المدنية آليا بإنذار الكاميرا. تابع النتيجة في التطبيق.';
+
+  @override
+  String get ewPushTitle => 'كاميرات الإنذار المبكر';
+
+  @override
+  String get ewPushBody =>
+      'تحديث حول تفعيل كاميرات مؤسستك. افتح التطبيق للتفاصيل.';
+
+  @override
+  String get ewOrder => 'طلب إلكتروني ودفع';
+
+  @override
+  String get ewOrderHelp =>
+      'اختر عدد الأجهزة ومدة كل سطر. الأرقام التسلسلية اختيارية: الجهاز الذي لا يُذكر يأخذ أي مكان شاغر. بعد الدفع تصل رموز التفعيل إلى بريد المؤسسة.';
+
+  @override
+  String get ewPriceList => 'الأسعار';
+
+  @override
+  String ewPriceTier(int devices, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      devices,
+      locale: localeName,
+      other: '$devices أجهزة لسنة: $price',
+      two: 'جهازان لسنة: $price',
+      one: 'جهاز واحد لسنة: $price',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ewPriceExtra(String price) {
+    return 'كل جهاز إضافي لسنة: $price';
+  }
+
+  @override
+  String get ewPriceProRata => 'المدة الأقصر من سنة تُدفع بالتناسب.';
+
+  @override
+  String get ewTrialOnce =>
+      'التجربة المجانية مرة واحدة لكل مؤسسة ولكل جهاز: لا تتجدد بحذف التطبيق ولا بحساب جديد.';
+
+  @override
+  String get ewDevices => 'عدد الأجهزة';
+
+  @override
+  String get ewSerialsOptional => 'الأرقام التسلسلية (اختياري)';
+
+  @override
+  String ewTotal(String amount) {
+    return 'المجموع: $amount';
+  }
+
+  @override
+  String ewPay(String amount) {
+    return 'ادفع $amount';
+  }
+
+  @override
+  String get ewPayOpened =>
+      'فُتحت صفحة الدفع. عند عودتك تتحدّث الحالة، وتصل الرموز بالبريد بعد تأكيد الدفع.';
+
+  @override
+  String get ewPayCannotOpen => 'تعذّر فتح صفحة الدفع. أعد المحاولة من الطلب.';
+
+  @override
+  String ewOnlineRequest(String amount) {
+    return 'استمارة إلكترونية · $amount';
+  }
+
+  @override
+  String get ewRequestAwaitingPayment => 'في انتظار الدفع';
+
+  @override
+  String get ewRequestCancelled => 'ملغى';
+
+  @override
+  String get ewPaymentFailed => 'لم يتمّ الدفع: أعد المحاولة.';
+
+  @override
+  String get ewPayAgain => 'الدفع';
+
+  @override
+  String get ewCancel => 'إلغاء الطلب';
+
+  @override
+  String get ewTnd => 'د.ت';
+
+  @override
+  String get errorCameraTrialUsed =>
+      'هذا الجهاز استُعمل في تجربة من قبل. أرسل طلبا أو أدخل رمزا.';
+
+  @override
+  String get errorCountBelowSerials =>
+      'عدد الأجهزة أقل من الأرقام التسلسلية المذكورة.';
+
+  @override
+  String get errorOnlinePaymentOff =>
+      'الدفع الإلكتروني غير متاح: أرسل طلبا كتابيا.';
+
+  @override
+  String get errorOrgWithoutEmail =>
+      'أضف بريدا إلكترونيا للمؤسسة لتصلها الرموز.';
+
+  @override
+  String get errorPaymentProviderRefused =>
+      'رفضت بوابة الدفع الطلب. أعد المحاولة لاحقا.';
+
+  @override
+  String ewTrialNeedsBridge(String price, int months) {
+    return 'اقتنِ الجسر أولا ($price، مرة واحدة): بعد دفعه تعمل أول كاميرا حرارية مجانا لمدة $months أشهر.';
+  }
+
+  @override
+  String ewBridgeLine(String price) {
+    return 'الجسر (مرة واحدة، مع أول اقتناء): $price';
+  }
+
+  @override
+  String ewBridgeFree(int months) {
+    return 'بعد دفع ثمن الجسر تعمل أول كاميرا حرارية للمؤسسة مجانا لمدة $months أشهر، ثم تُطبّق قائمة الأسعار.';
+  }
+
+  @override
+  String ewAcceptTerms(int months) {
+    return 'اطّلعت على شروط الاقتناء وأوافق عليها: الجسر يُدفع مرة واحدة مع أول اقتناء، وأول كاميرا حرارية مجانية لمدة $months أشهر بعد دفعه، ثم تُطبّق قائمة الأسعار. وأعلم أن الجسر والكاميرات داخل مؤسستي وتحت مسؤوليتها، وأن انقطاعها يصلني وحدي، وأن الحماية المدنية شريك في الإنذار وليست جهة تأمين.';
+  }
+
+  @override
+  String get ewRequestBridge => 'يشمل هذا الطلب الجسر (أول اقتناء) ويُدفع معه.';
+
+  @override
+  String get ewRemoveLine => 'حذف هذا السطر';
+
+  @override
+  String get ewBridgeIncluded => 'يشمل الجسر';
+
+  @override
+  String get errorBridgeNotPaid =>
+      'لم يُدفع ثمن الجسر بعد: الأشهر المجانية لأول كاميرا تبدأ بعد دفعه.';
+
+  @override
+  String get errorTermsNotAccepted => 'وافق أولا على شروط الاقتناء.';
+
+  @override
+  String get errorLinesRequired => 'أضف سطرا واحدا على الأقل.';
+
+  @override
+  String get ewBridgeSilent =>
+      'انقطع اتصال الجسر: الكاميرا لا تُنذر الآن. الجسر داخل مؤسستكم وتحت مسؤوليتها؛ تحققوا من الحاسوب والكهرباء والإنترنت. لا تُعلَم الحماية المدنية بذلك.';
+
+  @override
+  String get ewBridgeStopped =>
+      'أُوقف الجسر (أُطفئ الحاسوب أو أُوقفت الخدمة): الكاميرا لا تُنذر الآن. الجسر مسؤولية مؤسستكم، ولا تُعلَم الحماية المدنية بذلك.';
+
+  @override
+  String get ewBridgeOfflinePill => 'الجسر منقطع';
 }

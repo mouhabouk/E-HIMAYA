@@ -113,6 +113,10 @@ from app.modules.ops.field_router import router as field_router
 from app.modules.ops.field_router import staff_router as field_staff_router
 from app.modules.ops.gallery import router as gallery_router
 from app.modules.ops.router import router as ops_router
+from app.modules.orgs.cameras import bridges_forever, licenses_forever
+from app.modules.orgs.cameras_router import payments_router as orgs_payments_router
+from app.modules.orgs.cameras_router import router as orgs_cameras_router
+from app.modules.orgs.cameras_router import staff_router as orgs_cameras_staff_router
 from app.modules.orgs.field_router import router as orgs_field_router
 from app.modules.orgs.prealert import prealerts_forever
 from app.modules.orgs.prealert_router import router as orgs_prealert_router
@@ -218,6 +222,8 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("plan-checklist", checklist_forever),
     ("learning", learning_forever),
     ("org-prealerts", prealerts_forever),
+    ("camera-licenses", licenses_forever),
+    ("camera-bridges", bridges_forever),
     ("address-warning-reminders", aw_reminders_forever),
 ]
 # Paths a worker-role process still serves: probes and the metrics scrape, never SOS traffic.
@@ -370,6 +376,9 @@ def create_app() -> FastAPI:
         orgs_prevention_staff_router,
         orgs_prealert_router,
         orgs_prealert_staff_router,
+        orgs_cameras_router,
+        orgs_cameras_staff_router,
+        orgs_payments_router,
         orgs_field_router,
         ai_router,
         dictation_router,

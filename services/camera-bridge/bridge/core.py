@@ -4,6 +4,7 @@ the camera's video is sent to the system for a while so the room can watch it.""
 
 import json
 import logging
+import os
 import shutil
 import subprocess
 import threading
@@ -16,7 +17,7 @@ from datetime import UTC, datetime
 from bridge import camera_http
 from bridge.config import Camera, Settings
 from bridge.queue import Queue
-from bridge.signing import event_body, heartbeat_body
+from bridge.signing import event_body, heartbeat_body, stopping_body
 from bridge.vendors import Alarm, parse_dahua_line
 
 log = logging.getLogger("bridge")
@@ -45,6 +46,13 @@ def http_post(settings: Settings) -> Post:
             return int(exc.code)
 
     return post
+
+
+def find_ffmpeg(settings: Settings) -> str | None:
+    """ffmpeg's path: the one the file names (it must exist), else the PATH's."""
+    if settings.ffmpeg:
+        return settings.ffmpeg if os.path.isfile(settings.ffmpeg) else None
+    return shutil.which("ffmpeg")
 
 
 class Bridge:
@@ -86,7 +94,7 @@ class Bridge:
     def start_video(self, cam: Camera) -> None:
         if not (cam.rtsp_url and cam.publish_url and self.settings.stream_after_alarm_s):
             return
-        ffmpeg = shutil.which("ffmpeg")
+        ffmpeg = find_ffmpeg(self.settings)
         if ffmpeg is None:
             log.warning("ffmpeg not installed: no video after the alarm of %s", cam.label)
             return
@@ -118,6 +126,8 @@ class Bridge:
                 ],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
+                # On a Windows PC: no console window opens for ffmpeg when the bridge runs in a session.
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0,
             )
         log.info("video of %s sent for %d s", cam.label, self.settings.stream_after_alarm_s)
 
@@ -158,6 +168,15 @@ class Bridge:
             if codes[cam.camera] == 401:
                 log.error("heartbeat of %s refused: wrong camera id or key", cam.label)
         return codes
+
+    def stopping_once(self) -> None:
+        """Say each camera's bridge is being stopped (the computer shuts down, the service stops), so the institution
+        is told at once. Best effort: a bridge losing its power or network says nothing and the silence tells."""
+        for cam in self.settings.cameras:
+            try:
+                self.post("/api/v1/camera-events/stopping", stopping_body(cam.key, cam.camera, now_iso()))
+            except OSError:
+                return
 
     def run_sender(self) -> None:
         while not self._stop.is_set():

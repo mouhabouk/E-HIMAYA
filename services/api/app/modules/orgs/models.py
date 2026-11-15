@@ -18,7 +18,7 @@ from sqlalchemy import (
     Text,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -430,3 +430,110 @@ class Prealert(Base):
     report_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("reports.report.id", ondelete="SET NULL")
     )
+
+
+class CameraTrial(Base):
+    """The one trial of one early-warning camera an institution gets, held by its identifier (Yamen 2026-11-14)."""
+
+    __tablename__ = "camera_trial"
+    __table_args__ = _SCHEMA
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    identifier_type: Mapped[str] = mapped_column(Text)
+    identifier: Mapped[str] = mapped_column(Text)
+    org_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("org.organization.id", ondelete="SET NULL")
+    )
+    stream_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("reports.live_stream.id", ondelete="SET NULL")
+    )
+    serial_number: Mapped[str] = mapped_column(Text)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    reminded_7_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reminded_1_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ended_notice_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CameraRequest(Base):
+    """The institution's request for activation codes: a formal letter (``channel`` letter) or the app's electronic
+    form paid online (``online``), and lines of devices (a count, optionally their serial numbers) and months."""
+
+    __tablename__ = "camera_request"
+    __table_args__ = _SCHEMA
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    org_id: Mapped[uuid.UUID] = _org_fk()
+    channel: Mapped[str] = mapped_column(Text, server_default="letter")
+    reference: Mapped[str | None] = mapped_column(Text)
+    letter_date: Mapped[date | None] = mapped_column(Date)
+    lines: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    # The institution's first purchase carries its bridge (it may then hold no line: the bridge alone opens the
+    # first camera's free months); and when the owner accepted the terms shown in the form.
+    bridge: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    amount_millimes: Mapped[int | None] = mapped_column(BigInteger)
+    note: Mapped[str | None] = mapped_column(Text)
+    state: Mapped[str] = mapped_column(Text, server_default="pending")
+    submitted_by: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("identity.account.user_id"))
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    decided_by: Mapped[str | None] = mapped_column(Text)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    payment_ref: Mapped[str | None] = mapped_column(Text)
+    reason: Mapped[str | None] = mapped_column(Text)
+
+
+class CameraLicense(Base):
+    """One line of an approved request: its code (blind index and last four characters only), the serial numbers it
+    activates and for how long."""
+
+    __tablename__ = "camera_license"
+    __table_args__ = _SCHEMA
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    org_id: Mapped[uuid.UUID] = _org_fk()
+    request_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("org.camera_request.id", ondelete="CASCADE")
+    )
+    line: Mapped[int] = mapped_column(SmallInteger)
+    serials: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    # Devices it activates: the listed serial numbers first, then the institution's other cameras.
+    seats: Mapped[int] = mapped_column(SmallInteger)
+    months: Mapped[int] = mapped_column(SmallInteger)
+    code_hash: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
+    code_hint: Mapped[str] = mapped_column(Text)
+    code_expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    state: Mapped[str] = mapped_column(Text, server_default="issued")
+    issued_by: Mapped[str] = mapped_column(Text)
+    issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    redeemed_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("identity.account.user_id"))
+    starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_by: Mapped[str | None] = mapped_column(Text)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoke_reason: Mapped[str | None] = mapped_column(Text)
+    reminded_7_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reminded_1_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ended_notice_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CameraPayment(Base):
+    """The online payment of a request at the payment provider; confirmed by asking the provider."""
+
+    __tablename__ = "camera_payment"
+    __table_args__ = _SCHEMA
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    org_id: Mapped[uuid.UUID] = _org_fk()
+    request_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("org.camera_request.id", ondelete="CASCADE")
+    )
+    provider: Mapped[str] = mapped_column(Text)
+    amount_millimes: Mapped[int] = mapped_column(BigInteger)
+    state: Mapped[str] = mapped_column(Text, server_default="created")
+    provider_ref: Mapped[str | None] = mapped_column(Text)
+    checkout_url: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("identity.account.user_id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

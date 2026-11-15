@@ -10,7 +10,18 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 Unit = Literal[
-    "count", "days", "hours", "metres", "minutes", "percent", "per_km2", "months", "years", "seconds", "milliseconds"
+    "count",
+    "days",
+    "hours",
+    "metres",
+    "minutes",
+    "percent",
+    "per_km2",
+    "months",
+    "years",
+    "seconds",
+    "milliseconds",
+    "millimes",
 ]
 
 
@@ -96,6 +107,16 @@ SPECS: dict[str, Spec] = {
     # the owner's, before the room is told automatically.
     "orgs.prealert_seconds": Spec("partners", "seconds", 60, 30, 600),
     "orgs.prealert_owner_seconds": Spec("partners", "seconds", 60, 30, 600),
+    # Early-warning cameras (Yamen 2026-11-14): the free months of an institution's first camera, once its bridge is
+    # paid (Yamen 2026-11-15: three months), and how long an activation code mailed to it stays usable.
+    "orgs.camera_trial_months": Spec("partners", "months", 3, 1, 12),
+    "orgs.camera_code_days": Spec("partners", "days", 7, 1, 30),
+    # Online request of early-warning cameras: how many devices a paid request may hold for its codes to go out without
+    # an issuer (Yamen 2026-11-15: at once after the payment; 0: always an issuer). Prices: ``orgs.camera_prices``.
+    "orgs.camera_auto_issue_max": Spec("partners", "count", 50, 0, 500),
+    # The institution is told when its camera bridge sends no heartbeat (every 5 minutes) for this long (Yamen
+    # 2026-11-15: the computer may be switched off at the end of the day). Only the institution: the bridge is its own.
+    "orgs.bridge_offline_minutes": Spec("partners", "minutes", 15, 10, 240),
 }
 
 DEFAULTS: dict[str, int] = {name: spec.default for name, spec in SPECS.items()}

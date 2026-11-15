@@ -93,10 +93,10 @@
 1. **الكاميرا:** حرارية أو ثنائية الطيف، تدعم إنذار الحرارة أو كشف النار. أمثلة:
    - Hikvision DS-2TD12xx أو DS-2TD26xx (Turbo HD/IP)، كشف النار مع قياس الحرارة؛
    - Dahua TPC-BF1241 أو TPC-BF3221 (Thermal)، كشف النار و«HeatImagingTemper».
-2. **الجسر:** أي حاسوب Linux دائم التشغيل في شبكة المؤسسة:
+2. **الجسر:** أي حاسوب دائم التشغيل في شبكة المؤسسة، Linux أو **حاسوب Windows 10/11** (الاختيار المرجّح، يامن 2026-11-15):
    - المعالج والذاكرة: نواة واحدة و512 ميغابايت؛
    - القرص: 2 غيغابايت؛
-   - البرامج: Python 3.10 أو أحدث، و ffmpeg للفيديو.
+   - البرامج: Python 3.11 أو أحدث (Ubuntu 24.04 أو Debian 12 أو Raspberry Pi OS 12؛ Ubuntu 22.04 يأتي بـ 3.10 فلا يكفي)، و ffmpeg للفيديو.
    - جسر واحد يكفي لعشرات الكاميرات في الموقع نفسه.
 3. **عنوان ثابت:** للكاميرا وللجسر في شبكة المؤسسة (حجز DHCP في الموجّه).
 4. **الساعة:** يجب أن تكون ساعة الجسر مضبوطة (NTP)، وإلا رفضت المنظومة الإنذار (`clock_skew`).
@@ -119,7 +119,7 @@
 
 ## 6. تنصيب الجسر (الطريقة الموصى بها: systemd)
 
-على Ubuntu 22.04 أو 24.04، أو Debian 12، أو Raspberry Pi OS:
+على Ubuntu 24.04، أو Debian 12، أو Raspberry Pi OS 12 (Bookworm). حاسوب Windows في القسم 6ب:
 
 ```bash
 # 1. البرامج
@@ -165,6 +165,58 @@ docker run -d --name ehimaya-bridge --restart unless-stopped -p 8099:8099 \
 
 مع Docker يُوضع في الملف `"queue": "/data/queue.sqlite3"`. وقواعد `ufw` لا تحمي منفذا ينشره Docker، فاربطه بعنوان الشبكة
 المحلية: `-p 192.168.1.10:8099:8099`.
+
+## 6ب. الجسر على حاسوب Windows 10 أو 11
+
+البرنامج نفسه (مكتبة Python القياسية وحدها)، ويُشغَّل خدمةً من خدمات Windows بأداة **WinSW v2.12.0**، فيبدأ قبل دخول
+أي مستخدم ويعود وحده إن توقف. ما يعرفه الجسر عن Windows:
+
+- **مكان الملفات:** `C:\ProgramData\ehimaya-bridge\bridge.json` وصف الانتظار `queue.sqlite3` بجانبه، دون ضبط (لا يلزم
+  `"queue"` في الملف؛ الملف الذي يُظهره التطبيق لا يحمله، فيصلح للحاسوبين).
+- **ffmpeg:** الخدمة لا ترى ما ينصّبه مستخدم لنفسه، فيوضع ffmpeg في مجلد الجسر ويُذكر في الخدمة (سطر `PATH`) أو في الملف
+  `"ffmpeg": "C:/ehimaya-bridge/ffmpeg/bin/ffmpeg.exe"`. لا تنفتح نافذة سوداء عند تشغيله.
+- **الإيقاف:** يقبل الجسر Ctrl+C و Ctrl+Break وإيقاف الخدمة، فيوقف الفيديو ويحفظ الصف.
+- **نسخة ثانية:** إن شُغّل الجسر في نافذة والخدمة تعمل، يقول «cannot listen … Is the bridge already running?» ويخرج.
+- `python -m bridge check` يذكر مكان الملف والصف، ويقول إن لم يجد ffmpeg.
+
+في PowerShell بصلاحيات المسؤول:
+
+```powershell
+# 1. لا سبات ولا إطفاء للقرص على التيار (الجسر يجب أن يبقى مستيقظا)
+powercfg /change standby-timeout-ac 0 ; powercfg /change hibernate-timeout-ac 0 ; powercfg /change disk-timeout-ac 0
+
+# 2. الساعة: مزامنة دورية (المنظومة ترفض إنذارا تخطئ ساعته بأكثر من 10 دقائق)
+w32tm /config /manualpeerlist:"time.windows.com,0x9 pool.ntp.org,0x9" /syncfromflags:manual /update
+Restart-Service w32time ; w32tm /resync ; w32tm /query /status
+
+# 3. Python 3.12 لكل المستخدمين (المسار C:\Program Files\Python312)
+winget install --id Python.Python.3.12 --scope machine -e
+
+# 4. البرنامج والملفات
+New-Item -ItemType Directory -Force C:\ehimaya-bridge, C:\ProgramData\ehimaya-bridge | Out-Null
+Copy-Item -Recurse <المستودع>\services\camera-bridge\bridge C:\ehimaya-bridge\
+Copy-Item <المستودع>\services\camera-bridge\deploy\ehimaya-bridge.xml C:\ehimaya-bridge\
+notepad C:\ProgramData\ehimaya-bridge\bridge.json      # الملف الذي أظهره التطبيق، مكمَّلا
+icacls C:\ProgramData\ehimaya-bridge /inheritance:r /grant:r "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F"
+
+# 5. ffmpeg في مجلد الجسر (حزمة essentials من gyan.dev، المجلد C:\ehimaya-bridge\ffmpeg\bin)
+
+# 6. الجدار الناري: 8099 لشبكة الكاميرات فقط
+New-NetFirewallRule -DisplayName "e-Himaya bridge 8099" -Direction Inbound -Protocol TCP -LocalPort 8099 `
+  -RemoteAddress 192.168.1.0/24 -Action Allow -Profile Any
+
+# 7. الفحص، ثم الخدمة (WinSW-x64.exe باسم C:\ehimaya-bridge\ehimaya-bridge.exe بجانب ehimaya-bridge.xml)
+cd C:\ehimaya-bridge ; & "C:\Program Files\Python312\python.exe" -m bridge check
+.\ehimaya-bridge.exe install ; .\ehimaya-bridge.exe start ; .\ehimaya-bridge.exe status
+curl.exe -s http://127.0.0.1:8099/health
+Get-Content .\ehimaya-bridge.err.log -Wait -Tail 20      # السجل الحي (الجسر يكتب على مخرج الأخطاء)
+```
+
+ملف الخدمة في المستودع: `services/camera-bridge/deploy/ehimaya-bridge.xml`. **كاميرا جديدة لاحقا:** يُظهر التطبيق ملفا
+جديدا؛ يُضاف مدخل الكاميرا وحده إلى قائمة `cameras` في الملف القائم، ثم `.\ehimaya-bridge.exe restart`.
+تنبيهات الحاسوب: تحديثات Windows تعيد التشغيل ليلا (الخدمة تعود وحدها، والإنذارات في الصف لا تضيع)؛ لا يُطفأ الحاسوب
+آخر الدوام؛ ويُفضَّل مزوّد طاقة احتياطي صغير. إذا أُطفئ الحاسوب أو انقطع، تُعلَم المؤسسة وحدها (بعد 15 دقيقة بلا نبض، أو فورا عند الإطفاء النظامي):
+`docs/guides/early-warning-cameras.md` القسم 5ب.
 
 ## 7. ملف الإعداد `bridge.json`
 
@@ -249,7 +301,9 @@ curl -X POST http://<الجسر>:8099/generic -H 'Content-Type: application/json
 | `picture FAILED` | عنوان الكاميرا أو المستخدم أو القناة | جرّب الرابط في المتصفح: `http://<الكاميرا>/ISAPI/Streaming/channels/201/picture` |
 | `post from … refused: not a configured camera` | الكاميرا أرسلت من عنوان آخر | ثبّت عنوان الكاميرا، أو صحّح `host` |
 | لا شيء في السجل عند الإنذار (Hikvision) | خادم الإنذار غير مضبوط، أو الجدار الناري | القسم 8.1 الخطوة 4، و `sudo ufw status` |
-| `ffmpeg not installed` | لا فيديو بعد الإنذار | `sudo apt install ffmpeg` |
+| `ffmpeg not installed` | لا فيديو بعد الإنذار | Linux: `sudo apt install ffmpeg`. Windows: سطر `PATH` في `ehimaya-bridge.xml` أو `"ffmpeg"` في الملف |
+| `cannot listen on …:8099` | نسخة أخرى من الجسر تعمل (الخدمة ونافذة) أو برنامج آخر على المنفذ | أغلق النافذة، أو غيّر `port` في الملف وفي الكاميرا |
+| `REFUSED (clock)` على Windows | خدمة الوقت متوقفة أو بلا مزامنة | `w32tm /resync` ثم `w32tm /query /status` |
 
 ## 11. ما يبقى بعد هذه المرحلة
 
@@ -257,3 +311,19 @@ curl -X POST http://<الجسر>:8099/generic -H 'Content-Type: application/json
   التالية المقترحة: تنبيه المؤسسة ثم القاعة إن انقطع النبض أكثر من 15 دقيقة، وقائمة بالجسور المنقطعة في اللوحة.
 - **التجربة الميدانية:** الصيغ المعتمدة هي صيغ Hikvision ISAPI و Dahua الموثقة. تُثبَّت على كاميرا حقيقية قبل التعميم،
   لأن بعض الإصدارات تغيّر أسماء الحقول.
+
+## 12. الحاوية المطبوعة بالطابعة ثلاثية الأبعاد
+
+الملفات في `services/camera-bridge/enclosure/`، ويولّدها `enclosure.py` من مقاسات Raspberry Pi 4 الرسمية (القياس الخارجي
+105 × 75 × 41 مم، لـ Pi 4 مع بطاقة PoE+ ووحدة الساعة DS3231):
+
+| الملف | الاستعمال |
+|---|---|
+| `base-indoor.stl` و `lid-indoor.stl` | مكتب أو خزانة شبكة: نوافذ للشبكة و USB و USB-C/HDMI، وتهوية فوق المروحة |
+| `base-sealed.stl` و `lid-sealed.stl` | أرضية مصنع: ثقب واحد لمنفذ كابل M16، وحزّ في الغطاء لحبل مطاطي 2 مم |
+| `din-clip.stl` | مشبك سكة DIN بعرض 35 مم، ببرغيين M3 تحت القاعدة |
+
+- **المادة:** ASA أو PETG، والأفضل خيط مقاوم للهب (V-0). لا PLA، لأنه يلين فوق 55 درجة.
+- **الطباعة:** فوهة 0.4، طبقة 0.2، أربعة جدران، حشو 25٪، دون دعامات (الغطاء على وجهه الخارجي).
+- **البراغي:** 4 × M2.5 × 6 للوحة، و 4 × M3 × 10 للغطاء، كلها ذاتية الثقب.
+- لتغيير المقاسات: `python -m venv .venv && .venv/bin/pip install manifold3d trimesh numpy && .venv/bin/python enclosure.py`.

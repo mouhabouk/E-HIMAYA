@@ -740,7 +740,13 @@
     "not_a_workshop_stay": "A cost goes on a workshop exit only.",
     "cost_required": "Enter an amount, a kind or an invoice.",
     "month_in_future": "The month is in the future.",
-    "axis_no_area": "The axis has no drawn area: draw it first."
+    "axis_no_area": "The axis has no drawn area: draw it first.",
+    "not_payment_auditor": "This panel is for the roles the system administrator named to audit payments.",
+    "period_invalid": "Invalid period: one year at most, the start before the end.",
+    "payment_ref_required": "Enter the receipt number.",
+    "bridge_not_paid": "The bridge is not paid yet: the first camera's free months start once it is paid.",
+    "terms_not_accepted": "The purchase terms must be accepted.",
+    "lines_required": "Add at least one line."
   },
   "kpi": {
     "title": "Key indicators",
@@ -4083,7 +4089,10 @@
           "invitation_days": "Validity of an institution invitation",
           "reservation_due_soon_days": "Warning before reservations fall due",
           "prealert_seconds": "Safety officer's delay before the owner is alerted",
-          "prealert_owner_seconds": "Owner's delay before the alert is raised to the room"
+          "prealert_owner_seconds": "Owner's delay before the alert is raised to the room",
+          "camera_trial_months": "Free months of the first camera after the bridge is paid",
+          "bridge_offline_minutes": "Tell the institution when its camera bridge goes silent",
+          "camera_code_days": "Validity of a mailed activation code"
         },
         "snacr": {
           "target": {
@@ -4136,6 +4145,34 @@
           "readiness_amber": "Readiness: amber under"
         }
       }
+    },
+    "licenseIssuers": {
+      "title": "Who issues camera activation codes",
+      "help": "The administrative roles that approve the institutions' written requests, and issue and revoke the activation codes of early-warning cameras.",
+      "label": "Authorised roles",
+      "atLeastOne": "Choose at least one role."
+    },
+    "cameraPrices": {
+      "title": "Early-warning camera prices",
+      "help": "The price of one year for 1 device, 2 devices…, then for each device beyond. The institution sees it in its form; shorter periods are paid pro rata. Every change is kept and shown to the auditors.",
+      "devices": "Devices",
+      "year": "One year (TND)",
+      "remove": "Remove",
+      "add": "Add a line",
+      "extra": "Each extra device, one year (TND)",
+      "bridge": "Bridge, once with the first purchase (TND)",
+      "bridgeHelp": "Once the bridge is paid, the institution's first thermal camera works free for the months set in the thresholds (3 by default).",
+      "error": {
+        "empty": "At least one line.",
+        "devices": "Between 1 and 50 devices.",
+        "order": "Lines in increasing number of devices.",
+        "amount": "An amount in dinars between 0 and 1000000."
+      }
+    },
+    "paymentAuditors": {
+      "title": "Who audits the online payments",
+      "help": "The roles that see the auditor's panel on the institutions' cameras screen: payments, prices and their changes, Excel and PDF exports, refunds.",
+      "label": "Authorised roles"
     }
   },
   "accounts": {
@@ -8709,7 +8746,106 @@
     "monitoredOwner": "The institution (safety officer, owner, then the room)",
     "monitoredRoom": "The Civil Protection (straight to the room)",
     "bridgeKey": "Add these two lines to the institution's bridge file (bridge.json) if the camera detects fire by itself (thermal camera). The key is shown once:",
-    "renewKey": "Renew the alarm bridge key"
+    "renewKey": "Renew the alarm bridge key",
+    "ew": {
+      "bridge": "Bridge (first purchase): once paid, the first camera is free for three months",
+      "inventory": "Institutions' early-warning cameras",
+      "inventoryHelp": "Every camera an institution in your scope added, and its activation. A camera not activated keeps what it sees and alerts no one.",
+      "state": {
+        "active": "Active",
+        "trial": "Trial",
+        "inactive": "Not activated",
+        "cp": "Civil Protection device"
+      },
+      "licenseState": {
+        "issued": "Code sent",
+        "active": "Running",
+        "ended": "Ended",
+        "revoked": "Revoked",
+        "lapsed": "Code unused"
+      },
+      "onMap": "Show on the interactive map",
+      "noCamera": "No institution camera in this scope.",
+      "serial": "Serial number",
+      "until": "Active until",
+      "untilDate": "until {{date}}",
+      "bridgeSeen": "Bridge's last heartbeat",
+      "neverSeen": "Never connected",
+      "requests": "Written activation requests",
+      "requestsHelp": "Check the official letter and the payment, then approve with the receipt number: the system generates one code per line and e-mails it to the institution.",
+      "readOnly": "Requests are decided by the role the system administrator chose.",
+      "noRequest": "No pending request.",
+      "letter": "Letter {{reference}} of {{date}}",
+      "line": "{{devices}} device(s) for {{months}} month(s)",
+      "approve": "Approve and issue codes",
+      "reject": "Reject",
+      "issue": "Issue the codes",
+      "paymentRef": "Receipt number",
+      "approveHelp": "The code goes to the institution's e-mail, valid 7 days, once.",
+      "reason": "Reason",
+      "licenses": "Codes and subscriptions",
+      "noLicense": "No code issued yet.",
+      "code": "Code",
+      "devices": "Devices",
+      "period": "Period",
+      "codeUntil": "Use before {{date}}",
+      "revoke": "Revoke activation",
+      "actions": "Actions",
+      "online": "Electronic form paid online: {{amount}}",
+      "receipt": "Payment reference:",
+      "approvePaidHelp": "Paid online: the payment reference is kept, no receipt number to type. The codes go to the institution's address."
+    },
+    "audit": {
+      "title": "Auditor's panel: online payments and prices",
+      "help": "Every payment of the period and its checks: is the amount the request's, were the codes issued or the money refunded. The prices in force and each change to them. The system administrator grants this panel to the role of their choice.",
+      "from": "From",
+      "to": "To",
+      "state": "State",
+      "allStates": "All states",
+      "excel": "Export to Excel",
+      "pdf": "Export to PDF",
+      "payment": {
+        "created": "Open",
+        "paid": "Paid",
+        "failed": "Declined",
+        "cancelled": "Cancelled",
+        "refund_due": "Refund due",
+        "refunded": "Refunded"
+      },
+      "flagged": "Flagged: {{count}}",
+      "prices": "Prices in force",
+      "tier": "{{devices}} device(s), one year: {{price}}",
+      "extra": "Each extra device, one year: {{price}}",
+      "bridgePrice": "Bridge (once): {{price}}",
+      "withBridge": "with the bridge",
+      "pricesBy": "Last changed by {{name}}, {{date}}",
+      "pricesDefault": "Default prices, never changed.",
+      "changes": "Price changes ({{count}})",
+      "payments": "Payments ({{count}})",
+      "truncated": "Only the first 5000 payments are listed: narrow the period.",
+      "none": "No payment in this period.",
+      "opened": "Opened",
+      "provider": "Provider",
+      "amount": "Amount",
+      "checks": "Checks",
+      "paidAt": "Paid {{date}}",
+      "providerName": {
+        "sim": "Simulation [SIM]",
+        "clictopay": "ClicToPay",
+        "konnect": "Konnect"
+      },
+      "ok": "Matches",
+      "flag": {
+        "amount_differs": "Amount differs from the request",
+        "paid_not_issued": "Paid, codes not issued",
+        "waiting_issuer": "Paid, waiting for an issuer",
+        "refund_due": "Refund due",
+        "simulation": "Simulation [SIM]"
+      },
+      "refunded": "Record the refund",
+      "refundRef": "Refund reference at the provider",
+      "record": "Record"
+    }
   },
   "dictation": {
     "record": "Dictate",
@@ -10884,7 +11020,8 @@
       "coverage": "Live coverage",
       "fleet": "Fleet report",
       "inspections": "Periodic inspections",
-      "par": "Crew accountability (PAR)"
+      "par": "Crew accountability (PAR)",
+      "orgCameras": "Institution cameras"
     },
     "unplaced": "{{n}} with no known position yet",
     "inspections": {
@@ -10917,6 +11054,10 @@
       "legendLate": "Check due or in grace time",
       "legendAlarm": "Not confirmed or missing equipment",
       "legendPaused": "Check paused"
+    },
+    "orgCameras": {
+      "toggle": "Institutions' early-warning cameras",
+      "count": "{{count}} camera(s) on the map"
     }
   }
 }

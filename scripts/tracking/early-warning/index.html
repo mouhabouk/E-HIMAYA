@@ -1,0 +1,803 @@
+<title>الإنذار المبكر للمؤسسات</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one column of white cards inside the royal-blue frame of the design system; the 3D scene opens the page. */
+:root{
+  --brand:#1F3FA0; --brand-deep:#152D78; --brand-tint:#E8EDFA; --gold:#C9A24A;
+  --ink:#182038; --muted:#5B6478; --page:#FFFFFF; --card:#FFFFFF; --surface2:#F4F6FA; --line:#E3E7EF;
+  --red:#D7141A; --red-tint:#FDE8E8; --red-ink:#B3121A;
+  --orange:#F08C00; --amber-tint:#FFF3D6; --amber-ink:#7A4B00;
+  --green:#188038; --green-tint:#E6F4EA; --green-ink:#166B2E;
+  --purple:#7838A0; --purple-tint:#F2EAF8; --purple-ink:#5E2A80;
+  --teal:#00806A; --teal-tint:#E0F3EF; --teal-ink:#00695A;
+  --navy-tint:#E8EDFA; --navy-ink:#1F3FA0;
+  --sim:#F5B400;
+  --scene-bg:#EEF2FA;
+  --font:"IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
+  --mono:ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --brand:#8FA8FF; --brand-deep:#6F8BF0; --brand-tint:#1E2A52;
+  --ink:#E8ECF5; --muted:#A6AFC4; --page:#0E1426; --card:#161E35; --surface2:#1C2540; --line:#26304D;
+  --red:#FF6B6B; --red-tint:#3A1A22; --red-ink:#FF9C9C;
+  --orange:#FFA733; --amber-tint:#3A2F12; --amber-ink:#FFC933;
+  --green:#4CC772; --green-tint:#14301F; --green-ink:#7FDB9C;
+  --purple:#C49BE6; --purple-tint:#2C2140; --purple-ink:#D9BDF2;
+  --teal:#4DD0B8; --teal-tint:#123430; --teal-ink:#7FE0CE;
+  --navy-tint:#1E2A52; --navy-ink:#AFC2FF;
+  --scene-bg:#111A31; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --brand:#8FA8FF; --brand-deep:#6F8BF0; --brand-tint:#1E2A52;
+  --ink:#E8ECF5; --muted:#A6AFC4; --page:#0E1426; --card:#161E35; --surface2:#1C2540; --line:#26304D;
+  --red:#FF6B6B; --red-tint:#3A1A22; --red-ink:#FF9C9C;
+  --orange:#FFA733; --amber-tint:#3A2F12; --amber-ink:#FFC933;
+  --green:#4CC772; --green-tint:#14301F; --green-ink:#7FDB9C;
+  --purple:#C49BE6; --purple-tint:#2C2140; --purple-ink:#D9BDF2;
+  --teal:#4DD0B8; --teal-tint:#123430; --teal-ink:#7FE0CE;
+  --navy-tint:#1E2A52; --navy-ink:#AFC2FF;
+  --scene-bg:#111A31; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{background:var(--brand-deep)}
+body{background:var(--page);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.75;
+  direction:rtl;margin:0;border:10px solid var(--brand-deep);border-radius:0;min-height:100vh;
+  box-shadow:inset 0 0 0 1px var(--gold)}
+@media (max-width:720px){body{border-width:5px}}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 56px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.35}
+h1{font-size:clamp(24px,4vw,32px);font-weight:700}
+h2{font-size:21px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0;max-width:68ch}
+.muted{color:var(--muted)}
+.cap{font-size:13px;font-weight:500;color:var(--muted)}
+
+header.top{display:flex;flex-direction:column;gap:10px}
+.eyebrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill.navy{background:var(--navy-tint);color:var(--navy-ink)}
+.pill.green{background:var(--green-tint);color:var(--green-ink)}
+.pill.amber{background:var(--amber-tint);color:var(--amber-ink)}
+.pill.red{background:var(--red-tint);color:var(--red-ink)}
+.pill.purple{background:var(--purple-tint);color:var(--purple-ink)}
+.pill.teal{background:var(--teal-tint);color:var(--teal-ink)}
+.sim{background:var(--sim);color:#182038;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;letter-spacing:.04em;direction:ltr}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px rgb(24 32 56 / 6%);
+  padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.sec-head{display:flex;align-items:center;gap:12px}
+.tile{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff}
+.tile svg{width:24px;height:24px;fill:currentColor}
+.tile.red{background:var(--red)} .tile.navy{background:var(--brand)} .tile.teal{background:var(--teal)}
+.tile.purple{background:var(--purple)} .tile.green{background:var(--green)} .tile.amber{background:var(--sim);color:#182038}
+
+/* 3D scene */
+.scene-card{padding:0;overflow:hidden;gap:0}
+.scene-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.stage{position:relative;height:min(62vh,520px);min-height:360px;background:var(--scene-bg);touch-action:pan-y;cursor:grab}
+.stage:active{cursor:grabbing}
+.stage canvas{display:block;width:100%;height:100%}
+.lbl{position:absolute;transform:translate(50%,-100%);pointer-events:none;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:10px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap;
+  box-shadow:0 2px 6px rgb(24 32 56 / 12%);transition:background .2s,color .2s}
+.lbl.hot{background:var(--red);color:#fff;border-color:transparent}
+.lbl.ok{background:var(--green);color:#fff;border-color:transparent}
+.hud{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;max-width:min(330px,calc(100% - 24px));pointer-events:none}
+.clock{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.clock-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.clock b{font-size:26px;font-variant-numeric:tabular-nums;direction:ltr}
+.bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;display:flex;direction:rtl}
+.bar i{display:block;height:100%}
+.bar .b1{background:var(--brand)} .bar .b2{background:var(--orange)}
+.now{font-size:13px;font-weight:600;line-height:1.6}
+.simtag{position:absolute;left:12px;top:12px;z-index:2}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted);pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;background:var(--surface2);border-radius:999px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--muted);font:600 13px var(--font);padding:7px 14px;border-radius:999px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--brand);box-shadow:0 1px 3px rgb(24 32 56 / 14%)}
+.btn{border:0;border-radius:14px;font:700 15px var(--font);padding:10px 20px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--brand);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0E1426}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0E1426}}
+.btn.ghost{background:var(--surface2);color:var(--ink)}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.steps{list-style:none;margin:0;padding:16px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;border-top:1px solid var(--line)}
+.steps li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;transition:border-color .2s,background .2s;min-width:0}
+.steps li b{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.steps li.on{border-color:var(--orange);background:var(--amber-tint)}
+.steps li.done{opacity:.72}
+
+/* diagrams */
+.fig{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.fig svg{display:block;min-width:760px;width:100%;height:auto}
+svg text{font-family:var(--font);fill:var(--ink)}
+svg .t-muted{fill:var(--muted)}
+svg .t-white{fill:#fff}
+svg .box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .zone{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:6 5}
+svg .ln{stroke:var(--muted);stroke-width:2;fill:none}
+svg .ln-red{stroke:var(--red);stroke-width:2.5;fill:none}
+svg .ln-brand{stroke:var(--brand);stroke-width:2.5;fill:none}
+svg .f-brand{fill:var(--brand)} svg .f-orange{fill:var(--orange)} svg .f-red{fill:var(--red)}
+svg .f-green{fill:var(--green)} svg .f-teal{fill:var(--teal)} svg .f-purple{fill:var(--purple)}
+svg .f-tint{fill:var(--brand-tint)} svg .f-redtint{fill:var(--red-tint)} svg .f-greentint{fill:var(--green-tint)} svg .f-ambertint{fill:var(--amber-tint)}
+svg .s-red{stroke:var(--red)} svg .s-green{stroke:var(--green)} svg .s-brand{stroke:var(--brand)} svg .s-orange{stroke:var(--orange)}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--surface2)}
+td.n{font-variant-numeric:tabular-nums;direction:ltr;text-align:right;font-family:var(--mono);font-size:13px}
+.req-group{display:flex;flex-direction:column;gap:10px}
+.req{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.req:last-child{border-bottom:0}
+.req p{font-size:14px}
+.req .who{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;counter-reset:f}
+.flow li{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;counter-increment:f;min-width:0}
+.flow li::before{content:counter(f, arabic-indic);width:30px;height:30px;border-radius:999px;background:var(--brand-tint);color:var(--navy-ink);display:grid;place-items:center;font-weight:700}
+.flow li p{font-size:13.5px}
+.note{border-inline-start:4px solid var(--orange);background:var(--amber-tint);border-radius:10px;padding:10px 14px;font-size:14px}
+footer{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+code{font-family:var(--mono);font-size:12.5px;direction:ltr;unicode-bidi:embed;background:var(--surface2);padding:0 5px;border-radius:5px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">
+      <span class="pill navy">فضاء المؤسسات</span>
+      <span class="pill amber">مقترح للنقاش، لم يُبنَ بعد</span>
+      <span class="cap">ء-حماية · 14 نوفمبر 2026</span>
+    </div>
+    <h1>الإنذار المبكر للمؤسسات</h1>
+    <p class="muted">كاميرا حرارية واحدة على شبكة المؤسسة، لمدة 30 يوما تجريبيا. ترصد الدخان أو ارتفاع الحرارة أو النار، فتنبّه مسؤول السلامة ثم صاحب المؤسسة، وتُبلغ الحماية المدنية آليا إن لم يُجب أحد خلال 90 ثانية. الصفحة تشرح السلسلة بمشهد ثلاثي الأبعاد، ثم المخططات الفنية، ثم ما يلزم لإنجاح التجربة.</p>
+  </header>
+
+  <!-- 3D -->
+  <section class="card scene-card" aria-labelledby="h-scene">
+    <div class="scene-top">
+      <div class="sec-head">
+        <div class="tile red" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg></div>
+        <div>
+          <h2 id="h-scene">السلسلة كاملة، من الكاميرا إلى القاعة</h2>
+          <p class="cap">مثال: مصنع نسيج. اسحب المشهد لتدويره، واختر ما يفعله المسؤولان ثم اضغط «تشغيل».</p>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="ماذا يفعل المسؤولان">
+          <button type="button" id="sc-none" aria-pressed="true">لا أحد يجيب</button>
+          <button type="button" id="sc-false" aria-pressed="false">كشف خاطئ</button>
+          <button type="button" id="sc-confirm" aria-pressed="false">تأكيد الحريق</button>
+        </div>
+        <button type="button" class="btn primary" id="play">تشغيل</button>
+        <button type="button" class="btn ghost" id="reset">إعادة</button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="hud">
+        <div class="clock">
+          <div class="clock-row"><span class="cap">الزمن منذ الرصد</span><b id="clk">0 ث</b></div>
+          <div class="bar" aria-hidden="true"><i class="b1" id="b1" style="width:0%"></i><i class="b2" id="b2" style="width:0%"></i></div>
+          <div class="now" id="now" aria-live="polite">الكاميرا تراقب المخزن. اضغط «تشغيل».</div>
+        </div>
+      </div>
+      <span class="sim simtag">[SIM] محاكاة توضيحية</span>
+      <span class="hint">الزمن مسرَّع: 90 ثانية في نحو 20 ثانية</span>
+    </div>
+    <ol class="steps" id="steps">
+      <li data-k="0"><b>0 ث</b>الكاميرا الحرارية ترصد حرارة فوق العتبة أو دخانا</li>
+      <li data-k="1"><b>0 إلى 2 ث</b>الجسر يأخذ صورة، يوقّع الإنذار، ويرسله إلى المنظومة</li>
+      <li data-k="2"><b>2 إلى 60 ث</b>المرحلة الأولى: هاتف مسؤول السلامة يرنّ مع الصورة</li>
+      <li data-k="3"><b>60 إلى 90 ث</b>المرحلة الثانية: هاتف صاحب المؤسسة يرنّ أيضا</li>
+      <li data-k="4"><b>90 ث</b>بلاغ آلي في قاعة العمليات، باسم المؤسسة ومكانها</li>
+      <li data-k="5"><b>بعدها</b>رسالة للمسؤولين: «أُبلغت الحماية المدنية»، ثم النتيجة</li>
+    </ol>
+  </section>
+
+  <!-- Timeline -->
+  <section class="card" aria-labelledby="h-time">
+    <div class="sec-head">
+      <div class="tile navy" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.96 8.96 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg></div>
+      <div><h2 id="h-time">المخطط الزمني للمرحلتين</h2><p class="cap">المدتان من إعدادات النظام، بين 30 و600 ثانية لكل مرحلة</p></div>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 900 270" role="img" aria-labelledby="t-time">
+        <title id="t-time">مرحلة أولى 60 ثانية لمسؤول السلامة، ومرحلة ثانية 30 ثانية لصاحب المؤسسة، ثم القاعة عند 90 ثانية</title>
+        <!-- axis: right to left, 0 at x=840, 90 at x=240 => 6.667 px/s -->
+        <line x1="860" y1="200" x2="150" y2="200" class="ln"/>
+        <g font-size="13" text-anchor="middle" class="t-muted">
+          <line x1="840" y1="194" x2="840" y2="206" class="ln"/><text x="840" y="225" class="t-muted">0 ث</text>
+          <line x1="640" y1="194" x2="640" y2="206" class="ln"/><text x="640" y="225" class="t-muted">30</text>
+          <line x1="440" y1="194" x2="440" y2="206" class="ln"/><text x="440" y="225" class="t-muted">60 ث</text>
+          <line x1="240" y1="194" x2="240" y2="206" class="ln"/><text x="240" y="225" class="t-muted">90 ث</text>
+        </g>
+        <rect x="440" y="60" width="400" height="44" rx="10" class="f-brand"/>
+        <text x="640" y="88" text-anchor="middle" font-size="15" font-weight="700" class="t-white">المرحلة الأولى: مسؤول السلامة (60 ث)</text>
+        <rect x="240" y="60" width="200" height="44" rx="10" class="f-orange"/>
+        <text x="340" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#182038">المرحلة الثانية: صاحب المؤسسة (30 ث)</text>
+        <rect x="440" y="116" width="400" height="30" rx="8" class="f-tint"/>
+        <text x="640" y="136" text-anchor="middle" font-size="13">صورة أو مقطع + إنذار صوتي يتجاوز الوضع الصامت</text>
+        <rect x="240" y="116" width="200" height="30" rx="8" class="f-ambertint"/>
+        <text x="340" y="136" text-anchor="middle" font-size="12.5">مسؤول السلامة يبقى قادرا على الرد</text>
+        <rect x="150" y="60" width="80" height="86" rx="10" class="f-red"/>
+        <text x="190" y="96" text-anchor="middle" font-size="14" font-weight="700" class="t-white">القاعة</text>
+        <text x="190" y="118" text-anchor="middle" font-size="12" class="t-white">بلاغ آلي</text>
+        <g font-size="13">
+          <circle cx="840" cy="200" r="7" class="f-red"/>
+          <text x="840" y="40" text-anchor="middle" font-weight="700">رصد</text>
+          <line x1="840" y1="46" x2="840" y2="58" class="ln"/>
+          <text x="690" y="252" text-anchor="middle" class="t-muted">في أي لحظة قبل 90 ث: «كشف خاطئ» يغلق التنبيه ولا يصل شيء إلى القاعة</text>
+          <text x="330" y="252" text-anchor="middle" class="t-muted">«تأكيد» يُبلغ القاعة فورا دون انتظار</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Network -->
+  <section class="card" aria-labelledby="h-net">
+    <div class="sec-head">
+      <div class="tile teal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 20a1 1 0 0 0-1-1h-1v-2h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4v2h-1a1 1 0 0 0-1 1H2v2h7a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1h7v-2h-7z"/></svg></div>
+      <div><h2 id="h-net">المخطط التقني: الشبكة والبروتوكولات والمنافذ</h2><p class="cap">كل الاتصالات تخرج من الجسر. لا يُفتح أي منفذ داخل إلى المؤسسة من الإنترنت</p></div>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 980 430" role="img" aria-labelledby="t-net">
+        <title id="t-net">الكاميرا والجسر على شبكة المؤسسة، والجسر يتصل بخادم المنظومة عبر الإنترنت، والخادم ينبّه الهواتف ولوحة القيادة</title>
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="f-brand"/></marker>
+          <marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="f-red"/></marker>
+        </defs>
+        <!-- zones -->
+        <rect x="640" y="20" width="320" height="300" rx="16" class="zone"/>
+        <text x="800" y="44" text-anchor="middle" font-size="14" font-weight="700">شبكة المؤسسة (محلية)</text>
+        <rect x="300" y="20" width="300" height="300" rx="16" class="zone"/>
+        <text x="450" y="44" text-anchor="middle" font-size="14" font-weight="700">خادم ء-حماية</text>
+        <rect x="20" y="20" width="250" height="390" rx="16" class="zone"/>
+        <text x="145" y="44" text-anchor="middle" font-size="14" font-weight="700">من يُنبَّه</text>
+
+        <!-- institution -->
+        <rect x="810" y="70" width="130" height="70" rx="12" class="box"/>
+        <text x="875" y="100" text-anchor="middle" font-size="14" font-weight="700">كاميرا حرارية</text>
+        <text x="875" y="122" text-anchor="middle" font-size="12" class="t-muted">Hikvision / Dahua</text>
+        <rect x="660" y="70" width="120" height="70" rx="12" class="box"/>
+        <text x="720" y="100" text-anchor="middle" font-size="14" font-weight="700">الجسر</text>
+        <text x="720" y="122" text-anchor="middle" font-size="12" class="t-muted">Raspberry Pi / PC</text>
+        <path d="M810 95 H782" class="ln-brand" marker-end="url(#ar)"/>
+        <text x="796" y="160" text-anchor="middle" font-size="11.5" class="t-muted">إنذار HTTP</text>
+        <text x="796" y="176" text-anchor="middle" font-size="11.5" class="t-muted" direction="ltr">:8099</text>
+        <path d="M782 120 H810" class="ln" marker-end="url(#ar)"/>
+        <rect x="660" y="230" width="280" height="70" rx="12" class="box"/>
+        <text x="800" y="258" text-anchor="middle" font-size="13" font-weight="700">الموجّه + مزوّد طاقة احتياطي</text>
+        <text x="800" y="280" text-anchor="middle" font-size="12" class="t-muted">عناوين ثابتة · ساعة مضبوطة NTP</text>
+        <path d="M720 140 V228" class="ln"/>
+        <text x="760" y="200" font-size="11.5" class="t-muted">صورة + RTSP :554 من الكاميرا</text>
+
+        <!-- server -->
+        <rect x="320" y="70" width="260" height="56" rx="12" class="box"/>
+        <text x="450" y="94" text-anchor="middle" font-size="13.5" font-weight="700">استقبال الإنذارات</text>
+        <text x="450" y="114" text-anchor="middle" font-size="11.5" class="t-muted">يتحقق من التوقيع والوقت، يرفض المكرّر</text>
+        <rect x="320" y="140" width="260" height="56" rx="12" class="box"/>
+        <text x="450" y="164" text-anchor="middle" font-size="13.5" font-weight="700">مؤقّت التنبيه المسبق</text>
+        <text x="450" y="184" text-anchor="middle" font-size="11.5" class="t-muted">60 ث ثم 30 ث، يعمل في الخادم</text>
+        <rect x="320" y="210" width="260" height="56" rx="12" class="box"/>
+        <text x="450" y="234" text-anchor="middle" font-size="13.5" font-weight="700">خادم البث MediaMTX</text>
+        <text x="450" y="254" text-anchor="middle" font-size="11.5" class="t-muted">فيديو 10 دقائق بعد الإنذار</text>
+        <path d="M450 126 V138" class="ln"/>
+
+        <!-- bridge to server -->
+        <path d="M660 90 C620 90 620 98 582 98" class="ln-brand" marker-end="url(#ar)"/>
+        <text x="620" y="78" text-anchor="middle" font-size="11.5" font-weight="600" direction="ltr">HTTPS :443</text>
+        <path d="M660 128 C620 128 620 238 582 238" class="ln" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+        <text x="620" y="290" text-anchor="middle" font-size="11.5" font-weight="600" direction="ltr">RTSP :8554</text>
+        <text x="450" y="296" text-anchor="middle" font-size="12" class="t-muted">إنذار موقّع HMAC-SHA256 بمفتاح الكاميرا</text>
+
+        <!-- alerts -->
+        <rect x="40" y="70" width="210" height="62" rx="12" class="box"/>
+        <text x="145" y="96" text-anchor="middle" font-size="13.5" font-weight="700">هاتف مسؤول السلامة</text>
+        <text x="145" y="117" text-anchor="middle" font-size="11.5" class="t-muted">المرحلة الأولى</text>
+        <rect x="40" y="148" width="210" height="62" rx="12" class="box"/>
+        <text x="145" y="174" text-anchor="middle" font-size="13.5" font-weight="700">هاتف صاحب المؤسسة</text>
+        <text x="145" y="195" text-anchor="middle" font-size="11.5" class="t-muted">المرحلة الثانية</text>
+        <rect x="40" y="250" width="210" height="140" rx="12" class="f-redtint"/>
+        <text x="145" y="276" text-anchor="middle" font-size="13.5" font-weight="700">قاعة العمليات</text>
+        <text x="145" y="300" text-anchor="middle" font-size="11.5">بلاغ حريق مصدره «جهاز آلي»</text>
+        <text x="145" y="320" text-anchor="middle" font-size="11.5">بطاقة المؤسسة والهاتف</text>
+        <text x="145" y="340" text-anchor="middle" font-size="11.5">الصورة والبث الحي</text>
+        <text x="145" y="360" text-anchor="middle" font-size="11.5">الموقع على الخريطة</text>
+        <path d="M320 160 C290 160 290 101 252 101" class="ln-brand" marker-end="url(#ar)"/>
+        <path d="M320 172 C290 172 290 179 252 179" class="ln-brand" marker-end="url(#ar)"/>
+        <text x="286" y="138" text-anchor="middle" font-size="11" class="t-muted">Firebase</text>
+        <path d="M320 185 C280 185 290 300 252 300" class="ln-red" marker-end="url(#arR)"/>
+        <text x="286" y="262" text-anchor="middle" font-size="11" class="t-muted">بعد 90 ث</text>
+        <path d="M450 266 C450 330 300 340 252 340" class="ln" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+
+        <text x="790" y="356" text-anchor="middle" font-size="12.5" font-weight="600">كلمة سر الكاميرا لا تغادر الجسر</text>
+        <text x="790" y="378" text-anchor="middle" font-size="12" class="t-muted">والجسر يحتفظ بالإنذار ويعيده إن انقطع الخط (حتى 5000)</text>
+        <text x="450" y="356" text-anchor="middle" font-size="12.5" font-weight="600">الإشعار لا يحمل أي معلومة</text>
+        <text x="450" y="378" text-anchor="middle" font-size="12" class="t-muted">التطبيق يجلب الصورة والعدّاد بعد التحقق من الهوية</text>
+      </svg>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>من</th><th>إلى</th><th>المنفذ</th><th>البروتوكول والغرض</th></tr></thead>
+        <tbody>
+          <tr><td>الكاميرا</td><td>الجسر</td><td class="n">8099/tcp</td><td>إنذار Hikvision (Alarm Server) أو الطريقة العامة JSON. داخل شبكة المؤسسة فقط</td></tr>
+          <tr><td>الجسر</td><td>الكاميرا</td><td class="n">80/tcp</td><td>أخذ الصورة لحظة الإنذار، وسيل أحداث Dahua</td></tr>
+          <tr><td>الجسر</td><td>الكاميرا</td><td class="n">554/tcp</td><td>RTSP، الفيديو المحلي بعد الإنذار</td></tr>
+          <tr><td>الجسر</td><td>خادم ء-حماية</td><td class="n">443/tcp</td><td>HTTPS: الإنذار الموقّع والنبض كل 5 دقائق</td></tr>
+          <tr><td>الجسر</td><td>خادم البث</td><td class="n">8554/tcp</td><td>RTSP برمز نشر خاص بالكاميرا: 10 دقائق من الفيديو لأعوان القاعة</td></tr>
+          <tr><td>الجسر</td><td>خادم الوقت</td><td class="n">123/udp</td><td>NTP: ساعة مضبوطة، وإلا رُفض الإنذار</td></tr>
+          <tr><td>الخادم</td><td>الهواتف</td><td class="n">Firebase</td><td>إشعار حرج يرنّ على قناة المنبّه حتى في الوضع الصامت</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- States -->
+  <section class="card" aria-labelledby="h-state">
+    <div class="sec-head">
+      <div class="tile purple" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 11V3h-7v3H9V3H2v8h7V8h2v10h4v3h7v-8h-7v3h-2V8h2v3z"/></svg></div>
+      <div><h2 id="h-state">حالات التنبيه المسبق</h2><p class="cap">كل تنبيه ينتهي بإحدى ثلاث حالات، ويبقى في سجل المؤسسة وفي قائمة القاعة</p></div>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 960 300" role="img" aria-labelledby="t-state">
+        <title id="t-state">من الرصد إلى انتظار مسؤول السلامة ثم صاحب المؤسسة، والنهايات: إغلاق بكشف خاطئ، أو بلاغ فوري بالتأكيد، أو إبلاغ آلي</title>
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="f-brand"/></marker></defs>
+        <rect x="830" y="110" width="110" height="60" rx="30" class="f-red"/>
+        <text x="885" y="146" text-anchor="middle" font-size="14" font-weight="700" class="t-white">رصد</text>
+        <rect x="610" y="105" width="180" height="70" rx="14" class="box s-brand" stroke-width="2"/>
+        <text x="700" y="134" text-anchor="middle" font-size="13.5" font-weight="700">ينتظر مسؤول السلامة</text>
+        <text x="700" y="156" text-anchor="middle" font-size="12" class="t-muted">60 ث</text>
+        <rect x="380" y="105" width="180" height="70" rx="14" class="box s-orange" stroke-width="2"/>
+        <text x="470" y="134" text-anchor="middle" font-size="13.5" font-weight="700">ينتظر صاحب المؤسسة</text>
+        <text x="470" y="156" text-anchor="middle" font-size="12" class="t-muted">30 ث</text>
+        <rect x="150" y="105" width="190" height="70" rx="14" class="f-redtint"/>
+        <text x="245" y="134" text-anchor="middle" font-size="13.5" font-weight="700">أُبلغت القاعة آليا</text>
+        <text x="245" y="156" text-anchor="middle" font-size="12" class="t-muted">لا جواب في 90 ث</text>
+        <path d="M830 140 H792" class="ln-brand" marker-end="url(#ar2)"/>
+        <path d="M610 140 H562" class="ln-brand" marker-end="url(#ar2)"/>
+        <text x="586" y="128" text-anchor="middle" font-size="11" class="t-muted">انتهت</text>
+        <path d="M380 140 H342" class="ln-brand" marker-end="url(#ar2)"/>
+        <text x="361" y="128" text-anchor="middle" font-size="11" class="t-muted">انتهت</text>
+
+        <rect x="500" y="225" width="200" height="56" rx="14" class="f-greentint"/>
+        <text x="600" y="249" text-anchor="middle" font-size="13.5" font-weight="700">مغلق: كشف خاطئ</text>
+        <text x="600" y="269" text-anchor="middle" font-size="11.5" class="t-muted">مع سبب جاهز، لا شيء يصل القاعة</text>
+        <path d="M680 175 C680 205 640 205 630 223" class="ln" marker-end="url(#ar2)"/>
+        <path d="M470 175 C470 205 540 205 560 223" class="ln" marker-end="url(#ar2)"/>
+
+        <rect x="200" y="20" width="230" height="56" rx="14" class="f-redtint"/>
+        <text x="315" y="44" text-anchor="middle" font-size="13.5" font-weight="700">بلاغ فوري: تأكيد الحريق</text>
+        <text x="315" y="64" text-anchor="middle" font-size="11.5" class="t-muted">زر النجدة في شاشة التنبيه</text>
+        <path d="M700 105 C700 60 520 48 432 48" class="ln" marker-end="url(#ar2)"/>
+        <path d="M470 105 C470 80 450 60 432 56" class="ln" marker-end="url(#ar2)"/>
+
+        <rect x="20" y="225" width="300" height="56" rx="14" class="box"/>
+        <text x="170" y="249" text-anchor="middle" font-size="13" font-weight="700">رسالة للمسؤولين معا: «أُبلغت الحماية المدنية»</text>
+        <text x="170" y="269" text-anchor="middle" font-size="11.5" class="t-muted">ثم «تمت السيطرة على الحريق» أو «عملية بدون تدخل»</text>
+        <path d="M245 175 V223" class="ln" marker-end="url(#ar2)"/>
+        <path d="M230 76 C180 120 120 180 130 223" class="ln" stroke-dasharray="5 4" marker-end="url(#ar2)"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Lifecycle -->
+  <section class="card" aria-labelledby="h-life">
+    <div class="sec-head">
+      <div class="tile green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.65 10A5.99 5.99 0 0 0 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6a5.99 5.99 0 0 0 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg></div>
+      <div><h2 id="h-life">من التجربة إلى الاشتراك</h2><p class="cap">في فضاء المؤسسة بالتطبيق وفي نافذة المؤسسات بلوحة القيادة، دون صفحة مستقلة</p></div>
+    </div>
+    <ol class="flow">
+      <li><h3>إضافة الكاميرا</h3><p>صاحب المؤسسة يضيف كاميرا حرارية واحدة من فضائه، فيظهر له مفتاحها مرة واحدة ليضعه في الجسر.</p></li>
+      <li><h3>30 يوما تجريبيا</h3><p>تبدأ من أول نبض يصل من الجسر. تذكير قبل 7 أيام وقبل يوم، ثم تتوقف التنبيهات وتبقى الكاميرا «غير مفعّلة».</p></li>
+      <li><h3>الطلب الكتابي</h3><p>تقدّمه المؤسسة من التطبيق: عدد الأجهزة والمدة المطلوبة.</p></li>
+      <li><h3>الموافقة والسداد</h3><p>تتم إداريا خارج التطبيق، وتُسجَّل الموافقة في نافذة المؤسسات.</p></li>
+      <li><h3>كود سري بالبريد</h3><p>يصل إلى البريد المؤكَّد للمؤسسة. يُستعمل مرة واحدة، وفيه عدد الأجهزة وتاريخ الانتهاء.</p></li>
+      <li><h3>تفعيل الأجهزة</h3><p>يُدخل الكود في التطبيق، فيستطيع صاحب المؤسسة تسجيل أكثر من جهاز حتى نهاية المدة.</p></li>
+    </ol>
+  </section>
+
+  <!-- Requirements -->
+  <section class="card" aria-labelledby="h-req">
+    <div class="sec-head">
+      <div class="tile amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></div>
+      <div><h2 id="h-req">المتطلبات لإنجاح التجربة</h2><p class="cap">كل بند بحالته اليوم في المنظومة</p></div>
+    </div>
+    <div class="legend">
+      <span class="pill green">قائم في المنظومة</span>
+      <span class="pill amber">يُبنى في هذا البند</span>
+      <span class="pill purple">قرار أو إجراء إداري</span>
+      <span class="pill navy">على المؤسسة</span>
+    </div>
+    <div class="grid2">
+      <div class="req-group">
+        <h3>المعدات في المؤسسة</h3>
+        <div class="req"><p>كاميرا حرارية أو ثنائية الطيف تدعم إنذار الحرارة أو كشف النار (مثل Hikvision DS-2TD أو Dahua TPC-BF)</p><span class="pill navy">على المؤسسة</span></div>
+        <div class="req"><p>حاسوب صغير دائم التشغيل للجسر: نواة واحدة، 512 ميغابايت، قرص 2 غيغابايت، Linux مع Python 3.10 و ffmpeg</p><span class="pill navy">على المؤسسة</span></div>
+        <div class="req"><p>عنوان ثابت للكاميرا وللجسر، وإنترنت خارج على 443 و8554 و123</p><span class="pill navy">على المؤسسة</span></div>
+        <div class="req"><p>مزوّد طاقة احتياطي للكاميرا والجسر والموجّه، لأن الحريق قد يقطع الكهرباء أولا</p><span class="pill navy">على المؤسسة</span><span class="who">اقتراح مني، ليس في الدليل الحالي</span></div>
+      </div>
+      <div class="req-group">
+        <h3>الأشخاص والهواتف</h3>
+        <div class="req"><p>تعيين مسؤول سلامة واحد على الأقل في البوابة، وإلا بدأ التنبيه بصاحب المؤسسة مباشرة</p><span class="pill green">قائم</span></div>
+        <div class="req"><p>تطبيق ء-حماية مثبت ومسجَّل لدى المسؤولين، مع منح إذن التنبيهات الحرجة مرة واحدة</p><span class="pill green">قائم</span></div>
+        <div class="req"><p>آيفون: تجاوز الوضع الصامت يحتاج إذن Apple الخاص بالتنبيهات الحرجة (Critical Alerts)</p><span class="pill purple">طلب لدى Apple</span><span class="who">قبل منحه يتجاوز التنبيه أوضاع التركيز لا الصامت</span></div>
+        <div class="req"><p>تمرين متفق عليه مع القاعة قبل بدء التجربة: مصدر حرارة آمن أمام الكاميرا، والإغلاق بسبب «تمرين»</p><span class="pill navy">مع القاعة</span></div>
+      </div>
+      <div class="req-group">
+        <h3>في المنظومة</h3>
+        <div class="req"><p>جسر الكاميرا، الإنذار الموقّع، الصورة، فيديو 10 دقائق، التنبيه على مرحلتين، البلاغ الآلي مع بطاقة المؤسسة</p><span class="pill green">قائم</span></div>
+        <div class="req"><p>المرحلة الثانية 30 ثانية بدل 60 (إعداد فقط)</p><span class="pill amber">يُبنى</span></div>
+        <div class="req"><p>إضافة الكاميرا من فضاء المؤسسة بالتطبيق، وحدّ كاميرا واحدة في التجربة</p><span class="pill amber">يُبنى</span></div>
+        <div class="req"><p>عدّاد 30 يوما، تذكير، وإيقاف التنبيهات عند الانتهاء</p><span class="pill amber">يُبنى</span></div>
+        <div class="req"><p>رسالة «أُبلغت الحماية المدنية» ثم النتيجة، لمسؤول السلامة ولصاحب المؤسسة معا</p><span class="pill amber">يُبنى</span></div>
+        <div class="req"><p>الطلب الكتابي، الموافقة في اللوحة، الكود السري بالبريد، تفعيل عدة أجهزة بمدة</p><span class="pill amber">يُبنى</span></div>
+        <div class="req"><p>تنبيه انقطاع الجسر: إن غاب النبض أكثر من 15 دقيقة تُنبَّه المؤسسة ثم القاعة</p><span class="pill amber">مقترح</span><span class="who">الكاميرا الصامتة أخطر من الإنذار الكاذب</span></div>
+      </div>
+      <div class="req-group">
+        <h3>إداريا وقانونيا</h3>
+        <div class="req"><p>شروط التجربة: موافقة المؤسسة على الإبلاغ الآلي، وعلى أن التجربة لا تعفيها من وسائل الإطفاء الإلزامية</p><span class="pill purple">قرار</span></div>
+        <div class="req"><p>تجربة واحدة لكل مؤسسة، تُعرف بمعرّفها الجبائي</p><span class="pill purple">ينتظر رأيك</span></div>
+        <div class="req"><p>من يصدر الكود السري: مدير العمليات أو دور إداري تحدده</p><span class="pill purple">ينتظر رأيك</span></div>
+        <div class="req"><p>تسعيرة الاشتراك وطريقة السداد ومدة حفظ الصور والمقاطع</p><span class="pill purple">قرار</span></div>
+        <div class="req"><p>منفذ 8554 لآلاف المواقع: فتحه برمز نشر لكل كاميرا، أو شبكة VPN</p><span class="pill purple">فريق الأمن</span></div>
+      </div>
+    </div>
+    <p class="note">الحِمل الحقيقي ليس على الخادم: إنذار واحد نحو 150 كيلوبايت، والمنظومة قيست بـ 16 بلاغا في الثانية. ما يحمي أعوان القاعة هو تصفية المسؤولَين في المؤسسة، وضبط عتبة الحرارة في كل كاميرا، وعدم تكرار إنذار الكاميرا نفسها قبل 5 دقائق.</p>
+  </section>
+
+  <footer>
+    <span>المصادر في المستودع: <code>docs/guides/camera-bridge.md</code>، <code>docs/guides/fire-prealert.md</code>، <code>services/api/app/modules/orgs/prealert.py</code>، <code>services/camera-bridge</code>.</span>
+    <span>المشهد ثلاثي الأبعاد توضيح مبسّط، والأشكال فيه رمزية.</span>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  if (!window.THREE) { stage.insertAdjacentHTML('beforeend','<p style="padding:80px 20px;text-align:center" class="muted">تعذّر تحميل المشهد ثلاثي الأبعاد. المخططات أدناه تشرح السلسلة نفسها.</p>'); return; }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  stage.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+  const target = new THREE.Vector3(0.8, 0.8, 0);
+  let az = -0.55, el = 0.62, dist = 22;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899bb, 0.85));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+  sun.position.set(-8, 14, 10); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera, {left:-16,right:16,top:12,bottom:-12});
+  scene.add(sun);
+
+  const M = (c, o={}) => new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:0.75, metalness:0.05}, o));
+  const box = (w,h,d,mat,x,y,z,parent=scene) => { const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m; };
+
+  // ground
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 26), M(0xd5dbe8));
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+  const grid = new THREE.GridHelper(40, 40, 0xb9c2d6, 0xc6cede); grid.position.y = 0.01; scene.add(grid);
+
+  // ---- Factory (right side, x>0) ----
+  const F = new THREE.Group(); F.position.set(6.2, 0, 0.4); scene.add(F);
+  box(7, 0.15, 5.4, M(0xc2c9d8), 0, 0.075, 0, F);
+  const wallM = M(0xf2f4f8);
+  box(7, 2.6, 0.18, wallM, 0, 1.3, -2.7, F);
+  box(0.18, 2.6, 5.4, wallM, 3.5, 1.3, 0, F);
+  box(0.18, 1.0, 5.4, wallM, -3.5, 0.5, 0, F);
+  box(7, 1.0, 0.18, wallM, 0, 0.5, 2.7, F);
+  // roof frame (open cutaway)
+  const beamM = M(0x1F3FA0);
+  [-2.7, 2.7].forEach(z => box(7.2, 0.12, 0.12, beamM, 0, 2.66, z, F));
+  box(0.12, 0.12, 5.5, beamM, 3.5, 2.66, 0, F);
+  // textile rolls
+  const rollCols = [0x7838A0, 0x00806A, 0xC2185B, 0x1976D2, 0xF08C00];
+  for (let i=0;i<5;i++) for (let j=0;j<2;j++){
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,1.6,20), M(rollCols[(i+j)%5]));
+    r.rotation.z = Math.PI/2; r.position.set(-2.4 + i*0.75, 0.43 + j*0.56, -1.7); r.castShadow = true; F.add(r);
+  }
+  // machines
+  box(1.6, 0.9, 0.9, M(0x5B6478), -1.6, 0.6, 1.2, F);
+  box(1.6, 0.9, 0.9, M(0x5B6478), 0.6, 0.6, 1.2, F);
+  // sign
+  const signC = document.createElement('canvas'); signC.width=512; signC.height=128;
+  const sx = signC.getContext('2d'); sx.fillStyle='#1F3FA0'; sx.fillRect(0,0,512,128);
+  sx.fillStyle='#fff'; sx.font='bold 64px "IBM Plex Sans Arabic", Tahoma, sans-serif'; sx.textAlign='center'; sx.textBaseline='middle'; sx.direction='rtl';
+  sx.fillText('مصنع النسيج', 256, 66);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.75), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signC)}));
+  sign.position.set(0, 3.2, -2.6); F.add(sign);
+  box(0.08,0.6,0.08,beamM,-1.2,2.95,-2.65,F); box(0.08,0.6,0.08,beamM,1.2,2.95,-2.65,F);
+
+  // fire (hidden until detection)
+  const fire = new THREE.Group(); fire.position.set(-1.0, 0.15, -1.0); F.add(fire); fire.visible = false;
+  const flames = [];
+  [[0,0,0,0.42,1.3,0xff5a1f],[0.25,0,0.15,0.3,0.9,0xffa733],[-0.22,0,0.1,0.28,0.8,0xffc933]].forEach(([x,y,z,r,h,c])=>{
+    const f = new THREE.Mesh(new THREE.ConeGeometry(r,h,14), new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:0.88}));
+    f.position.set(x, h/2, z); fire.add(f); flames.push(f);
+  });
+  const fireLight = new THREE.PointLight(0xff6a2a, 0, 7); fireLight.position.set(0,1,0); fire.add(fireLight);
+  const smoke = [];
+  for (let i=0;i<14;i++){ const s=new THREE.Mesh(new THREE.SphereGeometry(0.25,10,8), new THREE.MeshBasicMaterial({color:0x6b7280, transparent:true, opacity:0})); s.userData.p=i/14; fire.add(s); smoke.push(s); }
+
+  // thermal camera on the right wall
+  const cam = new THREE.Group(); cam.position.set(3.3, 2.3, 1.9); F.add(cam);
+  box(0.5, 0.28, 0.28, M(0xffffff), 0, 0, 0, cam);
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.08,16), M(0x182038)); lens.rotation.z = Math.PI/2; lens.position.x = -0.28; cam.add(lens);
+  box(0.06, 0.3, 0.06, M(0x5B6478), 0.12, 0.2, 0, cam);
+  cam.lookAt(new THREE.Vector3(F.position.x-1.0, 0.6, F.position.z-1.0)); cam.rotateY(Math.PI/2);
+  // view cone
+  const coneLen = 4.6;
+  const viewCone = new THREE.Mesh(new THREE.ConeGeometry(1.5, coneLen, 24, 1, true), new THREE.MeshBasicMaterial({color:0xF08C00, transparent:true, opacity:0.12, side:THREE.DoubleSide, depthWrite:false}));
+  const coneHolder = new THREE.Group(); F.add(coneHolder); coneHolder.position.copy(cam.position);
+  coneHolder.lookAt(new THREE.Vector3(F.position.x-1.0, 0.6, F.position.z-1.0));
+  viewCone.rotation.x = -Math.PI/2; viewCone.position.z = coneLen/2; coneHolder.add(viewCone);
+
+  // bridge + router (inside, near left low wall)
+  const bridge = box(0.6, 0.3, 0.45, M(0x182038), 2.6, 0.32, -2.2, F);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.05,10,8), new THREE.MeshBasicMaterial({color:0x4CC772})); led.position.set(2.3,0.36,-1.97); F.add(led);
+  const router = box(0.55, 0.12, 0.38, M(0xffffff), 1.8, 0.21, -2.25, F);
+  [-0.18,0,0.18].forEach(dx=>box(0.025,0.35,0.025,M(0x182038),1.8+dx,0.42,-2.4,F));
+  box(0.4,0.5,0.35,M(0xF5B400),3.1,0.4,-1.6,F); // UPS
+  // cable camera -> bridge
+  const cablePts = [new THREE.Vector3(3.3,2.2,1.9), new THREE.Vector3(3.35,2.2,-2.0), new THREE.Vector3(3.0,0.4,-2.2)].map(v=>v.add(F.position.clone()));
+  const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cablePts),30,0.025,6), M(0x5B6478)); scene.add(cable);
+
+  // ---- Server (centre) ----
+  const S = new THREE.Group(); S.position.set(-1.2, 0, -3.2); scene.add(S);
+  box(1.3, 2.8, 1.1, M(0x152D78), 0, 1.4, 0, S);
+  const srvLeds=[];
+  for (let i=0;i<6;i++){ box(1.1,0.3,0.02,M(0x0B1A3F),0,0.5+i*0.4,0.56,S);
+    const l = new THREE.Mesh(new THREE.SphereGeometry(0.04,8,6), new THREE.MeshBasicMaterial({color:0x4CC772})); l.position.set(0.42,0.5+i*0.4,0.58); S.add(l); srvLeds.push(l); }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.25,0.04,8,48), new THREE.MeshBasicMaterial({color:0xC9A24A}));
+  ring.rotation.x = Math.PI/2; ring.position.y = 3.1; S.add(ring);
+
+  // ---- Phones ----
+  function makePhone(x,z,rotY){
+    const g = new THREE.Group(); g.position.set(x,0,z); g.rotation.y = rotY; scene.add(g);
+    box(0.08, 0.9, 0.08, M(0x5B6478), 0, 0.45, 0, g);
+    box(0.9, 0.05, 0.6, M(0xc2c9d8), 0, 0.92, 0, g);
+    const body = box(0.62, 1.2, 0.08, M(0x182038, {roughness:0.4}), 0, 1.6, 0, g);
+    body.rotation.x = -0.25;
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.54,1.08), new THREE.MeshBasicMaterial({color:0x2a3557}));
+    scr.position.set(0,0,0.045); body.add(scr);
+    return {g, body, scr};
+  }
+  const phoneA = makePhone(-5.0, 2.6, 0.45);  // safety officer
+  const phoneB = makePhone(-6.8, 0.6, 0.75);  // owner
+
+  // ---- Operations room ----
+  const R = new THREE.Group(); R.position.set(-7.4, 0, -4.2); R.rotation.y = 0.6; scene.add(R);
+  box(3.2, 0.1, 1.3, M(0x5B6478), 0, 0.85, 0, R);
+  box(0.1, 0.85, 1.1, M(0x5B6478), -1.5, 0.42, 0, R); box(0.1, 0.85, 1.1, M(0x5B6478), 1.5, 0.42, 0, R);
+  const scrC = document.createElement('canvas'); scrC.width=512; scrC.height=288;
+  const scx = scrC.getContext('2d');
+  const scrTex = new THREE.CanvasTexture(scrC);
+  const wall = box(3.4, 2.0, 0.12, M(0x182038), 0, 2.1, -0.6, R);
+  const wallScr = new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.8), new THREE.MeshBasicMaterial({map:scrTex}));
+  wallScr.position.set(0,0,0.065); wall.add(wallScr);
+  function drawRoom(alarm, t){
+    scx.fillStyle = '#0E1426'; scx.fillRect(0,0,512,288);
+    scx.strokeStyle='#26304D'; scx.lineWidth=1;
+    for(let i=0;i<512;i+=32){scx.beginPath();scx.moveTo(i,0);scx.lineTo(i,288);scx.stroke();}
+    for(let j=0;j<288;j+=32){scx.beginPath();scx.moveTo(0,j);scx.lineTo(512,j);scx.stroke();}
+    scx.fillStyle='#1F3FA0'; scx.beginPath(); scx.moveTo(60,240); scx.bezierCurveTo(120,60,300,30,440,90); scx.lineTo(470,250); scx.closePath(); scx.globalAlpha=.35; scx.fill(); scx.globalAlpha=1;
+    if (alarm){
+      const p = 10 + 6*Math.sin(t*6);
+      scx.fillStyle='rgba(215,20,26,.35)'; scx.beginPath(); scx.arc(300,150,p+14,0,7); scx.fill();
+      scx.fillStyle='#D7141A'; scx.beginPath(); scx.arc(300,150,10,0,7); scx.fill();
+      scx.fillStyle='#D7141A'; scx.fillRect(0,0,512,44);
+      scx.fillStyle='#fff'; scx.font='bold 26px "IBM Plex Sans Arabic", Tahoma, sans-serif'; scx.textAlign='center'; scx.direction='rtl';
+      scx.fillText('بلاغ آلي: حريق · مصنع النسيج', 256, 31);
+    } else {
+      scx.fillStyle='#A6AFC4'; scx.font='22px "IBM Plex Sans Arabic", Tahoma, sans-serif'; scx.textAlign='center'; scx.direction='rtl';
+      scx.fillText('قاعة العمليات', 256, 30);
+    }
+    scrTex.needsUpdate = true;
+  }
+  drawRoom(false, 0);
+  // two agents (simple figures)
+  [[-0.7],[0.7]].forEach(([x])=>{ box(0.45,0.5,0.45,M(0x1F3FA0),x,0.25,0.9,R); const h=new THREE.Mesh(new THREE.SphereGeometry(0.2,14,10),M(0xE8C9A0)); h.position.set(x,1.25,0.9); R.add(h); box(0.5,0.6,0.3,M(0x1F3FA0),x,0.8,0.9,R); });
+
+  // fire truck (appears after escalation) - simple
+  const truck = new THREE.Group(); truck.position.set(-9.5,0,5.5); truck.visible=false; scene.add(truck);
+  box(2.2,0.9,1.0,M(0xD7141A),0,0.75,0,truck); box(0.8,0.7,1.0,M(0xD7141A),1.45,0.65,0,truck);
+  box(0.75,0.35,0.95,M(0xBFD4FF),1.5,0.85,0,truck);
+  [-0.7,0.7].forEach(x=>[-0.5,0.5].forEach(z=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.15,16),M(0x182038)); w.rotation.x=Math.PI/2; w.position.set(x,0.22,z); truck.add(w);}));
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.1,8,6), new THREE.MeshBasicMaterial({color:0x4d8bff})); beacon.position.set(1.4,1.1,0); truck.add(beacon);
+
+  // ---- Paths & packets ----
+  const W = (o,v)=> new THREE.Vector3(v[0],v[1],v[2]).add(o);
+  const camW = W(F.position,[3.3,2.3,1.9]), bridgeW = W(F.position,[2.6,0.5,-2.2]);
+  const srvTop = W(S.position,[0,3.1,0]);
+  const phA = phoneA.g.position.clone().add(new THREE.Vector3(0,2.2,0));
+  const phB = phoneB.g.position.clone().add(new THREE.Vector3(0,2.2,0));
+  const roomW = R.position.clone().add(new THREE.Vector3(0,3.2,0));
+  const arc = (a,b,h)=>{ const m=a.clone().lerp(b,0.5); m.y+=h; return new THREE.QuadraticBezierCurve3(a,m,b); };
+  const paths = {
+    camBridge: new THREE.CatmullRomCurve3(cablePts),
+    bridgeSrv: arc(bridgeW, srvTop, 4.2),
+    srvA: arc(srvTop, phA, 2.4),
+    srvB: arc(srvTop, phB, 2.6),
+    srvRoom: arc(srvTop, roomW, 2.2),
+  };
+  const lineMats = {};
+  Object.entries(paths).forEach(([k,c])=>{
+    const g = new THREE.BufferGeometry().setFromPoints(c.getPoints(60));
+    const m = new THREE.LineDashedMaterial({color:0x8a96b3, dashSize:0.25, gapSize:0.18, transparent:true, opacity:0.55});
+    const l = new THREE.Line(g,m); l.computeLineDistances(); scene.add(l); lineMats[k]=m;
+  });
+  const packets = [];
+  function sendPacket(path, color, dur){ const s=new THREE.Mesh(new THREE.SphereGeometry(0.16,14,10), new THREE.MeshBasicMaterial({color})); scene.add(s); packets.push({s, path, t0:simTime, dur}); }
+
+  // ---- Labels ----
+  const labels = [];
+  function label(text, getPos){ const d=document.createElement('div'); d.className='lbl'; d.textContent=text; stage.appendChild(d); const o={d,getPos}; labels.push(o); return o; }
+  const Lcam = label('كاميرا حرارية', ()=>camW.clone().add(new THREE.Vector3(0,0.5,0)));
+  const Lbridge = label('الجسر', ()=>bridgeW.clone().add(new THREE.Vector3(0,0.5,0)));
+  const Lsrv = label('خادم ء-حماية', ()=>srvTop.clone().add(new THREE.Vector3(0,0.6,0)));
+  const La = label('مسؤول السلامة', ()=>phA.clone().add(new THREE.Vector3(0,0.3,0)));
+  const Lb = label('صاحب المؤسسة', ()=>phB.clone().add(new THREE.Vector3(0,0.3,0)));
+  const Lroom = label('قاعة العمليات', ()=>roomW.clone().add(new THREE.Vector3(0,0.3,0)));
+
+  // ---- Simulation ----
+  const SPEED = 4.6; // simulated seconds per real second
+  let simTime = -2, playing = false, scenario = 'none', events = new Set(), outcome = null, last = performance.now();
+  const $ = id => document.getElementById(id);
+  const steps = [...document.querySelectorAll('#steps li')];
+  function setStep(k){ steps.forEach(li=>{ const n=+li.dataset.k; li.classList.toggle('on', n===k); li.classList.toggle('done', n<k); }); }
+  function say(t){ $('now').textContent = t; }
+  function resetSim(){
+    simTime = -2; playing = false; events = new Set(); outcome = null;
+    packets.splice(0).forEach(p=>scene.remove(p.s));
+    fire.visible=false; truck.visible=false; truck.position.set(-9.5,0,5.5);
+    [Lcam,Lbridge,Lsrv,La,Lb,Lroom].forEach(l=>l.d.classList.remove('hot','ok'));
+    La.d.textContent='مسؤول السلامة'; Lb.d.textContent='صاحب المؤسسة'; Lroom.d.textContent='قاعة العمليات';
+    phoneA.scr.material.color.set(0x2a3557); phoneB.scr.material.color.set(0x2a3557);
+    drawRoom(false,0); setStep(-1); $('play').textContent='تشغيل';
+    $('clk').textContent='0 ث'; $('b1').style.width='0%'; $('b2').style.width='0%';
+    say('الكاميرا تراقب المخزن. اضغط «تشغيل».');
+  }
+  function once(k, fn){ if(!events.has(k)){ events.add(k); fn(); } }
+  function finish(kind){
+    outcome = kind;
+    if (kind==='false'){
+      La.d.classList.remove('hot'); La.d.classList.add('ok'); La.d.textContent='كشف خاطئ: أُغلق';
+      Lb.d.classList.remove('hot'); phoneA.scr.material.color.set(0x188038); phoneB.scr.material.color.set(0x2a3557);
+      fire.visible=false; setStep(-1); steps[2].classList.add('on');
+      say('مسؤول السلامة ضغط «كشف خاطئ» مع سبب جاهز. أُغلق التنبيه، ولم يصل شيء إلى القاعة. السبب محفوظ في السجل.');
+      playing=false; $('play').textContent='انتهت المحاكاة';
+    }
+    if (kind==='confirm'){ toRoom('أكّد مسؤول السلامة الحريق، فوصل البلاغ إلى القاعة فورا دون انتظار.'); }
+  }
+  function toRoom(msg){
+    once('room', ()=>{
+      sendPacket(paths.srvRoom, 0xD7141A, 1.6*SPEED);
+      setTimeout(()=>{ drawRoomAlarm=true; Lroom.d.classList.add('hot'); Lroom.d.textContent='بلاغ آلي وصل'; truck.visible=true; }, 1500);
+      setStep(4); say(msg);
+      setTimeout(()=>{
+        if(!playing && outcome!=='confirm') return;
+        sendPacket(paths.srvA, 0x188038, 1.4*SPEED); sendPacket(paths.srvB, 0x188038, 1.4*SPEED);
+        setTimeout(()=>{ setStep(5); La.d.className='lbl ok'; Lb.d.className='lbl ok';
+          La.d.textContent='«أُبلغت الحماية المدنية»'; Lb.d.textContent='«أُبلغت الحماية المدنية»';
+          phoneA.scr.material.color.set(0x188038); phoneB.scr.material.color.set(0x188038);
+          say('رسالة لمسؤول السلامة ولصاحب المؤسسة معا: أُبلغت الحماية المدنية. وعند غلق التدخل: «تمت السيطرة على الحريق» أو «عملية بدون تدخل».');
+          setTimeout(()=>{ playing=false; $('play').textContent='انتهت المحاكاة'; }, 2500);
+        }, 1500);
+      }, 3200);
+    });
+  }
+  let drawRoomAlarm = false;
+
+  function tickSim(dt){
+    if (!playing) return;
+    simTime += dt*SPEED;
+    const t = simTime;
+    if (t>=0) once('detect', ()=>{ fire.visible=true; Lcam.d.classList.add('hot'); setStep(0); say('الكاميرا الحرارية رصدت حرارة فوق العتبة ودخانا في المخزن.'); sendPacket(paths.camBridge, 0xF08C00, 0.8*SPEED); });
+    if (t>=0.9) once('bridge', ()=>{ Lbridge.d.classList.add('hot'); setStep(1); say('الجسر أخذ صورة من الكاميرا، ووقّع الإنذار بمفتاحها، وأرسله عبر HTTPS.'); sendPacket(paths.bridgeSrv, 0xF08C00, 1.2*SPEED); });
+    if (t>=2) once('stage1', ()=>{ Lsrv.d.classList.add('hot'); setStep(2); La.d.classList.add('hot'); La.d.textContent='يرنّ · 60 ث'; sendPacket(paths.srvA, 0xD7141A, 0.9*SPEED); say('المرحلة الأولى: هاتف مسؤول السلامة يرنّ حتى في الوضع الصامت، ويعرض الصورة وزرّي «تأكيد» و«كشف خاطئ».'); });
+    if (scenario==='false' && t>=22 && !outcome){ finish('false'); return; }
+    if (scenario==='confirm' && t>=18 && !outcome){ outcome='confirm'; La.d.textContent='أكّد الحريق'; finish('confirm'); }
+    if (outcome==='confirm') { updateClock(Math.min(t, 18)); return; }
+    if (t>=60) once('stage2', ()=>{ setStep(3); Lb.d.classList.add('hot'); Lb.d.textContent='يرنّ · 30 ث'; La.d.textContent='ما زال يستطيع الرد'; sendPacket(paths.srvB, 0xD7141A, 0.9*SPEED); say('لم يُجب مسؤول السلامة في 60 ثانية. المرحلة الثانية: هاتف صاحب المؤسسة يرنّ أيضا، ويبقى مسؤول السلامة قادرا على الرد.'); });
+    if (t>=90) { toRoom('مرّت 90 ثانية بلا جواب. أنشأت المنظومة بلاغ حريق آليا باسم مصنع النسيج، بموقعه وبطاقته ورقم ممثل السلامة، مع الصورة والبث الحي.'); }
+    updateClock(Math.min(t, 90));
+    if (t>=2 && t<60) La.d.textContent = 'يرنّ · ' + Math.ceil(60-t) + ' ث';
+    if (t>=60 && t<90) Lb.d.textContent = 'يرنّ · ' + Math.ceil(90-t) + ' ث';
+  }
+  function updateClock(t){
+    const v = Math.max(0, t);
+    $('clk').textContent = Math.floor(v) + ' ث';
+    $('b1').style.width = (Math.min(v,60)/90*100) + '%';
+    $('b2').style.width = (Math.max(0,Math.min(v,90)-60)/90*100) + '%';
+  }
+
+  $('play').addEventListener('click', ()=>{
+    if ($('play').textContent==='انتهت المحاكاة' || $('play').textContent==='تشغيل' && simTime>-2) resetSim();
+    if (playing){ playing=false; $('play').textContent='متابعة'; return; }
+    playing = true; $('play').textContent='إيقاف مؤقت';
+  });
+  $('reset').addEventListener('click', resetSim);
+  ['none','false','confirm'].forEach(k=>{
+    $('sc-'+k).addEventListener('click', ()=>{
+      scenario = k; ['none','false','confirm'].forEach(j=>$('sc-'+j).setAttribute('aria-pressed', String(j===k)));
+      resetSim();
+    });
+  });
+
+  // ---- Orbit by drag (horizontal), page scroll stays vertical ----
+  let drag=null;
+  stage.addEventListener('pointerdown', e=>{ drag={x:e.clientX,y:e.clientY,az,el}; });
+  addEventListener('pointermove', e=>{ if(!drag) return; az = drag.az - (e.clientX-drag.x)*0.006; el = Math.min(1.25, Math.max(0.2, drag.el + (e.clientY-drag.y)*0.004)); });
+  addEventListener('pointerup', ()=>drag=null); addEventListener('pointercancel', ()=>drag=null);
+  stage.addEventListener('wheel', e=>{ if(!e.ctrlKey && !e.metaKey) return; e.preventDefault(); dist = Math.min(34, Math.max(12, dist + e.deltaY*0.02)); }, {passive:false});
+
+  function resize(){
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w/h;
+    dist = w < 560 ? 30 : 22; camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage); resize();
+
+  const v = new THREE.Vector3();
+  function frame(now){
+    const dt = Math.min(0.05, (now-last)/1000); last = now;
+    tickSim(dt);
+    if (window.__autoOrbit) az += dt*window.__autoOrbit;
+    const T = now/1000;
+    camera.position.set(target.x + dist*Math.cos(el)*Math.sin(az), target.y + dist*Math.sin(el), target.z + dist*Math.cos(el)*Math.cos(az));
+    camera.lookAt(target);
+    if (fire.visible){
+      flames.forEach((f,i)=>{ f.scale.set(1+0.12*Math.sin(T*9+i), 1+0.22*Math.sin(T*11+i*2), 1+0.12*Math.cos(T*8+i)); });
+      fireLight.intensity = 2.2 + 0.6*Math.sin(T*13);
+      smoke.forEach(s=>{ const p=(s.userData.p + T*0.18)%1; s.position.set(Math.sin(p*9+s.userData.p*20)*0.4*p, 1.1+p*2.6, Math.cos(p*7)*0.3*p); s.scale.setScalar(0.6+p*1.8); s.material.opacity = 0.45*(1-p); });
+    } else fireLight.intensity = 0;
+    viewCone.material.opacity = fire.visible ? 0.2 + 0.08*Math.sin(T*6) : 0.1;
+    led.material.color.set(Lbridge.d.classList.contains('hot') && Math.sin(T*16)>0 ? 0xF08C00 : 0x4CC772);
+    srvLeds.forEach((l,i)=>l.material.color.set(Math.sin(T*5+i*1.7)>0.2 ? 0x4CC772 : 0x166B2E));
+    ring.rotation.z = T*0.4;
+    [[phoneA,La],[phoneB,Lb]].forEach(([p,L])=>{
+      if (L.d.classList.contains('hot')){ p.scr.material.color.set(Math.sin(T*10)>0 ? 0xD7141A : 0xff9c9c); p.body.position.x = 0.03*Math.sin(T*60); }
+      else p.body.position.x = 0;
+    });
+    if (drawRoomAlarm) drawRoom(true, T);
+    if (truck.visible && truck.position.x < -2.6){ truck.position.x += dt*1.6; truck.position.z -= dt*0.25; }
+    beacon.material.color.set(Math.sin(T*14)>0 ? 0x4d8bff : 0xD7141A);
+    for (let i=packets.length-1;i>=0;i--){
+      const p = packets[i]; const u = (simTime - p.t0)/p.dur;
+      if (u>=1 || u<0 && !playing && outcome){ scene.remove(p.s); packets.splice(i,1); continue; }
+      p.s.position.copy(p.path.getPoint(Math.max(0,Math.min(1,u))));
+    }
+    // keep packets moving after the clock stops (escalation phase)
+    if (!playing && outcome) simTime += dt*SPEED;
+    renderer.render(scene, camera);
+    const w = stage.clientWidth, h = stage.clientHeight;
+    labels.forEach(l=>{ v.copy(l.getPos()).project(camera); const x=(v.x*0.5+0.5)*w, y=(-v.y*0.5+0.5)*h; l.d.style.left = x+'px'; l.d.style.top = y+'px'; l.d.style.transform='translate(-50%,-100%)'; l.d.hidden = v.z>1; });
+    requestAnimationFrame(frame);
+  }
+  const _drawRoomReset = resetSim;
+  resetSim = function(){ drawRoomAlarm=false; _drawRoomReset(); };
+  resetSim();
+
+  // hooks for the renders of the presentation (scripts/tracking/early-warning): jump to a moment, recolour the ground
+  window.__ff = function(sc, t){ scenario = sc; ['none','false','confirm'].forEach(j=>$('sc-'+j).setAttribute('aria-pressed', String(j===sc))); resetSim(); playing = true;
+    while (playing && simTime < t) tickSim(0.1/SPEED); };
+  window.__hold = function(){ playing = false; };
+  window.__theme = function(m){ const night = m === 'night'; ground.material.color.set(night ? 0x1C2540 : 0xd5dbe8);
+    if (!window.__nightGrid){ window.__nightGrid = new THREE.GridHelper(40, 40, 0x34437A, 0x2A3766); window.__nightGrid.position.y = 0.01; scene.add(window.__nightGrid); }
+    grid.visible = !night; window.__nightGrid.visible = night;
+    ground.scale.set(2.5, 3.5, 1); grid.scale.set(2.5, 1, 2.5); window.__nightGrid.scale.set(2.5, 1, 2.5); };
+  requestAnimationFrame(frame);
+})();
+</script>

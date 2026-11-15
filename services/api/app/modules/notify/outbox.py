@@ -35,6 +35,12 @@ PUSH_DATA_KEYS = frozenset(
         "org_id",
         "stage",
         "stream_id",
+        # Early-warning cameras (Yamen 2026-11-14): a request, a licence, its state, trial or licence, days left.
+        "request_id",
+        "license_id",
+        "state",
+        "what",
+        "days",
     }
 )
 _CODE = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")

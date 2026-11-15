@@ -980,6 +980,28 @@
         "title": "ActivityOut",
         "type": "object"
       },
+      "AddedOut": {
+        "properties": {
+          "bridge": {
+            "$ref": "#/components/schemas/FixedSourceOut"
+          },
+          "bridge_config": {
+            "additionalProperties": true,
+            "title": "Bridge Config",
+            "type": "object"
+          },
+          "camera": {
+            "$ref": "#/components/schemas/CameraOut"
+          }
+        },
+        "required": [
+          "camera",
+          "bridge",
+          "bridge_config"
+        ],
+        "title": "AddedOut",
+        "type": "object"
+      },
       "AdjustIn": {
         "properties": {
           "delta": {
@@ -3481,6 +3503,241 @@
           "hash"
         ],
         "title": "AuditEntryOut",
+        "type": "object"
+      },
+      "AuditOut": {
+        "properties": {
+          "date_from": {
+            "format": "date",
+            "title": "Date From",
+            "type": "string"
+          },
+          "date_to": {
+            "format": "date",
+            "title": "Date To",
+            "type": "string"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditRowOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "price_changes": {
+            "items": {
+              "$ref": "#/components/schemas/PriceChangeOut"
+            },
+            "title": "Price Changes",
+            "type": "array"
+          },
+          "prices": {
+            "additionalProperties": true,
+            "title": "Prices",
+            "type": "object"
+          },
+          "prices_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prices Updated At"
+          },
+          "prices_updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prices Updated By"
+          },
+          "totals": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "title": "Totals",
+            "type": "object"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "date_from",
+          "date_to",
+          "items",
+          "totals",
+          "flagged",
+          "truncated",
+          "prices",
+          "prices_updated_by",
+          "prices_updated_at",
+          "price_changes"
+        ],
+        "title": "AuditOut",
+        "type": "object"
+      },
+      "AuditRowOut": {
+        "properties": {
+          "amount_matches": {
+            "title": "Amount Matches",
+            "type": "boolean"
+          },
+          "amount_millimes": {
+            "title": "Amount Millimes",
+            "type": "integer"
+          },
+          "bridge": {
+            "title": "Bridge",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "devices": {
+            "title": "Devices",
+            "type": "integer"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "gouvernorat_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issued": {
+            "title": "Issued",
+            "type": "boolean"
+          },
+          "months": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "org_identifier": {
+            "title": "Org Identifier",
+            "type": "string"
+          },
+          "org_name": {
+            "title": "Org Name",
+            "type": "string"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "provider_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Ref"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "request_state": {
+            "title": "Request State",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "paid_at",
+          "org_id",
+          "org_name",
+          "org_identifier",
+          "gouvernorat_code",
+          "gouvernorat_name",
+          "request_id",
+          "request_state",
+          "devices",
+          "bridge",
+          "months",
+          "provider",
+          "provider_ref",
+          "amount_millimes",
+          "state",
+          "amount_matches",
+          "issued",
+          "flags"
+        ],
+        "title": "AuditRowOut",
         "type": "object"
       },
       "AvailabilityIn": {
@@ -6047,6 +6304,167 @@
           "position"
         ],
         "title": "CalloutTargetOut",
+        "type": "object"
+      },
+      "CameraIn": {
+        "properties": {
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "serial_number": {
+            "pattern": "^[A-Za-z0-9._/-]{3,64}$",
+            "title": "Serial Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "serial_number",
+          "label"
+        ],
+        "title": "CameraIn",
+        "type": "object"
+      },
+      "CameraOut": {
+        "properties": {
+          "bridge_offline": {
+            "anyOf": [
+              {
+                "enum": [
+                  "silent",
+                  "stopped"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bridge Offline"
+          },
+          "bridge_offline_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bridge Offline At"
+          },
+          "bridge_seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bridge Seen At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "license_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Id"
+          },
+          "monitored_by": {
+            "title": "Monitored By",
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "staff",
+              "org"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "serial_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial Number"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "trial",
+              "inactive",
+              "cp"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "serial_number",
+          "origin",
+          "monitored_by",
+          "status",
+          "state",
+          "until",
+          "license_id",
+          "bridge_seen_at",
+          "created_at"
+        ],
+        "title": "CameraOut",
         "type": "object"
       },
       "CancelIn": {
@@ -24390,6 +24808,217 @@
         "title": "InterventionReportIn",
         "type": "object"
       },
+      "InventoryItem": {
+        "properties": {
+          "bridge_offline": {
+            "anyOf": [
+              {
+                "enum": [
+                  "silent",
+                  "stopped"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bridge Offline"
+          },
+          "bridge_offline_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bridge Offline At"
+          },
+          "bridge_seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bridge Seen At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "license_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Id"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "monitored_by": {
+            "title": "Monitored By",
+            "type": "string"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "org_name": {
+            "title": "Org Name",
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "staff",
+              "org"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "serial_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial Number"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "trial",
+              "inactive",
+              "cp"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "serial_number",
+          "origin",
+          "monitored_by",
+          "status",
+          "state",
+          "until",
+          "license_id",
+          "bridge_seen_at",
+          "created_at",
+          "org_id",
+          "org_name",
+          "gouvernorat_code",
+          "lat",
+          "lon"
+        ],
+        "title": "InventoryItem",
+        "type": "object"
+      },
+      "InventoryOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "counts"
+        ],
+        "title": "InventoryOut",
+        "type": "object"
+      },
       "InvitationAccepted": {
         "properties": {
           "org_id": {
@@ -26092,6 +26721,223 @@
           "colour"
         ],
         "title": "LevelIn",
+        "type": "object"
+      },
+      "LicenseOut": {
+        "properties": {
+          "code_expires_at": {
+            "format": "date-time",
+            "title": "Code Expires At",
+            "type": "string"
+          },
+          "code_hint": {
+            "title": "Code Hint",
+            "type": "string"
+          },
+          "devices": {
+            "title": "Devices",
+            "type": "integer"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issued_at": {
+            "format": "date-time",
+            "title": "Issued At",
+            "type": "string"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "org_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Name"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "revoke_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoke Reason"
+          },
+          "serials": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Serials",
+            "type": "array"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "state": {
+            "enum": [
+              "issued",
+              "active",
+              "ended",
+              "revoked",
+              "lapsed"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "org_id",
+          "request_id",
+          "serials",
+          "devices",
+          "months",
+          "code_hint",
+          "code_expires_at",
+          "state",
+          "issued_at",
+          "starts_at",
+          "ends_at",
+          "revoke_reason"
+        ],
+        "title": "LicenseOut",
+        "type": "object"
+      },
+      "LicensePage": {
+        "properties": {
+          "can_issue": {
+            "title": "Can Issue",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LicenseOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "can_issue"
+        ],
+        "title": "LicensePage",
+        "type": "object"
+      },
+      "LineIn": {
+        "properties": {
+          "count": {
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "months": {
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Months",
+            "type": "integer"
+          },
+          "serials": {
+            "items": {
+              "pattern": "^[A-Za-z0-9._/-]{3,64}$",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Serials",
+            "type": "array"
+          }
+        },
+        "required": [
+          "months"
+        ],
+        "title": "LineIn",
+        "type": "object"
+      },
+      "LineOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          },
+          "serials": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Serials",
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "serials",
+          "months"
+        ],
+        "title": "LineOut",
         "type": "object"
       },
       "LinkList": {
@@ -31080,6 +31926,38 @@
         "title": "Options",
         "type": "object"
       },
+      "OrderIn": {
+        "description": "The app's electronic form, paid online. The institution's first purchase carries the bridge (the API adds it)\nand may hold no line: the bridge alone opens the first camera's free months.",
+        "properties": {
+          "accept_terms": {
+            "default": false,
+            "title": "Accept Terms",
+            "type": "boolean"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LineIn"
+            },
+            "maxItems": 10,
+            "title": "Lines",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "OrderIn",
+        "type": "object"
+      },
       "OrderNotesIn": {
         "properties": {
           "notes": {
@@ -31113,6 +31991,22 @@
           "notes"
         ],
         "title": "OrderNotesOut",
+        "type": "object"
+      },
+      "OrderOut": {
+        "properties": {
+          "payment": {
+            "$ref": "#/components/schemas/PaymentOut"
+          },
+          "request": {
+            "$ref": "#/components/schemas/app__modules__orgs__cameras_router__RequestOut"
+          }
+        },
+        "required": [
+          "request",
+          "payment"
+        ],
+        "title": "OrderOut",
         "type": "object"
       },
       "OrderVerifyOut": {
@@ -32528,53 +33422,6 @@
         "title": "Outcome",
         "type": "object"
       },
-      "OverviewOut": {
-        "properties": {
-          "can_edit": {
-            "title": "Can Edit",
-            "type": "boolean"
-          },
-          "can_list": {
-            "title": "Can List",
-            "type": "boolean"
-          },
-          "can_see_names": {
-            "title": "Can See Names",
-            "type": "boolean"
-          },
-          "categories": {
-            "items": {
-              "$ref": "#/components/schemas/CategoryTotal"
-            },
-            "title": "Categories",
-            "type": "array"
-          },
-          "gouvernorats": {
-            "items": {
-              "$ref": "#/components/schemas/GouvernoratRow"
-            },
-            "title": "Gouvernorats",
-            "type": "array"
-          },
-          "skills": {
-            "items": {
-              "$ref": "#/components/schemas/SkillTotal"
-            },
-            "title": "Skills",
-            "type": "array"
-          }
-        },
-        "required": [
-          "gouvernorats",
-          "categories",
-          "skills",
-          "can_list",
-          "can_edit",
-          "can_see_names"
-        ],
-        "title": "OverviewOut",
-        "type": "object"
-      },
       "ParTeamOut": {
         "properties": {
           "at": {
@@ -33079,6 +33926,79 @@
           "reason"
         ],
         "title": "PauseIn",
+        "type": "object"
+      },
+      "PaymentOut": {
+        "properties": {
+          "amount_millimes": {
+            "title": "Amount Millimes",
+            "type": "integer"
+          },
+          "checkout_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkout Url"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "provider": {
+            "enum": [
+              "sim",
+              "clictopay",
+              "konnect"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "created",
+              "paid",
+              "failed",
+              "cancelled",
+              "refund_due",
+              "refunded"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "state",
+          "amount_millimes",
+          "checkout_url",
+          "created_at",
+          "paid_at"
+        ],
+        "title": "PaymentOut",
         "type": "object"
       },
       "PendingMember": {
@@ -35061,6 +35981,45 @@
           "open"
         ],
         "title": "PreviewRow",
+        "type": "object"
+      },
+      "PriceChangeOut": {
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "after": {
+            "title": "After"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "before": {
+            "title": "Before"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "at",
+          "actor",
+          "reason",
+          "before",
+          "after"
+        ],
+        "title": "PriceChangeOut",
         "type": "object"
       },
       "PrioritySettings": {
@@ -37931,6 +38890,21 @@
         "title": "RecordingOut",
         "type": "object"
       },
+      "RedeemIn": {
+        "properties": {
+          "code": {
+            "maxLength": 40,
+            "minLength": 16,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "RedeemIn",
+        "type": "object"
+      },
       "ReferIn": {
         "properties": {
           "directive": {
@@ -38989,73 +39963,11 @@
         "title": "RepositionStepIn",
         "type": "object"
       },
-      "RequestIn": {
-        "properties": {
-          "area": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/app__modules__crisis__schemas__Area"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "facts": {
-            "maxLength": 4000,
-            "minLength": 10,
-            "title": "Facts",
-            "type": "string"
-          },
-          "incident_ids": {
-            "items": {
-              "format": "uuid",
-              "type": "string"
-            },
-            "maxItems": 200,
-            "title": "Incident Ids",
-            "type": "array"
-          },
-          "kind": {
-            "enum": [
-              "flood",
-              "forest_fire",
-              "storm",
-              "earthquake",
-              "technological",
-              "health",
-              "other"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "level": {
-            "maximum": 4.0,
-            "minimum": 1.0,
-            "title": "Level",
-            "type": "integer"
-          },
-          "name": {
-            "maxLength": 200,
-            "minLength": 3,
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "kind",
-          "level",
-          "facts"
-        ],
-        "title": "RequestIn",
-        "type": "object"
-      },
       "RequestList": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/RequestOut"
+              "$ref": "#/components/schemas/app__modules__crisis__schemas__RequestOut"
             },
             "title": "Items",
             "type": "array"
@@ -39067,161 +39979,25 @@
         "title": "RequestList",
         "type": "object"
       },
-      "RequestOut": {
+      "RequestPage": {
         "properties": {
-          "area": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Area"
+          "can_issue": {
+            "title": "Can Issue",
+            "type": "boolean"
           },
-          "axis_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Axis Id"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "created_by_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created By Name"
-          },
-          "decided_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Decided At"
-          },
-          "decided_by_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Decided By Name"
-          },
-          "decision_reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Decision Reason"
-          },
-          "facts": {
-            "title": "Facts",
-            "type": "string"
-          },
-          "gouvernorat_code": {
-            "title": "Gouvernorat Code",
-            "type": "integer"
-          },
-          "gouvernorat_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gouvernorat Name"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "incident_ids": {
+          "items": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/app__modules__orgs__cameras_router__RequestOut"
             },
-            "title": "Incident Ids",
+            "title": "Items",
             "type": "array"
-          },
-          "kind": {
-            "enum": [
-              "flood",
-              "forest_fire",
-              "storm",
-              "earthquake",
-              "technological",
-              "health",
-              "other"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "level": {
-            "title": "Level",
-            "type": "integer"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "pending",
-              "accepted",
-              "rejected"
-            ],
-            "title": "Status",
-            "type": "string"
           }
         },
         "required": [
-          "id",
-          "gouvernorat_code",
-          "gouvernorat_name",
-          "name",
-          "kind",
-          "level",
-          "facts",
-          "incident_ids",
-          "area",
-          "status",
-          "created_by_name",
-          "created_at",
-          "decided_by_name",
-          "decided_at",
-          "decision_reason",
-          "axis_id"
+          "items",
+          "can_issue"
         ],
-        "title": "RequestOut",
+        "title": "RequestPage",
         "type": "object"
       },
       "RescueIn": {
@@ -52757,6 +53533,36 @@
         "title": "TrendPoint",
         "type": "object"
       },
+      "TrialOut": {
+        "properties": {
+          "days_left": {
+            "title": "Days Left",
+            "type": "integer"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "serial_number": {
+            "title": "Serial Number",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "serial_number",
+          "started_at",
+          "ends_at",
+          "days_left"
+        ],
+        "title": "TrialOut",
+        "type": "object"
+      },
       "Understood": {
         "description": "How one word or phrase of the quick search was read.",
         "properties": {
@@ -57879,6 +58685,225 @@
         "title": "Point",
         "type": "object"
       },
+      "app__modules__crisis__schemas__RequestIn": {
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__crisis__schemas__Area"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "facts": {
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Facts",
+            "type": "string"
+          },
+          "incident_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Incident Ids",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "flood",
+              "forest_fire",
+              "storm",
+              "earthquake",
+              "technological",
+              "health",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "level",
+          "facts"
+        ],
+        "title": "RequestIn",
+        "type": "object"
+      },
+      "app__modules__crisis__schemas__RequestOut": {
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "axis_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "decision_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Reason"
+          },
+          "facts": {
+            "title": "Facts",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "gouvernorat_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Name"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Incident Ids",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "flood",
+              "forest_fire",
+              "storm",
+              "earthquake",
+              "technological",
+              "health",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "accepted",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "gouvernorat_code",
+          "gouvernorat_name",
+          "name",
+          "kind",
+          "level",
+          "facts",
+          "incident_ids",
+          "area",
+          "status",
+          "created_by_name",
+          "created_at",
+          "decided_by_name",
+          "decided_at",
+          "decision_reason",
+          "axis_id"
+        ],
+        "title": "RequestOut",
+        "type": "object"
+      },
       "app__modules__crisis__schemas__SitrepOut": {
         "properties": {
           "assessment": {
@@ -60415,6 +61440,53 @@
           "en"
         ],
         "title": "Names",
+        "type": "object"
+      },
+      "app__modules__inventory__schemas__OverviewOut": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "can_list": {
+            "title": "Can List",
+            "type": "boolean"
+          },
+          "can_see_names": {
+            "title": "Can See Names",
+            "type": "boolean"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryTotal"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "gouvernorats": {
+            "items": {
+              "$ref": "#/components/schemas/GouvernoratRow"
+            },
+            "title": "Gouvernorats",
+            "type": "array"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillTotal"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "gouvernorats",
+          "categories",
+          "skills",
+          "can_list",
+          "can_edit",
+          "can_see_names"
+        ],
+        "title": "OverviewOut",
         "type": "object"
       },
       "app__modules__inventory__schemas__ProblemOut": {
@@ -64509,6 +65581,344 @@
           "version"
         ],
         "title": "UnitOut",
+        "type": "object"
+      },
+      "app__modules__orgs__cameras_router__ApproveIn": {
+        "properties": {
+          "payment_ref": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Ref"
+          }
+        },
+        "title": "ApproveIn",
+        "type": "object"
+      },
+      "app__modules__orgs__cameras_router__OverviewOut": {
+        "properties": {
+          "bridge_paid": {
+            "title": "Bridge Paid",
+            "type": "boolean"
+          },
+          "cameras": {
+            "items": {
+              "$ref": "#/components/schemas/CameraOut"
+            },
+            "title": "Cameras",
+            "type": "array"
+          },
+          "licenses": {
+            "items": {
+              "$ref": "#/components/schemas/LicenseOut"
+            },
+            "title": "Licenses",
+            "type": "array"
+          },
+          "needs_bridge": {
+            "title": "Needs Bridge",
+            "type": "boolean"
+          },
+          "online_payment": {
+            "title": "Online Payment",
+            "type": "boolean"
+          },
+          "prices": {
+            "additionalProperties": true,
+            "title": "Prices",
+            "type": "object"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__orgs__cameras_router__RequestOut"
+            },
+            "title": "Requests",
+            "type": "array"
+          },
+          "trial": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrialOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trial_available": {
+            "title": "Trial Available",
+            "type": "boolean"
+          },
+          "trial_months": {
+            "title": "Trial Months",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "trial",
+          "trial_available",
+          "trial_months",
+          "bridge_paid",
+          "needs_bridge",
+          "online_payment",
+          "prices",
+          "cameras",
+          "licenses",
+          "requests"
+        ],
+        "title": "OverviewOut",
+        "type": "object"
+      },
+      "app__modules__orgs__cameras_router__ReasonIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 2,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReasonIn",
+        "type": "object"
+      },
+      "app__modules__orgs__cameras_router__RequestIn": {
+        "properties": {
+          "accept_terms": {
+            "default": false,
+            "title": "Accept Terms",
+            "type": "boolean"
+          },
+          "letter_date": {
+            "format": "date",
+            "title": "Letter Date",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LineIn"
+            },
+            "maxItems": 10,
+            "title": "Lines",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reference": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "letter_date"
+        ],
+        "title": "RequestIn",
+        "type": "object"
+      },
+      "app__modules__orgs__cameras_router__RequestOut": {
+        "properties": {
+          "amount_millimes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Millimes"
+          },
+          "bridge": {
+            "default": false,
+            "title": "Bridge",
+            "type": "boolean"
+          },
+          "channel": {
+            "enum": [
+              "letter",
+              "online"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "devices": {
+            "title": "Devices",
+            "type": "integer"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "letter_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Letter Date"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "org_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Name"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Ref"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "state": {
+            "enum": [
+              "awaiting_payment",
+              "pending",
+              "approved",
+              "rejected",
+              "withdrawn",
+              "cancelled"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "org_id",
+          "channel",
+          "reference",
+          "letter_date",
+          "lines",
+          "devices",
+          "amount_millimes",
+          "note",
+          "state",
+          "submitted_at",
+          "decided_at",
+          "payment_ref",
+          "reason"
+        ],
+        "title": "RequestOut",
         "type": "object"
       },
       "app__modules__orgs__prealert_router__DecisionIn": {
@@ -74075,6 +75485,41 @@
           }
         },
         "summary": "Heartbeat",
+        "tags": [
+          "camera-bridge"
+        ]
+      }
+    },
+    "/api/v1/camera-events/stopping": {
+      "post": {
+        "description": "The bridge is being stopped (the computer shuts down, the service stops; Yamen 2026-11-15): an institution's\nactivated camera tells the institution at once rather than after ``orgs.bridge_offline_minutes``.",
+        "operationId": "stopping_api_v1_camera_events_stopping_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeartbeatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stopping",
         "tags": [
           "camera-bridge"
         ]
@@ -83738,6 +85183,465 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/camera-licenses/redeem": {
+      "post": {
+        "description": "Enter a code received by e-mail: its devices warn from today for its months.",
+        "operationId": "redeem_api_v1_orgs__org_id__camera_licenses_redeem_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Redeem",
+        "tags": [
+          "institutions"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/camera-orders": {
+      "post": {
+        "description": "The electronic form: lines of devices and months, priced, then paid at the payment provider (the app opens\n``payment.checkout_url``). No letter and no visit to the office.",
+        "operationId": "order_api_v1_orgs__org_id__camera_orders_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Order",
+        "tags": [
+          "institutions"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/camera-requests": {
+      "post": {
+        "description": "The written request: the formal letter's reference and date, and its lines (serial numbers and months).",
+        "operationId": "send_request_api_v1_orgs__org_id__camera_requests_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__orgs__cameras_router__RequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__orgs__cameras_router__RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Request",
+        "tags": [
+          "institutions"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/camera-requests/{request_id}": {
+      "get": {
+        "description": "The request and its latest payment; an open payment is checked with the provider first (the app calls this\nwhen the payer comes back from the checkout page).",
+        "operationId": "request_state_api_v1_orgs__org_id__camera_requests__request_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__orgs__cameras_router__RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request State",
+        "tags": [
+          "institutions"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/camera-requests/{request_id}/pay": {
+      "post": {
+        "description": "A new attempt at the provider for an unpaid online request (the earlier one failed or was abandoned).",
+        "operationId": "pay_again_api_v1_orgs__org_id__camera_requests__request_id__pay_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pay Again",
+        "tags": [
+          "institutions"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/camera-requests/{request_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_request_api_v1_orgs__org_id__camera_requests__request_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__orgs__cameras_router__RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Request",
+        "tags": [
+          "institutions"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/cameras": {
+      "get": {
+        "description": "The institution's early-warning cameras, their state, the trial, the licences and the written requests.",
+        "operationId": "overview_api_v1_orgs__org_id__cameras_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__orgs__cameras_router__OverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Overview",
+        "tags": [
+          "institutions"
+        ]
+      },
+      "post": {
+        "description": "Add a thermal camera by its serial number: the first one opens the trial, any other needs an active licence\nthat lists it. The bridge's key and the publish token are shown once.",
+        "operationId": "add_camera_api_v1_orgs__org_id__cameras_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CameraIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Camera",
+        "tags": [
+          "institutions"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/certificate": {
       "post": {
         "operationId": "generate_certificate_api_v1_orgs__org_id__certificate_post",
@@ -92899,6 +94803,759 @@
         ]
       }
     },
+    "/api/v1/staff/camera-licenses": {
+      "get": {
+        "operationId": "staff_licenses_api_v1_staff_camera_licenses_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "issued",
+                "active",
+                "ended",
+                "revoked",
+                "lapsed",
+                "all"
+              ],
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicensePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Licenses",
+        "tags": [
+          "staff-institutions"
+        ]
+      }
+    },
+    "/api/v1/staff/camera-licenses/cameras": {
+      "get": {
+        "description": "Every institution's camera in scope with its state (active, trial, not activated, Civil Protection's), for the\ninventory table and the interactive map's layer.",
+        "operationId": "inventory_api_v1_staff_camera_licenses_cameras_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Inventory",
+        "tags": [
+          "staff-institutions"
+        ]
+      }
+    },
+    "/api/v1/staff/camera-licenses/payments": {
+      "get": {
+        "description": "The auditor's panel: the payments of a period (30 days by default) with their checks, the totals by state,\nthe price list in force and each change of it.",
+        "operationId": "payments_audit_panel_api_v1_staff_camera_licenses_payments_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "created",
+                    "paid",
+                    "failed",
+                    "cancelled",
+                    "refund_due",
+                    "refunded"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "in": "query",
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "sim",
+                    "clictopay",
+                    "konnect"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Payments Audit Panel",
+        "tags": [
+          "staff-institutions"
+        ]
+      }
+    },
+    "/api/v1/staff/camera-licenses/payments/export": {
+      "get": {
+        "description": "The same panel as an Excel workbook (payments, totals, prices) or a PDF with the printed footer.",
+        "operationId": "payments_audit_export_api_v1_staff_camera_licenses_payments_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "created",
+                    "paid",
+                    "failed",
+                    "cancelled",
+                    "refund_due",
+                    "refunded"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "in": "query",
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "sim",
+                    "clictopay",
+                    "konnect"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Payments Audit Export",
+        "tags": [
+          "staff-institutions"
+        ]
+      }
+    },
+    "/api/v1/staff/camera-licenses/payments/{payment_id}/refunded": {
+      "post": {
+        "description": "The auditor records that a payment due back (paid after a cancellation, or a rejected paid request) was\nrefunded at the provider; the reason holds the refund's reference.",
+        "operationId": "payment_refunded_api_v1_staff_camera_licenses_payments__payment_id__refunded_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__orgs__cameras_router__ReasonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditRowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Payment Refunded",
+        "tags": [
+          "staff-institutions"
+        ]
+      }
+    },
+    "/api/v1/staff/camera-licenses/requests": {
+      "get": {
+        "operationId": "staff_requests_api_v1_staff_camera_licenses_requests_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "enum": [
+                "awaiting_payment",
+                "pending",
+                "approved",
+                "rejected",
+                "withdrawn",
+                "cancelled",
+                "all"
+              ],
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Requests",
+        "tags": [
+          "staff-institutions"
+        ]
+      }
+    },
+    "/api/v1/staff/camera-licenses/requests/{request_id}/approve": {
+      "post": {
+        "description": "Approve a paid request: the system generates one code per line and mails them to the institution.",
+        "operationId": "approve_api_v1_staff_camera_licenses_requests__request_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__orgs__cameras_router__ApproveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LicenseOut"
+                  },
+                  "title": "Response Approve Api V1 Staff Camera Licenses Requests  Request Id  Approve Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve",
+        "tags": [
+          "staff-institutions"
+        ]
+      }
+    },
+    "/api/v1/staff/camera-licenses/requests/{request_id}/reject": {
+      "post": {
+        "operationId": "reject_api_v1_staff_camera_licenses_requests__request_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__orgs__cameras_router__ReasonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__orgs__cameras_router__RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject",
+        "tags": [
+          "staff-institutions"
+        ]
+      }
+    },
+    "/api/v1/staff/camera-licenses/{license_id}/revoke": {
+      "post": {
+        "description": "Withdraw an activation (a code not used yet, or an active licence): its devices stop warning at once.",
+        "operationId": "revoke_api_v1_staff_camera_licenses__license_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "license_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "License Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__orgs__cameras_router__ReasonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke",
+        "tags": [
+          "staff-institutions"
+        ]
+      }
+    },
     "/api/v1/staff/certificates": {
       "get": {
         "operationId": "certificate_queue_api_v1_staff_certificates_get",
@@ -96290,7 +98947,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RequestIn"
+                "$ref": "#/components/schemas/app__modules__crisis__schemas__RequestIn"
               }
             }
           },
@@ -96301,7 +98958,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RequestOut"
+                  "$ref": "#/components/schemas/app__modules__crisis__schemas__RequestOut"
                 }
               }
             },
@@ -96360,7 +99017,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RequestOut"
+                  "$ref": "#/components/schemas/app__modules__crisis__schemas__RequestOut"
                 }
               }
             },
@@ -104790,7 +107447,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OverviewOut"
+                  "$ref": "#/components/schemas/app__modules__inventory__schemas__OverviewOut"
                 }
               }
             },

@@ -148,3 +148,76 @@ def test_the_queue_keeps_alarms_until_the_api_takes_them(tmp_path: Path) -> None
     answers[0] = 409  # already received: dropped
     assert bridge.flush_once() == 1 and queue.size() == 0
     assert bridge.heartbeat_once() == {CAM: 409}
+
+
+def test_on_a_windows_pc_the_files_live_under_programdata(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """The bridge on an institution's PC (Yamen 2026-11-15): the same program, the Windows folders by default."""
+    from bridge import config
+
+    monkeypatch.setenv("PROGRAMDATA", "C:/ProgramData")
+    assert config.default_config(windows=True) == Path("C:/ProgramData/ehimaya-bridge/bridge.json")
+    assert config.default_queue(windows=True) == Path("C:/ProgramData/ehimaya-bridge/queue.sqlite3")
+    assert config.default_config(windows=False) == Path("/etc/ehimaya-bridge/bridge.json")
+    assert config.default_queue(windows=False) == Path("/var/lib/ehimaya-bridge/queue.sqlite3")
+    # A file without "queue" (the one the app shows) takes the default of the computer it runs on.
+    raw = {"api_url": "https://a.tn", "cameras": [{"camera": CAM, "key": KEY, "vendor": "hikvision", "host": "h"}]}
+    assert Settings.parse(raw).queue == config.default_queue()
+
+
+def test_ffmpeg_named_in_the_file_or_found_on_the_path(tmp_path: Path) -> None:
+    from bridge.core import find_ffmpeg
+
+    exe = tmp_path / "ffmpeg.exe"
+    assert find_ffmpeg(settings(tmp_path, ffmpeg=str(exe))) is None  # named but missing: no guess elsewhere
+    exe.write_bytes(b"")
+    assert find_ffmpeg(settings(tmp_path, ffmpeg=str(exe))) == str(exe)
+
+
+def test_a_second_copy_says_the_port_is_taken(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import socket
+
+    from bridge import __main__ as cli
+
+    holder = socket.socket()
+    holder.bind(("127.0.0.1", 0))
+    holder.listen()
+    port = holder.getsockname()[1]
+    cfg = tmp_path / "bridge.json"
+    cfg.write_text(
+        json.dumps(
+            {
+                "api_url": "https://a.tn",
+                "listen": "127.0.0.1",
+                "port": port,
+                "queue": str(tmp_path / "q.sqlite3"),
+                "cameras": [{"camera": CAM, "key": KEY, "vendor": "hikvision", "host": "h"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("BRIDGE_CONFIG", str(cfg))
+    try:
+        assert cli.serve() == 3
+    finally:
+        holder.close()
+
+
+def test_a_stopping_bridge_says_so(tmp_path: Path) -> None:
+    """Shut down or stopped, the bridge tells the system at once (Yamen 2026-11-15); a dead network ends it quietly."""
+    sent: list[tuple[str, dict[str, str]]] = []
+
+    def post(path: str, body: dict[str, str]) -> int:
+        sent.append((path, body))
+        return 204
+
+    s = settings(tmp_path)
+    Bridge(s, Queue(s.queue, 10), post=post).stopping_once()
+    ((path, body),) = sent
+    assert path == "/api/v1/camera-events/stopping" and body["camera"] == CAM
+    expected = hmac.new(bytes.fromhex(KEY), f"{CAM}|{body['at']}|stopping".encode(), hashlib.sha256).hexdigest()
+    assert body["sig"] == expected
+
+    def down(path: str, body: dict[str, str]) -> int:
+        raise OSError("network unreachable")
+
+    Bridge(s, Queue(s.queue, 10), post=down).stopping_once()  # no exception

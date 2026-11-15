@@ -99,6 +99,90 @@ final atlasBeaches = {
   ],
 };
 
+String _in(int days) =>
+    DateTime.now().toUtc().add(Duration(days: days)).toIso8601String();
+
+Map<String, Object?> _camera(
+  String id,
+  String label,
+  String serial,
+  String state,
+  int? days,
+) => {
+  'id': id,
+  'label': label,
+  'serial_number': serial,
+  'origin': 'org',
+  'monitored_by': 'owner',
+  'status': 'live',
+  'state': state,
+  'until': days == null ? null : _in(days),
+  'license_id': state == 'active' ? 'l-1' : null,
+  'bridge_seen_at': state == 'inactive' ? null : _in(0),
+  'created_at': _in(-40),
+};
+
+Map<String, Object?> _earlyWarning() => {
+  'trial': {
+    'serial_number': 'DS2TD2636B1',
+    'started_at': _in(-12),
+    'ends_at': _in(18),
+    'days_left': 18,
+  },
+  'trial_available': false,
+  'trial_months': 3,
+  'bridge_paid': true,
+  'needs_bridge': false,
+  'cameras': [
+    _camera('c-1', 'قاعة النسيج [SIM]', 'DS2TD2636B1', 'trial', 18),
+    _camera('c-2', 'المخزن [SIM]', 'DS2TD2636B2', 'active', 352),
+    _camera('c-3', 'الصباغة [SIM]', 'DS2TD2636B3', 'active', 352),
+    _camera('c-4', 'الورشة [SIM]', 'TPC-BF1241', 'inactive', null),
+  ],
+  'licenses': [
+    {
+      'id': 'l-1',
+      'code_hint': 'K7QP',
+      'devices': 2,
+      'months': 12,
+      'serials': ['DS2TD2636B2', 'DS2TD2636B3'],
+      'state': 'active',
+      'ends_at': _in(352),
+      'code_expires_at': _in(-6),
+    },
+    {
+      'id': 'l-2',
+      'code_hint': 'X3MV',
+      'devices': 3,
+      'months': 24,
+      'serials': ['DS2TD2636B4', 'DS2TD2636B5', 'DS2TD2636B6'],
+      'state': 'issued',
+      'ends_at': null,
+      'code_expires_at': _in(5),
+    },
+  ],
+  'requests': [
+    {
+      'id': 'q-1',
+      'reference': 'م/2026/114',
+      'letter_date': '2026-11-02',
+      'devices': 5,
+      'state': 'approved',
+      'reason': null,
+      'lines': [
+        {
+          'serials': ['DS2TD2636B2', 'DS2TD2636B3'],
+          'months': 12,
+        },
+        {
+          'serials': ['DS2TD2636B4', 'DS2TD2636B5', 'DS2TD2636B6'],
+          'months': 24,
+        },
+      ],
+    },
+  ],
+};
+
 /// Requests the atlas API had no answer for (written next to the screenshots as missed.txt).
 final atlasMissed = <String>{};
 
@@ -292,6 +376,8 @@ FakeResponse _answer(SeenRequest r) {
         ],
       },
     ),
+    // Early-warning cameras (Yamen 2026-11-14) [SIM]: one camera on trial, two licensed, one off.
+    '/api/v1/orgs/$orgId/cameras' => FakeResponse(200, json: _earlyWarning()),
     '/api/v1/orgs/$orgId/prealerts' => FakeResponse(
       200,
       json: [

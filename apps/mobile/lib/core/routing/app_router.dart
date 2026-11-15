@@ -16,6 +16,7 @@ import '../../features/emergency/emergency_screen.dart';
 import '../../features/guide/guide_screens.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/home/main_shell.dart';
+import '../../features/institution/early_warning_screen.dart';
 import '../../features/institution/institution_sections.dart';
 import '../../features/institution/my_institution_screen.dart';
 import '../../features/institution/prealert_screen.dart';
@@ -99,6 +100,8 @@ abstract final class Routes {
   static const institutionRegister = '/institutions/new';
   static String institution(String id) =>
       '/institutions/${Uri.encodeComponent(id)}';
+  static String orgCameras(String orgId) =>
+      '/institutions/${Uri.encodeComponent(orgId)}/cameras';
   static String prealert(String orgId, String prealertId) =>
       '/institutions/${Uri.encodeComponent(orgId)}/prealerts/${Uri.encodeComponent(prealertId)}';
   static String institutionSection(String id, String section) =>
@@ -451,6 +454,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                   orgId: state.pathParameters['id'] ?? '',
                   prealertId: state.pathParameters['pid'] ?? '',
                 ),
+              ),
+              // Early-warning cameras (Yamen 2026-11-14), before ':section' too.
+              GoRoute(
+                path: 'cameras',
+                builder: (_, state) =>
+                    EarlyWarningScreen(orgId: state.pathParameters['id'] ?? ''),
               ),
               GoRoute(
                 path: ':section',

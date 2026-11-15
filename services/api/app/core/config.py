@@ -392,6 +392,18 @@ class Settings(BaseSettings):
     # of the APK files). The QR codes print the stable API address, never this one.
     app_download_url: str = "https://github.com/mouhabouk/E-HIMAYA/releases/latest"
 
+    # Online payment of the early-warning cameras' requests (docs/guides/early-warning-cameras.md §2ج). "none" hides
+    # the online form (letters only); "sim" is a SIMULATION page served by the API; "clictopay" is the card gateway
+    # of the Société Monétique Tunisie (merchant account of the Office); "konnect" the Konnect Network gateway (cards,
+    # e-DINAR, wallets). Empty in .env: "sim" in development, "none" in production.
+    payment_provider: Literal["none", "sim", "clictopay", "konnect"] = "sim"
+    clictopay_url: str = "https://test.clictopay.com/payment/rest"
+    clictopay_user: str | None = None
+    clictopay_password: SecretStr | None = None
+    konnect_url: str = "https://api.preprod.konnect.network/api/v2"
+    konnect_api_key: SecretStr | None = None
+    konnect_wallet_id: str | None = None
+
     # Knowledge (phase 8, docs/api/phase-8-contract.md §2): events library search. OpenSearch 2 (security plugin on,
     # HTTPS with the installation's own CA, infra/opensearch) when SEARCH_BACKEND=opensearch and OPENSEARCH_URL is set;
     # otherwise, and whenever OpenSearch does not answer, PostgreSQL full-text search + pg_trgm (same response shape,
@@ -466,11 +478,20 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _check_production_secrets(self) -> "Settings":
+        if self.app_env == "production" and "payment_provider" not in self.model_fields_set:
+            self.payment_provider = "none"  # not chosen: written letters only, never the simulation
         if self.app_env == "production":
             problems = production_problems(self)
             if self.stream_sim_token is not None:
                 # SIMULATION: the stream simulator never runs in production.
                 problems.append("STREAM_SIM_TOKEN must be empty (simulation only)")
+            if self.payment_provider == "sim":
+                # SIMULATION: a simulated payment never issues real activation codes.
+                problems.append("PAYMENT_PROVIDER must not be sim (simulation only)")
+            if self.payment_provider == "clictopay" and not (self.clictopay_user and self.clictopay_password):
+                problems.append("PAYMENT_PROVIDER=clictopay needs CLICTOPAY_USER and CLICTOPAY_PASSWORD")
+            if self.payment_provider == "konnect" and not (self.konnect_api_key and self.konnect_wallet_id):
+                problems.append("PAYMENT_PROVIDER=konnect needs KONNECT_API_KEY and KONNECT_WALLET_ID")
             if self.weather_provider == "sim":
                 # SIMULATION: simulated weather never feeds production decisions.
                 problems.append("WEATHER_PROVIDER must not be sim (simulation only)")
@@ -571,6 +592,13 @@ class Settings(BaseSettings):
             return info.data.get("app_env") != "production"
         return value
 
+    @field_validator("payment_provider", mode="before")
+    @classmethod
+    def _payment_default(cls, value: object, info: ValidationInfo) -> object:
+        if value == "" or value is None:
+            return "none" if info.data.get("app_env") == "production" else "sim"
+        return value
+
     @field_validator("fcm_api_url", mode="before")
     @classmethod
     def _default_fcm_api_url(cls, value: object) -> object:
@@ -594,6 +622,8 @@ class Settings(BaseSettings):
         "marine_api_url",
         "opensearch_url",
         "keycloak_admin_url",
+        "clictopay_url",
+        "konnect_url",
     )
     @classmethod
     def _strip_slash(cls, value: str | None) -> str | None:
