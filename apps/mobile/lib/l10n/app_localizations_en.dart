@@ -8111,4 +8111,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ewBridgeOfflinePill => 'Bridge offline';
+
+  @override
+  String get staffKitTitle => 'Contents and expiry';
+
+  @override
+  String get staffKitComplete => 'complete';
+
+  @override
+  String get staffKitShort => 'short';
+
+  @override
+  String get staffKitEssentialShort => 'essential short';
+
+  @override
+  String get staffKitItemOk => 'OK';
+
+  @override
+  String get staffKitItemExpiring => 'Expiring';
+
+  @override
+  String get staffKitItemShort => 'Below minimum';
+
+  @override
+  String get staffKitCheckAsk =>
+      'Does the vehicle\'s kit match what is recorded?';
+
+  @override
+  String get staffKitAsShown => 'As shown';
+
+  @override
+  String get staffKitDifferent => 'Different';
+
+  @override
+  String get staffKitNote => 'What did you find?';
+
+  @override
+  String get staffKitChecked => 'Kit confirmed at the start of the shift';
+
+  @override
+  String get staffKitCheckedDifferent => 'A difference in the kit was reported';
+
+  @override
+  String get staffKitFailed => 'Not saved: check the network and try again';
+
+  @override
+  String get staffKitNoStandard => 'No standard kit for this vehicle\'s type.';
+
+  @override
+  String get staffKitCorrect => 'Correct';
+
+  @override
+  String get staffKitRemove => 'Delete';
+
+  @override
+  String get staffKitReason => 'Reason (at least 5 characters)';
+
+  @override
+  String get staffKitQty => 'Quantity';
+
+  @override
+  String get staffKitAdd => 'Record a lot';
+
+  @override
+  String get staffKitBatch => 'Batch number';
+
+  @override
+  String get staffKitExpires => 'Expiry date';
+
+  @override
+  String get staffKitSave => 'Save';
+
+  @override
+  String get staffKitCancel => 'Cancel';
+
+  @override
+  String get staffKitExpired => 'expired';
+
+  @override
+  String staffKitInDays(int n) {
+    return 'in $n d';
+  }
+
+  @override
+  String staffKitHave(int qty, int min, int full, String unit) {
+    return '$qty $unit on board · minimum $min · full $full';
+  }
+
+  @override
+  String get staffKitUsedTitle => 'Other items used from the vehicle\'s kit';
+
+  @override
+  String get staffOdoTitle => 'Vehicle odometer';
+
+  @override
+  String get staffOdoStart => 'Odometer before the mission (km)';
+
+  @override
+  String get staffOdoEnd => 'Odometer after the mission (km)';
+
+  @override
+  String get staffOdoMissing =>
+      'The distance is computed once both readings are in';
+
+  @override
+  String get staffOdoOrder => 'The reading after is below the reading before';
+
+  @override
+  String staffOdoDistance(int n) {
+    return 'Distance travelled: $n km';
+  }
 }

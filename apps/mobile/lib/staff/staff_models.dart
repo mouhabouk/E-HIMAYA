@@ -821,6 +821,8 @@ class Mission {
     this.crewCount,
     this.consumables = const {},
     this.kitUsed = const {},
+    this.odoStartKm,
+    this.odoEndKm,
     this.damages = const [],
     this.category,
     this.classification,
@@ -880,6 +882,8 @@ class Mission {
         for (final e in (j['kit_used'] as Map? ?? const {}).entries)
           e.key as String: (e.value as num).toInt(),
       },
+      odoStartKm: (j['odo_start_km'] as num?)?.toInt(),
+      odoEndKm: (j['odo_end_km'] as num?)?.toInt(),
       damages: [for (final d in list('damages')) DamageEntry.fromJson(d)],
       incidentId: inc['id'] as String,
       category: ReportCategory.fromWire(inc['category'] as String?),
@@ -957,6 +961,13 @@ class Mission {
 
   /// OS6: the kit items the record does not count (bandages, gloves ...), in kit units.
   final Map<String, int> kitUsed;
+
+  /// OS6 (Yamen 2026-11-16): the vehicle's odometer before and after the mission (km).
+  final int? odoStartKm;
+  final int? odoEndKm;
+
+  int? get distanceKm =>
+      odoStartKm != null && odoEndKm != null ? odoEndKm! - odoStartKm! : null;
 
   /// Phase 2: the burnt areas and the farm losses.
   final List<DamageEntry> damages;

@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.security import Principal, Role
 from app.core.storage import get_store
 from app.modules.audit import service as audit
+from app.modules.features import service as features_service
 from app.modules.geo.models import Delegation, Layer, LayerFeature
 from app.modules.inventory import kit_service
 from app.modules.ops import field_agents, interventions, record, resources, schemas, templates
@@ -694,7 +695,14 @@ async def team_record(
     damages = await record.check_damages(session, body.damages) if body.damages is not None else None
     used_before, kit_before = dict(assignment.consumables or {}), dict(assignment.kit_used or {})
     record.team_record(assignment, body.crew_count, body.consumables, damages, body.kit_used)
-    await record.odometer(session, assignment, body.odo_start_km, body.odo_end_km)
+    if body.odo_start_km is not None or body.odo_end_km is not None:
+        # The system administrator reveals or withholds the odometer (Yamen 2026-11-16).
+        if (
+            await features_service.as_for(principal, "consumables") is None
+            or await features_service.as_for(principal, "field_kit.odometer") is None
+        ):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, features_service.FEATURE_HIDDEN)
+        await record.odometer(session, assignment, body.odo_start_km, body.odo_end_km)
     if used_before != assignment.consumables or kit_before != dict(assignment.kit_used or {}):
         # OS6: what the mission used leaves the vehicle's kit (by difference, never twice).
         await kit_service.sync_mission(

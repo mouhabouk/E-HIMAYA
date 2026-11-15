@@ -798,6 +798,8 @@ class StaffController extends Notifier<StaffState> {
     required Map<String, int> consumables,
     List<DamageEntry>? damages,
     Map<String, int>? kitUsed,
+    int? odoStartKm,
+    int? odoEndKm,
   }) => _write(id, 'record', {
     'crew_count': crewCount,
     'consumables': {
@@ -810,6 +812,9 @@ class StaffController extends Notifier<StaffState> {
         for (final e in kitUsed.entries)
           if (e.value > 0) e.key: e.value,
       },
+    // OS6: the odometer before and after the mission (null keeps it).
+    'odo_start_km': ?odoStartKm,
+    'odo_end_km': ?odoEndKm,
     if (damages != null) 'damages': [for (final d in damages) d.toJson()],
   });
 

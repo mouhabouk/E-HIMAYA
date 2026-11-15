@@ -415,14 +415,24 @@ class _KitScreenState extends ConsumerState<KitScreen> {
     );
     final n = int.tryParse(qty ?? '');
     if (n == null || !mounted) return;
-    final reason = await _askText(context, l10n.staffKitCorrect, l10n.staffKitReason, min: 5);
+    final reason = await _askText(
+      context,
+      l10n.staffKitCorrect,
+      l10n.staffKitReason,
+      min: 5,
+    );
     if (reason == null) return;
     await _run((api) => api.kitCorrectLot(lot.id, n, reason));
   }
 
   Future<void> _remove(KitLotRow lot) async {
     final l10n = AppLocalizations.of(context);
-    final reason = await _askText(context, l10n.staffKitRemove, l10n.staffKitReason, min: 5);
+    final reason = await _askText(
+      context,
+      l10n.staffKitRemove,
+      l10n.staffKitReason,
+      min: 5,
+    );
     if (reason == null) return;
     await _run((api) => api.kitRemoveLot(lot.id, reason));
   }

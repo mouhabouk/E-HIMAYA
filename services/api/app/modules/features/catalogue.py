@@ -772,6 +772,18 @@ CATALOGUE: tuple[Spec, ...] = (
             "PUT /consumables/standard/{category_key}",
             act_as=R.OPS_MANAGER,
         ),
+        # Yamen 2026-11-16: the general inventory by unit and its export for analytical accounting, and the odometer
+        # of the mission record, each revealed or withheld by the system administrator.
+        tab(
+            "consumables.accounting",
+            ("الجرد العام للاستهلاك وتصديره", "Inventaire général et export", "General inventory and export"),
+            "GET /consumables/accounting",
+            "GET /consumables/accounting.xlsx",
+        ),
+        button(
+            "consumables.odometer",
+            ("عداد الوسيلة في تقرير المهمة", "Compteur dans le compte rendu", "Odometer in the mission record"),
+        ),
     ),
     page(
         "crew",
@@ -2062,6 +2074,11 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /@crew/kit/lots",
             "PATCH /@crew/kit/lots/{lot_id}",
             "DELETE /@crew/kit/lots/{lot_id}",
+            act_as=R.TEAM_LEADER,
+        ),
+        button(
+            "field_kit.odometer",
+            ("عداد الوسيلة قبل التدخل وبعده", "Compteur avant et après", "Odometer before and after"),
             act_as=R.TEAM_LEADER,
         ),
     ),

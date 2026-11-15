@@ -593,4 +593,59 @@ void main() {
     // Arrived: the order leaves the home screen.
     expect(find.byKey(const Key('reposition-o-1')), findsNothing);
   });
+
+  testWidgets('OS6: the leader confirms the kit at the start of the shift', (
+    tester,
+  ) async {
+    final server = FakeCrewServer()..shiftOpen = true;
+    server.kit = {
+      'vehicle_id': 'v-1',
+      'label': 'FPT 12',
+      'state': 'short',
+      'items': [
+        {
+          'item_key': 'foam',
+          'min_qty': 4,
+          'full_qty': 6,
+          'essential': true,
+          'qty': 2,
+          'expired': 0,
+          'state': 'short',
+          'next_expiry': '2027-03-01',
+          'lots': [
+            {
+              'id': 'l-1',
+              'qty': 2,
+              'batch': 'F-1',
+              'expires_on': '2027-03-01',
+              'expired': false,
+              'days': 105,
+            },
+          ],
+        },
+      ],
+      'names': {
+        'foam': {'ar': 'رغوة', 'en': 'AFFF foam'},
+      },
+      'units': {
+        'foam': {'ar': 'جركان', 'en': 'jerrycan'},
+      },
+      'expires': {'foam': true},
+      'from_record': ['foam'],
+      'check': null,
+      'can_manage': true,
+    };
+    final store = await signedInStore();
+    await StaffVault(store).setPin('123456', 'salt');
+    await pumpStaffApp(tester, server, store: store);
+    await enterPin(tester, '123456');
+
+    expect(find.byKey(const Key('open-kit')), findsOneWidget);
+    expect(find.text('Contents and expiry: short'), findsOneWidget);
+    await reveal(tester, 'kit-as-shown');
+    await tester.tap(find.byKey(const Key('kit-as-shown')));
+    await tester.pumpAndSettle();
+    expect(server.writes.last.uri.path, endsWith('/kit/check'));
+    expect(find.byKey(const Key('kit-checked')), findsOneWidget);
+  });
 }

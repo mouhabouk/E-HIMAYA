@@ -8020,4 +8020,112 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ewBridgeOfflinePill => 'الجسر منقطع';
+
+  @override
+  String get staffKitTitle => 'المحتوى والصلاحية';
+
+  @override
+  String get staffKitComplete => 'مكتمل';
+
+  @override
+  String get staffKitShort => 'نقص';
+
+  @override
+  String get staffKitEssentialShort => 'نقص أساسي';
+
+  @override
+  String get staffKitItemOk => 'سليم';
+
+  @override
+  String get staffKitItemExpiring => 'صلاحية قريبة';
+
+  @override
+  String get staffKitItemShort => 'تحت الحد الأدنى';
+
+  @override
+  String get staffKitCheckAsk => 'هل يطابق محتوى المركبة ما هو مسجل؟';
+
+  @override
+  String get staffKitAsShown => 'مطابق';
+
+  @override
+  String get staffKitDifferent => 'مختلف';
+
+  @override
+  String get staffKitNote => 'ما الذي وجدته؟';
+
+  @override
+  String get staffKitChecked => 'أُكّد المحتوى عند بدء المناوبة';
+
+  @override
+  String get staffKitCheckedDifferent => 'أُبلغ عن اختلاف في المحتوى';
+
+  @override
+  String get staffKitFailed => 'لم يُحفظ: تحقّق من الشبكة وأعد المحاولة';
+
+  @override
+  String get staffKitNoStandard => 'لا عدّة نموذجية لنوع هذه المركبة.';
+
+  @override
+  String get staffKitCorrect => 'تصحيح';
+
+  @override
+  String get staffKitRemove => 'حذف';
+
+  @override
+  String get staffKitReason => 'السبب (5 أحرف على الأقل)';
+
+  @override
+  String get staffKitQty => 'الكمية';
+
+  @override
+  String get staffKitAdd => 'تسجيل دفعة';
+
+  @override
+  String get staffKitBatch => 'رقم الدفعة';
+
+  @override
+  String get staffKitExpires => 'تاريخ انتهاء الصلاحية';
+
+  @override
+  String get staffKitSave => 'حفظ';
+
+  @override
+  String get staffKitCancel => 'إلغاء';
+
+  @override
+  String get staffKitExpired => 'منتهية';
+
+  @override
+  String staffKitInDays(int n) {
+    return 'بعد $n يوما';
+  }
+
+  @override
+  String staffKitHave(int qty, int min, int full, String unit) {
+    return '$qty $unit على المتن · الحد الأدنى $min · الكاملة $full';
+  }
+
+  @override
+  String get staffKitUsedTitle => 'مستهلكات أخرى من محتوى المركبة';
+
+  @override
+  String get staffOdoTitle => 'عداد الوسيلة';
+
+  @override
+  String get staffOdoStart => 'العداد قبل التدخل (كم)';
+
+  @override
+  String get staffOdoEnd => 'العداد بعد التدخل (كم)';
+
+  @override
+  String get staffOdoMissing => 'تُحسب المسافة المقطوعة عند إدخال العدادين';
+
+  @override
+  String get staffOdoOrder => 'العداد بعد التدخل أقل من العداد قبله';
+
+  @override
+  String staffOdoDistance(int n) {
+    return 'المسافة المقطوعة: $n كم';
+  }
 }

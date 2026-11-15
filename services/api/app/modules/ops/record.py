@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.access import Action
 from app.core.security import Principal
 from app.modules.audit import service as audit
+from app.modules.features import service as features
 from app.modules.inventory import kit_service
 from app.modules.ops import interventions, resources, schemas, scope
 from app.modules.ops import service as incidents
@@ -326,6 +327,10 @@ async def save(
         assignment.kit_used = {k: int(v) for k, v in body.kit_used.items() if int(v) > 0}
     if body.damages is not None:
         assignment.damages = await check_damages(session, body.damages)
+    if (body.odo_start_km is not None or body.odo_end_km is not None) and await features.as_for(
+        principal, "consumables.odometer"
+    ) is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
     odo_changed = await odometer(session, assignment, body.odo_start_km, body.odo_end_km)
     if used_before != assignment.consumables or kit_before != dict(assignment.kit_used or {}):
         # OS6: what the vehicle gave to the mission follows the corrected record, by difference.

@@ -8731,6 +8731,14 @@
         "bale": "bale",
         "bag": "bag"
       }
+    },
+    "odometer": {
+      "title": "Vehicle odometer",
+      "start": "Odometer before the mission (km)",
+      "end": "Odometer after the mission (km)",
+      "distance": "Distance travelled: {{n}} km",
+      "missing": "The distance is computed once both readings are in",
+      "order": "The reading after is below the reading before"
     }
   },
   "fieldAgents": {
@@ -11395,6 +11403,17 @@
       "corrected": "Corrected",
       "checked": "Checked at shift start",
       "warned": "Warning"
+    },
+    "accounting": {
+      "title": "General inventory of consumption by unit · {{month}}",
+      "intro": "Missions, distance travelled (odometer before and after), what the mission records used, and the items taken from the vehicles' kits. The exported table feeds analytical accounting.",
+      "export": "Export the Excel table",
+      "empty": "No mission or movement this month.",
+      "missions": "Missions",
+      "distance": "Distance travelled (km)",
+      "withoutOdometer": "Missions without odometer",
+      "kit": "Items taken from the kits",
+      "missing": "{{n}} mission(s) without odometer"
     }
   }
 }

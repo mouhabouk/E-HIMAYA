@@ -264,6 +264,8 @@ async def test_the_administrator_reveals_and_withdraws(client: httpx.AsyncClient
     try:
         assert (await client.get(f"{URL}/vehicles/{engine['id']}", headers=room)).status_code == 403
         assert (await leader.get("/kit")).status_code == 403
+        # The whole idea is the administrator's: the phone hides the kit and the odometer too.
+        assert "field_kit" in (await leader.get("/me")).json()["hidden_features"]
     finally:
         await revoke(hide)
     assert (await client.get(f"{URL}/vehicles/{engine['id']}", headers=room)).status_code == 200
@@ -276,6 +278,32 @@ async def test_the_administrator_reveals_and_withdraws(client: httpx.AsyncClient
         assert (await leader.get("/kit")).json()["can_manage"] is False
     finally:
         await revoke(hide)
+
+    # The general inventory and the odometer are withheld on their own (Yamen 2026-11-16).
+    hide = await rule("consumables.accounting", "hide", "everyone", "*")
+    try:
+        assert (await client.get(f"{URL}/accounting", headers=room)).status_code == 403
+        assert (await client.get(f"{URL}/accounting.xlsx", headers=room)).status_code == 403
+        assert (await client.get(f"{URL}/vehicles/{engine['id']}", headers=room)).status_code == 200
+    finally:
+        await revoke(hide)
+    assert (await client.get(f"{URL}/accounting", headers=room)).status_code == 200
+    incident_id, _ = await new_incident(client, staff, random_place())
+    r = await client.post(
+        f"/api/v1/staff/incidents/{incident_id}/assignments", json={"resource_id": engine["id"]}, headers=room
+    )
+    assert r.status_code in (200, 201), r.text
+    path = f"/missions/{r.json()['id']}"
+    hide = await rule("field_kit.odometer", "hide", "role", "team_leader")
+    try:
+        r = await leader.post(f"{path}/record", write(odo_start_km=100, odo_end_km=120))
+        assert r.status_code == 403, r.text
+        me = (await leader.get("/me")).json()
+        assert "field_kit.odometer" in me["hidden_features"]
+    finally:
+        await revoke(hide)
+    r = await leader.post(f"{path}/record", write(odo_start_km=100, odo_end_km=120))
+    assert r.status_code == 200 and r.json()["distance_km"] == 20, r.text
 
     # Revealed to the room: an operator granted the button records lots (as the maintenance department).
     grant = await rule("consumables.manage", "grant", "role", "operator")

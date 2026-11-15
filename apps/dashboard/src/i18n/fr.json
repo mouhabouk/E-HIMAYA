@@ -8731,6 +8731,14 @@
         "bale": "botte",
         "bag": "sac"
       }
+    },
+    "odometer": {
+      "title": "Compteur du véhicule",
+      "start": "Compteur avant l'intervention (km)",
+      "end": "Compteur après l'intervention (km)",
+      "distance": "Distance parcourue : {{n}} km",
+      "missing": "La distance se calcule une fois les deux relevés saisis",
+      "order": "Le compteur après est inférieur au compteur avant"
     }
   },
   "fieldAgents": {
@@ -11395,6 +11403,17 @@
       "corrected": "Correction",
       "checked": "Vérifié à la prise de garde",
       "warned": "Alerte"
+    },
+    "accounting": {
+      "title": "Inventaire général des consommations par unité · {{month}}",
+      "intro": "Missions, distance parcourue (compteur avant et après), consommations des comptes rendus et articles pris dans la dotation des véhicules. Le tableau exporté sert à la comptabilité analytique.",
+      "export": "Exporter le tableau Excel",
+      "empty": "Aucune mission ni mouvement ce mois-ci.",
+      "missions": "Missions",
+      "distance": "Distance parcourue (km)",
+      "withoutOdometer": "Missions sans compteur",
+      "kit": "Articles pris dans la dotation",
+      "missing": "{{n}} mission(s) sans compteur"
     }
   }
 }

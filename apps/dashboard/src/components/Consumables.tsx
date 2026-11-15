@@ -23,7 +23,9 @@ import {
   type RestockRequest,
   type StandardRow,
 } from "../lib/consumables";
-import { useFormat, useLanguage } from "../lib/hooks";
+import { useCan } from "../lib/features";
+import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
+import { saveDownload } from "../lib/layersApi";
 import { inventoryKeys } from "../lib/inventory";
 import { ErrorBox, Loading } from "./Feedback";
 import { IconTile } from "./Icon";
@@ -68,6 +70,8 @@ export function ConsumablesView({ gouvernorat }: { gouvernorat: number | null })
   const [month, setMonth] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const items = useKitItems();
+  // The general inventory and its export, revealed or withheld by the system administrator (Yamen 2026-11-16).
+  const accounting = useCan("consumables.accounting", true);
   const q = useQuery({
     queryKey: kitKeys.overview(gouvernorat, month),
     queryFn: ({ signal }) => api.kitOverview({ gouvernorat, month }, signal),
@@ -187,8 +191,117 @@ export function ConsumablesView({ gouvernorat }: { gouvernorat: number | null })
         <Usage usage={o.usage} all={all} />
       </section>
 
+      {accounting && <AccountingSection gouvernorat={gouvernorat} month={month ?? o.month} all={all} />}
+
       <StandardSection />
     </div>
+  );
+}
+
+const RECORD_KEYS = ["water_m3", "foam_l", "powder_kg", "co2_kg", "extinguishers", "oxygen_l", "fuel_l", "sandbags", "absorbent_kg"];
+
+/** The general inventory by unit for the month (Yamen 2026-11-16): missions, distance travelled from the odometers,
+ * what the records used, the kit taken and put back; the workbook goes to analytical accounting as it is. */
+function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | null; month: string; all: readonly KitItem[] }) {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const fmt = useFormat();
+  const lang = useLanguage();
+  const gouvernorats = useGouvernorats();
+  const q = useQuery({
+    queryKey: kitKeys.accounting(gouvernorat, month),
+    queryFn: ({ signal }) => api.kitAccounting({ gouvernorat, month }, signal),
+  });
+  const download = useMutation({
+    mutationFn: () => api.kitAccountingXlsx({ gouvernorat, month }),
+    onSuccess: saveDownload,
+  });
+  const data = q.data;
+  const used = data ? RECORD_KEYS.filter((k) => data.units.some((u) => (u.record[k] ?? 0) > 0)) : [];
+  return (
+    <section className="card" aria-labelledby="kit-accounting">
+      <div className="card__head">
+        <h2 id="kit-accounting">{t("consumables.accounting.title", { month })}</h2>
+        <button type="button" className="btn btn--small" disabled={download.isPending} onClick={() => download.mutate()}>
+          {t("consumables.accounting.export")}
+        </button>
+      </div>
+      <p className="muted">{t("consumables.accounting.intro")}</p>
+      {download.isError && (
+        <p className="alert alert--error" role="alert">
+          {t(errorMessageKey(download.error))}
+        </p>
+      )}
+      {q.isPending && <Loading />}
+      {q.isError && <ErrorBox error={q.error} onRetry={() => void q.refetch()} />}
+      {data && data.units.length === 0 && <p className="muted">{t("consumables.accounting.empty")}</p>}
+      {data && data.units.length > 0 && (
+        <>
+          <dl className="kpis">
+            <div className="kpi card">
+              <dt className="kpi__label">{t("consumables.accounting.missions")}</dt>
+              <dd className="kpi__value">{fmt.number(data.missions)}</dd>
+            </div>
+            <div className="kpi card">
+              <dt className="kpi__label">{t("consumables.accounting.distance")}</dt>
+              <dd className="kpi__value">{fmt.number(data.distance_km)}</dd>
+            </div>
+            <div className="kpi card">
+              <dt className="kpi__label">{t("consumables.accounting.withoutOdometer")}</dt>
+              <dd className="kpi__value">{fmt.number(data.without_odometer)}</dd>
+            </div>
+          </dl>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th scope="col">{t("inventory.field.unit")}</th>
+                  <th scope="col">{t("consumables.accounting.missions")}</th>
+                  <th scope="col">{t("consumables.accounting.distance")}</th>
+                  {used.map((k) => (
+                    <th key={k} scope="col">
+                      {t(`record.consumable.${k}`)}
+                    </th>
+                  ))}
+                  <th scope="col">{t("consumables.accounting.kit")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.units.map((u) => (
+                  <tr key={u.unit_id}>
+                    <th scope="row" dir="auto">
+                      {u.unit_name}
+                      {gouvernorat === null && (
+                        <span className="muted inventory-sub">{gouvernorats.nameOf(u.gouvernorat_code)}</span>
+                      )}
+                    </th>
+                    <td className="num">{fmt.number(u.missions)}</td>
+                    <td className="num">
+                      {fmt.number(u.distance_km)}
+                      {u.without_odometer > 0 && (
+                        <span className="muted inventory-sub">
+                          {t("consumables.accounting.missing", { n: fmt.number(u.without_odometer) })}
+                        </span>
+                      )}
+                    </td>
+                    {used.map((k) => (
+                      <td key={k} className="num">
+                        {fmt.number(u.record[k] ?? 0)}
+                      </td>
+                    ))}
+                    <td dir="auto">
+                      {Object.entries(u.kit_used)
+                        .map(([k, n]) => `${itemName(all, k, lang)} ${fmt.number(n)}`)
+                        .join("، ") || "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </section>
   );
 }
 

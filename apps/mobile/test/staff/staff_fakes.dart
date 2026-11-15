@@ -52,6 +52,9 @@ class FakeCrewServer {
   /// OS3-1: the repositioning orders of the vehicle on shift.
   final repositions = <Map<String, dynamic>>[];
 
+  /// OS6: the kit of the vehicle on shift; null answers 403 as when the administrator withdrew it.
+  Map<String, dynamic>? kit;
+
   /// OS8: the address warnings every mission shows, their reading and the marks proposed from the scene.
   final addressWarnings = <Map<String, dynamic>>[];
   final proposals = <Map<String, dynamic>>[];
@@ -402,6 +405,15 @@ class FakeCrewServer {
         return FakeResponse(200, json: _shift);
       case ('GET', '/missions'):
         return FakeResponse(200, json: {'items': missions});
+      case ('GET', '/kit'):
+        final k = kit;
+        return k == null
+            ? const FakeResponse(403, json: {'detail': 'feature_hidden'})
+            : FakeResponse(200, json: k);
+      case ('POST', '/kit/check'):
+        final k = kit!;
+        k['check'] = (r.json! as Map)['check'];
+        return FakeResponse(200, json: k);
       case ('GET', '/repositions'):
         return FakeResponse(
           200,

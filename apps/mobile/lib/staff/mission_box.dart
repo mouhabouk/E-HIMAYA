@@ -226,6 +226,8 @@ Map<String, dynamic> applyLocally(
       if (b['crew_count'] != null) m['crew_count'] = b['crew_count'];
       if (b['consumables'] != null) m['consumables'] = b['consumables'];
       if (b['kit_used'] != null) m['kit_used'] = b['kit_used'];
+      if (b['odo_start_km'] != null) m['odo_start_km'] = b['odo_start_km'];
+      if (b['odo_end_km'] != null) m['odo_end_km'] = b['odo_end_km'];
       if (b['damages'] != null) m['damages'] = b['damages'];
     case 'casualties':
       final c = Map<String, dynamic>.of(

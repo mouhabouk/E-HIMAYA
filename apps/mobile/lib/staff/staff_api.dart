@@ -118,11 +118,8 @@ class StaffApi {
   );
 
   /// OS6: the kit of the vehicle about to be taken ([resourceId]) or held on the shift (see kit.dart).
-  Future<Map<String, dynamic>> kitJson({String? resourceId}) => _call(
-    'GET',
-    '/kit',
-    query: {if (resourceId != null) 'resource_id': resourceId},
-  );
+  Future<Map<String, dynamic>> kitJson({String? resourceId}) =>
+      _call('GET', '/kit', query: {'resource_id': ?resourceId});
 
   /// OS6: the leader's check at the start of the shift (`as_shown` or `different` with a note).
   Future<Map<String, dynamic>> kitCheckJson(String check, String? note) =>
@@ -137,11 +134,7 @@ class StaffApi {
     String lotId,
     int qty,
     String reason,
-  ) => _call(
-    'PATCH',
-    '/kit/lots/$lotId',
-    body: {'qty': qty, 'reason': reason},
-  );
+  ) => _call('PATCH', '/kit/lots/$lotId', body: {'qty': qty, 'reason': reason});
 
   /// OS6: a lot no longer on board, with the reason.
   Future<Map<String, dynamic>> kitRemoveLotJson(String lotId, String reason) =>

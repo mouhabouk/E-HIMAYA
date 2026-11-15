@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServices } from "../context/services";
 import type { ApiClient } from "./api";
+import type { Download } from "./layersApi";
 
 /**
  * OS6 (docs/phase-os6/design-os6.md): the consumables on the vehicles and their expiry. The standard kit of each
@@ -153,6 +154,29 @@ export interface KitOverview {
   can_manage: boolean;
 }
 
+/** The general inventory by unit for a month, for analytical accounting (Yamen 2026-11-16). */
+export interface UnitAccount {
+  unit_id: string;
+  unit_name: string;
+  gouvernorat_code: number;
+  vehicles: number;
+  missions: number;
+  distance_km: number;
+  without_odometer: number;
+  record: Record<string, number>;
+  kit_used: Record<string, number>;
+  kit_restocked: Record<string, number>;
+  kit_gap: Record<string, number>;
+}
+
+export interface Accounting {
+  month: string;
+  units: UnitAccount[];
+  missions: number;
+  distance_km: number;
+  without_odometer: number;
+}
+
 export interface LotBody {
   item_key: string;
   qty: number;
@@ -170,6 +194,8 @@ export const kitKeys = {
   states: (gouvernorat: number | null) => ["consumables", "states", gouvernorat] as const,
   vehicle: (id: string) => ["consumables", "vehicle", id] as const,
   overview: (gouvernorat: number | null, month: string | null) => ["consumables", "overview", gouvernorat, month] as const,
+  accounting: (gouvernorat: number | null, month: string | null) =>
+    ["consumables", "accounting", gouvernorat, month] as const,
 };
 
 export function consumablesApi(api: ApiClient) {
@@ -191,6 +217,19 @@ export function consumablesApi(api: ApiClient) {
         query: { gouvernorat: q.gouvernorat ?? undefined, month: q.month ?? undefined },
         signal,
       }),
+    kitAccounting: (q: { gouvernorat: number | null; month: string | null }, signal?: AbortSignal) =>
+      api.request<Accounting>(`${C}/accounting`, {
+        query: { gouvernorat: q.gouvernorat ?? undefined, month: q.month ?? undefined },
+        signal,
+      }),
+    kitAccountingXlsx: async (q: { gouvernorat: number | null; month: string | null }): Promise<Download> => {
+      const response = await api.requestRaw(`${C}/accounting.xlsx`, {
+        query: { gouvernorat: q.gouvernorat ?? undefined, month: q.month ?? undefined },
+        accept: "*/*",
+      });
+      const match = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "");
+      return { blob: await response.blob(), filename: match?.[1] ?? "consumables.xlsx" };
+    },
   };
 }
 
