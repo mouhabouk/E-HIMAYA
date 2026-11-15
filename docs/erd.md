@@ -1961,6 +1961,31 @@ erDiagram
 
 ```mermaid
 erDiagram
+    notify__cap_alert {
+        text identifier PK
+        text source
+        uuid message_id FK
+        uuid coastal_alert_id FK
+        text msg_type
+        text status
+        datetime sent
+        datetime expires
+        text headline
+        text xml
+        datetime created_at
+    }
+    notify__cap_partner {
+        uuid id PK
+        text name
+        blob key_hash
+        text key_last4
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime revoked_at
+        text revoked_by_name
+        datetime last_read_at
+    }
     notify__device {
         text token PK
         uuid user_id FK
@@ -2021,6 +2046,10 @@ erDiagram
         datetime reviewed_at
         array org_kinds
         boolean ack_required
+        text cap_urgency
+        text cap_certainty
+        text cap_response
+        jsonb instruction
     }
     notify__org_ack {
         uuid message_id PK,FK
@@ -2042,12 +2071,14 @@ erDiagram
         text status
         text last_error
     }
+    coastal__alert ||--o{ notify__cap_alert : "coastal_alert_id"
     geo__gouvernorat ||--o{ notify__device : "gouvernorat_code"
     geo__gouvernorat ||--o{ notify__message : "creator_scope"
     identity__account ||--o{ notify__device : "user_id"
     identity__account ||--o{ notify__message : "user_id"
     identity__account ||--o{ notify__org_ack : "acked_by"
     identity__account ||--o{ notify__outbox : "user_id"
+    notify__message ||--o{ notify__cap_alert : "message_id"
     notify__message ||--o{ notify__dispatch : "message_id"
     notify__message ||--o{ notify__org_ack : "message_id"
     org__organization ||--o{ notify__org_ack : "org_id"

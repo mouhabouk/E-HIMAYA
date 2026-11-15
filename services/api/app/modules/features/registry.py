@@ -35,6 +35,9 @@ _PUBLIC_SKIP = (
     "/api/v1/admin/",
     # The camera bridges: machines signing with their camera's key, no person to grant or deny a button.
     "/api/v1/camera-events",
+    # The CAP 1.2 feed (OS1): read by machines (the weather institute, broadcasters, WMO), shown or hidden as a whole
+    # by the system administrator's setting «alerts.cap», with a partner key while the public feed is closed.
+    "/api/v1/cap/",
 )
 WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 TECHNICAL = frozenset({Role.SYSADMIN, Role.SECURITY_ADMIN, Role.AI_ADMIN, Role.REGIONAL_ACCOUNT_ADMIN})

@@ -32,6 +32,7 @@ from app.modules.coastal import marine, risk, shadow
 from app.modules.coastal.models import Beach, BeachDay, CoastalAlert, CoastalSettings, MarineHour, Presence
 from app.modules.geo.models import Layer, LayerFeature
 from app.modules.layers.service import LAT, LON
+from app.modules.notify import cap
 from app.modules.programmes import service as programmes
 from app.modules.reports.domain import Category, Status
 from app.modules.reports.models import Report
@@ -401,6 +402,8 @@ async def _open_alert(
     )
     if result.scalar_one_or_none() is None:
         return
+    # OS1: the beach alert also as CAP 1.2 (only while the system administrator shows the export).
+    await cap.on_coastal(session, alert_id, feature.id, feature.name, day, assessed.level, simulated)
     await events.emit(
         session,
         "coastal.alert",

@@ -1,5 +1,5 @@
 """The forest zones of OS13 (docs/phase-os13/design-os13.md §2): every délégation holding at least 5 km² of the OSM
-forest layer. Prints the VALUES rows of migration 0115_fire_readiness (INS code, km², number of forest areas).
+forest layer. Prints the VALUES rows of migration 0116_fire_readiness (INS code, km², number of forest areas).
 
     python3 scripts/data-prep/fire_zones.py [--min-km2 5]
 

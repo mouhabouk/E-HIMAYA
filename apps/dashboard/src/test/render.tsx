@@ -375,6 +375,12 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     ...fakePreventionApi(),
     ...fakeLayersApi(),
     ...fakeCoastalApi(),
+    // OS1: the CAP 1.2 copies (hidden by default, so nothing asks for them).
+    messageCap: vi.fn(() => Promise.resolve({ enabled: false, public: false, exportable: false, proposed: null, items: [] })),
+    beachCap: vi.fn(() => Promise.resolve([])),
+    capPartners: vi.fn(() => Promise.resolve([])),
+    addCapPartner: vi.fn(),
+    revokeCapPartner: vi.fn(),
     ...fakeProgrammesApi(),
     ...fakeCrisisApi(),
     ...fakeRegisterApi(),

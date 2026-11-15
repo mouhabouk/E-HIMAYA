@@ -13528,6 +13528,75 @@ body::after {
   }
 }
 
+/* OS1: the alerts as CAP 1.2 XML (read only; nothing is sent from the dashboard). */
+.cap-versions {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cap-versions__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.cap-xml {
+  max-block-size: 22rem;
+  overflow: auto;
+  margin: 0.5rem 0 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) / 2);
+  background: var(--surface-2);
+  color: var(--text);
+  font: 0.8rem/1.5 var(--mono);
+  white-space: pre;
+  text-align: left;
+}
+
+.cap-key {
+  display: block;
+  padding: 0.75rem;
+  border-radius: calc(var(--radius) / 2);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  font-family: var(--mono);
+  word-break: break-all;
+}
+
+.cap-fields {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) / 2);
+}
+
+.cap-settings > .checkbox,
+.cap-settings .chips + .checkbox {
+  margin-block-start: 0.75rem;
+}
+
+.cap-settings input[type="number"] {
+  max-inline-size: 8rem;
+}
+
+.cap-group {
+  margin: 1rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.cap-group > legend {
+  margin-block-end: 0.25rem;
+  font-weight: 700;
+}
+
+.cap-beach {
+  margin-block-start: 0.4rem;
 /* OS13: the daily fire readiness level (levels 1–5 coloured, always with their number and name). */
 .ready-pill {
   display: inline-flex;

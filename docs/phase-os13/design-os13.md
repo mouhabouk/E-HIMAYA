@@ -20,7 +20,7 @@ recommended answers («واصل», 2026-11-15), then built integrated at Yamen's
 ## 2. Zones
 
 A zone is a délégation with 5 km² of forest or more in the OSM forest layer (`data/osm/layers/forests_enriched.geojson`,
-snapshot of 2026-10-27): 38 zones, 2 475 km² in all (migration `0115_fire_readiness`, table `weather.fire_zone`). A zone
+snapshot of 2026-10-27): 38 zones, 2 475 km² in all (migration `0116_fire_readiness`, table `weather.fire_zone`). A zone
 can be switched off (`enabled`). Its grid points are those within 12 km of the délégation boundary.
 
 ## 3. The level
@@ -111,6 +111,6 @@ adopts its own; the administrator or the central committee unticks the mark when
 
 ## 10. Not in this version (backlog §3.21)
 
-- OS13-1: the alert to citizens as CAP through OS1 (PR #226) once merged.
+- OS13-1: the alert to citizens as CAP through OS1 (merged in #226): an accepted level 4 or 5 opening an alert draft.
 - OS13-2: the pre-positioned teams counted in the live coverage (OS3).
 - OS13-3: the Office's own action table and the forest service's zones.

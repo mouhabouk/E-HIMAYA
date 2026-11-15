@@ -624,6 +624,12 @@ export interface Message {
   /** Phase P2b: an "organizations" message for some kinds only (empty: every kind), with a read acknowledgement. */
   org_kinds?: OrgKind[];
   ack_required?: boolean;
+  /** OS1: what the people should do, the CAP values the editor chose, and the CAP 1.2 messages built. */
+  instruction?: Partial<Localized>;
+  cap_urgency?: string | null;
+  cap_certainty?: string | null;
+  cap_response?: string | null;
+  cap?: { identifier: string; msg_type: string; status: string; sent: string; expires: string }[];
 }
 
 /** `GET /api/v1/staff/notifications/{id}/acks` (phase P2b): institutions reached and their acknowledgements. */
@@ -661,6 +667,11 @@ export interface MessageBody {
   };
   org_kinds?: OrgKind[];
   ack_required?: boolean;
+  /** OS1 (alerts): empty CAP values are proposed by the server from the hazard. */
+  instruction?: Localized;
+  cap_urgency?: string | null;
+  cap_certainty?: string | null;
+  cap_response?: string | null;
   version?: number;
 }
 

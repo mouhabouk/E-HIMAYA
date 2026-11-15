@@ -6482,6 +6482,358 @@
         "title": "CancelIn",
         "type": "object"
       },
+      "CapOut": {
+        "description": "The CAP side of one alert (OS1): what was built, and the public feed's state.",
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "exportable": {
+            "title": "Exportable",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CapVersion"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "proposed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CapProposed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "public": {
+            "title": "Public",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "public",
+          "exportable",
+          "proposed",
+          "items"
+        ],
+        "title": "CapOut",
+        "type": "object"
+      },
+      "CapPartnerCreated": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "key_last4": {
+            "title": "Key Last4",
+            "type": "string"
+          },
+          "last_read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Read At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "key_last4",
+          "created_by",
+          "created_at",
+          "revoked_at",
+          "last_read_at",
+          "key"
+        ],
+        "title": "CapPartnerCreated",
+        "type": "object"
+      },
+      "CapPartnerIn": {
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CapPartnerIn",
+        "type": "object"
+      },
+      "CapPartnerOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key_last4": {
+            "title": "Key Last4",
+            "type": "string"
+          },
+          "last_read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Read At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "key_last4",
+          "created_by",
+          "created_at",
+          "revoked_at",
+          "last_read_at"
+        ],
+        "title": "CapPartnerOut",
+        "type": "object"
+      },
+      "CapPartners": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CapPartnerOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CapPartners",
+        "type": "object"
+      },
+      "CapProposed": {
+        "properties": {
+          "certainty": {
+            "enum": [
+              "Observed",
+              "Likely",
+              "Possible"
+            ],
+            "title": "Certainty",
+            "type": "string"
+          },
+          "response": {
+            "enum": [
+              "Shelter",
+              "Evacuate",
+              "Prepare",
+              "Execute",
+              "Avoid",
+              "Monitor",
+              "Assess",
+              "None"
+            ],
+            "title": "Response",
+            "type": "string"
+          },
+          "urgency": {
+            "enum": [
+              "Immediate",
+              "Expected",
+              "Future"
+            ],
+            "title": "Urgency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "urgency",
+          "certainty",
+          "response"
+        ],
+        "title": "CapProposed",
+        "type": "object"
+      },
+      "CapRef": {
+        "description": "One CAP 1.2 message built for an alert (OS1).",
+        "properties": {
+          "expires": {
+            "format": "date-time",
+            "title": "Expires",
+            "type": "string"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          },
+          "msg_type": {
+            "enum": [
+              "Alert",
+              "Update",
+              "Cancel"
+            ],
+            "title": "Msg Type",
+            "type": "string"
+          },
+          "sent": {
+            "format": "date-time",
+            "title": "Sent",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Actual",
+              "Test"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier",
+          "msg_type",
+          "status",
+          "sent",
+          "expires"
+        ],
+        "title": "CapRef",
+        "type": "object"
+      },
+      "CapVersion": {
+        "properties": {
+          "expires": {
+            "format": "date-time",
+            "title": "Expires",
+            "type": "string"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          },
+          "msg_type": {
+            "enum": [
+              "Alert",
+              "Update",
+              "Cancel"
+            ],
+            "title": "Msg Type",
+            "type": "string"
+          },
+          "sent": {
+            "format": "date-time",
+            "title": "Sent",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Actual",
+              "Test"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "xml": {
+            "title": "Xml",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier",
+          "msg_type",
+          "status",
+          "sent",
+          "expires",
+          "xml"
+        ],
+        "title": "CapVersion",
+        "type": "object"
+      },
       "CardContent": {
         "additionalProperties": false,
         "description": "The JSON of a card version, as stored in ``reports.call_card.content``.",
@@ -27299,6 +27651,30 @@
         "title": "LocalizedBody",
         "type": "object"
       },
+      "LocalizedInstruction": {
+        "properties": {
+          "ar": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Ar",
+            "type": "string"
+          },
+          "en": {
+            "default": "",
+            "maxLength": 500,
+            "title": "En",
+            "type": "string"
+          },
+          "fr": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Fr",
+            "type": "string"
+          }
+        },
+        "title": "LocalizedInstruction",
+        "type": "object"
+      },
       "LocalizedTitle": {
         "properties": {
           "ar": {
@@ -28685,6 +29061,59 @@
           "body": {
             "$ref": "#/components/schemas/LocalizedBody"
           },
+          "cap_certainty": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Observed",
+                  "Likely",
+                  "Possible"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Certainty"
+          },
+          "cap_response": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Shelter",
+                  "Evacuate",
+                  "Prepare",
+                  "Execute",
+                  "Avoid",
+                  "Monitor",
+                  "Assess",
+                  "None"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Response"
+          },
+          "cap_urgency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Immediate",
+                  "Expected",
+                  "Future"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Urgency"
+          },
           "category": {
             "anyOf": [
               {
@@ -28752,6 +29181,9 @@
               }
             ],
             "title": "Hazard"
+          },
+          "instruction": {
+            "$ref": "#/components/schemas/LocalizedInstruction"
           },
           "kind": {
             "enum": [
@@ -28884,6 +29316,66 @@
             ],
             "title": "Cancelled At"
           },
+          "cap": {
+            "items": {
+              "$ref": "#/components/schemas/CapRef"
+            },
+            "title": "Cap",
+            "type": "array"
+          },
+          "cap_certainty": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Observed",
+                  "Likely",
+                  "Possible"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Certainty"
+          },
+          "cap_response": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Shelter",
+                  "Evacuate",
+                  "Prepare",
+                  "Execute",
+                  "Avoid",
+                  "Monitor",
+                  "Assess",
+                  "None"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Response"
+          },
+          "cap_urgency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Immediate",
+                  "Expected",
+                  "Future"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Urgency"
+          },
           "category": {
             "anyOf": [
               {
@@ -28978,6 +29470,13 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "instruction": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Instruction",
+            "type": "object"
           },
           "kind": {
             "enum": [
@@ -57576,6 +58075,28 @@
             ],
             "title": "Acked By Name"
           },
+          "cap_identifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Identifier"
+          },
+          "cap_msg_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Msg Type"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -75991,6 +76512,135 @@
         "summary": "Stopping",
         "tags": [
           "camera-bridge"
+        ]
+      }
+    },
+    "/api/v1/cap/alerts/{identifier}.xml": {
+      "get": {
+        "operationId": "alert_xml_api_v1_cap_alerts__identifier__xml_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-cap-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Cap-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Alert Xml",
+        "tags": [
+          "cap"
+        ]
+      }
+    },
+    "/api/v1/cap/feed.atom": {
+      "get": {
+        "operationId": "feed_api_v1_cap_feed_atom_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-cap-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Cap-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Feed",
+        "tags": [
+          "cap"
         ]
       }
     },
@@ -96607,6 +97257,60 @@
         ]
       }
     },
+    "/api/v1/staff/coastal/alerts/{alert_id}/cap": {
+      "get": {
+        "description": "OS1: the CAP 1.2 message built for this beach alert (empty while the export is hidden).",
+        "operationId": "alert_cap_api_v1_staff_coastal_alerts__alert_id__cap_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alert_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Alert Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CapVersion"
+                  },
+                  "title": "Response Alert Cap Api V1 Staff Coastal Alerts  Alert Id  Cap Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Alert Cap",
+        "tags": [
+          "staff",
+          "coastal"
+        ]
+      }
+    },
     "/api/v1/staff/coastal/beaches/{feature_id}": {
       "get": {
         "operationId": "staff_beach_api_v1_staff_coastal_beaches__feature_id__get",
@@ -114981,6 +115685,54 @@
         ]
       }
     },
+    "/api/v1/staff/notifications/{message_id}/cap": {
+      "get": {
+        "operationId": "message_cap_api_v1_staff_notifications__message_id__cap_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Message Cap",
+        "tags": [
+          "staff-notifications"
+        ]
+      }
+    },
     "/api/v1/staff/notifications/{message_id}/publish": {
       "post": {
         "operationId": "publish_message_api_v1_staff_notifications__message_id__publish_post",
@@ -127370,6 +128122,124 @@
         "tags": [
           "staff",
           "settings"
+        ]
+      }
+    },
+    "/api/v1/staff/settings/cap/partners": {
+      "get": {
+        "operationId": "partners_api_v1_staff_settings_cap_partners_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapPartners"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Partners",
+        "tags": [
+          "staff-notifications"
+        ]
+      },
+      "post": {
+        "operationId": "add_partner_api_v1_staff_settings_cap_partners_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapPartnerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapPartnerCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Partner",
+        "tags": [
+          "staff-notifications"
+        ]
+      }
+    },
+    "/api/v1/staff/settings/cap/partners/{partner_id}/revoke": {
+      "post": {
+        "operationId": "revoke_partner_api_v1_staff_settings_cap_partners__partner_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partner_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Partner Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapPartnerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke Partner",
+        "tags": [
+          "staff-notifications"
         ]
       }
     },

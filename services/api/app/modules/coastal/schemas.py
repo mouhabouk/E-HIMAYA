@@ -127,6 +127,9 @@ class AlertOut(BaseModel):
     created_at: datetime
     acked_by_name: str | None
     acked_at: datetime | None
+    # OS1: the CAP 1.2 message built for this beach alert (``Alert`` or ``Update``), None while the export is hidden.
+    cap_msg_type: str | None = None
+    cap_identifier: str | None = None
 
 
 class AlertsOut(BaseModel):

@@ -3,6 +3,7 @@ import { bboxParam, filtersToQuery, type BBox, type ReportFilters } from "./filt
 import { appFeedbackApi } from "./appFeedback";
 import { boardsApi } from "./boardsApi";
 import { coastalApi } from "./coastalApi";
+import { capApi } from "./cap";
 import { programmesApi } from "./programmes";
 import { checklistApi } from "./checklist";
 import { anomalyApi } from "./anomalies";
@@ -294,6 +295,7 @@ export function staffApi(api: ApiClient) {
     ...repoMapApi(api),
     ...layersApi(api),
     ...coastalApi(api),
+    ...capApi(api),
     ...programmesApi(api),
     ...crisisApi(api),
     ...registerApi(api),

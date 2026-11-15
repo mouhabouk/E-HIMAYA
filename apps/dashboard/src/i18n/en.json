@@ -120,8 +120,7 @@
     "damage": "Building damage assessment",
     "shelters": "Hospital and shelter capacity",
     "training": "Continuous training",
-    "consumables": "Consumables and expiry",
-    "cap": "CAP alert export"
+    "consumables": "Consumables and expiry"
   },
   "header": {
     "scope": "Geographic scope",
@@ -4177,6 +4176,63 @@
       "title": "Who audits the online payments",
       "help": "The roles that see the auditor's panel on the institutions' cameras screen: payments, prices and their changes, Excel and PDF exports, refunds.",
       "label": "Authorised roles"
+    },
+    "cap": {
+      "title": "Export alerts as CAP 1.2",
+      "help": "The system administrator shows or hides the export. Read only: no alert is sent by the platform.",
+      "error": {
+        "sender": "Invalid sender identifier.",
+        "senderName": "Sender name required in Arabic and French.",
+        "authority": "Weather authority name required in Arabic and French.",
+        "contact": "Contact required.",
+        "web": "The link must start with https://",
+        "radius": "Radius between 0.2 and 10 km.",
+        "approval": "Public publication needs the export on, and the Office approval reference and date."
+      },
+      "enabled": "Show the CAP export",
+      "enabledHelp": "Hidden, nothing shows in the dashboard and the public link answers 404.",
+      "status": "Message status",
+      "statusOf": {
+        "Test": "Test",
+        "Actual": "Actual"
+      },
+      "public": "Open the feed to the public",
+      "publicHelp": "Needs the Office approval. While closed, only partners read the feed with their key.",
+      "approvalRef": "Approval reference",
+      "approvalDate": "Approval date",
+      "sender": "Sender identifier",
+      "contact": "Contact",
+      "web": "Reference page (optional)",
+      "sender_name": {
+        "ar": "In Arabic",
+        "fr": "In French",
+        "en": "In English"
+      },
+      "weather_authority": {
+        "ar": "In Arabic",
+        "fr": "In French",
+        "en": "In English"
+      },
+      "senderNameTitle": "Sender name",
+      "authorityTitle": "First weather warning authority",
+      "authorityHelp": "Named in weather and climate alerts as the source of the first warning.",
+      "coastal": "Export beach alerts",
+      "radius": "Beach circle radius (km)",
+      "feed": "Feed link:",
+      "partners": {
+        "title": "CAP feed partners",
+        "help": "One key per partner, who reads the feed and its test messages while it is closed.",
+        "shownOnce": "The key of {{name}} shows only this once, copy it now:",
+        "name": "Partner",
+        "key": "Key",
+        "lastRead": "Last read",
+        "state": "State",
+        "never": "Never read",
+        "revoked": "Revoked",
+        "active": "Active",
+        "revoke": "Revoke the key",
+        "add": "Add a partner"
+      }
     }
   },
   "accounts": {
@@ -11184,5 +11240,59 @@
       "axis": "Crisis axis suggested",
       "open": "Open the readiness level"
     }
+  },
+  "cap": {
+    "type": {
+      "Alert": "Alert",
+      "Update": "Update",
+      "Cancel": "Lifted"
+    },
+    "test": "test",
+    "until": "valid until {{at}}",
+    "showXml": "Show XML",
+    "hideXml": "Hide XML",
+    "download": "Download",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "xmlLabel": "CAP message as XML",
+    "title": "CAP 1.2 copy",
+    "help": "A CAP 1.2 copy is built for each published alert and its lifting, for partners and receivers. Nothing is sent from here.",
+    "publicOpen": "Public feed open",
+    "publicClosed": "Feed closed: partner key only",
+    "fields": {
+      "urgency": "Urgency",
+      "certainty": "Certainty",
+      "response": "Expected response",
+      "instruction": {
+        "ar": "Instructions in Arabic",
+        "fr": "Instructions in French",
+        "en": "Instructions in English"
+      }
+    },
+    "urgency": {
+      "Immediate": "Immediate",
+      "Expected": "Expected",
+      "Future": "Future"
+    },
+    "certainty": {
+      "Observed": "Observed",
+      "Likely": "Likely",
+      "Possible": "Possible"
+    },
+    "response": {
+      "Shelter": "Shelter",
+      "Evacuate": "Evacuate",
+      "Prepare": "Prepare",
+      "Execute": "Execute the plan",
+      "Avoid": "Avoid the area",
+      "Monitor": "Monitor",
+      "Assess": "Assess",
+      "None": "None"
+    },
+    "none": "No CAP copy for this message yet.",
+    "proposed": "Proposed automatically",
+    "fieldsTitle": "CAP fields (optional)",
+    "fieldsHelp": "Proposed from the hazard and its level; change them if needed.",
+    "filter": "With a CAP copy only"
   }
 }

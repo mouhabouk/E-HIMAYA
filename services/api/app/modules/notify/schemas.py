@@ -31,6 +31,18 @@ class LocalizedBody(BaseModel):
     en: Annotated[Text, StringConstraints(max_length=1000)] = ""
 
 
+class LocalizedInstruction(BaseModel):
+    ar: Annotated[Text, StringConstraints(max_length=500)] = ""
+    fr: Annotated[Text, StringConstraints(max_length=500)] = ""
+    en: Annotated[Text, StringConstraints(max_length=500)] = ""
+
+
+# OS1: the CAP 1.2 values the editor may choose (left empty, proposed from the hazard).
+CapUrgency = Literal["Immediate", "Expected", "Future"]
+CapCertainty = Literal["Observed", "Likely", "Possible"]
+CapResponse = Literal["Shelter", "Evacuate", "Prepare", "Execute", "Avoid", "Monitor", "Assess", "None"]
+
+
 class Area(BaseModel):
     gouvernorat_codes: list[int] = Field(default_factory=list, max_length=24)
     # GeoJSON Polygon: {"type": "Polygon", "coordinates": [[[lon, lat], ...]]}. In answers, the area of chosen
@@ -54,6 +66,11 @@ class MessageIn(BaseModel):
     category: AlertCategory | None = None
     hazard: Hazard | None = None
     expires_at: datetime | None = None
+    # OS1: what the people should do, and the CAP values the editor chose (empty: proposed from the hazard)
+    instruction: LocalizedInstruction = Field(default_factory=LocalizedInstruction)
+    cap_urgency: CapUrgency | None = None
+    cap_certainty: CapCertainty | None = None
+    cap_response: CapResponse | None = None
     # institutions (phase P2b): some kinds only (empty: every kind), and a read acknowledgement
     org_kinds: list[OrgKind] = Field(default_factory=list, max_length=12)
     ack_required: bool = False
@@ -76,6 +93,16 @@ class ChannelStats(BaseModel):
     status: str
     sent: int
     failed: int
+
+
+class CapRef(BaseModel):
+    """One CAP 1.2 message built for an alert (OS1)."""
+
+    identifier: str
+    msg_type: Literal["Alert", "Update", "Cancel"]
+    status: Literal["Actual", "Test"]
+    sent: datetime
+    expires: datetime
 
 
 class MessageOut(BaseModel):
@@ -109,6 +136,55 @@ class MessageOut(BaseModel):
     # Phase P2b.
     org_kinds: list[OrgKind] = Field(default_factory=list)
     ack_required: bool = False
+    # OS1.
+    instruction: dict[str, str] = Field(default_factory=dict)
+    cap_urgency: CapUrgency | None = None
+    cap_certainty: CapCertainty | None = None
+    cap_response: CapResponse | None = None
+    cap: list[CapRef] = Field(default_factory=list)
+
+
+class CapVersion(CapRef):
+    xml: str
+
+
+class CapProposed(BaseModel):
+    urgency: CapUrgency
+    certainty: CapCertainty
+    response: CapResponse
+
+
+class CapOut(BaseModel):
+    """The CAP side of one alert (OS1): what was built, and the public feed's state."""
+
+    enabled: bool
+    public: bool
+    exportable: bool
+    proposed: CapProposed | None
+    items: list[CapVersion]
+
+
+class CapPartnerIn(BaseModel):
+    name: Annotated[Text, StringConstraints(min_length=2, max_length=120)]
+
+
+class CapPartnerOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    key_last4: str
+    created_by: str | None
+    created_at: datetime
+    revoked_at: datetime | None
+    last_read_at: datetime | None
+
+
+class CapPartnerCreated(CapPartnerOut):
+    # Shown once: only its hash is kept.
+    key: str
+
+
+class CapPartners(BaseModel):
+    items: list[CapPartnerOut]
 
 
 class OrgAckRow(BaseModel):

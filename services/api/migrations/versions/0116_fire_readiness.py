@@ -12,8 +12,8 @@
 Row level security: a proposal follows its gouvernorat, like operations. Zones and climatology are national
 reference data.
 
-Revision ID: 0115_fire_readiness
-Revises: 0114_person_family_labels
+Revision ID: 0116_fire_readiness
+Revises: 0115_cap_export
 Create Date: 2026-11-15
 """
 
@@ -21,8 +21,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0115_fire_readiness"
-down_revision: str | None = "0114_person_family_labels"
+revision: str = "0116_fire_readiness"
+down_revision: str | None = "0115_cap_export"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

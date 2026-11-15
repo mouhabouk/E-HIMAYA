@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>TN-ONPC-A-0f3a91c2-6c1d-4b8e-9a7f-2d5e1b0c4a11-alert</identifier>
+  <sender>cap@protectioncivile.tn</sender>
+  <sent>2026-11-15T14:30:00+01:00</sent>
+  <status>Test</status>
+  <msgType>Alert</msgType>
+  <source>e-Himaya</source>
+  <scope>Public</scope>
+  <note>Test: e-Himaya trial / رسالة تجربة / message de test</note>
+  <info>
+    <language>ar-TN</language>
+    <category>Met</category>
+    <event>أمطار غزيرة</event>
+    <responseType>Prepare</responseType>
+    <urgency>Expected</urgency>
+    <severity>Severe</severity>
+    <certainty>Likely</certainty>
+    <eventCode>
+      <valueName>e-himaya:hazard</valueName>
+      <value>heavy_rain</value>
+    </eventCode>
+    <effective>2026-11-15T14:30:00+01:00</effective>
+    <expires>2026-11-16T08:30:00+01:00</expires>
+    <senderName>الديوان الوطني للحماية المدنية</senderName>
+    <headline>تنبيه: أمطار غزيرة على نابل</headline>
+    <description>أمطار تتجاوز 60 مم في 24 ساعة مع خطر سيلان الأودية.</description>
+    <instruction>تجنّبوا عبور الأودية. للنجدة: 198.</instruction>
+    <contact>198</contact>
+    <parameter>
+      <valueName>e-himaya:first_warning_by</valueName>
+      <value>المعهد الوطني للرصد الجوي</value>
+    </parameter>
+    <area>
+      <areaDesc>نابل: قربة، منزل تميم</areaDesc>
+      <polygon>36.57000,10.86000 36.66000,11.04000 36.80000,11.12000 36.85000,10.97000 36.70000,10.84000 36.57000,10.86000</polygon>
+      <geocode>
+        <valueName>ISO3166-2</valueName>
+        <value>TN-21</value>
+      </geocode>
+      <geocode>
+        <valueName>INS:delegation</valueName>
+        <value>2161</value>
+      </geocode>
+      <geocode>
+        <valueName>INS:delegation</valueName>
+        <value>2162</value>
+      </geocode>
+    </area>
+  </info>
+  <info>
+    <language>fr-TN</language>
+    <category>Met</category>
+    <event>Fortes pluies</event>
+    <responseType>Prepare</responseType>
+    <urgency>Expected</urgency>
+    <severity>Severe</severity>
+    <certainty>Likely</certainty>
+    <eventCode>
+      <valueName>e-himaya:hazard</valueName>
+      <value>heavy_rain</value>
+    </eventCode>
+    <effective>2026-11-15T14:30:00+01:00</effective>
+    <expires>2026-11-16T08:30:00+01:00</expires>
+    <senderName>Office National de la Protection Civile</senderName>
+    <headline>Alerte : pluies abondantes sur Nabeul</headline>
+    <description>Plus de 60 mm en 24 h, risque de crue des oueds.</description>
+    <instruction>Évitez de traverser les oueds. Secours : 198.</instruction>
+    <contact>198</contact>
+    <parameter>
+      <valueName>e-himaya:first_warning_by</valueName>
+      <value>Institut National de la Météorologie</value>
+    </parameter>
+    <area>
+      <areaDesc>Nabeul : Korba, Menzel Temim</areaDesc>
+      <polygon>36.57000,10.86000 36.66000,11.04000 36.80000,11.12000 36.85000,10.97000 36.70000,10.84000 36.57000,10.86000</polygon>
+      <geocode>
+        <valueName>ISO3166-2</valueName>
+        <value>TN-21</value>
+      </geocode>
+      <geocode>
+        <valueName>INS:delegation</valueName>
+        <value>2161</value>
+      </geocode>
+      <geocode>
+        <valueName>INS:delegation</valueName>
+        <value>2162</value>
+      </geocode>
+    </area>
+  </info>
+  <info>
+    <language>en</language>
+    <category>Met</category>
+    <event>Heavy rain</event>
+    <responseType>Prepare</responseType>
+    <urgency>Expected</urgency>
+    <severity>Severe</severity>
+    <certainty>Likely</certainty>
+    <eventCode>
+      <valueName>e-himaya:hazard</valueName>
+      <value>heavy_rain</value>
+    </eventCode>
+    <effective>2026-11-15T14:30:00+01:00</effective>
+    <expires>2026-11-16T08:30:00+01:00</expires>
+    <senderName>National Office of Civil Protection</senderName>
+    <headline>Alert: heavy rain on Nabeul</headline>
+    <description>Over 60 mm in 24 h, risk of wadi floods.</description>
+    <instruction>Do not cross wadis. Emergency: 198.</instruction>
+    <contact>198</contact>
+    <parameter>
+      <valueName>e-himaya:first_warning_by</valueName>
+      <value>National Institute of Meteorology</value>
+    </parameter>
+    <area>
+      <areaDesc>Nabeul: Korba, Menzel Temim</areaDesc>
+      <polygon>36.57000,10.86000 36.66000,11.04000 36.80000,11.12000 36.85000,10.97000 36.70000,10.84000 36.57000,10.86000</polygon>
+      <geocode>
+        <valueName>ISO3166-2</valueName>
+        <value>TN-21</value>
+      </geocode>
+      <geocode>
+        <valueName>INS:delegation</valueName>
+        <value>2161</value>
+      </geocode>
+      <geocode>
+        <valueName>INS:delegation</valueName>
+        <value>2162</value>
+      </geocode>
+    </area>
+  </info>
+</alert>
