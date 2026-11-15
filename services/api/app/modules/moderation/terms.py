@@ -2,7 +2,8 @@
 
 The source is ``offensive_terms.csv`` beside this file, one row per word family: its spellings in Arabic script
 (standard and Tunisian), Tunisian in Latin script (Arabizi), French and English, its MSA and French equivalents, a
-category and a severity. Two columns say what the row is used for:
+category and a severity, and ``source``: where the row came from (empty for the first lists). Two columns say what the
+row is used for:
 
 * ``refuse``: the word is refused in non-emergency free text (profile names, address, messages to the Office),
   ``422 offensive_text``;

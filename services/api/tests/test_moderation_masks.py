@@ -125,3 +125,26 @@ def test_derja_lexicon_and_examples_are_never_hidden() -> None:
             assert masks(row[cell].replace("|", " ")) == [], (row["id"], cell)
     for example in examples:
         assert masks(example["text"]) == [], example["id"]
+
+
+@pytest.mark.parametrize(
+    ("text_", "shown"),
+    [
+        # Attached pronouns are their own spellings: the filter does not strip suffixes.
+        ("قحبتو هربت", "■ هربت"),
+        ("terma omek", "■"),
+        # Words with an ordinary meaning in reports are hidden only when used to call someone names.
+        ("يا معاق ما تعرفش تسوق", "■ ما تعرفش تسوق"),
+        ("فما واحد معاق في الطابق الثاني", "فما واحد معاق في الطابق الثاني"),
+        ("زوفرية هجمو علينا يا زوفري", "زوفرية هجمو علينا ■"),
+        ("بقرة في الطريق", "بقرة في الطريق"),
+        # A distress call and a jellyfish sting stay readable.
+        ("ya 3bed allah 3awnouna", "ya 3bed allah 3awnouna"),
+        ("قرصتو حريقة البحر", "قرصتو حريقة البحر"),
+        ("الله ينعلك", "■"),
+        ("قال لي نجيك بالموس", "قال لي ⟦نجيك بالموس⟧"),
+        ("Sale enfoiré, viens", "Sale ■, viens"),
+    ],
+)
+def test_enrichment_2026_11(text_: str, shown: str) -> None:
+    assert _shown(text_) == shown
