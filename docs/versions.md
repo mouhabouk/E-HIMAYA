@@ -992,3 +992,6 @@ Keycloak بـ `java.security` القياسية. تطبيق الهاتف لم ي�
     ثم (2026-11-15): الجسر بمقابل مع أول اقتناء (`bridge_tnd` في قائمة الأسعار، العمودان `bridge` و `terms_accepted_at`
     في `org.camera_request`)، والفترة المجانية لأول كاميرا لا تبدأ إلا بعد دفعه ومدتها 3 أشهر (`orgs.camera_trial_months`
     بدل `orgs.camera_trial_days`)؛ تُذكر في الاستمارة مع خانة موافقة إلزامية على شروط الاقتناء.
+    والجسر على حاسوب Windows (يامن 2026-11-15): مكان الملفات الافتراضي `C:\ProgramData\ehimaya-bridge`، ومسار ffmpeg
+    في الملف، وإيقاف Ctrl+Break، ورسالة واضحة إن كان المنفذ مشغولا، وملف خدمة WinSW 2.12.0 (`deploy/ehimaya-bridge.xml`).
+    لا حزمة جديدة.

@@ -2268,7 +2268,7 @@
   "ewSerial": "N° de série (sur la plaque)",
   "ewLabel": "Nom de la caméra (ex. : entrepôt)",
   "ewAdded": "Caméra ajoutée",
-  "ewBridgeOnce": "Voici le fichier du pont, affiché une seule fois. Envoyez-le au technicien : il complète l'adresse locale et le mot de passe de la caméra.",
+  "ewBridgeOnce": "Voici le fichier du pont, affiché une seule fois. Envoyez-le au technicien : il complète l'adresse locale et le mot de passe de la caméra, puis le place dans C:\\ProgramData\\ehimaya-bridge\\bridge.json sur un PC Windows (ou /etc/ehimaya-bridge/bridge.json sous Linux). Si le pont tourne déjà, il ajoute seulement l'entrée de cette caméra à la liste cameras et redémarre le service.",
   "ewCopy": "Copier",
   "ewCopied": "Copié",
   "ewRedeem": "Saisir un code",

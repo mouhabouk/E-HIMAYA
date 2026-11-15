@@ -7779,7 +7779,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ewBridgeOnce =>
-      'This is the bridge\'s file, shown once. Send it to the technician: they fill in the camera\'s local address and password.';
+      'This is the bridge\'s file, shown once. Send it to the technician: they fill in the camera\'s local address and password, then put it in C:\\ProgramData\\ehimaya-bridge\\bridge.json on a Windows PC (or /etc/ehimaya-bridge/bridge.json on Linux). If the bridge already runs, they add only this camera\'s entry to the cameras list and restart the service.';
 
   @override
   String get ewCopy => 'Copy';

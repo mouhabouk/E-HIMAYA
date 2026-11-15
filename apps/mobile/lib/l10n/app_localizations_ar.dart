@@ -7689,7 +7689,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ewBridgeOnce =>
-      'هذا ملف إعداد الجسر، يظهر مرة واحدة. أرسله إلى التقني: يكمل عنوان الكاميرا المحلي وكلمة سرها ثم ينسخه في الجسر.';
+      'هذا ملف إعداد الجسر، يظهر مرة واحدة. أرسله إلى التقني: يكمل عنوان الكاميرا المحلي وكلمة سرها، ثم يضعه في C:\\ProgramData\\ehimaya-bridge\\bridge.json على حاسوب ويندوز (أو /etc/ehimaya-bridge/bridge.json على لينكس). إن كان الجسر يعمل من قبل، يضيف مدخل هذه الكاميرا فقط إلى قائمة cameras ثم يعيد تشغيل الخدمة.';
 
   @override
   String get ewCopy => 'نسخ';

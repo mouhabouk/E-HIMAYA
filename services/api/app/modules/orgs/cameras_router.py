@@ -194,7 +194,8 @@ class AddedOut(BaseModel):
     camera: CameraOut
     bridge: FixedSourceOut
     # The bridge's whole ``bridge.json`` (docs/guides/camera-bridge.md §7), shown once: the technician only fills in
-    # the camera's local address, make and password before copying it to /etc/ehimaya-bridge/bridge.json.
+    # the camera's local address, make and password before copying it to /etc/ehimaya-bridge/bridge.json (Linux) or
+    # C:\ProgramData\ehimaya-bridge\bridge.json (a Windows PC); a bridge already running takes only the camera's entry.
     bridge_config: dict[str, Any]
 
 
@@ -478,7 +479,8 @@ def bridge_config(bridge: FixedSourceOut, serial: str) -> dict[str, Any]:
         "api_url": get_settings().api_public_url.rstrip("/"),
         "listen": "0.0.0.0",  # noqa: S104 (the institution's network; the guide's firewall step narrows it)
         "port": 8099,
-        "queue": "/var/lib/ehimaya-bridge/queue.sqlite3",
+        # No "queue": the bridge keeps it in its computer's own folder (Linux /var/lib/ehimaya-bridge, a Windows PC
+        # C:\ProgramData\ehimaya-bridge), so the same file serves either (Yamen 2026-11-15: a PC as the bridge).
         "heartbeat_s": 300,
         "stream_after_alarm_s": 600,
         "cameras": [

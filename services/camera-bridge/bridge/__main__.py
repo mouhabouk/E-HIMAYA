@@ -10,8 +10,8 @@ import threading
 from types import FrameType
 
 from bridge import camera_http
-from bridge.config import ConfigError, Settings
-from bridge.core import Bridge
+from bridge.config import ConfigError, Settings, default_config
+from bridge.core import Bridge, find_ffmpeg
 from bridge.queue import Queue
 from bridge.server import make_server
 
@@ -30,7 +30,15 @@ def serve() -> int:
         return 2
     queue = Queue(settings.queue, settings.queue_max)
     bridge = Bridge(settings, queue)
-    server = make_server(bridge)
+    try:
+        server = make_server(bridge)
+    except OSError as exc:  # another copy of the bridge (a service and a window), or another program, holds the port
+        print(
+            f"cannot listen on {settings.listen}:{settings.port}: {exc}. Is the bridge already running?",
+            file=sys.stderr,
+        )
+        queue.close()
+        return 3
     bridge.start()
 
     def stop(_signum: int, _frame: FrameType | None) -> None:
@@ -39,6 +47,8 @@ def serve() -> int:
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
+    if hasattr(signal, "SIGBREAK"):  # Windows: Ctrl+Break, and the service manager's stop
+        signal.signal(signal.SIGBREAK, stop)
     logging.getLogger("bridge").info(
         "listening on %s:%d for %d camera(s), relaying to %s",
         settings.listen,
@@ -57,6 +67,10 @@ def check() -> int:
     if settings is None:
         return 2
     print(f"configuration: {len(settings.cameras)} camera(s), API {settings.api_url}")
+    print(f"files: {os.environ.get('BRIDGE_CONFIG') or default_config()}, queue {settings.queue}")
+    if any(c.rtsp_url and c.publish_url for c in settings.cameras) and settings.stream_after_alarm_s:
+        ffmpeg = find_ffmpeg(settings)
+        print(f"ffmpeg: {ffmpeg or 'NOT FOUND (no video after an alarm; set ffmpeg or the PATH)'}")
     queue = Queue(settings.queue, settings.queue_max)
     codes = Bridge(settings, queue).heartbeat_once()
     ok = True

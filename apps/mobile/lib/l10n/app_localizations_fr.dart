@@ -7847,7 +7847,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ewBridgeOnce =>
-      'Voici le fichier du pont, affiché une seule fois. Envoyez-le au technicien : il complète l\'adresse locale et le mot de passe de la caméra.';
+      'Voici le fichier du pont, affiché une seule fois. Envoyez-le au technicien : il complète l\'adresse locale et le mot de passe de la caméra, puis le place dans C:\\ProgramData\\ehimaya-bridge\\bridge.json sur un PC Windows (ou /etc/ehimaya-bridge/bridge.json sous Linux). Si le pont tourne déjà, il ajoute seulement l\'entrée de cette caméra à la liste cameras et redémarre le service.';
 
   @override
   String get ewCopy => 'Copier';
