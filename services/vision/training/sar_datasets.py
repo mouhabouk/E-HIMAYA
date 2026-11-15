@@ -446,16 +446,28 @@ def wisard(src: Path, args: argparse.Namespace) -> Iterator[Item]:
     sensors. Check the full archive with ``inventory`` first and pass ``--names`` if its label ids differ."""
     names: list[str | None] = [None if n in ("", "-") else n for n in args.names.split(",")]
     count = 0
+    nobody: dict[Path, bool] = {}
     for image in images_under(src):
         label = yolo_label_for(image)
         if label is None:
-            continue
+            # Sequences without anybody ship one count.txt ("number of humans: 0") and no per-image labels: they are
+            # true negatives. Other unlabelled images stay unknown and are left out.
+            folder = image.parent
+            if folder not in nobody:
+                counted = folder / "count.txt"
+                text = counted.read_text(encoding="utf-8", errors="replace") if counted.exists() else ""
+                nobody[folder] = bool(re.search(r"number of humans:\s*0\b", text))
+            if not nobody[folder]:
+                continue
         count += 1
+        sensor = wisard_sensor(image)
         yield Item(
             image,
             group=wisard_flight(image),
-            boxes=read_yolo(label, names),
-            modality="thermal" if thermal_hint(image) else "rgb",
+            boxes=read_yolo(label, names) if label else [],
+            modality=("thermal" if sensor == "IR" else "rgb")
+            if sensor
+            else ("thermal" if thermal_hint(image) else "rgb"),
         )
     if not count:
         raise LayoutError(f"{src}: no image with a YOLO label next to it (labels/ sibling or same folder)")
@@ -465,10 +477,23 @@ def wisard_flight(image: Path) -> str:
     """One folder per sensor and flight, e.g. ``210417_MtErie_Enterprise_IR_0004`` and ``…_VIS_0003``: both sensors
     of a flight share a group (same scene, same people), so neither leaks into the other's split."""
     for folder in image.parents:
-        match = re.match(r"(.+?)_(IR|VIS|RGB|EO|THERMAL)_\d+$", folder.name, flags=re.IGNORECASE)
+        match = WISARD_FOLDER.match(folder.name)
         if match:
             return match.group(1)
     return f"{image.parent.parent.name}-{image.parent.name}"
+
+
+# The full archive names its folders ``…_VIS``, ``…_VIS_0006`` and ``…_IR_1``; ``FLIR`` is a camera brand, not a sensor.
+WISARD_FOLDER = re.compile(r"(.+?)_(IR|VIS|RGB|EO|THERMAL)(?:_\d+)?$", flags=re.IGNORECASE)
+
+
+def wisard_sensor(image: Path) -> str | None:
+    """``IR`` or ``VIS`` (upper case) from the sequence folder name, None when no folder says."""
+    for folder in image.parents:
+        match = WISARD_FOLDER.match(folder.name)
+        if match:
+            return match.group(2).upper()
+    return None
 
 
 def yolo_label_for(image: Path) -> Path | None:

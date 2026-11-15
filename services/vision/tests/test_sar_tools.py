@@ -421,3 +421,29 @@ def test_nomad_as_released_annotations_json_boxes_percent_visibility_and_flat_tn
     assert sorted(m["video"] for m in metas) == ["Actor001_a10", "Actor001_a10", "Actor001_a30"]
     assert sorted(v for m in metas for v in (m["visibility"] or [])) == [2, 10]
     assert {m["altitude_m"] for m in metas} == {10.0, 30.0}
+
+
+def test_wisard_full_archive_folder_names_and_empty_flights(tmp_path: Path) -> None:
+    """The full WiSARD archive: folders ``…_VIS``, ``…_FLIR_IR_1`` (FLIR is the camera), and sequences without
+    anybody that ship only a count.txt ("number of humans: 0"): their images are negatives, not left out."""
+    src = tmp_path / "wisard"
+    path = image(src / "200321_Baker_Phantom_VIS" / "DJI_0001_00000000.jpg")
+    path.with_suffix(".txt").write_text("0 0.5 0.5 0.1 0.1\n")
+    path = image(src / "200704_Baker_FLIR_IR_1" / "FLIR_0001.jpg")
+    path.with_suffix(".txt").write_text("0 0.5 0.5 0.1 0.1\n")
+    image(src / "210812_Hannegan_Enterprise_VIS_0053" / "DJI_0053_00000000.jpg")
+    (src / "210812_Hannegan_Enterprise_VIS_0053" / "count.txt").write_text("number of humans: 0\n number of images: 1")
+    image(src / "200717_Mission_FLIR_VIS" / "unlabelled.jpg")  # no label, no count.txt: unknown, left out
+    summary = convert("wisard", src, tmp_path / "out")
+    assert summary["images"]["train"] + summary["images"]["test"] == 3
+    metas = [
+        json.loads(line)
+        for split in ("train", "test")
+        for line in (tmp_path / "out" / "wisard" / split / "meta.jsonl").read_text().splitlines()
+    ]
+    by_group = {m["group"]: m["modality"] for m in metas}
+    assert by_group == {
+        "200321-Baker-Phantom": "rgb",
+        "200704-Baker-FLIR": "thermal",
+        "210812-Hannegan-Enterprise": "rgb",
+    }
