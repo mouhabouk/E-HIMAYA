@@ -7885,7 +7885,8 @@
     },
     "export": {
       "reports": "Exporter les textes (CSV)",
-      "fireSmoke": "Exporter les images feu et fumée (JSON)"
+      "fireSmoke": "Exporter les images feu et fumée (JSON)",
+      "victims": "Exporter les images du détecteur de victimes (JSON)"
     },
     "gpu": "Nécessite un GPU",
     "schedule": {
@@ -7980,6 +7981,10 @@
       "fire_smoke": {
         "title": "Feu et fumée",
         "help": "Prépare les images de la médiathèque et leurs cadres pour entraîner le détecteur de feu et de fumée sur une machine avec GPU."
+      },
+      "victims": {
+        "title": "Victimes (personnes vues du ciel)",
+        "help": "Prépare les images et les trames de la médiathèque pour entraîner le détecteur de victimes (personne, personne allongée, personne dans l'eau, partie du corps) sur une machine GPU."
       },
       "command_ranker": {
         "title": "Classement des propositions du commandant",

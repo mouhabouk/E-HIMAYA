@@ -54,8 +54,8 @@ function task(
 ): TaskOverview {
   return {
     task: key,
-    runner: key === "fire_smoke" ? "trainer" : "worker",
-    primary_metric: key === "fire_smoke" ? "map50" : "macro_f1",
+    runner: key === "fire_smoke" || key === "victims" ? "trainer" : "worker",
+    primary_metric: key === "fire_smoke" || key === "victims" ? "map50" : "macro_f1",
     schedule: OFF,
     last_job: null,
     current: null,
@@ -93,6 +93,7 @@ export const OVERVIEW: LearningOverview = {
       schedule: { enabled: true, every_days: 7 },
     }),
     task("fire_smoke"),
+    task("victims"),
     task("command_ranker", {
       primary_metric: "top1",
       last_job: {

@@ -68,7 +68,7 @@ def link(key: str) -> str:
 
 async def _work(session: AsyncSession, job: TrainingJob, task: tasks.Task) -> tuple[str, dict[str, Any], Any]:
     if task.runner == "trainer":
-        prepared = await tasks.vision_dataset(session, link)
+        prepared = await tasks.vision_dataset(session, link, task.labels)
         result = {k: v for k, v in prepared.items() if k != "manifest"}
         if not prepared["images"]:
             return "skipped", {**result, "skipped": "no_images"}, None

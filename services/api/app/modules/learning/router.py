@@ -38,7 +38,7 @@ def _national(principal: Principal) -> None:
 
 
 class LaunchIn(BaseModel):
-    task: Literal["report_category", "report_lives", "report_rejected", "derja_words", "fire_smoke"]
+    task: Literal["report_category", "report_lives", "report_rejected", "derja_words", "fire_smoke", "victims"]
 
 
 class TrainerResultIn(BaseModel):
@@ -101,25 +101,25 @@ async def trainer_result(
 
 
 @router.get("/learning/datasets/{task}")
-async def dataset(principal: Launcher, session: Session, task: Literal["reports", "fire_smoke"]) -> Response:
+async def dataset(principal: Launcher, session: Session, task: Literal["reports", "fire_smoke", "victims"]) -> Response:
     """The anonymised data set, to train outside the platform: the report texts (CSV) or the image manifest of the
-    fire and smoke detector (JSON, links valid six hours). Every export is audited."""
+    fire and smoke detector or of the victim detector (JSON, links valid six hours). Every export is audited."""
     _national(principal)
     actor = actor_of(principal)
-    if task == "fire_smoke":
-        prepared = await tasks.vision_dataset(session, service.link)
+    if task != "reports":
+        prepared = await tasks.vision_dataset(session, service.link, tasks.TASKS[task].labels)
         await audit.record(
             session,
             actor=actor,
             action="learning.export",
-            target="dataset:fire_smoke",
+            target=f"dataset:{task}",
             details={"images": prepared["images"]},
         )
         await session.commit()
         return Response(
             content=json.dumps(prepared, ensure_ascii=False),
             media_type="application/json",
-            headers={"Content-Disposition": 'attachment; filename="fire-smoke-manifest.json"'},
+            headers={"Content-Disposition": f'attachment; filename="{task.replace("_", "-")}-manifest.json"'},
         )
     rows = await service.dataset_rows(session)
     out = io.StringIO()

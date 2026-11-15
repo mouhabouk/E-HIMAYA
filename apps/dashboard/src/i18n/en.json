@@ -7885,7 +7885,8 @@
     },
     "export": {
       "reports": "Export the texts (CSV)",
-      "fireSmoke": "Export the fire and smoke images (JSON)"
+      "fireSmoke": "Export the fire and smoke images (JSON)",
+      "victims": "Export the victim detector's images (JSON)"
     },
     "gpu": "Needs a GPU",
     "schedule": {
@@ -7980,6 +7981,10 @@
       "fire_smoke": {
         "title": "Fire and smoke",
         "help": "Prepares the media library's images and frames to train the fire and smoke detector on a GPU machine."
+      },
+      "victims": {
+        "title": "Victims (people from the air)",
+        "help": "Prepares the media library's images and frames to train the victim detector (person, person lying, person in water, body part) on a GPU machine."
       },
       "command_ranker": {
         "title": "Ranking of the commander's proposals",

@@ -67,6 +67,7 @@ LEARNING_TASKS = (
     "report_rejected",
     "derja_words",
     "fire_smoke",
+    "victims",
     "command_ranker",
 )
 

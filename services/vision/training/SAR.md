@@ -81,6 +81,8 @@ raise an alert. Installing a version: see "Victim detector" in the service READM
 
 ## The loop (training centre)
 
+The training centre has a `victims` task next to `fire_smoke` (launched or scheduled from the same screen; its image
+set holds the boxes of the person family only, `GET /learning/datasets/victims`).
 `training/from_manifest.py` is the GPU trainer of the training centre (`docs/learning.md`): it downloads the job's
 image manifest, writes confirmed images three times, trains from the current weights plus the reference sets, exports,
 measures on the fixed test splits and posts the figures to the job. Installing a version stays with the

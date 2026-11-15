@@ -16,6 +16,7 @@ import {
   LEARNING_TASKS,
   learningKeys,
   type JobState,
+  type LearningDataset,
   type LearningSchedule,
   type ScheduleEntry,
   type TaskOverview,
@@ -392,7 +393,7 @@ function Exports() {
   const { t } = useTranslation();
   const { api } = useServices();
   const download = useMutation({
-    mutationFn: (set: "reports" | "fire_smoke") => api.learningDataset(set),
+    mutationFn: (set: LearningDataset) => api.learningDataset(set),
     onSuccess: saveDownload,
   });
   return (
@@ -412,6 +413,14 @@ function Exports() {
         onClick={() => download.mutate("fire_smoke")}
       >
         {t("learning.export.fireSmoke")}
+      </button>
+      <button
+        type="button"
+        className="btn btn--small"
+        disabled={download.isPending}
+        onClick={() => download.mutate("victims")}
+      >
+        {t("learning.export.victims")}
       </button>
       <Failure error={download.error} />
     </div>

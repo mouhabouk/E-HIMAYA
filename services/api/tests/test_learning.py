@@ -235,11 +235,12 @@ async def test_too_few_samples_skips(session: AsyncSession) -> None:
             assert job.result["skipped"] == "too_few_samples" and job.model_id is None
 
 
-async def test_fire_smoke_waits_for_the_trainer(client: httpx.AsyncClient, staff: Staff) -> None:
+@pytest.mark.parametrize("task", ["fire_smoke", "victims"])
+async def test_a_detector_training_waits_for_the_trainer(client: httpx.AsyncClient, staff: Staff, task: str) -> None:
     sysadmin = staff(["sysadmin"], gouvernorat=None)
     async with get_system_sessionmaker()() as s, s.begin():
-        await s.execute(update(TrainingJob).where(TrainingJob.task == "fire_smoke").values(state="done"))
-        job = await service.enqueue(s, "fire_smoke", "manual", "test", "Test")
+        await s.execute(update(TrainingJob).where(TrainingJob.task == task).values(state="done"))
+        job = await service.enqueue(s, task, "manual", "test", "Test")
         await service.run(s, job)
         job_id, state = job.id, job.state
     assert state in ("skipped", "waiting_trainer")
@@ -305,3 +306,15 @@ async def test_samples_go_with_the_report(
         await s.execute(update(Report).where(Report.id == uuid.UUID(report_id)).values(anonymised_at=datetime.now(UTC)))
         await retention.purge_learning_samples(s, get_settings(), datetime.now(UTC))
         assert await s.scalar(select(Sample).where(Sample.source_id == report_id)) is None
+
+
+async def test_victims_image_set_holds_the_person_family_only(client: httpx.AsyncClient, staff: Staff) -> None:
+    """The manifest the GPU trainer downloads for the victim detector: boxes of the person family, never fire."""
+    assert tasks.TASKS["victims"].labels == ("person", "person_lying", "person_in_water", "body_part")
+    assert tasks.TASKS["fire_smoke"].labels == ("fire", "smoke")
+    r = await client.get("/api/v1/staff/learning/datasets/victims", headers=staff(["ai_admin"], gouvernorat=None))
+    assert r.status_code == 200, r.text
+    assert "victims-manifest.json" in r.headers["content-disposition"]
+    body = r.json()
+    assert set(body["boxes"]) == {"person", "person_lying", "person_in_water", "body_part"}
+    assert all(b["label"] != "fire" for item in body["manifest"] for b in item["boxes"])
