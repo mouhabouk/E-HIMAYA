@@ -1,7 +1,8 @@
 """Weather input of the priority score (BR-20 ``weather`` component, ai.scoring): kept free of the pipeline imports.
 
 The report's nearest grid point (within WEATHER_MAX_DISTANCE_KM) at the current hour gives, by report type:
-* fire: the fire danger class of the day (low 0 … extreme 1);
+* fire: the fire danger class of the day (low 0 … extreme 1), raised by an accepted readiness level 4 (0.75) or
+  5 (1) of the forest zone (OS13);
 * flood: the heavy-rain level of the current and next 6 hours (none 0, watch 0.5, warning 1);
 * any other type: the strongest wind gust of the current and next 3 hours (40 km/h → 0, 100 km/h → 1).
 The component only raises a priority (ai.scoring.BONUS_COMPONENTS).
@@ -20,6 +21,8 @@ from app.modules.weather.service import nearest_point
 
 RAIN_VALUES = {"none": 0.0, "watch": 0.5, "warning": 1.0}
 GUST_FLOOR_KMH, GUST_CEILING_KMH = 40.0, 100.0
+# The accepted fire readiness level of the zone (OS13), from level 4.
+READINESS_VALUES = {4: 0.75, 5: 1.0}
 
 
 async def weather_signal(
@@ -53,7 +56,14 @@ async def weather_signal(
         if danger is None:
             return None
         value = DANGER_RANK[FireDanger(danger)] / (len(FireDanger) - 1)
-        return value, {**detail, "source": "fire_danger", "class": danger, "fwi": round(rows[0].fwi or 0.0, 1)}
+        fire = {**detail, "source": "fire_danger", "class": danger, "fwi": round(rows[0].fwi or 0.0, 1)}
+        # OS13: an accepted readiness level of 4 or 5 in the report's forest zone raises the component.
+        from app.modules.weather import readiness_service
+
+        ready = await readiness_service.level_at(session, lat, lon, now)
+        if ready is not None and ready["level"] in READINESS_VALUES and READINESS_VALUES[ready["level"]] > value:
+            return READINESS_VALUES[ready["level"]], {**fire, "source": "fire_readiness", "readiness": ready}
+        return value, fire
     if category is Category.FLOOD:
         level = max((o.heavy_rain for o in rows), key=lambda lv: RAIN_VALUES[lv])
         rain_24h = max((o.precipitation_24h_mm or 0.0) for o in rows)

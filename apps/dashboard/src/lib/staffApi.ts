@@ -10,6 +10,7 @@ import { anomalyApi } from "./anomalies";
 import { modelCardsApi } from "./modelCards";
 import { learningApi } from "./learning";
 import { crisisApi } from "./crisis";
+import { fireReadinessApi } from "./fireReadiness";
 import { adminApi } from "./admin";
 import { placesApi } from "./places";
 import { basemapApi } from "./basemap";
@@ -286,6 +287,7 @@ export function staffApi(api: ApiClient) {
     ...crewApi(api),
     ...streamsApi(api),
     ...phase7Api(api),
+    ...fireReadinessApi(api),
     ...phase8Api(api),
     ...phase9Api(api),
     ...systemApi(api),

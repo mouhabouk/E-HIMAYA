@@ -253,6 +253,14 @@
               "gate": "weatherSuggestions"
             },
             {
+              "key": "fireReadiness",
+              "path": "/weather/suggestions/readiness",
+              "icon": "localFireDepartment",
+              "tone": "red",
+              "gate": "fireReadiness",
+              "tabOf": "/weather/suggestions"
+            },
+            {
               "key": "sensors",
               "path": "/sensors",
               "icon": "water",

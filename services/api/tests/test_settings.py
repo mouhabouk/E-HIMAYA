@@ -65,6 +65,7 @@ async def test_defaults_present(client: httpx.AsyncClient, staff: Staff) -> None
         "geo.max_trusted_accuracy_m",
         "contact.access_info_days",
         "operations.thresholds",
+        "fire.readiness",
     }
     security = _items((await client.get(URL, headers=staff(["security_admin"], gouvernorat=None))).json())
     assert {k for k, v in security.items() if v["editable"]} == {"anonymous.report_quota", "alerts.four_eyes"}

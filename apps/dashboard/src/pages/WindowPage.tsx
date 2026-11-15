@@ -14,7 +14,10 @@ import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { saveDownload } from "../lib/layersApi";
 import { REASON_RANGE, reasonValid } from "../lib/phase9";
 import { CATEGORIES } from "../lib/types";
-import { canOpenAxes } from "../lib/roles";
+import { canOpenAxes, canReadFireReadiness } from "../lib/roles";
+import { useCan } from "../lib/features";
+import { readinessKeys } from "../lib/fireReadiness";
+import { LevelPill, READINESS_PATH } from "./FireReadinessPage";
 import type {
   CompareMode,
   CompareQuery,
@@ -116,6 +119,48 @@ function SummaryPanel({ build }: { build: () => Parameters<ReturnType<typeof use
 
 // ---------------------------------------------------------------- the situation now
 
+/** OS13: the day's fire readiness level of each gouvernorat, beside the axes (hidden with its feature). */
+function ReadinessCard({ delegated }: { delegated: boolean }) {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const { user } = useAuth();
+  const gouvernorats = useGouvernorats();
+  const open = useCan("fire_readiness", canReadFireReadiness(user?.identity.roles ?? []));
+  const q = useQuery({
+    queryKey: readinessKeys.overview,
+    queryFn: ({ signal }) => api.fireReadiness(signal),
+    enabled: open && !delegated,
+    refetchInterval: 5 * 60_000,
+  });
+  const proposals = q.data?.proposals ?? [];
+  if (!open || delegated || proposals.length === 0) return null;
+  return (
+    <section className="card" aria-labelledby="win-ready">
+      <h2 id="win-ready">{t("fireReadiness.window.title")}</h2>
+      <ul className="win-ready">
+        {proposals.map((p) => {
+          const today = Math.max(0, ...p.zones.map((z) => (z.decided ?? z.levels[0] ?? 0))) || (p.levels[0] ?? null);
+          return (
+            <li key={p.id}>
+              <strong>{gouvernorats.nameOf(p.gouvernorat_code) ?? p.gouvernorat_code}</strong> <LevelPill level={today} />{" "}
+              <span className="muted">
+                {t(`fireReadiness.status.${p.status}`)}
+                {" · "}
+                {t("fireReadiness.window.next", { d1: p.levels[1] ?? "—", d2: p.levels[2] ?? "—" })}
+                {p.simulated ? " · [SIM]" : ""}
+              </span>
+              {p.axis_suggested && <span className="tag tag--level-bad"> {t("fireReadiness.window.axis")}</span>}
+            </li>
+          );
+        })}
+      </ul>
+      <p>
+        <Link to={READINESS_PATH}>{t("fireReadiness.window.open")}</Link>
+      </p>
+    </section>
+  );
+}
+
 function NowTab() {
   const { t } = useTranslation();
   const { api } = useServices();
@@ -189,6 +234,7 @@ function NowTab() {
           </ul>
         )}
       </section>
+      <ReadinessCard delegated={now.delegated} />
       <section className="card" aria-labelledby="win-open">
         <h2 id="win-open">{t("window.now.open", { n: now.open_total })}</h2>
         <dl className="kpis">

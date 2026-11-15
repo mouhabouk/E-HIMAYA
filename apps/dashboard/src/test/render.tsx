@@ -402,6 +402,25 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     ...fakeChecklistApi(),
     ...fakeModelCardsApi(),
     ...fakeLearningApi(),
+    // OS13: no fire readiness proposal, no zone.
+    fireReadiness: vi.fn(() =>
+      Promise.resolve({
+        day: "2026-07-15",
+        in_season: true,
+        actions: {},
+        actions_simulated: true,
+        compute_after: "06:30",
+        remind_at: "09:00",
+        proposals: [],
+        climate_points: 0,
+        climate_simulated: false,
+      }),
+    ),
+    fireReadinessZones: vi.fn(() =>
+      Promise.resolve({ type: "FeatureCollection" as const, day: "2026-07-15", features: [], simulated: false }),
+    ),
+    fireReadinessZone: vi.fn(),
+    decideFireReadiness: vi.fn(),
     anomalies: vi.fn(() => Promise.resolve({ enabled: true, items: [] })),
     boundaries: vi.fn(() => Promise.resolve({ type: "FeatureCollection" as const, features: [] })),
     delegationCounts: vi.fn(() => Promise.resolve([])),

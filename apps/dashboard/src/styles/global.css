@@ -13597,4 +13597,125 @@ body::after {
 
 .cap-beach {
   margin-block-start: 0.4rem;
+/* OS13: the daily fire readiness level (levels 1–5 coloured, always with their number and name). */
+.ready-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, var(--surface));
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.ready-pill--small {
+  padding: 0 0.45rem;
+  font-size: 0.8rem;
+}
+.ready-pill__dot {
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  border-radius: 50%;
+  flex: none;
+}
+.ready-pill--4,
+.ready-pill--5 {
+  border-color: #d7141a;
+}
+.ready-list {
+  display: grid;
+  gap: 1rem;
+}
+.ready-card {
+  border-inline-start: 6px solid #188038;
+}
+.ready-card--2 {
+  border-inline-start-color: #e0a800;
+}
+.ready-card--3 {
+  border-inline-start-color: #f08c00;
+}
+.ready-card--4 {
+  border-inline-start-color: #d7141a;
+}
+.ready-card--5 {
+  border-inline-start-color: #6b0f1a;
+}
+.ready-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ready-card__head h2 {
+  margin: 0;
+}
+.ready-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.ready-status--pending {
+  background: #fff3d6;
+  color: #7a4b00;
+}
+.ready-status--accepted,
+.ready-status--edited {
+  background: #e6f4ea;
+  color: #166b2e;
+}
+.ready-status--refused {
+  background: var(--surface-2, #eef0f4);
+}
+.ready-decide__form fieldset {
+  display: grid;
+  gap: 0.5rem;
+}
+.ready-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+}
+.ready-actions td {
+  min-inline-size: 9rem;
+  vertical-align: top;
+}
+.ready-actions input {
+  inline-size: 100%;
+}
+.ready-settings__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.ready-settings__row label {
+  display: grid;
+  gap: 0.25rem;
+}
+.ready-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.ready-season {
+  font-weight: 600;
+}
+.ready-map-note {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.win-ready {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
 }

@@ -1,4 +1,5 @@
-# الإصدارات المثبتة (المراحل 1 إلى 10 والمراحل A و B1 و B2 و C1-a و C1-b و C1-c و UI-2 و P2a و P2b و P3a و P3b و P3c و P5a و P5b و P4a و P4b و P4c و P4d و L1a و L1b و L2 و L3 و L3b و UI-3 و UI-3b و R و PL و L4 و R3 و R4 و L5 و AI5 و M و N و S و S2 و F و D و OS2 و I1 و OS8 و OS20 و OS7 و OS2b ومتابعات OS8 و OS14 و OS3b و ML و OS1)
+# الإصدارات المثبتة (المراحل 1 إلى 10 والمراحل A و B1 و B2 و C1-a و C1-b و C1-c و UI-2 و P2a و P2b و P3a و P3b و P3c و P5a و P5b و P4a و P4b و P4c و P4d و L1a و L1b و L2 و L3 و L3b و UI-3 و UI-3b و R و PL و L4 و R3 و R4 و L5 و AI5 و M و N و S و S2 و F و D و OS2 و I1 و OS8 و OS20 و OS7 و OS2b ومتابعات OS8 و OS14 و OS3b و ML و OS1 و OS13)
+# الإصدارات المثبتة (المراحل 1 إلى 10 والمراحل A و B1 و B2 و C1-a و C1-b و C1-c و UI-2 و P2a و P2b و P3a و P3b و P3c و P5a و P5b و P4a و P4b و P4c و P4d و L1a و L1b و L2 و L3 و L3b و UI-3 و UI-3b و R و PL و L4 و R3 و R4 و L5 و AI5 و M و N و S و S2 و F و D و OS2 و I1 و OS8 و OS20 و OS7 و OS2b ومتابعات OS8 و OS14 و OS3b و ML و OS13)
 
 تُحدَّث هذه القائمة مع كل مرحلة. تُعتمد الإصدارات الدقيقة أدناه في الكود والحاويات.
 
@@ -1006,3 +1007,12 @@ Keycloak بـ `java.security` القياسية. تطبيق الهاتف لم ي�
     الموجز `GET /api/v1/cap/feed.atom` والرسالة `GET /api/v1/cap/alerts/{identifier}.xml`، بمفتاح شريك ما دام الموجز
     مغلقا. الترحيل 0115 (`notify.cap_alert`، `notify.cap_partner`، وأعمدة القيم والتعليمات في `notify.message`). حزمة
     تطوير واحدة: xmlschema 4.1.0. لا صفحة جديدة: حُذف مدخل `/notifications/cap` المخطّط من القائمة.
+81. المرحلة OS13، مستوى التأهب اليومي للحرائق (موافقة يامن 2026-11-15، `docs/phase-os13/design-os13.md`): لا حزمة جديدة.
+    الترحيل `0116_fire_readiness` (بعد `0115_cap_export`) ينشئ `weather.fire_zone` (38 منطقة غابية، معتمدية بـ 5 كم²
+    من الغابات أو أكثر) و `weather.fwi_climate` (مئينات FWI لكل نقطة شبكة وشهر) و `weather.fire_readiness` (مقترح كل ولاية
+    لليوم وقراره، بأمان على مستوى الأسطر). إعداد وطني جديد `fire.readiness` (الموسم والساعات وجدول الإجراءات [SIM]).
+    ثلاثة متغيرات بيئة: `WEATHER_ARCHIVE_URL` و `WEATHER_CLIMATE_YEARS` (20) و `WEATHER_CLIMATE_POINTS_PER_CYCLE` (2)؛
+    التاريخ يُملأ تدريجيا في دورات الطقس أو يدويا بـ `python -m app.modules.weather.climate load`. تبويب «مستوى التأهب
+    للحرائق» في مقترحات الطقس، وطبقة اختيارية في الخريطة التفاعلية، وبطاقة في نافذة القرار، وأسطر في برنامج اليوم.
+    مدير النظام يكشف الفكرة أو يحجبها من صفحة الصلاحيات (الصفحة `fire_readiness`). النسخة السابقة في الفرع
+    `backup/pre-os13-20261115`.

@@ -1284,6 +1284,20 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
         ),
     ),
+    # OS13 (Yamen 2026-11-15): the daily fire readiness level; the administrator reveals or hides the whole idea here.
+    page(
+        "fire_readiness",
+        "forecast",
+        "/weather/suggestions/readiness",
+        ("مستوى التأهب للحرائق", "Niveau de préparation aux feux", "Fire readiness level"),
+        ("* /fire-readiness",),
+        button(
+            "fire_readiness.decide",
+            ("قبول المستوى أو تعديله أو رفضه", "Accepter, modifier ou refuser", "Accept, edit or refuse"),
+            "POST /fire-readiness/{proposal_id}/decide",
+            act_as=R.OPS_MANAGER,
+        ),
+    ),
     page(
         "safety_tips",
         "alerts",

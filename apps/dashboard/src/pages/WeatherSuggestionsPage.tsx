@@ -19,6 +19,7 @@ import { compassOf } from "../lib/towers";
 import type { SuggestionEvidence, WeatherSuggestion } from "../lib/weatherTypes";
 import { localized } from "../lib/localized";
 import { PageTitle } from "../components/PageTitle";
+import { WeatherTabs } from "./FireReadinessPage";
 
 const REASON_MIN = 3;
 const KNOWN_METRICS = [
@@ -366,6 +367,7 @@ export function WeatherSuggestionsPage() {
         <PageTitle icon="partlyCloudyDay" tone="sky">{t("weather.suggestions.title")}</PageTitle>
         <p className="muted">{t("weather.suggestions.count", { count: fmt.number(pending.length) })}</p>
       </div>
+      <WeatherTabs />
       <p className="muted">{t("weather.suggestions.intro")}</p>
       <p className="visually-hidden" role="status" aria-live="polite">
         {announce}

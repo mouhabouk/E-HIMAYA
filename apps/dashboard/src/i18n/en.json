@@ -22,6 +22,7 @@
     "streams": "Live streams",
     "calls": "Calls",
     "weatherSuggestions": "Suggested weather alerts",
+    "fireReadiness": "Fire readiness level",
     "analytics": "Analytics",
     "reportsLibrary": "Reports",
     "memory": "National memory",
@@ -11085,7 +11086,8 @@
       "fleet": "Fleet report",
       "inspections": "Periodic inspections",
       "par": "Crew accountability (PAR)",
-      "orgCameras": "Institution cameras"
+      "orgCameras": "Institution cameras",
+      "readiness": "Fire readiness level"
     },
     "unplaced": "{{n}} with no known position yet",
     "inspections": {
@@ -11122,6 +11124,121 @@
     "orgCameras": {
       "toggle": "Institutions' early-warning cameras",
       "count": "{{count}} camera(s) on the map"
+    },
+    "readiness": {
+      "toggle": "Fire readiness level",
+      "day": "Day shown",
+      "count": "{{count}} forest zones"
+    }
+  },
+  "fireReadiness": {
+    "title": "Fire readiness level",
+    "tabs": "Weather suggestion pages",
+    "intro": "Each forest zone gets a level from 1 to 5 for today, tomorrow and the day after, by comparing its noon Fire Weather Index (FWI) with the zone's own history in the same month. The level is a proposal, not an order: the room head accepts, edits or refuses it with a reason, and the decision is logged.",
+    "simBand": "The weather, the zones' history or the action table are simulated [SIM]: not to be relied on before real data and the Office's own table.",
+    "simTag": "Proposal computed from simulated weather",
+    "historySim": "Simulated history",
+    "levelN": "Level {{n}} · {{name}}",
+    "level": {
+      "1": "Normal",
+      "2": "Watch",
+      "3": "Readiness",
+      "4": "High readiness",
+      "5": "Maximum readiness"
+    },
+    "day": {
+      "0": "Today",
+      "1": "Tomorrow",
+      "2": "Day after"
+    },
+    "status": {
+      "pending": "Awaiting decision",
+      "accepted": "Accepted",
+      "edited": "Edited",
+      "refused": "Refused"
+    },
+    "col": {
+      "zone": "Forest zone",
+      "forest": "Forest (km²)",
+      "rank": "Against history",
+      "level": "Level"
+    },
+    "rank": "Higher than {{n}}% of the month's days",
+    "why": {
+      "effis": "No history yet: EFFIS class",
+      "low_cap": "Low index: 2 at most"
+    },
+    "computedWas": "(computed {{n}})",
+    "computedAt": "Computed {{at}}",
+    "axisSuggested": "Two zones or more at level 5: opening a «forest fires» crisis axis is suggested.",
+    "openAxes": "Crisis axes",
+    "decidedBy": "{{status}} by {{name}} at {{at}}",
+    "scheduleItems": "{{n}} activities in today's programme",
+    "saved": "Decision recorded.",
+    "earlier": "Earlier proposals of the day ({{n}})",
+    "humanDecides": "The system proposes, a person decides: accepting the level adds its activities to today's programme as a draft.",
+    "accept": "Accept",
+    "edit": "Edit",
+    "refuse": "Refuse",
+    "editLegend": "Today's level of each zone",
+    "keep": "As computed ({{n}})",
+    "editNeedsLevel": "Choose the level of at least one zone.",
+    "reason": {
+      "accept": "Reason",
+      "edit": "Reason for the edit",
+      "refuse": "Reason for refusing"
+    },
+    "confirm": {
+      "accept": "Accept",
+      "edit": "Confirm the edit",
+      "refuse": "Confirm the refusal"
+    },
+    "actions": {
+      "title": "Actions by level",
+      "sim": "Table proposed by the e-Himaya team",
+      "simNote": "This table is a [SIM] proposal until the Office adopts its own.",
+      "office": "Table adopted by the Office."
+    },
+    "action": {
+      "towers": "Towers",
+      "patrols": "Patrols",
+      "teams": "Pre-positioned teams",
+      "burning": "Burning and works",
+      "shift": "Shift",
+      "citizens": "Citizens' alert",
+      "neighbours": "Neighbouring gouvernorats' support"
+    },
+    "settings": {
+      "title": "Fire readiness settings",
+      "open": "Edit the season, hours and table",
+      "from": "Season start (month)",
+      "to": "Season end (month)",
+      "computeAfter": "Proposal computed after",
+      "remindAt": "Reminder if undecided at",
+      "office": "The table is the one adopted by the Office (removes the simulation mark)",
+      "cellsHelp": "The texts of the current interface language are edited; «-» means no action.",
+      "reason": "Reason for the change",
+      "save": "Save"
+    },
+    "zone": {
+      "forest": "{{km2}} km² of forest in {{n}} areas",
+      "percentiles": "This month's history: half the days below {{p50}}, 75% below {{p75}}, 90% below {{p90}}, 97% below {{p97}}.",
+      "history": "Levels of the last 30 days"
+    },
+    "onMap": "On the map",
+    "inSeason": "Fire season: a proposal every day",
+    "offSeason": "Off season: a proposal only when a zone is above level 2",
+    "hours": "Computed after {{compute}}, reminded at {{remind}}",
+    "none": "No proposal yet today (computed after {{at}}).",
+    "notYours": "Each gouvernorat's room decides on its proposal.",
+    "climate": "History: {{n}} points of the weather grid, Open-Meteo archive (ERA5 reanalysis, CC BY 4.0).",
+    "climateSim": "History: {{n}} points of the simulator's climate [SIM].",
+    "noClimate": "No history yet: the level follows the EFFIS class until the zones' history is filled.",
+    "window": {
+      "title": "Fire readiness level today",
+      "next": "Tomorrow {{d1}}, day after {{d2}}",
+      "axis": "Crisis axis suggested",
+      "open": "Open the readiness level"
     }
   },
   "cap": {

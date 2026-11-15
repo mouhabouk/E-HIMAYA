@@ -68,6 +68,17 @@ export type LiveEvent =
   // Phase 7, normalised by parsePhase7Event (the contract names the events, not their payload).
   /** A threshold rule produced a suggested weather alert (`suggestion` when the API sends the row). */
   | { type: "weather.suggestion"; suggestion_id: string; suggestion: WeatherSuggestion | null }
+  /** OS13: a fire readiness proposal of a gouvernorat was made, updated by a new forecast, reminded or decided. */
+  | {
+      type: "fire_readiness.proposal";
+      kind: "new" | "update" | "reminder" | "decided";
+      proposal_id: string;
+      gouvernorat_code: number;
+      day: string;
+      level: number;
+      status: string;
+      simulated: boolean;
+    }
   /** Phase L1b: a beach turned yellow or red today (once per beach, day and level). */
   | {
       type: "coastal.alert";
@@ -338,6 +349,10 @@ function parseEvent(raw: unknown): LiveEvent | { type: "ready" } | null {
         : null;
     case "sensor.reading":
       return typeof m.sensor_id === "string" && typeof m.value === "number" && typeof m.at === "string"
+        ? (m as unknown as LiveEvent)
+        : null;
+    case "fire_readiness.proposal":
+      return typeof m.proposal_id === "string" && typeof m.gouvernorat_code === "number"
         ? (m as unknown as LiveEvent)
         : null;
     case "drone.telemetry":
