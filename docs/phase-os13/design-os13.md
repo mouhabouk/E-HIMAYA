@@ -108,9 +108,3 @@ adopts its own; the administrator or the central committee unticks the mark when
 - `POST /api/v1/staff/fire-readiness/{proposal_id}/decide` `{decision, reason, levels}`: `403 insufficient_role`,
   `409 already_decided`, `422 unknown_zone` / `reason_required`.
 - Live event `fire_readiness.proposal` (`kind`: new, update, reminder, decided).
-
-## 10. Not in this version (backlog §3.21)
-
-- OS13-1: the alert to citizens as CAP through OS1 (merged in #226): an accepted level 4 or 5 opening an alert draft.
-- OS13-2: the pre-positioned teams counted in the live coverage (OS3).
-- OS13-3: the Office's own action table and the forest service's zones.
