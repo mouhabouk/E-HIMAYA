@@ -5,9 +5,10 @@ import csv
 import io
 import json
 import uuid
+from datetime import date
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,7 +17,7 @@ from app.core.db import get_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
 from app.modules.audit.service import actor_of
-from app.modules.learning import samples, service, tasks
+from app.modules.learning import archive, samples, service, tasks
 from app.modules.learning.models import TrainingJob
 from app.modules.reports import jurisdiction
 from app.modules.reports.domain import Category, Status
@@ -138,6 +139,121 @@ async def dataset(principal: Launcher, session: Session, task: Literal["reports"
         content="﻿" + out.getvalue(),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="e-himaya-report-texts.csv"'},
+    )
+
+
+# ---------------------------------------------------------------- the trial space: the Office's archive (§7)
+
+ArchiveTask = Literal["fire_smoke", "victims"]
+
+
+class BatchIn(BaseModel):
+    """One intervention of the archive: the training it serves, photos or videos, and the Office's consent."""
+
+    task: ArchiveTask
+    media_kind: Literal["image", "video"]
+    intervention: str = Field(min_length=1, max_length=120)
+    consent_ref: str = Field(min_length=1, max_length=120)
+    occurred_on: date | None = None
+    gouvernorat_code: int | None = Field(default=None, ge=11, le=83)
+    frame_every_s: Literal[1, 2] | None = None
+    simulated: bool = False
+
+
+class SampleIn(BaseModel):
+    task: ArchiveTask
+    size: int = Field(ge=1, le=archive.SAMPLE_MAX)
+    per_intervention: int = Field(default=50, ge=1, le=archive.PER_INTERVENTION_MAX)
+
+
+@router.get("/learning/archive")
+async def archive_overview(principal: Reader, session: Session) -> dict[str, Any]:
+    """The interventions brought in, their counts and the sample of each training (counts only, never the images)."""
+    _national(principal)
+    return await archive.overview(session)
+
+
+@router.post("/learning/archive/batches", status_code=status.HTTP_201_CREATED)
+async def archive_batch(principal: Launcher, session: Session, body: BatchIn) -> dict[str, Any]:
+    _national(principal)
+    batch = await archive.create_batch(
+        session,
+        **body.model_dump(),
+        actor=actor_of(principal),
+        actor_name=audit.name_of(principal) or actor_of(principal),
+    )
+    await session.commit()
+    return {"id": str(batch.id), "side": archive.side_of(batch.id), "frame_every_s": batch.frame_every_s}
+
+
+async def _body(request: Request, limit: int) -> bytes:
+    chunks: list[bytes] = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > limit:
+            raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "media_too_large")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+@router.post(
+    "/learning/archive/batches/{batch_id}/files",
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                t: {"schema": {"type": "string", "format": "binary"}}
+                for t in sorted(archive.TYPES["image"] | archive.TYPES["video"])
+            },
+        }
+    },
+)
+async def archive_file(principal: Launcher, session: Session, request: Request, batch_id: uuid.UUID) -> dict[str, Any]:
+    """One photo or video as the raw request body, with its type in ``Content-Type``; checked from its bytes."""
+    _national(principal)
+    content_type = (request.headers.get("content-type") or "").split(";", 1)[0].strip().lower()
+    data = await _body(request, max(archive.MAX_BYTES.values()))
+    out = await archive.add_file(session, batch_id, content_type, data)
+    await session.commit()
+    return out
+
+
+@router.delete("/learning/archive/batches/{batch_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def archive_delete(principal: Launcher, session: Session, batch_id: uuid.UUID) -> Response:
+    _national(principal)
+    await archive.delete_batch(session, batch_id, actor_of(principal))
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/learning/archive/sample")
+async def archive_sample(principal: Launcher, session: Session, body: SampleIn) -> dict[str, Any]:
+    """Draws the sample evenly across the interventions, up to ``size`` files (no training starts)."""
+    _national(principal)
+    out = await archive.draw_sample(session, body.task, body.size, body.per_intervention, actor_of(principal))
+    await session.commit()
+    return out
+
+
+@router.delete("/learning/archive/sample/{task}")
+async def archive_reset(principal: Launcher, session: Session, task: ArchiveTask) -> dict[str, Any]:
+    _national(principal)
+    cleared = await archive.reset_sample(session, task, actor_of(principal))
+    await session.commit()
+    return {"task": task, "cleared": cleared}
+
+
+@router.get("/learning/archive/sample/{task}")
+async def archive_manifest(principal: Launcher, session: Session, task: ArchiveTask) -> Response:
+    """The sample's manifest for the GPU machine (links valid six hours, internal address). Audited."""
+    _national(principal)
+    prepared = await archive.manifest(session, task, actor_of(principal))
+    await session.commit()
+    return Response(
+        content=json.dumps(prepared, ensure_ascii=False),
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="archive-{task.replace("_", "-")}-sample.json"'},
     )
 
 

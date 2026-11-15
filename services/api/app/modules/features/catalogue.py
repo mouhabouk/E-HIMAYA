@@ -1901,6 +1901,33 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /learning/datasets/{task}",
             flags="national",
         ),
+        # The trial space (Yamen 2026-11-16): the Office's archive of intervention photos and videos; victims may show.
+        tab(
+            "ai_learning.archive",
+            (
+                "فضاء التجربة: أرشيف الديوان",
+                "Espace d'essai : archives de l'Office",
+                "Trial space: the Office's archive",
+            ),
+            "GET /learning/archive",
+            flags="national",
+        ),
+        button(
+            "ai_learning.archive_import",
+            ("جلب صور وفيديوهات التدخلات", "Importer photos et vidéos d'interventions", "Bring in intervention media"),
+            "POST /learning/archive/batches",
+            "POST /learning/archive/batches/{batch_id}/files",
+            "DELETE /learning/archive/batches/{batch_id}",
+            flags="national personal",
+        ),
+        button(
+            "ai_learning.archive_sample",
+            ("سحب عينة التدريب وتصديرها", "Tirer et exporter l'échantillon", "Draw and export the training sample"),
+            "POST /learning/archive/sample",
+            "DELETE /learning/archive/sample/{task}",
+            "GET /learning/archive/sample/{task}",
+            flags="national personal",
+        ),
         flags="national",
     ),
     page(

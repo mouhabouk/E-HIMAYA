@@ -8056,6 +8056,11 @@
       "rejected": "Was the rejection right?",
       "save": "Confirm",
       "confirmed": "Confirmed"
+    },
+    "tabs": {
+      "label": "Training centre sections",
+      "trainings": "Trainings",
+      "archive": "Trial space: the Office's archive"
     }
   },
   "admin": {
@@ -11294,5 +11299,88 @@
     "fieldsTitle": "CAP fields (optional)",
     "fieldsHelp": "Proposed from the hazard and its level; change them if needed.",
     "filter": "With a CAP copy only"
+  },
+  "archive": {
+    "privacy": "Intervention photos belong to the Office: they stay on the platform's servers and the local GPU machine, never go to any cloud or into the repository, and are not shown here (counts only). Each intervention carries the reference of the Office's written consent; every import, draw and export is audited (law 2004-63). No training starts here.",
+    "simTitle": "Trial batch, not from the real archive",
+    "task": {
+      "fire_smoke": "Fire and smoke",
+      "victims": "Victims"
+    },
+    "kind": {
+      "image": "Photos",
+      "video": "Videos"
+    },
+    "side": {
+      "train": "Training",
+      "heldout": "Test"
+    },
+    "new": {
+      "title": "New batch: one intervention",
+      "help": "Each batch is one intervention of the archive, for one training and one kind of material. All its images go to one side (training or test), so the model is never tested on a scene it has seen.",
+      "task": "Training",
+      "kind": "Material",
+      "every": "One video frame every",
+      "intervention": "Intervention",
+      "interventionHint": "e.g. Aïn Draham forest fire, July 2024",
+      "date": "Date of the intervention",
+      "gouvernorat": "Gouvernorat",
+      "noGouvernorat": "Not set",
+      "consent": "Reference of the Office's written consent",
+      "consentHint": "e.g. Letter no. 114 of 2026-11-20",
+      "simulated": "Trial batch [SIM] (test images, not from the archive)",
+      "open": "Open the batch",
+      "every1": "1 second",
+      "every2": "2 seconds"
+    },
+    "bring": {
+      "title": "Bring the files in",
+      "help": "From the browser for the trial sample (a few hundred). Each file is checked from its bytes, and the same file is never brought twice.",
+      "batch": "Batch",
+      "choose": "Choose a batch",
+      "pick": {
+        "image": "Choose photos",
+        "video": "Choose videos"
+      },
+      "limits": "Types: {{types}} · up to {{size}} per file",
+      "progress": "{{done}} of {{total}} · added {{added}} · duplicates {{duplicate}} · refused {{refused}}",
+      "folder": {
+        "title": "For thousands of files: import a folder on the GPU machine",
+        "help": "One sub-folder per intervention. The tool opens a batch per folder and brings its files in the same way, without the images leaving the Office's network."
+      }
+    },
+    "list": {
+      "title": "Interventions brought in",
+      "help": "The side is fixed for each intervention: training or test (one intervention in five for test).",
+      "none": "No batch brought in yet.",
+      "intervention": "Intervention",
+      "task": "Training",
+      "kind": "Material",
+      "files": "Files",
+      "side": "Side",
+      "sampled": "In the sample",
+      "consent": "Consent",
+      "actions": "Actions",
+      "delete": "Delete",
+      "confirmDelete": "Confirm deleting the batch and its files",
+      "cancel": "Cancel"
+    },
+    "sample": {
+      "title": "Training sample",
+      "help": "The sample is drawn evenly across the interventions, with a cap per intervention so one incident does not fill it. Its list goes to the GPU machine for pre-labelling and then human correction. No training starts here.",
+      "interventions": "Interventions",
+      "images": "Photos",
+      "videos": "Videos",
+      "inSample": "In the sample",
+      "split": "(training {{train}} · test {{heldout}} · from {{interventions}} interventions)",
+      "noHeldout": "No intervention on the test side yet: add more so the model can be measured.",
+      "size": "Sample size",
+      "per": "Cap per intervention",
+      "files": "files",
+      "draw": "Draw the sample",
+      "export": "Export the sample list (JSON)",
+      "reset": "Empty the sample",
+      "drawn": "{{added}} files added · {{sampled}} in the sample now"
+    }
   }
 }

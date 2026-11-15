@@ -132,6 +132,91 @@ describe("LearningPage", () => {
   });
 });
 
+describe("LearningPage, the trial space (docs/learning.md §7)", () => {
+  it("opens a batch for one intervention, brings files in and draws the sample", async () => {
+    const learning = fakeLearningApi();
+    renderApp(<LearningPage />, {
+      api: fakeApi({ ...learning }),
+      auth: fakeAuth(SYSADMIN_CLAIMS),
+      lang: "ar",
+    });
+    fireEvent.click(
+      await screen.findByRole("tab", { name: "فضاء التجربة: أرشيف الديوان" }),
+    );
+    // Counts only: the interventions and their fixed side, never the images.
+    expect(await screen.findByText("حريق غابة عين دراهم")).toBeInTheDocument();
+    expect(screen.getAllByText("[SIM]").length).toBeGreaterThan(0);
+    const step1 = section("دفعة جديدة: تدخل واحد");
+    fireEvent.click(within(step1).getByRole("radio", { name: "ضحايا" }));
+    fireEvent.click(within(step1).getByRole("radio", { name: "فيديو" }));
+    fireEvent.click(within(step1).getByRole("radio", { name: "ثانيتين" }));
+    fireEvent.change(within(step1).getByLabelText("التدخل"), {
+      target: { value: "غرق شاطئ حمام سوسة" },
+    });
+    const open = within(step1).getByRole("button", { name: "افتح الدفعة" });
+    // The Office's written consent is required.
+    expect(open).toBeDisabled();
+    fireEvent.change(
+      within(step1).getByLabelText("مرجع الموافقة الكتابية للديوان"),
+      { target: { value: "مراسلة 114/2026" } },
+    );
+    fireEvent.click(open);
+    await waitFor(() =>
+      expect(learning.createArchiveBatch).toHaveBeenCalledWith(
+        expect.objectContaining({
+          task: "victims",
+          media_kind: "video",
+          frame_every_s: 2,
+          intervention: "غرق شاطئ حمام سوسة",
+          consent_ref: "مراسلة 114/2026",
+        }),
+      ),
+    );
+    const step2 = section("جلب الملفات");
+    fireEvent.change(within(step2).getByLabelText("الدفعة"), {
+      target: { value: "b-1" },
+    });
+    const input = within(step2).getByLabelText("اختر الصور");
+    const file = new File([new Uint8Array([255, 216, 255])], "a.jpg", {
+      type: "image/jpeg",
+    });
+    fireEvent.change(input, { target: { files: [file] } });
+    await waitFor(() =>
+      expect(learning.uploadArchiveFile).toHaveBeenCalledWith("b-1", file),
+    );
+    expect(await within(step2).findByText(/أُضيف 1/)).toBeInTheDocument();
+    const step3 = section("عينة التدريب");
+    fireEvent.click(
+      within(step3).getAllByRole("button", {
+        name: "اسحب العينة",
+      })[1] as HTMLElement,
+    );
+    await waitFor(() =>
+      expect(learning.drawArchiveSample).toHaveBeenCalledWith({
+        task: "victims",
+        size: 500,
+        per_intervention: 50,
+      }),
+    );
+  });
+
+  it("is read-only for the central committee", async () => {
+    renderApp(<LearningPage />, {
+      api: fakeApi({ ...fakeLearningApi() }),
+      auth: fakeAuth(CENTRAL_COMMITTEE_CLAIMS),
+      lang: "ar",
+    });
+    fireEvent.click(
+      await screen.findByRole("tab", { name: "فضاء التجربة: أرشيف الديوان" }),
+    );
+    expect(await screen.findByText("حريق غابة عين دراهم")).toBeInTheDocument();
+    expect(screen.queryByText("دفعة جديدة: تدخل واحد")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "اسحب العينة" }),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe("LearningLabelSection", () => {
   it("lets the operator confirm the reading of a rejected report", async () => {
     const learning = fakeLearningApi();

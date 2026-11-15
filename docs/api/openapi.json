@@ -4579,6 +4579,92 @@
         "title": "BasemapOut",
         "type": "object"
       },
+      "BatchIn": {
+        "description": "One intervention of the archive: the training it serves, photos or videos, and the Office's consent.",
+        "properties": {
+          "consent_ref": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Consent Ref",
+            "type": "string"
+          },
+          "frame_every_s": {
+            "anyOf": [
+              {
+                "enum": [
+                  1,
+                  2
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frame Every S"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "maximum": 83.0,
+                "minimum": 11.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "intervention": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Intervention",
+            "type": "string"
+          },
+          "media_kind": {
+            "enum": [
+              "image",
+              "video"
+            ],
+            "title": "Media Kind",
+            "type": "string"
+          },
+          "occurred_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred On"
+          },
+          "simulated": {
+            "default": false,
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "task": {
+            "enum": [
+              "fire_smoke",
+              "victims"
+            ],
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task",
+          "media_kind",
+          "intervention",
+          "consent_ref"
+        ],
+        "title": "BatchIn",
+        "type": "object"
+      },
       "BeachDetail": {
         "properties": {
           "attribution": {
@@ -42962,6 +43048,37 @@
           "safety_officer"
         ],
         "title": "SafetyOfficerIn",
+        "type": "object"
+      },
+      "SampleIn": {
+        "properties": {
+          "per_intervention": {
+            "default": 50,
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Per Intervention",
+            "type": "integer"
+          },
+          "size": {
+            "maximum": 5000.0,
+            "minimum": 1.0,
+            "title": "Size",
+            "type": "integer"
+          },
+          "task": {
+            "enum": [
+              "fire_smoke",
+              "victims"
+            ],
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task",
+          "size"
+        ],
+        "title": "SampleIn",
         "type": "object"
       },
       "SavedIn": {
@@ -112216,6 +112333,372 @@
           }
         ],
         "summary": "Overview",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/staff/learning/archive": {
+      "get": {
+        "description": "The interventions brought in, their counts and the sample of each training (counts only, never the images).",
+        "operationId": "archive_overview_api_v1_staff_learning_archive_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Archive Overview Api V1 Staff Learning Archive Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Overview",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/staff/learning/archive/batches": {
+      "post": {
+        "operationId": "archive_batch_api_v1_staff_learning_archive_batches_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Archive Batch Api V1 Staff Learning Archive Batches Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Batch",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/staff/learning/archive/batches/{batch_id}": {
+      "delete": {
+        "operationId": "archive_delete_api_v1_staff_learning_archive_batches__batch_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Batch Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Delete",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/staff/learning/archive/batches/{batch_id}/files": {
+      "post": {
+        "description": "One photo or video as the raw request body, with its type in ``Content-Type``; checked from its bytes.",
+        "operationId": "archive_file_api_v1_staff_learning_archive_batches__batch_id__files_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Batch Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "video/3gpp": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "video/mp4": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "video/quicktime": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "video/webm": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Archive File Api V1 Staff Learning Archive Batches  Batch Id  Files Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive File",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/staff/learning/archive/sample": {
+      "post": {
+        "description": "Draws the sample evenly across the interventions, up to ``size`` files (no training starts).",
+        "operationId": "archive_sample_api_v1_staff_learning_archive_sample_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SampleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Archive Sample Api V1 Staff Learning Archive Sample Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Sample",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/staff/learning/archive/sample/{task}": {
+      "delete": {
+        "operationId": "archive_reset_api_v1_staff_learning_archive_sample__task__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task",
+            "required": true,
+            "schema": {
+              "enum": [
+                "fire_smoke",
+                "victims"
+              ],
+              "title": "Task",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Archive Reset Api V1 Staff Learning Archive Sample  Task  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Reset",
+        "tags": [
+          "learning"
+        ]
+      },
+      "get": {
+        "description": "The sample's manifest for the GPU machine (links valid six hours, internal address). Audited.",
+        "operationId": "archive_manifest_api_v1_staff_learning_archive_sample__task__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task",
+            "required": true,
+            "schema": {
+              "enum": [
+                "fire_smoke",
+                "victims"
+              ],
+              "title": "Task",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Manifest",
         "tags": [
           "learning"
         ]

@@ -149,8 +149,75 @@ export type LearningLabelIn = Partial<
   Pick<LearningLabel, "category" | "lives_at_risk" | "rejected">
 >;
 
+/**
+ * The trial space (Yamen 2026-11-16, docs/learning.md §7): the Office's archive of intervention photos and videos,
+ * brought in by intervention for one training, then an even sample across the interventions for the GPU machine.
+ * No training starts here, and the images are never shown: counts only.
+ */
+export const ARCHIVE_TASKS = ["fire_smoke", "victims"] as const;
+export type ArchiveTask = (typeof ARCHIVE_TASKS)[number];
+export type ArchiveKind = "image" | "video";
+
+export interface ArchiveBatch {
+  id: string;
+  task: ArchiveTask;
+  media_kind: ArchiveKind;
+  intervention: string;
+  occurred_on: string | null;
+  gouvernorat_code: number | null;
+  consent_ref: string;
+  frame_every_s: 1 | 2 | null;
+  simulated: boolean;
+  /** The side of the whole intervention: it never straddles training and test. */
+  side: "train" | "heldout";
+  items: number;
+  bytes: number;
+  sampled: number;
+  created_by_name: string;
+  created_at: string;
+}
+
+export interface ArchiveTotals {
+  interventions: number;
+  images: number;
+  videos: number;
+  sampled: number;
+  sampled_train: number;
+  sampled_heldout: number;
+  sampled_interventions: number;
+}
+
+export interface ArchiveOverview {
+  batches: ArchiveBatch[];
+  totals: Record<ArchiveTask, ArchiveTotals>;
+  limits: {
+    types: Record<ArchiveKind, string[]>;
+    max_bytes: Record<ArchiveKind, number>;
+    sample_max: number;
+    per_intervention_max: number;
+  };
+}
+
+export interface ArchiveBatchIn {
+  task: ArchiveTask;
+  media_kind: ArchiveKind;
+  intervention: string;
+  consent_ref: string;
+  occurred_on?: string | null;
+  gouvernorat_code?: number | null;
+  frame_every_s?: 1 | 2 | null;
+  simulated?: boolean;
+}
+
+export interface ArchiveSampleIn {
+  task: ArchiveTask;
+  size: number;
+  per_intervention: number;
+}
+
 export const learningKeys = {
   overview: ["learning"] as const,
+  archive: ["learning", "archive"] as const,
   jobs: ["learning", "jobs"] as const,
   label: (reportId: string) => ["learning", "label", reportId] as const,
 };
@@ -169,9 +236,7 @@ export function learningApi(api: ApiClient) {
         `${L}/jobs`,
         { method: "POST", body: { task } },
       ),
-    learningDataset: async (
-      set: LearningDataset,
-    ): Promise<Download> => {
+    learningDataset: async (set: LearningDataset): Promise<Download> => {
       const csv = set === "reports";
       const response = await api.requestRaw(`${L}/datasets/${set}`, {
         accept: csv ? "text/csv" : "application/json",
@@ -181,6 +246,46 @@ export function learningApi(api: ApiClient) {
         filename: csv
           ? "e-himaya-report-texts.csv"
           : "fire-smoke-manifest.json",
+      };
+    },
+    archive: (signal?: AbortSignal) =>
+      api.request<ArchiveOverview>(`${L}/archive`, { signal }),
+    createArchiveBatch: (body: ArchiveBatchIn) =>
+      api.request<{ id: string; side: "train" | "heldout" }>(
+        `${L}/archive/batches`,
+        { method: "POST", body },
+      ),
+    uploadArchiveFile: (batchId: string, file: File) =>
+      api.request<{ status: "added" | "duplicate"; id: string }>(
+        `${L}/archive/batches/${enc(batchId)}/files`,
+        { method: "POST", rawBody: file, rawType: file.type },
+      ),
+    deleteArchiveBatch: (batchId: string) =>
+      api.request<undefined>(`${L}/archive/batches/${enc(batchId)}`, {
+        method: "DELETE",
+      }),
+    drawArchiveSample: (body: ArchiveSampleIn) =>
+      api.request<{
+        task: ArchiveTask;
+        added: number;
+        sampled: number;
+        available: number;
+      }>(`${L}/archive/sample`, { method: "POST", body }),
+    resetArchiveSample: (task: ArchiveTask) =>
+      api.request<{ task: ArchiveTask; cleared: number }>(
+        `${L}/archive/sample/${enc(task)}`,
+        { method: "DELETE" },
+      ),
+    archiveManifest: async (task: ArchiveTask): Promise<Download> => {
+      const response = await api.requestRaw(
+        `${L}/archive/sample/${enc(task)}`,
+        {
+          accept: "application/json",
+        },
+      );
+      return {
+        blob: await response.blob(),
+        filename: `archive-${task.replace("_", "-")}-sample.json`,
       };
     },
     learningLabel: (reportId: string, signal?: AbortSignal) =>
