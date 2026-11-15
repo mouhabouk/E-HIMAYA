@@ -6,7 +6,7 @@ Codes never change with the language; the dashboard translates the keys. Default
 
 import re
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -56,6 +56,9 @@ CAMERA_PRICES = "orgs.camera_prices"
 # The roles that see the auditor's panel of the online payments (Yamen 2026-11-15): the payments, the prices and their
 # changes, with Excel and PDF exports; chosen by the system administrator (the general inspectorate by default).
 PAYMENT_AUDITORS = "orgs.payment_auditors"
+# OS1 (Yamen 2026-11-15): the alerts also as OASIS CAP 1.2 XML. The system administrator shows or hides the whole
+# feature (off by default), and opens the public feed only on the Office's written approval.
+CAP_EXPORT = "alerts.cap"
 SURFACES = ("citizen_app", "field_app", "portal", "dashboard")
 # The groups of the menu: the first screen («home») and the 20 systems of the menu's one source (Yamen 2026-11-13).
 MENU_GROUPS: tuple[str, ...] = ("home", *(s.key for s in menu_systems()))
@@ -321,6 +324,43 @@ class MenuOrder(BaseModel):
         return self
 
 
+class CapNames(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ar: str = Field(min_length=2, max_length=120)
+    fr: str = Field(min_length=2, max_length=120)
+    en: str = Field(default="", max_length=120)
+
+
+class CapExport(BaseModel):
+    """OS1: the CAP 1.2 export (docs/phase-os1/design-os1.md §4)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # Shown or hidden by the system administrator: off, nothing is built and every CAP route answers 404.
+    enabled: bool = False
+    # The feed without a key; only on the Office's written approval (its reference and date).
+    public: bool = False
+    approval_ref: str | None = Field(default=None, min_length=1, max_length=60)
+    approval_date: date | None = None
+    # «Test» while the platform is in its trial (the receivers then disregard the message), «Actual» afterwards.
+    status: Literal["Actual", "Test"] = "Test"
+    sender: str = Field(pattern=r"^[^\s,<>&\"']{3,120}$")
+    sender_name: CapNames
+    contact: str = Field(default="198", min_length=1, max_length=60)
+    web: str | None = Field(default=None, pattern=r"^https://[^\s<>\"]{3,300}$")
+    # The first alert of the weather comes from the weather institute (Yamen 2026-11-15): named in the weather alerts.
+    weather_authority: CapNames
+    coastal: bool = True
+    beach_radius_km: float = Field(default=1.5, ge=0.2, le=10)
+
+    @model_validator(mode="after")
+    def _approved(self) -> "CapExport":
+        if self.public and not (self.enabled and self.approval_ref and self.approval_date):
+            raise ValueError("the public feed needs the feature on and the Office's approval reference and date")
+        return self
+
+
 def _boolean(value: Any) -> Any:
     if not isinstance(value, bool):
         raise ValueError("expected true or false")
@@ -366,6 +406,28 @@ DEFAULTS: dict[str, Any] = {
         "bridge_tnd": 250,
     },
     PAYMENT_AUDITORS: [Role.INSPECTOR_GENERAL.value],
+    CAP_EXPORT: {
+        "enabled": False,
+        "public": False,
+        "approval_ref": None,
+        "approval_date": None,
+        "status": "Test",
+        "sender": "cap@protectioncivile.tn",
+        "sender_name": {
+            "ar": "الديوان الوطني للحماية المدنية",
+            "fr": "Office National de la Protection Civile",
+            "en": "National Office of Civil Protection",
+        },
+        "contact": "198",
+        "web": None,
+        "weather_authority": {
+            "ar": "المعهد الوطني للرصد الجوي",
+            "fr": "Institut National de la Météorologie",
+            "en": "National Institute of Meteorology",
+        },
+        "coastal": True,
+        "beach_radius_km": 1.5,
+    },
     ANNOUNCEMENT: {
         "active": False,
         "tone": "info",
@@ -396,6 +458,7 @@ EDITORS: dict[str, frozenset[Role]] = {
     LICENSE_ISSUERS: frozenset({Role.SYSADMIN}),
     CAMERA_PRICES: frozenset({Role.SYSADMIN}),
     PAYMENT_AUDITORS: frozenset({Role.SYSADMIN}),
+    CAP_EXPORT: frozenset({Role.SYSADMIN}),
 }
 # Keys no one may change in phase 9: enabling them needs a formal approval outside the platform (§7.4).
 FORMAL_APPROVAL = frozenset({NOTIFY_REAL_SEND})
@@ -420,6 +483,7 @@ VALIDATORS: dict[str, Callable[[Any], Any]] = {
     CAMERA_PRICES: _camera_prices,
     PAYMENT_AUDITORS: _roles_among(AUDITOR_CHOICES),
     ANNOUNCEMENT: lambda v: Announcement.model_validate(v).model_dump(mode="json"),
+    CAP_EXPORT: lambda v: CapExport.model_validate(v).model_dump(mode="json"),
 }
 
 

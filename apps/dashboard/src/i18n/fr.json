@@ -119,8 +119,7 @@
     "damage": "Évaluation des dégâts aux bâtiments",
     "shelters": "Capacité des hôpitaux et abris",
     "training": "Formation continue",
-    "consumables": "Consommables et péremption",
-    "cap": "Export des alertes CAP"
+    "consumables": "Consommables et péremption"
   },
   "header": {
     "scope": "Périmètre géographique",
@@ -4176,6 +4175,63 @@
       "title": "Qui audite les paiements en ligne",
       "help": "Les rôles qui voient le panneau de l'auditeur sur l'écran des caméras des établissements : paiements, tarifs et leurs modifications, exports Excel et PDF, remboursements.",
       "label": "Rôles autorisés"
+    },
+    "cap": {
+      "title": "Export des alertes au format CAP 1.2",
+      "help": "L'administrateur système affiche ou masque l'export. Lecture seule : aucune alerte n'est envoyée par la plateforme.",
+      "error": {
+        "sender": "Identifiant d'émetteur invalide.",
+        "senderName": "Nom de l'émetteur requis en arabe et en français.",
+        "authority": "Nom de l'autorité météorologique requis en arabe et en français.",
+        "contact": "Contact requis.",
+        "web": "Le lien doit commencer par https://",
+        "radius": "Rayon entre 0,2 et 10 km.",
+        "approval": "La publication publique exige l'export activé, la référence et la date de l'accord du Bureau."
+      },
+      "enabled": "Afficher l'export CAP",
+      "enabledHelp": "Masqué, rien n'apparaît dans le tableau de bord et le lien public répond 404.",
+      "status": "Statut des messages",
+      "statusOf": {
+        "Test": "Essai (Test)",
+        "Actual": "Réel (Actual)"
+      },
+      "public": "Ouvrir le flux au public",
+      "publicHelp": "Exige l'accord du Bureau. Tant qu'il est fermé, seuls les partenaires lisent le flux avec leur clé.",
+      "approvalRef": "Référence de l'accord",
+      "approvalDate": "Date de l'accord",
+      "sender": "Identifiant de l'émetteur",
+      "contact": "Contact",
+      "web": "Page de référence (facultatif)",
+      "sender_name": {
+        "ar": "En arabe",
+        "fr": "En français",
+        "en": "En anglais"
+      },
+      "weather_authority": {
+        "ar": "En arabe",
+        "fr": "En français",
+        "en": "En anglais"
+      },
+      "senderNameTitle": "Nom de l'émetteur",
+      "authorityTitle": "Autorité de la première alerte météo",
+      "authorityHelp": "Citée dans les alertes météo et climat comme source de la première alerte.",
+      "coastal": "Exporter les alertes de plage",
+      "radius": "Rayon du cercle de plage (km)",
+      "feed": "Lien du flux :",
+      "partners": {
+        "title": "Partenaires du flux CAP",
+        "help": "Une clé par partenaire, qui lit le flux et ses messages d'essai tant qu'il est fermé.",
+        "shownOnce": "La clé de {{name}} n'apparaît qu'une fois, copiez-la maintenant :",
+        "name": "Partenaire",
+        "key": "Clé",
+        "lastRead": "Dernière lecture",
+        "state": "État",
+        "never": "Jamais lu",
+        "revoked": "Révoquée",
+        "active": "Active",
+        "revoke": "Révoquer la clé",
+        "add": "Ajouter un partenaire"
+      }
     }
   },
   "accounts": {
@@ -11067,5 +11123,59 @@
       "toggle": "Caméras d'alerte précoce des établissements",
       "count": "{{count}} caméra(s) sur la carte"
     }
+  },
+  "cap": {
+    "type": {
+      "Alert": "Alerte",
+      "Update": "Mise à jour",
+      "Cancel": "Levée"
+    },
+    "test": "essai",
+    "until": "valide jusqu'au {{at}}",
+    "showXml": "Afficher le XML",
+    "hideXml": "Masquer le XML",
+    "download": "Télécharger",
+    "copyLink": "Copier le lien",
+    "copied": "Lien copié",
+    "xmlLabel": "Message CAP en XML",
+    "title": "Copie CAP 1.2",
+    "help": "Une copie au format CAP 1.2 est construite pour chaque alerte publiée et sa levée, pour les partenaires et les récepteurs. Rien n'est envoyé d'ici.",
+    "publicOpen": "Flux public ouvert",
+    "publicClosed": "Flux fermé : clé partenaire seulement",
+    "fields": {
+      "urgency": "Urgence",
+      "certainty": "Certitude",
+      "response": "Réponse attendue",
+      "instruction": {
+        "ar": "Consignes en arabe",
+        "fr": "Consignes en français",
+        "en": "Consignes en anglais"
+      }
+    },
+    "urgency": {
+      "Immediate": "Immédiate",
+      "Expected": "Attendue",
+      "Future": "Future"
+    },
+    "certainty": {
+      "Observed": "Observée",
+      "Likely": "Probable",
+      "Possible": "Possible"
+    },
+    "response": {
+      "Shelter": "Se mettre à l'abri",
+      "Evacuate": "Évacuer",
+      "Prepare": "Se préparer",
+      "Execute": "Exécuter le plan",
+      "Avoid": "Éviter la zone",
+      "Monitor": "Suivre",
+      "Assess": "Évaluer",
+      "None": "Aucune"
+    },
+    "none": "Aucune copie CAP pour ce message.",
+    "proposed": "Proposé automatiquement",
+    "fieldsTitle": "Champs CAP (facultatifs)",
+    "fieldsHelp": "Proposés selon l'aléa et son niveau ; à modifier au besoin.",
+    "filter": "Avec copie CAP seulement"
   }
 }

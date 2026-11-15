@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Any
 
 from geoalchemy2 import Geography, Geometry
-from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, SmallInteger, Text, func
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, LargeBinary, SmallInteger, Text, func
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -78,6 +78,53 @@ class Message(Base):
     # Phase P2b: an "organizations" message for some kinds only, and the read acknowledgement it asks for.
     org_kinds: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
     ack_required: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    # OS1 (migration 0115): the CAP fields the editor may fill (left empty, ``cap.py`` proposes them from the hazard),
+    # and what the people should do, per language.
+    cap_urgency: Mapped[str | None] = mapped_column(Text)
+    cap_certainty: Mapped[str | None] = mapped_column(Text)
+    cap_response: Mapped[str | None] = mapped_column(Text)
+    instruction: Mapped[dict[str, str]] = mapped_column(JSONB, server_default="{}")
+
+
+class CapAlert(Base):
+    """One CAP 1.2 message as it was built and served (OS1, migration 0115); never rewritten."""
+
+    __tablename__ = "cap_alert"
+    __table_args__ = _SCHEMA
+
+    identifier: Mapped[str] = mapped_column(Text, primary_key=True)
+    source: Mapped[str] = mapped_column(Text)
+    message_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("notify.message.id", ondelete="CASCADE")
+    )
+    coastal_alert_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("coastal.alert.id", ondelete="CASCADE")
+    )
+    msg_type: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text)
+    sent: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    headline: Mapped[str] = mapped_column(Text)
+    xml: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CapPartner(Base):
+    """A partner reading the CAP feed with its own key while the public feed is closed (only the key's hash)."""
+
+    __tablename__ = "cap_partner"
+    __table_args__ = _SCHEMA
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    name: Mapped[str] = mapped_column(Text)
+    key_hash: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
+    key_last4: Mapped[str] = mapped_column(Text)
+    created_by: Mapped[str] = mapped_column(Text)
+    created_by_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_by_name: Mapped[str | None] = mapped_column(Text)
+    last_read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class OrgAck(Base):

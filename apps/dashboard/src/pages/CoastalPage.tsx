@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useCallback, useId, useMemo, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { BarChart } from "../components/BarChart";
+import { BeachCapDetails, CapPill } from "../components/CapPanels";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { LazyMapView } from "../components/LazyMap";
 import type { HeatPoint, MapPoi } from "../components/MapView";
@@ -243,6 +244,8 @@ function AlertsCentre({ day, onOpen }: { day: string | undefined; onOpen: (id: s
               {a.previous_level ? ` · ${t("coastal.alerts.was", { level: t(`coastal.level.${a.previous_level}`) })}` : ""}
             </span>
             {a.simulated && <SimTag label={t("coastal.simulated")} />}
+            {a.cap_msg_type && <CapPill type={a.cap_msg_type} />}
+            {a.cap_msg_type && <BeachCapDetails alertId={a.id} />}
             {a.acked_at ? (
               <span className="muted">
                 {t("coastal.alerts.acked", { name: a.acked_by_name ?? "—", at: fmt.time(a.acked_at) })}

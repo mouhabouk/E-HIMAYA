@@ -26,6 +26,8 @@ from app.modules.coastal.models import Beach, BeachDay, CoastalAlert, CoastalSet
 from app.modules.geo.models import Gouvernorat, Layer, LayerFeature
 from app.modules.layers import access
 from app.modules.layers.service import LAT, LON, public_place
+from app.modules.notify.models import CapAlert
+from app.modules.notify.schemas import CapVersion
 from app.modules.reports.domain import Category, Status
 from app.modules.reports.models import Report
 from app.modules.reports.staff_router import READ_ROLES
@@ -350,7 +352,7 @@ async def overview(
     )
 
 
-def _alert_out(alert: CoastalAlert, name: str) -> schemas.AlertOut:
+def _alert_out(alert: CoastalAlert, name: str, capped: CapAlert | None = None) -> schemas.AlertOut:
     return schemas.AlertOut(
         id=str(alert.id),
         feature_id=str(alert.feature_id),
@@ -364,7 +366,20 @@ def _alert_out(alert: CoastalAlert, name: str) -> schemas.AlertOut:
         created_at=alert.created_at,
         acked_by_name=alert.acked_by_name,
         acked_at=alert.acked_at,
+        cap_msg_type=capped.msg_type if capped else None,
+        cap_identifier=capped.identifier if capped else None,
     )
+
+
+async def _capped(session: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid.UUID, CapAlert]:
+    if not ids:
+        return {}
+    rows = await session.scalars(select(CapAlert).where(CapAlert.coastal_alert_id.in_(ids)))
+    found: dict[uuid.UUID, CapAlert] = {}
+    for row in rows:  # the latest message of each beach alert
+        if row.coastal_alert_id is not None:
+            found[row.coastal_alert_id] = row
+    return found
 
 
 @router.get("/alerts", response_model=schemas.AlertsOut)
@@ -385,7 +400,21 @@ async def alerts(
             )
         )
     ).all()
-    return schemas.AlertsOut(items=[_alert_out(a, n) for a, n in rows])
+    capped = await _capped(session, [a.id for a, _ in rows])
+    return schemas.AlertsOut(items=[_alert_out(a, n, capped.get(a.id)) for a, n in rows])
+
+
+@router.get("/alerts/{alert_id}/cap", response_model=list[CapVersion])
+async def alert_cap(session: Session, principal: StaffReader, alert_id: uuid.UUID) -> list[CapVersion]:
+    """OS1: the CAP 1.2 message built for this beach alert (empty while the export is hidden)."""
+    await _layer_for(session, principal)
+    rows = await session.scalars(select(CapAlert).where(CapAlert.coastal_alert_id == alert_id).order_by(CapAlert.sent))
+    return [
+        CapVersion(
+            identifier=r.identifier, msg_type=r.msg_type, status=r.status, sent=r.sent, expires=r.expires, xml=r.xml
+        )
+        for r in rows
+    ]
 
 
 @router.post("/alerts/{alert_id}/ack", response_model=schemas.AlertOut)

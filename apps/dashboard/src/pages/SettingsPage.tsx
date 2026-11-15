@@ -9,6 +9,7 @@ import { AppReleaseCard, ModerationTermsCard } from "../components/PhaseASetting
 import { ReasonField } from "../components/Phase9Bits";
 import { LocationHistoryCard } from "../components/SafetySettings";
 import { CameraPricesCard } from "../components/CameraPricesCard";
+import { CapPartnersCard, CapSettingsCard } from "../components/CapPanels";
 import { LicenseIssuersCard, PaymentAuditorsCard } from "../components/LicenseIssuersCard";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
@@ -260,6 +261,7 @@ export function SettingsPage() {
   const issuers = settingOf(items, "orgs.license_issuers");
   const prices = settingOf(items, "orgs.camera_prices");
   const auditors = settingOf(items, "orgs.payment_auditors");
+  const capExport = settingOf(items, "alerts.cap");
   const anyEditable = items.some((s) => s.editable);
   const seconds = t("settings.seconds");
 
@@ -398,6 +400,11 @@ export function SettingsPage() {
       {issuers && <LicenseIssuersCard key={`${issuers.key}-${issuers.version}`} setting={issuers} />}
       {prices && <CameraPricesCard key={`${prices.key}-${prices.version}`} setting={prices} />}
       {auditors && <PaymentAuditorsCard key={`${auditors.key}-${auditors.version}`} setting={auditors} />}
+
+      {capExport && <CapSettingsCard key={`${capExport.key}-${capExport.version}`} setting={capExport} />}
+      {capExport?.editable && (capExport.value as { enabled?: boolean } | null)?.enabled === true && (
+        <CapPartnersCard editable />
+      )}
 
       {thresholds && specs.data && specs.data.length > 0 && <ThresholdsCards setting={thresholds} specs={specs.data} />}
 

@@ -2,9 +2,11 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { CapPill } from "../components/CapPanels";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
+import { useCapEnabled } from "../lib/cap";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { opsKeys } from "../lib/opsApi";
 import { CHANNELS, MESSAGE_KINDS, MESSAGE_STATUSES, type Message, type MessageKind, type MessageStatus } from "../lib/opsTypes";
@@ -118,7 +120,11 @@ export function NotificationsPage() {
     queryFn: ({ pageParam, signal }) => api.messages({ kind, status }, { cursor: pageParam, signal }),
     getNextPageParam: (last) => last.next_cursor,
   });
-  const items = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const capEnabled = useCapEnabled();
+  const [capOnly, setCapOnly] = useState(false);
+  const all = query.data?.pages.flatMap((p) => p.items) ?? [];
+  // OS1: the alerts that have a CAP 1.2 copy, when the system administrator shows the export.
+  const items = capEnabled && capOnly ? all.filter((m) => (m.cap?.length ?? 0) > 0) : all;
 
   return (
     <div className="page">
@@ -163,6 +169,12 @@ export function NotificationsPage() {
             ))}
           </select>
         </div>
+        {capEnabled && (
+          <label className="checkbox">
+            <input type="checkbox" checked={capOnly} onChange={(e) => setCapOnly(e.target.checked)} />
+            <span>{t("cap.filter")}</span>
+          </label>
+        )}
       </div>
 
       {query.isPending && <Loading />}
@@ -179,6 +191,7 @@ export function NotificationsPage() {
                 <th scope="col">{t("notify.columns.status")}</th>
                 <th scope="col">{t("notify.columns.target")}</th>
                 <th scope="col">{t("notify.columns.delivery")}</th>
+                {capEnabled && <th scope="col">CAP</th>}
                 <th scope="col">{t("notify.columns.date")}</th>
               </tr>
             </thead>
@@ -202,6 +215,15 @@ export function NotificationsPage() {
                   <td>
                     <StatsText message={m} />
                   </td>
+                  {capEnabled && (
+                    <td>
+                      {m.cap?.length ? (
+                        <CapPill type={m.cap.at(-1)?.msg_type} test={m.cap.at(-1)?.status === "Test"} />
+                      ) : (
+                        <span className="muted">—</span>
+                      )}
+                    </td>
+                  )}
                   <td>
                     <time dateTime={m.published_at ?? m.created_at}>{fmt.dateTime(m.published_at ?? m.created_at)}</time>
                     <div className="cell-sub">{m.published_by ?? m.created_by ?? ""}</div>

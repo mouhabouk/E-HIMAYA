@@ -22,8 +22,8 @@ from app.core.events import emit
 from app.core.security import Principal, Role
 from app.modules.audit import service as audit
 from app.modules.identity.models import PHONE_CONTEXT, Account
-from app.modules.notify import schemas
-from app.modules.notify.models import Dispatch, Message
+from app.modules.notify import cap, schemas
+from app.modules.notify.models import CapAlert, Dispatch, Message
 from app.modules.notify.org_target import ORG_TARGET
 from app.modules.ops.levels import levels_of
 from app.modules.ops.models import OpLevel
@@ -157,6 +157,8 @@ async def _apply(session: AsyncSession, message: Message, body: schemas.MessageI
         message.user_id = body.user_id if body.audience == "user" else None
         message.org_kinds, message.ack_required = list(body.org_kinds), body.ack_required
         message.severity = message.category = message.hazard = None
+        message.cap_urgency = message.cap_certainty = message.cap_response = None
+        message.instruction = {}
         message.expires_at, message.area_polygon = None, None
         message.delegation_ids = []
     else:
@@ -168,6 +170,9 @@ async def _apply(session: AsyncSession, message: Message, body: schemas.MessageI
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_expiry")
         message.severity, message.category, message.hazard = body.severity, body.category, body.hazard
         message.expires_at = expires
+        message.instruction = {k: v for k, v in body.instruction.model_dump().items() if v}
+        message.cap_urgency, message.cap_certainty = body.cap_urgency, body.cap_certainty
+        message.cap_response = body.cap_response
         if body.org_kinds or body.ack_required:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "org_target_requires_organizations")
         message.topic = message.audience = None
@@ -242,6 +247,20 @@ async def message_out(session: AsyncSession, message: Message) -> schemas.Messag
         reviewed_at=message.reviewed_at,
         org_kinds=list(message.org_kinds or []),
         ack_required=message.ack_required,
+        instruction=dict(message.instruction or {}),
+        cap_urgency=message.cap_urgency,
+        cap_certainty=message.cap_certainty,
+        cap_response=message.cap_response,
+        cap=[
+            schemas.CapRef(
+                identifier=c.identifier, msg_type=c.msg_type, status=c.status, sent=c.sent, expires=c.expires
+            )
+            for c in await session.execute(
+                select(CapAlert.identifier, CapAlert.msg_type, CapAlert.status, CapAlert.sent, CapAlert.expires)
+                .where(CapAlert.message_id == message.id)
+                .order_by(CapAlert.sent)
+            )
+        ],
         stats={j.channel: schemas.ChannelStats(status=j.status, sent=j.sent, failed=j.failed) for j in jobs},
     )
 
@@ -452,6 +471,7 @@ async def publish(
     for channel in message.channels:
         session.add(Dispatch(message_id=message.id, channel=channel, purpose="publish", status="pending"))
     await session.flush()
+    await cap.on_message(session, message, "Alert")
     if message.kind == "alert":
         out = await message_out(session, message)
         payload = {"message": out.model_dump(mode="json"), "gouvernorat_codes": await area_codes(session, message)}
@@ -496,6 +516,7 @@ async def cancel(session: AsyncSession, principal: Principal, message: Message) 
         # Phones that showed the alert are told it is lifted.
         session.add(Dispatch(message_id=message.id, channel="push", purpose="cancel", status="pending"))
     await session.flush()
+    await cap.on_message(session, message, "Cancel")
 
 
 async def expire_alerts(session: AsyncSession) -> list[uuid.UUID]:

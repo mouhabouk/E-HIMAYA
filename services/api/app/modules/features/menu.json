@@ -850,15 +850,6 @@
               "icon": "mail",
               "tone": "sky",
               "gate": "contact"
-            },
-            {
-              "key": "cap",
-              "path": "/notifications/cap",
-              "icon": "campaign",
-              "tone": "navy",
-              "gate": "notifications",
-              "planned": true,
-              "ref": "OS1"
             }
           ]
         }

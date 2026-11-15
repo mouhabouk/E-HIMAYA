@@ -120,6 +120,9 @@ export interface CoastalAlert {
   created_at: string;
   acked_by_name: string | null;
   acked_at: string | null;
+  /** OS1: the CAP 1.2 message built for it (Alert or Update), null while the export is hidden. */
+  cap_msg_type?: string | null;
+  cap_identifier?: string | null;
 }
 
 export interface CoastalSettings {
