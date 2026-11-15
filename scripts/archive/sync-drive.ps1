@@ -6,7 +6,9 @@
   2. إن لم يتغير main منذ آخر مزامنة يتوقف دون شيء.
   3. وإلا يعيد بناء الأرشيف بـ scripts/archive/build.py داخل مجلد Drive المتزامن، فيرفعه Google Drive وحده:
      00 الفهرس، 01-11 المراحل، 90 الوثائق والدليل، 99 الشيفرة والسجل. يبقى «80 - مكتبة المشروع» و«95» كما هما.
-  4. يكتب بصمة main المزامَنة في .last-sync وسجلا في sync.log داخل الأرشيف.
+  4. يكتب بصمة main المزامَنة في .last-sync وسجلا تقنيا في sync.log داخل الأرشيف، ويضيف إلى Log.txt
+     (G:\My Drive\MOUHABOUK\Log.txt افتراضيا، -DayLog لتغييره) مدخلا لكل تحيين: اليوم والتاريخ والساعة، طلبات
+     الدمج التي دخلت بعناوينها، وعدد الملفات والأسطر المتغيرة والمجالات (apps، services، docs ...).
 
 التثبيت مرة واحدة (PowerShell عادي، دون صلاحيات المدير):
   powershell -ExecutionPolicy Bypass -File D:\E-HIMAYA\scripts\archive\sync-drive.ps1 -Install
@@ -20,6 +22,7 @@ param(
   [string]$Archive = "G:\My Drive\MOUHABOUK\E-HIMAYA-Archive",
   [string]$Clone = "D:\E-HIMAYA-sync",
   [string]$Repo = "https://github.com/mouhabouk/E-HIMAYA.git",
+  [string]$DayLog = "G:\My Drive\MOUHABOUK\Log.txt",
   [int]$EveryMinutes = 15,
   [switch]$Install,
   [switch]$Uninstall,
@@ -27,6 +30,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $TaskName = "e-Himaya archive sync"
+[Console]::OutputEncoding = [Text.Encoding]::UTF8  # git and Python print UTF-8
 $env:PYTHONIOENCODING = "utf-8"
 $env:PYTHONUTF8 = "1"
 
@@ -35,7 +39,7 @@ if ($Install) {
   # The task runs a stable copy, which every run refreshes from main (so the script follows the repository).
   New-Item -ItemType Directory -Force -Path (Split-Path $Installed) | Out-Null
   Copy-Item -Force $MyInvocation.MyCommand.Path $Installed
-  $arg = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Installed`" -Archive `"$Archive`" -Clone `"$Clone`" -Repo `"$Repo`""
+  $arg = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Installed`" -Archive `"$Archive`" -Clone `"$Clone`" -Repo `"$Repo`" -DayLog `"$DayLog`""
   $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $arg
   $every = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $EveryMinutes)
   $logon = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
@@ -53,6 +57,34 @@ if ($Uninstall) {
 New-Item -ItemType Directory -Force -Path $Archive | Out-Null
 $log = Join-Path $Archive "sync.log"
 function Log($m) { $line = "{0}  {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $m; Add-Content -Path $log -Value $line -Encoding UTF8; Write-Host $line }
+
+# One entry per update in the owner's Log.txt: the day and date, the merges it brings and what changed.
+function Write-DayLog($from, $to) {
+  $days = @("الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
+  $now = Get-Date
+  $range = if ($from) { "$from..$to" } else { "$to~1..$to" }
+  $raw = (git -C $Clone log --first-parent --merges --format="%s%x1f%b%x1e" $range) -join "`n"
+  $prs = foreach ($m in ($raw -split [char]0x1e | Where-Object { $_.Trim() })) {
+    $subject, $body = $m.Trim() -split [char]0x1f, 2
+    $n = if ($subject -match "#(\d+)") { "#$($Matches[1]) " } else { "" }
+    $first = ("$body" -split "`n" | Where-Object { $_.Trim() } | Select-Object -First 1)
+    $title = if ($first) { $first.Trim() } else { $subject }
+    "   - $n$title"
+  }
+  $stat = (git -C $Clone diff --shortstat $range).Trim()
+  $areas = git -C $Clone diff --name-only $range | ForEach-Object { ($_ -split "/")[0] } | Group-Object |
+    Sort-Object Count -Descending | ForEach-Object { "$($_.Name) ($($_.Count))" }
+  $lines = @(
+    "",
+    "==== $($days[[int]$now.DayOfWeek]) $($now.ToString('yyyy-MM-dd HH:mm')) ====",
+    $(if ($from) { "تحيين الأرشيف: main من $($from.Substring(0,8)) إلى $($to.Substring(0,8))" } else { "أول مزامنة للأرشيف: main عند $($to.Substring(0,8))" }),
+    "ما دُمج:"
+  )
+  $lines += if ($prs) { $prs } else { "   - (إيداعات مباشرة دون طلب دمج)" }
+  $lines += "ما تغيّر: $(if ($stat) { $stat } else { 'لا ملفات' })"
+  if ($areas) { $lines += "المجالات: $($areas -join '، ')" }
+  [IO.File]::AppendAllText($DayLog, ($lines -join "`r`n") + "`r`n", (New-Object Text.UTF8Encoding $false))
+}
 
 try {
   # Python: needed by build.py; installed once if missing.
@@ -97,6 +129,7 @@ try {
   & $py.Source @pyArgs @build 2>&1 | ForEach-Object { Log "  $_" }
   if ($LASTEXITCODE) { throw "build.py failed ($LASTEXITCODE)" }
   Set-Content -Path $stamp -Value $head -Encoding ASCII
+  Write-DayLog $last $head
   Log "Done: archive at $short, Google Drive uploads the changes"
 }
 catch {
