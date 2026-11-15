@@ -100,6 +100,8 @@ from app.modules.liaison.router import router as liaison_router
 from app.modules.medical.router import me_router as medical_me_router
 from app.modules.medical.router import router as medical_router
 from app.modules.modelcards.router import router as modelcards_router
+from app.modules.notify.cap_router import public_router as cap_public_router
+from app.modules.notify.cap_router import staff_router as cap_staff_router
 from app.modules.notify.delivery import deliver_forever
 from app.modules.notify.router import router as notify_router
 from app.modules.notify.staff_router import router as notify_staff_router
@@ -362,6 +364,8 @@ def create_app() -> FastAPI:
         medical_me_router,
         notify_router,
         notify_staff_router,
+        cap_public_router,
+        cap_staff_router,
         content_router,
         guide_router,
         contact_router,

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useId, useMemo, useState, type ReactNode, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
+import { CapFields, MessageCapPanel } from "../components/CapPanels";
 import { DelegationArea, DelegationPicker } from "../components/DelegationPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { LazyPolygonDrawMap } from "../components/LazyPolygonMap";
@@ -9,6 +10,7 @@ import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { directionOf } from "../i18n";
 import { isAlertPrefillState } from "../lib/alertPrefill";
+import { useCapEnabled } from "../lib/cap";
 import { errorMessageKey, isApiError } from "../lib/api";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { initialBoundsFor } from "../lib/mapStyle";
@@ -431,6 +433,7 @@ function UserTarget({
 }
 
 function Composer({ message, kind }: { message: Message | null; kind: MessageKind }) {
+  const capEnabled = useCapEnabled();
   const { t } = useTranslation();
   const { api } = useServices();
   const { user } = useAuth();
@@ -624,6 +627,16 @@ function Composer({ message, kind }: { message: Message | null; kind: MessageKin
           </div>
         )}
 
+        {kind === "alert" && capEnabled && (
+          <CapFields
+            urgency={form.capUrgency}
+            certainty={form.capCertainty}
+            response={form.capResponse}
+            instruction={form.instruction}
+            onChange={(patch) => setForm(patch)}
+          />
+        )}
+
         {kind === "info" && form.audience === "user" && (
           <UserTarget userId={form.userId} setUserId={(userId) => setForm({ userId })} error={errors.userId} />
         )}
@@ -797,6 +810,7 @@ function Composer({ message, kind }: { message: Message | null; kind: MessageKin
 /** A message no longer editable: what was sent, to whom, and its delivery per channel; a published one can be cancelled. */
 function SentMessage({ message }: { message: Message }) {
   const { t } = useTranslation();
+  const capEnabled = useCapEnabled();
   const { api, mapStyleUrl } = useServices();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -950,6 +964,7 @@ function SentMessage({ message }: { message: Message }) {
         <p className="muted">{t("notify.deliveryLive")}</p>
       </section>
       {message.ack_required && message.status !== "draft" && <OrgAcksPanel message={message} />}
+      {message.kind === "alert" && <MessageCapPanel messageId={message.id} enabled={capEnabled} />}
       {message.single_reviewer && <SecondLook message={message} />}
       {canCancel && (
         <section className="card" aria-labelledby="sec-cancel">

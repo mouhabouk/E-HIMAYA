@@ -1822,6 +1822,13 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.CENTRAL_COMMITTEE,
         ),
         button(
+            "settings.cap_partners",
+            ("مفاتيح شركاء تصدير CAP", "Clés des partenaires CAP", "CAP partner keys"),
+            "POST /settings/cap/partners",
+            "POST /settings/cap/partners/{partner_id}/revoke",
+            flags="fixed",
+        ),
+        button(
             "settings.basemap",
             ("الخريطة الأساسية ومفتاحها", "Fond de carte et clé", "Basemap and key"),
             "PUT /basemap/settings",

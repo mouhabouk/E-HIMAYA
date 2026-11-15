@@ -46,6 +46,11 @@ export interface MessageForm {
   /** Phase P2b, audience "organizations": some kinds only (none: every kind) and a read acknowledgement. */
   orgKinds: OrgKind[];
   ackRequired: boolean;
+  /** OS1 (alerts): the CAP values ("" = proposed by the server) and the instructions to the people. */
+  capUrgency: string;
+  capCertainty: string;
+  capResponse: string;
+  instruction: Localized;
 }
 
 export type FormErrors = Partial<
@@ -92,6 +97,10 @@ export function emptyForm(kind: MessageKind, now: Date = new Date()): MessageFor
     delegations: [],
     orgKinds: [],
     ackRequired: false,
+    capUrgency: "",
+    capCertainty: "",
+    capResponse: "",
+    instruction: { ar: "", fr: "", en: "" },
   };
 }
 
@@ -114,6 +123,10 @@ export function formFromMessage(m: Message): MessageForm {
     delegations: [...(m.area.delegation_ids ?? [])],
     orgKinds: [...(m.org_kinds ?? [])],
     ackRequired: m.ack_required ?? false,
+    capUrgency: m.cap_urgency ?? "",
+    capCertainty: m.cap_certainty ?? "",
+    capResponse: m.cap_response ?? "",
+    instruction: { ar: m.instruction?.ar ?? "", fr: m.instruction?.fr ?? "", en: m.instruction?.en ?? "" },
   };
 }
 
@@ -169,6 +182,10 @@ export function toMessageBody(form: MessageForm, version?: number): MessageBody 
     category: form.category || null,
     hazard: form.hazard || null,
     expires_at: new Date(form.expiresAt).toISOString(),
+    instruction: trim(form.instruction),
+    cap_urgency: form.capUrgency || null,
+    cap_certainty: form.capCertainty || null,
+    cap_response: form.capResponse || null,
     area:
       form.areaMode === "polygon"
         ? { gouvernorat_codes: [], polygon: toPolygon(form.vertices) }
