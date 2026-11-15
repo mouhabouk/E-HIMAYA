@@ -12,6 +12,7 @@ from app.core.access import ApiError
 from app.core.db import as_system, get_session, get_system_sessionmaker
 from app.core.security import REALM_ROLES, Principal, Realm, Role, get_optional_principal, require_roles
 from app.modules.audit import service as audit
+from app.modules.features import ideas as ideas_mod
 from app.modules.features import registry, schemas, service
 from app.modules.features.models import FeatureRule
 from app.modules.features.registry import TECHNICAL, Feature
@@ -109,6 +110,55 @@ async def mine(principal: AnyStaff) -> schemas.Mine:
 async def catalogue(principal: Admin) -> list[schemas.FeatureOut]:
     reg = registry.get()
     return [_feature_out(reg.features[k]) for k in reg.order]
+
+
+def _core(items: dict[str, str]) -> list[schemas.CoreItem]:
+    return [schemas.CoreItem(key=k, reason=v) for k, v in items.items()]
+
+
+@router.get("/ideas", response_model=schemas.IdeasOut)
+async def ideas(principal: Admin) -> schemas.IdeasOut:
+    """The axes of the system (2026-11-16): what each holds and stops, and whether it is shown, hidden or stopped."""
+    reg = registry.get()
+    now = datetime.now(UTC)
+    rules = [r for r in await service.rules_in_force() if r.active(now)]
+    out: list[schemas.IdeaOut] = []
+    for idea in ideas_mod.IDEAS:
+        key = ideas_mod.IDEA_PREFIX + idea.key
+        own = [r for r in rules if r.feature_key == key and r.effect == "hide"]
+        state: Literal["shown", "hidden", "off"] = (
+            "off" if service.off_in(key, rules, now) else "hidden" if own else "shown"
+        )
+        parts = [reg.features[k] for k in idea.features]
+        out.append(
+            schemas.IdeaOut(
+                key=idea.key,
+                feature_key=key,
+                names=schemas.Names(ar=idea.names[0], fr=idea.names[1], en=idea.names[2]),
+                group=idea.group,
+                codes=list(idea.codes),
+                parts=[
+                    schemas.IdeaPart(
+                        key=f.key,
+                        kind=f.kind,
+                        group=f.group,
+                        names=schemas.Names(ar=f.names[0], fr=f.names[1], en=f.names[2]),
+                    )
+                    for f in parts
+                ],
+                loops=list(idea.loops),
+                layers=list(idea.layers),
+                also=[schemas.Names(ar=a[0], fr=a[1], en=a[2]) for a in idea.also],
+                state=state,
+                rule_ids=[r.id for r in own],
+            )
+        )
+    return schemas.IdeasOut(
+        ideas=out,
+        core_codes=_core(ideas_mod.CORE_CODES),
+        core_pages=_core(ideas_mod.CORE_PAGES),
+        core_loops=_core(ideas_mod.CORE_LOOPS),
+    )
 
 
 @router.get("/rules", response_model=list[schemas.RuleOut])

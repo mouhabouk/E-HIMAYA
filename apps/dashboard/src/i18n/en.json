@@ -4189,8 +4189,7 @@
         "radius": "Radius between 0.2 and 10 km.",
         "approval": "Public publication needs the export on, and the Office approval reference and date."
       },
-      "enabled": "Show the CAP export",
-      "enabledHelp": "Hidden, nothing shows in the dashboard and the public link answers 404.",
+      "enabledHelp": "This export is shown or stopped on the permissions page (axis \"CAP 1.2 alert export\"). Stopped, nothing is built and the public link answers 404.",
       "status": "Message status",
       "statusOf": {
         "Test": "Test",
@@ -11294,5 +11293,66 @@
     "fieldsTitle": "CAP fields (optional)",
     "fieldsHelp": "Proposed from the hazard and its level; change them if needed.",
     "filter": "With a CAP copy only"
+  },
+  "ideas": {
+    "title": "Axes of the system",
+    "intro": "Every delivered idea is an axis. \"Hidden\" for a role or an account closes its screens for them only. \"Stopped for everyone\" stops the whole axis: its screens on the dashboard, the two apps and the portal, its map layers, its background work, its notifications and its share of the decision engine. Saved data stays; the axis comes back as it was when the rule is revoked.",
+    "search": "Search an axis: code, name or page",
+    "filter": "State",
+    "filters": {
+      "all": "All {{count}}",
+      "shown": "Shown {{count}}",
+      "hidden": "Hidden for some {{count}}",
+      "off": "Stopped {{count}}"
+    },
+    "state": {
+      "shown": "Shown",
+      "hidden": "Hidden for some",
+      "off": "Stopped for everyone"
+    },
+    "groups": {
+      "os": "Open ideas wave and inspections",
+      "map": "Map, crisis, decision and AI",
+      "core": "Weather, analytics and knowledge",
+      "field": "Crews, field and vision",
+      "org": "Institutions and prevention",
+      "citizen": "Citizens and doctors"
+    },
+    "counts": {
+      "screens": "Elements: {{count}}",
+      "layers": "Layers: {{count}}",
+      "loops": "Background jobs: {{count}}"
+    },
+    "act": "Hide or stop",
+    "reach": "Stops for everyone",
+    "layer": "Map layer: {{name}}",
+    "loop": "Background job: {{name}}",
+    "keeps": "The SOS, sending a report and the call for help are never touched; saved data stays.",
+    "surface": {
+      "dashboard": "Dashboard",
+      "field": "Field app",
+      "citizen": "Citizen app",
+      "portal": "Institutions' portal"
+    },
+    "hide": "Hide the axis",
+    "stop": "Stop the axis for everyone",
+    "coreIntro": "Never hidden nor stopped (the security ceiling, 2026-10-28): people's lives, sign-in, permissions, audit, data protection.",
+    "layers": {
+      "aw": "Address warnings",
+      "exposure": "Exposure",
+      "readiness": "Fire readiness",
+      "coastal": "Coastline",
+      "crisis": "Crisis",
+      "sensors": "Sensors",
+      "towers": "Towers",
+      "drones": "Drones",
+      "weather": "Weather",
+      "hotspots": "Hotspots",
+      "streams": "Live streams",
+      "orgcameras": "Institution cameras",
+      "orgs": "Institutions",
+      "volunteers": "Volunteers"
+    },
+    "core": "Fixed base ({{count}})"
   }
 }

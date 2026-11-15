@@ -12,6 +12,10 @@
 - At the end of every phase, update the design reference, the UML diagrams, the project description, the
   specification and the presentation for officials together, as described in `docs/phase-end.md`. Not after each element.
 - One HTML report per phase, plus `docs/versions.md`. Simulations carry the amber [SIM] badge.
+- Every axis in the administrator's hands (Yamen, 2026-11-16, standing rule): a new idea joins
+  `services/api/app/modules/features/ideas.py` (its pages, tabs, buttons, background loops and map layers) before it
+  is merged, so the system administrator can hide it for some or stop it for everyone from the permissions page;
+  `tests/test_ideas.py` fails otherwise.
 - Never merge pull requests; the owner merges.
 - GitHub visibility (Yamen, 2026-10-25): the repository stays public while work and CI run, to shorten CI time.
   At the end of every step, tell Yamen in so many words "اجعل الجيت هيب عام" (before pushing or while CI must

@@ -341,8 +341,8 @@ class CapExport(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    # Shown or hidden by the system administrator: off, nothing is built and every CAP route answers 404.
-    enabled: bool = False
+    # Shown or stopped by the administrator on the permissions page, as the axis «idea.cap» (2026-11-16): stopped,
+    # nothing is built and every CAP route answers 404. The former switch «enabled» is dropped when read.
     # The feed without a key; only on the Office's written approval (its reference and date).
     public: bool = False
     approval_ref: str | None = Field(default=None, min_length=1, max_length=60)
@@ -358,10 +358,17 @@ class CapExport(BaseModel):
     coastal: bool = True
     beach_radius_km: float = Field(default=1.5, ge=0.2, le=10)
 
+    @model_validator(mode="before")
+    @classmethod
+    def _former_switch(cls, value: Any) -> Any:
+        if isinstance(value, dict) and "enabled" in value:
+            value = {k: v for k, v in value.items() if k != "enabled"}
+        return value
+
     @model_validator(mode="after")
     def _approved(self) -> "CapExport":
-        if self.public and not (self.enabled and self.approval_ref and self.approval_date):
-            raise ValueError("the public feed needs the feature on and the Office's approval reference and date")
+        if self.public and not (self.approval_ref and self.approval_date):
+            raise ValueError("the public feed needs the Office's approval reference and date")
         return self
 
 
@@ -411,7 +418,6 @@ DEFAULTS: dict[str, Any] = {
     },
     PAYMENT_AUDITORS: [Role.INSPECTOR_GENERAL.value],
     CAP_EXPORT: {
-        "enabled": False,
         "public": False,
         "approval_ref": None,
         "approval_date": None,

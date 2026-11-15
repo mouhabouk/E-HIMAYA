@@ -69,6 +69,7 @@ from app.modules.drones.router import router as drones_router
 from app.modules.evidence.router import router as evidence_router
 from app.modules.evidence.worker import evidence_forever
 from app.modules.features import registry as features_registry
+from app.modules.features.loops import gated
 from app.modules.features.profiles import router as profiles_router
 from app.modules.features.router import public_router as features_public_router
 from app.modules.features.router import router as features_router
@@ -241,7 +242,8 @@ def _route_of(request: Request) -> str:
 
 
 def start_worker_loops(sessionmaker: async_sessionmaker[AsyncSession]) -> list[asyncio.Task[None]]:
-    return [asyncio.create_task(loop(sessionmaker), name=name) for name, loop in WORKER_LOOPS]
+    # A loop of an axis (features/ideas.py) stops while the administrator stops its axis for everyone.
+    return [asyncio.create_task(gated(name, loop)(sessionmaker), name=name) for name, loop in WORKER_LOOPS]
 
 
 @asynccontextmanager

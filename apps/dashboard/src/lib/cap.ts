@@ -3,6 +3,7 @@
  * the whole export (setting `alerts.cap`, off by default); the room reads what was built for each alert and beach
  * alert; nothing is ever sent from here.
  */
+import { useCan } from "./features";
 import { useQuery } from "@tanstack/react-query";
 import type { ApiClient } from "./api";
 import { useServices } from "../context/services";
@@ -58,7 +59,6 @@ export interface CapNames {
 }
 
 export interface CapSettings {
-  enabled: boolean;
   public: boolean;
   approval_ref: string | null;
   approval_date: string | null;
@@ -120,8 +120,9 @@ export function useCapSettings(): CapSettings | null {
   return value ?? null;
 }
 
+/** Shown or stopped by the administrator as the axis «idea.cap» on the permissions page (2026-11-16). */
 export function useCapEnabled(): boolean {
-  return useCapSettings()?.enabled === true;
+  return useCan("notifications.cap", true);
 }
 
 export function useMessageCap(id: string, enabled: boolean) {
@@ -164,6 +165,6 @@ export function checkCapSettings(v: CapSettings): string | null {
   if (!v.contact.trim()) return "contact";
   if (v.web && !/^https:\/\/\S{3,300}$/.test(v.web.trim())) return "web";
   if (!(v.beach_radius_km >= 0.2 && v.beach_radius_km <= 10)) return "radius";
-  if (v.public && (!v.enabled || !v.approval_ref?.trim() || !v.approval_date)) return "approval";
+  if (v.public && (!v.approval_ref?.trim() || !v.approval_date)) return "approval";
   return null;
 }

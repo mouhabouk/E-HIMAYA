@@ -76,8 +76,10 @@ class MissionScreen extends ConsumerWidget {
               children: [
                 _MissionCard(mission: m, away: away),
                 const SizedBox(height: 12),
-                // OS8: what the room knows about this address, read before going in.
-                AddressWarningsCard(missionId: m.id),
+                // OS8: what the room knows about this address, read before going in (hidden with its axis,
+                // 2026-11-16).
+                if (shows('field_missions.address_warnings'))
+                  AddressWarningsCard(missionId: m.id),
                 // OS7 (optional module): the danger-zone check; absent while the module is off.
                 if (shows('field_par')) ParCard(missionId: m.id),
                 for (final a in m.alerts) AlertLine(alert: a),
@@ -92,7 +94,7 @@ class MissionScreen extends ConsumerWidget {
                 _QuickActions(mission: m),
                 const SizedBox(height: 12),
                 // OS2: the card the room answered during the call; the leader completes it.
-                if (m.callCard != null) ...[
+                if (m.callCard != null && shows('field_missions.call_card')) ...[
                   NavCard(
                     key: const Key('open-call-card'),
                     icon: Icons.fact_check,

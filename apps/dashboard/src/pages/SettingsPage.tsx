@@ -402,9 +402,8 @@ export function SettingsPage() {
       {auditors && <PaymentAuditorsCard key={`${auditors.key}-${auditors.version}`} setting={auditors} />}
 
       {capExport && <CapSettingsCard key={`${capExport.key}-${capExport.version}`} setting={capExport} />}
-      {capExport?.editable && (capExport.value as { enabled?: boolean } | null)?.enabled === true && (
-        <CapPartnersCard editable />
-      )}
+      {/* The partners' keys are prepared even while the axis «idea.cap» is stopped on the permissions page (2026-11-16). */}
+      {capExport?.editable && <CapPartnersCard editable />}
 
       {thresholds && specs.data && specs.data.length > 0 && <ThresholdsCards setting={thresholds} specs={specs.data} />}
 

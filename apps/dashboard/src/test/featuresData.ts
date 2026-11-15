@@ -1,4 +1,4 @@
-import type { Feature, FeatureRule, MyFeatures, PreviewRow } from "../lib/featureTypes";
+import type { Feature, FeatureRule, Ideas, MyFeatures, PreviewRow } from "../lib/featureTypes";
 
 /**
  * A simulated part of the permissions catalogue and two rules ([SIM], phase L4 §8): the data of the unit tests, the
@@ -109,3 +109,45 @@ export const PREVIEW: PreviewRow[] = FEATURES.map((x) => ({
   refused: null,
   open: x.key !== "layers" && x.key !== "schedule.approve" && x.key !== "schedule.progress",
 }));
+
+/** Two axes (2026-11-16): the exposure stopped for everyone, the liaison shown. */
+export const IDEAS: Ideas = {
+  ideas: [
+    {
+      key: "exposure",
+      feature_key: "idea.exposure",
+      names: { ar: "السكان والمنشآت المعرّضون", fr: "Population et sites exposés", en: "People and places exposed" },
+      group: "os",
+      codes: ["OS14"],
+      parts: [
+        {
+          key: "axes.exposure_view",
+          kind: "tab",
+          group: "disasters",
+          names: { ar: "المعرّضون للخطر: التبويب والطبقة", fr: "Exposition", en: "Exposure: tab and layer" },
+        },
+      ],
+      loops: [],
+      layers: ["exposure"],
+      also: [{ ar: "سطر المعرّضين في نافذة القرار", fr: "Ligne", en: "Line in the decision window" }],
+      state: "off",
+      rule_ids: ["r-exp"],
+    },
+    {
+      key: "liaison",
+      feature_key: "idea.liaison",
+      names: { ar: "إبلاغ الجهات ونظام الاتصال", fr: "Liaison", en: "Partner bodies and liaison" },
+      group: "os",
+      codes: ["OS20"],
+      parts: [{ key: "liaison", kind: "page", group: "partners", names: { ar: "نظام الاتصال", fr: "Liaison", en: "Liaison" } }],
+      loops: [],
+      layers: [],
+      also: [],
+      state: "shown",
+      rule_ids: [],
+    },
+  ],
+  core_codes: [{ key: "Derja", reason: "فلتر الألفاظ المسيئة" }],
+  core_pages: [{ key: "permissions", reason: "الصلاحيات" }],
+  core_loops: [{ key: "outbox-relay", reason: "ترحيل الأحداث" }],
+};

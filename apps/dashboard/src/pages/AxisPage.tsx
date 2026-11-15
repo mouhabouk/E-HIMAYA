@@ -1,4 +1,5 @@
 // covers: phase L3 (docs/phase-l/design-l3.md §2, §6): field command of one axis for the operations rooms.
+import { useCan } from "../lib/features";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense, useId, useMemo, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -350,7 +351,13 @@ export function AxisPage() {
   });
   const detail = useQuery({ queryKey: crisisKeys.axis(id), queryFn: ({ signal }) => api.crisisAxis(id, signal), refetchInterval: 30_000 });
   // OS14: the latest estimate of the people and places exposed, drawn on the axis map (its own layer).
-  const exposure = useQuery({ queryKey: crisisKeys.exposure(id), queryFn: ({ signal }) => api.crisisExposure(id, signal) });
+  // Hidden with its axis on the permissions page (2026-11-16): no tab, no layer.
+  const exposureOpen = useCan("axes.exposure_view", true);
+  const exposure = useQuery({
+    queryKey: crisisKeys.exposure(id),
+    queryFn: ({ signal }) => api.crisisExposure(id, signal),
+    enabled: exposureOpen,
+  });
   const boundaries = useQuery({ queryKey: crisisKeys.boundaries, queryFn: ({ signal }) => api.crisisBoundaries(signal), staleTime: Infinity });
   const d = detail.data;
   const family = useMemo(() => (d ? [d.axis, ...d.axis.children] : []), [d]);
@@ -491,7 +498,9 @@ export function AxisPage() {
 
       <section className="ops-bottom" aria-label={t("crisis.command.follow")}>
         <div role="tablist" className="ops-tabs" aria-label={t("crisis.command.follow")}>
-          {(["decisions", "tasks", "documents", "sitreps", "timeline", "resources", "exposure"] as const).map((k) => (
+          {(["decisions", "tasks", "documents", "sitreps", "timeline", "resources", "exposure"] as const)
+            .filter((k) => k !== "exposure" || exposureOpen)
+            .map((k) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} className="ops-tab" onClick={() => setTab(k)}>
               {t(`crisis.command.tab.${k}`)}
             </button>
@@ -517,7 +526,7 @@ export function AxisPage() {
           {tab === "tasks" && <PlanChecklist owner={{ kind: "axis", id: a.id }} />}
           {tab === "sitreps" && <Sitreps d={d} />}
           {tab === "resources" && <AreaResources axis={a} />}
-          {tab === "exposure" && <ExposurePanel axis={a} />}
+          {tab === "exposure" && exposureOpen && <ExposurePanel axis={a} />}
           {tab === "timeline" && (
             <ol className="timeline">
               {d.timeline.map((e, n) => (

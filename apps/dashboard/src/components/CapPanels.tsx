@@ -266,22 +266,8 @@ export function CapSettingsCard({ setting }: { setting: PlatformSetting }) {
     >
       {() => (
         <div className="cap-settings" data-testid="cap-settings">
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={v.enabled}
-              onChange={(e) =>
-                set({
-                  enabled: e.target.checked,
-                  public: e.target.checked && v.public,
-                })
-              }
-            />
-            <span>{t("settings.cap.enabled")}</span>
-          </label>
+          {/* Shown or stopped on the permissions page, as the axis «idea.cap» (2026-11-16). */}
           <p className="muted">{t("settings.cap.enabledHelp")}</p>
-          {v.enabled && (
-            <>
               <fieldset className="chips">
                 <legend>{t("settings.cap.status")}</legend>
                 {(["Test", "Actual"] as const).map((s) => (
@@ -382,8 +368,6 @@ export function CapSettingsCard({ setting }: { setting: PlatformSetting }) {
               <p className="muted">
                 {t("settings.cap.feed")} <code dir="ltr">{feedUrl()}</code>
               </p>
-            </>
-          )}
         </div>
       )}
     </SettingForm>

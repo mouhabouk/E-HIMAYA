@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 import { Icon, iconOr, toneOr } from "./Icon";
-import { useMyFeatures } from "../lib/features";
+import { allowed, useMyFeatures } from "../lib/features";
 import { useWindowOpen } from "../lib/window";
 import { itemPath, useStrategyItems } from "../lib/strategies";
 import { localized } from "../lib/localized";
@@ -375,7 +375,7 @@ export function Layout() {
       </div>
       {readsReports && <StreamAlertToasts />}
       {canDraftMessage(identity.roles, "alert") && <AlertFollowUpToasts />}
-      {canReadAddressWarnings(identity.roles) && <ReviewReminderToast />}
+      {canReadAddressWarnings(identity.roles) && allowed(access, "address_warnings", true) && <ReviewReminderToast />}
       <SoftphoneDock />
     </div>
   );

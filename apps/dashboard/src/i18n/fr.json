@@ -4189,8 +4189,7 @@
         "radius": "Rayon entre 0,2 et 10 km.",
         "approval": "La publication publique exige l'export activé, la référence et la date de l'accord du Bureau."
       },
-      "enabled": "Afficher l'export CAP",
-      "enabledHelp": "Masqué, rien n'apparaît dans le tableau de bord et le lien public répond 404.",
+      "enabledHelp": "Cet export s'affiche ou s'arrête depuis la page des autorisations (axe « Export des alertes CAP 1.2 »). Arrêté, rien n'est produit et le lien public répond 404.",
       "status": "Statut des messages",
       "statusOf": {
         "Test": "Essai (Test)",
@@ -11294,5 +11293,66 @@
     "fieldsTitle": "Champs CAP (facultatifs)",
     "fieldsHelp": "Proposés selon l'aléa et son niveau ; à modifier au besoin.",
     "filter": "Avec copie CAP seulement"
+  },
+  "ideas": {
+    "title": "Axes du système",
+    "intro": "Chaque idée livrée est un axe. « Masqué » pour un rôle ou un compte ferme ses écrans pour eux seulement. « Arrêté pour tous » arrête l'axe entier : ses écrans dans le tableau de bord, les deux applications et le portail, ses couches de la carte, ses traitements de fond, ses notifications et sa part du moteur de décision. Les données restent ; l'axe revient tel quel quand la règle est retirée.",
+    "search": "Chercher un axe : code, nom ou page",
+    "filter": "État",
+    "filters": {
+      "all": "Tous {{count}}",
+      "shown": "Visibles {{count}}",
+      "hidden": "Masqués pour certains {{count}}",
+      "off": "Arrêtés {{count}}"
+    },
+    "state": {
+      "shown": "Visible",
+      "hidden": "Masqué pour certains",
+      "off": "Arrêté pour tous"
+    },
+    "groups": {
+      "os": "Vague des idées ouvertes et inspections",
+      "map": "Carte, crise, décision et IA",
+      "core": "Météo, analyses et connaissance",
+      "field": "Agents, terrain et vision",
+      "org": "Établissements et prévention",
+      "citizen": "Citoyen et médecins"
+    },
+    "counts": {
+      "screens": "Éléments : {{count}}",
+      "layers": "Couches : {{count}}",
+      "loops": "Traitements de fond : {{count}}"
+    },
+    "act": "Masquer ou arrêter",
+    "reach": "S'arrête pour tous",
+    "layer": "Couche de la carte : {{name}}",
+    "loop": "Traitement de fond : {{name}}",
+    "keeps": "Le SOS, l'envoi d'un signalement et la demande de renfort ne sont jamais touchés ; les données restent.",
+    "surface": {
+      "dashboard": "Tableau de bord",
+      "field": "Application des agents",
+      "citizen": "Application citoyenne",
+      "portal": "Portail des établissements"
+    },
+    "hide": "Masquer l'axe",
+    "stop": "Arrêter l'axe pour tous",
+    "coreIntro": "Jamais masqué ni arrêté (plafond de sécurité, 2026-10-28) : la vie des personnes, la connexion, les autorisations, l'audit, la protection des données.",
+    "layers": {
+      "aw": "Alertes d'adresses",
+      "exposure": "Population exposée",
+      "readiness": "Préparation feux",
+      "coastal": "Littoral",
+      "crisis": "Crise",
+      "sensors": "Capteurs",
+      "towers": "Tours",
+      "drones": "Drones",
+      "weather": "Météo",
+      "hotspots": "Points chauds",
+      "streams": "Directs",
+      "orgcameras": "Caméras des établissements",
+      "orgs": "Établissements",
+      "volunteers": "Bénévoles"
+    },
+    "core": "Socle fixe ({{count}})"
   }
 }

@@ -1,3 +1,4 @@
+import { useCan } from "../lib/features";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useId, useMemo, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -224,6 +225,9 @@ export function IncidentDetailPage() {
   const lang = useLanguage();
   const gouvernorats = useGouvernorats();
   const canWrite = canManageIncidents(user?.identity.roles ?? []);
+  // OS8 and OS20 follow their axes on the permissions page (2026-11-16).
+  const awOpen = useCan("address_warnings", true);
+  const liaisonOpen = useCan("liaison", true);
   // Phase 7: spread forecast and vehicle route drawn on the incident map; recommendation → assignment form.
   const [forecast, setForecast] = useState<ForecastState | null>(null);
   const [forecastShown, setForecastShown] = useState(true);
@@ -339,10 +343,10 @@ export function IncidentDetailPage() {
       </div>
 
       {/* OS8: the marks on dangerous addresses around the incident, first in the file. */}
-      <AddressWarningsPanel incident={incident} />
+      {awOpen && <AddressWarningsPanel incident={incident} />}
 
       {/* OS20: the level of the report and the bodies informed by phone. */}
-      <LiaisonPanel incident={incident} />
+      {liaisonOpen && <LiaisonPanel incident={incident} />}
 
       <div className="detail__grid">
         <section className="card" aria-labelledby="sec-summary">

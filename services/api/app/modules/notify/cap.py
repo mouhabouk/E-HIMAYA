@@ -26,6 +26,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.features import service as features
 from app.modules.notify.models import CapAlert, Message
 from app.modules.settings import domain as settings_domain
 from app.modules.settings import service as settings_service
@@ -334,13 +335,19 @@ async def _message_area(session: AsyncSession, message: Message) -> Area:
     )
 
 
+# The axis of the export on the permissions page (2026-11-16, features/ideas.py).
+AXIS = "idea.cap"
+
+
 def _identifier(kind: str, source_id: uuid.UUID, suffix: str) -> str:
     return f"TN-ONPC-{kind}-{source_id}-{suffix}"
 
 
 async def _settings(session: AsyncSession) -> dict[str, Any] | None:
+    if await features.off(AXIS):
+        return None
     value: dict[str, Any] = await settings_service.get(session, settings_domain.CAP_EXPORT)
-    return value if value.get("enabled") else None
+    return value
 
 
 async def _keep(session: AsyncSession, draft: Draft, settings: dict[str, Any], **source: Any) -> CapAlert | None:

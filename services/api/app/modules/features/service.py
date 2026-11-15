@@ -170,6 +170,25 @@ def dormant(feature: Feature) -> bool:
     return "dormant" in feature.flags and "safety" not in feature.flags
 
 
+def off_in(key: str, rules: Iterable[Rule], now: datetime) -> bool:
+    """Feature ``key`` is stopped for everyone: a rule «hide» or «suspend» for everyone, in every gouvernorat, on it or
+    on its page, its system or its axis (Yamen 2026-11-16: the axis stops everywhere, its background work too)."""
+    keys = {f.key for f in registry.get().chain(key)}
+    return any(
+        r.feature_key in keys
+        and r.effect in ("hide", "suspend")
+        and r.target_kind == "everyone"
+        and r.gouvernorat_code is None
+        and r.active(now)
+        for r in rules
+    )
+
+
+async def off(key: str, now: datetime | None = None) -> bool:
+    """For the background loops, the notifications and the decision engine: is this feature or axis stopped?"""
+    return off_in(key, await rules_in_force(), now or datetime.now(UTC))
+
+
 @dataclass(frozen=True, slots=True)
 class Outcome:
     hidden: bool

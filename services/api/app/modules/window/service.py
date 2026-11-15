@@ -24,6 +24,7 @@ from app.core.config import get_settings
 from app.core.db import as_system
 from app.modules.analytics import domain as analytics_domain
 from app.modules.analytics import service as analytics
+from app.modules.features import service as features
 from app.modules.ops.domain import CLASSIFICATIONS
 from app.modules.reports.domain import CATEGORY_LABELS, Category
 from app.modules.schedule import domain as schedule_domain
@@ -41,6 +42,9 @@ IN_SCOPE = (
     "(i.gouvernorat_code = ANY(CAST(:codes AS smallint[])) OR EXISTS (SELECT 1 FROM ops.incident_gouvernorat ig "
     "WHERE ig.incident_id = i.id AND ig.gouvernorat_code = ANY(CAST(:codes AS smallint[]))))"
 )
+
+
+EXPOSURE_FEATURE = "axes.exposure_view"
 
 
 def min_cell() -> int:
@@ -570,6 +574,8 @@ async def now(session: AsyncSession, viewer: Viewer) -> schemas.NowOut:
     if viewer.codes:
         axis_where.append("x.gouvernorat_code = ANY(CAST(:codes AS smallint[]))")
         params["codes"] = viewer.codes
+    # OS14's line follows its axis on the permissions page (2026-11-16): hidden for the viewer, it is left out.
+    sees_exposure = await features.as_for(viewer.principal, EXPOSURE_FEATURE) is not None
     axes = [
         schemas.AxisNow(
             id=r[0],
@@ -584,7 +590,7 @@ async def now(session: AsyncSession, viewer: Viewer) -> schemas.NowOut:
             plan_document_id=r[9],
             plan_title=r[10],
             incidents=int(r[11]),
-            exposure=schemas.ExposureNow.model_validate(r[12]) if r[12] else None,
+            exposure=schemas.ExposureNow.model_validate(r[12]) if r[12] and sees_exposure else None,
         )
         for r in (
             await session.execute(

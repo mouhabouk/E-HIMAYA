@@ -31,6 +31,7 @@ from app.modules.crisis.models import (
     Shelter,
     Sitrep,
 )
+from app.modules.features import service as features
 from app.modules.geo.models import Gouvernorat
 from app.modules.layers.service import point as wkt_point
 from app.modules.register import plans as register_plans
@@ -337,8 +338,9 @@ async def update_axis(
             gouvernorats=codes,
         )
         await service.notify(session, "updated", axis, codes)
-    if "area" in changes and (await _latest_exposure(session, [axis.id])):
-        # A new area makes the last estimate (OS14) wrong: recompute it with the same ring.
+    if "area" in changes and not await features.off(EXPOSURE_AXIS) and (await _latest_exposure(session, [axis.id])):
+        # A new area makes the last estimate (OS14) wrong: recompute it with the same ring (not while the
+        # administrator stopped the axis of the exposure for everyone, 2026-11-16).
         await session.flush()
         await estimate_exposure(session, principal, axis, None)
     await session.flush()
@@ -844,6 +846,7 @@ async def boundaries(principal: Reader, session: Session, response: Response) ->
 # ---------------------------------------------------------------- OS14: people and places exposed (exposure.py)
 
 EXPOSURE = "exposure"
+EXPOSURE_AXIS = "idea.exposure"
 
 
 async def _latest_exposure(session: AsyncSession, axis_ids: list[uuid.UUID]) -> dict[uuid.UUID, AxisEvent]:

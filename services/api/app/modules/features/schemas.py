@@ -16,7 +16,7 @@ class Names(BaseModel):
 
 class FeatureOut(BaseModel):
     key: str
-    kind: Literal["page", "tab", "button", "system"]
+    kind: Literal["page", "tab", "button", "system", "idea"]
     names: Names
     parent: str | None
     group: str | None
@@ -203,3 +203,41 @@ class SystemGrantIn(AssignIn):
     """Every page of the system, read only (its pages and tabs) or read and write (its buttons too)."""
 
     mode: ProfileMode
+
+
+# ---------------------------------------------------------------- the axes of the system (2026-11-16, ideas.py)
+
+
+class IdeaPart(BaseModel):
+    key: str
+    kind: Literal["page", "tab", "button"]
+    group: str | None
+    names: Names
+
+
+class IdeaOut(BaseModel):
+    key: str
+    feature_key: str
+    names: Names
+    group: str
+    codes: list[str]
+    parts: list[IdeaPart]
+    loops: list[str]
+    layers: list[str]
+    also: list[Names]
+    # shown | hidden (for some roles or accounts) | off (for everyone: the whole axis stops)
+    state: Literal["shown", "hidden", "off"]
+    # The rules in force on the axis (revoked from the rules list to show it again).
+    rule_ids: list[uuid.UUID]
+
+
+class CoreItem(BaseModel):
+    key: str
+    reason: str
+
+
+class IdeasOut(BaseModel):
+    ideas: list[IdeaOut]
+    core_codes: list[CoreItem]
+    core_pages: list[CoreItem]
+    core_loops: list[CoreItem]

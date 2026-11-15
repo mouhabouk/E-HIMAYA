@@ -24,7 +24,6 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.events import emit
-from app.modules.features import registry
 from app.modules.features import service as features
 from app.modules.schedule import domain as sched_domain
 from app.modules.schedule.models import Item, Period
@@ -48,17 +47,8 @@ def noon_of(day: date) -> datetime:
 
 
 async def hidden_for_everyone(now: datetime | None = None) -> bool:
-    """The administrator hid the idea for everyone (a rule «hide» or «suspend» on the feature, its page or system)."""
-    keys = {f.key for f in registry.get().chain(FEATURE)}
-    at = now or datetime.now(UTC)
-    return any(
-        r.feature_key in keys
-        and r.effect in ("hide", "suspend")
-        and r.target_kind == "everyone"
-        and r.gouvernorat_code is None
-        and r.active(at)
-        for r in await features.rules_in_force()
-    )
+    """The administrator hid the idea for everyone (a rule «hide» or «suspend» on it, its page, system or axis)."""
+    return await features.off(FEATURE, now)
 
 
 async def load_settings(session: AsyncSession) -> readiness.Settings:
