@@ -1,45 +1,175 @@
-id,text,script,category,lives_at_risk,injured,deaths,hazards,status
-1,فما عايلة محصورين في الطابق الثاني والدخان كلاهم,ar,fire,1,0,0,,proposed
-2,fama 3ayla m7asrin fel etage thani w eddo5an klehom,latn,fire,1,0,0,,proposed
-3,زوز عالقين في الكرهبة والواد حامل,ar,flood,1,0,0,rising_water,proposed
-4,zouz 3al9in fel karhba w el wed 7amel,latn,flood,1,0,0,rising_water,proposed
-5,طلعنا للسطح والماء دخل للدار، عندنا صغار,ar,flood,1,0,0,rising_water,proposed
-6,"tla3na lel sta7, el me dkhal lel dar, 3andna sghar",latn,flood,1,0,0,rising_water,proposed
-7,أكسيدون في الطريق الوطنية فمّا زوز مجروحين وواحد ما يتحرّكش,ar,traffic_accident,1,1,0,,proposed
-8,accident fi ettri9 el wataniya fama zouz mjarou7in w wa7ed ma yet7arrekch,latn,traffic_accident,1,1,0,,proposed
-9,ريحة قاز قوية في العمارة والبوتة تسرّب,ar,fire,0,0,0,gas,proposed
-10,ri7et gaz 9wiya fel 3imara w el bouta tsarreb,latn,fire,0,0,0,gas,proposed
-11,الكونتور شعل والدخان في الدروج,ar,fire,0,0,0,electricity,proposed
-12,el compteur ch3el w eddo5an fel drouj,latn,fire,0,0,0,electricity,proposed
-13,عايلة مخنوقة بالكانون، الأم ما تفيقش,ar,medical,1,1,0,,proposed
-14,"3ayla ma5nou9a bel kanoun, el om ma tfi9ch",latn,medical,1,1,0,,proposed
-15,لقينا راجل ميّت في الشط,ar,drowning,0,0,1,,proposed
-16,l9ina rajel mayet fech-chatt,latn,drowning,0,0,1,,proposed
-17,ولد غطس من الصخر وما طلعش، البحر هايج,ar,drowning,1,0,0,,proposed
-18,"wled ghtas mel sa5r w ma tla3ch, el b7ar hayej",latn,drowning,1,0,0,,proposed
-19,الغابة شاعلة والنار وصلت للديار، الريح قوية,ar,fire,1,0,0,spreading_fire,proposed
-20,"el ghaba ch3la w ennar wesslet lel dyar, erri7 9wiya",latn,fire,1,0,0,spreading_fire,proposed
-21,وكالة قديمة طاحت في المدينة العربي وفمّا ناس تحت الردم,ar,landslide,1,0,0,building_collapse,proposed
-22,wkala 9dima ta7et fel medina w fama nes ta7t erradm,latn,landslide,1,0,0,building_collapse,proposed
-23,مرتي بش تولد والطريق مقصوصة بالثلج,ar,medical,1,0,0,,proposed
-24,mrati bech tooled w ettri9 ma9sousa bel thelj,latn,medical,1,0,0,,proposed
-25,بابا جاتو جلطة وفمّو مايل,ar,medical,0,1,0,,proposed
-26,baba jetou jalta w fommou mayel,latn,medical,0,1,0,,proposed
-27,سيتارن بنزين مقلوبة في الكيّاس وشعلت,ar,traffic_accident,0,0,0,fuel,proposed
-28,citerne benzine m9loba fel kayyes w ch3let,latn,traffic_accident,0,0,0,fuel,proposed
-29,سمعنا صوت كبير في المعمل والبلّور تكسّر,ar,other,0,0,0,explosion,proposed
-30,sma3na sout kbir fel usine w el bellour tkassar,latn,other,0,0,0,explosion,proposed
-31,عمّال تسمّمو بدوا الرشّ في السانية ويرجّعو,ar,chemical_leak,0,1,0,chemical,proposed
-32,3ommel tsammmou b dwa errach fel senya w yraj3ou,latn,chemical_leak,0,1,0,chemical,proposed
-33,كلب مكلوب عضّ زوز صغار قدّام المكتب,ar,other,0,1,0,,proposed
-34,kalb makloub 3adh zouz sghar 9oddem el mekteb,latn,other,0,1,0,,proposed
-35,الشيباني مشى لربّي قبل ما تجي الأمبيلانص,ar,medical,0,0,1,,proposed
-36,ech-chibeni mcha l rabbi 9bal ma tji l'ambulance,latn,medical,0,0,1,,proposed
-37,الصغير ضاع في الغابة من العشية وما يجاوبش,ar,other,1,0,0,,proposed
-38,es-sghir dha3 fel ghaba mel 3chiya,latn,other,1,0,0,,proposed
-39,لاباس، ما فما حتى خطر، الحمد لله,ar,other,0,0,0,,proposed
-40,"labes, ma fama 7atta 5tar, el 7amdoulah",latn,other,0,0,0,,proposed
-41,موش مجروح، خايف برك,ar,other,0,0,0,,proposed
-42,"mouch mjarou7, 5ayef bark",latn,other,0,0,0,,proposed
-43,نجرّب برك التطبيقة,ar,other,0,0,0,,proposed
-44,nejarreb bark el application,latn,other,0,0,0,,proposed
+id,text,script,category,lives_at_risk,injured,deaths,hazards,status,source
+1,فما عايلة محصورين في الطابق الثاني والدخان كلاهم,ar,fire,1,0,0,,proposed,
+2,fama 3ayla m7asrin fel etage thani w eddo5an klehom,latn,fire,1,0,0,,proposed,
+3,زوز عالقين في الكرهبة والواد حامل,ar,flood,1,0,0,rising_water,proposed,
+4,zouz 3al9in fel karhba w el wed 7amel,latn,flood,1,0,0,rising_water,proposed,
+5,طلعنا للسطح والماء دخل للدار، عندنا صغار,ar,flood,1,0,0,rising_water,proposed,
+6,"tla3na lel sta7, el me dkhal lel dar, 3andna sghar",latn,flood,1,0,0,rising_water,proposed,
+7,أكسيدون في الطريق الوطنية فمّا زوز مجروحين وواحد ما يتحرّكش,ar,traffic_accident,1,1,0,,proposed,
+8,accident fi ettri9 el wataniya fama zouz mjarou7in w wa7ed ma yet7arrekch,latn,traffic_accident,1,1,0,,proposed,
+9,ريحة قاز قوية في العمارة والبوتة تسرّب,ar,fire,0,0,0,gas,proposed,
+10,ri7et gaz 9wiya fel 3imara w el bouta tsarreb,latn,fire,0,0,0,gas,proposed,
+11,الكونتور شعل والدخان في الدروج,ar,fire,0,0,0,electricity,proposed,
+12,el compteur ch3el w eddo5an fel drouj,latn,fire,0,0,0,electricity,proposed,
+13,عايلة مخنوقة بالكانون، الأم ما تفيقش,ar,medical,1,1,0,,proposed,
+14,"3ayla ma5nou9a bel kanoun, el om ma tfi9ch",latn,medical,1,1,0,,proposed,
+15,لقينا راجل ميّت في الشط,ar,drowning,0,0,1,,proposed,
+16,l9ina rajel mayet fech-chatt,latn,drowning,0,0,1,,proposed,
+17,ولد غطس من الصخر وما طلعش، البحر هايج,ar,drowning,1,0,0,,proposed,
+18,"wled ghtas mel sa5r w ma tla3ch, el b7ar hayej",latn,drowning,1,0,0,,proposed,
+19,الغابة شاعلة والنار وصلت للديار، الريح قوية,ar,fire,1,0,0,spreading_fire,proposed,
+20,"el ghaba ch3la w ennar wesslet lel dyar, erri7 9wiya",latn,fire,1,0,0,spreading_fire,proposed,
+21,وكالة قديمة طاحت في المدينة العربي وفمّا ناس تحت الردم,ar,landslide,1,0,0,building_collapse,proposed,
+22,wkala 9dima ta7et fel medina w fama nes ta7t erradm,latn,landslide,1,0,0,building_collapse,proposed,
+23,مرتي بش تولد والطريق مقصوصة بالثلج,ar,medical,1,0,0,,proposed,
+24,mrati bech tooled w ettri9 ma9sousa bel thelj,latn,medical,1,0,0,,proposed,
+25,بابا جاتو جلطة وفمّو مايل,ar,medical,0,1,0,,proposed,
+26,baba jetou jalta w fommou mayel,latn,medical,0,1,0,,proposed,
+27,سيتارن بنزين مقلوبة في الكيّاس وشعلت,ar,traffic_accident,0,0,0,fuel,proposed,
+28,citerne benzine m9loba fel kayyes w ch3let,latn,traffic_accident,0,0,0,fuel,proposed,
+29,سمعنا صوت كبير في المعمل والبلّور تكسّر,ar,other,0,0,0,explosion,proposed,
+30,sma3na sout kbir fel usine w el bellour tkassar,latn,other,0,0,0,explosion,proposed,
+31,عمّال تسمّمو بدوا الرشّ في السانية ويرجّعو,ar,chemical_leak,0,1,0,chemical,proposed,
+32,3ommel tsammmou b dwa errach fel senya w yraj3ou,latn,chemical_leak,0,1,0,chemical,proposed,
+33,كلب مكلوب عضّ زوز صغار قدّام المكتب,ar,other,0,1,0,,proposed,
+34,kalb makloub 3adh zouz sghar 9oddem el mekteb,latn,other,0,1,0,,proposed,
+35,الشيباني مشى لربّي قبل ما تجي الأمبيلانص,ar,medical,0,0,1,,proposed,
+36,ech-chibeni mcha l rabbi 9bal ma tji l'ambulance,latn,medical,0,0,1,,proposed,
+37,الصغير ضاع في الغابة من العشية وما يجاوبش,ar,other,1,0,0,,proposed,
+38,es-sghir dha3 fel ghaba mel 3chiya,latn,other,1,0,0,,proposed,
+39,لاباس، ما فما حتى خطر، الحمد لله,ar,other,0,0,0,,proposed,
+40,"labes, ma fama 7atta 5tar, el 7amdoulah",latn,other,0,0,0,,proposed,
+41,موش مجروح، خايف برك,ar,other,0,0,0,,proposed,
+42,"mouch mjarou7, 5ayef bark",latn,other,0,0,0,,proposed,
+43,نجرّب برك التطبيقة,ar,other,0,0,0,,proposed,
+44,nejarreb bark el application,latn,other,0,0,0,,proposed,
+45,الشميني شعل والدخان دخل للبيوت، فمّا شايب راقد ما ينجمش يقوم,ar,fire,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+46,"ech-chemini ch3el w eddo5an dkhal lel byout, fama cheyeb ra9ed ma ynajjemch y9oum",latn,fire,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+47,الحصّادة شعلت في وسط القمح والنار ماشية للهنشير اللي بحذانا,ar,fire,0,0,0,spreading_fire,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+48,el 7assada ch3let fi wost el 9am7 w ennar mechya lel hanchir elli b7dhena,latn,fire,0,0,0,spreading_fire,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+49,الزيت شعلت في المقلة ومرتي تحرقت في يدّيها,ar,fire,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+50,ezzit ch3let fel ma9la w mrati t7ar9et fi yeddiha,latn,fire,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+51,صار كور سيركوي في الشقة والصغار مسكّرين في البيت,ar,fire,1,0,0,electricity,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+52,sar court-circuit fech-chi99a w essghar msakrin fel bit,latn,fire,1,0,0,electricity,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+53,الفوشيك طاح على الريدو والصالة الكل شعلت,ar,fire,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+54,el fouchik ta7 3al rideau w essala el kol ch3let,latn,fire,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+55,العمارة شاعلة من الطابق الثالث والناس في الفوق ما ينجموش يهبطو,ar,fire,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+56,el 3mara ch3la mel tabe9 ethelleth w ennes fel fou9 ma ynajmouch yahbtou,latn,fire,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+57,الجبل يشعل من العشية والريح قاعدة تزيد فيه,ar,fire,0,0,0,spreading_fire,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+58,ejjbal ych3el mel 3chiya w erri7 9a3da tzid fih,latn,fire,0,0,0,spreading_fire,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+59,الدبّو متاع الكراتن شاعل والدخان كحل غطّى الحومة,ar,fire,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+60,el dépôt mta3 el kraten ch3el w eddo5an k7al ghatta el 7ouma,latn,fire,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+61,ريحة بلاستيك محروق جاية من الكاف ومانيش لاقي منين,ar,fire,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+62,ri7et plastic ma7rou9 jeya mel cave w manich le9i mnin,latn,fire,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+63,الكوشة شعلت والخبّازة خرجو الكل لبرّا,ar,fire,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+64,el koucha ch3let w el 5obbaza 5arjou el kol lbarra,latn,fire,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+65,البوتة تصفّر وريحة القاز في الكوزينة، سكّرت الروبيني وخرجنا,ar,fire,0,0,0,gas,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+66,"el bouta tsaffer w ri7et el gaz fel couzina, sakkart el robini w 5rajna",latn,fire,0,0,0,gas,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+67,البوتة تفرقعت في الكوزينة وجارتنا مجروحة في وجهها,ar,other,0,1,0,explosion,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+68,el bouta tfar9a3et fel couzina w jaretna mjarou7a fi wejhha,latn,other,0,1,0,explosion,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+69,الشوفو تفرقع في الدوش والماء السخون يجري في الدار,ar,other,0,0,0,explosion,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+70,el chauffe-eau tfar9a3 fed-douch w el me s5oun yejri fed-dar,latn,other,0,0,0,explosion,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+71,البوتو متاع الضو طاح على الطريق والكابل يشرّر قدّام المدرسة,ar,other,0,0,0,electricity,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+72,el poteau mta3 eddhaw ta7 3at-tri9 w el cable ycharrar 9oddem el madrsa,latn,other,0,0,0,electricity,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+73,واحد تكهرب وهو يصلّح في الكونتور وطاح ما عادش يتنفّس,ar,other,1,1,0,electricity,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+74,wa7ed tkahrab w howa ysalla7 fel compteur w ta7 ma 3adech yetnaffes,latn,other,1,1,0,electricity,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+75,داخو الكل في الدار والشوفاج شاعل من الليل، الصغير ما يفيقش,ar,medical,1,1,0,gas,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+76,"dakhou el kol fed-dar w el chauffage ch3el mel lil, essghir ma yfi9ch",latn,medical,1,1,0,gas,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+77,الصغير تشردق بحاجة ووجهو ولّى أزرق، ما ينجمش يتنفّس,ar,medical,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+78,"essghir tcharde9 b7aja w wejhou wella azra9, ma ynajjemch yetnaffes",latn,medical,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+79,بنتي بلعت فلس وقاعدة ترجّع,ar,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+80,benti bla3et flous w 9a3da traja3,latn,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+81,بابا فمّو تعوّج فجأة وما ينجمش يتكلّم ولا يحرّك يدّو,ar,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+82,baba fommou t3awwej fjè w ma ynajjemch yetkallem w la y7arrek yeddou,latn,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+83,واحد سخف في الصف متاع البوسطة ووجهو صفار ويعرّق,ar,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+84,wa7ed s5af fes-saff mta3 el poste w wejhou sfer w y3arre9,latn,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+85,عندو الربو والبخّاخة ما عادش تنفع، ما يلحقش نفسو,ar,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+86,"3andou errabw w el ba55a5a ma 3adech tenfa3, ma yel7a9ch nafsou",latn,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+87,مرتي حبلة في الشهر السابع وتنزف برشا,ar,medical,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+88,mrati 7ebla fech-chhar essabe3 w tenzef barcha,latn,medical,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+89,الصغير شرب دوا الفيران وهو يلعب في الكاف,ar,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+90,essghir chreb dwa el firan w howa yal3eb fel cave,latn,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+91,العايلة الكل كلات فقّاع جابوه من الغابة وولّاو يرجّعو,ar,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+92,el 3ayla el kol klet fa99a3 jebouh mel ghaba w wallew yraj3ou,latn,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+93,قرصتو حريقة في البحر وساقو حمرت وتنفخت,ar,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+94,9arsatou 7ri9a fel b7ar w sa9ou 7mret w tenf5et,latn,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+95,لسعتو نحلة في الجنان ووجهو تنفخ وما ينجمش يحلّ عينيه,ar,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+96,les3atou na7la fej-jnen w wejhou tenfa5 w ma ynajjemch y7ell 3inih,latn,medical,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+97,شايب متجمّد بالبرد لقيناه في البرويطة قدّام الجامع,ar,medical,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+98,cheyeb mtjammed bel bard l9inah fel brouita 9oddem ejjame3,latn,medical,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+99,شرب الدوا الكل مرة وحدة وما عادش يجاوب,ar,medical,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+100,chreb eddwa el kol marra wa7da w ma 3adech yjeweb,latn,medical,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+101,واحد طالع للسطح متاع العمارة يحب يطيّش روحو,ar,other,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+102,wa7ed tale3 lel sta7 mta3 el 3mara y7eb ytayyech rou7ou,latn,other,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+103,واحد صبّ على روحو الإيسانس وشعّل قدّام الولاية,ar,fire,1,1,0,fuel,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+104,wa7ed sabb 3la rou7ou l'essence w cha33el 9oddem el wilaya,latn,fire,1,1,0,fuel,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+105,صغير وحدو في كرهبة مسكّرة في الباركينغ والسخانة كبيرة,ar,other,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+106,sghir wa7dou fi karhba msakra fel parking w es5ana kbira,latn,other,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+107,الصغير طاح من الشبّاك متاع الطابق الثاني,ar,other,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+108,essghir ta7 mech-chobbek mta3 ettabe9 ethani,latn,other,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+109,تلفنا في الجبل وأنا وصاحبي والليل دخل والتليفون بش يطفى,ar,other,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+110,tlefna fel jbal ana w sa7bi w ellil dkhal w ettelifoun bech yetfa,latn,other,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+111,واحد طاح من الجرف بحذا البحر وما ينجمش يطلع,ar,other,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+112,wa7ed ta7 mel jorf b7dha el b7ar w ma ynajjemch yotla3,latn,other,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+113,صار تدافع في باب الستاد والناس طاحو على بعضهم,ar,other,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+114,sar tadafo3 fi beb el stade w ennes ta7ou 3la ba3dhhom,latn,other,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+115,جارنا الشايب ما يحلّش الباب من البارح والضو شاعل,ar,other,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+116,jarna ech-cheyeb ma y7allech el beb mel bera7 w eddhaw che3el,latn,other,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+117,البير طاح على البيّار وهو في القاع، مازال يعيّط,ar,other,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+118,"el bir ta7 3al biyyar w howa fel 9a3, mazel y3ayyet",latn,other,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+119,عامل في المعمل الماكينة شدّت يدّو والدم ما حبّش يوقف,ar,other,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+120,3amel fel ma3mel el machina chaddet yeddou w eddam ma 7abbech yo9ef,latn,other,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+121,عامل طاح من السقالة في الشانطي وتضرب في راسو,ar,other,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+122,3amel ta7 mes-sa9ala fech-chantier w tedhrab fi rasou,latn,other,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+123,التراكتور تقلّب على مولاه في الهنشير وهو تحتو,ar,traffic_accident,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+124,ettracteur t9alleb 3la moulah fel hanchir w howa ta7tou,latn,traffic_accident,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+125,الكرهبة خرجت من الطريق وطاحت في الخندق، فما واحد محصور في الحديد,ar,traffic_accident,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+126,"el karhba 5arjet mel tri9 w ta7et fel 5andag, fama wa7ed m7asar fel 7did",latn,traffic_accident,1,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+127,الكرهبة طاحت من القنطرة في الواد والماء طالع,ar,traffic_accident,1,0,0,rising_water,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+128,el karhba ta7et mel 9antra fel wed w el me tale3,latn,traffic_accident,1,0,0,rising_water,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+129,كرهبة دعست صغير قدّام المدرسة وهربت,ar,traffic_accident,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+130,karhba da3set sghir 9oddem el madrsa w hrabet,latn,traffic_accident,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+131,كار المدرسة صار عليه أكسيدون مع كميون، الصغار يبكيو وفمّا مجروحين,ar,traffic_accident,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+132,"car el madrsa sar 3lih accident m3a camion, essghar yabkiw w fama mjarou7in",latn,traffic_accident,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+133,الكميون الفران متاعو ما خدمش في الهبطة وضرب في زوز كراهب,ar,traffic_accident,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+134,el camion el frein mta3ou ma 5demch fel habta w dhrab fi zouz krahib,latn,traffic_accident,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+135,التران ضرب كرهبة في البارياج والسوّاق مازال داخل,ar,traffic_accident,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+136,ettran dhrab karhba fel barrière w essawwe9 mazel dakhel,latn,traffic_accident,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+137,الموتور زلق في الدورة والشاب طايح في الأرض يتوجّع,ar,traffic_accident,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+138,el motor zle9 fed-dowra w ech-cheb tay7 fel ardh yetwajja3,latn,traffic_accident,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+139,الوديان حملت والدوّار معزول بالماء من البارح، فمّا مرضى,ar,flood,1,0,0,rising_water,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+140,"el widyen 7amlet w ed-douwar ma3zoul bel me mel bera7, fama mardha",latn,flood,1,0,0,rising_water,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+141,الماء في الكاف وصل للكونتور متاع الضو,ar,flood,0,0,0,electricity,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+142,el me fel cave wsel lel compteur mta3 eddhaw,latn,flood,0,0,0,electricity,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+143,الطريق ولّات واد وفما كرهبة واقفة في الوسط وناس فوقها,ar,flood,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+144,ettri9 wallet wed w fama karhba wa9fa fel wost w nes fou9ha,latn,flood,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+145,القنطرة طاحت والماء هزّ الطريق، الدوّار مقصوص,ar,flood,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+146,"el 9antra ta7et w el me hazz ettri9, ed-douwar ma9sous",latn,flood,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+147,البالكون طاح على الكياس وما فما حتى حد تحتو الحمد لله,ar,other,0,0,0,building_collapse,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+148,el balcon ta7 3al kayyes w ma fama 7atta 7ad ta7tou el 7amdoulah,latn,other,0,0,0,building_collapse,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+149,السور متاع المدرسة طاح وفما صغار تحتو,ar,other,1,0,0,building_collapse,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+150,essour mta3 el madrsa ta7 w fama sghar ta7tou,latn,other,1,0,0,building_collapse,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+151,تحلّت حفرة كبيرة في وسط الطريق والكراهب ما عادش تتعدّى,ar,landslide,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+152,t7allet 7ofra kbira fi wost ettri9 w el krahib ma 3adech tet3adda,latn,landslide,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+153,الصخر طاح على الطريق متاع الجبل وسكّرها,ar,landslide,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+154,essa5ar ta7 3la ettri9 mta3 ejjbal w sakkarha,latn,landslide,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+155,الأرض ترعّشت مرّتين والناس خرجو للشارع خايفين,ar,landslide,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+156,el ardh tra33chet marrtin w ennes 5arjou lech-chere3 5aifin,latn,landslide,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+157,الريح طيّحت الشجرة على الكرهبة قدّام الدار,ar,other,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+158,erri7 tayy7et ech-chajra 3al karhba 9oddem eddar,latn,other,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+159,الصغير ما يعرفش يعوم والبحر هزّو للداخل,ar,drowning,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+160,essghir ma ya3refch y3oum w el b7ar hazzou lel dakhel,latn,drowning,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+161,جاتو كرومب في وسط البحر وقعد يعيّط,ar,drowning,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+162,jetou crampe fi wost el b7ar w 9a3ad y3ayyet,latn,drowning,1,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+163,لقينا واحد طافي على الماء بحذا الصخر,ar,drowning,0,0,1,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+164,l9ina wa7ed tafi 3al me b7dha essa5ar,latn,drowning,0,0,1,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+165,البهيم طاح في البير وما نجمناش نطلعوه,ar,other,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+166,el bhim ta7 fel bir w ma najjamnech ntall3ouh,latn,other,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+167,زوفرية هجمو علينا وضربو خويا بالموس في الحومة,ar,other,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+168,zoufria hjemou 3lina w dharbou 5ouya bel mous fel 7ouma,latn,other,0,1,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+169,تسرّب ماء صغير في الكوجينة، موش خطر، نحب نعرف شكون نكلّم,ar,other,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+170,"tsarrob me sghir fel couzina, mouch 5tar, n7eb na3ref chkoun nkallem",latn,other,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+171,الحريقة طفات وحدها وما فما حتى مجروح,ar,other,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+172,el 7ri9a tfet wa7dha w ma fama 7atta mjarou7,latn,other,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+173,غلطت في النومرو، سامحوني,ar,other,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
+174,"ghlatt fen-noumrou, sam7ouni",latn,other,0,0,0,,proposed,اقتراح Claude (2026-11-15)، يحتاج تحقق من متحدث أصلي؛ وافق يامن على الإدماج 2026-11-15
