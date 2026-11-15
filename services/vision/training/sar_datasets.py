@@ -181,7 +181,8 @@ def read_coco(path: Path) -> tuple[dict[int, dict[str, Any]], dict[int, list[dic
     if isinstance(data, list):  # Detectron2 "list of dicts" flavour: one record per image with its annotations
         images, annotations = {}, {}
         for index, record in enumerate(data):
-            image_id = int(record.get("image_id", index))
+            raw_id = record.get("image_id", index)  # NOMAD: the file name
+            image_id = int(raw_id) if str(raw_id).isdigit() else index
             images[image_id] = record
             annotations[image_id] = list(record.get("annotations", []))
         return images, annotations, {}
@@ -218,17 +219,23 @@ def nomad(src: Path, args: argparse.Namespace) -> Iterator[Item]:
     """NOMAD: ``images/ActorNNN/ActorNNN_aDD/*`` with YOLO ``labels/`` alongside, ``annotations/annotations.json``
     (Detectron2/COCO, a visibility label 1..10 per box), ``annotations/activityLabels.json`` (frame ranges of
     Walking, Hiding, Laying, Hiding (Laying)) and ``activityLabels_waterRoutine.json`` (Walking, Swimming,
-    Drowning). Group = one video (actor and distance); altitude = the ``aDD`` distance in metres."""
+    Drowning). Group = the actor: the five distances film the same person on the same ground, so the videos of one
+    actor stay on one side of the test and validation splits. Altitude = the ``aDD`` distance in metres."""
     images_root = src / "images" if (src / "images").is_dir() else find_one(src, "images", "images folder")
     labels_root = images_root.parent / "labels"
     visibility = nomad_visibility(src)
+    annotated = nomad_boxes(src)
     activity = nomad_activity(src)
     for image in images_under(images_root):
-        video = image.parent.name  # ActorNNN_aDD
+        # ActorNNN_aDD: the frame's folder, or the start of the name (TN.zip is one flat "TN" folder of
+        # ActorNNN_aDD_TN.jpg, one empty frame per video)
+        named = re.match(r"(Actor\d+_a\d+)", image.stem)
+        video = image.parent.name if re.match(r"Actor\d+_a\d+$", image.parent.name) or not named else named.group(1)
         match = re.search(r"_a(\d+)", video)
         altitude = float(match.group(1)) if match else None
         label = labels_root / image.relative_to(images_root).with_suffix(".txt")
-        boxes = read_yolo(label, ["person"])
+        # The YOLO labels/ folder is optional: the image zips come without it, annotations.json has the same boxes.
+        boxes = read_yolo(label, ["person"]) if label.exists() else annotated.get(image.name, [])
         state = activity.get((video, frame_number(image)), "")
         levels = visibility.get(image.name) or visibility.get(image.stem)
         for index, box in enumerate(boxes):
@@ -241,11 +248,11 @@ def nomad(src: Path, args: argparse.Namespace) -> Iterator[Item]:
                 box.cls = "person_lying"
         yield Item(
             image,
-            group=video,
+            group=video.split("_")[0],
             boxes=boxes,
             altitude_m=altitude,
             visibility=levels,
-            extra={"activity": state} if state else {},
+            extra={"video": video, **({"activity": state} if state else {})},
         )
 
 
@@ -267,11 +274,37 @@ def nomad_visibility(src: Path) -> dict[str, list[int]]:
         for ann in annotations.get(image_id, []):
             value = ann.get("visibility", ann.get("visibility_label", ann.get("category_id")))
             try:
-                levels.append(int(value))
+                levels.append(int(float(value)))
             except (TypeError, ValueError):
                 levels.append(10)
         if name:
             out[name] = levels
+    # The released file gives the visible share in percent ("10" … "100"): back to levels 1..10.
+    if any(level > 10 for levels in out.values() for level in levels):
+        out = {name: [max(1, round(level / 10)) for level in levels] for name, levels in out.items()}
+    return out
+
+
+def nomad_boxes(src: Path) -> dict[str, list[Box]]:
+    """File name → person boxes from ``annotations.json`` (Detectron2, ``bbox`` = x, y, w, h in pixels), in the
+    order of its annotations (the order of the visibility levels)."""
+    candidates = sorted(src.rglob("annotations.json"))
+    if not candidates:
+        return {}
+    images, annotations, _ = read_coco(candidates[0])
+    out: dict[str, list[Box]] = {}
+    for image_id, record in images.items():
+        width, height = float(record.get("width") or 0), float(record.get("height") or 0)
+        name = Path(str(record.get("file_name", ""))).name
+        if not name or not width or not height:
+            continue
+        boxes = []
+        for ann in annotations.get(image_id, []):
+            x, y, w, h = (float(v) for v in ann["bbox"])
+            box = clip_box("person", x / width, y / height, (x + w) / width, (y + h) / height)
+            if box:
+                boxes.append(box)
+        out[name] = boxes
     return out
 
 

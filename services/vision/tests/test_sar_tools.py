@@ -93,7 +93,7 @@ def test_nomad_classes_from_activity_and_visibility(tmp_path: Path) -> None:
     assert [classes[k] for k in sorted(classes)] == [0, 3, 1, 2]
     meta = [json.loads(line) for line in (root / split / "meta.jsonl").read_text().splitlines()]
     assert {m["altitude_m"] for m in meta} == {30.0}
-    assert all(m["group"] == "Actor001-a30" for m in meta)
+    assert all(m["group"] == "Actor001" and m["video"] == "Actor001_a30" for m in meta)
 
 
 def test_hit_uav_keeps_people_only_and_marks_thermal(tmp_path: Path) -> None:
@@ -380,3 +380,44 @@ def test_box_validation_scores_a_model_by_its_boxes(tmp_path: Path) -> None:
         assert train.validate(Fixed(30), samples, "cpu", "image")["map"] == 1.0
     finally:
         train.configure(("fire", "smoke"), 416)
+
+
+def test_nomad_as_released_annotations_json_boxes_percent_visibility_and_flat_tn(tmp_path: Path) -> None:
+    """The released NOMAD: image zips without labels/, annotations.json as a Detectron2 list whose image_id is the
+    file name and whose visibility is a percentage string, and TN.zip as one flat folder of empty frames."""
+    src = tmp_path / "nomad"
+    for name in ("Actor001_a10_f0001.jpg", "Actor001_a10_f0002.jpg"):
+        image(src / "images" / "Actor001" / "Actor001_a10" / name, (100, 50))
+    image(src / "images" / "TN" / "Actor001_a30_TN.jpg", (100, 50))
+    (src / "annotations").mkdir()
+    record = {"height": 50, "width": 100, "bbox_mode": 1}
+    (src / "annotations" / "annotations.json").write_text(
+        json.dumps(
+            [
+                {
+                    **record,
+                    "file_name": "Actor001_a10_f0001.jpg",
+                    "image_id": "Actor001_a10_f0001.jpg",
+                    "annotations": [{"bbox": [10, 10, 20, 10], "category_id": 0, "visibility": "100"}],
+                },
+                {
+                    **record,
+                    "file_name": "Actor001_a10_f0002.jpg",
+                    "image_id": "Actor001_a10_f0002.jpg",
+                    "annotations": [{"bbox": [10, 10, 20, 10], "category_id": 0, "visibility": "20"}],
+                },
+            ]
+        )
+    )
+    summary = convert("nomad", src, tmp_path / "out")
+    boxes = {**summary["boxes"]["train"], **summary["boxes"]["test"]}
+    assert boxes == {"person": 1, "body_part": 1}
+    metas = [
+        json.loads(line)
+        for split in ("train", "test")
+        for line in (tmp_path / "out" / "nomad" / split / "meta.jsonl").read_text().splitlines()
+    ]
+    assert [m["group"] for m in metas] == ["Actor001"] * 3  # one actor, one side of the split
+    assert sorted(m["video"] for m in metas) == ["Actor001_a10", "Actor001_a10", "Actor001_a30"]
+    assert sorted(v for m in metas for v in (m["visibility"] or [])) == [2, 10]
+    assert {m["altitude_m"] for m in metas} == {10.0, 30.0}
