@@ -15,7 +15,7 @@ alert (FR-C-11).
 | Method and path | Auth | Purpose |
 |---|---|---|
 | `GET /healthz` | none | `{"status": "ok"\|"degraded", "model", "detail", "streams", "max_streams"}`. It returns 200 even without a model, in which case `status` is `degraded`. |
-| `GET /v1/model` | bearer | `{"name","version","license","labels":["fire","smoke","person"],"models":[…]}`. Returns 503 without a model. |
+| `GET /v1/model` | bearer | `{"name","version","license","labels":["fire","smoke","person"],"models":[…]}` (plus the person family with the victim detector). Returns 503 without a model. |
 | `POST /v1/detect` | bearer | Takes a multipart field `image` (JPEG, PNG or WebP; at most 10 MB and 40 Mpx). The magic bytes must match the declared type. Returns `{"model","detections":[{"label","confidence","boxes":[[x1,y1,x2,y2,conf],…]}]}`, with coordinates normalised to 0..1. |
 | `PUT /v1/streams/{id}` | bearer | Body `{"rtsp_url","callback_url"}`. Returns `202` and starts watching the stream. Sending the same body again is idempotent. Returns `429` with `Retry-After` when `VISION_MAX_STREAMS` streams are already being watched. |
 | `DELETE /v1/streams/{id}` | bearer | Returns `204` and stops watching. It is idempotent. |
@@ -76,6 +76,13 @@ Error bodies have the form `{"detail": "<code>"}`. The codes are:
   `eval/calibration.json` becomes 0.45 (`python eval/evaluate.py --samples eval/calibration.json --fit`). Smoke: the
   lowest power that keeps false smoke on the smoke-free images of `eval/calibration.json` at the 2.0.0 level. Neither
   overlaps the evaluation sample (EVALUATION.md).
+* **Victim detector (`person-sar`).** The service also accepts the labels `person_lying`, `person_in_water` and
+  `body_part` (the person family, [training/SAR.md](training/SAR.md)). A `person-sar` model is a folder under the
+  models directory with its `model.onnx` and a `manifest.json` (`"format": "yolox"`, `"input_size": [640, 640]`,
+  `"labels": ["person", "person_lying", "person_in_water", "body_part"]`, its SHA-256), enabled in place of `person`
+  with `VISION_ENABLED_MODELS='["fire-smoke","person-sar"]'`. Overlapping boxes of the family are reduced to the best
+  one (one person, one box). These labels never raise an alert; the screens word them as possibilities (FR-C-11).
+  No version is installed by default: the administrator installs one after the committee's decision (AI-01).
 * **Turning one off.** `VISION_ENABLED_MODELS='["fire-smoke"]'` turns the person model off on small CPUs.
 
 ```bash

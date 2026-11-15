@@ -8,11 +8,13 @@ how it runs. The system administrator launches them, or schedules them (setting 
 | report_rejected | reports the room rejects (false, duplicate)  | report samples (final status + operator) | worker  |
 | derja_words     | new Derja words and spellings to review    | the training texts                         | worker  |
 | fire_smoke      | the fire and smoke detector                | photos and frames of the media library     | trainer |
+| victims         | the victim detector (person family)        | photos and frames of the media library     | trainer |
 | command_ranker  | the order of the commander's proposals     | decided proposals and their outcomes (AI5c) | worker  |
 
 A text model is promoted (``current``) only when it beats the current one on the same heldout samples; it then runs
-in shadow (AI-01). The fire and smoke detector needs a GPU: the job prepares the image set (``vision_dataset``) and
-waits for the trainer (services/vision/training), which reports its figures back. The commander's ranking is learnt
+in shadow (AI-01). The fire and smoke detector and the victim detector need a GPU: the job prepares the image set
+(``vision_dataset``, the boxes of the task's own labels) and waits for the trainer (services/vision/training), which
+reports its figures back. The commander's ranking is learnt
 from ``decision.command_decision`` (decision/ranker.py), not from text samples, and stays in shadow beside the rules.
 """
 
@@ -31,6 +33,7 @@ from app.modules.learning.samples import OPERATOR_WEIGHT, SOURCE_REPORT
 from app.modules.moderation.normalize import tokens
 from app.modules.moderation.terms import BUILT_IN
 from app.modules.reports.models import Media
+from app.modules.streams.domain import ALERT_LABELS, PERSON_LABELS
 from app.modules.streams.models import StreamDetection
 
 Runner = Literal["worker", "trainer"]
@@ -47,6 +50,8 @@ class Task:
     runner: Runner
     label_key: str | None = None
     primary_metric: str = "macro_f1"
+    # Trainer tasks: the detector's labels, whose boxes make the image set.
+    labels: tuple[str, ...] = ()
 
 
 TASKS: dict[str, Task] = {
@@ -56,7 +61,8 @@ TASKS: dict[str, Task] = {
         Task("report_lives", "worker", "lives_at_risk"),
         Task("report_rejected", "worker", "rejected"),
         Task("derja_words", "worker", primary_metric="candidates"),
-        Task("fire_smoke", "trainer", primary_metric="map50"),
+        Task("fire_smoke", "trainer", primary_metric="map50", labels=tuple(ALERT_LABELS)),
+        Task("victims", "trainer", primary_metric="map50", labels=PERSON_LABELS),
         Task("command_ranker", "worker", primary_metric="top1"),
     )
 }
@@ -204,17 +210,19 @@ async def derja_words(session: AsyncSession) -> dict[str, Any]:
     return {"texts": texts, "candidates": candidates, "count": len(candidates)}
 
 
-# ---------------------------------------------------------------- fire and smoke image set
+# ---------------------------------------------------------------- image sets (fire and smoke, victims)
 
 
-async def vision_dataset(session: AsyncSession, store_link: Any, limit: int = 5000) -> dict[str, Any]:
-    """The images of the media library with the boxes the detector drew (pseudo-labels for the next detector) and
-    whether the 3-of-5 confirmation held: a manifest the GPU trainer downloads (short-lived links)."""
+async def vision_dataset(
+    session: AsyncSession, store_link: Any, labels: tuple[str, ...], limit: int = 5000
+) -> dict[str, Any]:
+    """The images of the media library with the boxes the detector drew for ``labels`` (pseudo-labels for the next
+    detector) and whether the 3-of-5 confirmation held: a manifest the GPU trainer downloads (short-lived links)."""
     rows = (
         await session.execute(
             select(Media.id, Media.object_key, StreamDetection.label, StreamDetection.boxes, StreamDetection.confirmed)
             .join(StreamDetection, StreamDetection.media_id == Media.id)
-            .where(Media.kind == "image", Media.status == "verified")
+            .where(Media.kind == "image", Media.status == "verified", StreamDetection.label.in_(labels))
             .order_by(Media.id)
             .limit(limit)
         )
@@ -230,6 +238,6 @@ async def vision_dataset(session: AsyncSession, store_link: Any, limit: int = 50
     return {
         "images": len(listed),
         "confirmed": sum(i["confirmed"] for i in listed),
-        "boxes": {name: sum(1 for i in listed for b in i["boxes"] if b["label"] == name) for name in ("fire", "smoke")},
+        "boxes": {name: sum(1 for i in listed for b in i["boxes"] if b["label"] == name) for name in labels},
         "manifest": listed,
     }

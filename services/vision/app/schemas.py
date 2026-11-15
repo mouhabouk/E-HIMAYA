@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Label = Literal["fire", "smoke", "person"]
+Label = Literal["fire", "smoke", "person", "person_lying", "person_in_water", "body_part"]
 
 
 class LabelDetection(BaseModel):

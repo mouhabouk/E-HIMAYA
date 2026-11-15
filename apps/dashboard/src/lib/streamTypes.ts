@@ -13,7 +13,10 @@ export type StreamStatus = (typeof STREAM_STATUSES)[number];
 export const STREAM_END_REASONS = ["publisher_stopped", "staff_stopped", "max_duration", "token_expired", "error"] as const;
 export type StreamEndReason = (typeof STREAM_END_REASONS)[number];
 
-export const DETECTION_LABELS = ["fire", "smoke", "person"] as const;
+/** The person family (victim detection): a person lying on the ground, a person in water, a body part (30 % or less
+ *  of the person visible). Suggestions for the operator, never an alert (FR-C-11). */
+export const PERSON_LABELS = ["person", "person_lying", "person_in_water", "body_part"] as const;
+export const DETECTION_LABELS = ["fire", "smoke", ...PERSON_LABELS] as const;
 export type DetectionLabel = (typeof DETECTION_LABELS)[number];
 
 /** Labels that raise an alert (§3 `/internal/vision/detections`): a confirmed fire or smoke. */

@@ -27,7 +27,8 @@ stream-sim (SIMULATION) ──────┘        │  └── runOnReady /
 * `reports.stream_location`: `id bigserial`, `stream_id`, `at`, `location geography(Point)`, `accuracy_m`.
   Retention follows the report's (phase 5.5 A6).
 * `reports.stream_detection`: `id bigserial`, `stream_id` (nullable), `media_id` (nullable, for uploaded
-  images), `at`, `label` (`fire|smoke|person`), `confidence real`, `boxes jsonb`
+  images), `at`, `label` (`fire|smoke|person|person_lying|person_in_water|body_part`; the last three since
+  migration 0114: the person family of the victim detector, suggestions only, never an alert), `confidence real`, `boxes jsonb`
   (`[[x1,y1,x2,y2,conf], …]`, coordinates normalised 0..1), `model text`.
 * Recordings reuse `reports.media` with `kind = "recording"`, `stream_id` set, `report_id` = the stream's
   report, `sha256` of the segment, `duration_s`, `status = "stored"`.
@@ -111,7 +112,9 @@ Live feed (phase 2 §5 WebSocket) new events, scoped like reports:
 
 ## 5. Vision service (`services/vision`, port 8100, internal)
 
-* `GET /healthz`, `GET /v1/model` → `{"name","version","license","labels":["fire","smoke","person"]}`.
+* `GET /healthz`, `GET /v1/model` → `{"name","version","license","labels":["fire","smoke","person"]}`. With the victim
+  detector installed, `labels` also holds `person_lying`, `person_in_water` and `body_part`; overlapping boxes of
+  the person family are reduced to the best one, so one person is one box.
 * `POST /v1/detect` (multipart `image`) → `{"model","detections":[…]}` — used by the API pipeline for
   uploaded report images (`media.analysis.vision`).
 * `PUT /v1/streams/{stream_id}` `{"rtsp_url": "rtsp://mediamtx:8554/live/<id>", "callback_url": "…"}` → `202`

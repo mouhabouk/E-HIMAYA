@@ -12,7 +12,7 @@ describe("boards", () => {
       visionOverview: vi.fn(() =>
         Promise.resolve({
           hours: 24,
-          counts: { fire: 2, smoke: 1, person: 0 },
+          counts: { fire: 2, smoke: 1, person: 0, person_lying: 4, person_in_water: 0, body_part: 0 },
           confirmed: 1,
           danger: { high: 1, medium: 1, low: 1 },
           watching: 3,
@@ -39,6 +39,9 @@ describe("boards", () => {
     expect(await screen.findByRole("heading", { name: "Image and video analysis centre" })).toBeInTheDocument();
     const kpis = await screen.findByLabelText("Detection figures");
     expect(within(kpis).getByText("Streams under watch").nextSibling).toHaveTextContent("3");
+    // The person family: a finer kind appears once it has been detected, the others stay out of the row.
+    expect(within(kpis).getByText("Person lying (possible)").nextSibling).toHaveTextContent("4");
+    expect(within(kpis).queryByText("Person in water (possible)")).not.toBeInTheDocument();
     const table = screen.getByRole("table", { name: "Latest detections" });
     expect(within(table).getByText("High danger")).toBeInTheDocument();
     expect(within(table).getByRole("link", { name: "Open" })).toHaveAttribute("href", "/reports/r1");

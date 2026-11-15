@@ -14,9 +14,12 @@ export const LEARNING_TASKS = [
   "report_rejected",
   "derja_words",
   "fire_smoke",
+  "victims",
   "command_ranker",
 ] as const;
 export type LearningTask = (typeof LEARNING_TASKS)[number];
+/** What the training centre exports: the report texts (CSV) or the image list of a detector (JSON). */
+export type LearningDataset = "reports" | "fire_smoke" | "victims";
 export type JobState =
   | "queued"
   | "running"
@@ -167,7 +170,7 @@ export function learningApi(api: ApiClient) {
         { method: "POST", body: { task } },
       ),
     learningDataset: async (
-      set: "reports" | "fire_smoke",
+      set: LearningDataset,
     ): Promise<Download> => {
       const csv = set === "reports";
       const response = await api.requestRaw(`${L}/datasets/${set}`, {

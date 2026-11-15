@@ -1,4 +1,5 @@
 import type { ApiClient } from "./api";
+import type { DetectionLabel } from "./streamTypes";
 
 // The four screens the menu of 20 systems lacked (2026-11-13): image analysis (7), forecasting (5), citizens (17)
 // and the administrator's mother board (19). Each answer stays in the caller's scope.
@@ -22,7 +23,7 @@ export interface VisionItem {
 
 export interface VisionOverview {
   hours: number;
-  counts: { fire: number; smoke: number; person: number };
+  counts: { fire: number; smoke: number; person: number } & Partial<Record<DetectionLabel, number>>;
   confirmed: number;
   danger: Record<DangerLevel, number>;
   watching: number;

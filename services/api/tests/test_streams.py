@@ -522,6 +522,33 @@ async def test_upload_failure_is_retried(
 # ---------------------------------------------------------------- vision detections
 
 
+async def test_person_family_labels_are_stored_and_counted_together(
+    client: httpx.AsyncClient, make_token: TokenFactory, session: AsyncSession
+) -> None:
+    """Victim detection: a person lying, a person in water and a body part are kept like ``person``; they never
+    alert, and the persons of a frame are the boxes of the whole family."""
+    from app.modules.decision.context import _people_detected
+
+    _, stream = await citizen_stream(client, make_token)
+    sid = stream["stream_id"]
+    await go_live(client, stream["path"])
+    assert (await frame(client, sid, person=0.9)).status_code == 204
+    assert (
+        await frame(client, sid, person=0.9, person_lying=0.8, person_in_water=0.7, body_part=0.6)
+    ).status_code == 204
+    assert (await frame(client, sid, person_lying=0.95, vehicle=0.99)).status_code == 204  # unknown label: dropped
+    await session.rollback()
+    labels = (
+        await session.execute(
+            text("SELECT label FROM reports.stream_detection WHERE stream_id = :id ORDER BY id"), {"id": sid}
+        )
+    ).scalars()
+    assert list(labels) == ["person", "person", "person_lying", "person_in_water", "body_part", "person_lying"]
+    assert not [e for e in await outbox_events(session, "stream.alert") if e["stream_id"] == sid]
+    persons, vision = await _people_detected(session, [uuid.UUID(stream["report_id"])])
+    assert persons == 4 and vision is None
+
+
 async def test_fire_is_confirmed_in_three_of_five_frames(
     client: httpx.AsyncClient,
     make_token: TokenFactory,

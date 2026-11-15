@@ -63,6 +63,24 @@ def test_normalise_undoes_the_letterbox_and_clips() -> None:
     assert out[1] == pytest.approx([0, 0, 1, 1])
 
 
+def test_person_family_keeps_one_box_per_person() -> None:
+    lying = Detection("person_lying", 0.8, (0.1, 0.1, 0.3, 0.2))
+    same_person = Detection("person", 0.6, (0.1, 0.1, 0.3, 0.21))
+    other_person = Detection("person", 0.7, (0.6, 0.6, 0.7, 0.9))
+    fire = Detection("fire", 0.5, (0.1, 0.1, 0.3, 0.2))
+    family = frozenset({"person", "person_lying", "person_in_water", "body_part"})
+    assert processing.one_per_object([same_person, lying, other_person, fire], family, 0.5) == [
+        lying,
+        other_person,
+        fire,
+    ]
+    assert processing.one_per_object([same_person, other_person, fire], family, 0.5) == [
+        same_person,
+        other_person,
+        fire,
+    ]
+
+
 def test_select_thresholds_per_class_and_ignores_unmapped_classes() -> None:
     boxed = Letterbox(np.zeros((1, 3, 64, 64), np.float32), ratio=1.0, width=64, height=64)
     boxes = np.array([[0, 0, 32, 32], [2, 2, 32, 32], [40, 40, 60, 60], [0, 0, 64, 64]], dtype=np.float32)

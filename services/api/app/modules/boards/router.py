@@ -33,6 +33,7 @@ from app.modules.identity.models import Account, AccountKind
 from app.modules.ops.models import Incident
 from app.modules.reports.models import Media, Report
 from app.modules.reports.staff_router import READ_ROLES
+from app.modules.streams.domain import VISION_LABELS
 from app.modules.streams.models import LiveStream, StreamDetection
 from app.modules.volunteers.models import Volunteer
 from app.modules.weather.fwi import DANGER_RANK, FireDanger
@@ -113,7 +114,7 @@ async def vision_overview(
         watching_q = watching_q.where(LiveStream.gouvernorat_code == scope)
     return {
         "hours": hours,
-        "counts": {k: counts.get(k, 0) for k in ("fire", "smoke", "person")},
+        "counts": {k: counts.get(k, 0) for k in VISION_LABELS},
         "confirmed": confirmed,
         "danger": {k: levels.get(k, 0) for k in ("high", "medium", "low")},
         "watching": int(await session.scalar(watching_q) or 0),
