@@ -94,7 +94,8 @@ class MissionScreen extends ConsumerWidget {
                 _QuickActions(mission: m),
                 const SizedBox(height: 12),
                 // OS2: the card the room answered during the call; the leader completes it.
-                if (m.callCard != null && shows('field_missions.call_card')) ...[
+                if (m.callCard != null &&
+                    shows('field_missions.call_card')) ...[
                   NavCard(
                     key: const Key('open-call-card'),
                     icon: Icons.fact_check,
