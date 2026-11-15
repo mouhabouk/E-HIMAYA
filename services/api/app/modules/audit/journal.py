@@ -53,6 +53,8 @@ EXCLUDED: frozenset[str] = frozenset(
         "sensor.reading",
         "weather.observation",
         "weather.grid_point",
+        # OS13: the FWI percentiles of each point, recomputed from the archive (derived data).
+        "weather.fwi_climate",
         "coastal.presence",
         "coastal.marine_hour",
         "coastal.beach_day",
