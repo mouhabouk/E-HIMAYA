@@ -1,0 +1,138 @@
+﻿<#
+ء-حماية / e-Himaya: مزامنة الأرشيف الرسمي مع Google Drive بعد كل دمج (طلب يامن 2026-11-15).
+
+ما يفعله في كل تشغيل:
+  1. يجلب آخر main إلى نسخة خاصة به (D:\E-HIMAYA-sync افتراضيا)، لا يلمس مجلد العمل D:\E-HIMAYA.
+  2. إن لم يتغير main منذ آخر مزامنة يتوقف دون شيء.
+  3. وإلا يعيد بناء الأرشيف بـ scripts/archive/build.py داخل مجلد Drive المتزامن، فيرفعه Google Drive وحده:
+     00 الفهرس، 01-11 المراحل، 90 الوثائق والدليل، 99 الشيفرة والسجل. يبقى «80 - مكتبة المشروع» و«95» كما هما.
+  4. يكتب بصمة main المزامَنة في .last-sync وسجلا تقنيا في sync.log داخل الأرشيف، ويضيف إلى Log.txt
+     (G:\My Drive\MOUHABOUK\Log.txt افتراضيا، -DayLog لتغييره) مدخلا لكل تحيين: اليوم والتاريخ والساعة، طلبات
+     الدمج التي دخلت بعناوينها، وعدد الملفات والأسطر المتغيرة والمجالات (apps، services، docs ...).
+
+التثبيت مرة واحدة (PowerShell عادي، دون صلاحيات المدير):
+  powershell -ExecutionPolicy Bypass -File D:\E-HIMAYA\scripts\archive\sync-drive.ps1 -Install
+ينسخ نفسه إلى %LOCALAPPDATA%\e-himaya ويسجّل مهمة مجدولة «e-Himaya archive sync» تعمل كل 15 دقيقة (-EveryMinutes لتغييرها) وعند فتح الجلسة،
+فيُحدَّث الأرشيف خلال ربع ساعة من كل دمج، وتتحدث النسخة المثبتة من main نفسه في كل تشغيل. للإزالة: -Uninstall. لتشغيل يدوي الآن: دون معامل، أو -Force للبناء ولو لم يتغير main.
+
+يحتاج: Git for Windows (موجود)، و Python 3.12 (يثبَّت تلقائيا عبر winget إن غاب)، و Node.js مع Playwright اختياريا
+لنسخ PDF (دونهما يُبنى الأرشيف بصيغة HTML فقط). إن كان المستودع خاصا، يستعمل Git بيانات الدخول المحفوظة في Windows.
+#>
+param(
+  [string]$Archive = "G:\My Drive\MOUHABOUK\E-HIMAYA-Archive",
+  [string]$Clone = "D:\E-HIMAYA-sync",
+  [string]$Repo = "https://github.com/mouhabouk/E-HIMAYA.git",
+  [string]$DayLog = "G:\My Drive\MOUHABOUK\Log.txt",
+  [int]$EveryMinutes = 15,
+  [switch]$Install,
+  [switch]$Uninstall,
+  [switch]$Force
+)
+$ErrorActionPreference = "Stop"
+$TaskName = "e-Himaya archive sync"
+[Console]::OutputEncoding = [Text.Encoding]::UTF8  # git and Python print UTF-8
+$env:PYTHONIOENCODING = "utf-8"
+$env:PYTHONUTF8 = "1"
+
+$Installed = Join-Path $env:LOCALAPPDATA "e-himaya\sync-drive.ps1"
+if ($Install) {
+  # The task runs a stable copy, which every run refreshes from main (so the script follows the repository).
+  New-Item -ItemType Directory -Force -Path (Split-Path $Installed) | Out-Null
+  Copy-Item -Force $MyInvocation.MyCommand.Path $Installed
+  $arg = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Installed`" -Archive `"$Archive`" -Clone `"$Clone`" -Repo `"$Repo`" -DayLog `"$DayLog`""
+  $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $arg
+  $every = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $EveryMinutes)
+  $logon = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+  $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+  Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger @($every, $logon) -Settings $settings -Force | Out-Null
+  Write-Host "Installed: '$TaskName' every $EveryMinutes min and at logon -> $Archive"
+  exit 0
+}
+if ($Uninstall) {
+  Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
+  Write-Host "Removed: '$TaskName'"
+  exit 0
+}
+
+New-Item -ItemType Directory -Force -Path $Archive | Out-Null
+$log = Join-Path $Archive "sync.log"
+function Log($m) { $line = "{0}  {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $m; Add-Content -Path $log -Value $line -Encoding UTF8; Write-Host $line }
+
+# One entry per update in the owner's Log.txt: the day and date, the merges it brings and what changed.
+function Write-DayLog($from, $to) {
+  $days = @("الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
+  $now = Get-Date
+  $range = if ($from) { "$from..$to" } else { "$to~1..$to" }
+  $raw = (git -C $Clone log --first-parent --merges --format="%s%x1f%b%x1e" $range) -join "`n"
+  $prs = foreach ($m in ($raw -split [char]0x1e | Where-Object { $_.Trim() })) {
+    $subject, $body = $m.Trim() -split [char]0x1f, 2
+    $n = if ($subject -match "#(\d+)") { "#$($Matches[1]) " } else { "" }
+    $first = ("$body" -split "`n" | Where-Object { $_.Trim() } | Select-Object -First 1)
+    $title = if ($first) { $first.Trim() } else { $subject }
+    "   - $n$title"
+  }
+  $stat = (git -C $Clone diff --shortstat $range).Trim()
+  $areas = git -C $Clone diff --name-only $range | ForEach-Object { ($_ -split "/")[0] } | Group-Object |
+    Sort-Object Count -Descending | ForEach-Object { "$($_.Name) ($($_.Count))" }
+  $lines = @(
+    "",
+    "==== $($days[[int]$now.DayOfWeek]) $($now.ToString('yyyy-MM-dd HH:mm')) ====",
+    $(if ($from) { "تحيين الأرشيف: main من $($from.Substring(0,8)) إلى $($to.Substring(0,8))" } else { "أول مزامنة للأرشيف: main عند $($to.Substring(0,8))" }),
+    "ما دُمج:"
+  )
+  $lines += if ($prs) { $prs } else { "   - (إيداعات مباشرة دون طلب دمج)" }
+  $lines += "ما تغيّر: $(if ($stat) { $stat } else { 'لا ملفات' })"
+  if ($areas) { $lines += "المجالات: $($areas -join '، ')" }
+  [IO.File]::AppendAllText($DayLog, ($lines -join "`r`n") + "`r`n", (New-Object Text.UTF8Encoding $false))
+}
+
+try {
+  # Python: needed by build.py; installed once if missing.
+  $py = Get-Command py -ErrorAction SilentlyContinue
+  if (-not $py) { $py = Get-Command python -ErrorAction SilentlyContinue }
+  if (-not $py -or ($py.Source -like "*WindowsApps*")) {
+    Log "Python missing: installing Python 3.12 with winget"
+    winget install -e --id Python.Python.3.12 --silent --accept-package-agreements --accept-source-agreements | Out-Null
+    $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+    $py = Get-Command py -ErrorAction SilentlyContinue
+    if (-not $py) { $py = Get-Command python -ErrorAction Stop }
+  }
+  $pyArgs = @(); if ($py.Name -like "py*.exe" -and $py.Name -notlike "python*") { $pyArgs = @("-3") }
+
+  # The sync's own clone of main: never the working folder.
+  if (-not (Test-Path (Join-Path $Clone ".git"))) {
+    Log "Cloning $Repo into $Clone"
+    git clone --quiet $Repo $Clone
+    if ($LASTEXITCODE) { throw "git clone failed ($LASTEXITCODE)" }
+  }
+  git -C $Clone fetch --quiet --prune origin "+refs/heads/*:refs/remotes/origin/*"
+  if ($LASTEXITCODE) { throw "git fetch failed ($LASTEXITCODE): is the repository reachable (public, or signed in)?" }
+  $head = (git -C $Clone rev-parse origin/main).Trim()
+  $stamp = Join-Path $Archive ".last-sync"
+  $last = if (Test-Path $stamp) { (Get-Content $stamp -Raw).Trim() } else { "" }
+  if ($head -eq $last -and -not $Force) { exit 0 }  # nothing merged since the last sync
+
+  git -C $Clone checkout --quiet --force --detach origin/main
+  if ($LASTEXITCODE) { throw "git checkout failed ($LASTEXITCODE)" }
+  $fresh = Join-Path $Clone "scripts\archive\sync-drive.ps1"
+  if (-not (Test-Path (Join-Path $Clone "scripts\archive\build.py"))) { throw "scripts/archive/build.py is not on main yet: merge the pull request that adds it" }
+  if ((Test-Path $fresh) -and (Test-Path $Installed)) { Copy-Item -Force $fresh $Installed }
+  $short = $head.Substring(0, 8)
+  Log "main moved to ${short}: rebuilding the archive"
+
+  $build = @((Join-Path $Clone "scripts\archive\build.py"), $Archive)
+  $node = Get-Command node -ErrorAction SilentlyContinue
+  if ($node) {
+    Push-Location $env:TEMP; node -e "require('playwright')" 2>$null; $hasPw = ($LASTEXITCODE -eq 0); Pop-Location
+    if ($hasPw) { $build += "--pdf" } else { Log "Playwright not found: HTML only, no PDF this time" }
+  }
+  & $py.Source @pyArgs @build 2>&1 | ForEach-Object { Log "  $_" }
+  if ($LASTEXITCODE) { throw "build.py failed ($LASTEXITCODE)" }
+  Set-Content -Path $stamp -Value $head -Encoding ASCII
+  Write-DayLog $last $head
+  Log "Done: archive at $short, Google Drive uploads the changes"
+}
+catch {
+  Log "ERROR: $($_.Exception.Message)"
+  exit 1
+}
