@@ -300,3 +300,40 @@ def test_wisard_sensors_of_one_flight_share_a_group(tmp_path: Path) -> None:
     ]
     assert {m["group"] for m in metas} == {"210417-MtErie-Enterprise"}
     assert sorted(m["modality"] for m in metas) == ["rgb", "thermal"]
+
+
+def test_layouts_as_found_in_the_real_downloads(tmp_path: Path) -> None:
+    """HIT-UAV writes "filename" and grey JPEGs; a third of HERIDAL's XMLs have no <size>; C2A keeps its pose
+    labels in "All labels with Pose information/labels/"."""
+    hit = tmp_path / "hit"
+    image(hit / "normal_json" / "train" / "1_60_30_0_00001.jpg", (100, 50), mode="L")
+    (hit / "normal_json" / "annotations").mkdir(parents=True)
+    (hit / "normal_json" / "annotations" / "train.json").write_text(
+        json.dumps(
+            {
+                "images": [{"id": 0, "filename": "1_60_30_0_00001.jpg", "width": 100, "height": 50}],
+                "annotation": [{"image_id": 0, "category_id": 0, "bbox": [10, 10, 20, 10]}],
+                "categories": [{"id": 0, "name": "Person"}],
+            }
+        )
+    )
+    assert convert("hit_uav", hit, tmp_path / "out")["boxes"]["train"] == {"person": 1}
+    written = next((tmp_path / "out" / "hit_uav" / "train" / "images").glob("*.jpg"))
+    with Image.open(written) as opened:
+        assert opened.mode == "RGB"
+
+    heridal = tmp_path / "heridal"
+    image(heridal / "testImages" / "X_0001.jpg", (200, 100))
+    (heridal / "testImages" / "X_0001.xml").write_text(
+        "<annotation><object><name>person</name><bndbox><xmin>20</xmin><xmax>40</xmax><ymin>10</ymin>"
+        "<ymax>30</ymax></bndbox></object></annotation>"
+    )
+    assert convert("heridal", heridal, tmp_path / "out")["boxes"] == {"train": {}, "test": {"person": 1}}
+
+    c2a = tmp_path / "c2a"
+    image(c2a / "train" / "images" / "flood_image0001_0.png", (40, 40), mode="RGBA")
+    (c2a / "train" / "labels").mkdir()
+    (c2a / "train" / "labels" / "flood_image0001_0.txt").write_text("0 0.5 0.5 0.1 0.1\n")
+    (c2a / "All labels with Pose information" / "labels").mkdir(parents=True)
+    (c2a / "All labels with Pose information" / "labels" / "flood_image0001_0.txt").write_text("0 0.5 0.5 0.1 0.1 2\n")
+    assert convert("c2a", c2a, tmp_path / "out")["boxes"]["train"] == {"person_lying": 1}

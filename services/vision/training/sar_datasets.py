@@ -147,13 +147,19 @@ def read_yolo(path: Path, names: list[str | None]) -> list[Box]:
     return boxes
 
 
-def read_voc(path: Path, mapping: Callable[[str], str | None]) -> tuple[list[Box], tuple[int, int] | None]:
+def read_voc(
+    path: Path, mapping: Callable[[str], str | None], image: Path | None = None
+) -> tuple[list[Box], tuple[int, int] | None]:
+    """``image`` gives the size when the XML has no ``<size>`` (about a third of HERIDAL's files)."""
     root = ET.parse(path).getroot()  # noqa: S314 (local dataset files)
     size = root.find("size")
     width = height = 0
     if size is not None:
         width = int(float(size.findtext("width") or 0))
         height = int(float(size.findtext("height") or 0))
+    if (not width or not height) and image is not None:
+        with Image.open(image) as opened:
+            width, height = opened.size
     boxes: list[Box] = []
     if not width or not height:
         return boxes, None
@@ -309,12 +315,12 @@ def heridal(src: Path, args: argparse.Namespace) -> Iterator[Item]:
         xml = xmls.get(image.stem)
         if xml is None:  # 37 images ship without an XML: unknown, not negative
             continue
-        boxes, _ = read_voc(xml, lambda _name: "person")  # an XML without objects is a true negative
-        lowered = str(image.parent).lower()
+        boxes, _ = read_voc(xml, lambda _name: "person", image)  # an XML without objects is a true negative
         if official_test:
             split = "test" if image.stem in official_test else "train"
-        else:
-            split = "test" if "test" in lowered else "train" if ("train" in lowered or "val" in lowered) else None
+        else:  # a folder named test / testImages, never a parent such as "tests"
+            folder = image.parent.name.lower()
+            split = "test" if folder.startswith("test") else "train" if folder.startswith(("train", "val")) else None
         yield Item(image, group=re.sub(r"[_-]?\d+$", "", image.stem) or image.stem, boxes=boxes, split=split)
 
 
@@ -335,7 +341,7 @@ def hit_uav(src: Path, args: argparse.Namespace) -> Iterator[Item]:
         categories = categories or HIT_UAV_CATEGORIES
         split = "test" if "test" in path.name.lower() else "train"  # their val joins train (our own val split)
         for image_id, record in images.items():
-            name = Path(str(record["file_name"])).name
+            name = Path(str(record.get("file_name") or record["filename"])).name  # HIT-UAV writes "filename"
             image = files.get(name)
             if image is None:
                 continue
@@ -368,6 +374,8 @@ def c2a(src: Path, args: argparse.Namespace) -> Iterator[Item]:
     2 lying, 3 sitting, 4 upright). Lying becomes ``person_lying``. Composited images are independent: group = image.
     Synthetic: used to train only (their test split goes to ``train`` too), never in the test figures."""
     pose_root = next((p for p in src.rglob("*") if p.is_dir() and "pose" in p.name.lower()), None)
+    if pose_root is not None and (pose_root / "labels").is_dir():  # "All labels with Pose information/labels/"
+        pose_root = pose_root / "labels"
     seen: set[str] = set()
     for part in ("train", "val", "test"):
         roots = [p for p in src.rglob(part) if p.is_dir() and (p / "images").is_dir()]
@@ -471,15 +479,14 @@ CONVERTERS: dict[str, Callable[[Path, argparse.Namespace], Iterable[Item]]] = {
 def write_image(source: Path, target: Path) -> None:
     """JPEG copies (hard link when already JPEG on the same volume); grey or 16-bit thermal → 8-bit RGB."""
     if source.suffix.lower() in (".jpg", ".jpeg"):
-        try:
-            os.link(source, target)
-            return
-        except OSError:
-            pass
         with Image.open(source) as image:
-            if image.mode == "RGB":
+            rgb = image.mode == "RGB"  # grey thermal JPEGs (HIT-UAV) are re-saved as 3 channels below
+        if rgb:
+            try:
+                os.link(source, target)
+            except OSError:
                 shutil.copyfile(source, target)
-                return
+            return
     with Image.open(source) as image:
         if image.mode in ("I;16", "I;16B", "I;16L", "I"):
             # Raw 16-bit thermal: stretch the frame's own 1st-99th percentile to 8 bit (radiometry is not kept).
