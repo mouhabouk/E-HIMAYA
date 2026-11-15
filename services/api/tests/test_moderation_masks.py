@@ -148,3 +148,13 @@ def test_derja_lexicon_and_examples_are_never_hidden() -> None:
 )
 def test_enrichment_2026_11(text_: str, shown: str) -> None:
     assert _shown(text_) == shown
+
+
+def test_offensive_examples_show_as_expected() -> None:
+    """Report sentences with insults, quoted threats and look-alikes: each shows on the staff screen as recorded
+    (■ for a hidden word, ⟦ ⟧ for a flagged one, nothing for an ordinary report that only looks rude)."""
+    with (LEXICON / "offensive-examples.csv").open(encoding="utf-8", newline="") as f:
+        examples = list(csv.DictReader(f))
+    assert len(examples) > 50
+    for example in examples:
+        assert _shown(example["text"]) == example["shown"], example["id"]
