@@ -56,6 +56,8 @@ SPECS: dict[str, Spec] = {
     # OS3-3: the monthly readiness of the fleet, red under the first, amber under the second.
     "fleet.readiness_red": Spec("fleet", "percent", 80, 0, 100),
     "fleet.readiness_amber": Spec("fleet", "percent", 85, 0, 100),
+    # OS6 (Yamen 2026-11-16): how many days before a consumable's expiry its vehicle shows «expiring soon».
+    "fleet.kit_warn_days": Spec("fleet", "days", 30, 1, 180),
     "forecast.flood_radius_m": Spec("crisis", "metres", 3_000, 100, 50_000),
     # Alerts to the population.
     "alerts.max_days": Spec("alerts", "days", 7, 1, 30),

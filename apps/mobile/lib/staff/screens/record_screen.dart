@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/ui/components.dart';
 import '../../core/ui/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../kit.dart';
 import '../staff_chrome.dart';
 import '../staff_controller.dart';
 import '../staff_models.dart';
@@ -102,12 +103,15 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
     for (final k in consumableSteps.keys) k: TextEditingController(),
   };
   final _damages = <_DamageRow>[];
+
+  /// OS6: the kit items the record does not already count, by item.
+  final _kit = <String, TextEditingController>{};
   bool _filled = false;
 
   @override
   void dispose() {
     _crew.dispose();
-    for (final c in _used.values) {
+    for (final c in [..._used.values, ..._kit.values]) {
       c.dispose();
     }
     for (final d in _damages) {
@@ -126,6 +130,9 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
       e.value.text = v == null || v == 0 ? '' : '$v';
     }
     _damages.addAll(m.damages.map(_DamageRow.of));
+    for (final e in m.kitUsed.entries) {
+      _kit[e.key] = TextEditingController(text: '${e.value}');
+    }
   }
 
   Widget _damageCard(
@@ -288,6 +295,8 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
                   ),
                   const SizedBox(height: 8),
                 ],
+                if (s.me?.shows('field_kit') ?? true)
+                  KitUsedSection(controllers: _kit),
                 const SizedBox(height: 16),
                 SectionTitle(l10n.staffDamagesTitle),
                 Text(l10n.staffDamagesHint),
@@ -340,6 +349,12 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
                             for (final e in _used.entries)
                               e.key: int.tryParse(e.value.text.trim()) ?? 0,
                           },
+                          kitUsed: _kit.isEmpty && m.kitUsed.isEmpty
+                              ? null
+                              : {
+                                  for (final e in _kit.entries)
+                                    e.key: int.tryParse(e.value.text.trim()) ?? 0,
+                                },
                           damages: _damages.isEmpty && m.damages.isEmpty
                               ? null
                               : [for (final d in _damages) d.entry],

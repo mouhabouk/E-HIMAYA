@@ -619,12 +619,10 @@
             },
             {
               "key": "consumables",
-              "path": "/inventory/consumables",
+              "path": "/fleet/consumables",
               "icon": "inventory2",
               "tone": "orange",
-              "gate": "inventory",
-              "planned": true,
-              "ref": "OS6"
+              "gate": "consumables"
             }
           ]
         },

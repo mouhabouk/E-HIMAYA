@@ -596,6 +596,42 @@
         "title": "AccountPatch",
         "type": "object"
       },
+      "AccountingOut": {
+        "properties": {
+          "distance_km": {
+            "title": "Distance Km",
+            "type": "integer"
+          },
+          "missions": {
+            "title": "Missions",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitAccountOut"
+            },
+            "title": "Units",
+            "type": "array"
+          },
+          "without_odometer": {
+            "title": "Without Odometer",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "units",
+          "missions",
+          "distance_km",
+          "without_odometer"
+        ],
+        "title": "AccountingOut",
+        "type": "object"
+      },
       "Action": {
         "description": "A button wired to an existing flow of the dashboard; nothing is applied until the operator confirms it.",
         "properties": {
@@ -7926,51 +7962,6 @@
         "title": "CheckAllIn",
         "type": "object"
       },
-      "CheckIn": {
-        "additionalProperties": false,
-        "properties": {
-          "battery": {
-            "anyOf": [
-              {
-                "maximum": 100.0,
-                "minimum": 0.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Battery"
-          },
-          "location": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/LocationIn"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "message": {
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "Message",
-            "type": "string"
-          },
-          "minutes": {
-            "minimum": 5.0,
-            "title": "Minutes",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "minutes",
-          "message"
-        ],
-        "title": "CheckIn",
-        "type": "object"
-      },
       "CheckOut": {
         "properties": {
           "alert_id": {
@@ -10283,6 +10274,108 @@
           "function"
         ],
         "title": "CrewAgent",
+        "type": "object"
+      },
+      "CrewKitOut": {
+        "properties": {
+          "can_manage": {
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "check": {
+            "anyOf": [
+              {
+                "enum": [
+                  "as_shown",
+                  "different"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check"
+          },
+          "expires": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Expires",
+            "type": "object"
+          },
+          "from_record": {
+            "items": {
+              "type": "string"
+            },
+            "title": "From Record",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KitItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "names": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Names",
+            "type": "object"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "complete",
+                  "short",
+                  "essential_short"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "units": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Units",
+            "type": "object"
+          },
+          "vehicle_id": {
+            "format": "uuid",
+            "title": "Vehicle Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vehicle_id",
+          "label",
+          "state",
+          "items",
+          "names",
+          "units",
+          "expires",
+          "check",
+          "can_manage"
+        ],
+        "title": "CrewKitOut",
         "type": "object"
       },
       "CrewMe": {
@@ -15944,6 +16037,69 @@
           "slow_value"
         ],
         "title": "ExitIn",
+        "type": "object"
+      },
+      "ExpiringOut": {
+        "properties": {
+          "batch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "item_key": {
+            "title": "Item Key",
+            "type": "string"
+          },
+          "lot_id": {
+            "format": "uuid",
+            "title": "Lot Id",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          },
+          "vehicle_id": {
+            "format": "uuid",
+            "title": "Vehicle Id",
+            "type": "string"
+          },
+          "vehicle_label": {
+            "title": "Vehicle Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lot_id",
+          "vehicle_id",
+          "vehicle_label",
+          "unit_name",
+          "item_key",
+          "qty",
+          "batch",
+          "expires_on",
+          "days"
+        ],
+        "title": "ExpiringOut",
         "type": "object"
       },
       "ExplainedScore": {
@@ -25886,27 +26042,6 @@
         "title": "ItemText",
         "type": "object"
       },
-      "ItemsOut": {
-        "properties": {
-          "can_manage": {
-            "title": "Can Manage",
-            "type": "boolean"
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/app__modules__strategies__schemas__ItemOut"
-            },
-            "title": "Items",
-            "type": "array"
-          }
-        },
-        "required": [
-          "items",
-          "can_manage"
-        ],
-        "title": "ItemsOut",
-        "type": "object"
-      },
       "KeptIn": {
         "properties": {
           "text": {
@@ -26098,6 +26233,128 @@
           "fields"
         ],
         "title": "KindOut",
+        "type": "object"
+      },
+      "KitItemOut": {
+        "properties": {
+          "essential": {
+            "title": "Essential",
+            "type": "boolean"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "integer"
+          },
+          "full_qty": {
+            "title": "Full Qty",
+            "type": "integer"
+          },
+          "item_key": {
+            "title": "Item Key",
+            "type": "string"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/LotOut"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "min_qty": {
+            "title": "Min Qty",
+            "type": "integer"
+          },
+          "next_expiry": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Expiry"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "ok",
+              "expiring",
+              "short"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_key",
+          "min_qty",
+          "full_qty",
+          "essential",
+          "qty",
+          "expired",
+          "state",
+          "next_expiry",
+          "lots"
+        ],
+        "title": "KitItemOut",
+        "type": "object"
+      },
+      "KitStateOut": {
+        "properties": {
+          "expiring": {
+            "title": "Expiring",
+            "type": "integer"
+          },
+          "families": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Families",
+            "type": "array"
+          },
+          "ready": {
+            "default": false,
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "short": {
+            "title": "Short",
+            "type": "integer"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "complete",
+                  "short",
+                  "essential_short"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "vehicle_id": {
+            "format": "uuid",
+            "title": "Vehicle Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vehicle_id",
+          "state",
+          "short",
+          "expiring"
+        ],
+        "title": "KitStateOut",
         "type": "object"
       },
       "LabelIn": {
@@ -27979,6 +28236,147 @@
           "services"
         ],
         "title": "LogSummary",
+        "type": "object"
+      },
+      "LotIn": {
+        "properties": {
+          "batch": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "item_key": {
+            "pattern": "^[a-z][a-z0-9_]{1,39}$",
+            "title": "Item Key",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "qty": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Qty",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_key",
+          "qty"
+        ],
+        "title": "LotIn",
+        "type": "object"
+      },
+      "LotOut": {
+        "properties": {
+          "batch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "boolean"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "qty",
+          "batch",
+          "expires_on",
+          "expired",
+          "days"
+        ],
+        "title": "LotOut",
+        "type": "object"
+      },
+      "LotPatch": {
+        "properties": {
+          "qty": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Qty",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 300,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "qty",
+          "reason"
+        ],
+        "title": "LotPatch",
         "type": "object"
       },
       "MaintenanceEndIn": {
@@ -39041,6 +39439,51 @@
             ],
             "title": "Damages"
           },
+          "kit_used": {
+            "anyOf": [
+              {
+                "maxProperties": 30,
+                "patternProperties": {
+                  "^[a-z][a-z0-9_]{1,39}$": {
+                    "maximum": 1000.0,
+                    "minimum": 0.0,
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kit Used"
+          },
+          "odo_end_km": {
+            "anyOf": [
+              {
+                "maximum": 5000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Odo End Km"
+          },
+          "odo_start_km": {
+            "anyOf": [
+              {
+                "maximum": 5000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Odo Start Km"
+          },
           "reason": {
             "anyOf": [
               {
@@ -49377,6 +49820,81 @@
         "title": "StampOut",
         "type": "object"
       },
+      "StandardIn": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StandardRow"
+            },
+            "maxItems": 60,
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "title": "StandardIn",
+        "type": "object"
+      },
+      "StandardOut": {
+        "properties": {
+          "category_key": {
+            "title": "Category Key",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StandardRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "category_key",
+          "rows",
+          "simulated"
+        ],
+        "title": "StandardOut",
+        "type": "object"
+      },
+      "StandardRow": {
+        "properties": {
+          "essential": {
+            "default": false,
+            "title": "Essential",
+            "type": "boolean"
+          },
+          "full_qty": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Full Qty",
+            "type": "integer"
+          },
+          "item_key": {
+            "title": "Item Key",
+            "type": "string"
+          },
+          "min_qty": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Min Qty",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_key",
+          "min_qty",
+          "full_qty"
+        ],
+        "title": "StandardRow",
+        "type": "object"
+      },
       "StartIn": {
         "properties": {
           "lat": {
@@ -49427,6 +49945,22 @@
           "site_id"
         ],
         "title": "StartIn",
+        "type": "object"
+      },
+      "StatesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KitStateOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "StatesOut",
         "type": "object"
       },
       "StatsOut": {
@@ -51865,6 +52399,51 @@
               }
             ],
             "title": "Device At"
+          },
+          "kit_used": {
+            "anyOf": [
+              {
+                "maxProperties": 30,
+                "patternProperties": {
+                  "^[a-z][a-z0-9_]{1,39}$": {
+                    "maximum": 1000.0,
+                    "minimum": 0.0,
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kit Used"
+          },
+          "odo_end_km": {
+            "anyOf": [
+              {
+                "maximum": 5000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Odo End Km"
+          },
+          "odo_start_km": {
+            "anyOf": [
+              {
+                "maximum": 5000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Odo Start Km"
           }
         },
         "required": [
@@ -54354,6 +54933,82 @@
         "title": "Understood",
         "type": "object"
       },
+      "UnitAccountOut": {
+        "properties": {
+          "distance_km": {
+            "title": "Distance Km",
+            "type": "integer"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "kit_gap": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Kit Gap",
+            "type": "object"
+          },
+          "kit_restocked": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Kit Restocked",
+            "type": "object"
+          },
+          "kit_used": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Kit Used",
+            "type": "object"
+          },
+          "missions": {
+            "title": "Missions",
+            "type": "integer"
+          },
+          "record": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Record",
+            "type": "object"
+          },
+          "unit_id": {
+            "format": "uuid",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          },
+          "vehicles": {
+            "title": "Vehicles",
+            "type": "integer"
+          },
+          "without_odometer": {
+            "title": "Without Odometer",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unit_id",
+          "unit_name",
+          "gouvernorat_code",
+          "vehicles",
+          "missions",
+          "distance_km",
+          "without_odometer",
+          "record",
+          "kit_used",
+          "kit_restocked",
+          "kit_gap"
+        ],
+        "title": "UnitAccountOut",
+        "type": "object"
+      },
       "UnitIn": {
         "properties": {
           "gouvernorat_code": {
@@ -54719,6 +55374,29 @@
           "rows"
         ],
         "title": "UnmatchedName",
+        "type": "object"
+      },
+      "UsageOut": {
+        "properties": {
+          "incident_category": {
+            "title": "Incident Category",
+            "type": "string"
+          },
+          "item_key": {
+            "title": "Item Key",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "incident_category",
+          "item_key",
+          "qty"
+        ],
+        "title": "UsageOut",
         "type": "object"
       },
       "UsedBefore": {
@@ -55261,6 +55939,91 @@
           "label"
         ],
         "title": "VehicleIn",
+        "type": "object"
+      },
+      "VehicleKitOut": {
+        "properties": {
+          "can_manage": {
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "category_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Key"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__inventory__kit_router__EventOut"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KitItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__inventory__kit_router__RequestOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "complete",
+                  "short",
+                  "essential_short"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "vehicle_id": {
+            "format": "uuid",
+            "title": "Vehicle Id",
+            "type": "string"
+          },
+          "warn_days": {
+            "title": "Warn Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "vehicle_id",
+          "label",
+          "category_key",
+          "state",
+          "items",
+          "events",
+          "request",
+          "can_manage",
+          "warn_days"
+        ],
+        "title": "VehicleKitOut",
         "type": "object"
       },
       "VehiclePosition": {
@@ -61791,6 +62554,402 @@
         "title": "RecommendationOut",
         "type": "object"
       },
+      "app__modules__inventory__kit_router__CheckIn": {
+        "properties": {
+          "check": {
+            "enum": [
+              "as_shown",
+              "different"
+            ],
+            "title": "Check",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "check"
+        ],
+        "title": "CheckIn",
+        "type": "object"
+      },
+      "app__modules__inventory__kit_router__EventOut": {
+        "properties": {
+          "assignment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Id"
+          },
+          "batch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "gap": {
+            "title": "Gap",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Category"
+          },
+          "item_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Key"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "item_key",
+          "qty",
+          "gap",
+          "batch",
+          "expires_on",
+          "assignment_id",
+          "incident_category",
+          "reason",
+          "details",
+          "created_by_name",
+          "created_at"
+        ],
+        "title": "EventOut",
+        "type": "object"
+      },
+      "app__modules__inventory__kit_router__ItemOut": {
+        "properties": {
+          "expires": {
+            "title": "Expires",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Name",
+            "type": "object"
+          },
+          "per_unit": {
+            "title": "Per Unit",
+            "type": "number"
+          },
+          "record_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Key"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "unit": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Unit",
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "unit",
+          "expires",
+          "record_key",
+          "per_unit",
+          "simulated"
+        ],
+        "title": "ItemOut",
+        "type": "object"
+      },
+      "app__modules__inventory__kit_router__ItemsOut": {
+        "properties": {
+          "can_edit_standard": {
+            "title": "Can Edit Standard",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__inventory__kit_router__ItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "standards": {
+            "items": {
+              "$ref": "#/components/schemas/StandardOut"
+            },
+            "title": "Standards",
+            "type": "array"
+          },
+          "warn_days": {
+            "title": "Warn Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "standards",
+          "warn_days",
+          "can_edit_standard"
+        ],
+        "title": "ItemsOut",
+        "type": "object"
+      },
+      "app__modules__inventory__kit_router__OverviewOut": {
+        "properties": {
+          "can_manage": {
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "complete": {
+            "title": "Complete",
+            "type": "integer"
+          },
+          "essential_short": {
+            "title": "Essential Short",
+            "type": "integer"
+          },
+          "expiring": {
+            "items": {
+              "$ref": "#/components/schemas/ExpiringOut"
+            },
+            "title": "Expiring",
+            "type": "array"
+          },
+          "expiring_lots": {
+            "title": "Expiring Lots",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__inventory__kit_router__RequestOut"
+            },
+            "title": "Requests",
+            "type": "array"
+          },
+          "short": {
+            "title": "Short",
+            "type": "integer"
+          },
+          "usage": {
+            "items": {
+              "$ref": "#/components/schemas/UsageOut"
+            },
+            "title": "Usage",
+            "type": "array"
+          },
+          "vehicles": {
+            "title": "Vehicles",
+            "type": "integer"
+          },
+          "warn_days": {
+            "title": "Warn Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "vehicles",
+          "complete",
+          "short",
+          "essential_short",
+          "expiring_lots",
+          "expiring",
+          "requests",
+          "usage",
+          "month",
+          "warn_days",
+          "can_manage"
+        ],
+        "title": "OverviewOut",
+        "type": "object"
+      },
+      "app__modules__inventory__kit_router__ReasonIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReasonIn",
+        "type": "object"
+      },
+      "app__modules__inventory__kit_router__RequestOut": {
+        "properties": {
+          "essential": {
+            "title": "Essential",
+            "type": "boolean"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Items",
+            "type": "object"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          },
+          "vehicle_id": {
+            "format": "uuid",
+            "title": "Vehicle Id",
+            "type": "string"
+          },
+          "vehicle_label": {
+            "title": "Vehicle Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "vehicle_id",
+          "vehicle_label",
+          "unit_name",
+          "gouvernorat_code",
+          "items",
+          "essential",
+          "sources",
+          "opened_at"
+        ],
+        "title": "RequestOut",
+        "type": "object"
+      },
       "app__modules__inventory__schemas__AgentIn": {
         "properties": {
           "availability": {
@@ -64953,6 +66112,17 @@
             "title": "Damages",
             "type": "array"
           },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
           "en_route_at": {
             "anyOf": [
               {
@@ -64988,6 +66158,13 @@
             "title": "Kind",
             "type": "string"
           },
+          "kit_used": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Kit Used",
+            "type": "object"
+          },
           "left_scene_at": {
             "anyOf": [
               {
@@ -65010,6 +66187,28 @@
               }
             ],
             "title": "No Intervention Reason"
+          },
+          "odo_end_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Odo End Km"
+          },
+          "odo_start_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Odo Start Km"
           },
           "on_scene_at": {
             "anyOf": [
@@ -65746,6 +66945,17 @@
               }
             ]
           },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
           "distance_m": {
             "anyOf": [
               {
@@ -65802,6 +67012,13 @@
               }
             ]
           },
+          "kit_used": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Kit Used",
+            "type": "object"
+          },
           "left_scene_at": {
             "anyOf": [
               {
@@ -65824,6 +67041,28 @@
               }
             ],
             "title": "No Intervention Reason"
+          },
+          "odo_end_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Odo End Km"
+          },
+          "odo_start_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Odo Start Km"
           },
           "on_scene_at": {
             "anyOf": [
@@ -71753,6 +72992,51 @@
         "title": "AlertOut",
         "type": "object"
       },
+      "app__modules__safety__router__CheckIn": {
+        "additionalProperties": false,
+        "properties": {
+          "battery": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocationIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "minutes": {
+            "minimum": 5.0,
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes",
+          "message"
+        ],
+        "title": "CheckIn",
+        "type": "object"
+      },
       "app__modules__safety__router__InvitationOut": {
         "properties": {
           "code": {
@@ -73374,6 +74658,27 @@
           "updated_at"
         ],
         "title": "ItemOut",
+        "type": "object"
+      },
+      "app__modules__strategies__schemas__ItemsOut": {
+        "properties": {
+          "can_manage": {
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__strategies__schemas__ItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "can_manage"
+        ],
+        "title": "ItemsOut",
         "type": "object"
       },
       "app__modules__streams__camera_events__EventIn": {
@@ -77196,6 +78501,270 @@
           }
         ],
         "summary": "Device Sms Key",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/kit": {
+      "get": {
+        "description": "The kit of the vehicle the leader is about to take (``resource_id``) or holds on the open shift.",
+        "operationId": "crew_kit_api_v1_crew_kit_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "resource_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrewKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Kit",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/kit/check": {
+      "post": {
+        "description": "The leader's check at the start of the shift: as shown, or different with what was found.",
+        "operationId": "crew_check_api_v1_crew_kit_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__inventory__kit_router__CheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrewKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Check",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/kit/lots": {
+      "post": {
+        "description": "The leader records what is on board (Yamen 2026-11-16).",
+        "operationId": "crew_add_lot_api_v1_crew_kit_lots_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LotIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrewKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Add Lot",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/kit/lots/{lot_id}": {
+      "delete": {
+        "operationId": "crew_remove_lot_api_v1_crew_kit_lots__lot_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__inventory__kit_router__ReasonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrewKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Remove Lot",
+        "tags": [
+          "crew"
+        ]
+      },
+      "patch": {
+        "operationId": "crew_correct_lot_api_v1_crew_kit_lots__lot_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LotPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrewKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Correct Lot",
         "tags": [
           "crew"
         ]
@@ -90522,7 +92091,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CheckIn"
+                "$ref": "#/components/schemas/app__modules__safety__router__CheckIn"
               }
             }
           },
@@ -97868,6 +99437,590 @@
         "tags": [
           "staff",
           "telephony"
+        ]
+      }
+    },
+    "/api/v1/staff/consumables/accounting": {
+      "get": {
+        "description": "By unit, for a month: missions, distance travelled, what the records used, the kit taken and put back.",
+        "operationId": "accounting_api_v1_staff_consumables_accounting_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accounting",
+        "tags": [
+          "staff",
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/staff/consumables/accounting.xlsx": {
+      "get": {
+        "description": "The same inventory as a workbook for the accounting office: by unit, by mission, the kit items by unit.",
+        "operationId": "accounting_xlsx_api_v1_staff_consumables_accounting_xlsx_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accounting Xlsx",
+        "tags": [
+          "staff",
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/staff/consumables/items": {
+      "get": {
+        "operationId": "list_items_api_v1_staff_consumables_items_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__inventory__kit_router__ItemsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Items",
+        "tags": [
+          "staff",
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/staff/consumables/lots/{lot_id}": {
+      "delete": {
+        "description": "An expired or damaged lot leaves the vehicle (its movement stays in the vehicle's log).",
+        "operationId": "remove_lot_api_v1_staff_consumables_lots__lot_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__inventory__kit_router__ReasonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Lot",
+        "tags": [
+          "staff",
+          "inventory"
+        ]
+      },
+      "patch": {
+        "operationId": "correct_lot_api_v1_staff_consumables_lots__lot_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LotPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Correct Lot",
+        "tags": [
+          "staff",
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/staff/consumables/overview": {
+      "get": {
+        "operationId": "overview_api_v1_staff_consumables_overview_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__inventory__kit_router__OverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Overview",
+        "tags": [
+          "staff",
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/staff/consumables/standard/{category_key}": {
+      "put": {
+        "description": "The standard kit of a vehicle type, replaced as a whole (the change journal keeps every earlier version).",
+        "operationId": "put_standard_api_v1_staff_consumables_standard__category_key__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "category_key",
+            "required": true,
+            "schema": {
+              "title": "Category Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Standard",
+        "tags": [
+          "staff",
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/staff/consumables/vehicles": {
+      "get": {
+        "description": "The kit state of every vehicle in scope: the fleet's column, the live coverage and the room.",
+        "operationId": "kit_states_api_v1_staff_consumables_vehicles_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kit States",
+        "tags": [
+          "staff",
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/staff/consumables/vehicles/{vehicle_id}": {
+      "get": {
+        "operationId": "vehicle_kit_api_v1_staff_consumables_vehicles__vehicle_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicle_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Vehicle Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Vehicle Kit",
+        "tags": [
+          "staff",
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/staff/consumables/vehicles/{vehicle_id}/lots": {
+      "post": {
+        "description": "The store delivers (a restock) or the department records what is on board.",
+        "operationId": "add_lot_api_v1_staff_consumables_vehicles__vehicle_id__lots_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicle_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Vehicle Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LotIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleKitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Lot",
+        "tags": [
+          "staff",
+          "inventory"
         ]
       }
     },
@@ -129565,7 +131718,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ItemsOut"
+                  "$ref": "#/components/schemas/app__modules__strategies__schemas__ItemsOut"
                 }
               }
             },

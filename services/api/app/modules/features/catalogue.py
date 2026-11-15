@@ -745,6 +745,34 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPERATOR,
         ),
     ),
+    # OS6 (Yamen 2026-11-16): the consumables on the vehicles and their expiry, a tab of the fleet and of the vehicle
+    # card. The system administrator reveals or withdraws the whole idea here (hidden for everyone, the mission
+    # records take nothing from the vehicles), and grants each button to whoever he chooses.
+    page(
+        "consumables",
+        "fleet",
+        "/fleet/consumables",
+        ("المستهلكات والصلاحية", "Consommables et péremption", "Consumables and expiry"),
+        ("* /consumables",),
+        button(
+            "consumables.manage",
+            (
+                "تسجيل المستهلكات وتعويضها وحذفها",
+                "Enregistrer, réapprovisionner, retirer",
+                "Record, restock and remove consumables",
+            ),
+            "POST /consumables/vehicles/{vehicle_id}/lots",
+            "PATCH /consumables/lots/{lot_id}",
+            "DELETE /consumables/lots/{lot_id}",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        button(
+            "consumables.standard",
+            ("القائمة النموذجية لكل صنف", "Dotation type par véhicule", "Standard kit per vehicle type"),
+            "PUT /consumables/standard/{category_key}",
+            act_as=R.OPS_MANAGER,
+        ),
+    ),
     page(
         "crew",
         "opscentres",
@@ -2014,6 +2042,29 @@ CATALOGUE: tuple[Spec, ...] = (
     # ------------------------------------------------------------------ the field app (phase 5, Yamen 2026-11-01)
     # The team leader's phone: what the administrator hides from a team, or lends to an agent (task distribution).
     # The phone's own plumbing (``/me``, the device, the charter) stays out: the app must always start.
+    # OS6 (Yamen 2026-11-16): the vehicle's kit on the leader's phone: the check at the start of a shift, and what the
+    # leader (or whoever is granted it) records or removes as found on board.
+    page(
+        "field_kit",
+        "field_app",
+        "",
+        ("محتوى الآلية ومستهلكاتها", "Dotation du véhicule", "Vehicle kit"),
+        ("* /@crew/kit",),
+        button(
+            "field_kit.check",
+            ("تأكيد المحتوى في بداية المناوبة", "Vérifier la dotation à la prise de garde", "Check the kit"),
+            "POST /@crew/kit/check",
+            act_as=R.TEAM_LEADER,
+        ),
+        button(
+            "field_kit.manage",
+            ("تسجيل المستهلكات وحذفها", "Enregistrer et retirer des consommables", "Record and remove consumables"),
+            "POST /@crew/kit/lots",
+            "PATCH /@crew/kit/lots/{lot_id}",
+            "DELETE /@crew/kit/lots/{lot_id}",
+            act_as=R.TEAM_LEADER,
+        ),
+    ),
     page(
         "field_missions",
         "field_app",

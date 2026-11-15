@@ -26,6 +26,7 @@ from app.core.security import Principal, Role
 from app.core.storage import get_store
 from app.modules.audit import service as audit
 from app.modules.geo.models import Delegation, Layer, LayerFeature
+from app.modules.inventory import kit_service
 from app.modules.ops import field_agents, interventions, record, resources, schemas, templates
 from app.modules.ops import service as incidents
 from app.modules.ops.domain import ACTIVE_ASSIGNMENT, classification_allowed
@@ -454,6 +455,10 @@ async def mission_out(session: AsyncSession, assignment: Assignment) -> schemas.
         back_at_unit_at=assignment.back_at_unit_at,
         crew_count=assignment.crew_count,
         consumables=assignment.consumables or {},
+        kit_used=assignment.kit_used or {},
+        odo_start_km=assignment.odo_start_km,
+        odo_end_km=assignment.odo_end_km,
+        distance_km=record.distance(assignment),
         damages=assignment.damages or [],
         time_sources=assignment.time_sources or {},
         incident=schemas.MissionIncident(
@@ -687,14 +692,28 @@ async def team_record(
     if assignment.status == "cancelled":
         raise HTTPException(status.HTTP_409_CONFLICT, "assignment_cancelled")
     damages = await record.check_damages(session, body.damages) if body.damages is not None else None
-    record.team_record(assignment, body.crew_count, body.consumables, damages)
+    used_before, kit_before = dict(assignment.consumables or {}), dict(assignment.kit_used or {})
+    record.team_record(assignment, body.crew_count, body.consumables, damages, body.kit_used)
+    await record.odometer(session, assignment, body.odo_start_km, body.odo_end_km)
+    if used_before != assignment.consumables or kit_before != dict(assignment.kit_used or {}):
+        # OS6: what the mission used leaves the vehicle's kit (by difference, never twice).
+        await kit_service.sync_mission(
+            session, assignment, kit_service.Actor(audit.actor_of(principal), _who(principal))
+        )
     _event(
         session,
         principal,
         body,
         "record",
         assignment,
-        {"crew_count": assignment.crew_count, "consumables": assignment.consumables, "damages": assignment.damages},
+        {
+            "crew_count": assignment.crew_count,
+            "consumables": assignment.consumables,
+            "kit_used": assignment.kit_used,
+            "odo_start_km": assignment.odo_start_km,
+            "odo_end_km": assignment.odo_end_km,
+            "damages": assignment.damages,
+        },
     )
     _timeline(
         session,

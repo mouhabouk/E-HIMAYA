@@ -820,6 +820,7 @@ class Mission {
     this.backAtUnitAt,
     this.crewCount,
     this.consumables = const {},
+    this.kitUsed = const {},
     this.damages = const [],
     this.category,
     this.classification,
@@ -873,6 +874,10 @@ class Mission {
       crewCount: j['crew_count'] as int?,
       consumables: {
         for (final e in (j['consumables'] as Map? ?? const {}).entries)
+          e.key as String: (e.value as num).toInt(),
+      },
+      kitUsed: {
+        for (final e in (j['kit_used'] as Map? ?? const {}).entries)
           e.key as String: (e.value as num).toInt(),
       },
       damages: [for (final d in list('damages')) DamageEntry.fromJson(d)],
@@ -949,6 +954,9 @@ class Mission {
   final DateTime? backAtUnitAt;
   final int? crewCount;
   final Map<String, int> consumables;
+
+  /// OS6: the kit items the record does not count (bandages, gloves ...), in kit units.
+  final Map<String, int> kitUsed;
 
   /// Phase 2: the burnt areas and the farm losses.
   final List<DamageEntry> damages;
