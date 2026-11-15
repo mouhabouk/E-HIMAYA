@@ -5,19 +5,19 @@ reveals or withdraws every part (Yamen 2026-11-16)."""
 
 import io
 import secrets
-from datetime import date, timedelta
+from datetime import timedelta
 from typing import Any
 
 import httpx
 
-from app.modules.inventory import kit
+from app.modules.inventory import kit, kit_service
 from tests.test_crew import Leader, Staff, new_incident, write
 from tests.test_fleet import SFAX, _unit
 from tests.test_operations import random_place
 
 URL = "/api/v1/staff/consumables"
 INV = "/api/v1/staff/inventory"
-TODAY = date.today()
+TODAY = kit_service.today()  # Tunisia time, as the server counts days
 LATER = (TODAY + timedelta(days=400)).isoformat()
 
 
