@@ -51,6 +51,7 @@ export const MAP_LAYER_IDS = [
   "inspections",
   "vehicles",
   "par",
+  "readiness",
 ] as const;
 export type MapLayerId = (typeof MAP_LAYER_IDS)[number];
 

@@ -341,6 +341,11 @@ class Settings(BaseSettings):
     weather_grid_step_deg: float = Field(default=0.25, ge=0.05, le=1.0)
     # A position farther than this from every grid point has no weather (km).
     weather_max_distance_km: float = Field(default=40.0, gt=0, le=200)
+    # Daily fire readiness level (OS13): the FWI history of the grid points that cover a forest zone comes once from
+    # the Open-Meteo historical archive (ERA5, CC BY 4.0), a few points per cycle, over this many full years.
+    weather_archive_url: str = "https://archive-api.open-meteo.com"
+    weather_climate_years: int = Field(default=20, ge=3, le=40)
+    weather_climate_points_per_cycle: int = Field(default=2, ge=0, le=50)
     # Coastal safety (phase L1b, docs/phase-l/design-l1b-coastal.md): the marine weather (waves, sea temperature,
     # current) of every beach of the beaches layer, from the Open-Meteo Marine API (or the same interface from INM),
     # and the daily drowning risk. The provider follows WEATHER_PROVIDER: the simulator ([SIM]) in development.
@@ -619,6 +624,7 @@ class Settings(BaseSettings):
         "telephony_ari_url",
         "telephony_ws_public_url",
         "weather_api_url",
+        "weather_archive_url",
         "marine_api_url",
         "opensearch_url",
         "keycloak_admin_url",

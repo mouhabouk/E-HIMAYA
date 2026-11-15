@@ -75,6 +75,7 @@ import {
   canReadFleet,
   canReviewDoctors,
   canReviewWeatherSuggestions,
+  canReadFireReadiness,
   canUseNotifications,
   hasReadAccess,
   canOpenMap,
@@ -142,6 +143,7 @@ import { StreamWallPage } from "./pages/StreamWallPage";
 import { VolunteerDetailPage } from "./pages/VolunteerDetailPage";
 import { VolunteersPage } from "./pages/VolunteersPage";
 import { WeatherSuggestionsPage } from "./pages/WeatherSuggestionsPage";
+import { FireReadinessPage } from "./pages/FireReadinessPage";
 import { MenuOrderPage } from "./pages/MenuOrderPage";
 import { SystemsPage } from "./pages/SystemsPage";
 
@@ -617,6 +619,15 @@ export function AppRoutes() {
         <Route
           path="weather/suggestions"
           element={weather(<WeatherSuggestionsPage />)}
+        />
+        {/* OS13: the daily fire readiness level, a tab of the weather suggestions; the administrator hides it. */}
+        <Route
+          path="weather/suggestions/readiness"
+          element={
+            <Gate allow={canReadFireReadiness}>
+              <FireReadinessPage />
+            </Gate>
+          }
         />
         <Route path="orgs" element={orgs(<OrgsPage />)} />
         <Route

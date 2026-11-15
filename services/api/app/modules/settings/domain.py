@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from app.core.security import Role
 from app.modules.features.registry import menu_systems
 from app.modules.settings import thresholds
+from app.modules.weather import readiness
 
 SLA_BANDS = "sla.bands"
 SLA_CLAIM_DELAY = "sla.claim_delay_s"
@@ -56,6 +57,9 @@ CAMERA_PRICES = "orgs.camera_prices"
 # The roles that see the auditor's panel of the online payments (Yamen 2026-11-15): the payments, the prices and their
 # changes, with Excel and PDF exports; chosen by the system administrator (the general inspectorate by default).
 PAYMENT_AUDITORS = "orgs.payment_auditors"
+# Daily fire readiness level (OS13, Yamen 2026-11-15): the season, the hours and the table of actions per level
+# (a proposal [SIM] until the Office sends its own).
+FIRE_READINESS = "fire.readiness"
 SURFACES = ("citizen_app", "field_app", "portal", "dashboard")
 # The groups of the menu: the first screen («home») and the 20 systems of the menu's one source (Yamen 2026-11-13).
 MENU_GROUPS: tuple[str, ...] = ("home", *(s.key for s in menu_systems()))
@@ -366,6 +370,7 @@ DEFAULTS: dict[str, Any] = {
         "bridge_tnd": 250,
     },
     PAYMENT_AUDITORS: [Role.INSPECTOR_GENERAL.value],
+    FIRE_READINESS: readiness.DEFAULT_SETTINGS,
     ANNOUNCEMENT: {
         "active": False,
         "tone": "info",
@@ -396,6 +401,7 @@ EDITORS: dict[str, frozenset[Role]] = {
     LICENSE_ISSUERS: frozenset({Role.SYSADMIN}),
     CAMERA_PRICES: frozenset({Role.SYSADMIN}),
     PAYMENT_AUDITORS: frozenset({Role.SYSADMIN}),
+    FIRE_READINESS: frozenset({Role.SYSADMIN, Role.CENTRAL_COMMITTEE}),
 }
 # Keys no one may change in phase 9: enabling them needs a formal approval outside the platform (§7.4).
 FORMAL_APPROVAL = frozenset({NOTIFY_REAL_SEND})
@@ -419,6 +425,7 @@ VALIDATORS: dict[str, Callable[[Any], Any]] = {
     LICENSE_ISSUERS: _issuers,
     CAMERA_PRICES: _camera_prices,
     PAYMENT_AUDITORS: _roles_among(AUDITOR_CHOICES),
+    FIRE_READINESS: readiness.validate_settings,
     ANNOUNCEMENT: lambda v: Announcement.model_validate(v).model_dump(mode="json"),
 }
 

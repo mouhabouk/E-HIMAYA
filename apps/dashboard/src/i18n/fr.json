@@ -22,6 +22,7 @@
     "streams": "Diffusion en direct",
     "calls": "Appels",
     "weatherSuggestions": "Alertes météo suggérées",
+    "fireReadiness": "Niveau de préparation aux feux",
     "analytics": "Analyses",
     "reportsLibrary": "Rapports",
     "memory": "Mémoire nationale",
@@ -11029,7 +11030,8 @@
       "fleet": "Rapport de la flotte",
       "inspections": "Inspections périodiques",
       "par": "Contrôle des équipes (PAR)",
-      "orgCameras": "Caméras des établissements"
+      "orgCameras": "Caméras des établissements",
+      "readiness": "Niveau de préparation aux feux"
     },
     "unplaced": "{{n}} sans position connue",
     "inspections": {
@@ -11066,6 +11068,121 @@
     "orgCameras": {
       "toggle": "Caméras d'alerte précoce des établissements",
       "count": "{{count}} caméra(s) sur la carte"
+    },
+    "readiness": {
+      "toggle": "Niveau de préparation aux feux",
+      "day": "Jour affiché",
+      "count": "{{count}} zones forestières"
+    }
+  },
+  "fireReadiness": {
+    "title": "Niveau de préparation aux feux",
+    "tabs": "Pages des suggestions météo",
+    "intro": "Chaque zone forestière reçoit un niveau de 1 à 5 pour aujourd'hui, demain et après-demain, en comparant l'indice forêt-météo (FWI) de midi avec l'historique de la même zone pour le même mois. Le niveau est une proposition, pas un ordre : le chef de salle l'accepte, le modifie ou le refuse avec un motif, et la décision est journalisée.",
+    "simBand": "La météo, l'historique des zones ou le tableau des actions sont simulés [SIM] : à ne pas utiliser avant les données réelles et le tableau de l'Office.",
+    "simTag": "Proposition calculée sur une météo simulée",
+    "historySim": "Historique simulé",
+    "levelN": "Niveau {{n}} · {{name}}",
+    "level": {
+      "1": "Normal",
+      "2": "Vigilance",
+      "3": "Préparation",
+      "4": "Préparation renforcée",
+      "5": "Préparation maximale"
+    },
+    "day": {
+      "0": "Aujourd'hui",
+      "1": "Demain",
+      "2": "Après-demain"
+    },
+    "status": {
+      "pending": "En attente de décision",
+      "accepted": "Accepté",
+      "edited": "Modifié",
+      "refused": "Refusé"
+    },
+    "col": {
+      "zone": "Zone forestière",
+      "forest": "Forêt (km²)",
+      "rank": "Par rapport à l'historique",
+      "level": "Niveau"
+    },
+    "rank": "Au-dessus de {{n}} % des jours du mois",
+    "why": {
+      "effis": "Sans historique : classe EFFIS",
+      "low_cap": "Indice bas : 2 au plus"
+    },
+    "computedWas": "(calculé {{n}})",
+    "computedAt": "Calculé {{at}}",
+    "axisSuggested": "Deux zones ou plus au niveau 5 : l'ouverture d'un axe de crise « feux de forêt » est suggérée.",
+    "openAxes": "Axes de crise",
+    "decidedBy": "{{status}} par {{name}} le {{at}}",
+    "scheduleItems": "{{n}} activités au programme du jour",
+    "saved": "Décision enregistrée.",
+    "earlier": "Propositions précédentes du jour ({{n}})",
+    "humanDecides": "Le système propose, l'humain décide : accepter le niveau ajoute ses activités au programme du jour en brouillon.",
+    "accept": "Accepter",
+    "edit": "Modifier",
+    "refuse": "Refuser",
+    "editLegend": "Niveau retenu de chaque zone aujourd'hui",
+    "keep": "Tel que calculé ({{n}})",
+    "editNeedsLevel": "Choisissez le niveau d'au moins une zone.",
+    "reason": {
+      "accept": "Motif",
+      "edit": "Motif de la modification",
+      "refuse": "Motif du refus"
+    },
+    "confirm": {
+      "accept": "Accepter",
+      "edit": "Valider la modification",
+      "refuse": "Confirmer le refus"
+    },
+    "actions": {
+      "title": "Tableau des actions par niveau",
+      "sim": "Tableau proposé par l'équipe e-Himaya",
+      "simNote": "Ce tableau est une proposition [SIM] jusqu'à ce que l'Office adopte le sien.",
+      "office": "Tableau adopté par l'Office."
+    },
+    "action": {
+      "towers": "Tours",
+      "patrols": "Patrouilles",
+      "teams": "Équipes prépositionnées",
+      "burning": "Brûlage et travaux",
+      "shift": "Permanence",
+      "citizens": "Alerte des citoyens",
+      "neighbours": "Renfort des gouvernorats voisins"
+    },
+    "settings": {
+      "title": "Réglages du niveau de préparation",
+      "open": "Modifier la saison, les heures et le tableau",
+      "from": "Début de saison (mois)",
+      "to": "Fin de saison (mois)",
+      "computeAfter": "Proposition calculée après",
+      "remindAt": "Rappel sans décision à",
+      "office": "Le tableau est celui adopté par l'Office (retire la mention de simulation)",
+      "cellsHelp": "Les textes de la langue actuelle de l'interface sont modifiés ; « - » signifie aucune action.",
+      "reason": "Motif du changement",
+      "save": "Enregistrer"
+    },
+    "zone": {
+      "forest": "{{km2}} km² de forêt sur {{n}} surfaces",
+      "percentiles": "Historique du mois : la moitié des jours sous {{p50}}, 75 % sous {{p75}}, 90 % sous {{p90}}, 97 % sous {{p97}}.",
+      "history": "Niveaux des 30 derniers jours"
+    },
+    "onMap": "Sur la carte",
+    "inSeason": "Saison des feux : une proposition chaque jour",
+    "offSeason": "Hors saison : proposition seulement si une zone dépasse le niveau 2",
+    "hours": "Calculé après {{compute}}, rappel à {{remind}}",
+    "none": "Pas encore de proposition aujourd'hui (calculée après {{at}}).",
+    "notYours": "La salle de chaque gouvernorat décide de sa proposition.",
+    "climate": "Historique : {{n}} points de la grille météo, archive Open-Meteo (réanalyse ERA5, CC BY 4.0).",
+    "climateSim": "Historique : {{n}} points du climat du simulateur [SIM].",
+    "noClimate": "Pas encore d'historique : le niveau suit la classe EFFIS jusqu'au remplissage de l'historique.",
+    "window": {
+      "title": "Niveau de préparation aux feux aujourd'hui",
+      "next": "Demain {{d1}}, après-demain {{d2}}",
+      "axis": "Axe de crise suggéré",
+      "open": "Ouvrir le niveau de préparation"
     }
   }
 }

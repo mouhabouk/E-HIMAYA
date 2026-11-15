@@ -10731,6 +10731,39 @@
         "title": "DayRisk",
         "type": "object"
       },
+      "DecideOut": {
+        "properties": {
+          "cancelled_items": {
+            "title": "Cancelled Items",
+            "type": "integer"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/ProposalOut"
+          },
+          "schedule": {
+            "enum": [
+              "added",
+              "locked",
+              "none",
+              "skipped"
+            ],
+            "title": "Schedule",
+            "type": "string"
+          },
+          "schedule_items": {
+            "title": "Schedule Items",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "proposal",
+          "schedule",
+          "schedule_items",
+          "cancelled_items"
+        ],
+        "title": "DecideOut",
+        "type": "object"
+      },
       "DecisionNow": {
         "properties": {
           "axis_id": {
@@ -13671,6 +13704,89 @@
           "can_register"
         ],
         "title": "DronePage",
+        "type": "object"
+      },
+      "EarlierOut": {
+        "properties": {
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "levels": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          }
+        },
+        "required": [
+          "id",
+          "computed_at",
+          "levels",
+          "status",
+          "reason",
+          "decided_by_name",
+          "decided_at",
+          "superseded_at"
+        ],
+        "title": "EarlierOut",
         "type": "object"
       },
       "Effect": {
@@ -36953,6 +37069,151 @@
         "title": "ProposalIn",
         "type": "object"
       },
+      "ProposalOut": {
+        "properties": {
+          "axis_suggested": {
+            "title": "Axis Suggested",
+            "type": "boolean"
+          },
+          "can_decide": {
+            "title": "Can Decide",
+            "type": "boolean"
+          },
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "decided_levels": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided Levels"
+          },
+          "earlier": {
+            "items": {
+              "$ref": "#/components/schemas/EarlierOut"
+            },
+            "title": "Earlier",
+            "type": "array"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "levels": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reminded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminded At"
+          },
+          "schedule_items": {
+            "title": "Schedule Items",
+            "type": "integer"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__weather__readiness_router__ZoneOut"
+            },
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "gouvernorat_code",
+          "day",
+          "computed_at",
+          "levels",
+          "status",
+          "zones",
+          "decided_levels",
+          "reason",
+          "decided_by_name",
+          "decided_at",
+          "reminded_at",
+          "schedule_items",
+          "simulated",
+          "can_decide",
+          "axis_suggested",
+          "earlier"
+        ],
+        "title": "ProposalOut",
+        "type": "object"
+      },
       "PublicAlert": {
         "properties": {
           "area": {
@@ -56207,78 +56468,6 @@
         "title": "ZoneIn",
         "type": "object"
       },
-      "ZoneOut": {
-        "properties": {
-          "active": {
-            "title": "Active",
-            "type": "boolean"
-          },
-          "created_by_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created By Name"
-          },
-          "gouvernorat_code": {
-            "title": "Gouvernorat Code",
-            "type": "integer"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "work",
-              "no_fly"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "margin_m": {
-            "title": "Margin M",
-            "type": "integer"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "ring": {
-            "items": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            "title": "Ring",
-            "type": "array"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "title": "Updated At",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "name",
-          "gouvernorat_code",
-          "ring",
-          "margin_m",
-          "active",
-          "created_by_name",
-          "updated_at"
-        ],
-        "title": "ZoneOut",
-        "type": "object"
-      },
       "ZoneUpdate": {
         "additionalProperties": false,
         "properties": {
@@ -59552,6 +59741,78 @@
           "items"
         ],
         "title": "TrackOut",
+        "type": "object"
+      },
+      "app__modules__drones__schemas__ZoneOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "work",
+              "no_fly"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "margin_m": {
+            "title": "Margin M",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ring": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Ring",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "gouvernorat_code",
+          "ring",
+          "margin_m",
+          "active",
+          "created_by_name",
+          "updated_at"
+        ],
+        "title": "ZoneOut",
         "type": "object"
       },
       "app__modules__features__schemas__AssignmentOut": {
@@ -72968,6 +73229,213 @@
           "volunteer_id"
         ],
         "title": "SmsKeyOut",
+        "type": "object"
+      },
+      "app__modules__weather__readiness_router__DecideIn": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "accept",
+              "edit",
+              "refuse"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "levels": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "maxProperties": 60,
+            "title": "Levels",
+            "type": "object"
+          },
+          "reason": {
+            "default": "",
+            "maxLength": 600,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "DecideIn",
+        "type": "object"
+      },
+      "app__modules__weather__readiness_router__Overview": {
+        "properties": {
+          "actions": {
+            "additionalProperties": true,
+            "title": "Actions",
+            "type": "object"
+          },
+          "actions_simulated": {
+            "title": "Actions Simulated",
+            "type": "boolean"
+          },
+          "climate_points": {
+            "title": "Climate Points",
+            "type": "integer"
+          },
+          "climate_simulated": {
+            "title": "Climate Simulated",
+            "type": "boolean"
+          },
+          "compute_after": {
+            "title": "Compute After",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "in_season": {
+            "title": "In Season",
+            "type": "boolean"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalOut"
+            },
+            "title": "Proposals",
+            "type": "array"
+          },
+          "remind_at": {
+            "title": "Remind At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "in_season",
+          "actions",
+          "actions_simulated",
+          "compute_after",
+          "remind_at",
+          "proposals",
+          "climate_points",
+          "climate_simulated"
+        ],
+        "title": "Overview",
+        "type": "object"
+      },
+      "app__modules__weather__readiness_router__ZoneOut": {
+        "properties": {
+          "decided": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided"
+          },
+          "delegation_id": {
+            "title": "Delegation Id",
+            "type": "integer"
+          },
+          "forest_km2": {
+            "title": "Forest Km2",
+            "type": "number"
+          },
+          "fwi": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Fwi",
+            "type": "array"
+          },
+          "history_simulated": {
+            "default": false,
+            "title": "History Simulated",
+            "type": "boolean"
+          },
+          "levels": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Name",
+            "type": "object"
+          },
+          "percentiles": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentiles"
+          },
+          "rank": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Rank",
+            "type": "array"
+          },
+          "why": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Why",
+            "type": "array"
+          }
+        },
+        "required": [
+          "delegation_id",
+          "name",
+          "forest_km2",
+          "levels",
+          "fwi",
+          "rank",
+          "why"
+        ],
+        "title": "ZoneOut",
         "type": "object"
       },
       "app__modules__weather__schemas__RuleIn": {
@@ -101399,7 +101867,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/ZoneOut"
+                    "$ref": "#/components/schemas/app__modules__drones__schemas__ZoneOut"
                   },
                   "title": "Response List Zones Api V1 Staff Drones Zones Get",
                   "type": "array"
@@ -101436,7 +101904,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ZoneOut"
+                  "$ref": "#/components/schemas/app__modules__drones__schemas__ZoneOut"
                 }
               }
             },
@@ -101494,7 +101962,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ZoneOut"
+                  "$ref": "#/components/schemas/app__modules__drones__schemas__ZoneOut"
                 }
               }
             },
@@ -103223,6 +103691,248 @@
         "tags": [
           "staff",
           "map"
+        ]
+      }
+    },
+    "/api/v1/staff/fire-readiness": {
+      "get": {
+        "description": "The proposals of a day the caller sees (their gouvernorat, or all for a national account).",
+        "operationId": "overview_api_v1_staff_fire_readiness_get",
+        "parameters": [
+          {
+            "description": "local day, today by default",
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "local day, today by default",
+              "title": "Day"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__weather__readiness_router__Overview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Overview",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      }
+    },
+    "/api/v1/staff/fire-readiness/zones": {
+      "get": {
+        "description": "GeoJSON of the forest zones with their level on one day (optional layer of the interactive map).\n\nThe levels are computed live from the forecast; today's level of a decided proposal replaces it (with its\nstatus) for the gouvernorats the caller sees.",
+        "operationId": "zones_layer_api_v1_staff_fire_readiness_zones_get",
+        "parameters": [
+          {
+            "description": "0 today, 1 tomorrow, 2 the day after",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "0 today, 1 tomorrow, 2 the day after",
+              "maximum": 2,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Zones Layer Api V1 Staff Fire Readiness Zones Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zones Layer",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      }
+    },
+    "/api/v1/staff/fire-readiness/zones/{delegation_id}": {
+      "get": {
+        "description": "One zone: its levels for the three days, the history percentiles, and its decided levels of the last 30 days.",
+        "operationId": "zone_detail_api_v1_staff_fire_readiness_zones__delegation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "delegation_id",
+            "required": true,
+            "schema": {
+              "title": "Delegation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Zone Detail Api V1 Staff Fire Readiness Zones  Delegation Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zone Detail",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      }
+    },
+    "/api/v1/staff/fire-readiness/{proposal_id}/decide": {
+      "post": {
+        "description": "Accept, edit (a zone's level, with a reason) or refuse (with a reason) a pending proposal. Accepting or editing\nadds the activities of the level to the day's programme as a draft; an earlier decision of the same day sees its\nactivities marked cancelled. Audited.",
+        "operationId": "decide_api_v1_staff_fire_readiness__proposal_id__decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__weather__readiness_router__DecideIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecideOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide",
+        "tags": [
+          "staff",
+          "weather"
         ]
       }
     },

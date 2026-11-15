@@ -173,6 +173,7 @@ from app.modules.towers.router import internal_router as towers_internal_router
 from app.modules.towers.router import router as towers_router
 from app.modules.volunteers.router import router as volunteers_router
 from app.modules.volunteers.staff_router import router as volunteers_staff_router
+from app.modules.weather.readiness_router import router as fire_readiness_router
 from app.modules.weather.router import router as weather_router
 from app.modules.weather.staff_router import router as weather_staff_router
 from app.modules.weather.worker import weather_forever
@@ -397,6 +398,7 @@ def create_app() -> FastAPI:
         privacy_router,
         weather_router,
         weather_staff_router,
+        fire_readiness_router,
         forecast_router,
         decision_router,
         telephony_staff_router,

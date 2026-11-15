@@ -6,6 +6,7 @@ import { ErrorBox, Loading } from "../components/Feedback";
 import { FiltersBar } from "../components/FiltersBar";
 import { LazyMapView } from "../components/LazyMap";
 import { useExposureLayer } from "../lib/exposure";
+import { useReadinessLayer } from "../lib/fireReadiness";
 import { useSavedPlaces } from "../components/SavedPlaces";
 import { useAdminLayer } from "../components/AdminLayer";
 import { useAddressWarningsLayer } from "../components/AddressWarningsLayer";
@@ -47,6 +48,7 @@ import {
   canOpenDisasters,
   canOpenDrones,
   canOpenCoastal,
+  canReadFireReadiness,
   canReadAddressWarnings,
   canReadAnalytics,
   canOpenSensors,
@@ -95,6 +97,7 @@ const INSPECTIONS_LAYER_KEY = "ehimaya.mapInspectionsLayer";
 const VEHICLES_LAYER_KEY = "ehimaya.mapVehiclesLayer";
 const PAR_LAYER_KEY = "ehimaya.mapParLayer";
 const ORG_CAMERAS_LAYER_KEY = "ehimaya.mapOrgCamerasLayer";
+const READINESS_LAYER_KEY = "ehimaya.mapReadinessLayer";
 // Drones (L5b): the camera's view and the path in purple, work areas in green, no-fly zones in red.
 const DRONE_VIEW = "#7c3aed";
 const DRONE_WORK = "#16a34a";
@@ -233,6 +236,11 @@ export function MapPage() {
   const coastalAllowed = canOpenCoastal(roles);
   const [coastalLayer, setCoastalLayer] = useLayer(COASTAL_LAYER_KEY, wants("coastal"));
   const coastal = useCoastalLayer(coastalAllowed && coastalLayer);
+  // OS13: the fire readiness level of the forest zones (today, tomorrow or the day after); hidden with its feature.
+  const readinessAllowed = useCan("fire_readiness", canReadFireReadiness(roles));
+  const [readinessLayer, setReadinessLayer] = useLayer(READINESS_LAYER_KEY, wants("readiness"));
+  const [readinessDay, setReadinessDay] = useState(0);
+  const readiness = useReadinessLayer(readinessAllowed && readinessLayer, readinessDay);
   const [crisisLayer, setCrisisLayer] = useLayer(CRISIS_LAYER_KEY, wants("crisis"));
   const crisis = useCrisisLayer(exposureLayerAllowed && crisisLayer);
   const [streamsLayer, setStreamsLayer] = useLayer(STREAMS_LAYER_KEY, wants("streams"));
@@ -751,6 +759,35 @@ export function MapPage() {
     const seasons: FolderExtra[] = coastalAllowed
       ? [extra("coastal", t("mapLayers.coastal.toggle"), coastalLayer, setCoastalLayer, src("/coastal", "mapLayers.screen.coastal"))]
       : [];
+    if (readinessAllowed) {
+      seasons.push(
+        extra(
+          "readiness",
+          t("mapLayers.readiness.toggle"),
+          readinessLayer,
+          setReadinessLayer,
+          src("/weather/suggestions/readiness", "mapLayers.screen.readiness"),
+          readinessLayer ? (
+            <span className="ready-map-note">
+              <label>
+                <span className="visually-hidden">{t("mapLayers.readiness.day")}</span>
+                <select value={readinessDay} onChange={(e) => setReadinessDay(Number(e.target.value))}>
+                  {[0, 1, 2].map((d) => (
+                    <option key={d} value={d}>
+                      {t(`fireReadiness.day.${d}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>{" "}
+              <span className="muted" role="status" aria-live="polite">
+                {t("mapLayers.readiness.count", { count: fmt.number(readiness.count) })}
+                {readiness.simulated ? " [SIM]" : ""}
+              </span>
+            </span>
+          ) : undefined,
+        ),
+      );
+    }
     return {
       ops_reports: ops,
       warnings,
@@ -808,6 +845,11 @@ export function MapPage() {
     pois.length,
     coastalAllowed,
     coastalLayer,
+    readinessAllowed,
+    readinessLayer,
+    readinessDay,
+    readiness.count,
+    readiness.simulated,
   ]);
   // Map data layers loaded from files (phase B1): hospitals, shelters… any number at once.
   const dataLayers = useMapDataLayers(bbox, folderExtras);
@@ -821,6 +863,7 @@ export function MapPage() {
       ...awMarks.pois,
       ...savedPlaces.pois,
       ...exposure.pois,
+      ...readiness.pois,
       ...incidents.pois,
       ...coastal.pois,
       ...crisis.pois,
@@ -838,6 +881,7 @@ export function MapPage() {
       awMarks.pois,
       savedPlaces.pois,
       exposure.pois,
+      readiness.pois,
       incidents.pois,
       coastal.pois,
       crisis.pois,
@@ -894,8 +938,8 @@ export function MapPage() {
         colour: DRONE_VIEW,
         outline: "solid",
       }));
-    return [...crisis.polygons, ...alertPolygons(alerts), ...wedges, ...zones, ...views, ...exposure.polygons];
-  }, [crisis.polygons, alerts, showTowers, towersQuery.data, clock, showDrones, zonesQuery.data, flying, exposure.polygons]);
+    return [...readiness.polygons, ...crisis.polygons, ...alertPolygons(alerts), ...wedges, ...zones, ...views, ...exposure.polygons];
+  }, [readiness.polygons, crisis.polygons, alerts, showTowers, towersQuery.data, clock, showDrones, zonesQuery.data, flying, exposure.polygons]);
 
   const legend = useMemo(() => {
     const items: { kind: MapPoi["kind"]; label: string }[] = [];

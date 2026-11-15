@@ -432,6 +432,19 @@ export function canReviewWeatherSuggestions(roles: readonly string[]): boolean {
   return any(WEATHER_SUGGESTION_ROLES, roles);
 }
 
+/** OS13: the daily fire readiness level, read by the rooms, the committees and the authorities. */
+export const FIRE_READINESS_READ_ROLES = [...READ_ROLES, "governor", "minister", "sysadmin"] as const;
+/** Accept, edit or refuse a level: the room head and the committees (central: every gouvernorat). */
+export const FIRE_READINESS_DECIDE_ROLES = ["ops_manager", "local_committee", "central_committee"] as const;
+
+export function canReadFireReadiness(roles: readonly string[]): boolean {
+  return any(FIRE_READINESS_READ_ROLES, roles);
+}
+
+export function canDecideFireReadiness(roles: readonly string[]): boolean {
+  return any(FIRE_READINESS_DECIDE_ROLES, roles);
+}
+
 export function canRunForecast(roles: readonly string[]): boolean {
   return any(FORECAST_ROLES, roles);
 }

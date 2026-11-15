@@ -12,7 +12,7 @@ import asyncio
 import hashlib
 import math
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Protocol
 
 import httpx
@@ -232,6 +232,19 @@ def simulated_hour(lat: float, lon: float, at: datetime) -> Hour:
         precipitation_mm=rain,
         weather_code=code,
     )
+
+
+def simulated_noon(lat: float, lon: float, day: date) -> tuple[float, float, float, float]:
+    """[SIM] The noon values of a day and the rain of the 24 h before (the FWI history of the simulated climate)."""
+    noon = datetime(day.year, day.month, day.day, 11, tzinfo=UTC)
+    hour = simulated_hour(lat, lon, noon)
+    rain = 0.0
+    if lat >= 35.8 and lon >= 9.6:  # only the storms of the north-east rain (simulated_hour)
+        for k in range(24):
+            at = noon - timedelta(hours=k)
+            if at.toordinal() % 7 == 4:
+                rain += simulated_hour(lat, lon, at).precipitation_mm or 0.0
+    return hour.temperature_c or 0.0, hour.relative_humidity_pct or 0.0, hour.wind_speed_kmh or 0.0, rain
 
 
 class SimProvider:

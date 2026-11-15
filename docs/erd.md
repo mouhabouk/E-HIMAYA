@@ -4283,6 +4283,46 @@ erDiagram
         datetime decided_at
         text dismiss_reason
     }
+    weather__fire_readiness {
+        uuid id PK
+        smallint gouvernorat_code FK
+        date day
+        datetime computed_at
+        jsonb zones
+        array levels
+        text status
+        uuid replaces FK
+        datetime superseded_at
+        jsonb decided_levels
+        text reason
+        text decided_by
+        text decided_by_name
+        datetime decided_at
+        datetime reminded_at
+        smallint schedule_items
+        boolean simulated
+    }
+    weather__fire_zone {
+        integer delegation_id PK,FK
+        smallint gouvernorat_code FK
+        float forest_km2
+        smallint forest_areas
+        boolean enabled
+    }
+    weather__fwi_climate {
+        integer point_id PK,FK
+        smallint month PK
+        float p50
+        float p75
+        float p90
+        float p97
+        integer days
+        smallint first_year
+        smallint last_year
+        text source
+        boolean simulated
+        datetime computed_at
+    }
     weather__grid_point {
         integer id PK
         float lat
@@ -4328,7 +4368,12 @@ erDiagram
         text updated_by
         datetime updated_at
     }
+    geo__delegation ||--o{ weather__fire_zone : "delegation_id"
+    geo__gouvernorat ||--o{ weather__fire_readiness : "gouvernorat_code"
+    geo__gouvernorat ||--o{ weather__fire_zone : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__grid_point : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__rule : "gouvernorat_code"
+    weather__fire_readiness ||--o{ weather__fire_readiness : "replaces"
+    weather__grid_point ||--o{ weather__fwi_climate : "point_id"
     weather__grid_point ||--o{ weather__observation : "point_id"
 ```
