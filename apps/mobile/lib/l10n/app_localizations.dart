@@ -14203,7 +14203,7 @@ abstract class AppLocalizations {
   /// No description provided for @ewAcceptTerms.
   ///
   /// In en, this message translates to:
-  /// **'I have read and accept the purchase terms: the bridge is paid once with the first purchase, the first thermal camera is free for {months} months after it is paid, then the price list applies.'**
+  /// **'I have read and accept the purchase terms: the bridge is paid once with the first purchase, the first thermal camera is free for {months} months after it is paid, then the price list applies. I know the bridge and the cameras are inside my institution and its responsibility, that their outages are reported to me alone, and that the Civil Protection is a partner of the warning, not an insurer.'**
   String ewAcceptTerms(int months);
 
   /// No description provided for @ewRequestBridge.
@@ -14241,6 +14241,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add at least one line.'**
   String get errorLinesRequired;
+
+  /// No description provided for @ewBridgeSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'The bridge is offline: the camera does not warn. The bridge is inside your institution and its responsibility; check the computer, the power and the internet. The Civil Protection is not told.'**
+  String get ewBridgeSilent;
+
+  /// No description provided for @ewBridgeStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The bridge was stopped (computer shut down or service stopped): the camera does not warn. The bridge is your institution\'s responsibility; the Civil Protection is not told.'**
+  String get ewBridgeStopped;
+
+  /// No description provided for @ewBridgeOfflinePill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge offline'**
+  String get ewBridgeOfflinePill;
 }
 
 class _AppLocalizationsDelegate

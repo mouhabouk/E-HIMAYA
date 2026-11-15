@@ -24,6 +24,11 @@ docs/guides/early-warning-cameras.md).
   still in its trial takes a seat last). A camera warns while it is in its trial or holds a seat; otherwise it is
   «not activated»: its alarms are stored (the bridge's events, the frames) and alert no one. The issuing role can
   revoke a licence with a reason.
+* **Bridge offline** (Yamen 2026-11-15). When a bridge of an activated camera sends no heartbeat for
+  ``orgs.bridge_offline_minutes`` (15), or says it is being stopped (the computer shut down, the service stopped), the
+  institution's administrators and safety officers get a notice and the institution an e-mail, once, and again when it
+  answers. The notice says so explicitly: the bridge is inside the institution and under its responsibility, the
+  cameras do not warn meanwhile, and the Civil Protection, a partner of the warning and not an insurer, is not told.
 * **Reminders.** 7 days and 1 day before the end of a trial or a licence, the institution's administrators and safety
   officers get a notice in the app and the institution an e-mail; when the alerts stop, a last notice says so.
 
@@ -67,6 +72,8 @@ CODE_GROUPS, GROUP_LEN = 4, 4
 CODE_CONTEXT = "org.camera_license.code"
 REMIND_DAYS = (7, 1)  # days before the end
 INTERVAL_S = 600
+BRIDGE_INTERVAL_S = 60
+SILENT, STOPPED = "silent", "stopped"
 UNPAID_AFTER = timedelta(days=1)
 ACTOR = "system:camera-licenses"
 
@@ -670,6 +677,153 @@ async def _licensed(session: AsyncSession, trial: CameraTrial) -> bool:
     _, _, _, states = await _org_state(session, trial.org_id, datetime.now(UTC))
     state = states.get(trial.stream_id)
     return state is not None and state.licence_id is not None
+
+
+# ---------------------------------------------------------------- the bridge that stops answering (Yamen 2026-11-15)
+
+
+def _bridge_lost_text(reason: str, minutes: int, count: int) -> tuple[outbox.Localized, outbox.Localized]:
+    if reason == STOPPED:
+        ar = f"أُوقف جسر كاميرات مؤسستكم (أُطفئ الحاسوب أو أُوقفت الخدمة). {count} كاميرا لا تُنذر الآن."
+        fr = (
+            "Le pont des caméras de votre établissement a été arrêté (ordinateur éteint ou service arrêté). "
+            f"{count} caméra(s) n'alertent plus."
+        )
+        en = (
+            "Your institution's camera bridge was stopped (computer shut down or service stopped). "
+            f"{count} camera(s) no longer warn."
+        )
+    else:
+        ar = f"لم يصل نبض جسر كاميرات مؤسستكم منذ {minutes} دقيقة. {count} كاميرا لا تُنذر الآن."
+        fr = (
+            f"Le pont des caméras de votre établissement ne répond plus depuis {minutes} minutes. "
+            f"{count} caméra(s) n'alertent plus."
+        )
+        en = (
+            f"Your institution's camera bridge has not answered for {minutes} minutes. "
+            f"{count} camera(s) no longer warn."
+        )
+    return (
+        outbox.localized(
+            "ء-حماية: انقطع اتصال جسر الكاميرات",
+            "e-Himaya : le pont des caméras ne répond plus",
+            "e-Himaya: the camera bridge is offline",
+        ),
+        outbox.localized(
+            ar + " الجسر والكاميرات داخل مؤسستكم وتحت مسؤوليتها: تحققوا من الحاسوب والكهرباء والإنترنت."
+            " لا تُعلَم الحماية المدنية بهذا الانقطاع: هي شريك في الإنذار وليست جهة تأمين.",
+            fr + " Le pont et les caméras sont dans votre établissement et sous sa responsabilité : vérifiez"
+            " l'ordinateur, le courant et l'internet. La Protection civile n'est pas informée de cette coupure :"
+            " elle est partenaire de l'alerte, non un assureur.",
+            en + " The bridge and the cameras are inside your institution and its responsibility: check the computer,"
+            " the power and the internet. The Civil Protection is not told of this outage: it is a partner of the"
+            " warning, not an insurer.",
+        ),
+    )
+
+
+async def _still_offline(session: AsyncSession, org_id: uuid.UUID, but: Iterable[uuid.UUID]) -> bool:
+    """Another camera of the institution is already offline (the institution was told once for the bridge)."""
+    found = await session.scalar(
+        select(LiveStream.id)
+        .where(
+            LiveStream.org_id == org_id,
+            LiveStream.origin == ORG,
+            LiveStream.bridge_offline_at.is_not(None),
+            LiveStream.id.not_in(list(but)),
+        )
+        .limit(1)
+    )
+    return found is not None
+
+
+async def _tell_bridge_lost(session: AsyncSession, org_id: uuid.UUID, reason: str, count: int) -> None:
+    minutes = await settings_service.threshold(session, "orgs.bridge_offline_minutes")
+    title, body = _bridge_lost_text(reason, minutes, count)
+    await _tell(session, org_id, "camera_bridge", {"state": "offline", "what": reason}, title, body)
+    org = await session.get(Organization, org_id)
+    if org is not None and org.contact_email:
+        outbox.email(session, org.contact_email, title["ar"] + " / " + title["fr"], "\n\n".join(body.values()))
+
+
+async def bridge_offline(session: AsyncSession, streams: list[LiveStream], reason: str, now: datetime) -> int:
+    """Mark the cameras offline and tell each institution once for its bridge (not again while one is still out)."""
+    by_org: dict[uuid.UUID, list[LiveStream]] = {}
+    for stream in streams:
+        if stream.org_id is not None and stream.bridge_offline_at is None:
+            by_org.setdefault(stream.org_id, []).append(stream)
+    for org_id, cams in by_org.items():
+        already = await _still_offline(session, org_id, [s.id for s in cams])
+        for stream in cams:
+            stream.bridge_offline_at, stream.bridge_offline_reason = now, reason
+        if not already:
+            await _tell_bridge_lost(session, org_id, reason, len(cams))
+    await session.flush()
+    return sum(len(c) for c in by_org.values())
+
+
+async def bridge_back(session: AsyncSession, stream: LiveStream) -> None:
+    """The bridge answers again: the camera is back; the institution is told once its last camera is back."""
+    if stream.bridge_offline_at is None or stream.org_id is None:
+        return
+    stream.bridge_offline_at, stream.bridge_offline_reason = None, None
+    await session.flush()
+    if await _still_offline(session, stream.org_id, [stream.id]):
+        return
+    await _tell(
+        session,
+        stream.org_id,
+        "camera_bridge",
+        {"state": "online"},
+        outbox.localized(
+            "ء-حماية: عاد اتصال جسر الكاميرات",
+            "e-Himaya : le pont des caméras répond à nouveau",
+            "e-Himaya: the camera bridge is back",
+        ),
+        outbox.localized(
+            "عاد اتصال جسر كاميرات مؤسستكم، والكاميرات المفعّلة تُنذر من جديد.",
+            "Le pont des caméras répond à nouveau ; les caméras activées alertent de nouveau.",
+            "Your camera bridge answers again; the activated cameras warn again.",
+        ),
+    )
+
+
+async def watch_bridges(session: AsyncSession, now: datetime | None = None) -> int:
+    """The activated cameras of the institutions whose bridge sent no heartbeat for ``orgs.bridge_offline_minutes``."""
+    now = now or datetime.now(UTC)
+    minutes = await settings_service.threshold(session, "orgs.bridge_offline_minutes")
+    silent = list(
+        await session.scalars(
+            select(LiveStream)
+            .where(
+                LiveStream.origin == ORG,
+                LiveStream.org_id.is_not(None),
+                LiveStream.status.in_(OPEN_STREAM),
+                LiveStream.bridge_offline_at.is_(None),
+                LiveStream.bridge_seen_at.is_not(None),
+                LiveStream.bridge_seen_at <= now - timedelta(minutes=minutes),
+                LiveStream.active_until > now,
+            )
+            .limit(500)
+            .with_for_update(skip_locked=True)
+        )
+    )
+    return await bridge_offline(session, silent, SILENT, now) if silent else 0
+
+
+async def bridges_forever(sessionmaker: async_sessionmaker[AsyncSession]) -> None:
+    while True:
+        try:
+            async with sessionmaker() as session, session.begin():
+                async with as_system(session):
+                    done = await watch_bridges(session)
+            if done:
+                log.info("camera_bridges.offline", count=done)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            log.exception("camera_bridges.loop_failed")
+        await asyncio.sleep(BRIDGE_INTERVAL_S)
 
 
 async def licenses_forever(sessionmaker: async_sessionmaker[AsyncSession]) -> None:

@@ -8078,7 +8078,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ewAcceptTerms(int months) {
-    return 'I have read and accept the purchase terms: the bridge is paid once with the first purchase, the first thermal camera is free for $months months after it is paid, then the price list applies.';
+    return 'I have read and accept the purchase terms: the bridge is paid once with the first purchase, the first thermal camera is free for $months months after it is paid, then the price list applies. I know the bridge and the cameras are inside my institution and its responsibility, that their outages are reported to me alone, and that the Civil Protection is a partner of the warning, not an insurer.';
   }
 
   @override
@@ -8100,4 +8100,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorLinesRequired => 'Add at least one line.';
+
+  @override
+  String get ewBridgeSilent =>
+      'The bridge is offline: the camera does not warn. The bridge is inside your institution and its responsibility; check the computer, the power and the internet. The Civil Protection is not told.';
+
+  @override
+  String get ewBridgeStopped =>
+      'The bridge was stopped (computer shut down or service stopped): the camera does not warn. The bridge is your institution\'s responsibility; the Civil Protection is not told.';
+
+  @override
+  String get ewBridgeOfflinePill => 'Bridge offline';
 }

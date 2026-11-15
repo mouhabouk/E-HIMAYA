@@ -61,6 +61,10 @@ class LiveStream(Base):
     # the bridge's last heartbeat.
     event_key_enc: Mapped[bytes | None] = mapped_column(LargeBinary)
     bridge_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The institution was told its bridge stopped answering (Yamen 2026-11-15): when, and ``silent`` (no heartbeat) or
+    # ``stopped`` (the bridge said it was being stopped). NULL while the bridge answers.
+    bridge_offline_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    bridge_offline_reason: Mapped[str | None] = mapped_column(Text)
     # Early-warning cameras (Yamen 2026-11-14): the device's serial number, who added it (``staff`` or the
     # institution, ``org``), and until when an institution's camera warns (its trial or an active licence; NULL or
     # past = not activated: alarms are kept and alert no one). A device the Civil Protection registered always warns.

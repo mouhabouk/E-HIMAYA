@@ -368,6 +368,10 @@ class _CameraRow extends StatelessWidget {
       tone: _stateTone(camera.state),
       title: '${camera.label ?? ''} · ${camera.serialNumber ?? ''}',
       subtitle: [
+        if (camera.bridgeOffline != null)
+          camera.bridgeOffline == 'stopped'
+              ? l10n.ewBridgeStopped
+              : l10n.ewBridgeSilent,
         if (until != null && camera.state != 'inactive')
           l10n.ewUntil(_day(context, until)),
         if (camera.state == 'inactive') l10n.ewInactiveNote,
@@ -376,10 +380,12 @@ class _CameraRow extends StatelessWidget {
         else
           l10n.ewLastSeen(_day(context, seen)),
       ].join(' · '),
-      trailing: Pill(
-        _stateLabel(l10n, camera.state),
-        tone: _stateTone(camera.state),
-      ),
+      trailing: camera.bridgeOffline != null
+          ? Pill(l10n.ewBridgeOfflinePill, tone: Tone.red)
+          : Pill(
+              _stateLabel(l10n, camera.state),
+              tone: _stateTone(camera.state),
+            ),
     );
   }
 }

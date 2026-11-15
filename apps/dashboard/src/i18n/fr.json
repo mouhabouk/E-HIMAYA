@@ -4091,6 +4091,7 @@
           "prealert_seconds": "Délai du responsable sécurité avant d'alerter le propriétaire",
           "prealert_owner_seconds": "Délai du propriétaire avant que l'alerte ne remonte à la salle",
           "camera_trial_months": "Mois gratuits de la première caméra après paiement du pont",
+          "bridge_offline_minutes": "Alerte de l'établissement si son pont de caméras se tait",
           "camera_code_days": "Validité d'un code d'activation envoyé"
         },
         "snacr": {

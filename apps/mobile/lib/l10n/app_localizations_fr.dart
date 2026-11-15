@@ -8147,7 +8147,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String ewAcceptTerms(int months) {
-    return 'J\'ai lu et j\'accepte les conditions d\'achat : le pont est payé une fois avec le premier achat, la première caméra thermique est gratuite $months mois après son paiement, puis la grille de prix s\'applique.';
+    return 'J\'ai lu et j\'accepte les conditions d\'achat : le pont est payé une fois avec le premier achat, la première caméra thermique est gratuite $months mois après son paiement, puis la grille de prix s\'applique. Je sais que le pont et les caméras sont dans mon établissement et sous sa responsabilité, que leurs coupures ne sont signalées qu\'à moi, et que la Protection civile est partenaire de l\'alerte, non un assureur.';
   }
 
   @override
@@ -8170,4 +8170,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorLinesRequired => 'Ajoutez au moins une ligne.';
+
+  @override
+  String get ewBridgeSilent =>
+      'Le pont ne répond plus : la caméra n\'alerte pas. Le pont est dans votre établissement et sous sa responsabilité ; vérifiez l\'ordinateur, le courant et l\'internet. La Protection civile n\'en est pas informée.';
+
+  @override
+  String get ewBridgeStopped =>
+      'Le pont a été arrêté (ordinateur éteint ou service arrêté) : la caméra n\'alerte pas. Le pont relève de votre établissement ; la Protection civile n\'en est pas informée.';
+
+  @override
+  String get ewBridgeOfflinePill => 'Pont coupé';
 }

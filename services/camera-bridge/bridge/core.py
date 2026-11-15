@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 from bridge import camera_http
 from bridge.config import Camera, Settings
 from bridge.queue import Queue
-from bridge.signing import event_body, heartbeat_body
+from bridge.signing import event_body, heartbeat_body, stopping_body
 from bridge.vendors import Alarm, parse_dahua_line
 
 log = logging.getLogger("bridge")
@@ -168,6 +168,15 @@ class Bridge:
             if codes[cam.camera] == 401:
                 log.error("heartbeat of %s refused: wrong camera id or key", cam.label)
         return codes
+
+    def stopping_once(self) -> None:
+        """Say each camera's bridge is being stopped (the computer shuts down, the service stops), so the institution
+        is told at once. Best effort: a bridge losing its power or network says nothing and the silence tells."""
+        for cam in self.settings.cameras:
+            try:
+                self.post("/api/v1/camera-events/stopping", stopping_body(cam.key, cam.camera, now_iso()))
+            except OSError:
+                return
 
     def run_sender(self) -> None:
         while not self._stop.is_set():

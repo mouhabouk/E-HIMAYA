@@ -3524,6 +3524,8 @@ erDiagram
         text monitored_by
         blob event_key_enc
         datetime bridge_seen_at
+        datetime bridge_offline_at
+        text bridge_offline_reason
         text serial_number
         text origin
         datetime active_until

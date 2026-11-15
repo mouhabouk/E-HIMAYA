@@ -1313,6 +1313,11 @@ class OrgCamera {
   String get state => json['state'] as String? ?? 'inactive';
   DateTime? get until => _date(json['until']);
   DateTime? get bridgeSeenAt => _date(json['bridge_seen_at']);
+
+  /// The institution was told its bridge stopped answering (Yamen 2026-11-15): `silent` or
+  /// `stopped`; null while it answers.
+  String? get bridgeOffline => json['bridge_offline'] as String?;
+  DateTime? get bridgeOfflineAt => _date(json['bridge_offline_at']);
 }
 
 /// One online payment of a request (Yamen 2026-11-15): its state comes from the provider, asked

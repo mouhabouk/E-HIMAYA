@@ -39,3 +39,8 @@ def event_body(
 
 def heartbeat_body(key: str, camera: str, at: str) -> dict[str, str]:
     return {"camera": camera, "at": at, "sig": sign(key, camera, at, "heartbeat")}
+
+
+def stopping_body(key: str, camera: str, at: str) -> dict[str, str]:
+    """The bridge is being stopped (Yamen 2026-11-15): the institution is told at once, not after the silence."""
+    return {"camera": camera, "at": at, "sig": sign(key, camera, at, "stopping")}
