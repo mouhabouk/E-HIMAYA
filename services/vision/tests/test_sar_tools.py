@@ -79,9 +79,11 @@ def test_nomad_classes_from_activity_and_visibility(tmp_path: Path) -> None:
         )
     )
     (src / "annotations" / "activityLabels.json").write_text(
-        json.dumps({video: {"Walking": [[0, 15]], "Laying": [[25, 35]], "Hiding": [[36, 45]]}})
+        json.dumps([{"id": 1, "labels": {"30": {"Walking": [[0, 15]], "Laying": [[25, 35]], "Hiding": [[36, 45]]}}}])
     )
-    (src / "annotations" / "activityLabels_waterRoutine.json").write_text(json.dumps({video: {"Drowning": [[38, 42]]}}))
+    (src / "annotations" / "activityLabels_waterRoutine.json").write_text(
+        json.dumps([{"id": 1, "labels": {"30": {"Drowning": [[38, 42]]}}}])
+    )
     summary = convert("nomad", src, tmp_path / "out")
     split = "test" if summary["images"]["test"] else "train"
     assert summary["images"][split] == 4
@@ -102,7 +104,7 @@ def test_hit_uav_keeps_people_only_and_marks_thermal(tmp_path: Path) -> None:
         json.dumps(
             {
                 "images": [{"id": 1, "file_name": "0_60_30_0_01609.jpg", "width": 100, "height": 50}],
-                "annotations": [
+                "annotation": [
                     {"image_id": 1, "category_id": 0, "bbox": [10, 10, 20, 10]},
                     {"image_id": 1, "category_id": 1, "bbox": [50, 20, 30, 20]},
                 ],
@@ -251,3 +253,50 @@ def test_trainer_set_weighs_confirmed_images_and_keeps_task_classes(tmp_path: Pa
     assert names == ["------etc_0.jpg"] + [f"0b8f6a2e-0000-4000-8000-000000000001_{k}.jpg" for k in range(3)]
     label = (tmp_path / "set" / "labels" / "0b8f6a2e-0000-4000-8000-000000000001_2.txt").read_text()
     assert label == "1 0.200000 0.300000 0.200000 0.200000"  # fire is not a victim class: dropped
+
+
+def test_heridal_follows_voc_imagesets_and_keeps_empty_xml_as_negative(tmp_path: Path) -> None:
+    src = tmp_path / "heridal"
+    for name in ("a_1", "b_2", "c_3"):
+        image(src / "JPEGImages" / f"{name}.jpg", (200, 100))
+    voc = "<annotation><size><width>200</width><height>100</height></size>{}</annotation>"
+    # This export writes xmax before ymin.
+    person = (
+        "<object><name>person</name><bndbox><xmin>2</xmin><xmax>40</xmax><ymin>1</ymin><ymax>30</ymax></bndbox>"
+        "</object>"
+    )
+    (src / "Annotations").mkdir()
+    (src / "Annotations" / "a_1.xml").write_text(voc.format(person))
+    (src / "Annotations" / "b_2.xml").write_text(voc.format(""))
+    (src / "ImageSets" / "Main").mkdir(parents=True)
+    (src / "ImageSets" / "Main" / "test.txt").write_text("b_2\n")
+    summary = convert("heridal", src, tmp_path / "out")
+    assert summary["images"] == {"train": 1, "test": 1}  # c_3 has no XML: left out
+    assert summary["boxes"] == {"train": {"person": 1}, "test": {}}
+
+
+def test_c2a_lying_pose_and_rgba(tmp_path: Path) -> None:
+    src = tmp_path / "c2a"
+    image(src / "train" / "images" / "scene1.png", (40, 40), mode="RGBA")
+    (src / "train" / "labels").mkdir()
+    (src / "train" / "labels" / "scene1.txt").write_text("0 0.5 0.5 0.1 0.1\n0 0.2 0.2 0.1 0.1\n")
+    (src / "All labels with Pose info").mkdir()
+    (src / "All labels with Pose info" / "scene1.txt").write_text("0 0.5 0.5 0.1 0.1 2\n0 0.2 0.2 0.1 0.1 4\n")
+    summary = convert("c2a", src, tmp_path / "out")
+    assert summary["images"] == {"train": 1, "test": 0}
+    assert summary["boxes"]["train"] == {"person_lying": 1, "person": 1}
+
+
+def test_wisard_sensors_of_one_flight_share_a_group(tmp_path: Path) -> None:
+    src = tmp_path / "wisard"
+    for folder, frame in (("210417_MtErie_Enterprise_IR_0004", 1), ("210417_MtErie_Enterprise_VIS_0003", 0)):
+        path = image(src / folder / f"frame_{frame:05d}.jpg")
+        path.with_suffix(".txt").write_text("0 0.5 0.5 0.1 0.1\n")
+    convert("wisard", src, tmp_path / "out")
+    metas = [
+        json.loads(line)
+        for split in ("train", "test")
+        for line in (tmp_path / "out" / "wisard" / split / "meta.jsonl").read_text().splitlines()
+    ]
+    assert {m["group"] for m in metas} == {"210417-MtErie-Enterprise"}
+    assert sorted(m["modality"] for m in metas) == ["rgb", "thermal"]

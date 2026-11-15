@@ -23,7 +23,7 @@ through `sar_datasets.py convert --key yolo` (a CVAT "YOLO 1.1" export) and the 
 |---|---|---|---|
 | `nomad` | NOMAD (Bernal et al., WACV 2024) | CC BY 4.0 | Google Drive folder linked from github.com/ArtRuss/NOMAD (images, labels, annotations; not the videos) |
 | `heridal` | HERIDAL, keras-retinanet version | CC BY 3.0 | zenodo.org/records/5662351 |
-| `hit_uav` | HIT-UAV (Suo et al., Sci. Data 2023), thermal | CC BY 4.0 | doi.org/10.5281/zenodo.7633134 |
+| `hit_uav` | HIT-UAV (Suo et al., Sci. Data 2023), thermal | CC0 1.0 | doi.org/10.5281/zenodo.7633134 |
 | `c2a` | C2A (Nihal et al., 2024), composited | CC0 1.0 | Drive or Kaggle, linked from github.com/Ragib-Amin-Nihal/C2A |
 | `wisard` | WiSARD (Broyles et al., IROS 2022), visual + thermal | MIT | sites.google.com/uw.edu/wisard (40.5 GB) |
 
