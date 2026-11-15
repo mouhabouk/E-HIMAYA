@@ -32,7 +32,7 @@ describe("OS6 consumables", () => {
   it("computes the distance and sends only the odometer readings that changed", () => {
     expect(odometerDistance(12_000, 12_034)).toBe(34);
     expect(odometerDistance(12_000, null)).toBeNull();
-    const t = timesOf({});
+    const t = timesOf({ created_at: "2026-07-15T10:00:00Z", en_route_at: null, on_scene_at: null, left_scene_at: null, at_hospital_at: null, available_at: null, back_at_unit_at: null });
     const body = recordBody(t, t, { before: 4, after: 4 }, { before: {}, after: {} }, "", undefined, {
       before: [12_000, null],
       after: [12_000, 12_034],

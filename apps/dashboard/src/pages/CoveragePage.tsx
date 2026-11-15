@@ -138,14 +138,17 @@ function Body({ data, family, canAccept, orders, ackMinutes, kit }: BodyProps) {
             <dd className="kpi__value">{fmt.percent(f.covered_pct / 100)}</dd>
             <dd className="muted">{t("coverage.planned", { pct: fmt.percent(f.baseline_pct / 100) })}</dd>
             <dd className="muted">{t("coverage.readyOf", { ready: fmt.number(f.ready), fleet: fmt.number(f.fleet) })}</dd>
-            {kit?.[f.family] && (kit[f.family].short > 0 || kit[f.family].essential > 0) && (
-              <dd className={kit[f.family].essential > 0 ? "pill tone-red" : "pill tone-amber"}>
-                {t("consumables.coverage", {
-                  short: fmt.number(kit[f.family].short),
-                  essential: fmt.number(kit[f.family].essential),
-                })}
-              </dd>
-            )}
+            {(() => {
+              const k = kit?.[f.family];
+              return (
+                k &&
+                (k.short > 0 || k.essential > 0) && (
+                  <dd className={k.essential > 0 ? "pill tone-red" : "pill tone-amber"}>
+                    {t("consumables.coverage", { short: fmt.number(k.short), essential: fmt.number(k.essential) })}
+                  </dd>
+                )
+              );
+            })()}
             {data.neighbours && <dd className="muted">{t("coverage.ownPct", { pct: fmt.percent(f.own_pct / 100) })}</dd>}
           </div>
         ))}
