@@ -1,5 +1,4 @@
 # الإصدارات المثبتة (المراحل 1 إلى 10 والمراحل A و B1 و B2 و C1-a و C1-b و C1-c و UI-2 و P2a و P2b و P3a و P3b و P3c و P5a و P5b و P4a و P4b و P4c و P4d و L1a و L1b و L2 و L3 و L3b و UI-3 و UI-3b و R و PL و L4 و R3 و R4 و L5 و AI5 و M و N و S و S2 و F و D و OS2 و I1 و OS8 و OS20 و OS7 و OS2b ومتابعات OS8 و OS14 و OS3b و ML و OS1 و OS13)
-# الإصدارات المثبتة (المراحل 1 إلى 10 والمراحل A و B1 و B2 و C1-a و C1-b و C1-c و UI-2 و P2a و P2b و P3a و P3b و P3c و P5a و P5b و P4a و P4b و P4c و P4d و L1a و L1b و L2 و L3 و L3b و UI-3 و UI-3b و R و PL و L4 و R3 و R4 و L5 و AI5 و M و N و S و S2 و F و D و OS2 و I1 و OS8 و OS20 و OS7 و OS2b ومتابعات OS8 و OS14 و OS3b و ML و OS13)
 
 تُحدَّث هذه القائمة مع كل مرحلة. تُعتمد الإصدارات الدقيقة أدناه في الكود والحاويات.
 
