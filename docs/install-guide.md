@@ -699,6 +699,100 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml up
 الرجوع إلى إصدار سابق: `git checkout <وسم>` ثم البناء والتشغيل؛ والترحيلات قابلة للتراجع
 (`run --rm migrate alembic downgrade <revision>`)، لكن جرّب ذلك على نسخة قبل الإنتاج. عند حادث: `docs/runbooks/incident-response.md`.
 
+### 13.4 نقل المنظومة وأدوات الذكاء الاصطناعي إلى بيئة أخرى
+
+طلب يامن (2026-11-15). تنقل المنظومة كاملة، بنماذجها وبما تعلّمته، إلى خادم آخر، ولو كان خادما معزولا عن الإنترنت.
+
+**ما يُنقل وما لا يُنقل:**
+
+| العنصر | أين هو | يُنقل؟ |
+|---|---|---|
+| الشيفرة وملفات Docker ونموذج الحريق والدخان المدرَّب للمشروع | المستودع (`services/vision/models/weights/`) | نعم |
+| `.env` والأسرار الثلاثة (القسم 6.1) | خارج GitHub، عندك | نعم، ويُحفظ يدويا |
+| قاعدة البيانات، ومعها Keycloak وعيّنات التعلّم الذاتي والنسخ المدرَّبة (`ai.learning_sample` و`ai.learning_model`) | مجلد Docker `ehimaya_pgdata` | نعم |
+| الصور والفيديو والتسجيلات، ومنها صور تدريب الحرائق | `ehimaya_s3data` | نعم |
+| نماذج الصوت والترجمة والبحث الدلالي | `ehimaya_aimodels` | نعم، أو تُنزَّل من جديد إن وُجد إنترنت |
+| النموذج اللغوي (Qwen3) | `ehimaya_ollamadata` | نعم، أو يُنزَّل من جديد |
+| نماذج الرؤية (الحريق والأشخاص) | `ehimaya_visionmodels` | نعم، أو تُثبَّت من جديد |
+| الخرائط دون إنترنت | `infra/maps/data/` | نعم إن كانت مجهَّزة (القسم 12.1) |
+| شبكة الطرقات والتضاريس وفهارس البحث | `ehimaya_routingdata` و`ehimaya_terrain` و`ehimaya_opensearch-data` | لا، تُبنى من جديد بأوامرها |
+| الطوابير والذاكرة المؤقتة | `ehimaya_natsdata` و`ehimaya_valkeydata` | لا |
+| مجلدات العمل للتدريب على جهاز التطوير (`E-HIMAYA-data` و`E-HIMAYA-sar` وما شابه) | جهاز التطوير | لا للتشغيل؛ تُحفظ أرشيفا لمن يريد إعادة التدريب دون تنزيل المجموعات من جديد |
+
+**على الجهاز القديم:**
+
+```bash
+cd /opt/ehimaya
+C="docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --profile ai --profile vision"
+# أضف إلى C كل ملف --profile آخر تشغّله (monitoring، maps، search ...) حتى تُحفظ صوره أيضا
+mkdir -p ~/ehimaya-move && OUT=~/ehimaya-move
+
+# 1. الشيفرة في ملف واحد (يعمل دون GitHub)، و .env
+git bundle create $OUT/ehimaya.bundle --all
+cp .env $OUT/ && chmod 600 $OUT/.env
+
+# 2. الصور (للخادم المعزول فقط): كل صور المنظومة في ملف واحد
+$C build
+docker pull alpine:3.20
+docker save $($C config --images | sed 's/@sha256:.*//' | sort -u) alpine:3.20 -o $OUT/ehimaya-images.tar
+
+# 3. البيانات: أوقف المنظومة أولا حتى تُنسخ القاعدة سليمة
+$C stop
+for v in pgdata s3data aimodels ollamadata visionmodels; do
+  docker run --rm -v ehimaya_$v:/v:ro -v $OUT:/out alpine:3.20 tar czf /out/$v.tgz -C /v .
+done
+$C start
+```
+
+انسخ المجلد `~/ehimaya-move` كاملا (وكذلك `infra/maps/data/` إن وُجد) إلى قرص خارجي. فيه نسخة كاملة من القاعدة
+والأسرار، فيبقى القرص مشفَّرا ومحفوظا كما تُحفظ النسخ الاحتياطية.
+
+**على الجهاز الجديد:**
+
+1. ثبّت Ubuntu وDocker كما في الأقسام 2 إلى 5، والقسم 10 إن كان فيه بطاقة NVIDIA.
+2. استرجع الشيفرة والإعدادات:
+
+   ```bash
+   sudo mkdir -p /opt/ehimaya && sudo chown $USER: /opt/ehimaya
+   git clone ~/ehimaya-move/ehimaya.bundle /opt/ehimaya && cd /opt/ehimaya
+   cp ~/ehimaya-move/.env . && chmod 600 .env
+   ```
+
+   غيّر في `.env` أسماء النطاق والعناوين إن تغيّرت (القسم 11.2)، واترك كلمات المرور والأسرار كما هي، فالقاعدة المنقولة
+   مشفَّرة بها.
+3. للخادم المعزول: `docker load -i ~/ehimaya-move/ehimaya-images.tar`.
+4. أعد البيانات إلى مجلداتها قبل أول تشغيل:
+
+   ```bash
+   for v in pgdata s3data aimodels ollamadata visionmodels; do
+     docker volume create ehimaya_$v
+     docker run --rm -v ehimaya_$v:/v -v ~/ehimaya-move:/in:ro alpine:3.20 tar xzf /in/$v.tgz -C /v
+   done
+   ```
+
+5. شغّل بالملفات نفسها التي كانت على الجهاز القديم:
+
+   ```bash
+   docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --profile ai --profile vision up -d --wait
+   ```
+
+   خدمتا `ai-models` و`vision-models` تجدان النماذج مثبَّتة فتتجاوزان التنزيل بعد التحقق من بصمتها. اترك
+   `AI_MODEL_PROFILE` كما كان، وإلا طُلبت نماذج أخرى غير موجودة.
+6. أعد بناء ما لم يُنقل: الطرقات والتضاريس (القسم 9)، وفهارس البحث بالأمر نفسه الذي في القسم 11.5
+   (`run --rm worker python -m app.modules.knowledge.cli backfill --rebuild`). شهادات HTTPS يطلبها Caddy من جديد بنفسه.
+
+**التحقق بعد النقل:**
+
+- `docker compose ... ps`: كل الخدمات `healthy`، ومنها `ollama` و`ai` و`vision`.
+- `SELECT audit.verify_chain();` يُرجع NULL، أي أن سجل التدقيق سليم.
+- صفحة بطاقات النماذج تذكر نموذج الحريق 3.0.0 ونموذج الأشخاص، ومركز التدريب (`/settings/ai/learning`) يعرض النسخ
+  `current` وأرقامها كما كانت.
+- أرسل صورة حريق من بلاغ تجريبي [SIM]: يجب أن يظهر الكشف.
+
+ملاحظة: نسخ مجلد القاعدة بهذه الطريقة يتطلب نفس إصدار PostgreSQL على الجهازين، وهذا مضمون لأن الصورة نفسها
+(`ehimaya/postgres:17-postgis-pgvector`) تُبنى من المستودع نفسه أو تُنقل في ملف الصور.
+النسخ الاحتياطي الدوري (القسم 13.1) يبقى الطريق للاستعادة بعد عطل، وهذا القسم للنقل المخطَّط فقط.
+
 ## 14. بناء تطبيق الهاتف للتوزيع
 
 يحتاج جهاز البناء أدوات القسم 15.3. الإصدار الحالي 0.9.0 (البناء 8).
