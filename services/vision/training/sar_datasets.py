@@ -1,0 +1,536 @@
+"""Search-and-rescue person datasets converted to one layout, for the victim detector (``person-sar``).
+
+Only free datasets whose own page grants a permissive licence are converted (README.md, "Licences"; ADR-08 covers
+the code and the weights, the data licences are credited in the model's ``source``):
+
+=========  ==============================================  ===========  ==========================================
+key        dataset                                         licence      what it brings
+=========  ==============================================  ===========  ==========================================
+nomad      NOMAD, Bernal et al., github.com/ArtRuss/NOMAD  CC BY 4.0    aerial 10-90 m, 10 visibility levels,
+                                                                        laying, swimming and drowning routines
+heridal    HERIDAL (Zenodo 5662351, Pascal VOC)            CC BY 3.0    aerial wilderness search and rescue
+hit_uav    HIT-UAV, Suo et al. (Zenodo 7633134)            CC BY 4.0    aerial thermal 60-130 m, day and night
+c2a        C2A, Nihal et al., github.com/Ragib-Amin-Nihal  CC0 1.0      people composited on disaster scenes,
+                                                                        5 poses (lying among them)
+wisard     WiSARD, Broyles et al. (UW)                     MIT          aerial visual and thermal, wilderness
+yolo       any YOLO export (CVAT, field exercises)         own          Tunisian field data
+=========  ==============================================  ===========  ==========================================
+
+Output, per dataset: ``<out>/<key>/{train,test}/images/*.jpg`` + ``labels/*.txt`` (YOLO, class ids over
+``SAR_CLASSES``) + ``meta.jsonl`` (one line per image: group, modality, altitude, visibility, source file).
+Images are named ``<key>-<group>_<index>`` so that ``train.py``'s ``group_of`` keeps every frame of one video,
+flight or actor on the same side of its validation split; the test split is drawn by group too (``split_of``),
+or follows the authors' own test split when they publish one. Thermal images are stored as 3 equal channels.
+
+The classes (decided 2026-11-15, see the proposal "مقترح تدريب كشف الضحايا"):
+
+* ``person``: a person standing, walking, sitting, mostly visible;
+* ``person_lying``: lying on the ground (a possible casualty; the operator decides, FR-C-11);
+* ``person_in_water``: swimming, floating or drowning (NOMAD water routine);
+* ``body_part``: a person of whom 30 % or less is visible (NOMAD visibility 1-3): a head, an arm, legs.
+
+    python training/sar_datasets.py inventory --key nomad --src D:/E-HIMAYA-data/sar/nomad
+    python training/sar_datasets.py convert --key nomad --src D:/E-HIMAYA-data/sar/nomad --out work/sar
+    python training/sar_datasets.py convert --key yolo --src exports/sousse-2026-12 --out work/sar \\
+        --names person,person_lying --name field-sousse
+    # then: train.py --classes person,person_lying,person_in_water,body_part \\
+    #           --yolo work/sar/nomad/train:person,person_lying,person_in_water,body_part ...
+
+The formats below follow each dataset's README; ``inventory`` prints what a source really holds before a
+conversion, and every converter stops with a clear message on a layout it does not know.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+import xml.etree.ElementTree as ET
+from collections import Counter
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from PIL import Image
+
+SAR_CLASSES = ("person", "person_lying", "person_in_water", "body_part")
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"}
+TEST_FRACTION = 0.15
+BODY_PART_MAX_VISIBILITY = 3  # NOMAD visibility label 1..10 = upper bound of the visible share, in tenths
+
+LICENCES = {
+    "nomad": "CC-BY-4.0 (NOMAD, Bernal et al., github.com/ArtRuss/NOMAD)",
+    "heridal": "CC-BY-3.0 (HERIDAL, Bozic-Stulic et al., zenodo.org/records/5662351)",
+    "hit_uav": "CC-BY-4.0 (HIT-UAV, Suo et al., doi.org/10.5281/zenodo.7633134)",
+    "c2a": "CC0-1.0 (C2A, Nihal et al., github.com/Ragib-Amin-Nihal/C2A)",
+    "wisard": "MIT (WiSARD, Broyles et al., sites.google.com/uw.edu/wisard)",
+}
+
+
+class LayoutError(SystemExit):
+    """The source folder does not look like the dataset's documented layout."""
+
+
+@dataclass
+class Box:
+    cls: str  # one of SAR_CLASSES
+    x1: float  # normalised 0..1
+    y1: float
+    x2: float
+    y2: float
+
+    def yolo(self) -> str:
+        cx, cy = (self.x1 + self.x2) / 2, (self.y1 + self.y2) / 2
+        w, h = self.x2 - self.x1, self.y2 - self.y1
+        return f"{SAR_CLASSES.index(self.cls)} {cx:.6f} {cy:.6f} {w:.6f} {h:.6f}"
+
+
+@dataclass
+class Item:
+    """One source image, its boxes and what the evaluation breaks results down by."""
+
+    source: Path
+    group: str
+    boxes: list[Box]
+    modality: str = "rgb"  # rgb | thermal
+    altitude_m: float | None = None
+    visibility: list[int] | None = None  # NOMAD only, one per box
+    split: str | None = None  # the authors' own split when they publish one ("train" | "test")
+    extra: dict[str, Any] = field(default_factory=dict)
+
+
+# ---------------------------------------------------------------------------------------------------------- helpers
+
+
+def slug(text: str) -> str:
+    """Group names become file-name safe and never end in ``_<digits>`` (that suffix is the frame index)."""
+    cleaned = re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-") or "x"
+    return cleaned
+
+
+def split_of(key: str, group: str, fraction: float = TEST_FRACTION) -> str:
+    """Deterministic test split by group (whole videos, flights or actors), salted with the dataset key."""
+    digest = hashlib.sha256(f"sar-test:{key}:{group}".encode()).digest()
+    return "test" if int.from_bytes(digest[:4], "big") / 2**32 < fraction else "train"
+
+
+def clip_box(cls: str, x1: float, y1: float, x2: float, y2: float) -> Box | None:
+    x1, x2 = sorted((min(max(x1, 0.0), 1.0), min(max(x2, 0.0), 1.0)))
+    y1, y2 = sorted((min(max(y1, 0.0), 1.0), min(max(y2, 0.0), 1.0)))
+    if x2 - x1 <= 0 or y2 - y1 <= 0:
+        return None
+    return Box(cls, x1, y1, x2, y2)
+
+
+def read_yolo(path: Path, names: list[str | None]) -> list[Box]:
+    """YOLO ``class cx cy w h`` (normalised); ``names`` maps each source class id to a SAR class or None (dropped)."""
+    boxes: list[Box] = []
+    if not path.exists():
+        return boxes
+    for line in path.read_text(encoding="utf-8").splitlines():
+        parts = line.split()
+        if len(parts) < 5:
+            continue
+        index = int(float(parts[0]))
+        if index >= len(names) or names[index] is None:
+            continue
+        cx, cy, w, h = (float(v) for v in parts[1:5])
+        box = clip_box(str(names[index]), cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+        if box:
+            boxes.append(box)
+    return boxes
+
+
+def read_voc(path: Path, mapping: Callable[[str], str | None]) -> tuple[list[Box], tuple[int, int] | None]:
+    root = ET.parse(path).getroot()  # noqa: S314 (local dataset files)
+    size = root.find("size")
+    width = height = 0
+    if size is not None:
+        width = int(float(size.findtext("width") or 0))
+        height = int(float(size.findtext("height") or 0))
+    boxes: list[Box] = []
+    if not width or not height:
+        return boxes, None
+    for obj in root.iter("object"):
+        cls = mapping((obj.findtext("name") or "").strip())
+        bnd = obj.find("bndbox")
+        if cls is None or bnd is None:
+            continue
+        x1, y1, x2, y2 = (float(bnd.findtext(k) or 0) for k in ("xmin", "ymin", "xmax", "ymax"))
+        box = clip_box(cls, x1 / width, y1 / height, x2 / width, y2 / height)
+        if box:
+            boxes.append(box)
+    return boxes, (width, height)
+
+
+def read_coco(path: Path) -> tuple[dict[int, dict[str, Any]], dict[int, list[dict[str, Any]]], dict[int, str]]:
+    """COCO / Detectron2 JSON: images by id, annotations by image id, category names by id."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, list):  # Detectron2 "list of dicts" flavour: one record per image with its annotations
+        images, annotations = {}, {}
+        for index, record in enumerate(data):
+            image_id = int(record.get("image_id", index))
+            images[image_id] = record
+            annotations[image_id] = list(record.get("annotations", []))
+        return images, annotations, {}
+    images = {int(i["id"]): i for i in data.get("images", [])}
+    by_image: dict[int, list[dict[str, Any]]] = {}
+    for ann in data.get("annotations", []):
+        by_image.setdefault(int(ann["image_id"]), []).append(ann)
+    categories = {int(c["id"]): str(c["name"]) for c in data.get("categories", [])}
+    return images, by_image, categories
+
+
+def images_under(root: Path) -> Iterator[Path]:
+    for path in sorted(root.rglob("*")):
+        if path.suffix.lower() in IMAGE_SUFFIXES and path.is_file():
+            yield path
+
+
+def find_one(root: Path, pattern: str, what: str) -> Path:
+    found = sorted(root.rglob(pattern))
+    if not found:
+        raise LayoutError(f"{root}: no {what} ({pattern}) found; run 'inventory' and adapt the converter")
+    return found[0]
+
+
+def thermal_hint(path: Path) -> bool:
+    text = str(path).lower()
+    return any(token in text for token in ("thermal", "/ir/", "\\ir\\", "_ir", "lwir", "infrared"))
+
+
+# ------------------------------------------------------------------------------------------------------- converters
+
+
+def nomad(src: Path, args: argparse.Namespace) -> Iterator[Item]:
+    """NOMAD: ``images/ActorNNN/ActorNNN_aDD/*`` with YOLO ``labels/`` alongside, ``annotations/annotations.json``
+    (Detectron2/COCO, a visibility label 1..10 per box), ``annotations/activityLabels.json`` (frame ranges of
+    Walking, Hiding, Laying, Hiding (Laying)) and ``activityLabels_waterRoutine.json`` (Walking, Swimming,
+    Drowning). Group = one video (actor and distance); altitude = the ``aDD`` distance in metres."""
+    images_root = src / "images" if (src / "images").is_dir() else find_one(src, "images", "images folder")
+    labels_root = images_root.parent / "labels"
+    visibility = nomad_visibility(src)
+    activity = nomad_activity(src)
+    for image in images_under(images_root):
+        video = image.parent.name  # ActorNNN_aDD
+        match = re.search(r"_a(\d+)", video)
+        altitude = float(match.group(1)) if match else None
+        label = labels_root / image.relative_to(images_root).with_suffix(".txt")
+        boxes = read_yolo(label, ["person"])
+        state = activity.get((video, frame_number(image)), "")
+        levels = visibility.get(image.name) or visibility.get(image.stem)
+        for index, box in enumerate(boxes):
+            level = levels[index] if levels and index < len(levels) else None
+            if state in ("swimming", "drowning"):
+                box.cls = "person_in_water"
+            elif level is not None and level <= BODY_PART_MAX_VISIBILITY:
+                box.cls = "body_part"
+            elif state.startswith("laying") or state == "hiding (laying)":
+                box.cls = "person_lying"
+        yield Item(
+            image,
+            group=video,
+            boxes=boxes,
+            altitude_m=altitude,
+            visibility=levels,
+            extra={"activity": state} if state else {},
+        )
+
+
+def frame_number(path: Path) -> int | None:
+    numbers = re.findall(r"\d+", path.stem)
+    return int(numbers[-1]) if numbers else None
+
+
+def nomad_visibility(src: Path) -> dict[str, list[int]]:
+    """File name → visibility level of each box, in the order of its annotations."""
+    candidates = sorted(src.rglob("annotations.json"))
+    if not candidates:
+        return {}
+    images, annotations, _ = read_coco(candidates[0])
+    out: dict[str, list[int]] = {}
+    for image_id, record in images.items():
+        name = Path(str(record.get("file_name", ""))).name
+        levels = []
+        for ann in annotations.get(image_id, []):
+            value = ann.get("visibility", ann.get("visibility_label", ann.get("category_id")))
+            try:
+                levels.append(int(value))
+            except (TypeError, ValueError):
+                levels.append(10)
+        if name:
+            out[name] = levels
+    return out
+
+
+def nomad_activity(src: Path) -> dict[tuple[str, int | None], str]:
+    """(video, frame) → activity in lower case. Both files map a video (or actor) to {class: [[start, end], …]}."""
+    out: dict[tuple[str, int | None], str] = {}
+    for name in ("activityLabels.json", "activityLabels_waterRoutine.json"):
+        for path in sorted(src.rglob(name)):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for video, classes in data.items():
+                if not isinstance(classes, dict):
+                    continue
+                for cls, ranges in classes.items():
+                    for start, end in ranges or []:
+                        for frame in range(int(start), int(end) + 1):
+                            key = (str(video), frame)
+                            # The water routine refines "Hiding": its labels win.
+                            if "water" in name.lower() or key not in out:
+                                out[key] = str(cls).strip().lower()
+    return out
+
+
+def heridal(src: Path, args: argparse.Namespace) -> Iterator[Item]:
+    """HERIDAL (Zenodo keras-retinanet version): Pascal VOC XML next to (or beside a folder of) the images; every
+    object is a person. Their train/test folders are kept when present. Group = file name without the trailing
+    frame number (photos of one flight)."""
+    xmls = {p.stem: p for p in src.rglob("*.xml")}
+    if not xmls:
+        raise LayoutError(f"{src}: no Pascal VOC XML found")
+    for image in images_under(src):
+        xml = xmls.get(image.stem)
+        if xml is None:
+            continue
+        boxes, _ = read_voc(xml, lambda _name: "person")
+        lowered = str(image.parent).lower()
+        split = "test" if "test" in lowered else "train" if ("train" in lowered or "val" in lowered) else None
+        yield Item(image, group=re.sub(r"[_-]?\d+$", "", image.stem) or image.stem, boxes=boxes, split=split)
+
+
+HIT_UAV_NAMES = {"person": "person"}  # Car, Bicycle, OtherVehicle, DontCare are not victims: dropped
+
+
+def hit_uav(src: Path, args: argparse.Namespace) -> Iterator[Item]:
+    """HIT-UAV: ``normal_json`` (COCO, standard boxes) with the images; thermal. Their test split is kept. The
+    file names carry the flight conditions; altitude is read from them when the pattern matches
+    ``<daynight>_<altitude>_<angle>_...``. Group = everything but the trailing frame number."""
+    jsons = sorted(p for p in src.rglob("*.json") if "normal_json" in str(p).replace("\\", "/"))
+    if not jsons:
+        raise LayoutError(f"{src}: no normal_json/*.json (COCO) found")
+    files = {p.name: p for p in images_under(src)}
+    for path in jsons:
+        images, annotations, categories = read_coco(path)
+        split = "test" if "test" in path.name.lower() else "train"
+        for image_id, record in images.items():
+            name = Path(str(record["file_name"])).name
+            image = files.get(name)
+            if image is None:
+                continue
+            width, height = float(record["width"]), float(record["height"])
+            boxes = []
+            for ann in annotations.get(image_id, []):
+                cls = HIT_UAV_NAMES.get(categories.get(int(ann["category_id"]), "").lower())
+                x, y, w, h = (float(v) for v in ann["bbox"])
+                box = clip_box(cls, x / width, y / height, (x + w) / width, (y + h) / height) if cls else None
+                if box:
+                    boxes.append(box)
+            fields = image.stem.split("_")
+            altitude = float(fields[1]) if len(fields) > 2 and fields[1].isdigit() else None
+            yield Item(
+                image,
+                group=re.sub(r"_\d+$", "", image.stem),
+                boxes=boxes,
+                modality="thermal",
+                altitude_m=altitude,
+                split=split,
+            )
+
+
+def c2a(src: Path, args: argparse.Namespace) -> Iterator[Item]:
+    """C2A: ``train|val|test/images`` + YOLO ``labels`` (one class, human) and ``All labels with Pose info`` (the
+    same boxes, class = pose). ``--pose-names`` gives the pose order of that folder (check classes.txt or the
+    authors' code: default bent,kneeling,lying,sitting,upright). Composited images are independent: group = image.
+    Synthetic: used to train, never counted in the test figures (their test split goes to ``train`` too)."""
+    poses = [p.strip().lower() for p in args.pose_names.split(",")]
+    pose_root = next((p for p in src.rglob("*") if p.is_dir() and "pose" in p.name.lower()), None)
+    for part in ("train", "val", "test"):
+        roots = [p for p in src.rglob(part) if p.is_dir() and (p / "images").is_dir()]
+        for root in roots:
+            for image in images_under(root / "images"):
+                pose_file = pose_root / f"{image.stem}.txt" if pose_root else None
+                if pose_file and pose_file.exists():
+                    names: list[str | None] = ["person_lying" if p == "lying" else "person" for p in poses]
+                    boxes = read_yolo(pose_file, names)
+                else:
+                    boxes = read_yolo(root / "labels" / f"{image.stem}.txt", ["person"])
+                yield Item(image, group=image.stem, boxes=boxes, split="train", extra={"synthetic": True})
+
+
+def wisard(src: Path, args: argparse.Namespace) -> Iterator[Item]:
+    """WiSARD: sequences of visual and thermal frames with YOLO labels (one class, person). Modality is read from
+    the folder names (thermal, IR, LWIR); group = the sequence folder. Check with ``inventory`` first and pass
+    ``--names`` if the label ids differ."""
+    names: list[str | None] = [None if n in ("", "-") else n for n in args.names.split(",")]
+    count = 0
+    for image in images_under(src):
+        label = yolo_label_for(image)
+        if label is None:
+            continue
+        count += 1
+        yield Item(
+            image,
+            group=f"{image.parent.parent.name}-{image.parent.name}",
+            boxes=read_yolo(label, names),
+            modality="thermal" if thermal_hint(image) else "rgb",
+        )
+    if not count:
+        raise LayoutError(f"{src}: no image with a YOLO label next to it (labels/ sibling or same folder)")
+
+
+def yolo_label_for(image: Path) -> Path | None:
+    for candidate in (
+        image.with_suffix(".txt"),
+        image.parent.parent / "labels" / f"{image.stem}.txt",
+        Path(str(image.parent).replace("images", "labels")) / f"{image.stem}.txt",
+    ):
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def generic_yolo(src: Path, args: argparse.Namespace) -> Iterator[Item]:
+    """Any YOLO export (CVAT "YOLO 1.1", field exercises): ``--names`` maps the export's class ids to SAR classes
+    (``-`` drops one). Group = the folder of each image (one exercise, one flight); ``--modality`` for thermal."""
+    names: list[str | None] = [None if n in ("", "-") else n for n in args.names.split(",")]
+    for image in images_under(src):
+        label = yolo_label_for(image)
+        yield Item(
+            image,
+            group=f"{args.name or 'field'}-{image.parent.name}",
+            boxes=read_yolo(label, names) if label else [],
+            modality=args.modality,
+        )
+
+
+CONVERTERS: dict[str, Callable[[Path, argparse.Namespace], Iterable[Item]]] = {
+    "nomad": nomad,
+    "heridal": heridal,
+    "hit_uav": hit_uav,
+    "c2a": c2a,
+    "wisard": wisard,
+    "yolo": generic_yolo,
+}
+
+
+# ------------------------------------------------------------------------------------------------------- writing
+
+
+def write_image(source: Path, target: Path) -> None:
+    """JPEG copies (hard link when already JPEG on the same volume); grey or 16-bit thermal → 8-bit RGB."""
+    if source.suffix.lower() in (".jpg", ".jpeg"):
+        try:
+            os.link(source, target)
+            return
+        except OSError:
+            pass
+        with Image.open(source) as image:
+            if image.mode == "RGB":
+                shutil.copyfile(source, target)
+                return
+    with Image.open(source) as image:
+        if image.mode in ("I;16", "I;16B", "I;16L", "I"):
+            # Raw 16-bit thermal: stretch the frame's own 1st-99th percentile to 8 bit (radiometry is not kept).
+            values = np.asarray(image, dtype=np.float32)
+            low, high = np.percentile(values, (1, 99))
+            scaled = np.clip((values - low) / max(float(high - low), 1.0) * 255, 0, 255).astype(np.uint8)
+            image = Image.fromarray(scaled)
+        image.convert("RGB").save(target, quality=95)
+
+
+def convert(key: str, src: Path, out: Path, args: argparse.Namespace) -> dict[str, Any]:
+    if key in LICENCES and not args.accept_licence:
+        print(f"{key}: {LICENCES[key]}")
+    name = args.name or key
+    root = out / name
+    counters: dict[str, Counter[str]] = {"train": Counter(), "test": Counter()}
+    images = {"train": 0, "test": 0}
+    indexes: Counter[str] = Counter()
+    metas: dict[str, list[str]] = {"train": [], "test": []}
+    for split in ("train", "test"):
+        (root / split / "images").mkdir(parents=True, exist_ok=True)
+        (root / split / "labels").mkdir(parents=True, exist_ok=True)
+    for item in CONVERTERS[key](src, args):
+        group = slug(item.group)
+        split = item.split or split_of(name, group)
+        stem = f"{slug(name)}-{group}_{indexes[group]:06d}"
+        indexes[group] += 1
+        write_image(item.source, root / split / "images" / f"{stem}.jpg")
+        (root / split / "labels" / f"{stem}.txt").write_text("\n".join(b.yolo() for b in item.boxes))
+        meta = {
+            "image": f"{stem}.jpg",
+            "group": group,
+            "modality": item.modality,
+            "altitude_m": item.altitude_m,
+            "visibility": item.visibility,
+            "source": str(item.source.relative_to(src)).replace("\\", "/"),
+            **item.extra,
+        }
+        metas[split].append(json.dumps(meta, ensure_ascii=False))
+        images[split] += 1
+        counters[split].update(b.cls for b in item.boxes)
+    for split in ("train", "test"):
+        (root / split / "meta.jsonl").write_text("\n".join(metas[split]) + ("\n" if metas[split] else ""))
+    summary = {
+        "dataset": key,
+        "name": name,
+        "licence": LICENCES.get(key, "own data"),
+        "images": images,
+        "boxes": {s: dict(c) for s, c in counters.items()},
+        "groups": len(indexes),
+    }
+    (root / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
+    return summary
+
+
+def inventory(src: Path) -> dict[str, Any]:
+    """What a downloaded source really holds: folders, extensions, sample label lines (to fix a converter)."""
+    suffixes: Counter[str] = Counter()
+    folders: Counter[str] = Counter()
+    samples: dict[str, list[str]] = {}
+    for path in src.rglob("*"):
+        if not path.is_file():
+            continue
+        suffix = path.suffix.lower()
+        suffixes[suffix] += 1
+        relative = path.relative_to(src)
+        folders["/".join(relative.parts[:2]) if len(relative.parts) > 2 else str(relative.parent)] += 1
+        if suffix in (".txt", ".xml", ".json") and len(samples.setdefault(suffix, [])) < 3:
+            try:
+                head = path.read_text(encoding="utf-8", errors="replace")[:400]
+            except OSError:
+                continue
+            samples[suffix].append(f"{relative}: {head!r}")
+    return {"suffixes": dict(suffixes.most_common()), "folders": dict(folders.most_common(30)), "samples": samples}
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("action", choices=("inventory", "convert"))
+    parser.add_argument("--key", choices=sorted(CONVERTERS), required=True)
+    parser.add_argument("--src", type=Path, required=True)
+    parser.add_argument("--out", type=Path, default=Path("training/work/sar"))
+    parser.add_argument("--name", help="output folder name (default: the key); one per field exercise")
+    parser.add_argument("--names", default="person", help="yolo/wisard: SAR class of each source class id")
+    parser.add_argument("--modality", choices=("rgb", "thermal"), default="rgb", help="yolo: image modality")
+    parser.add_argument("--pose-names", default="bent,kneeling,lying,sitting,upright", help="c2a: pose class order")
+    parser.add_argument("--accept-licence", action="store_true", help="do not print the licence reminder")
+    args = parser.parse_args(argv)
+    for name in (n for n in args.names.split(",") if n not in ("", "-")):
+        if name not in SAR_CLASSES:
+            sys.exit(f"unknown class {name!r}; expected one of {SAR_CLASSES}")
+    if args.action == "inventory":
+        print(json.dumps(inventory(args.src), ensure_ascii=False, indent=2))
+        return
+    print(json.dumps(convert(args.key, args.src, args.out, args), ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

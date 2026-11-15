@@ -29,17 +29,19 @@ def main() -> None:
     args = parser.parse_args()
 
     state = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
-    model = build_model(len(CLASSES))
+    # Classes, input size and YOLOX size travel with the checkpoint (fire-smoke checkpoints predate them).
+    classes, size = tuple(state.get("classes", CLASSES)), int(state.get("size", SIZE))
+    model = build_model(len(classes), state.get("arch", "tiny"))
     model.load_state_dict(state["model"])
     model.eval()
     model.head.decode_in_inference = False
-    dummy = torch.zeros(1, 3, SIZE, SIZE)
+    dummy = torch.zeros(1, 3, size, size)
     torch.onnx.export(
         model, dummy, str(args.out), input_names=["images"], output_names=["output"], opset_version=17, dynamo=False
     )
 
     # The exported graph must give the same raw output as PyTorch on a real-looking input.
-    sample = torch.from_numpy(np.random.default_rng(0).uniform(0, 255, (1, 3, SIZE, SIZE)).astype(np.float32))
+    sample = torch.from_numpy(np.random.default_rng(0).uniform(0, 255, (1, 3, size, size)).astype(np.float32))
     with torch.no_grad():
         expected = model(sample).numpy()
     session = ort.InferenceSession(str(args.out), providers=["CPUExecutionProvider"])
@@ -48,7 +50,7 @@ def main() -> None:
     if error > 1e-3:
         sys.exit(f"ONNX and PyTorch disagree (max relative error {error})")
     digest = hashlib.sha256(args.out.read_bytes()).hexdigest()
-    print(f"{args.out}: output {actual.shape}, max relative error vs PyTorch {error:.2e}")
+    print(f"{args.out}: classes {list(classes)}, input {size}, output {actual.shape}, max relative error {error:.2e}")
     print(f"sha256 {digest}  size {args.out.stat().st_size}")
 
 

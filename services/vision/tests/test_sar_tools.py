@@ -1,0 +1,253 @@
+"""The search-and-rescue data tools: dataset conversion (training/sar_datasets.py) and the box-level evaluation
+(eval/evaluate_sar.py). Both run without a model or a GPU; the converters are checked on small synthetic copies of
+each documented layout."""
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "training"))
+sys.path.insert(0, str(ROOT / "eval"))
+
+import evaluate_sar as ev  # noqa: E402
+import sar_datasets as sd  # noqa: E402
+
+from app.processing import Detection  # noqa: E402
+
+
+def image(path: Path, size: tuple[int, int] = (64, 48), mode: str = "RGB") -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if mode == "I;16":
+        Image.fromarray(np.arange(size[0] * size[1], dtype=np.uint16).reshape(size[1], size[0])).save(path)
+    else:
+        Image.new(mode, size, 90).save(path)
+    return path
+
+
+def convert(key: str, src: Path, out: Path, *extra: str) -> dict:
+    sd.main(["convert", "--key", key, "--src", str(src), "--out", str(out), "--accept-licence", *extra])
+    return json.loads(
+        (out / (key if "--name" not in extra else extra[extra.index("--name") + 1]) / "summary.json").read_text()
+    )
+
+
+def labels(root: Path, split: str) -> dict[str, list[list[float]]]:
+    return {
+        p.stem: [[float(v) for v in line.split()] for line in p.read_text().splitlines()]
+        for p in sorted((root / split / "labels").glob("*.txt"))
+    }
+
+
+def test_split_is_by_group_and_stable() -> None:
+    splits = {sd.split_of("nomad", f"Actor{i:03d}-a10") for i in range(200)}
+    assert splits == {"train", "test"}
+    assert sd.split_of("nomad", "Actor001-a10") == sd.split_of("nomad", "Actor001-a10")
+    share = sum(sd.split_of("x", f"g{i}") == "test" for i in range(2000)) / 2000
+    assert 0.12 < share < 0.18
+
+
+def test_slug_never_looks_like_a_frame_suffix() -> None:
+    assert sd.slug("Actor001_a10") == "Actor001-a10"
+    assert not sd.slug("flight_12").endswith("_12")
+
+
+def test_nomad_classes_from_activity_and_visibility(tmp_path: Path) -> None:
+    src = tmp_path / "nomad"
+    video = "Actor001_a30"
+    for frame in (10, 20, 30, 40):
+        image(src / "images" / "Actor001" / video / f"frame_{frame}.jpg")
+        label = src / "labels" / "Actor001" / video / f"frame_{frame}.txt"
+        label.parent.mkdir(parents=True, exist_ok=True)
+        label.write_text("0 0.5 0.5 0.2 0.4\n")
+    (src / "annotations").mkdir()
+    (src / "annotations" / "annotations.json").write_text(
+        json.dumps(
+            {
+                "images": [{"id": i, "file_name": f"frame_{f}.jpg"} for i, f in enumerate((10, 20, 30, 40))],
+                "annotations": [
+                    {"image_id": 0, "visibility": 9},
+                    {"image_id": 1, "visibility": 2},
+                    {"image_id": 2, "visibility": 8},
+                    {"image_id": 3, "visibility": 5},
+                ],
+            }
+        )
+    )
+    (src / "annotations" / "activityLabels.json").write_text(
+        json.dumps({video: {"Walking": [[0, 15]], "Laying": [[25, 35]], "Hiding": [[36, 45]]}})
+    )
+    (src / "annotations" / "activityLabels_waterRoutine.json").write_text(json.dumps({video: {"Drowning": [[38, 42]]}}))
+    summary = convert("nomad", src, tmp_path / "out")
+    split = "test" if summary["images"]["test"] else "train"
+    assert summary["images"][split] == 4
+    root = tmp_path / "out" / "nomad"
+    classes = {stem.rsplit("_", 1)[1]: rows[0][0] for stem, rows in labels(root, split).items()}
+    # frame 10 walking, 20 visibility 2 → body part, 30 laying, 40 drowning (water routine wins over Hiding)
+    assert [classes[k] for k in sorted(classes)] == [0, 3, 1, 2]
+    meta = [json.loads(line) for line in (root / split / "meta.jsonl").read_text().splitlines()]
+    assert {m["altitude_m"] for m in meta} == {30.0}
+    assert all(m["group"] == "Actor001-a30" for m in meta)
+
+
+def test_hit_uav_keeps_people_only_and_marks_thermal(tmp_path: Path) -> None:
+    src = tmp_path / "hit"
+    image(src / "images" / "train" / "0_60_30_0_01609.jpg", (100, 50))
+    (src / "normal_json").mkdir()
+    (src / "normal_json" / "annotation_train.json").write_text(
+        json.dumps(
+            {
+                "images": [{"id": 1, "file_name": "0_60_30_0_01609.jpg", "width": 100, "height": 50}],
+                "annotations": [
+                    {"image_id": 1, "category_id": 0, "bbox": [10, 10, 20, 10]},
+                    {"image_id": 1, "category_id": 1, "bbox": [50, 20, 30, 20]},
+                ],
+                "categories": [{"id": 0, "name": "Person"}, {"id": 1, "name": "Car"}],
+            }
+        )
+    )
+    convert("hit_uav", src, tmp_path / "out")
+    root = tmp_path / "out" / "hit_uav"
+    rows = next(iter(labels(root, "train").values()))
+    assert rows == [[0.0, 0.2, 0.3, 0.2, 0.2]]
+    meta = json.loads((root / "train" / "meta.jsonl").read_text().splitlines()[0])
+    assert meta["modality"] == "thermal"
+    assert meta["altitude_m"] == 60.0
+
+
+def test_heridal_voc_and_its_test_folder(tmp_path: Path) -> None:
+    src = tmp_path / "heridal"
+    image(src / "testImages" / "img_001.jpg", (200, 100))
+    (src / "testImages" / "img_001.xml").write_text(
+        "<annotation><size><width>200</width><height>100</height></size>"
+        "<object><name>human</name><bndbox><xmin>20</xmin><ymin>10</ymin><xmax>40</xmax><ymax>30</ymax></bndbox>"
+        "</object></annotation>"
+    )
+    summary = convert("heridal", src, tmp_path / "out")
+    assert summary["images"] == {"train": 0, "test": 1}
+    assert summary["boxes"]["test"] == {"person": 1}
+
+
+def test_generic_yolo_maps_and_drops_classes_and_converts_16_bit(tmp_path: Path) -> None:
+    src = tmp_path / "field"
+    image(src / "images" / "ex1.png", (32, 32), mode="I;16")
+    (src / "labels").mkdir()
+    (src / "labels" / "ex1.txt").write_text("0 0.5 0.5 0.2 0.2\n1 0.3 0.3 0.1 0.1\n2 0.7 0.7 0.1 0.1\n")
+    summary = convert("yolo", src, tmp_path / "out", "--names", "person_lying,-,person", "--name", "sousse")
+    split = "train" if summary["images"]["train"] else "test"
+    assert summary["boxes"][split] == {"person_lying": 1, "person": 1}
+    stored = next((tmp_path / "out" / "sousse" / split / "images").glob("*.jpg"))
+    with Image.open(stored) as handle:
+        assert handle.mode == "RGB"
+        assert np.asarray(handle).max() > 200  # stretched, not divided into black
+
+
+def test_unknown_class_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit):
+        sd.main(["convert", "--key", "yolo", "--src", str(tmp_path), "--names", "victim"])
+
+
+def test_missing_layout_is_a_clear_error(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="normal_json"):
+        convert("hit_uav", tmp_path, tmp_path / "out")
+
+
+# ------------------------------------------------------------------------------------------------------ evaluation
+
+
+def test_tiles_cover_the_frame_with_overlap() -> None:
+    grid = ev.tiles(1000, 500, 2)
+    assert grid[0] == (0, 0, 1000, 500)
+    assert len(grid) == 5
+    assert max(t[2] for t in grid) == 1000 and max(t[3] for t in grid) == 500
+    assert grid[2][0] < grid[1][2]  # neighbouring tiles overlap
+
+
+def test_detect_maps_tile_boxes_back_to_the_frame() -> None:
+    frame = np.zeros((100, 200, 3), dtype=np.uint8)
+
+    def run(crop: np.ndarray) -> list[Detection]:
+        # A box in the middle of every crop.
+        return [Detection("person", 0.9, (0.4, 0.4, 0.6, 0.6))]
+
+    found = ev.detect(run, frame, 2)
+    assert any(abs(d.box[0] - 0.4) < 1e-6 and abs(d.box[2] - 0.6) < 1e-6 for d in found)  # whole frame
+    assert any(d.box[0] < 0.3 for d in found)  # top-left tile, mapped back
+
+
+def test_match_and_average_precision() -> None:
+    truth = np.array([[0.1, 0.1, 0.2, 0.2], [0.5, 0.5, 0.6, 0.6]], dtype=np.float32)
+    pred = np.array([[0.1, 0.1, 0.2, 0.2], [0.8, 0.8, 0.9, 0.9], [0.5, 0.5, 0.6, 0.61]], dtype=np.float32)
+    scores = np.array([0.9, 0.8, 0.5], dtype=np.float32)
+    hits, found = ev.match(pred, scores, truth)
+    assert hits.tolist() == [True, False, True]
+    assert found.tolist() == pytest.approx([0.9, 0.5])
+    # Ranking: hit, miss, hit → precision 1 at recall 0.5, 2/3 at recall 1.
+    assert ev.average_precision(scores, hits, 2) == pytest.approx(0.5 * 1 + 0.5 * 2 / 3, abs=1e-4)
+    assert ev.average_precision(scores, hits, 0) is None
+
+
+def test_evaluate_counts_conditions_and_false_boxes(tmp_path: Path) -> None:
+    set_dir = tmp_path / "nomad" / "test"
+    image(set_dir / "images" / "a_000000.jpg", (416, 416))
+    image(set_dir / "images" / "b_000000.jpg", (416, 416))
+    (set_dir / "labels").mkdir()
+    (set_dir / "labels" / "a_000000.txt").write_text("3 0.5 0.5 0.02 0.02\n")
+    (set_dir / "meta.jsonl").write_text(
+        json.dumps({"image": "a_000000.jpg", "altitude_m": 90, "visibility": [2], "modality": "rgb"}) + "\n"
+    )
+    samples = ev.load_set(set_dir)
+    predictions = [
+        ev.Prediction([Detection("person", 0.7, (0.49, 0.49, 0.51, 0.51))], 416, 416, 0.01),
+        ev.Prediction([Detection("person", 0.5, (0.1, 0.1, 0.2, 0.2))], 416, 416, 0.01),
+    ]
+    result = ev.evaluate(samples, predictions, ["person"], 416)
+    assert result["any_person"]["recall@0.45"] == 1.0
+    assert result["any_person"]["precision@0.45"] == 0.5
+    assert result["false_boxes_per_negative_image"] == 1
+    by = result["recall@0.45_by"]
+    assert by["altitude"] == {"61-100 m": {"boxes": 1, "recall": 1.0}}
+    assert by["visibility"] == {"1-3 (≤30 %)": {"boxes": 1, "recall": 1.0}}
+    assert by["size"] == {"8-16 px": {"boxes": 1, "recall": 1.0}}
+    assert by["class"] == {"body_part": {"boxes": 1, "recall": 1.0}}
+    assert "per_class" in result and result["per_class"]["person"]["boxes"] == 0
+
+
+# ------------------------------------------------------------------------------------------------------ trainer loop
+
+
+def test_trainer_set_weighs_confirmed_images_and_keeps_task_classes(tmp_path: Path) -> None:
+    import from_manifest as fm
+
+    source = image(tmp_path / "frame.jpg", (80, 60))
+    manifest = {
+        "manifest": [
+            {
+                "id": "0b8f6a2e-0000-4000-8000-000000000001",
+                "url": "x",
+                "confirmed": True,
+                "boxes": [
+                    {"label": "person_lying", "box": [0.1, 0.2, 0.3, 0.4]},
+                    {"label": "fire", "box": [0, 0, 1, 1]},
+                ],
+            },
+            {"id": "../../etc", "url": "y", "confirmed": False, "boxes": []},
+            {"id": "broken", "url": "z", "boxes": []},
+        ]
+    }
+
+    def fetch(url: str) -> bytes:
+        if url == "z":
+            raise OSError("link expired")
+        return source.read_bytes()
+
+    counts = fm.write_set(manifest, fm.TASKS["victims"], tmp_path / "set", 3, fetch)
+    assert counts == {"images": 2, "confirmed": 1, "boxes": 1, "skipped": 1}
+    names = sorted(p.name for p in (tmp_path / "set" / "images").iterdir())
+    assert names == ["------etc_0.jpg"] + [f"0b8f6a2e-0000-4000-8000-000000000001_{k}.jpg" for k in range(3)]
+    label = (tmp_path / "set" / "labels" / "0b8f6a2e-0000-4000-8000-000000000001_2.txt").read_text()
+    assert label == "1 0.200000 0.300000 0.200000 0.200000"  # fire is not a victim class: dropped

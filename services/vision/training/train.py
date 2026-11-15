@@ -1,4 +1,5 @@
-"""Step 3/4: fine-tune YOLOX-Tiny (Megvii, Apache-2.0) from its COCO weights into a fire and smoke detector.
+"""Step 3/4: fine-tune YOLOX-Tiny (Megvii, Apache-2.0) from its COCO weights into a fire and smoke detector, or,
+with ``--classes``, into another detector such as the search-and-rescue one (training/sar_datasets.py).
 
 Pure PyTorch training loop around the YOLOX model and loss (no YOLOX trainer: it assumes CUDA). Runs on a CPU
 (hours) or a GPU (minutes): --device cuda. Augmentations: mosaic and mixup (first 85 % of the epochs), random
@@ -17,6 +18,13 @@ leave out (near-duplicates of the evaluation images, see dedupe.py).
 
     PYTHONPATH=<YOLOX checkout> python training/train.py --data training/work/data --weights yolox_tiny.pth \
         --out training/work/run --epochs 30
+
+Search and rescue (no pseudo-labelled set; drone footage: larger input and zoomed crops around people):
+
+    PYTHONPATH=<YOLOX checkout> python training/train.py --classes person,person_lying,person_in_water,body_part \
+        --yolo work/sar/nomad/train:person,person_lying,person_in_water,body_part --yolo ... \
+        --weights yolox_tiny.pth --size 640 --zoom 0.5 --repeat person_in_water:3 --repeat body_part:2 \
+        --val-fraction 0.1 --out work/sar-run --device cuda
 """
 
 import argparse
@@ -34,15 +42,24 @@ import torch
 from PIL import Image, ImageFilter
 from torch.utils.data import DataLoader, Dataset
 
-CLASSES = ("fire", "smoke")
+CLASSES: tuple[str, ...] = ("fire", "smoke")
 SIZE = 416
-MAX_LABELS = 60
+MAX_LABELS = 120
+ARCHS = {"tiny": (0.33, 0.375), "s": (0.33, 0.50)}  # YOLOX depth and width multipliers
 
 
-def build_model(num_classes: int) -> torch.nn.Module:
+def configure(classes: tuple[str, ...], size: int) -> None:
+    """The classes and the square input size of this run (module globals, read by the data loaders)."""
+    global CLASSES, SIZE
+    if size % 32:
+        raise SystemExit("--size must be a multiple of 32")
+    CLASSES, SIZE = classes, size
+
+
+def build_model(num_classes: int, arch: str = "tiny") -> torch.nn.Module:
     from yolox.models import YOLOPAFPN, YOLOX, YOLOXHead
 
-    depth, width = 0.33, 0.375  # YOLOX-Tiny
+    depth, width = ARCHS[arch]
     in_channels = [256, 512, 1024]
     backbone = YOLOPAFPN(depth, width, in_channels=in_channels, act="silu")
     head = YOLOXHead(num_classes, width, in_channels=in_channels, act="silu")
@@ -55,7 +72,7 @@ def build_model(num_classes: int) -> torch.nn.Module:
 
 
 def load_coco(model: torch.nn.Module, weights: Path) -> None:
-    """COCO weights, except the class prediction layers (80 classes → 2)."""
+    """COCO weights, except the class prediction layers (80 classes → ours)."""
     state = torch.load(weights, map_location="cpu", weights_only=False)["model"]
     own = model.state_dict()
     usable = {k: v for k, v in state.items() if k in own and own[k].shape == v.shape}
@@ -109,6 +126,33 @@ def load(path: Path, boxes: np.ndarray, size: int) -> tuple[np.ndarray, np.ndarr
     return np.asarray(image), pixels
 
 
+def load_zoom(path: Path, boxes: np.ndarray, size: int) -> tuple[np.ndarray, np.ndarray]:
+    """A crop of the full-resolution image around one random box, resized to ``size``: a person 10 pixels wide in
+    a 4K drone frame keeps its pixels instead of vanishing in the downscale (the service tiles such frames too)."""
+    image = Image.open(path).convert("RGB")
+    width, height = image.size
+    if not len(boxes) or max(width, height) <= size:
+        return load(path, boxes, size)
+    target = boxes[random.randrange(len(boxes))]
+    side = int(min(max(width, height), random.uniform(1.0, 2.5) * size))
+    cw, ch = min(side, width), min(side, height)
+    bx1, by1, bx2, by2 = target[1] * width, target[2] * height, target[3] * width, target[4] * height
+    x1 = int(random.uniform(max(0, bx2 - cw), max(0, min(bx1, width - cw)) + 1e-6))
+    y1 = int(random.uniform(max(0, by2 - ch), max(0, min(by1, height - ch)) + 1e-6))
+    x1, y1 = min(max(0, x1), width - cw), min(max(0, y1), height - ch)
+    crop = image.crop((x1, y1, x1 + cw, y1 + ch))
+    ratio = size / max(cw, ch)
+    crop = crop.resize((max(1, round(cw * ratio)), max(1, round(ch * ratio))))
+    pixels = boxes.copy()
+    pixels[:, [1, 3]] = (pixels[:, [1, 3]] * width - x1) * ratio
+    pixels[:, [2, 4]] = (pixels[:, [2, 4]] * height - y1) * ratio
+    full = (pixels[:, 3] - pixels[:, 1]) * (pixels[:, 4] - pixels[:, 2])
+    pixels[:, [1, 3]] = np.clip(pixels[:, [1, 3]], 0, crop.width)
+    pixels[:, [2, 4]] = np.clip(pixels[:, [2, 4]], 0, crop.height)
+    kept = (pixels[:, 3] - pixels[:, 1]) * (pixels[:, 4] - pixels[:, 2]) > 0.5 * np.maximum(full, 1e-6)
+    return np.asarray(crop), pixels[kept]
+
+
 def group_of(path: Path) -> str:
     """Frames of one video (``name_000123``) share a group, so that they all fall on the same side of the split."""
     return re.sub(r"_\d+$", "", path.stem)
@@ -121,16 +165,21 @@ def is_validation(path: Path, fraction: float) -> bool:
 
 
 class Train(Dataset):
-    def __init__(self, samples: list[tuple[Path, np.ndarray]], mosaic: bool, mixup: float = 0.0) -> None:
+    def __init__(
+        self, samples: list[tuple[Path, np.ndarray]], mosaic: bool, mixup: float = 0.0, zoom: float = 0.0
+    ) -> None:
         self.samples = samples
         self.mosaic = mosaic
         self.mixup = mixup if mosaic else 0.0
+        self.zoom = zoom
 
     def __len__(self) -> int:
         return len(self.samples)
 
     def _one(self, index: int) -> tuple[np.ndarray, np.ndarray]:
-        if self.mosaic and random.random() < 0.5:
+        if self.zoom and random.random() < self.zoom:
+            image, boxes = load_zoom(*self.samples[index], SIZE)
+        elif self.mosaic and random.random() < 0.5:
             image, boxes = self._mosaic(index)
         else:
             image, boxes = load(*self.samples[index], SIZE)
@@ -276,7 +325,7 @@ class EMA:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument(
-        "--data", type=Path, action="append", required=True, help="output of build_dataset.py + pseudo_label.py"
+        "--data", type=Path, action="append", default=[], help="output of build_dataset.py + pseudo_label.py"
     )
     parser.add_argument("--yolo", action="append", default=[], help="extra YOLO-format dataset DIR:class,names")
     parser.add_argument("--weights", type=Path, required=True, help="yolox_tiny.pth (COCO)")
@@ -286,6 +335,11 @@ def main() -> None:
     parser.add_argument("--lr", type=float, default=0.005)
     parser.add_argument("--negatives-per-positive", type=float, default=1.0)
     parser.add_argument("--smoke-repeat", type=int, default=1, help="times each image with smoke is seen per epoch")
+    parser.add_argument("--classes", default="fire,smoke", help="the detector's classes, in output order")
+    parser.add_argument("--size", type=int, default=416, help="square input size (multiple of 32)")
+    parser.add_argument("--arch", choices=sorted(ARCHS), default="tiny", help="YOLOX size; weights must match")
+    parser.add_argument("--repeat", action="append", default=[], help="CLASS:N, images with CLASS seen N times")
+    parser.add_argument("--zoom", type=float, default=0.0, help="share of samples cropped around a box (drone)")
     parser.add_argument("--mixup", type=float, default=0.0, help="mixup probability during the mosaic epochs")
     parser.add_argument("--val-fraction", type=float, default=0.0, help="held-out share for picking the best epoch")
     parser.add_argument("--exclude", type=Path, help="JSON list/object of image file names to leave out")
@@ -295,6 +349,15 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
+    configure(tuple(c.strip() for c in args.classes.split(",") if c.strip()), args.size)
+    repeats = {"smoke": args.smoke_repeat} if "smoke" in CLASSES else {}
+    for spec in args.repeat:
+        name, times = spec.rsplit(":", 1)
+        if name not in CLASSES:
+            raise SystemExit(f"--repeat: unknown class {name!r}")
+        repeats[name] = int(times)
+    if not args.data and not args.yolo:
+        raise SystemExit("give at least one --data or --yolo set")
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -311,13 +374,18 @@ def main() -> None:
     training = [s for s in samples.items if not is_validation(s[0], args.val_fraction)]
     positives = [s for s in training if len(s[1])]
     negatives = [s for s in training if not len(s[1])]
-    smoky = [s for s in positives if (s[1][:, 0] == CLASSES.index("smoke")).any()]
+    extra: list[tuple[Path, np.ndarray]] = []
+    counts = {}
+    for name, times in repeats.items():
+        having = [s for s in positives if (s[1][:, 0] == CLASSES.index(name)).any()]
+        counts[name] = len(having)
+        extra += having * (times - 1)
     print(
-        f"{len(positives)} training images with boxes ({len(smoky)} with smoke), {len(negatives)} without; "
-        f"{len(held_out)} held out for validation"
+        f"{len(positives)} training images with boxes ({counts} repeated {repeats}), {len(negatives)} without; "
+        f"{len(held_out)} held out for validation; classes {CLASSES}, input {SIZE}, YOLOX-{args.arch}"
     )
 
-    model = build_model(len(CLASSES))
+    model = build_model(len(CLASSES), args.arch)
     load_coco(model, args.weights)
     model.to(args.device).train()
     ema = EMA(model)
@@ -340,7 +408,7 @@ def main() -> None:
         best_map = state.get("best_map", -1.0)
         print(f"resumed after epoch {state['epoch']}")
 
-    repeated = positives + smoky * (args.smoke_repeat - 1)
+    repeated = positives + extra
     per_epoch = len(repeated) + min(len(negatives), int(len(positives) * args.negatives_per_positive))
     steps_per_epoch = per_epoch // args.batch
     total_steps = steps_per_epoch * args.epochs
@@ -353,7 +421,7 @@ def main() -> None:
         mosaic = epoch < no_aug_from
         model.head.use_l1 = not mosaic
         loader = DataLoader(
-            Train(chosen, mosaic, args.mixup),
+            Train(chosen, mosaic, args.mixup, args.zoom),
             batch_size=args.batch,
             shuffle=True,
             num_workers=args.workers,
@@ -392,7 +460,13 @@ def main() -> None:
             if means["map"] > best_map:
                 best_map = means["map"]
                 torch.save(
-                    {"model": ema.model.state_dict(), "classes": CLASSES, "size": SIZE, "epoch": epoch},
+                    {
+                        "model": ema.model.state_dict(),
+                        "classes": CLASSES,
+                        "size": SIZE,
+                        "arch": args.arch,
+                        "epoch": epoch,
+                    },
                     args.out / "best.pth",
                 )
                 means["best"] = True
@@ -410,7 +484,9 @@ def main() -> None:
         )
         with (args.out / "history.jsonl").open("a") as history:
             history.write(json.dumps({"epoch": epoch, **means}) + "\n")
-    torch.save({"model": ema.model.state_dict(), "classes": CLASSES, "size": SIZE}, args.out / "final.pth")
+    torch.save(
+        {"model": ema.model.state_dict(), "classes": CLASSES, "size": SIZE, "arch": args.arch}, args.out / "final.pth"
+    )
     print(f"saved {args.out / 'final.pth'}")
 
 
