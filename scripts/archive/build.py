@@ -17,7 +17,9 @@ kept on Google Drive (or any disk) and read without Claude or GitHub.
                           how to restore both
 
 The requests come from scripts/tracking/requests.py, the same rows as the request tracker, so the archive follows the
-project on every run. Nothing is deleted outside <out-dir>; inside it, each numbered folder is rebuilt. Standard library
+project on every run. Nothing is deleted outside <out-dir>; inside it, each numbered folder is rebuilt, except «80» when
+--library is not given and «95», which are kept (and «95» receives the --extra paths). scripts/archive/sync-drive.ps1 runs
+this on a Windows PC after every merge. Standard library
 and git only (node and playwright for --pdf).
 """
 
@@ -125,8 +127,9 @@ def rel(p: Path, out: Path) -> str:
 
 def build(out: Path, extras: list[Path], pdf: bool, library: Path | None = None, exclude: tuple[str, ...] = ()) -> None:
     out.mkdir(parents=True, exist_ok=True)
+    keep = {EXTRA} | ({LIB} if library is None else set())  # rebuilt only when given; otherwise kept as they are
     for old in out.iterdir():
-        if old.is_dir() and re.match(r"^\d\d - ", old.name):
+        if old.is_dir() and re.match(r"^\d\d - ", old.name) and old.name not in keep:
             shutil.rmtree(old)
     sha, when = git("rev-parse", "--short", "HEAD"), git("log", "-1", "--format=%ad", "--date=short")
     first, commits = git("log", "--reverse", "--format=%ad", "--date=short").split("\n")[0], git("rev-list", "--count", "HEAD")
