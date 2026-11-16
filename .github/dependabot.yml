@@ -135,6 +135,9 @@ updates:
     ignore:
       - dependency-name: keycloak/keycloak
         update-types: [version-update:semver-major]
+      # Same rule as the Dockerfiles: the compose helpers stay on python 3.12 (Yamen, 2026-11-16).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
 
   - package-ecosystem: github-actions
     directory: /
