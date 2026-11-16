@@ -17,6 +17,7 @@ import xmlschema
 from sqlalchemy import text
 
 from app.core.db import get_system_sessionmaker
+from app.modules.features import service as features_service
 from app.modules.notify import cap
 from app.modules.settings import domain as settings_domain
 from app.modules.settings import service as settings_service
@@ -28,10 +29,26 @@ NS = {"cap": cap.NS}
 URL = "/api/v1/staff/notifications"
 
 
-async def _set(**changes: Any) -> None:
+async def _set(enabled: bool = False, **changes: Any) -> None:
+    """The settings of the export, and its axis «idea.cap» shown (``enabled``) or stopped for everyone (2026-11-16)."""
     value = {**settings_domain.DEFAULTS[settings_domain.CAP_EXPORT], **changes}
     value = settings_domain.validate(settings_domain.CAP_EXPORT, value)
     async with get_system_sessionmaker()() as s, s.begin():
+        await s.execute(
+            text(
+                "UPDATE access.feature_rule SET revoked_at = now(), revoked_by_name = 'test', revoke_reason = 'test' "
+                "WHERE feature_key = :k AND target_kind = 'everyone' AND revoked_at IS NULL"
+            ),
+            {"k": cap.AXIS},
+        )
+        if not enabled:
+            await s.execute(
+                text(
+                    "INSERT INTO access.feature_rule (feature_key, effect, target_kind, target, reason, created_by) "
+                    "VALUES (:k, 'hide', 'everyone', '*', '[SIM] CAP موقوف', 'test')"
+                ),
+                {"k": cap.AXIS},
+            )
         await s.execute(
             text(
                 "INSERT INTO platform.setting (key, value, version) VALUES (:k, CAST(:v AS jsonb), 1) "
@@ -40,6 +57,7 @@ async def _set(**changes: Any) -> None:
             {"k": settings_domain.CAP_EXPORT, "v": json.dumps(value, ensure_ascii=False)},
         )
     settings_service.invalidate()
+    features_service.invalidate()
 
 
 @pytest.fixture(autouse=True)
@@ -68,11 +86,13 @@ async def published(client: httpx.AsyncClient, staff: Staff, **body: Any) -> dic
 
 
 async def test_hidden_by_default_builds_nothing(client: httpx.AsyncClient, staff: Staff) -> None:
+    # Stopped from the start (migration 0118), on the permissions page as the axis «idea.cap».
+    await _set()
     alert = await published(client, staff)
     assert alert["cap"] == []
     reader = staff(["operator"], gouvernorat=61)
-    side = (await client.get(f"{URL}/{alert['id']}/cap", headers=reader)).json()
-    assert side["enabled"] is False and side["items"] == []
+    r = await client.get(f"{URL}/{alert['id']}/cap", headers=reader)
+    assert (r.status_code, r.json()["detail"]) == (403, "feature_hidden")
     assert (await client.get("/api/v1/cap/feed.atom")).status_code == 404
 
 

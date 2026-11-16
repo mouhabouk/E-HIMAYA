@@ -200,40 +200,46 @@ export function MapPage() {
   const roles = user?.identity.roles ?? [];
   // The inspector general opens the map for the field layers only: the reports and the room's layers stay the readers'.
   const reads = hasReadAccess(roles);
-  const orgLayerAllowed = canReadOrgs(user?.identity.roles ?? []);
+  // Yamen 2026-11-16: every layer follows the administrator's permissions too (its source screen or its axis), not only
+  // the roles; a hidden screen or a stopped axis takes its layer away.
+  const orgLayerAllowed = useCan("orgs", canReadOrgs(user?.identity.roles ?? []));
   const [orgLayer, setOrgLayer] = useLayer(ORG_LAYER_KEY, wants("orgs"));
   const showOrgs = orgLayerAllowed && orgLayer;
-  const resourceLayerAllowed = canReadResources(user?.identity.roles ?? []);
+  const resourceLayerAllowed = useCan("resources", canReadResources(user?.identity.roles ?? []));
   const [resourceLayer, setResourceLayer] = useLayer(RESOURCE_LAYER_KEY, wants("resources"));
   const showResources = resourceLayerAllowed && resourceLayer;
   const [volunteerLayer, setVolunteerLayer] = useLayer(VOLUNTEER_LAYER_KEY, wants("volunteers"));
-  const showVolunteers = reads && volunteerLayer;
+  const volunteersAllowed = useCan("volunteers", reads);
+  const showVolunteers = volunteersAllowed && volunteerLayer;
   const [alertLayer, setAlertLayer] = useLayer(ALERT_LAYER_KEY, wants("alerts"));
-  const showAlerts = reads && alertLayer;
-  const sensorLayerAllowed = canOpenSensors(user?.identity.roles ?? []);
+  const alertsAllowed = useCan("notifications", reads);
+  const showAlerts = alertsAllowed && alertLayer;
+  const sensorLayerAllowed = useCan("sensors", canOpenSensors(user?.identity.roles ?? []));
   const [sensorLayer, setSensorLayer] = useLayer(SENSOR_LAYER_KEY, wants("sensors"));
   const showSensors = sensorLayerAllowed && sensorLayer;
   // OS8-1: the address warnings of the room's register on its map.
-  const awLayerAllowed = canReadAddressWarnings(user?.identity.roles ?? []);
+  const awLayerAllowed = useCan("address_warnings", canReadAddressWarnings(user?.identity.roles ?? []));
   const [awLayer, setAwLayer] = useLayer(AW_LAYER_KEY, wants("aw"));
-  const towerLayerAllowed = canOpenTowers(user?.identity.roles ?? []);
+  const towerLayerAllowed = useCan("towers", canOpenTowers(user?.identity.roles ?? []));
   const [towerLayer, setTowerLayer] = useLayer(TOWER_LAYER_KEY, wants("towers"));
   const showTowers = towerLayerAllowed && towerLayer;
-  const droneLayerAllowed = canOpenDrones(user?.identity.roles ?? []);
+  const droneLayerAllowed = useCan("drones", canOpenDrones(user?.identity.roles ?? []));
   const [droneLayer, setDroneLayer] = useLayer(DRONE_LAYER_KEY, wants("drones"));
   const showDrones = droneLayerAllowed && droneLayer;
   // OS14: the people and places exposed on the open crisis axes, read from the axes' own estimates (optional layer).
-  const exposureLayerAllowed = canOpenDisasters(user?.identity.roles ?? []);
+  const crisisAllowed = useCan("disasters", canOpenDisasters(user?.identity.roles ?? []));
+  const exposureLayerAllowed = useCan("axes.exposure_view", crisisAllowed);
   const [exposureLayer, setExposureLayer] = useLayer(EXPOSURE_LAYER_KEY, wants("exposure"));
   const exposure = useExposureLayer(exposureLayerAllowed && exposureLayer);
   // Yamen 2026-11-13: the data the other screens draw on their maps, as optional layers here. Each reads its source
   // screen's own request (same permissions, same scope by gouvernorat) and links back to it.
-  const hotspotsAllowed = canReadAnalytics(roles);
+  const hotspotsAllowed = useCan("analytics", canReadAnalytics(roles));
   const [hotspotsLayer, setHotspotsLayer] = useLayer(HOTSPOTS_LAYER_KEY, wants("hotspots"));
   const hotspots = useHotspotsLayer(hotspotsAllowed && hotspotsLayer);
   const [incidentsLayer, setIncidentsLayer] = useLayer(INCIDENTS_LAYER_KEY, wants("incidents"));
-  const incidents = useIncidentsLayer(reads && incidentsLayer);
-  const coastalAllowed = canOpenCoastal(roles);
+  const incidentsAllowed = useCan("incidents", reads);
+  const incidents = useIncidentsLayer(incidentsAllowed && incidentsLayer);
+  const coastalAllowed = useCan("coastal", canOpenCoastal(roles));
   const [coastalLayer, setCoastalLayer] = useLayer(COASTAL_LAYER_KEY, wants("coastal"));
   const coastal = useCoastalLayer(coastalAllowed && coastalLayer);
   // OS13: the fire readiness level of the forest zones (today, tomorrow or the day after); hidden with its feature.
@@ -242,9 +248,10 @@ export function MapPage() {
   const [readinessDay, setReadinessDay] = useState(0);
   const readiness = useReadinessLayer(readinessAllowed && readinessLayer, readinessDay);
   const [crisisLayer, setCrisisLayer] = useLayer(CRISIS_LAYER_KEY, wants("crisis"));
-  const crisis = useCrisisLayer(exposureLayerAllowed && crisisLayer);
+  const crisis = useCrisisLayer(crisisAllowed && crisisLayer);
   const [streamsLayer, setStreamsLayer] = useLayer(STREAMS_LAYER_KEY, wants("streams"));
-  const streams = useStreamsLayer(reads && streamsLayer);
+  const streamsAllowed = useCan("streams", reads);
+  const streams = useStreamsLayer(streamsAllowed && streamsLayer);
   // Yamen 2026-11-13: the places of the periodic inspections (inspector general), the vehicles' last positions and the
   // PAR teams (inspector general, head of the room, field commander only); the administrator reveals or hides each.
   const inspectionsAllowed = useCan("map.inspections", canSeeInspectionSites(roles));
@@ -261,7 +268,8 @@ export function MapPage() {
   const parTeams = useParLayer(parAllowed && parLayer, canReadPar(roles));
   // Yamen 2026-11-14: the institutions' early-warning cameras, coloured by their activation.
   const [orgCamerasLayer, setOrgCamerasLayer] = useLayer(ORG_CAMERAS_LAYER_KEY, wants("orgcameras"));
-  const orgCameras = useOrgCamerasLayer(orgLayerAllowed && orgCamerasLayer);
+  const orgCamerasAllowed = useCan("orgs.cameras", orgLayerAllowed);
+  const orgCameras = useOrgCamerasLayer(orgCamerasAllowed && orgCamerasLayer);
   const systemLayers = [hotspots, incidents, coastal, crisis, streams, inspectionSites, vehicles, parTeams, orgCameras];
   const systemError = systemLayers.find((l) => l.error);
   // A minute is fine enough for "a fire or smoke in the last hour".
@@ -313,7 +321,8 @@ export function MapPage() {
 
   // Weather layer (phase 7 §1, FR-C-08 / FR-C-10): fire danger field, wind arrows, rain level, 48 h slider.
   const [weatherLayer, setWeatherLayer] = useLayer(WEATHER_LAYER_KEY, wants("weather"));
-  const showWeather = reads && weatherLayer;
+  const weatherAllowed = useCan("weather", reads);
+  const showWeather = weatherAllowed && weatherLayer;
   const [weatherViews, setWeatherViewsState] = useState<WeatherViews>(storedViews);
   const setWeatherViews = (v: WeatherViews) => {
     setWeatherViewsState(v);
@@ -648,13 +657,13 @@ export function MapPage() {
       // A layer asked for by a source screen (`/map?layers=…`) opens its folder once.
       ...(asked.has(key === "ops-resources" ? "resources" : key) ? { reveal: true } : {}),
     });
-    const ops: FolderExtra[] = reads
+    const ops: FolderExtra[] = incidentsAllowed
       ? [extra("incidents", t("mapLayers.incidents.toggle"), incidentsLayer, setIncidentsLayer, src("/incidents", "mapLayers.screen.incidents"))]
       : [];
     if (hotspotsAllowed) {
       ops.push(extra("hotspots", t("mapLayers.hotspots.toggle"), hotspotsLayer, setHotspotsLayer, src("/analytics", "mapLayers.screen.analytics")));
     }
-    const warnings: FolderExtra[] = reads
+    const warnings: FolderExtra[] = alertsAllowed
       ? [extra("alerts", t("ops.map.alertsToggle"), showAlerts, setAlertLayer, src("/notifications", "mapLayers.screen.notifications"))]
       : [];
     if (awLayerAllowed) {
@@ -663,9 +672,13 @@ export function MapPage() {
       );
     }
     const crisisFolder: FolderExtra[] = [];
-    if (exposureLayerAllowed) {
+    if (crisisAllowed) {
       crisisFolder.push(
         extra("crisis", t("mapLayers.crisis.toggle"), crisisLayer, setCrisisLayer, src("/disasters", "mapLayers.screen.disasters")),
+      );
+    }
+    if (exposureLayerAllowed) {
+      crisisFolder.push(
         extra("exposure", t("crisis.map.layer.exposure"), exposureLayer, setExposureLayer, src("/disasters", "mapLayers.screen.disasters")),
       );
     }
@@ -711,16 +724,20 @@ export function MapPage() {
       );
     }
     civil.push(...fleetLayers.extras);
-    if (reads) {
+    if (volunteersAllowed) {
       civil.push(extra("volunteers", t("ops.map.volunteersToggle"), showVolunteers, setVolunteerLayer, src("/volunteers", "mapLayers.screen.volunteers")));
     }
     const monitoring: FolderExtra[] = [];
     if (sensorLayerAllowed) monitoring.push(extra("sensors", t("sensors.map.toggle"), sensorLayer, setSensorLayer, src("/sensors", "mapLayers.screen.sensors")));
     if (towerLayerAllowed) monitoring.push(extra("towers", t("towers.map.toggle"), towerLayer, setTowerLayer, src("/towers", "mapLayers.screen.towers")));
     if (droneLayerAllowed) monitoring.push(extra("drones", t("drones.map.toggle"), droneLayer, setDroneLayer, src("/drones", "mapLayers.screen.drones")));
-    if (reads) {
+    if (streamsAllowed) {
       monitoring.push(
         extra("streams", t("mapLayers.streams.toggle"), streamsLayer, setStreamsLayer, src("/streams/wall", "mapLayers.screen.streams")),
+      );
+    }
+    if (weatherAllowed) {
+      monitoring.push(
         extra("weather", t("weather.toggle"), showWeather, (on) => {
           setWeatherLayer(on);
           if (!on) setWeatherPoint(null);
@@ -741,6 +758,8 @@ export function MapPage() {
           </span>,
         ),
       );
+    }
+    if (orgCamerasAllowed) {
       prevention.push(
         extra(
           "orgcameras",
@@ -805,6 +824,13 @@ export function MapPage() {
     asked,
     reads,
     roles,
+    incidentsAllowed,
+    alertsAllowed,
+    crisisAllowed,
+    volunteersAllowed,
+    streamsAllowed,
+    weatherAllowed,
+    orgCamerasAllowed,
     vehiclesAllowed,
     vehiclesLayer,
     vehicles,

@@ -9817,6 +9817,24 @@
         "title": "CopyIn",
         "type": "object"
       },
+      "CoreItem": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "reason"
+        ],
+        "title": "CoreItem",
+        "type": "object"
+      },
       "CorrectionRow": {
         "properties": {
           "created_at": {
@@ -23286,6 +23304,171 @@
           "urls"
         ],
         "title": "IceServer",
+        "type": "object"
+      },
+      "IdeaOut": {
+        "properties": {
+          "also": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__features__schemas__Names"
+            },
+            "title": "Also",
+            "type": "array"
+          },
+          "codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Codes",
+            "type": "array"
+          },
+          "feature_key": {
+            "title": "Feature Key",
+            "type": "string"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "layers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "loops": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Loops",
+            "type": "array"
+          },
+          "names": {
+            "$ref": "#/components/schemas/app__modules__features__schemas__Names"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/IdeaPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "rule_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Rule Ids",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "shown",
+              "hidden",
+              "off"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "feature_key",
+          "names",
+          "group",
+          "codes",
+          "parts",
+          "loops",
+          "layers",
+          "also",
+          "state",
+          "rule_ids"
+        ],
+        "title": "IdeaOut",
+        "type": "object"
+      },
+      "IdeaPart": {
+        "properties": {
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "page",
+              "tab",
+              "button"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "names": {
+            "$ref": "#/components/schemas/app__modules__features__schemas__Names"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "group",
+          "names"
+        ],
+        "title": "IdeaPart",
+        "type": "object"
+      },
+      "IdeasOut": {
+        "properties": {
+          "core_codes": {
+            "items": {
+              "$ref": "#/components/schemas/CoreItem"
+            },
+            "title": "Core Codes",
+            "type": "array"
+          },
+          "core_loops": {
+            "items": {
+              "$ref": "#/components/schemas/CoreItem"
+            },
+            "title": "Core Loops",
+            "type": "array"
+          },
+          "core_pages": {
+            "items": {
+              "$ref": "#/components/schemas/CoreItem"
+            },
+            "title": "Core Pages",
+            "type": "array"
+          },
+          "ideas": {
+            "items": {
+              "$ref": "#/components/schemas/IdeaOut"
+            },
+            "title": "Ideas",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ideas",
+          "core_codes",
+          "core_pages",
+          "core_loops"
+        ],
+        "title": "IdeasOut",
         "type": "object"
       },
       "ImportCounts": {
@@ -61279,7 +61462,8 @@
               "page",
               "tab",
               "button",
-              "system"
+              "system",
+              "idea"
             ],
             "title": "Kind",
             "type": "string"
@@ -105419,6 +105603,33 @@
           }
         ],
         "summary": "Catalogue",
+        "tags": [
+          "features"
+        ]
+      }
+    },
+    "/api/v1/staff/features/ideas": {
+      "get": {
+        "description": "The axes of the system (2026-11-16): what each holds and stops, and whether it is shown, hidden or stopped.",
+        "operationId": "ideas_api_v1_staff_features_ideas_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdeasOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ideas",
         "tags": [
           "features"
         ]

@@ -13722,6 +13722,65 @@ body::after {
   list-style: none;
 }
 
+/* The axes of the system on the permissions page (2026-11-16): one line per axis, its state, what it stops. */
+.ideas {
+  grid-column: 1 / -1;
+}
+.ideas__filters {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ideas__filters input[type="search"] {
+  flex: 1 1 16rem;
+}
+.ideas__group h3 {
+  font-size: 1rem;
+  margin: 1rem 0 0.25rem;
+}
+.ideas__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ideas__row {
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 0.25rem;
+}
+.ideas__row--off {
+  background: linear-gradient(90deg, transparent, var(--error-bg));
+}
+.ideas__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+.ideas__codes {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--primary);
+  background: var(--info-bg);
+  border-radius: 0.5rem;
+  padding: 0.1rem 0.5rem;
+}
+.ideas__name {
+  flex: 1 1 14rem;
+}
+.ideas__counts {
+  font-size: 0.85rem;
+}
+.ideas__reach {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+.ideas__reach h4 {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+}
+.ideas__core {
+  margin-top: 1rem;
+}
 /* OS6: the consumables of the fleet (docs/phase-os6/design-os6.md). */
 .kit-view .card__head {
   display: flex;

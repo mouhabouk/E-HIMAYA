@@ -19,7 +19,7 @@ import {
 import { BASEMAP, BASEMAP_SETTINGS } from "../src/test/basemapData";
 import { fakeFigures, fakeGrid } from "../src/test/libraryCalendarData";
 import type { CalendarLevel } from "../src/lib/phase8Types";
-import { FEATURE_RULES, FEATURES, NO_FEATURES, PREVIEW } from "../src/test/featuresData";
+import { FEATURE_RULES, FEATURES, IDEAS, NO_FEATURES, PREVIEW } from "../src/test/featuresData";
 import {
   WINDOW_ACCESS_FULL,
   WINDOW_COMPARE,
@@ -322,6 +322,7 @@ async function mockApi(page: Page): Promise<string[]> {
     if (pathname === "/api/v1/staff/features/preview") return json(route, PREVIEW);
     // OS3: the access profiles panel at the top of the permissions page.
     if (pathname === "/api/v1/staff/features/profiles") return json(route, FEATURE_PROFILES);
+    if (pathname === "/api/v1/staff/features/ideas") return json(route, IDEAS);
     if (pathname === "/api/v1/staff/features/profile-assignments") return json(route, []);
     // The decision window (phase L4 §3 and §5), [SIM] data.
     const decisionWindow: Record<string, unknown> = {
@@ -529,6 +530,10 @@ test.describe("accessibility of the permissions (ar)", () => {
       await page.goto("/permissions");
       await expect(page.locator("main .perm-rule").first()).toBeVisible();
       await page.locator("main .perm-group summary").first().click();
+      // The axes of the system: one axis opened, its reach shown before it is stopped for everyone.
+      const axes = page.getByTestId("ideas-panel");
+      await expect(axes.locator(".ideas__row").first()).toBeVisible();
+      await axes.locator(".ideas__row button[aria-expanded]").first().click();
       await scan(page, `/permissions ${theme}`);
       expect(fence.unexpected).toEqual([]);
     });

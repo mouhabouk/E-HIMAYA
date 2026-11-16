@@ -1,6 +1,7 @@
 /** Types of the administrator's permissions API (L4, docs/phase-l/design-l4.md §8). */
 
-export type FeatureKind = "page" | "tab" | "button" | "system";
+/** «idea» (2026-11-16): an axis of the system (services/api/app/modules/features/ideas.py). */
+export type FeatureKind = "page" | "tab" | "button" | "system" | "idea";
 /** «suspend» (2026-11-13): a whole system closed for a while, with a message shown in its place. */
 export type Effect = "grant" | "hide" | "suspend";
 export type TargetKind = "user" | "role" | "everyone";
@@ -113,4 +114,29 @@ export interface PreviewRow {
   granted: boolean;
   refused: string | null;
   open: boolean;
+}
+
+type Names = { ar: string; fr: string; en: string };
+
+/** An axis of the system (2026-11-16): what it holds and stops, and its state for the administrator. */
+export interface Idea {
+  key: string;
+  /** ``idea.<key>``: the feature key of its rules. */
+  feature_key: string;
+  names: Names;
+  group: string;
+  codes: string[];
+  parts: { key: string; kind: "page" | "tab" | "button"; group: string | null; names: Names }[];
+  loops: string[];
+  layers: string[];
+  also: Names[];
+  state: "shown" | "hidden" | "off";
+  rule_ids: string[];
+}
+
+export interface Ideas {
+  ideas: Idea[];
+  core_codes: { key: string; reason: string }[];
+  core_pages: { key: string; reason: string }[];
+  core_loops: { key: string; reason: string }[];
 }

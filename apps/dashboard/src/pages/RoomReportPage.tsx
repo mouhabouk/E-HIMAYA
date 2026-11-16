@@ -1,5 +1,6 @@
 // covers: phase N (docs/phase-n/design-n.md §5): the room agent enters a report that came by telephone, radio or in
 // person. It becomes a report like the others (tracking code, AI baseline, grouping, follow-up), held by the room.
+import { useCan } from "../lib/features";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -68,11 +69,13 @@ export function RoomReportPage() {
   const [bounds] = useState(() => initialBoundsFor(user?.identity.gouvernoratCode ?? null));
   const point = parsePoint(lat, lon);
   const timer = useCallTimer(answeredMs(params.get("at")));
-  // The guided call-taking card of the category (OS2); the form works as before without it.
+  // The guided call-taking card of the category (OS2); the form works as before without it, and when the administrator
+  // hides the axis of the call cards (2026-11-16).
+  const callCardsOpen = useCan("call_cards", canReadCallCards(user?.identity.roles ?? []));
   const cards = useQuery({
     queryKey: callCardKeys.list("current"),
     queryFn: ({ signal }) => api.callCards("current", signal),
-    enabled: canReadCallCards(user?.identity.roles ?? []),
+    enabled: callCardsOpen,
     staleTime: 60_000,
   });
   const card = cards.data?.cards.find((c) => c.category === category && c.status === "approved") ?? null;

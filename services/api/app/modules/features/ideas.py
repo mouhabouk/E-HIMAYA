@@ -1,0 +1,537 @@
+"""The axes of the system in the administrator's hands (Yamen 2026-11-15/16: «كل محور أو فكرة يمكن لمدير النظام أن
+يكشفها أو يحجبها»; docs/phase-ax/design-ax.md).
+
+Every idea delivered in the request tracker (``scripts/tracking/requests.py``) is one axis here: its pages, tabs and
+buttons in the catalogue, the background loops it runs, the map layers it draws. Its feature key is ``idea.<key>``:
+
+* hidden for a role or an account, its screens close for them only (the chain of every feature it holds reaches it);
+* hidden for everyone («موقوف للجميع»), the whole axis stops: its screens everywhere, its map layers, its loops
+  (``gated`` in app/main.py), its notifications and its share of the decision engine (``service.off``). Its saved data
+  stays, and everything comes back when it is shown again.
+
+What never stops is listed in ``CORE`` with its reason (the security ceiling, 2026-10-28), and what is not a function of
+the platform (documents, decks, the design system) in ``NOT_FEATURE``. ``tests/test_ideas.py`` keeps the three lists
+whole: every delivered row of the tracker, every page of the catalogue and every background loop is in one of them.
+"""
+
+from dataclasses import dataclass
+
+from app.modules.features.catalogue import Names
+
+IDEA_PREFIX = "idea."
+
+
+@dataclass(frozen=True)
+class Idea:
+    key: str
+    names: Names
+    # The rows of the request tracker it delivers (scripts/tracking/requests.py), and merged pull requests.
+    codes: tuple[str, ...]
+    # The group of the tracker it is filed under.
+    group: str
+    # Catalogue keys (pages, tabs, buttons) it holds; a key belongs to one idea at most.
+    features: tuple[str, ...]
+    # Names of the background loops it runs (``WORKER_LOOPS`` in app/main.py).
+    loops: tuple[str, ...] = ()
+    # Layers of the interactive map it draws (their toggles in apps/dashboard/src/pages/MapPage.tsx).
+    layers: tuple[str, ...] = ()
+    # What else stops with it, shown before the administrator stops it for everyone (ar, fr, en).
+    also: tuple[Names, ...] = ()
+
+
+def _n(ar: str, fr: str, en: str) -> Names:
+    return (ar, fr, en)
+
+
+IDEAS: tuple[Idea, ...] = (
+    # ---------------------------------------------------------------- the open ideas wave (os)
+    Idea(
+        "call_cards",
+        _n("بطاقات الاستقبال الموجّهة", "Fiches d'appel guidées", "Guided call-taking cards"),
+        ("OS2", "OS2-F"),
+        "os",
+        ("call_cards", "field_missions.call_card"),
+        also=(_n("مربّعات نوع الحادثة في إدخال البلاغ", "Tuiles à la saisie", "Incident tiles at entry"),),
+    ),
+    Idea(
+        "address_warnings",
+        _n("تحذيرات العناوين الخطرة", "Alertes d'adresses dangereuses", "Dangerous address warnings"),
+        ("OS8",),
+        "os",
+        ("address_warnings", "field_missions.address_warnings"),
+        loops=("address-warning-reminders",),
+        layers=("aw",),
+        also=(
+            _n("لوحة التحذيرات في صفحة الحادثة", "Panneau dans la page de l'incident", "Panel on the incident page"),
+            _n("تذكير المراجعة المنبثق", "Rappel de révision", "Review reminder"),
+        ),
+    ),
+    Idea(
+        "fleet",
+        _n("الأسطول والتغطية الحية وإعادة التمركز", "Flotte, couverture et repositionnement", "Fleet, coverage, moves"),
+        ("OS3",),
+        "os",
+        ("fleet", "coverage", "map.vehicles", "field_missions.reposition"),
+    ),
+    Idea(
+        "consumables",
+        _n(
+            "المستهلكات وصلاحيتها وعداد الوسيلة",
+            "Consommables, péremption et compteur",
+            "Consumables, expiry, odometer",
+        ),
+        ("OS6",),
+        "os",
+        ("consumables", "field_kit"),
+    ),
+    Idea(
+        "par",
+        _n("تفقّد الأعوان في منطقة الخطر (PAR)", "Contrôle des équipes en zone (PAR)", "Crews in the hazard zone (PAR)"),
+        ("OS7", "إ17"),
+        "os",
+        ("par", "field_par", "map.par"),
+    ),
+    Idea(
+        "exposure",
+        _n("السكان والمنشآت المعرّضون", "Population et sites exposés", "People and places exposed"),
+        ("OS14",),
+        "os",
+        ("axes.exposure_view", "axes.exposure"),
+        layers=("exposure",),
+        also=(
+            _n("سطر المعرّضين في نافذة القرار", "Ligne de la fenêtre de décision", "Line in the decision window"),
+            _n("إعادة الحساب عند تعديل حدود المحور", "Recalcul quand la zone change", "Recompute on a new area"),
+        ),
+    ),
+    Idea(
+        "liaison",
+        _n("إبلاغ الجهات ونظام الاتصال", "Information des partenaires et liaison", "Partner bodies and liaison"),
+        ("OS20", "OS20-E", "X3"),
+        "os",
+        ("liaison",),
+        also=(_n("لوحة الجهات في صفحة الحادثة", "Panneau des partenaires", "Partners panel of an incident"),),
+    ),
+    Idea(
+        "cap",
+        _n("تصدير التنبيهات بمعيار CAP 1.2", "Export des alertes CAP 1.2", "CAP 1.2 alert export"),
+        ("OS1", "#226"),
+        "os",
+        ("notifications.cap",),
+        also=(
+            _n("صياغة رسائل CAP عند نشر التنبيه", "Rédaction CAP à la publication", "CAP drafting on publication"),
+            _n("التغذية العامة ومفاتيح الشركاء", "Flux public et clés des partenaires", "Public feed and partner keys"),
+        ),
+    ),
+    Idea(
+        "fire_readiness",
+        _n("مستوى التأهب اليومي للحرائق", "Niveau quotidien de préparation feux", "Daily fire readiness level"),
+        ("OS13", "#227"),
+        "os",
+        ("fire_readiness",),
+        layers=("readiness",),
+        also=(_n("الحساب اليومي وأثره في أولوية البلاغ", "Calcul quotidien et priorité", "Daily levels and priority"),),
+    ),
+    Idea(
+        "inspections",
+        _n("التفقّدات المبرمجة", "Inspections programmées", "Scheduled inspections"),
+        ("I1", "I2", "I3", "I4"),
+        "os",
+        ("inspections", "inspection_results", "inspection_admin", "map.inspections"),
+    ),
+    Idea(
+        "softphone",
+        _n("الهاتف البرمجي والبلاغ من المكالمة", "Téléphonie et signalement d'un appel", "Softphone and call reports"),
+        ("CALL",),
+        "os",
+        ("calls",),
+    ),
+    # ---------------------------------------------------------------- map, crisis and decision (map)
+    Idea(
+        "coastal",
+        _n("السلامة الساحلية", "Sécurité du littoral", "Coastal safety"),
+        ("L1b",),
+        "map",
+        ("coastal", "citizen_beaches"),
+        loops=("coastal",),
+        layers=("coastal",),
+        also=(_n("تنبيه الشواطئ بمعيار CAP", "Alerte CAP des plages", "CAP beach alerts"),),
+    ),
+    Idea(
+        "programmes",
+        _n("البرامج الموسمية", "Programmes saisonniers", "Seasonal programmes"),
+        ("L2",),
+        "map",
+        ("programmes",),
+        loops=("programmes",),
+    ),
+    Idea(
+        "crisis",
+        _n("محور الكارثة والأزمة واللجان", "Axe de crise, catastrophes, comités", "Crisis axes and committees"),
+        ("L3", "N"),
+        "map",
+        ("disasters", "axes", "command", "committee"),
+        loops=("crisis",),
+        layers=("crisis",),
+    ),
+    Idea(
+        "register",
+        _n("سجل المخططات والتوجيهات والمراسلات", "Registre, directives et courriers", "Register and dispatches"),
+        ("L3b",),
+        "map",
+        ("register", "dispatches"),
+        loops=("register",),
+    ),
+    Idea(
+        "plans",
+        _n("مخططات التدخل ومهامها", "Plans d'intervention et tâches", "Intervention plans and tasks"),
+        ("PL",),
+        "map",
+        ("plans", "axes.checklist", "axes.checklist_follow"),
+        loops=("plan-checklist",),
+    ),
+    Idea(
+        "schedule",
+        _n("البرمجة اليومية والأسبوعية والشهرية", "Programmation", "Scheduling"),
+        ("PL",),
+        "map",
+        ("schedule",),
+    ),
+    Idea(
+        "window",
+        _n("نافذة أصحاب القرار", "Fenêtre des décideurs", "Decision makers' window"),
+        ("L4",),
+        "map",
+        ("window",),
+    ),
+    Idea(
+        "inventory",
+        _n("سجل الموارد ونقل الأعوان", "Registre des ressources", "Resource register"),
+        ("R1-R2", "R3-R4"),
+        "map",
+        ("inventory",),
+    ),
+    Idea(
+        "drill",
+        _n("العملية البيضاء", "Exercice à blanc", "Dry run"),
+        ("L5",),
+        "map",
+        ("drill",),
+    ),
+    Idea(
+        "sensors",
+        _n("الحساسات [SIM]", "Capteurs [SIM]", "Sensors [SIM]"),
+        ("L5",),
+        "map",
+        ("sensors",),
+        layers=("sensors",),
+    ),
+    Idea(
+        "towers",
+        _n("أبراج المراقبة [SIM]", "Tours de guet [SIM]", "Watch towers [SIM]"),
+        ("L5",),
+        "map",
+        ("towers",),
+        layers=("towers",),
+    ),
+    Idea(
+        "drones",
+        _n("الدرون [SIM]", "Drones [SIM]", "Drones [SIM]"),
+        ("L5",),
+        "map",
+        ("drones",),
+        layers=("drones",),
+    ),
+    Idea(
+        "commander",
+        _n("مساعد القائد", "Assistant du commandant", "Commander's assistant"),
+        ("AI5",),
+        "map",
+        ("incidents.commander",),
+    ),
+    Idea(
+        "assistant",
+        _n("مساعد القرار الذكي المحلي", "Assistant de décision local", "Local decision assistant"),
+        ("AI-L",),
+        "map",
+        ("incidents.assistant",),
+    ),
+    Idea(
+        "learning",
+        _n("التدريب الذاتي على نصوص البلاغات", "Auto-apprentissage sur les signalements", "Self-training on reports"),
+        ("SELF",),
+        "map",
+        ("ai_learning", "reports.learning_label"),
+        loops=("learning",),
+    ),
+    Idea(
+        "strategies",
+        _n("الاستراتيجيات وتحليل المخاطر SNACR", "Stratégies et SNACR", "Strategies and SNACR"),
+        ("S",),
+        "map",
+        ("strategies", "snacr"),
+    ),
+    Idea(
+        "weather",
+        _n("الطقس والتنبؤ ومقترحاته", "Météo et prévision", "Weather and forecast"),
+        ("7",),
+        "core",
+        ("weather", "forecast"),
+        layers=("weather",),
+    ),
+    Idea(
+        "analytics",
+        _n("التحليلات والتقارير المجدولة", "Analyses et rapports programmés", "Analytics and scheduled reports"),
+        ("8",),
+        "core",
+        ("analytics", "reports_library", "report_templates"),
+        loops=("analytics",),
+        layers=("hotspots",),
+    ),
+    Idea(
+        "knowledge",
+        _n("الذاكرة الوطنية ومكتبة الأحداث", "Mémoire nationale et bibliothèque", "National memory and library"),
+        ("8",),
+        "core",
+        ("memory", "library"),
+    ),
+    # ---------------------------------------------------------------- vision and streams
+    Idea(
+        "streams",
+        _n("البث المباشر وخبر من الميدان", "Directs et infos du terrain", "Live streams and field news"),
+        ("6", "LIVE", "V44", "WALL"),
+        "field",
+        ("streams", "field_missions.stream", "field_missions.news", "citizen_reports.video"),
+        layers=("streams",),
+    ),
+    Idea(
+        "vision",
+        _n("الرؤية الحاسوبية: النار والدخان والضحايا", "Vision : feu, fumée, victimes", "Vision: fire, smoke, victims"),
+        ("V43", "#221"),
+        "field",
+        ("vision",),
+        loops=("vision-images",),
+    ),
+    Idea(
+        "early_cameras",
+        _n("كاميرات الإنذار المسبق للمؤسسات", "Caméras d'alerte précoce", "Early-warning cameras"),
+        ("#219", "#220"),
+        "org",
+        ("orgs.cameras", "orgs.camera_licenses", "orgs.camera_payments_refund", "portal_cameras"),
+        loops=("camera-licenses", "camera-bridges"),
+        layers=("orgcameras",),
+    ),
+    # ---------------------------------------------------------------- field (field)
+    Idea(
+        "field_app",
+        _n("تطبيق الأعوان: المهام والنوبة", "Application des agents", "Field app: missions and shift"),
+        ("P4a", "P4b", "P4d", "F", "S2", "V45", "إ15"),
+        "field",
+        ("field_missions", "field_shift", "field_agents"),
+    ),
+    Idea(
+        "personnel",
+        _n("التصرف في الأفراد", "Gestion du personnel", "Personnel"),
+        ("H1",),
+        "field",
+        ("personnel",),
+    ),
+    # ---------------------------------------------------------------- institutions and prevention (org)
+    Idea(
+        "orgs",
+        _n("فضاء المؤسسات وبوابتها", "Espace des établissements", "Institutions and their portal"),
+        ("4", "P2a", "إ12"),
+        "org",
+        (
+            "orgs",
+            "portal_org",
+            "portal_team",
+            "portal_hazmat",
+            "portal_equipment",
+            "portal_map",
+            "portal_documents",
+            "portal_members",
+            "portal_activities",
+            "portal_reports",
+        ),
+        layers=("orgs",),
+    ),
+    Idea(
+        "org_prealerts",
+        _n("التنبيه المسبق والتوعية والتمارين", "Préalertes, sensibilisation, exercices", "Pre-alerts and exercises"),
+        ("P2b",),
+        "org",
+        ("orgs.prealerts", "portal_prealerts"),
+        loops=("org-prealerts",),
+    ),
+    Idea(
+        "certificates",
+        _n("الشهادات والشبّاك", "Certificats et guichet", "Certificates and counter"),
+        ("P3a", "P3b", "إ13"),
+        "org",
+        ("certificates", "counter", "portal_certificate"),
+    ),
+    Idea(
+        "prevention",
+        _n("الوقاية والزيارات", "Prévention et visites", "Prevention and visits"),
+        ("P4c", "V46", "إ14"),
+        "org",
+        ("prevention", "field_prevention", "portal_prevention"),
+    ),
+    # ---------------------------------------------------------------- citizens (citizen)
+    Idea(
+        "doctors",
+        _n("الأطباء المتطوعون والملف الطبي", "Médecins bénévoles", "Volunteer doctors"),
+        ("C1-a", "C1-b", "C1-c"),
+        "citizen",
+        ("doctors", "medical_committee", "citizen_doctor"),
+    ),
+    Idea(
+        "volunteers",
+        _n("المتطوعون", "Bénévoles", "Volunteers"),
+        ("5",),
+        "citizen",
+        ("volunteers", "citizen_volunteer"),
+        layers=("volunteers",),
+    ),
+    Idea(
+        "rewards",
+        _n("المكافآت والشارات", "Récompenses", "Rewards"),
+        ("5",),
+        "citizen",
+        ("rewards", "citizen_rewards"),
+        loops=("rewards",),
+    ),
+    Idea(
+        "citizen_safety",
+        _n("السلامة الشخصية وجهات الاتصال", "Sécurité personnelle", "Personal safety"),
+        ("B2", "إ5", "إ8"),
+        "citizen",
+        ("citizen_safety",),
+        also=(_n("نداء الاستغاثة يبقى ظاهرا دائما", "Le SOS reste toujours", "The SOS always stays"),),
+    ),
+    Idea(
+        "citizen_guide",
+        _n("مركز الطوارئ والنصائح والأقرب إليّ", "Centre d'urgence et conseils", "Emergency centre and tips"),
+        ("B1", "إ10"),
+        "citizen",
+        ("citizen_guide", "safety_tips", "emergency_guide"),
+    ),
+)
+
+# What never stops: the security ceiling (Yamen 2026-10-28), people's lives and the protection of data. A tracker
+# code, a catalogue page or a background loop listed here is part of the base of the platform.
+CORE_CODES: dict[str, str] = {
+    "1": "الأساس التقني",
+    "2": "مسار البلاغ",
+    "3": "قراءة البلاغ وتصنيفه",
+    "5": "العمليات والتنبيهات",
+    "5.5": "الأمن",
+    "9": "فصل الصلاحيات",
+    "10": "التحصين",
+    "A": "الدخول والواجهة الرئيسية",
+    "P3c": "النفاذ حق لذوي الإعاقة",
+    "P5a": "النفاذ حق لذوي الإعاقة",
+    "P5b": "النفاذ حق لذوي الإعاقة",
+    "UI-3": "ترتيب القائمة",
+    "L1a": "إدارة الطبقات",
+    "R-S": "الخريطة الأساسية",
+    "M": "الخرائط والتقسيم الإداري",
+    "PERM": "الصلاحيات",
+    "T": "الأمن",
+    "G": "الحوكمة",
+    "H5": "السجلات وسجل التغييرات",
+    "SQL": "أداة مدير النظام",
+    "DEV": "أداة مدير النظام",
+    "PRINT": "طباعة ما يُقرأ على الورق",
+    "إ2": "شروط الاستعمال (أساس قانوني)",
+    "إ3": "التحديث مع حفظ البيانات",
+    "إ4": "شرح الأذونات (أساس قانوني)",
+    "إ6": "الدخول",
+    "إ6b": "الدخول",
+    "إ7": "التعريف والشروط",
+    "إ7b": "الملف الطبي والموقع (أساس قانوني)",
+    "إ9": "أرقام الطوارئ",
+    "إ11": "التنبيه الحرج فوق شاشة القفل",
+    "إ16": "أداة مدير النظام",
+    "Derja": "فلتر الألفاظ المسيئة وقاموس الدارجة يحميان الأعوان ويصنّفان البلاغ",
+}
+
+# Not a function of the platform: documents, decks, design, process.
+NOT_FEATURE: dict[str, str] = {
+    "UI": "نظام التصميم",
+    "UI-2": "نظام التصميم",
+    "UI-3b": "نظام التصميم",
+    "LOGO": "الهوية",
+    "DS-AR": "الهوية",
+    "إ1": "الهوية",
+    "D": "عرض أمام اللجنة",
+    "REV": "طريقة عمل",
+    "FIX": "إصلاحات",
+    "DEP": "تحديث التبعيات",
+    "GH": "نقل المستودع",
+    "VIS": "قاعدة عمل",
+    "OSI": "دراسة",
+    "إ-صور": "مراجع",
+}
+
+CORE_PAGES: dict[str, str] = {
+    "home": "الرئيسية",
+    "reports": "البلاغات",
+    "room_guide": "دليل الإجراءات",
+    "incidents": "الحوادث",
+    "map": "الخريطة",
+    "resource_requests": "طلبات الموارد",
+    "resources": "الوحدات والموارد",
+    "crew": "الفرق الميدانية",
+    "notifications": "التنبيهات",
+    "contact": "اتصل بنا",
+    "citizens": "المواطنون",
+    "layers": "الطبقات",
+    "references": "القوائم المرجعية",
+    "settings": "الإعدادات",
+    "ai_settings": "الذكاء الاصطناعي",
+    "ai_models": "بطاقات النماذج",
+    "accounts": "الحسابات",
+    "audit": "التدقيق",
+    "system_logs": "السجلات",
+    "sql_console": "نافذة SQL",
+    "repo_map": "خريطة المنظومة",
+    "changes": "سجل التغييرات",
+    "break_glass": "الوصول الاستثنائي",
+    "permissions": "الصلاحيات",
+    "admin_board": "لوحة مدير النظام",
+    "systems": "الأنظمة",
+    "menu_order": "ترتيب القائمة",
+    "citizen_reports": "إرسال البلاغ",
+    "citizen_contact": "اتصل بنا",
+}
+
+CORE_LOOPS: dict[str, str] = {
+    "outbox-relay": "ترحيل الأحداث",
+    "media-verify": "تحقق الوسائط",
+    "ai-analysis": "قراءة البلاغ",
+    "notify-delivery": "تسليم الإشعارات",
+    "retention": "الاحتفاظ بالبيانات",
+    "stream-segments": "تسجيل البث",
+    "stream-lifecycle": "دورة البث",
+    "weather-grid": "شبكة الطقس تغذّي عدة محاور (التأهب يوقف جزأه)",
+    "procedures-index": "مكتبة الإجراءات لمحرّك القرار",
+    "telephony-events": "الهاتف",
+    "telephony-recordings": "الهاتف",
+    "telephony-endpoints": "الهاتف",
+    "knowledge": "البحث الموحّد",
+    "sla-escalation": "تصعيد البلاغات المتأخرة",
+    "breakglass": "الوصول الاستثنائي",
+    "evidence": "ختم الأدلة",
+}
+
+BY_KEY: dict[str, Idea] = {i.key: i for i in IDEAS}
+
+
+def idea_of_features() -> dict[str, str]:
+    """Catalogue key → idea key."""
+    return {f: i.key for i in IDEAS for f in i.features}
+
+
+def idea_of_loop(name: str) -> str | None:
+    return next((i.key for i in IDEAS if name in i.loops), None)

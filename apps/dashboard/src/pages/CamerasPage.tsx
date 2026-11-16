@@ -1,3 +1,4 @@
+import { useCan } from "../lib/features";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -203,6 +204,8 @@ export function CamerasPage() {
   const roles = user?.identity.roles ?? [];
   // An auditor of the payments only (the general inspectorate) sees the auditor's panel and nothing else here.
   const reader = canReadOrgs(roles) || ISSUER_CHOICES.some((r) => roles.includes(r));
+  // The early-warning cameras follow their axis on the permissions page (2026-11-16).
+  const earlyOpen = useCan("orgs.cameras", reader);
   const query = useQuery({
     queryKey: streamKeys.prealerts(gouvernorat),
     queryFn: ({ signal }) => api.prealerts(gouvernorat, signal),
@@ -295,7 +298,7 @@ export function CamerasPage() {
         )}
       </section>
       )}
-      {reader && <EarlyWarningCameras gouvernorat={gouvernorat} />}
+      {earlyOpen && <EarlyWarningCameras gouvernorat={gouvernorat} />}
       <PaymentAuditPanel gouvernorat={gouvernorat} />
       {canRegister && gouvernorat !== null && (
         <RegisterForm gouvernorat={gouvernorat} />

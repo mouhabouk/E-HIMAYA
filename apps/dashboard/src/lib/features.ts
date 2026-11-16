@@ -8,6 +8,7 @@ import type {
   FeatureRule,
   FeatureRuleIn,
   FeatureSystem,
+  Ideas,
   MyFeatures,
   PreviewRow,
   SystemGrantIn,
@@ -36,6 +37,8 @@ export function featuresApi(api: ApiClient) {
       api.request<FeatureRule>(`${F}/rules/${enc(id)}/revoke`, { method: "POST", body: { reason } }),
     featurePreview: (roles: string[], gouvernorat: number | null, subject: string | null, signal?: AbortSignal) =>
       api.request<PreviewRow[]>(`${F}/preview`, { signal, query: { roles, gouvernorat, subject } }),
+    // The axes of the system (2026-11-16).
+    featureIdeas: (signal?: AbortSignal) => api.request<Ideas>(`${F}/ideas`, { signal }),
     // The systems of the menu as a whole (2026-11-13).
     featureSystems: (signal?: AbortSignal) => api.request<FeatureSystem[]>(`${F}/systems`, { signal }),
     grantFeatureSystem: (key: string, body: SystemGrantIn) =>

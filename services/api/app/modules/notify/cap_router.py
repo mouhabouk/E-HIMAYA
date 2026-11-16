@@ -18,6 +18,7 @@ from app.core.db import get_session
 from app.core.ratelimit import enforce, opaque
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
+from app.modules.features import service as features
 from app.modules.notify import cap, schemas, service
 from app.modules.notify.models import CapAlert, CapPartner
 from app.modules.notify.staff_router import AlertReader
@@ -42,9 +43,9 @@ async def _reader(
     """The settings and the partner reading, or 404 (export hidden) / 401 (closed feed, no valid key)."""
     client = request.client.host if request.client else "unknown"
     await enforce(f"cap:{opaque(client)}", FEED_LIMIT, FEED_WINDOW_S)
-    settings = await _settings(session)
-    if not settings.get("enabled"):
+    if await features.off(cap.AXIS):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
+    settings = await _settings(session)
     key = (header or query or "").strip()
     partner = None
     if key:
@@ -116,7 +117,7 @@ async def message_cap(principal: AlertReader, session: Session, message_id: uuid
     exportable = cap.exportable(message)
     urgency, certainty, response = cap.proposed(message)
     return schemas.CapOut(
-        enabled=bool(settings.get("enabled")),
+        enabled=not await features.off(cap.AXIS),
         public=bool(settings.get("public")),
         exportable=exportable,
         proposed=schemas.CapProposed(urgency=urgency, certainty=certainty, response=response) if exportable else None,

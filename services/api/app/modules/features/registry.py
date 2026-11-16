@@ -7,7 +7,7 @@ a gouvernorat, the access matrix) still apply on top.
 
 import json
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +15,7 @@ from fastapi.routing import APIRoute, iter_route_contexts
 
 from app.core.security import Role
 from app.modules.features.catalogue import CATALOGUE, Kind, Names, Spec
+from app.modules.features.ideas import IDEA_PREFIX, IDEAS, idea_of_features
 
 STAFF_PREFIX = "/api/v1/staff"
 # Phase 5 (Yamen 2026-11-01): the administrator also sets the windows and buttons of the field app (``/api/v1/crew``)
@@ -35,8 +36,8 @@ _PUBLIC_SKIP = (
     "/api/v1/admin/",
     # The camera bridges: machines signing with their camera's key, no person to grant or deny a button.
     "/api/v1/camera-events",
-    # The CAP 1.2 feed (OS1): read by machines (the weather institute, broadcasters, WMO), shown or hidden as a whole
-    # by the system administrator's setting «alerts.cap», with a partner key while the public feed is closed.
+    # The CAP 1.2 feed (OS1): read by machines (the weather institute, broadcasters, WMO), shown or stopped as a whole
+    # by the administrator's axis «idea.cap» (permissions page), with a partner key while the public feed is closed.
     "/api/v1/cap/",
 )
 WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
@@ -142,6 +143,8 @@ class Registry:
     # Every route of the catalogue's surfaces: (method, path relative to the staff prefix or under a marker).
     routes: tuple[tuple[str, str], ...]
     systems: tuple[System, ...] = ()
+    # The axis (``ideas.py``) each catalogue key belongs to, if any (2026-11-16).
+    ideas: dict[str, str] = field(default_factory=dict)
 
     def owner(self, method: str, path: str) -> str | None:
         """The key of the most specific feature guarding a route."""
@@ -167,8 +170,13 @@ class Registry:
             chain.append(feature)
             k = feature.parent
         system = next((f.system for f in chain if f.system), None)
-        if system is not None and chain[0].kind != "system":
+        if system is not None and chain[0].kind not in ("system", "idea"):
             chain.append(self.features[SYSTEM_PREFIX + system])
+        # The axes its button, tab or page belong to (a hidden axis hides all it holds).
+        for f in list(chain):
+            idea = self.ideas.get(f.key)
+            if idea is not None and (feature := self.features[IDEA_PREFIX + idea]) not in chain:
+                chain.append(feature)
         return chain
 
     def system_pages(self, system: str) -> list[Feature]:
@@ -297,6 +305,21 @@ def build(api_routes: Iterable[Any]) -> Registry:
             routes=(),
             system=s.key,
         )
+    for idea in IDEAS:
+        registry.features[IDEA_PREFIX + idea.key] = Feature(
+            key=IDEA_PREFIX + idea.key,
+            kind="idea",
+            names=idea.names,
+            page=IDEA_PREFIX + idea.key,
+            parent=None,
+            flags=frozenset(),
+            nav=None,
+            group=idea.group,
+            roles=frozenset(),
+            act_as=None,
+            routes=(),
+        )
+    registry.ideas.update(idea_of_features())
     return registry
 
 

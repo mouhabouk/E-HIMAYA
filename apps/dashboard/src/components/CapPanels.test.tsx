@@ -11,7 +11,6 @@ import { fakeApi, fakeAuth, OPERATOR_CLAIMS, renderApp } from "../test/render";
 import { MessageCapPanel } from "./CapPanels";
 
 const SETTINGS: CapSettings = {
-  enabled: true,
   public: false,
   approval_ref: null,
   approval_date: null,
@@ -141,10 +140,10 @@ describe("CAP in the national settings", () => {
     expect(addCapPartner).toHaveBeenCalledWith("ONPC");
   });
 
-  it("hides the partners while the export is hidden", async () => {
-    const { capPartners } = setup({ ...SETTINGS, enabled: false });
+  it("prepares the partners' keys even while the axis of the export is stopped (2026-11-16)", async () => {
+    const { capPartners } = setup(SETTINGS);
     expect(await screen.findByText("Export des alertes au format CAP 1.2")).toBeTruthy();
-    expect(screen.queryByTestId("cap-partners")).toBeNull();
-    expect(capPartners).not.toHaveBeenCalled();
+    expect(await screen.findByTestId("cap-partners")).toBeTruthy();
+    expect(capPartners).toHaveBeenCalled();
   });
 });

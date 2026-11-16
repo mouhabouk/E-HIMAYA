@@ -24,7 +24,8 @@ from typing import Literal
 from app.core.security import Role
 
 # «system» (2026-11-13): one of the 20 systems of the menu (menu.json), a level above its pages.
-Kind = Literal["page", "tab", "button", "system"]
+# «idea» (2026-11-16): an axis of the system (ideas.py), above the pages, tabs and buttons it holds.
+Kind = Literal["page", "tab", "button", "system", "idea"]
 Names = tuple[str, str, str]  # ar, fr, en
 
 
@@ -1064,6 +1065,14 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /crisis/sitreps/{sitrep_id}/send",
             act_as=R.OPS_MANAGER,
         ),
+        # OS14 read side (2026-11-16): the axis tab, the map layer and the decision window's line read these routes, so
+        # hiding the estimate hides all of them, not only its button.
+        tab(
+            "axes.exposure_view",
+            ("المعرّضون للخطر: التبويب والطبقة", "Population exposée : onglet et couche", "Exposure: tab and layer"),
+            "GET /crisis/axes/{axis_id}/exposure",
+            "GET /crisis/exposure/map",
+        ),
         button(
             "axes.exposure",
             ("حساب المعرّضين للخطر", "Calcul de la population exposée", "Exposure estimate"),
@@ -1282,6 +1291,12 @@ CATALOGUE: tuple[Spec, ...] = (
         "/notifications",
         ("الإشعارات", "Notifications", "Notifications"),
         ("* /notifications", "* /alerts"),
+        # OS1 (2026-11-16): the CAP 1.2 side of a message, under the axis of the CAP export.
+        tab(
+            "notifications.cap",
+            ("رسالة CAP 1.2 للإشعار", "Message CAP 1.2 de la notification", "CAP 1.2 message of a notification"),
+            "GET /notifications/{message_id}/cap",
+        ),
         button(
             "notifications.draft",
             ("تحرير إشعار", "Rédiger", "Draft"),
@@ -1636,6 +1651,20 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         # Early-warning cameras (Yamen 2026-11-14): the written requests, the codes and their withdrawal; the
         # setting ``orgs.license_issuers`` (the system administrator) names the roles that hold them.
+        tab(
+            "orgs.prealerts",
+            ("التنبيهات المسبقة للمؤسسات", "Préalertes des établissements", "Institutions' pre-alerts"),
+            "GET /prealerts",
+        ),
+        tab(
+            "orgs.cameras",
+            ("كاميرات الإنذار المسبق", "Caméras d'alerte précoce", "Early-warning cameras"),
+            "GET /camera-licenses",
+            "GET /camera-licenses/requests",
+            "GET /camera-licenses/payments",
+            "GET /camera-licenses/payments/export",
+            "GET /camera-licenses/cameras",
+        ),
         button(
             "orgs.camera_licenses",
             (
@@ -2000,6 +2029,8 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /features/rules",
             "* /features/preview",
             "* /features/catalogue",
+            # The axes of the system (2026-11-16, ideas.py).
+            "* /features/ideas",
             "* /features/profiles",
             "* /features/profile-assignments",
         ),
@@ -2125,13 +2156,20 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /@crew/missions/{assignment_id}/detailed-report",
             "POST /@crew/missions/{assignment_id}/toll",
             "POST /@crew/missions/{assignment_id}/report",
-            # The call-taking card completed from the scene (OS2): a report from the field like the others.
+            act_as=R.TEAM_LEADER,
+        ),
+        # The call-taking card completed from the scene (OS2-F): its own button so the axis of the call cards hides it
+        # (Yamen 2026-11-16: every axis in the administrator's hands).
+        button(
+            "field_missions.call_card",
+            ("بطاقة الاستقبال في الميدان", "Fiche d'appel sur le terrain", "Call-taking card in the field"),
             "POST /@crew/missions/{assignment_id}/call-card",
             act_as=R.TEAM_LEADER,
         ),
         button(
             "field_missions.address_warnings",
             ("تحذيرات العنوان واقتراح علامة", "Alertes d'adresse et proposition", "Address warnings and proposals"),
+            "GET /@crew/missions/{assignment_id}/address-warnings",
             "POST /@crew/missions/{assignment_id}/address-warnings/ack",
             "POST /@crew/missions/{assignment_id}/address-warnings/propose",
             act_as=R.TEAM_LEADER,
@@ -2397,8 +2435,25 @@ CATALOGUE: tuple[Spec, ...] = (
         (
             "* /@public/orgs/{org_id}/reports",
             "* /@public/orgs/{org_id}/messages",
-            "* /@public/orgs/{org_id}/prealerts",
-            # Early-warning cameras (Yamen 2026-11-14): the trial, the written request, the codes.
+        ),
+        flags="fixed",
+    ),
+    # Own windows (2026-11-16) so the axes of the pre-alerts and of the early-warning cameras hide them.
+    page(
+        "portal_prealerts",
+        "portal",
+        "",
+        ("التنبيهات المسبقة", "Préalertes", "Pre-alerts"),
+        ("* /@public/orgs/{org_id}/prealerts",),
+        flags="fixed",
+    ),
+    page(
+        "portal_cameras",
+        "portal",
+        "",
+        ("كاميرات الإنذار المسبق", "Caméras d'alerte précoce", "Early-warning cameras"),
+        # Early-warning cameras (Yamen 2026-11-14): the trial, the written request, the codes.
+        (
             "* /@public/orgs/{org_id}/cameras",
             "* /@public/orgs/{org_id}/camera-requests",
             "* /@public/orgs/{org_id}/camera-licenses",
