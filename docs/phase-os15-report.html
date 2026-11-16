@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ء-حماية | تقرير المرحلة OS15</title>
+<style>
+:root{--bg:#f7f8fa;--paper:#fff;--ink:#1b2430;--muted:#5b6675;--line:#dfe3e8;--accent:#b3261e;--accent2:#0b5cad;--ok:#1e7d3a;--warn:#a15c00;--chip:#eef1f5;--head:#f1f3f6;--navy:#1f3d99;--orange:#e07b00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--paper:#161b22;--ink:#e6eaef;--muted:#9aa5b1;--line:#2a313b;--accent:#ff6b5e;--accent2:#5aa9ff;--ok:#5cc97a;--warn:#e0a24a;--chip:#1f2630;--head:#1c222b;--navy:#8fa8ff;--orange:#ffb35c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+header.cover{background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:10px;padding:28px 24px;margin-bottom:20px}
+header.cover h1{margin:0 0 6px;font-size:30px}
+header.cover .sub{color:var(--muted);margin:0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:16px}
+.meta div{background:var(--chip);border-radius:6px;padding:8px 12px;font-size:14px}
+.meta b{display:block;color:var(--muted);font-weight:600;font-size:12px}
+a{color:var(--accent2);text-decoration:none}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:20px}
+h2{margin-top:0;font-size:23px;border-bottom:2px solid var(--line);padding-bottom:8px}
+h3{font-size:18px;margin:18px 0 8px}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:start;vertical-align:top}
+th{background:var(--head);font-weight:700;white-space:nowrap}
+code{direction:ltr;unicode-bidi:isolate;background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{direction:ltr;text-align:left;background:var(--chip);padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:13px;margin:6px 0}
+.note{border-inline-start:4px solid var(--accent2);background:var(--chip);padding:10px 14px;border-radius:6px;margin:12px 0}
+.warn{border-inline-start:4px solid var(--warn)}
+.sim{display:inline-block;background:#ffb300;color:#1f1300;font-weight:700;font-size:12px;padding:1px 8px;border-radius:999px;margin-inline-end:6px}
+.simbox{border:2px dashed #ffb300;background:rgba(255,179,0,.10);border-radius:8px;padding:12px 16px;margin:12px 0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+ul,ol{padding-inline-start:22px}
+.bar{height:10px;background:var(--chip);border-radius:6px;overflow:hidden;min-width:90px}
+.bar span{display:block;height:100%;background:var(--ok)}
+.pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.pipeline div{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);font-weight:600}
+.pipeline div.now{border-color:var(--accent);background:rgba(179,38,30,.08)}
+.pipeline i{color:var(--muted);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .v{color:var(--muted);font-size:13px;margin:0 0 6px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0;font-size:14px}
+.card dt{color:var(--muted);font-weight:600}
+.card dd{margin:0}
+.prio{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}
+.p1{background:#b3261e}.p2{background:#a15c00}.p3{background:#0b5cad}.p4{background:#5b6675}
+footer{color:var(--muted);text-align:center;font-size:13px}
+@media print{body{background:#fff}section,header.cover,.card{border:none;break-inside:avoid-page}}
+</style>
+<style>.shot{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="cover">
+  <h1>ء-حماية <span class="ltr">e-Himaya</span></h1>
+  <p class="sub">تقرير المرحلة OS15: التقييم السريع لأضرار المباني في محور الكارثة أو الأزمة</p>
+  <div class="meta">
+    <div><b>التاريخ</b>2026-11-16</div>
+    <div><b>الموافقة</b>يامن، 2026-11-16 («واصل على أساس هذا الاتفاق»)</div>
+    <div><b>النسخة الاحتياطية</b><code>backup/pre-os15-2026-11-16</code></div>
+    <div><b>الترحيل</b><code>0121_building_cards</code></div>
+  </div>
+</header>
+
+<section>
+<h2>1. الفكرة كما اتُّفق عليها</h2>
+<ul>
+<li>بطاقة لكل مبنى يفحصه الفريق: <b>أخضر</b> صالح، <b>أصفر</b> استعمال محدود، <b>أحمر</b> ممنوع الدخول، مع صورة وموقع.</li>
+<li>لكل الكوارث (فيضان، حريق غابات، عاصفة، زلزال، انفجار أو حادث تكنولوجي)، بشبكة معايير خاصة بكل نوع. الأزمة الصحية لا تفتح البطاقات.</li>
+<li>لا تظهر إلا في التدخلات التي ارتقت إلى محور كارثة أو أزمة، لا في العمل اليومي.</li>
+<li>الطبقة الملونة في خرائط إدارة الكوارث فقط (خريطة المحور وخريطة الكوارث)، <b>لا</b> في الخريطة التفاعلية العامة: استثناء صريح من قاعدة «كل معطى على خريطة طبقة في الخريطة التفاعلية».</li>
+<li>أدوات الذكاء 1 و3 و4 و5 و6 الآن، و2 و7 لاحقا.</li>
+</ul>
+</section>
+
+<section>
+<h2>2. تطبيق الأعوان</h2>
+<p>سطر «تقييم أضرار المباني» في شاشة المهمة حين يكون التدخل ملحقا بمحور. البطاقة تُحفظ في الهاتف وتُرسل مع بقية كتابات المهمة عند عودة الشبكة، والصورة تُرسل قبلها كصورة للمهمة.</p>
+<p class="muted">الصور التالية من النموذج الأولي المعتمد؛ الشاشة المنفّذة تتبعه.</p>
+<img class="shot" src="phase-os15/os15-1-mission-prototype.png" alt="سطر المباني في شاشة المهمة">
+<img class="shot" src="phase-os15/os15-2-card-flood-prototype.png" alt="بطاقة فيضان">
+<img class="shot" src="phase-os15/os15-3-card-fire-blast-prototype.png" alt="بطاقتا حريق وانفجار">
+<img class="shot" src="phase-os15/os15-4-placard-prototype.png" alt="اللافتة على المبنى">
+</section>
+
+<section>
+<h2>3. محور الكارثة: تبويب «المباني المتضررة»</h2>
+<img class="shot" src="phase-os15/os15-axis-tab.png" alt="تبويب المباني في المحور">
+<p>الألوان، ومن هم دون مبيت وعجز الإيواء، ومساعدات القرار (فقرة تقرير الوضع، إلى أين بعد ذلك، تقدير ما لم يُزر، أسئلة للقاعة)، وجدول المباني، والأحياء وتقدّمها.</p>
+<img class="shot" src="phase-os15/os15-building-file.png" alt="ملف المبنى">
+<p>ملف المبنى: كل بطاقاته، والمعايير التي أدت إلى اللون، والصور، وزر تأكيد تحذير «مبنى آيل للسقوط» (OS8) للمبنى الأحمر.</p>
+<img class="shot" src="phase-os15/os15-axis-map.png" alt="خريطة المحور">
+</section>
+
+<section>
+<h2>4. خريطة الكوارث ونافذة القرار</h2>
+<img class="shot" src="phase-os15/os15-disasters-map.png" alt="خريطة الكوارث">
+<img class="shot" src="phase-os15/os15-window.png" alt="نافذة القرار">
+<p>الخريطة التفاعلية العامة لا تطلب هذه البيانات ولا تعرض طبقتها (اختبار في المتصفح يتحقق من ذلك).</p>
+</section>
+
+<section>
+<h2>5. أدوات الذكاء</h2>
+<div class="tbl"><table>
+<tr><th>#</th><th>الأداة</th><th>كيف</th></tr>
+<tr><td>1</td><td>تحويل الملاحظة المملاة إلى معايير</td><td>معجم بالعربية والدارجة والفرنسية مع النفي، ثم النموذج المحلي يضيف ولا يحذف. اقتراح يراجعه القائد.</td></tr>
+<tr><td>3</td><td>إلى أين بعد ذلك</td><td>الأحياء المتبقية مرتبة بما بقي فيها ونسبة الأحمر والأصفر التي رأتها الفرق.</td></tr>
+<tr><td>4</td><td>تقدير ما لم يُزر</td><td>مجال وليس عددا (فاصل ويلسون 90%) بعد خمس بطاقات.</td></tr>
+<tr><td>5</td><td>أسئلة للقاعة</td><td>مبنيان متلاصقان بعنوانين، قائد يختار لونا أخفّ كثيرا، مبان وُضعت باليد، مبان حساسة غير خضراء.</td></tr>
+<tr><td>6</td><td>فقرة تقرير الوضع</td><td>قالب يُملأ من الأرقام، تنسخه القاعة وتعدّله.</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>6. الصلاحيات</h2>
+<p>الفكرة كلها بيد مدير النظام (المحور <code>idea.buildings</code>): التبويب <code>axes.buildings_view</code>، والزر <code>axes.buildings</code> (التحذير والأحياء)، وصفحة التطبيق <code>field_buildings</code> بزرّيها <code>field_buildings.card</code> و<code>field_buildings.read</code>.</p>
+</section>
+
+<section>
+<h2>7. المحاكاة</h2>
+<div class="simbox"><span class="sim">[SIM]</span> شبكة المعايير مثال إلى أن يرسل الديوان شبكته الرسمية، وعدد الساكنين في المسكن (4.1) من تعداد 2024، ومسافة المبنى الواحد 12 م، وحدّ دقة الموقع 30 م. بيانات الصور في هذا التقرير محاكاة.</div>
+</section>
+
+<section>
+<h2>8. الاختبارات</h2>
+<ul>
+<li>الخادم: <code>tests/test_buildings.py</code> (القواعد، البطاقة من الهاتف، الإرسال مرتين، إعادة التقييم، المحور، الملف، التحذير، الأحياء، الخريطة، نافذة القرار، صلاحيات القراءة)؛ 1404 اختبارا تمر محليا تحت دور التشغيل.</li>
+<li>لوحة القيادة: 771 اختبارا، و4 اختبارات في المتصفح (<code>e2e/phase-os15.spec.ts</code>).</li>
+<li>تطبيق الأعوان: <code>test/staff/buildings_test.dart</code>؛ 637 اختبارا تمر.</li>
+</ul>
+</section>
+
+<section>
+<h2>9. لاحقا</h2>
+<ul>
+<li>OS15-1: رأي ثان في الصورة (الأداة 2).</li>
+<li>OS15-2: الطائرات المسيّرة والأقمار الصناعية (BRIGHT) للأماكن التي لا تصلها الفرق (الأداة 7).</li>
+<li>OS15-3: رسالة قصيرة للقاعة لكل بطاقة حمراء فيها عالقون.</li>
+<li>OS15-4: تعديل الشبكة من الإعدادات حين يرسلها الديوان.</li>
+</ul>
+</section>
+<footer>ء-حماية · المرحلة OS15 · 2026-11-16</footer>
+</div>
+</body>
+</html>
