@@ -10,8 +10,8 @@
 The side of a batch (train or held-out) is fixed from a hash of its id, so one intervention never straddles the two.
 National reference data of the AI administrators: row level security keeps it to the national scope.
 
-Revision ID: 0118_learning_archive
-Revises: 0117_consumables
+Revision ID: 0119_learning_archive
+Revises: 0118_idea_axes
 Create Date: 2026-11-16
 """
 
@@ -19,8 +19,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0118_learning_archive"
-down_revision: str | None = "0117_consumables"
+revision: str = "0119_learning_archive"
+down_revision: str | None = "0118_idea_axes"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
