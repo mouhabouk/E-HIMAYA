@@ -59,7 +59,7 @@ mockup and seventeen screens), then «واصل في عملية التطوير د
 | `survey.conflict` | The conflicts and how each was settled; a settled pair is never raised again. |
 
 Row level security: an agent reads their own captures; the national tables are read by staff and written by national
-or system accounts. The journal covers presets, layers, assignment, points and conflicts.
+or system accounts. The journal covers every survey table: presets, layers, groups and their members, assignment, points, captures and conflicts.
 
 ## 3. The rules (`survey/domain.py`, pure functions)
 

@@ -193,6 +193,9 @@ SELECT audit.journal_attach('survey.layer', false);
 SELECT audit.journal_attach('survey.assignee', false);
 SELECT audit.journal_attach('survey.point', false);
 SELECT audit.journal_attach('survey.conflict', false);
+SELECT audit.journal_attach('survey.capture', false);
+SELECT audit.journal_attach('survey.team_group', false);
+SELECT audit.journal_attach('survey.team_member', false);
 """
 )
 
