@@ -116,6 +116,22 @@ IDEAS: tuple[Idea, ...] = (
         ),
     ),
     Idea(
+        "buildings",
+        _n("التقييم السريع لأضرار المباني", "Évaluation rapide des bâtiments", "Rapid building damage assessment"),
+        ("OS15",),
+        "os",
+        ("axes.buildings_view", "axes.buildings", "field_buildings"),
+        also=(
+            _n("طبقة المباني في خريطة الكوارث", "Couche de la carte des catastrophes", "Layer of the disasters map"),
+            _n("سطر المباني في نافذة القرار", "Ligne de la fenêtre de décision", "Line in the decision window"),
+            _n(
+                "مساعدات القاعة: أولوية الزيارة، التقدير، الجودة، الموجز",
+                "Aides : ordre de visite, estimation, qualité, synthèse",
+                "Helpers: visit order, estimate, quality, brief",
+            ),
+        ),
+    ),
+    Idea(
         "liaison",
         _n("إبلاغ الجهات ونظام الاتصال", "Information des partenaires et liaison", "Partner bodies and liaison"),
         ("OS20", "OS20-E", "X3"),
