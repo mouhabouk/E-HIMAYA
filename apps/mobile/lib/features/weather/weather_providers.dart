@@ -253,7 +253,7 @@ class WeatherScheduler with WidgetsBindingObserver {
     if (!_started || !_foreground || !_online) return;
     // Until the card was shown once nothing is asked (e.g. the app opened over a locked phone
     // for an alert): the card's first display starts the cycle.
-    if (!_ref.exists(weatherProvider)) return;
+    if (!_ref.read(weatherProvider.exists)) return;
     final last = _ref.read(weatherProvider.notifier).lastAttempt;
     var wait = period;
     if (last != null) {
@@ -266,7 +266,7 @@ class WeatherScheduler with WidgetsBindingObserver {
   Future<void> _run() async {
     _timer?.cancel();
     _timer = null;
-    if (_ref.exists(weatherProvider)) {
+    if (_ref.read(weatherProvider.exists)) {
       await _ref.read(weatherProvider.notifier).refreshIfDue();
     }
     _schedule();
