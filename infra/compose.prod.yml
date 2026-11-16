@@ -348,7 +348,7 @@ services:
   # project and sends it to Loki (30 days); the API serves them to the system administrator (LOKI_URL). Internal
   # network only, nothing published. Alloy reads the Docker socket read-only to find the containers.
   loki:
-    image: grafana/loki:3.5.7@sha256:0eaee7bf39cc83aaef46914fb58f287d4f4c4be6ec96b86c2ed55719a75e49c8
+    image: grafana/loki:3.7.10@sha256:b43c257ccfc925d4a50b8717cac61a3b51df8c48d01847936057e5c4075a24a7
     profiles: ["logs"]
     restart: unless-stopped
     command: ["-config.file=/etc/loki/loki.yml"]
