@@ -5,7 +5,9 @@ import { lazy, Suspense, useId, useMemo, useState, type SyntheticEvent } from "r
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 import { ErrorBox, Loading } from "../components/Feedback";
+import { BuildingsPanel } from "../components/crisis/BuildingsPanel";
 import { ExposurePanel } from "../components/crisis/ExposurePanel";
+import { buildingPoints } from "../lib/buildings";
 import { Bars, Clock, DirectiveItem, FigureTiles, LevelPill, Panel, SimBadge } from "../components/crisis/CrisisBits";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
@@ -21,7 +23,7 @@ import { initialBoundsFor } from "../lib/mapStyle";
 
 const CommandMap = lazy(() => import("../components/crisis/CommandMap").then((m) => ({ default: m.CommandMap })));
 
-type Tab = "decisions" | "tasks" | "documents" | "sitreps" | "timeline" | "resources" | "exposure";
+type Tab = "decisions" | "tasks" | "documents" | "sitreps" | "timeline" | "resources" | "exposure" | "buildings";
 
 function useInvalidate() {
   const qc = useQueryClient();
@@ -347,7 +349,11 @@ export function AxisPage() {
   const [params] = useSearchParams();
   const [tab, setTab] = useState<Tab>(() => {
     const asked = params.get("tab");
-    return asked === "resources" || asked === "exposure" ? asked : "decisions";
+    return asked === "resources" || asked === "exposure" || asked === "buildings" ? asked : "decisions";
+  });
+  const [building, setBuilding] = useState<number | null>(() => {
+    const n = Number(params.get("building"));
+    return Number.isInteger(n) && n > 0 ? n : null;
   });
   const detail = useQuery({ queryKey: crisisKeys.axis(id), queryFn: ({ signal }) => api.crisisAxis(id, signal), refetchInterval: 30_000 });
   // OS14: the latest estimate of the people and places exposed, drawn on the axis map (its own layer).
@@ -357,6 +363,16 @@ export function AxisPage() {
     queryKey: crisisKeys.exposure(id),
     queryFn: ({ signal }) => api.crisisExposure(id, signal),
     enabled: exposureOpen,
+  });
+  // OS15: the building damage cards of the axis (its tab and the coloured layer of the axis map); hidden with its
+  // axis on the permissions page, and not for a health crisis.
+  const buildingsAllowed = useCan("axes.buildings_view", true);
+  const buildingsOpen = buildingsAllowed && detail.data !== undefined && detail.data.axis.kind !== "health";
+  const buildings = useQuery({
+    queryKey: crisisKeys.buildings(id),
+    queryFn: ({ signal }) => api.axisBuildings(id, signal),
+    enabled: buildingsOpen,
+    refetchInterval: 30_000,
   });
   const boundaries = useQuery({ queryKey: crisisKeys.boundaries, queryFn: ({ signal }) => api.crisisBoundaries(signal), staleTime: Infinity });
   const d = detail.data;
@@ -391,6 +407,11 @@ export function AxisPage() {
             evacuations={d.evacuations}
             decisionAreas={d.directives.filter((x) => !x.overridden_by).map((x) => ({ id: x.id, area: x.area }))}
             exposure={exposure.data?.estimate ?? null}
+            buildings={buildingsOpen ? buildingPoints(a.id, buildings.data?.buildings ?? []) : []}
+            onSelectBuilding={(_, n) => {
+              setTab("buildings");
+              setBuilding(n);
+            }}
             tilted={false}
           />
         </Suspense>
@@ -498,8 +519,8 @@ export function AxisPage() {
 
       <section className="ops-bottom" aria-label={t("crisis.command.follow")}>
         <div role="tablist" className="ops-tabs" aria-label={t("crisis.command.follow")}>
-          {(["decisions", "tasks", "documents", "sitreps", "timeline", "resources", "exposure"] as const)
-            .filter((k) => k !== "exposure" || exposureOpen)
+          {(["decisions", "tasks", "documents", "sitreps", "timeline", "resources", "exposure", "buildings"] as const)
+            .filter((k) => (k !== "exposure" || exposureOpen) && (k !== "buildings" || buildingsOpen))
             .map((k) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} className="ops-tab" onClick={() => setTab(k)}>
               {t(`crisis.command.tab.${k}`)}
@@ -527,6 +548,7 @@ export function AxisPage() {
           {tab === "sitreps" && <Sitreps d={d} />}
           {tab === "resources" && <AreaResources axis={a} />}
           {tab === "exposure" && exposureOpen && <ExposurePanel axis={a} />}
+          {tab === "buildings" && buildingsOpen && <BuildingsPanel axis={a} selected={building} onSelect={setBuilding} />}
           {tab === "timeline" && (
             <ol className="timeline">
               {d.timeline.map((e, n) => (

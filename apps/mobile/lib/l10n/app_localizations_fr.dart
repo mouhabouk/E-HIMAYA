@@ -8514,4 +8514,179 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get staffCrewNoDuty => 'Aucune garde en cours.';
+
+  @override
+  String get bldTitle => 'Évaluation des bâtiments';
+
+  @override
+  String bldCardLine(String axis, int count, int waiting) {
+    return 'Axe $axis · $count fiches, $waiting en attente';
+  }
+
+  @override
+  String bldIntro(String axis) {
+    return 'Cette intervention est rattachée à l\'axe $axis : une fiche par bâtiment inspecté. Vert utilisable, jaune usage limité, rouge accès interdit. La fiche est gardée sur le téléphone et envoyée au retour du réseau.';
+  }
+
+  @override
+  String get bldNew => 'Nouvelle fiche';
+
+  @override
+  String bldAgain(String no) {
+    return 'Réévaluer $no';
+  }
+
+  @override
+  String get bldNearby => 'Bâtiments évalués près de vous';
+
+  @override
+  String bldNearbyLine(String colour, int metres) {
+    return '$colour · à $metres m';
+  }
+
+  @override
+  String bldMine(int count) {
+    return 'Mes fiches ($count)';
+  }
+
+  @override
+  String get bldWaiting => 'En attente du réseau';
+
+  @override
+  String get bldNone => 'Aucune fiche.';
+
+  @override
+  String get bldPlace => 'Position du bâtiment';
+
+  @override
+  String get bldPinHint =>
+      'Position imprécise : déplacez la carte pour placer le bâtiment à la main.';
+
+  @override
+  String get bldAddress => 'Adresse ou description';
+
+  @override
+  String get bldSector => 'Quartier';
+
+  @override
+  String get bldUse => 'Usage';
+
+  @override
+  String get bldUseHome => 'Habitation';
+
+  @override
+  String get bldUseSchool => 'École';
+
+  @override
+  String get bldUseHealth => 'Santé';
+
+  @override
+  String get bldUsePublic => 'Public';
+
+  @override
+  String get bldUseShop => 'Commerce';
+
+  @override
+  String get bldUseWorship => 'Culte';
+
+  @override
+  String get bldUseIndustry => 'Industrie';
+
+  @override
+  String get bldUseFarm => 'Agricole';
+
+  @override
+  String get bldUseOther => 'Autre';
+
+  @override
+  String get bldStoreys => 'Étages';
+
+  @override
+  String get bldDwellings => 'Logements';
+
+  @override
+  String get bldSeen => 'Ce que l\'équipe a vu';
+
+  @override
+  String get bldNote => 'Note (écrite ou dictée)';
+
+  @override
+  String get bldRead => 'Lire la note en critères';
+
+  @override
+  String get bldReadDone => 'Critères ajoutés : vérifiez avant d\'enregistrer.';
+
+  @override
+  String get bldReadOffline =>
+      'La lecture demande le réseau : cochez à la main.';
+
+  @override
+  String get bldColour => 'Couleur';
+
+  @override
+  String bldSuggested(String colour) {
+    return 'La grille suggère : $colour';
+  }
+
+  @override
+  String get bldRed => 'Rouge';
+
+  @override
+  String get bldYellow => 'Jaune';
+
+  @override
+  String get bldGreen => 'Vert';
+
+  @override
+  String get bldReason => 'Pourquoi plus léger que la grille ?';
+
+  @override
+  String get bldRestriction => 'Restriction (ex. : rez-de-chaussée seulement)';
+
+  @override
+  String get bldHabitable => 'On peut y dormir ce soir';
+
+  @override
+  String get bldTrapped => 'Personnes bloquées ou disparues';
+
+  @override
+  String bldPhotos(int count) {
+    return 'Photos ($count)';
+  }
+
+  @override
+  String get bldPhoto => 'Prendre une photo';
+
+  @override
+  String bldSave(String colour) {
+    return 'Enregistrer la fiche ($colour)';
+  }
+
+  @override
+  String get bldSaved => 'Fiche enregistrée : envoyée avec la mission.';
+
+  @override
+  String get bldErrNotInAxis =>
+      'Cette intervention n\'est plus rattachée à un axe.';
+
+  @override
+  String get bldErrReason => 'Indiquez pourquoi la couleur est plus légère.';
+
+  @override
+  String get bldErrPhoto => 'Au moins une photo pour jaune et rouge.';
+
+  @override
+  String get bldErrPin => 'Placez le bâtiment sur la carte.';
+
+  @override
+  String get bldErrRestriction => 'Indiquez la restriction pour le jaune.';
+
+  @override
+  String get bldErrAddress => 'Indiquez l\'adresse ou une description.';
+
+  @override
+  String get bldErrBuilding => 'Ce bâtiment n\'est pas dans l\'axe.';
+
+  @override
+  String get bldErrFailed => 'La fiche n\'a pas pu être enregistrée.';
 }

@@ -54,6 +54,8 @@ from app.modules.contact.router import router as contact_router
 from app.modules.contact.router import staff_router as contact_staff_router
 from app.modules.content.guide import router as guide_router
 from app.modules.content.router import router as content_router
+from app.modules.crisis.buildings_router import crew_router as buildings_crew_router
+from app.modules.crisis.buildings_router import router as buildings_router
 from app.modules.crisis.router import router as crisis_router
 from app.modules.crisis.worker import crisis_forever
 from app.modules.decision.coverage import router as coverage_router
@@ -438,6 +440,7 @@ def create_app() -> FastAPI:
         coastal_staff_router,
         programmes_router,
         crisis_router,
+        buildings_router,
         register_router,
         exchange_router,
         exchange_crew_router,
@@ -492,6 +495,7 @@ def create_app() -> FastAPI:
     app.include_router(drill_router)
     app.include_router(par_router)
     app.include_router(par_crew_router)
+    app.include_router(buildings_crew_router)
     app.include_router(field_map_router)
     features_registry.install(app.routes)
     return app

@@ -1129,6 +1129,30 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /crisis/axes/{axis_id}/exposure",
             act_as=R.OPS_MANAGER,
         ),
+        # OS15 (2026-11-16): the building cards of the axis, read in its tab and on the disasters map only.
+        tab(
+            "axes.buildings_view",
+            (
+                "المباني: التبويب وخريطة الكوارث",
+                "Bâtiments : onglet et carte des catastrophes",
+                "Buildings: tab and map",
+            ),
+            "GET /crisis/axes/{axis_id}/buildings",
+            "GET /crisis/axes/{axis_id}/buildings/{number}",
+            "GET /crisis/buildings/map",
+            "GET /crisis/buildings/grid/{kind}",
+        ),
+        button(
+            "axes.buildings",
+            (
+                "المباني: تحذير العنوان والأحياء",
+                "Bâtiments : alerte d'adresse et quartiers",
+                "Buildings: address warning and neighbourhoods",
+            ),
+            "POST /crisis/axes/{axis_id}/buildings/{number}/warning",
+            "PUT /crisis/axes/{axis_id}/buildings/sectors",
+            act_as=R.OPS_MANAGER,
+        ),
         button(
             "axes.checklist",
             ("قراءة المخطط ومراجعة المهام", "Lecture du plan et revue des tâches", "Plan reading and task review"),
@@ -2373,6 +2397,29 @@ CATALOGUE: tuple[Spec, ...] = (
             ("مورد مفقود وردّ الخبر", "Ressource manquante et compte rendu", "Missing resource and sitrep"),
             f"{_PAR_M}/missing",
             f"{_PAR_M}/sitrep",
+            act_as=R.TEAM_LEADER,
+        ),
+    ),
+    page(
+        "field_buildings",
+        "field_app",
+        "",
+        (
+            "تقييم المباني في محور الكارثة",
+            "Évaluation des bâtiments (axe de crise)",
+            "Building assessment (crisis axis)",
+        ),
+        ("GET /@crew/missions/{assignment_id}/buildings",),
+        button(
+            "field_buildings.card",
+            ("إرسال بطاقة مبنى", "Envoi d'une fiche de bâtiment", "Sending a building card"),
+            "POST /@crew/missions/{assignment_id}/buildings",
+            act_as=R.TEAM_LEADER,
+        ),
+        button(
+            "field_buildings.read",
+            ("قراءة الملاحظة الصوتية", "Lecture de la note dictée", "Reading the dictated note"),
+            "POST /@crew/missions/{assignment_id}/buildings/read",
             act_as=R.TEAM_LEADER,
         ),
     ),

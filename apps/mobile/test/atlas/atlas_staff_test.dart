@@ -6,6 +6,7 @@ import 'package:ehimaya/core/storage/secure_store.dart';
 import 'package:ehimaya/staff/inspect/inspect_screens.dart';
 import 'package:ehimaya/staff/roster.dart';
 import 'package:ehimaya/staff/screens/address_warnings_screen.dart';
+import 'package:ehimaya/staff/screens/buildings_screen.dart';
 import 'package:ehimaya/staff/screens/call_card_screen.dart';
 import 'package:ehimaya/staff/screens/detailed_report_screen.dart';
 import 'package:ehimaya/staff/screens/field_flow.dart';
@@ -80,6 +81,19 @@ final cases = <Case>[
     Who.onScene,
     push: () => const ParScreen(missionId: m),
     taps: ['__pin'],
+  ),
+  // OS15: the building damage cards (the mission's intervention is in a flood axis [SIM]).
+  Case(
+    's-buildings',
+    Who.onScene,
+    push: () => const BuildingsScreen(missionId: m),
+    taps: ['__pin'],
+  ),
+  Case(
+    'sw-building-card',
+    Who.onScene,
+    push: () => const BuildingsScreen(missionId: m),
+    taps: ['__pin', 'bld-new'],
   ),
   Case(
     's-toll',
@@ -343,6 +357,12 @@ void main() {
         if (c.who == Who.onShift) server.missions.add(FakeCrewServer.mission());
         if (c.who == Who.onScene) {
           server.missions.add(onSceneMission());
+          server.buildingsAxis = {
+            'id': 'ax-1',
+            'number': 'AX-2026-031',
+            'name': 'فيضانات بوسالم',
+            'kind': 'flood',
+          };
           server.addressWarnings.add({
             'marker_id': 'w-1',
             'category': 'gas',

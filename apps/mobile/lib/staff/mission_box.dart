@@ -31,7 +31,8 @@ class MissionWrite {
 
   /// The last part of `/missions/{id}/…`: `ack`, `status`, `situation`, `casualties`,
   /// `transports`, `alerts`, `notes`, `attachments`, `detailed-report`, or (phase S2)
-  /// `milestone` and `record`.
+  /// `milestone` and `record`, or (OS15) `buildings`, a building damage card shown by its own
+  /// screen while it waits.
   final String action;
 
   /// The JSON body, or the query of an attachment (the bytes are sealed next to it).

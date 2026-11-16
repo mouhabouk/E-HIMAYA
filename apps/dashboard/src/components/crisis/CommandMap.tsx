@@ -14,6 +14,7 @@ import {
   type Exposure,
   type Shelter,
 } from "../../lib/crisis";
+import type { BuildingPoint } from "../../lib/buildings";
 import type { BBox } from "../../lib/filters";
 import { maplibregl } from "../../lib/maplibre";
 import { OSM_RASTER_STYLE } from "../../lib/mapStyle";
@@ -42,6 +43,10 @@ export interface CommandMapProps {
   decisionAreas?: { id: string; area: Area | null }[];
   /** OS14: the latest estimate of the axis: its band and the sensitive places inside (a layer of its own). */
   exposure?: Exposure | null;
+  /** OS15: the buildings the teams assessed (green, yellow, red); a layer of the crisis maps only. */
+  buildings?: BuildingPoint[];
+  /** OS15: a building of the layer was chosen (the axis opens its file). */
+  onSelectBuilding?: (axisId: string, number: number) => void;
   /** Gouvernorat names drawn on the map (code → name). */
   labels?: Readonly<Record<number, string>>;
   onSelectGouvernorat?: (code: number) => void;
@@ -59,8 +64,8 @@ function framePadding(el: HTMLElement | null, framed: boolean | undefined) {
   return { top: 96, bottom: Math.round(el.clientHeight * 0.34) + 24, left: side, right: side };
 }
 
-type LayerKey = "gouvernorats" | "axes" | "incidents" | "shelters" | "evacuations" | "decisions" | "exposure";
-const LAYER_KEYS: LayerKey[] = ["gouvernorats", "axes", "incidents", "shelters", "evacuations", "decisions", "exposure"];
+type LayerKey = "gouvernorats" | "axes" | "incidents" | "shelters" | "evacuations" | "decisions" | "exposure" | "buildings";
+const LAYER_KEYS: LayerKey[] = ["gouvernorats", "axes", "incidents", "shelters", "evacuations", "decisions", "exposure", "buildings"];
 const LAYER_IDS: Record<LayerKey, string[]> = {
   gouvernorats: ["g-fill", "g-extrude", "g-line"],
   axes: ["axis-fill", "axis-glow", "axis-line"],
@@ -69,6 +74,7 @@ const LAYER_IDS: Record<LayerKey, string[]> = {
   evacuations: ["evac-fill", "evac-line"],
   decisions: ["dec-line"],
   exposure: ["expo-fill", "expo-line", "expo-place"],
+  buildings: ["bld-core"],
 };
 
 /** Colours of the design system (light / dark values, docs/design-system.md §2). */
@@ -155,13 +161,16 @@ export function CommandMap(props: CommandMapProps) {
     evacuations: true,
     decisions: true,
     exposure: true,
+    buildings: true,
   });
   const [panelOpen, setPanelOpen] = useState(true);
   const panelId = useId();
   const select = useRef(props.onSelectGouvernorat);
+  const selectBuilding = useRef(props.onSelectBuilding);
   const bounds = useRef(props.bounds);
   useEffect(() => {
     select.current = props.onSelectGouvernorat;
+    selectBuilding.current = props.onSelectBuilding;
     bounds.current = props.bounds;
   });
 
@@ -213,8 +222,13 @@ export function CommandMap(props: CommandMapProps) {
             ]
           : [],
       ),
+      buildings: collection(
+        (props.buildings ?? []).map((b) =>
+          feature({ type: "Point", coordinates: [b.lon, b.lat] }, { id: b.id, axis: b.axisId, number: b.number, colour: b.colour }),
+        ),
+      ),
     };
-  }, [props.boundaries, props.levels, props.focus, props.axisAreas, props.incidents, props.shelters, props.evacuations, props.decisionAreas, props.exposure]);
+  }, [props.boundaries, props.levels, props.focus, props.axisAreas, props.incidents, props.shelters, props.evacuations, props.decisionAreas, props.exposure, props.buildings]);
 
   // Create the map once per theme (the base style and the colours follow the theme).
   useEffect(() => {
@@ -353,6 +367,27 @@ export function CommandMap(props: CommandMapProps) {
         },
       });
       instance.addLayer({
+        id: "bld-core",
+        type: "circle",
+        source: "buildings",
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 3, 14, 7, 17, 11] as never,
+          "circle-color": ["match", ["get", "colour"], "red", c.severe, "yellow", c.normal, c.evac] as never,
+          "circle-stroke-color": dark ? "#0e1426" : "#ffffff",
+          "circle-stroke-width": 1.5,
+        },
+      });
+      instance.on("click", "bld-core", (e) => {
+        const p = e.features?.[0]?.properties;
+        if (p && selectBuilding.current) selectBuilding.current(String(p.axis), Number(p.number));
+      });
+      instance.on("mouseenter", "bld-core", () => {
+        if (selectBuilding.current) instance.getCanvas().style.cursor = "pointer";
+      });
+      instance.on("mouseleave", "bld-core", () => {
+        instance.getCanvas().style.cursor = "";
+      });
+      instance.addLayer({
         id: "shelter-core",
         type: "circle",
         source: "shelters",
@@ -476,7 +511,7 @@ export function CommandMap(props: CommandMapProps) {
           </svg>
         </button>
         <ul id={panelId} hidden={!panelOpen}>
-          {LAYER_KEYS.filter((key) => key !== "exposure" || props.exposure).map((key) => (
+          {LAYER_KEYS.filter((key) => (key !== "exposure" || props.exposure) && (key !== "buildings" || (props.buildings ?? []).length > 0)).map((key) => (
             <li key={key}>
               <button
                 type="button"

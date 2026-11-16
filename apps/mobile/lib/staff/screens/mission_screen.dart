@@ -18,6 +18,7 @@ import '../staff_controller.dart';
 import '../staff_labels.dart';
 import '../staff_models.dart';
 import 'address_warnings_screen.dart';
+import 'buildings_screen.dart';
 import 'call_card_screen.dart';
 import 'detailed_report_screen.dart';
 import 'field_flow.dart';
@@ -82,6 +83,9 @@ class MissionScreen extends ConsumerWidget {
                   AddressWarningsCard(missionId: m.id),
                 // OS7 (optional module): the danger-zone check; absent while the module is off.
                 if (shows('field_par')) ParCard(missionId: m.id),
+                // OS15: the building damage cards, only for an intervention of a disaster or crisis
+                // axis (nothing otherwise); hidden with its axis.
+                if (shows('field_buildings')) BuildingsCard(missionId: m.id),
                 for (final a in m.alerts) AlertLine(alert: a),
                 _Timeline(mission: m, away: away),
                 const SizedBox(height: 12),
