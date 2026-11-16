@@ -4,6 +4,7 @@
  * phase: every suggestion shows its justification and inputs, and a human decides — nothing here sends an alert,
  * dispatches a resource or transfers a call by itself.
  */
+import type { TFunction } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -319,7 +320,7 @@ export function ForecastLegend({ forecast }: { forecast: ForecastState }) {
 // ---------------------------------------------------------------- recommendations
 
 function actionLabel(
-  t: (k: string, o?: Record<string, unknown>) => string,
+  t: TFunction,
   a: RecommendationAction,
   lang: Language,
 ): string {

@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -302,7 +303,7 @@ function ScheduleForm({ schedule, onDone }: { schedule: ReportSchedule | null; o
   );
 }
 
-function cronText(s: ReportSchedule, t: (k: string, o?: Record<string, unknown>) => string): string {
+function cronText(s: ReportSchedule, t: TFunction): string {
   const { frequency, time, weekday, day } = s.cron;
   if (frequency === "weekly") return t("schedules.cron.weekly", { day: t(`analytics.weekday.${weekday ?? 1}`), time });
   if (frequency === "monthly") return t("schedules.cron.monthly", { day: day ?? 1, time });

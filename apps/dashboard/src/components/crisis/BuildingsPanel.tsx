@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -129,7 +130,7 @@ function Brief({ text }: { text: string }) {
   );
 }
 
-function reasonText(t: (k: string, o?: Record<string, unknown>) => string, p: BuildingPriority): string {
+function reasonText(t: TFunction, p: BuildingPriority): string {
   const parts = p.reason.split(":");
   if (parts[0] === "not_visited") return t("crisis.buildings.reasonNotVisited", { n: parts[1] });
   return t("crisis.buildings.reasonLeft", { n: parts[1], of: parts[3], red: parts[5] });
@@ -190,7 +191,7 @@ function Estimate({ s }: { s: BuildingsState }) {
   );
 }
 
-function flagText(t: (k: string, o?: Record<string, unknown>) => string, f: BuildingFlag): string {
+function flagText(t: TFunction, f: BuildingFlag): string {
   const nos = f.buildings.map(buildingNo).join("، ");
   if (f.kind === "lighter_often") {
     const [name, lighter, all] = f.detail.split(":");

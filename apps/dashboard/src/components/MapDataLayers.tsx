@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 import type { FeatureCollection } from "geojson";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
@@ -290,7 +291,7 @@ function LayerFolder({
   );
 }
 
-function featurePoi(layer: MapLayer, f: LayerFeature, t: (k: string, o?: Record<string, unknown>) => string): MapPoi {
+function featurePoi(layer: MapLayer, f: LayerFeature, t: TFunction): MapPoi {
   const details: string[] = [];
   if (f.phone) details.push(`${t("layers.place.phone")}: ${formatPhone(f.phone)}`);
   for (const [k, v] of Object.entries(f.props)) {

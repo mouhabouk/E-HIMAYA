@@ -1,6 +1,7 @@
 // covers: phase R1 (docs/phase-r/design-resources.md §2): the resources register page. The counts that the governor
 // and the minister see, the tabs of a room, recording a vehicle with its specifications, the staff names kept to the
 // operations rooms, and the import preview before saving. Phase R2 (§2.3): the search across the gouvernorats.
+import type { TFunction } from "i18next";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { canListInventory, canOpenInventory } from "../lib/roles";
@@ -131,7 +132,7 @@ describe("resources search on the map", () => {
     expect(parseSearch(searchParam(q))).toEqual(q);
     expect(parseSearch("{\"what\":\"drones\"}")).toBeNull();
     expect(parseSearch("not json")).toBeNull();
-    const t = (key: string, o?: Record<string, unknown>) => `${key}${o ? JSON.stringify(o) : ""}`;
+    const t = ((key: string, o?: Record<string, unknown>) => `${key}${o ? JSON.stringify(o) : ""}`) as unknown as TFunction;
     expect(describeSearch(q, CATALOGUE.items[0], "ar", t, String)).toBe(
       'شاحنة إطفاء · map.resourceSearch.atLeast{"spec":"السعة","value":"\u20682000 L\u2069"} · دفع رباعي',
     );

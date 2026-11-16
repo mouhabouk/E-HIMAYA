@@ -3,6 +3,7 @@
 // plate number, odometer, acquisition date), sends it to the workshop, takes it back and decommissions it after the
 // decision; the operations rooms read the fleet and set the operational state only (at its unit, reinforcement,
 // broken). Every vehicle is shown within the reader's scope (its gouvernorat; the central room all of them).
+import type { TFunction } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -578,7 +579,7 @@ function Archive({ items }: { items: Vehicle[] }) {
   );
 }
 
-function eventText(e: VehicleEvent, t: (k: string, o?: Record<string, unknown>) => string, num: (n: number) => string): string {
+function eventText(e: VehicleEvent, t: TFunction, num: (n: number) => string): string {
   const d = e.details;
   const parts = [t(`fleet.event.${e.kind}`)];
   if (d.host_unit_name) parts.push(String(d.host_unit_name));
