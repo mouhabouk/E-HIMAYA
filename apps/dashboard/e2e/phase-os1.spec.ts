@@ -119,7 +119,8 @@ test.describe("OS1: alerts as CAP 1.2", () => {
     await page.addInitScript(() => window.localStorage.setItem("ehimaya.lang", "ar"));
     await page.goto("/settings");
     const card = page.getByRole("heading", { name: "تصدير التنبيهات بصيغة CAP 1.2" }).locator("xpath=ancestor::section[1]");
-    await expect(card.getByLabel("إظهار تصدير CAP")).toBeChecked();
+    // The export is shown or stopped from the permissions page (axis «cap»); the settings keep the partners' keys.
+    await expect(card).toBeVisible();
     const partners = page.getByTestId("cap-partners");
     await expect(partners.getByText("المعهد الوطني للرصد الجوي")).toBeVisible();
     await page.waitForTimeout(1000);

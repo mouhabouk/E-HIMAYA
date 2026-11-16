@@ -4,6 +4,7 @@
  * test-results/phase-os3/.
  */
 import { expect, test, type Page } from "@playwright/test";
+import { IDEAS } from "../src/test/featuresData";
 import { makeSettings } from "../src/test/phase9Fixtures";
 import { API, baseMock, commonAnswer, json, signIn } from "./phase7Helpers";
 
@@ -235,6 +236,7 @@ async function mockApi(page: Page) {
     if (pathname === "/api/v1/staff/features/profile-assignments") return json(route, ASSIGNMENTS);
     if (pathname === "/api/v1/staff/features/rules") return json(route, []);
     if (pathname === "/api/v1/staff/features/preview") return json(route, []);
+    if (pathname === "/api/v1/staff/features/ideas") return json(route, IDEAS);
     const common = commonAnswer(method, pathname, route);
     if (common) return common;
     return json(route, method === "GET" ? { items: [], next_cursor: null } : { detail: "not_found" }, method === "GET" ? 200 : 404);
