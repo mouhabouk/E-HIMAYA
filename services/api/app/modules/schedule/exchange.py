@@ -261,7 +261,7 @@ async def push_agents(
             d.push_token,
             d.platform,
             "roster",
-            {"exchange_id": str(exchange_id), "event": kind},
+            {"id": str(exchange_id), "what": kind},
             title=outbox.localized(ar, fr, en),
             body=BODY,
         )
