@@ -59,7 +59,7 @@ services:
 
   valkey:
     <<: *restart
-    image: valkey/valkey:9.1-alpine@sha256:48332870af354a799964c0012ae1194a0bf2bf894eb508f945810596dc2d8d11
+    image: valkey/valkey:9.1-alpine@sha256:bf09d58e96d6b4524a15396b65b242bbe18beebbcc15a04d8ee75ddac62fae0b
     command: ["valkey-server", "--requirepass", "${VALKEY_PASSWORD:?set VALKEY_PASSWORD}", "--appendonly", "yes"]
     volumes:
       - valkeydata:/data
@@ -95,7 +95,7 @@ services:
   # S3-compatible object storage for media and evidence (Apache-2.0)
   seaweedfs:
     <<: *restart
-    image: chrislusf/seaweedfs:4.50@sha256:c2658820e763294a9e9de7b36c81e59b879e3459148351aee4e31a126ca64860
+    image: chrislusf/seaweedfs:4.53@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0
     entrypoint: ["/bin/sh", "-c"]
     command:
       - >
@@ -116,7 +116,7 @@ services:
   # SeaweedFS answers "bucket <name> already exists" (weed/shell/command_s3_bucket_create.go), which is success too;
   # the bucket and its data are never touched. Any other answer is retried, then printed and the start fails.
   seaweedfs-init:
-    image: chrislusf/seaweedfs:4.50@sha256:c2658820e763294a9e9de7b36c81e59b879e3459148351aee4e31a126ca64860
+    image: chrislusf/seaweedfs:4.53@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0
     restart: "no"
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -471,7 +471,7 @@ services:
   # In production point SMTP_HOST at the real relay instead.
   mailpit:
     <<: *restart
-    image: axllent/mailpit:v1.31.6@sha256:23fe39e81bde596a918000b3135c0f85dc8bb4c9ea6be274b051143f3e300387
+    image: axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
     environment:
       MP_MAX_MESSAGES: 5000
     ports:
@@ -831,7 +831,7 @@ services:
   ollama:
     <<: *restart
     profiles: ["ai"]
-    image: ollama/ollama:0.40.13@sha256:b2f0122c476bc9fe7ce679d8bb4bd555351e25e2554eefb156f61cb0a89cf429
+    image: ollama/ollama:0.40.15@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
     environment:
       OLLAMA_KEEP_ALIVE: 30m
     volumes:
@@ -884,7 +884,7 @@ services:
   # One-shot: the graph volume belongs to uid 10002 (prepare writes, the engine reads).
   routing-init:
     profiles: ["routing"]
-    image: ghcr.io/valhalla/valhalla:3.9.1@sha256:4fd114eb1d26b8fc2f43bcb3df234c1b63a0bf13c277405e5943d5361dc575de
+    image: ghcr.io/valhalla/valhalla:3.9.2@sha256:1c68a8c0f870a018b3b04dddee4b21ef2f41d24bbda68fa7b48e2bee053d5eef
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-c", "chown 10002:10002 /data && chmod 0750 /data"]
@@ -895,7 +895,7 @@ services:
   # Skips everything when the graph of that checksum is already built.
   routing-prepare:
     profiles: ["routing"]
-    image: ghcr.io/valhalla/valhalla:3.9.1@sha256:4fd114eb1d26b8fc2f43bcb3df234c1b63a0bf13c277405e5943d5361dc575de
+    image: ghcr.io/valhalla/valhalla:3.9.2@sha256:1c68a8c0f870a018b3b04dddee4b21ef2f41d24bbda68fa7b48e2bee053d5eef
     restart: "no"
     user: "10002:10002"
     entrypoint: ["/bin/sh", "/routing/prepare.sh"]
@@ -916,7 +916,7 @@ services:
   routing:
     <<: *restart
     profiles: ["routing"]
-    image: ghcr.io/valhalla/valhalla:3.9.1@sha256:4fd114eb1d26b8fc2f43bcb3df234c1b63a0bf13c277405e5943d5361dc575de
+    image: ghcr.io/valhalla/valhalla:3.9.2@sha256:1c68a8c0f870a018b3b04dddee4b21ef2f41d24bbda68fa7b48e2bee053d5eef
     user: "10002:10002"
     read_only: true
     cap_drop: [ALL]
@@ -962,7 +962,7 @@ services:
 
   maps-fonts:
     profiles: ["maps-prepare"]
-    image: python:3.12-slim@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1
+    image: python:3.15-slim@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928
     restart: "no"
     command: ["python", "-I", "/maps/fetch_fonts.py"]
     environment:
@@ -976,7 +976,7 @@ services:
   # Satellite imagery copied into data/satellite.mbtiles (resumable; SAT_COUNT_ONLY=1 estimates the size first).
   maps-satellite:
     profiles: ["maps-prepare"]
-    image: python:3.12-slim@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1
+    image: python:3.15-slim@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928
     restart: "no"
     command: ["python", "-I", "/maps/fetch_tiles.py"]
     environment:
@@ -1009,7 +1009,7 @@ services:
 
   maps-config:
     profiles: ["maps"]
-    image: python:3.12-slim@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1
+    image: python:3.15-slim@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928
     restart: "no"
     command: ["python", "-I", "/maps/make_config.py"]
     volumes:
