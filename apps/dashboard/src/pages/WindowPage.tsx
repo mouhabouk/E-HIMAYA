@@ -222,6 +222,17 @@ function NowTab() {
                     )}
                   </p>
                 )}
+                {a.buildings && (
+                  <p className="win-axis__exposure">
+                    <strong>{t("window.now.buildings")}</strong>
+                    <span className="pill tone-red">{t("window.now.buildingsRed", { n: a.buildings.red })}</span>
+                    <span className="pill tone-amber">{t("window.now.buildingsYellow", { n: a.buildings.yellow })}</span>
+                    <span className="pill tone-green">{t("window.now.buildingsGreen", { n: a.buildings.green })}</span>
+                    <span>{t("window.now.buildingsOut", { n: fmt.number(a.buildings.people_out) })}</span>
+                    {a.buildings.at && <span className="muted">{t("window.now.exposureAt", { at: fmt.time(a.buildings.at) })}</span>}
+                    {toAxis && !now.delegated && <Link to={`/axes/${a.id}?tab=buildings`}>{t("window.now.buildingsOpen")}</Link>}
+                  </p>
+                )}
                 {toAxis && !now.delegated && (
                   <p>
                     <Link className="btn btn--small btn--ghost" to={`/axes/${a.id}?tab=resources`}>

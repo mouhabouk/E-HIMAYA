@@ -13659,6 +13659,211 @@ body::after {
   }
 }
 
+/* OS15: the building damage cards of a crisis axis (components/crisis/BuildingsPanel.tsx). */
+.layer-toggle--buildings { --sw: var(--tone-red); }
+.bld {
+  color: var(--text);
+}
+.bld__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 0.9fr);
+  gap: 1rem;
+  margin-block-start: 0.75rem;
+}
+.bld__grid > section {
+  min-inline-size: 0;
+}
+.bld__grid h3 {
+  font-size: 0.95rem;
+  margin: 0;
+}
+.bld__block {
+  margin-block: 0.75rem;
+}
+.bld__block h4,
+.bld-file h4 {
+  font-size: 0.88rem;
+  margin: 0 0 0.35rem;
+}
+.bld__brief {
+  margin: 0 0 0.4rem;
+  padding: 0.6rem 0.75rem;
+  border-inline-start: 3px solid var(--primary);
+  background: var(--surface-2);
+  border-radius: 8px;
+  line-height: 1.7;
+}
+.bld__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-block-end: 0.5rem;
+}
+.bld__scroll {
+  overflow-x: auto;
+}
+.bld__scroll tr.is-selected {
+  background: var(--surface-2);
+}
+.bld__ranks,
+.bld__ranges,
+.bld__flags,
+.bld__sector-list,
+.bld-file__history,
+.bld-file__seen,
+.bld-file__photos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bld__ranks {
+  counter-reset: rank;
+  display: grid;
+  gap: 0.35rem;
+}
+.bld__ranks li {
+  counter-increment: rank;
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+}
+.bld__ranks li::before {
+  content: counter(rank);
+  grid-row: span 2;
+  font-weight: 700;
+  color: var(--muted);
+}
+.bld__ranges {
+  display: grid;
+  gap: 0.3rem;
+}
+.bld__flags {
+  display: grid;
+  gap: 0.4rem;
+}
+.bld__flag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  background: var(--tone-amber-tint);
+  color: var(--tone-amber-ink);
+}
+.bld__flag--sensitive_open {
+  background: var(--tone-red-tint);
+  color: var(--tone-red-ink);
+}
+.bld__sector-list {
+  display: grid;
+  gap: 0.45rem;
+}
+.bld__sector-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5rem auto;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+}
+.bld__sector-list li > .muted {
+  grid-column: 1 / -1;
+}
+.bld__sector-form {
+  display: grid;
+  gap: 0.4rem;
+}
+.bld__sector-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem auto;
+  gap: 0.4rem;
+}
+.bld__small {
+  font-size: 0.82rem;
+}
+.bld-pill {
+  white-space: nowrap;
+}
+.bld-file {
+  margin-block-start: 0.75rem;
+}
+.bld-file__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.bld-file__head h3 {
+  margin: 0;
+  flex: 1 1 auto;
+}
+.bld-file__history {
+  display: grid;
+  gap: 0.75rem;
+}
+.bld-file__history > li {
+  padding-block-start: 0.6rem;
+  border-block-start: 1px solid var(--border);
+}
+.bld-file__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin: 0 0 0.3rem;
+}
+.bld-file__seen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-block: 0.3rem;
+}
+.bld-file__seen li {
+  font-size: 0.8rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.bld-file__seen li.is-because {
+  border-color: var(--tone-red);
+  color: var(--tone-red-ink);
+}
+.bld-file__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.bld-file__photos img {
+  inline-size: 6rem;
+  block-size: 4.5rem;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.bld-file__nophoto {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 6rem;
+  block-size: 4.5rem;
+  font-size: 0.75rem;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+}
+.disaster-card__buildings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+}
+@media (max-width: 1100px) {
+  .bld__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* OS1: the alerts as CAP 1.2 XML (read only; nothing is sent from the dashboard). */
 .cap-versions {
   display: grid;
@@ -13738,7 +13943,7 @@ body::after {
   padding: 0.1rem 0.6rem;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: var(--surface-2, var(--surface));
+  background: var(--surface-2);
   font-weight: 600;
   font-size: 0.85rem;
   white-space: nowrap;

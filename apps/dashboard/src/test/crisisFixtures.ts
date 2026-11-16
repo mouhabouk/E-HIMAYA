@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import type { crisisApi } from "../lib/crisis";
-import { DIRECTIVES, EXPOSURE, EXPOSURE_STATE, first, JENDOUBA_AXIS, NABEUL_AXIS, NABEUL_DETAIL, overview, REQUEST, SITREPS, SOUSSE_AXIS, SUGGESTIONS } from "./crisisData";
+import { BUILDING_FILE, BUILDING_GRID, BUILDINGS_STATE, DIRECTIVES, EXPOSURE, EXPOSURE_STATE, first, JENDOUBA_AXIS, NABEUL_AXIS, NABEUL_DETAIL, overview, REQUEST, SITREPS, SOUSSE_AXIS, SUGGESTIONS } from "./crisisData";
 
 export * from "./crisisData";
 
@@ -45,5 +45,21 @@ export function fakeCrisisApi(): CrisisApi {
     crisisExposure: vi.fn(() => Promise.resolve(EXPOSURE_STATE)),
     computeExposure: vi.fn(() => Promise.resolve(EXPOSURE)),
     crisisExposureMap: vi.fn(() => Promise.resolve([EXPOSURE])),
+    axisBuildings: vi.fn(() => Promise.resolve(BUILDINGS_STATE)),
+    axisBuilding: vi.fn(() => Promise.resolve(BUILDING_FILE)),
+    buildingGrid: vi.fn(() => Promise.resolve(BUILDING_GRID)),
+    buildingWarning: vi.fn(() => Promise.resolve({ building: 1, warning_id: "w1" })),
+    buildingSectors: vi.fn(() => Promise.resolve(BUILDINGS_STATE)),
+    buildingsMap: vi.fn(() =>
+      Promise.resolve([
+        {
+          axis: BUILDINGS_STATE.axis,
+          counts: BUILDINGS_STATE.counts,
+          people_out: 12,
+          shelter_gap: 4,
+          points: BUILDINGS_STATE.buildings.map((b) => ({ id: b.id, number: b.number, lat: b.lat, lon: b.lon, colour: b.colour, use: b.use, address: b.address })),
+        },
+      ]),
+    ),
   };
 }
