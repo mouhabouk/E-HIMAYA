@@ -1,6 +1,12 @@
 # Weekly dependency updates (A9). Python services are locked with uv (uv.lock), the web apps with npm
 # (package-lock.json), the mobile app with pub (pubspec.lock); container images are pinned by digest in the
 # Dockerfiles and compose files, GitHub Actions by version. Each update runs the full CI, including the Trivy scan.
+#
+# One batch a week per ecosystem (2026-11-16): every ecosystem groups all of its directories into at most two pull
+# requests, one for minor and patch updates (safe to merge when green) and one for majors (read the changelog first;
+# container images form a single group),
+# so a breaking major never holds back the safe batch. A seven-day cooldown skips releases that are pulled or
+# patched again within days, and open-pull-requests-limit caps each ecosystem at its two group PRs plus a security fix.
 version: 2
 updates:
   - package-ecosystem: uv
@@ -14,10 +20,16 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
     groups:
       python-minor:
+        patterns: ["*"]
         update-types: [minor, patch]
-    open-pull-requests-limit: 10
+      python-major:
+        patterns: ["*"]
+        update-types: [major]
 
   # Model download and conversion tools (Docker target "models", CI job ai-models).
   - package-ecosystem: pip
@@ -25,6 +37,16 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    groups:
+      models-minor:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      models-major:
+        patterns: ["*"]
+        update-types: [major]
 
   - package-ecosystem: npm
     directories:
@@ -33,16 +55,32 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
     groups:
       web-minor:
+        patterns: ["*"]
         update-types: [minor, patch]
-    open-pull-requests-limit: 10
+      web-major:
+        patterns: ["*"]
+        update-types: [major]
 
   - package-ecosystem: pub
     directory: /apps/mobile
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    groups:
+      mobile-minor:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      mobile-major:
+        patterns: ["*"]
+        update-types: [major]
 
   # Base images (tag@digest) of every Dockerfile.
   - package-ecosystem: docker
@@ -62,6 +100,14 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    groups:
+      # One group with no update-types: digest-only bumps carry no semver type and would otherwise escape it;
+      # runtime and database majors are held back by the ignore rules.
+      docker-images:
+        patterns: ["*"]
     # A new language runtime or database major is planned work (CI matrix, locks, pg_upgrade), never a routine
     # bump: 3.12 → 3.15 counts as "minor" in semver terms and broke every Python image (docs/phase-10/review.md §1).
     ignore:
@@ -78,6 +124,14 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    groups:
+      # One group with no update-types: digest-only bumps carry no semver type and would otherwise escape it;
+      # runtime and database majors are held back by the ignore rules.
+      compose-images:
+        patterns: ["*"]
     ignore:
       - dependency-name: keycloak/keycloak
         update-types: [version-update:semver-major]
@@ -87,3 +141,13 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    groups:
+      actions-minor:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      actions-major:
+        patterns: ["*"]
+        update-types: [major]
