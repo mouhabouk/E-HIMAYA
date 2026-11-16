@@ -14889,6 +14889,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No duty under way.'**
   String get staffCrewNoDuty;
+
+  /// No description provided for @staffSurveyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Field survey'**
+  String get staffSurveyTitle;
+
+  /// No description provided for @staffSurveyLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} layer(s) assigned'**
+  String staffSurveyLayers(int n);
+
+  /// No description provided for @staffSurveyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand at the place, press “Add my position”, fill the card and confirm. The server merges and the administrator decides.'**
+  String get staffSurveyIntro;
+
+  /// No description provided for @staffSurveyWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} capture(s) waiting to be sent'**
+  String staffSurveyWaiting(int n);
+
+  /// No description provided for @staffSurveyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No survey layer assigned.'**
+  String get staffSurveyNone;
+
+  /// No description provided for @staffSurveyMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My captures: {n}'**
+  String staffSurveyMine(int n);
+
+  /// No description provided for @staffSurveyVia.
+  ///
+  /// In en, this message translates to:
+  /// **'Via: {via}'**
+  String staffSurveyVia(String via);
+
+  /// No description provided for @staffSurveyConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the capture: {one}'**
+  String staffSurveyConfirmTitle(String one);
+
+  /// No description provided for @staffSurveyAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy: {m} m'**
+  String staffSurveyAccuracy(int m);
+
+  /// No description provided for @staffSurveyCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get staffSurveyCancel;
+
+  /// No description provided for @staffSurveyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get staffSurveyConfirm;
+
+  /// No description provided for @staffSurveyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get staffSurveyDelete;
+
+  /// No description provided for @staffSurveyDeleteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this capture from the phone?'**
+  String get staffSurveyDeleteAsk;
+
+  /// No description provided for @staffSurveyWithdrawAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this capture from the server?'**
+  String get staffSurveyWithdrawAsk;
+
+  /// No description provided for @staffSurveyRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection, try again.'**
+  String get staffSurveyRetry;
+
+  /// No description provided for @staffSurveyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'My position'**
+  String get staffSurveyHere;
+
+  /// No description provided for @staffSurveyNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location unavailable: turn location on.'**
+  String get staffSurveyNoLocation;
+
+  /// No description provided for @staffSurveyLocating.
+  ///
+  /// In en, this message translates to:
+  /// **'Locating…'**
+  String get staffSurveyLocating;
+
+  /// No description provided for @staffSurveyAddHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Add my position'**
+  String get staffSurveyAddHere;
+
+  /// No description provided for @staffSurveyMineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My captures'**
+  String get staffSurveyMineTitle;
+
+  /// No description provided for @staffSurveyNoCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'No capture yet.'**
+  String get staffSurveyNoCapture;
+
+  /// No description provided for @staffSurveyPending.
+  ///
+  /// In en, this message translates to:
+  /// **'On the phone'**
+  String get staffSurveyPending;
+
+  /// No description provided for @staffSurveyReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get staffSurveyReceived;
+
+  /// No description provided for @staffSurveyWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak accuracy'**
+  String get staffSurveyWeak;
+
+  /// No description provided for @staffSurveyWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get staffSurveyWithdrawn;
+
+  /// No description provided for @staffSurveyRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned to this layer'**
+  String get staffSurveyRefused;
+
+  /// No description provided for @staffSurveyClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign closed'**
+  String get staffSurveyClosed;
+
+  /// No description provided for @staffSurveyYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get staffSurveyYes;
+
+  /// No description provided for @staffSurveyNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get staffSurveyNo;
+
+  /// No description provided for @staffSurveyPhotoLater.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is added from the dashboard.'**
+  String get staffSurveyPhotoLater;
+
+  /// No description provided for @staffSurveyNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get staffSurveyNext;
 }
 
 class _AppLocalizationsDelegate

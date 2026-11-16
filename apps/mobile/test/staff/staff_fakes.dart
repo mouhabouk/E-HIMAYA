@@ -24,6 +24,7 @@ import 'package:ehimaya/staff/staff_config.dart';
 import 'package:ehimaya/staff/staff_controller.dart';
 import 'package:ehimaya/staff/staff_models.dart';
 import 'package:ehimaya/staff/staff_push.dart';
+import 'package:ehimaya/staff/survey.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,6 +58,10 @@ class FakeCrewServer {
 
   /// OS4: my roster (duties, swaps, open shifts); null answers 403 as when the administrator withdrew it.
   Map<String, dynamic>? roster;
+
+  /// FS1: the survey layers assigned to the agent and their captures; null answers 403 as when the
+  /// administrator withdrew it.
+  Map<String, dynamic>? survey;
 
   /// OS8: the address warnings every mission shows, their reading and the marks proposed from the scene.
   final addressWarnings = <Map<String, dynamic>>[];
@@ -363,6 +368,15 @@ class FakeCrewServer {
         sub.endsWith('/candidates')) {
       return FakeResponse(200, json: {'items': roster?['candidates'] ?? []});
     }
+    if (r.method == 'POST' &&
+        sub.startsWith('/survey/captures/') &&
+        sub.endsWith('/withdraw')) {
+      final id = sub.split('/')[3];
+      final mine = (survey!['mine'] as List).cast<Map<String, dynamic>>();
+      final c = mine.firstWhere((m) => m['client_id'] == id);
+      c['status'] = 'withdrawn';
+      return FakeResponse(200, json: c);
+    }
     switch ((r.method, sub)) {
       case ('POST', '/devices'):
         pushToken = (r.json! as Map)['push_token'] as String?;
@@ -422,6 +436,41 @@ class FakeCrewServer {
         final k = kit!;
         k['check'] = (r.json! as Map)['check'];
         return FakeResponse(200, json: k);
+      case ('GET', '/survey'):
+        final sv = survey;
+        return sv == null
+            ? const FakeResponse(403, json: {'detail': 'feature_hidden'})
+            : FakeResponse(200, json: sv);
+      case ('POST', '/survey/captures'):
+        final rows = ((r.json! as Map)['captures'] as List)
+            .cast<Map<String, dynamic>>();
+        final mine = survey!['mine'] as List;
+        for (final c in rows) {
+          mine.add({
+            ...c,
+            'id': 'cap-${mine.length}',
+            'agent_name': null,
+            'received_at': c['captured_at'],
+            'status': 'ok',
+            'weak_decision': null,
+            'point_id': null,
+            'point_number': mine.length + 1,
+          });
+        }
+        return FakeResponse(
+          200,
+          json: {
+            'results': [
+              for (final c in rows)
+                {
+                  'client_id': c['client_id'],
+                  'result': 'received',
+                  'lat': c['lat'],
+                  'lon': c['lon'],
+                },
+            ],
+          },
+        );
       case ('GET', '/roster'):
         final ro = roster;
         return ro == null
@@ -967,6 +1016,8 @@ Future<void> pumpStaffApp(
         missionBlobStoreProvider.overrideWithValue(
           missionBlobs ?? MemoryBlobStore(),
         ),
+        // FS1: the survey captures that wait on the phone.
+        surveyBlobStoreProvider.overrideWithValue(MemoryBlobStore()),
         // Phase I3: the inspector's sealed box.
         inspectBlobStoreProvider.overrideWithValue(
           inspectBlobs ?? MemoryBlobStore(),
@@ -1035,6 +1086,50 @@ Future<void> enterPin(WidgetTester tester, String pin) async {
 }
 
 /// OS4: a roster as the atlas shows it: a duty to confirm, one ahead, a swap asked, an open shift.
+/// FS1 [SIM]: a survey layer of water points assigned to the agent, with one capture already sent.
+Map<String, dynamic> demoSurvey() => {
+  'layers': [
+    {
+      'id': 'L-1',
+      'name': '[SIM] النقاط الزرقاء',
+      'one': 'نقطة زرقاء',
+      'colour': '#1565C0',
+      'icon': 'water',
+      'accuracy_m': 30,
+      'campaign': 'صيف 2026',
+      'fields': [
+        {'key': 'name', 'label': 'الاسم', 'type': 'text'},
+        {
+          'key': 'state',
+          'label': 'الحالة',
+          'type': 'list',
+          'options': ['صالحة', 'معطبة'],
+        },
+        {'key': 'flow', 'label': 'التدفق', 'type': 'stars', 'max': 5},
+      ],
+      'via': ['المركز'],
+    },
+  ],
+  'mine': [
+    {
+      'id': 'cap-0',
+      'client_id': 'c-0',
+      'layer_id': 'L-1',
+      'agent_name': null,
+      'lat': 36.80021,
+      'lon': 10.18034,
+      'accuracy_m': 6,
+      'captured_at': '2026-11-16T08:10:00Z',
+      'received_at': '2026-11-16T08:10:04Z',
+      'values': {'name': 'حنفية السوق', 'state': 'صالحة'},
+      'status': 'ok',
+      'weak_decision': null,
+      'point_id': 'p-1',
+      'point_number': 12,
+    },
+  ],
+};
+
 Map<String, dynamic> demoRoster() {
   final now = DateTime.now().toUtc();
   String at(Duration d) => now.add(d).toIso8601String();

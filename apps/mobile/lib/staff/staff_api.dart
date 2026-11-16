@@ -102,6 +102,18 @@ class StaffApi {
     return data is Map<String, dynamic> ? data : {'items': data};
   }
 
+  /// FS1: the survey layers given to the agent and the agent's own captures (see survey.dart).
+  Future<Map<String, dynamic>> surveyJson() => _call('GET', '/survey');
+
+  /// FS1: the captures kept on the phone, sent together; each one is answered on its own.
+  Future<Map<String, dynamic>> surveyCapturesJson(
+    List<Map<String, dynamic>> captures,
+  ) => _call('POST', '/survey/captures', body: {'captures': captures});
+
+  /// FS1: the agent withdraws a capture the server already has.
+  Future<Map<String, dynamic>> surveyWithdrawJson(String clientId) =>
+      _call('POST', '/survey/captures/$clientId/withdraw');
+
   /// OS3-1: the repositioning orders of the vehicle on shift (see reposition.dart).
   Future<Map<String, dynamic>> repositionsJson() =>
       _call('GET', '/repositions');

@@ -19,6 +19,7 @@ import 'staff_config.dart';
 import 'staff_models.dart';
 import 'staff_push.dart';
 import 'staff_sms.dart';
+import 'survey.dart' show surveyControllerProvider;
 
 final _log = logger('staff');
 
@@ -486,6 +487,12 @@ class StaffController extends Notifier<StaffState> {
     _refused.clear();
     _lastKept.clear();
     await (_saved = _saved.then((_) => _box.wipe()));
+    // FS1: the survey captures that wait on the phone.
+    try {
+      await ref.read(surveyControllerProvider.notifier).wipe();
+    } on Object catch (e) {
+      _log.info('survey box not erased: $e');
+    }
   }
 
   // ------------------------------------------------------------------ shift and missions

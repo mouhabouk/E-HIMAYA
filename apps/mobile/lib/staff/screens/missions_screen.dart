@@ -17,6 +17,7 @@ import '../staff_chrome.dart';
 import '../staff_controller.dart';
 import '../staff_labels.dart';
 import '../staff_models.dart';
+import '../survey.dart';
 import 'field_flow.dart';
 import 'field_widgets.dart' show push;
 import 'mission_screen.dart';
@@ -112,6 +113,8 @@ class MissionsScreen extends ConsumerWidget {
                       leader: !readOnly && (s.me?.leader ?? true),
                     ),
                   ],
+                  // FS1: «مسح ميداني» for the agents assigned to a survey layer.
+                  const SurveyCard(),
                   const SizedBox(height: 16),
                   SectionTitle(l10n.staffActiveMissions),
                   if (active.isEmpty)
