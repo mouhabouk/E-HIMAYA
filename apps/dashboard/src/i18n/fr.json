@@ -8056,6 +8056,11 @@
       "rejected": "Le rejet était-il justifié ?",
       "save": "Confirmer",
       "confirmed": "Confirmé"
+    },
+    "tabs": {
+      "label": "Sections du centre d'entraînement",
+      "trainings": "Entraînements",
+      "archive": "Espace d'essai : archives de l'Office"
     }
   },
   "admin": {
@@ -11474,6 +11479,89 @@
       "withoutOdometer": "Missions sans compteur",
       "kit": "Articles pris dans la dotation",
       "missing": "{{n}} mission(s) sans compteur"
+    }
+  },
+  "archive": {
+    "privacy": "Les photos d'interventions appartiennent à l'Office : elles restent sur les serveurs de la plateforme et la machine GPU locale, ne vont dans aucun nuage ni dans le dépôt, et ne sont pas affichées ici (comptes seulement). Chaque intervention porte la référence de l'accord écrit de l'Office ; chaque import, tirage et export est journalisé (loi 2004-63). Aucun entraînement ne démarre ici.",
+    "simTitle": "Lot d'essai, hors archives réelles",
+    "task": {
+      "fire_smoke": "Feux et fumée",
+      "victims": "Victimes"
+    },
+    "kind": {
+      "image": "Photos",
+      "video": "Vidéos"
+    },
+    "side": {
+      "train": "Entraînement",
+      "heldout": "Test"
+    },
+    "new": {
+      "title": "Nouveau lot : une intervention",
+      "help": "Chaque lot est une intervention des archives, pour un entraînement et un type de média. Toutes ses images vont du même côté (entraînement ou test), pour ne jamais tester le modèle sur une scène qu'il a vue.",
+      "task": "Entraînement",
+      "kind": "Type de média",
+      "every": "Une image de la vidéo toutes les",
+      "intervention": "Intervention",
+      "interventionHint": "ex. Feu de forêt d'Aïn Draham, juillet 2024",
+      "date": "Date de l'intervention",
+      "gouvernorat": "Gouvernorat",
+      "noGouvernorat": "Non précisé",
+      "consent": "Référence de l'accord écrit de l'Office",
+      "consentHint": "ex. Courrier n° 114 du 20/11/2026",
+      "simulated": "Lot d'essai [SIM] (images de test, hors archives)",
+      "open": "Ouvrir le lot",
+      "every1": "1 seconde",
+      "every2": "2 secondes"
+    },
+    "bring": {
+      "title": "Importer les fichiers",
+      "help": "Depuis le navigateur pour l'échantillon d'essai (quelques centaines). Chaque fichier est vérifié par son contenu, et le même fichier n'est jamais importé deux fois.",
+      "batch": "Lot",
+      "choose": "Choisir un lot",
+      "pick": {
+        "image": "Choisir les photos",
+        "video": "Choisir les vidéos"
+      },
+      "limits": "Types : {{types}} · jusqu'à {{size}} par fichier",
+      "progress": "{{done}} sur {{total}} · ajoutés {{added}} · doublons {{duplicate}} · refusés {{refused}}",
+      "folder": {
+        "title": "Pour des milliers de fichiers : import d'un dossier sur la machine GPU",
+        "help": "Un sous-dossier par intervention. L'outil ouvre un lot par dossier et importe ses fichiers de la même façon, sans que les images quittent le réseau de l'Office."
+      }
+    },
+    "list": {
+      "title": "Interventions importées",
+      "help": "Le côté est fixe pour chaque intervention : entraînement ou test (une intervention sur cinq en test).",
+      "none": "Aucun lot importé.",
+      "intervention": "Intervention",
+      "task": "Entraînement",
+      "kind": "Média",
+      "files": "Fichiers",
+      "side": "Côté",
+      "sampled": "Dans l'échantillon",
+      "consent": "Accord",
+      "actions": "Actions",
+      "delete": "Supprimer",
+      "confirmDelete": "Confirmer la suppression du lot et de ses fichiers",
+      "cancel": "Annuler"
+    },
+    "sample": {
+      "title": "Échantillon d'entraînement",
+      "help": "L'échantillon est tiré à parts égales entre les interventions, avec un plafond par intervention pour qu'un seul incident ne le remplisse pas. Sa liste va à la machine GPU pour le pré-étiquetage puis la correction humaine. Aucun entraînement ne démarre ici.",
+      "interventions": "Interventions",
+      "images": "Photos",
+      "videos": "Vidéos",
+      "inSample": "Dans l'échantillon",
+      "split": "(entraînement {{train}} · test {{heldout}} · de {{interventions}} interventions)",
+      "noHeldout": "Aucune intervention côté test : ajoutez-en d'autres pour pouvoir mesurer le modèle.",
+      "size": "Taille de l'échantillon",
+      "per": "Plafond par intervention",
+      "files": "fichiers",
+      "draw": "Tirer l'échantillon",
+      "export": "Exporter la liste (JSON)",
+      "reset": "Vider l'échantillon",
+      "drawn": "{{added}} fichiers ajoutés · {{sampled}} dans l'échantillon"
     }
   }
 }

@@ -83,6 +83,31 @@ erDiagram
         integer n
         datetime raised_at
     }
+    ai__archive_batch {
+        uuid id PK
+        text task
+        text media_kind
+        text intervention
+        date occurred_on
+        smallint gouvernorat_code
+        text consent_ref
+        smallint frame_every_s
+        boolean simulated
+        text created_by
+        text created_by_name
+        datetime created_at
+    }
+    ai__archive_item {
+        uuid id PK
+        uuid batch_id FK
+        text object_key
+        text content_type
+        bigint bytes
+        text sha256
+        boolean in_sample
+        datetime sampled_at
+        datetime created_at
+    }
     ai__dictation {
         uuid id PK
         text actor
@@ -154,6 +179,7 @@ erDiagram
         text error
         uuid model_id FK
     }
+    ai__archive_batch ||--o{ ai__archive_item : "batch_id"
     ai__learning_model ||--o{ ai__training_job : "model_id"
     geo__delegation ||--o{ ai__anomaly : "delegation_id"
     geo__gouvernorat ||--o{ ai__anomaly : "gouvernorat_code"

@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import type {
+  ArchiveOverview,
   LearningLabelIn,
   LearningTask,
   learningApi,
@@ -55,7 +56,8 @@ function task(
   return {
     task: key,
     runner: key === "fire_smoke" || key === "victims" ? "trainer" : "worker",
-    primary_metric: key === "fire_smoke" || key === "victims" ? "map50" : "macro_f1",
+    primary_metric:
+      key === "fire_smoke" || key === "victims" ? "map50" : "macro_f1",
     schedule: OFF,
     last_job: null,
     current: null,
@@ -140,6 +142,94 @@ export const LABEL: LearningLabel = {
   confirmed: [],
 };
 
+const EMPTY_TOTALS = {
+  interventions: 0,
+  images: 0,
+  videos: 0,
+  sampled: 0,
+  sampled_train: 0,
+  sampled_heldout: 0,
+  sampled_interventions: 0,
+};
+
+/** The trial space [SIM]: three interventions of a made-up archive, a sample drawn for the fire training. */
+export const ARCHIVE: ArchiveOverview = {
+  batches: [
+    {
+      id: "b-1",
+      task: "fire_smoke",
+      media_kind: "image",
+      intervention: "حريق غابة عين دراهم",
+      occurred_on: "2024-07-22",
+      gouvernorat_code: 32,
+      consent_ref: "مراسلة 114/2026",
+      frame_every_s: null,
+      simulated: true,
+      side: "train",
+      items: 240,
+      bytes: 812_000_000,
+      sampled: 50,
+      created_by_name: "Yamen Admin",
+      created_at: "2026-11-16T08:00:00Z",
+    },
+    {
+      id: "b-2",
+      task: "fire_smoke",
+      media_kind: "video",
+      intervention: "حريق مستودع المنطقة الصناعية بن عروس",
+      occurred_on: "2025-03-04",
+      gouvernorat_code: 13,
+      consent_ref: "مراسلة 114/2026",
+      frame_every_s: 2,
+      simulated: true,
+      side: "heldout",
+      items: 6,
+      bytes: 1_400_000_000,
+      sampled: 6,
+      created_by_name: "Yamen Admin",
+      created_at: "2026-11-16T08:10:00Z",
+    },
+    {
+      id: "b-3",
+      task: "victims",
+      media_kind: "image",
+      intervention: "انهيار بناية سوسة المدينة",
+      occurred_on: "2025-01-12",
+      gouvernorat_code: 51,
+      consent_ref: "مراسلة 114/2026",
+      frame_every_s: null,
+      simulated: true,
+      side: "train",
+      items: 85,
+      bytes: 290_000_000,
+      sampled: 0,
+      created_by_name: "Yamen Admin",
+      created_at: "2026-11-16T08:20:00Z",
+    },
+  ],
+  totals: {
+    fire_smoke: {
+      interventions: 2,
+      images: 240,
+      videos: 6,
+      sampled: 56,
+      sampled_train: 50,
+      sampled_heldout: 6,
+      sampled_interventions: 2,
+    },
+    victims: { ...EMPTY_TOTALS, interventions: 1, images: 85 },
+  },
+  limits: {
+    types: {
+      image: ["image/jpeg", "image/png", "image/webp"],
+      video: ["video/3gpp", "video/mp4", "video/quicktime", "video/webm"],
+    },
+    max_bytes: { image: 26_214_400, video: 314_572_800 },
+    sample_max: 5000,
+    per_intervention_max: 500,
+  },
+};
+
 export function fakeLearningApi(
   overview: LearningOverview = OVERVIEW,
 ): ReturnType<typeof learningApi> {
@@ -153,6 +243,31 @@ export function fakeLearningApi(
       Promise.resolve({
         blob: new Blob(["id,text\n"]),
         filename: "e-himaya-report-texts.csv",
+      }),
+    ),
+    archive: vi.fn(() => Promise.resolve(ARCHIVE)),
+    createArchiveBatch: vi.fn(() =>
+      Promise.resolve({ id: "b-9", side: "train" as const }),
+    ),
+    uploadArchiveFile: vi.fn(() =>
+      Promise.resolve({ status: "added" as const, id: "i-1" }),
+    ),
+    deleteArchiveBatch: vi.fn(() => Promise.resolve(undefined)),
+    drawArchiveSample: vi.fn((body: { task: "fire_smoke" | "victims" }) =>
+      Promise.resolve({
+        task: body.task,
+        added: 40,
+        sampled: 40,
+        available: 85,
+      }),
+    ),
+    resetArchiveSample: vi.fn((task: "fire_smoke" | "victims") =>
+      Promise.resolve({ task, cleared: 56 }),
+    ),
+    archiveManifest: vi.fn(() =>
+      Promise.resolve({
+        blob: new Blob(["{}"]),
+        filename: "archive-fire-smoke-sample.json",
       }),
     ),
     learningLabel: vi.fn(() => Promise.resolve(LABEL)),

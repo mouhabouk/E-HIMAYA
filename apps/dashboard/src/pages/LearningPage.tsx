@@ -1,14 +1,16 @@
 // covers: the training centre (docs/learning.md): the system administrator chooses which trainings run, launches
 // them or schedules them, and reads their results; the anonymised report texts are the data set (self-learning).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ArchiveTrial } from "../components/ArchiveTrial";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { PageTitle } from "../components/PageTitle";
 import { Stepper } from "../components/Stepper";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
+import { useCan } from "../lib/features";
 import { useFormat } from "../lib/hooks";
 import { saveDownload } from "../lib/layersApi";
 import {
@@ -23,7 +25,7 @@ import {
   type TrainingJob,
 } from "../lib/learning";
 import { p9Keys } from "../lib/phase9Api";
-import { canLaunchTraining } from "../lib/roles";
+import { canLaunchTraining, canOpenLearning } from "../lib/roles";
 
 const ACTIVE: readonly JobState[] = ["queued", "running", "waiting_trainer"];
 
@@ -432,6 +434,12 @@ export function LearningPage() {
   const { api } = useServices();
   const { user } = useAuth();
   const launcher = user !== null && canLaunchTraining(user.identity);
+  const reader = user !== null && canOpenLearning(user.identity);
+  // The trial space (Yamen 2026-11-16): a tab of the training centre, each part granted or hidden by the administrator.
+  const archiveTab = useCan("ai_learning.archive", reader);
+  const canImport = useCan("ai_learning.archive_import", launcher);
+  const canSample = useCan("ai_learning.archive_sample", launcher);
+  const [tab, setTab] = useState<"trainings" | "archive">("trainings");
   const id = useId();
   const query = useQuery({
     queryKey: learningKeys.overview,
@@ -455,36 +463,65 @@ export function LearningPage() {
         </PageTitle>
       </div>
       <p className="muted">{t("learning.intro")}</p>
-      {query.isPending && <Loading />}
-      {query.isError && (
-        <ErrorBox error={query.error} onRetry={() => void query.refetch()} />
+      {archiveTab && (
+        <div
+          role="tablist"
+          aria-label={t("learning.tabs.label")}
+          className="tabs"
+        >
+          {(["trainings", "archive"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={tab === k}
+              className={`tabs__tab${tab === k ? " tabs__tab--active" : ""}`}
+              onClick={() => setTab(k)}
+            >
+              {t(`learning.tabs.${k}`)}
+            </button>
+          ))}
+        </div>
       )}
-      {samples && (
-        <section className="card" aria-labelledby={`${id}-data`}>
-          <h2 id={`${id}-data`}>{t("learning.data.title")}</h2>
-          <p className="muted">{t("learning.data.help")}</p>
-          <dl className="learning__figures">
-            <div>
-              <dt>{t("learning.data.total")}</dt>
-              <dd>{samples.total}</dd>
-            </div>
-            {(["weak", "operator", "commander"] as const).map((origin) => (
-              <div key={origin}>
-                <dt>{t(`learning.data.origin.${origin}`)}</dt>
-                <dd>{samples.by_origin[origin] ?? 0}</dd>
-              </div>
-            ))}
-            <div>
-              <dt>{t("learning.data.heldout")}</dt>
-              <dd>{samples.by_split.heldout ?? 0}</dd>
-            </div>
-          </dl>
-          {launcher && <Exports />}
-        </section>
+      {archiveTab && tab === "archive" ? (
+        <ArchiveTrial canImport={canImport} canSample={canSample} />
+      ) : (
+        <>
+          {query.isPending && <Loading />}
+          {query.isError && (
+            <ErrorBox
+              error={query.error}
+              onRetry={() => void query.refetch()}
+            />
+          )}
+          {samples && (
+            <section className="card" aria-labelledby={`${id}-data`}>
+              <h2 id={`${id}-data`}>{t("learning.data.title")}</h2>
+              <p className="muted">{t("learning.data.help")}</p>
+              <dl className="learning__figures">
+                <div>
+                  <dt>{t("learning.data.total")}</dt>
+                  <dd>{samples.total}</dd>
+                </div>
+                {(["weak", "operator", "commander"] as const).map((origin) => (
+                  <div key={origin}>
+                    <dt>{t(`learning.data.origin.${origin}`)}</dt>
+                    <dd>{samples.by_origin[origin] ?? 0}</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt>{t("learning.data.heldout")}</dt>
+                  <dd>{samples.by_split.heldout ?? 0}</dd>
+                </div>
+              </dl>
+              {launcher && <Exports />}
+            </section>
+          )}
+          {tasks.map((task) => (
+            <TaskCard key={task.task} task={task} launcher={launcher} />
+          ))}
+        </>
       )}
-      {tasks.map((task) => (
-        <TaskCard key={task.task} task={task} launcher={launcher} />
-      ))}
     </div>
   );
 }
