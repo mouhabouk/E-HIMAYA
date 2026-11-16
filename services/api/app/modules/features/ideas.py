@@ -86,6 +86,13 @@ IDEAS: tuple[Idea, ...] = (
         loops=("shift-exchange",),
     ),
     Idea(
+        "field_survey",
+        _n("المسح الميداني لطبقات الخريطة", "Relevé de terrain des couches", "Field survey of map layers"),
+        ("FS1",),
+        "map",
+        ("field_survey", "field_survey_app"),
+    ),
+    Idea(
         "consumables",
         _n(
             "المستهلكات وصلاحيتها وعداد الوسيلة",

@@ -173,6 +173,8 @@ from app.modules.streams.internal import router as streams_internal_router
 from app.modules.streams.router import router as streams_router
 from app.modules.streams.staff_router import router as streams_staff_router
 from app.modules.streams.worker import ingest_forever, streams_forever, vision_images_forever
+from app.modules.survey.router import crew_router as survey_crew_router
+from app.modules.survey.router import router as survey_router
 from app.modules.syslogs.router import router as syslogs_router
 from app.modules.telephony.internal import router as telephony_internal_router
 from app.modules.telephony.staff_router import router as telephony_staff_router
@@ -441,6 +443,8 @@ def create_app() -> FastAPI:
         register_router,
         exchange_router,
         exchange_crew_router,
+        survey_router,
+        survey_crew_router,
         schedule_router,
         inventory_router,
         fleet_router,
