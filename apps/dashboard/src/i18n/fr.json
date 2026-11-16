@@ -105,8 +105,7 @@
     "par": "Contrôle des équipes",
     "suspended": "Suspendu",
     "readiness": "Niveau de préparation du jour",
-    "shiftSwaps": "Échanges de gardes",
-    "selfRegistration": "Auto-inscription aux gardes",
+    "scheduleExchange": "Échanges, gardes ouvertes, présence",
     "forecast": "Prévision : feux et crues",
     "vision": "Centre d'analyse d'images et de vidéos",
     "citizens": "Citoyens",
@@ -746,7 +745,15 @@
     "payment_ref_required": "Saisissez le numéro de la quittance.",
     "bridge_not_paid": "Le pont n'est pas encore payé : les mois gratuits de la première caméra commencent après son paiement.",
     "terms_not_accepted": "Les conditions d'achat doivent être acceptées.",
-    "lines_required": "Ajoutez au moins une ligne."
+    "lines_required": "Ajoutez au moins une ligne.",
+    "request_live": "Une demande est en cours sur ce poste.",
+    "duty_started": "La garde a commencé.",
+    "duty_not_approved": "Programme non approuvé.",
+    "no_eligible_signup": "Aucun inscrit éligible.",
+    "not_accepted": "Pas encore acceptée.",
+    "checkin_closed": "Pointage fermé.",
+    "slot_empty": "Poste vacant.",
+    "agent_twice": "Agent nommé deux fois."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -6802,7 +6809,8 @@
       "programme": "Programme",
       "templates": "Modèles",
       "progress": "Taux de réalisation",
-      "settings": "Mode d'approbation"
+      "settings": "Mode d'approbation",
+      "exchange": "Échanges et présence"
     },
     "span": {
       "label": "Durée",
@@ -11562,6 +11570,170 @@
       "export": "Exporter la liste (JSON)",
       "reset": "Vider l'échantillon",
       "drawn": "{{added}} fichiers ajoutés · {{sampled}} dans l'échantillon"
+    }
+  },
+  "exchange": {
+    "intro": "Les échanges entre agents, les gardes ouvertes et l'équipage nominatif de chaque garde avec la présence. Le planning officiel ne change qu'à l'approbation du chef de salle ; chaque changement garde son auteur.",
+    "simRules": "Règles par défaut [SIM] en attendant celles de l'Office",
+    "kpi": {
+      "to_approve": "À approuver",
+      "open": "Gardes ouvertes",
+      "waiting": "En attente de l'agent",
+      "approved_month": "Approuvés sur 30 jours"
+    },
+    "decide": {
+      "title": "En attente de votre décision",
+      "empty": "Rien à approuver."
+    },
+    "live": {
+      "title": "Demandes en cours"
+    },
+    "done": {
+      "title": "Décisions des sept derniers jours"
+    },
+    "crew": {
+      "title": "Équipage nominatif",
+      "intro": "Les gardes des sept jours : qui tient chaque poste, qui était prévu avant le changement, qui a pointé.",
+      "empty": "Aucune garde sur ces jours.",
+      "none": "Équipage non nommé.",
+      "edit": "Nommer l'équipage",
+      "post": "Poste",
+      "agent": "Agent",
+      "vehicle": "Véhicule",
+      "attendance": "Présence",
+      "add": "Ajouter un poste",
+      "remove": "Retirer",
+      "recorded": "Programme approuvé : chaque changement est enregistré à votre nom."
+    },
+    "kind": {
+      "swap": "Échange",
+      "open": "Ouverte"
+    },
+    "status": {
+      "asked": "Attend l'agent",
+      "accepted": "Acceptée",
+      "approved": "Approuvé",
+      "refused": "Refusé",
+      "declined": "Déclinée",
+      "cancelled": "Annulée",
+      "expired": "Expirée",
+      "open": "Ouverte",
+      "filled": "Pourvue",
+      "withdrawn": "Retirée"
+    },
+    "reason": {
+      "speciality_missing": "Spécialité manquante",
+      "certificate_expired": "Certificat expiré",
+      "same_time": "Déjà de garde",
+      "rest_too_short": "Repos insuffisant",
+      "on_leave": "En congé",
+      "volunteers_closed": "Bénévoles non admis",
+      "unavailable": "Indisponible",
+      "notice_too_short": "Préavis trop court",
+      "duty_started": "Garde commencée",
+      "monthly_cap": "Plafond du mois atteint",
+      "request_live": "Demande en cours"
+    },
+    "eligible": "Éligible",
+    "anyAgent": "Tout agent éligible",
+    "openFor": "Était confiée à",
+    "noSignup": "Aucune inscription.",
+    "proposed": "Proposé",
+    "chooseOther": "Choisir un autre agent",
+    "otherReason": "Motif du choix",
+    "widened": "Ouverte au gouvernorat à {{at}}",
+    "reasonGiven": "Motif",
+    "decidedBy": "Décision : {{name}} · {{at}}",
+    "approve": "Approuver",
+    "approveProposed": "Approuver le proposé",
+    "refuse": "Refuser",
+    "refuseReason": "Motif du refus",
+    "withdraw": "Retirer la garde",
+    "postOpen": "Publier en garde ouverte",
+    "openReason": "Motif (facultatif)",
+    "notApproved": "Programme non approuvé",
+    "vacant": "Vacant",
+    "requestLive": "Demande en cours",
+    "changed": {
+      "swap": "à la place de {{name}} (échange)",
+      "open": "à la place de {{name}} (garde ouverte)",
+      "edit": "à la place de {{name}} (modification)"
+    },
+    "checkin": {
+      "present": "Présent",
+      "late_in": "Présent en retard",
+      "upcoming": "À venir",
+      "pending": "En attente",
+      "late": "En retard",
+      "absent": "Absent"
+    },
+    "method": {
+      "code": "Code du centre",
+      "place": "Position",
+      "leader": "Par le chef",
+      "room": "Par la salle"
+    },
+    "markPresent": "Présent",
+    "markAbsent": "Absent",
+    "save": "Enregistrer",
+    "code": {
+      "button": "Code du jour",
+      "title": "Code du centre pour ce jour",
+      "qr": "QR du centre",
+      "hint": "Affiché à la porte du centre ; l'agent le saisit à son arrivée. Il change chaque jour.",
+      "print": "Imprimer"
+    },
+    "rules": {
+      "title": "Règles du gouvernorat",
+      "approval": "Approbation",
+      "room_chief": "Le chef de salle approuve",
+      "auto": "Approbation automatique si conforme",
+      "checkin_method": "Pointage",
+      "method": {
+        "code_or_place": "Code ou position",
+        "code": "Code seulement",
+        "place": "Position seulement"
+      },
+      "min_rest_h": "Repos minimal (h)",
+      "max_swaps_month": "Échanges max par mois",
+      "notice_h": "Préavis minimal (h)",
+      "widen_after_min": "Ouvrir au gouvernorat après (min)",
+      "checkin_radius_m": "Rayon du centre (m)",
+      "late_after_min": "Retard après (min)",
+      "absent_after_min": "Absence après (min)",
+      "volunteers_fill": "Les bénévoles s'inscrivent (après les agents)",
+      "updated": "Modifié par {{name}} · {{at}}"
+    },
+    "stats": {
+      "title": "Bilan du mois par centre",
+      "intro": "Des chiffres par centre, jamais un classement des agents.",
+      "empty": "Rien ce mois-ci.",
+      "unit": "Centre",
+      "confirmed": "Présences",
+      "late": "Retards",
+      "swaps": "Échanges",
+      "open": "Gardes ouvertes",
+      "fill": "Délai pour pourvoir (min)"
+    },
+    "log": {
+      "title": "Qui était à bord",
+      "intro": "L'équipage prévu et réel, la présence, les gardes de l'application et les missions d'un véhicule sur un jour.",
+      "day": "Jour",
+      "show": "Afficher",
+      "logged": "Votre consultation est journalisée.",
+      "nothing": "Aucun équipage pour ce véhicule ce jour-là.",
+      "shifts": "Gardes ouvertes dans l'application",
+      "missions": "Missions"
+    },
+    "hidden": "L'administrateur a masqué cette fonction.",
+    "post": {
+      "leader": "Chef d'agrès",
+      "driver": "Conducteur",
+      "medic": "Secouriste",
+      "firefighter": "Sapeur",
+      "diver": "Plongeur",
+      "operator": "Opérateur",
+      "other": "Autre"
     }
   }
 }

@@ -1097,6 +1097,49 @@
         "title": "AdminAddressOut",
         "type": "object"
       },
+      "AgentBrief": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "matricule": {
+            "title": "Matricule",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "matricule"
+        ],
+        "title": "AgentBrief",
+        "type": "object"
+      },
       "AgentEdit": {
         "description": "The identity of a member of staff; the rank, the function and the unit change through the file's events.",
         "properties": {
@@ -3422,6 +3465,73 @@
           "incident_id"
         ],
         "title": "AttachIn",
+        "type": "object"
+      },
+      "AttendanceOut": {
+        "properties": {
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "late_alerted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Alerted At"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "state": {
+            "enum": [
+              "present",
+              "late_in",
+              "upcoming",
+              "pending",
+              "late",
+              "absent"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "AttendanceOut",
         "type": "object"
       },
       "AudienceIn": {
@@ -8048,53 +8158,57 @@
         "title": "CheckAllIn",
         "type": "object"
       },
-      "CheckOut": {
+      "CheckinIn": {
         "properties": {
-          "alert_id": {
+          "code": {
             "anyOf": [
               {
-                "format": "uuid",
+                "maxLength": 12,
+                "minLength": 4,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Alert Id"
+            "title": "Code"
           },
-          "contacts": {
-            "title": "Contacts",
-            "type": "integer"
+          "lat": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": -90.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
           },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
+          "lon": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": -180.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
           },
-          "due_at": {
-            "format": "date-time",
-            "title": "Due At",
-            "type": "string"
-          },
-          "id": {
+          "slot_id": {
             "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "status": {
-            "title": "Status",
+            "title": "Slot Id",
             "type": "string"
           }
         },
         "required": [
-          "id",
-          "due_at",
-          "status",
-          "created_at",
-          "alert_id",
-          "contacts"
+          "slot_id"
         ],
-        "title": "CheckOut",
+        "title": "CheckinIn",
         "type": "object"
       },
       "ChecklistItemOut": {
@@ -10482,6 +10596,185 @@
         "title": "CrewKitOut",
         "type": "object"
       },
+      "CrewLogMission": {
+        "properties": {
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "incident_id",
+          "reference",
+          "category",
+          "created_at"
+        ],
+        "title": "CrewLogMission",
+        "type": "object"
+      },
+      "CrewLogOut": {
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duties": {
+            "items": {
+              "$ref": "#/components/schemas/DutyOut"
+            },
+            "title": "Duties",
+            "type": "array"
+          },
+          "missions": {
+            "items": {
+              "$ref": "#/components/schemas/CrewLogMission"
+            },
+            "title": "Missions",
+            "type": "array"
+          },
+          "on_date": {
+            "format": "date",
+            "title": "On Date",
+            "type": "string"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__RequestOut"
+            },
+            "title": "Requests",
+            "type": "array"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "resource_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Label"
+          },
+          "shifts": {
+            "items": {
+              "$ref": "#/components/schemas/CrewLogShift"
+            },
+            "title": "Shifts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "on_date",
+          "resource_id",
+          "resource_label",
+          "agent",
+          "duties",
+          "shifts",
+          "missions",
+          "requests"
+        ],
+        "title": "CrewLogOut",
+        "type": "object"
+      },
+      "CrewLogShift": {
+        "properties": {
+          "crew": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Crew",
+            "type": "array"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "leader_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader Name"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leader_name",
+          "crew",
+          "started_at",
+          "ended_at"
+        ],
+        "title": "CrewLogShift",
+        "type": "object"
+      },
       "CrewMe": {
         "properties": {
           "activated_agent": {
@@ -10578,6 +10871,61 @@
           "shift"
         ],
         "title": "CrewMe",
+        "type": "object"
+      },
+      "CrewMember": {
+        "properties": {
+          "agent_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Name"
+          },
+          "changed_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed Kind"
+          },
+          "post": {
+            "title": "Post",
+            "type": "string"
+          }
+        },
+        "required": [
+          "post",
+          "agent_name"
+        ],
+        "title": "CrewMember",
+        "type": "object"
+      },
+      "CrewOut": {
+        "properties": {
+          "duty": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DutyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "duty"
+        ],
+        "title": "CrewOut",
         "type": "object"
       },
       "CrewRef": {
@@ -14255,6 +14603,87 @@
         "title": "DronePage",
         "type": "object"
       },
+      "DutyOut": {
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "on_date": {
+            "format": "date",
+            "title": "On Date",
+            "type": "string"
+          },
+          "period_id": {
+            "format": "uuid",
+            "title": "Period Id",
+            "type": "string"
+          },
+          "period_status": {
+            "title": "Period Status",
+            "type": "string"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__SlotOut"
+            },
+            "title": "Slots",
+            "type": "array"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Name"
+          }
+        },
+        "required": [
+          "item_id",
+          "period_id",
+          "period_status",
+          "title",
+          "on_date",
+          "starts_at",
+          "ends_at",
+          "unit_id",
+          "unit_name",
+          "slots"
+        ],
+        "title": "DutyOut",
+        "type": "object"
+      },
       "EarlierOut": {
         "properties": {
           "computed_at": {
@@ -16950,7 +17379,7 @@
           "availability": {
             "default": [],
             "items": {
-              "$ref": "#/components/schemas/SlotOut"
+              "$ref": "#/components/schemas/app__modules__availability__schemas__SlotOut"
             },
             "title": "Availability",
             "type": "array"
@@ -28847,6 +29276,23 @@
         "title": "MaintenanceOut",
         "type": "object"
       },
+      "MarkIn": {
+        "properties": {
+          "state": {
+            "enum": [
+              "present",
+              "absent"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "MarkIn",
+        "type": "object"
+      },
       "MarkerIn": {
         "properties": {
           "address": {
@@ -31310,6 +31756,40 @@
         "title": "MyCertificate",
         "type": "object"
       },
+      "MyDuty": {
+        "properties": {
+          "ask_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ask Reasons",
+            "type": "array"
+          },
+          "can_ask": {
+            "title": "Can Ask",
+            "type": "boolean"
+          },
+          "checkin_open": {
+            "title": "Checkin Open",
+            "type": "boolean"
+          },
+          "duty": {
+            "$ref": "#/components/schemas/DutyOut"
+          },
+          "slot": {
+            "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__SlotOut"
+          }
+        },
+        "required": [
+          "slot",
+          "duty",
+          "can_ask",
+          "ask_reasons",
+          "checkin_open"
+        ],
+        "title": "MyDuty",
+        "type": "object"
+      },
       "MyNeed": {
         "properties": {
           "category": {
@@ -32787,25 +33267,6 @@
         "title": "OpLevel",
         "type": "string"
       },
-      "OpenIn": {
-        "properties": {
-          "reason": {
-            "anyOf": [
-              {
-                "maxLength": 500,
-                "minLength": 3,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          }
-        },
-        "title": "OpenIn",
-        "type": "object"
-      },
       "OpenMissionIn": {
         "description": "A mission the team opens from the field (phase F): the room is told at once.",
         "properties": {
@@ -32874,6 +33335,36 @@
           "lon"
         ],
         "title": "OpenMissionIn",
+        "type": "object"
+      },
+      "OpenShiftOut": {
+        "properties": {
+          "eligible": {
+            "title": "Eligible",
+            "type": "boolean"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "request": {
+            "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__RequestOut"
+          },
+          "signed": {
+            "title": "Signed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "request",
+          "eligible",
+          "reasons",
+          "signed"
+        ],
+        "title": "OpenShiftOut",
         "type": "object"
       },
       "OpenedFile": {
@@ -40551,6 +41042,21 @@
         "title": "ReferralRefuseIn",
         "type": "object"
       },
+      "RefuseIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RefuseIn",
+        "type": "object"
+      },
       "RegisterIn": {
         "description": "A registration typed on the app; no account yet.",
         "properties": {
@@ -43512,6 +44018,97 @@
         "title": "RoomUpcomingOut",
         "type": "object"
       },
+      "RosterOut": {
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duties": {
+            "items": {
+              "$ref": "#/components/schemas/MyDuty"
+            },
+            "title": "Duties",
+            "type": "array"
+          },
+          "incoming": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__RequestOut"
+            },
+            "title": "Incoming",
+            "type": "array"
+          },
+          "mine": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__RequestOut"
+            },
+            "title": "Mine",
+            "type": "array"
+          },
+          "open_shifts": {
+            "items": {
+              "$ref": "#/components/schemas/OpenShiftOut"
+            },
+            "title": "Open Shifts",
+            "type": "array"
+          },
+          "privacy_note": {
+            "title": "Privacy Note",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/Rules"
+          }
+        },
+        "required": [
+          "agent",
+          "rules",
+          "duties",
+          "mine",
+          "incoming",
+          "open_shifts",
+          "privacy_note"
+        ],
+        "title": "RosterOut",
+        "type": "object"
+      },
+      "RotateIn": {
+        "properties": {
+          "cycle_days": {
+            "default": 4,
+            "maximum": 14.0,
+            "minimum": 2.0,
+            "title": "Cycle Days",
+            "type": "integer"
+          }
+        },
+        "title": "RotateIn",
+        "type": "object"
+      },
+      "RotateOut": {
+        "properties": {
+          "filled": {
+            "title": "Filled",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filled",
+          "skipped"
+        ],
+        "title": "RotateOut",
+        "type": "object"
+      },
       "RouteOut": {
         "properties": {
           "assumptions": {
@@ -43635,6 +44232,85 @@
         "title": "RulePatch",
         "type": "object"
       },
+      "Rules": {
+        "properties": {
+          "absent_after_min": {
+            "default": 60,
+            "maximum": 720.0,
+            "minimum": 5.0,
+            "title": "Absent After Min",
+            "type": "integer"
+          },
+          "approval": {
+            "default": "room_chief",
+            "enum": [
+              "room_chief",
+              "auto"
+            ],
+            "title": "Approval",
+            "type": "string"
+          },
+          "checkin_method": {
+            "default": "code_or_place",
+            "enum": [
+              "code",
+              "place",
+              "code_or_place"
+            ],
+            "title": "Checkin Method",
+            "type": "string"
+          },
+          "checkin_radius_m": {
+            "default": 200,
+            "maximum": 2000.0,
+            "minimum": 50.0,
+            "title": "Checkin Radius M",
+            "type": "integer"
+          },
+          "late_after_min": {
+            "default": 15,
+            "maximum": 240.0,
+            "minimum": 1.0,
+            "title": "Late After Min",
+            "type": "integer"
+          },
+          "max_swaps_month": {
+            "default": 2,
+            "maximum": 31.0,
+            "minimum": 0.0,
+            "title": "Max Swaps Month",
+            "type": "integer"
+          },
+          "min_rest_h": {
+            "default": 24,
+            "maximum": 72.0,
+            "minimum": 0.0,
+            "title": "Min Rest H",
+            "type": "integer"
+          },
+          "notice_h": {
+            "default": 12,
+            "maximum": 168.0,
+            "minimum": 0.0,
+            "title": "Notice H",
+            "type": "integer"
+          },
+          "volunteers_fill": {
+            "default": false,
+            "title": "Volunteers Fill",
+            "type": "boolean"
+          },
+          "widen_after_min": {
+            "default": 30,
+            "maximum": 1440.0,
+            "minimum": 0.0,
+            "title": "Widen After Min",
+            "type": "integer"
+          }
+        },
+        "title": "Rules",
+        "type": "object"
+      },
       "RulesIn": {
         "properties": {
           "gouvernorat_code": {
@@ -43661,6 +44337,125 @@
           "rules"
         ],
         "title": "RulesIn",
+        "type": "object"
+      },
+      "RulesOut": {
+        "properties": {
+          "absent_after_min": {
+            "default": 60,
+            "maximum": 720.0,
+            "minimum": 5.0,
+            "title": "Absent After Min",
+            "type": "integer"
+          },
+          "approval": {
+            "default": "room_chief",
+            "enum": [
+              "room_chief",
+              "auto"
+            ],
+            "title": "Approval",
+            "type": "string"
+          },
+          "can_edit": {
+            "default": false,
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "checkin_method": {
+            "default": "code_or_place",
+            "enum": [
+              "code",
+              "place",
+              "code_or_place"
+            ],
+            "title": "Checkin Method",
+            "type": "string"
+          },
+          "checkin_radius_m": {
+            "default": 200,
+            "maximum": 2000.0,
+            "minimum": 50.0,
+            "title": "Checkin Radius M",
+            "type": "integer"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "late_after_min": {
+            "default": 15,
+            "maximum": 240.0,
+            "minimum": 1.0,
+            "title": "Late After Min",
+            "type": "integer"
+          },
+          "max_swaps_month": {
+            "default": 2,
+            "maximum": 31.0,
+            "minimum": 0.0,
+            "title": "Max Swaps Month",
+            "type": "integer"
+          },
+          "min_rest_h": {
+            "default": 24,
+            "maximum": 72.0,
+            "minimum": 0.0,
+            "title": "Min Rest H",
+            "type": "integer"
+          },
+          "notice_h": {
+            "default": 12,
+            "maximum": 168.0,
+            "minimum": 0.0,
+            "title": "Notice H",
+            "type": "integer"
+          },
+          "simulated": {
+            "default": true,
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
+          },
+          "volunteers_fill": {
+            "default": false,
+            "title": "Volunteers Fill",
+            "type": "boolean"
+          },
+          "widen_after_min": {
+            "default": 30,
+            "maximum": 1440.0,
+            "minimum": 0.0,
+            "title": "Widen After Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "gouvernorat_code"
+        ],
+        "title": "RulesOut",
         "type": "object"
       },
       "SafetyOfficerIn": {
@@ -45591,6 +46386,37 @@
         "title": "SigningKeyOut",
         "type": "object"
       },
+      "SignupOut": {
+        "properties": {
+          "agent": {
+            "$ref": "#/components/schemas/AgentBrief"
+          },
+          "proposed": {
+            "default": false,
+            "title": "Proposed",
+            "type": "boolean"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "signed_at": {
+            "format": "date-time",
+            "title": "Signed At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agent",
+          "signed_at",
+          "reasons"
+        ],
+        "title": "SignupOut",
+        "type": "object"
+      },
       "SiteIn": {
         "description": "A unit: its gouvernorat, its kind and its name (the register's id is optional); or an operations room.",
         "properties": {
@@ -46109,143 +46935,6 @@
         "title": "Skipped",
         "type": "object"
       },
-      "SlotIn": {
-        "properties": {
-          "ends_on": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ends On"
-          },
-          "from_time": {
-            "format": "time",
-            "title": "From Time",
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "available",
-              "unavailable"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "starts_on": {
-            "format": "date",
-            "title": "Starts On",
-            "type": "string"
-          },
-          "to_time": {
-            "format": "time",
-            "title": "To Time",
-            "type": "string"
-          },
-          "weekdays": {
-            "items": {
-              "maximum": 7.0,
-              "minimum": 1.0,
-              "type": "integer"
-            },
-            "maxItems": 7,
-            "title": "Weekdays",
-            "type": "array"
-          }
-        },
-        "required": [
-          "kind",
-          "starts_on",
-          "from_time",
-          "to_time"
-        ],
-        "title": "SlotIn",
-        "type": "object"
-      },
-      "SlotOut": {
-        "properties": {
-          "ends_on": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ends On"
-          },
-          "from_time": {
-            "format": "time",
-            "title": "From Time",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "available",
-              "unavailable"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "starts_on": {
-            "format": "date",
-            "title": "Starts On",
-            "type": "string"
-          },
-          "to_time": {
-            "format": "time",
-            "title": "To Time",
-            "type": "string"
-          },
-          "weekdays": {
-            "items": {
-              "maximum": 7.0,
-              "minimum": 1.0,
-              "type": "integer"
-            },
-            "maxItems": 7,
-            "title": "Weekdays",
-            "type": "array"
-          }
-        },
-        "required": [
-          "kind",
-          "starts_on",
-          "from_time",
-          "to_time",
-          "id"
-        ],
-        "title": "SlotOut",
-        "type": "object"
-      },
-      "SlotsIn": {
-        "properties": {
-          "slots": {
-            "items": {
-              "$ref": "#/components/schemas/SlotIn"
-            },
-            "maxItems": 20,
-            "title": "Slots",
-            "type": "array"
-          }
-        },
-        "required": [
-          "slots"
-        ],
-        "title": "SlotsIn",
-        "type": "object"
-      },
       "SlotsOut": {
         "properties": {
           "planned_now": {
@@ -46273,7 +46962,7 @@
           },
           "slots": {
             "items": {
-              "$ref": "#/components/schemas/SlotOut"
+              "$ref": "#/components/schemas/app__modules__availability__schemas__SlotOut"
             },
             "title": "Slots",
             "type": "array"
@@ -50263,23 +50952,87 @@
         "title": "StatesOut",
         "type": "object"
       },
-      "StatsOut": {
+      "StationCodeOut": {
         "properties": {
-          "cards": {
-            "items": {
-              "$ref": "#/components/schemas/CardFigures"
-            },
-            "title": "Cards",
-            "type": "array"
+          "code": {
+            "title": "Code",
+            "type": "string"
           },
-          "days": {
-            "title": "Days",
+          "on_date": {
+            "format": "date",
+            "title": "On Date",
+            "type": "string"
+          },
+          "qr_svg": {
+            "title": "Qr Svg",
+            "type": "string"
+          },
+          "unit_id": {
+            "format": "uuid",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit_id",
+          "unit_name",
+          "on_date",
+          "code",
+          "qr_svg"
+        ],
+        "title": "StationCodeOut",
+        "type": "object"
+      },
+      "StatsRow": {
+        "properties": {
+          "confirmed": {
+            "title": "Confirmed",
             "type": "integer"
           },
-          "national": {
-            "$ref": "#/components/schemas/app__modules__reports__callcard_stats__Figures"
+          "filled_minutes_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filled Minutes Avg"
           },
-          "room": {
+          "late": {
+            "title": "Late",
+            "type": "integer"
+          },
+          "open_shifts": {
+            "title": "Open Shifts",
+            "type": "integer"
+          },
+          "posts_due": {
+            "title": "Posts Due",
+            "type": "integer"
+          },
+          "swaps": {
+            "title": "Swaps",
+            "type": "integer"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "unit_name": {
             "anyOf": [
               {
                 "type": "string"
@@ -50288,34 +51041,20 @@
                 "type": "null"
               }
             ],
-            "title": "Room"
-          },
-          "rooms": {
-            "items": {
-              "$ref": "#/components/schemas/RoomFigures"
-            },
-            "title": "Rooms",
-            "type": "array"
-          },
-          "since": {
-            "format": "date-time",
-            "title": "Since",
-            "type": "string"
-          },
-          "total": {
-            "$ref": "#/components/schemas/app__modules__reports__callcard_stats__Figures"
+            "title": "Unit Name"
           }
         },
         "required": [
-          "days",
-          "since",
-          "room",
-          "total",
-          "national",
-          "rooms",
-          "cards"
+          "unit_id",
+          "unit_name",
+          "posts_due",
+          "confirmed",
+          "late",
+          "swaps",
+          "open_shifts",
+          "filled_minutes_avg"
         ],
-        "title": "StatsOut",
+        "title": "StatsRow",
         "type": "object"
       },
       "Status": {
@@ -51541,6 +52280,38 @@
           "training_status"
         ],
         "title": "SummaryTeamMember",
+        "type": "object"
+      },
+      "SwapIn": {
+        "properties": {
+          "reason": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          },
+          "slot_id": {
+            "format": "uuid",
+            "title": "Slot Id",
+            "type": "string"
+          },
+          "to_agent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Agent Id"
+          }
+        },
+        "required": [
+          "slot_id"
+        ],
+        "title": "SwapIn",
         "type": "object"
       },
       "SynonymIn": {
@@ -58821,6 +59592,143 @@
         "title": "Count",
         "type": "object"
       },
+      "app__modules__availability__schemas__SlotIn": {
+        "properties": {
+          "ends_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "from_time": {
+            "format": "time",
+            "title": "From Time",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "to_time": {
+            "format": "time",
+            "title": "To Time",
+            "type": "string"
+          },
+          "weekdays": {
+            "items": {
+              "maximum": 7.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "title": "Weekdays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "starts_on",
+          "from_time",
+          "to_time"
+        ],
+        "title": "SlotIn",
+        "type": "object"
+      },
+      "app__modules__availability__schemas__SlotOut": {
+        "properties": {
+          "ends_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "from_time": {
+            "format": "time",
+            "title": "From Time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "to_time": {
+            "format": "time",
+            "title": "To Time",
+            "type": "string"
+          },
+          "weekdays": {
+            "items": {
+              "maximum": 7.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "title": "Weekdays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "starts_on",
+          "from_time",
+          "to_time",
+          "id"
+        ],
+        "title": "SlotOut",
+        "type": "object"
+      },
+      "app__modules__availability__schemas__SlotsIn": {
+        "properties": {
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__availability__schemas__SlotIn"
+            },
+            "maxItems": 20,
+            "title": "Slots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slots"
+        ],
+        "title": "SlotsIn",
+        "type": "object"
+      },
       "app__modules__basemap__schemas__SettingsIn": {
         "properties": {
           "api_key": {
@@ -65597,6 +66505,25 @@
         "title": "InboxItem",
         "type": "object"
       },
+      "app__modules__medical__schemas__OpenIn": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "OpenIn",
+        "type": "object"
+      },
       "app__modules__modelcards__schemas__CardOut": {
         "properties": {
           "can_decide": {
@@ -71863,6 +72790,61 @@
         "title": "Figures",
         "type": "object"
       },
+      "app__modules__reports__callcard_stats__StatsOut": {
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/CardFigures"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "national": {
+            "$ref": "#/components/schemas/app__modules__reports__callcard_stats__Figures"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          },
+          "rooms": {
+            "items": {
+              "$ref": "#/components/schemas/RoomFigures"
+            },
+            "title": "Rooms",
+            "type": "array"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/app__modules__reports__callcard_stats__Figures"
+          }
+        },
+        "required": [
+          "days",
+          "since",
+          "room",
+          "total",
+          "national",
+          "rooms",
+          "cards"
+        ],
+        "title": "StatsOut",
+        "type": "object"
+      },
       "app__modules__reports__callcards_router__CardOut": {
         "properties": {
           "approval_reason": {
@@ -73338,6 +74320,55 @@
         "title": "CheckIn",
         "type": "object"
       },
+      "app__modules__safety__router__CheckOut": {
+        "properties": {
+          "alert_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert Id"
+          },
+          "contacts": {
+            "title": "Contacts",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "due_at": {
+            "format": "date-time",
+            "title": "Due At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "due_at",
+          "status",
+          "created_at",
+          "alert_id",
+          "contacts"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
       "app__modules__safety__router__InvitationOut": {
         "properties": {
           "code": {
@@ -73499,6 +74530,642 @@
           "location"
         ],
         "title": "PositionIn",
+        "type": "object"
+      },
+      "app__modules__schedule__exchange_schemas__ApproveIn": {
+        "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id"
+          },
+          "reason": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "title": "ApproveIn",
+        "type": "object"
+      },
+      "app__modules__schedule__exchange_schemas__CheckOut": {
+        "properties": {
+          "agent": {
+            "$ref": "#/components/schemas/AgentBrief"
+          },
+          "eligible": {
+            "title": "Eligible",
+            "type": "boolean"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "agent",
+          "eligible",
+          "reasons"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
+      "app__modules__schedule__exchange_schemas__OpenIn": {
+        "properties": {
+          "reason": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          },
+          "slot_id": {
+            "format": "uuid",
+            "title": "Slot Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot_id"
+        ],
+        "title": "OpenIn",
+        "type": "object"
+      },
+      "app__modules__schedule__exchange_schemas__Overview": {
+        "properties": {
+          "can_approve": {
+            "title": "Can Approve",
+            "type": "boolean"
+          },
+          "can_crew": {
+            "title": "Can Crew",
+            "type": "boolean"
+          },
+          "can_mark": {
+            "title": "Can Mark",
+            "type": "boolean"
+          },
+          "can_post": {
+            "title": "Can Post",
+            "type": "boolean"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "duties": {
+            "items": {
+              "$ref": "#/components/schemas/DutyOut"
+            },
+            "title": "Duties",
+            "type": "array"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__RequestOut"
+            },
+            "title": "Requests",
+            "type": "array"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/RulesOut"
+          }
+        },
+        "required": [
+          "gouvernorat_code",
+          "rules",
+          "requests",
+          "duties",
+          "counts",
+          "can_approve",
+          "can_post",
+          "can_crew",
+          "can_mark"
+        ],
+        "title": "Overview",
+        "type": "object"
+      },
+      "app__modules__schedule__exchange_schemas__RequestOut": {
+        "properties": {
+          "accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted At"
+          },
+          "any_agent": {
+            "title": "Any Agent",
+            "type": "boolean"
+          },
+          "asked_at": {
+            "format": "date-time",
+            "title": "Asked At",
+            "type": "string"
+          },
+          "asked_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asked By Name"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "decision_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Reason"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "from_agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "swap",
+              "open"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "post": {
+            "title": "Post",
+            "type": "string"
+          },
+          "proposed": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "resource_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Label"
+          },
+          "signups": {
+            "items": {
+              "$ref": "#/components/schemas/SignupOut"
+            },
+            "title": "Signups",
+            "type": "array"
+          },
+          "skill_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Key"
+          },
+          "slot_id": {
+            "format": "uuid",
+            "title": "Slot Id",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "asked",
+              "accepted",
+              "approved",
+              "refused",
+              "declined",
+              "cancelled",
+              "expired",
+              "open",
+              "filled",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "to_agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Name"
+          },
+          "widened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widened At"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "gouvernorat_code",
+          "slot_id",
+          "item_id",
+          "post",
+          "skill_key",
+          "starts_at",
+          "ends_at",
+          "from_agent",
+          "to_agent",
+          "any_agent",
+          "reason",
+          "asked_by_name",
+          "asked_at",
+          "accepted_at",
+          "decided_by_name",
+          "decided_at",
+          "decision_reason",
+          "widened_at"
+        ],
+        "title": "RequestOut",
+        "type": "object"
+      },
+      "app__modules__schedule__exchange_schemas__SlotIn": {
+        "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id"
+          },
+          "post": {
+            "enum": [
+              "leader",
+              "driver",
+              "medic",
+              "firefighter",
+              "diver",
+              "operator",
+              "other"
+            ],
+            "title": "Post",
+            "type": "string"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "skill_key": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{1,39}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Key"
+          }
+        },
+        "required": [
+          "post"
+        ],
+        "title": "SlotIn",
+        "type": "object"
+      },
+      "app__modules__schedule__exchange_schemas__SlotOut": {
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attendance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttendanceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed At"
+          },
+          "changed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By Name"
+          },
+          "changed_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed Kind"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "live_request": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Request"
+          },
+          "planned_agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "post": {
+            "enum": [
+              "leader",
+              "driver",
+              "medic",
+              "firefighter",
+              "diver",
+              "operator",
+              "other"
+            ],
+            "title": "Post",
+            "type": "string"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "resource_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Label"
+          },
+          "skill_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Key"
+          },
+          "skill_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Name"
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "post",
+          "skill_key",
+          "resource_id",
+          "agent"
+        ],
+        "title": "SlotOut",
+        "type": "object"
+      },
+      "app__modules__schedule__exchange_schemas__SlotsIn": {
+        "properties": {
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__SlotIn"
+            },
+            "maxItems": 40,
+            "title": "Slots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slots"
+        ],
+        "title": "SlotsIn",
+        "type": "object"
+      },
+      "app__modules__schedule__exchange_schemas__StatsOut": {
+        "properties": {
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StatsRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "gouvernorat_code",
+          "month",
+          "rows"
+        ],
+        "title": "StatsOut",
         "type": "object"
       },
       "app__modules__schedule__schemas__Counts": {
@@ -73688,6 +75355,13 @@
           "activity": {
             "title": "Activity",
             "type": "string"
+          },
+          "crew": {
+            "items": {
+              "$ref": "#/components/schemas/CrewMember"
+            },
+            "title": "Crew",
+            "type": "array"
           },
           "ends_at": {
             "anyOf": [
@@ -78601,6 +80275,204 @@
         ]
       }
     },
+    "/api/v1/crew/attendance/checkin": {
+      "post": {
+        "description": "«Present»: the station's code of the day, or the place read once at the tap (only the distance is kept).",
+        "operationId": "checkin_api_v1_crew_attendance_checkin_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__SlotOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Checkin",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/attendance/crew": {
+      "get": {
+        "description": "The crew of the caller's duty under way, with who confirmed (the leader's view).",
+        "operationId": "my_crew_api_v1_crew_attendance_crew_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Crew",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/attendance/{slot_id}": {
+      "post": {
+        "description": "The leader confirms for an agent without a phone, or marks them absent; the record says who confirmed.",
+        "operationId": "leader_mark_api_v1_crew_attendance__slot_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Slot Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Leader Mark",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
     "/api/v1/crew/charter": {
       "post": {
         "operationId": "charter_api_v1_crew_charter_post",
@@ -82807,6 +84679,520 @@
         ]
       }
     },
+    "/api/v1/crew/roster": {
+      "get": {
+        "operationId": "my_roster_api_v1_crew_roster_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Roster",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/roster/open/{exchange_id}/signup": {
+      "post": {
+        "operationId": "signup_api_v1_crew_roster_open__exchange_id__signup_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exchange_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exchange Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenShiftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Signup",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/roster/open/{exchange_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_signup_api_v1_crew_roster_open__exchange_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exchange_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exchange Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenShiftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Signup",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/roster/slots/{slot_id}/candidates": {
+      "get": {
+        "operationId": "candidates_api_v1_crew_roster_slots__slot_id__candidates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Slot Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__CheckOut"
+                  },
+                  "title": "Response Candidates Api V1 Crew Roster Slots  Slot Id  Candidates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Candidates",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/roster/swaps": {
+      "post": {
+        "operationId": "ask_swap_api_v1_crew_roster_swaps_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwapIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask Swap",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/roster/swaps/{exchange_id}/accept": {
+      "post": {
+        "operationId": "accept_swap_api_v1_crew_roster_swaps__exchange_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exchange_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exchange Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Swap",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/roster/swaps/{exchange_id}/cancel": {
+      "post": {
+        "operationId": "cancel_swap_api_v1_crew_roster_swaps__exchange_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exchange_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exchange Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Swap",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/roster/swaps/{exchange_id}/decline": {
+      "post": {
+        "operationId": "decline_swap_api_v1_crew_roster_swaps__exchange_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exchange_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exchange Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline Swap",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
     "/api/v1/crew/shifts": {
       "post": {
         "operationId": "start_shift_api_v1_crew_shifts_post",
@@ -84991,7 +87377,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SlotsIn"
+                "$ref": "#/components/schemas/app__modules__availability__schemas__SlotsIn"
               }
             }
           },
@@ -87084,7 +89470,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/OpenIn"
+                "$ref": "#/components/schemas/app__modules__medical__schemas__OpenIn"
               }
             }
           },
@@ -92403,7 +94789,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CheckOut"
+                  "$ref": "#/components/schemas/app__modules__safety__router__CheckOut"
                 }
               }
             },
@@ -92460,7 +94846,7 @@
                 "schema": {
                   "anyOf": [
                     {
-                      "$ref": "#/components/schemas/CheckOut"
+                      "$ref": "#/components/schemas/app__modules__safety__router__CheckOut"
                     },
                     {
                       "type": "null"
@@ -92541,7 +94927,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CheckOut"
+                  "$ref": "#/components/schemas/app__modules__safety__router__CheckOut"
                 }
               }
             },
@@ -92607,7 +94993,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CheckOut"
+                  "$ref": "#/components/schemas/app__modules__safety__router__CheckOut"
                 }
               }
             },
@@ -92683,7 +95069,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CheckOut"
+                  "$ref": "#/components/schemas/app__modules__safety__router__CheckOut"
                 }
               }
             },
@@ -96750,7 +99136,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StatsOut"
+                  "$ref": "#/components/schemas/app__modules__reports__callcard_stats__StatsOut"
                 }
               }
             },
@@ -129240,6 +131626,944 @@
         "summary": "Search History",
         "tags": [
           "safety"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange": {
+      "get": {
+        "operationId": "overview_api_v1_staff_schedule_exchange_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 83,
+                  "minimum": 11,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "On"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 31,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__Overview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Overview",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange/agents": {
+      "get": {
+        "description": "The staff of the register to name in a crew.",
+        "operationId": "list_agents_api_v1_staff_schedule_exchange_agents_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 83,
+                  "minimum": 11,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unit_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unit Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AgentBrief"
+                  },
+                  "title": "Response List Agents Api V1 Staff Schedule Exchange Agents Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Agents",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange/attendance/{slot_id}": {
+      "post": {
+        "operationId": "mark_api_v1_staff_schedule_exchange_attendance__slot_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Slot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DutyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange/crew-log": {
+      "get": {
+        "description": "The planned crew, the actual one after the swaps, the attendance, the shifts opened in the staff app and the\nmissions of a vehicle (or the duties of an agent) on a day. Every look is logged (personal data).",
+        "operationId": "crew_log_api_v1_staff_schedule_exchange_crew_log_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "on",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "On",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "resource_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "agent_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Agent Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrewLogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Log",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange/items/{item_id}/slots": {
+      "get": {
+        "operationId": "get_slots_api_v1_staff_schedule_exchange_items__item_id__slots_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DutyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Slots",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      },
+      "put": {
+        "operationId": "put_slots_api_v1_staff_schedule_exchange_items__item_id__slots_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__SlotsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DutyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Slots",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange/open": {
+      "post": {
+        "operationId": "post_open_api_v1_staff_schedule_exchange_open_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__OpenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Open",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange/periods/{period_id}/rotate": {
+      "post": {
+        "description": "Fill the crew of the duties without one from the duty of the same unit and hours ``cycle_days`` earlier (the\nrotation of the teams: 3 days for 24/48, 4 for 24/72).",
+        "operationId": "rotate_api_v1_staff_schedule_exchange_periods__period_id__rotate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "period_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Period Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RotateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rotate",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange/requests/{exchange_id}/approve": {
+      "post": {
+        "operationId": "approve_api_v1_staff_schedule_exchange_requests__exchange_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exchange_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exchange Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__ApproveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange/requests/{exchange_id}/refuse": {
+      "post": {
+        "operationId": "refuse_api_v1_staff_schedule_exchange_requests__exchange_id__refuse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exchange_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exchange Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefuseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Refuse",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange/requests/{exchange_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_open_api_v1_staff_schedule_exchange_requests__exchange_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exchange_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exchange Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Open",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange/rules": {
+      "get": {
+        "operationId": "get_rules_api_v1_staff_schedule_exchange_rules_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 83,
+                  "minimum": 11,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Rules",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange/rules/{gouvernorat_code}": {
+      "put": {
+        "operationId": "put_rules_api_v1_staff_schedule_exchange_rules__gouvernorat_code__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gouvernorat_code",
+            "required": true,
+            "schema": {
+              "title": "Gouvernorat Code",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rules"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Rules",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange/station-code/{unit_id}": {
+      "get": {
+        "description": "The station's code of the day and its QR, for the poster at the door of the room.",
+        "operationId": "station_code_api_v1_staff_schedule_exchange_station_code__unit_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Unit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "On"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationCodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Station Code",
+        "tags": [
+          "staff",
+          "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/schedule/exchange/stats": {
+      "get": {
+        "description": "Counts by station for a month: never a ranking of agents (OS4, «statistics without excessive monitoring»).",
+        "operationId": "stats_api_v1_staff_schedule_exchange_stats_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 83,
+                  "minimum": 11,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__schedule__exchange_schemas__StatsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stats",
+        "tags": [
+          "staff",
+          "schedule"
         ]
       }
     },

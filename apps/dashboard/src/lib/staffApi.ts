@@ -49,6 +49,7 @@ import { doctorsApi } from "./doctorsApi";
 import { inspectionsApi } from "./inspectionsApi";
 import { personnelApi } from "./personnelApi";
 import { consumablesApi } from "./consumables";
+import { shiftExchangeApi } from "./shiftExchange";
 import { fleetApi } from "./fleet";
 import { fieldMapApi } from "./fieldMap";
 import { preventionApi } from "./preventionApi";
@@ -332,6 +333,7 @@ export function staffApi(api: ApiClient) {
     ...inspectionsApi(api),
     ...fleetApi(api),
     ...consumablesApi(api),
+    ...shiftExchangeApi(api),
     ...appFeedbackApi(api),
     ...boardsApi(api),
     ...fieldMapApi(api),

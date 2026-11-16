@@ -119,6 +119,14 @@ class ItemOut(BaseModel):
     status_at: datetime | None
     # Accepted from a suggestion (AI3): it keeps the AI label.
     suggested: bool = False
+    # OS4: the named crew of a duty, as it stands after the swaps.
+    crew: list["CrewMember"] = Field(default_factory=list)
+
+
+class CrewMember(BaseModel):
+    post: str
+    agent_name: str | None
+    changed_kind: str | None = None
 
 
 class Counts(BaseModel):

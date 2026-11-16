@@ -57,6 +57,8 @@ EXCLUDED: frozenset[str] = frozenset(
         "weather.fwi_climate",
         # OS6: the movements of a vehicle's kit are themselves the log of its lots (who, when, why, which mission).
         "inv.kit_event",
+        # OS4: every look at «who was on the vehicle» is itself a log of reads.
+        "sched.crew_lookup",
         "coastal.presence",
         "coastal.marine_hour",
         "coastal.beach_day",

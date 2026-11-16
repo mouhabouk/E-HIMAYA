@@ -216,6 +216,10 @@ def _route(subject: str, payload: dict[str, Any]) -> tuple[str, Callable[[LiveCl
     if subject == "address_warnings.review_reminder":
         # OS8-3: the morning review reminder, to the rooms of its gouvernorat and the national room.
         return "reports", _codes(payload, payload.get("gouvernorat_code"))
+    if subject == "shift_exchange.updated":
+        # OS4: a swap, an open shift or a confirmation at the start of a duty, to the rooms of its gouvernorat (the
+        # event names nobody; the tab reloads what its reader may see).
+        return "reports", _codes(payload, payload.get("gouvernorat_code"))
     if subject in ("sensor.reading", "drone.telemetry", "drone.alert"):
         # A sensor or a drone of the local network (L5b) to the rooms of its gouvernorat and the national room.
         return "reports", _in(payload.get("gouvernorat_code"))

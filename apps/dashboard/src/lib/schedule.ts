@@ -91,6 +91,8 @@ export interface ScheduleItem {
   status_at: string | null;
   /** Accepted from a suggestion (AI3): it keeps the AI label. */
   suggested?: boolean;
+  /** OS4: the named crew of a duty, as it stands after the swaps. */
+  crew?: { post: string; agent_name: string | null; changed_kind: string | null }[];
 }
 
 /** An activity the engine suggests for the days still ahead (AI3, design-l5.md §4.3); nothing is added until the

@@ -891,6 +891,56 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
         ),
     ),
+    # OS4 (Yamen 2026-11-16): the swaps between agents, the open shifts and the attendance at the start of a duty, a
+    # tab of the programmes. The system administrator reveals or withholds the whole idea here, and each button and the
+    # «who was on the vehicle» look (personal data, every look logged) to whoever he chooses.
+    page(
+        "schedule_exchange",
+        "opscentres",
+        "/schedule/exchange",
+        ("التبادل والشواغر والحضور", "Échanges, gardes ouvertes et présence", "Swaps, open shifts and attendance"),
+        ("* /schedule/exchange",),
+        button(
+            "schedule_exchange.approve",
+            ("اعتماد التبادل أو رفضه", "Approuver ou refuser un échange", "Approve or refuse a swap"),
+            "POST /schedule/exchange/requests/{exchange_id}/approve",
+            "POST /schedule/exchange/requests/{exchange_id}/refuse",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "schedule_exchange.post",
+            ("نشر مناوبة شاغرة وسحبها", "Publier ou retirer une garde ouverte", "Post or withdraw an open shift"),
+            "POST /schedule/exchange/open",
+            "POST /schedule/exchange/requests/{exchange_id}/withdraw",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "schedule_exchange.crew",
+            ("الطاقم بالأسماء", "Équipage nominatif", "Named crew"),
+            "PUT /schedule/exchange/items/{item_id}/slots",
+            "POST /schedule/exchange/periods/{period_id}/rotate",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "schedule_exchange.rules",
+            ("قواعد التبادل والحضور", "Règles des échanges et de la présence", "Swap and attendance rules"),
+            "PUT /schedule/exchange/rules/{gouvernorat_code}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "schedule_exchange.attendance",
+            ("تسجيل الحضور ورمز المركز", "Présence et code du centre", "Attendance and station code"),
+            "POST /schedule/exchange/attendance/{slot_id}",
+            "GET /schedule/exchange/station-code/{unit_id}",
+            act_as=R.OPERATOR,
+        ),
+        tab(
+            "schedule_exchange.crew_log",
+            ("من كان على الوسيلة", "Qui était à bord", "Who was on the vehicle"),
+            "GET /schedule/exchange/crew-log",
+        ),
+        flags="personal",
+    ),
     # ------------------------------------------------------------------ crisis
     # The digital dry run (L5a): dormant, nobody holds it until the administrator grants it (Yamen 2026-10-28); the
     # stop button is never hidden from a room taking part in a run (design-l5.md §7).
@@ -2112,6 +2162,50 @@ CATALOGUE: tuple[Spec, ...] = (
     # ------------------------------------------------------------------ the field app (phase 5, Yamen 2026-11-01)
     # The team leader's phone: what the administrator hides from a team, or lends to an agent (task distribution).
     # The phone's own plumbing (``/me``, the device, the charter) stays out: the app must always start.
+    # OS4 (Yamen 2026-11-16): «my shifts» in the staff app (the swap asked and accepted, the open shift signed up for)
+    # and the confirmation at the start of a duty.
+    page(
+        "field_roster",
+        "field_app",
+        "",
+        ("مناوباتي والتبادل", "Mes gardes et échanges", "My shifts and swaps"),
+        ("* /@crew/roster",),
+        button(
+            "field_roster.swap",
+            ("طلب تبادل وقبوله", "Demander ou accepter un échange", "Ask for or accept a swap"),
+            "GET /@crew/roster/slots/{slot_id}/candidates",
+            "POST /@crew/roster/swaps",
+            "POST /@crew/roster/swaps/{exchange_id}/accept",
+            "POST /@crew/roster/swaps/{exchange_id}/decline",
+            "POST /@crew/roster/swaps/{exchange_id}/cancel",
+        ),
+        button(
+            "field_roster.signup",
+            ("التسجيل في مناوبة شاغرة", "S'inscrire à une garde ouverte", "Sign up for an open shift"),
+            "POST /@crew/roster/open/{exchange_id}/signup",
+            "POST /@crew/roster/open/{exchange_id}/withdraw",
+        ),
+        flags="personal",
+    ),
+    page(
+        "field_attendance",
+        "field_app",
+        "",
+        ("تأكيد الحضور في بداية المناوبة", "Présence à la prise de garde", "Attendance at the start of a shift"),
+        ("* /@crew/attendance",),
+        button(
+            "field_attendance.checkin",
+            ("«حاضر» برمز المركز أو بالموقع", "« Présent » par code ou position", "«Present» by code or place"),
+            "POST /@crew/attendance/checkin",
+        ),
+        button(
+            "field_attendance.leader",
+            ("قائد الفريق يؤكد حضور طاقمه", "Le chef confirme son équipage", "The leader confirms the crew"),
+            "GET /@crew/attendance/crew",
+            "POST /@crew/attendance/{slot_id}",
+        ),
+        flags="personal",
+    ),
     # OS6 (Yamen 2026-11-16): the vehicle's kit on the leader's phone: the check at the start of a shift, and what the
     # leader (or whoever is granted it) records or removes as found on board.
     page(

@@ -4060,6 +4060,79 @@ erDiagram
 
 ```mermaid
 erDiagram
+    sched__attendance {
+        uuid id PK
+        uuid slot_id FK
+        uuid item_id FK
+        smallint gouvernorat_code FK
+        uuid agent_id FK
+        text state
+        text method
+        datetime checked_at
+        boolean late
+        integer distance_m
+        text by_name
+        datetime late_alerted_at
+        datetime absent_at
+        datetime created_at
+    }
+    sched__crew_lookup {
+        uuid id PK
+        smallint gouvernorat_code FK
+        uuid resource_id FK
+        uuid agent_id FK
+        date on_date
+        text looked_by
+        text looked_by_name
+        datetime looked_at
+    }
+    sched__duty_slot {
+        uuid id PK
+        uuid item_id FK
+        smallint gouvernorat_code FK
+        smallint position
+        text post
+        text skill_key FK
+        uuid resource_id FK
+        uuid agent_id FK
+        uuid planned_agent_id FK
+        text changed_kind
+        text changed_by_name
+        datetime changed_at
+        datetime created_at
+    }
+    sched__exchange {
+        uuid id PK
+        smallint gouvernorat_code FK
+        text kind
+        uuid slot_id FK
+        uuid item_id FK
+        uuid unit_id FK
+        datetime starts_at
+        datetime ends_at
+        uuid from_agent_id FK
+        uuid to_agent_id FK
+        boolean any_agent
+        text status
+        text reason
+        jsonb rules
+        text asked_by
+        text asked_by_name
+        datetime asked_at
+        datetime accepted_at
+        text decided_by_name
+        datetime decided_at
+        text decision_reason
+        datetime widened_at
+        datetime updated_at
+    }
+    sched__exchange_signup {
+        uuid exchange_id PK,FK
+        uuid agent_id PK,FK
+        smallint gouvernorat_code FK
+        datetime signed_at
+        datetime withdrawn_at
+    }
     sched__item {
         uuid id PK
         uuid period_id FK
@@ -4116,6 +4189,18 @@ erDiagram
         text updated_by
         text updated_by_name
         datetime updated_at
+        text exchange_approval
+        smallint min_rest_h
+        smallint max_swaps_month
+        smallint notice_h
+        boolean volunteers_fill
+        smallint widen_after_min
+        text checkin_method
+        smallint checkin_radius_m
+        smallint late_after_min
+        smallint absent_after_min
+        text rules_updated_by_name
+        datetime rules_updated_at
     }
     sched__suggestion_dismissal {
         uuid period_id PK,FK
@@ -4136,13 +4221,35 @@ erDiagram
         text updated_by_name
         datetime updated_at
     }
+    geo__gouvernorat ||--o{ sched__attendance : "gouvernorat_code"
+    geo__gouvernorat ||--o{ sched__crew_lookup : "gouvernorat_code"
+    geo__gouvernorat ||--o{ sched__duty_slot : "gouvernorat_code"
+    geo__gouvernorat ||--o{ sched__exchange : "gouvernorat_code"
+    geo__gouvernorat ||--o{ sched__exchange_signup : "gouvernorat_code"
     geo__gouvernorat ||--o{ sched__item : "gouvernorat_code"
     geo__gouvernorat ||--o{ sched__period : "gouvernorat_code"
     geo__gouvernorat ||--o{ sched__setting : "gouvernorat_code"
     geo__gouvernorat ||--o{ sched__suggestion_dismissal : "gouvernorat_code"
     geo__gouvernorat ||--o{ sched__template : "gouvernorat_code"
+    inv__agent ||--o{ sched__attendance : "agent_id"
+    inv__agent ||--o{ sched__crew_lookup : "agent_id"
+    inv__agent ||--o{ sched__duty_slot : "agent_id"
+    inv__agent ||--o{ sched__duty_slot : "planned_agent_id"
+    inv__agent ||--o{ sched__exchange : "from_agent_id"
+    inv__agent ||--o{ sched__exchange : "to_agent_id"
+    inv__agent ||--o{ sched__exchange_signup : "agent_id"
+    inv__category ||--o{ sched__duty_slot : "skill_key"
+    ops__resource ||--o{ sched__crew_lookup : "resource_id"
+    ops__resource ||--o{ sched__duty_slot : "resource_id"
+    ops__unit ||--o{ sched__exchange : "unit_id"
     ops__unit ||--o{ sched__item : "unit_id"
     register__document ||--o{ sched__item : "plan_document_id"
+    sched__duty_slot ||--o{ sched__attendance : "slot_id"
+    sched__duty_slot ||--o{ sched__exchange : "slot_id"
+    sched__exchange ||--o{ sched__exchange_signup : "exchange_id"
+    sched__item ||--o{ sched__attendance : "item_id"
+    sched__item ||--o{ sched__duty_slot : "item_id"
+    sched__item ||--o{ sched__exchange : "item_id"
     sched__period ||--o{ sched__item : "period_id"
     sched__period ||--o{ sched__suggestion_dismissal : "period_id"
 ```

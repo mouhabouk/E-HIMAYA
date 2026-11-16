@@ -13948,3 +13948,106 @@ body::after {
 .kit-view table input[type="number"] {
   inline-size: 6rem;
 }
+
+/* OS4: the swaps, the open shifts and the attendance, a tab of the programmes. */
+.exchange-view {
+  display: grid;
+  gap: 1rem;
+}
+.exchange-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.exchange-card {
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 0.75);
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+}
+.exchange-card__head,
+.exchange-duty__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.exchange-card__who {
+  margin: 0.5rem 0 0;
+}
+.exchange-card__actions,
+.exchange-editor__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.exchange-reasons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.exchange-signups {
+  margin: 0.25rem 0;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.exchange-hours {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.exchange-duty {
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+}
+.exchange-duty__head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.exchange-duty__tools {
+  margin-inline-start: auto;
+  display: inline-flex;
+  gap: 0.5rem;
+}
+.exchange-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.exchange-editor__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+  align-items: end;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.exchange-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+.exchange-code {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+.exchange-code__value {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  margin: 0;
+}
+.exchange-log__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+}

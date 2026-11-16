@@ -79,6 +79,7 @@ export const PAGE_PATHS: readonly (readonly [string, string])[] = [
   ["/fleet", "fleet"],
   ["/crew/agents", "field_agents"],
   ["/crew", "crew"],
+  ["/schedule/exchange", "schedule_exchange"],
   ["/schedule", "schedule"],
   ["/command", "command"],
   ["/axes", "axes"],

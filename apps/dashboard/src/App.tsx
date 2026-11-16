@@ -202,7 +202,7 @@ const PlanViewerPage = page(
   "PlanViewerPage",
 );
 // Phase PL2: daily, weekly and monthly programmes of every gouvernorat.
-const SchedulePage = page(() => import("./pages/SchedulePage"), "SchedulePage");
+const SchedulePage = lazy(() => import("./pages/SchedulePage").then((m) => ({ default: m.SchedulePage })));
 const DispatchesPage = page(
   () => import("./pages/DispatchPages"),
   "DispatchesPage",
@@ -775,6 +775,10 @@ export function AppRoutes() {
         <Route
           path="schedule"
           element={gated(canOpenSchedule, <SchedulePage />)}
+        />
+        <Route
+          path="schedule/exchange"
+          element={gated(canOpenSchedule, <SchedulePage view="exchange" />)}
         />
         <Route
           path="command"

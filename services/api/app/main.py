@@ -156,6 +156,9 @@ from app.modules.rewards.staff_router import router as rewards_staff_router
 from app.modules.safety.history import router as safety_history_router
 from app.modules.safety.history import staff_router as safety_history_staff_router
 from app.modules.safety.router import router as safety_router
+from app.modules.schedule.exchange import exchange_forever
+from app.modules.schedule.exchange_router import crew_router as exchange_crew_router
+from app.modules.schedule.exchange_router import router as exchange_router
 from app.modules.schedule.router import router as schedule_router
 from app.modules.sensors.router import internal_router as sensors_internal_router
 from app.modules.sensors.router import router as sensors_router
@@ -227,6 +230,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("evidence", evidence_forever),
     ("plan-checklist", checklist_forever),
     ("learning", learning_forever),
+    ("shift-exchange", exchange_forever),
     ("org-prealerts", prealerts_forever),
     ("camera-licenses", licenses_forever),
     ("camera-bridges", bridges_forever),
@@ -435,6 +439,8 @@ def create_app() -> FastAPI:
         programmes_router,
         crisis_router,
         register_router,
+        exchange_router,
+        exchange_crew_router,
         schedule_router,
         inventory_router,
         fleet_router,
