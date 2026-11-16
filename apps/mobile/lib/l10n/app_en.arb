@@ -4514,6 +4514,123 @@
   "staffCrewConfirm": "Confirm",
   "staffCrewMarkAbsent": "Absent",
   "staffCrewNoDuty": "No duty under way.",
+  "bldTitle": "Building damage cards",
+  "bldCardLine": "Axis {axis} · {count} cards, {waiting} waiting",
+  "@bldCardLine": {
+    "placeholders": {
+      "axis": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "waiting": {
+        "type": "int"
+      }
+    }
+  },
+  "bldIntro": "This intervention is part of the disaster axis {axis}: one card per building inspected. Green usable, yellow limited use, red no entry. The card is kept on the phone and sent when the network is back.",
+  "@bldIntro": {
+    "placeholders": {
+      "axis": {
+        "type": "String"
+      }
+    }
+  },
+  "bldNew": "New building card",
+  "bldAgain": "Assess {no} again",
+  "@bldAgain": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "bldNearby": "Buildings assessed near you",
+  "bldNearbyLine": "{colour} · {metres} m away",
+  "@bldNearbyLine": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "bldMine": "My cards ({count})",
+  "@bldMine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bldWaiting": "Waiting for the network",
+  "bldNone": "No card yet.",
+  "bldPlace": "Where the building is",
+  "bldPinHint": "Poor position: move the map to place the building by hand.",
+  "bldAddress": "Address or description",
+  "bldSector": "Neighbourhood",
+  "bldUse": "Use",
+  "bldUseHome": "Home",
+  "bldUseSchool": "School",
+  "bldUseHealth": "Health",
+  "bldUsePublic": "Public",
+  "bldUseShop": "Shop",
+  "bldUseWorship": "Worship",
+  "bldUseIndustry": "Industry",
+  "bldUseFarm": "Farm",
+  "bldUseOther": "Other",
+  "bldStoreys": "Storeys",
+  "bldDwellings": "Dwellings",
+  "bldSeen": "What the team saw",
+  "bldNote": "Note (typed or dictated)",
+  "bldRead": "Read the note into criteria",
+  "bldReadDone": "Criteria added: check them before saving.",
+  "bldReadOffline": "Reading needs the network: tick by hand.",
+  "bldColour": "Colour",
+  "bldSuggested": "The grid suggests: {colour}",
+  "@bldSuggested": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "bldRed": "Red",
+  "bldYellow": "Yellow",
+  "bldGreen": "Green",
+  "bldReason": "Why lighter than the grid?",
+  "bldRestriction": "Restriction (e.g. ground floor only)",
+  "bldHabitable": "People may sleep there tonight",
+  "bldTrapped": "People trapped or missing",
+  "bldPhotos": "Photos ({count})",
+  "@bldPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bldPhoto": "Take a photo",
+  "bldSave": "Save the card ({colour})",
+  "@bldSave": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "bldSaved": "Card saved: it goes with the mission.",
+  "bldErrNotInAxis": "This intervention is no longer in a disaster axis.",
+  "bldErrReason": "Say why the colour is lighter.",
+  "bldErrPhoto": "At least one photo for yellow and red.",
+  "bldErrPin": "Place the building on the map.",
+  "bldErrRestriction": "Write the restriction for yellow.",
+  "bldErrAddress": "Write the address or a description.",
+  "bldErrBuilding": "This building is not in the axis.",
+  "bldErrFailed": "The card could not be saved.",
   "staffSurveyTitle": "Field survey",
   "staffSurveyLayers": "{n} layer(s) assigned",
   "@staffSurveyLayers": {

@@ -72,6 +72,10 @@ class FakeCrewServer {
   final parMissing = <Map<String, dynamic>>[];
   final parCalls = <(String, Map<String, dynamic>)>[];
 
+  /// OS15: the disaster axis of the mission's intervention (null: daily work, no cards).
+  Map<String, dynamic>? buildingsAxis;
+  final buildingCards = <Map<String, dynamic>>[];
+
   /// The account's field roles (phase P4c: `org_auditor` for inspectors).
   List<String> roles = ['team_leader'];
 
@@ -523,6 +527,9 @@ class FakeCrewServer {
     if (m != null && r.method == 'GET' && m.group(2) == 'hospitals') {
       return const FakeResponse(200, json: hospitals);
     }
+    if (m != null && m.group(2)!.startsWith('buildings')) {
+      return _buildings(r, m.group(2)!);
+    }
     if (m != null && (m.group(2) == 'par' || m.group(2)!.startsWith('par/'))) {
       return _par(r, m.group(2)!);
     }
@@ -771,6 +778,95 @@ Map<String, dynamic> _fieldTokens(String access, String refresh) => {
 };
 
 extension on FakeCrewServer {
+  FakeResponse _buildings(SeenRequest r, String path) {
+    final body = (r.json as Map<String, dynamic>?) ?? const {};
+    if (path == 'buildings/read') {
+      if (buildingsAxis == null) {
+        return const FakeResponse(409, json: {'detail': 'not_in_axis'});
+      }
+      return const FakeResponse(
+        200,
+        json: {
+          'seen': ['water_line'],
+          'reader': 'rules',
+          'suggested': 'yellow',
+        },
+      );
+    }
+    if (r.method == 'POST') {
+      if (buildingsAxis == null) {
+        return const FakeResponse(409, json: {'detail': 'not_in_axis'});
+      }
+      buildingCards.add(body);
+      return FakeResponse(
+        200,
+        json: {
+          'client_id': body['client_id'],
+          'building': buildingCards.length,
+          'suggested': body['colour'],
+          'because': <String>[],
+          'colour': body['colour'],
+          'reassessed': false,
+        },
+      );
+    }
+    return FakeResponse(
+      200,
+      json: {
+        'axis': buildingsAxis,
+        'grid': buildingsAxis == null
+            ? null
+            : {
+                'kind': 'flood',
+                'criteria': [
+                  {
+                    'key': 'scour',
+                    'ar': 'تجويف تحت الأساس',
+                    'fr': 'Affouillement',
+                    'en': 'Scour under the foundation',
+                    'tone': 'red',
+                  },
+                  {
+                    'key': 'water_line',
+                    'ar': 'ماء في الطابق الأرضي',
+                    'fr': 'Eau au rez-de-chaussée',
+                    'en': 'Water on the ground floor',
+                    'tone': 'yellow',
+                  },
+                  {
+                    'key': 'inside_unseen',
+                    'ar': 'الداخل لم يُفحص',
+                    'fr': 'Intérieur non inspecté',
+                    'en': 'Inside not inspected',
+                    'tone': 'info',
+                  },
+                ],
+                'gps_max_accuracy_m': 30,
+                'same_building_m': 12,
+                'people_per_dwelling': 4.1,
+                'max_photos': 4,
+                'sim': true,
+              },
+        'mine': [
+          for (final (i, c) in buildingCards.indexed)
+            {
+              'client_id': c['client_id'],
+              'building': i + 1,
+              'address': c['address'],
+              'use': c['use'],
+              'colour': c['colour'],
+              'suggested': c['colour'],
+              'device_at': c['device_at'],
+              'lat': c['lat'],
+              'lon': c['lon'],
+            },
+        ],
+        'nearby': <Map<String, dynamic>>[],
+        'sectors': ['Hay Ennour'],
+      },
+    );
+  }
+
   FakeResponse _par(SeenRequest r, String path) {
     final body = (r.json as Map<String, dynamic>?) ?? const {};
     if (r.method == 'POST') parCalls.add((path.substring(4), body));

@@ -146,6 +146,14 @@ export interface AxisNow {
     ring_m: number;
     at: string;
   } | null;
+  /** OS15: the building damage cards of the axis (latest colour of each building). */
+  buildings?: {
+    green: number;
+    yellow: number;
+    red: number;
+    people_out: number;
+    at: string | null;
+  } | null;
 }
 
 export interface ResourceNow {

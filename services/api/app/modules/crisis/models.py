@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Any
 
 from geoalchemy2 import Geography
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, SmallInteger, Text, func
+from sqlalchemy import BigInteger, Boolean, DateTime, Float, ForeignKey, Integer, SmallInteger, Text, func
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -239,3 +239,89 @@ class AxisEvent(Base):
     actor_name: Mapped[str | None] = mapped_column(Text)
     kind: Mapped[str] = mapped_column(Text)
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+
+
+# ---------------------------------------------------------------- OS15: rapid building damage assessment (0121)
+
+
+class Building(Base):
+    """A building of an axis, numbered in the axis, with the state of its latest card."""
+
+    __tablename__ = "building"
+    __table_args__ = _S
+
+    id: Mapped[uuid.UUID] = _pk()
+    axis_id: Mapped[uuid.UUID] = _axis_fk()
+    number: Mapped[int] = mapped_column(Integer)
+    use: Mapped[str] = mapped_column(Text)
+    address: Mapped[str] = mapped_column(Text)
+    sector: Mapped[str | None] = mapped_column(Text)
+    location: Mapped[object] = mapped_column(Geography("POINT", srid=4326))
+    colour: Mapped[str] = mapped_column(Text)
+    dwellings: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    habitable: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    cards: Mapped[int] = mapped_column(Integer, server_default="1")
+    first_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    warning_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("aw.marker.id", ondelete="SET NULL")
+    )
+
+
+class BuildingCard(Base):
+    """A card as the team leader sent it, keyed by the id the phone generated."""
+
+    __tablename__ = "building_card"
+    __table_args__ = _S
+
+    client_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    axis_id: Mapped[uuid.UUID] = _axis_fk()
+    building_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("crisis.building.id", ondelete="CASCADE")
+    )
+    incident_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.incident.id", ondelete="SET NULL")
+    )
+    assignment_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.assignment.id", ondelete="SET NULL")
+    )
+    team: Mapped[str | None] = mapped_column(Text)
+    leader: Mapped[str] = mapped_column(Text)
+    leader_name: Mapped[str | None] = mapped_column(Text)
+    kind: Mapped[str] = mapped_column(Text)
+    device_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    location: Mapped[object] = mapped_column(Geography("POINT", srid=4326))
+    accuracy_m: Mapped[float | None] = mapped_column(Float(precision=24))
+    pinned: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    address: Mapped[str] = mapped_column(Text)
+    sector: Mapped[str | None] = mapped_column(Text)
+    use: Mapped[str] = mapped_column(Text)
+    storeys: Mapped[int] = mapped_column(SmallInteger, server_default="1")
+    dwellings: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    seen: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
+    suggested: Mapped[str] = mapped_column(Text)
+    because: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
+    colour: Mapped[str] = mapped_column(Text)
+    reason: Mapped[str | None] = mapped_column(Text)
+    habitable: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    restriction: Mapped[str | None] = mapped_column(Text)
+    note: Mapped[str | None] = mapped_column(Text)
+    photos: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(UUID(as_uuid=True)), server_default="{}")
+    trapped: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    spoken: Mapped[bool] = mapped_column(Boolean, server_default="false")
+
+
+class BuildingSector(Base):
+    """A neighbourhood of an axis and the buildings the room expects in it."""
+
+    __tablename__ = "building_sector"
+    __table_args__ = _S
+
+    axis_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("crisis.axis.id", ondelete="CASCADE"), primary_key=True
+    )
+    name: Mapped[str] = mapped_column(Text, primary_key=True)
+    estimated: Mapped[int] = mapped_column(Integer)
+    updated_by_name: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

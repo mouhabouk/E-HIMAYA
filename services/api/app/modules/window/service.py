@@ -24,6 +24,7 @@ from app.core.config import get_settings
 from app.core.db import as_system
 from app.modules.analytics import domain as analytics_domain
 from app.modules.analytics import service as analytics
+from app.modules.crisis import buildings as building_rules
 from app.modules.features import service as features
 from app.modules.ops.domain import CLASSIFICATIONS
 from app.modules.reports.domain import CATEGORY_LABELS, Category
@@ -45,6 +46,7 @@ IN_SCOPE = (
 
 
 EXPOSURE_FEATURE = "axes.exposure_view"
+BUILDINGS_FEATURE = "axes.buildings_view"
 
 
 def min_cell() -> int:
@@ -607,6 +609,25 @@ async def now(session: AsyncSession, viewer: Viewer) -> schemas.NowOut:
             )
         ).all()
     ]
+
+    if axes and await features.as_for(viewer.principal, BUILDINGS_FEATURE) is not None:
+        by_axis = {a.id: a for a in axes}
+        for axis_id, colour, use, habitable, dwellings, last in (
+            await session.execute(
+                text(
+                    "SELECT axis_id, colour, use, habitable, dwellings, last_at FROM crisis.building "
+                    "WHERE axis_id = ANY(CAST(:axes AS uuid[]))"
+                ),
+                {"axes": [str(a.id) for a in axes]},
+            )
+        ).all():
+            line = by_axis[axis_id].buildings or schemas.BuildingsNow()
+            by_axis[axis_id].buildings = line
+            setattr(line, colour, getattr(line, colour) + 1)
+            if building_rules.out_of_home(use, colour, habitable):
+                line.people_out += building_rules.people(dwellings)
+            if line.at is None or last > line.at:
+                line.at = last
 
     incident_where = [COUNTED, "i.status = 'open'"]
     incident_params: dict[str, Any] = {}

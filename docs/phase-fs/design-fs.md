@@ -46,7 +46,7 @@ mockup and seventeen screens), then «واصل في عملية التطوير د
   map layers page keeps managing it.
 - The staff app gets the card «مسح ميداني» on the shift and missions screens, only when a layer is assigned.
 
-## 2. Data (migration `0121_field_survey`, after `0120_shift_exchange`)
+## 2. Data (migration `0122_field_survey`, after `0121_building_cards`)
 
 | Table | What |
 |---|---|

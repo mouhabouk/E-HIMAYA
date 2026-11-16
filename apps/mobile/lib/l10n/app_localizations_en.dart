@@ -8444,6 +8444,180 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffCrewNoDuty => 'No duty under way.';
 
   @override
+  String get bldTitle => 'Building damage cards';
+
+  @override
+  String bldCardLine(String axis, int count, int waiting) {
+    return 'Axis $axis · $count cards, $waiting waiting';
+  }
+
+  @override
+  String bldIntro(String axis) {
+    return 'This intervention is part of the disaster axis $axis: one card per building inspected. Green usable, yellow limited use, red no entry. The card is kept on the phone and sent when the network is back.';
+  }
+
+  @override
+  String get bldNew => 'New building card';
+
+  @override
+  String bldAgain(String no) {
+    return 'Assess $no again';
+  }
+
+  @override
+  String get bldNearby => 'Buildings assessed near you';
+
+  @override
+  String bldNearbyLine(String colour, int metres) {
+    return '$colour · $metres m away';
+  }
+
+  @override
+  String bldMine(int count) {
+    return 'My cards ($count)';
+  }
+
+  @override
+  String get bldWaiting => 'Waiting for the network';
+
+  @override
+  String get bldNone => 'No card yet.';
+
+  @override
+  String get bldPlace => 'Where the building is';
+
+  @override
+  String get bldPinHint =>
+      'Poor position: move the map to place the building by hand.';
+
+  @override
+  String get bldAddress => 'Address or description';
+
+  @override
+  String get bldSector => 'Neighbourhood';
+
+  @override
+  String get bldUse => 'Use';
+
+  @override
+  String get bldUseHome => 'Home';
+
+  @override
+  String get bldUseSchool => 'School';
+
+  @override
+  String get bldUseHealth => 'Health';
+
+  @override
+  String get bldUsePublic => 'Public';
+
+  @override
+  String get bldUseShop => 'Shop';
+
+  @override
+  String get bldUseWorship => 'Worship';
+
+  @override
+  String get bldUseIndustry => 'Industry';
+
+  @override
+  String get bldUseFarm => 'Farm';
+
+  @override
+  String get bldUseOther => 'Other';
+
+  @override
+  String get bldStoreys => 'Storeys';
+
+  @override
+  String get bldDwellings => 'Dwellings';
+
+  @override
+  String get bldSeen => 'What the team saw';
+
+  @override
+  String get bldNote => 'Note (typed or dictated)';
+
+  @override
+  String get bldRead => 'Read the note into criteria';
+
+  @override
+  String get bldReadDone => 'Criteria added: check them before saving.';
+
+  @override
+  String get bldReadOffline => 'Reading needs the network: tick by hand.';
+
+  @override
+  String get bldColour => 'Colour';
+
+  @override
+  String bldSuggested(String colour) {
+    return 'The grid suggests: $colour';
+  }
+
+  @override
+  String get bldRed => 'Red';
+
+  @override
+  String get bldYellow => 'Yellow';
+
+  @override
+  String get bldGreen => 'Green';
+
+  @override
+  String get bldReason => 'Why lighter than the grid?';
+
+  @override
+  String get bldRestriction => 'Restriction (e.g. ground floor only)';
+
+  @override
+  String get bldHabitable => 'People may sleep there tonight';
+
+  @override
+  String get bldTrapped => 'People trapped or missing';
+
+  @override
+  String bldPhotos(int count) {
+    return 'Photos ($count)';
+  }
+
+  @override
+  String get bldPhoto => 'Take a photo';
+
+  @override
+  String bldSave(String colour) {
+    return 'Save the card ($colour)';
+  }
+
+  @override
+  String get bldSaved => 'Card saved: it goes with the mission.';
+
+  @override
+  String get bldErrNotInAxis =>
+      'This intervention is no longer in a disaster axis.';
+
+  @override
+  String get bldErrReason => 'Say why the colour is lighter.';
+
+  @override
+  String get bldErrPhoto => 'At least one photo for yellow and red.';
+
+  @override
+  String get bldErrPin => 'Place the building on the map.';
+
+  @override
+  String get bldErrRestriction => 'Write the restriction for yellow.';
+
+  @override
+  String get bldErrAddress => 'Write the address or a description.';
+
+  @override
+  String get bldErrBuilding => 'This building is not in the axis.';
+
+  @override
+  String get bldErrFailed => 'The card could not be saved.';
+
+  @override
   String get staffSurveyTitle => 'Field survey';
 
   @override

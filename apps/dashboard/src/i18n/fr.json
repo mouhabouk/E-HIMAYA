@@ -5831,7 +5831,8 @@
         "shelters": "Centres d’hébergement",
         "evacuations": "Zones d’évacuation",
         "decisions": "Zones des décisions",
-        "exposure": "Population exposée"
+        "exposure": "Population exposée",
+        "buildings": "Bâtiments endommagés"
       }
     },
     "command": {
@@ -5865,7 +5866,8 @@
         "plans": "Plans et recommandations",
         "resources": "Moyens dans la zone",
         "tasks": "Tâches du plan",
-        "exposure": "Population exposée"
+        "exposure": "Population exposée",
+        "buildings": "Bâtiments endommagés"
       }
     },
     "axes": {
@@ -6028,7 +6030,10 @@
       "directive_overdue": "Échéance dépassée",
       "sitrep_drafted": "Brouillon de point",
       "sitrep_sent": "Point envoyé",
-      "exposure": "Estimation de la population exposée"
+      "exposure": "Estimation de la population exposée",
+      "building_card": "Fiche d'évaluation d'un bâtiment",
+      "building_warning": "Alerte bâtiment menaçant ruine",
+      "building_sectors": "Quartiers de l'évaluation"
     },
     "exposure": {
       "ring": "Bande autour de la zone",
@@ -6085,6 +6090,97 @@
       "sourceLayers": "Établissements : {{n}} couches de la carte",
       "toVerify": "certaines « à vérifier » (OpenStreetMap)",
       "caveat": "Un ordre de grandeur pour planifier, pas un recensement : il ne sait pas qui est chez soi maintenant. Chaque estimation reste dans la chronologie de l'axe et se recalcule quand la zone change."
+    },
+    "buildings": {
+      "colour": {
+        "red": "Rouge : accès interdit",
+        "yellow": "Jaune : usage limité",
+        "green": "Vert : utilisable"
+      },
+      "uses": {
+        "home": "Habitation",
+        "school": "École",
+        "health": "Établissement de santé",
+        "public": "Bâtiment public",
+        "shop": "Commerce",
+        "worship": "Lieu de culte",
+        "industry": "Établissement industriel",
+        "farm": "Exploitation agricole",
+        "other": "Autre bâtiment"
+      },
+      "notForKind": "Pas de fiches de bâtiments pour une crise sanitaire.",
+      "none": "Aucune fiche reçue. Les équipes remplissent les fiches dans l'application des agents, sur les interventions rattachées à cet axe.",
+      "helpers": "Aides à la décision",
+      "advisory": "Proposition, pas un ordre",
+      "gridSim": "La grille de critères est un exemple jusqu'à ce que l'Office envoie sa grille officielle.",
+      "red": "Rouge",
+      "yellow": "Jaune",
+      "green": "Vert",
+      "redHint": "Accès interdit",
+      "yellowHint": "Usage limité",
+      "cardsHint": "{{n}} fiches pour {{b}} bâtiments",
+      "peopleOut": "Sans nuitée",
+      "noShelter": "Aucun centre d'hébergement dans l'axe",
+      "gap": "Manque d'hébergement d'environ {{n}} (libres : {{free}})",
+      "noGap": "Les {{free}} places libres suffisent",
+      "brief": "Paragraphe pour le point de situation",
+      "copy": "Copier le paragraphe",
+      "copied": "Copié",
+      "next": "Où aller ensuite",
+      "nextNone": "Indiquez les quartiers et leur nombre de bâtiments pour voir l'ordre de visite.",
+      "reasonNotVisited": "Pas encore visité · {{n}} bâtiments attendus",
+      "reasonLeft": "Reste {{n}} sur {{of}} · {{red}} rouges à ce jour",
+      "estimate": "Estimation de ce qui n'est pas visité",
+      "estimateNone": "L'estimation apparaît après au moins cinq fiches et des quartiers chiffrés.",
+      "estimateSeen": "{{seen}} évalués sur environ {{of}} attendus. Total attendu à la fin de l'évaluation :",
+      "estimateMethod": "Une fourchette, pas un compte : ce que les équipes ont vu dans chaque quartier appliqué à ce qui y reste (intervalle de Wilson à 90 %).",
+      "noEstimateFor": "Sans nombre de bâtiments : {{names}}",
+      "quality": "Questions pour la salle",
+      "qualityNone": "Aucune question.",
+      "flag": {
+        "near_other": "{{nos}} : deux bâtiments collés sous deux adresses, est-ce le même ?",
+        "lighter_often": "{{name}} a choisi une couleur plus légère que la grille dans {{n}} fiches sur {{of}}.",
+        "sensitive_open": "Bâtiments sensibles non verts ({{n}}) : {{nos}}",
+        "pinned": "{{n}} bâtiments placés à la main sur la carte (position faible) : {{nos}}"
+      },
+      "open": "Ouvrir {{no}}",
+      "list": "Bâtiments ({{n}})",
+      "filter": "Filtrer par couleur",
+      "all": "Tous",
+      "no": "N°",
+      "address": "Adresse",
+      "use": "Usage",
+      "state": "État",
+      "dwellings": "Logements",
+      "last": "Dernière fiche",
+      "noNight": "Pas de nuitée",
+      "warned": "Alerte « bâtiment menaçant ruine » confirmée",
+      "cardsN": "{{n}} fiches",
+      "sensitive": "Bâtiments sensibles : {{list}}",
+      "close": "Fermer",
+      "people": "Environ {{n}} occupants ({{d}} logements)",
+      "warn": "Confirmer l'alerte « bâtiment menaçant ruine »",
+      "history": "Fiches ({{n}})",
+      "trapped": "Personnes bloquées",
+      "spoken": "Dictée",
+      "pinned": "Placé à la main",
+      "suggested": "La grille suggérait : {{colour}}",
+      "reason": "Motif : {{reason}}",
+      "restriction": "Restriction : {{text}}",
+      "photo": "Photo du bâtiment {{no}}",
+      "photoPending": "Photo pas encore reçue",
+      "sectors": "Quartiers et avancement",
+      "editSectors": "Définir les quartiers",
+      "noSectors": "Aucun quartier.",
+      "doneOf": "{{n}} sur {{of}}",
+      "rgy": "{{r}} rouges · {{y}} jaunes · {{g}} verts",
+      "sectorName": "Nom du quartier",
+      "sectorEstimated": "Nombre de bâtiments attendu",
+      "remove": "Retirer",
+      "addSector": "Ajouter un quartier",
+      "saveSectors": "Enregistrer",
+      "cancel": "Annuler",
+      "sectorsHelp": "Le nombre de bâtiments par quartier est une estimation : l'avancement, l'ordre de visite et l'estimation le lisent."
     }
   },
   "register": {
@@ -7199,7 +7295,13 @@
       "exposureElderly": "{{n}} maisons de retraite",
       "exposureLines": "{{n}} routes ou voies coupées",
       "exposureAt": "estimation {{at}}",
-      "exposureOpen": "Ouvrir l'estimation"
+      "exposureOpen": "Ouvrir l'estimation",
+      "buildings": "Bâtiments évalués",
+      "buildingsRed": "{{n}} rouges",
+      "buildingsYellow": "{{n}} jaunes",
+      "buildingsGreen": "{{n}} verts",
+      "buildingsOut": "environ {{n}} sans nuitée",
+      "buildingsOpen": "Ouvrir les bâtiments"
     },
     "saved": {
       "name": "Nom de la recherche",
@@ -8142,7 +8244,13 @@
     "shelter": "Abri",
     "occupancy": "{{n}} sur {{of}}",
     "promote": "Élever en catastrophe",
-    "promoted": "Catastrophe élevée depuis une intervention : celle-ci lui est rattachée dès l'ouverture."
+    "promoted": "Catastrophe élevée depuis une intervention : celle-ci lui est rattachée dès l'ouverture.",
+    "buildings": "Bâtiments :",
+    "buildingsRed": "{{n}} rouges",
+    "buildingsYellow": "{{n}} jaunes",
+    "buildingsGreen": "{{n}} verts",
+    "buildingsOut": "environ {{n}} sans nuitée, manque d'hébergement {{gap}}",
+    "buildingsOpen": "Les fiches"
   },
   "intake": {
     "open": "Saisir un signalement (téléphone, radio, sur place)",

@@ -5,7 +5,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { CommitteeHeading } from "../components/CommitteeHeading";
 import { FigureTiles, LevelPill, SimBadge } from "../components/crisis/CrisisBits";
 import { ErrorBox, Loading } from "../components/Feedback";
@@ -14,7 +14,9 @@ import { PageTitle } from "../components/PageTitle";
 import { MapLayerLink } from "../components/MapLayerLink";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
+import { buildingPoints, type BuildingsMapAxis } from "../lib/buildings";
 import { areaBounds, crisisKeys, type Axis } from "../lib/crisis";
+import { useCan } from "../lib/features";
 import { displayName, isSimulated } from "../lib/crisisText";
 import { useFormat, useGouvernorats } from "../lib/hooks";
 import { gouvernoratsBounds } from "../lib/mapStyle";
@@ -22,7 +24,19 @@ import { canOpenAxes } from "../lib/roles";
 
 const CommandMap = lazy(() => import("../components/crisis/CommandMap").then((m) => ({ default: m.CommandMap })));
 
-function DisasterCard({ a, chosen, onToggle, linked }: { a: Axis; chosen: boolean; onToggle: (on: boolean) => void; linked: boolean }) {
+function DisasterCard({
+  a,
+  chosen,
+  onToggle,
+  linked,
+  buildings,
+}: {
+  a: Axis;
+  chosen: boolean;
+  onToggle: (on: boolean) => void;
+  linked: boolean;
+  buildings?: BuildingsMapAxis;
+}) {
   const { t } = useTranslation();
   const fmt = useFormat();
   const { nameOf } = useGouvernorats();
@@ -42,6 +56,23 @@ function DisasterCard({ a, chosen, onToggle, linked }: { a: Axis; chosen: boolea
       <p className="axis-card__meta">
         {t(`crisis.kind.${a.kind}`)} · {where} · {t("crisis.axis.since", { at: fmt.dateTime(a.opened_at) })}
       </p>
+      {buildings && (
+        <p className="disaster-card__buildings">
+          <span className="muted">{t("disasters.buildings")}</span>{" "}
+          <span className="pill tone-red">{t("disasters.buildingsRed", { n: buildings.counts.red })}</span>{" "}
+          <span className="pill tone-amber">{t("disasters.buildingsYellow", { n: buildings.counts.yellow })}</span>{" "}
+          <span className="pill tone-green">{t("disasters.buildingsGreen", { n: buildings.counts.green })}</span>
+          {buildings.people_out > 0 && (
+            <span className="muted"> · {t("disasters.buildingsOut", { n: fmt.number(buildings.people_out), gap: fmt.number(buildings.shelter_gap) })}</span>
+          )}
+          {linked && (
+            <>
+              {" "}
+              <Link to={`/axes/${a.id}?tab=buildings`}>{t("disasters.buildingsOpen")}</Link>
+            </>
+          )}
+        </p>
+      )}
       {a.status === "closed" && a.closing && (
         <div className="disaster-card__closing">
           <p className="muted">
@@ -58,6 +89,7 @@ export function DisastersPage() {
   const { t } = useTranslation();
   const { api, mapStyleUrl } = useServices();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const { nameOf } = useGouvernorats();
   const roles = user?.identity.roles ?? [];
   const [state, setState] = useState<"open" | "closed">("open");
@@ -80,6 +112,19 @@ export function DisastersPage() {
     refetchInterval: state === "open" ? 60_000 : false,
   });
   const p = places.data;
+  // OS15: the coloured buildings of the open disasters, a layer of this map only (Yamen 2026-11-16).
+  const buildingsAllowed = useCan("axes.buildings_view", true);
+  const buildingsQ = useQuery({
+    queryKey: crisisKeys.buildingsMap,
+    queryFn: ({ signal }) => api.buildingsMap(signal),
+    enabled: buildingsAllowed && state === "open",
+    refetchInterval: 60_000,
+  });
+  const buildingsOf = new Map((buildingsAllowed && state === "open" ? (buildingsQ.data ?? []) : []).map((b) => [b.axis.id, b]));
+  const chosenBuildings = chosen.flatMap((a) => {
+    const b = buildingsOf.get(a.id);
+    return b ? buildingPoints(a.id, b.points) : [];
+  });
   const levels: Record<number, number> = {};
   for (const a of chosen) for (const c of a.gouvernorats) levels[c] = Math.max(levels[c] ?? 0, a.level);
   const shownCodes = [...new Set(chosen.flatMap((a) => a.gouvernorats))].filter((c) => selectedCodes.includes(c));
@@ -156,7 +201,14 @@ export function DisastersPage() {
               </div>
               <ul className="axis-list">
                 {visible.map((a) => (
-                  <DisasterCard key={a.id} a={a} chosen={picked === null || picked.has(a.id)} onToggle={(on) => toggle(a.id, on)} linked={canOpenAxes(roles)} />
+                  <DisasterCard
+                    key={a.id}
+                    a={a}
+                    chosen={picked === null || picked.has(a.id)}
+                    onToggle={(on) => toggle(a.id, on)}
+                    linked={canOpenAxes(roles)}
+                    buildings={buildingsOf.get(a.id)}
+                  />
                 ))}
               </ul>
             </section>
@@ -174,6 +226,8 @@ export function DisastersPage() {
                   incidents={p?.incidents ?? []}
                   shelters={p?.shelters ?? []}
                   evacuations={p?.evacuations ?? []}
+                  buildings={chosenBuildings}
+                  onSelectBuilding={canOpenAxes(roles) ? (axisId, n) => void navigate(`/axes/${axisId}?tab=buildings&building=${n}`) : undefined}
                   tilted={false}
                 />
               </Suspense>

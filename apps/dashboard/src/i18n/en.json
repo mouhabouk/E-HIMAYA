@@ -5831,7 +5831,8 @@
         "shelters": "Shelters",
         "evacuations": "Evacuation zones",
         "decisions": "Decision areas",
-        "exposure": "People exposed"
+        "exposure": "People exposed",
+        "buildings": "Damaged buildings"
       }
     },
     "command": {
@@ -5865,7 +5866,8 @@
         "plans": "Plans and recommendations",
         "resources": "Resources in the area",
         "tasks": "Plan tasks",
-        "exposure": "People exposed"
+        "exposure": "People exposed",
+        "buildings": "Damaged buildings"
       }
     },
     "axes": {
@@ -6028,7 +6030,10 @@
       "directive_overdue": "Deadline passed",
       "sitrep_drafted": "Report drafted",
       "sitrep_sent": "Report sent",
-      "exposure": "Exposure estimate"
+      "exposure": "Exposure estimate",
+      "building_card": "Building assessment card",
+      "building_warning": "Building at risk of collapse warning",
+      "building_sectors": "Assessment neighbourhoods"
     },
     "exposure": {
       "ring": "Band around the area",
@@ -6085,6 +6090,97 @@
       "sourceLayers": "Places: {{n}} map layers",
       "toVerify": "some “to verify” (OpenStreetMap)",
       "caveat": "A planning figure, not a count: it does not know who is home now. Every estimate stays in the axis timeline and is recomputed when the area changes."
+    },
+    "buildings": {
+      "colour": {
+        "red": "Red: no entry",
+        "yellow": "Yellow: limited use",
+        "green": "Green: usable"
+      },
+      "uses": {
+        "home": "Home",
+        "school": "School",
+        "health": "Health facility",
+        "public": "Public building",
+        "shop": "Shop",
+        "worship": "Place of worship",
+        "industry": "Industrial site",
+        "farm": "Farm",
+        "other": "Other building"
+      },
+      "notForKind": "No building cards for a health crisis.",
+      "none": "No card yet. The teams fill the cards in the staff app, on the interventions attached to this axis.",
+      "helpers": "Decision helpers",
+      "advisory": "A proposal, not an order",
+      "gridSim": "The grid of criteria is an example until the Office sends its official grid.",
+      "red": "Red",
+      "yellow": "Yellow",
+      "green": "Green",
+      "redHint": "No entry",
+      "yellowHint": "Limited use",
+      "cardsHint": "{{n}} cards for {{b}} buildings",
+      "peopleOut": "Without a night",
+      "noShelter": "No shelter in the axis",
+      "gap": "Shelter gap of about {{n}} (free: {{free}})",
+      "noGap": "The {{free}} free places are enough",
+      "brief": "Paragraph for the situation report",
+      "copy": "Copy the paragraph",
+      "copied": "Copied",
+      "next": "Where to go next",
+      "nextNone": "Set the neighbourhoods and their number of buildings to see the order of visit.",
+      "reasonNotVisited": "Not visited yet · {{n}} buildings expected",
+      "reasonLeft": "{{n}} of {{of}} left · {{red}} red so far",
+      "estimate": "Estimate of what is not visited",
+      "estimateNone": "The estimate appears after at least five cards and neighbourhoods with a number of buildings.",
+      "estimateSeen": "{{seen}} assessed of about {{of}} expected. Expected total once the assessment ends:",
+      "estimateMethod": "A range, not a count: what the teams saw in each neighbourhood applied to what is left there (Wilson interval at 90%).",
+      "noEstimateFor": "Without a number of buildings: {{names}}",
+      "quality": "Questions for the room",
+      "qualityNone": "No question.",
+      "flag": {
+        "near_other": "{{nos}}: two touching buildings under two addresses, is it the same one?",
+        "lighter_often": "{{name}} chose a lighter colour than the grid on {{n}} of {{of}} cards.",
+        "sensitive_open": "Sensitive buildings not green ({{n}}): {{nos}}",
+        "pinned": "{{n}} buildings placed on the map by hand (poor position): {{nos}}"
+      },
+      "open": "Open {{no}}",
+      "list": "Buildings ({{n}})",
+      "filter": "Filter by colour",
+      "all": "All",
+      "no": "No.",
+      "address": "Address",
+      "use": "Use",
+      "state": "State",
+      "dwellings": "Dwellings",
+      "last": "Last card",
+      "noNight": "No night",
+      "warned": "«Building at risk of collapse» warning confirmed",
+      "cardsN": "{{n}} cards",
+      "sensitive": "Sensitive buildings: {{list}}",
+      "close": "Close",
+      "people": "About {{n}} occupants ({{d}} dwellings)",
+      "warn": "Confirm the «building at risk of collapse» warning",
+      "history": "Cards ({{n}})",
+      "trapped": "People trapped",
+      "spoken": "Dictated",
+      "pinned": "Placed by hand",
+      "suggested": "The grid suggested: {{colour}}",
+      "reason": "Reason: {{reason}}",
+      "restriction": "Restriction: {{text}}",
+      "photo": "Photo of building {{no}}",
+      "photoPending": "Photo not received yet",
+      "sectors": "Neighbourhoods and progress",
+      "editSectors": "Set the neighbourhoods",
+      "noSectors": "No neighbourhood yet.",
+      "doneOf": "{{n}} of {{of}}",
+      "rgy": "{{r}} red · {{y}} yellow · {{g}} green",
+      "sectorName": "Neighbourhood",
+      "sectorEstimated": "Expected number of buildings",
+      "remove": "Remove",
+      "addSector": "Add a neighbourhood",
+      "saveSectors": "Save",
+      "cancel": "Cancel",
+      "sectorsHelp": "The number of buildings per neighbourhood is an estimate: the progress, the order of visit and the estimate read it."
     }
   },
   "register": {
@@ -7199,7 +7295,13 @@
       "exposureElderly": "{{n}} elderly homes",
       "exposureLines": "{{n}} roads or railways cut",
       "exposureAt": "estimate {{at}}",
-      "exposureOpen": "Open the estimate"
+      "exposureOpen": "Open the estimate",
+      "buildings": "Assessed buildings",
+      "buildingsRed": "{{n}} red",
+      "buildingsYellow": "{{n}} yellow",
+      "buildingsGreen": "{{n}} green",
+      "buildingsOut": "about {{n}} without a night",
+      "buildingsOpen": "Open the buildings"
     },
     "saved": {
       "name": "Search name",
@@ -8142,7 +8244,13 @@
     "shelter": "Shelter",
     "occupancy": "{{n}} of {{of}}",
     "promote": "Promote to a disaster",
-    "promoted": "A disaster promoted from an intervention: it is attached from the start."
+    "promoted": "A disaster promoted from an intervention: it is attached from the start.",
+    "buildings": "Buildings:",
+    "buildingsRed": "{{n}} red",
+    "buildingsYellow": "{{n}} yellow",
+    "buildingsGreen": "{{n}} green",
+    "buildingsOut": "about {{n}} without a night, shelter gap {{gap}}",
+    "buildingsOpen": "The cards"
   },
   "intake": {
     "open": "Enter a report (phone, radio, in person)",

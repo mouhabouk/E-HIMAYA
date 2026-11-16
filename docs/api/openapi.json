@@ -4215,6 +4215,35 @@
         "title": "AwayIn",
         "type": "object"
       },
+      "AxisBrief": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "name",
+          "kind"
+        ],
+        "title": "AxisBrief",
+        "type": "object"
+      },
       "AxisDetail": {
         "properties": {
           "axis": {
@@ -4336,6 +4365,16 @@
       },
       "AxisNow": {
         "properties": {
+          "buildings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BuildingsNow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "exposure": {
             "anyOf": [
               {
@@ -5976,6 +6015,304 @@
           "average"
         ],
         "title": "BuildAverage",
+        "type": "object"
+      },
+      "BuildingFile": {
+        "properties": {
+          "axis": {
+            "$ref": "#/components/schemas/AxisBrief"
+          },
+          "building": {
+            "$ref": "#/components/schemas/BuildingRow"
+          },
+          "can_manage": {
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/CardRow"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "building",
+          "axis",
+          "people",
+          "history",
+          "can_manage"
+        ],
+        "title": "BuildingFile",
+        "type": "object"
+      },
+      "BuildingRow": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "cards": {
+            "title": "Cards",
+            "type": "integer"
+          },
+          "colour": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Colour",
+            "type": "string"
+          },
+          "dwellings": {
+            "title": "Dwellings",
+            "type": "integer"
+          },
+          "habitable": {
+            "title": "Habitable",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_at": {
+            "format": "date-time",
+            "title": "Last At",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector"
+          },
+          "use": {
+            "title": "Use",
+            "type": "string"
+          },
+          "warning_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning Id"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "address",
+          "use",
+          "sector",
+          "colour",
+          "habitable",
+          "dwellings",
+          "cards",
+          "lat",
+          "lon",
+          "last_at",
+          "warning_id"
+        ],
+        "title": "BuildingRow",
+        "type": "object"
+      },
+      "BuildingsMap": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MapAxis"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BuildingsMap",
+        "type": "object"
+      },
+      "BuildingsNow": {
+        "description": "OS15: the building cards of the axis (aggregates only).",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "green": {
+            "default": 0,
+            "title": "Green",
+            "type": "integer"
+          },
+          "people_out": {
+            "default": 0,
+            "title": "People Out",
+            "type": "integer"
+          },
+          "red": {
+            "default": 0,
+            "title": "Red",
+            "type": "integer"
+          },
+          "yellow": {
+            "default": 0,
+            "title": "Yellow",
+            "type": "integer"
+          }
+        },
+        "title": "BuildingsNow",
+        "type": "object"
+      },
+      "BuildingsState": {
+        "properties": {
+          "axis": {
+            "$ref": "#/components/schemas/AxisBrief"
+          },
+          "brief": {
+            "title": "Brief",
+            "type": "string"
+          },
+          "buildings": {
+            "items": {
+              "$ref": "#/components/schemas/BuildingRow"
+            },
+            "title": "Buildings",
+            "type": "array"
+          },
+          "can_manage": {
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "cards": {
+            "title": "Cards",
+            "type": "integer"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/app__modules__crisis__building_schemas__Counts"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EstimateOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/FlagOut"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "opens": {
+            "title": "Opens",
+            "type": "boolean"
+          },
+          "out_dwellings": {
+            "title": "Out Dwellings",
+            "type": "integer"
+          },
+          "people_out": {
+            "title": "People Out",
+            "type": "integer"
+          },
+          "priorities": {
+            "items": {
+              "$ref": "#/components/schemas/PriorityOut"
+            },
+            "title": "Priorities",
+            "type": "array"
+          },
+          "sectors": {
+            "items": {
+              "$ref": "#/components/schemas/SectorRow"
+            },
+            "title": "Sectors",
+            "type": "array"
+          },
+          "sensitive": {
+            "items": {
+              "$ref": "#/components/schemas/SensitiveOut"
+            },
+            "title": "Sensitive",
+            "type": "array"
+          },
+          "shelter_free": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shelter Free"
+          },
+          "shelter_gap": {
+            "title": "Shelter Gap",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "axis",
+          "opens",
+          "counts",
+          "cards",
+          "out_dwellings",
+          "people_out",
+          "shelter_free",
+          "shelter_gap",
+          "buildings",
+          "sectors",
+          "sensitive",
+          "estimate",
+          "priorities",
+          "flags",
+          "brief",
+          "can_manage"
+        ],
+        "title": "BuildingsState",
         "type": "object"
       },
       "BulkIn": {
@@ -7807,6 +8144,372 @@
           "instruction_titles"
         ],
         "title": "CardFigures",
+        "type": "object"
+      },
+      "CardIn": {
+        "description": "A card as the leader saves it; ``client_id`` and ``device_at`` are fixed when the leader presses save.",
+        "properties": {
+          "accuracy_m": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy M"
+          },
+          "address": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Address",
+            "type": "string"
+          },
+          "building": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Building"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "colour": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Colour",
+            "type": "string"
+          },
+          "device_at": {
+            "format": "date-time",
+            "title": "Device At",
+            "type": "string"
+          },
+          "dwellings": {
+            "default": 0,
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Dwellings",
+            "type": "integer"
+          },
+          "habitable": {
+            "default": true,
+            "title": "Habitable",
+            "type": "boolean"
+          },
+          "lat": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "type": "number"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "photos": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Photos",
+            "type": "array"
+          },
+          "pinned": {
+            "default": false,
+            "title": "Pinned",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "restriction": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restriction"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector"
+          },
+          "seen": {
+            "items": {
+              "pattern": "^[a-z_]{2,20}$",
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Seen",
+            "type": "array"
+          },
+          "spoken": {
+            "default": false,
+            "title": "Spoken",
+            "type": "boolean"
+          },
+          "storeys": {
+            "default": 1,
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Storeys",
+            "type": "integer"
+          },
+          "trapped": {
+            "default": false,
+            "title": "Trapped",
+            "type": "boolean"
+          },
+          "use": {
+            "enum": [
+              "home",
+              "school",
+              "health",
+              "public",
+              "shop",
+              "worship",
+              "industry",
+              "farm",
+              "other"
+            ],
+            "title": "Use",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "device_at",
+          "lat",
+          "lon",
+          "address",
+          "use",
+          "colour"
+        ],
+        "title": "CardIn",
+        "type": "object"
+      },
+      "CardRow": {
+        "properties": {
+          "accuracy_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy M"
+          },
+          "because": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Because",
+            "type": "array"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "colour": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Colour",
+            "type": "string"
+          },
+          "device_at": {
+            "format": "date-time",
+            "title": "Device At",
+            "type": "string"
+          },
+          "dwellings": {
+            "title": "Dwellings",
+            "type": "integer"
+          },
+          "habitable": {
+            "title": "Habitable",
+            "type": "boolean"
+          },
+          "leader_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader Name"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoOut"
+            },
+            "title": "Photos",
+            "type": "array"
+          },
+          "pinned": {
+            "title": "Pinned",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "restriction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restriction"
+          },
+          "seen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Seen",
+            "type": "array"
+          },
+          "spoken": {
+            "title": "Spoken",
+            "type": "boolean"
+          },
+          "storeys": {
+            "title": "Storeys",
+            "type": "integer"
+          },
+          "suggested": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Suggested",
+            "type": "string"
+          },
+          "team": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team"
+          },
+          "trapped": {
+            "title": "Trapped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "client_id",
+          "team",
+          "leader_name",
+          "device_at",
+          "received_at",
+          "colour",
+          "suggested",
+          "because",
+          "seen",
+          "reason",
+          "habitable",
+          "restriction",
+          "note",
+          "storeys",
+          "dwellings",
+          "accuracy_m",
+          "pinned",
+          "trapped",
+          "spoken",
+          "photos"
+        ],
+        "title": "CardRow",
         "type": "object"
       },
       "Casualties": {
@@ -11255,6 +11958,60 @@
         "title": "CrewAgent",
         "type": "object"
       },
+      "CrewBuildings": {
+        "description": "What the phone needs for the cards of a mission; ``axis`` is null when the intervention is not part of an open\ndisaster or crisis axis (then the phone shows nothing: the cards are not daily work).",
+        "properties": {
+          "axis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AxisBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "grid": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GridOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mine": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MyCard"
+            },
+            "title": "Mine",
+            "type": "array"
+          },
+          "nearby": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Nearby"
+            },
+            "title": "Nearby",
+            "type": "array"
+          },
+          "sectors": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Sectors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "axis"
+        ],
+        "title": "CrewBuildings",
+        "type": "object"
+      },
       "CrewKitOut": {
         "properties": {
           "can_manage": {
@@ -11820,6 +12577,44 @@
           "client_id"
         ],
         "title": "CrewWrite",
+        "type": "object"
+      },
+      "CriterionOut": {
+        "properties": {
+          "ar": {
+            "title": "Ar",
+            "type": "string"
+          },
+          "en": {
+            "title": "En",
+            "type": "string"
+          },
+          "fr": {
+            "title": "Fr",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "red",
+              "yellow",
+              "info"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "ar",
+          "fr",
+          "en",
+          "tone"
+        ],
+        "title": "CriterionOut",
         "type": "object"
       },
       "Cron": {
@@ -16634,6 +17429,49 @@
           "reason"
         ],
         "title": "EscalationOut",
+        "type": "object"
+      },
+      "EstimateOut": {
+        "properties": {
+          "covered": {
+            "title": "Covered",
+            "type": "boolean"
+          },
+          "expected_buildings": {
+            "title": "Expected Buildings",
+            "type": "integer"
+          },
+          "people_out": {
+            "$ref": "#/components/schemas/RangeOut"
+          },
+          "red": {
+            "$ref": "#/components/schemas/RangeOut"
+          },
+          "sectors_without_estimate": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sectors Without Estimate",
+            "type": "array"
+          },
+          "seen_buildings": {
+            "title": "Seen Buildings",
+            "type": "integer"
+          },
+          "yellow": {
+            "$ref": "#/components/schemas/RangeOut"
+          }
+        },
+        "required": [
+          "covered",
+          "expected_buildings",
+          "seen_buildings",
+          "red",
+          "yellow",
+          "people_out",
+          "sectors_without_estimate"
+        ],
+        "title": "EstimateOut",
         "type": "object"
       },
       "EvacuationIn": {
@@ -22125,6 +22963,38 @@
         "title": "FixedSourceOut",
         "type": "object"
       },
+      "FlagOut": {
+        "properties": {
+          "buildings": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Buildings",
+            "type": "array"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "near_other",
+              "lighter_often",
+              "sensitive_open",
+              "pinned"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "buildings",
+          "detail"
+        ],
+        "title": "FlagOut",
+        "type": "object"
+      },
       "FleetCostlyVehicle": {
         "properties": {
           "cost_total": {
@@ -23428,6 +24298,52 @@
           "next_cursor"
         ],
         "title": "GrantPage",
+        "type": "object"
+      },
+      "GridOut": {
+        "properties": {
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/CriterionOut"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "gps_max_accuracy_m": {
+            "title": "Gps Max Accuracy M",
+            "type": "number"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "max_photos": {
+            "title": "Max Photos",
+            "type": "integer"
+          },
+          "people_per_dwelling": {
+            "title": "People Per Dwelling",
+            "type": "number"
+          },
+          "same_building_m": {
+            "title": "Same Building M",
+            "type": "number"
+          },
+          "sim": {
+            "default": true,
+            "title": "Sim",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "criteria",
+          "gps_max_accuracy_m",
+          "same_building_m",
+          "people_per_dwelling",
+          "max_photos"
+        ],
+        "title": "GridOut",
         "type": "object"
       },
       "GroupPatch": {
@@ -29427,6 +30343,40 @@
         "title": "MaintenanceOut",
         "type": "object"
       },
+      "MapAxis": {
+        "properties": {
+          "axis": {
+            "$ref": "#/components/schemas/AxisBrief"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/app__modules__crisis__building_schemas__Counts"
+          },
+          "people_out": {
+            "title": "People Out",
+            "type": "integer"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/MapPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "shelter_gap": {
+            "title": "Shelter Gap",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "axis",
+          "counts",
+          "people_out",
+          "shelter_gap",
+          "points"
+        ],
+        "title": "MapAxis",
+        "type": "object"
+      },
       "MapOut": {
         "properties": {
           "captures": {
@@ -29461,6 +30411,55 @@
           "others"
         ],
         "title": "MapOut",
+        "type": "object"
+      },
+      "MapPoint": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "colour": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Colour",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "use": {
+            "title": "Use",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "lat",
+          "lon",
+          "colour",
+          "use",
+          "address"
+        ],
+        "title": "MapPoint",
         "type": "object"
       },
       "MarkIn": {
@@ -31882,6 +32881,71 @@
         "title": "MyCallout",
         "type": "object"
       },
+      "MyCard": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "building": {
+            "title": "Building",
+            "type": "integer"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "colour": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Colour",
+            "type": "string"
+          },
+          "device_at": {
+            "format": "date-time",
+            "title": "Device At",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "suggested": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Suggested",
+            "type": "string"
+          },
+          "use": {
+            "title": "Use",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "building",
+          "address",
+          "use",
+          "colour",
+          "suggested",
+          "device_at",
+          "lat",
+          "lon"
+        ],
+        "title": "MyCard",
+        "type": "object"
+      },
       "MyCertificate": {
         "properties": {
           "code": {
@@ -32365,6 +33429,50 @@
           "simulated"
         ],
         "title": "NearHospital",
+        "type": "object"
+      },
+      "Nearby": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "building": {
+            "title": "Building",
+            "type": "integer"
+          },
+          "colour": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Colour",
+            "type": "string"
+          },
+          "distance_m": {
+            "title": "Distance M",
+            "type": "integer"
+          },
+          "last_at": {
+            "format": "date-time",
+            "title": "Last At",
+            "type": "string"
+          },
+          "use": {
+            "title": "Use",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building",
+          "address",
+          "use",
+          "colour",
+          "distance_m",
+          "last_at"
+        ],
+        "title": "Nearby",
         "type": "object"
       },
       "NearbyIncident": {
@@ -36599,6 +37707,32 @@
         "title": "Person",
         "type": "object"
       },
+      "PhotoOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "url"
+        ],
+        "title": "PhotoOut",
+        "type": "object"
+      },
       "PickerOut": {
         "properties": {
           "history": {
@@ -38053,6 +39187,49 @@
           "after"
         ],
         "title": "PriceChangeOut",
+        "type": "object"
+      },
+      "PriorityOut": {
+        "properties": {
+          "damage_rate": {
+            "title": "Damage Rate",
+            "type": "number"
+          },
+          "expected_red": {
+            "title": "Expected Red",
+            "type": "number"
+          },
+          "left": {
+            "title": "Left",
+            "type": "integer"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "sector": {
+            "title": "Sector",
+            "type": "string"
+          },
+          "sensitive": {
+            "title": "Sensitive",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sector",
+          "rank",
+          "left",
+          "damage_rate",
+          "expected_red",
+          "sensitive",
+          "reason"
+        ],
+        "title": "PriorityOut",
         "type": "object"
       },
       "PrioritySettings": {
@@ -39921,29 +41098,58 @@
         "title": "QuotaOut",
         "type": "object"
       },
-      "ReadIn": {
+      "RangeOut": {
         "properties": {
-          "document_id": {
-            "format": "uuid",
-            "title": "Document Id",
-            "type": "string"
+          "high": {
+            "title": "High",
+            "type": "integer"
           },
-          "version": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Version"
+          "low": {
+            "title": "Low",
+            "type": "integer"
           }
         },
         "required": [
-          "document_id"
+          "low",
+          "high"
         ],
-        "title": "ReadIn",
+        "title": "RangeOut",
+        "type": "object"
+      },
+      "ReadOut": {
+        "properties": {
+          "reader": {
+            "enum": [
+              "rules",
+              "model",
+              "combined"
+            ],
+            "title": "Reader",
+            "type": "string"
+          },
+          "seen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Seen",
+            "type": "array"
+          },
+          "suggested": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Suggested",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seen",
+          "reader",
+          "suggested"
+        ],
+        "title": "ReadOut",
         "type": "object"
       },
       "ReadinessIn": {
@@ -45799,6 +47005,123 @@
           }
         },
         "title": "Section",
+        "type": "object"
+      },
+      "SectorIn": {
+        "properties": {
+          "estimated": {
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Estimated",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "estimated"
+        ],
+        "title": "SectorIn",
+        "type": "object"
+      },
+      "SectorRow": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "estimated": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated"
+          },
+          "green": {
+            "title": "Green",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "red": {
+            "title": "Red",
+            "type": "integer"
+          },
+          "yellow": {
+            "title": "Yellow",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "estimated",
+          "done",
+          "red",
+          "yellow",
+          "green"
+        ],
+        "title": "SectorRow",
+        "type": "object"
+      },
+      "SectorsIn": {
+        "properties": {
+          "sectors": {
+            "items": {
+              "$ref": "#/components/schemas/SectorIn"
+            },
+            "maxItems": 60,
+            "title": "Sectors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sectors"
+        ],
+        "title": "SectorsIn",
+        "type": "object"
+      },
+      "SensitiveOut": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "colour": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Colour",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "use": {
+            "title": "Use",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "use",
+          "address",
+          "colour"
+        ],
+        "title": "SensitiveOut",
         "type": "object"
       },
       "SensorIn": {
@@ -58843,6 +60166,25 @@
         "title": "Warning",
         "type": "object"
       },
+      "WarningOut": {
+        "properties": {
+          "building": {
+            "title": "Building",
+            "type": "integer"
+          },
+          "warning_id": {
+            "format": "uuid",
+            "title": "Warning Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building",
+          "warning_id"
+        ],
+        "title": "WarningOut",
+        "type": "object"
+      },
       "WeatherOut": {
         "description": "GET /api/v1/weather (public).",
         "properties": {
@@ -60288,6 +61630,31 @@
         "title": "Counts",
         "type": "object"
       },
+      "app__modules__checklist__schemas__ReadIn": {
+        "properties": {
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "title": "ReadIn",
+        "type": "object"
+      },
       "app__modules__checklist__schemas__ReviewIn": {
         "properties": {
           "decision": {
@@ -61006,6 +62373,94 @@
           "reason"
         ],
         "title": "ItemPatch",
+        "type": "object"
+      },
+      "app__modules__crisis__building_schemas__CardOut": {
+        "properties": {
+          "because": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Because",
+            "type": "array"
+          },
+          "building": {
+            "title": "Building",
+            "type": "integer"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "colour": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Colour",
+            "type": "string"
+          },
+          "reassessed": {
+            "title": "Reassessed",
+            "type": "boolean"
+          },
+          "suggested": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Suggested",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "building",
+          "suggested",
+          "because",
+          "colour",
+          "reassessed"
+        ],
+        "title": "CardOut",
+        "type": "object"
+      },
+      "app__modules__crisis__building_schemas__Counts": {
+        "properties": {
+          "green": {
+            "default": 0,
+            "title": "Green",
+            "type": "integer"
+          },
+          "red": {
+            "default": 0,
+            "title": "Red",
+            "type": "integer"
+          },
+          "yellow": {
+            "default": 0,
+            "title": "Yellow",
+            "type": "integer"
+          }
+        },
+        "title": "Counts",
+        "type": "object"
+      },
+      "app__modules__crisis__building_schemas__ReadIn": {
+        "properties": {
+          "text": {
+            "maxLength": 1000,
+            "minLength": 2,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ReadIn",
         "type": "object"
       },
       "app__modules__crisis__schemas__Area": {
@@ -83771,6 +85226,256 @@
         ]
       }
     },
+    "/api/v1/crew/missions/{assignment_id}/buildings": {
+      "get": {
+        "operationId": "crew_buildings_api_v1_crew_missions__assignment_id__buildings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lon",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lon"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrewBuildings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Buildings",
+        "tags": [
+          "crew",
+          "crisis"
+        ]
+      },
+      "post": {
+        "description": "A card from the phone; sent twice (a retry, the queue after the network came back), kept once.",
+        "operationId": "crew_card_api_v1_crew_missions__assignment_id__buildings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__crisis__building_schemas__CardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Card",
+        "tags": [
+          "crew",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/crew/missions/{assignment_id}/buildings/read": {
+      "post": {
+        "description": "The leader's dictated note read into the criteria of the axis (a proposal: the leader ticks or unticks).",
+        "operationId": "crew_read_api_v1_crew_missions__assignment_id__buildings_read_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__crisis__building_schemas__ReadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Read",
+        "tags": [
+          "crew",
+          "crisis"
+        ]
+      }
+    },
     "/api/v1/crew/missions/{assignment_id}/call-card": {
       "post": {
         "description": "The call-taking card completed from the scene (OS2): it only raises the band of the call.",
@@ -105693,6 +107398,232 @@
         ]
       }
     },
+    "/api/v1/staff/crisis/axes/{axis_id}/buildings": {
+      "get": {
+        "operationId": "axis_buildings_api_v1_staff_crisis_axes__axis_id__buildings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingsState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Axis Buildings",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/buildings/sectors": {
+      "put": {
+        "description": "The neighbourhoods of the axis and the buildings the room expects in each (the progress, the estimate and the\norder of visit read them); the list replaces the previous one.",
+        "operationId": "set_sectors_api_v1_staff_crisis_axes__axis_id__buildings_sectors_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectorsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingsState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Sectors",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/buildings/{number}": {
+      "get": {
+        "operationId": "building_file_api_v1_staff_crisis_axes__axis_id__buildings__number__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingFile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Building File",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/buildings/{number}/warning": {
+      "post": {
+        "description": "The room confirms the «building at risk of collapse» address warning (OS8, category ``coll``) for a red\nbuilding: every report near it later warns the room and the team.",
+        "operationId": "building_warning_api_v1_staff_crisis_axes__axis_id__buildings__number__warning_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarningOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Building Warning",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
     "/api/v1/staff/crisis/axes/{axis_id}/checklist": {
       "get": {
         "operationId": "get_checklist_api_v1_staff_crisis_axes__axis_id__checklist_get",
@@ -105821,7 +107752,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReadIn"
+                "$ref": "#/components/schemas/app__modules__checklist__schemas__ReadIn"
               }
             }
           },
@@ -107004,6 +108935,83 @@
           }
         ],
         "summary": "Boundaries",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/buildings/grid/{kind}": {
+      "get": {
+        "description": "The criteria a team answers for a kind of disaster ([SIM] until the Office sends its grid).",
+        "operationId": "grid_api_v1_staff_crisis_buildings_grid__kind__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Grid",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/buildings/map": {
+      "get": {
+        "description": "The coloured buildings of each open axis the caller sees: the layer of the disasters map only (Yamen\n2026-11-16: not the daily interactive map).",
+        "operationId": "buildings_map_api_v1_staff_crisis_buildings_map_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingsMap"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Buildings Map",
         "tags": [
           "staff",
           "crisis"
@@ -108421,7 +110429,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReadIn"
+                "$ref": "#/components/schemas/app__modules__checklist__schemas__ReadIn"
               }
             }
           },

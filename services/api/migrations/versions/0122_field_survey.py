@@ -17,8 +17,8 @@
 Row level security: the layers, the groups, the points and the conflicts are national (written by the national staff
 or by the server's own computation); the captures follow the gouvernorat of the agent who sent them.
 
-Revision ID: 0121_field_survey
-Revises: 0120_shift_exchange
+Revision ID: 0122_field_survey
+Revises: 0121_building_cards
 Create Date: 2026-11-16
 """
 
@@ -26,8 +26,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0121_field_survey"
-down_revision: str | None = "0120_shift_exchange"
+revision: str = "0122_field_survey"
+down_revision: str | None = "0121_building_cards"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

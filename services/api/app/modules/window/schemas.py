@@ -152,6 +152,16 @@ class ExposureNow(BaseModel):
     at: datetime
 
 
+class BuildingsNow(BaseModel):
+    """OS15: the building cards of the axis (aggregates only)."""
+
+    green: int = 0
+    yellow: int = 0
+    red: int = 0
+    people_out: int = 0
+    at: datetime | None = None
+
+
 class AxisNow(BaseModel):
     id: uuid.UUID
     number: str
@@ -167,6 +177,8 @@ class AxisNow(BaseModel):
     incidents: int
     # OS14: the latest estimate of the people and places exposed on the axis area (aggregates only).
     exposure: ExposureNow | None = None
+    # OS15: the buildings its teams assessed, and the people who cannot sleep at home tonight (an estimate).
+    buildings: BuildingsNow | None = None
 
 
 class ResourceNow(BaseModel):

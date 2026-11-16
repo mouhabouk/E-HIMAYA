@@ -697,6 +697,7 @@ class StaffController extends Notifier<StaffState> {
     CapturedMedia? media,
     Map<String, dynamic> shown = const {},
     DateTime? at,
+    void Function(String id)? queued,
   }) async {
     final w = _api.write(
       missionId,
@@ -707,6 +708,7 @@ class StaffController extends Notifier<StaffState> {
       at: at,
     );
     if (media != null) await _box.saveMedia(w.id, media.bytes);
+    queued?.call(w.id);
     final outbox = [...state.outbox, w];
     state = state.copyWith(
       outbox: outbox,
@@ -870,6 +872,25 @@ class StaffController extends Notifier<StaffState> {
 
   Future<bool> note(String id, String body) =>
       _write(id, 'notes', {'body': body.trim()});
+
+  /// OS15: a photo of a building damage card, sent as a photo of the mission; the card names it by
+  /// the id returned here (the photo waits in the queue before the card).
+  Future<String?> buildingPhoto(String id, CapturedMedia media) async {
+    String? photo;
+    await _write(
+      id,
+      'attachments',
+      {'kind': 'photo'},
+      media: media,
+      queued: (x) => photo = x,
+    );
+    return photo;
+  }
+
+  /// OS15: a building damage card, kept on the phone and sent in order like the other writes of
+  /// the mission; false only when the server refused it (its reason in [StaffState.error]).
+  Future<bool> buildingCard(String id, Map<String, dynamic> body) =>
+      _write(id, 'buildings', body);
 
   /// A photo or a voice note, sealed on the phone until it is sent.
   Future<bool> upload(String id, String kind, CapturedMedia media) => _write(

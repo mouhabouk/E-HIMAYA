@@ -14890,6 +14890,318 @@ abstract class AppLocalizations {
   /// **'No duty under way.'**
   String get staffCrewNoDuty;
 
+  /// No description provided for @bldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Building damage cards'**
+  String get bldTitle;
+
+  /// No description provided for @bldCardLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Axis {axis} · {count} cards, {waiting} waiting'**
+  String bldCardLine(String axis, int count, int waiting);
+
+  /// No description provided for @bldIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This intervention is part of the disaster axis {axis}: one card per building inspected. Green usable, yellow limited use, red no entry. The card is kept on the phone and sent when the network is back.'**
+  String bldIntro(String axis);
+
+  /// No description provided for @bldNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New building card'**
+  String get bldNew;
+
+  /// No description provided for @bldAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Assess {no} again'**
+  String bldAgain(String no);
+
+  /// No description provided for @bldNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Buildings assessed near you'**
+  String get bldNearby;
+
+  /// No description provided for @bldNearbyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{colour} · {metres} m away'**
+  String bldNearbyLine(String colour, int metres);
+
+  /// No description provided for @bldMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My cards ({count})'**
+  String bldMine(int count);
+
+  /// No description provided for @bldWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the network'**
+  String get bldWaiting;
+
+  /// No description provided for @bldNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No card yet.'**
+  String get bldNone;
+
+  /// No description provided for @bldPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the building is'**
+  String get bldPlace;
+
+  /// No description provided for @bldPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor position: move the map to place the building by hand.'**
+  String get bldPinHint;
+
+  /// No description provided for @bldAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address or description'**
+  String get bldAddress;
+
+  /// No description provided for @bldSector.
+  ///
+  /// In en, this message translates to:
+  /// **'Neighbourhood'**
+  String get bldSector;
+
+  /// No description provided for @bldUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get bldUse;
+
+  /// No description provided for @bldUseHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get bldUseHome;
+
+  /// No description provided for @bldUseSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'School'**
+  String get bldUseSchool;
+
+  /// No description provided for @bldUseHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get bldUseHealth;
+
+  /// No description provided for @bldUsePublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get bldUsePublic;
+
+  /// No description provided for @bldUseShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get bldUseShop;
+
+  /// No description provided for @bldUseWorship.
+  ///
+  /// In en, this message translates to:
+  /// **'Worship'**
+  String get bldUseWorship;
+
+  /// No description provided for @bldUseIndustry.
+  ///
+  /// In en, this message translates to:
+  /// **'Industry'**
+  String get bldUseIndustry;
+
+  /// No description provided for @bldUseFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm'**
+  String get bldUseFarm;
+
+  /// No description provided for @bldUseOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get bldUseOther;
+
+  /// No description provided for @bldStoreys.
+  ///
+  /// In en, this message translates to:
+  /// **'Storeys'**
+  String get bldStoreys;
+
+  /// No description provided for @bldDwellings.
+  ///
+  /// In en, this message translates to:
+  /// **'Dwellings'**
+  String get bldDwellings;
+
+  /// No description provided for @bldSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'What the team saw'**
+  String get bldSeen;
+
+  /// No description provided for @bldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (typed or dictated)'**
+  String get bldNote;
+
+  /// No description provided for @bldRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the note into criteria'**
+  String get bldRead;
+
+  /// No description provided for @bldReadDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Criteria added: check them before saving.'**
+  String get bldReadDone;
+
+  /// No description provided for @bldReadOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading needs the network: tick by hand.'**
+  String get bldReadOffline;
+
+  /// No description provided for @bldColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get bldColour;
+
+  /// No description provided for @bldSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'The grid suggests: {colour}'**
+  String bldSuggested(String colour);
+
+  /// No description provided for @bldRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get bldRed;
+
+  /// No description provided for @bldYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get bldYellow;
+
+  /// No description provided for @bldGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get bldGreen;
+
+  /// No description provided for @bldReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Why lighter than the grid?'**
+  String get bldReason;
+
+  /// No description provided for @bldRestriction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restriction (e.g. ground floor only)'**
+  String get bldRestriction;
+
+  /// No description provided for @bldHabitable.
+  ///
+  /// In en, this message translates to:
+  /// **'People may sleep there tonight'**
+  String get bldHabitable;
+
+  /// No description provided for @bldTrapped.
+  ///
+  /// In en, this message translates to:
+  /// **'People trapped or missing'**
+  String get bldTrapped;
+
+  /// No description provided for @bldPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos ({count})'**
+  String bldPhotos(int count);
+
+  /// No description provided for @bldPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get bldPhoto;
+
+  /// No description provided for @bldSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the card ({colour})'**
+  String bldSave(String colour);
+
+  /// No description provided for @bldSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Card saved: it goes with the mission.'**
+  String get bldSaved;
+
+  /// No description provided for @bldErrNotInAxis.
+  ///
+  /// In en, this message translates to:
+  /// **'This intervention is no longer in a disaster axis.'**
+  String get bldErrNotInAxis;
+
+  /// No description provided for @bldErrReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Say why the colour is lighter.'**
+  String get bldErrReason;
+
+  /// No description provided for @bldErrPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one photo for yellow and red.'**
+  String get bldErrPhoto;
+
+  /// No description provided for @bldErrPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the building on the map.'**
+  String get bldErrPin;
+
+  /// No description provided for @bldErrRestriction.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the restriction for yellow.'**
+  String get bldErrRestriction;
+
+  /// No description provided for @bldErrAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the address or a description.'**
+  String get bldErrAddress;
+
+  /// No description provided for @bldErrBuilding.
+  ///
+  /// In en, this message translates to:
+  /// **'This building is not in the axis.'**
+  String get bldErrBuilding;
+
+  /// No description provided for @bldErrFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The card could not be saved.'**
+  String get bldErrFailed;
+
   /// No description provided for @staffSurveyTitle.
   ///
   /// In en, this message translates to:

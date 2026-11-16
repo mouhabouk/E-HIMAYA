@@ -1,3 +1,4 @@
+import type { BuildingFile, BuildingGrid, BuildingRow, BuildingsState } from "../lib/buildings";
 import type {
   Axis,
   AxisDetail,
@@ -496,4 +497,76 @@ export const EXPOSURE_STATE: ExposureState = {
   rings: [0, 500, 1000, 2000, 5000],
   can_compute: true,
   has_area: true,
+};
+
+// OS15: the building damage cards of the Nabeul axis.
+export const BUILDINGS_STATE: BuildingsState = {
+  axis: { id: "ax-nabeul", number: "AX-2026-014", name: "فيضانات نابل", kind: "flood" },
+  opens: true,
+  counts: { green: 2, yellow: 1, red: 1 },
+  cards: 5,
+  out_dwellings: 3,
+  people_out: 12,
+  shelter_free: 8,
+  shelter_gap: 4,
+  buildings: [
+    { id: "b1", number: 1, address: "نهج الحرية 12", use: "home", sector: "حي النور", colour: "red", habitable: false, dwellings: 3, cards: 2, lat: 36.45, lon: 10.73, last_at: "2026-10-28T08:40:00Z", warning_id: null },
+    { id: "b2", number: 2, address: "المدرسة الابتدائية", use: "school", sector: "حي النور", colour: "yellow", habitable: true, dwellings: 0, cards: 1, lat: 36.451, lon: 10.731, last_at: "2026-10-28T08:50:00Z", warning_id: null },
+    { id: "b3", number: 3, address: "نهج الزيتون 4", use: "home", sector: "حي الزيتون", colour: "green", habitable: true, dwellings: 1, cards: 1, lat: 36.452, lon: 10.732, last_at: "2026-10-28T09:00:00Z", warning_id: null },
+    { id: "b4", number: 4, address: "نهج الزيتون 6", use: "home", sector: "حي الزيتون", colour: "green", habitable: true, dwellings: 2, cards: 1, lat: 36.453, lon: 10.733, last_at: "2026-10-28T09:05:00Z", warning_id: null },
+  ],
+  sectors: [
+    { name: "حي النور", estimated: 40, done: 2, red: 1, yellow: 1, green: 0 },
+    { name: "حي الزيتون", estimated: 10, done: 2, red: 0, yellow: 0, green: 2 },
+  ],
+  sensitive: [{ number: 2, use: "school", address: "المدرسة الابتدائية", colour: "yellow" }],
+  estimate: null,
+  priorities: [{ sector: "حي النور", rank: 1, left: 38, damage_rate: 0.75, expected_red: 12.7, sensitive: 0, reason: "left:38:of:40:red:1" }],
+  flags: [{ kind: "sensitive_open", buildings: [2], detail: "1" }],
+  brief: "المباني (AX-2026-014): قيّمت الفرق 4 مبنى في 2 أحياء (1 أحمر، 1 أصفر، 2 أخضر).",
+  can_manage: true,
+};
+
+export const BUILDING_FILE: BuildingFile = {
+  building: BUILDINGS_STATE.buildings[0] as BuildingRow,
+  axis: BUILDINGS_STATE.axis,
+  people: 12,
+  history: [
+    {
+      client_id: "c1",
+      team: "شاحنة إنقاذ 3",
+      leader_name: "سامي الطرابلسي",
+      device_at: "2026-10-28T08:40:00Z",
+      received_at: "2026-10-28T08:41:00Z",
+      colour: "red",
+      suggested: "red",
+      because: ["scour"],
+      seen: ["scour", "water_line"],
+      reason: null,
+      habitable: false,
+      restriction: null,
+      note: "تجويف تحت الأساس",
+      storeys: 2,
+      dwellings: 3,
+      accuracy_m: 6,
+      pinned: false,
+      trapped: false,
+      spoken: true,
+      photos: [{ id: "p1", url: null }],
+    },
+  ],
+  can_manage: true,
+};
+
+export const BUILDING_GRID: BuildingGrid = {
+  kind: "flood",
+  criteria: [
+    { key: "scour", ar: "تجويف تحت الأساس أو انجراف التربة حوله", fr: "Affouillement", en: "Scour under the foundation", tone: "red" },
+    { key: "water_line", ar: "ماء دخل الطابق الأرضي (أكثر من 50 سم)", fr: "Eau au rez-de-chaussée", en: "Water on the ground floor", tone: "yellow" },
+  ],
+  gps_max_accuracy_m: 30,
+  same_building_m: 12,
+  people_per_dwelling: 4.1,
+  max_photos: 4,
+  sim: true,
 };

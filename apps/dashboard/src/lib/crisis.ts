@@ -1,4 +1,5 @@
 import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
+import type { BuildingFile, BuildingGrid, BuildingsMapAxis, BuildingsState } from "./buildings";
 import type { ApiClient } from "./api";
 
 /** Disaster and crisis axes (phase L3, docs/phase-l/design-l3.md). */
@@ -375,6 +376,10 @@ export const crisisKeys = {
   disasterMap: (ids: readonly string[]) => ["crisis", "disasterMap", ...ids] as const,
   exposure: (id: string) => ["crisis", "exposure", id] as const,
   exposureMap: ["crisis", "exposureMap"] as const,
+  buildings: (id: string) => ["crisis", "buildings", id] as const,
+  building: (id: string, n: number) => ["crisis", "buildings", id, n] as const,
+  buildingGrid: (kind: string) => ["crisis", "buildingGrid", kind] as const,
+  buildingsMap: ["crisis", "buildingsMap"] as const,
 };
 
 const C = "/api/v1/staff/crisis";
@@ -449,6 +454,17 @@ export function crisisApi(api: ApiClient) {
       api.request<Exposure>(`${axis(id)}/exposure`, { method: "POST", body: { ring_m } }),
     crisisExposureMap: (signal?: AbortSignal) =>
       api.request<{ items: Exposure[] }>(`${C}/exposure/map`, { signal }).then((b) => b.items),
+    // OS15: the building damage cards of the axis.
+    axisBuildings: (id: string, signal?: AbortSignal) => api.request<BuildingsState>(`${axis(id)}/buildings`, { signal }),
+    axisBuilding: (id: string, n: number, signal?: AbortSignal) =>
+      api.request<BuildingFile>(`${axis(id)}/buildings/${n}`, { signal }),
+    buildingGrid: (kind: string, signal?: AbortSignal) => api.request<BuildingGrid>(`${C}/buildings/grid/${enc(kind)}`, { signal }),
+    buildingWarning: (id: string, n: number) =>
+      api.request<{ building: number; warning_id: string }>(`${axis(id)}/buildings/${n}/warning`, { method: "POST", body: {} }),
+    buildingSectors: (id: string, sectors: { name: string; estimated: number }[]) =>
+      api.request<BuildingsState>(`${axis(id)}/buildings/sectors`, { method: "PUT", body: { sectors } }),
+    buildingsMap: (signal?: AbortSignal) =>
+      api.request<{ items: BuildingsMapAxis[] }>(`${C}/buildings/map`, { signal }).then((b) => b.items),
   };
 }
 

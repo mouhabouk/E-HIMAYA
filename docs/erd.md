@@ -618,6 +618,61 @@ erDiagram
         datetime detached_at
         text detach_reason
     }
+    crisis__building {
+        uuid id PK
+        uuid axis_id FK
+        integer number
+        text use
+        text address
+        text sector
+        geography_point_4326 location
+        text colour
+        smallint dwellings
+        boolean habitable
+        integer cards
+        datetime first_at
+        datetime last_at
+        uuid warning_id FK
+    }
+    crisis__building_card {
+        uuid client_id PK
+        uuid axis_id FK
+        uuid building_id FK
+        uuid incident_id FK
+        uuid assignment_id FK
+        text team
+        text leader
+        text leader_name
+        text kind
+        datetime device_at
+        datetime received_at
+        geography_point_4326 location
+        float accuracy_m
+        boolean pinned
+        text address
+        text sector
+        text use
+        smallint storeys
+        smallint dwellings
+        array seen
+        text suggested
+        array because
+        text colour
+        text reason
+        boolean habitable
+        text restriction
+        text note
+        array photos
+        boolean trapped
+        boolean spoken
+    }
+    crisis__building_sector {
+        uuid axis_id PK,FK
+        text name PK
+        integer estimated
+        text updated_by_name
+        datetime updated_at
+    }
     crisis__checklist {
         uuid id PK
         uuid axis_id FK
@@ -779,8 +834,12 @@ erDiagram
         text sent_by_name
         datetime sent_at
     }
+    aw__marker ||--o{ crisis__building : "warning_id"
     crisis__axis ||--o{ crisis__axis : "parent_id"
     crisis__axis ||--o{ crisis__axis_incident : "axis_id"
+    crisis__axis ||--o{ crisis__building : "axis_id"
+    crisis__axis ||--o{ crisis__building_card : "axis_id"
+    crisis__axis ||--o{ crisis__building_sector : "axis_id"
     crisis__axis ||--o{ crisis__checklist : "axis_id"
     crisis__axis ||--o{ crisis__directive : "axis_id"
     crisis__axis ||--o{ crisis__directive_event : "axis_id"
@@ -791,13 +850,16 @@ erDiagram
     crisis__axis ||--o{ crisis__request : "axis_id"
     crisis__axis ||--o{ crisis__shelter : "axis_id"
     crisis__axis ||--o{ crisis__sitrep : "axis_id"
+    crisis__building ||--o{ crisis__building_card : "building_id"
     crisis__checklist ||--o{ crisis__checklist_task : "checklist_id"
     crisis__directive ||--o{ crisis__directive : "overridden_by"
     crisis__directive ||--o{ crisis__directive_event : "directive_id"
     drill__exercise ||--o{ crisis__checklist : "exercise_id"
     geo__gouvernorat ||--o{ crisis__axis : "gouvernorat_code"
     geo__gouvernorat ||--o{ crisis__request : "gouvernorat_code"
+    ops__assignment ||--o{ crisis__building_card : "assignment_id"
     ops__incident ||--o{ crisis__axis_incident : "incident_id"
+    ops__incident ||--o{ crisis__building_card : "incident_id"
     ops__incident ||--o{ crisis__dismissal : "incident_id"
     register__document ||--o{ crisis__axis : "plan_document_id"
     register__document ||--o{ crisis__checklist : "document_id"
