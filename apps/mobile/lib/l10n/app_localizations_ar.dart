@@ -8347,4 +8347,176 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get staffCrewNoDuty => 'لا مناوبة جارية.';
+
+  @override
+  String get bldTitle => 'تقييم أضرار المباني';
+
+  @override
+  String bldCardLine(String axis, int count, int waiting) {
+    return 'المحور $axis · $count بطاقة، $waiting في الانتظار';
+  }
+
+  @override
+  String bldIntro(String axis) {
+    return 'هذا التدخل ملحق بمحور الكارثة $axis: بطاقة لكل مبنى يُفحص. اللون أخضر صالح، أصفر استعمال محدود، أحمر ممنوع الدخول. تُحفظ البطاقة في الهاتف وتُرسل عند عودة الشبكة.';
+  }
+
+  @override
+  String get bldNew => 'بطاقة مبنى جديدة';
+
+  @override
+  String bldAgain(String no) {
+    return 'إعادة تقييم $no';
+  }
+
+  @override
+  String get bldNearby => 'مبان قُيّمت قربك';
+
+  @override
+  String bldNearbyLine(String colour, int metres) {
+    return '$colour · على بعد $metres م';
+  }
+
+  @override
+  String bldMine(int count) {
+    return 'بطاقاتي ($count)';
+  }
+
+  @override
+  String get bldWaiting => 'في انتظار الشبكة';
+
+  @override
+  String get bldNone => 'لا بطاقة بعد.';
+
+  @override
+  String get bldPlace => 'موقع المبنى';
+
+  @override
+  String get bldPinHint => 'الموقع غير دقيق: حرّك الخريطة لتضع المبنى بيدك.';
+
+  @override
+  String get bldAddress => 'العنوان أو الوصف';
+
+  @override
+  String get bldSector => 'الحي';
+
+  @override
+  String get bldUse => 'الاستعمال';
+
+  @override
+  String get bldUseHome => 'سكن';
+
+  @override
+  String get bldUseSchool => 'مدرسة';
+
+  @override
+  String get bldUseHealth => 'مؤسسة صحية';
+
+  @override
+  String get bldUsePublic => 'مبنى عمومي';
+
+  @override
+  String get bldUseShop => 'محل تجاري';
+
+  @override
+  String get bldUseWorship => 'معلم ديني';
+
+  @override
+  String get bldUseIndustry => 'منشأة صناعية';
+
+  @override
+  String get bldUseFarm => 'مستغلة فلاحية';
+
+  @override
+  String get bldUseOther => 'آخر';
+
+  @override
+  String get bldStoreys => 'الطوابق';
+
+  @override
+  String get bldDwellings => 'المساكن';
+
+  @override
+  String get bldSeen => 'ما رأيناه';
+
+  @override
+  String get bldNote => 'ملاحظة (اكتب أو أملِ)';
+
+  @override
+  String get bldRead => 'حوّل الملاحظة إلى معايير';
+
+  @override
+  String get bldReadDone => 'أُضيفت المعايير المذكورة: راجعها قبل الحفظ.';
+
+  @override
+  String get bldReadOffline => 'القراءة تحتاج الشبكة: اختر المعايير بيدك.';
+
+  @override
+  String get bldColour => 'اللون';
+
+  @override
+  String bldSuggested(String colour) {
+    return 'تقترح الشبكة: $colour';
+  }
+
+  @override
+  String get bldRed => 'أحمر';
+
+  @override
+  String get bldYellow => 'أصفر';
+
+  @override
+  String get bldGreen => 'أخضر';
+
+  @override
+  String get bldReason => 'لماذا لون أخفّ من الشبكة؟';
+
+  @override
+  String get bldRestriction => 'القيد (مثلا: الطابق الأرضي فقط)';
+
+  @override
+  String get bldHabitable => 'يمكن المبيت فيه الليلة';
+
+  @override
+  String get bldTrapped => 'أشخاص عالقون أو مفقودون';
+
+  @override
+  String bldPhotos(int count) {
+    return 'الصور ($count)';
+  }
+
+  @override
+  String get bldPhoto => 'التقط صورة';
+
+  @override
+  String bldSave(String colour) {
+    return 'حفظ البطاقة ($colour)';
+  }
+
+  @override
+  String get bldSaved => 'حُفظت البطاقة: تُرسل مع مهام التدخل.';
+
+  @override
+  String get bldErrNotInAxis => 'هذا التدخل لم يعد ملحقا بمحور كارثة.';
+
+  @override
+  String get bldErrReason => 'اكتب سبب اللون الأخفّ.';
+
+  @override
+  String get bldErrPhoto => 'صورة واحدة على الأقل للأصفر والأحمر.';
+
+  @override
+  String get bldErrPin => 'ضع المبنى على الخريطة.';
+
+  @override
+  String get bldErrRestriction => 'اكتب القيد للأصفر.';
+
+  @override
+  String get bldErrAddress => 'اكتب العنوان أو وصفا للمبنى.';
+
+  @override
+  String get bldErrBuilding => 'هذا المبنى غير موجود في المحور.';
+
+  @override
+  String get bldErrFailed => 'تعذّر حفظ البطاقة.';
 }

@@ -154,6 +154,27 @@ class StaffApi {
   Future<Map<String, dynamic>> addressWarnings(String missionId) =>
       _call('GET', '/missions/$missionId/address-warnings');
 
+  /// OS15: the building damage cards of a mission (the axis, the grid, my cards, the buildings
+  /// near [at]); `axis` is null when the intervention is not in a disaster or crisis axis.
+  Future<Map<String, dynamic>> crewBuildings(
+    String missionId, {
+    GeoPoint? at,
+  }) => _call(
+    'GET',
+    '/missions/$missionId/buildings',
+    query: {'lat': ?at?.lat, 'lon': ?at?.lon},
+  );
+
+  /// OS15: the leader's dictated note read into the criteria of the axis (a proposal).
+  Future<Map<String, dynamic>> readBuildingNote(
+    String missionId,
+    String text,
+  ) => _call(
+    'POST',
+    '/missions/$missionId/buildings/read',
+    body: {'text': text},
+  );
+
   /// OS7 (optional module): the danger-zone check of a mission; 404 while the module is off.
   Future<Map<String, dynamic>> par(String missionId) =>
       _call('GET', '/missions/$missionId/par');
@@ -378,8 +399,13 @@ class StaffApi {
 
   /// Sends a write kept on the phone; an attachment's [media] goes as the raw body with its
   /// type and the write's fields as the query.
-  Future<Mission> send(MissionWrite w, {Uint8List? media}) async {
+  Future<Mission?> send(MissionWrite w, {Uint8List? media}) async {
     final path = '/missions/${w.missionId}/${w.action}';
+    // OS15: a building card answers with the building, not the mission.
+    if (w.action == 'buildings') {
+      await _call('POST', path, body: w.body);
+      return null;
+    }
     return Mission.fromJson(
       media == null
           ? await _call('POST', path, body: w.body)
