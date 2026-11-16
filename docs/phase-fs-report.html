@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ء-حماية | تقرير المرحلة FS1</title>
+<style>
+:root{--bg:#f7f8fa;--paper:#fff;--ink:#1b2430;--muted:#5b6675;--line:#dfe3e8;--accent:#b3261e;--accent2:#0b5cad;--ok:#1e7d3a;--warn:#a15c00;--chip:#eef1f5;--head:#f1f3f6;--navy:#1f3d99;--orange:#e07b00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--paper:#161b22;--ink:#e6eaef;--muted:#9aa5b1;--line:#2a313b;--accent:#ff6b5e;--accent2:#5aa9ff;--ok:#5cc97a;--warn:#e0a24a;--chip:#1f2630;--head:#1c222b;--navy:#8fa8ff;--orange:#ffb35c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+header.cover{background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:10px;padding:28px 24px;margin-bottom:20px}
+header.cover h1{margin:0 0 6px;font-size:30px}
+header.cover .sub{color:var(--muted);margin:0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:16px}
+.meta div{background:var(--chip);border-radius:6px;padding:8px 12px;font-size:14px}
+.meta b{display:block;color:var(--muted);font-weight:600;font-size:12px}
+a{color:var(--accent2);text-decoration:none}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:20px}
+h2{margin-top:0;font-size:23px;border-bottom:2px solid var(--line);padding-bottom:8px}
+h3{font-size:18px;margin:18px 0 8px}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:start;vertical-align:top}
+th{background:var(--head);font-weight:700;white-space:nowrap}
+code{direction:ltr;unicode-bidi:isolate;background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{direction:ltr;text-align:left;background:var(--chip);padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:13px;margin:6px 0}
+.note{border-inline-start:4px solid var(--accent2);background:var(--chip);padding:10px 14px;border-radius:6px;margin:12px 0}
+.warn{border-inline-start:4px solid var(--warn)}
+.sim{display:inline-block;background:#ffb300;color:#1f1300;font-weight:700;font-size:12px;padding:1px 8px;border-radius:999px;margin-inline-end:6px}
+.simbox{border:2px dashed #ffb300;background:rgba(255,179,0,.10);border-radius:8px;padding:12px 16px;margin:12px 0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+ul,ol{padding-inline-start:22px}
+.bar{height:10px;background:var(--chip);border-radius:6px;overflow:hidden;min-width:90px}
+.bar span{display:block;height:100%;background:var(--ok)}
+.pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.pipeline div{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);font-weight:600}
+.pipeline div.now{border-color:var(--accent);background:rgba(179,38,30,.08)}
+.pipeline i{color:var(--muted);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .v{color:var(--muted);font-size:13px;margin:0 0 6px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0;font-size:14px}
+.card dt{color:var(--muted);font-weight:600}
+.card dd{margin:0}
+.prio{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}
+.p1{background:#b3261e}.p2{background:#a15c00}.p3{background:#0b5cad}.p4{background:#5b6675}
+footer{color:var(--muted);text-align:center;font-size:13px}
+@media print{body{background:#fff}section,header.cover,.card{border:none;break-inside:avoid-page}}
+</style>
+<style>.shot{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="cover">
+  <h1>ء-حماية <span class="ltr">e-Himaya</span></h1>
+  <p class="sub">تقرير المرحلة FS1: المسح الميداني لطبقات الخريطة. يجمع الأعوان النقاط في الميدان، ويدمجها الخادم ويستخرج المتعارضات، ويحسم مدير النظام ثم يسجلها طبقة في الخريطة التفاعلية، والفكرة كلها بيده</p>
+  <div class="meta">
+    <div><b>التاريخ</b>2026-11-16</div>
+    <div><b>الفرع</b><span class="ltr">claude/project-thread-jalkn9</span></div>
+    <div><b>المقترح والنموذج المعزول</b>مجلد الإضافات <span class="ltr">29-field-survey</span> (سبع عشرة شاشة)</div>
+    <div><b>الترحيل</b><span class="ltr">0121_field_survey</span></div>
+  </div>
+</header>
+
+<section>
+<h2>1. ما أُنجز</h2>
+<ul>
+<li><b>طبقة المسح:</b> ينشئها مدير النظام وحده: الاسم، اسم النقطة الواحدة، اللون، الأيقونة، مسافة الدمج، حد الدقة، المجال، الحملة، وخانات البطاقة (إجباري، يملؤه العون، يظهر في بطاقة الخريطة).</li>
+<li><b>أنواع الطبقات ومسافة الدمج:</b> جدول في الإعدادات: النزل 20 م، المدارس 30 م، المستشفيات 40 م، النقاط الزرقاء 50 م، ويضيف مدير النظام نوعا جديدا باسمه ومسافته كلما احتاج.</li>
+<li><b>التكليف:</b> عون بالاسم، أو مركز، أو ولاية، أو مجموعة مسماة. شاشة «مسح ميداني» تظهر في تطبيق الأعوان للمكلفين فقط، ويصلهم إشعار عند التكليف.</li>
+<li><b>في الميدان:</b> يرى العون موقعه الحي ودائرة الدقة، يضغط «أضف موقعي»، يملأ البطاقة ثم يؤكد. لا يفحص الهاتف شيئا. يبقى التسجيل في الهاتف حتى يستلمه الخادم، ويحذفه العون من الهاتف أو يسحبه من الخادم برسالة تأكيد.</li>
+<li><b>الخادم:</b> يرفض غير المكلف والحملة المغلقة، يعزل الدقة الضعيفة، يدمج تسجيلات الطبقة داخل مسافة الدمج (مكان موزون بالدقة)، ويستخرج جدول المتعارضات: طبقتان في مكان واحد، على حد مسافة الدمج، دقة ضعيفة، اختلاف في البطاقة، سحب تسجيل من نقطة معتمدة، تحيين نقطة مسجلة.</li>
+<li><b>الحسم:</b> أزرار لكل نوع (متجاورتان، نقل إلى طبقة، حذف، نقطتان منفصلتان، دمج، قبول، رفض، إبقاء، تحيين البطاقة)، وفصل نقطة إلى اثنتين أو أكثر، ودمج نقاط مختارة في المعدل أو في مكان إحداها. التعارض المحسوم لا يعود.</li>
+<li><b>المقترح:</b> «مؤكدة» (عونان فأكثر) و«مقترحة» (عون واحد)، المصادقة على المؤكدة دفعة واحدة، وتعديل البطاقة، وإضافة نقطة بالنقر أو مجموعة نقاط من ملف بعد حجب الطبقة، مع جدول المقارنة بالنقاط الموجودة.</li>
+<li><b>التسجيل:</b> فحص سلامة بتسعة بنود، ثم «تسجيل وكشف» أو «تسجيل مع الإبقاء محجوبة»: طبقة عادية في الخريطة التفاعلية بإصدار وسجل مراجعة، ثم حجب أو كشف، وتصدير GeoJSON و CSV.</li>
+<li><b>الطبقات الموجودة:</b> يستدعي مدير النظام طبقة منشورة (الشواطئ، المستشفيات...) فتدخل نقاطها مصادقا عليها، ويحين الطبقة نفسها بإصدار جديد. الأشكال (المعتمديات) مرجع لا يحين.</li>
+<li><b>فريق رسم الخرائط:</b> يعيره مدير النظام طبقة: الخريطة والتعارضات والمصادقة والتصدير وإضافة نقطة يدويا. التسجيل والكشف والحجب لمدير النظام، وزر الحذف يكشفه أو يحجبه للفريق حسب الحاجة، والفريق يحذف المسح فقط لا طبقة الخريطة المسجلة.</li>
+<li><b>كل حذف برسالة تأكيد</b>، وحذف الطبقة بكتابة اسمها.</li>
+<li><b>الإحداثيات</b> بخمسة أرقام عشرية (نحو متر) في كل الجداول والبطاقة والتطبيق والتصدير.</li>
+<li><b>الفكرة كلها بيد مدير النظام:</b> المحور <code>idea.field_survey</code> يجمع الصفحة <code>field_survey</code> بتبويباتها وأزرارها، وصفحة التطبيق <code>field_survey_app</code>.</li>
+</ul>
+<p class="simbox"><span class="sim">SIM</span> النقاط والأعوان والمراكز في اللقطات معطيات تجريبية. مسافات الدمج الأربع اقتراح أولي يعدله مدير النظام من الإعدادات.</p>
+</section>
+
+<section>
+<h2>2. لقطات من المنظومة</h2>
+<h3>تبويب الطبقات: طبقات المسح، طبقة جديدة، استدعاء طبقة موجودة، أنواع الطبقات ومسافة الدمج</h3>
+<img class="shot" src="phase-fs/fs-1-layers.png" alt="تبويب الطبقات">
+<h3>رسالة التأكيد قبل الحذف</h3>
+<img class="shot" src="phase-fs/fs-2-confirm-delete.png" alt="رسالة التأكيد">
+<h3>الخريطة: النقاط بدوائر مسافة الدمج، والطبقة الأخرى القريبة</h3>
+<img class="shot" src="phase-fs/fs-3-map.png" alt="الخريطة">
+<h3>جدول المتعارضات وأزرار الحسم، والتكرارات المحتملة مع الفصل والدمج</h3>
+<img class="shot" src="phase-fs/fs-4-conflicts.png" alt="التعارضات">
+<h3>التكليف وفريق رسم الخرائط</h3>
+<img class="shot" src="phase-fs/fs-5-assign.png" alt="التكليف">
+<h3>المقترح: مؤكدة ومقترحة، والمصادقة، وإضافة نقاط من ملف</h3>
+<img class="shot" src="phase-fs/fs-6-proposal.png" alt="المقترح">
+<h3>فحص السلامة والتسجيل على الخريطة</h3>
+<img class="shot" src="phase-fs/fs-7-publish.png" alt="التسجيل">
+<h3>تطبيق الأعوان: الطبقات المكلف بها العون</h3>
+<img class="shot" src="phase-fs/fs-app-s-survey.png" alt="مسح ميداني" style="max-width:360px">
+<h3>الموقع الحي، «أضف موقعي»، وتسجيلاتي</h3>
+<img class="shot" src="phase-fs/fs-app-s-survey-layer.png" alt="طبقة المسح" style="max-width:360px">
+<h3>بطاقة النقطة كما حددها مدير النظام</h3>
+<img class="shot" src="phase-fs/fs-app-sw-survey-card.png" alt="بطاقة النقطة" style="max-width:360px">
+<h3>سحب تسجيل برسالة تأكيد</h3>
+<img class="shot" src="phase-fs/fs-app-sw-survey-delete.png" alt="سحب تسجيل" style="max-width:360px">
+</section>
+
+<section>
+<h2>3. الصلاحيات</h2>
+<div class="tbl"><table>
+<tr><th>العمل</th><th>من</th><th>الميزة</th></tr>
+<tr><td>إنشاء الطبقات وأنواعها وإعداداتها واستدعاء طبقة موجودة</td><td>مدير النظام</td><td><code>field_survey.layers</code></td></tr>
+<tr><td>التكليف والمجموعات وفريق رسم الخرائط</td><td>مدير النظام</td><td><code>field_survey.assign</code></td></tr>
+<tr><td>الخريطة والتعارضات والحسم والمصادقة والتصدير وإضافة نقطة يدويا</td><td>مدير النظام، والفريق المعار</td><td><code>field_survey.map</code>، <code>.conflicts</code>، <code>.resolve</code>، <code>.approve</code>، <code>.add_points</code>، <code>.export</code></td></tr>
+<tr><td>حذف المسح</td><td>مدير النظام، والفريق إن كشف له الزر</td><td><code>field_survey.delete</code></td></tr>
+<tr><td>إضافة ملف نقاط، التسجيل والكشف والحجب، وحذف طبقة الخريطة المسجلة</td><td>مدير النظام وحده</td><td><code>field_survey.add_points</code>، <code>.show</code></td></tr>
+<tr><td>«مسح ميداني» في التطبيق: التسجيل والحذف والسحب</td><td>العون المكلف</td><td><code>field_survey_app.capture</code></td></tr>
+<tr><td>كشف الفكرة كلها أو حجبها أو إيقافها للجميع</td><td>مدير النظام</td><td>صفحة الصلاحيات، المحور <code>idea.field_survey</code></td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>4. الاختبارات</h2>
+<ul>
+<li>الخادم: <code>tests/test_field_survey.py</code> (6 اختبارات): الدمج الموزون والحدي، البطاقة والمقترح، الأنواع والخانات، المسار كاملا من التسجيل إلى التسجيل على الخريطة، الفصل والدمج والملف والطبقة الموجودة، وإيقاف المحور. الترحيل صعودا ونزولا وصعودا ناجح، و<code>ruff</code> و<code>mypy</code> نظيفان.</li>
+<li>اللوحة: فحص الأنواع والتدقيق نظيفان، و769 اختبار وحدة ناجحة منها 3 جديدة. المتصفح: <code>e2e/phase-fs.spec.ts</code> (3 اختبارات منها هذه اللقطات).</li>
+<li>تطبيق الأعوان: <code>flutter analyze</code> دون ملاحظات، و<code>dart format</code> نظيف، واختباران جديدان (المسار كاملا مع السحب، وغياب الشاشة دون تكليف)، وأربع شاشات في الأطلس.</li>
+<li>وثيقتا OpenAPI والمخطط العلائقي محدثتان، والقائمة متسقة.</li>
+</ul>
+</section>
+
+<section>
+<h2>5. ما بقي</h2>
+<ul>
+<li>التصوير من التطبيق: خانة الصورة تظهر في البطاقة وتضاف الصورة من لوحة القيادة الآن.</li>
+<li>خريطة دون شبكة للأعوان: التطبيق يستعمل الخريطة عبر الشبكة، والموقع يعمل دونها.</li>
+</ul>
+<p class="note">الوثائق الخمس الكبرى تُحدَّث معا في نهاية المرحلة كما في <code>docs/phase-end.md</code>.</p>
+</section>
+<footer>ء-حماية · المرحلة FS1 · <a href="phase-fs/design-fs.md">وثيقة التصميم</a></footer>
+</div>
+</body>
+</html>
