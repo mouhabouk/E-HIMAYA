@@ -446,7 +446,7 @@ function Sectors({ axisId, s }: { axisId: string; s: BuildingsState }) {
                   <span style={{ inlineSize: `${x.estimated ? Math.min(100, (x.done / x.estimated) * 100) : 0}%` }} />
                 </span>
                 <span className="bld__small">
-                  <bdi dir="ltr">{x.estimated ? t("crisis.buildings.doneOf", { n: fmt.number(x.done), of: fmt.number(x.estimated) }) : fmt.number(x.done)}</bdi>
+                  {x.estimated ? t("crisis.buildings.doneOf", { n: fmt.number(x.done), of: fmt.number(x.estimated) }) : fmt.number(x.done)}
                 </span>
                 <span className="bld__small muted">
                   {t("crisis.buildings.rgy", { r: x.red, y: x.yellow, g: x.green })}

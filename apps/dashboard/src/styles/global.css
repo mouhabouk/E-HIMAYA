@@ -13701,7 +13701,16 @@ body::after {
   margin-block-end: 0.5rem;
 }
 .bld__scroll {
-  overflow-x: auto;
+  overflow: auto;
+  max-block-size: 28rem;
+}
+.bld__scroll thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--surface);
+}
+.bld__scroll tbody th {
+  white-space: nowrap;
 }
 .bld__scroll tr.is-selected {
   background: var(--surface-2);
