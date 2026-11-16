@@ -14051,3 +14051,14 @@ body::after {
   gap: 0.75rem;
   align-items: flex-end;
 }
+/* OS4: the rules, the crew editor and the crew log draw their text, date and number fields like the others. */
+:is(.exchange-view, .exchange-log__form, .exchange-rules)
+  :is(input:not([type]), input[type="text"], input[type="date"], input[type="number"]) {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  min-block-size: 2.25rem;
+}
