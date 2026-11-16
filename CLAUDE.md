@@ -5,6 +5,10 @@
 - Integration first (Yamen, 2026-11-13, standing rule): a new feature joins the screens, pages and data that already
   exist (crisis axis, decision window, interactive map ...) instead of a new standalone page; no duplicated element or
   hazard drawn twice. Any data on a map is also an optional layer of the interactive map, without removing its source.
+- The system administrator holds every delivered idea (Yamen, 2026-11-16, standing rule): each feature is an entry of
+  the permissions catalogue (`services/api/app/modules/features/catalogue.py`), one page for the whole idea with its
+  tabs and buttons, so the administrator reveals, withholds or grants it from the permissions page; the server refuses
+  what is hidden and every surface (dashboard, apps) hides it too.
 - Living references follow development (Yamen, 2026-11-13, standing rule): the atlas (with its PDF book) and the other
   generated references (tracker, mind maps, workbook, model, web) are rebuilt by `scripts/refresh-all.sh`, never edited
   by hand. A new screen, tab or window joins the atlas on the next run; give it a line in `scripts/atlas/apps_catalog.py`

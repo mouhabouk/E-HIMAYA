@@ -1646,6 +1646,73 @@ erDiagram
         text created_by_name
         datetime created_at
     }
+    inv__kit_event {
+        uuid id PK
+        uuid vehicle_id FK
+        smallint gouvernorat_code FK
+        text kind
+        text item_key FK
+        integer qty
+        integer gap
+        text batch
+        date expires_on
+        uuid assignment_id FK
+        text incident_category
+        uuid shift_id FK
+        text reason
+        jsonb details
+        text created_by
+        text created_by_name
+        datetime created_at
+    }
+    inv__kit_item {
+        text key PK
+        jsonb name
+        jsonb unit
+        boolean expires
+        text record_key
+        float per_unit
+        integer position
+        boolean active
+        boolean simulated
+        datetime updated_at
+        text updated_by
+    }
+    inv__kit_lot {
+        uuid id PK
+        uuid vehicle_id FK
+        smallint gouvernorat_code FK
+        text item_key FK
+        integer qty
+        text batch
+        date expires_on
+        datetime created_at
+        text created_by
+        datetime updated_at
+    }
+    inv__kit_standard {
+        text category_key PK,FK
+        text item_key PK,FK
+        integer min_qty
+        integer full_qty
+        boolean essential
+        integer position
+        boolean simulated
+        datetime updated_at
+        text updated_by
+    }
+    inv__restock_request {
+        uuid id PK
+        uuid vehicle_id FK
+        smallint gouvernorat_code FK
+        text status
+        jsonb items
+        jsonb sources
+        boolean essential
+        datetime opened_at
+        datetime closed_at
+        text closed_by_name
+    }
     inv__revision {
         uuid id PK
         text entity
@@ -1699,6 +1766,9 @@ erDiagram
     }
     geo__gouvernorat ||--o{ inv__agent : "gouvernorat_code"
     geo__gouvernorat ||--o{ inv__import_profile : "gouvernorat_code"
+    geo__gouvernorat ||--o{ inv__kit_event : "gouvernorat_code"
+    geo__gouvernorat ||--o{ inv__kit_lot : "gouvernorat_code"
+    geo__gouvernorat ||--o{ inv__restock_request : "gouvernorat_code"
     geo__gouvernorat ||--o{ inv__revision : "gouvernorat_code"
     geo__gouvernorat ||--o{ inv__stock : "gouvernorat_code"
     geo__gouvernorat ||--o{ inv__transfer : "from_gouvernorat"
@@ -1707,8 +1777,17 @@ erDiagram
     inv__agent ||--o{ inv__agent_skill : "agent_id"
     inv__agent ||--o{ inv__transfer : "agent_id"
     inv__category ||--o{ inv__agent_skill : "skill_key"
+    inv__category ||--o{ inv__kit_standard : "category_key"
     inv__category ||--o{ inv__stock : "category_key"
+    inv__kit_item ||--o{ inv__kit_event : "item_key"
+    inv__kit_item ||--o{ inv__kit_lot : "item_key"
+    inv__kit_item ||--o{ inv__kit_standard : "item_key"
+    ops__assignment ||--o{ inv__kit_event : "assignment_id"
+    ops__resource ||--o{ inv__kit_event : "vehicle_id"
+    ops__resource ||--o{ inv__kit_lot : "vehicle_id"
+    ops__resource ||--o{ inv__restock_request : "vehicle_id"
     ops__resource ||--o{ inv__stock : "vehicle_id"
+    ops__shift ||--o{ inv__kit_event : "shift_id"
     ops__unit ||--o{ inv__agent : "unit_id"
     ops__unit ||--o{ inv__stock : "unit_id"
     ops__unit ||--o{ inv__transfer : "from_unit_id"
@@ -2121,6 +2200,9 @@ erDiagram
         jsonb skipped
         text no_intervention_reason
         boolean field_initiated
+        jsonb kit_used
+        integer odo_start_km
+        integer odo_end_km
     }
     ops__callout {
         uuid id PK
@@ -2445,6 +2527,9 @@ erDiagram
         array crew_agent_ids
         datetime started_at
         datetime ended_at
+        text kit_check
+        text kit_note
+        datetime kit_checked_at
     }
     ops__staff_device {
         uuid id PK

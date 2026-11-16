@@ -111,7 +111,9 @@ async def readiness_env(weather_env: None, monkeypatch: pytest.MonkeyPatch) -> A
     sm = get_system_sessionmaker()
     await service.refresh(sm, SimProvider())
     assert await climate.ensure(sm, SimProvider(), limit=50) > 0
-    now = datetime.now(UTC).replace(hour=12, minute=0, second=0, microsecond=0)
+    # Noon of today in Tunisia time, the day the proposals and the map count (not the UTC date, a day behind after
+    # midnight in Tunisia).
+    now = readiness_service.noon_of(readiness_service.local_now(datetime.now(UTC)).date())
     yield now
     await _clear()
 

@@ -3,6 +3,7 @@ import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
+import { useCan } from "../lib/features";
 import { useFormat } from "../lib/hooks";
 import {
   CONSUMABLES,
@@ -28,6 +29,7 @@ import {
   type TimeSource,
   type TimeSuggestion,
   type DamageEntry,
+  odometerDistance,
 } from "../lib/missionRecord";
 import type { Assignment } from "../lib/opsTypes";
 import { DamagesEditor } from "./DamagesEditor";
@@ -364,6 +366,11 @@ export function MissionRecordEditor({
   const [used, setUsed] = useState<Record<string, number>>(usedBefore);
   const damagesBefore = useMemo(() => assignment.damages ?? [], [assignment.damages]);
   const [damages, setDamages] = useState<DamageEntry[]>(damagesBefore);
+  const odoBefore: [number | null, number | null] = [assignment.odo_start_km ?? null, assignment.odo_end_km ?? null];
+  const [odo, setOdo] = useState<[number | null, number | null]>(odoBefore);
+  const distance = odometerDistance(odo[0], odo[1]);
+  // OS6: the system administrator reveals or withholds the odometer (feature «consumables.odometer»).
+  const showOdo = useCan("consumables.odometer", true);
   const [reason, setReason] = useState<Reason | null>(null);
   const [other, setOther] = useState("");
   const sources = assignment.time_sources ?? {};
@@ -379,9 +386,17 @@ export function MissionRecordEditor({
     { before: usedBefore, after: used },
     corrected.length > 0 ? reasonText : "",
     { before: damagesBefore, after: damages },
+    { before: odoBefore, after: odo },
   );
-  const nothing = !body.times && body.crew_count === undefined && !body.consumables && !body.damages;
-  const invalid = Object.keys(errors).length > 0;
+  const nothing =
+    !body.times &&
+    body.crew_count === undefined &&
+    !body.consumables &&
+    !body.damages &&
+    body.odo_start_km === undefined &&
+    body.odo_end_km === undefined;
+  const odoInvalid = distance !== null && distance < 0;
+  const invalid = Object.keys(errors).length > 0 || odoInvalid;
   const mutation = useMutation({
     mutationFn: () => api.saveMissionRecord(assignment.id, body),
     onSuccess: (a) => onSaved(a),
@@ -466,6 +481,39 @@ export function MissionRecordEditor({
           />
         </div>
       </div>
+      {showOdo && (
+      <fieldset className="record-odometer">
+        <legend>{t("record.odometer.title")}</legend>
+        <div className="record-grid">
+          {(["start", "end"] as const).map((k, i) => (
+            <div className="field" key={k}>
+              <label htmlFor={`${ids.crew}-odo-${k}`}>{t(`record.odometer.${k}`)}</label>
+              <input
+                id={`${ids.crew}-odo-${k}`}
+                type="number"
+                dir="ltr"
+                min={0}
+                max={5_000_000}
+                value={odo[i] ?? ""}
+                disabled={locked}
+                aria-invalid={odoInvalid || undefined}
+                onChange={(e) => {
+                  const v = e.target.value === "" ? null : Math.max(0, Math.round(Number(e.target.value)));
+                  setOdo((cur) => (i === 0 ? [v, cur[1]] : [cur[0], v]));
+                }}
+              />
+            </div>
+          ))}
+          <p className="record-odometer__distance" aria-live="polite">
+            {odoInvalid
+              ? t("record.odometer.order")
+              : distance !== null
+                ? t("record.odometer.distance", { n: fmt.number(distance) })
+                : t("record.odometer.missing")}
+          </p>
+        </div>
+      </fieldset>
+      )}
       <fieldset className="record-consumables">
         <legend>{t("record.consumables")}</legend>
         <div className="record-grid">

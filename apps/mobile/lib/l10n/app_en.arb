@@ -4364,5 +4364,69 @@
   "errorLinesRequired": "Add at least one line.",
   "ewBridgeSilent": "The bridge is offline: the camera does not warn. The bridge is inside your institution and its responsibility; check the computer, the power and the internet. The Civil Protection is not told.",
   "ewBridgeStopped": "The bridge was stopped (computer shut down or service stopped): the camera does not warn. The bridge is your institution's responsibility; the Civil Protection is not told.",
-  "ewBridgeOfflinePill": "Bridge offline"
+  "ewBridgeOfflinePill": "Bridge offline",
+  "staffKitTitle": "Contents and expiry",
+  "staffKitComplete": "complete",
+  "staffKitShort": "short",
+  "staffKitEssentialShort": "essential short",
+  "staffKitItemOk": "OK",
+  "staffKitItemExpiring": "Expiring",
+  "staffKitItemShort": "Below minimum",
+  "staffKitCheckAsk": "Does the vehicle's kit match what is recorded?",
+  "staffKitAsShown": "As shown",
+  "staffKitDifferent": "Different",
+  "staffKitNote": "What did you find?",
+  "staffKitChecked": "Kit confirmed at the start of the shift",
+  "staffKitCheckedDifferent": "A difference in the kit was reported",
+  "staffKitFailed": "Not saved: check the network and try again",
+  "staffKitNoStandard": "No standard kit for this vehicle's type.",
+  "staffKitCorrect": "Correct",
+  "staffKitRemove": "Delete",
+  "staffKitReason": "Reason (at least 5 characters)",
+  "staffKitQty": "Quantity",
+  "staffKitAdd": "Record a lot",
+  "staffKitBatch": "Batch number",
+  "staffKitExpires": "Expiry date",
+  "staffKitSave": "Save",
+  "staffKitCancel": "Cancel",
+  "staffKitExpired": "expired",
+  "staffKitInDays": "in {n} d",
+  "@staffKitInDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "staffKitHave": "{qty} {unit} on board · minimum {min} · full {full}",
+  "@staffKitHave": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      },
+      "full": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "staffKitUsedTitle": "Other items used from the vehicle's kit",
+  "staffOdoTitle": "Vehicle odometer",
+  "staffOdoStart": "Odometer before the mission (km)",
+  "staffOdoEnd": "Odometer after the mission (km)",
+  "staffOdoMissing": "The distance is computed once both readings are in",
+  "staffOdoOrder": "The reading after is below the reading before",
+  "staffOdoDistance": "Distance travelled: {n} km",
+  "@staffOdoDistance": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

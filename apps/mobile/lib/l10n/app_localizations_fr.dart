@@ -8181,4 +8181,116 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ewBridgeOfflinePill => 'Pont coupé';
+
+  @override
+  String get staffKitTitle => 'Contenu et péremption';
+
+  @override
+  String get staffKitComplete => 'complet';
+
+  @override
+  String get staffKitShort => 'manque';
+
+  @override
+  String get staffKitEssentialShort => 'manque essentiel';
+
+  @override
+  String get staffKitItemOk => 'OK';
+
+  @override
+  String get staffKitItemExpiring => 'Péremption proche';
+
+  @override
+  String get staffKitItemShort => 'Sous le minimum';
+
+  @override
+  String get staffKitCheckAsk =>
+      'La dotation du véhicule correspond-elle à ce qui est enregistré ?';
+
+  @override
+  String get staffKitAsShown => 'Conforme';
+
+  @override
+  String get staffKitDifferent => 'Différent';
+
+  @override
+  String get staffKitNote => 'Qu\'avez-vous constaté ?';
+
+  @override
+  String get staffKitChecked => 'Dotation confirmée à la prise de garde';
+
+  @override
+  String get staffKitCheckedDifferent => 'Un écart de dotation a été signalé';
+
+  @override
+  String get staffKitFailed =>
+      'Non enregistré : vérifiez le réseau et réessayez';
+
+  @override
+  String get staffKitNoStandard => 'Aucune dotation type pour ce véhicule.';
+
+  @override
+  String get staffKitCorrect => 'Corriger';
+
+  @override
+  String get staffKitRemove => 'Supprimer';
+
+  @override
+  String get staffKitReason => 'Motif (5 caractères au moins)';
+
+  @override
+  String get staffKitQty => 'Quantité';
+
+  @override
+  String get staffKitAdd => 'Enregistrer un lot';
+
+  @override
+  String get staffKitBatch => 'N° de lot';
+
+  @override
+  String get staffKitExpires => 'Date de péremption';
+
+  @override
+  String get staffKitSave => 'Enregistrer';
+
+  @override
+  String get staffKitCancel => 'Annuler';
+
+  @override
+  String get staffKitExpired => 'périmé';
+
+  @override
+  String staffKitInDays(int n) {
+    return 'dans $n j';
+  }
+
+  @override
+  String staffKitHave(int qty, int min, int full, String unit) {
+    return '$qty $unit à bord · minimum $min · plein $full';
+  }
+
+  @override
+  String get staffKitUsedTitle => 'Autres articles pris dans la dotation';
+
+  @override
+  String get staffOdoTitle => 'Compteur du véhicule';
+
+  @override
+  String get staffOdoStart => 'Compteur avant l\'intervention (km)';
+
+  @override
+  String get staffOdoEnd => 'Compteur après l\'intervention (km)';
+
+  @override
+  String get staffOdoMissing =>
+      'La distance se calcule une fois les deux relevés saisis';
+
+  @override
+  String get staffOdoOrder =>
+      'Le compteur après est inférieur au compteur avant';
+
+  @override
+  String staffOdoDistance(int n) {
+    return 'Distance parcourue : $n km';
+  }
 }

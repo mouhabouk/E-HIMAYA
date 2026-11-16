@@ -7,7 +7,7 @@ import uuid
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, SmallInteger, Text, func
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, SmallInteger, Text, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -166,3 +166,104 @@ class ImportProfile(Base):
     created_by: Mapped[str] = mapped_column(Text)
     created_by_name: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# ---------------------------------------------------------------- OS6: consumables and their expiry on the vehicles
+
+
+class KitItem(Base):
+    """A consumable item a vehicle carries (national list, [SIM] until the Office sends its own)."""
+
+    __tablename__ = "kit_item"
+    __table_args__ = {"schema": "inv"}
+
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    name: Mapped[dict[str, str]] = mapped_column(JSONB)
+    unit: Mapped[dict[str, str]] = mapped_column(JSONB)
+    expires: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    # The field of the mission record it answers to, and how many record units one item holds.
+    record_key: Mapped[str | None] = mapped_column(Text)
+    per_unit: Mapped[float] = mapped_column(Float, server_default="1")
+    position: Mapped[int] = mapped_column(Integer, server_default="0")
+    active: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    simulated: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_by: Mapped[str | None] = mapped_column(Text)
+
+
+class KitStandard(Base):
+    """What a vehicle type carries: the minimum, the full quantity, essential or not."""
+
+    __tablename__ = "kit_standard"
+    __table_args__ = {"schema": "inv"}
+
+    category_key: Mapped[str] = mapped_column(Text, ForeignKey("inv.category.key"), primary_key=True)
+    item_key: Mapped[str] = mapped_column(Text, ForeignKey("inv.kit_item.key"), primary_key=True)
+    min_qty: Mapped[int] = mapped_column(Integer)
+    full_qty: Mapped[int] = mapped_column(Integer)
+    essential: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    position: Mapped[int] = mapped_column(Integer, server_default="0")
+    simulated: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_by: Mapped[str | None] = mapped_column(Text)
+
+
+class KitLot(Base):
+    """A lot of one item on a vehicle: quantity, batch and expiry date."""
+
+    __tablename__ = "kit_lot"
+    __table_args__ = {"schema": "inv"}
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    vehicle_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.resource.id"))
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    item_key: Mapped[str] = mapped_column(Text, ForeignKey("inv.kit_item.key"))
+    qty: Mapped[int] = mapped_column(Integer)
+    batch: Mapped[str | None] = mapped_column(Text)
+    expires_on: Mapped[date | None] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_by: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class KitEvent(Base):
+    """A movement of a vehicle's kit (consumed, restocked, withdrawn, corrected, checked, warned)."""
+
+    __tablename__ = "kit_event"
+    __table_args__ = {"schema": "inv"}
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    vehicle_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.resource.id"))
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    kind: Mapped[str] = mapped_column(Text)
+    item_key: Mapped[str | None] = mapped_column(Text, ForeignKey("inv.kit_item.key"))
+    qty: Mapped[int] = mapped_column(Integer, server_default="0")
+    gap: Mapped[int] = mapped_column(Integer, server_default="0")
+    batch: Mapped[str | None] = mapped_column(Text)
+    expires_on: Mapped[date | None] = mapped_column(Date)
+    assignment_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.assignment.id"))
+    incident_category: Mapped[str | None] = mapped_column(Text)
+    shift_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.shift.id"))
+    reason: Mapped[str | None] = mapped_column(Text)
+    details: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    created_by: Mapped[str] = mapped_column(Text)
+    created_by_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class RestockRequest(Base):
+    """One open request per vehicle under its minimum, closed by the store's restock."""
+
+    __tablename__ = "restock_request"
+    __table_args__ = {"schema": "inv"}
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    vehicle_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.resource.id"))
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    status: Mapped[str] = mapped_column(Text, server_default="open")
+    items: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    sources: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
+    essential: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_by_name: Mapped[str | None] = mapped_column(Text)

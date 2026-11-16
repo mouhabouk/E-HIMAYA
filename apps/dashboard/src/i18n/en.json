@@ -4145,6 +4145,7 @@
         },
         "fleet": {
           "readiness_red": "Readiness: red under",
+          "kit_warn_days": "Consumables: warn before expiry",
           "readiness_amber": "Readiness: amber under"
         }
       }
@@ -8730,6 +8731,14 @@
         "bale": "bale",
         "bag": "bag"
       }
+    },
+    "odometer": {
+      "title": "Vehicle odometer",
+      "start": "Odometer before the mission (km)",
+      "end": "Odometer after the mission (km)",
+      "distance": "Distance travelled: {{n}} km",
+      "missing": "The distance is computed once both readings are in",
+      "order": "The reading after is below the reading before"
     }
   },
   "fieldAgents": {
@@ -10054,7 +10063,8 @@
       "maintenance": "In maintenance",
       "archive": "Archive",
       "log": "Log",
-      "report": "Monthly report"
+      "report": "Monthly report",
+      "consumables": "Consumables"
     },
     "kpi": {
       "active": "Vehicles in service"
@@ -11294,5 +11304,116 @@
     "fieldsTitle": "CAP fields (optional)",
     "fieldsHelp": "Proposed from the hazard and its level; change them if needed.",
     "filter": "With a CAP copy only"
+  },
+  "consumables": {
+    "intro": "The consumables on board against each type's standard kit, and their expiry (warned {{n}} days ahead). A shortage does not stop the vehicle: it is a signal for the room and the store.",
+    "simItems": "The list of consumables and the standard kits are simulated until management approves them",
+    "hidden": "The system administrator has hidden the consumables.",
+    "column": "Kit",
+    "contents": "Kit",
+    "open": "Contents and expiry",
+    "expired": "expired",
+    "inDays": "in {{n}} d",
+    "expiredQty": "expired still on board: {{n}}",
+    "expiringN": "{{n}} items close to expiry",
+    "gap": "uncovered gap: {{n}}",
+    "alert": "{{short}} vehicle(s) short of their kit ({{essential}} on an essential item) and {{expiring}} vehicle(s) with items close to expiry.",
+    "alertLink": "Consumables",
+    "coverage": "short of kit: {{short}} · essential: {{essential}}",
+    "roomHint": {
+      "short": "ready, kit short",
+      "essential_short": "ready, essential kit short"
+    },
+    "state": {
+      "complete": "Complete",
+      "short": "Short",
+      "essential_short": "Essential short"
+    },
+    "item": {
+      "ok": "OK",
+      "expiring": "Expiring",
+      "short": "Below minimum"
+    },
+    "kpi": {
+      "vehicles": "Vehicles with a standard kit",
+      "complete": "Complete",
+      "short": "Short",
+      "essential_short": "Essential short",
+      "expiring_lots": "Lots close to expiry"
+    },
+    "requests": {
+      "title": "Open restock requests",
+      "empty": "No open restock request.",
+      "items": "Needed to get back to full",
+      "opened": "Opened"
+    },
+    "expiring": {
+      "title": "Lots expiring within {{n}} days or expired",
+      "empty": "No lot close to expiry."
+    },
+    "usage": {
+      "title": "Usage by incident type",
+      "month": "Month",
+      "category": "Incident type",
+      "empty": "No usage recorded this month."
+    },
+    "standard": {
+      "title": "Standard kit per vehicle type",
+      "empty": "No standard kit for this type.",
+      "remove": "Remove",
+      "add": "Add an item",
+      "addButton": "Add",
+      "save": "Save the standard kit",
+      "invalid": "Full is at least 1 and the minimum between 0 and full."
+    },
+    "field": {
+      "item": "Item",
+      "qty": "Quantity",
+      "batch": "Batch",
+      "expiresOn": "Expiry date",
+      "min": "Minimum",
+      "full": "Full",
+      "minFull": "Minimum / full",
+      "essential": "Essential",
+      "lots": "Lots"
+    },
+    "panel": {
+      "title": "Contents and expiry: {{label}}",
+      "loading": "Contents and expiry",
+      "request": "Open restock request: {{items}} (since {{when}})",
+      "noStandard": "No standard kit for this vehicle's type.",
+      "events": "Movements",
+      "noEvents": "No movement recorded."
+    },
+    "lot": {
+      "add": "Record a lot",
+      "restock": "Restock",
+      "correct": "Correct",
+      "remove": "Delete",
+      "addTitle": "Record a lot: {{item}}",
+      "correctTitle": "Correct the quantity: {{item}}",
+      "removeTitle": "Delete a lot: {{item}}",
+      "removeWhat": "The lot ({{n}}, batch {{batch}}) is removed from the vehicle.",
+      "reason": "Reason"
+    },
+    "event": {
+      "consumed": "Used on a mission",
+      "restocked": "Restocked",
+      "withdrawn": "Withdrawn",
+      "corrected": "Corrected",
+      "checked": "Checked at shift start",
+      "warned": "Warning"
+    },
+    "accounting": {
+      "title": "General inventory of consumption by unit · {{month}}",
+      "intro": "Missions, distance travelled (odometer before and after), what the mission records used, and the items taken from the vehicles' kits. The exported table feeds analytical accounting.",
+      "export": "Export the Excel table",
+      "empty": "No mission or movement this month.",
+      "missions": "Missions",
+      "distance": "Distance travelled (km)",
+      "withoutOdometer": "Missions without odometer",
+      "kit": "Items taken from the kits",
+      "missing": "{{n}} mission(s) without odometer"
+    }
   }
 }
