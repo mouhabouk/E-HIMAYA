@@ -8,6 +8,7 @@ import '../../core/ui/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../kit.dart';
 import '../prevention/visits_screen.dart';
+import '../roster.dart';
 import '../staff_chrome.dart';
 import '../staff_controller.dart';
 import '../staff_labels.dart';
@@ -104,6 +105,9 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                       onTap: () =>
                           push(context, const PreventionVisitsScreen()),
                     ),
+                  // OS4: my duties, the swaps, the open shifts and the check-in.
+                  const SizedBox(height: 8),
+                  const RosterCard(),
                   if (s.me?.readOnly ?? false) ...[
                     const SizedBox(height: 8),
                     AppCard(

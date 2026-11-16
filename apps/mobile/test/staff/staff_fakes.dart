@@ -55,6 +55,9 @@ class FakeCrewServer {
   /// OS6: the kit of the vehicle on shift; null answers 403 as when the administrator withdrew it.
   Map<String, dynamic>? kit;
 
+  /// OS4: my roster (duties, swaps, open shifts); null answers 403 as when the administrator withdrew it.
+  Map<String, dynamic>? roster;
+
   /// OS8: the address warnings every mission shows, their reading and the marks proposed from the scene.
   final addressWarnings = <Map<String, dynamic>>[];
   final proposals = <Map<String, dynamic>>[];
@@ -355,6 +358,11 @@ class FakeCrewServer {
     }
     final sub = p.substring('/api/v1/crew'.length);
     if (r.method == 'POST') writes.add(r);
+    if (r.method == 'GET' &&
+        sub.startsWith('/roster/slots/') &&
+        sub.endsWith('/candidates')) {
+      return FakeResponse(200, json: {'items': roster?['candidates'] ?? []});
+    }
     switch ((r.method, sub)) {
       case ('POST', '/devices'):
         pushToken = (r.json! as Map)['push_token'] as String?;
@@ -414,6 +422,22 @@ class FakeCrewServer {
         final k = kit!;
         k['check'] = (r.json! as Map)['check'];
         return FakeResponse(200, json: k);
+      case ('GET', '/roster'):
+        final ro = roster;
+        return ro == null
+            ? const FakeResponse(403, json: {'detail': 'feature_hidden'})
+            : FakeResponse(200, json: ro);
+      case ('GET', '/attendance/crew'):
+        return FakeResponse(200, json: {'duty': roster?['crew']});
+      case ('POST', '/attendance/checkin'):
+        final d = (roster!['duties'] as List).first as Map<String, dynamic>;
+        (d['slot'] as Map)['attendance'] = {'state': 'present'};
+        return const FakeResponse(200, json: {'state': 'present'});
+      case ('POST', '/roster/swaps/x-1/accept'):
+        final x = (roster!['incoming'] as List).removeAt(0) as Map;
+        x['status'] = 'accepted';
+        (roster!['mine'] as List).add(x);
+        return FakeResponse(200, json: x);
       case ('GET', '/repositions'):
         return FakeResponse(
           200,
@@ -1008,4 +1032,118 @@ Future<void> holdStep(WidgetTester tester, String step) async {
 Future<void> enterPin(WidgetTester tester, String pin) async {
   await tester.enterText(find.byKey(const Key('staff-pin')), pin);
   await tester.pumpAndSettle();
+}
+
+/// OS4: a roster as the atlas shows it: a duty to confirm, one ahead, a swap asked, an open shift.
+Map<String, dynamic> demoRoster() {
+  final now = DateTime.now().toUtc();
+  String at(Duration d) => now.add(d).toIso8601String();
+  Map<String, dynamic> a(String id, String name) => {'id': id, 'name': name};
+  Map<String, dynamic> duty(
+    String id,
+    Duration from,
+    List<Map<String, dynamic>> slots,
+  ) => {
+    'item_id': id,
+    'title': 'مناوبة الإسعاف',
+    'starts_at': at(from),
+    'ends_at': at(from + const Duration(hours: 12)),
+    'unit_name': 'مركز باردو',
+    'slots': slots,
+  };
+  final me = a('a-1', 'علي بن سالم');
+  final crew = [
+    {
+      'id': 's-1',
+      'post': 'leader',
+      'agent': me,
+      'resource_label': 'إسعاف 12',
+      'attendance': {'state': 'pending'},
+    },
+    {
+      'id': 's-3',
+      'post': 'driver',
+      'agent': a('a-3', 'سامي الطرابلسي'),
+      'resource_label': 'إسعاف 12',
+      'attendance': {'state': 'present'},
+    },
+    {
+      'id': 's-4',
+      'post': 'medic',
+      'agent': a('a-4', 'هالة الكافي'),
+      'resource_label': 'إسعاف 12',
+      'attendance': {'state': 'late'},
+    },
+  ];
+  return {
+    'agent': me,
+    'rules': {'checkin_method': 'code_or_place'},
+    'duties': [
+      {
+        'slot': crew.first,
+        'duty': duty('i-1', const Duration(minutes: -10), crew),
+        'can_ask': false,
+        'ask_reasons': ['duty_started'],
+        'checkin_open': true,
+      },
+      {
+        'slot': {
+          'id': 's-2',
+          'post': 'leader',
+          'agent': me,
+          'resource_label': 'إسعاف 12',
+          'attendance': {'state': 'upcoming'},
+        },
+        'duty': duty('i-2', const Duration(days: 3), const []),
+        'can_ask': true,
+        'ask_reasons': <String>[],
+        'checkin_open': false,
+      },
+    ],
+    'mine': <Map<String, dynamic>>[],
+    'incoming': [
+      {
+        'id': 'x-1',
+        'kind': 'swap',
+        'status': 'asked',
+        'post': 'medic',
+        'starts_at': at(const Duration(days: 5)),
+        'ends_at': at(const Duration(days: 5, hours: 12)),
+        'from_agent': a('a-5', 'منير العياري'),
+        'to_agent': me,
+        'unit_name': 'مركز باردو',
+        'reason': 'موعد طبي',
+      },
+    ],
+    'open_shifts': [
+      {
+        'request': {
+          'id': 'o-1',
+          'kind': 'open',
+          'status': 'open',
+          'post': 'driver',
+          'starts_at': at(const Duration(days: 2)),
+          'ends_at': at(const Duration(days: 2, hours: 12)),
+          'unit_name': 'مركز باردو',
+          'resource_label': 'إطفاء 7',
+        },
+        'eligible': true,
+        'reasons': <String>[],
+        'signed': false,
+      },
+    ],
+    'candidates': [
+      {
+        'agent': a('a-3', 'سامي الطرابلسي'),
+        'eligible': true,
+        'reasons': <String>[],
+      },
+      {
+        'agent': a('a-4', 'هالة الكافي'),
+        'eligible': false,
+        'reasons': ['rest_too_short'],
+      },
+    ],
+    'crew': duty('i-1', const Duration(minutes: -10), crew),
+  };
 }

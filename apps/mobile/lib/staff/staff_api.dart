@@ -140,6 +140,16 @@ class StaffApi {
   Future<Map<String, dynamic>> kitRemoveLotJson(String lotId, String reason) =>
       _call('DELETE', '/kit/lots/$lotId', body: {'reason': reason});
 
+  /// OS4: «my shifts», the swaps and the open shifts, and the check-in at the start of a duty
+  /// (see roster.dart).
+  Future<Map<String, dynamic>> rosterGet(String path) => _call('GET', path);
+
+  /// OS4: a write of «my shifts» or of the attendance; the answer comes back.
+  Future<Map<String, dynamic>> rosterPost(
+    String path, [
+    Map<String, dynamic> body = const {},
+  ]) => _call('POST', path, body: body);
+
   /// OS8: the address warnings of a mission the team sees, most dangerous first.
   Future<Map<String, dynamic>> addressWarnings(String missionId) =>
       _call('GET', '/missions/$missionId/address-warnings');
