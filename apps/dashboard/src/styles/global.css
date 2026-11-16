@@ -14276,3 +14276,131 @@ body::after {
   padding: 0.4rem 0.6rem;
   min-block-size: 2.25rem;
 }
+
+/* FS1 field survey (Yamen 2026-11-16): the administrator's survey layers, their conflicts and their registering. */
+.survey-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.survey-layer-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.survey-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+.survey-grid--map {
+  grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+}
+@media (max-width: 960px) {
+  .survey-grid--map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.survey-map {
+  block-size: 34rem;
+}
+.survey-dot {
+  display: inline-block;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.survey-coord {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  unicode-bidi: isolate;
+}
+.survey-swatches,
+.survey-area,
+.survey-inline,
+.survey-actions,
+.survey-mergebar,
+.survey-move,
+.survey-minmax {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.survey-area {
+  max-block-size: 12rem;
+  overflow: auto;
+}
+.survey-minmax input {
+  inline-size: 5rem;
+}
+.survey-swatch {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+}
+.survey-swatch--on {
+  box-shadow: 0 0 0 2px var(--text);
+}
+.survey-fields td {
+  vertical-align: middle;
+}
+.survey-list {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.25rem;
+}
+.survey-mergebar {
+  margin-block-start: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.survey-row--quiet {
+  color: var(--muted);
+}
+.survey-confirm {
+  margin-block: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tone-amber);
+  border-radius: 12px;
+  background: var(--tone-amber-tint);
+  color: var(--text);
+}
+.survey-confirm__title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+.survey-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.survey-checks li {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 4px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.survey-check--ok {
+  border-inline-start-color: var(--tone-green) !important;
+}
+.survey-check--warn {
+  border-inline-start-color: var(--tone-amber) !important;
+}
+.survey-check--block {
+  border-inline-start-color: var(--tone-red) !important;
+}

@@ -4630,5 +4630,78 @@
   "bldErrRestriction": "Write the restriction for yellow.",
   "bldErrAddress": "Write the address or a description.",
   "bldErrBuilding": "This building is not in the axis.",
-  "bldErrFailed": "The card could not be saved."
+  "bldErrFailed": "The card could not be saved.",
+  "staffSurveyTitle": "Field survey",
+  "staffSurveyLayers": "{n} layer(s) assigned",
+  "@staffSurveyLayers": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "staffSurveyIntro": "Stand at the place, press “Add my position”, fill the card and confirm. The server merges and the administrator decides.",
+  "staffSurveyWaiting": "{n} capture(s) waiting to be sent",
+  "@staffSurveyWaiting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "staffSurveyNone": "No survey layer assigned.",
+  "staffSurveyMine": "My captures: {n}",
+  "@staffSurveyMine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "staffSurveyVia": "Via: {via}",
+  "@staffSurveyVia": {
+    "placeholders": {
+      "via": {
+        "type": "String"
+      }
+    }
+  },
+  "staffSurveyConfirmTitle": "Confirm the capture: {one}",
+  "@staffSurveyConfirmTitle": {
+    "placeholders": {
+      "one": {
+        "type": "String"
+      }
+    }
+  },
+  "staffSurveyAccuracy": "Accuracy: {m} m",
+  "@staffSurveyAccuracy": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "staffSurveyCancel": "Cancel",
+  "staffSurveyConfirm": "Confirm",
+  "staffSurveyDelete": "Delete",
+  "staffSurveyDeleteAsk": "Delete this capture from the phone?",
+  "staffSurveyWithdrawAsk": "Withdraw this capture from the server?",
+  "staffSurveyRetry": "No connection, try again.",
+  "staffSurveyHere": "My position",
+  "staffSurveyNoLocation": "Location unavailable: turn location on.",
+  "staffSurveyLocating": "Locating…",
+  "staffSurveyAddHere": "Add my position",
+  "staffSurveyMineTitle": "My captures",
+  "staffSurveyNoCapture": "No capture yet.",
+  "staffSurveyPending": "On the phone",
+  "staffSurveyReceived": "Received",
+  "staffSurveyWeak": "Weak accuracy",
+  "staffSurveyWithdrawn": "Withdrawn",
+  "staffSurveyRefused": "Not assigned to this layer",
+  "staffSurveyClosed": "Campaign closed",
+  "staffSurveyYes": "Yes",
+  "staffSurveyNo": "No",
+  "staffSurveyPhotoLater": "The photo is added from the dashboard.",
+  "staffSurveyNext": "Next"
 }

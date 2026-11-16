@@ -8616,4 +8616,110 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bldErrFailed => 'The card could not be saved.';
+
+  @override
+  String get staffSurveyTitle => 'Field survey';
+
+  @override
+  String staffSurveyLayers(int n) {
+    return '$n layer(s) assigned';
+  }
+
+  @override
+  String get staffSurveyIntro =>
+      'Stand at the place, press “Add my position”, fill the card and confirm. The server merges and the administrator decides.';
+
+  @override
+  String staffSurveyWaiting(int n) {
+    return '$n capture(s) waiting to be sent';
+  }
+
+  @override
+  String get staffSurveyNone => 'No survey layer assigned.';
+
+  @override
+  String staffSurveyMine(int n) {
+    return 'My captures: $n';
+  }
+
+  @override
+  String staffSurveyVia(String via) {
+    return 'Via: $via';
+  }
+
+  @override
+  String staffSurveyConfirmTitle(String one) {
+    return 'Confirm the capture: $one';
+  }
+
+  @override
+  String staffSurveyAccuracy(int m) {
+    return 'Accuracy: $m m';
+  }
+
+  @override
+  String get staffSurveyCancel => 'Cancel';
+
+  @override
+  String get staffSurveyConfirm => 'Confirm';
+
+  @override
+  String get staffSurveyDelete => 'Delete';
+
+  @override
+  String get staffSurveyDeleteAsk => 'Delete this capture from the phone?';
+
+  @override
+  String get staffSurveyWithdrawAsk => 'Withdraw this capture from the server?';
+
+  @override
+  String get staffSurveyRetry => 'No connection, try again.';
+
+  @override
+  String get staffSurveyHere => 'My position';
+
+  @override
+  String get staffSurveyNoLocation => 'Location unavailable: turn location on.';
+
+  @override
+  String get staffSurveyLocating => 'Locating…';
+
+  @override
+  String get staffSurveyAddHere => 'Add my position';
+
+  @override
+  String get staffSurveyMineTitle => 'My captures';
+
+  @override
+  String get staffSurveyNoCapture => 'No capture yet.';
+
+  @override
+  String get staffSurveyPending => 'On the phone';
+
+  @override
+  String get staffSurveyReceived => 'Received';
+
+  @override
+  String get staffSurveyWeak => 'Weak accuracy';
+
+  @override
+  String get staffSurveyWithdrawn => 'Withdrawn';
+
+  @override
+  String get staffSurveyRefused => 'Not assigned to this layer';
+
+  @override
+  String get staffSurveyClosed => 'Campaign closed';
+
+  @override
+  String get staffSurveyYes => 'Yes';
+
+  @override
+  String get staffSurveyNo => 'No';
+
+  @override
+  String get staffSurveyPhotoLater => 'The photo is added from the dashboard.';
+
+  @override
+  String get staffSurveyNext => 'Next';
 }

@@ -727,4 +727,96 @@ void main() {
     expect(server.writes.last.uri.path, endsWith('/roster/swaps/x-1/accept'));
     expect(find.text('waiting for approval'), findsOneWidget);
   });
+
+  testWidgets(
+    'FS1: an assigned agent adds their position, confirms, then withdraws it',
+    (tester) async {
+      final server = FakeCrewServer();
+      server.survey = {
+        'layers': [
+          {
+            'id': 'L-1',
+            'name': 'Water points',
+            'one': 'water point',
+            'colour': '#1565C0',
+            'icon': 'water',
+            'accuracy_m': 30,
+            'campaign': '2026',
+            'fields': [
+              {'key': 'name', 'label': 'Name', 'type': 'text'},
+              {
+                'key': 'state',
+                'label': 'State',
+                'type': 'list',
+                'options': ['working', 'broken'],
+              },
+            ],
+            'via': ['Agent'],
+          },
+        ],
+        'mine': <Map<String, dynamic>>[],
+      };
+      final store = await signedInStore();
+      await StaffVault(store).setPin('123456', 'salt');
+      await pumpStaffApp(tester, server, store: store);
+      await enterPin(tester, '123456');
+
+      await reveal(tester, 'open-survey');
+      await tester.tap(find.byKey(const Key('open-survey')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('survey-layer-L-1')));
+      await tester.pumpAndSettle();
+      // The live position, with five decimals.
+      expect(find.textContaining('36.80000, 10.18000'), findsWidgets);
+
+      await tester.tap(find.byKey(const Key('survey-add')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('survey-field-name')),
+        'Old well',
+      );
+      await tester.tap(find.byKey(const Key('survey-form-next')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('survey-confirm')));
+      await tester.pumpAndSettle();
+
+      final sent = server.writes.last;
+      expect(sent.uri.path, endsWith('/survey/captures'));
+      final capture =
+          ((sent.json! as Map)['captures'] as List).single
+              as Map<String, dynamic>;
+      expect(capture['layer_id'], 'L-1');
+      expect(capture['accuracy_m'], 8);
+      expect((capture['values'] as Map)['name'], 'Old well');
+      expect(find.text('Received'), findsOneWidget);
+
+      // Every delete asks first.
+      final id = capture['client_id'] as String;
+      await reveal(tester, 'survey-delete-$id');
+      await tester.tap(find.byKey(Key('survey-delete-$id')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Withdraw this capture from the server?'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('survey-delete-ok')));
+      await tester.pumpAndSettle();
+      expect(server.writes.last.uri.path, endsWith('/$id/withdraw'));
+      expect(find.text('Withdrawn'), findsOneWidget);
+    },
+  );
+
+  testWidgets('FS1: no survey screen without an assigned layer', (
+    tester,
+  ) async {
+    final server = FakeCrewServer();
+    final store = await signedInStore();
+    await StaffVault(store).setPin('123456', 'salt');
+    await pumpStaffApp(tester, server, store: store);
+    await enterPin(tester, '123456');
+    expect(
+      find.byKey(const Key('open-survey'), skipOffstage: false),
+      findsNothing,
+    );
+  });
 }

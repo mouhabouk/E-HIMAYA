@@ -214,6 +214,13 @@
               "icon": "layers",
               "tone": "teal",
               "gate": "layers"
+            },
+            {
+              "key": "survey",
+              "path": "/survey",
+              "icon": "layers",
+              "tone": "teal",
+              "gate": "survey"
             }
           ]
         },

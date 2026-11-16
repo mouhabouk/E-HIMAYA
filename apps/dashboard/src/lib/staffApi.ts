@@ -36,6 +36,7 @@ import { liaisonApi } from "./liaison";
 import { parApi } from "./par";
 import { callCardsApi, type CallCardBody } from "./callCards";
 import { layersApi } from "./layersApi";
+import { surveyApi } from "./survey";
 import { phase7Api } from "./phase7Api";
 import { phase8Api } from "./phase8Api";
 import { phase9Api } from "./phase9Api";
@@ -296,6 +297,8 @@ export function staffApi(api: ApiClient) {
     ...sqlApi(api),
     ...repoMapApi(api),
     ...layersApi(api),
+    /** FS1 field survey, under its own name (its calls share names with the other layers). */
+    survey: surveyApi(api),
     ...coastalApi(api),
     ...capApi(api),
     ...programmesApi(api),

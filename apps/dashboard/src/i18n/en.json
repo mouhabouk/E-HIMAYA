@@ -36,6 +36,7 @@
     "audit": "Audit",
     "breakGlass": "Break-glass",
     "layers": "Map layers",
+    "survey": "Field survey",
     "emergencyGuide": "Emergency hub",
     "contact": "Contact us",
     "doctors": "Doctors",
@@ -11842,6 +11843,338 @@
       "diver": "Diver",
       "operator": "Operator",
       "other": "Other"
+    }
+  },
+  "survey": {
+    "title": "Field survey of map layers",
+    "intro": "The administrator creates a survey layer and assigns it to agents, then resolves the conflicts and approves the proposal before registering it as a layer of the interactive map.",
+    "introTeam": "The administrator lent you these layers: map, conflicts, approval and export. Registering, showing and hiding stay with the administrator.",
+    "layer": "Layer",
+    "noLayer": "Choose a survey layer first.",
+    "m": "m",
+    "yes": "Yes",
+    "no": "No",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "tabs": {
+      "label": "Survey sections",
+      "layers": "Layers",
+      "assign": "Assignment",
+      "map": "Map",
+      "conflicts": "Conflicts",
+      "proposal": "Proposal",
+      "publish": "Registering"
+    },
+    "status": {
+      "open": "Campaign open",
+      "closed": "Campaign closed",
+      "close": "Close the campaign",
+      "reopen": "Reopen the campaign",
+      "confirmClose": "Close the campaign? The server will refuse new captures from agents.",
+      "confirmReopen": "Reopen the campaign to the agents' captures?"
+    },
+    "mapStatus": {
+      "none": "Not registered yet",
+      "published": "Shown on the map (version {{version}})",
+      "paused": "Registered and hidden (version {{version}})",
+      "draft": "Draft"
+    },
+    "layers": {
+      "title": "Survey layers",
+      "name": "Layer",
+      "radius": "Merge radius",
+      "area": "Area",
+      "points": "Points",
+      "map": "On the map",
+      "national": "Whole country",
+      "open": "Open",
+      "from": "Update of layer {{key}}",
+      "counts": "{{approved}} approved · {{proposed}} proposed · {{conflicts}} conflicts"
+    },
+    "create": {
+      "title": "New survey layer",
+      "kind": "Layer kind",
+      "name": "Layer name",
+      "one": "Name of one point",
+      "radius": "Merge radius (default {{value}} m)",
+      "accuracy": "Accepted accuracy limit (m)",
+      "campaign": "Campaign",
+      "icon": "Icon",
+      "colour": "Colour",
+      "area": "Area (empty = whole country)",
+      "submit": "Create the layer"
+    },
+    "callUp": {
+      "title": "Call up an existing layer to update it",
+      "intro": "The layer's points come in approved; agents or a file add new points or updates.",
+      "layer": "Map layer",
+      "shapes": "Reference shapes, not surveyed",
+      "taken": "Being updated in {{name}}",
+      "submit": "Call up the layer"
+    },
+    "kinds": {
+      "title": "Layer kinds and merge radius",
+      "intro": "Each kind has its merge radius and card. The administrator adds kinds as needed.",
+      "name": "Kind",
+      "fields": "Card",
+      "count": "{{count}} fields",
+      "source": "Source",
+      "builtin": "Built-in",
+      "add": "Add a kind",
+      "confirmDelete": "Delete the kind “{{name}}”? Layers created from it stay.",
+      "cross": "Layers overlap",
+      "border": "On the radius edge",
+      "weak": "Weak accuracy",
+      "diff": "Card differs",
+      "withdrawn": "Capture withdrawn",
+      "update": "Update of a point"
+    },
+    "fields": {
+      "title": "Card fields",
+      "radiusNote": "Changing the radius or fields recomputes the merge of unapproved points only.",
+      "key": "Key",
+      "label": "Label",
+      "type": "Type",
+      "options": "Options",
+      "min": "Min",
+      "max": "Max",
+      "required": "Required",
+      "agent": "Filled by the agent",
+      "card": "On the map card",
+      "add": "Add a field"
+    },
+    "fieldTypes": {
+      "text": "Text",
+      "number": "Number",
+      "list": "List",
+      "stars": "Stars",
+      "yesno": "Yes/No",
+      "photo": "Photo",
+      "phone": "Phone"
+    },
+    "deleteMap": {
+      "button": "Delete the map",
+      "title": "Delete “{{name}}”",
+      "surveyOnly": "Delete the survey only (the map layer stays)",
+      "withMap": "Delete the survey and the registered map layer (administrator)",
+      "type": "Type the layer's name to confirm"
+    },
+    "assign": {
+      "title": "Assignment of “{{name}}”",
+      "intro": "The “Field survey” screen shows only to assigned agents.",
+      "kinds": {
+        "agent": "Agent",
+        "unit": "Centre",
+        "gouvernorat": "Gouvernorat",
+        "group": "Group"
+      },
+      "search": "Search an agent",
+      "agent": "Agent",
+      "add": "Assign",
+      "addUnit": "Assign their centre",
+      "toGroup": "To the new group",
+      "gouvernorat": "Gouvernorat",
+      "group": "Group",
+      "newGroup": "New group",
+      "groupName": "Group name",
+      "createGroup": "Create the group ({{count}} agents)",
+      "confirmRemove": "Remove the assignment of “{{name}}”?"
+    },
+    "team": {
+      "title": "Mapping team",
+      "intro": "The administrator lends the layer to a team: map, conflicts, approval, export.",
+      "subject": "Subject",
+      "name": "Name",
+      "remove": "Remove from the team",
+      "canDelete": "Let the mapping team delete",
+      "rights": "Registering, showing, hiding and deleting the registered map layer stay with the administrator."
+    },
+    "map": {
+      "title": "Map of “{{name}}”",
+      "legend": "Circle = merge radius {{radius}} m",
+      "agents": "{{count}} agent(s)",
+      "other": "Other layer",
+      "counts": "Totals"
+    },
+    "addPoint": {
+      "title": "Add a point by hand",
+      "intro": "Click on the map, then fill the card.",
+      "click": "Click on the map to place the point.",
+      "nearest": "Note: point {{code}} is {{d}} m away"
+    },
+    "origin": {
+      "field": "Field survey",
+      "existing": "Existing layer",
+      "admin": "Added by the administrator",
+      "team": "Added by the mapping team"
+    },
+    "conflicts": {
+      "title": "Conflicts ({{count}})",
+      "intro": "The server flags them without deciding: choose for each one.",
+      "none": "No open conflict.",
+      "kind": "Kind",
+      "what": "Point",
+      "distance": "Distance",
+      "actions": "Decision",
+      "accuracy": "Accuracy {{value}} m",
+      "diff": "Differ: {{fields}}"
+    },
+    "actions": {
+      "adjacent": "Adjacent",
+      "move": "Move",
+      "moveTo": "Move to a layer",
+      "drop": "Drop",
+      "separate": "Two points",
+      "merge": "Merge",
+      "accept": "Accept",
+      "reject": "Reject",
+      "keep": "Keep",
+      "remove": "Remove",
+      "update": "Update the card",
+      "confirm": {
+        "drop": "Drop point {{code}}?",
+        "remove": "Remove point {{code}} from the proposal?",
+        "reject": "Reject the weak capture of point {{code}}?",
+        "merge": "Merge both points into {{code}}?",
+        "move": "Move point {{code}} to the chosen layer?"
+      }
+    },
+    "duplicates": {
+      "title": "Possible duplicates ({{count}})",
+      "intro": "Points gathering several captures within {{radius}} m: split them or merge points.",
+      "point": "Point",
+      "captures": "Captures",
+      "group": "Group",
+      "pointN": "Point {{n}}",
+      "split": "Split",
+      "confirmSplit": "Split the captures of point {{code}} by group?",
+      "selected": "{{count}} points selected",
+      "at": "Place",
+      "mean": "Weighted mean",
+      "placeOf": "Place of {{code}}",
+      "merge": "Merge the selection"
+    },
+    "proposal": {
+      "title": "Proposal",
+      "intro": "“Confirmed” with two agents or more, “proposed” with one.",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "conflict": "In conflict",
+      "confirmed": "Confirmed",
+      "proposed": "Proposed",
+      "approveConfirmed": "Approve every confirmed point",
+      "approve": "Approve ({{count}})",
+      "reject": "Reject ({{count}})",
+      "confirm": {
+        "approved": "Approve {{count}} points?",
+        "rejected": "Reject {{count}} points? They will not show on the map."
+      },
+      "state": "State",
+      "agents": "Agents",
+      "coords": "Coordinates",
+      "source": "Source",
+      "card": "Card",
+      "cardOf": "Card of {{code}}",
+      "movedFrom": "Moved from {{name}}"
+    },
+    "file": {
+      "title": "Add points from a file",
+      "intro": "A CSV (lat, lon) or GeoJSON file. The layer is hidden first, then the points are compared with the map being updated.",
+      "read": "Read and compare",
+      "confirm": "Read {{count}} points from “{{name}}” and compare them with the map?",
+      "noLatLon": "No lat and lon columns found.",
+      "unreadable": "The file could not be read.",
+      "result": {
+        "merged_into_existing": "Joined existing points",
+        "changes": "Card updates to decide",
+        "unchanged": "Unchanged",
+        "new_points": "New points",
+        "outside_area": "Outside the area",
+        "conflicts": "Conflicts"
+      }
+    },
+    "check": {
+      "title": "Integrity check of “{{name}}”",
+      "note": "Red blocks registering, orange warns.",
+      "again": "Check again",
+      "ready": "Ready to register",
+      "notReady": "Not ready yet",
+      "conflicts": {
+        "title": "No open conflict",
+        "detail": "Open: {{open}}"
+      },
+      "decided": {
+        "title": "Every point decided",
+        "detail": "Approved {{approved}} · rejected {{rejected}} · pending {{pending}}"
+      },
+      "spacing": {
+        "title": "No two points within the radius",
+        "detail": "Too close: {{too_close}} (radius {{radius_m}} m)"
+      },
+      "area": {
+        "title": "Every point inside the area",
+        "detail": "Outside: {{outside}}"
+      },
+      "accuracy": {
+        "title": "Accuracy within the limit",
+        "detail": "Worst {{worst_m}} m · limit {{limit_m}} m"
+      },
+      "confirmation": {
+        "title": "Each point confirmed by two agents",
+        "detail": "{{two_or_more}} of {{approved}}"
+      },
+      "fields": {
+        "title": "Required fields filled",
+        "detail": "Missing: {{missing}}"
+      },
+      "campaign": {
+        "title": "Campaign closed",
+        "detail": "Status: {{status}}"
+      },
+      "published_layers": {
+        "title": "No overlap with published layers",
+        "detail": "Near: {{near}}"
+      }
+    },
+    "publish": {
+      "title": "Registering on the map",
+      "first": "Not registered yet.",
+      "version": "Version {{version}} registered by {{by}}",
+      "audiences": "Audiences",
+      "show": "Register and show",
+      "hidden": "Register and keep hidden",
+      "register": "Register",
+      "confirm": {
+        "show": "Register {{count}} points in “{{name}}” (version {{version}}) and show them?",
+        "hidden": "Register {{count}} points in “{{name}}” (version {{version}}) and keep it hidden?"
+      },
+      "what": "It becomes an ordinary layer of the interactive map, with a version.",
+      "hide": "Hide",
+      "reveal": "Reveal",
+      "confirmHide": "Hide “{{name}}” from the map?",
+      "confirmReveal": "Show “{{name}}” on the map?",
+      "adminOnly": "Registering, showing and hiding belong to the administrator."
+    },
+    "export": {
+      "title": "Export"
+    },
+    "errors": {
+      "hide_the_layer_first": "Hide the map layer first.",
+      "system_administrator_only": "Administrator only.",
+      "key_taken": "Key already taken.",
+      "name_taken": "Name already taken.",
+      "already_called_up": "Already called up by another survey.",
+      "shapes_are_a_reference": "A reference shapes layer.",
+      "confirm_with_the_name": "Type the layer's exact name.",
+      "action_not_allowed": "Not allowed for this conflict.",
+      "already_resolved": "Already resolved.",
+      "outside_tunisia": "Outside Tunisia.",
+      "groups_must_cover_the_captures": "Put every capture in a group.",
+      "at_must_be_one_of_the_points": "Choose one of the points' places.",
+      "points_of_one_layer_required": "Points of one layer only."
     }
   }
 }

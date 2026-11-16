@@ -4495,6 +4495,142 @@ erDiagram
     }
 ```
 
+## survey
+
+```mermaid
+erDiagram
+    survey__assignee {
+        uuid id PK
+        uuid layer_id FK
+        text kind
+        uuid agent_id FK
+        uuid unit_id FK
+        smallint gouvernorat_code FK
+        uuid group_id FK
+        datetime created_at
+    }
+    survey__capture {
+        uuid id PK
+        uuid client_id
+        uuid layer_id FK
+        smallint gouvernorat_code FK
+        uuid agent_id FK
+        text agent_name
+        text subject
+        float lat
+        float lon
+        float accuracy_m
+        datetime captured_at
+        datetime received_at
+        jsonb values
+        text status
+        text weak_decision
+        datetime withdrawn_at
+        uuid point_id FK
+        boolean pinned
+    }
+    survey__conflict {
+        uuid id PK
+        text key
+        text kind
+        uuid layer_id FK
+        uuid point_id FK
+        uuid other_point_id FK
+        uuid capture_id FK
+        float distance_m
+        jsonb detail
+        text status
+        text resolution
+        text resolved_by_name
+        datetime resolved_at
+        datetime created_at
+    }
+    survey__layer {
+        uuid id PK
+        text key
+        text name
+        text one
+        text colour
+        text icon
+        smallint radius_m
+        smallint accuracy_m
+        array area
+        text campaign
+        jsonb fields
+        text source_layer_key
+        text target_layer_key
+        array team
+        jsonb team_names
+        boolean team_can_delete
+        text status
+        integer published_version
+        datetime published_at
+        text published_by_name
+        boolean shown
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    survey__point {
+        uuid id PK
+        uuid layer_id FK
+        integer number
+        float lat
+        float lon
+        float accuracy_m
+        smallint gouvernorat_code FK
+        integer delegation_id FK
+        jsonb values
+        text origin
+        text feature_ref
+        uuid seed_capture_id
+        boolean locked
+        boolean place_fixed
+        text state
+        text moved_from
+        text decided_by_name
+        datetime decided_at
+        datetime created_at
+        datetime updated_at
+    }
+    survey__preset {
+        text key PK
+        text name
+        smallint radius_m
+        jsonb fields
+        text updated_by_name
+        datetime updated_at
+    }
+    survey__team_group {
+        uuid id PK
+        text name
+        datetime created_at
+    }
+    survey__team_member {
+        uuid group_id PK,FK
+        uuid agent_id PK,FK
+    }
+    geo__delegation ||--o{ survey__point : "delegation_id"
+    geo__gouvernorat ||--o{ survey__assignee : "gouvernorat_code"
+    geo__gouvernorat ||--o{ survey__capture : "gouvernorat_code"
+    geo__gouvernorat ||--o{ survey__point : "gouvernorat_code"
+    inv__agent ||--o{ survey__assignee : "agent_id"
+    inv__agent ||--o{ survey__capture : "agent_id"
+    inv__agent ||--o{ survey__team_member : "agent_id"
+    ops__unit ||--o{ survey__assignee : "unit_id"
+    survey__capture ||--o{ survey__conflict : "capture_id"
+    survey__layer ||--o{ survey__assignee : "layer_id"
+    survey__layer ||--o{ survey__capture : "layer_id"
+    survey__layer ||--o{ survey__conflict : "layer_id"
+    survey__layer ||--o{ survey__point : "layer_id"
+    survey__point ||--o{ survey__capture : "point_id"
+    survey__point ||--o{ survey__conflict : "other_point_id"
+    survey__point ||--o{ survey__conflict : "point_id"
+    survey__team_group ||--o{ survey__assignee : "group_id"
+    survey__team_group ||--o{ survey__team_member : "group_id"
+```
+
 ## telephony
 
 ```mermaid

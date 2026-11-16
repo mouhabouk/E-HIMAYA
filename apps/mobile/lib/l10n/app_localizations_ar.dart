@@ -8519,4 +8519,110 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bldErrFailed => 'تعذّر حفظ البطاقة.';
+
+  @override
+  String get staffSurveyTitle => 'مسح ميداني';
+
+  @override
+  String staffSurveyLayers(int n) {
+    return '$n طبقة مكلف بها';
+  }
+
+  @override
+  String get staffSurveyIntro =>
+      'قف في المكان، اضغط «أضف موقعي»، املأ البطاقة ثم أكد. يدمج الخادم التسجيلات ويحسم مدير النظام.';
+
+  @override
+  String staffSurveyWaiting(int n) {
+    return '$n تسجيل في انتظار الإرسال';
+  }
+
+  @override
+  String get staffSurveyNone => 'لا طبقة مسح مكلف بها.';
+
+  @override
+  String staffSurveyMine(int n) {
+    return 'تسجيلاتي: $n';
+  }
+
+  @override
+  String staffSurveyVia(String via) {
+    return 'عن طريق: $via';
+  }
+
+  @override
+  String staffSurveyConfirmTitle(String one) {
+    return 'تأكيد تسجيل $one';
+  }
+
+  @override
+  String staffSurveyAccuracy(int m) {
+    return 'الدقة: $m م';
+  }
+
+  @override
+  String get staffSurveyCancel => 'إلغاء';
+
+  @override
+  String get staffSurveyConfirm => 'تأكيد';
+
+  @override
+  String get staffSurveyDelete => 'حذف';
+
+  @override
+  String get staffSurveyDeleteAsk => 'حذف هذا التسجيل من الهاتف؟';
+
+  @override
+  String get staffSurveyWithdrawAsk => 'سحب هذا التسجيل من الخادم؟';
+
+  @override
+  String get staffSurveyRetry => 'تعذر الاتصال، أعد المحاولة.';
+
+  @override
+  String get staffSurveyHere => 'موقعي الآن';
+
+  @override
+  String get staffSurveyNoLocation => 'الموقع غير متاح: فعل تحديد الموقع.';
+
+  @override
+  String get staffSurveyLocating => 'جار تحديد الموقع…';
+
+  @override
+  String get staffSurveyAddHere => 'أضف موقعي';
+
+  @override
+  String get staffSurveyMineTitle => 'تسجيلاتي';
+
+  @override
+  String get staffSurveyNoCapture => 'لا تسجيل بعد.';
+
+  @override
+  String get staffSurveyPending => 'في الهاتف';
+
+  @override
+  String get staffSurveyReceived => 'وصل الخادم';
+
+  @override
+  String get staffSurveyWeak => 'دقة ضعيفة';
+
+  @override
+  String get staffSurveyWithdrawn => 'مسحوب';
+
+  @override
+  String get staffSurveyRefused => 'غير مكلف بهذه الطبقة';
+
+  @override
+  String get staffSurveyClosed => 'الحملة مغلقة';
+
+  @override
+  String get staffSurveyYes => 'نعم';
+
+  @override
+  String get staffSurveyNo => 'لا';
+
+  @override
+  String get staffSurveyPhotoLater => 'تضاف الصورة من لوحة القيادة.';
+
+  @override
+  String get staffSurveyNext => 'التالي';
 }

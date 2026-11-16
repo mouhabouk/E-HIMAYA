@@ -7,7 +7,8 @@ import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { vi } from "vitest";
-import { ApiError } from "../lib/api";
+import { ApiError, type ApiClient } from "../lib/api";
+import { surveyApi } from "../lib/survey";
 import { fakeFeaturesApi } from "./featuresFixtures";
 import { fakeWindowApi } from "./windowFixtures";
 import { fakeDrillApi } from "./drillFixtures";
@@ -611,6 +612,8 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     parTeam: vi.fn(),
     parMissing: vi.fn(),
     parClose: vi.fn(),
+    // FS1 field survey: every call a mock, none answered.
+    survey: Object.fromEntries(Object.keys(surveyApi({} as ApiClient)).map((k) => [k, vi.fn()])) as unknown as StaffApi["survey"],
     ...overrides,
   };
 }

@@ -1925,6 +1925,93 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         flags="fixed",
     ),
+    # FS1 (Yamen 2026-11-16): the field survey, the system administrator's screen. Fixed: nobody is granted it here;
+    # the administrator lends a layer to a mapping team on the layer itself (map, conflicts, approval, export), while
+    # publishing and hiding stay his. Each tab and button can still be hidden.
+    page(
+        "field_survey",
+        "gis",
+        "/survey",
+        ("المسح الميداني", "Relevé de terrain", "Field survey"),
+        ("* /survey",),
+        button(
+            "field_survey.layers",
+            (
+                "طبقات المسح وأنواعها وحقول البطاقة",
+                "Couches, types et champs de la fiche",
+                "Layers, kinds, card fields",
+            ),
+            "POST /survey/layers",
+            "PATCH /survey/layers/{layer_id}",
+            "POST /survey/layers/from-existing",
+            "PUT /survey/presets/{key}",
+            "DELETE /survey/presets/{key}",
+        ),
+        button(
+            "field_survey.delete",
+            ("حذف خريطة المسح", "Supprimer une carte de relevé", "Delete a survey map"),
+            "DELETE /survey/layers/{layer_id}",
+        ),
+        button(
+            "field_survey.assign",
+            (
+                "تكليف الأعوان وفريق رسم الخرائط",
+                "Affecter les agents et l'équipe SIG",
+                "Assign agents and mapping team",
+            ),
+            "PUT /survey/layers/{layer_id}/assignees",
+            "PUT /survey/layers/{layer_id}/team",
+            "POST /survey/groups",
+            "PUT /survey/groups/{group_id}",
+        ),
+        tab(
+            "field_survey.map",
+            ("خريطة المسح", "Carte du relevé", "Survey map"),
+            "GET /survey/layers/{layer_id}/map",
+        ),
+        tab(
+            "field_survey.conflicts",
+            ("جدول المتعارضات والتكرارات", "Conflits et doublons", "Conflicts and duplicates"),
+            "GET /survey/conflicts",
+        ),
+        button(
+            "field_survey.resolve",
+            ("حسم المتعارضات والدمج والفك", "Trancher, fusionner, séparer", "Settle, merge, split"),
+            "POST /survey/conflicts/{conflict_id}/resolve",
+            "POST /survey/points/{point_id}/split",
+            "POST /survey/points/merge",
+            "PATCH /survey/points/{point_id}",
+        ),
+        button(
+            "field_survey.approve",
+            ("اعتماد المقترح", "Valider la proposition", "Approve the proposal"),
+            "POST /survey/layers/{layer_id}/decide",
+            "POST /survey/layers/{layer_id}/approve-confirmed",
+        ),
+        button(
+            "field_survey.add_points",
+            ("إضافة نقطة أو مجموعة نقاط", "Ajouter un point ou un fichier", "Add a point or a file of points"),
+            "POST /survey/layers/{layer_id}/points",
+            "POST /survey/layers/{layer_id}/points/bulk",
+        ),
+        tab(
+            "field_survey.publish",
+            ("التحقق من السلامة والنشر", "Contrôle et publication", "Integrity check and publishing"),
+            "GET /survey/layers/{layer_id}/check",
+        ),
+        button(
+            "field_survey.show",
+            ("التسجيل والكشف والحجب", "Enregistrer, afficher, masquer", "Register, show, hide"),
+            "POST /survey/layers/{layer_id}/publish",
+            "POST /survey/layers/{layer_id}/visibility",
+        ),
+        button(
+            "field_survey.export",
+            ("تصدير GeoJSON / CSV", "Export GeoJSON / CSV", "Export GeoJSON / CSV"),
+            "GET /survey/layers/{layer_id}/export",
+        ),
+        flags="fixed personal",
+    ),
     # Deleting inspection reports and restoring them: the system administrator's (phase I, Yamen 2026-11-11), who can
     # grant it to the inspection officer when needed (Yamen 2026-11-13); national, as the bin is.
     page(
@@ -2257,6 +2344,21 @@ CATALOGUE: tuple[Spec, ...] = (
             ("عداد الوسيلة قبل التدخل وبعده", "Compteur avant et après", "Odometer before and after"),
             act_as=R.TEAM_LEADER,
         ),
+    ),
+    # FS1 (Yamen 2026-11-16): «مسح ميداني» in the staff app, for the agents assigned to a survey layer only.
+    page(
+        "field_survey_app",
+        "field_app",
+        "",
+        ("مسح ميداني", "Relevé de terrain", "Field survey"),
+        ("* /@crew/survey",),
+        button(
+            "field_survey_app.capture",
+            ("«أضف موقعي» وحذف تسجيلي", "« Ajouter ma position » et retrait", "«Add my location» and withdrawal"),
+            "POST /@crew/survey/captures",
+            "POST /@crew/survey/captures/{client_id}/withdraw",
+        ),
+        flags="personal",
     ),
     page(
         "field_missions",

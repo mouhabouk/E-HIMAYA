@@ -8689,4 +8689,112 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bldErrFailed => 'La fiche n\'a pas pu être enregistrée.';
+
+  @override
+  String get staffSurveyTitle => 'Relevé de terrain';
+
+  @override
+  String staffSurveyLayers(int n) {
+    return '$n couche(s) assignée(s)';
+  }
+
+  @override
+  String get staffSurveyIntro =>
+      'Tenez-vous sur place, appuyez sur « Ajouter ma position », remplissez la fiche puis confirmez. Le serveur fusionne, l\'administrateur tranche.';
+
+  @override
+  String staffSurveyWaiting(int n) {
+    return '$n relevé(s) en attente d\'envoi';
+  }
+
+  @override
+  String get staffSurveyNone => 'Aucune couche de relevé assignée.';
+
+  @override
+  String staffSurveyMine(int n) {
+    return 'Mes relevés : $n';
+  }
+
+  @override
+  String staffSurveyVia(String via) {
+    return 'Via : $via';
+  }
+
+  @override
+  String staffSurveyConfirmTitle(String one) {
+    return 'Confirmer le relevé : $one';
+  }
+
+  @override
+  String staffSurveyAccuracy(int m) {
+    return 'Précision : $m m';
+  }
+
+  @override
+  String get staffSurveyCancel => 'Annuler';
+
+  @override
+  String get staffSurveyConfirm => 'Confirmer';
+
+  @override
+  String get staffSurveyDelete => 'Supprimer';
+
+  @override
+  String get staffSurveyDeleteAsk => 'Supprimer ce relevé du téléphone ?';
+
+  @override
+  String get staffSurveyWithdrawAsk => 'Retirer ce relevé du serveur ?';
+
+  @override
+  String get staffSurveyRetry => 'Connexion impossible, réessayez.';
+
+  @override
+  String get staffSurveyHere => 'Ma position';
+
+  @override
+  String get staffSurveyNoLocation =>
+      'Position indisponible : activez la localisation.';
+
+  @override
+  String get staffSurveyLocating => 'Localisation…';
+
+  @override
+  String get staffSurveyAddHere => 'Ajouter ma position';
+
+  @override
+  String get staffSurveyMineTitle => 'Mes relevés';
+
+  @override
+  String get staffSurveyNoCapture => 'Aucun relevé.';
+
+  @override
+  String get staffSurveyPending => 'Sur le téléphone';
+
+  @override
+  String get staffSurveyReceived => 'Reçu';
+
+  @override
+  String get staffSurveyWeak => 'Précision faible';
+
+  @override
+  String get staffSurveyWithdrawn => 'Retiré';
+
+  @override
+  String get staffSurveyRefused => 'Non assigné à cette couche';
+
+  @override
+  String get staffSurveyClosed => 'Campagne close';
+
+  @override
+  String get staffSurveyYes => 'Oui';
+
+  @override
+  String get staffSurveyNo => 'Non';
+
+  @override
+  String get staffSurveyPhotoLater =>
+      'La photo s\'ajoute depuis le tableau de bord.';
+
+  @override
+  String get staffSurveyNext => 'Suivant';
 }

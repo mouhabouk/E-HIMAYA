@@ -17,6 +17,7 @@ import 'package:ehimaya/staff/screens/staff_live_screen.dart';
 import 'package:ehimaya/staff/screens/stage_message_screen.dart';
 import 'package:ehimaya/staff/screens/transport_screen.dart';
 import 'package:ehimaya/staff/staff_auth.dart';
+import 'package:ehimaya/staff/survey.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -202,6 +203,31 @@ final cases = <Case>[
     taps: ['__pin', 'ask-s-2'],
   ),
   Case('s-crew', Who.agent, push: () => const CrewScreen(), taps: ['__pin']),
+  // FS1: the field survey of the agents assigned to a layer.
+  Case(
+    's-survey',
+    Who.agent,
+    push: () => const SurveyScreen(),
+    taps: ['__pin'],
+  ),
+  Case(
+    's-survey-layer',
+    Who.agent,
+    push: () => const SurveyLayerScreen(layerId: 'L-1'),
+    taps: ['__pin'],
+  ),
+  Case(
+    'sw-survey-card',
+    Who.agent,
+    push: () => const SurveyLayerScreen(layerId: 'L-1'),
+    taps: ['__pin', 'survey-add'],
+  ),
+  Case(
+    'sw-survey-delete',
+    Who.agent,
+    push: () => const SurveyLayerScreen(layerId: 'L-1'),
+    taps: ['__pin', 'survey-delete-c-0'],
+  ),
   Case(
     'sw-par-missing',
     Who.onScene,
@@ -351,6 +377,7 @@ void main() {
             await StaffVault(store).setPin('123456', 'salt');
         }
         server.roster = demoRoster();
+        server.survey = demoSurvey();
         if (c.who == Who.onShift || c.who == Who.onScene) {
           server.shiftOpen = true;
         }

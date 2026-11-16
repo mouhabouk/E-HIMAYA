@@ -249,6 +249,7 @@ const RewardLeaderboardPage = page(
 );
 // Phase B1: map data layers (file import, preview map).
 const LayersPage = page(() => import("./pages/LayersPage"), "LayersPage");
+const SurveyPage = page(() => import("./pages/SurveyPage"), "SurveyPage");
 const CoastalPage = page(() => import("./pages/CoastalPage"), "CoastalPage");
 // Phase L2: seasonal programmes.
 const ProgrammesPage = page(
@@ -708,6 +709,7 @@ export function AppRoutes() {
         />
         <Route path="safety-tips" element={tips(<SafetyTipsPage />)} />
         <Route path="layers" element={gated(canOpenLayers, <LayersPage />)} />
+        <Route path="survey" element={gated(canOpenLayers, <SurveyPage />)} />
         <Route
           path="references"
           element={gated(hasReadAccess, <ReferencesPage />)}

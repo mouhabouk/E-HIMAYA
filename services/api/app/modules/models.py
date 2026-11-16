@@ -151,6 +151,14 @@ from app.modules.snacr.models import Plan as SnacrPlan
 from app.modules.snacr.models import SpecialRisk
 from app.modules.strategies.models import StrategyItem
 from app.modules.streams.models import LiveStream, StreamDetection, StreamLocation, StreamSegment
+from app.modules.survey.models import Assignee as SurveyAssignee
+from app.modules.survey.models import Capture as SurveyCapture
+from app.modules.survey.models import Conflict as SurveyConflict
+from app.modules.survey.models import Point as SurveyPoint
+from app.modules.survey.models import Preset as SurveyPreset
+from app.modules.survey.models import SurveyLayer
+from app.modules.survey.models import TeamGroup as SurveyTeamGroup
+from app.modules.survey.models import TeamMember as SurveyTeamMember
 from app.modules.telephony.models import Call, Conference, OperatorEndpoint, SmsInbound
 from app.modules.towers.models import CameraTower, TowerEvent
 from app.modules.volunteers.models import Volunteer, VolunteerReview
@@ -362,6 +370,14 @@ __all__ = [
     "StreamLocation",
     "StreamSegment",
     "SuggestionDismissal",
+    "SurveyAssignee",
+    "SurveyCapture",
+    "SurveyConflict",
+    "SurveyLayer",
+    "SurveyPoint",
+    "SurveyPreset",
+    "SurveyTeamGroup",
+    "SurveyTeamMember",
     "TeamMember",
     "TimelineEvent",
     "TowerEvent",
