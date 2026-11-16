@@ -45,6 +45,12 @@ python eval/evaluate_sar.py --model /models/person/model.onnx --labels person \
     --out eval/sar/v0-coco-person.json
 python eval/evaluate_sar.py ... --tiles 2 --out eval/sar/v0-coco-person-tiles2.json
 
+# 2b. Large frames as 1280-pixel tiles of the train split (v0.3): a person 30 to 90 m below the drone is 3 to 8 px
+#     once a 5472 x 3078 frame is shrunk to 640. The tiles then replace that split's folder in the --yolo list.
+#     --relabel 3:0 folds body_part into person (too few examples to learn) while the four outputs keep their order.
+python training/tile_dataset.py --src work/sar/nomad/train --out work/tiles/nomad/train \
+    --size 1280 --overlap 0.2 --negatives 0.02 --relabel 3:0 --workers 8
+
 # 3. Training (GPU), from the COCO weights
 PYTHONPATH=<YOLOX checkout> python training/train.py --classes person,person_lying,person_in_water,body_part \
     --yolo work/sar/nomad/train:person,person_lying,person_in_water,body_part \
@@ -71,6 +77,42 @@ only: one grey channel has a different distribution, and the stream says which c
 A version is proposed to the committee only if, on the fixed test splits: it beats the COCO person model on every
 scenario (any-person AP50 and recall at 0.45), its false boxes on images without anybody do not grow, and a 720p frame
 stays under 150 ms on the service CPU. C2A is synthetic and never counts in the test figures.
+
+## Measured so far (2026-11-16; shakedown runs, none is a release)
+
+"Any person" AP50 / recall at 0.45, CPU 2 threads, whole frame and 2 x 2 tiles. Test sides: HERIDAL test (101
+images), NOMAD actors 003, 006, 009 (1,335 images, 20 of the 100 actors downloaded), and a sample of every WiSARD
+flight (1,498 visible and 1,494 thermal images), which no model has seen in training.
+
+| Test | Model | Whole frame | 2 x 2 tiles |
+| --- | --- | --- | --- |
+| HERIDAL | COCO person | 0.009 / 0.00 | 0.075 / 0.03 |
+| | rgb v0.1 (HERIDAL + C2A) | 0.350 / 0.22 | 0.488 / 0.47 |
+| | rgb v0.2 (+ NOMAD, 4 classes) | 0.424 / 0.34 | 0.512 / 0.51 |
+| | rgb v0.3 (1280 px tiles, body_part → person) | 0.306 / 0.19 | 0.543 / 0.52 |
+| NOMAD | COCO person | 0.021 / 0.02 | 0.052 / 0.05 |
+| | rgb v0.1 | 0.019 / 0.02 | 0.048 / 0.06 |
+| | rgb v0.2 | 0.056 / 0.04 | 0.088 / 0.07 |
+| | rgb v0.3 | 0.052 / 0.04 | 0.097 / 0.09 |
+| WiSARD visible | COCO person | 0.162 / 0.11 | 0.243 / 0.20 |
+| | rgb v0.1 | 0.345 / 0.34 | 0.378 / 0.48 |
+| | rgb v0.2 | 0.315 / 0.31 | 0.333 / 0.43 |
+| | rgb v0.3 | 0.366 / 0.34 | 0.383 / 0.47 |
+| WiSARD thermal | COCO person | 0.148 / 0.09 | 0.195 / 0.16 |
+| | thermal v0.1 (HIT-UAV) | 0.131 / 0.21 | 0.113 / 0.25 |
+
+What the figures say:
+
+- v0.3 is the best model on tiles, the mode meant for 4K drone frames, and falls back on whole HERIDAL frames: it
+  learned people at tile scale. False boxes per empty image rise with tiles (WiSARD: 0.43 against 0.32 for v0.2 and
+  0.02 for COCO), so no version meets the acceptance rule below yet.
+- NOMAD stays under 0.1 for every model: above 30 m the people are hidden under trees or lying (v0.3 recall on tiles:
+  0.21 up to 30 m, 0.02 from 31 to 60 m). `person_lying` is weak (AP50 0.02), `body_part` was not learned in v0.2
+  (AP50 0.0) and `person_in_water` has no training image yet (the water actors are not among the 20 downloaded).
+- Thermal v0.1 does not generalise: 0.91 AP50 on HIT-UAV test (same flights as its training), but on WiSARD it is
+  no better than COCO and raises 0.60 false boxes per empty image against 0.02.
+- The hashed group split leaves a single visible flight on WiSARD's test side: pin the test flights by hand before
+  training on WiSARD.
 
 ## In the platform
 
