@@ -22,7 +22,9 @@ import {
   type Outcome,
   type Skill,
 } from "../lib/opsTypes";
-import { canCloseIncidents, canDispatch } from "../lib/roles";
+import { canCloseIncidents, canDispatch, canReadFleet } from "../lib/roles";
+import { useKitStates } from "../lib/consumables";
+import { useCan } from "../lib/features";
 import { queryKeys } from "../lib/staffApi";
 import type { IncidentDetail } from "../lib/types";
 import { useDraft } from "../lib/drafts";
@@ -352,6 +354,14 @@ function AssignResourceForm({ incident, preset }: { incident: IncidentDetail; pr
     },
   });
   const items = available.data?.items ?? [];
+  // OS6: a vehicle short of its kit stays selectable; the room sees it (feature «consumables»).
+  const { user } = useAuth();
+  const kitOn = useCan("consumables", canReadFleet(user?.identity.roles ?? []));
+  const kits = useKitStates(null, kitOn);
+  const kitHint = (id: string) => {
+    const k = kits?.get(id)?.state;
+    return k === "short" || k === "essential_short" ? ` · ${t(`consumables.roomHint.${k}`)}` : "";
+  };
   return (
     <form
       className="ops-form"
@@ -375,7 +385,7 @@ function AssignResourceForm({ incident, preset }: { incident: IncidentDetail; pr
           </option>
           {items.map((r) => (
             <option key={r.id} value={r.id}>
-              {`${r.label} · ${t(`resources.kind.${r.kind}`)} · ${r.unit_name}`}
+              {`${r.label} · ${t(`resources.kind.${r.kind}`)} · ${r.unit_name}${kitHint(r.id)}`}
             </option>
           ))}
         </select>

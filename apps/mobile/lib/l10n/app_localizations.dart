@@ -14259,6 +14259,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bridge offline'**
   String get ewBridgeOfflinePill;
+
+  /// No description provided for @staffKitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents and expiry'**
+  String get staffKitTitle;
+
+  /// No description provided for @staffKitComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'complete'**
+  String get staffKitComplete;
+
+  /// No description provided for @staffKitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'short'**
+  String get staffKitShort;
+
+  /// No description provided for @staffKitEssentialShort.
+  ///
+  /// In en, this message translates to:
+  /// **'essential short'**
+  String get staffKitEssentialShort;
+
+  /// No description provided for @staffKitItemOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get staffKitItemOk;
+
+  /// No description provided for @staffKitItemExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring'**
+  String get staffKitItemExpiring;
+
+  /// No description provided for @staffKitItemShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Below minimum'**
+  String get staffKitItemShort;
+
+  /// No description provided for @staffKitCheckAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Does the vehicle\'s kit match what is recorded?'**
+  String get staffKitCheckAsk;
+
+  /// No description provided for @staffKitAsShown.
+  ///
+  /// In en, this message translates to:
+  /// **'As shown'**
+  String get staffKitAsShown;
+
+  /// No description provided for @staffKitDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'Different'**
+  String get staffKitDifferent;
+
+  /// No description provided for @staffKitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you find?'**
+  String get staffKitNote;
+
+  /// No description provided for @staffKitChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Kit confirmed at the start of the shift'**
+  String get staffKitChecked;
+
+  /// No description provided for @staffKitCheckedDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'A difference in the kit was reported'**
+  String get staffKitCheckedDifferent;
+
+  /// No description provided for @staffKitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved: check the network and try again'**
+  String get staffKitFailed;
+
+  /// No description provided for @staffKitNoStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'No standard kit for this vehicle\'s type.'**
+  String get staffKitNoStandard;
+
+  /// No description provided for @staffKitCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get staffKitCorrect;
+
+  /// No description provided for @staffKitRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get staffKitRemove;
+
+  /// No description provided for @staffKitReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (at least 5 characters)'**
+  String get staffKitReason;
+
+  /// No description provided for @staffKitQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get staffKitQty;
+
+  /// No description provided for @staffKitAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a lot'**
+  String get staffKitAdd;
+
+  /// No description provided for @staffKitBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch number'**
+  String get staffKitBatch;
+
+  /// No description provided for @staffKitExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get staffKitExpires;
+
+  /// No description provided for @staffKitSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get staffKitSave;
+
+  /// No description provided for @staffKitCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get staffKitCancel;
+
+  /// No description provided for @staffKitExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'expired'**
+  String get staffKitExpired;
+
+  /// No description provided for @staffKitInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'in {n} d'**
+  String staffKitInDays(int n);
+
+  /// No description provided for @staffKitHave.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} {unit} on board · minimum {min} · full {full}'**
+  String staffKitHave(int qty, int min, int full, String unit);
+
+  /// No description provided for @staffKitUsedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other items used from the vehicle\'s kit'**
+  String get staffKitUsedTitle;
+
+  /// No description provided for @staffOdoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle odometer'**
+  String get staffOdoTitle;
+
+  /// No description provided for @staffOdoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer before the mission (km)'**
+  String get staffOdoStart;
+
+  /// No description provided for @staffOdoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer after the mission (km)'**
+  String get staffOdoEnd;
+
+  /// No description provided for @staffOdoMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The distance is computed once both readings are in'**
+  String get staffOdoMissing;
+
+  /// No description provided for @staffOdoOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'The reading after is below the reading before'**
+  String get staffOdoOrder;
+
+  /// No description provided for @staffOdoDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance travelled: {n} km'**
+  String staffOdoDistance(int n);
 }
 
 class _AppLocalizationsDelegate

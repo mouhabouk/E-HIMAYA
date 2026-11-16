@@ -117,6 +117,29 @@ class StaffApi {
     body: {'at': at.toUtc().toIso8601String()},
   );
 
+  /// OS6: the kit of the vehicle about to be taken ([resourceId]) or held on the shift (see kit.dart).
+  Future<Map<String, dynamic>> kitJson({String? resourceId}) =>
+      _call('GET', '/kit', query: {'resource_id': ?resourceId});
+
+  /// OS6: the leader's check at the start of the shift (`as_shown` or `different` with a note).
+  Future<Map<String, dynamic>> kitCheckJson(String check, String? note) =>
+      _call('POST', '/kit/check', body: {'check': check, 'note': ?note});
+
+  /// OS6: a lot the leader finds on board.
+  Future<Map<String, dynamic>> kitAddLotJson(Map<String, dynamic> body) =>
+      _call('POST', '/kit/lots', body: body);
+
+  /// OS6: the quantity of a lot as found, with the reason.
+  Future<Map<String, dynamic>> kitCorrectLotJson(
+    String lotId,
+    int qty,
+    String reason,
+  ) => _call('PATCH', '/kit/lots/$lotId', body: {'qty': qty, 'reason': reason});
+
+  /// OS6: a lot no longer on board, with the reason.
+  Future<Map<String, dynamic>> kitRemoveLotJson(String lotId, String reason) =>
+      _call('DELETE', '/kit/lots/$lotId', body: {'reason': reason});
+
   /// OS8: the address warnings of a mission the team sees, most dangerous first.
   Future<Map<String, dynamic>> addressWarnings(String missionId) =>
       _call('GET', '/missions/$missionId/address-warnings');

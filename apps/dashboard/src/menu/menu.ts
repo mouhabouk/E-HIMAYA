@@ -143,6 +143,7 @@ export const GATES = {
   liaison: r(canReadLiaison),
   personnel: r(canReadPersonnel),
   fleet: r(canReadFleet),
+  consumables: r(canReadFleet),
   resources: r(canReadResources),
   // «الموارد» and «سجل الموارد» are one page with two tabs (Yamen 2026-11-13).
   resourcesHub: r((roles) => canReadResources(roles) || canOpenInventory(roles)),

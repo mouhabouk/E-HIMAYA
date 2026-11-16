@@ -72,7 +72,7 @@ class TrainingJob(Base):
 
 
 class ArchiveBatch(Base):
-    """One intervention of the Office's archive brought in for one training (the trial space, migration 0117)."""
+    """One intervention of the Office's archive brought in for one training (the trial space, migration 0118)."""
 
     __tablename__ = "archive_batch"
     __table_args__ = {"schema": "ai"}

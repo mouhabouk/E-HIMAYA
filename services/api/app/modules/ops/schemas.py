@@ -133,6 +133,9 @@ Consumable = Literal[
     "water_m3", "foam_l", "powder_kg", "co2_kg", "extinguishers", "oxygen_l", "fuel_l", "sandbags", "absorbent_kg"
 ]
 TimeSource = Literal["app", "sms", "room"]
+#: OS6: the kit items a mission used beyond the record's fields (item -> quantity), taken from the vehicle.
+KitKey = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,39}$")]
+KitUsed = dict[KitKey, Annotated[int, Field(ge=0, le=1000)]]
 
 
 class DamageEntry(BaseModel):
@@ -170,6 +173,11 @@ class MissionRecord(BaseModel):
     back_at_unit_at: datetime | None = None
     crew_count: int | None = None
     consumables: dict[Consumable, float] = Field(default_factory=dict)
+    kit_used: dict[str, int] = Field(default_factory=dict)
+    #: OS6: the odometer before and after the mission, and the distance travelled (km).
+    odo_start_km: int | None = None
+    odo_end_km: int | None = None
+    distance_km: int | None = None
     damages: list[DamageEntry] = Field(default_factory=list)
     time_sources: dict[str, TimeSource] = Field(default_factory=dict)
     #: Times that hold but are not credible, for the room to check (``record_checks.WARNINGS``).
@@ -288,6 +296,9 @@ class RecordIn(BaseModel):
     times: RecordTimes | None = None
     crew_count: int | None = Field(default=None, ge=1, le=60)
     consumables: dict[Consumable, float] | None = Field(default=None, max_length=12)
+    kit_used: KitUsed | None = Field(default=None, max_length=30)
+    odo_start_km: int | None = Field(default=None, ge=0, le=5_000_000)
+    odo_end_km: int | None = Field(default=None, ge=0, le=5_000_000)
     damages: list[DamageEntry] | None = Field(default=None, max_length=20)
     #: Required when a time the team gave changes.
     reason: Annotated[Text, StringConstraints(max_length=300)] | None = None
@@ -879,6 +890,9 @@ class TeamRecordIn(CrewWrite):
 
     crew_count: int | None = Field(default=None, ge=1, le=60)
     consumables: dict[Consumable, float] | None = Field(default=None, max_length=12)
+    kit_used: KitUsed | None = Field(default=None, max_length=30)
+    odo_start_km: int | None = Field(default=None, ge=0, le=5_000_000)
+    odo_end_km: int | None = Field(default=None, ge=0, le=5_000_000)
     damages: list[DamageEntry] | None = Field(default=None, max_length=20)
 
 

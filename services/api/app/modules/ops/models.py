@@ -339,6 +339,11 @@ class Assignment(Base):
     skipped: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
     no_intervention_reason: Mapped[str | None] = mapped_column(Text)
     field_initiated: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    # OS6: the kit items the mission used beyond the record's fields (item -> quantity), taken from the vehicle.
+    kit_used: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    # OS6 (Yamen 2026-11-16): the odometer before and after the mission, for the distance travelled.
+    odo_start_km: Mapped[int | None] = mapped_column(Integer)
+    odo_end_km: Mapped[int | None] = mapped_column(Integer)
 
 
 class CalloutTarget(Base):
@@ -467,6 +472,10 @@ class Shift(Base):
     crew_agent_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(UUID(as_uuid=True)), server_default="{}")
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # OS6: the leader's check of the vehicle's kit at the start of the shift (as shown, or different with a note).
+    kit_check: Mapped[str | None] = mapped_column(Text)
+    kit_note: Mapped[str | None] = mapped_column(Text)
+    kit_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class CrewEvent(Base):

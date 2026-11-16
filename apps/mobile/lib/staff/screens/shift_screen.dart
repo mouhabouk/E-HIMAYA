@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/ui/components.dart';
 import '../../core/ui/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../kit.dart';
 import '../prevention/visits_screen.dart';
 import '../staff_chrome.dart';
 import '../staff_controller.dart';
@@ -146,6 +147,10 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                                       : () => setState(() => _chosen = v),
                                 ),
                               ),
+                            // OS6: the kit of the vehicle chosen, before the shift starts.
+                            if (chosen != null &&
+                                (s.me?.shows('field_kit') ?? true))
+                              VehicleKitPill(chosen.id),
                           ],
                         );
                       },
