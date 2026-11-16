@@ -1,6 +1,7 @@
 // covers: OS3-3 (docs/phase-os3/design-os3b.md §3, Yamen 2026-11-13): the monthly report of the fleet, readiness
 // and the cost of maintenance per gouvernorat, the trend of the last months and the costliest vehicles; and the cost
 // of a stay in the workshop, entered at the exit or later when the invoice arrives.
+import type { TFunction } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -154,7 +155,7 @@ export function CostEditor({ event, onDone }: { event: VehicleEvent; onDone: () 
 }
 
 /** «الكلفة 1 240,500 د (إصلاح عطب)» for a stay that has one, else null. */
-export function costLine(e: VehicleEvent, t: (k: string, o?: Record<string, unknown>) => string, num: (n: number) => string): string | null {
+export function costLine(e: VehicleEvent, t: TFunction, num: (n: number) => string): string | null {
   if (e.kind !== "maintenance_end" || (e.cost_parts == null && e.cost_labour == null && e.cost_external == null)) return null;
   const total = money(e.cost_parts) + money(e.cost_labour) + money(e.cost_external);
   return t("fleet.cost.line", { total: num(total), kind: e.maint_kind ? t(`fleet.cost.kinds.${e.maint_kind}`) : "—" });

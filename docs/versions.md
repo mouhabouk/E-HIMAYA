@@ -165,7 +165,7 @@ Node.js 22 LTS و npm 10 أو أحدث. الحزم مثبتة بإصدارات �
 | react-router | 8.4.0 |
 | @tanstack/react-query | 5.104.4 |
 | oidc-client-ts | 3.5.0 |
-| i18next / react-i18next | 26.5.2 / 17.1.0 |
+| i18next / react-i18next | 27.1.3 / 18.0.1 |
 | maplibre-gl | 6.14.0 |
 | vite / @vitejs/plugin-react | 8.3.4 / 6.1.2 |
 | typescript / typescript-eslint | 5.9.3 / 8.71.2 |

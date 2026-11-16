@@ -1,4 +1,5 @@
 // covers: phase L1b (docs/phase-l/design-l1b-coastal.md §4): the coastal safety dashboard of the room.
+import type { TFunction } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useCallback, useId, useMemo, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -314,7 +315,7 @@ function BeachTable({ caption, beaches, onOpen }: { caption: string; beaches: Be
   );
 }
 
-function cardValue(t: (k: string, o?: Record<string, unknown>) => string, field: string, value: unknown): string {
+function cardValue(t: TFunction, field: string, value: unknown): string {
   if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") return "—";
   const text = String(value).trim();
   if (!text) return "—";

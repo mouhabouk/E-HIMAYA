@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -576,7 +577,7 @@ export function FieldSection({ incident }: { incident: IncidentDetail }) {
 export function crewTimelineParts(
   kind: string,
   payload: Record<string, unknown>,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: TFunction,
 ): string[] {
   const parts: string[] = [];
   if (kind === "field_report") {

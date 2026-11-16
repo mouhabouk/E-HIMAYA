@@ -1,6 +1,7 @@
 // covers: phase R2 (docs/phase-r/design-resources.md §2.4): a resources search sent from the register to the map. It is
 // a layer of the «موارد الحماية المدنية» folder (not one more switch in a flat list): each gouvernorat coloured by its
 // count with the count written on it, and the units with their counts once the map is close enough.
+import type { TFunction } from "i18next";
 import { useQuery } from "@tanstack/react-query";
 import type { Feature } from "geojson";
 import { useMemo, useState } from "react";
@@ -32,7 +33,7 @@ export function describeSearch(
   q: SearchQuery,
   category: Category | undefined,
   lang: "ar" | "fr" | "en",
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: TFunction,
   number: (n: number) => string,
 ): string {
   const parts = [category ? categoryName(category, lang) : t(`inventory.tabs.${q.what}`)];
