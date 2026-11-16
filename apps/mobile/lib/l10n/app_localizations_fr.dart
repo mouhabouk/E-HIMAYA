@@ -8293,4 +8293,225 @@ class AppLocalizationsFr extends AppLocalizations {
   String staffOdoDistance(int n) {
     return 'Distance parcourue : $n km';
   }
+
+  @override
+  String get staffRosterTitle => 'Mes gardes';
+
+  @override
+  String get staffRosterSub => 'Échanges, gardes ouvertes et présence';
+
+  @override
+  String get staffRosterNotInRegister =>
+      'Votre compte n\'est pas lié au registre du personnel ; voyez la salle.';
+
+  @override
+  String get staffRosterDuties => 'Mes prochaines gardes';
+
+  @override
+  String get staffRosterNoDuty => 'Aucune garde à venir.';
+
+  @override
+  String get staffRosterAsk => 'Demander un échange';
+
+  @override
+  String get staffRosterIncoming => 'Demandes qui vous sont adressées';
+
+  @override
+  String get staffRosterMine => 'Mes demandes';
+
+  @override
+  String get staffRosterOpen => 'Gardes ouvertes';
+
+  @override
+  String get staffRosterNoOpen => 'Aucune garde ouverte.';
+
+  @override
+  String get staffRosterAccept => 'Accepter';
+
+  @override
+  String get staffRosterDecline => 'Décliner';
+
+  @override
+  String get staffRosterCancel => 'Annuler la demande';
+
+  @override
+  String get staffRosterSignup => 'S\'inscrire';
+
+  @override
+  String get staffRosterWithdraw => 'Se retirer';
+
+  @override
+  String get staffRosterSigned => 'Inscrit';
+
+  @override
+  String get staffRosterAnyAgent => 'Tout agent éligible';
+
+  @override
+  String get staffRosterPickAgent => 'Qui prend la garde ?';
+
+  @override
+  String get staffRosterReason => 'Motif (facultatif)';
+
+  @override
+  String get staffRosterSend => 'Envoyer la demande';
+
+  @override
+  String get staffRosterFailed => 'Envoi impossible. Réessayez.';
+
+  @override
+  String get staffRosterRule =>
+      'Le planning ne change qu\'à l\'approbation du chef de salle.';
+
+  @override
+  String staffRosterFrom(String name) {
+    return 'De $name';
+  }
+
+  @override
+  String staffRosterTo(String name) {
+    return 'À $name';
+  }
+
+  @override
+  String get staffRosterStAsked => 'attend l\'agent';
+
+  @override
+  String get staffRosterStAccepted => 'attend l\'approbation';
+
+  @override
+  String get staffRosterStApproved => 'approuvé';
+
+  @override
+  String get staffRosterStRefused => 'refusé';
+
+  @override
+  String get staffRosterStDeclined => 'décliné';
+
+  @override
+  String get staffRosterStCancelled => 'annulé';
+
+  @override
+  String get staffRosterStExpired => 'expiré';
+
+  @override
+  String get staffRosterStOpen => 'ouverte';
+
+  @override
+  String get staffRosterStFilled => 'pourvue';
+
+  @override
+  String get staffRosterStWithdrawn => 'retirée';
+
+  @override
+  String get staffRosterWhySpeciality => 'spécialité manquante';
+
+  @override
+  String get staffRosterWhyCertificate => 'certificat expiré';
+
+  @override
+  String get staffRosterWhySameTime => 'déjà de garde';
+
+  @override
+  String get staffRosterWhyRest => 'repos insuffisant';
+
+  @override
+  String get staffRosterWhyLeave => 'en congé';
+
+  @override
+  String get staffRosterWhyVolunteers => 'bénévoles non admis';
+
+  @override
+  String get staffRosterWhyUnavailable => 'indisponible';
+
+  @override
+  String get staffRosterWhyNotice => 'préavis trop court';
+
+  @override
+  String get staffRosterWhyStarted => 'garde commencée';
+
+  @override
+  String get staffRosterWhyCap => 'plafond du mois atteint';
+
+  @override
+  String get staffRosterWhyLive => 'demande en cours';
+
+  @override
+  String get staffPostLeader => 'Chef d\'agrès';
+
+  @override
+  String get staffPostDriver => 'Conducteur';
+
+  @override
+  String get staffPostMedic => 'Secouriste';
+
+  @override
+  String get staffPostFirefighter => 'Sapeur';
+
+  @override
+  String get staffPostDiver => 'Plongeur';
+
+  @override
+  String get staffPostOperator => 'Opérateur';
+
+  @override
+  String get staffPostOther => 'Autre';
+
+  @override
+  String get staffCheckinTitle => 'Pointer';
+
+  @override
+  String get staffCheckinAsk =>
+      'Votre garde commence : confirmez votre présence.';
+
+  @override
+  String get staffCheckinCode => 'Code du centre (sur l\'affiche)';
+
+  @override
+  String get staffCheckinByCode => 'Présent, par le code';
+
+  @override
+  String get staffCheckinByPlace => 'Présent, sur place';
+
+  @override
+  String get staffCheckinPrivacy =>
+      'Votre position est lue une fois, au moment du toucher, pour vérifier que vous êtes au centre ; seule la distance est gardée. Aucun suivi.';
+
+  @override
+  String get staffCheckinWrongCode => 'Code erroné.';
+
+  @override
+  String get staffCheckinTooFar => 'Vous êtes trop loin du centre.';
+
+  @override
+  String get staffCheckinNoPlace => 'Position indisponible : utilisez le code.';
+
+  @override
+  String get staffCheckinPresent => 'présent';
+
+  @override
+  String get staffCheckinLateIn => 'présent en retard';
+
+  @override
+  String get staffCheckinPending => 'non pointé';
+
+  @override
+  String get staffCheckinLate => 'en retard';
+
+  @override
+  String get staffCheckinAbsent => 'absent';
+
+  @override
+  String get staffCheckinUpcoming => 'à venir';
+
+  @override
+  String get staffCrewTitle => 'L\'équipage de la garde';
+
+  @override
+  String get staffCrewConfirm => 'Confirmer';
+
+  @override
+  String get staffCrewMarkAbsent => 'Absent';
+
+  @override
+  String get staffCrewNoDuty => 'Aucune garde en cours.';
 }

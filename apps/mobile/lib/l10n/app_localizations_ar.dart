@@ -8128,4 +8128,223 @@ class AppLocalizationsAr extends AppLocalizations {
   String staffOdoDistance(int n) {
     return 'المسافة المقطوعة: $n كم';
   }
+
+  @override
+  String get staffRosterTitle => 'مناوباتي';
+
+  @override
+  String get staffRosterSub => 'التبادل والشواغر وتأكيد الحضور';
+
+  @override
+  String get staffRosterNotInRegister =>
+      'حسابك غير مربوط بسجل الأعوان؛ اتصل بالقاعة.';
+
+  @override
+  String get staffRosterDuties => 'مناوباتي القادمة';
+
+  @override
+  String get staffRosterNoDuty => 'لا مناوبات قادمة.';
+
+  @override
+  String get staffRosterAsk => 'طلب تبادل';
+
+  @override
+  String get staffRosterIncoming => 'طلبات موجهة إليك';
+
+  @override
+  String get staffRosterMine => 'طلباتي';
+
+  @override
+  String get staffRosterOpen => 'مناوبات شاغرة';
+
+  @override
+  String get staffRosterNoOpen => 'لا مناوبات شاغرة.';
+
+  @override
+  String get staffRosterAccept => 'قبول';
+
+  @override
+  String get staffRosterDecline => 'اعتذار';
+
+  @override
+  String get staffRosterCancel => 'إلغاء الطلب';
+
+  @override
+  String get staffRosterSignup => 'التسجيل';
+
+  @override
+  String get staffRosterWithdraw => 'سحب التسجيل';
+
+  @override
+  String get staffRosterSigned => 'مسجّل';
+
+  @override
+  String get staffRosterAnyAgent => 'أي عون مستوفٍ للشروط';
+
+  @override
+  String get staffRosterPickAgent => 'من يأخذ المناوبة؟';
+
+  @override
+  String get staffRosterReason => 'السبب (اختياري)';
+
+  @override
+  String get staffRosterSend => 'إرسال الطلب';
+
+  @override
+  String get staffRosterFailed => 'تعذّر الإرسال. أعد المحاولة.';
+
+  @override
+  String get staffRosterRule => 'لا يتغيّر الجدول إلا باعتماد رئيس القاعة.';
+
+  @override
+  String staffRosterFrom(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String staffRosterTo(String name) {
+    return 'إلى $name';
+  }
+
+  @override
+  String get staffRosterStAsked => 'بانتظار العون';
+
+  @override
+  String get staffRosterStAccepted => 'بانتظار الاعتماد';
+
+  @override
+  String get staffRosterStApproved => 'معتمد';
+
+  @override
+  String get staffRosterStRefused => 'مرفوض';
+
+  @override
+  String get staffRosterStDeclined => 'اعتذر العون';
+
+  @override
+  String get staffRosterStCancelled => 'أُلغي';
+
+  @override
+  String get staffRosterStExpired => 'انتهى أجله';
+
+  @override
+  String get staffRosterStOpen => 'مفتوحة';
+
+  @override
+  String get staffRosterStFilled => 'شُغلت';
+
+  @override
+  String get staffRosterStWithdrawn => 'سُحبت';
+
+  @override
+  String get staffRosterWhySpeciality => 'ليس له الاختصاص';
+
+  @override
+  String get staffRosterWhyCertificate => 'شهادة منتهية';
+
+  @override
+  String get staffRosterWhySameTime => 'مناوبة في الوقت نفسه';
+
+  @override
+  String get staffRosterWhyRest => 'راحة غير كافية';
+
+  @override
+  String get staffRosterWhyLeave => 'في إجازة';
+
+  @override
+  String get staffRosterWhyVolunteers => 'التطوع غير مفتوح';
+
+  @override
+  String get staffRosterWhyUnavailable => 'غير متاح';
+
+  @override
+  String get staffRosterWhyNotice => 'الأجل قصير';
+
+  @override
+  String get staffRosterWhyStarted => 'بدأت المناوبة';
+
+  @override
+  String get staffRosterWhyCap => 'بلغت حد الشهر';
+
+  @override
+  String get staffRosterWhyLive => 'طلب جار';
+
+  @override
+  String get staffPostLeader => 'قائد الفريق';
+
+  @override
+  String get staffPostDriver => 'السائق';
+
+  @override
+  String get staffPostMedic => 'مسعف';
+
+  @override
+  String get staffPostFirefighter => 'رجل إطفاء';
+
+  @override
+  String get staffPostDiver => 'غطّاس';
+
+  @override
+  String get staffPostOperator => 'مشغّل';
+
+  @override
+  String get staffPostOther => 'مهمة أخرى';
+
+  @override
+  String get staffCheckinTitle => 'تأكيد الحضور';
+
+  @override
+  String get staffCheckinAsk => 'بدأت مناوبتك: أكّد أنك في المركز.';
+
+  @override
+  String get staffCheckinCode => 'رمز المركز (على الملصق)';
+
+  @override
+  String get staffCheckinByCode => 'حاضر بالرمز';
+
+  @override
+  String get staffCheckinByPlace => 'حاضر بموقعي';
+
+  @override
+  String get staffCheckinPrivacy =>
+      'يُقرأ موقعك مرة واحدة عند الضغط فقط، للتحقق أنك في المركز، ثم تُحفظ المسافة وحدها. لا تتبّع.';
+
+  @override
+  String get staffCheckinWrongCode => 'الرمز غير صحيح.';
+
+  @override
+  String get staffCheckinTooFar => 'أنت بعيد عن المركز.';
+
+  @override
+  String get staffCheckinNoPlace => 'الموقع غير متاح: استعمل الرمز.';
+
+  @override
+  String get staffCheckinPresent => 'حاضر';
+
+  @override
+  String get staffCheckinLateIn => 'حاضر متأخرا';
+
+  @override
+  String get staffCheckinPending => 'لم يؤكَّد';
+
+  @override
+  String get staffCheckinLate => 'متأخر';
+
+  @override
+  String get staffCheckinAbsent => 'غائب';
+
+  @override
+  String get staffCheckinUpcoming => 'لم تبدأ';
+
+  @override
+  String get staffCrewTitle => 'طاقم المناوبة';
+
+  @override
+  String get staffCrewConfirm => 'تأكيد حضوره';
+
+  @override
+  String get staffCrewMarkAbsent => 'غائب';
+
+  @override
+  String get staffCrewNoDuty => 'لا مناوبة جارية.';
 }

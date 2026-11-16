@@ -8221,4 +8221,225 @@ class AppLocalizationsEn extends AppLocalizations {
   String staffOdoDistance(int n) {
     return 'Distance travelled: $n km';
   }
+
+  @override
+  String get staffRosterTitle => 'My shifts';
+
+  @override
+  String get staffRosterSub => 'Swaps, open shifts and check-in';
+
+  @override
+  String get staffRosterNotInRegister =>
+      'Your account is not linked to the staff register; ask the room.';
+
+  @override
+  String get staffRosterDuties => 'My next duties';
+
+  @override
+  String get staffRosterNoDuty => 'No duty ahead.';
+
+  @override
+  String get staffRosterAsk => 'Ask for a swap';
+
+  @override
+  String get staffRosterIncoming => 'Asked of you';
+
+  @override
+  String get staffRosterMine => 'My requests';
+
+  @override
+  String get staffRosterOpen => 'Open shifts';
+
+  @override
+  String get staffRosterNoOpen => 'No open shift.';
+
+  @override
+  String get staffRosterAccept => 'Accept';
+
+  @override
+  String get staffRosterDecline => 'Decline';
+
+  @override
+  String get staffRosterCancel => 'Cancel the request';
+
+  @override
+  String get staffRosterSignup => 'Sign up';
+
+  @override
+  String get staffRosterWithdraw => 'Withdraw';
+
+  @override
+  String get staffRosterSigned => 'Signed up';
+
+  @override
+  String get staffRosterAnyAgent => 'Any eligible agent';
+
+  @override
+  String get staffRosterPickAgent => 'Who takes the duty?';
+
+  @override
+  String get staffRosterReason => 'Reason (optional)';
+
+  @override
+  String get staffRosterSend => 'Send the request';
+
+  @override
+  String get staffRosterFailed => 'Could not send. Try again.';
+
+  @override
+  String get staffRosterRule =>
+      'The roster changes only when the head of the room approves.';
+
+  @override
+  String staffRosterFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String staffRosterTo(String name) {
+    return 'To $name';
+  }
+
+  @override
+  String get staffRosterStAsked => 'waiting for the agent';
+
+  @override
+  String get staffRosterStAccepted => 'waiting for approval';
+
+  @override
+  String get staffRosterStApproved => 'approved';
+
+  @override
+  String get staffRosterStRefused => 'refused';
+
+  @override
+  String get staffRosterStDeclined => 'declined';
+
+  @override
+  String get staffRosterStCancelled => 'cancelled';
+
+  @override
+  String get staffRosterStExpired => 'expired';
+
+  @override
+  String get staffRosterStOpen => 'open';
+
+  @override
+  String get staffRosterStFilled => 'filled';
+
+  @override
+  String get staffRosterStWithdrawn => 'withdrawn';
+
+  @override
+  String get staffRosterWhySpeciality => 'missing speciality';
+
+  @override
+  String get staffRosterWhyCertificate => 'certificate expired';
+
+  @override
+  String get staffRosterWhySameTime => 'on another duty';
+
+  @override
+  String get staffRosterWhyRest => 'rest too short';
+
+  @override
+  String get staffRosterWhyLeave => 'on leave';
+
+  @override
+  String get staffRosterWhyVolunteers => 'volunteers not admitted';
+
+  @override
+  String get staffRosterWhyUnavailable => 'unavailable';
+
+  @override
+  String get staffRosterWhyNotice => 'notice too short';
+
+  @override
+  String get staffRosterWhyStarted => 'duty started';
+
+  @override
+  String get staffRosterWhyCap => 'monthly cap reached';
+
+  @override
+  String get staffRosterWhyLive => 'a request is under way';
+
+  @override
+  String get staffPostLeader => 'Leader';
+
+  @override
+  String get staffPostDriver => 'Driver';
+
+  @override
+  String get staffPostMedic => 'Medic';
+
+  @override
+  String get staffPostFirefighter => 'Firefighter';
+
+  @override
+  String get staffPostDiver => 'Diver';
+
+  @override
+  String get staffPostOperator => 'Operator';
+
+  @override
+  String get staffPostOther => 'Other';
+
+  @override
+  String get staffCheckinTitle => 'Check in';
+
+  @override
+  String get staffCheckinAsk =>
+      'Your duty starts: confirm you are at the station.';
+
+  @override
+  String get staffCheckinCode => 'Station code (on the poster)';
+
+  @override
+  String get staffCheckinByCode => 'Present, with the code';
+
+  @override
+  String get staffCheckinByPlace => 'Present, at the station';
+
+  @override
+  String get staffCheckinPrivacy =>
+      'Your position is read once, when you tap, to check you are at the station; only the distance is kept. No tracking.';
+
+  @override
+  String get staffCheckinWrongCode => 'Wrong code.';
+
+  @override
+  String get staffCheckinTooFar => 'You are too far from the station.';
+
+  @override
+  String get staffCheckinNoPlace => 'Position unavailable: use the code.';
+
+  @override
+  String get staffCheckinPresent => 'present';
+
+  @override
+  String get staffCheckinLateIn => 'present, late';
+
+  @override
+  String get staffCheckinPending => 'not confirmed';
+
+  @override
+  String get staffCheckinLate => 'late';
+
+  @override
+  String get staffCheckinAbsent => 'absent';
+
+  @override
+  String get staffCheckinUpcoming => 'not started';
+
+  @override
+  String get staffCrewTitle => 'The crew of the duty';
+
+  @override
+  String get staffCrewConfirm => 'Confirm';
+
+  @override
+  String get staffCrewMarkAbsent => 'Absent';
+
+  @override
+  String get staffCrewNoDuty => 'No duty under way.';
 }

@@ -527,6 +527,15 @@ export const ERROR_CODES = [
   "bridge_not_paid",
   "terms_not_accepted",
   "lines_required",
+  // OS4: the swaps, the open shifts and the attendance.
+  "request_live",
+  "duty_started",
+  "duty_not_approved",
+  "no_eligible_signup",
+  "not_accepted",
+  "checkin_closed",
+  "slot_empty",
+  "agent_twice",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

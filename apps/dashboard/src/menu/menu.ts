@@ -144,6 +144,8 @@ export const GATES = {
   personnel: r(canReadPersonnel),
   fleet: r(canReadFleet),
   consumables: r(canReadFleet),
+  // OS4: the swaps, the open shifts and the attendance, a tab of the programmes.
+  schedule_exchange: r(canOpenSchedule),
   resources: r(canReadResources),
   // «الموارد» and «سجل الموارد» are one page with two tabs (Yamen 2026-11-13).
   resourcesHub: r((roles) => canReadResources(roles) || canOpenInventory(roles)),

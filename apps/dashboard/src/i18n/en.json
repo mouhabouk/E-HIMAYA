@@ -105,8 +105,7 @@
     "par": "Crew accountability",
     "suspended": "Suspended",
     "readiness": "Daily readiness level",
-    "shiftSwaps": "Shift swaps",
-    "selfRegistration": "Shift self-registration",
+    "scheduleExchange": "Swaps, open shifts, attendance",
     "forecast": "Forecast: fires and floods",
     "vision": "Image and video analysis centre",
     "citizens": "Citizens",
@@ -746,7 +745,15 @@
     "payment_ref_required": "Enter the receipt number.",
     "bridge_not_paid": "The bridge is not paid yet: the first camera's free months start once it is paid.",
     "terms_not_accepted": "The purchase terms must be accepted.",
-    "lines_required": "Add at least one line."
+    "lines_required": "Add at least one line.",
+    "request_live": "A request is under way on this post.",
+    "duty_started": "The duty has started.",
+    "duty_not_approved": "The programme is not approved.",
+    "no_eligible_signup": "No eligible signup.",
+    "not_accepted": "Not accepted yet.",
+    "checkin_closed": "Check-in is closed.",
+    "slot_empty": "The post is vacant.",
+    "agent_twice": "Agent named twice."
   },
   "kpi": {
     "title": "Key indicators",
@@ -6802,7 +6809,8 @@
       "programme": "Programme",
       "templates": "Templates",
       "progress": "Progress",
-      "settings": "Approval"
+      "settings": "Approval",
+      "exchange": "Swaps and attendance"
     },
     "span": {
       "label": "Span",
@@ -11562,6 +11570,170 @@
       "export": "Export the sample list (JSON)",
       "reset": "Empty the sample",
       "drawn": "{{added}} files added · {{sampled}} in the sample now"
+    }
+  },
+  "exchange": {
+    "intro": "Swaps between agents, open shifts and the named crew of each duty with its attendance. The official roster changes only when the head of the room approves; every change keeps its author.",
+    "simRules": "Default [SIM] rules until the Office sends its own",
+    "kpi": {
+      "to_approve": "To approve",
+      "open": "Open shifts",
+      "waiting": "Waiting for the agent",
+      "approved_month": "Approved in 30 days"
+    },
+    "decide": {
+      "title": "Waiting for your decision",
+      "empty": "Nothing to approve."
+    },
+    "live": {
+      "title": "Requests under way"
+    },
+    "done": {
+      "title": "Decisions of the last seven days"
+    },
+    "crew": {
+      "title": "Named crew",
+      "intro": "The duties of the seven days: who holds each post, who was planned before the change, who checked in.",
+      "empty": "No duty on these days.",
+      "none": "No crew named yet.",
+      "edit": "Name the crew",
+      "post": "Post",
+      "agent": "Agent",
+      "vehicle": "Vehicle",
+      "attendance": "Attendance",
+      "add": "Add a post",
+      "remove": "Remove",
+      "recorded": "Approved programme: every change is recorded with your name."
+    },
+    "kind": {
+      "swap": "Swap",
+      "open": "Open"
+    },
+    "status": {
+      "asked": "Waiting for the agent",
+      "accepted": "Accepted",
+      "approved": "Approved",
+      "refused": "Refused",
+      "declined": "Declined",
+      "cancelled": "Cancelled",
+      "expired": "Expired",
+      "open": "Open",
+      "filled": "Filled",
+      "withdrawn": "Withdrawn"
+    },
+    "reason": {
+      "speciality_missing": "Missing speciality",
+      "certificate_expired": "Certificate expired",
+      "same_time": "On another duty",
+      "rest_too_short": "Rest too short",
+      "on_leave": "On leave",
+      "volunteers_closed": "Volunteers not admitted",
+      "unavailable": "Unavailable",
+      "notice_too_short": "Notice too short",
+      "duty_started": "Duty started",
+      "monthly_cap": "Monthly cap reached",
+      "request_live": "Request under way"
+    },
+    "eligible": "Eligible",
+    "anyAgent": "Any eligible agent",
+    "openFor": "Was held by",
+    "noSignup": "No signup yet.",
+    "proposed": "Proposed",
+    "chooseOther": "Choose another agent",
+    "otherReason": "Why another than the proposed",
+    "widened": "Opened to the gouvernorat at {{at}}",
+    "reasonGiven": "Reason",
+    "decidedBy": "Decision: {{name}} · {{at}}",
+    "approve": "Approve",
+    "approveProposed": "Approve the proposed",
+    "refuse": "Refuse",
+    "refuseReason": "Reason for refusing",
+    "withdraw": "Withdraw the shift",
+    "postOpen": "Post as an open shift",
+    "openReason": "Reason (optional)",
+    "notApproved": "Programme not approved",
+    "vacant": "Vacant",
+    "requestLive": "Request under way",
+    "changed": {
+      "swap": "instead of {{name}} (swap)",
+      "open": "instead of {{name}} (open shift)",
+      "edit": "instead of {{name}} (edit)"
+    },
+    "checkin": {
+      "present": "Present",
+      "late_in": "Present, late",
+      "upcoming": "Upcoming",
+      "pending": "Pending",
+      "late": "Late",
+      "absent": "Absent"
+    },
+    "method": {
+      "code": "Station code",
+      "place": "Place",
+      "leader": "By the leader",
+      "room": "By the room"
+    },
+    "markPresent": "Present",
+    "markAbsent": "Absent",
+    "save": "Save",
+    "code": {
+      "button": "Today's code",
+      "title": "The station's code for the day",
+      "qr": "Station QR code",
+      "hint": "Posted at the station's door; the agent types it on arrival. It changes every day.",
+      "print": "Print"
+    },
+    "rules": {
+      "title": "Rules of the gouvernorat",
+      "approval": "Approval",
+      "room_chief": "The head of the room approves",
+      "auto": "Automatic when every rule is met",
+      "checkin_method": "Check-in",
+      "method": {
+        "code_or_place": "Code or place",
+        "code": "Code only",
+        "place": "Place only"
+      },
+      "min_rest_h": "Minimum rest (h)",
+      "max_swaps_month": "Max swaps a month",
+      "notice_h": "Minimum notice (h)",
+      "widen_after_min": "Open to the gouvernorat after (min)",
+      "checkin_radius_m": "Station radius (m)",
+      "late_after_min": "Late after (min)",
+      "absent_after_min": "Absent after (min)",
+      "volunteers_fill": "Volunteers sign up (after staff)",
+      "updated": "Changed by {{name}} · {{at}}"
+    },
+    "stats": {
+      "title": "The month by station",
+      "intro": "Figures by station, never a ranking of agents.",
+      "empty": "Nothing this month.",
+      "unit": "Station",
+      "confirmed": "Confirmed",
+      "late": "Late",
+      "swaps": "Swaps",
+      "open": "Open shifts",
+      "fill": "Time to fill (min)"
+    },
+    "log": {
+      "title": "Who was on the vehicle",
+      "intro": "The planned and actual crew, the attendance, the app's shifts and the missions of a vehicle on a day.",
+      "day": "Day",
+      "show": "Show",
+      "logged": "Your look is logged.",
+      "nothing": "No crew for this vehicle on that day.",
+      "shifts": "Shifts opened in the app",
+      "missions": "Missions"
+    },
+    "hidden": "The system administrator hid this feature.",
+    "post": {
+      "leader": "Leader",
+      "driver": "Driver",
+      "medic": "Medic",
+      "firefighter": "Firefighter",
+      "diver": "Diver",
+      "operator": "Operator",
+      "other": "Other"
     }
   }
 }

@@ -8,12 +8,14 @@ import { useTranslation } from "react-i18next";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon } from "../components/Icon";
 import { PageTitle } from "../components/PageTitle";
+import { ExchangeView } from "../components/ShiftExchange";
 import { SimTag } from "../components/StreamBits";
 import { Stepper } from "../components/Stepper";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { INTL_LOCALE } from "../lib/format";
+import { useCan } from "../lib/features";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { hasReadAccess } from "../lib/roles";
 import {
@@ -44,7 +46,7 @@ import {
   type Span,
 } from "../lib/schedule";
 
-type Tab = "programme" | "templates" | "progress" | "settings";
+type Tab = "programme" | "templates" | "progress" | "settings" | "exchange";
 
 const todayIso = () => isoDay(new Date());
 
@@ -526,6 +528,14 @@ function ItemPanel({
           <>
             <dt>{t("schedule.item.responsible")}</dt>
             <dd dir="auto">{item.responsible}</dd>
+          </>
+        )}
+        {item.crew && item.crew.length > 0 && (
+          <>
+            <dt>{t("exchange.crew.title")}</dt>
+            <dd dir="auto">
+              {item.crew.map((c) => `${t(`exchange.post.${c.post}`)}: ${c.agent_name ?? t("exchange.vacant")}`).join(t("common.listSeparator"))}
+            </dd>
           </>
         )}
         {item.staff_count !== null && (
@@ -1263,7 +1273,7 @@ function SettingsView() {
   );
 }
 
-export function SchedulePage() {
+export function SchedulePage({ view }: { view?: Tab } = {}) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { list, nameOf } = useGouvernorats();
@@ -1274,7 +1284,9 @@ export function SchedulePage() {
   const national = Boolean(user?.identity.national);
   const lists = hasReadAccess(roles);
   // The user may arrive after the first render: the defaults follow it until a choice is made.
-  const [chosenTab, setTab] = useState<Tab | null>(null);
+  const [chosenTab, setTab] = useState<Tab | null>(view ?? null);
+  // OS4: the swaps, the open shifts and the attendance, revealed or withheld by the system administrator.
+  const exchange = useCan("schedule_exchange", lists);
   const tab: Tab = lists ? (chosenTab ?? (national ? "progress" : "programme")) : "progress";
   const [span, setSpan] = useState<Span>("week");
   const [on, setOn] = useState(todayIso);
@@ -1283,7 +1295,9 @@ export function SchedulePage() {
   const [start, end] = bounds(span, on);
   const label =
     span === "day" ? `${names.weekday(on)} ${fmt.date(on)}` : span === "week" ? t("schedule.weekOf", { from: fmt.date(start), to: fmt.date(end) }) : names.month(start);
-  const tabs: Tab[] = lists ? ["programme", "templates", "progress", "settings"] : ["progress"];
+  const tabs: Tab[] = lists
+    ? ["programme", "templates", "progress", ...(exchange ? (["exchange"] as Tab[]) : []), "settings"]
+    : ["progress"];
   return (
     <div className="page schedule-page">
       <div className="page__head">
@@ -1340,7 +1354,7 @@ export function SchedulePage() {
           </div>
             </>
           )}
-          {national && (tab === "programme" || tab === "templates") && (
+          {national && (tab === "programme" || tab === "templates" || tab === "exchange") && (
             <div className="field">
               <label htmlFor={`${id}-g`}>{t("schedule.progress.gouvernorat")}</label>
               <select id={`${id}-g`} value={gouvernorat ?? ""} onChange={(e) => setGouvernorat(e.target.value ? Number(e.target.value) : null)}>
@@ -1380,6 +1394,14 @@ export function SchedulePage() {
       {tab === "templates" &&
         (gouvernorat === null ? <p className="card ops-empty">{t("schedule.pickGouvernorat")}</p> : <TemplatesView gouvernorat={gouvernorat} />)}
       {tab === "settings" && <SettingsView />}
+      {tab === "exchange" &&
+        (gouvernorat === null ? (
+          <p className="card ops-empty">{t("schedule.pickGouvernorat")}</p>
+        ) : exchange ? (
+          <ExchangeView gouvernorat={gouvernorat} on={span === "day" ? on : start} />
+        ) : (
+          <p className="card ops-empty">{t("exchange.hidden")}</p>
+        ))}
     </div>
   );
 }

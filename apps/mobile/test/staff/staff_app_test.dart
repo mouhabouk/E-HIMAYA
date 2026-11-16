@@ -648,4 +648,83 @@ void main() {
     expect(server.writes.last.uri.path, endsWith('/kit/check'));
     expect(find.byKey(const Key('kit-checked')), findsOneWidget);
   });
+
+  testWidgets('OS4: check-in at the start of the duty and a swap accepted', (
+    tester,
+  ) async {
+    final server = FakeCrewServer();
+    final now = DateTime.now().toUtc();
+    Map<String, dynamic> agent(String id, String name) => {
+      'id': id,
+      'name': name,
+    };
+    server.roster = {
+      'agent': agent('a-1', 'Ali'),
+      'rules': {'checkin_method': 'code_or_place'},
+      'duties': [
+        {
+          'slot': {
+            'id': 's-1',
+            'post': 'driver',
+            'agent': agent('a-1', 'Ali'),
+            'attendance': {'state': 'pending'},
+          },
+          'duty': {
+            'item_id': 'i-1',
+            'title': 'Duty A',
+            'starts_at': now
+                .subtract(const Duration(minutes: 5))
+                .toIso8601String(),
+            'ends_at': now.add(const Duration(hours: 12)).toIso8601String(),
+            'unit_name': 'Station 1',
+          },
+          'can_ask': false,
+          'ask_reasons': ['duty_started'],
+          'checkin_open': true,
+        },
+      ],
+      'mine': <Map<String, dynamic>>[],
+      'incoming': [
+        {
+          'id': 'x-1',
+          'kind': 'swap',
+          'status': 'asked',
+          'post': 'medic',
+          'starts_at': now.add(const Duration(days: 3)).toIso8601String(),
+          'ends_at': now
+              .add(const Duration(days: 3, hours: 12))
+              .toIso8601String(),
+          'from_agent': agent('a-2', 'Sami'),
+          'to_agent': agent('a-1', 'Ali'),
+          'reason': '',
+        },
+      ],
+      'open_shifts': <Map<String, dynamic>>[],
+    };
+    final store = await signedInStore();
+    await StaffVault(store).setPin('123456', 'salt');
+    await pumpStaffApp(tester, server, store: store);
+    await enterPin(tester, '123456');
+
+    // The check-in card: the station code, then the roster updates.
+    await reveal(tester, 'checkin-code');
+    await tester.enterText(find.byKey(const Key('checkin-code')), '4821');
+    await tester.pump();
+    await reveal(tester, 'checkin-by-code');
+    await tester.tap(find.byKey(const Key('checkin-by-code')));
+    await tester.pumpAndSettle();
+    expect(server.writes.last.uri.path, endsWith('/attendance/checkin'));
+    expect((server.writes.last.json! as Map)['code'], '4821');
+    expect(find.byKey(const Key('checkin-card')), findsNothing);
+
+    // The swap asked of me: accepted, it waits for the room's approval.
+    await reveal(tester, 'open-roster');
+    await tester.tap(find.byKey(const Key('open-roster')));
+    await tester.pumpAndSettle();
+    await reveal(tester, 'accept-x-1');
+    await tester.tap(find.byKey(const Key('accept-x-1')));
+    await tester.pumpAndSettle();
+    expect(server.writes.last.uri.path, endsWith('/roster/swaps/x-1/accept'));
+    expect(find.text('waiting for approval'), findsOneWidget);
+  });
 }

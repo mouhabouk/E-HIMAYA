@@ -14463,6 +14463,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Distance travelled: {n} km'**
   String staffOdoDistance(int n);
+
+  /// No description provided for @staffRosterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My shifts'**
+  String get staffRosterTitle;
+
+  /// No description provided for @staffRosterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Swaps, open shifts and check-in'**
+  String get staffRosterSub;
+
+  /// No description provided for @staffRosterNotInRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not linked to the staff register; ask the room.'**
+  String get staffRosterNotInRegister;
+
+  /// No description provided for @staffRosterDuties.
+  ///
+  /// In en, this message translates to:
+  /// **'My next duties'**
+  String get staffRosterDuties;
+
+  /// No description provided for @staffRosterNoDuty.
+  ///
+  /// In en, this message translates to:
+  /// **'No duty ahead.'**
+  String get staffRosterNoDuty;
+
+  /// No description provided for @staffRosterAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a swap'**
+  String get staffRosterAsk;
+
+  /// No description provided for @staffRosterIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked of you'**
+  String get staffRosterIncoming;
+
+  /// No description provided for @staffRosterMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My requests'**
+  String get staffRosterMine;
+
+  /// No description provided for @staffRosterOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open shifts'**
+  String get staffRosterOpen;
+
+  /// No description provided for @staffRosterNoOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'No open shift.'**
+  String get staffRosterNoOpen;
+
+  /// No description provided for @staffRosterAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get staffRosterAccept;
+
+  /// No description provided for @staffRosterDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get staffRosterDecline;
+
+  /// No description provided for @staffRosterCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the request'**
+  String get staffRosterCancel;
+
+  /// No description provided for @staffRosterSignup.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get staffRosterSignup;
+
+  /// No description provided for @staffRosterWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get staffRosterWithdraw;
+
+  /// No description provided for @staffRosterSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed up'**
+  String get staffRosterSigned;
+
+  /// No description provided for @staffRosterAnyAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Any eligible agent'**
+  String get staffRosterAnyAgent;
+
+  /// No description provided for @staffRosterPickAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Who takes the duty?'**
+  String get staffRosterPickAgent;
+
+  /// No description provided for @staffRosterReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get staffRosterReason;
+
+  /// No description provided for @staffRosterSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the request'**
+  String get staffRosterSend;
+
+  /// No description provided for @staffRosterFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send. Try again.'**
+  String get staffRosterFailed;
+
+  /// No description provided for @staffRosterRule.
+  ///
+  /// In en, this message translates to:
+  /// **'The roster changes only when the head of the room approves.'**
+  String get staffRosterRule;
+
+  /// No description provided for @staffRosterFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String staffRosterFrom(String name);
+
+  /// No description provided for @staffRosterTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To {name}'**
+  String staffRosterTo(String name);
+
+  /// No description provided for @staffRosterStAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'waiting for the agent'**
+  String get staffRosterStAsked;
+
+  /// No description provided for @staffRosterStAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'waiting for approval'**
+  String get staffRosterStAccepted;
+
+  /// No description provided for @staffRosterStApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'approved'**
+  String get staffRosterStApproved;
+
+  /// No description provided for @staffRosterStRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'refused'**
+  String get staffRosterStRefused;
+
+  /// No description provided for @staffRosterStDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'declined'**
+  String get staffRosterStDeclined;
+
+  /// No description provided for @staffRosterStCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'cancelled'**
+  String get staffRosterStCancelled;
+
+  /// No description provided for @staffRosterStExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'expired'**
+  String get staffRosterStExpired;
+
+  /// No description provided for @staffRosterStOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'open'**
+  String get staffRosterStOpen;
+
+  /// No description provided for @staffRosterStFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'filled'**
+  String get staffRosterStFilled;
+
+  /// No description provided for @staffRosterStWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'withdrawn'**
+  String get staffRosterStWithdrawn;
+
+  /// No description provided for @staffRosterWhySpeciality.
+  ///
+  /// In en, this message translates to:
+  /// **'missing speciality'**
+  String get staffRosterWhySpeciality;
+
+  /// No description provided for @staffRosterWhyCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'certificate expired'**
+  String get staffRosterWhyCertificate;
+
+  /// No description provided for @staffRosterWhySameTime.
+  ///
+  /// In en, this message translates to:
+  /// **'on another duty'**
+  String get staffRosterWhySameTime;
+
+  /// No description provided for @staffRosterWhyRest.
+  ///
+  /// In en, this message translates to:
+  /// **'rest too short'**
+  String get staffRosterWhyRest;
+
+  /// No description provided for @staffRosterWhyLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'on leave'**
+  String get staffRosterWhyLeave;
+
+  /// No description provided for @staffRosterWhyVolunteers.
+  ///
+  /// In en, this message translates to:
+  /// **'volunteers not admitted'**
+  String get staffRosterWhyVolunteers;
+
+  /// No description provided for @staffRosterWhyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'unavailable'**
+  String get staffRosterWhyUnavailable;
+
+  /// No description provided for @staffRosterWhyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'notice too short'**
+  String get staffRosterWhyNotice;
+
+  /// No description provided for @staffRosterWhyStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'duty started'**
+  String get staffRosterWhyStarted;
+
+  /// No description provided for @staffRosterWhyCap.
+  ///
+  /// In en, this message translates to:
+  /// **'monthly cap reached'**
+  String get staffRosterWhyCap;
+
+  /// No description provided for @staffRosterWhyLive.
+  ///
+  /// In en, this message translates to:
+  /// **'a request is under way'**
+  String get staffRosterWhyLive;
+
+  /// No description provided for @staffPostLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Leader'**
+  String get staffPostLeader;
+
+  /// No description provided for @staffPostDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get staffPostDriver;
+
+  /// No description provided for @staffPostMedic.
+  ///
+  /// In en, this message translates to:
+  /// **'Medic'**
+  String get staffPostMedic;
+
+  /// No description provided for @staffPostFirefighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Firefighter'**
+  String get staffPostFirefighter;
+
+  /// No description provided for @staffPostDiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get staffPostDiver;
+
+  /// No description provided for @staffPostOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator'**
+  String get staffPostOperator;
+
+  /// No description provided for @staffPostOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get staffPostOther;
+
+  /// No description provided for @staffCheckinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get staffCheckinTitle;
+
+  /// No description provided for @staffCheckinAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Your duty starts: confirm you are at the station.'**
+  String get staffCheckinAsk;
+
+  /// No description provided for @staffCheckinCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Station code (on the poster)'**
+  String get staffCheckinCode;
+
+  /// No description provided for @staffCheckinByCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Present, with the code'**
+  String get staffCheckinByCode;
+
+  /// No description provided for @staffCheckinByPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Present, at the station'**
+  String get staffCheckinByPlace;
+
+  /// No description provided for @staffCheckinPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position is read once, when you tap, to check you are at the station; only the distance is kept. No tracking.'**
+  String get staffCheckinPrivacy;
+
+  /// No description provided for @staffCheckinWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong code.'**
+  String get staffCheckinWrongCode;
+
+  /// No description provided for @staffCheckinTooFar.
+  ///
+  /// In en, this message translates to:
+  /// **'You are too far from the station.'**
+  String get staffCheckinTooFar;
+
+  /// No description provided for @staffCheckinNoPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Position unavailable: use the code.'**
+  String get staffCheckinNoPlace;
+
+  /// No description provided for @staffCheckinPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'present'**
+  String get staffCheckinPresent;
+
+  /// No description provided for @staffCheckinLateIn.
+  ///
+  /// In en, this message translates to:
+  /// **'present, late'**
+  String get staffCheckinLateIn;
+
+  /// No description provided for @staffCheckinPending.
+  ///
+  /// In en, this message translates to:
+  /// **'not confirmed'**
+  String get staffCheckinPending;
+
+  /// No description provided for @staffCheckinLate.
+  ///
+  /// In en, this message translates to:
+  /// **'late'**
+  String get staffCheckinLate;
+
+  /// No description provided for @staffCheckinAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'absent'**
+  String get staffCheckinAbsent;
+
+  /// No description provided for @staffCheckinUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'not started'**
+  String get staffCheckinUpcoming;
+
+  /// No description provided for @staffCrewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The crew of the duty'**
+  String get staffCrewTitle;
+
+  /// No description provided for @staffCrewConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get staffCrewConfirm;
+
+  /// No description provided for @staffCrewMarkAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get staffCrewMarkAbsent;
+
+  /// No description provided for @staffCrewNoDuty.
+  ///
+  /// In en, this message translates to:
+  /// **'No duty under way.'**
+  String get staffCrewNoDuty;
 }
 
 class _AppLocalizationsDelegate

@@ -12,6 +12,7 @@ import '../../features/report/category_labels.dart';
 import '../../l10n/app_localizations.dart';
 import '../kit.dart';
 import '../reposition.dart';
+import '../roster.dart';
 import '../staff_chrome.dart';
 import '../staff_controller.dart';
 import '../staff_labels.dart';
@@ -140,6 +141,9 @@ class MissionsScreen extends ConsumerWidget {
                     SectionTitle(l10n.staffRecentMissions),
                     for (final m in done) _MissionTile(m),
                   ],
+                  // OS4: my duties, the swaps, the open shifts and the check-in, after the missions.
+                  const SizedBox(height: 16),
+                  const RosterCard(),
                 ],
               ),
             ),

@@ -22,10 +22,23 @@ class Setting(Base):
     __table_args__ = {"schema": "sched"}
 
     gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"), primary_key=True)
-    approval: Mapped[str] = mapped_column(Text)
+    approval: Mapped[str] = mapped_column(Text, server_default="head")
     updated_by: Mapped[str | None] = mapped_column(Text)
     updated_by_name: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # OS4: the rules of shift swaps, open shifts and attendance of the gouvernorat ([SIM] until the Office's own).
+    exchange_approval: Mapped[str] = mapped_column(Text, server_default="room_chief")
+    min_rest_h: Mapped[int] = mapped_column(SmallInteger, server_default="24")
+    max_swaps_month: Mapped[int] = mapped_column(SmallInteger, server_default="2")
+    notice_h: Mapped[int] = mapped_column(SmallInteger, server_default="12")
+    volunteers_fill: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    widen_after_min: Mapped[int] = mapped_column(SmallInteger, server_default="30")
+    checkin_method: Mapped[str] = mapped_column(Text, server_default="code_or_place")
+    checkin_radius_m: Mapped[int] = mapped_column(SmallInteger, server_default="200")
+    late_after_min: Mapped[int] = mapped_column(SmallInteger, server_default="15")
+    absent_after_min: Mapped[int] = mapped_column(SmallInteger, server_default="60")
+    rules_updated_by_name: Mapped[str | None] = mapped_column(Text)
+    rules_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Period(Base):
@@ -122,3 +135,112 @@ class Template(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_by_name: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# ---------------------------------------------------------------- OS4: the named crew, swaps, open shifts, attendance
+
+
+class DutySlot(Base):
+    """A post of the crew of a duty activity (leader, driver, medic ...) and the staff member who holds it."""
+
+    __tablename__ = "duty_slot"
+    __table_args__ = {"schema": "sched"}
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    item_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("sched.item.id", ondelete="CASCADE"))
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    position: Mapped[int] = mapped_column(SmallInteger)
+    post: Mapped[str] = mapped_column(Text)
+    skill_key: Mapped[str | None] = mapped_column(Text, ForeignKey("inv.category.key"))
+    resource_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.resource.id"))
+    agent_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("inv.agent.id"))
+    # Whom the approved programme named before the first swap or open shift changed the post.
+    planned_agent_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("inv.agent.id"))
+    changed_kind: Mapped[str | None] = mapped_column(Text)
+    changed_by_name: Mapped[str | None] = mapped_column(Text)
+    changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Exchange(Base):
+    """A swap asked by an agent, or an open shift posted by the head of the room."""
+
+    __tablename__ = "exchange"
+    __table_args__ = {"schema": "sched"}
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    kind: Mapped[str] = mapped_column(Text)
+    slot_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("sched.duty_slot.id", ondelete="CASCADE"))
+    item_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("sched.item.id", ondelete="CASCADE"))
+    unit_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.unit.id"))
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    from_agent_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("inv.agent.id"))
+    to_agent_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("inv.agent.id"))
+    any_agent: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    status: Mapped[str] = mapped_column(Text)
+    reason: Mapped[str] = mapped_column(Text, server_default="")
+    rules: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    asked_by: Mapped[str] = mapped_column(Text)
+    asked_by_name: Mapped[str | None] = mapped_column(Text)
+    asked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decided_by_name: Mapped[str | None] = mapped_column(Text)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decision_reason: Mapped[str | None] = mapped_column(Text)
+    widened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ExchangeSignup(Base):
+    __tablename__ = "exchange_signup"
+    __table_args__ = {"schema": "sched"}
+
+    exchange_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("sched.exchange.id", ondelete="CASCADE"), primary_key=True
+    )
+    agent_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("inv.agent.id", ondelete="CASCADE"), primary_key=True
+    )
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    signed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Attendance(Base):
+    """The confirmation of a post at the start of its duty; the position of the tap is never kept."""
+
+    __tablename__ = "attendance"
+    __table_args__ = {"schema": "sched"}
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    slot_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("sched.duty_slot.id", ondelete="CASCADE"))
+    item_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("sched.item.id", ondelete="CASCADE"))
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    agent_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("inv.agent.id"))
+    state: Mapped[str] = mapped_column(Text, server_default="pending")
+    method: Mapped[str | None] = mapped_column(Text)
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    late: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    distance_m: Mapped[int | None] = mapped_column(Integer)
+    by_name: Mapped[str | None] = mapped_column(Text)
+    late_alerted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    absent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CrewLookup(Base):
+    """A look at «who was on the vehicle» or «where was this agent» on a day: personal data read on purpose."""
+
+    __tablename__ = "crew_lookup"
+    __table_args__ = {"schema": "sched"}
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    resource_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.resource.id"))
+    agent_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("inv.agent.id"))
+    on_date: Mapped[date] = mapped_column(Date)
+    looked_by: Mapped[str] = mapped_column(Text)
+    looked_by_name: Mapped[str | None] = mapped_column(Text)
+    looked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

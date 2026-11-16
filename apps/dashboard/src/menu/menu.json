@@ -131,22 +131,12 @@
               "gate": "schedule"
             },
             {
-              "key": "shiftSwaps",
-              "path": "/schedule/swaps",
+              "key": "scheduleExchange",
+              "path": "/schedule/exchange",
               "icon": "calendarMonth",
               "tone": "teal",
-              "gate": "schedule",
-              "planned": true,
-              "ref": "OS4"
-            },
-            {
-              "key": "selfRegistration",
-              "path": "/schedule/self",
-              "icon": "accountCircle",
-              "tone": "green",
-              "gate": "schedule",
-              "planned": true,
-              "ref": "OS4"
+              "gate": "schedule_exchange",
+              "tabOf": "/schedule"
             },
             {
               "key": "coverage",

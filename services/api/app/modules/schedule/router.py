@@ -21,13 +21,13 @@ from app.modules.ai import settings as ai_settings
 from app.modules.audit import service as audit
 from app.modules.features import service as features
 from app.modules.geo.models import Gouvernorat
-from app.modules.inventory.models import Category
+from app.modules.inventory.models import Agent, Category
 from app.modules.ops.models import Unit
 from app.modules.register import service as register
 from app.modules.register.models import Document
 from app.modules.reports.staff_router import READ_ROLES
 from app.modules.schedule import domain, schemas, suggest
-from app.modules.schedule.models import Item, Period, Setting, SuggestionDismissal, Template
+from app.modules.schedule.models import DutySlot, Item, Period, Setting, SuggestionDismissal, Template
 
 router = APIRouter(prefix="/api/v1/staff/schedule", tags=["staff", "schedule"])
 Session = Annotated[AsyncSession, Depends(get_session)]
@@ -177,6 +177,22 @@ async def _items(session: AsyncSession, period_ids: list[uuid.UUID]) -> dict[uui
     return out
 
 
+async def _crews(session: AsyncSession, item_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[schemas.CrewMember]]:
+    """OS4: the named crew of each duty, part of the programme itself (it stays when the axis is stopped)."""
+    out: dict[uuid.UUID, list[schemas.CrewMember]] = defaultdict(list)
+    if not item_ids:
+        return out
+    rows = await session.execute(
+        select(DutySlot, Agent.full_name)
+        .outerjoin(Agent, Agent.id == DutySlot.agent_id)
+        .where(DutySlot.item_id.in_(item_ids))
+        .order_by(DutySlot.position)
+    )
+    for slot, name in rows.all():
+        out[slot.item_id].append(schemas.CrewMember(post=slot.post, agent_name=name, changed_kind=slot.changed_kind))
+    return out
+
+
 async def _detail(session: AsyncSession, p: Principal, period: Period) -> schemas.PeriodDetail:
     items = (await _items(session, [period.id]))[period.id]
     names = await register.gouvernorat_names(session)
@@ -211,6 +227,7 @@ async def _detail(session: AsyncSession, p: Principal, period: Period) -> schema
     editable = period.status in domain.EDITABLE
     now = _now()
     states = {i.id: _status(i, period, now) for i in items}
+    crews = await _crews(session, [i.id for i in items if i.activity == "duty"])
     # The administrator's rules on each button (L4 §8): None = hidden, or the account with the role a grant lends.
     pe, ps, pa, pf = [
         await features.as_for(p, k) for k in ("schedule.edit", "schedule.submit", "schedule.approve", "schedule.follow")
@@ -246,6 +263,7 @@ async def _detail(session: AsyncSession, p: Principal, period: Period) -> schema
                 status_by_name=i.status_by_name,
                 status_at=i.status_at,
                 suggested=i.suggestion_key is not None,
+                crew=crews.get(i.id, []),
             )
             for i in items
         ],

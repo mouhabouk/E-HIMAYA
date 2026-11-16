@@ -4428,5 +4428,90 @@
         "type": "int"
       }
     }
-  }
+  },
+  "staffRosterTitle": "My shifts",
+  "staffRosterSub": "Swaps, open shifts and check-in",
+  "staffRosterNotInRegister": "Your account is not linked to the staff register; ask the room.",
+  "staffRosterDuties": "My next duties",
+  "staffRosterNoDuty": "No duty ahead.",
+  "staffRosterAsk": "Ask for a swap",
+  "staffRosterIncoming": "Asked of you",
+  "staffRosterMine": "My requests",
+  "staffRosterOpen": "Open shifts",
+  "staffRosterNoOpen": "No open shift.",
+  "staffRosterAccept": "Accept",
+  "staffRosterDecline": "Decline",
+  "staffRosterCancel": "Cancel the request",
+  "staffRosterSignup": "Sign up",
+  "staffRosterWithdraw": "Withdraw",
+  "staffRosterSigned": "Signed up",
+  "staffRosterAnyAgent": "Any eligible agent",
+  "staffRosterPickAgent": "Who takes the duty?",
+  "staffRosterReason": "Reason (optional)",
+  "staffRosterSend": "Send the request",
+  "staffRosterFailed": "Could not send. Try again.",
+  "staffRosterRule": "The roster changes only when the head of the room approves.",
+  "staffRosterFrom": "From {name}",
+  "@staffRosterFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRosterTo": "To {name}",
+  "@staffRosterTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRosterStAsked": "waiting for the agent",
+  "staffRosterStAccepted": "waiting for approval",
+  "staffRosterStApproved": "approved",
+  "staffRosterStRefused": "refused",
+  "staffRosterStDeclined": "declined",
+  "staffRosterStCancelled": "cancelled",
+  "staffRosterStExpired": "expired",
+  "staffRosterStOpen": "open",
+  "staffRosterStFilled": "filled",
+  "staffRosterStWithdrawn": "withdrawn",
+  "staffRosterWhySpeciality": "missing speciality",
+  "staffRosterWhyCertificate": "certificate expired",
+  "staffRosterWhySameTime": "on another duty",
+  "staffRosterWhyRest": "rest too short",
+  "staffRosterWhyLeave": "on leave",
+  "staffRosterWhyVolunteers": "volunteers not admitted",
+  "staffRosterWhyUnavailable": "unavailable",
+  "staffRosterWhyNotice": "notice too short",
+  "staffRosterWhyStarted": "duty started",
+  "staffRosterWhyCap": "monthly cap reached",
+  "staffRosterWhyLive": "a request is under way",
+  "staffPostLeader": "Leader",
+  "staffPostDriver": "Driver",
+  "staffPostMedic": "Medic",
+  "staffPostFirefighter": "Firefighter",
+  "staffPostDiver": "Diver",
+  "staffPostOperator": "Operator",
+  "staffPostOther": "Other",
+  "staffCheckinTitle": "Check in",
+  "staffCheckinAsk": "Your duty starts: confirm you are at the station.",
+  "staffCheckinCode": "Station code (on the poster)",
+  "staffCheckinByCode": "Present, with the code",
+  "staffCheckinByPlace": "Present, at the station",
+  "staffCheckinPrivacy": "Your position is read once, when you tap, to check you are at the station; only the distance is kept. No tracking.",
+  "staffCheckinWrongCode": "Wrong code.",
+  "staffCheckinTooFar": "You are too far from the station.",
+  "staffCheckinNoPlace": "Position unavailable: use the code.",
+  "staffCheckinPresent": "present",
+  "staffCheckinLateIn": "present, late",
+  "staffCheckinPending": "not confirmed",
+  "staffCheckinLate": "late",
+  "staffCheckinAbsent": "absent",
+  "staffCheckinUpcoming": "not started",
+  "staffCrewTitle": "The crew of the duty",
+  "staffCrewConfirm": "Confirm",
+  "staffCrewMarkAbsent": "Absent",
+  "staffCrewNoDuty": "No duty under way."
 }

@@ -11,6 +11,7 @@ import { ErrorBox, Loading } from "../components/Feedback";
 import { IconTile } from "../components/Icon";
 import { CostEditor, CostFields, costBody, costLine, costValid, EMPTY_COST, FleetReportView, type CostState } from "../components/FleetReport";
 import { ConsumablesView, KitPill, VehicleKitPanel } from "../components/Consumables";
+import { CrewLogPanel } from "../components/ShiftExchange";
 import { categoryName, DeleteEntry, VehicleForm } from "../components/InventoryForms";
 import { PageTitle } from "../components/PageTitle";
 import { useAuth } from "../context/auth";
@@ -21,7 +22,7 @@ import { useCan } from "../lib/features";
 import { fleetKeys, vehiclesByState, type RoomState, type VehicleEvent } from "../lib/fleet";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { inventoryKeys, STATE_TONE, VEHICLE_STATES, type Vehicle, type VehicleState } from "../lib/inventory";
-import { canReadFleet } from "../lib/roles";
+import { canReadFleet, hasReadAccess } from "../lib/roles";
 
 export type FleetView = "dashboard" | "vehicles" | "maintenance" | "archive" | "log" | "report" | "consumables";
 const TABS: readonly [FleetView, string][] = [
@@ -74,6 +75,8 @@ export function FleetPage({ view }: { view: FleetView }) {
   const national = user?.identity.national ?? false;
   // OS6: the consumables, revealed or withdrawn by the system administrator (feature «consumables»).
   const kit = useCan("consumables", canReadFleet(user?.identity.roles ?? []));
+  // OS4: «who was on the vehicle», a look at personal data the system administrator grants or withholds.
+  const crewLog = useCan("schedule_exchange.crew_log", hasReadAccess(user?.identity.roles ?? []));
   return (
     <div className="page fleet-page">
       <div className="page__head">
@@ -133,6 +136,7 @@ export function FleetPage({ view }: { view: FleetView }) {
       )}
       {data && view === "archive" && <Archive items={data.items.filter((v) => v.state === "retired")} />}
       {view === "log" && <Log gouvernorat={gouvernorat} canMaintain={data?.can_maintain ?? false} />}
+      {view === "log" && crewLog && <CrewLogPanel vehicles={(data?.items ?? []).map((v) => ({ id: v.id, label: v.label }))} />}
       {view === "report" && <FleetReportView gouvernorat={gouvernorat} />}
       {view === "consumables" && (kit ? <ConsumablesView gouvernorat={gouvernorat} /> : <p className="card ops-empty">{t("consumables.hidden")}</p>)}
     </div>

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:ehimaya/core/storage/secure_store.dart';
 import 'package:ehimaya/staff/inspect/inspect_screens.dart';
+import 'package:ehimaya/staff/roster.dart';
 import 'package:ehimaya/staff/screens/address_warnings_screen.dart';
 import 'package:ehimaya/staff/screens/call_card_screen.dart';
 import 'package:ehimaya/staff/screens/detailed_report_screen.dart';
@@ -173,6 +174,20 @@ final cases = <Case>[
     push: () => const SituationScreen(missionId: m),
     taps: ['__pin', 'attach-text'],
   ),
+  // OS4: my duties, the swaps, the open shifts and the check-in.
+  Case(
+    's-roster',
+    Who.agent,
+    push: () => const RosterScreen(),
+    taps: ['__pin'],
+  ),
+  Case(
+    'sw-roster-swap',
+    Who.agent,
+    push: () => const RosterScreen(),
+    taps: ['__pin', 'ask-s-2'],
+  ),
+  Case('s-crew', Who.agent, push: () => const CrewScreen(), taps: ['__pin']),
   Case(
     'sw-par-missing',
     Who.onScene,
@@ -321,6 +336,7 @@ void main() {
             store = await signedInStore();
             await StaffVault(store).setPin('123456', 'salt');
         }
+        server.roster = demoRoster();
         if (c.who == Who.onShift || c.who == Who.onScene) {
           server.shiftOpen = true;
         }

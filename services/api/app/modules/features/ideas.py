@@ -74,6 +74,18 @@ IDEAS: tuple[Idea, ...] = (
         ("fleet", "coverage", "map.vehicles", "field_missions.reposition"),
     ),
     Idea(
+        "shift_exchange",
+        _n(
+            "تبادل المناوبات والشواغر وتأكيد الحضور",
+            "Échanges de gardes, gardes ouvertes, présence",
+            "Shift swaps, open shifts, attendance",
+        ),
+        ("OS4",),
+        "os",
+        ("schedule_exchange", "field_roster", "field_attendance"),
+        loops=("shift-exchange",),
+    ),
+    Idea(
         "consumables",
         _n(
             "المستهلكات وصلاحيتها وعداد الوسيلة",
