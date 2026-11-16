@@ -36,6 +36,7 @@
     "audit": "Audit",
     "breakGlass": "Accès exceptionnels",
     "layers": "Couches de la carte",
+    "survey": "Relevé de terrain",
     "emergencyGuide": "Centre d’urgence",
     "contact": "Nous contacter",
     "doctors": "Médecins",
@@ -11734,6 +11735,338 @@
       "diver": "Plongeur",
       "operator": "Opérateur",
       "other": "Autre"
+    }
+  },
+  "survey": {
+    "title": "Relevé de terrain des couches",
+    "intro": "L'administrateur crée une couche de relevé et l'assigne aux agents, puis traite les conflits et valide la proposition avant de l'enregistrer comme couche de la carte interactive.",
+    "introTeam": "L'administrateur vous a prêté ces couches : carte, conflits, validation et export. L'enregistrement, l'affichage et le masquage restent à l'administrateur.",
+    "layer": "Couche",
+    "noLayer": "Choisissez d'abord une couche de relevé.",
+    "m": "m",
+    "yes": "Oui",
+    "no": "Non",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "tabs": {
+      "label": "Sections du relevé",
+      "layers": "Couches",
+      "assign": "Affectation",
+      "map": "Carte",
+      "conflicts": "Conflits",
+      "proposal": "Proposition",
+      "publish": "Enregistrement"
+    },
+    "status": {
+      "open": "Campagne ouverte",
+      "closed": "Campagne close",
+      "close": "Clore la campagne",
+      "reopen": "Rouvrir la campagne",
+      "confirmClose": "Clore la campagne ? Le serveur refusera les nouveaux relevés des agents.",
+      "confirmReopen": "Rouvrir la campagne aux relevés des agents ?"
+    },
+    "mapStatus": {
+      "none": "Pas encore enregistrée",
+      "published": "Affichée sur la carte (version {{version}})",
+      "paused": "Enregistrée et masquée (version {{version}})",
+      "draft": "Brouillon"
+    },
+    "layers": {
+      "title": "Couches de relevé",
+      "name": "Couche",
+      "radius": "Rayon de fusion",
+      "area": "Zone",
+      "points": "Points",
+      "map": "Sur la carte",
+      "national": "Tout le territoire",
+      "open": "Ouvrir",
+      "from": "Mise à jour de la couche {{key}}",
+      "counts": "{{approved}} validés · {{proposed}} proposés · {{conflicts}} conflits"
+    },
+    "create": {
+      "title": "Nouvelle couche de relevé",
+      "kind": "Type de couche",
+      "name": "Nom de la couche",
+      "one": "Nom d'un point",
+      "radius": "Rayon de fusion (par défaut {{value}} m)",
+      "accuracy": "Précision maximale admise (m)",
+      "campaign": "Campagne",
+      "icon": "Icône",
+      "colour": "Couleur",
+      "area": "Zone (vide = tout le territoire)",
+      "submit": "Créer la couche"
+    },
+    "callUp": {
+      "title": "Appeler une couche existante pour la mettre à jour",
+      "intro": "Les points de la couche entrent validés ; les agents ou un fichier y ajoutent des points ou des mises à jour.",
+      "layer": "Couche de la carte",
+      "shapes": "Formes de référence, hors relevé",
+      "taken": "En cours de mise à jour dans {{name}}",
+      "submit": "Appeler la couche"
+    },
+    "kinds": {
+      "title": "Types de couches et rayon de fusion",
+      "intro": "Chaque type a son rayon de fusion et sa fiche. L'administrateur en ajoute au besoin.",
+      "name": "Type",
+      "fields": "Fiche",
+      "count": "{{count}} champs",
+      "source": "Source",
+      "builtin": "Intégré",
+      "add": "Ajouter un type",
+      "confirmDelete": "Supprimer le type « {{name}} » ? Les couches créées restent.",
+      "cross": "Chevauchement de couches",
+      "border": "En limite du rayon",
+      "weak": "Précision faible",
+      "diff": "Fiche divergente",
+      "withdrawn": "Relevé retiré",
+      "update": "Mise à jour d'un point"
+    },
+    "fields": {
+      "title": "Champs de la fiche",
+      "radiusNote": "Changer le rayon ou les champs recalcule la fusion des seuls points non validés.",
+      "key": "Clé",
+      "label": "Libellé",
+      "type": "Type",
+      "options": "Options",
+      "min": "Min",
+      "max": "Max",
+      "required": "Obligatoire",
+      "agent": "Saisi par l'agent",
+      "card": "Dans la fiche carte",
+      "add": "Ajouter un champ"
+    },
+    "fieldTypes": {
+      "text": "Texte",
+      "number": "Nombre",
+      "list": "Liste",
+      "stars": "Étoiles",
+      "yesno": "Oui/Non",
+      "photo": "Photo",
+      "phone": "Téléphone"
+    },
+    "deleteMap": {
+      "button": "Supprimer la carte",
+      "title": "Supprimer « {{name}} »",
+      "surveyOnly": "Supprimer le relevé seulement (la couche reste)",
+      "withMap": "Supprimer le relevé et la couche enregistrée (administrateur)",
+      "type": "Tapez le nom de la couche pour confirmer"
+    },
+    "assign": {
+      "title": "Affectation de « {{name}} »",
+      "intro": "L'écran « Relevé de terrain » n'apparaît qu'aux agents assignés.",
+      "kinds": {
+        "agent": "Agent",
+        "unit": "Centre",
+        "gouvernorat": "Gouvernorat",
+        "group": "Groupe"
+      },
+      "search": "Chercher un agent",
+      "agent": "Agent",
+      "add": "Assigner",
+      "addUnit": "Assigner son centre",
+      "toGroup": "Vers le nouveau groupe",
+      "gouvernorat": "Gouvernorat",
+      "group": "Groupe",
+      "newGroup": "Nouveau groupe",
+      "groupName": "Nom du groupe",
+      "createGroup": "Créer le groupe ({{count}} agents)",
+      "confirmRemove": "Retirer l'affectation de « {{name}} » ?"
+    },
+    "team": {
+      "title": "Équipe cartographique",
+      "intro": "L'administrateur prête la couche à une équipe : carte, conflits, validation, export.",
+      "subject": "Identifiant",
+      "name": "Nom",
+      "remove": "Retirer de l'équipe",
+      "canDelete": "Autoriser l'équipe à supprimer",
+      "rights": "Enregistrer, afficher, masquer et supprimer la couche enregistrée restent à l'administrateur."
+    },
+    "map": {
+      "title": "Carte de « {{name}} »",
+      "legend": "Cercle = rayon de fusion {{radius}} m",
+      "agents": "{{count}} agent(s)",
+      "other": "Autre couche",
+      "counts": "Bilan"
+    },
+    "addPoint": {
+      "title": "Ajouter un point à la main",
+      "intro": "Cliquez sur la carte puis remplissez la fiche.",
+      "click": "Cliquez sur la carte pour placer le point.",
+      "nearest": "Attention : le point {{code}} est à {{d}} m"
+    },
+    "origin": {
+      "field": "Relevé de terrain",
+      "existing": "Couche existante",
+      "admin": "Ajouté par l'administrateur",
+      "team": "Ajouté par l'équipe cartographique"
+    },
+    "conflicts": {
+      "title": "Conflits ({{count}})",
+      "intro": "Le serveur les signale sans trancher : choisissez pour chacun.",
+      "none": "Aucun conflit ouvert.",
+      "kind": "Type",
+      "what": "Point",
+      "distance": "Distance",
+      "actions": "Décision",
+      "accuracy": "Précision {{value}} m",
+      "diff": "Diffèrent : {{fields}}"
+    },
+    "actions": {
+      "adjacent": "Voisins",
+      "move": "Déplacer",
+      "moveTo": "Déplacer vers une couche",
+      "drop": "Supprimer",
+      "separate": "Deux points",
+      "merge": "Fusionner",
+      "accept": "Accepter",
+      "reject": "Rejeter",
+      "keep": "Garder",
+      "remove": "Retirer",
+      "update": "Mettre à jour la fiche",
+      "confirm": {
+        "drop": "Supprimer le point {{code}} ?",
+        "remove": "Retirer le point {{code}} de la proposition ?",
+        "reject": "Rejeter le relevé faible du point {{code}} ?",
+        "merge": "Fusionner les deux points en {{code}} ?",
+        "move": "Déplacer le point {{code}} vers la couche choisie ?"
+      }
+    },
+    "duplicates": {
+      "title": "Doublons possibles ({{count}})",
+      "intro": "Points réunissant plusieurs relevés à {{radius}} m : séparez-les ou fusionnez.",
+      "point": "Point",
+      "captures": "Relevés",
+      "group": "Groupe",
+      "pointN": "Point {{n}}",
+      "split": "Séparer",
+      "confirmSplit": "Séparer les relevés du point {{code}} selon les groupes ?",
+      "selected": "{{count}} points choisis",
+      "at": "Emplacement",
+      "mean": "Moyenne pondérée",
+      "placeOf": "Emplacement de {{code}}",
+      "merge": "Fusionner la sélection"
+    },
+    "proposal": {
+      "title": "Proposition",
+      "intro": "« Confirmé » à deux agents ou plus, « proposé » à un seul.",
+      "approved": "Validé",
+      "rejected": "Rejeté",
+      "conflict": "En conflit",
+      "confirmed": "Confirmé",
+      "proposed": "Proposé",
+      "approveConfirmed": "Valider tous les points confirmés",
+      "approve": "Valider ({{count}})",
+      "reject": "Rejeter ({{count}})",
+      "confirm": {
+        "approved": "Valider {{count}} points ?",
+        "rejected": "Rejeter {{count}} points ? Ils n'apparaîtront pas sur la carte."
+      },
+      "state": "État",
+      "agents": "Agents",
+      "coords": "Coordonnées",
+      "source": "Source",
+      "card": "Fiche",
+      "cardOf": "Fiche de {{code}}",
+      "movedFrom": "Déplacé depuis {{name}}"
+    },
+    "file": {
+      "title": "Ajouter des points depuis un fichier",
+      "intro": "Fichier CSV (lat, lon) ou GeoJSON. La couche est masquée d'abord, puis les points sont comparés à la carte en cours de mise à jour.",
+      "read": "Lire et comparer",
+      "confirm": "Lire {{count}} points de « {{name}} » et les comparer à la carte ?",
+      "noLatLon": "Colonnes lat et lon introuvables.",
+      "unreadable": "Fichier illisible.",
+      "result": {
+        "merged_into_existing": "Rattachés à des points existants",
+        "changes": "Mises à jour de fiche à trancher",
+        "unchanged": "Inchangés",
+        "new_points": "Nouveaux points",
+        "outside_area": "Hors zone",
+        "conflicts": "Conflits"
+      }
+    },
+    "check": {
+      "title": "Contrôle d'intégrité de « {{name}} »",
+      "note": "Le rouge bloque l'enregistrement, l'orange avertit.",
+      "again": "Refaire le contrôle",
+      "ready": "Prête à enregistrer",
+      "notReady": "Pas encore prête",
+      "conflicts": {
+        "title": "Aucun conflit ouvert",
+        "detail": "Ouverts : {{open}}"
+      },
+      "decided": {
+        "title": "Tous les points tranchés",
+        "detail": "Validés {{approved}} · rejetés {{rejected}} · en attente {{pending}}"
+      },
+      "spacing": {
+        "title": "Aucun couple sous le rayon",
+        "detail": "Trop proches : {{too_close}} (rayon {{radius_m}} m)"
+      },
+      "area": {
+        "title": "Tous les points dans la zone",
+        "detail": "Hors zone : {{outside}}"
+      },
+      "accuracy": {
+        "title": "Précision dans la limite",
+        "detail": "Pire {{worst_m}} m · limite {{limit_m}} m"
+      },
+      "confirmation": {
+        "title": "Chaque point confirmé par deux agents",
+        "detail": "{{two_or_more}} sur {{approved}}"
+      },
+      "fields": {
+        "title": "Champs obligatoires remplis",
+        "detail": "Manquants : {{missing}}"
+      },
+      "campaign": {
+        "title": "Campagne close",
+        "detail": "État : {{status}}"
+      },
+      "published_layers": {
+        "title": "Pas de chevauchement avec les couches publiées",
+        "detail": "Proches : {{near}}"
+      }
+    },
+    "publish": {
+      "title": "Enregistrement sur la carte",
+      "first": "Pas encore enregistrée.",
+      "version": "Version {{version}} enregistrée par {{by}}",
+      "audiences": "Publics",
+      "show": "Enregistrer et afficher",
+      "hidden": "Enregistrer en restant masquée",
+      "register": "Enregistrer",
+      "confirm": {
+        "show": "Enregistrer {{count}} points dans « {{name}} » (version {{version}}) et les afficher ?",
+        "hidden": "Enregistrer {{count}} points dans « {{name}} » (version {{version}}) en restant masquée ?"
+      },
+      "what": "Elle devient une couche ordinaire de la carte interactive, versionnée.",
+      "hide": "Masquer",
+      "reveal": "Afficher",
+      "confirmHide": "Masquer « {{name}} » de la carte ?",
+      "confirmReveal": "Afficher « {{name}} » sur la carte ?",
+      "adminOnly": "Enregistrer, afficher et masquer reviennent à l'administrateur."
+    },
+    "export": {
+      "title": "Export"
+    },
+    "errors": {
+      "hide_the_layer_first": "Masquez d'abord la couche de la carte.",
+      "system_administrator_only": "Réservé à l'administrateur.",
+      "key_taken": "Clé déjà prise.",
+      "name_taken": "Nom déjà pris.",
+      "already_called_up": "Couche déjà appelée par un autre relevé.",
+      "shapes_are_a_reference": "Couche de formes de référence.",
+      "confirm_with_the_name": "Tapez le nom exact de la couche.",
+      "action_not_allowed": "Décision non permise pour ce conflit.",
+      "already_resolved": "Conflit déjà tranché.",
+      "outside_tunisia": "Hors de Tunisie.",
+      "groups_must_cover_the_captures": "Répartissez tous les relevés.",
+      "at_must_be_one_of_the_points": "Choisissez l'emplacement d'un des points.",
+      "points_of_one_layer_required": "Points d'une seule couche."
     }
   }
 }

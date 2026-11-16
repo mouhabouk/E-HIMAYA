@@ -127,6 +127,8 @@ export const GATES = {
   par: r(canReadPar),
   addressWarnings: r(canReadAddressWarnings),
   layers: r(canOpenLayers),
+  // FS1: the administrator, and the mapping team a layer is lent to (the API answers 403 to anyone else).
+  survey: r(canOpenLayers),
   weatherSuggestions: r(canReviewWeatherSuggestions),
   fireReadiness: r(canReadFireReadiness),
   coastal: r(canOpenCoastal),
