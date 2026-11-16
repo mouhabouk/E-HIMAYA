@@ -743,6 +743,7 @@ export function AppRoutes() {
         <Route path="fleet/archive" element={gated(canReadFleet, <FleetPage view="archive" />)} />
         <Route path="fleet/log" element={gated(canReadFleet, <FleetPage view="log" />)} />
         <Route path="fleet/report" element={gated(canReadFleet, <FleetPage view="report" />)} />
+        <Route path="fleet/consumables" element={gated(canReadFleet, <FleetPage view="consumables" />)} />
         <Route path="coverage" element={gated(canReadCoverage, <CoveragePage />)} />
         <Route
           path="disasters"

@@ -86,7 +86,7 @@ async def published(client: httpx.AsyncClient, staff: Staff, **body: Any) -> dic
 
 
 async def test_hidden_by_default_builds_nothing(client: httpx.AsyncClient, staff: Staff) -> None:
-    # Stopped from the start (migration 0117), on the permissions page as the axis «idea.cap».
+    # Stopped from the start (migration 0118), on the permissions page as the axis «idea.cap».
     await _set()
     alert = await published(client, staff)
     assert alert["cap"] == []

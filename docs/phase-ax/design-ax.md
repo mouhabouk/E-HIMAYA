@@ -7,7 +7,7 @@ Source: Yamen, 2026-11-15/16: «كل محور أو فكرة يمكن لمدير 
 ## 1. What an axis is
 
 Every delivered idea of the request tracker (`scripts/tracking/requests.py`, status done, approved or review) is either
-one of the **43 axes** in `services/api/app/modules/features/ideas.py`, or part of the **fixed base** (`CORE_CODES`: the
+one of the **44 axes** in `services/api/app/modules/features/ideas.py`, or part of the **fixed base** (`CORE_CODES`: the
 report path, the SOS, security, permissions, audit, accessibility, legal bases, the Derja and offensive-word filter …),
 or not a feature at all (`NOT_FEATURE`: documents, studies). An axis names:
 
@@ -37,7 +37,7 @@ rules on them, their parts, layers and loops, and the fixed base.
 
 | Axis | What stops with it |
 |---|---|
-| `cap` | the CAP 1.2 feed and messages (the old on/off switch of the `alerts.cap` setting moved here; migration 0117 keeps the stored state) |
+| `cap` | the CAP 1.2 feed and messages (the old on/off switch of the `alerts.cap` setting moved here; migration 0118 keeps the stored state) |
 | `exposure` | the automatic recompute when an axis area changes, the exposure tab and layer, the decision-window line |
 | `fire_readiness` | the proposals, reminders and history loading (`readiness_service.hidden_for_everyone` now reads the axis) |
 | `address_warnings` | the review reminders loop, the toast, the incident panel, the field-app card |

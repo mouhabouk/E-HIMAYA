@@ -87,6 +87,8 @@ from app.modules.inspections.router import public_router as inspections_public_r
 from app.modules.inspections.router import rooms_router as inspections_rooms_router
 from app.modules.inspections.router import router as inspections_router
 from app.modules.inventory.fleet import router as fleet_router
+from app.modules.inventory.kit_router import crew_router as kit_crew_router
+from app.modules.inventory.kit_router import router as kit_router
 from app.modules.inventory.orders import crew_router as reposition_crew_router
 from app.modules.inventory.orders import staff_router as reposition_staff_router
 from app.modules.inventory.report import router as fleet_report_router
@@ -437,6 +439,8 @@ def create_app() -> FastAPI:
         inventory_router,
         fleet_router,
         fleet_report_router,
+        kit_router,
+        kit_crew_router,
         coverage_router,
         reposition_staff_router,
         reposition_crew_router,

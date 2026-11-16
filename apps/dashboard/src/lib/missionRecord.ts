@@ -215,6 +215,9 @@ export interface RecordBody {
   crew_count?: number | null;
   consumables?: Partial<Record<Consumable, number>>;
   damages?: DamageEntry[];
+  /** OS6: the vehicle's odometer before and after the mission (km). */
+  odo_start_km?: number;
+  odo_end_km?: number;
   reason?: string | null;
 }
 
@@ -229,6 +232,7 @@ export function recordBody(
   },
   reason: string,
   damages?: { before: readonly DamageEntry[]; after: readonly DamageEntry[] },
+  odometer?: { before: [number | null, number | null]; after: [number | null, number | null] },
 ): RecordBody {
   const body: RecordBody = {};
   const changed: Partial<Record<EditableStep, string | null>> = {};
@@ -252,8 +256,19 @@ export function recordBody(
     const after = completeDamages(damages.after);
     if (JSON.stringify(completeDamages(damages.before)) !== JSON.stringify(after)) body.damages = after;
   }
+  if (odometer) {
+    const [a0, b0] = odometer.before;
+    const [a1, b1] = odometer.after;
+    if (a1 !== null && a1 !== a0) body.odo_start_km = a1;
+    if (b1 !== null && b1 !== b0) body.odo_end_km = b1;
+  }
   if (reason.trim()) body.reason = reason.trim();
   return body;
+}
+
+/** OS6: the distance travelled, or null while a reading is missing; an end below the start is an error. */
+export function odometerDistance(start: number | null, end: number | null): number | null {
+  return start !== null && end !== null ? end - start : null;
 }
 
 /** Times the team gave (app or text message) that the operator changed: a reason is required. */

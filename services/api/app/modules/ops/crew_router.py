@@ -100,6 +100,15 @@ async def device_sms_key(principal: Leader, session: Session, device: Device) ->
     return schemas.SmsKeyOut(key=key)
 
 
+async def _hidden(principal: Principal) -> list[str]:
+    keys = await features_service.hidden_keys(principal, ("field_app",))
+    # OS6 (Yamen 2026-11-16): the whole idea is the system administrator's; withdrawing the consumables page
+    # withdraws the field app's kit and odometer with it.
+    if "field_kit" not in keys and await features_service.as_for(principal, "consumables") is None:
+        keys.append("field_kit")
+    return keys
+
+
 @router.get("/me", response_model=schemas.CrewMe)
 async def me(principal: FieldStaff, session: Session, device: FieldDevice) -> schemas.CrewMe:
     shift = await crew.open_shift(session, principal)
@@ -114,7 +123,7 @@ async def me(principal: FieldStaff, session: Session, device: FieldDevice) -> sc
             undo_seconds=await settings_service.threshold(session, "field.undo_seconds"),
         ),
         damage_lists=await record.damage_lists(session),
-        hidden_features=await features_service.hidden_keys(principal, ("field_app",)),
+        hidden_features=await _hidden(principal),
         announcement=await settings_service.announcement(session, "field_app"),
     )
     agent = await field_agents.agent_of(session, principal)

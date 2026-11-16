@@ -4145,6 +4145,7 @@
         },
         "fleet": {
           "readiness_red": "Disponibilité : rouge sous",
+          "kit_warn_days": "Consommables : alerte avant péremption",
           "readiness_amber": "Disponibilité : orange sous"
         }
       }
@@ -8729,6 +8730,14 @@
         "bale": "botte",
         "bag": "sac"
       }
+    },
+    "odometer": {
+      "title": "Compteur du véhicule",
+      "start": "Compteur avant l'intervention (km)",
+      "end": "Compteur après l'intervention (km)",
+      "distance": "Distance parcourue : {{n}} km",
+      "missing": "La distance se calcule une fois les deux relevés saisis",
+      "order": "Le compteur après est inférieur au compteur avant"
     }
   },
   "fieldAgents": {
@@ -10053,7 +10062,8 @@
       "maintenance": "En maintenance",
       "archive": "Archives",
       "log": "Journal",
-      "report": "Rapport mensuel"
+      "report": "Rapport mensuel",
+      "consumables": "Consommables"
     },
     "kpi": {
       "active": "Véhicules en service"
@@ -11354,5 +11364,116 @@
       "volunteers": "Bénévoles"
     },
     "core": "Socle fixe ({{count}})"
+  },
+  "consumables": {
+    "intro": "Les consommables à bord selon le lot standard de chaque type, et leur péremption (alerte {{n}} jours avant). Un manque n'arrête pas le véhicule : c'est un signal pour la salle et le magasin.",
+    "simItems": "Liste des consommables et lots standards simulés jusqu'à leur validation par la direction",
+    "hidden": "L'administrateur système a masqué les consommables.",
+    "column": "Contenu",
+    "contents": "Contenu",
+    "open": "Contenu et péremption",
+    "expired": "périmé",
+    "inDays": "dans {{n}} j",
+    "expiredQty": "dont périmés encore à bord : {{n}}",
+    "expiringN": "{{n}} articles proches de la péremption",
+    "gap": "manque non couvert : {{n}}",
+    "alert": "{{short}} véhicule(s) avec un manque (dont {{essential}} sur un article essentiel) et {{expiring}} véhicule(s) avec des articles proches de la péremption.",
+    "alertLink": "Consommables",
+    "coverage": "dont avec manque : {{short}} · manque essentiel : {{essential}}",
+    "roomHint": {
+      "short": "prêt avec manque",
+      "essential_short": "prêt avec manque essentiel"
+    },
+    "state": {
+      "complete": "Complet",
+      "short": "Manque",
+      "essential_short": "Manque essentiel"
+    },
+    "item": {
+      "ok": "OK",
+      "expiring": "Péremption proche",
+      "short": "Sous le minimum"
+    },
+    "kpi": {
+      "vehicles": "Véhicules avec lot standard",
+      "complete": "Complets",
+      "short": "Avec manque",
+      "essential_short": "Manque essentiel",
+      "expiring_lots": "Lots proches de la péremption"
+    },
+    "requests": {
+      "title": "Demandes de réassort ouvertes",
+      "empty": "Aucune demande ouverte.",
+      "items": "À fournir pour revenir au plein",
+      "opened": "Ouverte le"
+    },
+    "expiring": {
+      "title": "Lots périmant dans {{n}} jours ou périmés",
+      "empty": "Aucun lot proche de la péremption."
+    },
+    "usage": {
+      "title": "Consommation par type d'intervention",
+      "month": "Mois",
+      "category": "Type d'intervention",
+      "empty": "Aucune consommation ce mois-ci."
+    },
+    "standard": {
+      "title": "Lot standard par type de véhicule",
+      "empty": "Aucun lot standard pour ce type.",
+      "remove": "Retirer",
+      "add": "Ajouter un article",
+      "addButton": "Ajouter",
+      "save": "Enregistrer le lot standard",
+      "invalid": "Le plein est d'au moins 1 et le minimum entre 0 et le plein."
+    },
+    "field": {
+      "item": "Article",
+      "qty": "Quantité",
+      "batch": "N° de lot",
+      "expiresOn": "Date de péremption",
+      "min": "Minimum",
+      "full": "Plein",
+      "minFull": "Minimum / plein",
+      "essential": "Essentiel",
+      "lots": "Lots"
+    },
+    "panel": {
+      "title": "Contenu et péremption : {{label}}",
+      "loading": "Contenu et péremption",
+      "request": "Demande de réassort ouverte : {{items}} (depuis {{when}})",
+      "noStandard": "Aucun lot standard pour le type de ce véhicule.",
+      "events": "Mouvements",
+      "noEvents": "Aucun mouvement."
+    },
+    "lot": {
+      "add": "Enregistrer un lot",
+      "restock": "Réassort",
+      "correct": "Corriger",
+      "remove": "Supprimer",
+      "addTitle": "Enregistrer un lot : {{item}}",
+      "correctTitle": "Corriger la quantité : {{item}}",
+      "removeTitle": "Supprimer un lot : {{item}}",
+      "removeWhat": "Le lot ({{n}}, lot {{batch}}) est retiré du véhicule.",
+      "reason": "Motif"
+    },
+    "event": {
+      "consumed": "Consommé en mission",
+      "restocked": "Réassort",
+      "withdrawn": "Retrait",
+      "corrected": "Correction",
+      "checked": "Vérifié à la prise de garde",
+      "warned": "Alerte"
+    },
+    "accounting": {
+      "title": "Inventaire général des consommations par unité · {{month}}",
+      "intro": "Missions, distance parcourue (compteur avant et après), consommations des comptes rendus et articles pris dans la dotation des véhicules. Le tableau exporté sert à la comptabilité analytique.",
+      "export": "Exporter le tableau Excel",
+      "empty": "Aucune mission ni mouvement ce mois-ci.",
+      "missions": "Missions",
+      "distance": "Distance parcourue (km)",
+      "withoutOdometer": "Missions sans compteur",
+      "kit": "Articles pris dans la dotation",
+      "missing": "{{n}} mission(s) sans compteur"
+    }
   }
 }

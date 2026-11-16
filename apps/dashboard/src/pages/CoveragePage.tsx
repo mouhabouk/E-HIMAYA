@@ -21,7 +21,9 @@ import {
 } from "../lib/fleet";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { inventoryKeys } from "../lib/inventory";
-import { canSetVehicleState } from "../lib/roles";
+import { kitByFamily, useKitStates } from "../lib/consumables";
+import { useCan } from "../lib/features";
+import { canReadFleet, canSetVehicleState } from "../lib/roles";
 
 export function CoveragePage() {
   const { t } = useTranslation();
@@ -48,6 +50,10 @@ export function CoveragePage() {
     enabled: !national || gouvernorat !== null,
     refetchInterval: 30_000,
   });
+  // OS6: the ready vehicles short of their kit, per family (revealed or withdrawn with the feature «consumables»).
+  const kitOn = useCan("consumables", canReadFleet(roles));
+  const kits = useKitStates(gouvernorat, kitOn && (!national || gouvernorat !== null));
+  const kit = kits ? kitByFamily(kits) : null;
   return (
     <div className="page coverage-page">
       <div className="page__head">
@@ -98,6 +104,7 @@ export function CoveragePage() {
           canAccept={canSetVehicleState(roles)}
           orders={orders.data?.items ?? []}
           ackMinutes={orders.data?.ack_minutes ?? 2}
+          kit={kit}
         />
       )}
     </div>
@@ -110,9 +117,10 @@ interface BodyProps {
   canAccept: boolean;
   orders: RepositionOrder[];
   ackMinutes: number;
+  kit: Record<string, { short: number; essential: number }> | null;
 }
 
-function Body({ data, family, canAccept, orders, ackMinutes }: BodyProps) {
+function Body({ data, family, canAccept, orders, ackMinutes, kit }: BodyProps) {
   const { t } = useTranslation();
   const fmt = useFormat();
   const lang = useLanguage();
@@ -130,6 +138,17 @@ function Body({ data, family, canAccept, orders, ackMinutes }: BodyProps) {
             <dd className="kpi__value">{fmt.percent(f.covered_pct / 100)}</dd>
             <dd className="muted">{t("coverage.planned", { pct: fmt.percent(f.baseline_pct / 100) })}</dd>
             <dd className="muted">{t("coverage.readyOf", { ready: fmt.number(f.ready), fleet: fmt.number(f.fleet) })}</dd>
+            {(() => {
+              const k = kit?.[f.family];
+              return (
+                k &&
+                (k.short > 0 || k.essential > 0) && (
+                  <dd className={k.essential > 0 ? "pill tone-red" : "pill tone-amber"}>
+                    {t("consumables.coverage", { short: fmt.number(k.short), essential: fmt.number(k.essential) })}
+                  </dd>
+                )
+              );
+            })()}
             {data.neighbours && <dd className="muted">{t("coverage.ownPct", { pct: fmt.percent(f.own_pct / 100) })}</dd>}
           </div>
         ))}

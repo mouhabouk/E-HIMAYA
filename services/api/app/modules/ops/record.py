@@ -17,9 +17,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.access import Action
 from app.core.security import Principal
 from app.modules.audit import service as audit
+from app.modules.features import service as features
+from app.modules.inventory import kit_service
 from app.modules.ops import interventions, resources, schemas, scope
 from app.modules.ops import service as incidents
-from app.modules.ops.models import Assignment, Incident, TimelineEvent
+from app.modules.ops.models import Assignment, Incident, Resource, TimelineEvent
 from app.modules.reports.domain import Status
 
 #: The times of a mission, in the order they happen: the order (fixed), the departure, the arrival on scene, the
@@ -225,6 +227,7 @@ def team_record(
     crew_count: int | None,
     consumables: Mapping[Any, float] | None,
     damages: list[dict[str, Any]] | None = None,
+    kit_used: Mapping[str, int] | None = None,
 ) -> None:
     """The crew, what it used and what the fire destroyed, as the team gives them; the room's corrections come
     later."""
@@ -232,8 +235,33 @@ def team_record(
         assignment.crew_count = crew_count
     if consumables is not None:
         assignment.consumables = check_consumables(consumables)
+    if kit_used is not None:
+        assignment.kit_used = {k: int(v) for k, v in kit_used.items() if int(v) > 0}
     if damages is not None:
         assignment.damages = damages
+
+
+async def odometer(session: AsyncSession, assignment: Assignment, start: int | None, end: int | None) -> bool:
+    """OS6 (Yamen 2026-11-16): the vehicle's odometer before and after the mission; the distance is their difference.
+    The vehicle's card follows the highest reading. Returns whether anything changed."""
+    new_start = start if start is not None else assignment.odo_start_km
+    new_end = end if end is not None else assignment.odo_end_km
+    if new_start is not None and new_end is not None and new_end < new_start:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "odometer_order")
+    if (new_start, new_end) == (assignment.odo_start_km, assignment.odo_end_km):
+        return False
+    assignment.odo_start_km, assignment.odo_end_km = new_start, new_end
+    top = max((v for v in (new_start, new_end) if v is not None), default=None)
+    if top is not None and assignment.resource_id is not None:
+        r = await session.get(Resource, assignment.resource_id, with_for_update=True)
+        if r is not None and (r.odometer_km is None or top > r.odometer_km):
+            r.odometer_km = top
+    return True
+
+
+def distance(assignment: Assignment) -> int | None:
+    a, b = assignment.odo_start_km, assignment.odo_end_km
+    return b - a if a is not None and b is not None else None
 
 
 async def save(
@@ -289,17 +317,30 @@ async def save(
     if assignment.released_at is not None and assignment.on_scene_at is not None:
         assignment.released_at = max(assignment.released_at, assignment.on_scene_at)
     crew_before, used_before = assignment.crew_count, dict(assignment.consumables or {})
+    kit_before = dict(assignment.kit_used or {})
     damages_before = list(assignment.damages or [])
     if "crew_count" in body.model_fields_set:
         assignment.crew_count = body.crew_count
     if body.consumables is not None:
         assignment.consumables = check_consumables(body.consumables)
+    if body.kit_used is not None:
+        assignment.kit_used = {k: int(v) for k, v in body.kit_used.items() if int(v) > 0}
     if body.damages is not None:
         assignment.damages = await check_damages(session, body.damages)
+    if (body.odo_start_km is not None or body.odo_end_km is not None) and await features.as_for(
+        principal, "consumables.odometer"
+    ) is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
+    odo_changed = await odometer(session, assignment, body.odo_start_km, body.odo_end_km)
+    if used_before != assignment.consumables or kit_before != dict(assignment.kit_used or {}):
+        # OS6: what the vehicle gave to the mission follows the corrected record, by difference.
+        await kit_service.sync_mission(session, assignment, kit_service.Actor(audit.actor_of(principal), actor))
     if (
         not changed
+        and not odo_changed
         and crew_before == assignment.crew_count
         and used_before == assignment.consumables
+        and kit_before == dict(assignment.kit_used or {})
         and damages_before == list(assignment.damages or [])
     ):
         return assignment
@@ -311,6 +352,9 @@ async def save(
         times={f: {"from": _iso(before[f]), "to": _iso(v)} for f, v in changed.items()},
         crew_count=assignment.crew_count,
         consumables=assignment.consumables,
+        kit_used=assignment.kit_used,
+        odo_start_km=assignment.odo_start_km,
+        odo_end_km=assignment.odo_end_km,
         damages=assignment.damages,
         reason=(body.reason or "").strip() or None,
     )

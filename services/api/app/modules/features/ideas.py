@@ -74,6 +74,17 @@ IDEAS: tuple[Idea, ...] = (
         ("fleet", "coverage", "map.vehicles", "field_missions.reposition"),
     ),
     Idea(
+        "consumables",
+        _n(
+            "المستهلكات وصلاحيتها وعداد الوسيلة",
+            "Consommables, péremption et compteur",
+            "Consumables, expiry, odometer",
+        ),
+        ("OS6",),
+        "os",
+        ("consumables", "field_kit"),
+    ),
+    Idea(
         "par",
         _n("تفقّد الأعوان في منطقة الخطر (PAR)", "Contrôle des équipes en zone (PAR)", "Crews in the hazard zone (PAR)"),
         ("OS7", "إ17"),

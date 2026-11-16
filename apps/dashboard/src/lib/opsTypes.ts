@@ -292,6 +292,11 @@ export interface Assignment {
   back_at_unit_at?: string | null;
   crew_count?: number | null;
   consumables?: Partial<Record<string, number>>;
+  /** OS6: the kit items the record does not count, and the odometer before and after the mission (km). */
+  kit_used?: Record<string, number>;
+  odo_start_km?: number | null;
+  odo_end_km?: number | null;
+  distance_km?: number | null;
   /** What the fire destroyed (2026-11-01): a surface in hectares, or a crop or fodder in hectares, bales or bags. */
   damages?: DamageEntry[];
   time_sources?: Partial<Record<string, "app" | "sms" | "room">>;

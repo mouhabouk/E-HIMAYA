@@ -10,6 +10,7 @@ import '../../core/ui/components.dart';
 import '../../core/ui/tokens.dart';
 import '../../features/report/category_labels.dart';
 import '../../l10n/app_localizations.dart';
+import '../kit.dart';
 import '../reposition.dart';
 import '../staff_chrome.dart';
 import '../staff_controller.dart';
@@ -98,6 +99,11 @@ class MissionsScreen extends ConsumerWidget {
                       subtitle: l10n.staffOpenMissionSub,
                       onTap: () => push(context, const OpenMissionScreen()),
                     ),
+                  // OS6: the kit of the vehicle and the leader's check at the start of the shift.
+                  if (shift != null && (s.me?.shows('field_kit') ?? true)) ...[
+                    const SizedBox(height: 8),
+                    KitCard(leader: !readOnly && (s.me?.leader ?? true)),
+                  ],
                   if (shift != null &&
                       (s.me?.shows('field_missions.reposition') ?? true)) ...[
                     const SizedBox(height: 12),

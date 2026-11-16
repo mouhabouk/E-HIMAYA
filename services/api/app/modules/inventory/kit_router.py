@@ -1,0 +1,785 @@
+"""Endpoints of the consumables on the vehicles (OS6, docs/phase-os6/design-os6.md §4).
+
+Staff (``/api/v1/staff/consumables``): the items and the standard kit of each vehicle type, the kit state of the
+vehicles in the caller's scope (the column of the fleet, the live coverage, the room), one vehicle's contents and
+movements, the lots the maintenance department (or whoever the administrator grants it) adds, corrects or removes,
+and the regional view (expiring lots, open restock requests, consumption by incident type).
+
+Field app (``/api/v1/crew/kit``): the kit of a vehicle at the start of a shift, the leader's check, and the lots the
+leader adds or removes as found on board (Yamen 2026-11-16: «تسجيل مستهلكات وحذفها حسب ما هو متوفر من قبل القائد
+الميداني أو من تسند له صلاحية التصرف في التجهيز»).
+
+The system administrator reveals or withdraws every part from the permissions page: the page ``consumables`` (the
+whole idea), its buttons ``consumables.manage`` and ``consumables.standard``, and the field app's ``field_kit`` with
+its button ``field_kit.manage``. Hidden, a route answers 403 ``feature_hidden``.
+"""
+
+import uuid
+from collections import defaultdict
+from datetime import UTC, date, datetime, timedelta
+from typing import Annotated, Any, Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from pydantic import BaseModel, Field, StringConstraints
+from sqlalchemy import delete, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.db import as_system, get_session
+from app.core.security import Principal, Role, require_roles
+from app.modules.audit import service as audit
+from app.modules.decision.coverage import FAMILY_KINDS
+from app.modules.features import service as features
+from app.modules.inventory import domain, kit, kit_accounting
+from app.modules.inventory import kit_service as svc
+from app.modules.inventory.models import KitEvent, KitItem, KitLot, KitStandard, RestockRequest
+from app.modules.inventory.router import can_edit_fleet
+from app.modules.ops import crew
+from app.modules.ops.models import Resource, Shift, Unit
+from app.modules.register import service as register_service
+from app.modules.reports.staff_router import READ_ROLES
+
+router = APIRouter(prefix="/api/v1/staff/consumables", tags=["staff", "inventory"])
+crew_router = APIRouter(prefix="/api/v1/crew/kit", tags=["crew"])
+Session = Annotated[AsyncSession, Depends(get_session)]
+Viewer = Annotated[
+    Principal,
+    Depends(
+        require_roles(
+            *READ_ROLES, Role.SYSADMIN, Role.GOVERNOR, Role.MINISTER, Role.MAINTENANCE_OFFICER, Role.PERSONNEL_OFFICER
+        )
+    ),
+]
+Manager = Annotated[Principal, Depends(require_roles(Role.MAINTENANCE_OFFICER, Role.SYSADMIN))]
+Editor = Annotated[Principal, Depends(require_roles(Role.OPS_MANAGER, Role.SYSADMIN))]
+Leader = Annotated[Principal, Depends(require_roles(Role.TEAM_LEADER))]
+Text = Annotated[str, StringConstraints(strip_whitespace=True)]
+Check = Literal["as_shown", "different"]
+EVENTS_SHOWN = 40
+READY = frozenset({"ready", "reinforcement"})
+
+
+# ---------------------------------------------------------------- schemas
+
+
+class ItemOut(BaseModel):
+    key: str
+    name: dict[str, str]
+    unit: dict[str, str]
+    expires: bool
+    record_key: str | None
+    per_unit: float
+    simulated: bool
+
+
+class StandardRow(BaseModel):
+    item_key: str
+    min_qty: int = Field(ge=0, le=10_000)
+    full_qty: int = Field(ge=1, le=10_000)
+    essential: bool = False
+
+
+class StandardOut(BaseModel):
+    category_key: str
+    rows: list[StandardRow]
+    simulated: bool
+
+
+class ItemsOut(BaseModel):
+    items: list[ItemOut]
+    standards: list[StandardOut]
+    warn_days: int
+    can_edit_standard: bool
+
+
+class StandardIn(BaseModel):
+    rows: list[StandardRow] = Field(max_length=60)
+
+
+class LotOut(BaseModel):
+    id: uuid.UUID
+    qty: int
+    batch: str | None
+    expires_on: date | None
+    expired: bool
+    days: int | None
+
+
+class KitItemOut(BaseModel):
+    item_key: str
+    min_qty: int
+    full_qty: int
+    essential: bool
+    qty: int
+    expired: int
+    state: kit.ItemState
+    next_expiry: date | None
+    lots: list[LotOut]
+
+
+class KitStateOut(BaseModel):
+    vehicle_id: uuid.UUID
+    state: kit.KitState | None
+    short: int
+    expiring: int
+    # For the live coverage and the room: the SNACR families the vehicle answers, and whether it is ready (OS3).
+    families: list[str] = Field(default_factory=list)
+    ready: bool = False
+
+
+class StatesOut(BaseModel):
+    items: list[KitStateOut]
+
+
+class EventOut(BaseModel):
+    id: uuid.UUID
+    kind: str
+    item_key: str | None
+    qty: int
+    gap: int
+    batch: str | None
+    expires_on: date | None
+    assignment_id: uuid.UUID | None
+    incident_category: str | None
+    reason: str | None
+    details: dict[str, Any]
+    created_by_name: str | None
+    created_at: datetime
+
+
+class RequestOut(BaseModel):
+    id: uuid.UUID
+    vehicle_id: uuid.UUID
+    vehicle_label: str
+    unit_name: str
+    gouvernorat_code: int
+    items: dict[str, int]
+    essential: bool
+    sources: list[dict[str, Any]]
+    opened_at: datetime
+
+
+class VehicleKitOut(BaseModel):
+    vehicle_id: uuid.UUID
+    label: str
+    category_key: str | None
+    state: kit.KitState | None
+    items: list[KitItemOut]
+    events: list[EventOut]
+    request: RequestOut | None
+    can_manage: bool
+    warn_days: int
+
+
+class LotIn(BaseModel):
+    item_key: str = Field(pattern=r"^[a-z][a-z0-9_]{1,39}$")
+    qty: int = Field(ge=1, le=10_000)
+    batch: Annotated[Text, StringConstraints(min_length=1, max_length=40)] | None = None
+    expires_on: date | None = None
+    note: Annotated[Text, StringConstraints(max_length=300)] | None = None
+
+
+class LotPatch(BaseModel):
+    qty: int = Field(ge=0, le=10_000)
+    reason: Annotated[Text, StringConstraints(min_length=5, max_length=300)]
+
+
+class ReasonIn(BaseModel):
+    reason: Annotated[Text, StringConstraints(min_length=5, max_length=300)]
+
+
+class ExpiringOut(BaseModel):
+    lot_id: uuid.UUID
+    vehicle_id: uuid.UUID
+    vehicle_label: str
+    unit_name: str
+    item_key: str
+    qty: int
+    batch: str | None
+    expires_on: date
+    days: int
+
+
+class UsageOut(BaseModel):
+    incident_category: str
+    item_key: str
+    qty: int
+
+
+class OverviewOut(BaseModel):
+    vehicles: int
+    complete: int
+    short: int
+    essential_short: int
+    expiring_lots: int
+    expiring: list[ExpiringOut]
+    requests: list[RequestOut]
+    usage: list[UsageOut]
+    month: str
+    warn_days: int
+    can_manage: bool
+
+
+class CrewKitOut(BaseModel):
+    vehicle_id: uuid.UUID
+    label: str
+    state: kit.KitState | None
+    items: list[KitItemOut]
+    names: dict[str, dict[str, str]]
+    units: dict[str, dict[str, str]]
+    expires: dict[str, bool]
+    # The items the mission record already counts (foam, powder ...): the phone asks only for the others.
+    from_record: list[str] = Field(default_factory=list)
+    check: Check | None
+    can_manage: bool
+
+
+class CheckIn(BaseModel):
+    check: Check
+    note: Annotated[Text, StringConstraints(max_length=500)] | None = None
+
+
+# ---------------------------------------------------------------- helpers
+
+
+async def _open(principal: Principal, key: str = svc.FEATURE) -> None:
+    if await features.as_for(principal, key) is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
+
+
+def _actor(principal: Principal) -> svc.Actor:
+    return svc.Actor(audit.actor_of(principal), audit.name_of(principal))
+
+
+async def _can_manage(principal: Principal, gouvernorat: int | None) -> bool:
+    lent = await features.as_for(principal, "consumables.manage")
+    return lent is not None and can_edit_fleet(lent, gouvernorat)
+
+
+async def _can_edit_standard(principal: Principal) -> bool:
+    lent = await features.as_for(principal, "consumables.standard")
+    if lent is None:
+        return False
+    if principal.is_national and {Role.SYSADMIN, Role.OPS_MANAGER} & set(principal.roles):
+        return True
+    # A grant from the system administrator reaches whoever it names (Yamen 2026-11-16: absolute reveal and withdraw).
+    return await features.granted(principal, "consumables.standard")
+
+
+def _scope(principal: Principal, gouvernorat: int | None) -> int | None:
+    if principal.is_national:
+        return gouvernorat
+    if gouvernorat is not None and gouvernorat != principal.gouvernorat_code:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "out_of_scope")
+    return principal.gouvernorat_code
+
+
+async def _vehicle(session: AsyncSession, principal: Principal, vehicle_id: uuid.UUID) -> tuple[Resource, Unit]:
+    row = (
+        await session.execute(
+            select(Resource, Unit).join(Unit, Unit.id == Resource.unit_id).where(Resource.id == vehicle_id)
+        )
+    ).first()
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "vehicle_not_found")
+    r, u = row
+    if not principal.can_access_gouvernorat(u.gouvernorat_code):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "out_of_scope")
+    return r, u
+
+
+def _item_out(i: kit.ItemView, on: date) -> KitItemOut:
+    return KitItemOut(
+        item_key=i.item, min_qty=i.min_qty, full_qty=i.full_qty, essential=i.essential, qty=i.qty, expired=i.expired,
+        state=i.state, next_expiry=i.next_expiry,
+        lots=[
+            LotOut(id=x.id, qty=x.qty, batch=x.batch, expires_on=x.expires_on, expired=not kit.usable(x, on),
+                   days=(x.expires_on - on).days if x.expires_on else None)
+            for x in i.lots
+        ],
+    )  # fmt: skip
+
+
+def _event_out(e: KitEvent) -> EventOut:
+    return EventOut(
+        id=e.id, kind=e.kind, item_key=e.item_key, qty=e.qty, gap=e.gap, batch=e.batch, expires_on=e.expires_on,
+        assignment_id=e.assignment_id, incident_category=e.incident_category, reason=e.reason,
+        details=e.details or {}, created_by_name=e.created_by_name, created_at=e.created_at,
+    )  # fmt: skip
+
+
+def _request_out(q: RestockRequest, r: Resource, u: Unit) -> RequestOut:
+    return RequestOut(
+        id=q.id, vehicle_id=r.id, vehicle_label=r.label, unit_name=u.name_ar, gouvernorat_code=q.gouvernorat_code,
+        items={k: int(v) for k, v in (q.items or {}).items()}, essential=q.essential, sources=list(q.sources or []),
+        opened_at=q.opened_at,
+    )  # fmt: skip
+
+
+async def _check_item(session: AsyncSession, r: Resource, body: LotIn) -> KitItem:
+    item = await session.get(KitItem, body.item_key)
+    if item is None or not item.active:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "kit_item_unknown")
+    if item.expires and body.expires_on is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "expiry_required")
+    std = await svc.standards(session, [r.category_key] if r.category_key else [])
+    if body.item_key not in {s.item for s in std.get(r.category_key or "", [])}:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "kit_item_not_in_standard")
+    return item
+
+
+# ---------------------------------------------------------------- items and standard kits
+
+
+@router.get("/items", response_model=ItemsOut)
+async def list_items(principal: Viewer, session: Session) -> ItemsOut:
+    await _open(principal)
+    rows = (
+        await session.execute(select(KitStandard).order_by(KitStandard.category_key, KitStandard.position))
+    ).scalars()
+    grouped: dict[str, list[KitStandard]] = defaultdict(list)
+    for s in rows:
+        grouped[s.category_key].append(s)
+    return ItemsOut(
+        items=[
+            ItemOut(key=i.key, name=i.name, unit=i.unit, expires=i.expires, record_key=i.record_key,
+                    per_unit=i.per_unit, simulated=i.simulated)
+            for i in (await svc.items(session)).values() if i.active
+        ],
+        standards=[
+            StandardOut(
+                category_key=c,
+                rows=[StandardRow(item_key=s.item_key, min_qty=s.min_qty, full_qty=s.full_qty, essential=s.essential)
+                      for s in rs],
+                simulated=any(s.simulated for s in rs),
+            )
+            for c, rs in grouped.items()
+        ],
+        warn_days=await svc.warn_days(session),
+        can_edit_standard=await _can_edit_standard(principal),
+    )  # fmt: skip
+
+
+@router.put("/standard/{category_key}", response_model=StandardOut)
+async def put_standard(principal: Editor, session: Session, category_key: str, body: StandardIn) -> StandardOut:
+    """The standard kit of a vehicle type, replaced as a whole (the change journal keeps every earlier version)."""
+    await _open(principal)
+    if not await _can_edit_standard(principal):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "insufficient_role")
+    keys = [r.item_key for r in body.rows]
+    if len(set(keys)) != len(keys):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "kit_item_twice")
+    if any(r.full_qty < r.min_qty for r in body.rows):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "full_below_min")
+    known = await svc.items(session)
+    if any(k not in known for k in keys):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "kit_item_unknown")
+    actor = audit.actor_of(principal)
+    async with as_system(session):
+        from app.modules.inventory.models import Category
+
+        category = await session.get(Category, category_key)
+        if category is None or category.kind != "vehicle":
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "category_not_found")
+        await session.execute(delete(KitStandard).where(KitStandard.category_key == category_key))
+        for pos, r in enumerate(body.rows):
+            session.add(
+                KitStandard(
+                    category_key=category_key, item_key=r.item_key, min_qty=r.min_qty, full_qty=r.full_qty,
+                    essential=r.essential, position=pos + 1, simulated=False, updated_by=actor,
+                )
+            )  # fmt: skip
+        await session.flush()
+    await audit.record(
+        session, actor=actor, action="consumables.standard", target=f"category:{category_key}",
+        details={"rows": [r.model_dump() for r in body.rows]},
+    )  # fmt: skip
+    await session.commit()
+    return StandardOut(category_key=category_key, rows=body.rows, simulated=False)
+
+
+# ---------------------------------------------------------------- the vehicles
+
+
+@router.get("/vehicles", response_model=StatesOut)
+async def kit_states(
+    principal: Viewer, session: Session, gouvernorat: Annotated[int | None, Query()] = None
+) -> StatesOut:
+    """The kit state of every vehicle in scope: the fleet's column, the live coverage and the room."""
+    await _open(principal)
+    code = _scope(principal, gouvernorat)
+    q = select(Resource).join(Unit, Unit.id == Resource.unit_id).where(Resource.category_key.is_not(None))
+    if code is not None:
+        q = q.where(Unit.gouvernorat_code == code)
+    vehicles = list((await session.execute(q)).scalars())
+    kits = await svc.vehicle_kits(session, vehicles)
+    by_id = {v.id: v for v in vehicles}
+    out: list[KitStateOut] = []
+    for k in kits:
+        if k.state is None:
+            continue
+        r = by_id[k.vehicle_id]
+        ready = domain.vehicle_state(r.status, r.out_reason, r.stationed_unit_id is not None) in READY
+        families = sorted(f for f, kinds in FAMILY_KINDS.items() if r.category_key in kinds)
+        out.append(
+            KitStateOut(
+                vehicle_id=k.vehicle_id, state=k.state, short=k.short, expiring=k.expiring, families=families,
+                ready=ready,
+            )
+        )  # fmt: skip
+    return StatesOut(items=out)
+
+
+async def _vehicle_out(session: AsyncSession, principal: Principal, r: Resource, u: Unit) -> VehicleKitOut:
+    [vk] = await svc.vehicle_kits(session, [r])
+    on = svc.today()
+    events = (
+        await session.execute(
+            select(KitEvent).where(KitEvent.vehicle_id == r.id).order_by(KitEvent.created_at.desc()).limit(EVENTS_SHOWN)
+        )
+    ).scalars()
+    request = (
+        await session.execute(
+            select(RestockRequest).where(RestockRequest.vehicle_id == r.id, RestockRequest.status == "open")
+        )
+    ).scalar_one_or_none()
+    return VehicleKitOut(
+        vehicle_id=r.id, label=r.label, category_key=r.category_key, state=vk.state,
+        items=[_item_out(i, on) for i in vk.items], events=[_event_out(e) for e in events],
+        request=_request_out(request, r, u) if request is not None else None,
+        can_manage=await _can_manage(principal, u.gouvernorat_code), warn_days=await svc.warn_days(session),
+    )  # fmt: skip
+
+
+@router.get("/vehicles/{vehicle_id}", response_model=VehicleKitOut)
+async def vehicle_kit(principal: Viewer, session: Session, vehicle_id: uuid.UUID) -> VehicleKitOut:
+    await _open(principal)
+    r, u = await _vehicle(session, principal, vehicle_id)
+    return await _vehicle_out(session, principal, r, u)
+
+
+async def _require_manage(principal: Principal, u: Unit) -> None:
+    if not await _can_manage(principal, u.gouvernorat_code):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "insufficient_role")
+
+
+async def _finish(
+    session: AsyncSession, principal: Principal, r: Resource, u: Unit, action: str, details: dict[str, Any]
+) -> VehicleKitOut:
+    await audit.record(
+        session, actor=audit.actor_of(principal), action=action, target=f"resource:{r.id}", details=details,
+        gouvernorats=[u.gouvernorat_code],
+    )  # fmt: skip
+    await session.flush()
+    out = await _vehicle_out(session, principal, r, u)
+    await session.commit()
+    return out
+
+
+@router.post("/vehicles/{vehicle_id}/lots", response_model=VehicleKitOut, status_code=status.HTTP_201_CREATED)
+async def add_lot(principal: Manager, session: Session, vehicle_id: uuid.UUID, body: LotIn) -> VehicleKitOut:
+    """The store delivers (a restock) or the department records what is on board."""
+    await _open(principal)
+    r, u = await _vehicle(session, principal, vehicle_id)
+    await _require_manage(principal, u)
+    await _check_item(session, r, body)
+    await svc.add_lot(session, r, _actor(principal), body.item_key, body.qty, body.batch, body.expires_on, body.note)
+    return await _finish(session, principal, r, u, "consumables.restock", body.model_dump(mode="json"))
+
+
+async def _lot(session: AsyncSession, principal: Principal, lot_id: uuid.UUID) -> tuple[KitLot, Resource, Unit]:
+    lot = await session.get(KitLot, lot_id, with_for_update=True)
+    if lot is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "lot_not_found")
+    r, u = await _vehicle(session, principal, lot.vehicle_id)
+    return lot, r, u
+
+
+@router.patch("/lots/{lot_id}", response_model=VehicleKitOut)
+async def correct_lot(principal: Manager, session: Session, lot_id: uuid.UUID, body: LotPatch) -> VehicleKitOut:
+    await _open(principal)
+    lot, r, u = await _lot(session, principal, lot_id)
+    await _require_manage(principal, u)
+    await svc.correct_lot(session, r, lot, _actor(principal), body.qty, body.reason)
+    return await _finish(session, principal, r, u, "consumables.correct", {"lot": str(lot_id), **body.model_dump()})
+
+
+@router.delete("/lots/{lot_id}", response_model=VehicleKitOut)
+async def remove_lot(principal: Manager, session: Session, lot_id: uuid.UUID, body: ReasonIn) -> VehicleKitOut:
+    """An expired or damaged lot leaves the vehicle (its movement stays in the vehicle's log)."""
+    await _open(principal)
+    lot, r, u = await _lot(session, principal, lot_id)
+    await _require_manage(principal, u)
+    await svc.remove_lot(session, r, lot, _actor(principal), body.reason)
+    return await _finish(session, principal, r, u, "consumables.withdraw", {"lot": str(lot_id), **body.model_dump()})
+
+
+# ---------------------------------------------------------------- the regional view
+
+
+@router.get("/overview", response_model=OverviewOut)
+async def overview(
+    principal: Viewer,
+    session: Session,
+    gouvernorat: Annotated[int | None, Query()] = None,
+    month: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$")] = None,
+) -> OverviewOut:
+    await _open(principal)
+    code = _scope(principal, gouvernorat)
+    on, warn = svc.today(), await svc.warn_days(session)
+    q = select(Resource, Unit).join(Unit, Unit.id == Resource.unit_id).where(Resource.category_key.is_not(None))
+    if code is not None:
+        q = q.where(Unit.gouvernorat_code == code)
+    pairs = (await session.execute(q)).all()
+    vehicles = {r.id: (r, u) for r, u in pairs}
+    kits = [k for k in await svc.vehicle_kits(session, [r for r, _ in pairs]) if k.state is not None]
+    expiring: list[ExpiringOut] = []
+    for k in kits:
+        r, u = vehicles[k.vehicle_id]
+        for i in k.items:
+            for lot in i.lots:
+                if lot.expires_on is not None and (lot.expires_on - on).days <= warn:
+                    expiring.append(
+                        ExpiringOut(
+                            lot_id=lot.id, vehicle_id=r.id, vehicle_label=r.label, unit_name=u.name_ar,
+                            item_key=i.item, qty=lot.qty, batch=lot.batch, expires_on=lot.expires_on,
+                            days=(lot.expires_on - on).days,
+                        )
+                    )  # fmt: skip
+    expiring.sort(key=lambda e: (e.days, e.vehicle_label))
+    rq = select(RestockRequest).where(RestockRequest.status == "open")
+    if code is not None:
+        rq = rq.where(RestockRequest.gouvernorat_code == code)
+    requests = [
+        _request_out(q_, *vehicles[q_.vehicle_id])
+        for q_ in (
+            await session.execute(rq.order_by(RestockRequest.essential.desc(), RestockRequest.opened_at))
+        ).scalars()
+        if q_.vehicle_id in vehicles
+    ]
+    first = date.fromisoformat(f"{month}-01") if month else on.replace(day=1)
+    nxt = (first.replace(day=28) + timedelta(days=4)).replace(day=1)
+    start = datetime(first.year, first.month, first.day, tzinfo=UTC) - svc.TUNIS
+    end = datetime(nxt.year, nxt.month, nxt.day, tzinfo=UTC) - svc.TUNIS
+    uq = (
+        select(KitEvent.incident_category, KitEvent.item_key, func.sum(KitEvent.gap - KitEvent.qty))
+        .where(KitEvent.kind == "consumed", KitEvent.created_at >= start, KitEvent.created_at < end)
+        .group_by(KitEvent.incident_category, KitEvent.item_key)
+    )
+    if code is not None:
+        uq = uq.where(KitEvent.gouvernorat_code == code)
+    usage = [
+        UsageOut(incident_category=c or "other", item_key=k, qty=int(n))
+        for c, k, n in (await session.execute(uq)).all() if k is not None and n
+    ]  # fmt: skip
+    gouvernorat_of = code if code is not None else principal.gouvernorat_code
+    return OverviewOut(
+        vehicles=len(kits), complete=sum(k.state == "complete" for k in kits),
+        short=sum(k.state == "short" for k in kits), essential_short=sum(k.state == "essential_short" for k in kits),
+        expiring_lots=len(expiring), expiring=expiring, requests=requests, usage=usage, month=first.strftime("%Y-%m"),
+        warn_days=warn, can_manage=await _can_manage(principal, gouvernorat_of),
+    )  # fmt: skip
+
+
+# ---------------------------------------------------------------- the general inventory (analytical accounting)
+
+
+class UnitAccountOut(BaseModel):
+    unit_id: uuid.UUID
+    unit_name: str
+    gouvernorat_code: int
+    vehicles: int
+    missions: int
+    distance_km: int
+    without_odometer: int
+    record: dict[str, float]
+    kit_used: dict[str, int]
+    kit_restocked: dict[str, int]
+    kit_gap: dict[str, int]
+
+
+class AccountingOut(BaseModel):
+    month: str
+    units: list[UnitAccountOut]
+    missions: int
+    distance_km: int
+    without_odometer: int
+
+
+def _month(month: str | None) -> tuple[str, datetime, datetime]:
+    first = date.fromisoformat(f"{month}-01") if month else svc.today().replace(day=1)
+    nxt = (first.replace(day=28) + timedelta(days=4)).replace(day=1)
+    start = datetime(first.year, first.month, first.day, tzinfo=UTC) - svc.TUNIS
+    end = datetime(nxt.year, nxt.month, nxt.day, tzinfo=UTC) - svc.TUNIS
+    return first.strftime("%Y-%m"), start, end
+
+
+@router.get("/accounting", response_model=AccountingOut)
+async def accounting(
+    principal: Viewer,
+    session: Session,
+    gouvernorat: Annotated[int | None, Query()] = None,
+    month: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$")] = None,
+) -> AccountingOut:
+    """By unit, for a month: missions, distance travelled, what the records used, the kit taken and put back."""
+    await _open(principal)
+    code = _scope(principal, gouvernorat)
+    label, start, end = _month(month)
+    inv = await kit_accounting.gather(session, code, start, end)
+    units = [
+        UnitAccountOut(
+            unit_id=u.unit_id, unit_name=u.unit_name, gouvernorat_code=u.gouvernorat_code, vehicles=len(u.vehicles),
+            missions=u.missions, distance_km=u.distance_km, without_odometer=u.without_odometer, record=u.record,
+            kit_used=u.kit_used, kit_restocked=u.kit_restocked, kit_gap=u.kit_gap,
+        )
+        for u in inv.units
+    ]  # fmt: skip
+    return AccountingOut(
+        month=label, units=units, missions=sum(u.missions for u in units),
+        distance_km=sum(u.distance_km for u in units), without_odometer=sum(u.without_odometer for u in units),
+    )  # fmt: skip
+
+
+@router.get("/accounting.xlsx")
+async def accounting_xlsx(
+    principal: Viewer,
+    session: Session,
+    gouvernorat: Annotated[int | None, Query()] = None,
+    month: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$")] = None,
+) -> Response:
+    """The same inventory as a workbook for the accounting office: by unit, by mission, the kit items by unit."""
+    await _open(principal)
+    code = _scope(principal, gouvernorat)
+    label, start, end = _month(month)
+    inv = await kit_accounting.gather(session, code, start, end)
+    names = {k: i.name.get("ar", k) for k, i in (await svc.items(session)).items()}
+    content = kit_accounting.render_xlsx(inv, names, await register_service.gouvernorat_names(session), label)
+    scope_ = f"{code:02d}" if code is not None else "all"
+    return Response(
+        content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="consumables-{scope_}-{label}.xlsx"'},
+    )
+
+
+# ---------------------------------------------------------------- the field app
+
+
+async def _crew_vehicle(session: AsyncSession, principal: Principal, resource_id: uuid.UUID | None) -> tuple[
+    Resource, Shift | None
+]:  # fmt: skip
+    shift = await crew.open_shift(session, principal)
+    wanted = resource_id or (shift.resource_id if shift is not None else None)
+    if wanted is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "no_shift")
+    row = (
+        await session.execute(
+            select(Resource, Unit).join(Unit, Unit.id == Resource.unit_id).where(Resource.id == wanted)
+        )
+    ).first()
+    if row is None or row[1].gouvernorat_code != crew.gouvernorat_of(principal):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "vehicle_not_found")
+    return row[0], shift if shift is not None and shift.resource_id == wanted else None
+
+
+async def _crew_out(session: AsyncSession, principal: Principal, r: Resource, shift: Shift | None) -> CrewKitOut:
+    [vk] = await svc.vehicle_kits(session, [r])
+    known = await svc.items(session)
+    on = svc.today()
+    keys = [i.item for i in vk.items]
+    lent = await features.as_for(principal, "field_kit.manage")
+    return CrewKitOut(
+        vehicle_id=r.id, label=r.label, state=vk.state, items=[_item_out(i, on) for i in vk.items],
+        names={k: known[k].name for k in keys if k in known}, units={k: known[k].unit for k in keys if k in known},
+        expires={k: known[k].expires for k in keys if k in known},
+        from_record=[k for k in keys if k in known and known[k].record_key is not None],
+        check=shift.kit_check if shift is not None else None,
+        can_manage=lent is not None and shift is not None and shift.resource_id == r.id,
+    )  # fmt: skip
+
+
+async def _crew_open(principal: Principal) -> None:
+    await _open(principal)
+    await _open(principal, "field_kit")
+
+
+@crew_router.get("", response_model=CrewKitOut)
+async def crew_kit(
+    principal: Leader, session: Session, resource_id: Annotated[uuid.UUID | None, Query()] = None
+) -> CrewKitOut:
+    """The kit of the vehicle the leader is about to take (``resource_id``) or holds on the open shift."""
+    await _crew_open(principal)
+    async with as_system(session):
+        r, shift = await _crew_vehicle(session, principal, resource_id)
+        return await _crew_out(session, principal, r, shift)
+
+
+@crew_router.post("/check", response_model=CrewKitOut)
+async def crew_check(principal: Leader, session: Session, body: CheckIn) -> CrewKitOut:
+    """The leader's check at the start of the shift: as shown, or different with what was found."""
+    await _crew_open(principal)
+    if body.check == "different" and not (body.note or "").strip():
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "note_required")
+    async with as_system(session):
+        r, shift = await _crew_vehicle(session, principal, None)
+        assert shift is not None
+        shift.kit_check, shift.kit_note, shift.kit_checked_at = body.check, body.note, datetime.now(UTC)
+        await svc.check(session, r, _actor(principal), shift.id, body.check, body.note)
+        await session.flush()
+        out = await _crew_out(session, principal, r, shift)
+    await session.commit()
+    return out
+
+
+async def _crew_manage(session: AsyncSession, principal: Principal) -> tuple[Resource, Shift]:
+    await _crew_open(principal)
+    if await features.as_for(principal, "field_kit.manage") is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
+    r, shift = await _crew_vehicle(session, principal, None)
+    if shift is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "no_shift")
+    return r, shift
+
+
+async def _crew_lot(session: AsyncSession, r: Resource, lot_id: uuid.UUID) -> KitLot:
+    lot = await session.get(KitLot, lot_id, with_for_update=True)
+    if lot is None or lot.vehicle_id != r.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "lot_not_found")
+    return lot
+
+
+@crew_router.post("/lots", response_model=CrewKitOut, status_code=status.HTTP_201_CREATED)
+async def crew_add_lot(principal: Leader, session: Session, body: LotIn) -> CrewKitOut:
+    """The leader records what is on board (Yamen 2026-11-16)."""
+    async with as_system(session):
+        r, shift = await _crew_manage(session, principal)
+        await _check_item(session, r, body)
+        await svc.add_lot(session, r, _actor(principal), body.item_key, body.qty, body.batch, body.expires_on,
+                          body.note, kind="corrected")  # fmt: skip
+        await session.flush()
+        out = await _crew_out(session, principal, r, shift)
+    await session.commit()
+    return out
+
+
+@crew_router.patch("/lots/{lot_id}", response_model=CrewKitOut)
+async def crew_correct_lot(principal: Leader, session: Session, lot_id: uuid.UUID, body: LotPatch) -> CrewKitOut:
+    async with as_system(session):
+        r, shift = await _crew_manage(session, principal)
+        lot = await _crew_lot(session, r, lot_id)
+        await svc.correct_lot(session, r, lot, _actor(principal), body.qty, body.reason)
+        await session.flush()
+        out = await _crew_out(session, principal, r, shift)
+    await session.commit()
+    return out
+
+
+@crew_router.delete("/lots/{lot_id}", response_model=CrewKitOut)
+async def crew_remove_lot(principal: Leader, session: Session, lot_id: uuid.UUID, body: ReasonIn) -> CrewKitOut:
+    async with as_system(session):
+        r, shift = await _crew_manage(session, principal)
+        lot = await _crew_lot(session, r, lot_id)
+        await svc.remove_lot(session, r, lot, _actor(principal), body.reason)
+        await session.flush()
+        out = await _crew_out(session, principal, r, shift)
+    await session.commit()
+    return out

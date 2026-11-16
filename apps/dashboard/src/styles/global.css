@@ -13781,3 +13781,39 @@ body::after {
 .ideas__core {
   margin-top: 1rem;
 }
+/* OS6: the consumables of the fleet (docs/phase-os6/design-os6.md). */
+.kit-view .card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.kit-view .card__head .field,
+.kit-month {
+  max-width: 14rem;
+}
+.kit-lots {
+  margin: 0 0 0.25rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.25rem;
+}
+.record-odometer__distance {
+  align-self: end;
+  margin: 0;
+}
+:is(.fleet-page, .record-odometer)
+  :is(input:not([type]), input[type="text"], input[type="date"], input[type="month"], input[type="number"]) {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  min-block-size: 2.25rem;
+}
+.kit-view table input[type="number"] {
+  inline-size: 6rem;
+}

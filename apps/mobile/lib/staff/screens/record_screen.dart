@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/ui/components.dart';
 import '../../core/ui/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../kit.dart';
 import '../staff_chrome.dart';
 import '../staff_controller.dart';
 import '../staff_models.dart';
@@ -102,12 +103,19 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
     for (final k in consumableSteps.keys) k: TextEditingController(),
   };
   final _damages = <_DamageRow>[];
+
+  /// OS6: the kit items the record does not already count, by item.
+  final _kit = <String, TextEditingController>{};
+
+  /// OS6: the odometer before and after the mission (km).
+  final _odoStart = TextEditingController();
+  final _odoEnd = TextEditingController();
   bool _filled = false;
 
   @override
   void dispose() {
     _crew.dispose();
-    for (final c in _used.values) {
+    for (final c in [..._used.values, ..._kit.values, _odoStart, _odoEnd]) {
       c.dispose();
     }
     for (final d in _damages) {
@@ -126,6 +134,11 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
       e.value.text = v == null || v == 0 ? '' : '$v';
     }
     _damages.addAll(m.damages.map(_DamageRow.of));
+    _odoStart.text = m.odoStartKm == null ? '' : '${m.odoStartKm}';
+    _odoEnd.text = m.odoEndKm == null ? '' : '${m.odoEndKm}';
+    for (final e in m.kitUsed.entries) {
+      _kit[e.key] = TextEditingController(text: '${e.value}');
+    }
   }
 
   Widget _damageCard(
@@ -246,11 +259,19 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
     _fill(m, s.me?.shift?.crewSize);
     final crew = int.tryParse(_crew.text.trim());
     final lists = s.me?.damageLists ?? DamageLists.defaults;
+    // OS6: the system administrator reveals or withholds the odometer (`field_kit.odometer`).
+    final showOdo = s.me?.shows('field_kit.odometer') ?? true;
+    final odoStart = int.tryParse(_odoStart.text.trim());
+    final odoEnd = int.tryParse(_odoEnd.text.trim());
+    final distance = odoStart != null && odoEnd != null
+        ? odoEnd - odoStart
+        : null;
     final ready =
         m.status != MissionStatus.cancelled &&
         crew != null &&
         crew >= 1 &&
         _damages.every((d) => d.complete) &&
+        (distance == null || distance >= 0) &&
         !s.busy;
     return Scaffold(
       appBar: StaffAppBar(
@@ -288,6 +309,8 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
                   ),
                   const SizedBox(height: 8),
                 ],
+                if (s.me?.shows('field_kit') ?? true)
+                  KitUsedSection(controllers: _kit),
                 const SizedBox(height: 16),
                 SectionTitle(l10n.staffDamagesTitle),
                 Text(l10n.staffDamagesHint),
@@ -317,6 +340,40 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
                       ),
                     ],
                   ),
+                if (showOdo) ...[
+                  const SizedBox(height: 16),
+                  SectionTitle(l10n.staffOdoTitle),
+                  for (final (key, ctrl, label) in [
+                    ('record-odo-start', _odoStart, l10n.staffOdoStart),
+                    ('record-odo-end', _odoEnd, l10n.staffOdoEnd),
+                  ]) ...[
+                    TextField(
+                      key: Key(key),
+                      controller: ctrl,
+                      keyboardType: TextInputType.number,
+                      maxLength: 7,
+                      decoration: InputDecoration(
+                        labelText: label,
+                        counterText: '',
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Text(
+                    distance == null
+                        ? l10n.staffOdoMissing
+                        : distance < 0
+                        ? l10n.staffOdoOrder
+                        : l10n.staffOdoDistance(distance),
+                    key: const Key('record-odo-distance'),
+                    style: TextStyle(
+                      color: distance != null && distance < 0
+                          ? Theme.of(context).colorScheme.error
+                          : null,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -340,6 +397,15 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
                             for (final e in _used.entries)
                               e.key: int.tryParse(e.value.text.trim()) ?? 0,
                           },
+                          odoStartKm: showOdo ? odoStart : null,
+                          odoEndKm: showOdo ? odoEnd : null,
+                          kitUsed: _kit.isEmpty && m.kitUsed.isEmpty
+                              ? null
+                              : {
+                                  for (final e in _kit.entries)
+                                    e.key:
+                                        int.tryParse(e.value.text.trim()) ?? 0,
+                                },
                           damages: _damages.isEmpty && m.damages.isEmpty
                               ? null
                               : [for (final d in _damages) d.entry],

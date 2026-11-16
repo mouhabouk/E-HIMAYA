@@ -270,6 +270,10 @@ def _assignment_out(
         back_at_unit_at=a.back_at_unit_at,
         crew_count=a.crew_count,
         consumables=a.consumables or {},
+        kit_used=a.kit_used or {},
+        odo_start_km=a.odo_start_km,
+        odo_end_km=a.odo_end_km,
+        distance_km=a.odo_end_km - a.odo_start_km if a.odo_end_km is not None and a.odo_start_km is not None else None,
         damages=a.damages or [],
         time_sources=a.time_sources or {},
         crew=(

@@ -10,16 +10,20 @@ import { NavLink } from "react-router";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { IconTile } from "../components/Icon";
 import { CostEditor, CostFields, costBody, costLine, costValid, EMPTY_COST, FleetReportView, type CostState } from "../components/FleetReport";
+import { ConsumablesView, KitPill, VehicleKitPanel } from "../components/Consumables";
 import { categoryName, DeleteEntry, VehicleForm } from "../components/InventoryForms";
 import { PageTitle } from "../components/PageTitle";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
+import { useKitStates } from "../lib/consumables";
+import { useCan } from "../lib/features";
 import { fleetKeys, vehiclesByState, type RoomState, type VehicleEvent } from "../lib/fleet";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { inventoryKeys, STATE_TONE, VEHICLE_STATES, type Vehicle, type VehicleState } from "../lib/inventory";
+import { canReadFleet } from "../lib/roles";
 
-export type FleetView = "dashboard" | "vehicles" | "maintenance" | "archive" | "log" | "report";
+export type FleetView = "dashboard" | "vehicles" | "maintenance" | "archive" | "log" | "report" | "consumables";
 const TABS: readonly [FleetView, string][] = [
   ["dashboard", "/fleet"],
   ["vehicles", "/fleet/vehicles"],
@@ -27,9 +31,13 @@ const TABS: readonly [FleetView, string][] = [
   ["archive", "/fleet/archive"],
   ["log", "/fleet/log"],
   ["report", "/fleet/report"],
+  ["consumables", "/fleet/consumables"],
 ];
 const MIN_REASON = 5;
-type Action = { vehicle: Vehicle; kind: "edit" | "state" | "workshop" | "back" | "retire" } | { kind: "new" };
+type Action =
+  | { vehicle: Vehicle; kind: "edit" | "state" | "workshop" | "back" | "retire" }
+  | { vehicle: Vehicle; kind: "kit" }
+  | { kind: "new" };
 
 function Pill({ state }: { state: VehicleState }) {
   const { t } = useTranslation();
@@ -64,6 +72,8 @@ export function FleetPage({ view }: { view: FleetView }) {
   });
   const data = list.data;
   const national = user?.identity.national ?? false;
+  // OS6: the consumables, revealed or withdrawn by the system administrator (feature «consumables»).
+  const kit = useCan("consumables", canReadFleet(user?.identity.roles ?? []));
   return (
     <div className="page fleet-page">
       <div className="page__head">
@@ -73,7 +83,7 @@ export function FleetPage({ view }: { view: FleetView }) {
       </div>
       <p className="muted">{t(data?.can_edit ? "fleet.introMaintenance" : "fleet.introRoom")}</p>
       <nav className="tabs" aria-label={t("fleet.tabs.label")}>
-        {TABS.map(([key, to]) => (
+        {TABS.filter(([key]) => key !== "consumables" || kit).map(([key, to]) => (
           <NavLink key={key} to={to} end className={({ isActive }) => `tabs__tab${isActive ? " tabs__tab--active" : ""}`}>
             {t(`fleet.tabs.${key}`)}
           </NavLink>
@@ -98,9 +108,9 @@ export function FleetPage({ view }: { view: FleetView }) {
           </div>
         </div>
       )}
-      {view !== "report" && list.isPending && <Loading />}
-      {view !== "report" && list.isError && <ErrorBox error={list.error} onRetry={() => void list.refetch()} />}
-      {data && view === "dashboard" && <Dashboard items={data.items} gouvernorat={gouvernorat} />}
+      {view !== "report" && view !== "consumables" && list.isPending && <Loading />}
+      {view !== "report" && view !== "consumables" && list.isError && <ErrorBox error={list.error} onRetry={() => void list.refetch()} />}
+      {data && view === "dashboard" && <Dashboard items={data.items} gouvernorat={gouvernorat} kit={kit} />}
       {data && view === "vehicles" && (
         <Vehicles
           items={data.items.filter((v) => v.state !== "retired")}
@@ -108,6 +118,7 @@ export function FleetPage({ view }: { view: FleetView }) {
           canEdit={data.can_edit}
           canSetState={data.can_set_state}
           canMaintain={data.can_maintain}
+          kit={kit}
         />
       )}
       {data && view === "maintenance" && (
@@ -123,15 +134,20 @@ export function FleetPage({ view }: { view: FleetView }) {
       {data && view === "archive" && <Archive items={data.items.filter((v) => v.state === "retired")} />}
       {view === "log" && <Log gouvernorat={gouvernorat} canMaintain={data?.can_maintain ?? false} />}
       {view === "report" && <FleetReportView gouvernorat={gouvernorat} />}
+      {view === "consumables" && (kit ? <ConsumablesView gouvernorat={gouvernorat} /> : <p className="card ops-empty">{t("consumables.hidden")}</p>)}
     </div>
   );
 }
 
 // ---------------------------------------------------------------- dashboard
 
-function Dashboard({ items, gouvernorat }: { items: Vehicle[]; gouvernorat: number | null }) {
+function Dashboard({ items, gouvernorat, kit }: { items: Vehicle[]; gouvernorat: number | null; kit: boolean }) {
   const { t } = useTranslation();
   const fmt = useFormat();
+  const kits = useKitStates(gouvernorat, kit);
+  const kitShort = kits ? [...kits.values()].filter((k) => k.state === "short" || k.state === "essential_short").length : 0;
+  const kitEssential = kits ? [...kits.values()].filter((k) => k.state === "essential_short").length : 0;
+  const kitExpiring = kits ? [...kits.values()].filter((k) => k.expiring > 0).length : 0;
   const counts = vehiclesByState(items);
   const active = items.filter((v) => v.state !== "retired").length;
   const today = new Date().toISOString().slice(0, 10);
@@ -165,6 +181,12 @@ function Dashboard({ items, gouvernorat }: { items: Vehicle[]; gouvernorat: numb
           {t("fleet.lateWorkshop", { n: fmt.number(late.length), labels: late.map((v) => v.label).join("، ") })}
         </p>
       )}
+      {(kitShort > 0 || kitExpiring > 0) && (
+        <p className={`alert ${kitEssential > 0 ? "alert--error" : "alert--warning"}`} role="status">
+          {t("consumables.alert", { short: fmt.number(kitShort), essential: fmt.number(kitEssential), expiring: fmt.number(kitExpiring) })}{" "}
+          <NavLink to="/fleet/consumables">{t("consumables.alertLink")}</NavLink>
+        </p>
+      )}
       <section className="card" aria-labelledby="fleet-recent">
         <h2 id="fleet-recent">{t("fleet.recent")}</h2>
         <Log gouvernorat={gouvernorat} limit={8} />
@@ -182,6 +204,7 @@ function Vehicles({
   canSetState,
   canMaintain,
   workshop = false,
+  kit = false,
 }: {
   items: Vehicle[];
   gouvernorat: number | null;
@@ -189,6 +212,7 @@ function Vehicles({
   canSetState: boolean;
   canMaintain: boolean;
   workshop?: boolean;
+  kit?: boolean;
 }) {
   const { t } = useTranslation();
   const { api } = useServices();
@@ -200,6 +224,7 @@ function Vehicles({
   const [q, setQ] = useState("");
   const [state, setState] = useState<VehicleState | "">("");
   const [action, setAction] = useState<Action | null>(null);
+  const kits = useKitStates(gouvernorat, kit && !workshop);
   const shown = items.filter((v) => {
     const text = `${v.label} ${v.code ?? ""} ${v.plate ?? ""} ${v.unit_name}`.toLowerCase();
     return (!q.trim() || text.includes(q.trim().toLowerCase())) && (!state || v.state === state);
@@ -230,7 +255,11 @@ function Vehicles({
           </button>
         )}
       </div>
-      {action && <ActionPanel action={action} gouvernorat={gouvernorat} onDone={() => setAction(null)} />}
+      {action?.kind === "kit" ? (
+        <VehicleKitPanel vehicleId={action.vehicle.id} onClose={() => setAction(null)} />
+      ) : (
+        action && <ActionPanel action={action} gouvernorat={gouvernorat} onDone={() => setAction(null)} />
+      )}
       {shown.length === 0 ? (
         <p className="card ops-empty">{t(workshop ? "fleet.workshopEmpty" : "inventory.empty")}</p>
       ) : (
@@ -245,6 +274,7 @@ function Vehicles({
                 <th scope="col">{t("inventory.field.unit")}</th>
                 <th scope="col">{t("inventory.field.state")}</th>
                 <th scope="col">{workshop ? t("fleet.field.workshopInfo") : t("fleet.field.odometer")}</th>
+                {kits && <th scope="col">{t("consumables.column")}</th>}
                 <th scope="col">
                   <span className="visually-hidden">{t("inventory.actions")}</span>
                 </th>
@@ -286,8 +316,18 @@ function Vehicles({
                       "—"
                     )}
                   </td>
+                  {kits && (
+                    <td>
+                      <KitPill state={kits.get(v.id)?.state ?? null} row={kits.get(v.id)} />
+                    </td>
+                  )}
                   <td>
                     <div className="actions">
+                      {kits && (
+                        <button type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "kit" })}>
+                          {t("consumables.contents")}
+                        </button>
+                      )}
                       {canSetState && v.state !== "assigned" && v.state !== "maintenance" && (
                         <button type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "state" })}>
                           {t("fleet.action.state")}
@@ -328,7 +368,15 @@ function Vehicles({
   );
 }
 
-function ActionPanel({ action, gouvernorat, onDone }: { action: Action; gouvernorat: number | null; onDone: () => void }) {
+function ActionPanel({
+  action,
+  gouvernorat,
+  onDone,
+}: {
+  action: Exclude<Action, { kind: "kit" }>;
+  gouvernorat: number | null;
+  onDone: () => void;
+}) {
   const { api } = useServices();
   const units = useQuery({
     queryKey: inventoryKeys.units(gouvernorat),
@@ -354,7 +402,7 @@ function Decision({
   units,
   onDone,
 }: {
-  action: Exclude<Action, { kind: "new" }>;
+  action: Exclude<Action, { kind: "new" } | { kind: "kit" }>;
   units: { id: string; name_ar: string; name_fr: string; gouvernorat_code: number }[];
   onDone: () => void;
 }) {

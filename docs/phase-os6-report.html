@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ء-حماية | تقرير المرحلة OS6</title>
+<style>
+:root{--bg:#f7f8fa;--paper:#fff;--ink:#1b2430;--muted:#5b6675;--line:#dfe3e8;--accent:#b3261e;--accent2:#0b5cad;--ok:#1e7d3a;--warn:#a15c00;--chip:#eef1f5;--head:#f1f3f6;--navy:#1f3d99;--orange:#e07b00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--paper:#161b22;--ink:#e6eaef;--muted:#9aa5b1;--line:#2a313b;--accent:#ff6b5e;--accent2:#5aa9ff;--ok:#5cc97a;--warn:#e0a24a;--chip:#1f2630;--head:#1c222b;--navy:#8fa8ff;--orange:#ffb35c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+header.cover{background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:10px;padding:28px 24px;margin-bottom:20px}
+header.cover h1{margin:0 0 6px;font-size:30px}
+header.cover .sub{color:var(--muted);margin:0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:16px}
+.meta div{background:var(--chip);border-radius:6px;padding:8px 12px;font-size:14px}
+.meta b{display:block;color:var(--muted);font-weight:600;font-size:12px}
+a{color:var(--accent2);text-decoration:none}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:20px}
+h2{margin-top:0;font-size:23px;border-bottom:2px solid var(--line);padding-bottom:8px}
+h3{font-size:18px;margin:18px 0 8px}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:start;vertical-align:top}
+th{background:var(--head);font-weight:700;white-space:nowrap}
+code{direction:ltr;unicode-bidi:isolate;background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{direction:ltr;text-align:left;background:var(--chip);padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:13px;margin:6px 0}
+.note{border-inline-start:4px solid var(--accent2);background:var(--chip);padding:10px 14px;border-radius:6px;margin:12px 0}
+.warn{border-inline-start:4px solid var(--warn)}
+.sim{display:inline-block;background:#ffb300;color:#1f1300;font-weight:700;font-size:12px;padding:1px 8px;border-radius:999px;margin-inline-end:6px}
+.simbox{border:2px dashed #ffb300;background:rgba(255,179,0,.10);border-radius:8px;padding:12px 16px;margin:12px 0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+ul,ol{padding-inline-start:22px}
+.bar{height:10px;background:var(--chip);border-radius:6px;overflow:hidden;min-width:90px}
+.bar span{display:block;height:100%;background:var(--ok)}
+.pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.pipeline div{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);font-weight:600}
+.pipeline div.now{border-color:var(--accent);background:rgba(179,38,30,.08)}
+.pipeline i{color:var(--muted);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .v{color:var(--muted);font-size:13px;margin:0 0 6px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0;font-size:14px}
+.card dt{color:var(--muted);font-weight:600}
+.card dd{margin:0}
+.prio{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}
+.p1{background:#b3261e}.p2{background:#a15c00}.p3{background:#0b5cad}.p4{background:#5b6675}
+footer{color:var(--muted);text-align:center;font-size:13px}
+@media print{body{background:#fff}section,header.cover,.card{border:none;break-inside:avoid-page}}
+</style>
+<style>.shot{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="cover">
+  <h1>ء-حماية <span class="ltr">e-Himaya</span></h1>
+  <p class="sub">تقرير المرحلة OS6: مستهلكات الوسائل وصلاحيتها، وعداد الوسيلة قبل التدخل وبعده، والجرد العام للاستهلاك حسب الوحدة للمحاسبة التحليلية، مدمجة في الأسطول والتغطية الحية وتقرير المهمة وتطبيق الفرق، والفكرة كلها بيد مدير النظام</p>
+  <div class="meta">
+    <div><b>التاريخ</b>2026-11-16</div>
+    <div><b>الفرع</b><span class="ltr">claude/project-thread-ieyza4</span></div>
+    <div><b>النسخة السابقة محفوظة في</b>حزمة git لفرع main عند <span class="ltr">286f4db3</span> (مجلد النسخ الاحتياطية للمشروع)</div>
+    <div><b>الترحيل</b><span class="ltr">0117_consumables</span></div>
+  </div>
+</header>
+
+<section>
+<h2>1. ما أُنجز</h2>
+<ul>
+<li><b>العدّة النموذجية لكل نوع وسيلة:</b> لكل بند حد أدنى وكمية كاملة، وبعض البنود أساسية. القائمة الأولية (16 بندا لخمسة أنواع) <span class="sim">SIM</span> إلى أن يرسل الديوان قائمته، ويعدّلها مدير النظام أو رئيس العمليات من التبويب.</li>
+<li><b>دفعات كل وسيلة:</b> الكمية ورقم الدفعة وتاريخ انتهاء الصلاحية. الدفعة المنتهية لا تُحسب، والتنبيه قبل 30 يوما (إعداد وطني من 1 إلى 180).</li>
+<li><b>حالة المحتوى:</b> مكتمل أو نقص أو نقص أساسي. النقص لا يوقف الوسيلة: هو إشارة للقاعة وللمخزن.</li>
+<li><b>الاستهلاك من تقرير المهمة:</b> ما سُجّل في التقرير (رغوة باللتر، بودرة بالكيلوغرام، أكسجين…) يتحول إلى وحدات المحتوى مقرّبة إلى الأعلى، ويُؤخذ من الدفعة الأقرب انتهاءً. التصحيح يأخذ أو يعيد بالفارق ولا يُحسب مرتين. ما لا تغطيه دفعة يظهر نقصا غير مغطى ولا يصير المخزون سالبا.</li>
+<li><b>طلب التزويد:</b> يُفتح تلقائيا تحت الحد الأدنى بما يعيد كل بند إلى كمّيته الكاملة، ويُغلق حين يعود كل بند فوق حده الأدنى.</li>
+<li><b>القائد الميداني:</b> يؤكد المحتوى عند بدء المناوبة («مطابق» أو «مختلف» مع ما وجده)، ويسجّل المستهلكات ويحذفها حسب ما هو متوفر فعلا، بسبب لكل تصحيح أو حذف. ويمكن لمدير النظام منح هذا التصرف لغيره.</li>
+<li><b>عداد الوسيلة:</b> قبل التدخل وبعده في تقرير المهمة (القاعة والهاتف). تُحسب المسافة المقطوعة، ولا يُقبل عداد بعد أقل من عداد قبل، وبطاقة الوسيلة تأخذ أعلى قراءة.</li>
+<li><b>الجرد العام حسب الوحدة:</b> لكل شهر: المهمات، والمسافة المقطوعة، والمهمات دون عداد، وما استُعمل حسب التقارير، والمستهلكات المأخوذة من محتوى الوسائل وما زُوّد. التصدير جدول Excel بثلاث أوراق (حسب الوحدة، حسب المهمة، المحتوى حسب الوحدة) يُعتمد في المحاسبة التحليلية.</li>
+<li><b>دون صفحة مستقلة ودون تكرار:</b> تبويب «المستهلكات» في الأسطول، وعمود «المحتوى» ولوحة «المحتوى والصلاحية» لكل وسيلة، وتنبيه في لوحة الأسطول، وعدد الوسائل الجاهزة بنقص لكل عائلة في التغطية الحية، وإشارة «جاهزة بنقص في المحتوى» في قائمة الإرسال. الدفعات منفصلة عن جرد التجهيزات حتى لا تُحسب مرتين.</li>
+<li><b>الفكرة كلها بيد مدير النظام:</b> حجب الصفحة <code>consumables</code> يخفي كل الأجزاء، بما فيها المحتوى والعداد في الهاتف، ويرفض الخادم كل الطلبات. ويمكن أيضا حجب كل جزء وحده أو منحه لدور أو ولاية أو حساب. وصارت هذه قاعدة دائمة مكتوبة في ملف قواعد المشروع: كل فكرة تُنجز بيد مدير النظام.</li>
+</ul>
+<p class="simbox"><span class="sim">SIM</span> قائمة البنود والعدّة النموذجية مقترحة من فريق ء-حماية، وتحمل الوسم في التبويب إلى أن يعتمد الديوان قائمته. اللقطات أدناه من معطيات محاكاة لولاية صفاقس.</p>
+<p class="note warn">التنبيه بقرب انتهاء الصلاحية يظهر في الشاشات عند فتحها (التبويب، العمود، اللوحة، لوحة الأسطول، التغطية الحية)، ولا تُرسل رسالة دفع.</p>
+</section>
+
+<section>
+<h2>2. لقطات من المنظومة</h2>
+<h3>لوحة الأسطول: التنبيه بالنقص وقرب انتهاء الصلاحية</h3>
+<img class="shot" src="phase-os6/os6-1-dashboard.png" alt="تنبيه المستهلكات في لوحة الأسطول">
+<h3>عمود «المحتوى» في قائمة الوسائل</h3>
+<img class="shot" src="phase-os6/os6-2-vehicles.png" alt="عمود المحتوى">
+<h3>لوحة «المحتوى والصلاحية» لوسيلة: البنود والدفعات والحركات وطلب التزويد</h3>
+<img class="shot" src="phase-os6/os6-3-panel.png" alt="لوحة المحتوى والصلاحية">
+<img class="shot" src="phase-os6/os6-4-lot.png" alt="تسجيل دفعة">
+<h3>تبويب «المستهلكات»: المؤشرات وطلبات التزويد والدفعات القريبة الانتهاء والاستهلاك حسب نوع التدخل</h3>
+<img class="shot" src="phase-os6/os6-5-consumables.png" alt="تبويب المستهلكات">
+<h3>الجرد العام للاستهلاك حسب الوحدة وتصدير Excel</h3>
+<img class="shot" src="phase-os6/os6-6-accounting.png" alt="الجرد العام حسب الوحدة">
+<h3>العدّة النموذجية لكل نوع وسيلة</h3>
+<img class="shot" src="phase-os6/os6-7-standard.png" alt="العدة النموذجية">
+<p class="note">تطبيق الفرق (بطاقة المحتوى والتأكيد عند بدء المناوبة، شاشة المحتوى، العداد في تقرير المهمة) مغطى باختبارات الواجهة في Flutter.</p>
+</section>
+
+<section>
+<h2>3. الصلاحيات</h2>
+<div class="tbl"><table>
+<tr><th>العمل</th><th>من</th><th>الميزة</th></tr>
+<tr><td>القراءة (التبويب، العمود، اللوحة، التغطية الحية)</td><td>قرّاء الأسطول في ولايتهم، والحسابات الوطنية لكل الولايات</td><td><code>consumables</code></td></tr>
+<tr><td>تسجيل الدفعات وتزويدها وتصحيحها وحذفها</td><td>إدارة الصيانة (المخزن)، أو من يمنحه مدير النظام</td><td><code>consumables.manage</code></td></tr>
+<tr><td>تعديل العدّة النموذجية</td><td>مدير النظام ورئيس العمليات على المستوى الوطني</td><td><code>consumables.standard</code></td></tr>
+<tr><td>الجرد العام وتصديره</td><td>قرّاء الأسطول</td><td><code>consumables.accounting</code></td></tr>
+<tr><td>العداد في تقرير المهمة (القاعة)</td><td>من يصحّح التقرير</td><td><code>consumables.odometer</code></td></tr>
+<tr><td>المحتوى في الهاتف وتأكيده عند بدء المناوبة</td><td>قائد الفريق في المناوبة</td><td><code>field_kit</code>، <code>field_kit.check</code></td></tr>
+<tr><td>تسجيل المستهلكات وحذفها من الهاتف</td><td>قائد الفريق، أو من يمنحه مدير النظام</td><td><code>field_kit.manage</code></td></tr>
+<tr><td>العداد في الهاتف</td><td>قائد الفريق</td><td><code>field_kit.odometer</code></td></tr>
+<tr><td>كشف الفكرة كلها أو حجبها، أو أي جزء منها</td><td>مدير النظام</td><td>صفحة الصلاحيات</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>4. الاختبارات</h2>
+<ul>
+<li>الخادم: <code>tests/test_consumables.py</code> (5 اختبارات): قواعد الحالة والتحويل والأخذ، محتوى الوسيلة، الاستهلاك من تقرير المهمة بالفارق والنقص غير المغطى وطلب التزويد وإغلاقه، العداد والمسافة وبطاقة الوسيلة، الجرد العام وملف Excel بأوراقه الثلاث، تأكيد القائد وتسجيله وحذفه، والكشف والحجب والمنح من مدير النظام لكل جزء. وتنجح أيضا اختبارات الفرق وتقرير المهمة والأسطول والصلاحيات.</li>
+<li>اللوحة: فحص الأنواع والتدقيق نظيفان، واختبارات الوحدات ناجحة. المتصفح: <code>e2e/phase-os6.spec.ts</code> (اختباران منهما هذه اللقطات).</li>
+<li>تطبيق الفرق: <code>flutter analyze</code> دون ملاحظة جديدة، واختبارات Flutter كلها ناجحة، ومنها اختبار تأكيد المحتوى عند بدء المناوبة.</li>
+<li>الترحيل صعودا ونزولا ثم صعودا، ووثيقتا OpenAPI والمخطط العلائقي محدّثتان، والقائمة متّسقة.</li>
+<li>إصلاح جانبي: قاعدة CSS لم تكن مغلقة (<code>.cap-beach</code>) كانت تُدخل أنماط مستوى التأهب للحرائق (OS13) تحتها فلا تُطبّق. أُغلقت.</li>
+</ul>
+</section>
+
+<section>
+<h2>5. ما بقي</h2>
+<p>لا شيء: ما يلي هذه المرحلة يُقرَّر عند طلبه، ولا بنود مؤجلة لها.</p>
+<p class="note">الوثائق الخمس الكبرى تُحدَّث معا في نهاية المرحلة كما في <code>docs/phase-end.md</code>.</p>
+</section>
+<footer>ء-حماية · المرحلة OS6 · <a href="phase-os6/design-os6.md">وثيقة التصميم</a></footer>
+</div>
+</body>
+</html>

@@ -529,7 +529,9 @@ async def test_arrived_and_left_on_each_place_even_without_network(
     mission = await plan(client, staff, inspector, unit_site(name), unit_site(f"{name} ب"))
     first, second = (s["id"] for s in mission["sites"])
     url = f"{APP}/sites/{first}/presence"
-    earlier = datetime.now(UTC) - timedelta(minutes=40)
+    # Forty minutes ago, but not before midnight in Tunisia: the mission is today's.
+    midnight = datetime.combine(service.today(), datetime.min.time(), tzinfo=service.TUNIS_TZ)
+    earlier = max(datetime.now(UTC) - timedelta(minutes=40), midnight.astimezone(UTC) + timedelta(seconds=1))
     # Leaving a place before arriving is refused.
     r = await client.post(url, json={"kind": "left", "at": earlier.isoformat()}, headers=inspector.h)
     assert r.status_code == 409 and r.json()["detail"] == "not_arrived"

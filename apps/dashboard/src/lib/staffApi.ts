@@ -48,6 +48,7 @@ import { normalizeOrgFilters, orgFiltersToQuery, type OrgFilters } from "./orgs"
 import { doctorsApi } from "./doctorsApi";
 import { inspectionsApi } from "./inspectionsApi";
 import { personnelApi } from "./personnelApi";
+import { consumablesApi } from "./consumables";
 import { fleetApi } from "./fleet";
 import { fieldMapApi } from "./fieldMap";
 import { preventionApi } from "./preventionApi";
@@ -330,6 +331,7 @@ export function staffApi(api: ApiClient) {
     ...personnelApi(api),
     ...inspectionsApi(api),
     ...fleetApi(api),
+    ...consumablesApi(api),
     ...appFeedbackApi(api),
     ...boardsApi(api),
     ...fieldMapApi(api),

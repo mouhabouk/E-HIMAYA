@@ -4,8 +4,8 @@ The CAP 1.2 export (OS1) is shown or stopped on the permissions page as the axis
 of its own switch in the settings: the switch ``enabled`` leaves the setting ``alerts.cap`` and, unless it was on, the
 axis starts stopped for everyone (a rule the administrator revokes to show it). Its parameters stay in the settings.
 
-Revision ID: 0117_idea_axes
-Revises: 0116_fire_readiness
+Revision ID: 0118_idea_axes
+Revises: 0117_consumables
 Create Date: 2026-11-16
 """
 
@@ -13,15 +13,15 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0117_idea_axes"
-down_revision: str | None = "0116_fire_readiness"
+revision: str = "0118_idea_axes"
+down_revision: str | None = "0117_consumables"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 UPGRADE = """
 INSERT INTO access.feature_rule (feature_key, effect, target_kind, target, target_name, reason, created_by, created_by_name)
 SELECT 'idea.cap', 'hide', 'everyone', '*', 'الجميع',
-       'تصدير CAP كان موقوفا في الإعدادات؛ نُقل مفتاحه إلى الصلاحيات (2026-11-16)', 'migration:0117', 'ء-حماية'
+       'تصدير CAP كان موقوفا في الإعدادات؛ نُقل مفتاحه إلى الصلاحيات (2026-11-16)', 'migration:0118', 'ء-حماية'
  WHERE NOT EXISTS (
      SELECT 1 FROM platform.setting WHERE key = 'alerts.cap' AND (value ->> 'enabled')::boolean IS TRUE);
 
