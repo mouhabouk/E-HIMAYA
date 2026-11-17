@@ -31,6 +31,7 @@ import { p7Keys } from "../lib/phase7Api";
 import { canDispatch, canDraftMessage, canJoinConference, canRunForecast } from "../lib/roles";
 import type { DialBody } from "../lib/telephonyTypes";
 import type { IncidentDetail } from "../lib/types";
+import { FloodSourcesLines } from "./ForecastSourcesBits";
 import { ErrorBox, Loading } from "./Feedback";
 import { CallButton } from "./Softphone";
 import { SimTag, SimulationBand } from "./StreamBits";
@@ -257,6 +258,7 @@ export function ForecastPanel({
             <span>{t("forecast.showOnMap")}</span>
           </label>
           <ForecastLegend forecast={forecast} />
+          {forecast.kind === "flood" && <FloodSourcesLines inputs={forecast.run.inputs} />}
           <Inputs inputs={forecast.run.inputs} label={t("forecast.inputs")} />
           {forecast.run.assumptions.length > 0 && (
             <>

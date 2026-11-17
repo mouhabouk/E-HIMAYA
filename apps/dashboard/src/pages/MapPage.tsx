@@ -8,6 +8,7 @@ import { LazyMapView } from "../components/LazyMap";
 import { useExposureLayer } from "../lib/exposure";
 import { readsHospitalLayer, useHospitalCapacityLayer } from "../lib/hospitals";
 import { useReadinessLayer } from "../lib/fireReadiness";
+import { useRiverLayer, useSpiLayer } from "../lib/forecastSources";
 import { useSavedPlaces } from "../components/SavedPlaces";
 import { useAdminLayer } from "../components/AdminLayer";
 import { useAddressWarningsLayer } from "../components/AddressWarningsLayer";
@@ -51,6 +52,7 @@ import {
   canOpenDrones,
   canOpenCoastal,
   canReadFireReadiness,
+  canReadForecastSources,
   canReadAddressWarnings,
   canReadAnalytics,
   canOpenSensors,
@@ -101,6 +103,8 @@ const INSPECTIONS_LAYER_KEY = "ehimaya.mapInspectionsLayer";
 const VEHICLES_LAYER_KEY = "ehimaya.mapVehiclesLayer";
 const PAR_LAYER_KEY = "ehimaya.mapParLayer";
 const ORG_CAMERAS_LAYER_KEY = "ehimaya.mapOrgCamerasLayer";
+const GLOFAS_LAYER_KEY = "ehimaya.mapGlofasLayer";
+const SPI_LAYER_KEY = "ehimaya.mapSpiLayer";
 const READINESS_LAYER_KEY = "ehimaya.mapReadinessLayer";
 // Drones (L5b): the camera's view and the path in purple, work areas in green, no-fly zones in red.
 const DRONE_VIEW = "#7c3aed";
@@ -259,6 +263,14 @@ export function MapPage() {
   const [readinessLayer, setReadinessLayer] = useLayer(READINESS_LAYER_KEY, wants("readiness"));
   const [readinessDay, setReadinessDay] = useState(0);
   const readiness = useReadinessLayer(readinessAllowed && readinessLayer, readinessDay);
+  // OS23: the GloFAS river discharge forecast and the SPI drought index; hidden with their feature.
+  const sourcesAllowed = useCan("forecast_sources", canReadForecastSources(roles));
+  const spiAllowed = useCan("forecast_sources.spi", sourcesAllowed);
+  const [glofasLayer, setGlofasLayer] = useLayer(GLOFAS_LAYER_KEY, wants("glofas"));
+  const [spiLayer, setSpiLayer] = useLayer(SPI_LAYER_KEY, wants("spi"));
+  const [spiScale, setSpiScale] = useState(3);
+  const rivers = useRiverLayer(sourcesAllowed && glofasLayer);
+  const spi = useSpiLayer(spiAllowed && spiLayer, spiScale);
   const [crisisLayer, setCrisisLayer] = useLayer(CRISIS_LAYER_KEY, wants("crisis"));
   const crisis = useCrisisLayer(crisisAllowed && crisisLayer);
   const [streamsLayer, setStreamsLayer] = useLayer(STREAMS_LAYER_KEY, wants("streams"));
@@ -827,6 +839,55 @@ export function MapPage() {
         ),
       );
     }
+    if (sourcesAllowed) {
+      seasons.push(
+        extra(
+          "glofas",
+          t("mapLayers.glofas.toggle"),
+          glofasLayer,
+          setGlofasLayer,
+          src("/weather/suggestions/rivers", "mapLayers.screen.glofas"),
+          glofasLayer ? (
+            <span className="sources-map-note">
+              <span className="muted" role="status" aria-live="polite">
+                {t("mapLayers.glofas.count", { count: fmt.number(rivers.count), alerts: fmt.number(rivers.alerts) })}
+                {rivers.simulated ? " [SIM]" : ""}
+              </span>
+              <span className="muted">{t("mapLayers.glofas.credit")}</span>
+            </span>
+          ) : undefined,
+        ),
+      );
+    }
+    if (spiAllowed) {
+      seasons.push(
+        extra(
+          "spi",
+          t("mapLayers.spi.toggle"),
+          spiLayer,
+          setSpiLayer,
+          src("/weather/suggestions/rivers/spi", "mapLayers.screen.spi"),
+          spiLayer ? (
+            <span className="ready-map-note">
+              <label>
+                <span className="visually-hidden">{t("mapLayers.spi.scale")}</span>
+                <select value={spiScale} onChange={(e) => setSpiScale(Number(e.target.value))}>
+                  {[1, 3, 6, 12].map((s) => (
+                    <option key={s} value={s}>
+                      {t("forecastSources.spi.months", { count: s })}
+                    </option>
+                  ))}
+                </select>
+              </label>{" "}
+              <span className="muted" role="status" aria-live="polite">
+                {spi.month ? t("mapLayers.spi.count", { count: fmt.number(spi.count), month: spi.month }) : t("mapLayers.spi.none")}
+                {spi.simulated ? " [SIM]" : ""}
+              </span>
+            </span>
+          ) : undefined,
+        ),
+      );
+    }
     return {
       ops_reports: ops,
       warnings,
@@ -900,6 +961,17 @@ export function MapPage() {
     readinessDay,
     readiness.count,
     readiness.simulated,
+    sourcesAllowed,
+    spiAllowed,
+    glofasLayer,
+    spiLayer,
+    spiScale,
+    rivers.count,
+    rivers.alerts,
+    rivers.simulated,
+    spi.count,
+    spi.month,
+    spi.simulated,
   ]);
   // Map data layers loaded from files (phase B1): hospitals, shelters… any number at once.
   const dataLayers = useMapDataLayers(bbox, folderExtras);
@@ -915,6 +987,7 @@ export function MapPage() {
       ...exposure.pois,
       ...hospitals.pois,
       ...readiness.pois,
+      ...rivers.pois,
       ...incidents.pois,
       ...sites.pois,
       ...coastal.pois,
@@ -935,6 +1008,7 @@ export function MapPage() {
       exposure.pois,
       hospitals.pois,
       readiness.pois,
+      rivers.pois,
       incidents.pois,
       sites.pois,
       coastal.pois,
@@ -992,8 +1066,8 @@ export function MapPage() {
         colour: DRONE_VIEW,
         outline: "solid",
       }));
-    return [...readiness.polygons, ...crisis.polygons, ...alertPolygons(alerts), ...wedges, ...zones, ...views, ...exposure.polygons];
-  }, [readiness.polygons, crisis.polygons, alerts, showTowers, towersQuery.data, clock, showDrones, zonesQuery.data, flying, exposure.polygons]);
+    return [...spi.polygons, ...readiness.polygons, ...crisis.polygons, ...alertPolygons(alerts), ...wedges, ...zones, ...views, ...exposure.polygons];
+  }, [spi.polygons, readiness.polygons, crisis.polygons, alerts, showTowers, towersQuery.data, clock, showDrones, zonesQuery.data, flying, exposure.polygons]);
 
   const legend = useMemo(() => {
     const items: { kind: MapPoi["kind"]; label: string }[] = [];

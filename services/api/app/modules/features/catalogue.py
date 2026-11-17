@@ -1503,6 +1503,36 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
         ),
     ),
+    # OS23 (Yamen 2026-11-17): the extra forecasting sources, GloFAS river discharge and the SPI drought index; the
+    # administrator reveals or hides the whole idea here (its map layers, the river window, the river line of the
+    # flood advisory, the drought input of the fire readiness level, the river alert suggestions).
+    page(
+        "forecast_sources",
+        "forecast",
+        "/weather/suggestions/rivers",
+        ("مصادر التنبؤ الإضافية", "Sources de prévision supplémentaires", "Extra forecasting sources"),
+        ("GET /forecast-sources",),
+        tab(
+            "forecast_sources.spi",
+            ("مؤشر الجفاف SPI", "Indice de sécheresse SPI", "SPI drought index"),
+            "GET /forecast-sources/spi",
+            nav="/weather/suggestions/rivers/spi",
+        ),
+        button(
+            "forecast_sources.points",
+            ("نقاط الأودية", "Points des oueds", "River points"),
+            "POST /forecast-sources/rivers",
+            "PATCH /forecast-sources/rivers/{point_id}",
+            act_as=R.SYSADMIN,
+        ),
+        button(
+            "forecast_sources.key",
+            ("مفتاح Copernicus EWDS", "Clé Copernicus EWDS", "Copernicus EWDS key"),
+            "* /forecast-sources/key",
+            "POST /forecast-sources/key/test",
+            flags="fixed",
+        ),
+    ),
     page(
         "safety_tips",
         "alerts",

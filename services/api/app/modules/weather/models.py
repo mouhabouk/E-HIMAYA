@@ -9,7 +9,10 @@ from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, Smal
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.crypto import EncryptedText
 from app.core.db import Base
+
+SOURCE_KEY_CONTEXT = "weather.source_key.api_key"
 
 
 class GridPoint(Base):
@@ -153,3 +156,114 @@ class FireReadiness(Base):
     reminded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     schedule_items: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     simulated: Mapped[bool] = mapped_column(Boolean, server_default="false")
+
+
+# ---------------------------------------------------------------- OS23: extra forecasting sources (migration 0127)
+
+
+class RiverPoint(Base):
+    """A river point of the GloFAS discharge forecast, with the return-period thresholds of its discharge."""
+
+    __tablename__ = "river_point"
+    __table_args__ = {"schema": "weather"}
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    key: Mapped[str] = mapped_column(Text, unique=True)
+    name: Mapped[dict[str, str]] = mapped_column(JSONB)
+    river: Mapped[dict[str, str]] = mapped_column(JSONB)
+    lat: Mapped[float] = mapped_column(Float)
+    lon: Mapped[float] = mapped_column(Float)
+    location: Mapped[object] = mapped_column(Geography("POINT", srid=4326))
+    gouvernorat_code: Mapped[int | None] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    # Typical yearly peak (m3/s): only the simulator reads it.
+    sim_mean_max: Mapped[float] = mapped_column(Float(precision=24), server_default="200")
+    rp2: Mapped[float | None] = mapped_column(Float(precision=24))
+    rp5: Mapped[float | None] = mapped_column(Float(precision=24))
+    rp20: Mapped[float | None] = mapped_column(Float(precision=24))
+    thresholds_source: Mapped[str | None] = mapped_column(Text)
+    thresholds_years: Mapped[int | None] = mapped_column(SmallInteger)
+    thresholds_simulated: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    enabled: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    next_fetch_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    attempts: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    updated_by: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    def thresholds(self) -> dict[int, float] | None:
+        if self.rp2 is None or self.rp5 is None or self.rp20 is None:
+            return None
+        return {2: self.rp2, 5: self.rp5, 20: self.rp20}
+
+
+class RiverForecast(Base):
+    """One GloFAS issue at a river point: the statistics of its members for each day, and the level they give."""
+
+    __tablename__ = "river_forecast"
+    __table_args__ = {"schema": "weather"}
+
+    point_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("weather.river_point.id", ondelete="CASCADE"), primary_key=True
+    )
+    issued_on: Mapped[date] = mapped_column(Date, primary_key=True)
+    days: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    members: Mapped[int] = mapped_column(SmallInteger)
+    level: Mapped[str] = mapped_column(Text)
+    level_day: Mapped[int | None] = mapped_column(SmallInteger)
+    probability: Mapped[float] = mapped_column(Float(precision=24), server_default="0")
+    return_period: Mapped[int | None] = mapped_column(SmallInteger)
+    source: Mapped[str] = mapped_column(Text)
+    simulated: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class RainMonth(Base):
+    """The rain of one month at a weather grid point (ERA5 archive, then the observed hours): the input of the SPI."""
+
+    __tablename__ = "rain_month"
+    __table_args__ = {"schema": "weather"}
+
+    point_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("weather.grid_point.id", ondelete="CASCADE"), primary_key=True
+    )
+    year: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    month: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    mm: Mapped[float] = mapped_column(Float(precision=24))
+    source: Mapped[str] = mapped_column(Text)
+    simulated: Mapped[bool] = mapped_column(Boolean, server_default="false")
+
+
+class Spi(Base):
+    """The SPI of a grid point over ``scale`` months ending in (year, month)."""
+
+    __tablename__ = "spi"
+    __table_args__ = {"schema": "weather"}
+
+    point_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("weather.grid_point.id", ondelete="CASCADE"), primary_key=True
+    )
+    scale: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    year: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    month: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    value: Mapped[float] = mapped_column(Float(precision=24))
+    rain_mm: Mapped[float] = mapped_column(Float(precision=24))
+    normal_mm: Mapped[float | None] = mapped_column(Float(precision=24))
+    first_year: Mapped[int] = mapped_column(SmallInteger)
+    last_year: Mapped[int] = mapped_column(SmallInteger)
+    simulated: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    computed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SourceKey(Base):
+    """The access key of an outside forecasting source (the Copernicus EWDS token), encrypted at rest; the API never
+    returns it, only its last four characters."""
+
+    __tablename__ = "source_key"
+    __table_args__ = {"schema": "weather"}
+
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    api_key: Mapped[str | None] = mapped_column(EncryptedText(SOURCE_KEY_CONTEXT))
+    last_test_ok: Mapped[bool | None] = mapped_column(Boolean)
+    last_test_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_test_detail: Mapped[str | None] = mapped_column(Text)
+    updated_by: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

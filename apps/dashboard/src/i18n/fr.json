@@ -120,7 +120,8 @@
     "damage": "Évaluation des dégâts aux bâtiments",
     "shelters": "Capacité des hôpitaux et abris",
     "training": "Formation continue",
-    "consumables": "Consommables et péremption"
+    "consumables": "Consommables et péremption",
+    "forecastSources": "Débit des oueds et sécheresse"
   },
   "header": {
     "scope": "Périmètre géographique",
@@ -2849,7 +2850,10 @@
       "rain_24h_mm": "Pluie sur 24 h (mm)",
       "precipitation_mm_h": "Précipitations (mm/h)",
       "temperature_c": "Température (°C)",
-      "humidity_pct": "Humidité (%)"
+      "humidity_pct": "Humidité (%)",
+      "river_discharge": "Débit médian prévu (m³/s)",
+      "return_period": "Période de retour (ans)",
+      "probability": "Part des membres"
     },
     "suggestions": {
       "title": "Alertes météo suggérées",
@@ -11349,7 +11353,9 @@
       "par": "Contrôle des équipes (PAR)",
       "orgCameras": "Caméras des établissements",
       "readiness": "Niveau de préparation aux feux",
-      "sites": "Lieux réels"
+      "sites": "Lieux réels",
+      "glofas": "Débit des oueds",
+      "spi": "Indice de sécheresse"
     },
     "unplaced": "{{n}} sans position connue",
     "inspections": {
@@ -11394,6 +11400,17 @@
     },
     "sites": {
       "toggle": "Lieux réels des incidents (30 jours)"
+    },
+    "glofas": {
+      "toggle": "Débit prévu des oueds (GloFAS)",
+      "count": "{{count}} points d'oued · {{alerts}} au-dessus des seuils",
+      "credit": "Source : GloFAS, Copernicus"
+    },
+    "spi": {
+      "toggle": "Indice de sécheresse SPI",
+      "scale": "Durée de l'indice",
+      "count": "{{count}} cellules hors normale · {{month}}",
+      "none": "Pas encore de valeurs"
     }
   },
   "fireReadiness": {
@@ -11431,7 +11448,8 @@
     "rank": "Au-dessus de {{n}} % des jours du mois",
     "why": {
       "effis": "Sans historique : classe EFFIS",
-      "low_cap": "Indice bas : 2 au plus"
+      "low_cap": "Indice bas : 2 au plus",
+      "drought": "sécheresse sévère (SPI {{spi}}) : +1"
     },
     "computedWas": "(calculé {{n}})",
     "computedAt": "Calculé {{at}}",
@@ -12628,6 +12646,110 @@
         "duplicateRule": "Deux types regroupent les mêmes interventions (même catégorie et sous-type)."
       },
       "names": "Nom dans les trois langues"
+    }
+  },
+  "forecastSources": {
+    "title": "Sources de prévision supplémentaires",
+    "intro": "Le débit prévu des oueds sur 30 jours (GloFAS, Copernicus) et l'indice de sécheresse SPI tiré des archives de pluie. Ils entrent dans l'avis de crue, les suggestions d'alerte, la priorité des signalements d'inondation et le niveau de préparation aux feux, et sont deux couches de la carte interactive.",
+    "simBand": "Débits et pluies simulés [SIM] : pas les données réelles de Copernicus.",
+    "onMap": "Sur la carte",
+    "credit": "Source : Global Flood Awareness System (GloFAS), service Copernicus de gestion des urgences, Commission européenne / ECMWF. Une estimation, pas une mesure : elle ne remplace pas les stations hydrométriques.",
+    "noForecast": "Pas encore de prévision",
+    "paused": "suspendu",
+    "save": "Enregistrer",
+    "rp": "{{rp}} ans",
+    "over": "> {{rp}} ans",
+    "exceeds": "{{pct}} % au-dessus du seuil de {{rp}} ans",
+    "exceedsOn": "{{pct}} % au-dessus du seuil de {{rp}} ans le {{day}}",
+    "rule": "Un oued dépasse un seuil quand au moins {{pct}} % des membres le dépassent un des {{days}} prochains jours : 2 ans faible, 5 ans moyen, 20 ans élevé.",
+    "tab": {
+      "rivers": "Débit des oueds",
+      "spi": "Indice SPI"
+    },
+    "level": {
+      "minimal": "Sous les seuils",
+      "low": "Faible",
+      "moderate": "Moyen",
+      "high": "Élevé"
+    },
+    "col": {
+      "river": "Oued",
+      "gouvernorat": "Gouvernorat",
+      "level": "Niveau",
+      "first": "Premier jour",
+      "prob": "Probabilité",
+      "peak": "Médiane max. (m³/s)",
+      "day": "Jour",
+      "point": "Point de grille",
+      "rain": "Pluie (mm)",
+      "normal": "Normale (mm)"
+    },
+    "hydro": {
+      "label": "Débit prévu sur 30 jours",
+      "legend": "Ligne : médiane · bande foncée : moitié des membres (25-75 %) · bande claire : tous les membres · tirets : seuils de retour (m³/s)"
+    },
+    "window": {
+      "summary": "{{pct}} % des membres au-dessus du seuil de {{rp}} ans le {{day}}.",
+      "calm": "Le débit reste sous les seuils les prochains jours.",
+      "prob": "Part des membres ({{n}}) au-dessus de chaque seuil, jour par jour",
+      "thresholds": "Seuils tirés des maxima annuels de {{n}} ans (loi de Gumbel) · {{source}}",
+      "inSystem": "Ce niveau entre dans l'avis de crue des incidents proches et la priorité des signalements d'inondation, et propose une alerte dans la fenêtre de décision à partir du seuil fixé dans les réglages.",
+      "issued": "Émission du {{day}} · {{source}}"
+    },
+    "flood": {
+      "rain": "Niveau dû à la pluie",
+      "distance": "{{km}} km",
+      "kept": "Niveau retenu",
+      "fromRiver": "de l'oued (plus élevé que la pluie)",
+      "fromRain": "de la pluie",
+      "drought": "Sécheresse du lieu (SPI 3 mois, pour information) :"
+    },
+    "spi": {
+      "title": "Indice de sécheresse SPI",
+      "intro": "La pluie des derniers mois en chaque point de la grille météo comparée aux mêmes mois des années de référence, en écarts-types (loi gamma, McKee 1993).",
+      "scale": "Durée",
+      "months": "{{count}} mois",
+      "month": "Mois {{month}} contre {{first}}-{{last}} · {{n}} sur {{total}} points",
+      "none": "Indice pas encore calculé : les archives de pluie arrivent point par point ({{total}} points).",
+      "driest": "Points les plus secs",
+      "class": {
+        "extreme_dry": "Sécheresse extrême",
+        "severe_dry": "Sécheresse sévère",
+        "moderate_dry": "Sécheresse modérée",
+        "normal": "Proche de la normale",
+        "moderate_wet": "Modérément humide",
+        "severe_wet": "Très humide",
+        "extreme_wet": "Extrêmement humide"
+      }
+    },
+    "settings": {
+      "title": "Réglages des sources de prévision",
+      "open": "Modifier",
+      "glofasEnabled": "Récupérer GloFAS chaque jour",
+      "method": "Mode de récupération",
+      "methodOpenMeteo": "Open-Meteo Flood API (sans clé)",
+      "methodEwds": "Copernicus EWDS (avec clé ; les données passent encore par Open-Meteo)",
+      "probability": "Part des membres retenue (%)",
+      "horizon": "Horizon du niveau (jours)",
+      "distance": "Distance à l'oued dans l'avis de crue (km)",
+      "alertFrom": "Suggérer une alerte à partir de",
+      "spiEnabled": "Calculer l'indice SPI",
+      "scales": "Durées calculées",
+      "years": "Années de référence",
+      "raiseAt": "SPI 3 mois qui relève une zone d'un niveau (ou moins)",
+      "fromLevel": "À partir du niveau",
+      "floodNote": "Afficher le SPI dans l'avis de crue (information)",
+      "reason": "Motif de la modification"
+    },
+    "admin": {
+      "title": "Clé Copernicus et points des oueds",
+      "key": "Clé Copernicus EWDS (Personal Access Token)",
+      "noKey": "Aucune clé",
+      "keyHelp": "Créée depuis un compte gratuit sur ewds.climate.copernicus.eu après acceptation des conditions de cems-glofas-forecast. Gardée chiffrée, jamais renvoyée au navigateur.",
+      "test": "Tester la connexion",
+      "forget": "Supprimer la clé",
+      "testOk": "Test réussi {{at}}",
+      "testFail": "Échec du test {{at}} ({{detail}})"
     }
   }
 }
