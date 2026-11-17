@@ -258,11 +258,11 @@ class _TransportScreenState extends ConsumerState<TransportScreen> {
     final chosen = _other ? null : _hospital;
     if (chosen != null && _seen.any((h) => h.inAxis)) {
       unawaited(
-        ref
-            .read(staffControllerProvider.notifier)
-            .chooseHospital(widget.missionId, chosen, [
-              for (final h in _seen) h.id,
-            ]),
+        ref.read(staffControllerProvider.notifier).chooseHospital(
+          widget.missionId,
+          chosen,
+          [for (final h in _seen) h.id],
+        ),
       );
     }
     messenger.showSnackBar(
