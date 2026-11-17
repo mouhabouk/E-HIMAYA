@@ -104,12 +104,12 @@ class _DataSyncFollowerState extends ConsumerState<DataSyncFollower>
           ..invalidate(orgFeaturesProvider(id))
           ..invalidate(orgMembersProvider(id))
           ..invalidate(orgCertificatesProvider(id));
-        if (ref.exists(myOrgsProvider)) ref.invalidate(myOrgsProvider);
+        // Invalidating a provider nobody reads does nothing.
+        ref.invalidate(myOrgsProvider);
       }
     }
-    if (places && ref.exists(placesProvider)) {
-      unawaited(ref.read(placesProvider.notifier).refresh());
-    }
+    // The places show the offline copy at once, then read the server again (ETag).
+    if (places) ref.invalidate(placesProvider);
   }
 
   @override
