@@ -245,7 +245,7 @@ export const CLASSIFICATIONS: Readonly<Record<string, readonly string[]>> = {
     "chemical_road_accident",
     "rail_accident",
   ],
-  drowning: ["beach", "dam_or_lake", "well"],
+  drowning: ["beach", "open_sea", "dam_or_lake", "well"],
   landslide: ["landslide", "rockfall", "building_collapse"],
   chemical_leak: ["industrial_leak", "transport_leak", "gas_leak"],
   medical: ["cardiac", "trauma", "mass_casualty"],

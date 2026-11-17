@@ -54,6 +54,7 @@ import { shiftExchangeApi } from "./shiftExchange";
 import { fleetApi } from "./fleet";
 import { fieldMapApi } from "./fieldMap";
 import { unitLogApi } from "./unitLog";
+import { incidentSitesApi } from "./incidentSites";
 import { hospitalsApi } from "./hospitals";
 import { preventionApi } from "./preventionApi";
 import type {
@@ -343,6 +344,7 @@ export function staffApi(api: ApiClient) {
     ...boardsApi(api),
     ...fieldMapApi(api),
     ...unitLogApi(api),
+    ...incidentSitesApi(api),
     ...hospitalsApi(api),
   };
 }

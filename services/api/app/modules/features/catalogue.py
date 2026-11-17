@@ -1946,6 +1946,37 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /analytics/notifications/{notification_id}/read",
             act_as=R.OPERATOR,
         ),
+        # IL1 (Yamen 2026-11-17): where the interventions really happened, from the first vehicle on scene; and the
+        # general count of the interventions compared between two or three periods, per kind and per gouvernorat.
+        tab(
+            "analytics.sites",
+            ("المواقع الفعلية للحوادث", "Lieux réels des interventions", "Actual incident locations"),
+            "GET /analytics/sites",
+            "GET /analytics/sites/places/{key}",
+            nav="/analytics/sites",
+        ),
+        button(
+            "analytics.sites_export",
+            ("تصدير المواقع بإحداثياتها", "Exporter les lieux et coordonnées", "Export the places and coordinates"),
+            "GET /analytics/sites/export",
+        ),
+        button(
+            "analytics.sites_suggest",
+            ("اقتراح مكان متكرر للعناوين الخطرة", "Proposer un lieu récurrent", "Propose a recurring place"),
+            "POST /analytics/sites/suggest",
+            act_as=R.OPS_MANAGER,
+        ),
+        tab(
+            "analytics.compare",
+            ("التعداد العام ومقارنة الفترات", "Décompte et comparaison des périodes", "Count and period comparison"),
+            "GET /analytics/sites/compare",
+            nav="/analytics/compare",
+        ),
+        button(
+            "analytics.compare_export",
+            ("تصدير المقارنة", "Exporter la comparaison", "Export the comparison"),
+            "GET /analytics/sites/compare/export",
+        ),
     ),
     page(
         "reports_library",

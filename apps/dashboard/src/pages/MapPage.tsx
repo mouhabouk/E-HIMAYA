@@ -25,6 +25,7 @@ import {
   useInspectionSitesLayer,
   useOrgCamerasLayer,
   useParLayer,
+  useSitesLayer,
   useStreamsLayer,
   useVehiclesLayer,
   type MapLayerId,
@@ -83,6 +84,7 @@ const ALERT_LAYER_KEY = "ehimaya.mapAlertLayer";
 const WEATHER_LAYER_KEY = "ehimaya.mapWeatherLayer";
 const SENSOR_LAYER_KEY = "ehimaya.mapSensorLayer";
 const AW_LAYER_KEY = "ehimaya.mapAddressWarningsLayer";
+const SITES_LAYER_KEY = "ehimaya.mapIncidentSitesLayer";
 const TOWER_LAYER_KEY = "ehimaya.mapTowerLayer";
 // The wedge of a tower's view: MapLibre paints plain colours, the same in both themes.
 const TOWER_VIEW = "#ea580c";
@@ -242,6 +244,10 @@ export function MapPage() {
   const hotspotsAllowed = useCan("analytics", canReadAnalytics(roles));
   const [hotspotsLayer, setHotspotsLayer] = useLayer(HOTSPOTS_LAYER_KEY, wants("hotspots"));
   const hotspots = useHotspotsLayer(hotspotsAllowed && hotspotsLayer);
+  // IL1: the actual incident locations (analytics tab «المواقع الفعلية»), hidden with that tab or its axis.
+  const sitesAllowed = useCan("analytics.sites", canReadAnalytics(roles));
+  const [sitesLayer, setSitesLayer] = useLayer(SITES_LAYER_KEY, wants("sites"));
+  const sites = useSitesLayer(sitesAllowed && sitesLayer);
   const [incidentsLayer, setIncidentsLayer] = useLayer(INCIDENTS_LAYER_KEY, wants("incidents"));
   const incidentsAllowed = useCan("incidents", reads);
   const incidents = useIncidentsLayer(incidentsAllowed && incidentsLayer);
@@ -276,7 +282,7 @@ export function MapPage() {
   const [orgCamerasLayer, setOrgCamerasLayer] = useLayer(ORG_CAMERAS_LAYER_KEY, wants("orgcameras"));
   const orgCamerasAllowed = useCan("orgs.cameras", orgLayerAllowed);
   const orgCameras = useOrgCamerasLayer(orgCamerasAllowed && orgCamerasLayer);
-  const systemLayers = [hotspots, incidents, coastal, crisis, streams, inspectionSites, vehicles, parTeams, orgCameras];
+  const systemLayers = [hotspots, sites, incidents, coastal, crisis, streams, inspectionSites, vehicles, parTeams, orgCameras];
   const systemError = systemLayers.find((l) => l.error);
   // A minute is fine enough for "a fire or smoke in the last hour".
   const clock = useNow(60_000);
@@ -669,6 +675,9 @@ export function MapPage() {
     if (hotspotsAllowed) {
       ops.push(extra("hotspots", t("mapLayers.hotspots.toggle"), hotspotsLayer, setHotspotsLayer, src("/analytics", "mapLayers.screen.analytics")));
     }
+    if (sitesAllowed) {
+      ops.push(extra("sites", t("mapLayers.sites.toggle"), sitesLayer, setSitesLayer, src("/analytics/sites", "mapLayers.screen.sites")));
+    }
     const warnings: FolderExtra[] = alertsAllowed
       ? [extra("alerts", t("ops.map.alertsToggle"), showAlerts, setAlertLayer, src("/notifications", "mapLayers.screen.notifications"))]
       : [];
@@ -854,6 +863,8 @@ export function MapPage() {
     incidentsLayer,
     hotspotsAllowed,
     hotspotsLayer,
+    sitesAllowed,
+    sitesLayer,
     showAlerts,
     awLayerAllowed,
     awLayer,
@@ -905,6 +916,7 @@ export function MapPage() {
       ...hospitals.pois,
       ...readiness.pois,
       ...incidents.pois,
+      ...sites.pois,
       ...coastal.pois,
       ...crisis.pois,
       ...streams.pois,
@@ -924,6 +936,7 @@ export function MapPage() {
       hospitals.pois,
       readiness.pois,
       incidents.pois,
+      sites.pois,
       coastal.pois,
       crisis.pois,
       streams.pois,

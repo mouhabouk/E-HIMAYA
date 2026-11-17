@@ -547,6 +547,10 @@ export const ERROR_CODES = [
   "unit_log_confirmed",
   "unit_log_reminded_recently",
   "unit_log_no_leader",
+  // IL1: the actual incident locations and the general count.
+  "place_not_found",
+  "place_not_recurring",
+  "place_already_marked",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

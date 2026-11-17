@@ -158,6 +158,14 @@ const AnalyticsPage = page(
   () => import("./pages/AnalyticsPage"),
   "AnalyticsPage",
 );
+const IncidentSitesPage = page(
+  () => import("./pages/IncidentSitesPage"),
+  "IncidentSitesPage",
+);
+const IncidentCountPage = page(
+  () => import("./pages/IncidentSitesPage"),
+  "IncidentCountPage",
+);
 const ScenariosPage = page(
   () => import("./pages/ScenariosPage"),
   "ScenariosPage",
@@ -808,6 +816,14 @@ export function AppRoutes() {
         <Route
           path="analytics"
           element={gated(canReadAnalytics, <AnalyticsPage />)}
+        />
+        <Route
+          path="analytics/sites"
+          element={gated(canReadAnalytics, <IncidentSitesPage />)}
+        />
+        <Route
+          path="analytics/compare"
+          element={gated(canReadAnalytics, <IncidentCountPage />)}
         />
         <Route
           path="analytics/scenarios"

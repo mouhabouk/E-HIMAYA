@@ -11,6 +11,7 @@ import { coastalKeys } from "../lib/coastalApi";
 import { levelKey, RISK_COLOURS } from "../lib/coastal";
 import { crisisKeys, type Area } from "../lib/crisis";
 import { fieldMapKeys } from "../lib/fieldMap";
+import { kindName, presetPeriod, sitesKeys, sitesSearch, type SitesFilter } from "../lib/incidentSites";
 import { verdictTone } from "../lib/inspectionsApi";
 import { useFormat } from "../lib/hooks";
 import { LAYER_ICON_PATHS } from "../lib/layers";
@@ -33,6 +34,7 @@ const EMPTY: never[] = [];
 /** The layers of the interactive map that carry a link back from a source screen: `/map?layers=<id>`. */
 export const MAP_LAYER_IDS = [
   "hotspots",
+  "sites",
   "incidents",
   "alerts",
   "aw",
@@ -110,6 +112,47 @@ export function useHotspotsLayer(enabled: boolean): SystemLayer {
       }));
   }, [enabled, q.data]);
   return { pois: EMPTY, polygons: EMPTY, hexes, error: enabled ? q.error : null, refetch: () => void q.refetch() };
+}
+
+/**
+ * IL1: the actual incident locations of the last month, one point per place coloured by its kind with its repeat
+ * counter; the request of the analytics tab «المواقع الفعلية» (same cache), each point opening its card there.
+ */
+export function useSitesLayer(enabled: boolean): SystemLayer {
+  const { t, i18n } = useTranslation();
+  const { api } = useServices();
+  const fmt = useFormat();
+  const [filter] = useState<SitesFilter>(() => ({ ...presetPeriod("month"), gouvernorat: null, kinds: [], unit: null }));
+  const q = useQuery({
+    queryKey: sitesKeys.board(filter),
+    queryFn: ({ signal }) => api.sitesBoard(filter, signal),
+    enabled,
+    staleTime: 5 * 60_000,
+  });
+  const pois = useMemo<MapPoi[]>(() => {
+    if (!enabled || !q.data) return [];
+    const kinds = new Map(q.data.kinds.map((k) => [k.key, k]));
+    return q.data.places.map((p) => {
+      const kind = kinds.get(p.kind);
+      const link = sitesSearch(filter);
+      link.set("place", p.key);
+      return {
+        id: `site-${p.key}`,
+        lon: p.lon,
+        lat: p.lat,
+        kind: "place" as const,
+        title: kindName(kind, i18n.language),
+        subtitle: [t("sites.times", { n: fmt.number(p.count) }), p.approximate ? t("sites.approximate") : null]
+          .filter(Boolean)
+          .join(" · "),
+        iconPath: LAYER_ICON_PATHS.pin,
+        colour: kind?.colour,
+        ...(p.count > 1 ? { count: p.count } : {}),
+        href: `/analytics/sites?${link.toString()}`,
+      };
+    });
+  }, [enabled, q.data, filter, t, i18n.language, fmt]);
+  return { pois, polygons: EMPTY, hexes: EMPTY, error: enabled ? q.error : null, refetch: () => void q.refetch() };
 }
 
 /** Open interventions at their centre, coloured by priority; the popup opens the intervention's file. */

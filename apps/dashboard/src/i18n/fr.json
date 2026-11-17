@@ -334,7 +334,7 @@
     "softphone_not_registered": "Le téléphone du tableau de bord n’est pas connecté. Activez-le puis réessayez.",
     "telephony_unavailable": "La téléphonie est indisponible pour le moment.",
     "forecast_unavailable": "La prévision est indisponible pour le moment.",
-    "invalid_period": "Période invalide.",
+    "invalid_period": "Période non valide : une à trois périodes, le début avant la fin.",
     "period_too_long": "La période demandée est trop longue.",
     "invalid_filters": "Filtres invalides.",
     "incident_required": "Ce type de rapport exige un incident.",
@@ -759,6 +759,9 @@
     "unit_log_confirmed": "Le chef a confirmé et signé la fiche : plus de rappel.",
     "unit_log_reminded_recently": "Le chef vient d'être relancé : réessayez dans dix minutes.",
     "unit_log_no_leader": "Aucun chef inscrit pour cette unité dans la garde : pas de téléphone à relancer.",
+    "place_not_found": "Ce lieu n'est plus dans la période ou le périmètre choisis.",
+    "place_not_recurring": "Ce lieu n'est pas assez récurrent pour être proposé aux adresses dangereuses.",
+    "place_already_marked": "Ce lieu est déjà proposé ou inscrit aux adresses dangereuses.",
     "unknown_audience": "Groupe introuvable ou archivé.",
     "team_label_needs_team": "Le nom de garde ne concerne que les équipes.",
     "unit_needs_centre": "L’unité ne concerne que les centres.",
@@ -1868,6 +1871,7 @@
       "chemical_road_accident": "Accident routier avec produits chimiques",
       "rail_accident": "Accident ferroviaire",
       "beach": "Plage",
+      "open_sea": "En mer",
       "dam_or_lake": "Barrage ou lac",
       "well": "Puits",
       "landslide": "Glissement de terrain",
@@ -3127,7 +3131,9 @@
     "tabs": {
       "label": "Analyses",
       "overview": "Vue d’ensemble",
-      "whatIf": "Simulation « et si »"
+      "whatIf": "Simulation « et si »",
+      "sites": "Lieux réels",
+      "compare": "Décompte et comparaison"
     },
     "filters": "Filtres des analyses",
     "from": "Du",
@@ -10146,7 +10152,8 @@
       "org": "Registre des établissements",
       "municipality": "Municipalité",
       "report": "Rapport d'intervention",
-      "citizen": "Dossier médical, avec consentement"
+      "citizen": "Dossier médical, avec consentement",
+      "sites": "Lieux réels des incidents"
     },
     "filter": "Afficher",
     "filterOption": {
@@ -11341,7 +11348,8 @@
       "inspections": "Inspections périodiques",
       "par": "Contrôle des équipes (PAR)",
       "orgCameras": "Caméras des établissements",
-      "readiness": "Niveau de préparation aux feux"
+      "readiness": "Niveau de préparation aux feux",
+      "sites": "Lieux réels"
     },
     "unplaced": "{{n}} sans position connue",
     "inspections": {
@@ -11383,6 +11391,9 @@
       "toggle": "Niveau de préparation aux feux",
       "day": "Jour affiché",
       "count": "{{count}} zones forestières"
+    },
+    "sites": {
+      "toggle": "Lieux réels des incidents (30 jours)"
     }
   },
   "fireReadiness": {
@@ -12497,6 +12508,126 @@
       "accepted": "Acceptée",
       "done": "Faite",
       "refused": "Refusée"
+    }
+  },
+  "sites": {
+    "intro": "Où les interventions ont vraiment eu lieu : la position du premier engin qui appuie sur « Arrivé sur les lieux ». Les interventions du même type dans le rayon de fusion forment un seul lieu avec un compteur.",
+    "times": "{{n}} intervention(s)",
+    "approximate": "Approximatif",
+    "approximateHelp": "Précision du téléphone faible ou absente : la position du signalement est gardée.",
+    "gps": "GPS",
+    "recurring": "Récurrent",
+    "recurringTitle": "Lieux récurrents ({{n}} interventions ou plus)",
+    "noRecurring": "Aucun lieu récurrent sur cette période.",
+    "rules": "Rayon de fusion {{radius}} m · précision acceptée jusqu'à {{accuracy}} m · récurrent : {{repeat}} interventions ou plus.",
+    "export": {
+      "label": "Exporter",
+      "pdf": "PDF",
+      "xlsx": "Excel",
+      "busy": "Préparation…"
+    },
+    "filters": {
+      "kinds": "Types d'incident",
+      "period": "Période",
+      "unit": "Centre",
+      "allUnits": "Tous les centres"
+    },
+    "preset": {
+      "day": "Aujourd'hui",
+      "week": "Semaine",
+      "month": "Mois",
+      "season": "Saison",
+      "year": "Année"
+    },
+    "kpi": {
+      "interventions": "Interventions",
+      "places": "Lieux",
+      "recurring": "Lieux récurrents",
+      "approximate": "Positions approximatives"
+    },
+    "map": {
+      "label": "Carte des lieux réels des incidents",
+      "legend": "Couleurs des types d'incident"
+    },
+    "place": {
+      "title": "Lieu",
+      "events": "Interventions de ce lieu",
+      "open": "Ouvrir l'intervention",
+      "openCard": "Fiche du lieu"
+    },
+    "col": {
+      "count": "Nombre",
+      "coordinates": "Coordonnées",
+      "first": "Première intervention",
+      "last": "Dernière intervention",
+      "accuracy": "Précision",
+      "arrival": "Arrivée",
+      "intervention": "Intervention",
+      "unit": "Centre",
+      "vehicle": "Premier engin",
+      "kind": "Type",
+      "units": "Centres",
+      "actions": "Actions"
+    },
+    "suggest": {
+      "marked": "Ce lieu est proposé ou inscrit aux adresses dangereuses.",
+      "help": "Lieu récurrent d'un type que l'administrateur propose : soumettez-le aux adresses dangereuses, il reste en attente jusqu'à la décision.",
+      "address": "Adresse",
+      "addressRequired": "Saisissez l'adresse (2 caractères au moins).",
+      "submit": "Proposer aux adresses dangereuses",
+      "done": "Proposition envoyée aux adresses dangereuses, en attente de décision.",
+      "pill": "À proposer",
+      "markedPill": "Aux adresses dangereuses"
+    },
+    "compare": {
+      "intro": "Décompte général des interventions sur une à trois périodes : par type et par gouvernorat, la part de chaque type dans sa période et l'évolution par rapport à la première période.",
+      "filters": "Périodes comparées",
+      "period": "Période {{n}}",
+      "remove": "Retirer la période",
+      "add": "Ajouter une période",
+      "days": "{{n}} jours",
+      "byKind": "Par type d'incident",
+      "total": "Total",
+      "legend": "À côté de chaque nombre : sa part du total de la période, puis l'évolution par rapport à la première période.",
+      "byGouvernorat": "Par gouvernorat"
+    },
+    "settings": {
+      "title": "Lieux réels des incidents",
+      "help": "Rayon de fusion, précision acceptée, seuil de récurrence et types d'incident avec leurs couleurs dans le tableau du commandant.",
+      "months": "mois",
+      "radius_m": "Rayon de fusion",
+      "accuracy_max_m": "Précision maximale acceptée du téléphone",
+      "repeat": "Lieu récurrent : nombre d'interventions",
+      "repeat_months": "Durée de calcul de la récurrence pour la proposition",
+      "kinds": "Types d'incident",
+      "colour": "Couleur",
+      "colourOf": "Couleur de {{name}}",
+      "nameAr": "Nom en arabe",
+      "nameFr": "Nom en français",
+      "nameEn": "Nom en anglais",
+      "category": "Catégorie",
+      "classification": "Sous-type",
+      "kindRadius": "Rayon propre",
+      "kindRadiusOf": "Rayon de {{name}}",
+      "suggest": "Proposé aux adresses dangereuses",
+      "suggestOf": "Proposer les lieux récurrents de {{name}}",
+      "shown": "Affiché",
+      "shownOf": "Afficher {{name}}",
+      "remove": "Supprimer",
+      "add": "Ajouter un type",
+      "kindsHelp": "Chaque type regroupe une catégorie ou l'un de ses sous-types ; le sous-type passe avant la catégorie entière, et « tout le reste » regroupe le reste. Rayon propre vide : le rayon de fusion général s'applique.",
+      "anyCategory": "Tout le reste",
+      "wholeCategory": "Catégorie entière",
+      "error": {
+        "range": "Valeur hors de la plage permise.",
+        "kinds": "Au moins un type et 40 au plus.",
+        "key": "Code de type non valide.",
+        "name": "Chaque type a un nom de 2 à 60 caractères dans les trois langues.",
+        "colour": "Couleur non valide.",
+        "duplicateKey": "Deux types ont le même code.",
+        "duplicateRule": "Deux types regroupent les mêmes interventions (même catégorie et sous-type)."
+      },
+      "names": "Nom dans les trois langues"
     }
   }
 }

@@ -74,6 +74,7 @@ CLASSIFICATION = {
     "chemical_road_accident": "حادث نقل مواد خطرة",
     "rail_accident": "حادث سكة",
     "beach": "شاطئ",
+    "open_sea": "عرض البحر",
     "dam_or_lake": "سد أو بحيرة",
     "well": "بئر",
     "landslide": "انزلاق",

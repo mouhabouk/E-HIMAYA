@@ -614,6 +614,23 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     parClose: vi.fn(),
     // OS12: no unit has a sheet yet.
     unitLogs: vi.fn(() => Promise.resolve([])),
+    // IL1: the actual incident locations and the general count.
+    sitesBoard: vi.fn(() =>
+      Promise.resolve({
+        from: "2026-10-19",
+        to: "2026-11-17",
+        rules: { radius_m: 50, accuracy_max_m: 30, repeat: 3, repeat_months: 12 },
+        kinds: [],
+        totals: { interventions: 0, places: 0, recurring: 0, approximate: 0 },
+        by_kind: [],
+        places: [],
+      }),
+    ),
+    sitesPlace: vi.fn(),
+    sitesSuggest: vi.fn(),
+    sitesExport: vi.fn(),
+    sitesCompare: vi.fn(),
+    sitesCompareExport: vi.fn(),
     unitLog: vi.fn(),
     unitLogPrint: vi.fn(),
     unitLogRemind: vi.fn(),

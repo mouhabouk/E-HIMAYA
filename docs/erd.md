@@ -2696,6 +2696,19 @@ erDiagram
         text added_by
         text reason
     }
+    ops__incident_site {
+        uuid incident_id PK,FK
+        uuid assignment_id FK
+        uuid resource_id FK
+        uuid unit_id FK
+        smallint gouvernorat_code FK
+        datetime at
+        geography_point_4326 location
+        float accuracy_m
+        text source
+        boolean approximate
+        datetime recorded_at
+    }
     ops__level_state {
         smallint gouvernorat_code PK,FK
         varchar_8 level
@@ -2924,6 +2937,7 @@ erDiagram
     geo__gouvernorat ||--o{ ops__field_agent : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__incident : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__incident_gouvernorat : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__incident_site : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__level_state : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__reposition_order : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__reposition_order : "host_gouvernorat_code"
@@ -2945,6 +2959,7 @@ erDiagram
     ops__assignment ||--o{ ops__crew_position : "assignment_id"
     ops__assignment ||--o{ ops__field_attachment : "assignment_id"
     ops__assignment ||--o{ ops__field_report : "assignment_id"
+    ops__assignment ||--o{ ops__incident_site : "assignment_id"
     ops__callout ||--o{ ops__assignment : "callout_id"
     ops__callout ||--o{ ops__callout_target : "callout_id"
     ops__directive ||--o{ ops__directive_ack : "directive_id"
@@ -2959,12 +2974,14 @@ erDiagram
     ops__incident ||--o{ ops__field_report : "incident_id"
     ops__incident ||--o{ ops__incident : "merged_into"
     ops__incident ||--o{ ops__incident_gouvernorat : "incident_id"
+    ops__incident ||--o{ ops__incident_site : "incident_id"
     ops__incident ||--o{ ops__resource_request : "incident_id"
     ops__incident ||--o{ ops__timeline_event : "incident_id"
     ops__incident ||--o{ ops__unit_log : "incident_id"
     ops__report_template ||--o{ ops__field_report : "template_id"
     ops__resource ||--o{ ops__assignment : "resource_id"
     ops__resource ||--o{ ops__crew_position : "resource_id"
+    ops__resource ||--o{ ops__incident_site : "resource_id"
     ops__resource ||--o{ ops__reposition_order : "resource_id"
     ops__resource ||--o{ ops__resource_request : "resource_id"
     ops__resource ||--o{ ops__shift : "resource_id"
@@ -2975,6 +2992,7 @@ erDiagram
     ops__shift ||--o{ ops__reposition_order : "shift_id"
     ops__staff_device ||--o{ ops__shift : "device_id"
     ops__staff_device ||--o{ ops__unit_log : "device_id"
+    ops__unit ||--o{ ops__incident_site : "unit_id"
     ops__unit ||--o{ ops__reposition_order : "from_unit_id"
     ops__unit ||--o{ ops__reposition_order : "to_unit_id"
     ops__unit ||--o{ ops__resource : "stationed_unit_id"

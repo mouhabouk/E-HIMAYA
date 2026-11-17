@@ -86,6 +86,32 @@ IDEAS: tuple[Idea, ...] = (
         loops=("shift-exchange",),
     ),
     Idea(
+        "incident_sites",
+        _n(
+            "سجل مواقع الحوادث الفعلية والتعداد العام",
+            "Lieux réels des interventions et décompte",
+            "Actual incident locations and count",
+        ),
+        ("IL1",),
+        "map",
+        (
+            "analytics.sites",
+            "analytics.sites_export",
+            "analytics.sites_suggest",
+            "analytics.compare",
+            "analytics.compare_export",
+        ),
+        layers=("sites",),
+        also=(
+            _n(
+                "تسجيل الموقع عند «وصلت لمكان الحادث»",
+                "Enregistrement du lieu à l'arrivée",
+                "Location recorded on arrival",
+            ),
+            _n("مقترحات العناوين الخطرة", "Propositions d'adresses dangereuses", "Dangerous address proposals"),
+        ),
+    ),
+    Idea(
         "field_survey",
         _n("المسح الميداني لطبقات الخريطة", "Relevé de terrain des couches", "Field survey of map layers"),
         ("FS1",),

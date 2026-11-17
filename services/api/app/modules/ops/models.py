@@ -727,3 +727,32 @@ class UnitLogLine(Base):
     author: Mapped[str] = mapped_column(Text)
     author_name: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class IncidentSite(Base):
+    """IL1: where an intervention really happened (additions/33-incident-locations): the phone of the first vehicle
+    that pressed «وصلت لمكان الحادث», or the report position marked approximate when its fix was too weak. The kind,
+    the places and their repeat counters are read from the administrator's setting ``incident_sites``."""
+
+    __tablename__ = "incident_site"
+    __table_args__ = {"schema": "ops"}
+
+    incident_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.incident.id", ondelete="CASCADE"), primary_key=True
+    )
+    assignment_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.assignment.id", ondelete="SET NULL")
+    )
+    resource_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.resource.id", ondelete="SET NULL")
+    )
+    unit_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.unit.id", ondelete="SET NULL")
+    )
+    gouvernorat_code: Mapped[int | None] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    location: Mapped[object] = mapped_column(Geography("POINT", srid=4326))
+    accuracy_m: Mapped[float | None] = mapped_column(Float(precision=24))
+    source: Mapped[str] = mapped_column(Text)
+    approximate: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
