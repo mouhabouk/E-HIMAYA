@@ -7,6 +7,28 @@ Entities are named `<schema>__<table>`. A foreign key to another schema is drawn
 
 ```mermaid
 erDiagram
+    access__audience {
+        uuid id PK
+        text kind
+        text name
+        text description
+        smallint gouvernorat_code
+        uuid unit_id FK
+        text team_label
+        text created_by
+        text created_by_name
+        datetime created_at
+        text updated_by_name
+        datetime updated_at
+        datetime archived_at
+    }
+    access__audience_member {
+        uuid audience_id PK,FK
+        text subject PK
+        text subject_name
+        text added_by_name
+        datetime added_at
+    }
     access__feature_profile {
         uuid id PK
         text name
@@ -40,7 +62,9 @@ erDiagram
         uuid profile_assignment_id
         jsonb message
     }
+    access__audience ||--o{ access__audience_member : "audience_id"
     access__feature_profile ||--o{ access__feature_rule : "profile_id"
+    ops__unit ||--o{ access__audience : "unit_id"
 ```
 
 ## ai

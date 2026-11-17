@@ -323,6 +323,12 @@ export const ERROR_CODES = [
   "unknown_feature",
   "unknown_role",
   "user_rule_has_no_gouvernorat",
+  // Who sees what (2026-11-17): the groups of agents.
+  "unknown_audience",
+  "team_label_needs_team",
+  "unit_needs_centre",
+  "duplicate_member",
+  "audience_kind_fixed",
   // Phase L4 §3 and §5: the decision window and its delegations.
   "window_delegation_required",
   "delegate_not_allowed",

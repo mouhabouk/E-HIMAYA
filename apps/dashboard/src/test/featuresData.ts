@@ -1,4 +1,4 @@
-import type { Feature, FeatureRule, Ideas, MyFeatures, PreviewRow } from "../lib/featureTypes";
+import type { Audience, Feature, FeatureRule, Ideas, MyFeatures, PreviewRow, SeesRow, WhoRow } from "../lib/featureTypes";
 
 /**
  * A simulated part of the permissions catalogue and two rules ([SIM], phase L4 §8): the data of the unit tests, the
@@ -58,6 +58,65 @@ export const FEATURES: Feature[] = [
     grantable: false,
     names: { ar: "الطبقات", fr: "Couches", en: "Layers" },
   }),
+  // A finer element (2026-11-17): a column of a table.
+  f({
+    key: "incidents.col_reporter_phone",
+    kind: "column",
+    parent: "incidents",
+    flags: ["personal"],
+    roles: [],
+    act_as: null,
+    value: "reporter.phone",
+    names: { ar: "عمود «هاتف المبلّغ»", fr: "Colonne « téléphone »", en: "Column «phone»" },
+  }),
+];
+
+/** A named list of agents ([SIM], 2026-11-17). */
+export const AUDIENCES: Audience[] = [
+  {
+    id: "00000000-0000-4000-8000-0000000000a1",
+    kind: "list",
+    name: "متابعة البلاغات الكاذبة",
+    description: null,
+    gouvernorat_code: null,
+    unit_id: null,
+    unit_name: null,
+    team_label: null,
+    members: [{ subject: "kc-1", name: "كريم م." }],
+    roster_count: 0,
+    rules: 1,
+    archived: false,
+    created_by_name: "مدير النظام",
+    updated_at: "2026-11-17T10:00:00Z",
+  },
+];
+
+const why = (key: string, visible: boolean, cause: WhoRow["why"]["cause"], level: string | null = null) => ({
+  key,
+  visible,
+  cause,
+  on: key,
+  rule_id: null,
+  level,
+  effect: cause === "rule" ? (visible ? "grant" : "hide") : null,
+  conflict: false,
+});
+
+export const WHO_ROWS: WhoRow[] = [
+  { kind: "role", target: "operator", name: null, gouvernorat_code: null, count: null, why: why("incidents.col_reporter_phone", false, "rule", "role") },
+  {
+    kind: "list",
+    target: "00000000-0000-4000-8000-0000000000a1",
+    name: "متابعة البلاغات الكاذبة",
+    gouvernorat_code: null,
+    count: 1,
+    why: why("incidents.col_reporter_phone", true, "rule", "list"),
+  },
+];
+
+export const SEES: SeesRow[] = [
+  { ...why("incidents.col_reporter_phone", true, "rule", "list"), by_role: false, differs: true },
+  { ...why("incidents", true, "default"), by_role: true, differs: false },
 ];
 
 export const FEATURE_RULES: FeatureRule[] = [

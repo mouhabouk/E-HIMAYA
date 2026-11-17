@@ -3786,57 +3786,90 @@
         "title": "AttendanceOut",
         "type": "object"
       },
-      "AudienceIn": {
+      "AudienceUpdate": {
         "properties": {
-          "audience": {
-            "enum": [
-              "none",
-              "regional",
-              "central",
-              "both"
+          "archived": {
+            "default": false,
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Audience",
+            "title": "Description"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "kind": {
+            "enum": [
+              "centre",
+              "team",
+              "list"
+            ],
+            "title": "Kind",
             "type": "string"
           },
-          "ids": {
+          "members": {
             "items": {
-              "format": "uuid",
-              "type": "string"
+              "$ref": "#/components/schemas/app__modules__features__schemas__MemberIn"
             },
-            "maxItems": 60,
-            "minItems": 1,
-            "title": "Ids",
+            "maxItems": 500,
+            "title": "Members",
             "type": "array"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "team_label": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Label"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
           }
         },
         "required": [
-          "ids",
-          "audience"
+          "kind",
+          "name"
         ],
-        "title": "AudienceIn",
-        "type": "object"
-      },
-      "AudienceOut": {
-        "properties": {
-          "email": {
-            "title": "Email",
-            "type": "integer"
-          },
-          "push": {
-            "title": "Push",
-            "type": "integer"
-          },
-          "sms": {
-            "title": "Sms",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "push",
-          "sms",
-          "email"
-        ],
-        "title": "AudienceOut",
+        "title": "AudienceUpdate",
         "type": "object"
       },
       "AuditEntryOut": {
@@ -31362,20 +31395,6 @@
         "title": "MedicalOut",
         "type": "object"
       },
-      "MemberIn": {
-        "properties": {
-          "member": {
-            "pattern": "^m[0-9]{1,2}$",
-            "title": "Member",
-            "type": "string"
-          }
-        },
-        "required": [
-          "member"
-        ],
-        "title": "MemberIn",
-        "type": "object"
-      },
       "MemberRoleIn": {
         "properties": {
           "role": {
@@ -47163,6 +47182,99 @@
         "title": "SectorsIn",
         "type": "object"
       },
+      "SeesRow": {
+        "properties": {
+          "by_role": {
+            "title": "By Role",
+            "type": "boolean"
+          },
+          "cause": {
+            "enum": [
+              "safety",
+              "admin_keeps",
+              "stopped",
+              "rule",
+              "dormant",
+              "default",
+              "not_held",
+              "ceiling"
+            ],
+            "title": "Cause",
+            "type": "string"
+          },
+          "conflict": {
+            "default": false,
+            "title": "Conflict",
+            "type": "boolean"
+          },
+          "differs": {
+            "title": "Differs",
+            "type": "boolean"
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "rule_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Id"
+          },
+          "visible": {
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "visible",
+          "cause",
+          "by_role",
+          "differs"
+        ],
+        "title": "SeesRow",
+        "type": "object"
+      },
       "SensitiveOut": {
         "properties": {
           "address": {
@@ -60762,6 +60874,174 @@
         "title": "When",
         "type": "object"
       },
+      "WhoOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/WhoRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "rows"
+        ],
+        "title": "WhoOut",
+        "type": "object"
+      },
+      "WhoRow": {
+        "description": "One audience of an element: a role (as a role-holder with no rule of their own), a group, or an account.",
+        "properties": {
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "kind": {
+            "enum": [
+              "role",
+              "centre",
+              "team",
+              "list",
+              "user"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "why": {
+            "$ref": "#/components/schemas/WhyOut"
+          }
+        },
+        "required": [
+          "kind",
+          "target",
+          "name",
+          "why"
+        ],
+        "title": "WhoRow",
+        "type": "object"
+      },
+      "WhyOut": {
+        "properties": {
+          "cause": {
+            "enum": [
+              "safety",
+              "admin_keeps",
+              "stopped",
+              "rule",
+              "dormant",
+              "default",
+              "not_held",
+              "ceiling"
+            ],
+            "title": "Cause",
+            "type": "string"
+          },
+          "conflict": {
+            "default": false,
+            "title": "Conflict",
+            "type": "boolean"
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "rule_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Id"
+          },
+          "visible": {
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "visible",
+          "cause"
+        ],
+        "title": "WhyOut",
+        "type": "object"
+      },
       "WrappedKeyIn": {
         "properties": {
           "doctor_id": {
@@ -64606,7 +64886,10 @@
             "enum": [
               "user",
               "role",
-              "everyone"
+              "everyone",
+              "centre",
+              "team",
+              "list"
             ],
             "title": "Target Kind",
             "type": "string"
@@ -64639,6 +64922,218 @@
           "features"
         ],
         "title": "AssignmentOut",
+        "type": "object"
+      },
+      "app__modules__features__schemas__AudienceIn": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "kind": {
+            "enum": [
+              "centre",
+              "team",
+              "list"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__features__schemas__MemberIn"
+            },
+            "maxItems": 500,
+            "title": "Members",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "team_label": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Label"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ],
+        "title": "AudienceIn",
+        "type": "object"
+      },
+      "app__modules__features__schemas__AudienceOut": {
+        "properties": {
+          "archived": {
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "centre",
+              "team",
+              "list"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__features__schemas__MemberOut"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "roster_count": {
+            "title": "Roster Count",
+            "type": "integer"
+          },
+          "rules": {
+            "title": "Rules",
+            "type": "integer"
+          },
+          "team_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Label"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Name"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "description",
+          "gouvernorat_code",
+          "unit_id",
+          "unit_name",
+          "team_label",
+          "members",
+          "roster_count",
+          "rules",
+          "archived",
+          "created_by_name",
+          "updated_at"
+        ],
+        "title": "AudienceOut",
         "type": "object"
       },
       "app__modules__features__schemas__FeatureOut": {
@@ -64686,10 +65181,24 @@
               "tab",
               "button",
               "system",
-              "idea"
+              "idea",
+              "column",
+              "card",
+              "item"
             ],
             "title": "Kind",
             "type": "string"
+          },
+          "list_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "List Key"
           },
           "names": {
             "$ref": "#/components/schemas/app__modules__features__schemas__Names"
@@ -64729,6 +65238,28 @@
             },
             "title": "Routes",
             "type": "array"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "within": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Within"
           }
         },
         "required": [
@@ -64745,6 +65276,58 @@
           "routes"
         ],
         "title": "FeatureOut",
+        "type": "object"
+      },
+      "app__modules__features__schemas__MemberIn": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "subject": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject"
+        ],
+        "title": "MemberIn",
+        "type": "object"
+      },
+      "app__modules__features__schemas__MemberOut": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "name"
+        ],
+        "title": "MemberOut",
         "type": "object"
       },
       "app__modules__features__schemas__Names": {
@@ -64940,7 +65523,10 @@
             "enum": [
               "user",
               "role",
-              "everyone"
+              "everyone",
+              "centre",
+              "team",
+              "list"
             ],
             "title": "Target Kind",
             "type": "string"
@@ -65105,7 +65691,10 @@
             "enum": [
               "user",
               "role",
-              "everyone"
+              "everyone",
+              "centre",
+              "team",
+              "list"
             ],
             "title": "Target Kind",
             "type": "string"
@@ -65397,6 +65986,36 @@
           "locale"
         ],
         "title": "ProfileOut",
+        "type": "object"
+      },
+      "app__modules__inspections__schemas__AudienceIn": {
+        "properties": {
+          "audience": {
+            "enum": [
+              "none",
+              "regional",
+              "central",
+              "both"
+            ],
+            "title": "Audience",
+            "type": "string"
+          },
+          "ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids",
+          "audience"
+        ],
+        "title": "AudienceIn",
         "type": "object"
       },
       "app__modules__inspections__schemas__AxisIn": {
@@ -69721,6 +70340,29 @@
         "title": "Area",
         "type": "object"
       },
+      "app__modules__notify__schemas__AudienceOut": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "integer"
+          },
+          "push": {
+            "title": "Push",
+            "type": "integer"
+          },
+          "sms": {
+            "title": "Sms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "push",
+          "sms",
+          "email"
+        ],
+        "title": "AudienceOut",
+        "type": "object"
+      },
       "app__modules__notify__schemas__DeviceIn": {
         "properties": {
           "lat": {
@@ -73425,6 +74067,20 @@
         "title": "Kpis",
         "type": "object"
       },
+      "app__modules__par__schemas__MemberIn": {
+        "properties": {
+          "member": {
+            "pattern": "^m[0-9]{1,2}$",
+            "title": "Member",
+            "type": "string"
+          }
+        },
+        "required": [
+          "member"
+        ],
+        "title": "MemberIn",
+        "type": "object"
+      },
       "app__modules__par__schemas__MemberOut": {
         "properties": {
           "away_at": {
@@ -76494,9 +77150,16 @@
       "app__modules__reports__schemas__Kpis": {
         "properties": {
           "analysis_pending": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "default": 0,
-            "title": "Analysis Pending",
-            "type": "integer"
+            "title": "Analysis Pending"
           },
           "avg_first_response_s": {
             "anyOf": [
@@ -76531,19 +77194,40 @@
             "type": "object"
           },
           "certificates_submitted": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "default": 0,
-            "title": "Certificates Submitted",
-            "type": "integer"
+            "title": "Certificates Submitted"
           },
           "high_priority": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "default": 0,
-            "title": "High Priority",
-            "type": "integer"
+            "title": "High Priority"
           },
           "orgs_pending_review": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "default": 0,
-            "title": "Orgs Pending Review",
-            "type": "integer"
+            "title": "Orgs Pending Review"
           },
           "since": {
             "format": "date-time",
@@ -87013,7 +87697,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MemberIn"
+                "$ref": "#/components/schemas/app__modules__par__schemas__MemberIn"
               }
             }
           },
@@ -113474,6 +114158,161 @@
         ]
       }
     },
+    "/api/v1/staff/features/audiences": {
+      "get": {
+        "operationId": "list_audiences_api_v1_staff_features_audiences_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/app__modules__features__schemas__AudienceOut"
+                  },
+                  "title": "Response List Audiences Api V1 Staff Features Audiences Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Audiences",
+        "tags": [
+          "features"
+        ]
+      },
+      "post": {
+        "operationId": "create_audience_api_v1_staff_features_audiences_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__features__schemas__AudienceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__features__schemas__AudienceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Audience",
+        "tags": [
+          "features"
+        ]
+      }
+    },
+    "/api/v1/staff/features/audiences/{audience_id}": {
+      "put": {
+        "description": "Rename a group, change its members (a member who leaves loses its rules at once), or archive it (its rules\nthen reach nobody).",
+        "operationId": "update_audience_api_v1_staff_features_audiences__audience_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audience_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audience Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AudienceUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__features__schemas__AudienceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Audience",
+        "tags": [
+          "features"
+        ]
+      }
+    },
     "/api/v1/staff/features/catalogue": {
       "get": {
         "operationId": "catalogue_api_v1_staff_features_catalogue_get",
@@ -113499,6 +114338,54 @@
           }
         ],
         "summary": "Catalogue",
+        "tags": [
+          "features"
+        ]
+      }
+    },
+    "/api/v1/staff/features/explain": {
+      "get": {
+        "description": "Who sees this element: every role (an account of that role with no rule of its own), then every group, account\nand gouvernorat a rule on it, its page, its system or its axis names, with the rule that decides.",
+        "operationId": "explain_api_v1_staff_features_explain_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Explain",
         "tags": [
           "features"
         ]
@@ -114159,6 +115046,117 @@
           }
         ],
         "summary": "Revoke Rule",
+        "tags": [
+          "features"
+        ]
+      }
+    },
+    "/api/v1/staff/features/sees": {
+      "get": {
+        "description": "What this agent sees, with why: an account of the directory (its roles and gouvernorat), or roles, a\ngouvernorat and a subject typed by hand; ``differs`` marks what its own rules and groups change from its roles.",
+        "operationId": "sees_api_v1_staff_features_sees_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Account"
+            }
+          },
+          {
+            "description": "Comma-separated roles",
+            "in": "query",
+            "name": "roles",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 400,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated roles",
+              "title": "Roles"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 255,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SeesRow"
+                  },
+                  "title": "Response Sees Api V1 Staff Features Sees Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sees",
         "tags": [
           "features"
         ]
@@ -118362,7 +119360,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AudienceIn"
+                "$ref": "#/components/schemas/app__modules__inspections__schemas__AudienceIn"
               }
             }
           },
@@ -126471,7 +127469,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AudienceOut"
+                  "$ref": "#/components/schemas/app__modules__notify__schemas__AudienceOut"
                 }
               }
             },

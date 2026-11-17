@@ -1,4 +1,6 @@
 import { IdeasPanel } from "../components/IdeasPanel";
+import { AUDIENCE_KINDS, AudienceSelect, AudiencesPanel } from "../components/AudiencesPanel";
+import { WhoSeesPanel } from "../components/WhoSeesPanel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useMemo, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,7 +10,7 @@ import { ProfilesPanel } from "../components/ProfilesPanel";
 import { InlineDialog, ReasonField } from "../components/Phase9Bits";
 import { useServices } from "../context/services";
 import { errorMessageKey, isApiError } from "../lib/api";
-import type { Effect, Feature, FeatureRule, TargetKind } from "../lib/features";
+import type { AudienceKind, Effect, Feature, FeatureRule, TargetKind } from "../lib/features";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { REASON_RANGE, reasonValid } from "../lib/phase9";
 import { STAFF_ROLES } from "../lib/roles";
@@ -66,6 +68,8 @@ function RuleForm({ features }: { features: Feature[] }) {
   const [role, setRole] = useState("operator");
   const [account, setAccount] = useState("");
   const [accountName, setAccountName] = useState("");
+  const [audience, setAudience] = useState("");
+  const isAudience = (AUDIENCE_KINDS as readonly string[]).includes(kind);
   const [gouvernorat, setGouvernorat] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -80,9 +84,11 @@ function RuleForm({ features }: { features: Feature[] }) {
         feature_key: key,
         effect,
         target_kind: kind,
-        target: kind === "role" ? role : kind === "everyone" ? "*" : account.trim(),
+        target: kind === "role" ? role : kind === "everyone" ? "*" : isAudience ? audience : account.trim(),
         target_name: kind === "user" ? accountName.trim() || null : null,
-        gouvernorat_code: kind === "role" && gouvernorat ? Number(gouvernorat) : null,
+        // Everyone in one gouvernorat (2026-11-17): a hiding the exceptions open.
+        gouvernorat_code:
+          (kind === "role" || (kind === "everyone" && effect === "hide")) && gouvernorat ? Number(gouvernorat) : null,
         reason: reason.trim(),
         starts_at: from ? new Date(from).toISOString() : null,
         ends_at: to ? new Date(to).toISOString() : null,
@@ -96,7 +102,7 @@ function RuleForm({ features }: { features: Feature[] }) {
   const submit = (e: SyntheticEvent) => {
     e.preventDefault();
     setTried(true);
-    if (!key || (kind === "user" && !account.trim()) || !reasonValid(reason)) return;
+    if (!key || (kind === "user" && !account.trim()) || (isAudience && !audience) || !reasonValid(reason)) return;
     create.mutate();
   };
   const refused = (() => {
@@ -129,6 +135,9 @@ function RuleForm({ features }: { features: Feature[] }) {
         {feature && !feature.grantable && effect === "grant" && (
           <p className="field__hint">{t("permissions.ceiling.fixed")}</p>
         )}
+        {feature && ["column", "card", "item"].includes(feature.kind) && (
+          <p className="field__hint">{t("permissions.fineHint")}</p>
+        )}
       </div>
       <fieldset className="perm-form__row">
         <legend>{t("permissions.effect")}</legend>
@@ -141,7 +150,7 @@ function RuleForm({ features }: { features: Feature[] }) {
       </fieldset>
       <fieldset className="perm-form__row">
         <legend>{t("permissions.target")}</legend>
-        {(["role", "user", "everyone"] as const).map((v) => (
+        {(["user", "list", "team", "centre", "role", "everyone"] as const).map((v) => (
           <label key={v} className="radio">
             <input type="radio" name={`${id}-kind`} checked={kind === v} onChange={() => setKind(v)} />{" "}
             {t(`permissions.targets.${v}`)}
@@ -149,7 +158,29 @@ function RuleForm({ features }: { features: Feature[] }) {
         ))}
       </fieldset>
       {kind === "everyone" ? (
-        <p className="field__hint">{t("permissions.everyoneHint")}</p>
+        <>
+          <p className="field__hint">{t("permissions.everyoneHint")}</p>
+          {effect === "hide" && (
+            <div className="field">
+              <label htmlFor={`${id}-gouv-all`}>{t("permissions.everyoneIn")}</label>
+              <select id={`${id}-gouv-all`} value={gouvernorat} onChange={(e) => setGouvernorat(e.target.value)}>
+                <option value="">{t("permissions.everyGouvernorat")}</option>
+                {gouvernorats.list.map((g) => (
+                  <option key={g.code} value={g.code}>
+                    {gouvernorats.nameOf(g.code)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </>
+      ) : isAudience ? (
+        <AudienceSelect
+          kind={kind as AudienceKind}
+          value={audience}
+          onChange={(v) => setAudience(v)}
+          invalid={tried && !audience}
+        />
       ) : kind === "role" ? (
         <div className="perm-form__row">
           <div className="field">
@@ -298,7 +329,9 @@ function Rules({ features }: { features: Feature[] }) {
             const parent = f?.parent ? byKey.get(f.parent) : undefined;
             const who =
               r.target_kind === "everyone"
-                ? t("permissions.targets.everyone")
+                ? `${t("permissions.targets.everyone")}${r.gouvernorat_code ? ` · ${gouvernorats.nameOf(r.gouvernorat_code)}` : ""}`
+                : (AUDIENCE_KINDS as readonly string[]).includes(r.target_kind)
+                ? `${t(`permissions.targets.${r.target_kind}`)}: ${r.target_name ?? r.target}`
                 : r.target_kind === "role"
                 ? `${t(`roles.${r.target}`)}${r.gouvernorat_code ? ` · ${gouvernorats.nameOf(r.gouvernorat_code)}` : ""}`
                 : (r.target_name ?? r.target);
@@ -475,6 +508,8 @@ export function PermissionsPage() {
       {q.isError && <ErrorBox error={q.error} onRetry={() => void q.refetch()} />}
       {q.isSuccess && (
         <div className="perm-layout">
+          <WhoSeesPanel features={q.data} />
+          <AudiencesPanel />
           <IdeasPanel />
           <ProfilesPanel features={q.data} />
           <RuleForm features={q.data} />

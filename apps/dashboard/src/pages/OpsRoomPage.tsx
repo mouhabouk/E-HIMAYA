@@ -239,7 +239,7 @@ export function OpsRoomPage() {
                 </div>
                 <div>
                   <dt>{t("opsRoom.kpi.highPriority")}</dt>
-                  <dd style={{ color: "#FF6B6B" }}>{fmt.number(k.high_priority)}</dd>
+                  <dd style={{ color: "#FF6B6B" }}>{k.high_priority === null ? "—" : fmt.number(k.high_priority)}</dd>
                 </div>
                 <div>
                   <dt>{t("opsRoom.kpi.firstResponse")}</dt>

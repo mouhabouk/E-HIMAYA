@@ -5,6 +5,7 @@ import { PERIODS, type Period } from "../lib/filters";
 import { useDebounced, useGouvernorats } from "../lib/hooks";
 import { CATEGORIES, REPORT_STATUSES, type Category, type ReportStatus } from "../lib/types";
 import { CategoryIcon } from "./CategoryIcon";
+import { useVisibleItems } from "../lib/features";
 
 function toggle<T>(list: readonly T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
@@ -56,6 +57,7 @@ function SearchBox() {
 /** Filters shared by the incidents list and the map. */
 export function FiltersBar({ showGouvernorat }: { showGouvernorat: boolean }) {
   const { t } = useTranslation();
+  const categories = useVisibleItems("report_category", CATEGORIES);
   const { filters, setFilters, reset } = useFilters();
   const gouvernorats = useGouvernorats();
   const selectId = useId();
@@ -83,7 +85,7 @@ export function FiltersBar({ showGouvernorat }: { showGouvernorat: boolean }) {
       </fieldset>
       <fieldset className="chips">
         <legend>{t("filters.category")}</legend>
-        {CATEGORIES.map((c: Category) => (
+        {categories.map((c: Category) => (
           <label key={c} className="chip-toggle">
             <input
               type="checkbox"

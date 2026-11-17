@@ -510,14 +510,14 @@ export interface Kpis {
   by_category: Partial<Record<Category, number>>;
   by_gouvernorat: { code: number | null; count: number }[];
   avg_first_response_s: number | null;
-  /** Reports with priority ≥ 70 (phase 3). */
-  high_priority: number;
+  /** Reports with priority ≥ 70 (phase 3). Null: the administrator withholds the card (2026-11-17). */
+  high_priority: number | null;
   /** Reports waiting for (or in) AI analysis (phase 3). */
-  analysis_pending: number;
+  analysis_pending: number | null;
   /** Institutions waiting for a registration review, in scope (phase 4). */
-  orgs_pending_review?: number;
+  orgs_pending_review?: number | null;
   /** Certificates waiting for review, in scope (phase 4). */
-  certificates_submitted?: number;
+  certificates_submitted?: number | null;
 }
 
 export interface Gouvernorat {

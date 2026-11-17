@@ -1,6 +1,6 @@
 // covers: phase N (docs/phase-n/design-n.md §5): the room agent enters a report that came by telephone, radio or in
 // person. It becomes a report like the others (tracking code, AI baseline, grouping, follow-up), held by the room.
-import { useCan } from "../lib/features";
+import { useCan, useVisibleItems } from "../lib/features";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -55,6 +55,8 @@ export function RoomReportPage() {
   const qc = useQueryClient();
   const id = useId();
   const [category, setCategory] = useState<Category>("sos");
+  // The categories the administrator withholds from this account (2026-11-17); SOS is never withheld.
+  const tiles = useVisibleItems("report_category", TILE_ORDER);
   // Opened from the softphone (« enter a report from this call »): the call is linked on save, received at the answer.
   const [params] = useSearchParams();
   const callId = params.get("call") || null;
@@ -150,7 +152,7 @@ export function RoomReportPage() {
         <fieldset className="card intake-cats">
           <legend>{t("intake.categoryStep")}</legend>
           <div className="intake-cats__grid">
-            {TILE_ORDER.map((c) => (
+            {tiles.map((c) => (
               <label key={c} className="intake-cats__tile">
                 <input
                   type="radio"
