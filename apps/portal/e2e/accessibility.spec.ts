@@ -161,6 +161,9 @@ async function mock(page: Page): Promise<string[]> {
     if (pathname === "/api/v1/geo/gouvernorats") return json(route, GOUVERNORATS);
     if (pathname === "/api/v1/charter") return json(route, { version: "1" });
     if (pathname === "/api/v1/orgs/mine") return json(route, MY_ORGS);
+    // OS5: no hospital account request yet, and the kinds' drop-down hidden.
+    if (pathname === "/api/v1/hospital-accounts/mine") return json(route, { kinds: [], requests: [] });
+    if (pathname === "/api/v1/public/portal-kinds") return json(route, { shown: false, kinds: [] });
     if (pathname === "/api/v1/orgs/o-1") return json(route, makeOrg());
     if (pathname === `/api/v1/public/certificates/${CODE}`) {
       // Phase P3a: the electronic seal [SIM] and a hand stamp are part of the checked page.
