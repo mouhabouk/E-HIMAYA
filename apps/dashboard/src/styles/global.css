@@ -14633,6 +14633,7 @@ body::after {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
 
 /* IL1: the actual incident locations and the general count (analytics tabs, settings card). */
 .sites-export {
@@ -14707,6 +14708,150 @@ body::after {
 .sites-period legend {
   font-weight: 600;
   padding-inline: 0.25rem;
+}
+
+/* OS23: the extra forecasting sources, GloFAS river discharge and the SPI drought index. A level colour is never
+   shown without its word; the credit line of Copernicus always follows a GloFAS figure. */
+.river-pill,
+.spi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.river-pill__dot {
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  border-radius: 50%;
+  flex: none;
+}
+.river-pill--high {
+  border-color: #d7141a;
+}
+.river-pill--moderate {
+  border-color: #f08c00;
+}
+.spi-pill {
+  border-color: transparent;
+}
+.sources-credit {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.flood-sources {
+  display: grid;
+  gap: 0.35rem;
+  margin-block-start: 0.5rem;
+}
+.flood-sources p {
+  margin: 0;
+}
+.river-window {
+  display: grid;
+  gap: 0.75rem;
+}
+.river-window__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.river-window__head h2,
+.river-window p {
+  margin: 0;
+}
+.river-window__head > a {
+  margin-inline-start: auto;
+}
+.river-prob td,
+.river-prob th {
+  text-align: center;
+}
+.hydro {
+  margin: 0;
+}
+.hydro svg {
+  inline-size: 100%;
+  block-size: auto;
+  max-inline-size: 760px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.hydro__tick {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.hydro__label {
+  font-size: 11px;
+  font-weight: 600;
+}
+.spi-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.spi-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.spi-legend__swatch {
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  flex: none;
+}
+.sources-form,
+.sources-key {
+  display: grid;
+  gap: 0.75rem;
+  max-inline-size: 40rem;
+}
+.sources-key input[type="password"] {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  min-block-size: 2.25rem;
+}
+.sources-key p {
+  margin: 0;
+}
+.sources-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ready-drought {
+  color: var(--warn-text);
+  font-weight: 600;
+}
+.tabs--sub {
+  margin-block-end: 1rem;
+}
+.sources-map-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  inline-size: 100%;
 }
 
 /* Data sync (Yamen 2026-11-17): the badge beside the live indicator, the toast of arrived changes, the history of a card. */

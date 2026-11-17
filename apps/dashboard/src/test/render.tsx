@@ -422,6 +422,30 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     ),
     fireReadinessZone: vi.fn(),
     decideFireReadiness: vi.fn(),
+    // OS23: no river point, no SPI cell, no Copernicus key.
+    rivers: vi.fn(() =>
+      Promise.resolve({ items: [], attribution: "", simulated: false, probability: 0.3, horizon_days: 10 }),
+    ),
+    river: vi.fn(),
+    setRiverEnabled: vi.fn(),
+    spi: vi.fn((scale: number) =>
+      Promise.resolve({
+        scale,
+        year: null,
+        month: null,
+        step_deg: 0.25,
+        first_year: null,
+        last_year: null,
+        cells: [],
+        simulated: false,
+        points_total: 0,
+      }),
+    ),
+    sourceKey: vi.fn((_source: string) =>
+      Promise.resolve({ has_key: false, key_hint: null, last_test_ok: null, last_test_at: null, last_test_detail: null }),
+    ),
+    saveSourceKey: vi.fn(),
+    testSourceKey: vi.fn(),
     // OS6: no kit standard, no lot on any vehicle.
     kitItems: vi.fn(() => Promise.resolve({ items: [], standards: [], warn_days: 30, can_edit_standard: false })),
     saveKitStandard: vi.fn(),

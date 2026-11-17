@@ -379,6 +379,12 @@ docker compose --env-file .env -f infra/compose.yml run --rm -v "$PWD/data/osm:/
 قابلا للاسترجاع، ثم تمحوه مهمة الاحتفاظ. قبل وصول القوائم الرسمية يمكن استيراد ملفات
 `data/sim-layers` في طبقات معلَّمة «بيانات تقريبية **[SIM]**».
 
+### تصريف الأودية ومؤشر الجفاف (المرحلة OS23)
+
+بعد `alembic upgrade head` (0127) يجلب الخادم توقّع تصريف الأودية (GloFAS) وأرشيف المطر لمؤشر الجفاف SPI. المفاتيح
+(Open-Meteo التجاري اختياريا، و Copernicus EWDS) يُدخلها مدير النظام من لوحة القيادة. التنصيب والإعدادات والأوامر
+(`python -m app.modules.forecast.sources_cli status | refresh | test`) في `docs/guides/forecast-sources.md`.
+
 ### السلامة الساحلية (المرحلة L1b)
 
 بعد `alembic upgrade head` (0054) ونشر طبقة الشواطئ `osm_beaches`، يحسب العامل خطر الغرق لكل شاطئ كل ساعة من الطقس

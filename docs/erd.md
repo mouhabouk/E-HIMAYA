@@ -5081,6 +5081,49 @@ erDiagram
         text heavy_rain
         boolean forecast
     }
+    weather__rain_month {
+        integer point_id PK,FK
+        smallint year PK
+        smallint month PK
+        float mm
+        text source
+        boolean simulated
+    }
+    weather__river_forecast {
+        integer point_id PK,FK
+        date issued_on PK
+        jsonb days
+        smallint members
+        text level
+        smallint level_day
+        float probability
+        smallint return_period
+        text source
+        boolean simulated
+        datetime fetched_at
+    }
+    weather__river_point {
+        integer id PK
+        text key
+        jsonb name
+        jsonb river
+        float lat
+        float lon
+        geography_point_4326 location
+        smallint gouvernorat_code FK
+        float sim_mean_max
+        float rp2
+        float rp5
+        float rp20
+        text thresholds_source
+        smallint thresholds_years
+        boolean thresholds_simulated
+        boolean enabled
+        datetime next_fetch_at
+        smallint attempts
+        text updated_by
+        datetime updated_at
+    }
     weather__rule {
         integer id PK
         smallint gouvernorat_code FK
@@ -5091,12 +5134,38 @@ erDiagram
         text updated_by
         datetime updated_at
     }
+    weather__source_key {
+        text key PK
+        blob api_key
+        boolean last_test_ok
+        datetime last_test_at
+        text last_test_detail
+        text updated_by
+        datetime updated_at
+    }
+    weather__spi {
+        integer point_id PK,FK
+        smallint scale PK
+        smallint year PK
+        smallint month PK
+        float value
+        float rain_mm
+        float normal_mm
+        smallint first_year
+        smallint last_year
+        boolean simulated
+        datetime computed_at
+    }
     geo__delegation ||--o{ weather__fire_zone : "delegation_id"
     geo__gouvernorat ||--o{ weather__fire_readiness : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__fire_zone : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__grid_point : "gouvernorat_code"
+    geo__gouvernorat ||--o{ weather__river_point : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__rule : "gouvernorat_code"
     weather__fire_readiness ||--o{ weather__fire_readiness : "replaces"
     weather__grid_point ||--o{ weather__fwi_climate : "point_id"
     weather__grid_point ||--o{ weather__observation : "point_id"
+    weather__grid_point ||--o{ weather__rain_month : "point_id"
+    weather__grid_point ||--o{ weather__spi : "point_id"
+    weather__river_point ||--o{ weather__river_forecast : "point_id"
 ```

@@ -441,6 +441,20 @@ export function canReadFireReadiness(roles: readonly string[]): boolean {
   return any(FIRE_READINESS_READ_ROLES, roles);
 }
 
+/** OS23: the extra forecasting sources (GloFAS, SPI), read like the fire readiness level; managed by the sysadmin. */
+export const FORECAST_SOURCES_READ_ROLES = [
+  ...FIRE_READINESS_READ_ROLES,
+  ...FIRE_READINESS_DECIDE_ROLES,
+] as const;
+
+export function canReadForecastSources(roles: readonly string[]): boolean {
+  return any(FORECAST_SOURCES_READ_ROLES, roles);
+}
+
+export function canManageForecastSources(roles: readonly string[]): boolean {
+  return roles.includes("sysadmin");
+}
+
 export function canDecideFireReadiness(roles: readonly string[]): boolean {
   return any(FIRE_READINESS_DECIDE_ROLES, roles);
 }

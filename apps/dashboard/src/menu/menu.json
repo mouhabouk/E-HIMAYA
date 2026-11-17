@@ -258,6 +258,14 @@
               "tabOf": "/weather/suggestions"
             },
             {
+              "key": "forecastSources",
+              "path": "/weather/suggestions/rivers",
+              "icon": "water",
+              "tone": "sky",
+              "gate": "forecastSources",
+              "tabOf": "/weather/suggestions"
+            },
+            {
               "key": "sensors",
               "path": "/sensors",
               "icon": "water",

@@ -9,8 +9,8 @@
 Row level security: the monitor is the system administrator's (read through the system scope, as the heartbeats are
 written); the survey points keep their policies.
 
-Revision ID: 0127_data_sync
-Revises: 0126_incident_sites
+Revision ID: 0128_data_sync
+Revises: 0127_forecast_sources
 Create Date: 2026-11-17
 """
 
@@ -18,8 +18,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0127_data_sync"
-down_revision: str | None = "0126_incident_sites"
+revision: str = "0128_data_sync"
+down_revision: str | None = "0127_forecast_sources"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
