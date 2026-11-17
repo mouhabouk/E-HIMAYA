@@ -22,6 +22,7 @@ from geoalchemy2 import Geometry
 from sqlalchemy import and_, cast, func, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.basemap.router import view_of as basemap_view
 from app.modules.features import registry
 from app.modules.features import service as features
 from app.modules.features.catalogue import FINE_KINDS
@@ -455,6 +456,8 @@ async def board(session: AsyncSession, screen: DisplayScreen, now: datetime | No
         "duty": await _duty(session, unit_ids, vehicles),
         "programme": await _programme(session, screen, unit_ids, now) if settings.programme else [],
         "weather": await _weather(session, lat, lon, now),
+        # The satellite of the map page, from the same source as every other map (phase R).
+        "basemap": (await basemap_view(session)).model_dump(mode="json"),
         "pinned": pinned,
         "ticker": lines,
         "units": unit_points,

@@ -3,6 +3,7 @@
 // (pages/ScreenPage.tsx) and the room's preview in the fleet's tab «شاشات العرض»: one drawing, never two.
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import { BASEMAP_MODES, type BasemapMode, type BasemapView } from "../lib/basemap";
 import { CATEGORY_TILE } from "../lib/categoryIcons";
 import { STATE_TONE, VEHICLE_STATES, type VehicleState } from "../lib/inventory";
 import type { BBox } from "../lib/filters";
@@ -18,7 +19,6 @@ import {
   type BoardVehicle,
   type ScreenLang,
 } from "../lib/screens";
-import { useBasemap } from "./BasemapSwitch";
 import { Icon, IconTile, type IconName, type Tone } from "./Icon";
 import type { MapPoi } from "./MapView";
 
@@ -372,7 +372,10 @@ function boundsOf(board: Board): BBox {
 
 function MapPage({ board, lang, styleUrl }: { board: Board; lang: ScreenLang; styleUrl: string | null }) {
   const { t } = useTranslation();
-  const { view, control } = useBasemap();
+  // Satellite when the television is online (Yamen 2026-11-17), from the sources the board carries: the screen has
+  // no sign-in to ask the staff API. The shared map control of the platform replaces this switch once it lands.
+  const [mode, setMode] = useState<BasemapMode>("map");
+  const view: BasemapView | null = board.basemap ? { mode, satellite: board.basemap.satellite, labels: board.basemap.labels } : null;
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
   const bounds = useMemo(() => boundsOf(board), [board]);
   const [focus, setFocus] = useState<BBox | null>(null);
@@ -450,7 +453,18 @@ function MapPage({ board, lang, styleUrl }: { board: Board; lang: ScreenLang; st
             className="sb-map__map"
           />
         </Suspense>
-        {online && <div className="sb-map__basemap">{control}</div>}
+        {online && board.basemap && (
+          <div className="sb-map__basemap basemap-switch">
+            <fieldset className="segmented" aria-label={t("basemap.label")}>
+              {BASEMAP_MODES.map((m) => (
+                <label key={m} className="segmented__item">
+                  <input type="radio" name={`sb-basemap-${board.screen.id}`} checked={mode === m} onChange={() => setMode(m)} />
+                  <span>{t(`basemap.mode.${m}`)}</span>
+                </label>
+              ))}
+            </fieldset>
+          </div>
+        )}
         <div className="sb-map__hint">
           <Icon name="map" size={18} /> {t("screens.board.mapHint")}
         </div>

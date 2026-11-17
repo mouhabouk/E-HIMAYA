@@ -107,6 +107,8 @@ async def test_pair_read_write_and_revoke(client: httpx.AsyncClient, staff: Staf
     board = r.json()
     assert board["screen"]["settings"]["ticker_theme"] == "amber"
     assert board["centre"]["id"] == unit_id
+    # The satellite of the map page comes with the board: the television has no sign-in for the staff basemap.
+    assert board["basemap"]["source"] == "open" and board["basemap"]["satellite"]["tiles"]
     mine = next(v for v in board["vehicles"] if v["id"] == resource["id"])
     assert mine["state"] == "ready" and mine["crew"] == 4 and mine["leader"] == "س. الطرابلسي"
     assert set(board["duty"]["availability"]) >= {"on_duty", "rest", "leave"}

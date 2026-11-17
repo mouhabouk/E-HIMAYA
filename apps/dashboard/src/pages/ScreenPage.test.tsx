@@ -53,6 +53,7 @@ function board(over: Partial<Board> = {}): Board {
     duty: { availability: { on_duty: 12 }, teams: 2, crew: 6 },
     programme: [{ id: "p-1", activity: "drill", title: "تمرين إخلاء", starts_at: "09:00", ends_at: "11:00", place: null }],
     weather: null,
+    basemap: null,
     pinned: [{ id: "n-1", kind: "pinned", text: "الطريق الحزامية مغلقة", since: "2026-11-17T08:00:00Z" }],
     ticker: [{ id: "t-1", kind: "handover", text: "تسليم المناوبة: صهريج في الصيانة" }],
     units: [],

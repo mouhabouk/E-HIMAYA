@@ -5,6 +5,7 @@
  */
 import type { ApiClient } from "./api";
 import { ApiError, buildUrl, errorCodeFrom } from "./api";
+import type { Basemap } from "./basemap";
 import type { VehicleState } from "./inventory";
 
 export type ScreenPage = "board" | "map";
@@ -133,6 +134,8 @@ export interface Board {
   duty: { availability: Record<string, number>; teams: number; crew: number };
   programme: { id: string; activity: string; title: string; starts_at: string | null; ends_at: string | null; place: string | null }[];
   weather: BoardWeather | null;
+  /** The satellite and hybrid sources of the map page (the same as every map of the platform). */
+  basemap: Basemap | null;
   pinned: { id: string; kind: "pinned"; text: string; since: string }[];
   ticker: BoardLine[];
   units: { id: string; name: Named; lat: number; lon: number; ours: boolean }[];
