@@ -54,14 +54,32 @@ A screen is «online» when seen in the last two minutes. The board is read ever
 
 `PATCH /api/v1/staff/screens/{id}` is open to the readers (operator included): pages and seconds per page, dispatch
 banner and sound, night colours (auto 19:00 to 07:00, always, never), agent names, language, the day's programme, and
-the news bar's colours and speed. The colours are eight fixed pairs of the design system, each at 4.5:1 or more
-(navy, red, green, purple, teal, amber, night, light), so no setting can make the bar unreadable.
+the news bar's colours, speed and size. The colours are eight fixed pairs of the design system, each at 4.5:1 or more
+(navy, red, green, purple, teal, amber, night, light), so no setting can make the bar unreadable. The size (small,
+medium, large; Yamen: «اختيار عرض للشريط بتناسق بين المحتوى») is set in the board's own units: small is the cards'
+text, large their titles, and the board gives the bar the room it takes, so nothing slides under it. Each line carries
+its axis as a chip in the axis's solid tone, legible on every pair.
 
 ## 5. What the room writes
 
-`POST /api/v1/staff/screens/items`: kind (pinned, news, instruction, info, handover), Arabic text (280 characters) with
-optional French and English, all screens of the gouvernorat or one centre, an optional end. Withdrawn with `DELETE`
-(the row stays, `withdrawn_at`). At most six pinned facts and twenty lines are shown.
+`POST /api/v1/staff/screens/items`: the axis (kind), Arabic text (280 characters) with optional French and English, all
+screens of the gouvernorat or one centre, an optional end. Withdrawn with `DELETE` (the row stays, `withdrawn_at`). At
+most six pinned facts and twenty lines are shown.
+
+The axes (Yamen 2026-11-17: «اختيار المحور: تنبيه أو تسليم مناوبة أو تعليمات رئيس فرقة أو تعليمات مدير جهوي مع إمكانية
+إضافة محاور أخرى») are a national list, `ops.display_item_kind`: alert, handover, team leader's instruction, regional
+director's instruction, news, information (all in the news bar) and key fact (pinned on the board), each with its name
+in three languages, a design-system tone and an icon. The board carries each line's label, tone and icon. A manager
+adds an axis (`POST /staff/screens/kinds`, button `fleet.screens_kinds`), renames it, changes its tone, icon or place,
+or sets it aside (`PATCH /staff/screens/kinds/{key}`); lines already written under an axis set aside stay until they end.
+
+«تحيين»: `PATCH /staff/screens/items/{id}` corrects a published line (text, axis, end) with its version; the scope does
+not change once published. The screens show it at their next reading.
+
+![The form: choosing the axis](os17-11-items-axis.png)
+![Updating a published line](os17-12-item-update.png)
+![The axes, and adding one](os17-13-kinds.png)
+![A large news bar](os17-14-ticker-large.png)
 
 ## 6. In the system administrator's hands
 
@@ -72,7 +90,7 @@ they show «الشاشة موقوفة» (403 `screen_stopped`) and come back by 
 
 ## 7. Data
 
-Migration `0127_display_screens` (after `0126_incident_sites`): `ops.display_screen`, `ops.display_pairing`,
+Migration `0128_display_screens` (after `0127_forecast_sources`): `ops.display_screen`, `ops.display_pairing`,
 `ops.display_item`, with row-level security by gouvernorat (screens, items) and the journal on screens and items.
 
 ## 8. Tests

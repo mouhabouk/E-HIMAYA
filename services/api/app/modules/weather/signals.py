@@ -3,7 +3,8 @@
 The report's nearest grid point (within WEATHER_MAX_DISTANCE_KM) at the current hour gives, by report type:
 * fire: the fire danger class of the day (low 0 … extreme 1), raised by an accepted readiness level 4 (0.75) or
   5 (1) of the forest zone (OS13);
-* flood: the heavy-rain level of the current and next 6 hours (none 0, watch 0.5, warning 1);
+* flood: the heavy-rain level of the current and next 6 hours (none 0, watch 0.5, warning 1), raised by the GloFAS
+  level of a river point nearby (OS23: low 0.25, moderate 0.5, high 1);
 * any other type: the strongest wind gust of the current and next 3 hours (40 km/h → 0, 100 km/h → 1).
 The component only raises a priority (ai.scoring.BONUS_COMPONENTS).
 """
@@ -68,7 +69,14 @@ async def weather_signal(
     if category is Category.FLOOD:
         level = max((o.heavy_rain for o in rows), key=lambda lv: RAIN_VALUES[lv])
         rain_24h = max((o.precipitation_24h_mm or 0.0) for o in rows)
-        return RAIN_VALUES[level], {**detail, "source": "heavy_rain", "level": level, "rain_24h_mm": rain_24h}
+        rain = {**detail, "source": "heavy_rain", "level": level, "rain_24h_mm": rain_24h}
+        # OS23: a river point near the report whose GloFAS forecast is higher raises the component.
+        from app.modules.forecast import sources_service
+
+        river = await sources_service.river_signal(session, lat, lon)
+        if river is not None and river[0] > RAIN_VALUES[level]:
+            return river[0], {**rain, "source": "river_discharge", "river": river[1]}
+        return RAIN_VALUES[level], rain
     gust = max((o.wind_gust_kmh or 0.0) for o in rows)
     value = min(max((gust - GUST_FLOOR_KMH) / (GUST_CEILING_KMH - GUST_FLOOR_KMH), 0.0), 1.0)
     return value, {**detail, "source": "wind_gust", "wind_gust_kmh": round(gust, 1)}

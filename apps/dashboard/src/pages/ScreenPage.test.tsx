@@ -12,8 +12,9 @@ import {
   TOKEN_KEY,
   type Board,
   type Screen,
+  type ScreenItem,
 } from "../lib/screens";
-import { fakeApi, fakeAuth, OPERATOR_CLAIMS, renderApp } from "../test/render";
+import { fakeApi, fakeAuth, OPERATOR_CLAIMS, renderApp, SCREEN_KINDS } from "../test/render";
 import { ScreenPage, type DeviceClient } from "./ScreenPage";
 
 // OS17: the large screen of a centre, paired by a code, read without an agent's sign-in.
@@ -55,7 +56,7 @@ function board(over: Partial<Board> = {}): Board {
     weather: null,
     basemap: null,
     pinned: [{ id: "n-1", kind: "pinned", text: "الطريق الحزامية مغلقة", since: "2026-11-17T08:00:00Z" }],
-    ticker: [{ id: "t-1", kind: "handover", text: "تسليم المناوبة: صهريج في الصيانة" }],
+    ticker: [{ id: "t-1", kind: "handover", text: "تسليم المناوبة: صهريج في الصيانة", label: "تسليم المناوبة", tone: "teal", icon: "schedule" }],
     units: [],
     ...over,
   };
@@ -184,7 +185,7 @@ describe("ScreensView (the fleet's tab)", () => {
       }),
     );
 
-    fireEvent.click(screen.getByRole("radio", { name: "تسليم المناوبة" }));
+    fireEvent.click(await screen.findByRole("radio", { name: /تسليم المناوبة/ }));
     fireEvent.change(screen.getByLabelText("النص بالعربية"), { target: { value: "صهريج المركز في الصيانة إلى الغد" } });
     fireEvent.click(screen.getByRole("button", { name: "إضافة" }));
     await waitFor(() =>
@@ -199,6 +200,56 @@ describe("ScreensView (the fleet's tab)", () => {
     await screen.findByText("قاعة صفاقس");
     expect(screen.queryByRole("button", { name: "ربط شاشة" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "سحب الربط" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "إدارة المحاور" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "الإعدادات" })).toBeInTheDocument();
+  });
+
+  it("writes a line under an axis, updates it after it was published, and lets a manager add an axis", async () => {
+    const item: ScreenItem = {
+      id: "it-1",
+      kind: "leader_instruction",
+      text: { ar: "تفقد المعدات قبل 18:00" },
+      gouvernorat_code: 61,
+      unit: null,
+      starts_at: "2026-11-17T12:00:00Z",
+      ends_at: null,
+      created_by_name: "سامي",
+      created_at: "2026-11-17T12:00:00Z",
+      updated_by_name: null,
+      updated_at: null,
+      version: 3,
+    };
+    const api = fakeApi({
+      screens: vi.fn(() => Promise.resolve([paired])),
+      screenItems: vi.fn(() => Promise.resolve([item])),
+      updateScreenItem: vi.fn(() => Promise.resolve(item)),
+      addScreenKind: vi.fn(() => Promise.resolve(SCREEN_KINDS[0] as never)),
+      inventoryUnits: vi.fn(() => Promise.resolve({ items: [] })),
+    });
+    renderApp(<ScreensView gouvernorat={null} />, { api, auth: fakeAuth(MANAGER) });
+    // The four axes Yamen named are offered, each with its colour and icon.
+    for (const name of ["تنبيه", "تسليم المناوبة", "تعليمات رئيس الفرقة", "تعليمات المدير الجهوي"]) {
+      expect(await screen.findByRole("radio", { name: new RegExp(name) })).toBeInTheDocument();
+    }
+    // «تحيين»: the line comes back into the form, under another axis and with a corrected text.
+    fireEvent.click(await screen.findByRole("button", { name: "تحيين" }));
+    expect(screen.getByLabelText("النص بالعربية")).toHaveValue("تفقد المعدات قبل 18:00");
+    expect(screen.getByRole("radio", { name: /تعليمات رئيس الفرقة/ })).toBeChecked();
+    fireEvent.click(screen.getByRole("radio", { name: /تعليمات المدير الجهوي/ }));
+    fireEvent.change(screen.getByLabelText("النص بالعربية"), { target: { value: "تفقد المعدات قبل 17:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "حفظ التحيين" }));
+    await waitFor(() =>
+      expect(api.updateScreenItem).toHaveBeenCalledWith("it-1", { version: 3, kind: "director_instruction", text: { ar: "تفقد المعدات قبل 17:00" }, ends_at: null }),
+    );
+
+    // «إدارة المحاور»: a new axis with its colour and icon.
+    fireEvent.click(screen.getByRole("button", { name: "إدارة المحاور" }));
+    fireEvent.change(screen.getByLabelText("اسم المحور بالعربية"), { target: { value: "حالة الطرقات" } });
+    fireEvent.click(screen.getByRole("radio", { name: "كهرماني" }));
+    fireEvent.click(screen.getByRole("radio", { name: "خريطة" }));
+    fireEvent.click(screen.getByRole("button", { name: "إضافة محور" }));
+    await waitFor(() =>
+      expect(api.addScreenKind).toHaveBeenCalledWith({ name: { ar: "حالة الطرقات" }, place: "ticker", tone: "amber", icon: "map" }),
+    );
   });
 });

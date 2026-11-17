@@ -264,3 +264,66 @@ async def test_the_axis_stops_every_screen_and_keeps_them(client: httpx.AsyncCli
     # Shown again: the same device reads again, nothing was lost.
     assert (await client.get(f"{DEVICE}/board", headers=tv)).status_code == 200
     await client.delete(f"{STAFF}/{screen['id']}", headers=staff(["ops_manager"], 61))
+
+
+def test_the_builtin_kinds() -> None:
+    keys = [k[0] for k in domain.BUILTIN_KINDS]
+    assert keys[:4] == ["alert", "handover", "leader_instruction", "director_instruction"]
+    assert {k[0]: k[2] for k in domain.BUILTIN_KINDS}["pinned"] == "pinned"
+    assert all(k[3] in domain.TONES and k[4] in domain.ICONS for k in domain.BUILTIN_KINDS)
+
+
+async def test_kinds_and_updating_a_line(client: httpx.AsyncClient, staff: Staff) -> None:
+    """«المحور»: a manager adds a kind; the room writes a line under it, corrects it, and the screen shows its label."""
+    _, resource = await _on_shift(client, staff)
+    token, _ = await _pair(client, staff, resource["unit_id"])
+    tv = {"X-Screen-Token": token}
+    operator, manager = staff(["operator"], 61), staff(["ops_manager"], 61)
+
+    listed = (await client.get(f"{STAFF}/kinds", headers=operator)).json()
+    assert [k["key"] for k in listed][:4] == ["alert", "handover", "leader_instruction", "director_instruction"]
+
+    body = {"name": {"ar": "[SIM] حالة الطرقات", "fr": "État des routes"}, "tone": "amber", "icon": "map"}
+    assert (await client.post(f"{STAFF}/kinds", json=body, headers=operator)).status_code == 403
+    r = await client.post(f"{STAFF}/kinds", json=body, headers=manager)
+    assert r.status_code == 201, r.text
+    roads = r.json()
+    assert roads["key"].startswith("k_") and roads["place"] == "ticker" and not roads["builtin"]
+    assert roads["sort"] > max(k["sort"] for k in listed)
+
+    line = await client.post(
+        f"{STAFF}/items",
+        json={"kind": "leader_instruction", "text": {"ar": "[SIM] تفقد المعدات قبل 18:00"}, "gouvernorat_code": 61},
+        headers=operator,
+    )
+    assert line.status_code == 201, line.text
+    item = line.json()
+    assert (await client.post(f"{STAFF}/items", json={"kind": "nope_x", "text": {"ar": "x"}}, headers=operator)).json()[
+        "detail"
+    ] == "screen_kind_unknown"
+
+    # «تحيين»: the text and the kind change, the version moves, a stale version is refused.
+    r = await client.patch(
+        f"{STAFF}/items/{item['id']}",
+        json={"version": item["version"], "kind": roads["key"], "text": {"ar": "[SIM] الطريق الجهوية 13 مغلقة"}},
+        headers=operator,
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["version"] == item["version"] + 1 and r.json()["updated_at"]
+    stale = await client.patch(f"{STAFF}/items/{item['id']}", json={"version": item["version"]}, headers=operator)
+    assert stale.json()["detail"] == "version_conflict"
+
+    board = (await client.get(f"{DEVICE}/board", headers=tv)).json()
+    shown = next(t for t in board["ticker"] if t["id"] == item["id"])
+    assert shown["text"] == "[SIM] الطريق الجهوية 13 مغلقة"
+    assert shown["label"] == "[SIM] حالة الطرقات" and shown["tone"] == "amber" and shown["icon"] == "map"
+
+    # A kind set aside takes no new line; the lines already written under it stay.
+    r = await client.patch(
+        f"{STAFF}/kinds/{roads['key']}", json={"version": roads["version"], "active": False}, headers=manager
+    )
+    assert r.status_code == 200 and not r.json()["active"]
+    again = await client.post(
+        f"{STAFF}/items", json={"kind": roads["key"], "text": {"ar": "x"}, "gouvernorat_code": 61}, headers=operator
+    )
+    assert again.json()["detail"] == "screen_kind_unknown"

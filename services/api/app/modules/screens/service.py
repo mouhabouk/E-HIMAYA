@@ -36,7 +36,7 @@ from app.modules.schedule.domain import TUNIS
 from app.modules.schedule.models import Item as ScheduleItem
 from app.modules.schedule.models import Period as SchedulePeriod
 from app.modules.screens import domain
-from app.modules.screens.models import DisplayItem, DisplayScreen
+from app.modules.screens.models import DisplayItem, DisplayItemKind, DisplayScreen
 from app.modules.weather import readiness_service
 from app.modules.weather import service as weather
 
@@ -368,10 +368,27 @@ async def _ticker(
             .order_by(DisplayItem.starts_at.desc())
         )
     )
+    kinds = await kinds_by_key(session)
+
+    def styled(key: str) -> dict[str, Any]:
+        k = kinds.get(key)
+        if k is None:
+            return {"label": key, "tone": "slate", "icon": "description"}
+        return {"label": domain.text_in(k.name, lang), "tone": k.tone, "icon": k.icon}
+
+    def order(i: DisplayItem) -> int:
+        k = kinds.get(i.kind)
+        return k.sort if k is not None else 999
+
+    def placed(i: DisplayItem) -> str:
+        k = kinds.get(i.kind)
+        return k.place if k is not None else "ticker"
+
+    shown = sorted(items, key=order)  # stable: newest first within a kind
     pinned = [
-        {"id": str(i.id), "kind": i.kind, "text": domain.text_in(i.text, lang), "since": i.starts_at}
-        for i in items
-        if i.kind == "pinned"
+        {"id": str(i.id), "kind": i.kind, "text": domain.text_in(i.text, lang), "since": i.starts_at, **styled(i.kind)}
+        for i in shown
+        if placed(i) == "pinned"
     ][: domain.MAX_PINNED]
     lines: list[dict[str, Any]] = []
     alerts = await session.execute(
@@ -392,10 +409,27 @@ async def _ticker(
     for mid, title, severity, hazard in alerts:
         text = domain.text_in(title or {}, lang)
         if text:
-            lines.append({"id": str(mid), "kind": "alert", "text": text, "severity": severity, "hazard": hazard})
-    for i in items:
-        if i.kind != "pinned":
-            lines.append({"id": str(i.id), "kind": i.kind, "text": domain.text_in(i.text, lang), "since": i.starts_at})
+            lines.append(
+                {
+                    "id": str(mid),
+                    "kind": "alert",
+                    "text": text,
+                    "severity": severity,
+                    "hazard": hazard,
+                    **styled("alert"),
+                }
+            )
+    for i in shown:
+        if placed(i) == "ticker":
+            lines.append(
+                {
+                    "id": str(i.id),
+                    "kind": i.kind,
+                    "text": domain.text_in(i.text, lang),
+                    "since": i.starts_at,
+                    **styled(i.kind),
+                }
+            )
     return pinned, lines[: domain.MAX_TICKER]
 
 
@@ -483,6 +517,25 @@ def screen_out(s: DisplayScreen, unit: Unit | None, now: datetime) -> dict[str, 
     }
 
 
+async def kinds_by_key(session: AsyncSession) -> dict[str, DisplayItemKind]:
+    return {k.key: k for k in await session.scalars(select(DisplayItemKind))}
+
+
+def kind_out(k: DisplayItemKind) -> dict[str, Any]:
+    return {
+        "key": k.key,
+        "name": k.name,
+        "place": k.place,
+        "tone": k.tone,
+        "icon": k.icon,
+        "sort": k.sort,
+        "active": k.active,
+        "builtin": k.builtin,
+        "updated_by_name": k.updated_by_name,
+        "version": k.version,
+    }
+
+
 def item_out(i: DisplayItem, unit: Unit | None) -> dict[str, Any]:
     return {
         "id": str(i.id),
@@ -494,6 +547,9 @@ def item_out(i: DisplayItem, unit: Unit | None) -> dict[str, Any]:
         "ends_at": i.ends_at,
         "created_by_name": i.created_by_name,
         "created_at": i.created_at,
+        "updated_by_name": i.updated_by_name,
+        "updated_at": i.updated_at,
+        "version": i.version,
     }
 
 

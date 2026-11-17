@@ -1,10 +1,10 @@
-"""The paired screens and the pairings waiting for a code, OS17 (migration 0127_display_screens)."""
+"""The paired screens and the pairings waiting for a code, OS17 (migration 0128_display_screens)."""
 
 import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, Integer, SmallInteger, Text, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, SmallInteger, Text, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -55,6 +55,26 @@ class DisplayPairing(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class DisplayItemKind(Base):
+    """A kind of what the room writes (alert, handover, a team leader's or the regional director's instruction ...),
+    a list the managers extend: pinned on the board or a line of the news bar, with its tone and icon."""
+
+    __tablename__ = "display_item_kind"
+    __table_args__ = {"schema": "ops"}
+
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    name: Mapped[dict[str, str]] = mapped_column(JSONB)
+    place: Mapped[str] = mapped_column(Text)
+    tone: Mapped[str] = mapped_column(Text)
+    icon: Mapped[str] = mapped_column(Text)
+    sort: Mapped[int] = mapped_column(SmallInteger)
+    active: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    builtin: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    updated_by_name: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    version: Mapped[int] = mapped_column(Integer, server_default="1")
+
+
 class DisplayItem(Base):
     """What a room agent writes for the screens (Yamen 2026-11-17): an important fact shown as a card on the board,
     or a line of the moving news bar (news, an instruction, an information, what one duty hands over to the next).
@@ -67,7 +87,7 @@ class DisplayItem(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
     gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
     unit_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.unit.id", ondelete="CASCADE"))
-    kind: Mapped[str] = mapped_column(Text)
+    kind: Mapped[str] = mapped_column(Text, ForeignKey("ops.display_item_kind.key"))
     # ar (required), fr, en: the screen shows the text of its own language, else the Arabic one.
     text: Mapped[dict[str, str]] = mapped_column(JSONB)
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -77,3 +97,6 @@ class DisplayItem(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     withdrawn_by_name: Mapped[str | None] = mapped_column(Text)
+    updated_by_name: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    version: Mapped[int] = mapped_column(Integer, server_default="1")

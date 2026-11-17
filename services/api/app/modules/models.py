@@ -157,7 +157,7 @@ from app.modules.schedule.models import Period as SchedulePeriod
 from app.modules.schedule.models import Setting as ScheduleSetting
 from app.modules.schedule.models import SuggestionDismissal
 from app.modules.schedule.models import Template as ScheduleTemplate
-from app.modules.screens.models import DisplayItem, DisplayPairing, DisplayScreen
+from app.modules.screens.models import DisplayItem, DisplayItemKind, DisplayPairing, DisplayScreen
 from app.modules.sensors.models import SensorDevice, SensorReading
 from app.modules.snacr.models import Alias as SnacrAlias
 from app.modules.snacr.models import Damage as SnacrDamage
@@ -247,6 +247,7 @@ __all__ = [
     "Dismissal",
     "Dispatch",
     "DisplayItem",
+    "DisplayItemKind",
     "DisplayPairing",
     "DisplayScreen",
     "Doctor",

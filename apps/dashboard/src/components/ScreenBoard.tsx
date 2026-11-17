@@ -19,7 +19,7 @@ import {
   type BoardVehicle,
   type ScreenLang,
 } from "../lib/screens";
-import { Icon, IconTile, type IconName, type Tone } from "./Icon";
+import { Icon, IconTile, iconOr, toneOr, type IconName, type Tone } from "./Icon";
 import type { MapPoi } from "./MapView";
 
 const LazyMap = lazy(() => import("./MapView").then((m) => ({ default: m.MapView })));
@@ -306,20 +306,19 @@ function Pinned({ board }: { board: Board }) {
       </h2>
       <ul>
         {board.pinned.map((p) => (
-          <li key={p.id}>{p.text}</li>
+          <li key={p.id}>
+            {p.label && p.kind !== "pinned" && (
+              <span className={`pill tone-${toneOr(p.tone ?? "amber", "amber")}`}>
+                <Icon name={iconOr(p.icon ?? "keep", "keep")} size={18} /> {p.label}
+              </span>
+            )}{" "}
+            {p.text}
+          </li>
         ))}
       </ul>
     </section>
   );
 }
-
-const LINE_ICON: Partial<Record<string, readonly [IconName, Tone]>> = {
-  alert: ["warning", "red"],
-  news: ["campaign", "navy"],
-  instruction: ["policy", "purple"],
-  info: ["description", "sky"],
-  handover: ["schedule", "teal"],
-};
 
 /** The news bar: lines of the screen's language; the start of a line comes in first (from the left in Arabic). */
 export function Ticker({ board, lang }: { board: Board; lang: ScreenLang }) {
@@ -335,18 +334,17 @@ export function Ticker({ board, lang }: { board: Board; lang: ScreenLang }) {
   } as CSSProperties;
   if (lines.length === 0) return null;
   const content = lines.map((l) => {
-    const [icon] = LINE_ICON[l.kind] ?? (["description", "sky"] as const);
     return (
       <span key={l.id} className="sb-line">
-        <span className="sb-line__kind">
-          <Icon name={icon} size={22} /> {t(`screens.kind.${l.kind}`)}
+        <span className={`sb-line__kind pill tone-${toneOr(l.tone, "sky")}`}>
+          <Icon name={iconOr(l.icon, "description")} size={22} /> {l.label}
         </span>
         {l.text}
       </span>
     );
   });
   return (
-    <footer className={`sb-ticker sb-ticker--${tickerDirection(lang)}`} style={style} aria-label={t("screens.board.ticker")}>
+    <footer className={`sb-ticker sb-ticker--${tickerDirection(lang)} sb-ticker--${settings.ticker_size}`} style={style} aria-label={t("screens.board.ticker")}>
       <div className="sb-ticker__track" dir={lang === "ar" ? "rtl" : "ltr"}>
         <div className="sb-ticker__run">{content}</div>
         <div className="sb-ticker__run" aria-hidden="true">

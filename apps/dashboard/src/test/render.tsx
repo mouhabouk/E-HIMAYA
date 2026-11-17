@@ -28,6 +28,7 @@ import { ServicesProvider, type Services } from "../context/services";
 import { SoftphoneProvider } from "../context/softphone";
 import { createI18n, type Language } from "../i18n";
 import type { StaffApi } from "../lib/staffApi";
+import type { ItemKindDef } from "../lib/screens";
 import { FakeWebSocket } from "./FakeWebSocket";
 import { AI_STATUS_READY, fakeJwt } from "./fixtures";
 import { fakeOpsApi } from "./opsFixtures";
@@ -231,6 +232,19 @@ export const REFERENCES: RefLists = {
   ],
 };
 
+/** The built-in axes of what the room writes for the screens (OS17), as the server seeds them. */
+export const SCREEN_KINDS: ItemKindDef[] = (
+  [
+    ["alert", "تنبيه", "ticker", "red", "warning"],
+    ["handover", "تسليم المناوبة", "ticker", "teal", "schedule"],
+    ["leader_instruction", "تعليمات رئيس الفرقة", "ticker", "purple", "groups"],
+    ["director_instruction", "تعليمات المدير الجهوي", "ticker", "navy", "policy"],
+    ["news", "خبر", "ticker", "sky", "campaign"],
+    ["info", "معلومة", "ticker", "slate", "description"],
+    ["pinned", "معطى مهم", "pinned", "amber", "keep"],
+  ] as const
+).map(([key, ar, place, tone, icon], i) => ({ key, name: { ar }, place, tone, icon, sort: (i + 1) * 10, active: true, builtin: true, updated_by_name: null, version: 1 }));
+
 export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
   return {
     // Phase P5b: ratings of the mobile app (settings page).
@@ -270,6 +284,10 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     screenItems: vi.fn(() => Promise.resolve([])),
     addScreenItem: vi.fn(),
     withdrawScreenItem: vi.fn(() => Promise.resolve(undefined)),
+    updateScreenItem: vi.fn(),
+    screenKinds: vi.fn(() => Promise.resolve(SCREEN_KINDS)),
+    addScreenKind: vi.fn(),
+    updateScreenKind: vi.fn(),
     setVehicleState: vi.fn(),
     startMaintenance: vi.fn(),
     endMaintenance: vi.fn(),
@@ -431,6 +449,30 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     ),
     fireReadinessZone: vi.fn(),
     decideFireReadiness: vi.fn(),
+    // OS23: no river point, no SPI cell, no Copernicus key.
+    rivers: vi.fn(() =>
+      Promise.resolve({ items: [], attribution: "", simulated: false, probability: 0.3, horizon_days: 10 }),
+    ),
+    river: vi.fn(),
+    setRiverEnabled: vi.fn(),
+    spi: vi.fn((scale: number) =>
+      Promise.resolve({
+        scale,
+        year: null,
+        month: null,
+        step_deg: 0.25,
+        first_year: null,
+        last_year: null,
+        cells: [],
+        simulated: false,
+        points_total: 0,
+      }),
+    ),
+    sourceKey: vi.fn((_source: string) =>
+      Promise.resolve({ has_key: false, key_hint: null, last_test_ok: null, last_test_at: null, last_test_detail: null }),
+    ),
+    saveSourceKey: vi.fn(),
+    testSourceKey: vi.fn(),
     // OS6: no kit standard, no lot on any vehicle.
     kitItems: vi.fn(() => Promise.resolve({ items: [], standards: [], warn_days: 30, can_edit_standard: false })),
     saveKitStandard: vi.fn(),

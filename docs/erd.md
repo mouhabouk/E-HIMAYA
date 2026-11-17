@@ -2606,7 +2606,7 @@ erDiagram
         uuid id PK
         smallint gouvernorat_code FK
         uuid unit_id FK
-        text kind
+        text kind FK
         jsonb text
         datetime starts_at
         datetime ends_at
@@ -2615,6 +2615,22 @@ erDiagram
         datetime created_at
         datetime withdrawn_at
         text withdrawn_by_name
+        text updated_by_name
+        datetime updated_at
+        integer version
+    }
+    ops__display_item_kind {
+        text key PK
+        jsonb name
+        text place
+        text tone
+        text icon
+        smallint sort
+        boolean active
+        boolean builtin
+        text updated_by_name
+        datetime updated_at
+        integer version
     }
     ops__display_pairing {
         uuid id PK
@@ -3007,6 +3023,7 @@ erDiagram
     ops__callout ||--o{ ops__assignment : "callout_id"
     ops__callout ||--o{ ops__callout_target : "callout_id"
     ops__directive ||--o{ ops__directive_ack : "directive_id"
+    ops__display_item_kind ||--o{ ops__display_item : "kind"
     ops__display_screen ||--o{ ops__display_pairing : "screen_id"
     ops__field_agent ||--o{ ops__staff_device : "agent_id"
     ops__incident ||--o{ ops__assignment : "incident_id"
@@ -5110,6 +5127,49 @@ erDiagram
         text heavy_rain
         boolean forecast
     }
+    weather__rain_month {
+        integer point_id PK,FK
+        smallint year PK
+        smallint month PK
+        float mm
+        text source
+        boolean simulated
+    }
+    weather__river_forecast {
+        integer point_id PK,FK
+        date issued_on PK
+        jsonb days
+        smallint members
+        text level
+        smallint level_day
+        float probability
+        smallint return_period
+        text source
+        boolean simulated
+        datetime fetched_at
+    }
+    weather__river_point {
+        integer id PK
+        text key
+        jsonb name
+        jsonb river
+        float lat
+        float lon
+        geography_point_4326 location
+        smallint gouvernorat_code FK
+        float sim_mean_max
+        float rp2
+        float rp5
+        float rp20
+        text thresholds_source
+        smallint thresholds_years
+        boolean thresholds_simulated
+        boolean enabled
+        datetime next_fetch_at
+        smallint attempts
+        text updated_by
+        datetime updated_at
+    }
     weather__rule {
         integer id PK
         smallint gouvernorat_code FK
@@ -5120,12 +5180,38 @@ erDiagram
         text updated_by
         datetime updated_at
     }
+    weather__source_key {
+        text key PK
+        blob api_key
+        boolean last_test_ok
+        datetime last_test_at
+        text last_test_detail
+        text updated_by
+        datetime updated_at
+    }
+    weather__spi {
+        integer point_id PK,FK
+        smallint scale PK
+        smallint year PK
+        smallint month PK
+        float value
+        float rain_mm
+        float normal_mm
+        smallint first_year
+        smallint last_year
+        boolean simulated
+        datetime computed_at
+    }
     geo__delegation ||--o{ weather__fire_zone : "delegation_id"
     geo__gouvernorat ||--o{ weather__fire_readiness : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__fire_zone : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__grid_point : "gouvernorat_code"
+    geo__gouvernorat ||--o{ weather__river_point : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__rule : "gouvernorat_code"
     weather__fire_readiness ||--o{ weather__fire_readiness : "replaces"
     weather__grid_point ||--o{ weather__fwi_climate : "point_id"
     weather__grid_point ||--o{ weather__observation : "point_id"
+    weather__grid_point ||--o{ weather__rain_month : "point_id"
+    weather__grid_point ||--o{ weather__spi : "point_id"
+    weather__river_point ||--o{ weather__river_forecast : "point_id"
 ```

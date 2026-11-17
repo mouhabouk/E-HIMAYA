@@ -15,7 +15,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import as_system, get_session
@@ -24,7 +24,7 @@ from app.core.security import Principal, require_roles
 from app.modules.audit import service as audit
 from app.modules.ops.models import Unit
 from app.modules.screens import domain, service
-from app.modules.screens.models import DisplayItem, DisplayPairing, DisplayScreen
+from app.modules.screens.models import DisplayItem, DisplayItemKind, DisplayPairing, DisplayScreen
 
 staff_router = APIRouter(prefix="/api/v1/staff/screens", tags=["staff", "screens"])
 device_router = APIRouter(prefix="/api/v1/screen", tags=["screens"])
@@ -224,10 +224,116 @@ class ItemText(BaseModel):
     en: Text | None = None
 
 
+KindKey = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,39}$")]
+KindName = Annotated[str, StringConstraints(strip_whitespace=True, max_length=domain.KIND_NAME_MAX)]
+
+
+class KindNames(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ar: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=domain.KIND_NAME_MAX)]
+    fr: KindName | None = None
+    en: KindName | None = None
+
+
+class KindIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: KindNames
+    place: domain.Place = "ticker"
+    tone: domain.Tone = "navy"
+    icon: domain.IconName = "campaign"
+
+
+class KindPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int
+    name: KindNames | None = None
+    place: domain.Place | None = None
+    tone: domain.Tone | None = None
+    icon: domain.IconName | None = None
+    sort: int | None = Field(default=None, ge=0, le=999)
+    active: bool | None = None
+
+
+@staff_router.get("/kinds")
+async def kinds(principal: Reader, session: Session) -> list[dict[str, Any]]:
+    """The kinds of what the room writes, in their order (a national list)."""
+    rows = await session.scalars(select(DisplayItemKind).order_by(DisplayItemKind.sort, DisplayItemKind.key))
+    return [service.kind_out(k) for k in rows]
+
+
+@staff_router.post("/kinds", status_code=status.HTTP_201_CREATED)
+async def add_kind(principal: Manager, session: Session, body: KindIn) -> dict[str, Any]:
+    """«إضافة نوع»: a manager adds a kind (an axis of the news bar, or a kind of card pinned on the board)."""
+    last = await session.scalar(select(func.max(DisplayItemKind.sort)))
+    kind = DisplayItemKind(
+        key=f"k_{uuid.uuid4().hex[:10]}",
+        name={k: v for k, v in body.name.model_dump().items() if v},
+        place=body.place,
+        tone=body.tone,
+        icon=body.icon,
+        sort=min(999, (last or 0) + 10),
+        active=True,
+        builtin=False,
+        updated_by_name=audit.name_of(principal),
+    )
+    session.add(kind)
+    await session.flush()
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="screen.kind_add",
+        target=kind.key,
+        details={"place": kind.place},
+    )
+    await session.commit()
+    await session.refresh(kind)
+    return service.kind_out(kind)
+
+
+@staff_router.patch("/kinds/{kind_key}")
+async def update_kind(principal: Manager, session: Session, kind_key: KindKey, body: KindPatch) -> dict[str, Any]:
+    """Rename a kind, change its tone, icon, place or order, or set it aside (its items stay)."""
+    kind = await session.get(DisplayItemKind, kind_key)
+    if kind is None:
+        raise _not_found()
+    if kind.version != body.version:
+        raise HTTPException(status.HTTP_409_CONFLICT, "version_conflict")
+    changes = body.model_dump(exclude_unset=True, exclude={"version"})
+    if "name" in changes and body.name is not None:
+        kind.name = {k: v for k, v in body.name.model_dump().items() if v}
+    for field in ("place", "tone", "icon", "sort", "active"):
+        value = getattr(body, field)
+        if field in changes and value is not None:
+            setattr(kind, field, value)
+    kind.version += 1
+    kind.updated_by_name = audit.name_of(principal)
+    kind.updated_at = datetime.now(UTC)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="screen.kind_update",
+        target=kind.key,
+        details={"fields": sorted(changes)},
+    )
+    await session.commit()
+    await session.refresh(kind)
+    return service.kind_out(kind)
+
+
+async def _active_kind(session: AsyncSession, key: str) -> DisplayItemKind:
+    kind = await session.get(DisplayItemKind, key)
+    if kind is None or not kind.active:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "screen_kind_unknown")
+    return kind
+
+
 class ItemIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    kind: domain.ItemKind
+    kind: KindKey
     text: ItemText
     unit_id: uuid.UUID | None = None
     gouvernorat_code: int | None = Field(default=None, ge=1, le=99)
@@ -270,6 +376,7 @@ async def add_item(principal: Reader, session: Session, body: ItemIn) -> dict[st
         if not gouvernorat:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "gouvernorat_required")
         _scope(principal, gouvernorat)
+    await _active_kind(session, body.kind)
     now = datetime.now(UTC)
     text = {k: v for k, v in body.text.model_dump().items() if v}
     item = DisplayItem(
@@ -294,6 +401,52 @@ async def add_item(principal: Reader, session: Session, body: ItemIn) -> dict[st
     )
     await session.commit()
     await session.refresh(item)
+    return service.item_out(item, unit)
+
+
+class ItemPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int
+    kind: KindKey | None = None
+    text: ItemText | None = None
+    ends_at: datetime | None = None
+
+
+@staff_router.patch("/items/{item_id}")
+async def update_item(principal: Reader, session: Session, item_id: uuid.UUID, body: ItemPatch) -> dict[str, Any]:
+    """«تحيين»: the room corrects a line, changes its kind or its end; the screens show it at their next reading."""
+    item = await session.get(DisplayItem, item_id)
+    if item is None or item.withdrawn_at is not None:
+        raise _not_found()
+    _scope(principal, item.gouvernorat_code)
+    if item.version != body.version:
+        raise HTTPException(status.HTTP_409_CONFLICT, "version_conflict")
+    changes = body.model_dump(exclude_unset=True, exclude={"version"})
+    if body.kind is not None:
+        await _active_kind(session, body.kind)
+        item.kind = body.kind
+    if body.text is not None:
+        item.text = {k: v for k, v in body.text.model_dump().items() if v}
+    if "ends_at" in changes:
+        if body.ends_at is not None and body.ends_at <= item.starts_at:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_period")
+        item.ends_at = body.ends_at
+    now = datetime.now(UTC)
+    item.version += 1
+    item.updated_at = now
+    item.updated_by_name = audit.name_of(principal)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="screen.item_update",
+        target=str(item.id),
+        details={"fields": sorted(changes), "kind": item.kind},
+        gouvernorats=[item.gouvernorat_code],
+    )
+    await session.commit()
+    await session.refresh(item)
+    unit = await session.get(Unit, item.unit_id) if item.unit_id else None
     return service.item_out(item, unit)
 
 

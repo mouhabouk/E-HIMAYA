@@ -12,7 +12,50 @@ export type ScreenPage = "board" | "map";
 export type ScreenLang = "ar" | "fr" | "en";
 export type TickerTheme = "navy" | "red" | "green" | "purple" | "teal" | "amber" | "night" | "light";
 export type ScreenContent = "centre" | "gouvernorat";
-export type ItemKind = "pinned" | "news" | "instruction" | "info" | "handover";
+/** A kind's key: a built-in one (alert, handover, leader_instruction, director_instruction, news, info, pinned) or one
+ * a manager added («k_…»). The kinds are a national list read from the server. */
+export type ItemKind = string;
+export type KindPlace = "pinned" | "ticker";
+export type KindTone = "red" | "navy" | "purple" | "green" | "amber" | "teal" | "sky" | "orange" | "slate";
+export const KIND_TONES: readonly KindTone[] = ["red", "navy", "purple", "green", "amber", "teal", "sky", "orange", "slate"];
+/** The icons a kind may carry (the server's list). */
+export const KIND_ICONS = [
+  "warning",
+  "campaign",
+  "policy",
+  "description",
+  "schedule",
+  "keep",
+  "groups",
+  "calendarMonth",
+  "localFireDepartment",
+  "medicalServices",
+  "healthAndSafety",
+  "water",
+  "map",
+  "localShipping",
+] as const;
+export type KindIcon = (typeof KIND_ICONS)[number];
+
+export interface ItemKindDef {
+  key: ItemKind;
+  name: { ar: string; fr?: string; en?: string };
+  place: KindPlace;
+  tone: KindTone;
+  icon: KindIcon;
+  sort: number;
+  active: boolean;
+  builtin: boolean;
+  updated_by_name: string | null;
+  version: number;
+}
+
+export interface KindBody {
+  name: { ar: string; fr?: string; en?: string };
+  place: KindPlace;
+  tone: KindTone;
+  icon: KindIcon;
+}
 
 export interface ScreenSettings {
   pages: ScreenPage[];
@@ -24,6 +67,7 @@ export interface ScreenSettings {
   lang: ScreenLang;
   ticker_theme: TickerTheme;
   ticker_speed: "slow" | "normal" | "fast";
+  ticker_size: "small" | "medium" | "large";
   programme: boolean;
 }
 
@@ -37,6 +81,7 @@ export const DEFAULT_SETTINGS: ScreenSettings = {
   lang: "ar",
   ticker_theme: "navy",
   ticker_speed: "normal",
+  ticker_size: "medium",
   programme: true,
 };
 
@@ -52,7 +97,6 @@ export const TICKER_THEMES: Record<TickerTheme, { text: string; background: stri
   light: { text: "#182038", background: "#FFFFFF" },
 };
 export const TICKER_THEME_KEYS = Object.keys(TICKER_THEMES) as TickerTheme[];
-export const ITEM_KINDS: readonly ItemKind[] = ["pinned", "news", "instruction", "info", "handover"];
 
 export interface Named {
   ar: string;
@@ -117,9 +161,13 @@ export interface BoardWeather {
 
 export interface BoardLine {
   id: string;
-  kind: "alert" | Exclude<ItemKind, "pinned">;
+  kind: ItemKind;
   text: string;
   severity?: string | null;
+  /** The kind's name in the screen's language, its tone and icon. */
+  label: string;
+  tone: KindTone;
+  icon: KindIcon;
 }
 
 export interface Board {
@@ -136,7 +184,7 @@ export interface Board {
   weather: BoardWeather | null;
   /** The satellite and hybrid sources of the map page (the same as every map of the platform). */
   basemap: Basemap | null;
-  pinned: { id: string; kind: "pinned"; text: string; since: string }[];
+  pinned: { id: string; kind: ItemKind; text: string; since: string; label?: string; tone?: KindTone; icon?: KindIcon }[];
   ticker: BoardLine[];
   units: { id: string; name: Named; lat: number; lon: number; ours: boolean }[];
 }
@@ -167,6 +215,9 @@ export interface ScreenItem {
   ends_at: string | null;
   created_by_name: string | null;
   created_at: string;
+  updated_by_name: string | null;
+  updated_at: string | null;
+  version: number;
 }
 
 export interface PairBody {
@@ -193,6 +244,7 @@ export const screenKeys = {
   list: (gouvernorat: number | null) => ["screens", gouvernorat] as const,
   items: (gouvernorat: number | null) => ["screens", "items", gouvernorat] as const,
   preview: (id: string) => ["screens", "preview", id] as const,
+  kinds: ["screens", "kinds"] as const,
 };
 
 export function screensApi(api: ApiClient) {
@@ -207,6 +259,12 @@ export function screensApi(api: ApiClient) {
     screenItems: (gouvernorat: number | null, signal?: AbortSignal) =>
       api.request<ScreenItem[]>(`${S}/items`, { query: { gouvernorat }, signal }),
     addScreenItem: (body: ItemBody) => api.request<ScreenItem>(`${S}/items`, { method: "POST", body }),
+    updateScreenItem: (id: string, body: { version: number; kind?: ItemKind; text?: ItemBody["text"]; ends_at?: string | null }) =>
+      api.request<ScreenItem>(`${S}/items/${enc(id)}`, { method: "PATCH", body }),
+    screenKinds: (signal?: AbortSignal) => api.request<ItemKindDef[]>(`${S}/kinds`, { signal }),
+    addScreenKind: (body: KindBody) => api.request<ItemKindDef>(`${S}/kinds`, { method: "POST", body }),
+    updateScreenKind: (key: string, body: Partial<KindBody> & { version: number; active?: boolean; sort?: number }) =>
+      api.request<ItemKindDef>(`${S}/kinds/${enc(key)}`, { method: "PATCH", body }),
     withdrawScreenItem: (id: string) => api.request<undefined>(`${S}/items/${enc(id)}`, { method: "DELETE" }),
   };
 }

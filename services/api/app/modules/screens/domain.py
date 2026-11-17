@@ -111,6 +111,9 @@ class ScreenSettings(BaseModel):
     # background, each checked at 4.5:1 or more, chosen by the room; and its speed.
     ticker_theme: TickerTheme = "navy"
     ticker_speed: Literal["slow", "normal", "fast"] = "normal"
+    # Its size (Yamen 2026-11-17: «اختيار عرض للشريط بتناسق بين المحتوى»): the bar's height and letters follow the
+    # board's own text (small as the cards' text, large as their titles); the board gives it the room it takes.
+    ticker_size: Literal["small", "medium", "large"] = "medium"
     # The day's programme of the centre (the activities of the duty schedule, «البرنامج اليومي»).
     programme: bool = True
 
@@ -143,8 +146,67 @@ def step_of(status: str, left_scene: bool, at_hospital: bool) -> str:
 
 
 # What a room agent writes for the screens: a card on the board («معطيات مهمة»), or a line of the news bar.
-ItemKind = Literal["pinned", "news", "instruction", "info", "handover"]
-ITEM_KINDS: tuple[str, ...] = ("pinned", "news", "instruction", "info", "handover")
+# The kinds of what the room writes (Yamen 2026-11-17): a list the managers extend, each pinned on the board or a line
+# of the news bar, with a design-system tone and icon. The built-in ones are seeded by the migration; «alert» also
+# names the published alerts of the gouvernorat that run first in the bar.
+Place = Literal["pinned", "ticker"]
+TONES: tuple[str, ...] = ("red", "navy", "purple", "green", "amber", "teal", "sky", "orange", "slate")
+ICONS: tuple[str, ...] = (
+    "warning",
+    "campaign",
+    "policy",
+    "description",
+    "schedule",
+    "keep",
+    "groups",
+    "calendarMonth",
+    "localFireDepartment",
+    "medicalServices",
+    "healthAndSafety",
+    "water",
+    "map",
+    "localShipping",
+)
+Tone = Literal["red", "navy", "purple", "green", "amber", "teal", "sky", "orange", "slate"]
+IconName = Literal[
+    "warning",
+    "campaign",
+    "policy",
+    "description",
+    "schedule",
+    "keep",
+    "groups",
+    "calendarMonth",
+    "localFireDepartment",
+    "medicalServices",
+    "healthAndSafety",
+    "water",
+    "map",
+    "localShipping",
+]
+# key, (ar, fr, en), place, tone, icon
+BUILTIN_KINDS: tuple[tuple[str, tuple[str, str, str], str, str, str], ...] = (
+    ("alert", ("تنبيه", "Alerte", "Alert"), "ticker", "red", "warning"),
+    ("handover", ("تسليم المناوبة", "Relève", "Handover"), "ticker", "teal", "schedule"),
+    (
+        "leader_instruction",
+        ("تعليمات رئيس الفرقة", "Consigne du chef d'équipe", "Team leader's instruction"),
+        "ticker",
+        "purple",
+        "groups",
+    ),
+    (
+        "director_instruction",
+        ("تعليمات المدير الجهوي", "Consigne du directeur régional", "Regional director's instruction"),
+        "ticker",
+        "navy",
+        "policy",
+    ),
+    ("news", ("خبر", "Info", "News"), "ticker", "sky", "campaign"),
+    ("info", ("معلومة", "Information", "Information"), "ticker", "slate", "description"),
+    ("pinned", ("معطى مهم", "À retenir", "Key fact"), "pinned", "amber", "keep"),
+)
+KIND_NAME_MAX = 40
 LANGS: tuple[str, ...] = ("ar", "fr", "en")
 TEXT_MAX = 280
 MAX_PINNED = 6

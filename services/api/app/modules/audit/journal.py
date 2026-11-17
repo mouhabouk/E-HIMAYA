@@ -55,8 +55,16 @@ EXCLUDED: frozenset[str] = frozenset(
         "weather.grid_point",
         # OS13: the FWI percentiles of each point, recomputed from the archive (derived data).
         "weather.fwi_climate",
+        # OS23: the GloFAS issues, the monthly rain and the SPI are read from outside sources (derived data); the
+        # Copernicus key is encrypted and its changes go to the audit log (audit.record), never its value.
+        "weather.river_forecast",
+        "weather.rain_month",
+        "weather.spi",
+        "weather.source_key",
         # OS6: the movements of a vehicle's kit are themselves the log of its lots (who, when, why, which mission).
         "inv.kit_event",
+        # OS17: a television's pairing code lives ten minutes and holds only hashes; the pairing itself is audited.
+        "ops.display_pairing",
         # OS4: every look at «who was on the vehicle» is itself a log of reads.
         "sched.crew_lookup",
         "coastal.presence",

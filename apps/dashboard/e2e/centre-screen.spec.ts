@@ -163,10 +163,11 @@ function board(settings: Record<string, unknown> = {}, extra: Record<string, unk
       { id: "n2", kind: "pinned", text: "مستشفى الهادي شاكر: الاستعجالي يستقبل الحالات الحرجة فقط", since: ago(120) },
     ],
     ticker: [
-      { id: "t1", kind: "alert", text: "[SIM] نشرة خاصة: رياح قوية على السواحل بعد الظهر", severity: "warning" },
-      { id: "t2", kind: "handover", text: "تسليم المناوبة: صهريج 2 في الصيانة إلى الغد، إسعاف 3 في تعزيز ساقية الزيت" },
-      { id: "t3", kind: "instruction", text: "التثبت من معدات التنفس قبل كل خروج" },
-      { id: "t4", kind: "news", text: "تمرين جهوي يوم السبت بميناء صفاقس" },
+      { id: "t1", kind: "alert", text: "[SIM] نشرة خاصة: رياح قوية على السواحل بعد الظهر", severity: "warning", label: "تنبيه", tone: "red", icon: "warning" },
+      { id: "t2", kind: "handover", text: "صهريج 2 في الصيانة إلى الغد، إسعاف 3 في تعزيز ساقية الزيت", label: "تسليم المناوبة", tone: "teal", icon: "schedule" },
+      { id: "t3", kind: "leader_instruction", text: "التثبت من معدات التنفس قبل كل خروج", label: "تعليمات رئيس الفرقة", tone: "purple", icon: "groups" },
+      { id: "t5", kind: "director_instruction", text: "رفع درجة التأهب إلى المستوى 2 ابتداء من الساعة 14:00", label: "تعليمات المدير الجهوي", tone: "navy", icon: "policy" },
+      { id: "t4", kind: "news", text: "تمرين جهوي يوم السبت بميناء صفاقس", label: "خبر", tone: "sky", icon: "campaign" },
     ],
     units: [
       { id: "u-1", name: { ar: "مركز صفاقس المدينة", fr: "Centre Sfax Ville" }, lat: 34.74, lon: 10.76, ours: true },
@@ -176,6 +177,18 @@ function board(settings: Record<string, unknown> = {}, extra: Record<string, unk
     ...extra,
   };
 }
+
+const KINDS = (
+  [
+    ["alert", "تنبيه", "ticker", "red", "warning"],
+    ["handover", "تسليم المناوبة", "ticker", "teal", "schedule"],
+    ["leader_instruction", "تعليمات رئيس الفرقة", "ticker", "purple", "groups"],
+    ["director_instruction", "تعليمات المدير الجهوي", "ticker", "navy", "policy"],
+    ["news", "خبر", "ticker", "sky", "campaign"],
+    ["info", "معلومة", "ticker", "slate", "description"],
+    ["pinned", "معطى مهم", "pinned", "amber", "keep"],
+  ] as const
+).map(([key, ar, place, tone, icon], i) => ({ key, name: { ar }, place, tone, icon, sort: (i + 1) * 10, active: true, builtin: true, updated_by_name: null, version: 1 }));
 
 async function mockTelevision(page: Page, answer: () => unknown, opts: { token?: string | null } = {}) {
   const base = await baseMock(page);
@@ -234,6 +247,26 @@ test.describe("the television", () => {
     expect(colours).toEqual(["rgb(24, 32, 56)", "rgb(245, 180, 0)"]);
     await page.waitForTimeout(1500);
     await shot(page, "cs-02-night");
+  });
+
+  test("sizes its news bar in step with the board, and the board gives it the room", async ({ page }) => {
+    const heights: Record<string, number> = {};
+    for (const size of ["small", "large"] as const) {
+      await mockTelevision(page, () => board({ ticker_size: size, ticker_theme: "red" }));
+      await page.goto("/screen");
+      const bar = page.locator(".sb-ticker");
+      await expect(bar).toHaveClass(new RegExp(`sb-ticker--${size}`));
+      heights[size] = (await bar.boundingBox())?.height ?? 0;
+      // Nothing of the board slides under the bar.
+      const [barTop, boardBottom] = await page.evaluate(() => [
+        document.querySelector(".sb-ticker")?.getBoundingClientRect().top ?? 0,
+        Math.max(...[...document.querySelectorAll(".sb-panel")].map((e) => e.getBoundingClientRect().bottom)),
+      ]);
+      expect(boardBottom).toBeLessThanOrEqual(barTop + 1);
+      await page.waitForTimeout(1200);
+      await shot(page, `cs-14-ticker-${size}`);
+    }
+    expect(heights.large).toBeGreaterThan((heights.small ?? 0) * 1.3);
   });
 
   test("draws its map with + and −, hand panning and the satellite when online", async ({ page }) => {
@@ -312,8 +345,8 @@ test("the fleet's tab lists the screens, sets the news bar colours and previews 
     },
   ];
   const items = [
-    { id: "n1", kind: "pinned", text: { ar: "الطريق الحزامية كلم 4 مغلقة للأشغال حتى الجمعة" }, gouvernorat_code: 61, unit: null, starts_at: ago(300), ends_at: null, created_by_name: "سامي الفقي", created_at: ago(300) },
-    { id: "t2", kind: "handover", text: { ar: "تسليم المناوبة: صهريج 2 في الصيانة إلى الغد" }, gouvernorat_code: 61, unit: { id: "u-1", name: { ar: "مركز صفاقس المدينة", fr: "Centre Sfax Ville" } }, starts_at: ago(60), ends_at: null, created_by_name: "ليلى بن عمر", created_at: ago(60) },
+    { id: "n1", kind: "pinned", text: { ar: "الطريق الحزامية كلم 4 مغلقة للأشغال حتى الجمعة" }, gouvernorat_code: 61, unit: null, starts_at: ago(300), ends_at: null, created_by_name: "سامي الفقي", created_at: ago(300), updated_by_name: null, updated_at: null, version: 1 },
+    { id: "t2", kind: "handover", text: { ar: "تسليم المناوبة: صهريج 2 في الصيانة إلى الغد" }, gouvernorat_code: 61, unit: { id: "u-1", name: { ar: "مركز صفاقس المدينة", fr: "Centre Sfax Ville" } }, starts_at: ago(60), ends_at: null, created_by_name: "ليلى بن عمر", created_at: ago(60), updated_by_name: null, updated_at: null, version: 1 },
   ];
   await page.route(`${API}/**`, (route) => {
     const request = route.request();
@@ -322,6 +355,7 @@ test("the fleet's tab lists the screens, sets the news bar colours and previews 
     if (common) return common;
     if (pathname === "/api/v1/staff/screens") return json(route, screens);
     if (pathname === "/api/v1/staff/screens/items") return json(route, items);
+    if (pathname === "/api/v1/staff/screens/kinds") return json(route, KINDS);
     if (pathname === "/api/v1/staff/screens/s-1/board") return json(route, board());
     if (pathname === "/api/v1/staff/fleet/vehicles") return json(route, { items: [], can_edit: false, can_set_state: true, can_maintain: false });
     if (pathname === "/api/v1/staff/inventory/units") return json(route, { items: [] });
@@ -348,4 +382,71 @@ test("the fleet's tab lists the screens, sets the news bar colours and previews 
   await page.locator(".sb-previewbox").scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
   await shot(page, "cs-10-preview");
+});
+
+test("the room writes a line under an axis, updates it, and a manager adds an axis", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 1500 });
+  await baseMock(page);
+  const kinds: Record<string, unknown>[] = [...KINDS];
+  const items: Record<string, unknown>[] = [
+    { id: "t3", kind: "leader_instruction", text: { ar: "التثبت من معدات التنفس قبل كل خروج" }, gouvernorat_code: 61, unit: null, starts_at: ago(90), ends_at: null, created_by_name: "ع. الشابي", created_at: ago(90), updated_by_name: null, updated_at: null, version: 1 },
+    { id: "t5", kind: "director_instruction", text: { ar: "رفع درجة التأهب إلى المستوى 2 ابتداء من الساعة 14:00" }, gouvernorat_code: 61, unit: null, starts_at: ago(40), ends_at: null, created_by_name: "المدير الجهوي", created_at: ago(40), updated_by_name: null, updated_at: null, version: 1 },
+    { id: "t2", kind: "handover", text: { ar: "صهريج 2 في الصيانة إلى الغد" }, gouvernorat_code: 61, unit: null, starts_at: ago(60), ends_at: null, created_by_name: "ليلى بن عمر", created_at: ago(60), updated_by_name: null, updated_at: null, version: 2 },
+  ];
+  const patches: unknown[] = [];
+  await page.route(`${API}/**`, async (route) => {
+    const request = route.request();
+    const { pathname } = new URL(request.url());
+    const common = commonAnswer(request.method(), pathname, route);
+    if (common) return common;
+    if (pathname === "/api/v1/staff/screens") return json(route, []);
+    if (pathname === "/api/v1/staff/screens/items") return json(route, items);
+    if (pathname.startsWith("/api/v1/staff/screens/items/") && request.method() === "PATCH") {
+      const body = request.postDataJSON() as Record<string, unknown>;
+      patches.push(body);
+      const it = items.find((x) => pathname.endsWith(String(x.id)));
+      if (it) Object.assign(it, { kind: body.kind, text: body.text, updated_by_name: "سامي الفقي", updated_at: new Date().toISOString(), version: Number(it.version) + 1 });
+      return json(route, it);
+    }
+    if (pathname === "/api/v1/staff/screens/kinds" && request.method() === "POST") {
+      const body = request.postDataJSON() as Record<string, unknown>;
+      const k = { key: "k_roads", ...body, sort: 80, active: true, builtin: false, updated_by_name: "سامي الفقي", version: 1 };
+      kinds.push(k);
+      return json(route, k, 201);
+    }
+    if (pathname === "/api/v1/staff/screens/kinds") return json(route, kinds);
+    if (pathname === "/api/v1/staff/fleet/vehicles") return json(route, { items: [], can_edit: false, can_set_state: true, can_maintain: false });
+    if (pathname === "/api/v1/staff/inventory/units") return json(route, { items: [] });
+    return json(route, { detail: "not_found" }, 404);
+  });
+  await signIn(page, ["ops_manager"], "سامي الفقي", { scope_level: "regional", gouvernorat_code: 61 });
+  await page.addInitScript(() => window.localStorage.setItem("ehimaya.lang", "ar"));
+  await page.goto("/fleet/screens");
+  const card = page.locator("section.card").filter({ has: page.getByRole("heading", { name: "ما تحمله الشاشات" }) });
+
+  // 1. A new line: the axis is chosen among the chips, each with its colour and icon.
+  await page.getByText("تعليمات المدير الجهوي", { exact: true }).first().click();
+  await page.getByLabel("النص بالعربية").fill("منع الخروج بالشاحنات الثقيلة عبر الطريق الحزامية إلى إشعار آخر");
+  await expect(page.getByRole("radio", { name: /تعليمات المدير الجهوي/ })).toBeChecked();
+  if (SHOTS) await card.screenshot({ path: `${SHOTS}/cs-11-items-axis.png` });
+
+  // 2. «تحيين»: a published line comes back into the form; the axis and the text change.
+  await page.getByLabel("النص بالعربية").fill("");
+  await card.getByRole("listitem").filter({ hasText: "صهريج 2" }).getByRole("button", { name: "تحيين" }).click();
+  await expect(page.getByText("تحيين خبر منشور")).toBeVisible();
+  await page.getByLabel("النص بالعربية").fill("صهريج 2 عاد إلى الخدمة، إسعاف 3 في تعزيز ساقية الزيت");
+  if (SHOTS) await card.screenshot({ path: `${SHOTS}/cs-12-item-update.png` });
+  await page.getByRole("button", { name: "حفظ التحيين" }).click();
+  await expect(card.getByText("صهريج 2 عاد إلى الخدمة، إسعاف 3 في تعزيز ساقية الزيت")).toBeVisible();
+  expect(patches[0]).toMatchObject({ version: 2, kind: "handover" });
+
+  // 3. «إدارة المحاور»: a manager adds an axis with its colour and icon; it joins the chips.
+  await page.getByRole("button", { name: "إدارة المحاور" }).click();
+  await page.getByLabel("اسم المحور بالعربية").fill("حالة الطرقات");
+  await page.getByText("كهرماني", { exact: true }).click();
+  await page.getByRole("radio", { name: "خريطة" }).check({ force: true });
+  await page.setViewportSize({ width: 1366, height: 2300 });
+  if (SHOTS) await page.locator(".inline-dialog").filter({ has: page.locator(".sb-kindsmgr") }).screenshot({ path: `${SHOTS}/cs-13-kinds.png` });
+  await page.getByRole("button", { name: "إضافة محور" }).click();
+  await expect(page.getByRole("radio", { name: /حالة الطرقات/ })).toBeVisible();
 });

@@ -47,6 +47,9 @@ class ZoneOut(BaseModel):
     why: list[str | None]
     percentiles: dict[str, float] | None = None
     history_simulated: bool = False
+    # OS23: the 3-month SPI of the zone and, for each day, whether the drought raised its level.
+    spi3: float | None = None
+    drought: list[bool] | None = None
     # Today's level in force (an edit overrides the computed one).
     decided: int | None = None
 

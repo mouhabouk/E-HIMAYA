@@ -15,20 +15,27 @@ import { canManageScreens, canReadScreens } from "../lib/roles";
 import {
   DEFAULT_SETTINGS,
   isNight,
-  ITEM_KINDS,
+  KIND_ICONS,
+  KIND_TONES,
   named,
   screenKeys,
   TICKER_THEME_KEYS,
   TICKER_THEMES,
   type ItemKind,
+  type ItemKindDef,
+  type KindBody,
+  type KindIcon,
+  type KindPlace,
+  type KindTone,
   type Screen,
+  type ScreenItem,
   type ScreenContent,
   type ScreenLang,
   type ScreenPage,
   type ScreenSettings,
 } from "../lib/screens";
 import { ErrorBox, Loading } from "./Feedback";
-import { Icon, IconTile } from "./Icon";
+import { Icon, IconTile, iconOr, toneOr } from "./Icon";
 import { InlineDialog } from "./Phase9Bits";
 import { ScreenBoard } from "./ScreenBoard";
 import { Stepper } from "./Stepper";
@@ -155,6 +162,14 @@ export function SettingsFields({ value, onChange }: { value: ScreenSettings; onC
         value={value.ticker_speed}
         label={(s) => t(`screens.speed.${s}`)}
         onChange={(ticker_speed) => set({ ticker_speed })}
+      />
+      <Segmented
+        legend={t("screens.settings.tickerSize")}
+        name={`${id}-size`}
+        options={["small", "medium", "large"] as const}
+        value={value.ticker_size}
+        label={(s) => t(`screens.size.${s}`)}
+        onChange={(ticker_size) => set({ ticker_size })}
       />
     </div>
   );
@@ -346,7 +361,184 @@ function Preview({ screen }: { screen: Screen }) {
   );
 }
 
-function Items({ gouvernorat, canWrite }: { gouvernorat: number | null; canWrite: boolean }) {
+/** The name of a kind in the dashboard's language. */
+function kindName(k: ItemKindDef | undefined, key: string, lang: ScreenLang): string {
+  if (!k) return key;
+  return (lang !== "ar" && k.name[lang]) || k.name.ar;
+}
+
+/** «المحور»: the kinds as chips, each with its colour and icon; a pinned kind says so. */
+function KindPicker({ kinds, value, onChange, name }: { kinds: ItemKindDef[]; value: string; onChange: (k: string) => void; name: string }) {
+  const { t } = useTranslation();
+  const lang = useLanguage();
+  return (
+    <fieldset className="sb-kinds">
+      <legend>{t("screens.items.kind")}</legend>
+      <p className="muted">{t("screens.items.kindHint")}</p>
+      <div className="sb-kinds__list">
+        {kinds.map((k) => (
+          <label key={k.key} className={`sb-kind tone-${toneOr(k.tone, "navy")}`}>
+            <input type="radio" name={name} checked={value === k.key} onChange={() => onChange(k.key)} />
+            <span>
+              <Icon name={iconOr(k.icon, "campaign")} size={20} />
+              <b>{kindName(k, k.key, lang)}</b>
+              <small>{t(k.place === "pinned" ? "screens.items.placePinned" : "screens.items.placeTicker")}</small>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** «إدارة المحاور»: a manager adds an axis, renames it, changes its colour, icon or place, or sets it aside. */
+function KindsManager({ kinds }: { kinds: ItemKindDef[] }) {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const lang = useLanguage();
+  const qc = useQueryClient();
+  const id = useId();
+  const [editing, setEditing] = useState<ItemKindDef | null>(null);
+  const [ar, setAr] = useState("");
+  const [fr, setFr] = useState("");
+  const [en, setEn] = useState("");
+  const [place, setPlace] = useState<KindPlace>("ticker");
+  const [tone, setTone] = useState<KindTone>("navy");
+  const [icon, setIcon] = useState<KindIcon>("campaign");
+  const reset = (k: ItemKindDef | null) => {
+    setEditing(k);
+    setAr(k?.name.ar ?? "");
+    setFr(k?.name.fr ?? "");
+    setEn(k?.name.en ?? "");
+    setPlace(k?.place ?? "ticker");
+    setTone(k?.tone ?? "navy");
+    setIcon(k?.icon ?? "campaign");
+  };
+  const done = () => {
+    reset(null);
+    void qc.invalidateQueries({ queryKey: ["screens"] });
+  };
+  const body = (): KindBody => ({
+    name: { ar: ar.trim(), ...(fr.trim() ? { fr: fr.trim() } : {}), ...(en.trim() ? { en: en.trim() } : {}) },
+    place,
+    tone,
+    icon,
+  });
+  const save = useMutation({
+    mutationFn: () => (editing ? api.updateScreenKind(editing.key, { version: editing.version, ...body() }) : api.addScreenKind(body())),
+    onSuccess: done,
+  });
+  const toggle = useMutation({
+    mutationFn: (k: ItemKindDef) => api.updateScreenKind(k.key, { version: k.version, active: !k.active }),
+    onSuccess: done,
+  });
+  return (
+    <div className="sb-kindsmgr">
+      <p className="muted">{t("screens.kinds.intro")}</p>
+      <ul className="sb-items">
+        {kinds.map((k) => (
+          <li key={k.key} className={k.active ? undefined : "sb-items__off"}>
+            <IconTile name={iconOr(k.icon, "campaign")} tone={toneOr(k.tone, "navy")} size="sm" />
+            <div>
+              <b>{kindName(k, k.key, lang)}</b>{" "}
+              {k.builtin && <span className="pill tone-slate">{t("screens.kinds.builtin")}</span>}{" "}
+              {!k.active && <span className="pill tone-amber">{t("screens.kinds.stopped")}</span>}
+              <div className="muted">{t(k.place === "pinned" ? "screens.items.placePinned" : "screens.items.placeTicker")}</div>
+            </div>
+            <div className="actions">
+              <button type="button" className="btn btn--ghost btn--small" onClick={() => reset(k)}>
+                {t("screens.kinds.edit")}
+              </button>
+              {k.key !== "alert" && (
+                <button type="button" className="btn btn--ghost btn--small" disabled={toggle.isPending} onClick={() => toggle.mutate(k)}>
+                  {t(k.active ? "screens.kinds.stop" : "screens.kinds.resume")}
+                </button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="form-card"
+        aria-labelledby={`${id}-h`}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (ar.trim().length >= 2) save.mutate();
+        }}
+      >
+        <h3 id={`${id}-h`}>{editing ? t("screens.kinds.editOf", { name: kindName(editing, editing.key, lang) }) : t("screens.kinds.add")}</h3>
+        <div className="form-grid">
+          <Field id={`${id}-ar`} label={t("screens.kinds.nameAr")}>
+            <input id={`${id}-ar`} dir="rtl" lang="ar" maxLength={40} aria-required="true" value={ar} onChange={(e) => setAr(e.target.value)} />
+          </Field>
+          <Field id={`${id}-fr`} label={t("screens.kinds.nameFr")}>
+            <input id={`${id}-fr`} dir="ltr" lang="fr" maxLength={40} value={fr} onChange={(e) => setFr(e.target.value)} />
+          </Field>
+          <Field id={`${id}-en`} label={t("screens.kinds.nameEn")}>
+            <input id={`${id}-en`} dir="ltr" lang="en" maxLength={40} value={en} onChange={(e) => setEn(e.target.value)} />
+          </Field>
+        </div>
+        <Segmented
+          legend={t("screens.kinds.place")}
+          name={`${id}-place`}
+          options={["ticker", "pinned"] as const}
+          value={place}
+          label={(p) => t(p === "pinned" ? "screens.items.placePinned" : "screens.items.placeTicker")}
+          onChange={setPlace}
+        />
+        <fieldset className="sb-kinds">
+          <legend>{t("screens.kinds.tone")}</legend>
+          <div className="sb-kinds__list">
+            {KIND_TONES.map((x) => (
+              <label key={x} className={`sb-kind sb-kind--tone tone-${x}`}>
+                <input type="radio" name={`${id}-tone`} checked={tone === x} onChange={() => setTone(x)} />
+                <span>
+                  <b>{t(`screens.tone.${x}`)}</b>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="sb-kinds">
+          <legend>{t("screens.kinds.icon")}</legend>
+          <div className="sb-kinds__list sb-kinds__list--icons">
+            {KIND_ICONS.map((x) => (
+              <label key={x} className={`sb-kind sb-kind--icon tone-${tone}`} title={t(`screens.icon.${x}`)}>
+                <input type="radio" name={`${id}-icon`} checked={icon === x} onChange={() => setIcon(x)} aria-label={t(`screens.icon.${x}`)} />
+                <span>
+                  <Icon name={x} size={22} />
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <p className="sb-kindpreview">
+          {t("screens.kinds.preview")}:{" "}
+          <span className={`pill tone-${tone}`}>
+            <Icon name={icon} size={18} /> {ar.trim() || "…"}
+          </span>
+        </p>
+        {(save.isError || toggle.isError) && (
+          <p className="alert alert--error" role="alert">
+            {t(errorMessageKey(save.error ?? toggle.error))}
+          </p>
+        )}
+        <div className="actions">
+          <button type="submit" className="btn btn--primary" disabled={save.isPending || ar.trim().length < 2}>
+            {editing ? t("screens.kinds.save") : t("screens.kinds.add")}
+          </button>
+          {editing && (
+            <button type="button" className="btn btn--ghost" onClick={() => reset(null)}>
+              {t("screens.items.cancel")}
+            </button>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null; canWrite: boolean; canKinds: boolean }) {
   const { t } = useTranslation();
   const { api } = useServices();
   const { user } = useAuth();
@@ -357,6 +549,12 @@ function Items({ gouvernorat, canWrite }: { gouvernorat: number | null; canWrite
   const id = useId();
   const national = user?.identity.national ?? false;
   const list = useQuery({ queryKey: screenKeys.items(gouvernorat), queryFn: ({ signal }) => api.screenItems(gouvernorat, signal) });
+  const kindsQ = useQuery({ queryKey: screenKeys.kinds, queryFn: ({ signal }) => api.screenKinds(signal) });
+  const kinds = kindsQ.data ?? [];
+  const byKey = new Map(kinds.map((k) => [k.key, k]));
+  const usable = kinds.filter((k) => k.active);
+  const [editing, setEditing] = useState<ScreenItem | null>(null);
+  const [manage, setManage] = useState(false);
   const [kind, setKind] = useState<ItemKind>("news");
   const [ar, setAr] = useState("");
   const [fr, setFr] = useState("");
@@ -365,43 +563,74 @@ function Items({ gouvernorat, canWrite }: { gouvernorat: number | null; canWrite
   const [gouv, setGouv] = useState<number | null>(gouvernorat);
   const [until, setUntil] = useState("");
   const units = useQuery({ queryKey: inventoryKeys.units(gouv), queryFn: ({ signal }) => api.inventoryUnits(gouv, signal), enabled: canWrite });
+  const text = () => ({ ar: ar.trim(), ...(fr.trim() ? { fr: fr.trim() } : {}), ...(en.trim() ? { en: en.trim() } : {}) });
+  const clear = () => {
+    setEditing(null);
+    setAr("");
+    setFr("");
+    setEn("");
+    setUntil("");
+    void qc.invalidateQueries({ queryKey: ["screens"] });
+  };
   const add = useMutation({
     mutationFn: () =>
-      api.addScreenItem({
-        kind,
-        text: { ar: ar.trim(), ...(fr.trim() ? { fr: fr.trim() } : {}), ...(en.trim() ? { en: en.trim() } : {}) },
-        unit_id: unit || null,
-        gouvernorat_code: national ? gouv : null,
-        ends_at: until ? new Date(until).toISOString() : null,
-      }),
-    onSuccess: () => {
-      setAr("");
-      setFr("");
-      setEn("");
-      void qc.invalidateQueries({ queryKey: ["screens"] });
-    },
+      editing
+        ? api.updateScreenItem(editing.id, { version: editing.version, kind, text: text(), ends_at: until ? new Date(until).toISOString() : null })
+        : api.addScreenItem({
+            kind,
+            text: text(),
+            unit_id: unit || null,
+            gouvernorat_code: national ? gouv : null,
+            ends_at: until ? new Date(until).toISOString() : null,
+          }),
+    onSuccess: clear,
   });
   const withdraw = useMutation({
     mutationFn: (itemId: string) => api.withdrawScreenItem(itemId),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["screens"] }),
   });
-  const tone = { pinned: "amber", news: "navy", instruction: "purple", info: "sky", handover: "teal" } as const;
-  const icon = { pinned: "keep", news: "campaign", instruction: "policy", info: "description", handover: "schedule" } as const;
+  const edit = (it: ScreenItem) => {
+    setEditing(it);
+    setKind(it.kind);
+    setAr(it.text.ar);
+    setFr(it.text.fr ?? "");
+    setEn(it.text.en ?? "");
+    setUntil(it.ends_at ? localInput(it.ends_at) : "");
+    add.reset();
+  };
   return (
     <section className="card" aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`}>
-        <Icon name="campaign" /> {t("screens.items.title")}
-      </h2>
+      <div className="sb-manage__head">
+        <h2 id={`${id}-h`}>
+          <Icon name="campaign" /> {t("screens.items.title")}
+        </h2>
+        {canKinds && (
+          <button type="button" className="btn btn--ghost" aria-expanded={manage} onClick={() => setManage((m) => !m)}>
+            <Icon name="settings" /> {t("screens.kinds.manage")}
+          </button>
+        )}
+      </div>
       <p className="muted">{t("screens.items.intro")}</p>
+      {manage && canKinds && (
+        <InlineDialog title={t("screens.kinds.title")} onClose={() => setManage(false)}>
+          <KindsManager kinds={kinds} />
+        </InlineDialog>
+      )}
       {canWrite && (
         <form
-          className="form-card sb-itemform"
+          className={`form-card sb-itemform${editing ? " sb-itemform--editing" : ""}`}
+          aria-label={editing ? t("screens.items.editing") : t("screens.items.title")}
           onSubmit={(e) => {
             e.preventDefault();
-            if (ar.trim().length >= 3 && (!national || gouv !== null)) add.mutate();
+            if (ar.trim().length >= 3 && (editing || !national || gouv !== null)) add.mutate();
           }}
         >
-          <Segmented legend={t("screens.items.kind")} name={`${id}-kind`} options={ITEM_KINDS} value={kind} label={(k) => t(`screens.kind.${k}`)} onChange={setKind} />
+          {editing && (
+            <p className="alert alert--info">
+              <b>{t("screens.items.editing")}</b> · {t("screens.items.editingHint")}
+            </p>
+          )}
+          <KindPicker kinds={usable} value={kind} onChange={setKind} name={`${id}-kind`} />
           <Field id={`${id}-ar`} label={t("screens.items.textAr")}>
             <textarea id={`${id}-ar`} dir="rtl" lang="ar" rows={2} maxLength={280} aria-required="true" value={ar} onChange={(e) => setAr(e.target.value)} />
           </Field>
@@ -414,7 +643,7 @@ function Items({ gouvernorat, canWrite }: { gouvernorat: number | null; canWrite
             </Field>
           </div>
           <div className="form-grid">
-            {national && (
+            {national && !editing && (
               <Field id={`${id}-gouv`} label={t("filters.gouvernorat")}>
                 <select id={`${id}-gouv`} value={gouv ?? ""} onChange={(e) => setGouv(e.target.value ? Number(e.target.value) : null)}>
                   <option value="">—</option>
@@ -426,16 +655,20 @@ function Items({ gouvernorat, canWrite }: { gouvernorat: number | null; canWrite
                 </select>
               </Field>
             )}
-            <Field id={`${id}-unit`} label={t("screens.items.scope")}>
-              <select id={`${id}-unit`} value={unit} onChange={(e) => setUnit(e.target.value)}>
-                <option value="">{t("screens.items.allScreens")}</option>
-                {(units.data?.items ?? []).map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {lang === "ar" ? u.name_ar : u.name_fr}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            {editing ? (
+              <p className="muted">{t("screens.items.scopeFixed")}</p>
+            ) : (
+              <Field id={`${id}-unit`} label={t("screens.items.scope")}>
+                <select id={`${id}-unit`} value={unit} onChange={(e) => setUnit(e.target.value)}>
+                  <option value="">{t("screens.items.allScreens")}</option>
+                  {(units.data?.items ?? []).map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {lang === "ar" ? u.name_ar : u.name_fr}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
             <Field id={`${id}-until`} label={t("screens.items.until")}>
               <input id={`${id}-until`} type="datetime-local" dir="ltr" value={until} onChange={(e) => setUntil(e.target.value)} />
             </Field>
@@ -447,8 +680,13 @@ function Items({ gouvernorat, canWrite }: { gouvernorat: number | null; canWrite
           )}
           <div className="actions">
             <button type="submit" className="btn btn--primary" disabled={add.isPending || ar.trim().length < 3}>
-              {t("screens.items.add")}
+              {editing ? t("screens.items.save") : t("screens.items.add")}
             </button>
+            {editing && (
+              <button type="button" className="btn btn--ghost" onClick={clear}>
+                {t("screens.items.cancel")}
+              </button>
+            )}
           </div>
         </form>
       )}
@@ -457,28 +695,45 @@ function Items({ gouvernorat, canWrite }: { gouvernorat: number | null; canWrite
       {list.data?.length === 0 && <p className="ops-empty">{t("screens.items.empty")}</p>}
       {list.data && list.data.length > 0 && (
         <ul className="sb-items">
-          {list.data.map((it) => (
-            <li key={it.id}>
-              <IconTile name={icon[it.kind]} tone={tone[it.kind]} size="sm" />
-              <div>
-                <span className={`pill tone-${tone[it.kind]}`}>{t(`screens.kind.${it.kind}`)}</span>{" "}
-                <span dir="auto">{(lang !== "ar" && it.text[lang]) || it.text.ar}</span>
-                <div className="muted">
-                  {it.unit ? named(it.unit.name, lang) : t("screens.items.allScreens")} · {it.created_by_name ?? "—"} · {fmt.dateTime(it.created_at)}
-                  {it.ends_at && ` · ${t("screens.items.endsAt", { time: fmt.dateTime(it.ends_at) })}`}
+          {list.data.map((it) => {
+            const k = byKey.get(it.kind);
+            const tone = toneOr(k?.tone ?? "navy", "navy");
+            return (
+              <li key={it.id} className={editing?.id === it.id ? "sb-items__editing" : undefined}>
+                <IconTile name={iconOr(k?.icon ?? "campaign", "campaign")} tone={tone} size="sm" />
+                <div>
+                  <span className={`pill tone-${tone}`}>{kindName(k, it.kind, lang)}</span>{" "}
+                  <span dir="auto">{(lang !== "ar" && it.text[lang]) || it.text.ar}</span>
+                  <div className="muted">
+                    {it.unit ? named(it.unit.name, lang) : t("screens.items.allScreens")} · {it.created_by_name ?? "—"} · {fmt.dateTime(it.created_at)}
+                    {it.ends_at && ` · ${t("screens.items.endsAt", { time: fmt.dateTime(it.ends_at) })}`}
+                    {it.updated_at && ` · ${t("screens.items.updatedBy", { name: it.updated_by_name ?? "—", time: fmt.dateTime(it.updated_at) })}`}
+                  </div>
                 </div>
-              </div>
-              {canWrite && (
-                <button type="button" className="btn btn--ghost btn--small" disabled={withdraw.isPending} onClick={() => withdraw.mutate(it.id)}>
-                  {t("screens.items.withdraw")}
-                </button>
-              )}
-            </li>
-          ))}
+                {canWrite && (
+                  <div className="actions">
+                    <button type="button" className="btn btn--ghost btn--small" onClick={() => edit(it)}>
+                      {t("screens.items.edit")}
+                    </button>
+                    <button type="button" className="btn btn--ghost btn--small" disabled={withdraw.isPending} onClick={() => withdraw.mutate(it.id)}>
+                      {t("screens.items.withdraw")}
+                    </button>
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
   );
+}
+
+/** A time for a datetime-local field, in the browser's zone. */
+function localInput(iso: string): string {
+  const d = new Date(iso);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
 type Open = { kind: "pair" } | { kind: "settings" | "preview"; screen: Screen } | null;
@@ -497,6 +752,7 @@ export function ScreensView({ gouvernorat }: { gouvernorat: number | null }) {
   const canSet = useCan("fleet.screens_settings", canReadScreens(roles));
   const canItems = useCan("fleet.screens_items", canReadScreens(roles));
   const canPreview = useCan("fleet.screens_display", canReadScreens(roles));
+  const canKinds = useCan("fleet.screens_kinds", canManageScreens(roles));
   const [open, setOpen] = useState<Open>(null);
   const list = useQuery({ queryKey: screenKeys.list(gouvernorat), queryFn: ({ signal }) => api.screens(gouvernorat, signal), refetchInterval: 30_000 });
   const revoke = useMutation({
@@ -597,7 +853,7 @@ export function ScreensView({ gouvernorat }: { gouvernorat: number | null }) {
           </InlineDialog>
         )}
       </section>
-      <Items gouvernorat={gouvernorat} canWrite={canItems} />
+      <Items gouvernorat={gouvernorat} canWrite={canItems} canKinds={canKinds} />
     </div>
   );
 }

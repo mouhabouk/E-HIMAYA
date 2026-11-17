@@ -121,6 +121,7 @@ IDEAS: tuple[Idea, ...] = (
             "fleet.screens_pair",
             "fleet.screens_settings",
             "fleet.screens_items",
+            "fleet.screens_kinds",
             "fleet.screens_display",
         ),
         also=(
@@ -258,6 +259,20 @@ IDEAS: tuple[Idea, ...] = (
         ("fire_readiness",),
         layers=("readiness",),
         also=(_n("الحساب اليومي وأثره في أولوية البلاغ", "Calcul quotidien et priorité", "Daily levels and priority"),),
+    ),
+    Idea(
+        "forecast_sources",
+        _n("مصادر التنبؤ الإضافية (GloFAS وSPI)", "Prévisions GloFAS et SPI", "Extra forecasts (GloFAS, SPI)"),
+        ("OS23",),
+        "os",
+        ("forecast_sources", "forecast_sources.spi", "forecast_sources.points", "forecast_sources.key"),
+        loops=("forecast-sources",),
+        layers=("glofas", "spi"),
+        also=(
+            _n("سطر الوادي في تقدير الفيضان", "Oued dans l'avis de crue", "River line of the flood advisory"),
+            _n("مدخل الجفاف في التأهب للحرائق", "Sécheresse et préparation feux", "Drought input of fire readiness"),
+            _n("اقتراحات تنبيه الأودية وأولوية بلاغ الفيضان", "Alertes oueds, priorité", "River alerts, priority"),
+        ),
     ),
     Idea(
         "inspections",

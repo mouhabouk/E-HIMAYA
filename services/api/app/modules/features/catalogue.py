@@ -796,6 +796,7 @@ CATALOGUE: tuple[Spec, ...] = (
             ("شاشات العرض", "Écrans d'affichage", "Display screens"),
             "GET /screens",
             "GET /screens/items",
+            "GET /screens/kinds",
             nav="/fleet/screens",
         ),
         button(
@@ -819,8 +820,18 @@ CATALOGUE: tuple[Spec, ...] = (
                 "Key facts, news, instructions, handover",
             ),
             "POST /screens/items",
+            "PATCH /screens/items/{item_id}",
             "DELETE /screens/items/{item_id}",
             act_as=R.OPERATOR,
+        ),
+        # The kinds of those lines (alert, handover, a team leader's or the regional director's instruction ...): the
+        # managers add others, rename them, give them a tone and an icon, or set them aside.
+        button(
+            "fleet.screens_kinds",
+            ("أنواع الأخبار والمعطيات (المحاور)", "Types d'informations (axes)", "Kinds of lines (axes)"),
+            "POST /screens/kinds",
+            "PATCH /screens/kinds/{kind_key}",
+            act_as=R.OPS_MANAGER,
         ),
         # What the bound devices read (their own route is outside the catalogue): hidden for everyone, nationally or in
         # one gouvernorat, the televisions there show «الشاشة موقوفة»; the room's preview follows it.
@@ -1540,6 +1551,37 @@ CATALOGUE: tuple[Spec, ...] = (
             ("قبول المستوى أو تعديله أو رفضه", "Accepter, modifier ou refuser", "Accept, edit or refuse"),
             "POST /fire-readiness/{proposal_id}/decide",
             act_as=R.OPS_MANAGER,
+        ),
+    ),
+    # OS23 (Yamen 2026-11-17): the extra forecasting sources, GloFAS river discharge and the SPI drought index; the
+    # administrator reveals or hides the whole idea here (its map layers, the river window, the river line of the
+    # flood advisory, the drought input of the fire readiness level, the river alert suggestions).
+    page(
+        "forecast_sources",
+        "forecast",
+        "/weather/suggestions/rivers",
+        ("مصادر التنبؤ الإضافية", "Sources de prévision supplémentaires", "Extra forecasting sources"),
+        ("GET /forecast-sources",),
+        tab(
+            "forecast_sources.spi",
+            ("مؤشر الجفاف SPI", "Indice de sécheresse SPI", "SPI drought index"),
+            "GET /forecast-sources/spi",
+            nav="/weather/suggestions/rivers/spi",
+        ),
+        button(
+            "forecast_sources.points",
+            ("نقاط الأودية", "Points des oueds", "River points"),
+            "POST /forecast-sources/rivers",
+            "PATCH /forecast-sources/rivers/{point_id}",
+            flags="fixed",
+        ),
+        button(
+            "forecast_sources.key",
+            ("مفاتيح Copernicus و Open-Meteo", "Clés Copernicus et Open-Meteo", "Copernicus and Open-Meteo keys"),
+            "GET /forecast-sources/key/{source}",
+            "PUT /forecast-sources/key/{source}",
+            "POST /forecast-sources/key/{source}/test",
+            flags="fixed",
         ),
     ),
     page(
