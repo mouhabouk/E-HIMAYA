@@ -13,6 +13,7 @@ import { IconTile } from "../components/Icon";
 import { CostEditor, CostFields, costBody, costLine, costValid, EMPTY_COST, FleetReportView, type CostState } from "../components/FleetReport";
 import { ConsumablesView, KitPill, VehicleKitPanel } from "../components/Consumables";
 import { CrewLogPanel } from "../components/ShiftExchange";
+import { ScreensView } from "../components/ScreenManager";
 import { categoryName, DeleteEntry, VehicleForm } from "../components/InventoryForms";
 import { PageTitle } from "../components/PageTitle";
 import { useAuth } from "../context/auth";
@@ -23,9 +24,9 @@ import { useCan } from "../lib/features";
 import { fleetKeys, vehiclesByState, type RoomState, type VehicleEvent } from "../lib/fleet";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { inventoryKeys, STATE_TONE, VEHICLE_STATES, type Vehicle, type VehicleState } from "../lib/inventory";
-import { canReadFleet, hasReadAccess } from "../lib/roles";
+import { canReadFleet, canReadScreens, hasReadAccess } from "../lib/roles";
 
-export type FleetView = "dashboard" | "vehicles" | "maintenance" | "archive" | "log" | "report" | "consumables";
+export type FleetView = "dashboard" | "vehicles" | "maintenance" | "archive" | "log" | "report" | "consumables" | "screens";
 const TABS: readonly [FleetView, string][] = [
   ["dashboard", "/fleet"],
   ["vehicles", "/fleet/vehicles"],
@@ -34,6 +35,7 @@ const TABS: readonly [FleetView, string][] = [
   ["log", "/fleet/log"],
   ["report", "/fleet/report"],
   ["consumables", "/fleet/consumables"],
+  ["screens", "/fleet/screens"],
 ];
 const MIN_REASON = 5;
 type Action =
@@ -77,6 +79,8 @@ export function FleetPage({ view }: { view: FleetView }) {
   // OS6: the consumables, revealed or withdrawn by the system administrator (feature «consumables»).
   const kit = useCan("consumables", canReadFleet(user?.identity.roles ?? []));
   // OS4: «who was on the vehicle», a look at personal data the system administrator grants or withholds.
+  // OS17: the large screens of the centres, revealed or withdrawn by the system administrator (feature «fleet.screens»).
+  const screens = useCan("fleet.screens", canReadScreens(user?.identity.roles ?? []));
   const crewLog = useCan("schedule_exchange.crew_log", hasReadAccess(user?.identity.roles ?? []));
   return (
     <div className="page fleet-page">
@@ -87,7 +91,7 @@ export function FleetPage({ view }: { view: FleetView }) {
       </div>
       <p className="muted">{t(data?.can_edit ? "fleet.introMaintenance" : "fleet.introRoom")}</p>
       <nav className="tabs" aria-label={t("fleet.tabs.label")}>
-        {TABS.filter(([key]) => key !== "consumables" || kit).map(([key, to]) => (
+        {TABS.filter(([key]) => (key !== "consumables" || kit) && (key !== "screens" || screens)).map(([key, to]) => (
           <NavLink key={key} to={to} end className={({ isActive }) => `tabs__tab${isActive ? " tabs__tab--active" : ""}`}>
             {t(`fleet.tabs.${key}`)}
           </NavLink>
@@ -112,8 +116,8 @@ export function FleetPage({ view }: { view: FleetView }) {
           </div>
         </div>
       )}
-      {view !== "report" && view !== "consumables" && list.isPending && <Loading />}
-      {view !== "report" && view !== "consumables" && list.isError && <ErrorBox error={list.error} onRetry={() => void list.refetch()} />}
+      {view !== "report" && view !== "consumables" && view !== "screens" && list.isPending && <Loading />}
+      {view !== "report" && view !== "consumables" && view !== "screens" && list.isError && <ErrorBox error={list.error} onRetry={() => void list.refetch()} />}
       {data && view === "dashboard" && <Dashboard items={data.items} gouvernorat={gouvernorat} kit={kit} />}
       {data && view === "vehicles" && (
         <Vehicles
@@ -139,6 +143,7 @@ export function FleetPage({ view }: { view: FleetView }) {
       {view === "log" && <Log gouvernorat={gouvernorat} canMaintain={data?.can_maintain ?? false} />}
       {view === "log" && crewLog && <CrewLogPanel vehicles={(data?.items ?? []).map((v) => ({ id: v.id, label: v.label }))} />}
       {view === "report" && <FleetReportView gouvernorat={gouvernorat} />}
+      {view === "screens" && (screens ? <ScreensView gouvernorat={gouvernorat} /> : <p className="card ops-empty">{t("screens.hidden")}</p>)}
       {view === "consumables" && (kit ? <ConsumablesView gouvernorat={gouvernorat} /> : <p className="card ops-empty">{t("consumables.hidden")}</p>)}
     </div>
   );

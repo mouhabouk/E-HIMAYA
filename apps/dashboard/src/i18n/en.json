@@ -766,7 +766,12 @@
     "team_label_needs_team": "A shift label is for teams only.",
     "unit_needs_centre": "A unit is for centres only.",
     "duplicate_member": "An agent is listed twice in the group.",
-    "audience_kind_fixed": "A group’s kind does not change."
+    "audience_kind_fixed": "A group’s kind does not change.",
+    "screen_code_invalid": "Invalid code: 6 characters as shown on the screen.",
+    "screen_code_unknown": "No screen is waiting with this code, or it expired.",
+    "screen_code_used": "This code was already used to pair a screen.",
+    "screen_unpaired": "This screen is no longer paired.",
+    "screen_stopped": "The system administrator stopped the display screens."
   },
   "kpi": {
     "title": "Key indicators",
@@ -10315,7 +10320,8 @@
       "archive": "Archive",
       "log": "Log",
       "report": "Monthly report",
-      "consumables": "Consumables"
+      "consumables": "Consumables",
+      "screens": "Display screens"
     },
     "kpi": {
       "active": "Vehicles in service"
@@ -12628,6 +12634,173 @@
         "duplicateRule": "Two kinds gather the same interventions (same category and sub-type)."
       },
       "names": "Name in the three languages"
+    }
+  },
+  "screens": {
+    "board": {
+      "vehicles": "Vehicles",
+      "incidents": "Ongoing interventions",
+      "duty": "On duty",
+      "teams": "teams",
+      "crewTotal": "{{n}} crew on vehicles",
+      "crew": "{{n}} crew",
+      "noCrew": "No crew recorded",
+      "programme": "Today's programme",
+      "noProgramme": "Nothing scheduled today",
+      "pinned": "Key facts",
+      "ticker": "News bar",
+      "weather": "Weather",
+      "wind": "Wind {{speed}} km/h",
+      "humidity": "Humidity {{pct}}%",
+      "fireDanger": "Fire danger: {{level}}",
+      "readiness": "Readiness {{level}}",
+      "minutes": "{{n}} min",
+      "since": "since {{time}}",
+      "highPriority": "High priority",
+      "noIncidents": "No ongoing intervention",
+      "noVehicles": "No vehicle at this centre",
+      "ofGouvernorat": "{{name}} governorate",
+      "gouvernoratScreen": "Governorate screen: all centres",
+      "reinforcementAt": "Reinforcing: {{name}}",
+      "guestFrom": "Reinforcement from {{name}}",
+      "map": "Map of vehicles and interventions",
+      "mapHint": "Zoom and pan by hand; the map returns by itself after a minute",
+      "legend": "Legend",
+      "keyBusy": "Vehicle on a mission",
+      "keyReady": "Vehicle ready",
+      "keyIncident": "Ongoing intervention",
+      "keyUnit": "Centre",
+      "legendNote": "Vehicle positions from the last half hour only."
+    },
+    "kind": {
+      "alert": "Alert",
+      "pinned": "Key fact",
+      "news": "News",
+      "instruction": "Instruction",
+      "info": "Information",
+      "handover": "Handover"
+    },
+    "out": {
+      "title": "Vehicle sent out",
+      "sub": "A new order from the operations room",
+      "foot": "The screen returns to the board after 45 seconds."
+    },
+    "pair": {
+      "title": "Pair this screen",
+      "how": "Enter this code in the dashboard: Fleet → Display screens → Pair a screen",
+      "expires": "The code is valid for 10 minutes and renews itself.",
+      "loading": "Connecting to the platform…",
+      "unreachable": "The platform cannot be reached, trying again shortly."
+    },
+    "stopped": {
+      "title": "Screen stopped",
+      "sub": "The system administrator stopped the display screens. They will come back by themselves."
+    },
+    "offline": "Connection lost: showing the last data",
+    "hidden": "Display screens are not available to your account.",
+    "list": {
+      "title": "Paired screens",
+      "intro": "Open this link on the centre's television, then enter the code it shows:",
+      "pair": "Pair a screen",
+      "empty": "No screen paired yet.",
+      "name": "Screen",
+      "content": "Content",
+      "state": "State",
+      "device": "Device",
+      "actions": "Actions",
+      "online": "Online",
+      "offline": "Offline",
+      "seen": "Last seen {{time}}",
+      "pairedBy": "Paired by {{name}}",
+      "settings": "Settings",
+      "preview": "Preview",
+      "revoke": "Revoke"
+    },
+    "content": {
+      "centre": "Centre",
+      "gouvernorat": "Whole governorate"
+    },
+    "pairForm": {
+      "title": "Pair a new screen",
+      "how": "The code shows on the television once the link is open.",
+      "code": "Code on the screen",
+      "name": "Screen name",
+      "content": "What it shows",
+      "unit": "Centre",
+      "missing": "Fill in the code (6 characters), the name and the centre.",
+      "submit": "Pair"
+    },
+    "settings": {
+      "title": "Display settings",
+      "titleOf": "Settings of “{{name}}”",
+      "pages": "Pages shown",
+      "seconds": "Time per page",
+      "secondsUnit": "s",
+      "lang": "Screen language",
+      "night": "Night colours",
+      "names": "Agent names",
+      "show": "Also shows",
+      "dispatch": "Dispatch banner",
+      "sound": "Alert sound",
+      "programme": "Today's programme",
+      "tickerTheme": "News bar colours",
+      "tickerThemeHint": "Harmonious pairs, legible text with a contrast of at least 4.5:1.",
+      "sample": "News text",
+      "tickerSpeed": "News bar speed",
+      "save": "Save"
+    },
+    "page": {
+      "board": "Board",
+      "map": "Map"
+    },
+    "lang": {
+      "ar": "Arabic",
+      "fr": "French",
+      "en": "English"
+    },
+    "night": {
+      "auto": "Auto 19:00 to 07:00",
+      "always": "Always",
+      "never": "Never"
+    },
+    "names": {
+      "full": "Full",
+      "initials": "Initial and surname",
+      "hidden": "Hidden"
+    },
+    "speed": {
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    },
+    "theme": {
+      "navy": "Navy",
+      "red": "Red",
+      "green": "Green",
+      "purple": "Purple",
+      "teal": "Teal",
+      "amber": "Amber",
+      "night": "Night",
+      "light": "Light"
+    },
+    "preview": {
+      "titleOf": "Preview of “{{name}}”",
+      "page": "Page"
+    },
+    "items": {
+      "title": "What the screens carry",
+      "intro": "The room writes here the key facts (pinned on the board), news, instructions, information and the handover (in the news bar).",
+      "kind": "Kind",
+      "textAr": "Text in Arabic",
+      "textFr": "In French (optional)",
+      "textEn": "In English (optional)",
+      "scope": "On which screen",
+      "allScreens": "All screens of the governorate",
+      "until": "Until (optional)",
+      "add": "Add",
+      "empty": "Nothing shown right now.",
+      "withdraw": "Withdraw",
+      "endsAt": "until {{time}}"
     }
   }
 }

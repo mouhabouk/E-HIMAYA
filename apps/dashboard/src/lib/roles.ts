@@ -910,3 +910,15 @@ export function canOpenSnacr(roles: readonly string[]): boolean {
 export function canPlanSnacr(roles: readonly string[]): boolean {
   return any(SNACR_PLANNERS, roles);
 }
+
+/** OS17: the large screens of the centres: the room reads them, sets them and writes their lines; a manager pairs. */
+export const SCREEN_READ_ROLES = ["operator", "ops_manager", "field_commander", "sysadmin"] as const;
+export const SCREEN_MANAGE_ROLES = ["ops_manager", "field_commander", "sysadmin"] as const;
+
+export function canReadScreens(roles: readonly string[]): boolean {
+  return SCREEN_READ_ROLES.some((r) => roles.includes(r));
+}
+
+export function canManageScreens(roles: readonly string[]): boolean {
+  return SCREEN_MANAGE_ROLES.some((r) => roles.includes(r));
+}

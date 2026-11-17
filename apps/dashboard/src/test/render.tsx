@@ -261,6 +261,15 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     adminBoardOverview: vi.fn(),
     // OS3: the fleet, the live coverage and the access profiles.
     fleetVehicles: vi.fn(() => Promise.resolve({ items: [], can_edit: false, can_set_state: false, can_maintain: false })),
+    // OS17: the large screens of the centres.
+    screens: vi.fn(() => Promise.resolve([])),
+    pairScreen: vi.fn(),
+    updateScreen: vi.fn(),
+    revokeScreen: vi.fn(() => Promise.resolve(undefined)),
+    screenPreview: vi.fn(),
+    screenItems: vi.fn(() => Promise.resolve([])),
+    addScreenItem: vi.fn(),
+    withdrawScreenItem: vi.fn(() => Promise.resolve(undefined)),
     setVehicleState: vi.fn(),
     startMaintenance: vi.fn(),
     endMaintenance: vi.fn(),

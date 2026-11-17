@@ -15,6 +15,7 @@ import { adminApi } from "./admin";
 import { placesApi } from "./places";
 import { basemapApi } from "./basemap";
 import { inventoryApi } from "./inventory";
+import { screensApi } from "./screens";
 import { plansApi } from "./plans";
 import { scheduleApi } from "./schedule";
 import { featuresApi } from "./features";
@@ -308,6 +309,7 @@ export function staffApi(api: ApiClient) {
     ...crisisApi(api),
     ...registerApi(api),
     ...inventoryApi(api),
+    ...screensApi(api),
     ...basemapApi(api),
     ...adminApi(api),
     ...placesApi(api),

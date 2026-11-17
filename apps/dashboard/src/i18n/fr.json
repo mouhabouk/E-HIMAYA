@@ -766,7 +766,12 @@
     "team_label_needs_team": "Le nom de garde ne concerne que les équipes.",
     "unit_needs_centre": "L’unité ne concerne que les centres.",
     "duplicate_member": "Agent présent deux fois dans le groupe.",
-    "audience_kind_fixed": "Le type d’un groupe ne change pas."
+    "audience_kind_fixed": "Le type d’un groupe ne change pas.",
+    "screen_code_invalid": "Code invalide : 6 caractères tels qu'affichés.",
+    "screen_code_unknown": "Aucun écran n'attend ce code, ou il a expiré.",
+    "screen_code_used": "Ce code a déjà servi à associer un écran.",
+    "screen_unpaired": "Cet écran n'est plus associé.",
+    "screen_stopped": "L'administrateur a suspendu les écrans d'affichage."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -10315,7 +10320,8 @@
       "archive": "Archives",
       "log": "Journal",
       "report": "Rapport mensuel",
-      "consumables": "Consommables"
+      "consumables": "Consommables",
+      "screens": "Écrans d'affichage"
     },
     "kpi": {
       "active": "Véhicules en service"
@@ -12628,6 +12634,173 @@
         "duplicateRule": "Deux types regroupent les mêmes interventions (même catégorie et sous-type)."
       },
       "names": "Nom dans les trois langues"
+    }
+  },
+  "screens": {
+    "board": {
+      "vehicles": "Véhicules",
+      "incidents": "Interventions en cours",
+      "duty": "Garde",
+      "teams": "équipes",
+      "crewTotal": "{{n}} agents sur les véhicules",
+      "crew": "{{n}} agents",
+      "noCrew": "Aucun équipage inscrit",
+      "programme": "Programme du jour",
+      "noProgramme": "Aucune activité prévue aujourd'hui",
+      "pinned": "À retenir",
+      "ticker": "Bandeau d'informations",
+      "weather": "Météo",
+      "wind": "Vent {{speed}} km/h",
+      "humidity": "Humidité {{pct}} %",
+      "fireDanger": "Danger d'incendie : {{level}}",
+      "readiness": "Alerte {{level}}",
+      "minutes": "{{n}} min",
+      "since": "depuis {{time}}",
+      "highPriority": "Priorité haute",
+      "noIncidents": "Aucune intervention en cours",
+      "noVehicles": "Aucun véhicule dans ce centre",
+      "ofGouvernorat": "Gouvernorat de {{name}}",
+      "gouvernoratScreen": "Écran du gouvernorat : tous les centres",
+      "reinforcementAt": "En renfort : {{name}}",
+      "guestFrom": "Renfort de {{name}}",
+      "map": "Carte des véhicules et interventions",
+      "mapHint": "Zoom et déplacement à la main ; la carte revient seule après une minute",
+      "legend": "Légende",
+      "keyBusy": "Véhicule en mission",
+      "keyReady": "Véhicule disponible",
+      "keyIncident": "Intervention en cours",
+      "keyUnit": "Centre",
+      "legendNote": "Positions des véhicules de la dernière demi-heure seulement."
+    },
+    "kind": {
+      "alert": "Alerte",
+      "pinned": "À retenir",
+      "news": "Info",
+      "instruction": "Consigne",
+      "info": "Information",
+      "handover": "Relève"
+    },
+    "out": {
+      "title": "Départ d'un véhicule",
+      "sub": "Nouvel ordre de départ de la salle",
+      "foot": "L'écran revient au tableau après 45 secondes."
+    },
+    "pair": {
+      "title": "Associer cet écran",
+      "how": "Saisissez ce code dans le tableau de bord : Flotte → Écrans d'affichage → Associer un écran",
+      "expires": "Le code est valable 10 minutes et se renouvelle seul.",
+      "loading": "Connexion à la plateforme…",
+      "unreachable": "Plateforme injoignable, nouvel essai dans un instant."
+    },
+    "stopped": {
+      "title": "Écran suspendu",
+      "sub": "L'administrateur a suspendu les écrans d'affichage. Ils reviendront d'eux-mêmes."
+    },
+    "offline": "Connexion perdue : dernières données affichées",
+    "hidden": "Les écrans d'affichage ne sont pas disponibles pour votre compte.",
+    "list": {
+      "title": "Écrans associés",
+      "intro": "Ouvrez ce lien sur la télévision du centre, puis saisissez le code affiché :",
+      "pair": "Associer un écran",
+      "empty": "Aucun écran associé.",
+      "name": "Écran",
+      "content": "Contenu",
+      "state": "État",
+      "device": "Appareil",
+      "actions": "Actions",
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "seen": "Vu à {{time}}",
+      "pairedBy": "Associé par {{name}}",
+      "settings": "Réglages",
+      "preview": "Aperçu",
+      "revoke": "Retirer"
+    },
+    "content": {
+      "centre": "Centre",
+      "gouvernorat": "Tout le gouvernorat"
+    },
+    "pairForm": {
+      "title": "Associer un nouvel écran",
+      "how": "Le code s'affiche sur la télévision après l'ouverture du lien.",
+      "code": "Code affiché",
+      "name": "Nom de l'écran",
+      "content": "Ce qu'il affiche",
+      "unit": "Centre",
+      "missing": "Complétez le code (6 caractères), le nom et le centre.",
+      "submit": "Associer"
+    },
+    "settings": {
+      "title": "Réglages d'affichage",
+      "titleOf": "Réglages de « {{name}} »",
+      "pages": "Pages affichées",
+      "seconds": "Durée de chaque page",
+      "secondsUnit": "s",
+      "lang": "Langue de l'écran",
+      "night": "Couleurs de nuit",
+      "names": "Noms des agents",
+      "show": "Affiche aussi",
+      "dispatch": "Bandeau de départ",
+      "sound": "Son d'alerte",
+      "programme": "Programme du jour",
+      "tickerTheme": "Couleurs du bandeau",
+      "tickerThemeHint": "Paires harmonisées, texte lisible avec un contraste d'au moins 4,5:1.",
+      "sample": "Texte du bandeau",
+      "tickerSpeed": "Vitesse du bandeau",
+      "save": "Enregistrer"
+    },
+    "page": {
+      "board": "Tableau",
+      "map": "Carte"
+    },
+    "lang": {
+      "ar": "Arabe",
+      "fr": "Français",
+      "en": "Anglais"
+    },
+    "night": {
+      "auto": "Auto de 19:00 à 07:00",
+      "always": "Toujours",
+      "never": "Jamais"
+    },
+    "names": {
+      "full": "Complets",
+      "initials": "Initiale et nom",
+      "hidden": "Masqués"
+    },
+    "speed": {
+      "slow": "Lente",
+      "normal": "Normale",
+      "fast": "Rapide"
+    },
+    "theme": {
+      "navy": "Bleu",
+      "red": "Rouge",
+      "green": "Vert",
+      "purple": "Violet",
+      "teal": "Sarcelle",
+      "amber": "Ambre",
+      "night": "Nuit",
+      "light": "Clair"
+    },
+    "preview": {
+      "titleOf": "Aperçu de « {{name}} »",
+      "page": "Page"
+    },
+    "items": {
+      "title": "Ce que portent les écrans",
+      "intro": "L'agent de salle écrit ici les faits importants (épinglés au tableau), les infos, consignes, informations et la relève (dans le bandeau).",
+      "kind": "Type",
+      "textAr": "Texte en arabe",
+      "textFr": "En français (facultatif)",
+      "textEn": "En anglais (facultatif)",
+      "scope": "Sur quel écran",
+      "allScreens": "Tous les écrans du gouvernorat",
+      "until": "Jusqu'à (facultatif)",
+      "add": "Ajouter",
+      "empty": "Rien d'affiché pour l'instant.",
+      "withdraw": "Retirer",
+      "endsAt": "jusqu'à {{time}}"
     }
   }
 }
