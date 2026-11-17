@@ -1,17 +1,30 @@
+import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState, type SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Dialog } from "../../components/Dialog";
 import { ErrorBox, Loading } from "../../components/Feedback";
 import { MapPanel } from "../../components/LazyMap";
-import type { MapMarker } from "../../components/MapView";
+import type { MapMarker, MarkerKind } from "../../components/MapView";
+import { useServices } from "../../context/services";
+import { useAdminFeatures } from "../../lib/hooks";
+import { queryKeys } from "../../lib/portalApi";
 import { useFormat } from "../../lib/hooks";
-import { FEATURE_KINDS, type FeatureKind, type GeoPoint, type MapFeature } from "../../lib/types";
+import { FEATURE_KINDS, type FeatureKind, type GeoPoint, type MapFeature, type MapHospital } from "../../lib/types";
 import { FEATURE_MAX_DISTANCE_M, distanceMeters, isWithinFeatureRadius, parseNumber } from "../../lib/validators";
 import { BlockedNote, useOrg } from "./OrgWorkspace";
 import { Field, RequiredNote, RowActions } from "./RegisterParts";
 import { useRegister } from "./useRegister";
 
 type Editing = { feature: MapFeature | null; location: GeoPoint };
+
+const HOSPITAL_MARKERS = ["hospital", "hospital_saturated", "hospital_closed", "hospital_stale"] as const;
+
+/** OS5: a hospital's marker, coloured by its emergency room inside an activated crisis axis. */
+function hospitalMarker(h: MapHospital): MarkerKind {
+  if (!h.in_axis || !h.er_status) return "hospital";
+  if (h.stale) return "hospital_stale";
+  return h.er_status === "closed" ? "hospital_closed" : h.er_status === "saturated" ? "hospital_saturated" : "hospital";
+}
 
 function FeatureDialog({
   editing,
@@ -98,6 +111,16 @@ export function FeaturesTab() {
   const [resetTick, setResetTick] = useState(0);
   const editable = can("editRegisters");
   const features = list.data;
+  // OS5: the hospitals' layer, optional, offered to health institutions unless the administrator withholds it.
+  const { api } = useServices();
+  const hidden = new Set(useAdminFeatures().data?.hidden ?? []);
+  const canHospitals = org.kind === "health" && !hidden.has("portal_hospitals") && !hidden.has("portal_hospitals.map");
+  const [showHospitals, setShowHospitals] = useState(canHospitals);
+  const hospitals = useQuery({
+    queryKey: queryKeys.hospitalsMap,
+    queryFn: ({ signal }) => api.hospitalsMap(signal),
+    enabled: canHospitals && showHospitals,
+  });
 
   const markers = useMemo<MapMarker[]>(() => {
     return [
@@ -110,8 +133,15 @@ export function FeaturesTab() {
         label: `${t(`featureKinds.${f.kind}`)} — ${f.label}`,
         draggable: editable,
       })),
+      ...(canHospitals && showHospitals ? (hospitals.data ?? []) : []).map((h) => ({
+        id: `h:${h.id}`,
+        lat: h.lat,
+        lon: h.lon,
+        kind: hospitalMarker(h),
+        label: h.er_status && h.in_axis ? `${h.name} — ${t(`hospitals.er.${h.er_status}`)}` : h.name,
+      })),
     ];
-  }, [org, features, editable, t]);
+  }, [org, features, editable, t, canHospitals, showHospitals, hospitals.data]);
 
   if (list.isPending) return <Loading />;
   if (list.isError || !features) return <ErrorBox error={list.error} onRetry={() => void list.refetch()} />;
@@ -189,7 +219,22 @@ export function FeaturesTab() {
               {k === "org" ? t("features.institution") : t(`featureKinds.${k}`)}
             </li>
           ))}
+          {canHospitals &&
+            showHospitals &&
+            HOSPITAL_MARKERS.map((k) => (
+              <li key={k}>
+                <span className={`legend__dot map-marker--${k}`} aria-hidden="true" />
+                {t(`hospitals.legend.${k}`)}
+              </li>
+            ))}
         </ul>
+        {canHospitals && (
+          <label className="checkbox">
+            <input type="checkbox" checked={showHospitals} onChange={(e) => setShowHospitals(e.target.checked)} />
+            {t("hospitals.layer")}
+          </label>
+        )}
+        {hospitals.isError && <ErrorBox error={hospitals.error} />}
       </section>
       <section className="card" aria-labelledby="features-list-title">
         <h2 id="features-list-title">{t("features.listTitle")}</h2>

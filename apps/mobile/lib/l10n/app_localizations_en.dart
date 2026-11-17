@@ -5770,6 +5770,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffSimHospital => '[SIM]';
 
   @override
+  String get staffHospitalBest => 'Best fit';
+
+  @override
+  String get staffErNormal => 'ER normal';
+
+  @override
+  String get staffErSaturated => 'ER saturated';
+
+  @override
+  String get staffErClosed => 'ER closed';
+
+  @override
+  String get staffErStale => 'not updated';
+
+  @override
+  String get staffHospitalCrewDecides => 'Inside the crisis axis: emergency room status and best fit. The crew decides.';
+
+  @override
   String get staffTriageGreenShort => 'Green';
 
   @override

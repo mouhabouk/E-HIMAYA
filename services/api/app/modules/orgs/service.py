@@ -472,6 +472,11 @@ async def create_org(session: AsyncSession, user: PortalUser, body: schemas.OrgI
     if (created or 0) >= domain.MAX_ORGS_PER_ACCOUNT:
         raise HTTPException(status.HTTP_409_CONFLICT, "too_many_orgs")
     values = _validated_card(body)
+    # OS5 (Yamen 2026-11-17): a kind the administrator hid takes no new institution, and one account stays in one kind.
+    from app.modules.capacity import service as kinds
+
+    await kinds.require_kind_shown(session, values["kind"])
+    await kinds.check_crossing(session, user.user_id, values["kind"])
     if await _identifier_taken(session, values["identifier"]):
         raise HTTPException(status.HTTP_409_CONFLICT, "identifier_already_registered")
     org = Organization(
@@ -762,6 +767,9 @@ async def accept_invitation(session: AsyncSession, user: PortalUser, token: str)
     org = await session.get(Organization, invitation.org_id)
     assert org is not None
     require_active(org)
+    from app.modules.capacity import service as kinds
+
+    await kinds.check_crossing(session, user.user_id, org.kind)
     member = await session.get(Member, (org.id, user.user_id), with_for_update=True)
     if member is None:
         member = Member(

@@ -5,6 +5,8 @@ import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { useFormat } from "../lib/hooks";
+import { erTone, hospitalKeys, readsHospitalLayer } from "../lib/hospitals";
+import { useCan } from "../lib/features";
 import { formatPhone } from "../lib/layers";
 import { opsKeys } from "../lib/opsApi";
 import { canManageIncidents } from "../lib/roles";
@@ -37,6 +39,15 @@ export function NearHospitals({
     queryKey: opsKeys.hospitals(incident.id),
     queryFn: ({ signal }) => api.incidentHospitals(incident.id, signal),
   });
+  // OS5: the emergency room's status of each hospital, inside an activated crisis axis (the layer's own request).
+  const liveAllowed = useCan("map.hospital_capacity", readsHospitalLayer(user?.identity.roles ?? []));
+  const live = useQuery({
+    queryKey: hospitalKeys.map,
+    queryFn: ({ signal }) => api.hospitalsMap(signal),
+    enabled: liveAllowed,
+    refetchInterval: 60_000,
+  });
+  const liveOf = new Map((Array.isArray(live.data) ? live.data : []).map((m) => [m.feature_id, m]));
   const choose = useMutation({
     mutationFn: (featureId: string) => api.chooseHospital(incident.id, featureId),
     onSuccess: (h) => {
@@ -55,6 +66,17 @@ export function NearHospitals({
           <li key={h.id}>
             <strong dir="auto">{h.name}</strong>
             {h.simulated && <SimTag label={t("layers.simulated")} />}
+            {(() => {
+              const m = liveOf.get(h.id);
+              if (!m?.in_axis || !m.er_status) return null;
+              const tone = { ok: "green", warn: "amber", danger: "red", neutral: "slate" }[erTone(m)];
+              return (
+                <span className={`pill tone-${tone}`}>
+                  {t(`hospitals.er.${m.er_status}`)}
+                  {m.stale && ` · ${t("hospitals.stale")}`}
+                </span>
+              );
+            })()}
             <span className="muted">
               {t("hospitals.road", {
                 km: fmt.decimal(h.road_m / 1000),

@@ -127,6 +127,8 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { NotificationEditorPage } from "./pages/NotificationEditorPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
 import { OrgDetailPage } from "./pages/OrgDetailPage";
+import { KindOrgsPage } from "./pages/KindOrgsPage";
+import { seesKindLists } from "./lib/kindMenu";
 import { OrgsPage } from "./pages/OrgsPage";
 import { ReportDetailPage } from "./pages/ReportDetailPage";
 import { ReportsPage } from "./pages/ReportsPage";
@@ -664,6 +666,14 @@ export function AppRoutes() {
           element={
             <Gate allow={canReviewOrgs}>
               <VisitPage />
+            </Gate>
+          }
+        />
+        <Route
+          path="orgs/kind/:kind"
+          element={
+            <Gate allow={seesKindLists}>
+              <KindOrgsPage />
             </Gate>
           }
         />

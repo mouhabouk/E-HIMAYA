@@ -41,6 +41,7 @@ export const MAP_LAYER_IDS = [
   "coastal",
   "crisis",
   "exposure",
+  "hospital-capacity",
   "resources",
   "volunteers",
   "sensors",

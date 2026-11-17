@@ -1,4 +1,5 @@
 import { IdeasPanel } from "../components/IdeasPanel";
+import { OrgKindsPanel } from "../components/OrgKindsPanel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useMemo, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -476,6 +477,7 @@ export function PermissionsPage() {
       {q.isSuccess && (
         <div className="perm-layout">
           <IdeasPanel />
+          <OrgKindsPanel />
           <ProfilesPanel features={q.data} />
           <RuleForm features={q.data} />
           <Rules features={q.data} />

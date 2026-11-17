@@ -548,13 +548,19 @@ class ReportTemplate {
   final List<TemplateField> fields;
 }
 
-/// A hospital of the map layers near the incident.
+/// A hospital of the map layers near the incident. Inside an activated crisis axis (OS5) it also
+/// carries its emergency room's status and its place in the ranking («الأنسب»); the crew decides.
 class Hospital {
   const Hospital({
     required this.id,
     required this.name,
     required this.distanceM,
     this.simulated = false,
+    this.inAxis = false,
+    this.erStatus,
+    this.stale = false,
+    this.rank,
+    this.erPhone,
   });
 
   factory Hospital.fromJson(Map<String, dynamic> j) => Hospital(
@@ -562,12 +568,28 @@ class Hospital {
     name: j['name'] as String,
     distanceM: j['distance_m'] as int,
     simulated: j['simulated'] as bool? ?? false,
+    inAxis: j['in_axis'] as bool? ?? false,
+    erStatus: j['er_status'] as String?,
+    stale: j['stale'] as bool? ?? false,
+    rank: j['rank'] as int?,
+    erPhone: j['er_phone'] as String?,
   );
 
   final String id;
   final String name;
   final int distanceM;
   final bool simulated;
+  final bool inAxis;
+
+  /// `normal`, `saturated` or `closed`; null outside an activated axis or before the first entry.
+  final String? erStatus;
+  final bool stale;
+
+  /// 1 is «الأنسب»; null outside an activated axis.
+  final int? rank;
+  final String? erPhone;
+
+  bool get best => inAxis && rank == 1;
 }
 
 /// The system administrator's message (phase 5), shown at once in the apps.

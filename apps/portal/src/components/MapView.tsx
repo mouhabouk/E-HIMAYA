@@ -6,7 +6,19 @@ import { mapStyle } from "../lib/mapStyle";
 import { maplibregl } from "../lib/maplibre";
 import type { GeoPoint } from "../lib/types";
 
-export type MarkerKind = "org" | "point" | "evacuation_point" | "water_point" | "alarm";
+export type MarkerKind =
+  | "org"
+  | "point"
+  | "evacuation_point"
+  | "water_point"
+  | "alarm"
+  | "hospital"
+  | "hospital_saturated"
+  | "hospital_closed"
+  | "hospital_stale";
+
+// Cross (hospital): one shape, coloured by the emergency room's status.
+const CROSS = "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z";
 
 export interface MapMarker {
   id: string;
@@ -51,6 +63,10 @@ const ICONS: Record<MarkerKind, string> = {
   water_point: "M12 2s7 7.6 7 12.5A7 7 0 0 1 5 14.5C5 9.6 12 2 12 2z",
   // Bell (alarm)
   alarm: "M12 3a6 6 0 0 1 6 6v5l2 3H4l2-3V9a6 6 0 0 1 6-6zm-2.5 15h5a2.5 2.5 0 0 1-5 0z",
+  hospital: CROSS,
+  hospital_saturated: CROSS,
+  hospital_closed: CROSS,
+  hospital_stale: CROSS,
 };
 
 function markerElement(m: MapMarker): HTMLElement {

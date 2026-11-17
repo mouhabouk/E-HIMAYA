@@ -134,6 +134,8 @@ class Shelter(Base):
     location: Mapped[object | None] = mapped_column(Geography("POINT", srid=4326))
     capacity: Mapped[int] = mapped_column(Integer)
     occupants: Mapped[int] = mapped_column(Integer, server_default="0")
+    # OS5: a shelter, or an isolation centre of a health crisis; both kept by the Civil Protection.
+    kind: Mapped[str] = mapped_column(Text, server_default="shelter")
     updated_by: Mapped[str] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

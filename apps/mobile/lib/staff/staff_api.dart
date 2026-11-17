@@ -507,13 +507,32 @@ class StaffApi {
         await _call('GET', '/streams/${Uri.encodeComponent(streamId)}'),
       );
 
+  /// The nearest hospitals, ranked inside an activated crisis axis (OS5); the plain list when the
+  /// administrator withheld the ranking.
   Future<List<Hospital>> hospitals(String id) async {
-    final j = await _call('GET', '/missions/$id/hospitals');
+    Map<String, dynamic> j;
+    try {
+      j = await _call('GET', '/missions/$id/hospitals/ranked');
+    } on CrewError catch (e) {
+      if (e.status != 403 && e.status != 404) rethrow;
+      j = await _call('GET', '/missions/$id/hospitals');
+    }
     return [
       for (final h in j['items'] as List)
         Hospital.fromJson(h as Map<String, dynamic>),
     ];
   }
+
+  /// The hospital the crew chose, with the order it saw (the axis counts the casualties from it).
+  Future<void> chooseHospital(
+    String id,
+    String featureId,
+    List<String> ranking,
+  ) => _call(
+    'POST',
+    '/missions/$id/hospitals/choice',
+    body: {'feature_id': featureId, 'ranking': ranking},
+  );
 
   // ---------------------------------------------------------------- prevention (phase P4c)
 

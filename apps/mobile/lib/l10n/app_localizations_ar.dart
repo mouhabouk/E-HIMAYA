@@ -5699,6 +5699,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get staffSimHospital => '[SIM]';
 
   @override
+  String get staffHospitalBest => 'الأنسب';
+
+  @override
+  String get staffErNormal => 'الاستعجالي عادي';
+
+  @override
+  String get staffErSaturated => 'الاستعجالي مشبع';
+
+  @override
+  String get staffErClosed => 'الاستعجالي مغلق';
+
+  @override
+  String get staffErStale => 'لم يُحدَّث';
+
+  @override
+  String get staffHospitalCrewDecides => 'داخل محور الأزمة: حالة الاستعجالي والأنسب. القرار للطاقم.';
+
+  @override
   String get staffTriageGreenShort => 'أخضر';
 
   @override

@@ -1758,6 +1758,76 @@
       "photoOptional": "Photo du papier cacheté (facultative, JPEG ou PNG, 5 Mo max.)",
       "stamp": "Enregistrer le cachet",
       "stampedOk": "Cachet du certificat {{code}} enregistré."
+    },
+    "kindList": "Établissements : {{kind}}",
+    "kindLists": {
+      "health": "Établissements de santé"
+    },
+    "kindPage": {
+      "intro": "La page « Établissements » elle-même, gardée sur la nature « {{kind}} », mise dans le menu principal par l'administrateur. Les établissements restent aussi dans « Établissements ».",
+      "nothing": "Aucun onglet ouvert pour vous ici.",
+      "tab": {
+        "list": "Établissements",
+        "accounts": "Comptes et listes nominatives",
+        "proposals": "Propositions au relevé et spécialités"
+      }
+    },
+    "hospitals": {
+      "requests": "Demandes de comptes",
+      "requestsHelp": "Un seul compte pour l'application et le portail, activé seulement pour la liste nominative ; l'administrateur fixe l'établissement, le rôle et les droits.",
+      "state": "État",
+      "states": {
+        "pending": "En examen",
+        "active": "Activé",
+        "suspended": "Suspendu",
+        "refused": "Refusé",
+        "none": "Aucune demande"
+      },
+      "none": "Aucune demande.",
+      "source": {
+        "app": "Depuis l'application",
+        "portal": "Depuis le portail"
+      },
+      "onList": "Sur la liste nominative",
+      "notOnList": "Absent de la liste nominative",
+      "grants": {
+        "can_card": "Mettre à jour la fiche",
+        "can_capacity": "Saisir la capacité",
+        "can_delete": "Supprimer"
+      },
+      "roles": {
+        "admin": "Administrateur",
+        "editor": "Éditeur",
+        "viewer": "Lecteur"
+      },
+      "org": "Établissement",
+      "role": "Rôle",
+      "activate": "Activer",
+      "reason": "Motif",
+      "refuse": "Refuser",
+      "suspend": "Suspendre",
+      "accept": "Accepter",
+      "lists": "Listes nominatives des établissements",
+      "hospitals": "Hôpitaux",
+      "members": "Membres",
+      "list": "Liste nominative",
+      "showList": "Voir la liste",
+      "noList": "Non envoyée",
+      "listSent": "Envoyée par {{director}} le {{date}}.",
+      "proposals": "Propositions au relevé de terrain",
+      "proposalsHelp": "Ce que le portail a envoyé : nouvel hôpital, position erronée, suppression, mise à jour de fiche. Accepter l'applique à la couche du relevé.",
+      "noProposals": "Aucune proposition ouverte.",
+      "proposalKind": {
+        "new": "Nouvel hôpital",
+        "location": "Position erronée",
+        "delete": "Suppression",
+        "card": "Mise à jour de la fiche"
+      },
+      "specialties": "Spécialités",
+      "specialtiesHelp": "La liste commune enrichie par les établissements. Fusionner un doublon déplace ses hôpitaux.",
+      "usedBy": "{{n}} hôpitaux",
+      "mergeInto": "Fusionner « {{name}} » dans…",
+      "merge": "Fusionner"
     }
   },
   "levels": {
@@ -5563,7 +5633,17 @@
     "estimate": "estimation sans moteur d'itinéraire",
     "add": "Ajouter à l'incident",
     "added": "Ajouté",
-    "showRoute": "Itinéraire vers {{name}}"
+    "showRoute": "Itinéraire vers {{name}}",
+    "layer": "Capacité hospitalière",
+    "er": {
+      "normal": "Urgences normales",
+      "saturated": "Urgences saturées",
+      "closed": "Urgences fermées"
+    },
+    "noLive": "Hors axe activé",
+    "stale": "Non mis à jour depuis 6 h",
+    "erPhone": "Téléphone des urgences",
+    "complete": "Fiche complète à {{n}} %"
   },
   "programmes": {
     "title": "Programmes saisonniers",
@@ -5878,7 +5958,8 @@
         "tasks": "Tâches du plan",
         "exposure": "Population exposée",
         "buildings": "Bâtiments endommagés",
-        "unit_logs": "Journaux d'activité des unités"
+        "unit_logs": "Journaux d'activité des unités",
+        "capacity": "Capacité et hébergement"
       }
     },
     "axes": {
@@ -5948,7 +6029,8 @@
       "need": "Signaler un besoin",
       "needName": "Besoin (pompes, couvertures…)",
       "needCount": "Quantité",
-      "submit": "Ajouter"
+      "submit": "Ajouter",
+      "shelterKind": "Type d'abri"
     },
     "need": {
       "raised": "Signalé",
@@ -6192,6 +6274,10 @@
       "saveSectors": "Enregistrer",
       "cancel": "Annuler",
       "sectorsHelp": "Le nombre de bâtiments par quartier est une estimation : l'avancement, l'ordre de visite et l'estimation le lisent."
+    },
+    "shelterKind": {
+      "shelter": "Abri",
+      "isolation": "Centre d'isolement"
     }
   },
   "register": {
@@ -7191,7 +7277,26 @@
       "hidden": "Masquée",
       "granted": "Accordée"
     },
-    "everyoneHint": "S'applique à tous les utilisateurs de cette surface, même sans compte. Masquage seulement."
+    "everyoneHint": "S'applique à tous les utilisateurs de cette surface, même sans compte. Masquage seulement.",
+    "kinds": {
+      "title": "Natures d'établissements",
+      "help": "Le menu « Nature de l'établissement » du portail, chaque nature, et la mise d'une nature dans le menu principal du tableau de bord (la page « Établissements » filtrée). Chaque changement est journalisé.",
+      "dropDown": "Menu déroulant affiché dans le portail",
+      "kind": "Nature",
+      "orgs": "Établissements inscrits",
+      "portal": "Dans le portail",
+      "mainMenu": "Dans le tableau de bord",
+      "names": "Nom",
+      "shown": "Affichée",
+      "hidden": "Masquée",
+      "inMenu": "Dans le menu principal",
+      "insideOrgs": "Dans « Établissements » seulement",
+      "inMenuFor": "Mettre « {{kind}} » dans le menu principal",
+      "label_ar": "Nom en arabe ({{kind}})",
+      "label_fr": "Nom en français ({{kind}})",
+      "label_en": "Nom en anglais ({{kind}})",
+      "save": "Enregistrer"
+    }
   },
   "window": {
     "title": "Fenêtre de décision",
@@ -12254,6 +12359,74 @@
     "counts": "{{people}} agents · {{lines}} lignes",
     "open": "Ouvrir la fiche",
     "openFor": "Ouvrir la fiche de {{unit}}"
+  },
+  "capacity": {
+    "live": "Capacité hospitalière activée",
+    "off": "Capacité hospitalière non activée",
+    "since": "Depuis {{at}}, par {{by}} · {{n}} gouvernorats",
+    "offHelp": "Activée, les hôpitaux des gouvernorats de l'axe saisissent leur état et leurs lits libres, visibles sur la carte et sur l'écran de transport des équipes.",
+    "offHealth": "En crise sanitaire : deux saisies par jour, oxygène, occupation par gouvernorat et propositions de transfert.",
+    "activate": "Activer la capacité hospitalière",
+    "stop": "Arrêter",
+    "alerts": "Alertes",
+    "alert": {
+      "closed": "{{hospital}} : urgences fermées",
+      "saturated": "{{hospital}} : urgences saturées",
+      "stale": "{{hospital}} : non mis à jour",
+      "oxygen": "{{hospital}} : oxygène sous 3 jours",
+      "occupancy": "{{hospital}} : occupation au-dessus du seuil"
+    },
+    "byGouvernorat": "Occupation par gouvernorat",
+    "gouvernorat": "Gouvernorat",
+    "reported": "Saisis",
+    "occupancy": "Occupation",
+    "saturated": "Saturés ou fermés",
+    "oxygenLow": "Oxygène sous 3 jours",
+    "suggestions": "Propositions de transfert",
+    "suggestion": "De {{from}} ({{a}}) vers {{to}} ({{b}})",
+    "days": "Occupation sur 14 jours",
+    "hospitals": "Hôpitaux ({{n}})",
+    "noHospitals": "Aucun hôpital dans les gouvernorats de l'axe.",
+    "hospital": "Hôpital",
+    "er": "Urgences",
+    "freeBeds": "Lits libres",
+    "oxygenDays": "Jours d'oxygène",
+    "updated": "Mise à jour",
+    "bed": {
+      "icu": "Réanimation",
+      "emergency": "Urgences",
+      "burns": "Brûlés",
+      "paediatric": "Pédiatrie",
+      "maternity": "Maternité",
+      "ventilator": "Respirateurs",
+      "epidemic": "Lits épidémie",
+      "oxygen": "Lits oxygène",
+      "epidemic_icu": "Réanimation épidémie",
+      "isolation": "Isolement"
+    },
+    "casualties": "Blessés par hôpital",
+    "noCasualties": "Aucun transport enregistré.",
+    "shelters": "Abris",
+    "sheltersHealth": "Abris et centres d'isolement",
+    "sheltersHelp": "Tenus par la Protection civile depuis le tableau de l'axe.",
+    "transports": "Demandes de transport des hôpitaux",
+    "noTransports": "Aucune demande.",
+    "patients": "{{n}} patients",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "done": "Fait",
+    "transportKind": {
+      "patient_transfer": "Transfert de patients",
+      "oxygen_escort": "Escorte d'oxygène",
+      "disinfection": "Désinfection",
+      "other": "Autre"
+    },
+    "transportStatus": {
+      "open": "Ouverte",
+      "accepted": "Acceptée",
+      "done": "Faite",
+      "refused": "Refusée"
+    }
   },
   "sites": {
     "intro": "Où les interventions ont vraiment eu lieu : la position du premier engin qui appuie sur « Arrivé sur les lieux ». Les interventions du même type dans le rayon de fusion forment un seul lieu avec un compteur.",

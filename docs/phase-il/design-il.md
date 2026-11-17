@@ -39,7 +39,7 @@ decisions:
 | The report position (approximate) | The intervention's centroid |
 | The general count | `ops.incident` itself (every intervention, with or without an arrival) |
 
-Stored (migration `0124_incident_sites`): `ops.incident_site`, one row per intervention (the first arrival's fix, its
+Stored (migration `0125_incident_sites`): `ops.incident_site`, one row per intervention (the first arrival's fix, its
 accuracy, its source `gps` or `report`). Row level security follows the intervention; the table is journaled. The
 dangerous addresses gain the category «حوادث متكررة» (`rep`, icon repeat, 80 m, review 12 months) and the source
 `sites` for the marks proposed from here (pending until decided there, OS8).

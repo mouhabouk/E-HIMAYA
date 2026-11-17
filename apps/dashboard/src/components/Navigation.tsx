@@ -51,6 +51,7 @@ export function navGroups(
   windowOpen?: boolean,
   strategies: readonly NavEntry[] = [],
   lang: Language = currentLanguage(),
+  kinds: readonly NavEntry[] = [],
 ): NavGroup[] {
   const ctx = { windowOpen };
   // The administrator's rules (L4 §8): a hidden page leaves the menu, a granted one joins it.
@@ -94,6 +95,11 @@ export function navGroups(
       return group;
     }),
   ];
+  // OS5 (Yamen 2026-11-17): the institution kinds the administrator singled out, each its own entry right after
+  // «المؤسسات» (the same page, filtered on the kind), for those who open the institutions.
+  const orgs = groups.find((g) => g.key === "orgs");
+  const at = orgs?.items.findIndex((i) => i.to === "/orgs") ?? -1;
+  if (orgs && !orgs.suspended && at >= 0) orgs.items.splice(at + 1, 0, ...kinds);
   // The items the system administrator added (their own page, or a page of the platform not already listed).
   const own = groups.find((g) => g.key === "strategies");
   if (own && !own.suspended) {

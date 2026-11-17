@@ -25,6 +25,7 @@ class TransportScreen extends ConsumerStatefulWidget {
 
 class _TransportScreenState extends ConsumerState<TransportScreen> {
   late final Future<List<Hospital>> _hospitals;
+  List<Hospital> _seen = const [];
   Triage? _triage;
   AgeBand _age = AgeBand.unknown;
   Sex _sex = Sex.unknown;
@@ -37,7 +38,8 @@ class _TransportScreenState extends ConsumerState<TransportScreen> {
     super.initState();
     _hospitals = ref
         .read(staffControllerProvider.notifier)
-        .hospitals(widget.missionId);
+        .hospitals(widget.missionId)
+        .then((list) => _seen = list);
   }
 
   @override
@@ -137,6 +139,16 @@ class _TransportScreenState extends ConsumerState<TransportScreen> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
+                        if ((snap.data ?? const <Hospital>[]).any(
+                          (h) => h.inAxis,
+                        ))
+                          SizedBox(
+                            width: double.infinity,
+                            child: Text(
+                              l10n.staffHospitalCrewDecides,
+                              style: TextStyle(color: n.muted),
+                            ),
+                          ),
                         if (snap.connectionState != ConnectionState.done)
                           const SizedBox(
                             width: 24,
@@ -146,9 +158,21 @@ class _TransportScreenState extends ConsumerState<TransportScreen> {
                         for (final h in snap.data ?? const <Hospital>[])
                           ChoiceChip(
                             key: Key('hospital-${h.id}'),
+                            avatar: h.inAxis && h.erStatus != null
+                                ? Icon(
+                                    Icons.local_hospital,
+                                    size: 18,
+                                    color: _erTone(h).colors(context).fill,
+                                  )
+                                : null,
                             label: Text(
-                              '${h.name} · ${l10n.staffDistanceKm((h.distanceM / 1000).toStringAsFixed(1))}'
-                              '${h.simulated ? ' ${l10n.staffSimHospital}' : ''}',
+                              [
+                                if (h.best) '★ ${l10n.staffHospitalBest}',
+                                '${h.name} · ${l10n.staffDistanceKm((h.distanceM / 1000).toStringAsFixed(1))}'
+                                    '${h.simulated ? ' ${l10n.staffSimHospital}' : ''}',
+                                if (h.inAxis && h.erStatus != null)
+                                  _erLabel(l10n, h),
+                              ].join(' · '),
                             ),
                             selected: !_other && _hospital == h.id,
                             onSelected: (_) => setState(() {
@@ -231,6 +255,16 @@ class _TransportScreenState extends ConsumerState<TransportScreen> {
           hospital: _other ? _name.text : null,
         );
     if (!ok || !mounted) return;
+    final chosen = _other ? null : _hospital;
+    if (chosen != null && _seen.any((h) => h.inAxis)) {
+      unawaited(
+        ref.read(staffControllerProvider.notifier).chooseHospital(
+          widget.missionId,
+          chosen,
+          [for (final h in _seen) h.id],
+        ),
+      );
+    }
     messenger.showSnackBar(
       SnackBar(
         content: Text(
@@ -244,6 +278,25 @@ class _TransportScreenState extends ConsumerState<TransportScreen> {
       _sex = Sex.unknown;
     });
   }
+}
+
+/// The emergency room's colour (OS5): green, amber when saturated, red when closed, grey when stale.
+Tone _erTone(Hospital h) {
+  if (h.stale) return Tone.slate;
+  return switch (h.erStatus) {
+    'closed' => Tone.red,
+    'saturated' => Tone.amber,
+    _ => Tone.green,
+  };
+}
+
+String _erLabel(AppLocalizations l10n, Hospital h) {
+  final s = switch (h.erStatus) {
+    'closed' => l10n.staffErClosed,
+    'saturated' => l10n.staffErSaturated,
+    _ => l10n.staffErNormal,
+  };
+  return h.stale ? '$s (${l10n.staffErStale})' : s;
 }
 
 class _TransportRow extends StatelessWidget {
