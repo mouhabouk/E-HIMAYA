@@ -14633,6 +14633,7 @@ body::after {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
 
 /* IL1: the actual incident locations and the general count (analytics tabs, settings card). */
 .sites-export {
@@ -14828,12 +14829,21 @@ body::after {
   --tone-orange-ink: #ffd199;
   color-scheme: dark;
 }
+/* The television fills the screen inside the platform's frame (body::after), whatever the page around it. */
+.sb:not(.sb--preview) {
+  position: fixed;
+  inset: var(--frame, 0);
+  block-size: auto;
+  z-index: 1;
+  border-radius: 14px;
+}
 .sb--preview {
   block-size: 100%;
 }
 .sb h1,
 .sb h2 {
   margin: 0;
+  color: inherit;
 }
 .sb-num {
   font-variant-numeric: tabular-nums;
@@ -15143,6 +15153,8 @@ body::after {
   display: flex;
   inline-size: max-content;
   animation: sb-ticker-ltr var(--sb-ticker-duration, 40s) linear infinite;
+  /* The bar opens with a line already across the screen, not empty. */
+  animation-delay: calc(var(--sb-ticker-duration, 40s) * -0.4);
 }
 .sb-ticker--rtl-in .sb-ticker__track {
   animation-name: sb-ticker-rtl;
@@ -15220,10 +15232,13 @@ body::after {
   position: relative;
   padding: 0;
 }
-.sb-map__map,
-.sb-map__canvas .map-view {
+.sb-map__canvas .map-frame,
+.sb-map__map {
   inline-size: 100%;
   block-size: 100%;
+}
+.sb-map__map {
+  border-radius: 1.1em;
 }
 .sb-map .maplibregl-ctrl-group button {
   inline-size: 60px;
@@ -15232,17 +15247,18 @@ body::after {
 .sb-map .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
   background-size: 36px;
 }
+/* Opposite the + and − buttons, which MapLibre puts at the top left in Arabic and the top right otherwise. */
 .sb-map__basemap {
   position: absolute;
   inset-block-start: 1em;
-  inset-inline-end: 1em;
+  inset-inline-start: 1em;
   z-index: 2;
   font-size: 1.05em;
 }
 .sb-map__hint {
   position: absolute;
   inset-block-end: 0.9em;
-  inset-inline-end: 1em;
+  inset-inline-start: 1em;
   z-index: 2;
   display: flex;
   align-items: center;

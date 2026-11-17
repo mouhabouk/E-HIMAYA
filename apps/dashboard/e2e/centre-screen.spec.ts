@@ -1,0 +1,351 @@
+/**
+ * OS17, the large screen of a centre, in Chromium with the real MapLibre: the television pairs by a code, reads its
+ * board without an agent's sign-in, draws its map with + and − and the satellite, and lifts the banner of a vehicle
+ * sent out; the fleet's tab «شاشات العرض» lists the screens, sets the news bar colours and previews the board.
+ * Set CENTRE_SCREEN_SHOTS=<folder> to also save the screenshots of the phase report.
+ */
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import { E2E_ENV } from "../playwright.config";
+import { BASEMAP } from "../src/test/basemapData";
+import { API, baseMock, commonAnswer, json, signIn } from "./phase7Helpers";
+
+// ┏━━ SIMULATION ━━ [SIM] the board of the Sfax Ville centre: vehicles, crews, interventions, programme, news
+// ┃ PRODUCTION: GET /api/v1/screen/board answered by the API from the fleet, the shifts, the incidents, the schedule,
+// ┃ the weather and what the room wrote (services/api/app/modules/screens). The map style is built from the
+// ┃ repository's own geography because the test has no tile server.
+// ┗━━━━━━━━━━━━━━━━
+
+const SHOTS = process.env.CENTRE_SCREEN_SHOTS;
+const BBOX = [10.45, 34.55, 11.0, 34.95] as const;
+type Geo = { type: "FeatureCollection"; features: { geometry: { type: string; coordinates: unknown } | null }[] };
+
+function inBox(c: unknown): boolean {
+  if (Array.isArray(c) && typeof c[0] === "number") {
+    const [x, y] = c as number[];
+    return x !== undefined && y !== undefined && x >= BBOX[0] && x <= BBOX[2] && y >= BBOX[1] && y <= BBOX[3];
+  }
+  return Array.isArray(c) && c.some(inBox);
+}
+
+function layer(path: string): Geo {
+  const all = JSON.parse(readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8")) as Geo;
+  return { type: "FeatureCollection", features: all.features.filter((f) => f.geometry && inBox(f.geometry.coordinates)) };
+}
+
+function style() {
+  return {
+    version: 8,
+    sources: {
+      gov: { type: "geojson", data: layer("services/api/seed/geo/tn_gouvernorats.geojson") },
+      rail: { type: "geojson", data: layer("data/osm/layers/railways_enriched.geojson") },
+    },
+    layers: [
+      { id: "background", type: "background", paint: { "background-color": "#e6f0fa" } },
+      { id: "land", type: "fill", source: "gov", paint: { "fill-color": "#f6f7f3" } },
+      { id: "railway", type: "line", source: "rail", paint: { "line-color": "#3e4657", "line-width": 1.5, "line-dasharray": [3, 2] } },
+      { id: "boundary-state", type: "line", source: "gov", paint: { "line-color": "#aeb6c4", "line-width": 1.2 } },
+    ],
+  };
+}
+
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+const SFAX = { ar: "صفاقس", fr: "Sfax" };
+
+function vehicle(id: string, label: string, kind: string, state: string, over: Record<string, unknown> = {}) {
+  return {
+    id,
+    label,
+    code: null,
+    kind,
+    category: null,
+    category_name: null,
+    state,
+    step: null,
+    since: null,
+    incident_id: null,
+    leader: null,
+    crew: null,
+    unit: { ar: "مركز صفاقس المدينة", fr: "Centre Sfax Ville" },
+    host: null,
+    guest: false,
+    out_reason: null,
+    position: null,
+    ...over,
+  };
+}
+
+function board(settings: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) {
+  return {
+    screen: {
+      id: "s-1",
+      name: "قاعة مركز صفاقس المدينة",
+      content: "centre",
+      settings: {
+        pages: ["board"],
+        seconds: 20,
+        dispatch: true,
+        sound: false,
+        night: "never",
+        names: "initials",
+        lang: "ar",
+        ticker_theme: "navy",
+        ticker_speed: "normal",
+        programme: true,
+        ...settings,
+      },
+    },
+    now: new Date().toISOString(),
+    centre: { id: "u-1", name: { ar: "مركز صفاقس المدينة [SIM]", fr: "Centre Sfax Ville [SIM]" }, lat: 34.74, lon: 10.76 },
+    gouvernorat: { code: 61, name: SFAX },
+    states: { ready: 4, assigned: 3, reinforcement: 1, maintenance: 1, broken: 1 },
+    vehicles: [
+      vehicle("v1", "إسعاف 1", "ambulance", "assigned", { step: "on_scene", since: ago(14), incident_id: "i-1", leader: "م. الطرابلسي", crew: 3, position: { lat: 34.765, lon: 10.712 } }),
+      vehicle("v2", "إطفاء 2", "fire_engine", "assigned", { step: "en_route", since: ago(4), incident_id: "i-2", leader: "ع. الشابي", crew: 5, position: { lat: 34.71, lon: 10.74 } }),
+      vehicle("v3", "صهريج 1", "water_tanker", "assigned", { step: "en_route", since: ago(3), incident_id: "i-2", leader: "ك. بن صالح", crew: 2, position: { lat: 34.725, lon: 10.752 } }),
+      vehicle("v4", "إسعاف 2", "ambulance", "ready", { leader: "س. القلال", crew: 3, position: { lat: 34.741, lon: 10.762 } }),
+      vehicle("v5", "إطفاء 1", "fire_engine", "ready", { leader: "ن. الزواري", crew: 5 }),
+      vehicle("v6", "إنقاذ 1", "rescue_vehicle", "ready", { leader: "ه. العياري", crew: 4 }),
+      vehicle("v7", "قيادة 1", "command_vehicle", "ready", { crew: 2, leader: "ر. المزغني" }),
+      vehicle("v8", "إسعاف 3", "ambulance", "reinforcement", { host: { ar: "مركز ساقية الزيت", fr: "Centre Sakiet Ezzit" } }),
+      vehicle("v9", "إطفاء 3", "fire_engine", "maintenance", { out_reason: "مراجعة المضخة" }),
+      vehicle("v10", "إسعاف 4", "ambulance", "broken", { out_reason: "عطب في المكابح" }),
+    ],
+    incidents: [
+      {
+        id: "i-1",
+        category: "traffic_accident",
+        classification: null,
+        severity: 4,
+        level: null,
+        opened_at: ago(16),
+        delegation: { ar: "صفاقس الغربية", fr: "Sfax Ouest" },
+        vehicles: [{ label: "إسعاف 1", step: "on_scene" }],
+        position: { lat: 34.766, lon: 10.71 },
+      },
+      {
+        id: "i-2",
+        category: "fire",
+        classification: null,
+        severity: 3,
+        level: null,
+        opened_at: ago(6),
+        delegation: { ar: "صفاقس الجنوبية", fr: "Sfax Sud" },
+        vehicles: [
+          { label: "إطفاء 2", step: "en_route" },
+          { label: "صهريج 1", step: "en_route" },
+        ],
+        position: { lat: 34.705, lon: 10.735 },
+      },
+    ],
+    dispatch: [],
+    duty: { availability: { on_duty: 24, mission: 3, rest: 9, leave: 4, sick: 1, training: 2 }, teams: 3, crew: 29 },
+    programme: [
+      { id: "p1", activity: "drill", title: "تمرين إخلاء بالمعهد الثانوي", starts_at: "09:00", ends_at: "11:00", place: "طريق المطار" },
+      { id: "p2", activity: "inspection", title: "معاينة وقائية لمركب تجاري", starts_at: "14:30", ends_at: "16:00", place: null },
+      { id: "p3", activity: "training", title: "تكوين الإسعافات الأولية", starts_at: "17:00", ends_at: "19:00", place: "قاعة المركز" },
+    ],
+    weather: {
+      time: new Date().toISOString(),
+      temperature_c: 24,
+      wind_speed_kmh: 22,
+      wind_gust_kmh: 35,
+      wind_direction_deg: 300,
+      relative_humidity_pct: 41,
+      fire_danger: { class: "high", fwi: 27 },
+      weather_code: 2,
+      readiness_level: 2,
+      simulated: true,
+    },
+    basemap: BASEMAP,
+    pinned: [
+      { id: "n1", kind: "pinned", text: "الطريق الحزامية كلم 4 مغلقة للأشغال حتى الجمعة", since: ago(300) },
+      { id: "n2", kind: "pinned", text: "مستشفى الهادي شاكر: الاستعجالي يستقبل الحالات الحرجة فقط", since: ago(120) },
+    ],
+    ticker: [
+      { id: "t1", kind: "alert", text: "[SIM] نشرة خاصة: رياح قوية على السواحل بعد الظهر", severity: "warning" },
+      { id: "t2", kind: "handover", text: "تسليم المناوبة: صهريج 2 في الصيانة إلى الغد، إسعاف 3 في تعزيز ساقية الزيت" },
+      { id: "t3", kind: "instruction", text: "التثبت من معدات التنفس قبل كل خروج" },
+      { id: "t4", kind: "news", text: "تمرين جهوي يوم السبت بميناء صفاقس" },
+    ],
+    units: [
+      { id: "u-1", name: { ar: "مركز صفاقس المدينة", fr: "Centre Sfax Ville" }, lat: 34.74, lon: 10.76, ours: true },
+      { id: "u-2", name: { ar: "مركز ساقية الزيت", fr: "Centre Sakiet Ezzit" }, lat: 34.8, lon: 10.76, ours: false },
+      { id: "u-3", name: { ar: "مركز طينة", fr: "Centre Thyna" }, lat: 34.67, lon: 10.69, ours: false },
+    ],
+    ...extra,
+  };
+}
+
+async function mockTelevision(page: Page, answer: () => unknown, opts: { token?: string | null } = {}) {
+  const base = await baseMock(page);
+  await page.route(E2E_ENV.VITE_MAP_STYLE_URL, (route) => json(route, style()));
+  let paired = false;
+  await page.route(`${API}/**`, (route) => {
+    const request = route.request();
+    const { pathname } = new URL(request.url());
+    if (pathname === "/api/v1/screen/board") {
+      expect(request.headers()["x-screen-token"]).toBeTruthy();
+      return json(route, answer());
+    }
+    if (pathname === "/api/v1/screen/pairings" && request.method() === "POST")
+      return json(route, { id: "p-1", code: "K7Q-4M2", secret: "sec", expires_at: new Date(Date.now() + 600_000).toISOString() }, 201);
+    if (pathname === "/api/v1/screen/pairings/p-1") {
+      expect(request.headers()["x-pairing-secret"]).toBe("sec");
+      return json(route, paired ? { status: "paired", token: "tok", name: "قاعة" } : { status: "waiting" });
+    }
+    // The television never calls the staff API.
+    base.unexpected.push(`${request.method()} ${pathname}`);
+    return json(route, { detail: "authentication_required" }, 401);
+  });
+  if (opts.token !== null)
+    await page.addInitScript((t) => window.localStorage.setItem("ehimaya.screen.token", t), opts.token ?? "tok");
+  return { base, pair: () => (paired = true) };
+}
+
+const shot = async (page: Page, name: string) => {
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });
+};
+
+test.describe("the television", () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+
+  test("pairs by a code, then reads its board without a sign-in", async ({ page }) => {
+    const tv = await mockTelevision(page, () => board(), { token: null });
+    await page.goto("/screen");
+    await expect(page.getByText("K7Q-4M2")).toBeVisible();
+    await shot(page, "cs-05-pair-tv");
+    tv.pair();
+    await expect(page.getByText("إطفاء 2", { exact: true })).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("قاعة مركز صفاقس المدينة")).toHaveCount(0);
+    await expect(page.locator(".sb-ticker")).toContainText("تسليم المناوبة");
+    await expect(page.locator(".sb-ticker")).toHaveClass(/sb-ticker--ltr-in/);
+    await page.waitForTimeout(1500);
+    await shot(page, "cs-01-board");
+    expect(tv.base.unexpected).toEqual([]);
+  });
+
+  test("darkens at night, reads in French with the bar from the right and the room's colours", async ({ page }) => {
+    await mockTelevision(page, () => board({ night: "always", lang: "fr", ticker_theme: "amber" }));
+    await page.goto("/screen");
+    await expect(page.locator(".sb.sb--night")).toBeVisible();
+    await expect(page.locator(".sb-ticker")).toHaveClass(/sb-ticker--rtl-in/);
+    const colours = await page.locator(".sb-ticker").evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]);
+    expect(colours).toEqual(["rgb(24, 32, 56)", "rgb(245, 180, 0)"]);
+    await page.waitForTimeout(1500);
+    await shot(page, "cs-02-night");
+  });
+
+  test("draws its map with + and −, hand panning and the satellite when online", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    await mockTelevision(page, () => board({ pages: ["map"] }));
+    await page.goto("/screen");
+    const map = page.locator(".sb-map canvas.maplibregl-canvas");
+    await expect(map).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator(".maplibregl-ctrl-zoom-in")).toBeVisible();
+    await expect(page.locator(".maplibregl-ctrl-zoom-out")).toBeVisible();
+    await page.waitForTimeout(2500);
+    await shot(page, "cs-03-map");
+    await page.getByText("قمر صناعي", { exact: true }).click();
+    await page.waitForTimeout(1500);
+    await shot(page, "cs-03b-satellite");
+    expect(errors.filter((e) => !e.includes("Failed to load resource"))).toEqual([]);
+  });
+
+  test("lifts the banner of a vehicle sent out", async ({ page }) => {
+    const out = {
+      dispatch: [
+        {
+          id: "a-9",
+          incident_id: "i-3",
+          at: new Date().toISOString(),
+          category: "fire",
+          classification: null,
+          delegation: { ar: "ساقية الدائر", fr: "Sakiet Eddaier" },
+          vehicles: ["إطفاء 1", "صهريج 2"],
+        },
+      ],
+    };
+    await mockTelevision(page, () => board({}, out));
+    await page.goto("/screen");
+    await expect(page.getByRole("alert")).toContainText("إطفاء 1");
+    await page.waitForTimeout(800);
+    await shot(page, "cs-04-dispatch");
+  });
+});
+
+test("the fleet's tab lists the screens, sets the news bar colours and previews the board", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await baseMock(page);
+  await page.route(E2E_ENV.VITE_MAP_STYLE_URL, (route) => json(route, style()));
+  const screens = [
+    {
+      id: "s-1",
+      name: "قاعة مركز صفاقس المدينة",
+      content: "centre",
+      unit: { id: "u-1", name: { ar: "مركز صفاقس المدينة", fr: "Centre Sfax Ville" } },
+      gouvernorat_code: 61,
+      settings: board().screen.settings,
+      paired: true,
+      online: true,
+      last_seen_at: new Date().toISOString(),
+      device_label: "Android TV · Chrome",
+      paired_by_name: "سامي الفقي",
+      created_at: ago(600),
+      version: 3,
+    },
+    {
+      id: "s-2",
+      name: "قاعة العمليات الجهوية",
+      content: "gouvernorat",
+      unit: null,
+      gouvernorat_code: 61,
+      settings: board().screen.settings,
+      paired: true,
+      online: false,
+      last_seen_at: ago(240),
+      device_label: "Smart TV",
+      paired_by_name: "سامي الفقي",
+      created_at: ago(2000),
+      version: 1,
+    },
+  ];
+  const items = [
+    { id: "n1", kind: "pinned", text: { ar: "الطريق الحزامية كلم 4 مغلقة للأشغال حتى الجمعة" }, gouvernorat_code: 61, unit: null, starts_at: ago(300), ends_at: null, created_by_name: "سامي الفقي", created_at: ago(300) },
+    { id: "t2", kind: "handover", text: { ar: "تسليم المناوبة: صهريج 2 في الصيانة إلى الغد" }, gouvernorat_code: 61, unit: { id: "u-1", name: { ar: "مركز صفاقس المدينة", fr: "Centre Sfax Ville" } }, starts_at: ago(60), ends_at: null, created_by_name: "ليلى بن عمر", created_at: ago(60) },
+  ];
+  await page.route(`${API}/**`, (route) => {
+    const request = route.request();
+    const { pathname } = new URL(request.url());
+    const common = commonAnswer(request.method(), pathname, route);
+    if (common) return common;
+    if (pathname === "/api/v1/staff/screens") return json(route, screens);
+    if (pathname === "/api/v1/staff/screens/items") return json(route, items);
+    if (pathname === "/api/v1/staff/screens/s-1/board") return json(route, board());
+    if (pathname === "/api/v1/staff/fleet/vehicles") return json(route, { items: [], can_edit: false, can_set_state: true, can_maintain: false });
+    if (pathname === "/api/v1/staff/inventory/units") return json(route, { items: [] });
+    return json(route, { detail: "not_found" }, 404);
+  });
+  await signIn(page, ["ops_manager"], "سامي الفقي", { scope_level: "regional", gouvernorat_code: 61 });
+  await page.addInitScript(() => window.localStorage.setItem("ehimaya.lang", "ar"));
+  await page.goto("/fleet/screens");
+  await expect(page.getByRole("cell", { name: "مركز صفاقس المدينة" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("متصلة", { exact: true })).toBeVisible();
+  await shot(page, "cs-06-screens");
+  await page.getByRole("button", { name: "ربط شاشة" }).click();
+  await page.getByLabel("الرمز الظاهر على الشاشة").fill("K7Q-4M2");
+  await page.getByLabel("اسم الشاشة").fill("قاعة مركز طينة");
+  await shot(page, "cs-07-pair-dialog");
+  await page.getByRole("button", { name: "إلغاء" }).first().click();
+  await page.getByRole("row", { name: /قاعة مركز صفاقس المدينة/ }).getByRole("button", { name: "الإعدادات" }).click();
+  await page.getByText("أحمر", { exact: true }).click();
+  await page.locator(".sb-swatches").scrollIntoViewIfNeeded();
+  await shot(page, "cs-09-settings");
+  await page.getByRole("button", { name: "إلغاء" }).first().click();
+  await page.getByRole("row", { name: /قاعة مركز صفاقس المدينة/ }).getByRole("button", { name: "معاينة" }).click();
+  await expect(page.locator(".sb-previewbox .sb")).toBeVisible();
+  await page.locator(".sb-previewbox").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  await shot(page, "cs-10-preview");
+});
