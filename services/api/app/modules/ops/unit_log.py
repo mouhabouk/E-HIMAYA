@@ -199,8 +199,10 @@ class Summary(BaseModel):
     until: datetime | None
     confirmed_at: datetime | None
     reminded_at: datetime | None
-    #: The first assignment of the unit (the staff app opens the sheet from a mission).
+    #: The first assignment of the unit (the staff app opens the sheet from a mission), and all of them (the room's
+    #: mission page shows the sheet beside each of the unit's vehicles).
     assignment_id: uuid.UUID
+    assignment_ids: list[uuid.UUID]
 
 
 class Sheet(BaseModel):
@@ -635,6 +637,7 @@ async def summary(session: AsyncSession, g: Gathered) -> Summary:
         confirmed_at=g.row.confirmed_at if g.row else None,
         reminded_at=g.row.reminded_at if g.row else None,
         assignment_id=g.assignments[0].id,
+        assignment_ids=[a.id for a in g.assignments],
     )
 
 

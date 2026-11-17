@@ -54073,6 +54073,14 @@
             "title": "Assignment Id",
             "type": "string"
           },
+          "assignment_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Assignment Ids",
+            "type": "array"
+          },
           "confirmed_at": {
             "anyOf": [
               {
@@ -54182,7 +54190,8 @@
           "until",
           "confirmed_at",
           "reminded_at",
-          "assignment_id"
+          "assignment_id",
+          "assignment_ids"
         ],
         "title": "Summary",
         "type": "object"
