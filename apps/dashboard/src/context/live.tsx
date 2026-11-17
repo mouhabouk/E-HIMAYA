@@ -24,6 +24,8 @@ interface LiveContextValue {
 
 const LiveContext = createContext<LiveContextValue | null>(null);
 
+// Data sync: how long the live channel may be connecting before the screen starts polling.
+const SYNC_GRACE_MS = 10_000;
 const KPI_DEBOUNCE_MS = 2000;
 const KPI_EVENTS: ReadonlySet<LiveEvent["type"]> = new Set([
   "report.created",
@@ -93,7 +95,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   }, [status, auth, liveUrl, createSocket, queryClient]);
 
   // While the live channel is down, poll what changed on the administrator's period (20 s by default); the first
-  // poll only takes the cursor of now. A screen whose axis is hidden is refused (403) and stops polling.
+  // poll, after a short grace so a channel that is only connecting never polls, takes the cursor of now. A screen whose axis is hidden is refused (403) and stops polling.
   useEffect(() => {
     if (status !== "signedIn" || state === "open" || state === "idle" || typeof api.syncChanges !== "function") return;
     let cursor: string | null = null;
@@ -122,7 +124,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       }
       if (!stopped) timer = setTimeout(() => void poll(), every * 1000);
     };
-    void poll();
+    timer = setTimeout(() => void poll(), SYNC_GRACE_MS);
     return () => {
       stopped = true;
       controller.abort();

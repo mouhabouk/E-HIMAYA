@@ -139,6 +139,14 @@ export function commonAnswer(
   pathname: string,
   route: Route,
 ): Promise<void> | null {
+  // Data sync (SY1): the fallback poll while the live channel is down; nothing changed.
+  if (method === "GET" && pathname === "/api/v1/staff/sync/changes")
+    return json(route, {
+      cursor: "0.0",
+      items: [],
+      rule: { surface: "dashboard", mode: "live", every_s: 20, on: true, pulse: true, resurvey_days: 30 },
+      reset: false,
+    });
   // Environment strip (backlog G3): production-like, no strip.
   if (method === "GET" && pathname === "/api/v1/app/environment") return json(route, { banner: null });
   // The «Strategies» menu group (phase S): no item added by the system administrator.
