@@ -23,11 +23,7 @@ down_revision: str | None = "0122_field_survey"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-_KINDS = (
-    "('water_fuel', 'crew_change', 'injury', 'equipment', 'coordination', 'rest', 'other', 'correction')"
-)
-
-UPGRADE = f"""
+UPGRADE = """
 CREATE TABLE ops.unit_log (
     id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     incident_id       uuid NOT NULL REFERENCES ops.incident(id) ON DELETE CASCADE,
@@ -39,7 +35,7 @@ CREATE TABLE ops.unit_log (
     confirmed_by_name text,
     device_id         uuid REFERENCES ops.staff_device(id),
     signature         text CHECK (char_length(signature) <= 20000),
-    digest            text CHECK (digest ~ '^[0-9a-f]{{64}}$'),
+    digest            text CHECK (digest ~ '^[0-9a-f]{64}$'),
     snapshot          jsonb,
     created_at        timestamptz NOT NULL DEFAULT now(),
     UNIQUE (incident_id, unit_id),
@@ -52,9 +48,9 @@ CREATE TABLE ops.unit_log_line (
     log_id        uuid NOT NULL REFERENCES ops.unit_log(id) ON DELETE CASCADE,
     client_id     uuid NOT NULL UNIQUE,
     at            timestamptz NOT NULL,
-    kind          text NOT NULL CHECK (kind IN {_KINDS}),
+    kind          text NOT NULL CHECK (kind IN ('water_fuel', 'crew_change', 'injury', 'equipment', 'coordination', 'rest', 'other', 'correction')),
     text          text CHECK (char_length(text) <= 500),
-    about         text[] NOT NULL DEFAULT '{{}}' CHECK (cardinality(about) <= 8),
+    about         text[] NOT NULL DEFAULT '{}' CHECK (cardinality(about) <= 8),
     corrects      text CHECK (char_length(corrects) <= 80),
     after_confirm boolean NOT NULL DEFAULT false,
     author        text NOT NULL,
