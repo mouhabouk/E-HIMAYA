@@ -14,18 +14,25 @@ Flags (the fixed ceiling, Yamen 2026-10-28: the security rules stay a ceiling no
 * ``fixed``: never granted at all (sensitive layers, the paid basemap key, accounts, the audit, break-glass, the
   permissions themselves). It can still be hidden.
 
+The finer elements of a page (Yamen 2026-11-17, additions/34-visibility-audiences): a table **column**, a dashboard
+**card** and an **item** of a list (a report category, an institution activity). They guard no route: the handlers
+that send them ask ``service.visible`` / ``service.hidden_values`` and leave out what is hidden, and the screens hide
+them too. «Grant» on one of them only shows it (it lends no role).
+
 ``act_as`` is the role a grantee acts as on the routes of the feature (and only there); left out, it is taken from
 the roles the routes require (``registry``).
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from app.core.security import Role
 
 # «system» (2026-11-13): one of the 20 systems of the menu (menu.json), a level above its pages.
 # «idea» (2026-11-16): an axis of the system (ideas.py), above the pages, tabs and buttons it holds.
-Kind = Literal["page", "tab", "button", "system", "idea"]
+# «column», «card», «item» (2026-11-17): the finer elements of a page (``FINE``).
+Kind = Literal["page", "tab", "button", "system", "idea", "column", "card", "item"]
+FINE_KINDS = frozenset({"column", "card", "item"})
 Names = tuple[str, str, str]  # ar, fr, en
 
 
@@ -41,6 +48,11 @@ class Spec:
     nav: str | None = None
     group: str | None = None
     children: tuple["Spec", ...] = field(default=())
+    # A finer element: the response field a column or a card shows, or the value of a list item; the list an item is
+    # part of; the tab a column sits in.
+    value: str | None = None
+    list_key: str | None = None
+    within: str | None = None
 
 
 def page(
@@ -65,6 +77,18 @@ def tab(
 
 def button(key: str, names: Names, *routes: str, flags: str = "", act_as: Role | None = None) -> Spec:
     return Spec(key, "button", names, routes, frozenset(flags.split()), act_as)
+
+
+def column(key: str, names: Names, field: str, *, within: str | None = None, flags: str = "") -> Spec:
+    return Spec(key, "column", names, flags=frozenset(flags.split()), value=field, within=within)
+
+
+def card(key: str, names: Names, field: str, *, flags: str = "") -> Spec:
+    return Spec(key, "card", names, flags=frozenset(flags.split()), value=field)
+
+
+def item(key: str, names: Names, list_key: str, value: str, *, flags: str = "") -> Spec:
+    return Spec(key, "item", names, flags=frozenset(flags.split()), value=value, list_key=list_key)
 
 
 R = Role
@@ -2310,6 +2334,24 @@ CATALOGUE: tuple[Spec, ...] = (
             # The kinds of the portal's drop-down (OS5, Yamen 2026-11-17: «القائمة وصبغ المؤسسات باللوحة الأم»).
             "* /features/org-kinds",
         ),
+        # Who sees what (Yamen 2026-11-17): the groups of agents a rule reaches, and the two questions of the page.
+        tab(
+            "permissions.audiences",
+            (
+                "المجموعات: مراكز وفرق وقوائم أعوان",
+                "Groupes : centres, équipes, listes",
+                "Groups: centres, teams, lists",
+            ),
+            "GET /features/audiences",
+            "POST /features/audiences",
+            "PUT /features/audiences/{audience_id}",
+        ),
+        tab(
+            "permissions.who",
+            ("من يرى ماذا", "Qui voit quoi", "Who sees what"),
+            "GET /features/explain",
+            "GET /features/sees",
+        ),
         flags="fixed",
     ),
     # ------------------------------------------------------------------ the screens of the 20 systems (2026-11-13)
@@ -2903,3 +2945,88 @@ CATALOGUE: tuple[Spec, ...] = (
         flags="fixed",
     ),
 )
+
+
+# ---------------------------------------------------------------------- the finer elements of the pages (2026-11-17)
+# Report categories the administrator can withhold from a list (SOS stays: the safety ceiling).
+_REPORT_CATEGORIES: tuple[tuple[str, Names], ...] = (
+    ("fire", ("حريق", "Incendie", "Fire")),
+    ("flood", ("فيضان", "Inondation", "Flood")),
+    ("traffic_accident", ("حادث مرور", "Accident de la route", "Traffic accident")),
+    ("drowning", ("غرق", "Noyade", "Drowning")),
+    ("landslide", ("انزلاق تربة", "Glissement de terrain", "Landslide")),
+    ("chemical_leak", ("تسرب كيميائي", "Fuite chimique", "Chemical leak")),
+    ("medical", ("حالة صحية", "Urgence médicale", "Medical emergency")),
+    ("other", ("غيرها", "Autre", "Other")),
+)
+_ORG_KINDS: tuple[tuple[str, Names], ...] = (
+    ("health", ("صحة", "Santé", "Health")),
+    ("industrial", ("صناعة", "Industrie", "Industrial")),
+    ("energy", ("طاقة", "Énergie", "Energy")),
+    ("tourism", ("سياحة", "Tourisme", "Tourism")),
+    ("education", ("تعليم", "Éducation", "Education")),
+    ("social_care", ("رعاية اجتماعية", "Action sociale", "Social care")),
+    ("public_admin", ("إدارة عمومية", "Administration publique", "Public administration")),
+    ("culture_sport", ("ثقافة ورياضة", "Culture et sport", "Culture and sport")),
+    ("commercial", ("تجارة", "Commerce", "Commercial")),
+    ("transport", ("نقل", "Transport", "Transport")),
+    ("religious", ("ديني", "Culte", "Religious")),
+    ("other", ("أخرى", "Autre", "Other")),
+)
+
+FINE: dict[str, tuple[Spec, ...]] = {
+    "home": (
+        card(
+            "home.card_high_priority",
+            ("بطاقة «أولوية عالية»", "Carte « priorité haute »", "Card «high priority»"),
+            "high_priority",
+        ),
+        card(
+            "home.card_response_time",
+            ("بطاقة «زمن الاستجابة الأول»", "Carte « première réponse »", "Card «first response time»"),
+            "avg_first_response_s",
+        ),
+        card(
+            "home.card_analysis_pending",
+            ("بطاقة «في انتظار التحليل»", "Carte « analyse en attente »", "Card «analysis pending»"),
+            "analysis_pending",
+        ),
+        card(
+            "home.card_orgs_pending",
+            ("بطاقة «مؤسسات وشهادات في الانتظار»", "Carte « institutions en attente »", "Card «institutions waiting»"),
+            "orgs_pending_review",
+        ),
+    ),
+    "reports": (
+        column(
+            "reports.col_reporter_phone",
+            ("عمود «هاتف المبلّغ»", "Colonne « téléphone du signaleur »", "Column «reporter's phone»"),
+            "reporter.phone",
+        ),
+        column(
+            "reports.col_reporter_name",
+            ("عمود «اسم المبلّغ»", "Colonne « nom du signaleur »", "Column «reporter's name»"),
+            "reporter.name",
+        ),
+        *(
+            item(
+                f"reports.cat_{value}",
+                (f"بند «{n[0]}»", f"Élément « {n[1]} »", f"Item «{n[2]}»"),
+                "report_category",
+                value,
+            )
+            for value, n in _REPORT_CATEGORIES
+        ),
+    ),
+    "orgs": tuple(
+        item(f"orgs.kind_{value}", (f"بند «{n[0]}»", f"Élément « {n[1]} »", f"Item «{n[2]}»"), "org_kind", value)
+        for value, n in _ORG_KINDS
+    ),
+}
+
+
+def _with_fine(catalogue: tuple[Spec, ...]) -> tuple[Spec, ...]:
+    return tuple(replace(s, children=s.children + FINE.get(s.key, ())) for s in catalogue)
+
+
+CATALOGUE = _with_fine(CATALOGUE)

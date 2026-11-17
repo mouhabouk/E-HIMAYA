@@ -758,7 +758,12 @@
     "unit_log_not_found": "There is no activity sheet for this unit on this intervention.",
     "unit_log_confirmed": "The leader confirmed and signed the sheet: no more reminders.",
     "unit_log_reminded_recently": "The leader was reminded a moment ago: try again in ten minutes.",
-    "unit_log_no_leader": "No leader is on the shift for this unit: there is no phone to remind."
+    "unit_log_no_leader": "No leader is on the shift for this unit: there is no phone to remind.",
+    "unknown_audience": "Group not found or archived.",
+    "team_label_needs_team": "A shift label is for teams only.",
+    "unit_needs_centre": "A unit is for centres only.",
+    "duplicate_member": "An agent is listed twice in the group.",
+    "audience_kind_fixed": "A group’s kind does not change."
   },
   "kpi": {
     "title": "Key indicators",
@@ -7194,7 +7199,10 @@
     "kind": {
       "page": "Page",
       "tab": "Tab",
-      "button": "Button"
+      "button": "Button",
+      "column": "Column",
+      "card": "Card",
+      "item": "Item"
     },
     "effect": "Decision",
     "effects": {
@@ -7205,7 +7213,10 @@
     "targets": {
       "role": "A role",
       "user": "One account",
-      "everyone": "Everyone"
+      "everyone": "Everyone",
+      "list": "List of agents",
+      "team": "Team",
+      "centre": "Centre or unit"
     },
     "role": "Role",
     "gouvernorat": "Gouvernorat",
@@ -7272,6 +7283,8 @@
       "granted": "Granted"
     },
     "everyoneHint": "Applies to every user of this surface, even without an account. Hiding only.",
+    "everyoneIn": "Everyone in a gouvernorat (optional)",
+    "fineHint": "Finer element: «grant» only shows it and lends no right. Hiding the page hides it too.",
     "kinds": {
       "title": "Institution kinds",
       "help": "The portal's drop-down «Institution kind», each kind in it, and putting a kind in the dashboard's main menu (the «Institutions» page, filtered). Every change is logged.",
@@ -12348,6 +12361,75 @@
     "counts": "{{people}} staff · {{lines}} lines",
     "open": "Open the sheet",
     "openFor": "Open the sheet of {{unit}}"
+  },
+  "audiences": {
+    "title": "Groups: centres, teams, lists of agents",
+    "intro": "A group the administrator picks to aim a rule at. Precedence: account, list, team, centre, role, everyone.",
+    "new": "New group",
+    "none": "No groups yet.",
+    "noneOfKind": "No group of this kind: create one under «Groups».",
+    "kind": {
+      "centre": "Centre or unit",
+      "team": "Team",
+      "list": "List of agents"
+    },
+    "kindLabel": "Kind of group",
+    "name": "Name",
+    "teamLabel": "Shift label (optional)",
+    "teamLabelHint": "Field agents on this shift join the team by themselves and leave it as the roster changes.",
+    "members": "Members",
+    "addMember": "Add an agent",
+    "searchHint": "Search by name or username…",
+    "removeMember": "Remove {{name}}",
+    "save": "Save the group",
+    "archive": "Archive the group",
+    "edit": "Edit",
+    "count": "{{count}} agent(s)",
+    "roster": "{{count}} from the shift",
+    "rules": "Rules in force: {{count}}",
+    "shift": "Shift: {{label}}"
+  },
+  "who": {
+    "title": "Who sees what",
+    "ladder": "Read the ladder from the top: base, stopped for everyone, account, list, team, centre, role, everyone, default. On the same step, hiding wins.",
+    "byElement": "Who sees this element?",
+    "byAgent": "What does this agent see?",
+    "summary": "Seeing it: {{seeing}} of {{total}} audiences shown",
+    "agent": "Agent",
+    "change": "Change",
+    "showAll": "Every element, not only what differs from the role",
+    "sameAsRole": "Nothing differs from what the role holds.",
+    "visible": "Shown",
+    "hidden": "Hidden",
+    "conflict": "Conflict on the same step: hiding won",
+    "kind": {
+      "role": "Role",
+      "centre": "Centre",
+      "team": "Team",
+      "list": "List",
+      "user": "Account"
+    },
+    "level": {
+      "user": "Account step",
+      "list": "List step",
+      "team": "Team step",
+      "centre": "Centre step",
+      "role_gouvernorat": "Role in the gouvernorat step",
+      "role": "Role step",
+      "everyone_gouvernorat": "Everyone in the gouvernorat step",
+      "everyone": "Everyone step"
+    },
+    "cause": {
+      "rule": "{{level}}: {{effect}}",
+      "safety": "Base: never hidden",
+      "admin_keeps": "Kept by the national administrator",
+      "stopped": "Stopped for everyone: no exception",
+      "dormant": "Dormant until granted",
+      "default": "Default: held by the role",
+      "not_held": "Not held by the role",
+      "ceiling": "Security ceiling: not granted"
+    },
+    "element": "Element"
   },
   "capacity": {
     "live": "Hospital capacity activated",

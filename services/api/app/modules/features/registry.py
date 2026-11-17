@@ -131,6 +131,10 @@ class Feature:
     routes: tuple[str, ...]
     # The menu system it belongs to (``system.<key>`` is its feature), None outside the dashboard menu.
     system: str | None = None
+    # A finer element (2026-11-17): the field a column or a card shows, or an item's value; the list of an item.
+    value: str | None = None
+    list_key: str | None = None
+    within: str | None = None
 
 
 @dataclass(frozen=True)
@@ -178,6 +182,10 @@ class Registry:
             if idea is not None and (feature := self.features[IDEA_PREFIX + idea]) not in chain:
                 chain.append(feature)
         return chain
+
+    def items(self, list_key: str) -> list[Feature]:
+        """The items of a list (a report category, an institution activity), in the catalogue's order."""
+        return [self.features[k] for k in self.order if self.features[k].list_key == list_key]
 
     def system_pages(self, system: str) -> list[Feature]:
         """The pages of a system, and the tabs of other pages that show in its menu."""
@@ -289,6 +297,9 @@ def build(api_routes: Iterable[Any]) -> Registry:
             routes=spec.routes,
             # A tab shown in the menu of another system belongs there (the locations to verify, under the GIS).
             system=system_of_nav(systems, spec.nav) or (system_of_nav(systems, parent.nav) if parent else None),
+            value=spec.value,
+            list_key=spec.list_key,
+            within=spec.within,
         )
     for s in systems:
         registry.features[SYSTEM_PREFIX + s.key] = Feature(

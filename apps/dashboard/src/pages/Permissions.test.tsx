@@ -119,4 +119,45 @@ describe("PermissionsPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "منح" }));
     expect(await screen.findByText(/فلا تُمنح للجنة الجهوية ولا للجنة الوطنية/)).toBeInTheDocument();
   });
+
+  // Who sees what (Yamen 2026-11-17, additions/34-visibility-audiences).
+  it("aims a rule at a list of agents and answers who sees an element and what an agent sees", async () => {
+    const features = fakeFeaturesApi();
+    const api = fakeApi({
+      ...features,
+      accounts: vi.fn(() =>
+        Promise.resolve({
+          items: [{ id: "kc-1", username: "karim", email: null, first_name: "كريم", last_name: "م.", enabled: true, roles: ["operator"], scope_level: "gouvernorat" as const, gouvernorat_code: 11, mfa_configured: true }],
+          next_cursor: null,
+        }),
+      ),
+    });
+    renderApp(<PermissionsPage />, { api, auth: fakeAuth(claims(["sysadmin"])), path: "/permissions" });
+    expect(await screen.findByText("متابعة البلاغات الكاذبة")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("الصفحة أو التبويب أو الزر"), { target: { value: "incidents.col_reporter_phone" } });
+    fireEvent.click(screen.getByRole("radio", { name: "قائمة أعوان" }));
+    fireEvent.change(await screen.findByRole("combobox", { name: "قائمة أعوان" }), { target: { value: "00000000-0000-4000-8000-0000000000a1" } });
+    fireEvent.change(screen.getByLabelText(/^السبب/), { target: { value: "[SIM] متابعة البلاغات الكاذبة" } });
+    fireEvent.click(screen.getByRole("button", { name: "منح" }));
+    await waitFor(() =>
+      expect(features.createFeatureRule).toHaveBeenCalledWith(
+        expect.objectContaining({
+          feature_key: "incidents.col_reporter_phone",
+          effect: "grant",
+          target_kind: "list",
+          target: "00000000-0000-4000-8000-0000000000a1",
+        }),
+      ),
+    );
+
+    fireEvent.change(screen.getByLabelText("العنصر"), { target: { value: "incidents.col_reporter_phone" } });
+    expect(await screen.findByText("درجة القائمة: منح")).toBeInTheDocument();
+    expect(screen.getByText("درجة الدور: حجب")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("العون"), { target: { value: "كريم" } });
+    fireEvent.click(await screen.findByRole("button", { name: "كريم م." }, { timeout: 3000 }));
+    await waitFor(() => expect(features.featureSees).toHaveBeenCalledWith({ account: "kc-1" }, expect.anything()));
+    await waitFor(() => expect(screen.getAllByText("درجة القائمة: منح").length).toBeGreaterThan(1));
+  });
 });

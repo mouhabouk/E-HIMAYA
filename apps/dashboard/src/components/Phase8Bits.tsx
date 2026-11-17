@@ -6,6 +6,7 @@ import { errorMessageKey } from "../lib/api";
 import { useGouvernorats } from "../lib/hooks";
 import { excerptParts, renderMarkdown } from "../lib/markdown";
 import { CATEGORIES } from "../lib/types";
+import { useVisibleItems } from "../lib/features";
 import { directionOf, type Language } from "../i18n";
 
 /** Tabs of one area, as links (the current one marked with aria-current by NavLink). */
@@ -93,13 +94,14 @@ export function CategorySelect({
   allLabel?: string;
 }) {
   const { t } = useTranslation();
+  const categories = useVisibleItems("report_category", CATEGORIES, value as (typeof CATEGORIES)[number] | null);
   const id = useId();
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       <select id={id} value={value ?? ""} onChange={(e) => onChange(e.target.value || null)}>
         {allLabel !== undefined && <option value="">{allLabel}</option>}
-        {CATEGORIES.map((c) => (
+        {categories.map((c) => (
           <option key={c} value={c}>
             {t(`category.${c}`)}
           </option>

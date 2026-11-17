@@ -15,6 +15,7 @@ from app.core.storage import get_store
 from app.modules.ai.models import Analysis
 from app.modules.audit import service as audit
 from app.modules.audit.service import actor_of
+from app.modules.features import service as features
 from app.modules.geo import service as geo_service
 from app.modules.identity.models import Profile
 from app.modules.medical import service as locked_files
@@ -85,7 +86,25 @@ def _bbox(raw: str | None) -> tuple[float, float, float, float] | None:
 
 @router.get("/kpis", response_model=schemas.Kpis)
 async def kpis(principal: StaffReader, session: Session, since: datetime | None = None) -> schemas.Kpis:
-    return await service.kpis(session, principal, since or datetime.now(UTC) - timedelta(hours=24))
+    out = await service.kpis(session, principal, since or datetime.now(UTC) - timedelta(hours=24))
+    # The cards and categories the administrator withholds from the caller (2026-11-17) are not sent.
+    hidden_categories = await features.hidden_values(principal, "report_category")
+    if hidden_categories:
+        out.by_category = {k: v for k, v in out.by_category.items() if k not in hidden_categories}
+    for key, fields in KPI_CARDS.items():
+        if not await features.visible(principal, key):
+            for field in fields:
+                setattr(out, field, None)
+    return out
+
+
+# The cards of the home page (catalogue ``FINE["home"]``) and the figures each one shows.
+KPI_CARDS: dict[str, tuple[str, ...]] = {
+    "home.card_high_priority": ("high_priority",),
+    "home.card_response_time": ("avg_first_response_s",),
+    "home.card_analysis_pending": ("analysis_pending",),
+    "home.card_orgs_pending": ("orgs_pending_review", "certificates_submitted"),
+}
 
 
 @router.get("/kpis/delegations", response_model=list[schemas.DelegationCount])
@@ -248,6 +267,13 @@ async def _detail(
             phone=masked_phone(profile.phone if profile else None),
         )
         reporter_context = None
+    # The columns the administrator withholds from the caller (2026-11-17): the reporter's phone and name.
+    if reporter.phone is not None and not await features.visible(principal, "reports.col_reporter_phone"):
+        reporter.phone = None
+    if (reporter.first_name or reporter.last_name) and not await features.visible(
+        principal, "reports.col_reporter_name"
+    ):
+        reporter.first_name = reporter.last_name = None
     analysis = await session.get(Analysis, report.id)
     org = await session.get(Organization, report.organization_id) if report.organization_id else None
     return schemas.StaffReportDetail(
@@ -393,6 +419,9 @@ async def change_status(
 @router.post("/reports", response_model=schemas.StaffReportDetail, status_code=status.HTTP_201_CREATED)
 async def enter_report(principal: RoomAgent, session: Session, body: schemas.RoomReportIn) -> schemas.StaffReportDetail:
     """A report that came by telephone, radio or in person, written down by the room that answers it."""
+    if body.category.value in await features.hidden_values(principal, "report_category"):
+        # A category the administrator withholds from this account (2026-11-17).
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "feature_hidden")
     report_id = await intake.create(session, principal, body)
     await session.commit()
     return await detail_of(session, principal, report_id)

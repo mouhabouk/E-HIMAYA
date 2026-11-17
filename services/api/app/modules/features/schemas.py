@@ -5,7 +5,9 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Effect = Literal["grant", "hide", "suspend"]
-TargetKind = Literal["user", "role", "everyone"]
+# «centre», «team», «list» (2026-11-17): a group of agents (``audiences``); the target is the group's id.
+TargetKind = Literal["user", "role", "everyone", "centre", "team", "list"]
+AudienceKind = Literal["centre", "team", "list"]
 
 
 class Names(BaseModel):
@@ -16,7 +18,7 @@ class Names(BaseModel):
 
 class FeatureOut(BaseModel):
     key: str
-    kind: Literal["page", "tab", "button", "system", "idea"]
+    kind: Literal["page", "tab", "button", "system", "idea", "column", "card", "item"]
     names: Names
     parent: str | None
     group: str | None
@@ -26,6 +28,10 @@ class FeatureOut(BaseModel):
     act_as: str | None
     grantable: bool
     routes: list[str]
+    # A finer element (2026-11-17): the field it shows or the item's value, the list of an item, the tab of a column.
+    value: str | None = None
+    list_key: str | None = None
+    within: str | None = None
 
 
 class SystemMessage(BaseModel):
@@ -241,3 +247,82 @@ class IdeasOut(BaseModel):
     core_codes: list[CoreItem]
     core_pages: list[CoreItem]
     core_loops: list[CoreItem]
+
+
+# ---------------------------------------------------------------- who sees what (Yamen 2026-11-17)
+
+
+class MemberIn(BaseModel):
+    subject: str = Field(min_length=1, max_length=255)
+    name: str | None = Field(default=None, max_length=200)
+
+
+class AudienceIn(BaseModel):
+    kind: AudienceKind
+    name: str = Field(min_length=2, max_length=120)
+    description: str | None = Field(default=None, max_length=500)
+    gouvernorat_code: int | None = None
+    unit_id: uuid.UUID | None = None
+    # A team: the shift label of the field agents it takes in by itself.
+    team_label: str | None = Field(default=None, min_length=1, max_length=80)
+    members: list[MemberIn] = Field(default_factory=list, max_length=500)
+
+
+class AudienceUpdate(AudienceIn):
+    archived: bool = False
+
+
+class MemberOut(BaseModel):
+    subject: str
+    name: str | None
+
+
+class AudienceOut(BaseModel):
+    id: uuid.UUID
+    kind: AudienceKind
+    name: str
+    description: str | None
+    gouvernorat_code: int | None
+    unit_id: uuid.UUID | None
+    unit_name: str | None
+    team_label: str | None
+    members: list[MemberOut]
+    # The field agents a team takes in by its shift label (not listed by name here).
+    roster_count: int
+    rules: int
+    archived: bool
+    created_by_name: str | None
+    updated_at: datetime
+
+
+class WhyOut(BaseModel):
+    key: str
+    visible: bool
+    cause: Literal["safety", "admin_keeps", "stopped", "rule", "dormant", "default", "not_held", "ceiling"]
+    on: str | None = None
+    rule_id: uuid.UUID | None = None
+    level: str | None = None
+    effect: str | None = None
+    conflict: bool = False
+
+
+class WhoRow(BaseModel):
+    """One audience of an element: a role (as a role-holder with no rule of their own), a group, or an account."""
+
+    kind: Literal["role", "centre", "team", "list", "user"]
+    target: str
+    name: str | None
+    gouvernorat_code: int | None = None
+    count: int | None = None
+    why: WhyOut
+
+
+class WhoOut(BaseModel):
+    key: str
+    rows: list[WhoRow]
+
+
+class SeesRow(WhyOut):
+    # What the account's roles alone would give (no rule of its own, of its groups): the rows that differ are flagged.
+    by_role: bool
+    differs: bool

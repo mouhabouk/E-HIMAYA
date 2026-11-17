@@ -19,7 +19,7 @@ import {
 import { BASEMAP, BASEMAP_SETTINGS } from "../src/test/basemapData";
 import { fakeFigures, fakeGrid } from "../src/test/libraryCalendarData";
 import type { CalendarLevel } from "../src/lib/phase8Types";
-import { FEATURE_RULES, FEATURES, IDEAS, NO_FEATURES, PREVIEW } from "../src/test/featuresData";
+import { AUDIENCES, FEATURE_RULES, FEATURES, IDEAS, NO_FEATURES, PREVIEW, SEES, WHO_ROWS } from "../src/test/featuresData";
 import {
   WINDOW_ACCESS_FULL,
   WINDOW_COMPARE,
@@ -326,6 +326,10 @@ async function mockApi(page: Page): Promise<string[]> {
     if (pathname === "/api/v1/staff/features/profiles") return json(route, FEATURE_PROFILES);
     if (pathname === "/api/v1/staff/features/ideas") return json(route, IDEAS);
     if (pathname === "/api/v1/staff/features/profile-assignments") return json(route, []);
+    // Who sees what (2026-11-17): the groups of agents and the two questions.
+    if (pathname === "/api/v1/staff/features/audiences") return json(route, AUDIENCES);
+    if (pathname === "/api/v1/staff/features/explain") return json(route, { key: "incidents.col_reporter_phone", rows: WHO_ROWS });
+    if (pathname === "/api/v1/staff/features/sees") return json(route, SEES);
     // The decision window (phase L4 §3 and §5), [SIM] data.
     const decisionWindow: Record<string, unknown> = {
       "/api/v1/staff/window/access": WINDOW_ACCESS_FULL,
@@ -536,6 +540,9 @@ test.describe("accessibility of the permissions (ar)", () => {
       const axes = page.getByTestId("ideas-panel");
       await expect(axes.locator(".ideas__row").first()).toBeVisible();
       await axes.locator(".ideas__row button[aria-expanded]").first().click();
+      // Who sees what (2026-11-17): who sees one column, with the step of the ladder that decides.
+      await page.getByLabel("العنصر", { exact: true }).selectOption("incidents.col_reporter_phone");
+      await expect(page.getByText("درجة القائمة: منح")).toBeVisible();
       await scan(page, `/permissions ${theme}`);
       expect(fence.unexpected).toEqual([]);
     });
