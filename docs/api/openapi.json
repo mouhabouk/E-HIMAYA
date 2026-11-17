@@ -29415,13 +29415,13 @@
         "additionalProperties": false,
         "properties": {
           "ar": {
-            "$ref": "#/components/schemas/ItemText"
+            "$ref": "#/components/schemas/ItemText-Output"
           },
           "en": {
-            "$ref": "#/components/schemas/ItemText"
+            "$ref": "#/components/schemas/ItemText-Output"
           },
           "fr": {
-            "$ref": "#/components/schemas/ItemText"
+            "$ref": "#/components/schemas/ItemText-Output"
           }
         },
         "required": [
@@ -29630,7 +29630,7 @@
         "title": "ItemStatusIn",
         "type": "object"
       },
-      "ItemText": {
+      "ItemText-Output": {
         "additionalProperties": false,
         "properties": {
           "call": {
@@ -38200,6 +38200,66 @@
           "asked"
         ],
         "title": "Outcome",
+        "type": "object"
+      },
+      "PairIn": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 12,
+            "minLength": 6,
+            "title": "Code",
+            "type": "string"
+          },
+          "content": {
+            "default": "centre",
+            "enum": [
+              "centre",
+              "gouvernorat"
+            ],
+            "title": "Content",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "maximum": 99.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ScreenSettings"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "PairIn",
         "type": "object"
       },
       "ParTeamOut": {
@@ -48464,6 +48524,140 @@
           "detail"
         ],
         "title": "ScoreComponent",
+        "type": "object"
+      },
+      "ScreenPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScreenSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "ScreenPatch",
+        "type": "object"
+      },
+      "ScreenSettings": {
+        "additionalProperties": false,
+        "description": "What one screen shows and how (the «ربط شاشة» window and the «إعدادات» of a screen).",
+        "properties": {
+          "dispatch": {
+            "default": true,
+            "title": "Dispatch",
+            "type": "boolean"
+          },
+          "lang": {
+            "default": "ar",
+            "enum": [
+              "ar",
+              "fr",
+              "en"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "names": {
+            "default": "initials",
+            "enum": [
+              "full",
+              "initials",
+              "hidden"
+            ],
+            "title": "Names",
+            "type": "string"
+          },
+          "night": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "always",
+              "never"
+            ],
+            "title": "Night",
+            "type": "string"
+          },
+          "pages": {
+            "items": {
+              "enum": [
+                "board",
+                "map"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "title": "Pages",
+            "type": "array"
+          },
+          "programme": {
+            "default": true,
+            "title": "Programme",
+            "type": "boolean"
+          },
+          "seconds": {
+            "default": 20,
+            "maximum": 120.0,
+            "minimum": 10.0,
+            "title": "Seconds",
+            "type": "integer"
+          },
+          "sound": {
+            "default": true,
+            "title": "Sound",
+            "type": "boolean"
+          },
+          "ticker_speed": {
+            "default": "normal",
+            "enum": [
+              "slow",
+              "normal",
+              "fast"
+            ],
+            "title": "Ticker Speed",
+            "type": "string"
+          },
+          "ticker_theme": {
+            "default": "navy",
+            "enum": [
+              "navy",
+              "red",
+              "green",
+              "purple",
+              "teal",
+              "amber",
+              "night",
+              "light"
+            ],
+            "title": "Ticker Theme",
+            "type": "string"
+          }
+        },
+        "title": "ScreenSettings",
         "type": "object"
       },
       "SearchAxis": {
@@ -65333,6 +65527,54 @@
           "reason"
         ],
         "title": "ItemPatch",
+        "type": "object"
+      },
+      "app__modules__content__guide__ItemText": {
+        "additionalProperties": false,
+        "properties": {
+          "call": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Call",
+            "type": "array"
+          },
+          "dont": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Dont",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 15,
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "steps"
+        ],
+        "title": "ItemText",
         "type": "object"
       },
       "app__modules__crisis__building_schemas__CardIn": {
@@ -82650,6 +82892,120 @@
           "updated_at"
         ],
         "title": "TemplateOut",
+        "type": "object"
+      },
+      "app__modules__screens__router__ItemIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "maximum": 99.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "kind": {
+            "enum": [
+              "pinned",
+              "news",
+              "instruction",
+              "info",
+              "handover"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "text": {
+            "$ref": "#/components/schemas/app__modules__screens__router__ItemText"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "ItemIn",
+        "type": "object"
+      },
+      "app__modules__screens__router__ItemText": {
+        "additionalProperties": false,
+        "properties": {
+          "ar": {
+            "maxLength": 280,
+            "minLength": 1,
+            "title": "Ar",
+            "type": "string"
+          },
+          "en": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "En"
+          },
+          "fr": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fr"
+          }
+        },
+        "required": [
+          "ar"
+        ],
+        "title": "ItemText",
         "type": "object"
       },
       "app__modules__sensors__domain__Kind": {
@@ -105803,6 +106159,160 @@
         "summary": "Stop Live",
         "tags": [
           "safety"
+        ]
+      }
+    },
+    "/api/v1/screen/board": {
+      "get": {
+        "description": "The board of the screen holding this token (its centre or its gouvernorat only).",
+        "operationId": "device_board_api_v1_screen_board_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-screen-token",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "X-Screen-Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Device Board Api V1 Screen Board Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Device Board",
+        "tags": [
+          "screens"
+        ]
+      }
+    },
+    "/api/v1/screen/pairings": {
+      "post": {
+        "description": "The television asks for a code to show (valid ten minutes) and keeps the secret that collects its token.",
+        "operationId": "new_pairing_api_v1_screen_pairings_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "user-agent",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User-Agent"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response New Pairing Api V1 Screen Pairings Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "New Pairing",
+        "tags": [
+          "screens"
+        ]
+      }
+    },
+    "/api/v1/screen/pairings/{pairing_id}": {
+      "get": {
+        "description": "«waiting» until the code is typed, then «paired» with the device token, given once; «expired» after.",
+        "operationId": "pairing_state_api_v1_screen_pairings__pairing_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pairing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pairing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-pairing-secret",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "X-Pairing-Secret",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Pairing State Api V1 Screen Pairings  Pairing Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pairing State",
+        "tags": [
+          "screens"
         ]
       }
     },
@@ -146621,6 +147131,424 @@
         "tags": [
           "staff",
           "schedule"
+        ]
+      }
+    },
+    "/api/v1/staff/screens": {
+      "get": {
+        "description": "The screens of the caller's scope (a regional caller: their gouvernorat).",
+        "operationId": "screens_api_v1_staff_screens_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Screens Api V1 Staff Screens Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Screens",
+        "tags": [
+          "staff",
+          "screens"
+        ]
+      },
+      "post": {
+        "description": "«ربط شاشة»: the code the television shows binds it to a centre (or to the gouvernorat) of the caller's scope.",
+        "operationId": "pair_api_v1_staff_screens_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Pair Api V1 Staff Screens Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pair",
+        "tags": [
+          "staff",
+          "screens"
+        ]
+      }
+    },
+    "/api/v1/staff/screens/items": {
+      "get": {
+        "description": "What is on the screens now or later (withdrawn and ended items are left out).",
+        "operationId": "items_api_v1_staff_screens_items_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Items Api V1 Staff Screens Items Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Items",
+        "tags": [
+          "staff",
+          "screens"
+        ]
+      },
+      "post": {
+        "description": "A room agent writes for the screens: an important fact (a card) or a line of the news bar.",
+        "operationId": "add_item_api_v1_staff_screens_items_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__screens__router__ItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Add Item Api V1 Staff Screens Items Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Item",
+        "tags": [
+          "staff",
+          "screens"
+        ]
+      }
+    },
+    "/api/v1/staff/screens/items/{item_id}": {
+      "delete": {
+        "operationId": "withdraw_item_api_v1_staff_screens_items__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Item",
+        "tags": [
+          "staff",
+          "screens"
+        ]
+      }
+    },
+    "/api/v1/staff/screens/{screen_id}": {
+      "delete": {
+        "description": "«سحب الربط»: the device's token stops at once; the television goes back to its pairing code.",
+        "operationId": "revoke_api_v1_staff_screens__screen_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "screen_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Screen Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke",
+        "tags": [
+          "staff",
+          "screens"
+        ]
+      },
+      "patch": {
+        "operationId": "update_api_v1_staff_screens__screen_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "screen_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Screen Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScreenPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Update Api V1 Staff Screens  Screen Id  Patch",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update",
+        "tags": [
+          "staff",
+          "screens"
+        ]
+      }
+    },
+    "/api/v1/staff/screens/{screen_id}/board": {
+      "get": {
+        "description": "«معاينة»: what the screen shows now, as the room sees it from the dashboard.",
+        "operationId": "preview_api_v1_staff_screens__screen_id__board_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "screen_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Screen Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Preview Api V1 Staff Screens  Screen Id  Board Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview",
+        "tags": [
+          "staff",
+          "screens"
         ]
       }
     },

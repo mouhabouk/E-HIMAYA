@@ -1,0 +1,264 @@
+"""The large centre screen, OS17 (additions/35-centre-screen): a television paired by a code without an agent's
+sign-in, its board built from the platform's own data, what the room writes for it, its revocation, and the axis in
+the administrator's hands."""
+
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+import httpx
+import pytest
+from sqlalchemy import text
+
+from app.core.db import get_system_sessionmaker
+from app.modules.features import ideas, registry
+from app.modules.screens import domain
+from tests.test_crew import _on_shift
+from tests.test_features import revoke, rule
+from tests.test_incident_sites import _incident
+
+Staff = Any
+STAFF = "/api/v1/staff/screens"
+DEVICE = "/api/v1/screen"
+
+
+def test_codes_names_and_settings_without_the_database() -> None:
+    code = domain.new_code()
+    assert len(code) == 6 and set(code) <= set(domain.ALPHABET)
+    assert domain.normalise_code(f" {code[:3].lower()}-{code[3:]} ") == code
+    assert domain.normalise_code("K7Q-4M0") is None  # 0 is not in the alphabet
+    assert domain.shown_code("K7Q4M2") == "K7Q-4M2"
+    assert domain.fingerprint("a") != domain.fingerprint("b") and len(domain.fingerprint("a")) == 64
+    assert domain.shown_name("محمد  الطرابلسي", "initials") == "م. الطرابلسي"
+    assert domain.shown_name("محمد علي الطرابلسي", "full") == "محمد علي الطرابلسي"
+    assert domain.shown_name("محمد الطرابلسي", "hidden") is None
+    s = domain.ScreenSettings()
+    assert s.pages == ["board", "map"] and s.lang == "ar" and s.ticker_theme == "navy" and s.programme
+    assert domain.ScreenSettings(pages=["map", "map"]).pages == ["map"]
+    with pytest.raises(ValueError):
+        domain.ScreenSettings(seconds=5)
+    with pytest.raises(ValueError):
+        domain.ScreenSettings.model_validate({"ticker_theme": "pink"})
+    assert set(domain.TICKER_THEMES) == {"navy", "red", "green", "purple", "teal", "amber", "night", "light"}
+    assert domain.step_of("on_scene", True, False) == "left_scene"
+    assert domain.step_of("on_scene", True, True) == "at_hospital"
+    assert domain.text_in({"ar": "خبر", "fr": "Nouvelle"}, "fr") == "Nouvelle"
+    assert domain.text_in({"ar": "خبر"}, "en") == "خبر"
+
+
+def test_the_catalogue_and_the_axis_hold_the_screens() -> None:
+    import app.main  # noqa: F401 - installs the registry
+
+    reg = registry.get()
+    idea = next(i for i in ideas.IDEAS if i.key == "centre_screen")
+    assert "OS17" in idea.codes
+    for key in idea.features:
+        assert reg.features[key].page == "fleet"
+    assert "idea.centre_screen" in [f.key for f in reg.chain(domain.DISPLAY_KEY)]
+    # The television's own routes stay out of the catalogue: the axis decides for them.
+    assert registry.relative("/api/v1/screen/board") is None
+
+
+async def _pair(client: httpx.AsyncClient, staff: Staff, unit_id: str, **settings: Any) -> tuple[str, dict[str, Any]]:
+    tv = await client.post(f"{DEVICE}/pairings", headers={"User-Agent": "Mozilla/5.0 (Linux; Android TV) Chrome"})
+    assert tv.status_code == 201, tv.text
+    pairing = tv.json()
+    assert len(pairing["code"]) == 7 and pairing["code"][3] == "-"
+    secret = {"X-Pairing-Secret": pairing["secret"]}
+    waiting = await client.get(f"{DEVICE}/pairings/{pairing['id']}", headers=secret)
+    assert waiting.json() == {"status": "waiting"}
+    # Only the television holding the secret learns anything about its pairing.
+    other = await client.get(f"{DEVICE}/pairings/{pairing['id']}", headers={"X-Pairing-Secret": "x" * 40})
+    assert other.status_code == 404
+
+    chief = staff(["field_commander"], 61)
+    body = {
+        "code": pairing["code"].lower(),
+        "name": "[SIM] قاعة الانتظار",
+        "content": "centre",
+        "unit_id": unit_id,
+        "settings": {"names": "initials", **settings},
+    }
+    # A room of another gouvernorat cannot take it; an operator does not pair.
+    # (Row level security hides the other gouvernorat's centre: not found.)
+    assert (await client.post(STAFF, json=body, headers=staff(["field_commander"], 11))).status_code == 404
+    assert (await client.post(STAFF, json=body, headers=staff(["operator"], 61))).status_code == 403
+    r = await client.post(STAFF, json=body, headers=chief)
+    assert r.status_code == 201, r.text
+    screen = r.json()
+    assert screen["device_label"] == "Android TV" and not screen["online"]
+    assert (await client.post(STAFF, json=body, headers=chief)).json()["detail"] == "screen_code_used"
+
+    paired = (await client.get(f"{DEVICE}/pairings/{pairing['id']}", headers=secret)).json()
+    assert paired["status"] == "paired" and paired["name"] == "[SIM] قاعة الانتظار"
+    # The token is handed over once.
+    assert (await client.get(f"{DEVICE}/pairings/{pairing['id']}", headers=secret)).json() == {"status": "expired"}
+    return paired["token"], screen
+
+
+async def test_pair_read_write_and_revoke(client: httpx.AsyncClient, staff: Staff) -> None:
+    _, resource = await _on_shift(client, staff)
+    unit_id = resource["unit_id"]
+    token, screen = await _pair(client, staff, unit_id, ticker_theme="amber", lang="ar")
+    tv = {"X-Screen-Token": token}
+
+    assert (await client.get(f"{DEVICE}/board", headers={"X-Screen-Token": "nope"})).status_code == 401
+    r = await client.get(f"{DEVICE}/board", headers=tv)
+    assert r.status_code == 200, r.text
+    board = r.json()
+    assert board["screen"]["settings"]["ticker_theme"] == "amber"
+    assert board["centre"]["id"] == unit_id
+    mine = next(v for v in board["vehicles"] if v["id"] == resource["id"])
+    assert mine["state"] == "ready" and mine["crew"] == 4 and mine["leader"] == "س. الطرابلسي"
+    assert set(board["duty"]["availability"]) >= {"on_duty", "rest", "leave"}
+    assert board["states"]["ready"] >= 1 and "retired" not in board["states"]
+
+    # The room orders the vehicle: the board shows the step and the «خروج» banner.
+    iid = await _incident(client, staff, {"lat": 34.741, "lon": 10.761}, "fire")
+    a = await client.post(
+        f"/api/v1/staff/incidents/{iid}/assignments",
+        json={"resource_id": resource["id"], "order": "[SIM] التوجه فورا"},
+        headers=staff(["operator"], 61),
+    )
+    assert a.status_code == 201, a.text
+    board = (await client.get(f"{DEVICE}/board", headers=tv)).json()
+    mine = next(v for v in board["vehicles"] if v["id"] == resource["id"])
+    assert mine["state"] == "assigned" and mine["step"] == "ordered" and mine["incident_id"] == iid
+    assert any(resource["label"] in d["vehicles"] for d in board["dispatch"])
+    incident = next(i for i in board["incidents"] if i["id"] == iid)
+    assert incident["category"] == "fire" and incident["vehicles"][0]["label"] == resource["label"]
+    # Never a reporter, a phone or the room's free text on a screen.
+    assert set(incident) == {
+        "id",
+        "category",
+        "classification",
+        "severity",
+        "level",
+        "opened_at",
+        "delegation",
+        "vehicles",
+        "position",
+    }
+
+    # What the room writes: a card and a handover line, in the screen's language; a withdrawn one leaves.
+    operator = staff(["operator"], 61)
+    card = await client.post(
+        f"{STAFF}/items",
+        json={"kind": "pinned", "text": {"ar": "[SIM] نقطة التزود بالماء بالميناء معطلة"}, "unit_id": unit_id},
+        headers=operator,
+    )
+    assert card.status_code == 201, card.text
+    line = await client.post(
+        f"{STAFF}/items",
+        json={
+            "kind": "handover",
+            "text": {"ar": "[SIM] تسليم: الصهريج يحتاج تعبئة", "fr": "[SIM] Relève : citerne à remplir"},
+            "gouvernorat_code": 61,
+            "ends_at": (datetime.now(UTC) + timedelta(hours=8)).isoformat(),
+        },
+        headers=operator,
+    )
+    assert line.status_code == 201, line.text
+    assert (
+        await client.post(
+            f"{STAFF}/items", json={"kind": "news", "text": {"ar": "x"}, "gouvernorat_code": 11}, headers=operator
+        )
+    ).status_code == 403
+    board = (await client.get(f"{DEVICE}/board", headers=tv)).json()
+    assert any(p["id"] == card.json()["id"] for p in board["pinned"])
+    assert any(t["id"] == line.json()["id"] and t["kind"] == "handover" for t in board["ticker"])
+
+    # The room agent changes the settings (language, colours of the bar).
+    r = await client.patch(
+        f"{STAFF}/{screen['id']}",
+        json={"version": screen["version"], "settings": {"lang": "fr", "ticker_theme": "night"}},
+        headers=operator,
+    )
+    assert r.status_code == 200, r.text
+    assert (
+        await client.patch(
+            f"{STAFF}/{screen['id']}", json={"version": screen["version"], "name": "x"}, headers=operator
+        )
+    ).json()["detail"] == "version_conflict"
+    board = (await client.get(f"{DEVICE}/board", headers=tv)).json()
+    assert board["screen"]["settings"]["ticker_theme"] == "night"
+    assert next(t for t in board["ticker"] if t["id"] == line.json()["id"])["text"].startswith("[SIM] Relève")
+
+    listed = (await client.get(STAFF, headers=operator)).json()
+    assert any(s["id"] == screen["id"] and s["online"] for s in listed)
+    assert all(s["gouvernorat_code"] == 61 for s in listed)
+    preview = await client.get(f"{STAFF}/{screen['id']}/board", headers=operator)
+    assert preview.status_code == 200 and preview.json()["screen"]["id"] == screen["id"]
+
+    assert (await client.delete(f"{STAFF}/items/{card.json()['id']}", headers=operator)).status_code == 204
+    board = (await client.get(f"{DEVICE}/board", headers=tv)).json()
+    assert all(p["id"] != card.json()["id"] for p in board["pinned"])
+
+    # «سحب الربط»: the token stops at once.
+    assert (await client.delete(f"{STAFF}/{screen['id']}", headers=staff(["field_commander"], 61))).status_code == 204
+    assert (await client.get(f"{DEVICE}/board", headers=tv)).json()["detail"] == "screen_unpaired"
+    async with get_system_sessionmaker()() as s:
+        row = (
+            await s.execute(
+                text("SELECT token_hash, revoked_at FROM ops.display_screen WHERE id = :i"), {"i": screen["id"]}
+            )
+        ).one()
+    assert row.token_hash is None and row.revoked_at is not None
+
+
+async def test_an_expired_code_is_refused(client: httpx.AsyncClient, staff: Staff) -> None:
+    _, resource = await _on_shift(client, staff)
+    tv = (await client.post(f"{DEVICE}/pairings")).json()
+    async with get_system_sessionmaker()() as s, s.begin():
+        await s.execute(
+            text("UPDATE ops.display_pairing SET expires_at = now() - interval '1 minute' WHERE id = :i"),
+            {"i": tv["id"]},
+        )
+    r = await client.post(
+        STAFF,
+        json={"code": tv["code"], "name": "[SIM] شاشة", "unit_id": resource["unit_id"]},
+        headers=staff(["ops_manager"], 61),
+    )
+    assert r.json()["detail"] == "screen_code_unknown"
+    state = await client.get(f"{DEVICE}/pairings/{tv['id']}", headers={"X-Pairing-Secret": tv["secret"]})
+    assert state.json() == {"status": "expired"}
+    bad = await client.post(
+        STAFF,
+        json={"code": "ABC-12", "name": "[SIM] شاشة", "unit_id": resource["unit_id"]},
+        headers=staff(["ops_manager"], 61),
+    )
+    assert bad.status_code == 422
+
+
+async def test_the_axis_stops_every_screen_and_keeps_them(client: httpx.AsyncClient, staff: Staff) -> None:
+    _, resource = await _on_shift(client, staff)
+    token, screen = await _pair(client, staff, resource["unit_id"])
+    tv = {"X-Screen-Token": token}
+    # Hidden for everyone in another gouvernorat: this one still shows.
+    r = await rule(
+        client,
+        staff,
+        feature_key="fleet.screens_display",
+        effect="hide",
+        target_kind="everyone",
+        target="*",
+        gouvernorat_code=11,
+    )
+    assert r.status_code == 201, r.text
+    elsewhere = r.json()["id"]
+    try:
+        assert (await client.get(f"{DEVICE}/board", headers=tv)).status_code == 200
+    finally:
+        await revoke(client, staff, elsewhere)
+
+    r = await rule(client, staff, feature_key="idea.centre_screen", effect="hide", target_kind="everyone", target="*")
+    assert r.status_code == 201, r.text
+    stopped = r.json()["id"]
+    try:
+        assert (await client.get(f"{DEVICE}/board", headers=tv)).json()["detail"] == "screen_stopped"
+        assert (await client.post(f"{DEVICE}/pairings")).json()["detail"] == "screen_stopped"
+        assert (await client.get(STAFF, headers=staff(["operator"], 61))).json()["detail"] == "feature_hidden"
+    finally:
+        await revoke(client, staff, stopped)
+    # Shown again: the same device reads again, nothing was lost.
+    assert (await client.get(f"{DEVICE}/board", headers=tv)).status_code == 200
+    await client.delete(f"{STAFF}/{screen['id']}", headers=staff(["ops_manager"], 61))

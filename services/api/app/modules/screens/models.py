@@ -1,0 +1,79 @@
+"""The paired screens and the pairings waiting for a code, OS17 (migration 0127_display_screens)."""
+
+import uuid
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import DateTime, ForeignKey, Integer, SmallInteger, Text, func
+from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.core.db import Base
+
+
+class DisplayScreen(Base):
+    """A television bound to one device: a centre's screen or a gouvernorat's, read only."""
+
+    __tablename__ = "display_screen"
+    __table_args__ = {"schema": "ops"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    name: Mapped[str] = mapped_column(Text)
+    content: Mapped[str] = mapped_column(Text)
+    unit_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.unit.id", ondelete="CASCADE"))
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    settings: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    # Fingerprint of the device's token, set when the device collects it; null before and after a revocation.
+    token_hash: Mapped[str | None] = mapped_column(Text, unique=True)
+    paired_by: Mapped[str] = mapped_column(Text)
+    paired_by_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The browser of the device, as it said (Android TV, Chrome ...), for the list only.
+    device_label: Mapped[str | None] = mapped_column(Text)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_by_name: Mapped[str | None] = mapped_column(Text)
+    version: Mapped[int] = mapped_column(Integer, server_default="1")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DisplayPairing(Base):
+    """A code a television shows for ten minutes, and the secret only that television holds to collect its token."""
+
+    __tablename__ = "display_pairing"
+    __table_args__ = {"schema": "ops"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    code_hash: Mapped[str] = mapped_column(Text, unique=True)
+    secret_hash: Mapped[str] = mapped_column(Text)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    screen_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.display_screen.id", ondelete="CASCADE")
+    )
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    device_label: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DisplayItem(Base):
+    """What a room agent writes for the screens (Yamen 2026-11-17): an important fact shown as a card on the board,
+    or a line of the moving news bar (news, an instruction, an information, what one duty hands over to the next).
+
+    For one centre or for every screen of the gouvernorat; from ``starts_at`` until ``ends_at`` or its withdrawal."""
+
+    __tablename__ = "display_item"
+    __table_args__ = {"schema": "ops"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    unit_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.unit.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(Text)
+    # ar (required), fr, en: the screen shows the text of its own language, else the Arabic one.
+    text: Mapped[dict[str, str]] = mapped_column(JSONB)
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[str] = mapped_column(Text)
+    created_by_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    withdrawn_by_name: Mapped[str | None] = mapped_column(Text)

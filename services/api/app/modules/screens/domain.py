@@ -1,0 +1,156 @@
+"""The large centre screen, OS17 (Yamen 2026-11-17; additions/35-centre-screen, docs/phase-os17/design-os17.md).
+
+A television in a centre (or in the regional operations room) shows, read only, the vehicles and their states, the
+ongoing interventions, the duty and the weather, and a full-screen «خروج» when a new order reaches one of its vehicles.
+It opens without an agent's sign-in: the television shows a short code, a room chief types it in the dashboard
+(«الأسطول › شاشات العرض»), and the platform hands that one device a token of its own, stored as a fingerprint only and
+revoked at once from the same tab.
+
+Pure values here: codes, fingerprints, the settings of a screen and the way a name is shown on it.
+"""
+
+import hashlib
+import hmac
+import re
+import secrets
+from datetime import timedelta
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.core.config import get_settings
+from app.core.security import Role
+
+# The administrator's axis (ideas.py) and the catalogue key whose chain decides whether a device may still read.
+AXIS = "idea.centre_screen"
+DISPLAY_KEY = "fleet.screens_display"
+
+# Who sees the tab and who pairs or revokes a screen (the rooms, the centre chief; the administrator revokes too).
+READ_ROLES = frozenset({Role.OPERATOR, Role.OPS_MANAGER, Role.FIELD_COMMANDER, Role.SYSADMIN})
+MANAGE_ROLES = frozenset({Role.OPS_MANAGER, Role.FIELD_COMMANDER, Role.SYSADMIN})
+
+# A code the room chief reads from across the room: no 0/O, 1/I/L. Six characters shown as «K7Q-4M2».
+ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+CODE_LENGTH = 6
+PAIRING_TTL = timedelta(minutes=10)
+# The «خروج» banner: an order younger than this is announced (the screen keeps it 45 s, once per order).
+DISPATCH_WINDOW = timedelta(minutes=3)
+# A vehicle position older than this is not drawn on the screen's map.
+POSITION_MAX_AGE = timedelta(minutes=30)
+# The device's «last seen» is written at most this often.
+SEEN_EVERY = timedelta(seconds=60)
+
+Content = Literal["centre", "gouvernorat"]
+CONTENTS: tuple[str, ...] = ("centre", "gouvernorat")
+
+
+def _key(label: bytes) -> bytes:
+    secret = get_settings().anon_pseudonym_secret.get_secret_value().encode()
+    return hmac.new(secret, b"ehimaya.screen." + label, hashlib.sha256).digest()
+
+
+def fingerprint(value: str) -> str:
+    """What is stored of a code, a pairing secret or a device token (never the value itself)."""
+    return hmac.new(_key(b"secret.v1"), value.encode(), hashlib.sha256).hexdigest()
+
+
+def new_code() -> str:
+    return "".join(secrets.choice(ALPHABET) for _ in range(CODE_LENGTH))
+
+
+def normalise_code(raw: str) -> str | None:
+    """«k7q 4m2», «K7Q-4M2» → «K7Q4M2»; None when it cannot be a code."""
+    code = re.sub(r"[\s\-_.]", "", raw).upper()
+    if len(code) != CODE_LENGTH or any(c not in ALPHABET for c in code):
+        return None
+    return code
+
+
+def shown_code(code: str) -> str:
+    return f"{code[:3]}-{code[3:]}"
+
+
+def new_secret() -> str:
+    return secrets.token_urlsafe(32)
+
+
+Page = Literal["board", "map"]
+# Text on background, from the tokens of docs/design-system.md §2.1 (contrast: navy 9.2, red 5.2, green 5.0, purple 7.3,
+# ink on amber 8.6, white on ink 16.1, ink on white 16.1, white on teal 4.9).
+TICKER_THEMES: dict[str, tuple[str, str]] = {
+    "navy": ("#FFFFFF", "#1F3FA0"),
+    "red": ("#FFFFFF", "#D7141A"),
+    "green": ("#FFFFFF", "#188038"),
+    "purple": ("#FFFFFF", "#7838A0"),
+    "teal": ("#FFFFFF", "#00806A"),
+    "amber": ("#182038", "#F5B400"),
+    "night": ("#FFFFFF", "#182038"),
+    "light": ("#182038", "#FFFFFF"),
+}
+TickerTheme = Literal["navy", "red", "green", "purple", "teal", "amber", "night", "light"]
+Night = Literal["auto", "always", "never"]
+Names = Literal["full", "initials", "hidden"]
+
+
+class ScreenSettings(BaseModel):
+    """What one screen shows and how (the «ربط شاشة» window and the «إعدادات» of a screen)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # The pages it turns through; «dispatch only» is an empty list with ``dispatch`` on (a garage screen).
+    pages: list[Page] = Field(default_factory=lambda: list[Page](["board", "map"]), max_length=2)
+    seconds: int = Field(default=20, ge=10, le=120)
+    dispatch: bool = True
+    sound: bool = True
+    night: Night = "auto"
+    names: Names = "initials"
+    # The language of the screen: its words, and the way the news bar moves (from the left in Arabic, from the right
+    # in French and English: the start of a line always comes in first).
+    lang: Literal["ar", "fr", "en"] = "ar"
+    # The colours of the news bar (Yamen 2026-11-17: «بتناسق بين الألوان»): a pair of the design system, text and
+    # background, each checked at 4.5:1 or more, chosen by the room; and its speed.
+    ticker_theme: TickerTheme = "navy"
+    ticker_speed: Literal["slow", "normal", "fast"] = "normal"
+    # The day's programme of the centre (the activities of the duty schedule, «البرنامج اليومي»).
+    programme: bool = True
+
+    @field_validator("pages")
+    @classmethod
+    def _unique(cls, pages: list[str]) -> list[str]:
+        return list(dict.fromkeys(pages))
+
+
+def shown_name(name: str | None, mode: str) -> str | None:
+    """A team leader's name as the screen shows it: full, «م. الطرابلسي», or nothing."""
+    if not name or mode == "hidden":
+        return None
+    name = " ".join(name.split())
+    if mode == "full":
+        return name
+    parts = name.split(" ")
+    if len(parts) == 1:
+        return parts[0]
+    return f"{parts[0][0]}. {parts[-1]}"
+
+
+def step_of(status: str, left_scene: bool, at_hospital: bool) -> str:
+    """The step of an active order: ordered, en_route, on_scene, then leaving the scene or at the hospital."""
+    if status == "on_scene" and at_hospital:
+        return "at_hospital"
+    if status == "on_scene" and left_scene:
+        return "left_scene"
+    return status
+
+
+# What a room agent writes for the screens: a card on the board («معطيات مهمة»), or a line of the news bar.
+ItemKind = Literal["pinned", "news", "instruction", "info", "handover"]
+ITEM_KINDS: tuple[str, ...] = ("pinned", "news", "instruction", "info", "handover")
+LANGS: tuple[str, ...] = ("ar", "fr", "en")
+TEXT_MAX = 280
+MAX_PINNED = 6
+MAX_TICKER = 20
+
+
+def text_in(text: dict[str, str], lang: str) -> str:
+    """The text of the screen's language, else the Arabic one."""
+    return (text.get(lang) or text.get("ar") or "").strip()

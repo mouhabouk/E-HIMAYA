@@ -790,6 +790,45 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /inventory/vehicles/{vehicle_id}/state",
             act_as=R.OPERATOR,
         ),
+        # OS17 (Yamen 2026-11-17): the large screen of a centre or of the operations room, bound to a device.
+        tab(
+            "fleet.screens",
+            ("شاشات العرض", "Écrans d'affichage", "Display screens"),
+            "GET /screens",
+            "GET /screens/items",
+            nav="/fleet/screens",
+        ),
+        button(
+            "fleet.screens_pair",
+            ("ربط شاشة وسحب ربطها", "Associer et retirer un écran", "Pair and revoke a screen"),
+            "POST /screens",
+            "DELETE /screens/{screen_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "fleet.screens_settings",
+            ("إعدادات الشاشة (الصفحات، الألوان، اللغة)", "Réglages de l'écran", "Screen settings"),
+            "PATCH /screens/{screen_id}",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "fleet.screens_items",
+            (
+                "معطيات مهمة وأخبار وتعليمات وتسليم المناوبة",
+                "Faits importants, nouvelles, consignes, relève",
+                "Key facts, news, instructions, handover",
+            ),
+            "POST /screens/items",
+            "DELETE /screens/items/{item_id}",
+            act_as=R.OPERATOR,
+        ),
+        # What the bound devices read (their own route is outside the catalogue): hidden for everyone, nationally or in
+        # one gouvernorat, the televisions there show «الشاشة موقوفة»; the room's preview follows it.
+        button(
+            "fleet.screens_display",
+            ("عرض الشاشة على الأجهزة المربوطة", "Affichage sur les écrans associés", "Display on the paired screens"),
+            "GET /screens/{screen_id}/board",
+        ),
     ),
     # OS6 (Yamen 2026-11-16): the consumables on the vehicles and their expiry, a tab of the fleet and of the vehicle
     # card. The system administrator reveals or withdraws the whole idea here (hidden for everyone, the mission

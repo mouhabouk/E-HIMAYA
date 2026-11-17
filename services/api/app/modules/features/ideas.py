@@ -112,6 +112,27 @@ IDEAS: tuple[Idea, ...] = (
         ),
     ),
     Idea(
+        "centre_screen",
+        _n("شاشة المركز الكبيرة", "Grand écran du centre", "Large centre screen"),
+        ("OS17",),
+        "os",
+        (
+            "fleet.screens",
+            "fleet.screens_pair",
+            "fleet.screens_settings",
+            "fleet.screens_items",
+            "fleet.screens_display",
+        ),
+        also=(
+            _n(
+                "الشاشات المربوطة تعرض «الشاشة موقوفة»",
+                "Les écrans associés affichent « écran arrêté »",
+                "Paired screens show “screen stopped”",
+            ),
+            _n("إعلان «خروج» على الشاشات", "Annonce « départ » sur les écrans", "“Dispatch” banner on screens"),
+        ),
+    ),
+    Idea(
         "field_survey",
         _n("المسح الميداني لطبقات الخريطة", "Relevé de terrain des couches", "Field survey of map layers"),
         ("FS1",),
