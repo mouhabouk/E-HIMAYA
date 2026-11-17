@@ -147,16 +147,29 @@ export const syncKeys = {
   history: (kind: string, id: string) => ["sync", "history", kind, id] as const,
 };
 
-/** The queries each kind of change makes stale (their roots: every filter and bbox of them). */
+/**
+ * The queries each kind of change makes stale (their roots: every filter and bbox of them). The audit of Yamen
+ * 2026-11-18 («one piece of information across the whole platform») added every card more than one surface shows.
+ */
 const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   layer_feature: [["layers"]],
   layer: [["layers"]],
   survey_point: [["survey"]],
   survey_layer: [["survey"]],
   aw_marker: [["address-warnings"]],
-  org: [["orgs"], ["org"], ["orgs-map"]],
-  org_feature: [["org"], ["orgs-map"]],
+  org: [["orgs"], ["org"], ["orgs-map"], ["org-visits"], ["prevention-visits"], ["hospital-accounts"]],
   incident_site: [["incident-sites"]],
+  shelter: [["crisis"]],
+  liaison_body: [["liaison"]],
+  programme_point: [["programmes"]],
+  hospital: [["hospital-capacity-map"], ["axis-capacity"], ["incident-hospitals"], ["hospital-accounts"]],
+  beach: [["coastal"], ["layers"]],
+  setting: [["platform-settings"], ["sync"]],
+  features: [["features"]],
+  resource_request: [["resource-requests"]],
+  shift_exchange: [["shift-exchange"]],
+  inspection: [["inspections"]],
+  kit: [["consumables"]],
 };
 
 /** Mark stale what the items changed (once per root), and the history of every card they touched. */

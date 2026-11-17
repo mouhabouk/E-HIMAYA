@@ -3,6 +3,8 @@
 * ``GET /api/v1/staff/sync/changes``: what changed after a cursor, for the screens that poll (the dashboard and the
   centre screen while their live channel is down, the portal); the answer carries the period the administrator set.
 * ``GET /api/v1/crew/sync/changes``: the same for the staff app and the survey teams' phones.
+* ``GET /api/v1/sync/changes``: the same for the citizen app, the institution's app and the portal: the public map
+  and the cards of the reader's institutions only, without who changed them nor which fields.
 * ``GET /api/v1/staff/sync/history``: who updated a card and when, from the traceability.
 * ``GET /api/v1/staff/sync/monitor``: the system administrator's monitor (the screens and phones, their last poll,
   the latest changes, the counts of the day).
@@ -20,20 +22,25 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import as_system, get_session
-from app.core.security import CurrentPrincipal, Principal, Role
+from app.core.security import CurrentPrincipal, OptionalPrincipal, Principal, Realm, Role
 from app.modules.audit import service as audit
 from app.modules.audit.models import AuditLog, Change
+from app.modules.geo.models import Layer
 from app.modules.ops.crew_router import FieldDevice, FieldStaff
+from app.modules.orgs.models import Member
+from app.modules.orgs.service import get_portal_user
 from app.modules.settings import service as platform_settings
 from app.modules.sync import domain, feed
 from app.modules.sync.models import Client
 
 router = APIRouter(prefix="/api/v1/staff/sync", tags=["staff", "sync"])
 crew_router = APIRouter(prefix="/api/v1/crew/sync", tags=["crew"])
+public_router = APIRouter(prefix="/api/v1/sync", tags=["sync"])
 Session = Annotated[AsyncSession, Depends(get_session)]
 
 StaffSurface = Literal["dashboard", "centre_screen", "portal"]
 AppSurface = Literal["staff_app", "survey_app"]
+PublicSurface = Literal["citizen_app", "portal"]
 # A screen or phone not heard from for this many of its periods is «late»; beyond LOST_S it is «offline».
 LATE_PERIODS = 3
 LOST_S = 15 * 60
@@ -169,6 +176,51 @@ async def crew_changes(
     label: Annotated[str, Query(max_length=80)] = "",
 ) -> ChangesOut:
     return await _changes(session, principal, surface, since, label)
+
+
+async def _public_layers(session: AsyncSession) -> set[str]:
+    """The ids and keys of the layers the public map shows (the same rule as ``/api/v1/layers``)."""
+    rows = (
+        await session.execute(
+            select(Layer.id, Layer.key).where(
+                Layer.audience == "public", Layer.enabled, Layer.sensitive.is_(False), Layer.deleted_at.is_(None)
+            )
+        )
+    ).all()
+    return {str(i) for i, _ in rows} | {k for _, k in rows}
+
+
+async def _member_orgs(session: AsyncSession, principal: Principal | None) -> set[str]:
+    if principal is None or principal.realm is not Realm.PUBLIC:
+        return set()
+    user = await get_portal_user(principal, session)
+    return {str(o) for o in (await session.scalars(select(Member.org_id).where(Member.user_id == user.user_id))).all()}
+
+
+@public_router.get("/changes", response_model=ChangesOut)
+async def public_changes(
+    session: Session,
+    principal: OptionalPrincipal,
+    surface: PublicSurface = "citizen_app",
+    since: Annotated[str | None, Query(max_length=40)] = None,
+) -> ChangesOut:
+    """What changed on the public map and on the reader's institutions after ``since``; signed in or not. An item says
+    what and when only: the app reloads the place or the card through its own endpoint."""
+    rule = _rule(await _settings(session), surface)
+    cursor = domain.parse_cursor(since)
+    if cursor is None:
+        return ChangesOut(cursor=domain.cursor_text(*await feed.head(session)), items=[], rule=rule, reset=True)
+    found, nxt = await feed.since(session, cursor)
+    layers = await _public_layers(session) if any(i.kind in ("layer", "layer_feature") for i in found) else set()
+    orgs = await _member_orgs(session, principal) if any(i.kind in domain.MEMBER_KINDS for i in found) else set()
+    items = [
+        domain.public_item(i)
+        for i in found
+        if (i.kind in ("layer", "layer_feature") and i.layer in layers)
+        or (i.kind in domain.PUBLIC_KINDS and i.kind not in ("layer", "layer_feature"))
+        or (i.kind in domain.MEMBER_KINDS and i.id in orgs)
+    ]
+    return ChangesOut(cursor=domain.cursor_text(*nxt), items=items, rule=rule)
 
 
 @router.get("/history", response_model=list[HistoryEntry])

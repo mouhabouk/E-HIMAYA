@@ -76,6 +76,12 @@ export function portalApi(api: ApiClient) {
       api.request<AdminFeatures>("/api/v1/app/features", { query: { surface: "portal" }, signal }),
 
     // §1 institutions
+    /** The data sync feed (SY1): what changed on the reader's institutions and the public map after ``since``. */
+    syncChanges: (since: string | null, signal?: AbortSignal) =>
+      api.request<SyncChanges>("/api/v1/sync/changes", {
+        query: { surface: "portal", since: since ?? undefined },
+        signal,
+      }),
     myOrgs: (signal?: AbortSignal) => api.request<MyOrg[]>("/api/v1/orgs/mine", { signal }),
     org: (id: string, signal?: AbortSignal) => api.request<Organization>(orgPath(id), { signal }),
     createOrg: (card: OrgCard) => api.request<Organization>("/api/v1/orgs", { method: "POST", body: card }),
@@ -265,6 +271,19 @@ export interface EnvironmentInfo {
 export interface AdminFeatures {
   hidden: string[];
   announcement: { tone: "info" | "warn"; ar: string; fr: string; en: string } | null;
+}
+
+/** One change of the sync feed: what and when only; the portal reloads the card through its own endpoint. */
+export interface SyncItem {
+  kind: string;
+  id: string;
+}
+
+export interface SyncChanges {
+  cursor: string;
+  items: SyncItem[];
+  rule: { every_s: number; on: boolean };
+  reset?: boolean;
 }
 
 export const queryKeys = {

@@ -69,6 +69,19 @@ def test_settings_cursor_scope_and_compaction() -> None:
         7, "survey", "point", "U", {"id": "p1"}, ["values", "updated_at"], {"layer_id": "L"}, None, 32, now, "ع"
     )
     assert row is not None and (row.kind, row.id, row.layer, row.fields) == ("survey_point", "p1", "L", ["values"])
+    # A part of a card names its card (Yamen 2026-11-18): an institution's equipment is a change of the institution.
+    part = domain.journal_item(8, "org", "equipment", "U", {"id": "e1"}, ["name"], {"org_id": "o1"}, None, 32, now, "ع")
+    assert part is not None and (part.kind, part.id) == ("org", "o1")
+    status = domain.journal_item(
+        9, "cap", "status", "I", {"id": "s1"}, None, {"hospital_id": "h1"}, None, 32, now, None
+    )
+    assert status is not None and (status.kind, status.id) == ("hospital", "h1")
+    setting = domain.journal_item(
+        10, "platform", "setting", "U", {"key": "sync.data"}, ["value"], None, None, None, now, "م"
+    )
+    assert setting is not None and (setting.kind, setting.id) == ("setting", "sync.data")
+    public = domain.public_item(part)
+    assert public.by is None and public.fields == [] and public.id == "o1"
 
 
 # ---------------------------------------------------------------- the path
@@ -125,6 +138,11 @@ async def test_a_corrected_place_reaches_every_surface(client: httpx.AsyncClient
     r = await client.get("/api/v1/crew/sync/changes", headers=phone.h, params={"surface": "survey_app"})
     assert r.status_code == 200 and r.json()["rule"]["mode"] == "poll"
     phone_cursor = r.json()["cursor"]
+    # The public apps (citizen, institution, portal) follow too, signed in or not, on their own period.
+    r = await client.get("/api/v1/sync/changes", params={"surface": "citizen_app"})
+    assert r.status_code == 200, r.text
+    assert r.json()["reset"] is True and r.json()["rule"]["every_s"] == 120
+    public_cursor = r.json()["cursor"]
 
     # Only the administrator and the mapping team change a card: an operator is refused, the team member is not.
     team = staff(["operator"], gouvernorat=None, sub=f"gis-{secrets.token_hex(3)}", name="فريق رسم الخرائط")
@@ -162,6 +180,11 @@ async def test_a_corrected_place_reaches_every_surface(client: httpx.AsyncClient
         "/api/v1/crew/sync/changes", headers=phone.h, params={"surface": "survey_app", "since": phone_cursor}
     )
     assert any(i["id"] == place["id"] for i in r.json()["items"])
+    # A layer kept for the staff is not shown to the public apps; nothing names who changed what.
+    r = await client.get("/api/v1/sync/changes", params={"surface": "portal", "since": public_cursor})
+    assert r.status_code == 200, r.text
+    assert r.json()["rule"]["every_s"] == 60
+    assert all(i["id"] != place["id"] and i["by"] is None and i["fields"] == [] for i in r.json()["items"])
 
     # The card's history, from the traceability.
     r = await client.get(f"{SYNC}/history", headers=room, params={"kind": "layer_feature", "id": place["id"]})

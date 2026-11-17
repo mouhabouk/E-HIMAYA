@@ -5,7 +5,9 @@ channel (dashboard, centre screen), and on a timer set by the system administrat
 by default). The source is the traceability the platform already keeps, never a second log:
 
 * ``audit.change``, the change journal written by a database trigger on every table it follows (survey points,
-  dangerous addresses, institutions, incident locations, layers);
+  dangerous addresses, institutions and their parts, incident locations, layers, shelters, liaison bodies, programme
+  points, hospitals and their capacity, beaches, settings, the administrator's grants, resource requests, shift
+  exchanges, inspections, vehicle kits);
 * ``audit.log``, the hash-chained action log, for the places of the map layers (``geo.layer_feature`` is left out of
   the journal: an import writes thousands of rows at once, and the action log names each correction).
 
@@ -25,16 +27,55 @@ Surface = Literal["dashboard", "centre_screen", "staff_app", "survey_app", "port
 SURFACES: tuple[Surface, ...] = ("dashboard", "centre_screen", "staff_app", "survey_app", "portal", "citizen_app")
 Mode = Literal["live", "poll"]
 
-# The kinds of what changed, from the tables of the change journal: (schema, table) → kind.
+# The kinds of what changed, from the tables of the change journal: (schema, table) → kind. The audit (Yamen
+# 2026-11-18, «one piece of information across the whole platform») added every card that more than one surface shows.
+_ORG_PARTS = (
+    "map_feature",
+    "hazmat",
+    "equipment",
+    "team_member",
+    "document",
+    "prevention_visit",
+    "maintenance",
+    "prealert",
+)
 JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("geo", "layer"): "layer",
     ("survey", "point"): "survey_point",
     ("survey", "layer"): "survey_layer",
     ("aw", "marker"): "aw_marker",
     ("org", "organization"): "org",
-    ("org", "map_feature"): "org_feature",
+    **{("org", t): "org" for t in _ORG_PARTS},
     ("ops", "incident_site"): "incident_site",
+    ("crisis", "shelter"): "shelter",
+    ("liaison", "body"): "liaison_body",
+    ("liaison", "official"): "liaison_body",
+    ("programme", "point"): "programme_point",
+    ("cap", "hospital"): "hospital",
+    ("cap", "status"): "hospital",
+    ("coastal", "beach"): "beach",
+    ("platform", "setting"): "setting",
+    ("access", "feature_rule"): "features",
+    ("access", "feature_profile"): "features",
+    ("access", "audience"): "features",
+    ("ops", "resource_request"): "resource_request",
+    ("sched", "exchange"): "shift_exchange",
+    ("insp", "inspection"): "inspection",
+    ("insp", "recommendation"): "inspection",
+    ("inv", "kit_lot"): "kit",
 }
+# A row that is a part of another card names that card: (schema, table) → the column that holds its id.
+PARENT: dict[tuple[str, str], str] = {
+    **{("org", t): "org_id" for t in _ORG_PARTS},
+    ("liaison", "official"): "body_id",
+    ("cap", "status"): "hospital_id",
+    ("insp", "recommendation"): "inspection_id",
+    ("inv", "kit_lot"): "vehicle_id",
+}
+# What the public apps may follow (the citizen app, the portal): the public map and the cards of the institutions the
+# reader belongs to. They get the kind, the row and the time, never who changed it or which fields.
+PUBLIC_KINDS: frozenset[str] = frozenset({"layer", "layer_feature", "beach", "hospital"})
+MEMBER_KINDS: frozenset[str] = frozenset({"org"})
 # The actions of the action log on the places of a layer: action → (kind, op).
 LOG_ACTIONS: dict[str, tuple[str, str]] = {
     "layer.feature_create": ("layer_feature", "I"),
@@ -141,8 +182,12 @@ def journal_item(
     if kind is None or op not in ("I", "U", "D"):
         return None
     keys = row_key or {}
-    ident = str(keys.get("id") or keys.get("key") or next(iter(keys.values()), "")) if keys else ""
     values = new_values or old_values or {}
+    parent = PARENT.get((schema, table))
+    if parent is not None and values.get(parent):
+        ident = str(values[parent])
+    else:
+        ident = str(keys.get("id") or keys.get("key") or next(iter(keys.values()), "")) if keys else ""
     layer = values.get("layer_id") or values.get("key") if kind in ("survey_point", "layer", "survey_layer") else None
     return Item(
         source="journal",
@@ -205,3 +250,8 @@ def gouvernorat_codes(items: list[Item]) -> list[int]:
     if any(i.gouvernorat_code is None for i in items):
         return []
     return sorted({i.gouvernorat_code for i in items if i.gouvernorat_code is not None})
+
+
+def public_item(item: Item) -> Item:
+    """What a public app sees of a change: what and when, not who nor which fields."""
+    return item.model_copy(update={"by": None, "fields": []})

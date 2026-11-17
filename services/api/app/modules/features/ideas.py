@@ -116,7 +116,7 @@ IDEAS: tuple[Idea, ...] = (
         _n("مزامنة البيانات في كل المنظومة", "Synchronisation des données", "Data sync across the platform"),
         ("SY1",),
         "map",
-        ("data_sync", "data_sync.monitor", "data_sync.history", "data_sync_app"),
+        ("data_sync", "data_sync.monitor", "data_sync.history", "data_sync_app", "data_sync_public"),
         loops=("data-sync",),
         also=(
             _n(

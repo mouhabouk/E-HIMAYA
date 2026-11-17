@@ -43,4 +43,14 @@ describe("applySyncItems", () => {
     expect(keys).toContain('["sync","history","layer_feature","a"]');
     expect(keys).toContain('["sync","history","org","o"]');
   });
+
+  it("refreshes every surface of a shared card: a hospital's capacity, a setting, the grants", () => {
+    const qc = new QueryClient();
+    const spy = vi.spyOn(qc, "invalidateQueries").mockResolvedValue();
+    applySyncItems(qc, [item("hospital", "h"), item("setting", "sync.data"), item("features", "r")]);
+    const keys = spy.mock.calls.map(([f]) => JSON.stringify(f?.queryKey));
+    expect(keys).toEqual(
+      expect.arrayContaining(['["hospital-capacity-map"]', '["platform-settings"]', '["features"]', '["incident-hospitals"]']),
+    );
+  });
 });

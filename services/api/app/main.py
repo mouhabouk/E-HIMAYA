@@ -188,6 +188,7 @@ from app.modules.streams.worker import ingest_forever, streams_forever, vision_i
 from app.modules.survey.router import crew_router as survey_crew_router
 from app.modules.survey.router import router as survey_router
 from app.modules.sync.router import crew_router as sync_crew_router
+from app.modules.sync.router import public_router as sync_public_router
 from app.modules.sync.router import router as sync_router
 from app.modules.sync.worker import sync_forever
 from app.modules.syslogs.router import router as syslogs_router
@@ -471,6 +472,7 @@ def create_app() -> FastAPI:
         survey_crew_router,
         sync_router,
         sync_crew_router,
+        sync_public_router,
         schedule_router,
         inventory_router,
         fleet_router,

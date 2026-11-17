@@ -2795,6 +2795,15 @@ CATALOGUE: tuple[Spec, ...] = (
     # ------------------------------------------------------------------ the citizen app (phase 5)
     # A window closed for everyone, or for a public role (citizen, volunteer). Nothing is ever granted here; the
     # emergency report, the SOS and the person's own rights (export, deletion) are never hidden.
+    # Data sync (Yamen 2026-11-18): the citizen app, the institution's app and the portal follow what changed on the
+    # public map and on the institution's own card, on the period the administrator set.
+    page(
+        "data_sync_public",
+        "citizen_app",
+        "",
+        ("مزامنة التطبيقات العامة والبوابة", "Synchronisation des apps publiques", "Public apps sync"),
+        ("* /@public/sync",),
+    ),
     page(
         "citizen_reports",
         "citizen_app",

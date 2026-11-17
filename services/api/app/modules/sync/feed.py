@@ -6,7 +6,7 @@ screens reload it through their own endpoints and checks."""
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import func, select, tuple_
+from sqlalchemy import and_, func, or_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import as_system
@@ -125,21 +125,31 @@ async def history(session: AsyncSession, kind: str, ident: str, limit: int = 30)
         tables = [t for t, k in domain.JOURNAL_KINDS.items() if k == kind]
         if not tables:
             return out
-        schema, table = tables[0]
-        key = "key" if kind in ("layer", "survey_layer") and not _is_uuid(ident) else "id"
+        key = (
+            "feature_id"
+            if kind == "beach"
+            else "key"
+            if kind in ("layer", "survey_layer", "setting") and not _is_uuid(ident)
+            else "id"
+        )
+        # The card itself, and its parts (an institution's equipment, a hospital's capacity...) that name it.
+        matches = []
+        for schema, table in tables:
+            parent = domain.PARENT.get((schema, table))
+            if parent is None:
+                row = Change.row_key.contains({key: ident})
+            else:
+                row = or_(Change.new_values[parent].astext == ident, Change.old_values[parent].astext == ident)
+            matches.append(and_(Change.schema_name == schema, Change.table_name == table, row))
         rows = (
             await session.execute(
-                select(Change.at, Change.op, Change.actor_name, Change.columns)
-                .where(
-                    Change.schema_name == schema,
-                    Change.table_name == table,
-                    Change.row_key.contains({key: ident}),
-                )
+                select(Change.at, Change.op, Change.actor_name, Change.columns, Change.schema_name, Change.table_name)
+                .where(or_(*matches))
                 .order_by(Change.id.desc())
                 .limit(limit)
             )
         ).all()
-        for at, op, by, columns in rows:
+        for at, op, by, columns, schema, table in rows:
             out.append(
                 {
                     "at": at,
