@@ -394,6 +394,16 @@ services:
       WEATHER_API_URL: ${WEATHER_API_URL:-https://api.open-meteo.com}
       WEATHER_API_KEY: ${WEATHER_API_KEY:-}
       WEATHER_REFRESH_INTERVAL_S: ${WEATHER_REFRESH_INTERVAL_S:-1800}
+      # FWI history (OS13) and rain archive of the SPI (OS23): the Open-Meteo archive (ERA5).
+      WEATHER_ARCHIVE_URL: ${WEATHER_ARCHIVE_URL:-https://archive-api.open-meteo.com}
+      WEATHER_CLIMATE_YEARS: ${WEATHER_CLIMATE_YEARS:-20}
+      WEATHER_CLIMATE_POINTS_PER_CYCLE: ${WEATHER_CLIMATE_POINTS_PER_CYCLE:-2}
+      # OS23 (docs/guides/forecast-sources.md): GloFAS through the Open-Meteo Flood API, the Copernicus EWDS address
+      # whose token the system administrator enters in the dashboard, and the pace of the two sources.
+      FLOOD_API_URL: ${FLOOD_API_URL:-https://flood-api.open-meteo.com}
+      EWDS_API_URL: ${EWDS_API_URL:-https://ewds.climate.copernicus.eu}
+      SPI_POINTS_PER_CYCLE: ${SPI_POINTS_PER_CYCLE:-4}
+      GLOFAS_POINTS_PER_CYCLE: ${GLOFAS_POINTS_PER_CYCLE:-14}
       # Terrain model (Copernicus GLO-90) installed by the one-shot `terrain` service; absent = slope 0, stated.
       TERRAIN_DIR: /terrain
       # Analytics and reports (phase 8): k-anonymity floor of exports, scenario runs, worker loop interval.

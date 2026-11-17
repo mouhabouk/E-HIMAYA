@@ -12,6 +12,7 @@ import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { useCan } from "../lib/features";
 import {
+  KEY_SOURCES,
   RIVERS_PATH,
   RP_COLOURS,
   SPI_CLASSES,
@@ -19,6 +20,7 @@ import {
   SPI_PATH,
   SPI_SCALES,
   sourcesKeys,
+  type KeySource,
   type RiverDay,
   type RiverDetail,
   type RiverLevel,
@@ -503,33 +505,89 @@ function SettingsCard() {
   );
 }
 
-/** The Copernicus EWDS token and the list of river points (system administrator). */
+/** One access key of an outside source: entered, tested or forgotten by the system administrator, never shown back. */
+function KeyForm({ source }: { source: KeySource }) {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const fmt = useFormat();
+  const qc = useQueryClient();
+  const key = useQuery({
+    queryKey: sourcesKeys.key(source),
+    queryFn: ({ signal }) => api.sourceKey(source, signal),
+  });
+  const [token, setToken] = useState("");
+  const saveKey = useMutation({
+    mutationFn: (v: string) => api.saveSourceKey(source, v),
+    onSuccess: () => {
+      setToken("");
+      void qc.invalidateQueries({ queryKey: sourcesKeys.key(source) });
+    },
+  });
+  const testKey = useMutation({
+    mutationFn: () => api.testSourceKey(source),
+    onSettled: () => void qc.invalidateQueries({ queryKey: sourcesKeys.key(source) }),
+  });
+  if (!key.data) return null;
+  return (
+    <form
+      className="sources-key"
+      onSubmit={(e) => {
+        e.preventDefault();
+        saveKey.mutate(token);
+      }}
+    >
+      <label className="field">
+        <span>{t(`forecastSources.admin.keys.${source}.label`)}</span>
+        <input
+          type="password"
+          autoComplete="off"
+          value={token}
+          placeholder={key.data.key_hint ?? t("forecastSources.admin.noKey")}
+          onChange={(e) => setToken(e.target.value)}
+        />
+      </label>
+      <p className="muted">{t(`forecastSources.admin.keys.${source}.help`)}</p>
+      <div className="actions">
+        <button type="submit" className="btn" disabled={saveKey.isPending || !token.trim()}>
+          {t("forecastSources.save")}
+        </button>
+        {key.data.has_key && (
+          <>
+            <button type="button" className="btn" disabled={testKey.isPending} onClick={() => testKey.mutate()}>
+              {t("forecastSources.admin.test")}
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              disabled={saveKey.isPending}
+              onClick={() => saveKey.mutate("")}
+            >
+              {t("forecastSources.admin.forget")}
+            </button>
+          </>
+        )}
+      </div>
+      {key.data.last_test_at && (
+        <p role="status" className={key.data.last_test_ok ? "ok" : "form-error"}>
+          {t(key.data.last_test_ok ? "forecastSources.admin.testOk" : "forecastSources.admin.testFail", {
+            at: fmt.dateTime(key.data.last_test_at),
+            detail: key.data.last_test_detail ?? "",
+          })}
+        </p>
+      )}
+    </form>
+  );
+}
+
+/** The access keys of the outside sources and the list of river points (system administrator). */
 function AdminCard({ items }: { items: RiverPoint[] }) {
   const { t } = useTranslation();
   const { api } = useServices();
   const lang = useLanguage();
-  const fmt = useFormat();
   const qc = useQueryClient();
   const headingId = useId();
   const keyAllowed = useCan("forecast_sources.key", true);
   const pointsAllowed = useCan("forecast_sources.points", true);
-  const key = useQuery({
-    queryKey: sourcesKeys.key,
-    queryFn: ({ signal }) => api.sourceKey(signal),
-    enabled: keyAllowed,
-  });
-  const [token, setToken] = useState("");
-  const saveKey = useMutation({
-    mutationFn: (v: string) => api.saveSourceKey(v),
-    onSuccess: () => {
-      setToken("");
-      void qc.invalidateQueries({ queryKey: sourcesKeys.key });
-    },
-  });
-  const testKey = useMutation({
-    mutationFn: () => api.testSourceKey(),
-    onSettled: () => void qc.invalidateQueries({ queryKey: sourcesKeys.key }),
-  });
   const toggle = useMutation({
     mutationFn: ({ id, enabled }: { id: number; enabled: boolean }) => api.setRiverEnabled(id, enabled),
     onSuccess: () => void qc.invalidateQueries({ queryKey: sourcesKeys.all }),
@@ -537,55 +595,8 @@ function AdminCard({ items }: { items: RiverPoint[] }) {
   return (
     <section className="card" aria-labelledby={headingId}>
       <h2 id={headingId}>{t("forecastSources.admin.title")}</h2>
-      {keyAllowed && key.data && (
-        <form
-          className="sources-key"
-          onSubmit={(e) => {
-            e.preventDefault();
-            saveKey.mutate(token);
-          }}
-        >
-          <label className="field">
-            <span>{t("forecastSources.admin.key")}</span>
-            <input
-              type="password"
-              autoComplete="off"
-              value={token}
-              placeholder={key.data.key_hint ?? t("forecastSources.admin.noKey")}
-              onChange={(e) => setToken(e.target.value)}
-            />
-          </label>
-          <p className="muted">{t("forecastSources.admin.keyHelp")}</p>
-          <div className="actions">
-            <button type="submit" className="btn" disabled={saveKey.isPending || !token.trim()}>
-              {t("forecastSources.save")}
-            </button>
-            {key.data.has_key && (
-              <>
-                <button type="button" className="btn" disabled={testKey.isPending} onClick={() => testKey.mutate()}>
-                  {t("forecastSources.admin.test")}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--ghost"
-                  disabled={saveKey.isPending}
-                  onClick={() => saveKey.mutate("")}
-                >
-                  {t("forecastSources.admin.forget")}
-                </button>
-              </>
-            )}
-          </div>
-          {key.data.last_test_at && (
-            <p role="status" className={key.data.last_test_ok ? "ok" : "form-error"}>
-              {t(key.data.last_test_ok ? "forecastSources.admin.testOk" : "forecastSources.admin.testFail", {
-                at: fmt.dateTime(key.data.last_test_at),
-                detail: key.data.last_test_detail ?? "",
-              })}
-            </p>
-          )}
-        </form>
-      )}
+      {keyAllowed && KEY_SOURCES.map((source) => <KeyForm key={source} source={source} />)}
+      {pointsAllowed && <h3>{t("forecastSources.admin.points")}</h3>}
       {pointsAllowed && (
         <ul className="sources-points">
           {items.map((p) => (

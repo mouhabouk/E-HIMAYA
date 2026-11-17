@@ -103,7 +103,7 @@ async function mockApi(page: Page, opts: { hidden?: string[] } = {}) {
         points_total: 241,
       });
     }
-    if (pathname === `${B}/key`)
+    if (/\/key\/(ewds|open_meteo)$/.test(pathname))
       return json(route, { has_key: false, key_hint: null, last_test_ok: null, last_test_at: null, last_test_detail: null });
     if (method === "GET") return json(route, { items: [], next_cursor: null });
     m.unexpected.push(`${method} ${pathname}`);
@@ -169,7 +169,7 @@ test.describe("OS23: river discharge (GloFAS) and drought (SPI)", () => {
     await signIn(page, ["sysadmin"], "System Admin");
     await page.addInitScript(() => window.localStorage.setItem("ehimaya.lang", "ar"));
     await page.goto("/weather/suggestions/rivers");
-    const admin = page.locator("section", { has: page.getByRole("heading", { name: /Copernicus/ }) }).last();
+    const admin = page.locator("section", { has: page.getByRole("heading", { name: "مفاتيح المصادر ونقاط الأودية" }) }).last();
     await expect(admin).toBeVisible();
     await admin.scrollIntoViewIfNeeded();
     await admin.screenshot({ path: `${SHOTS}/os23-admin.png` });

@@ -132,6 +132,10 @@ export interface SpiOut {
   points_total: number;
 }
 
+/** The keys the system administrator enters: the Copernicus EWDS token and the Open-Meteo key (commercial plan). */
+export type KeySource = "ewds" | "open_meteo";
+export const KEY_SOURCES: readonly KeySource[] = ["open_meteo", "ewds"];
+
 export interface KeyOut {
   has_key: boolean;
   key_hint: string | null;
@@ -187,13 +191,10 @@ export function forecastSourcesApi(api: ApiClient) {
         body: { enabled },
       }),
     spi: (scale: number, signal?: AbortSignal) => api.request<SpiOut>(`${B}/spi`, { query: { scale }, signal }),
-    sourceKey: (signal?: AbortSignal) => api.request<KeyOut>(`${B}/key`, { signal }),
-    saveSourceKey: (apiKey: string) =>
-      api.request<KeyOut>(`${B}/key`, {
-        method: "PUT",
-        body: { api_key: apiKey },
-      }),
-    testSourceKey: () => api.request<KeyOut>(`${B}/key/test`, { method: "POST" }),
+    sourceKey: (source: KeySource, signal?: AbortSignal) => api.request<KeyOut>(`${B}/key/${source}`, { signal }),
+    saveSourceKey: (source: KeySource, apiKey: string) =>
+      api.request<KeyOut>(`${B}/key/${source}`, { method: "PUT", body: { api_key: apiKey } }),
+    testSourceKey: (source: KeySource) => api.request<KeyOut>(`${B}/key/${source}/test`, { method: "POST" }),
   };
 }
 
@@ -202,7 +203,7 @@ export const sourcesKeys = {
   rivers: ["forecast-sources", "rivers"] as const,
   river: (id: number) => ["forecast-sources", "river", id] as const,
   spi: (scale: number) => ["forecast-sources", "spi", scale] as const,
-  key: ["forecast-sources", "key"] as const,
+  key: (source: KeySource) => ["forecast-sources", "key", source] as const,
 };
 
 export const RIVERS_PATH = "/weather/suggestions/rivers";

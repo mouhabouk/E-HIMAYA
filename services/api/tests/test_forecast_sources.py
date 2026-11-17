@@ -114,6 +114,38 @@ def test_settings_validation() -> None:
         sources_config.Settings.model_validate({**sources_config.DEFAULT_SETTINGS, "probability": 0.95})
 
 
+def test_the_open_meteo_key_moves_to_the_customer_host() -> None:
+    from app.modules.forecast import glofas
+
+    params = {"latitude": "36.6"}
+    assert glofas.with_key("https://flood-api.open-meteo.com", params, None) == (
+        "https://flood-api.open-meteo.com",
+        params,
+    )
+    assert glofas.with_key("https://archive-api.open-meteo.com", params, "k") == (
+        "https://customer-archive-api.open-meteo.com",
+        {"latitude": "36.6", "apikey": "k"},
+    )
+    # A self-hosted server keeps its address.
+    assert glofas.with_key("http://openmeteo.local:8080", params, "k")[0] == "http://openmeteo.local:8080"
+
+
+async def test_the_open_meteo_key_test() -> None:
+    import httpx as hx
+
+    from app.modules.forecast import glofas
+
+    def answer(request: hx.Request) -> hx.Response:
+        assert request.url.host.startswith("customer-")
+        if request.url.params.get("apikey") == "good":
+            return hx.Response(200, json={"daily": {}})
+        return hx.Response(400, json={"reason": "API key invalid"})
+
+    transport = hx.MockTransport(answer)
+    assert await glofas.test_open_meteo("good", transport) == (True, "ok")
+    assert await glofas.test_open_meteo("bad", transport) == (False, "token_refused")
+
+
 def test_the_simulator_is_stable() -> None:
     assert sources.simulated_month_mm(36.5, 8.8, 2000, 1) == sources.simulated_month_mm(36.5, 8.8, 2000, 1)
     ens = sources.simulated_ensemble("medjerda", 300.0, date(2026, 11, 17), days=12, members=51)
@@ -185,16 +217,21 @@ async def test_points_and_key_belong_to_the_administrator(
     assert (await client.patch(f"{URL}/rivers/{pid}", json={"enabled": False}, headers=room)).status_code == 403
     r = await client.patch(f"{URL}/rivers/{pid}", json={"enabled": False}, headers=admin)
     assert r.status_code == 200 and r.json()["enabled"] is False
-    assert (await client.get(f"{URL}/key", headers=room)).status_code == 403
-    r = await client.get(f"{URL}/key", headers=admin)
+    assert (await client.get(f"{URL}/key/ewds", headers=room)).status_code == 403
+    assert (await client.get(f"{URL}/key/other", headers=admin)).status_code == 422
+    r = await client.get(f"{URL}/key/open_meteo", headers=admin)
     assert r.status_code == 200 and r.json()["has_key"] is False
-    r = await client.put(f"{URL}/key", json={"api_key": "sim-0123456789abcdef"}, headers=admin)
+    r = await client.put(f"{URL}/key/ewds", json={"api_key": "sim-0123456789abcdef"}, headers=admin)
     assert r.status_code == 200, r.text
     assert r.json()["has_key"] is True and "0123456789abcdef" not in (r.json()["key_hint"] or "")
     # The key is stored encrypted, never in clear.
     async with get_system_sessionmaker()() as s:
         raw = (await s.execute(text("SELECT encode(api_key, 'escape') FROM weather.source_key"))).scalar_one()
     assert "0123456789abcdef" not in raw
+    # The Open-Meteo key entered by the administrator goes before the environment's.
+    r = await client.put(f"{URL}/key/open_meteo", json={"api_key": "sim-om-key-0001"}, headers=admin)
+    assert r.status_code == 200 and r.json()["key_hint"] == "••••0001"
+    assert await sources_service.open_meteo_key(get_system_sessionmaker()) == "sim-om-key-0001"
 
 
 async def test_the_administrator_hides_and_reveals_the_idea(

@@ -441,7 +441,7 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
         points_total: 0,
       }),
     ),
-    sourceKey: vi.fn(() =>
+    sourceKey: vi.fn((_source: string) =>
       Promise.resolve({ has_key: false, key_hint: null, last_test_ok: null, last_test_at: null, last_test_detail: null }),
     ),
     saveSourceKey: vi.fn(),

@@ -121854,9 +121854,24 @@
         ]
       }
     },
-    "/api/v1/staff/forecast-sources/key": {
+    "/api/v1/staff/forecast-sources/key/{source}": {
       "get": {
-        "operationId": "get_key_api_v1_staff_forecast_sources_key_get",
+        "operationId": "get_key_api_v1_staff_forecast_sources_key__source__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ewds",
+                "open_meteo"
+              ],
+              "title": "Source",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -121867,6 +121882,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -121881,7 +121906,22 @@
         ]
       },
       "put": {
-        "operationId": "put_key_api_v1_staff_forecast_sources_key_put",
+        "operationId": "put_key_api_v1_staff_forecast_sources_key__source__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ewds",
+                "open_meteo"
+              ],
+              "title": "Source",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -121926,9 +121966,24 @@
         ]
       }
     },
-    "/api/v1/staff/forecast-sources/key/test": {
+    "/api/v1/staff/forecast-sources/key/{source}/test": {
       "post": {
-        "operationId": "test_key_api_v1_staff_forecast_sources_key_test_post",
+        "operationId": "test_key_api_v1_staff_forecast_sources_key__source__test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ewds",
+                "open_meteo"
+              ],
+              "title": "Source",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -121939,6 +121994,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [

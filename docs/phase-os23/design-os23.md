@@ -29,8 +29,10 @@ languages and their gouvernorat (by `ST_Contains`). The administrator switches a
 
 **Source.** By default the Open-Meteo Flood API (`FLOOD_API_URL`), which serves GloFAS v4 without a key: the 51-member
 ensemble over 30 days (`daily=river_discharge`, `ensemble=true`) and the reanalysis since 1984 for the thresholds. The
-administrator may store a Copernicus EWDS Personal Access Token (encrypted at rest, `weather.source_key`, never sent
-back to the browser) and test it (`POST /key/test`); the data itself still comes through Open-Meteo in this version.
+administrator enters two optional keys (encrypted at rest, `weather.source_key`, never sent back to the browser,
+each testable): the Open-Meteo key of the commercial plan (else `WEATHER_API_KEY`; with a key the calls go to the
+`customer-` host with `apikey`), and the Copernicus EWDS Personal Access Token, only stored and tested in this
+version (the data itself comes through Open-Meteo). Setup, commands and tools: `docs/guides/forecast-sources.md`.
 
 **Thresholds.** For each point, the discharge of the 2, 5 and 20-year return periods by a Gumbel fit (method of moments)
 of the annual maxima of the reanalysis (40 years). Kept on the point; the simulator's thresholds are never kept once
@@ -105,7 +107,8 @@ fire readiness), refused with
 - `GET /rivers/{id}`: one point with the 30 days (min, quartiles, median, max, share over each threshold) and the
   member count.
 - `GET /spi?scale=3`: the cells of the latest complete month, with rain and normal.
-- System administrator: `POST /rivers`, `PATCH /rivers/{id}` (`enabled`), `GET`/`PUT /key`, `POST /key/test`; each
+- System administrator: `POST /rivers`, `PATCH /rivers/{id}` (`enabled`), `GET`/`PUT /key/{ewds|open_meteo}`,
+  `POST /key/{source}/test`; each
   change is audited.
 
 Migration `0127_forecast_sources` (after `0126_incident_sites`): `weather.river_point` (14 seeded),
@@ -130,7 +133,9 @@ Every GloFAS figure carries: «المصدر: Global Flood Awareness System (GloF
 ![The SPI tab](os23-spi.png)
 ![The two optional layers of the interactive map](os23-map-panel.png)
 ![The map with the river points and the SPI cells](os23-map.png)
-![The administrator's card: the Copernicus key and the points](os23-admin.png)
+![The administrator's card: the Open-Meteo and Copernicus keys and the points](os23-admin.png)
+
+By hand: `python -m app.modules.forecast.sources_cli status | refresh [--all] | test`.
 
 ## 9. Tests
 

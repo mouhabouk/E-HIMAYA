@@ -315,18 +315,22 @@ def _key_out(row: SourceKey | None) -> KeyOut:
     )
 
 
-@router.get("/key", response_model=KeyOut)
-async def get_key(principal: Admin, session: Session) -> KeyOut:
-    await _visible(principal, "forecast_sources.key")
-    return _key_out(await svc.key_row(session))
+KeyName = Literal["ewds", "open_meteo"]
 
 
-@router.put("/key", response_model=KeyOut)
-async def put_key(body: KeyIn, principal: Admin, session: Session) -> KeyOut:
+@router.get("/key/{source}", response_model=KeyOut)
+async def get_key(source: KeyName, principal: Admin, session: Session) -> KeyOut:
     await _visible(principal, "forecast_sources.key")
-    row = await svc.key_row(session)
+    return _key_out(await svc.key_row(session, svc.KEYS[source]))
+
+
+@router.put("/key/{source}", response_model=KeyOut)
+async def put_key(source: KeyName, body: KeyIn, principal: Admin, session: Session) -> KeyOut:
+    await _visible(principal, "forecast_sources.key")
+    name = svc.KEYS[source]
+    row = await svc.key_row(session, name)
     if row is None:
-        row = SourceKey(key=svc.EWDS_KEY)
+        row = SourceKey(key=name)
         session.add(row)
     value = body.api_key.strip() or None
     changed = value != row.api_key
@@ -339,7 +343,7 @@ async def put_key(body: KeyIn, principal: Admin, session: Session) -> KeyOut:
         session,
         actor=audit.actor_of(principal),
         action="forecast_sources.key",
-        target=f"source_key:{svc.EWDS_KEY}",
+        target=f"source_key:{name}",
         # Never the key itself: whether one is kept, and whether it changed.
         details={"has_key": value is not None, "changed": changed},
     )
@@ -347,19 +351,21 @@ async def put_key(body: KeyIn, principal: Admin, session: Session) -> KeyOut:
     return _key_out(row)
 
 
-@router.post("/key/test", response_model=KeyOut)
-async def test_key(principal: Admin, session: Session) -> KeyOut:
+@router.post("/key/{source}/test", response_model=KeyOut)
+async def test_key(source: KeyName, principal: Admin, session: Session) -> KeyOut:
     await _visible(principal, "forecast_sources.key")
-    row = await svc.key_row(session)
+    name = svc.KEYS[source]
+    row = await svc.key_row(session, name)
     if row is None or not row.api_key:
         raise HTTPException(status.HTTP_409_CONFLICT, "no_key")
-    ok, detail = await glofas.test_ewds(row.api_key)
+    test = glofas.test_ewds if source == "ewds" else glofas.test_open_meteo
+    ok, detail = await test(row.api_key)
     row.last_test_ok, row.last_test_at, row.last_test_detail = ok, datetime.now(UTC), detail
     await audit.record(
         session,
         actor=audit.actor_of(principal),
         action="forecast_sources.key_test",
-        target=f"source_key:{svc.EWDS_KEY}",
+        target=f"source_key:{name}",
         details={"ok": ok, "detail": detail},
     )
     await session.commit()

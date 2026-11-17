@@ -12742,14 +12742,23 @@
       "reason": "Motif de la modification"
     },
     "admin": {
-      "title": "Clé Copernicus et points des oueds",
-      "key": "Clé Copernicus EWDS (Personal Access Token)",
+      "title": "Clés des sources et points des oueds",
       "noKey": "Aucune clé",
-      "keyHelp": "Créée depuis un compte gratuit sur ewds.climate.copernicus.eu après acceptation des conditions de cems-glofas-forecast. Gardée chiffrée, jamais renvoyée au navigateur.",
       "test": "Tester la connexion",
       "forget": "Supprimer la clé",
       "testOk": "Test réussi {{at}}",
-      "testFail": "Échec du test {{at}} ({{detail}})"
+      "testFail": "Échec du test {{at}} ({{detail}})",
+      "points": "Points des oueds suivis",
+      "keys": {
+        "open_meteo": {
+          "label": "Clé Open-Meteo (offre commerciale, facultative)",
+          "help": "Sans clé, le système utilise le service gratuit d'Open-Meteo, réservé à un usage non commercial et limité en requêtes. Avec la clé, les débits et l'archive de pluie passent par l'adresse customer- des abonnés. À défaut, WEATHER_API_KEY du fichier d'environnement est utilisée. Gardée chiffrée, jamais renvoyée au navigateur."
+        },
+        "ewds": {
+          "label": "Clé Copernicus EWDS (Personal Access Token)",
+          "help": "Créée depuis un compte gratuit sur ewds.climate.copernicus.eu après acceptation des conditions de cems-glofas-forecast. Gardée chiffrée, jamais renvoyée au navigateur ; sa connexion peut être testée. Les données passent pour l'instant par Open-Meteo."
+        }
+      }
     }
   }
 }

@@ -6,7 +6,7 @@
   level they give (the flood advisory reads the latest).
 * ``weather.rain_month``: the rain of each month at a weather grid point, the input of the SPI.
 * ``weather.spi``: the standardized precipitation index of a grid point over 1, 3, 6 or 12 months.
-* ``weather.source_key``: the Copernicus EWDS access token, encrypted at rest.
+* ``weather.source_key``: the Copernicus EWDS token and the Open-Meteo key, encrypted at rest.
 
 National reference data, like the weather grid: no row level security.
 
@@ -142,7 +142,7 @@ CREATE TABLE weather.spi (
 CREATE INDEX ix_spi_month ON weather.spi (scale, year DESC, month DESC);
 
 CREATE TABLE weather.source_key (
-    key              text PRIMARY KEY CHECK (key IN ('glofas_ewds')),
+    key              text PRIMARY KEY CHECK (key IN ('glofas_ewds', 'open_meteo')),
     api_key          bytea,
     last_test_ok     boolean,
     last_test_at     timestamptz,

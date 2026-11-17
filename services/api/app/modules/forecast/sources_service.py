@@ -41,6 +41,9 @@ FRESH_DAYS = 2
 FETCH_HOUR_UTC = 6
 RETRY = timedelta(hours=1)
 EWDS_KEY = "glofas_ewds"
+OPEN_METEO_KEY = "open_meteo"
+# The keys the administrator enters, by their name in the API.
+KEYS = {"ewds": EWDS_KEY, "open_meteo": OPEN_METEO_KEY}
 ACTIVE_STATUSES = ("pending", "accepted", "dismissed")
 
 
@@ -82,24 +85,28 @@ def outlook_of(days: list[dict[str, Any]], probability: float, horizon: int) -> 
     return sources.river_level(stats, probability, horizon)
 
 
-async def _thresholds(point: RiverPoint, simulated: bool, today: date) -> tuple[dict[int, float], str, int] | None:
+async def _thresholds(
+    point: RiverPoint, simulated: bool, today: date, api_key: str | None = None
+) -> tuple[dict[int, float], str, int] | None:
     if simulated:
         maxima = sources.simulated_annual_maxima(point.key, point.sim_mean_max)
         source = glofas.SIM_SOURCE
     else:
-        series = await glofas.reanalysis(point.lat, point.lon, date(today.year - 1, 12, 31))
+        series = await glofas.reanalysis(point.lat, point.lon, date(today.year - 1, 12, 31), api_key=api_key)
         maxima = sources.annual_maxima(series)
         source = glofas.OPEN_METEO_SOURCE
     th = sources.gumbel_thresholds(maxima)
     return (th, source, len(maxima)) if th else None
 
 
-async def _ensemble(point: RiverPoint, simulated: bool, today: date) -> tuple[list[date], list[list[float]], str]:
+async def _ensemble(
+    point: RiverPoint, simulated: bool, today: date, api_key: str | None = None
+) -> tuple[list[date], list[list[float]], str]:
     if simulated:
         rp2 = point.rp2 or point.sim_mean_max
         members_by_day = sources.simulated_ensemble(point.key, rp2, today, DAYS)
         return sources.issue_days(today, DAYS), members_by_day, glofas.SIM_SOURCE
-    days, members_by_day = await glofas.ensemble(point.lat, point.lon, DAYS)
+    days, members_by_day = await glofas.ensemble(point.lat, point.lon, DAYS, api_key=api_key)
     return days, members_by_day, glofas.OPEN_METEO_SOURCE
 
 
@@ -127,15 +134,16 @@ async def refresh_rivers(
             for p in due
         ]
     today = now.astimezone(UTC).date()
+    api_key = None if simulated else await open_meteo_key(sessionmaker)
     for point_id, key, lat, lon, mean_max, known in snapshot:
         probe = RiverPoint(id=point_id, key=key, lat=lat, lon=lon, sim_mean_max=mean_max)
         try:
-            found = None if known else await _thresholds(probe, simulated, today)
+            found = None if known else await _thresholds(probe, simulated, today, api_key)
             if known is None and found is None:
                 raise glofas.SourceUnavailable("no_reanalysis")
             th = known or (found[0] if found else {})
             probe.rp2 = th.get(2)
-            days, members_by_day, source = await _ensemble(probe, simulated, today)
+            days, members_by_day, source = await _ensemble(probe, simulated, today, api_key)
         except glofas.SourceUnavailable as exc:
             counters["failed"] += 1
             log.warning("glofas.fetch_failed", point=key, reason=str(exc))
@@ -307,6 +315,7 @@ async def refresh_spi(
                 {"ym": year * 100 + month, "first_year": first_year, "n": limit},
             )
         ).all()
+    api_key = None if simulated else await open_meteo_key(sessionmaker)
     for r in rows:
         start = date(first_year, 1, 1)
         if r.last_ym is not None and r.first_y is not None and r.first_y <= first_year:
@@ -322,7 +331,7 @@ async def refresh_spi(
                     y, m = (y + 1, 1) if m == 12 else (y, m + 1)
                 source = glofas.SIM_SOURCE
             else:
-                months = await glofas.monthly_rain(r.lat, r.lon, start, end)
+                months = await glofas.monthly_rain(r.lat, r.lon, start, end, api_key=api_key)
                 source = glofas.ERA5_SOURCE
         except glofas.SourceUnavailable as exc:
             counters["failed"] += 1
@@ -560,8 +569,18 @@ async def nearest_spi(session: AsyncSession, lat: float, lon: float) -> dict[str
 # ---------------------------------------------------------------- the Copernicus EWDS token
 
 
-async def key_row(session: AsyncSession) -> SourceKey | None:
-    return await session.get(SourceKey, EWDS_KEY)
+async def key_row(session: AsyncSession, key: str = EWDS_KEY) -> SourceKey | None:
+    return await session.get(SourceKey, key)
+
+
+async def open_meteo_key(sessionmaker: async_sessionmaker[AsyncSession]) -> str | None:
+    """The Open-Meteo key the administrator entered, else ``WEATHER_API_KEY`` of the environment, else none (free)."""
+    async with sessionmaker() as session:
+        row = await key_row(session, OPEN_METEO_KEY)
+    if row is not None and row.api_key:
+        return row.api_key
+    env = get_settings().weather_api_key
+    return env.get_secret_value() if env else None
 
 
 def key_hint(key: str | None) -> str | None:

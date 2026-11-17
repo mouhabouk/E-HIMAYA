@@ -254,7 +254,7 @@ class Spi(Base):
 
 
 class SourceKey(Base):
-    """The access key of an outside forecasting source (the Copernicus EWDS token), encrypted at rest; the API never
+    """The access key of an outside forecasting source (Copernicus EWDS, Open-Meteo), encrypted at rest; the API never
     returns it, only its last four characters."""
 
     __tablename__ = "source_key"

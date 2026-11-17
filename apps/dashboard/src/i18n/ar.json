@@ -12742,14 +12742,23 @@
       "reason": "سبب التعديل"
     },
     "admin": {
-      "title": "مفتاح Copernicus ونقاط الأودية",
-      "key": "مفتاح Copernicus EWDS (Personal Access Token)",
+      "title": "مفاتيح المصادر ونقاط الأودية",
       "noKey": "لا مفتاح",
-      "keyHelp": "يُنشأ من حساب مجاني في ewds.climate.copernicus.eu بعد قبول شروط مجموعة cems-glofas-forecast. يُحفظ مشفّرا ولا يعود إلى المتصفح.",
       "test": "اختبار الاتصال",
       "forget": "حذف المفتاح",
       "testOk": "نجح الاختبار {{at}}",
-      "testFail": "فشل الاختبار {{at}} ({{detail}})"
+      "testFail": "فشل الاختبار {{at}} ({{detail}})",
+      "points": "نقاط الأودية المتابعة",
+      "keys": {
+        "open_meteo": {
+          "label": "مفتاح Open-Meteo (الخطة التجارية، اختياري)",
+          "help": "دون مفتاح تستعمل المنظومة خدمة Open-Meteo المجانية، وهي لغير الاستعمال التجاري ولعدد محدود من الطلبات. مع المفتاح تمر طلبات تصريف الأودية وأرشيف الأمطار إلى عنوان customer- الخاص بالمشتركين. إذا لم يُدخل هنا يُستعمل WEATHER_API_KEY من ملف البيئة. يُحفظ مشفّرا ولا يعود إلى المتصفح."
+        },
+        "ewds": {
+          "label": "مفتاح Copernicus EWDS (Personal Access Token)",
+          "help": "يُنشأ من حساب مجاني على ewds.climate.copernicus.eu بعد قبول شروط مجموعة cems-glofas-forecast. يُحفظ مشفّرا ولا يعود إلى المتصفح، ويمكن اختبار الاتصال به. البيانات تمرّ حاليا عبر Open-Meteo."
+        }
+      }
     }
   }
 }

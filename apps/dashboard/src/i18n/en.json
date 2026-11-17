@@ -12742,14 +12742,23 @@
       "reason": "Reason for the change"
     },
     "admin": {
-      "title": "Copernicus key and river points",
-      "key": "Copernicus EWDS key (Personal Access Token)",
+      "title": "Source keys and river points",
       "noKey": "No key",
-      "keyHelp": "Created from a free account on ewds.climate.copernicus.eu after accepting the terms of cems-glofas-forecast. Kept encrypted, never sent back to the browser.",
       "test": "Test the connection",
       "forget": "Delete the key",
       "testOk": "Test passed {{at}}",
-      "testFail": "Test failed {{at}} ({{detail}})"
+      "testFail": "Test failed {{at}} ({{detail}})",
+      "points": "River points followed",
+      "keys": {
+        "open_meteo": {
+          "label": "Open-Meteo key (commercial plan, optional)",
+          "help": "Without a key the system uses the free Open-Meteo service, meant for non-commercial use and a limited number of calls. With the key, the river discharge and rain archive calls go to the subscribers' customer- address. If none is entered here, WEATHER_API_KEY of the environment file is used. Kept encrypted, never sent back to the browser."
+        },
+        "ewds": {
+          "label": "Copernicus EWDS key (Personal Access Token)",
+          "help": "Created from a free account on ewds.climate.copernicus.eu after accepting the terms of cems-glofas-forecast. Kept encrypted, never sent back to the browser; its connection can be tested. The data still comes through Open-Meteo for now."
+        }
+      }
     }
   }
 }
