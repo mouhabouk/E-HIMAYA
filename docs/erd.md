@@ -2661,6 +2661,35 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
+    ops__unit_log {
+        uuid id PK
+        uuid incident_id FK
+        uuid unit_id FK
+        datetime reminded_at
+        text reminded_by_name
+        datetime confirmed_at
+        text confirmed_by
+        text confirmed_by_name
+        uuid device_id FK
+        text signature
+        text digest
+        jsonb snapshot
+        datetime created_at
+    }
+    ops__unit_log_line {
+        uuid id PK
+        uuid log_id FK
+        uuid client_id
+        datetime at
+        text kind
+        text text
+        array about
+        text corrects
+        boolean after_confirm
+        text author
+        text author_name
+        datetime created_at
+    }
     ops__vehicle_event {
         uuid id PK
         uuid resource_id FK
@@ -2725,6 +2754,7 @@ erDiagram
     ops__incident ||--o{ ops__incident_gouvernorat : "incident_id"
     ops__incident ||--o{ ops__resource_request : "incident_id"
     ops__incident ||--o{ ops__timeline_event : "incident_id"
+    ops__incident ||--o{ ops__unit_log : "incident_id"
     ops__report_template ||--o{ ops__field_report : "template_id"
     ops__resource ||--o{ ops__assignment : "resource_id"
     ops__resource ||--o{ ops__crew_position : "resource_id"
@@ -2737,10 +2767,13 @@ erDiagram
     ops__shift ||--o{ ops__crew_event : "shift_id"
     ops__shift ||--o{ ops__reposition_order : "shift_id"
     ops__staff_device ||--o{ ops__shift : "device_id"
+    ops__staff_device ||--o{ ops__unit_log : "device_id"
     ops__unit ||--o{ ops__reposition_order : "from_unit_id"
     ops__unit ||--o{ ops__reposition_order : "to_unit_id"
     ops__unit ||--o{ ops__resource : "stationed_unit_id"
     ops__unit ||--o{ ops__resource : "unit_id"
+    ops__unit ||--o{ ops__unit_log : "unit_id"
+    ops__unit_log ||--o{ ops__unit_log_line : "log_id"
     ops__vehicle_event ||--o{ ops__reposition_order : "vehicle_event_id"
 ```
 
