@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ء-حماية | تقرير المرحلة OS12</title>
+<style>
+:root{--bg:#f7f8fa;--paper:#fff;--ink:#1b2430;--muted:#5b6675;--line:#dfe3e8;--accent:#b3261e;--accent2:#0b5cad;--ok:#1e7d3a;--warn:#a15c00;--chip:#eef1f5;--head:#f1f3f6;--navy:#1f3d99;--orange:#e07b00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--paper:#161b22;--ink:#e6eaef;--muted:#9aa5b1;--line:#2a313b;--accent:#ff6b5e;--accent2:#5aa9ff;--ok:#5cc97a;--warn:#e0a24a;--chip:#1f2630;--head:#1c222b;--navy:#8fa8ff;--orange:#ffb35c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+header.cover{background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:10px;padding:28px 24px;margin-bottom:20px}
+header.cover h1{margin:0 0 6px;font-size:30px}
+header.cover .sub{color:var(--muted);margin:0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:16px}
+.meta div{background:var(--chip);border-radius:6px;padding:8px 12px;font-size:14px}
+.meta b{display:block;color:var(--muted);font-weight:600;font-size:12px}
+a{color:var(--accent2);text-decoration:none}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:20px}
+h2{margin-top:0;font-size:23px;border-bottom:2px solid var(--line);padding-bottom:8px}
+h3{font-size:18px;margin:18px 0 8px}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:start;vertical-align:top}
+th{background:var(--head);font-weight:700;white-space:nowrap}
+code{direction:ltr;unicode-bidi:isolate;background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{direction:ltr;text-align:left;background:var(--chip);padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:13px;margin:6px 0}
+.note{border-inline-start:4px solid var(--accent2);background:var(--chip);padding:10px 14px;border-radius:6px;margin:12px 0}
+.warn{border-inline-start:4px solid var(--warn)}
+.sim{display:inline-block;background:#ffb300;color:#1f1300;font-weight:700;font-size:12px;padding:1px 8px;border-radius:999px;margin-inline-end:6px}
+.simbox{border:2px dashed #ffb300;background:rgba(255,179,0,.10);border-radius:8px;padding:12px 16px;margin:12px 0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+ul,ol{padding-inline-start:22px}
+.bar{height:10px;background:var(--chip);border-radius:6px;overflow:hidden;min-width:90px}
+.bar span{display:block;height:100%;background:var(--ok)}
+.pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.pipeline div{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);font-weight:600}
+.pipeline div.now{border-color:var(--accent);background:rgba(179,38,30,.08)}
+.pipeline i{color:var(--muted);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .v{color:var(--muted);font-size:13px;margin:0 0 6px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0;font-size:14px}
+.card dt{color:var(--muted);font-weight:600}
+.card dd{margin:0}
+.prio{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}
+.p1{background:#b3261e}.p2{background:#a15c00}.p3{background:#0b5cad}.p4{background:#5b6675}
+footer{color:var(--muted);text-align:center;font-size:13px}
+@media print{body{background:#fff}section,header.cover,.card{border:none;break-inside:avoid-page}}
+</style>
+<style>.shot{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="cover">
+  <h1>ء-حماية <span class="ltr">e-Himaya</span></h1>
+  <p class="sub">تقرير المرحلة OS12: سجل نشاط الوحدة (على نمط ICS-214)</p>
+  <div class="meta">
+    <div><b>التاريخ</b>2026-11-17</div>
+    <div><b>الموافقة</b>يامن، 2026-11-17 («موافق مع احترام مبدأ التكامل والانسجام وعدم التكرار»)</div>
+    <div><b>النموذج المعزول</b><code>additions/31-unit-log</code></div>
+    <div><b>الترحيل</b><code>0123_unit_log</code></div>
+  </div>
+</header>
+
+<section>
+<h2>1. الفكرة كما اتُّفق عليها</h2>
+<ul>
+<li>ورقة واحدة لكل وحدة في كل تدخل: من حضر، وبأي آليات وتجهيزات، وما حدث ساعة بساعة.</li>
+<li>القائد يراجعها من تطبيق الأعوان، يضيف ما لا يعرفه النظام ويصحّح دون حذف، ثم يؤكد ويوقّع.</li>
+<li>تُطبع PDF وتُجمع أوراق كل الوحدات في محور الأزمة في ملف واحد يُرفق بالتقرير الرسمي.</li>
+<li>لا صفحة جديدة: زر في المهمة وتبويب في محور الأزمة.</li>
+</ul>
+</section>
+
+<section>
+<h2>2. التكامل وعدم التكرار</h2>
+<p>الورقة <b>تُقرأ</b> مما تحمله المهمة أصلا ولا تُنسخ: أوقات الآلية، وسجل المهمة (تقارير الوضع والحصيلة والتنبيهات وملاحظات القاعة)، وملاحظات الفريق وصوره، والتفقّد PAR، وطاقم النوبة ورتبة العون من ملفه، والمستهلكات والتجهيزات من محضر المهمة وجرد الآلية. لا يُحفظ إلا ما لا يعرفه مكان آخر: سطور القائد وتصحيحاته، والتذكير، والتأكيد (الوقت والجهاز والتوقيع ونسخة مجمّدة من الورقة ببصمتها SHA-256).</p>
+<div class="pipeline"><div>مسودة آلية</div><i>←</i><div class="now">بانتظار القائد</div><i>←</i><div>مؤكدة وموقّعة</div><i>←</i><div>طباعة PDF</div><i>←</i><div>الملف الموحّد في المحور</div></div>
+<p>التصحيح يبقى تحت السطر الآلي الذي يصحّحه ولا يحذفه. وبعد التأكيد تصبح السطور الجديدة ملاحق مؤرّخة ولا تتغيّر الورقة المجمّدة.</p>
+</section>
+
+<section>
+<h2>3. محور الأزمة: تبويب «سجلات نشاط الوحدات»</h2>
+<img class="shot" src="phase-os12/os12-axis-tab.png" alt="تبويب سجلات نشاط الوحدات">
+<p>عدد الوحدات والمؤكد منها وما ينتظر القائد والمسودات، وصف لكل وحدة في كل تدخل ملحق بالمحور (ومحاوره الفرعية)، وزر «طباعة الملف الموحّد»: غلاف بالوحدات والخط الزمني الموحّد، ثم ورقة كل وحدة.</p>
+<img class="shot" src="phase-os12/os12-sheet.png" alt="ورقة وحدة">
+<p>الورقة نفسها تُفتح أيضا من زر «سجل نشاط الوحدة» بجانب كل آلية في المهمة، مع «تذكير القائد» حين تنتظره.</p>
+</section>
+
+<section>
+<h2>4. تطبيق الأعوان</h2>
+<p>سطر «سجل نشاط الوحدة» في شاشة المهمة للقائد بداية من الوصول إلى المكان. المراجعة، وإضافة سطر (الساعة، ما حدث، من يخصّ)، وتصحيح سطر آلي، ثم الإقرار والتوقيع بالإصبع (لوحة توقيع زيارات الوقاية نفسها، أعيد استعمالها). وتذكير القاعة يصل إشعارا عاديا لا رنين مهمة.</p>
+<img class="shot" src="phase-os12/os12-app-s-unit-log.png" alt="الورقة في تطبيق الأعوان" style="max-width:360px">
+<img class="shot" src="phase-os12/os12-app-sw-unit-log-line.png" alt="إضافة سطر" style="max-width:360px">
+<img class="shot" src="phase-os12/os12-app-sw-unit-log-confirm.png" alt="التأكيد والتوقيع" style="max-width:360px">
+</section>
+
+<section>
+<h2>5. الصلاحيات</h2>
+<p>الفكرة كلها بيد مدير النظام (المحور <code>idea.unit_log</code>): تبويب المهمة <code>incidents.unit_log</code> وزر التذكير <code>incidents.unit_log_remind</code>، وتبويب المحور <code>axes.unit_logs</code>، وصفحة التطبيق <code>field_unit_log</code> بزرّيها <code>field_unit_log.line</code> و<code>field_unit_log.confirm</code>، وحلقة التذكير <code>unit-log-reminders</code>. ما يُخفى يرفضه الخادم وتخفيه كل الواجهات. القاعة تقرأ وتطبع وتذكّر ولا تؤكد مكان القائد.</p>
+</section>
+
+<section>
+<h2>6. المحاكاة</h2>
+<div class="simbox"><span class="sim">[SIM]</span> صور هذا التقرير من معطيات محاكاة (حريق غابة جبل بني مطير، عين دراهم). الطباعة على نمط ICS-214 إلى أن يرسل الديوان نموذجه الورقي إن وُجد.</div>
+</section>
+
+<section>
+<h2>7. الاختبارات</h2>
+<ul>
+<li>الخادم: <code>tests/test_unit_log.py</code> (الكتالوج، المسار كاملا من المهمة إلى الورقة المؤكدة بأخطائه، التذكير وملف المحور، الحلقة، الفكرة المخفية)؛ 1417 اختبارا تمر.</li>
+<li>لوحة القيادة: <code>src/components/UnitLog.test.tsx</code>؛ 778 اختبارا تمر، واختبار في المتصفح (<code>e2e/phase-os12.spec.ts</code>).</li>
+<li>تطبيق الأعوان: <code>test/staff/unit_log_test.dart</code>؛ 642 اختبارا تمر.</li>
+</ul>
+</section>
+
+<section>
+<h2>8. سؤال مفتوح</h2>
+<p>هل لدى الديوان نموذج ورقي تونسي لسجل نشاط الوحدة أو تقرير التدخل نكيّف عليه الطباعة؟</p>
+</section>
+<footer>ء-حماية · المرحلة OS12 · 2026-11-17</footer>
+</div>
+</body>
+</html>

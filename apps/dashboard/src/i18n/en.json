@@ -754,7 +754,11 @@
     "not_accepted": "Not accepted yet.",
     "checkin_closed": "Check-in is closed.",
     "slot_empty": "The post is vacant.",
-    "agent_twice": "Agent named twice."
+    "agent_twice": "Agent named twice.",
+    "unit_log_not_found": "There is no activity sheet for this unit on this intervention.",
+    "unit_log_confirmed": "The leader confirmed and signed the sheet: no more reminders.",
+    "unit_log_reminded_recently": "The leader was reminded a moment ago: try again in ten minutes.",
+    "unit_log_no_leader": "No leader is on the shift for this unit: there is no phone to remind."
   },
   "kpi": {
     "title": "Key indicators",
@@ -5867,7 +5871,8 @@
         "resources": "Resources in the area",
         "tasks": "Plan tasks",
         "exposure": "People exposed",
-        "buildings": "Damaged buildings"
+        "buildings": "Damaged buildings",
+        "unit_logs": "Unit activity logs"
       }
     },
     "axes": {
@@ -12176,5 +12181,67 @@
       "at_must_be_one_of_the_points": "Choose one of the points' places.",
       "points_of_one_layer_required": "Points of one layer only."
     }
+  },
+  "unitLog": {
+    "button": "Unit activity log",
+    "sheetOf": "Unit activity log: {{unit}}",
+    "axis": "Axis {{name}}",
+    "leader": "Unit leader",
+    "period": "Period",
+    "ongoing": "ongoing",
+    "print": "Print PDF",
+    "remind": "Remind the leader",
+    "reminded": "The leader's phone rang to review and confirm the sheet.",
+    "remindedAt": "Leader reminded {{at}}",
+    "people": "Personnel ({{n}})",
+    "noPeople": "No crew on the shift.",
+    "name": "Name",
+    "rank": "Rank",
+    "function": "Role",
+    "vehicle": "Vehicle",
+    "vehicles": "Vehicles and equipment ({{n}})",
+    "km": "{{n}} km",
+    "used": "Used",
+    "log": "Activity log",
+    "noLines": "No line yet.",
+    "correction": "Correction",
+    "confirmation": "Prepared and confirmed",
+    "awaitingLeader": "The mission is over: the sheet waits for the leader to review and confirm it in the staff app.",
+    "missionOpen": "The mission is ongoing: the sheet fills itself.",
+    "signature": "Leader's signature",
+    "confirmedBy": "Confirmed and signed by {{name}}",
+    "digest": "Digest",
+    "addenda": "Addenda after signing",
+    "state": {
+      "draft": "Automatic draft",
+      "review": "Waiting for the leader",
+      "confirmed": "Confirmed and signed"
+    },
+    "source": {
+      "vehicle": "Vehicle status",
+      "mission": "Mission log",
+      "sitrep": "Situation report",
+      "par": "PAR check",
+      "leader": "Added by the leader"
+    },
+    "kpi": {
+      "units": "Units",
+      "people": "{{n}} staff",
+      "confirmed": "Confirmed",
+      "review": "Waiting for the leader",
+      "reviewHint": "Mission over, not confirmed",
+      "draft": "Drafts",
+      "draftHint": "Mission ongoing"
+    },
+    "printAll": "Print the single file",
+    "printAllHint": "A cover with the units and the merged timeline, then each unit's sheet: attach it to the official report.",
+    "axisNone": "No vehicle has been sent to this axis' interventions yet.",
+    "incident": "Intervention",
+    "unit": "Unit",
+    "vehiclesCol": "Vehicles",
+    "stateCol": "State",
+    "counts": "{{people}} staff · {{lines}} lines",
+    "open": "Open the sheet",
+    "openFor": "Open the sheet of {{unit}}"
   }
 }

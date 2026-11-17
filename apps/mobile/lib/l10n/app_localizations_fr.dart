@@ -8797,4 +8797,137 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get staffSurveyNext => 'Suivant';
+
+  @override
+  String get unitLogTitle => 'Journal d\'activité de l\'unité';
+
+  @override
+  String get unitLogDraft => 'Se remplit seul pendant la mission';
+
+  @override
+  String get unitLogReview => 'Relisez-le, puis confirmez et signez';
+
+  @override
+  String unitLogConfirmedAt(String time) {
+    return 'Confirmé et signé à $time';
+  }
+
+  @override
+  String get unitLogStateDraft => 'Brouillon automatique';
+
+  @override
+  String get unitLogStateReview => 'En attente de vous';
+
+  @override
+  String get unitLogStateConfirmed => 'Confirmée et signée';
+
+  @override
+  String get unitLogLeader => 'Chef d\'unité';
+
+  @override
+  String get unitLogPeople => 'Personnel';
+
+  @override
+  String get unitLogVehicles => 'Engins et matériel';
+
+  @override
+  String get unitLogLines => 'Journal d\'activité';
+
+  @override
+  String get unitLogAddenda => 'Addenda après signature';
+
+  @override
+  String get unitLogAdd => 'Ajouter une ligne';
+
+  @override
+  String get unitLogAddendum => 'Ajouter un addendum';
+
+  @override
+  String get unitLogCorrect => 'Corriger cette ligne';
+
+  @override
+  String get unitLogCorrection => 'Correction';
+
+  @override
+  String get unitLogTime => 'Heure';
+
+  @override
+  String get unitLogKind => 'Ce qui s\'est passé';
+
+  @override
+  String get unitLogAbout => 'Concerne qui ou quoi';
+
+  @override
+  String get unitLogText => 'En mots';
+
+  @override
+  String get unitLogTextRequired => 'Écrivez-le en mots';
+
+  @override
+  String get unitLogSend => 'Enregistrer la ligne';
+
+  @override
+  String get unitLogConfirm => 'Confirmer et signer';
+
+  @override
+  String get unitLogStatement =>
+      'Je confirme que cette fiche est exacte et complète.';
+
+  @override
+  String get unitLogPrint => 'La fiche en PDF';
+
+  @override
+  String get unitLogFailed => 'Non enregistré, réessayez';
+
+  @override
+  String get unitLogOutOfPeriod => 'Cette heure est hors de la mission';
+
+  @override
+  String get unitLogMissionOpen =>
+      'Vous la confirmez une fois l\'engin libéré.';
+
+  @override
+  String get unitLogConfirmedNote =>
+      'La fiche est confirmée : les nouvelles lignes sont des addenda datés.';
+
+  @override
+  String unitLogDigest(String digest) {
+    return 'Empreinte $digest';
+  }
+
+  @override
+  String get unitLogSourceVehicle => 'État de l\'engin';
+
+  @override
+  String get unitLogSourceMission => 'Journal de mission';
+
+  @override
+  String get unitLogSourceSitrep => 'Point de situation';
+
+  @override
+  String get unitLogSourcePar => 'Appel PAR';
+
+  @override
+  String get unitLogSourceLeader => 'Ajouté par le chef';
+
+  @override
+  String get unitLogKindWaterFuel => 'Eau ou carburant';
+
+  @override
+  String get unitLogKindCrewChange => 'Relève d\'équipage';
+
+  @override
+  String get unitLogKindInjury => 'Agent blessé';
+
+  @override
+  String get unitLogKindEquipment => 'Matériel en panne';
+
+  @override
+  String get unitLogKindCoordination => 'Coordination';
+
+  @override
+  String get unitLogKindRest => 'Repos de l\'équipe';
+
+  @override
+  String get unitLogKindOther => 'Autre';
 }

@@ -29,6 +29,7 @@ import 'situation_screen.dart';
 import 'staff_live_screen.dart';
 import 'stage_message_screen.dart';
 import 'transport_screen.dart';
+import 'unit_log_screen.dart';
 
 /// One mission (phase P4b, design §5.3): the card, the path of the five steps, one big button for
 /// the next step, quick buttons, and "backup" and "danger" always at hand.
@@ -86,6 +87,10 @@ class MissionScreen extends ConsumerWidget {
                 // OS15: the building damage cards, only for an intervention of a disaster or crisis
                 // axis (nothing otherwise); hidden with its axis.
                 if (shows('field_buildings')) BuildingsCard(missionId: m.id),
+                // OS12: the unit's activity sheet, the leader's from the scene on (hidden with its
+                // idea).
+                if (!readOnly && shows('field_unit_log') && (onScene || m.over))
+                  UnitLogCard(missionId: m.id),
                 for (final a in m.alerts) AlertLine(alert: a),
                 _Timeline(mission: m, away: away),
                 const SizedBox(height: 12),

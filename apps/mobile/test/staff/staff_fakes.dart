@@ -72,6 +72,10 @@ class FakeCrewServer {
   final parMissing = <Map<String, dynamic>>[];
   final parCalls = <(String, Map<String, dynamic>)>[];
 
+  /// OS12: the unit's activity sheet of the leader (null: 404, no card) and what the phone sent.
+  Map<String, dynamic>? unitLog;
+  final unitLogCalls = <(String, Map<String, dynamic>)>[];
+
   /// OS15: the disaster axis of the mission's intervention (null: daily work, no cards).
   Map<String, dynamic>? buildingsAxis;
   final buildingCards = <Map<String, dynamic>>[];
@@ -527,6 +531,9 @@ class FakeCrewServer {
     if (m != null && r.method == 'GET' && m.group(2) == 'hospitals') {
       return const FakeResponse(200, json: hospitals);
     }
+    if (m != null && m.group(2)!.startsWith('unit-log')) {
+      return _unitLog(r, m.group(2)!);
+    }
     if (m != null && m.group(2)!.startsWith('buildings')) {
       return _buildings(r, m.group(2)!);
     }
@@ -865,6 +872,45 @@ extension on FakeCrewServer {
         'sectors': ['Hay Ennour'],
       },
     );
+  }
+
+  FakeResponse _unitLog(SeenRequest r, String path) {
+    final sheet = unitLog;
+    if (sheet == null) {
+      return const FakeResponse(404, json: {'detail': 'unit_log_not_found'});
+    }
+    if (path == 'unit-log/print') {
+      return FakeResponse(200, bytes: utf8.encode('%PDF-1.7 unit log'));
+    }
+    if (r.method == 'POST') {
+      final body = r.json! as Map<String, dynamic>;
+      unitLogCalls.add((path.substring(9), body));
+      if (path == 'unit-log/lines') {
+        final confirmed = sheet['state'] == 'confirmed';
+        (sheet[confirmed ? 'addenda' : 'lines'] as List).add({
+          'key': 'leader-${unitLogCalls.length}',
+          'at': body['at'],
+          'source': 'leader',
+          'text': body['text'] ?? 'Line ${body['kind']}',
+          'kind': body['kind'],
+          'corrects': body['corrects'],
+          'about': body['about'],
+          'author': 'Sami',
+          'after_confirm': confirmed,
+        });
+      } else {
+        sheet
+          ..['state'] = 'confirmed'
+          ..['can_confirm'] = false
+          ..['confirmation'] = {
+            'at': '2026-10-26T11:00:00Z',
+            'by_name': 'Sami',
+            'digest': 'ab' * 32,
+            'signature': body['signature'],
+          };
+      }
+    }
+    return FakeResponse(200, json: sheet);
   }
 
   FakeResponse _par(SeenRequest r, String path) {
@@ -1338,3 +1384,59 @@ Map<String, dynamic> demoRoster() {
     'crew': duty('i-1', const Duration(minutes: -10), crew),
   };
 }
+
+/// OS12: a released vehicle's sheet waiting for its leader.
+Map<String, dynamic> demoUnitLog() => {
+  'incident_id': 'i-1',
+  'incident_title': 'Forest fire',
+  'incident_number': 'INC-2026-0042',
+  'place': 'Ain Draham',
+  'axis_id': null,
+  'axis_name': null,
+  'unit_id': 'u-1',
+  'unit': 'Ain Draham unit',
+  'leader': 'Sami',
+  'since': '2026-10-26T09:00:00Z',
+  'until': '2026-10-26T10:30:00Z',
+  'people': [
+    {'name': 'Sami', 'rank': 'Captain', 'function': 'Leader'},
+    {'name': 'Mounir Haj', 'rank': null, 'function': 'Driver'},
+  ],
+  'vehicles': [
+    {
+      'assignment_id': 'm-1',
+      'label': 'FPT-12',
+      'kind': 'fire_engine',
+      'kind_label': 'Fire engine',
+      'status': 'released',
+      'since': '2026-10-26T09:00:00Z',
+      'until': '2026-10-26T10:30:00Z',
+      'distance_km': 12,
+      'used': ['Water 6000 l'],
+    },
+  ],
+  'lines': <Map<String, dynamic>>[
+    {
+      'key': 'vehicle:m-1:on_scene_at',
+      'at': '2026-10-26T09:09:00Z',
+      'source': 'vehicle',
+      'text': 'On scene',
+      'about': <String>[],
+      'after_confirm': false,
+    },
+    {
+      'key': 'sitrep:1',
+      'at': '2026-10-26T09:30:00Z',
+      'source': 'sitrep',
+      'text': 'Fire spreading',
+      'about': <String>[],
+      'after_confirm': false,
+    },
+  ],
+  'state': 'review',
+  'confirmation': null,
+  'reminded_at': null,
+  'addenda': <Map<String, dynamic>>[],
+  'can_add': true,
+  'can_confirm': true,
+};

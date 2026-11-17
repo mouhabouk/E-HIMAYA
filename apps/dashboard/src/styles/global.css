@@ -14404,3 +14404,124 @@ body::after {
 .survey-check--block {
   border-inline-start-color: var(--tone-red) !important;
 }
+
+/* OS12: the unit activity log, in the mission and in the crisis axis (components/UnitLog.tsx). */
+.ulog {
+  margin-block: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+}
+.ulog h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+.ulog h4 {
+  margin: 1rem 0 0.4rem;
+  font-size: 0.9rem;
+}
+.ulog p {
+  margin: 0.15rem 0;
+}
+.ulog__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.ulog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.ulog__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.ulog__vehicles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.ulog__vehicles li {
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.ulog__lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-inline-start: 2px solid var(--border);
+}
+.ulog__line {
+  display: grid;
+  grid-template-columns: 5rem auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+}
+.ulog__line time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.ulog__line--correction {
+  margin-inline-start: 1.5rem;
+  border-inline-start: 3px solid var(--tone-amber);
+  background: var(--tone-amber-tint);
+  border-radius: 8px;
+}
+.ulog__text {
+  line-height: 1.6;
+}
+.ulog__sign {
+  margin-block-start: 0.5rem;
+}
+.ulog__unsigned {
+  padding: 0.6rem 0.75rem;
+  border-inline-start: 3px solid var(--tone-amber);
+  background: var(--tone-amber-tint);
+  border-radius: 8px;
+}
+.ulog__signed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 0.75rem;
+  border-inline-start: 3px solid var(--tone-green);
+  background: var(--tone-green-tint);
+  border-radius: 8px;
+}
+.ulog__signed svg {
+  background: var(--surface);
+  border-radius: 8px;
+  color: var(--primary);
+}
+.ulog__digest {
+  font-family: ui-monospace, monospace;
+}
+.ulog-axis {
+  color: var(--text);
+}
+.ulog-axis tr.is-selected {
+  background: var(--surface-2);
+}
+@media (max-width: 760px) {
+  .ulog__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ulog__line {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+  .ulog__line .ulog__text {
+    grid-column: 1 / -1;
+  }
+}

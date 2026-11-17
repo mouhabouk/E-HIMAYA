@@ -612,6 +612,13 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     parTeam: vi.fn(),
     parMissing: vi.fn(),
     parClose: vi.fn(),
+    // OS12: no unit has a sheet yet.
+    unitLogs: vi.fn(() => Promise.resolve([])),
+    unitLog: vi.fn(),
+    unitLogPrint: vi.fn(),
+    unitLogRemind: vi.fn(),
+    axisUnitLogs: vi.fn(() => Promise.resolve([])),
+    axisUnitLogsPrint: vi.fn(),
     // FS1 field survey: every call a mock, none answered.
     survey: Object.fromEntries(Object.keys(surveyApi({} as ApiClient)).map((k) => [k, vi.fn()])) as unknown as StaffApi["survey"],
     ...overrides,

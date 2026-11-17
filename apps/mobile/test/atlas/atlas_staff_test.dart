@@ -16,6 +16,7 @@ import 'package:ehimaya/staff/screens/situation_screen.dart';
 import 'package:ehimaya/staff/screens/staff_live_screen.dart';
 import 'package:ehimaya/staff/screens/stage_message_screen.dart';
 import 'package:ehimaya/staff/screens/transport_screen.dart';
+import 'package:ehimaya/staff/screens/unit_log_screen.dart';
 import 'package:ehimaya/staff/staff_auth.dart';
 import 'package:ehimaya/staff/survey.dart';
 import 'package:flutter/material.dart';
@@ -95,6 +96,25 @@ final cases = <Case>[
     Who.onScene,
     push: () => const BuildingsScreen(missionId: m),
     taps: ['__pin', 'bld-new'],
+  ),
+  // OS12: the unit's activity sheet, its line and its signature.
+  Case(
+    's-unit-log',
+    Who.onScene,
+    push: () => const UnitLogScreen(missionId: m),
+    taps: ['__pin'],
+  ),
+  Case(
+    'sw-unit-log-line',
+    Who.onScene,
+    push: () => const UnitLogScreen(missionId: m),
+    taps: ['__pin', 'unit-log-add'],
+  ),
+  Case(
+    'sw-unit-log-confirm',
+    Who.onScene,
+    push: () => const UnitLogScreen(missionId: m),
+    taps: ['__pin', 'unit-log-confirm'],
   ),
   Case(
     's-toll',
@@ -384,6 +404,7 @@ void main() {
         if (c.who == Who.onShift) server.missions.add(FakeCrewServer.mission());
         if (c.who == Who.onScene) {
           server.missions.add(onSceneMission());
+          server.unitLog = demoUnitLog();
           server.buildingsAxis = {
             'id': 'ax-1',
             'number': 'AX-2026-031',

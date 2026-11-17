@@ -297,11 +297,15 @@ class SignaturePad extends ConsumerStatefulWidget {
     required this.png,
     required this.enabled,
     required this.onSigned,
+    this.encode,
   });
 
   /// The saved signature (PNG in base64), or null.
   final String? png;
   final bool enabled;
+
+  /// How the drawing is kept; a PNG in base64 when absent (OS12 keeps an SVG path instead).
+  final SignatureEncoder? encode;
 
   /// The new drawing, or null when cleared.
   final ValueChanged<String?> onSigned;
@@ -318,7 +322,9 @@ class _SignaturePadState extends ConsumerState<SignaturePad> {
 
   Future<void> _save() async {
     if (_strokes.isEmpty || _size.isEmpty) return;
-    final png = await ref.read(signatureEncoderProvider)([
+    final SignatureEncoder encode =
+        widget.encode ?? ref.read(signatureEncoderProvider);
+    final png = await encode([
       for (final s in _strokes) [...s],
     ], _size);
     if (mounted) widget.onSigned(png);

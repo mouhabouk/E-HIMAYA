@@ -754,7 +754,11 @@
     "not_accepted": "Pas encore acceptée.",
     "checkin_closed": "Pointage fermé.",
     "slot_empty": "Poste vacant.",
-    "agent_twice": "Agent nommé deux fois."
+    "agent_twice": "Agent nommé deux fois.",
+    "unit_log_not_found": "Aucune fiche d'activité pour cette unité sur cette intervention.",
+    "unit_log_confirmed": "Le chef a confirmé et signé la fiche : plus de rappel.",
+    "unit_log_reminded_recently": "Le chef vient d'être relancé : réessayez dans dix minutes.",
+    "unit_log_no_leader": "Aucun chef inscrit pour cette unité dans la garde : pas de téléphone à relancer."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -5867,7 +5871,8 @@
         "resources": "Moyens dans la zone",
         "tasks": "Tâches du plan",
         "exposure": "Population exposée",
-        "buildings": "Bâtiments endommagés"
+        "buildings": "Bâtiments endommagés",
+        "unit_logs": "Journaux d'activité des unités"
       }
     },
     "axes": {
@@ -12176,5 +12181,67 @@
       "at_must_be_one_of_the_points": "Choisissez l'emplacement d'un des points.",
       "points_of_one_layer_required": "Points d'une seule couche."
     }
+  },
+  "unitLog": {
+    "button": "Journal d'activité de l'unité",
+    "sheetOf": "Journal d'activité : {{unit}}",
+    "axis": "Axe {{name}}",
+    "leader": "Chef d'unité",
+    "period": "Période",
+    "ongoing": "en cours",
+    "print": "Imprimer en PDF",
+    "remind": "Relancer le chef",
+    "reminded": "Le téléphone du chef a sonné pour relire et confirmer la fiche.",
+    "remindedAt": "Chef relancé {{at}}",
+    "people": "Personnel ({{n}})",
+    "noPeople": "Aucun équipage inscrit dans la garde.",
+    "name": "Nom",
+    "rank": "Grade",
+    "function": "Fonction",
+    "vehicle": "Engin",
+    "vehicles": "Engins et matériel ({{n}})",
+    "km": "{{n}} km",
+    "used": "Utilisé",
+    "log": "Journal d'activité",
+    "noLines": "Aucune ligne pour l'instant.",
+    "correction": "Correction",
+    "confirmation": "Établissement et confirmation",
+    "awaitingLeader": "Mission terminée : la fiche attend la relecture et la confirmation du chef dans l'application des agents.",
+    "missionOpen": "Mission en cours : la fiche se remplit d'elle-même.",
+    "signature": "Signature du chef",
+    "confirmedBy": "Confirmée et signée par {{name}}",
+    "digest": "Empreinte",
+    "addenda": "Addenda après signature",
+    "state": {
+      "draft": "Brouillon automatique",
+      "review": "En attente du chef",
+      "confirmed": "Confirmée et signée"
+    },
+    "source": {
+      "vehicle": "État de l'engin",
+      "mission": "Journal de mission",
+      "sitrep": "Point de situation",
+      "par": "Appel PAR",
+      "leader": "Ajouté par le chef"
+    },
+    "kpi": {
+      "units": "Unités",
+      "people": "{{n}} agents",
+      "confirmed": "Confirmées",
+      "review": "En attente du chef",
+      "reviewHint": "Mission terminée, non confirmée",
+      "draft": "Brouillons",
+      "draftHint": "Mission en cours"
+    },
+    "printAll": "Imprimer le dossier unique",
+    "printAllHint": "Une couverture avec les unités et la chronologie commune, puis la fiche de chaque unité : à joindre au rapport officiel.",
+    "axisNone": "Aucun engin n'a encore été engagé sur les interventions de cet axe.",
+    "incident": "Intervention",
+    "unit": "Unité",
+    "vehiclesCol": "Engins",
+    "stateCol": "État",
+    "counts": "{{people}} agents · {{lines}} lignes",
+    "open": "Ouvrir la fiche",
+    "openFor": "Ouvrir la fiche de {{unit}}"
   }
 }

@@ -4703,5 +4703,61 @@
   "staffSurveyYes": "Yes",
   "staffSurveyNo": "No",
   "staffSurveyPhotoLater": "The photo is added from the dashboard.",
-  "staffSurveyNext": "Next"
+  "staffSurveyNext": "Next",
+  "unitLogTitle": "Unit activity log",
+  "unitLogDraft": "Fills itself during the mission",
+  "unitLogReview": "Review it, then confirm and sign",
+  "unitLogConfirmedAt": "Confirmed and signed at {time}",
+  "@unitLogConfirmedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "unitLogStateDraft": "Automatic draft",
+  "unitLogStateReview": "Waiting for you",
+  "unitLogStateConfirmed": "Confirmed and signed",
+  "unitLogLeader": "Unit leader",
+  "unitLogPeople": "Personnel",
+  "unitLogVehicles": "Vehicles and equipment",
+  "unitLogLines": "Activity log",
+  "unitLogAddenda": "Addenda after signing",
+  "unitLogAdd": "Add a line",
+  "unitLogAddendum": "Add an addendum",
+  "unitLogCorrect": "Correct this line",
+  "unitLogCorrection": "Correction",
+  "unitLogTime": "Time",
+  "unitLogKind": "What happened",
+  "unitLogAbout": "About whom or what",
+  "unitLogText": "In words",
+  "unitLogTextRequired": "Say it in words",
+  "unitLogSend": "Save the line",
+  "unitLogConfirm": "Confirm and sign",
+  "unitLogStatement": "I confirm this sheet is accurate and complete.",
+  "unitLogPrint": "The sheet as a PDF",
+  "unitLogFailed": "Not saved, try again",
+  "unitLogOutOfPeriod": "This time is outside the mission",
+  "unitLogMissionOpen": "You confirm it once the vehicle is released.",
+  "unitLogConfirmedNote": "The sheet is confirmed: new lines are dated addenda.",
+  "unitLogDigest": "Digest {digest}",
+  "@unitLogDigest": {
+    "placeholders": {
+      "digest": {
+        "type": "String"
+      }
+    }
+  },
+  "unitLogSourceVehicle": "Vehicle status",
+  "unitLogSourceMission": "Mission log",
+  "unitLogSourceSitrep": "Situation report",
+  "unitLogSourcePar": "PAR check",
+  "unitLogSourceLeader": "Added by the leader",
+  "unitLogKindWaterFuel": "Water or fuel",
+  "unitLogKindCrewChange": "Crew change",
+  "unitLogKindInjury": "Injured staff",
+  "unitLogKindEquipment": "Equipment fault",
+  "unitLogKindCoordination": "Coordination",
+  "unitLogKindRest": "Team rest",
+  "unitLogKindOther": "Other"
 }

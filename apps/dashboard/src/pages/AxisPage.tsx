@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { BuildingsPanel } from "../components/crisis/BuildingsPanel";
+import { AxisUnitLogs } from "../components/UnitLog";
 import { ExposurePanel } from "../components/crisis/ExposurePanel";
 import { buildingPoints } from "../lib/buildings";
 import { Bars, Clock, DirectiveItem, FigureTiles, LevelPill, Panel, SimBadge } from "../components/crisis/CrisisBits";
@@ -23,7 +24,7 @@ import { initialBoundsFor } from "../lib/mapStyle";
 
 const CommandMap = lazy(() => import("../components/crisis/CommandMap").then((m) => ({ default: m.CommandMap })));
 
-type Tab = "decisions" | "tasks" | "documents" | "sitreps" | "timeline" | "resources" | "exposure" | "buildings";
+type Tab = "decisions" | "tasks" | "documents" | "sitreps" | "timeline" | "resources" | "exposure" | "buildings" | "unit_logs";
 
 function useInvalidate() {
   const qc = useQueryClient();
@@ -349,7 +350,7 @@ export function AxisPage() {
   const [params] = useSearchParams();
   const [tab, setTab] = useState<Tab>(() => {
     const asked = params.get("tab");
-    return asked === "resources" || asked === "exposure" || asked === "buildings" ? asked : "decisions";
+    return asked === "resources" || asked === "exposure" || asked === "buildings" || asked === "unit_logs" ? asked : "decisions";
   });
   const [building, setBuilding] = useState<number | null>(() => {
     const n = Number(params.get("building"));
@@ -366,6 +367,9 @@ export function AxisPage() {
   });
   // OS15: the building damage cards of the axis (its tab and the coloured layer of the axis map); hidden with its
   // axis on the permissions page, and not for a health crisis.
+  // OS12: the activity sheets of every unit sent to the axis' interventions; hidden with its idea.
+  const unitLogsOpen = useCan("axes.unit_logs", true);
+  const canRemindLeaders = useCan("incidents.unit_log_remind", true);
   const buildingsAllowed = useCan("axes.buildings_view", true);
   const buildingsOpen = buildingsAllowed && detail.data !== undefined && detail.data.axis.kind !== "health";
   const buildings = useQuery({
@@ -519,8 +523,10 @@ export function AxisPage() {
 
       <section className="ops-bottom" aria-label={t("crisis.command.follow")}>
         <div role="tablist" className="ops-tabs" aria-label={t("crisis.command.follow")}>
-          {(["decisions", "tasks", "documents", "sitreps", "timeline", "resources", "exposure", "buildings"] as const)
-            .filter((k) => (k !== "exposure" || exposureOpen) && (k !== "buildings" || buildingsOpen))
+          {(["decisions", "tasks", "documents", "sitreps", "timeline", "resources", "exposure", "buildings", "unit_logs"] as const)
+            .filter(
+              (k) => (k !== "exposure" || exposureOpen) && (k !== "buildings" || buildingsOpen) && (k !== "unit_logs" || unitLogsOpen),
+            )
             .map((k) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} className="ops-tab" onClick={() => setTab(k)}>
               {t(`crisis.command.tab.${k}`)}
@@ -548,6 +554,7 @@ export function AxisPage() {
           {tab === "sitreps" && <Sitreps d={d} />}
           {tab === "resources" && <AreaResources axis={a} />}
           {tab === "exposure" && exposureOpen && <ExposurePanel axis={a} />}
+          {tab === "unit_logs" && unitLogsOpen && <AxisUnitLogs axisId={a.id} canRemind={a.can_manage && canRemindLeaders} />}
           {tab === "buildings" && buildingsOpen && <BuildingsPanel axis={a} selected={building} onSelect={setBuilding} />}
           {tab === "timeline" && (
             <ol className="timeline">
