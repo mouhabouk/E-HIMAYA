@@ -11,7 +11,7 @@ import { RequiredNote } from "../components/PhaseASettings";
 import { ReasonField } from "../components/Phase9Bits";
 import { useServices } from "../context/services";
 import { directionOf } from "../i18n";
-import { errorMessageKey } from "../lib/api";
+import { errorMessageKey, isApiError } from "../lib/api";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import {
   formatPhone,
@@ -34,6 +34,7 @@ import { localized } from "../lib/localized";
 import { TUNISIA_BOUNDS } from "../lib/mapStyle";
 import { reasonValid } from "../lib/phase9";
 import { PageTitle } from "../components/PageTitle";
+import { SyncHistory } from "../components/SyncHistory";
 import { Pill } from "../components/Icon";
 import { LayerGroupsCard } from "../components/LayerGroups";
 import {
@@ -688,6 +689,10 @@ function PlaceRow({ layer, feature }: { layer: MapLayer; feature: LayerFeature }
       void qc.invalidateQueries({ queryKey: ["layers", layer.key] });
       void qc.invalidateQueries({ queryKey: layerKeys.all });
     },
+    // Data sync: someone saved the card first; the newer version is loaded so nothing is overwritten.
+    onError: (e) => {
+      if (isApiError(e) && e.code === "version_conflict") void qc.invalidateQueries({ queryKey: ["layers", layer.key] });
+    },
   });
 
   return (
@@ -789,10 +794,13 @@ function PlaceRow({ layer, feature }: { layer: MapLayer; feature: LayerFeature }
               </div>
               {mutation.isError && (
                 <p className="alert alert--error" role="alert">
-                  {t(errorMessageKey(mutation.error))}
+                  {isApiError(mutation.error) && mutation.error.code === "version_conflict"
+                    ? t("sync.conflict")
+                    : t(errorMessageKey(mutation.error))}
                 </p>
               )}
             </form>
+            <SyncHistory kind="layer_feature" id={feature.id} />
           </td>
         </tr>
       )}

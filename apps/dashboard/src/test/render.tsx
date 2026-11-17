@@ -627,6 +627,17 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
       }),
     ),
     sitesPlace: vi.fn(),
+    // Data sync: nothing changed, and the periodic poll is off (tests drive the live channel themselves).
+    syncChanges: vi.fn(() =>
+      Promise.resolve({
+        cursor: "0.0",
+        items: [],
+        rule: { surface: "dashboard", mode: "live" as const, every_s: 20, on: false, pulse: true, resurvey_days: 30 },
+        reset: true,
+      }),
+    ),
+    syncHistory: vi.fn(() => Promise.resolve([])),
+    syncMonitor: vi.fn(() => Promise.reject(new ApiError(403, "forbidden", "Forbidden"))),
     sitesSuggest: vi.fn(),
     sitesExport: vi.fn(),
     sitesCompare: vi.fn(),

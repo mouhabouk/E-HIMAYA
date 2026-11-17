@@ -2424,6 +2424,26 @@ CATALOGUE: tuple[Spec, ...] = (
         ("* /features/systems",),
         flags="fixed national",
     ),
+    # Data sync (Yamen 2026-11-17): a point or a card updated anywhere reaches every map, layer, screen and app; the
+    # system administrator sets the period of each surface and follows the screens and phones. The changes feed is
+    # read by every staff screen (its own scope), the monitor by the national system administrator.
+    page(
+        "data_sync",
+        "settings",
+        "/settings/sync",
+        ("مزامنة البيانات", "Synchronisation des données", "Data sync"),
+        ("* /sync",),
+        tab(
+            "data_sync.monitor",
+            ("مراقبة المزامنة", "Suivi de la synchronisation", "Sync monitor"),
+            "GET /sync/monitor",
+        ),
+        tab(
+            "data_sync.history",
+            ("سجلّ «من حيّن ومتى» في البطاقة", "Historique de la fiche", "Who updated the card and when"),
+            "GET /sync/history",
+        ),
+    ),
     page(
         "menu_order",
         "settings",
@@ -2507,6 +2527,14 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
     ),
     # FS1 (Yamen 2026-11-16): «مسح ميداني» in the staff app, for the agents assigned to a survey layer only.
+    # Data sync (Yamen 2026-11-17): the staff app and the survey phones follow what changed, on the period set.
+    page(
+        "data_sync_app",
+        "field_app",
+        "",
+        ("مزامنة تطبيق الفرق", "Synchronisation de l'app terrain", "Field app sync"),
+        ("* /@crew/sync",),
+    ),
     page(
         "field_survey_app",
         "field_app",

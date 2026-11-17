@@ -146,6 +146,7 @@ export const PAGE_PATHS: readonly (readonly [string, string])[] = [
   ["/settings/ai/learning", "ai_learning"],
   ["/settings/ai", "ai_settings"],
   ["/settings/systems", "systems"],
+  ["/settings/sync", "data_sync"],
   ["/settings/menu", "menu_order"],
   ["/settings", "settings"],
   ["/references", "references"],

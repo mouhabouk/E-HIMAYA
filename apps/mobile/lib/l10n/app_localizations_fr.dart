@@ -8786,6 +8786,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get staffSurveyNoCapture => 'Aucun relevé.';
 
   @override
+  String get staffSurveyApprovedTitle => 'Validés et à jour';
+
+  @override
+  String get staffSurveyApprovedHere =>
+      'Ce point est validé et à jour : inutile de le relever à nouveau.';
+
+  @override
   String get staffSurveyPending => 'Sur le téléphone';
 
   @override

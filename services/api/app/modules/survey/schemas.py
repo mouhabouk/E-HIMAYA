@@ -384,6 +384,22 @@ class AppLayer(BaseModel):
     campaign: str
     fields: list[dict[str, Any]]
     via: list[str]
+    # Data sync (Yamen 2026-11-17): the points already approved or updated within the administrator's days, with
+    # their card, so the agent sees «approved» at the place instead of capturing it again.
+    radius_m: int = 50
+    approved: list["AppPoint"] = Field(default_factory=list)
+
+
+class AppPoint(BaseModel):
+    id: uuid.UUID
+    number: int
+    lat: float
+    lon: float
+    values: dict[str, Any]
+    decided_at: datetime | None
+    decided_by_name: str | None
+    source_synced_at: datetime | None
+    source_synced_by: str | None
 
 
 class AppOut(BaseModel):

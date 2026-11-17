@@ -15364,6 +15364,18 @@ abstract class AppLocalizations {
   /// **'No capture yet.'**
   String get staffSurveyNoCapture;
 
+  /// No description provided for @staffSurveyApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved and up to date'**
+  String get staffSurveyApprovedTitle;
+
+  /// No description provided for @staffSurveyApprovedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This point is approved and up to date: no need to capture it again.'**
+  String get staffSurveyApprovedHere;
+
   /// No description provided for @staffSurveyPending.
   ///
   /// In en, this message translates to:

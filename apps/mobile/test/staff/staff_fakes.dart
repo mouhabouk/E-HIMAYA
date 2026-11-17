@@ -449,6 +449,24 @@ class FakeCrewServer {
         return sv == null
             ? const FakeResponse(403, json: {'detail': 'feature_hidden'})
             : FakeResponse(200, json: sv);
+      case ('GET', '/sync/changes'):
+        // Data sync: nothing changed, and the period is off so no timer outlives a test.
+        return const FakeResponse(
+          200,
+          json: {
+            'cursor': '0.0',
+            'items': <Object>[],
+            'rule': {
+              'surface': 'survey_app',
+              'mode': 'poll',
+              'every_s': 20,
+              'on': false,
+              'pulse': true,
+              'resurvey_days': 30,
+            },
+            'reset': false,
+          },
+        );
       case ('POST', '/survey/captures'):
         final rows = ((r.json! as Map)['captures'] as List)
             .cast<Map<String, dynamic>>();
