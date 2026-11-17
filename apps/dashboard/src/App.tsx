@@ -76,6 +76,7 @@ import {
   canReviewDoctors,
   canReviewWeatherSuggestions,
   canReadFireReadiness,
+  canReadForecastSources,
   canUseNotifications,
   hasReadAccess,
   canOpenMap,
@@ -146,6 +147,7 @@ import { VolunteerDetailPage } from "./pages/VolunteerDetailPage";
 import { VolunteersPage } from "./pages/VolunteersPage";
 import { WeatherSuggestionsPage } from "./pages/WeatherSuggestionsPage";
 import { FireReadinessPage } from "./pages/FireReadinessPage";
+import { ForecastSourcesPage } from "./pages/ForecastSourcesPage";
 import { MenuOrderPage } from "./pages/MenuOrderPage";
 import { SystemsPage } from "./pages/SystemsPage";
 
@@ -637,6 +639,23 @@ export function AppRoutes() {
           element={
             <Gate allow={canReadFireReadiness}>
               <FireReadinessPage />
+            </Gate>
+          }
+        />
+        {/* OS23: the extra forecasting sources (GloFAS, SPI), a tab of the weather suggestions. */}
+        <Route
+          path="weather/suggestions/rivers"
+          element={
+            <Gate allow={canReadForecastSources}>
+              <ForecastSourcesPage />
+            </Gate>
+          }
+        />
+        <Route
+          path="weather/suggestions/rivers/spi"
+          element={
+            <Gate allow={canReadForecastSources}>
+              <ForecastSourcesPage />
             </Gate>
           }
         />

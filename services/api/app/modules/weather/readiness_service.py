@@ -25,6 +25,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.events import emit
 from app.modules.features import service as features
+from app.modules.forecast import sources
+from app.modules.forecast import sources_service as extra_sources
 from app.modules.schedule import domain as sched_domain
 from app.modules.schedule.models import Item, Period
 from app.modules.settings import domain as settings_domain
@@ -142,6 +144,21 @@ async def compute(
             entry["rank"].append(best.rank)
             entry["why"].append(best.why)
             entry["point_id"].append(point)
+        # OS23: a severe drought (the 3-month SPI of the zone's points) raises the zone one level, as a proposal.
+        drought = await extra_sources.zone_spi(session, z["points"])
+        if drought is not None:
+            spi3, cfg = drought
+            entry["spi3"] = spi3
+            raised = []
+            for i, lv in enumerate(entry["levels"]):
+                if lv is None:
+                    raised.append(False)
+                    continue
+                entry["levels"][i], up = sources.readiness_with_drought(
+                    lv, spi3, cfg.fire_raise_at, cfg.fire_from_level
+                )
+                raised.append(up)
+            entry["drought"] = raised
         today_point = entry["point_id"][0]
         if today_point is not None and (today_point, today.month) in clim:
             pct = clim[(today_point, today.month)]

@@ -346,6 +346,13 @@ class Settings(BaseSettings):
     weather_archive_url: str = "https://archive-api.open-meteo.com"
     weather_climate_years: int = Field(default=20, ge=3, le=40)
     weather_climate_points_per_cycle: int = Field(default=2, ge=0, le=50)
+    # Extra forecasting sources (OS23): the GloFAS river discharge forecast through the Open-Meteo Flood API (no key,
+    # CC BY 4.0; the data of the Copernicus Emergency Management Service), the Copernicus EWDS address whose token the
+    # administrator enters in the settings, and the rain archive of the SPI (a few grid points per cycle).
+    flood_api_url: str = "https://flood-api.open-meteo.com"
+    ewds_api_url: str = "https://ewds.climate.copernicus.eu"
+    spi_points_per_cycle: int = Field(default=4, ge=0, le=100)
+    glofas_points_per_cycle: int = Field(default=14, ge=1, le=200)
     # Coastal safety (phase L1b, docs/phase-l/design-l1b-coastal.md): the marine weather (waves, sea temperature,
     # current) of every beach of the beaches layer, from the Open-Meteo Marine API (or the same interface from INM),
     # and the daily drowning risk. The provider follows WEATHER_PROVIDER: the simulator ([SIM]) in development.
@@ -625,6 +632,8 @@ class Settings(BaseSettings):
         "telephony_ws_public_url",
         "weather_api_url",
         "weather_archive_url",
+        "flood_api_url",
+        "ewds_api_url",
         "marine_api_url",
         "opensearch_url",
         "keycloak_admin_url",

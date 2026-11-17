@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ء-حماية | تقرير المرحلة OS23</title>
+<style>
+:root{--bg:#f7f8fa;--paper:#fff;--ink:#1b2430;--muted:#5b6675;--line:#dfe3e8;--accent:#b3261e;--accent2:#0b5cad;--ok:#1e7d3a;--warn:#a15c00;--chip:#eef1f5;--head:#f1f3f6;--navy:#1f3d99;--orange:#e07b00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--paper:#161b22;--ink:#e6eaef;--muted:#9aa5b1;--line:#2a313b;--accent:#ff6b5e;--accent2:#5aa9ff;--ok:#5cc97a;--warn:#e0a24a;--chip:#1f2630;--head:#1c222b;--navy:#8fa8ff;--orange:#ffb35c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+header.cover{background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:10px;padding:28px 24px;margin-bottom:20px}
+header.cover h1{margin:0 0 6px;font-size:30px}
+header.cover .sub{color:var(--muted);margin:0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:16px}
+.meta div{background:var(--chip);border-radius:6px;padding:8px 12px;font-size:14px}
+.meta b{display:block;color:var(--muted);font-weight:600;font-size:12px}
+a{color:var(--accent2);text-decoration:none}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:20px}
+h2{margin-top:0;font-size:23px;border-bottom:2px solid var(--line);padding-bottom:8px}
+h3{font-size:18px;margin:18px 0 8px}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:start;vertical-align:top}
+th{background:var(--head);font-weight:700;white-space:nowrap}
+code{direction:ltr;unicode-bidi:isolate;background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{direction:ltr;text-align:left;background:var(--chip);padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:13px;margin:6px 0}
+.note{border-inline-start:4px solid var(--accent2);background:var(--chip);padding:10px 14px;border-radius:6px;margin:12px 0}
+.warn{border-inline-start:4px solid var(--warn)}
+.sim{display:inline-block;background:#ffb300;color:#1f1300;font-weight:700;font-size:12px;padding:1px 8px;border-radius:999px;margin-inline-end:6px}
+.simbox{border:2px dashed #ffb300;background:rgba(255,179,0,.10);border-radius:8px;padding:12px 16px;margin:12px 0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+ul,ol{padding-inline-start:22px}
+.bar{height:10px;background:var(--chip);border-radius:6px;overflow:hidden;min-width:90px}
+.bar span{display:block;height:100%;background:var(--ok)}
+.pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.pipeline div{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);font-weight:600}
+.pipeline div.now{border-color:var(--accent);background:rgba(179,38,30,.08)}
+.pipeline i{color:var(--muted);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .v{color:var(--muted);font-size:13px;margin:0 0 6px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0;font-size:14px}
+.card dt{color:var(--muted);font-weight:600}
+.card dd{margin:0}
+.prio{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}
+.p1{background:#b3261e}.p2{background:#a15c00}.p3{background:#0b5cad}.p4{background:#5b6675}
+footer{color:var(--muted);text-align:center;font-size:13px}
+@media print{body{background:#fff}section,header.cover,.card{border:none;break-inside:avoid-page}}
+</style>
+<style>.shot{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="cover">
+  <h1>ء-حماية <span class="ltr">e-Himaya</span></h1>
+  <p class="sub">تقرير المرحلة OS23: مصادر التنبؤ الإضافية، تصريف الأودية المتوقّع (GloFAS من كوبرنيكوس) ومؤشر الجفاف SPI، مدمجة في تقدير الفيضان واقتراحات التنبيه ومستوى التأهب للحرائق والخريطة التفاعلية، وبيد مدير النظام كشفها أو حجبها</p>
+  <div class="meta">
+    <div><b>التاريخ</b>2026-11-17</div>
+    <div><b>الفرع</b><span class="ltr">claude/project-thread-85b2oo</span></div>
+    <div><b>النسخة السابقة محفوظة في</b><span class="ltr">backups/forecast-sources-2026-11-17 (main e64f326)</span></div>
+    <div><b>الترحيل</b><span class="ltr">0127_forecast_sources</span></div>
+  </div>
+</header>
+
+<section>
+<h2>1. ما أُنجز</h2>
+<ul>
+<li><b>14 نقطة على الأودية الكبرى:</b> مجردة من غار الدماء إلى البطان، وملاق، وتاسة، وسليانة، ومليان، والشيبة، ونبهانة، وزرود، ومرق الليل، والحطب. يوقف مدير النظام أي نقطة أو يضيف نقطة.</li>
+<li><b>تصريف الأودية المتوقّع (GloFAS):</b> مرة في اليوم بعد السادسة صباحا، 51 عضوا من التوقّع على 30 يوما عبر واجهة Open-Meteo للفيضانات دون مفتاح. لكل نقطة عتبات 2 و5 و20 سنة من القيم القصوى السنوية لإعادة التحليل منذ 1984 (قانون Gumbel).</li>
+<li><b>مستوى الوادي:</b> أعلى عتبة يتجاوزها 30% على الأقل من الأعضاء في يوم من الأيام العشرة القادمة: سنتان ضعيف، 5 سنوات متوسط، 20 سنة مرتفع.</li>
+<li><b>تقدير الفيضان في نافذة القرار:</b> يبقى مستوى المطر، ويُضاف سطر الوادي القريب (15 كم) ويؤخذ الأعلى مع ذكر مصدره، وسطر الجفاف للعلم.</li>
+<li><b>اقتراح تنبيه:</b> من المستوى المتوسط فما فوق يظهر اقتراح «فيضان» في مقترحات الطقس الحالية بأدلته (الوادي، العتبة، النسبة، اليوم)؛ النشر بيد إنسان كسائر الاقتراحات. وبلاغ فيضان قرب وادٍ مرتفع ترتفع أولويته.</li>
+<li><b>مؤشر الجفاف SPI</b> لكل خلية من شبكة الطقس على 1 و3 و6 و12 شهرا، من أرشيف الأمطار (ERA5) الذي تقرؤه المنظومة أصلا، بمعيار المنظمة العالمية للأرصاد (McKee 1993).</li>
+<li><b>التأهب للحرائق (OS13):</b> منطقة SPI-3 فيها −1.5 أو أقل يرتفع مستواها درجة من المستوى 2، دون تجاوز 5، ويُذكر السبب في سطرها.</li>
+<li><b>دون صفحة مستقلة:</b> تبويب «تصريف الأودية والجفاف» في مقترحات الطقس بنافذة لكل نقطة، وطبقتان اختياريتان في مجلد «المواسم والسواحل» من الخريطة التفاعلية.</li>
+<li><b>بيد مدير النظام:</b> المحور <code>idea.forecast_sources</code> (الصفحة وتبويب SPI وزرّا النقاط والمفتاح والحلقة والطبقتان). حجبه للجميع يوقف الجلب ويخفي كل شيء ويبقي البيانات المخزّنة. الإعداد <code>forecast.sources</code> (العتبات والنسب والمسافات) بيده وحده مع سبب.</li>
+<li><b>مفتاح كوبرنيكوس:</b> يحفظه مدير النظام مشفّرا ويختبر الاتصال به، ولا يعود إلى المتصفح. البيانات نفسها تمرّ بعد عبر Open-Meteo في هذه النسخة.</li>
+</ul>
+<p class="simbox"><span class="sim">SIM</span> مع الطقس المحاكى يكون التصريف والمطر محاكيين، ويحمل كل رقم الوسم والشريط الكهرماني. المنظومة لا تحتاج اتصالا حيا: الخادم يجلب مرة في اليوم ومرة في الشهر ويخزّن، والشاشات تقرأ القاعدة. دون إنترنت يبقى آخر توقع صالحا يومين، ثم يعود تقدير الفيضان إلى المطر وحده.</p>
+</section>
+
+<section>
+<h2>2. لقطات من المنظومة</h2>
+<h3>التبويب في مقترحات الطقس: النقاط مرتبة حسب المستوى</h3>
+<img class="shot" src="phase-os23/os23-page.png" alt="تبويب تصريف الأودية">
+<h3>نافذة نقطة: منحنى التصريف ونسبة الأعضاء فوق كل عتبة</h3>
+<img class="shot" src="phase-os23/os23-window.png" alt="نافذة وادي مليان في مرناق">
+<h3>تبويب مؤشر الجفاف SPI</h3>
+<img class="shot" src="phase-os23/os23-spi.png" alt="تبويب مؤشر الجفاف">
+<h3>الطبقتان الاختياريتان في الخريطة التفاعلية</h3>
+<img class="shot" src="phase-os23/os23-map-panel.png" alt="مفتاحا الطبقتين في الخريطة التفاعلية">
+<img class="shot" src="phase-os23/os23-map.png" alt="نقاط الأودية وخلايا الجفاف على الخريطة">
+<h3>بطاقة مدير النظام: مفتاح كوبرنيكوس والنقاط</h3>
+<img class="shot" src="phase-os23/os23-admin.png" alt="بطاقة المفتاح والنقاط">
+</section>
+
+<section>
+<h2>3. الصلاحيات</h2>
+<div class="tbl"><table>
+<tr><th>العمل</th><th>من</th><th>الميزة</th></tr>
+<tr><td>القراءة (التبويب، النافذة، الطبقتان، سطر تقدير الفيضان)</td><td>قرّاء مستوى التأهب للحرائق</td><td><code>forecast_sources</code>، <code>forecast_sources.spi</code></td></tr>
+<tr><td>إيقاف نقطة أو إضافتها</td><td>مدير النظام</td><td><code>forecast_sources.points</code></td></tr>
+<tr><td>مفتاح كوبرنيكوس واختباره</td><td>مدير النظام</td><td><code>forecast_sources.key</code></td></tr>
+<tr><td>العتبات والنسب والمسافات (الإعداد <code>forecast.sources</code>)</td><td>مدير النظام</td><td>الإعدادات الوطنية</td></tr>
+<tr><td>كشف الفكرة أو حجبها</td><td>مدير النظام</td><td>صفحة الصلاحيات</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>4. الاختبارات</h2>
+<ul>
+<li>الخادم: <code>tests/test_forecast_sources.py</code> (11 اختبارا: SPI ودالة غاما، السلسلة الشهرية، عتبات Gumbel، مستوى الوادي، دمج مستوى الفيضان ورفع التأهب، الإعداد، المحاكي، ثم على القاعدة: الحلقة والشاشات بوسم المحاكاة، أزرار مدير النظام وتشفير المفتاح، حجب الفكرة). اختبارات قاعدة البيانات تجري في CI.</li>
+<li>اللوحة: اختبارات الوحدة والأنواع والتدقيق نظيفة، و<code>ForecastSources.test.tsx</code>. المتصفح: <code>e2e/phase-os23.spec.ts</code> (5 اختبارات منها هذه اللقطات وفحص الإتاحة WCAG 2.2 AA وحجب الفكرة).</li>
+<li>وثيقتا OpenAPI والمخطط العلائقي محدّثتان، والقائمة متّسقة، ومحاور مدير النظام (<code>test_ideas.py</code>) تشمل الفكرة.</li>
+</ul>
+</section>
+
+<section>
+<h2>5. ما بقي</h2>
+<p>جلب البيانات مباشرة من EWDS بمفتاح كوبرنيكوس (المفتاح يُحفظ ويُختبر الآن، والبيانات تمرّ عبر Open-Meteo)، عند الحاجة إليه.</p>
+<p class="note">الوثائق الخمس الكبرى تُحدَّث معا في نهاية المرحلة كما في <code>docs/phase-end.md</code>.</p>
+</section>
+<footer>ء-حماية · المرحلة OS23 · <a href="phase-os23/design-os23.md">وثيقة التصميم</a></footer>
+</div>
+</body>
+</html>
