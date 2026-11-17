@@ -2,6 +2,7 @@
 // downloaded from the server and kept in the app's documents, so it opens again without network; the phone's viewer
 // prints or shares it.
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -33,26 +34,49 @@ enum SheetResult {
 }
 
 final openMissionSheetProvider =
-    Provider<Future<SheetResult> Function(String missionId)>((ref) {
-      return (missionId) async {
-        final dir = await ref.read(missionSheetDirProvider)();
-        final name = missionId.replaceAll(RegExp('[^A-Za-z0-9_-]'), '');
-        final file = File(p.join(dir.path, 'mission-$name.pdf'));
-        final open = ref.read(fileOpenerProvider);
-        try {
-          final bytes = await ref
-              .read(staffApiProvider)
-              .missionSheet(missionId);
-          await dir.create(recursive: true);
-          await file.writeAsBytes(bytes, flush: true);
-        } on Object {
-          if (!file.existsSync()) return SheetResult.failed;
-          return await open(file.path, 'application/pdf')
-              ? SheetResult.openedSaved
-              : SheetResult.noViewer;
-        }
-        return await open(file.path, 'application/pdf')
-            ? SheetResult.opened
-            : SheetResult.noViewer;
-      };
-    });
+    Provider<Future<SheetResult> Function(String missionId)>(
+      (ref) =>
+          (missionId) => _openPdf(
+            ref,
+            'mission',
+            missionId,
+            () => ref.read(staffApiProvider).missionSheet(missionId),
+          ),
+    );
+
+/// OS12: the unit's activity sheet, kept and opened the same way.
+final openUnitLogProvider =
+    Provider<Future<SheetResult> Function(String missionId)>(
+      (ref) =>
+          (missionId) => _openPdf(
+            ref,
+            'unit-log',
+            missionId,
+            () => ref.read(staffApiProvider).unitLogPdf(missionId),
+          ),
+    );
+
+Future<SheetResult> _openPdf(
+  Ref ref,
+  String prefix,
+  String missionId,
+  Future<Uint8List> Function() fetch,
+) async {
+  final dir = await ref.read(missionSheetDirProvider)();
+  final name = missionId.replaceAll(RegExp('[^A-Za-z0-9_-]'), '');
+  final file = File(p.join(dir.path, '$prefix-$name.pdf'));
+  final open = ref.read(fileOpenerProvider);
+  try {
+    final bytes = await fetch();
+    await dir.create(recursive: true);
+    await file.writeAsBytes(bytes, flush: true);
+  } on Object {
+    if (!file.existsSync()) return SheetResult.failed;
+    return await open(file.path, 'application/pdf')
+        ? SheetResult.openedSaved
+        : SheetResult.noViewer;
+  }
+  return await open(file.path, 'application/pdf')
+      ? SheetResult.opened
+      : SheetResult.noViewer;
+}

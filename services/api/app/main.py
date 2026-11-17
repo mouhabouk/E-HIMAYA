@@ -120,6 +120,9 @@ from app.modules.ops.field_router import router as field_router
 from app.modules.ops.field_router import staff_router as field_staff_router
 from app.modules.ops.gallery import router as gallery_router
 from app.modules.ops.router import router as ops_router
+from app.modules.ops.unit_log import reminders_forever as unit_log_reminders_forever
+from app.modules.ops.unit_log_router import crew_router as unit_log_crew_router
+from app.modules.ops.unit_log_router import router as unit_log_router
 from app.modules.orgs.cameras import bridges_forever, licenses_forever
 from app.modules.orgs.cameras_router import payments_router as orgs_payments_router
 from app.modules.orgs.cameras_router import router as orgs_cameras_router
@@ -239,6 +242,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("camera-licenses", licenses_forever),
     ("camera-bridges", bridges_forever),
     ("address-warning-reminders", aw_reminders_forever),
+    ("unit-log-reminders", unit_log_reminders_forever),
 ]
 # Paths a worker-role process still serves: probes and the metrics scrape, never SOS traffic.
 _WORKER_PATHS = ("/health/", "/metrics")
@@ -442,6 +446,7 @@ def create_app() -> FastAPI:
         coastal_staff_router,
         programmes_router,
         crisis_router,
+        unit_log_router,
         buildings_router,
         register_router,
         exchange_router,
@@ -500,6 +505,7 @@ def create_app() -> FastAPI:
     app.include_router(par_router)
     app.include_router(par_crew_router)
     app.include_router(buildings_crew_router)
+    app.include_router(unit_log_crew_router)
     app.include_router(field_map_router)
     features_registry.install(app.routes)
     return app

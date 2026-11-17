@@ -536,6 +536,11 @@ export const ERROR_CODES = [
   "checkin_closed",
   "slot_empty",
   "agent_twice",
+  // OS12: the unit activity log.
+  "unit_log_not_found",
+  "unit_log_confirmed",
+  "unit_log_reminded_recently",
+  "unit_log_no_leader",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

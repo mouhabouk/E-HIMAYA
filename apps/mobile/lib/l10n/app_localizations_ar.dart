@@ -8625,4 +8625,135 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get staffSurveyNext => 'التالي';
+
+  @override
+  String get unitLogTitle => 'سجل نشاط الوحدة';
+
+  @override
+  String get unitLogDraft => 'يمتلئ آليا أثناء المهمة';
+
+  @override
+  String get unitLogReview => 'راجعه ثم أكّده ووقّعه';
+
+  @override
+  String unitLogConfirmedAt(String time) {
+    return 'أُكّد ووُقّع على الساعة $time';
+  }
+
+  @override
+  String get unitLogStateDraft => 'مسودة آلية';
+
+  @override
+  String get unitLogStateReview => 'بانتظارك';
+
+  @override
+  String get unitLogStateConfirmed => 'مؤكدة وموقّعة';
+
+  @override
+  String get unitLogLeader => 'قائد الوحدة';
+
+  @override
+  String get unitLogPeople => 'الأعوان';
+
+  @override
+  String get unitLogVehicles => 'الآليات والتجهيزات';
+
+  @override
+  String get unitLogLines => 'سجل النشاط';
+
+  @override
+  String get unitLogAddenda => 'ملاحق بعد التوقيع';
+
+  @override
+  String get unitLogAdd => 'أضف سطرا';
+
+  @override
+  String get unitLogAddendum => 'أضف ملحقا';
+
+  @override
+  String get unitLogCorrect => 'صحّح هذا السطر';
+
+  @override
+  String get unitLogCorrection => 'تصحيح';
+
+  @override
+  String get unitLogTime => 'الساعة';
+
+  @override
+  String get unitLogKind => 'ما الذي حدث';
+
+  @override
+  String get unitLogAbout => 'يخصّ من أو ماذا';
+
+  @override
+  String get unitLogText => 'بالكلمات';
+
+  @override
+  String get unitLogTextRequired => 'اكتبه بالكلمات';
+
+  @override
+  String get unitLogSend => 'احفظ السطر';
+
+  @override
+  String get unitLogConfirm => 'أؤكد وأوقّع';
+
+  @override
+  String get unitLogStatement => 'أؤكد أن هذه الورقة صحيحة وكاملة.';
+
+  @override
+  String get unitLogPrint => 'الورقة بصيغة PDF';
+
+  @override
+  String get unitLogFailed => 'لم يُحفظ، أعد المحاولة';
+
+  @override
+  String get unitLogOutOfPeriod => 'هذه الساعة خارج فترة المهمة';
+
+  @override
+  String get unitLogMissionOpen => 'تؤكدها بعد إخلاء سبيل الآلية.';
+
+  @override
+  String get unitLogConfirmedNote =>
+      'الورقة مؤكدة: السطور الجديدة ملاحق مؤرّخة.';
+
+  @override
+  String unitLogDigest(String digest) {
+    return 'البصمة $digest';
+  }
+
+  @override
+  String get unitLogSourceVehicle => 'حالة الآلية';
+
+  @override
+  String get unitLogSourceMission => 'سجل المهمة';
+
+  @override
+  String get unitLogSourceSitrep => 'تقرير الوضع';
+
+  @override
+  String get unitLogSourcePar => 'التفقّد PAR';
+
+  @override
+  String get unitLogSourceLeader => 'أضافه القائد';
+
+  @override
+  String get unitLogKindWaterFuel => 'تزوّد بالماء أو الوقود';
+
+  @override
+  String get unitLogKindCrewChange => 'تبديل أو تعويض عون';
+
+  @override
+  String get unitLogKindInjury => 'إصابة عون';
+
+  @override
+  String get unitLogKindEquipment => 'عطب أو تجهيز تالف';
+
+  @override
+  String get unitLogKindCoordination => 'تنسيق مع جهة أخرى';
+
+  @override
+  String get unitLogKindRest => 'استراحة الفريق';
+
+  @override
+  String get unitLogKindOther => 'أخرى';
 }

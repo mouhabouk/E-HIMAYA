@@ -10991,19 +10991,47 @@
         "title": "ConferenceOut",
         "type": "object"
       },
-      "ConfirmIn": {
+      "Confirmation": {
         "properties": {
-          "reason": {
-            "maxLength": 500,
-            "minLength": 3,
-            "title": "Reason",
+          "at": {
+            "format": "date-time",
+            "title": "At",
             "type": "string"
+          },
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "digest": {
+            "title": "Digest",
+            "type": "string"
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature"
           }
         },
         "required": [
-          "reason"
+          "at",
+          "by_name",
+          "digest",
+          "signature"
         ],
-        "title": "ConfirmIn",
+        "title": "Confirmation",
         "type": "object"
       },
       "ConflictOut": {
@@ -29368,41 +29396,85 @@
         "title": "LicensePage",
         "type": "object"
       },
-      "LineIn": {
+      "Line": {
         "properties": {
-          "count": {
+          "about": {
+            "items": {
+              "type": "string"
+            },
+            "title": "About",
+            "type": "array"
+          },
+          "after_confirm": {
+            "default": false,
+            "title": "After Confirm",
+            "type": "boolean"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
             "anyOf": [
               {
-                "maximum": 50.0,
-                "minimum": 1.0,
-                "type": "integer"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Count"
+            "title": "Author"
           },
-          "months": {
-            "maximum": 60.0,
-            "minimum": 1.0,
-            "title": "Months",
-            "type": "integer"
+          "corrects": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrects"
           },
-          "serials": {
-            "items": {
-              "pattern": "^[A-Za-z0-9._/-]{3,64}$",
-              "type": "string"
-            },
-            "maxItems": 50,
-            "title": "Serials",
-            "type": "array"
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "source": {
+            "enum": [
+              "vehicle",
+              "mission",
+              "sitrep",
+              "par",
+              "leader"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
           }
         },
         "required": [
-          "months"
+          "key",
+          "at",
+          "source",
+          "text"
         ],
-        "title": "LineIn",
+        "title": "Line",
         "type": "object"
       },
       "LineOut": {
@@ -34991,7 +35063,7 @@
           },
           "lines": {
             "items": {
-              "$ref": "#/components/schemas/LineIn"
+              "$ref": "#/components/schemas/app__modules__orgs__cameras_router__LineIn"
             },
             "maxItems": 10,
             "title": "Lines",
@@ -47565,6 +47637,182 @@
         "title": "ShareIn",
         "type": "object"
       },
+      "Sheet": {
+        "properties": {
+          "addenda": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "title": "Addenda",
+            "type": "array"
+          },
+          "axis_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Id"
+          },
+          "axis_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Name"
+          },
+          "can_add": {
+            "default": false,
+            "title": "Can Add",
+            "type": "boolean"
+          },
+          "can_confirm": {
+            "default": false,
+            "title": "Can Confirm",
+            "type": "boolean"
+          },
+          "confirmation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Confirmation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "incident_number": {
+            "title": "Incident Number",
+            "type": "string"
+          },
+          "incident_title": {
+            "title": "Incident Title",
+            "type": "string"
+          },
+          "leader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__ops__unit_log__Person"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "reminded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminded At"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "review",
+              "confirmed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "unit_id": {
+            "format": "uuid",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "vehicles": {
+            "items": {
+              "$ref": "#/components/schemas/Vehicle"
+            },
+            "title": "Vehicles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "incident_id",
+          "incident_title",
+          "incident_number",
+          "place",
+          "axis_id",
+          "axis_name",
+          "unit_id",
+          "unit",
+          "leader",
+          "since",
+          "until",
+          "people",
+          "vehicles",
+          "lines",
+          "state"
+        ],
+        "title": "Sheet",
+        "type": "object"
+      },
       "ShelterIn": {
         "properties": {
           "capacity": {
@@ -53818,6 +54066,136 @@
         "title": "SuggestionsOut",
         "type": "object"
       },
+      "Summary": {
+        "properties": {
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "assignment_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Assignment Ids",
+            "type": "array"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "incident_title": {
+            "title": "Incident Title",
+            "type": "string"
+          },
+          "leader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          },
+          "reminded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminded At"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "review",
+              "confirmed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "unit_id": {
+            "format": "uuid",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "vehicles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Vehicles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "incident_id",
+          "incident_title",
+          "unit_id",
+          "unit",
+          "leader",
+          "vehicles",
+          "people",
+          "lines",
+          "state",
+          "since",
+          "until",
+          "confirmed_at",
+          "reminded_at",
+          "assignment_id",
+          "assignment_ids"
+        ],
+        "title": "Summary",
+        "type": "object"
+      },
       "SummaryHazmat": {
         "properties": {
           "name": {
@@ -58290,6 +58668,76 @@
           "ko"
         ],
         "title": "ValuesIn",
+        "type": "object"
+      },
+      "Vehicle": {
+        "properties": {
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "kind_label": {
+            "title": "Kind Label",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "used": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Used",
+            "type": "array"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "label",
+          "kind",
+          "kind_label",
+          "status",
+          "since"
+        ],
+        "title": "Vehicle",
         "type": "object"
       },
       "VehicleEventOut": {
@@ -71410,6 +71858,195 @@
         "title": "UnitOut",
         "type": "object"
       },
+      "app__modules__ops__unit_log__ConfirmIn": {
+        "properties": {
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "device_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device At"
+          },
+          "signature": {
+            "pattern": "^[MLQCZmlqcz0-9 .,\\-]{8,20000}$",
+            "title": "Signature",
+            "type": "string"
+          },
+          "statement": {
+            "const": true,
+            "title": "Statement",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "client_id",
+          "statement",
+          "signature"
+        ],
+        "title": "ConfirmIn",
+        "type": "object"
+      },
+      "app__modules__ops__unit_log__LineIn": {
+        "properties": {
+          "about": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "About",
+            "type": "array"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "corrects": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrects"
+          },
+          "device_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device At"
+          },
+          "kind": {
+            "enum": [
+              "water_fuel",
+              "crew_change",
+              "injury",
+              "equipment",
+              "coordination",
+              "rest",
+              "other",
+              "correction"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "client_id",
+          "at",
+          "kind"
+        ],
+        "title": "LineIn",
+        "type": "object"
+      },
+      "app__modules__ops__unit_log__Person": {
+        "properties": {
+          "function": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Function"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "vehicle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "Person",
+        "type": "object"
+      },
       "app__modules__orgs__cameras_router__ApproveIn": {
         "properties": {
           "payment_ref": {
@@ -71427,6 +72064,43 @@
           }
         },
         "title": "ApproveIn",
+        "type": "object"
+      },
+      "app__modules__orgs__cameras_router__LineIn": {
+        "properties": {
+          "count": {
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "months": {
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Months",
+            "type": "integer"
+          },
+          "serials": {
+            "items": {
+              "pattern": "^[A-Za-z0-9._/-]{3,64}$",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Serials",
+            "type": "array"
+          }
+        },
+        "required": [
+          "months"
+        ],
+        "title": "LineIn",
         "type": "object"
       },
       "app__modules__orgs__cameras_router__OverviewOut": {
@@ -71532,7 +72206,7 @@
           },
           "lines": {
             "items": {
-              "$ref": "#/components/schemas/LineIn"
+              "$ref": "#/components/schemas/app__modules__orgs__cameras_router__LineIn"
             },
             "maxItems": 10,
             "title": "Lines",
@@ -75736,6 +76410,21 @@
           "cards"
         ],
         "title": "CardsOut",
+        "type": "object"
+      },
+      "app__modules__reports__callcards_router__ConfirmIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ConfirmIn",
         "type": "object"
       },
       "app__modules__reports__callcards_router__ReasonIn": {
@@ -87662,6 +88351,284 @@
           }
         ],
         "summary": "Transport",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/missions/{assignment_id}/unit-log": {
+      "get": {
+        "description": "The sheet of the unit of this mission, with what the leader may do on it.",
+        "operationId": "my_log_api_v1_crew_missions__assignment_id__unit_log_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sheet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Log",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/missions/{assignment_id}/unit-log/confirm": {
+      "post": {
+        "description": "The leader confirms and signs: the sheet is frozen, the room and the axis see it confirmed.",
+        "operationId": "my_log_confirm_api_v1_crew_missions__assignment_id__unit_log_confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__ops__unit_log__ConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sheet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Log Confirm",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/missions/{assignment_id}/unit-log/lines": {
+      "post": {
+        "operationId": "my_log_line_api_v1_crew_missions__assignment_id__unit_log_lines_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__ops__unit_log__LineIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sheet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Log Line",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/missions/{assignment_id}/unit-log/print": {
+      "get": {
+        "operationId": "my_log_print_api_v1_crew_missions__assignment_id__unit_log_print_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Log Print",
         "tags": [
           "crew"
         ]
@@ -103502,7 +104469,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ConfirmIn"
+                "$ref": "#/components/schemas/app__modules__reports__callcards_router__ConfirmIn"
               }
             }
           },
@@ -108908,6 +109875,150 @@
         "tags": [
           "staff",
           "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/unit-logs": {
+      "get": {
+        "description": "The sheets of every unit, for each intervention attached to the axis (its sub-axes too).",
+        "operationId": "axis_logs_api_v1_staff_crisis_axes__axis_id__unit_logs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "incident_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Summary"
+                  },
+                  "title": "Response Axis Logs Api V1 Staff Crisis Axes  Axis Id  Unit Logs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Axis Logs",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/unit-logs/print": {
+      "get": {
+        "description": "One file for the official report: a cover with the units and the timeline of all of them, then each sheet\n(an unconfirmed sheet says so on its page).",
+        "operationId": "axis_logs_print_api_v1_staff_crisis_axes__axis_id__unit_logs_print_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "incident_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Incident Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "pdf",
+              "pattern": "^(pdf|html)$",
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "text/html": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Axis Logs Print",
+        "tags": [
+          "incidents"
         ]
       }
     },
@@ -115524,6 +116635,242 @@
         "tags": [
           "staff",
           "decision"
+        ]
+      }
+    },
+    "/api/v1/staff/incidents/{incident_id}/unit-logs": {
+      "get": {
+        "description": "One line per unit that sent a vehicle: its leader, its vehicles, the state of its sheet.",
+        "operationId": "incident_logs_api_v1_staff_incidents__incident_id__unit_logs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Summary"
+                  },
+                  "title": "Response Incident Logs Api V1 Staff Incidents  Incident Id  Unit Logs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Incident Logs",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/api/v1/staff/incidents/{incident_id}/unit-logs/{unit_id}": {
+      "get": {
+        "operationId": "incident_log_api_v1_staff_incidents__incident_id__unit_logs__unit_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "unit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Unit Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sheet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Incident Log",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/api/v1/staff/incidents/{incident_id}/unit-logs/{unit_id}/print": {
+      "get": {
+        "operationId": "incident_log_print_api_v1_staff_incidents__incident_id__unit_logs__unit_id__print_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "unit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Unit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "pdf",
+              "pattern": "^(pdf|html)$",
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "text/html": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Incident Log Print",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/api/v1/staff/incidents/{incident_id}/unit-logs/{unit_id}/remind": {
+      "post": {
+        "description": "Ring the leader's phone to review and confirm the sheet (the room never confirms in the leader's place).",
+        "operationId": "incident_log_remind_api_v1_staff_incidents__incident_id__unit_logs__unit_id__remind_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "unit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Unit Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Incident Log Remind",
+        "tags": [
+          "incidents"
         ]
       }
     },

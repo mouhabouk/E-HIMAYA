@@ -15387,6 +15387,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next'**
   String get staffSurveyNext;
+
+  /// No description provided for @unitLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit activity log'**
+  String get unitLogTitle;
+
+  /// No description provided for @unitLogDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills itself during the mission'**
+  String get unitLogDraft;
+
+  /// No description provided for @unitLogReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review it, then confirm and sign'**
+  String get unitLogReview;
+
+  /// No description provided for @unitLogConfirmedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed and signed at {time}'**
+  String unitLogConfirmedAt(String time);
+
+  /// No description provided for @unitLogStateDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic draft'**
+  String get unitLogStateDraft;
+
+  /// No description provided for @unitLogStateReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get unitLogStateReview;
+
+  /// No description provided for @unitLogStateConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed and signed'**
+  String get unitLogStateConfirmed;
+
+  /// No description provided for @unitLogLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit leader'**
+  String get unitLogLeader;
+
+  /// No description provided for @unitLogPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Personnel'**
+  String get unitLogPeople;
+
+  /// No description provided for @unitLogVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles and equipment'**
+  String get unitLogVehicles;
+
+  /// No description provided for @unitLogLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity log'**
+  String get unitLogLines;
+
+  /// No description provided for @unitLogAddenda.
+  ///
+  /// In en, this message translates to:
+  /// **'Addenda after signing'**
+  String get unitLogAddenda;
+
+  /// No description provided for @unitLogAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a line'**
+  String get unitLogAdd;
+
+  /// No description provided for @unitLogAddendum.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an addendum'**
+  String get unitLogAddendum;
+
+  /// No description provided for @unitLogCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct this line'**
+  String get unitLogCorrect;
+
+  /// No description provided for @unitLogCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction'**
+  String get unitLogCorrection;
+
+  /// No description provided for @unitLogTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get unitLogTime;
+
+  /// No description provided for @unitLogKind.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened'**
+  String get unitLogKind;
+
+  /// No description provided for @unitLogAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About whom or what'**
+  String get unitLogAbout;
+
+  /// No description provided for @unitLogText.
+  ///
+  /// In en, this message translates to:
+  /// **'In words'**
+  String get unitLogText;
+
+  /// No description provided for @unitLogTextRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it in words'**
+  String get unitLogTextRequired;
+
+  /// No description provided for @unitLogSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the line'**
+  String get unitLogSend;
+
+  /// No description provided for @unitLogConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and sign'**
+  String get unitLogConfirm;
+
+  /// No description provided for @unitLogStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm this sheet is accurate and complete.'**
+  String get unitLogStatement;
+
+  /// No description provided for @unitLogPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'The sheet as a PDF'**
+  String get unitLogPrint;
+
+  /// No description provided for @unitLogFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved, try again'**
+  String get unitLogFailed;
+
+  /// No description provided for @unitLogOutOfPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'This time is outside the mission'**
+  String get unitLogOutOfPeriod;
+
+  /// No description provided for @unitLogMissionOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'You confirm it once the vehicle is released.'**
+  String get unitLogMissionOpen;
+
+  /// No description provided for @unitLogConfirmedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The sheet is confirmed: new lines are dated addenda.'**
+  String get unitLogConfirmedNote;
+
+  /// No description provided for @unitLogDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'Digest {digest}'**
+  String unitLogDigest(String digest);
+
+  /// No description provided for @unitLogSourceVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle status'**
+  String get unitLogSourceVehicle;
+
+  /// No description provided for @unitLogSourceMission.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission log'**
+  String get unitLogSourceMission;
+
+  /// No description provided for @unitLogSourceSitrep.
+  ///
+  /// In en, this message translates to:
+  /// **'Situation report'**
+  String get unitLogSourceSitrep;
+
+  /// No description provided for @unitLogSourcePar.
+  ///
+  /// In en, this message translates to:
+  /// **'PAR check'**
+  String get unitLogSourcePar;
+
+  /// No description provided for @unitLogSourceLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by the leader'**
+  String get unitLogSourceLeader;
+
+  /// No description provided for @unitLogKindWaterFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Water or fuel'**
+  String get unitLogKindWaterFuel;
+
+  /// No description provided for @unitLogKindCrewChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Crew change'**
+  String get unitLogKindCrewChange;
+
+  /// No description provided for @unitLogKindInjury.
+  ///
+  /// In en, this message translates to:
+  /// **'Injured staff'**
+  String get unitLogKindInjury;
+
+  /// No description provided for @unitLogKindEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment fault'**
+  String get unitLogKindEquipment;
+
+  /// No description provided for @unitLogKindCoordination.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordination'**
+  String get unitLogKindCoordination;
+
+  /// No description provided for @unitLogKindRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Team rest'**
+  String get unitLogKindRest;
+
+  /// No description provided for @unitLogKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get unitLogKindOther;
 }
 
 class _AppLocalizationsDelegate

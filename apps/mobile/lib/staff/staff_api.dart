@@ -198,6 +198,26 @@ class StaffApi {
     Map<String, dynamic> body = const {},
   ]) => _call('POST', '/missions/$missionId/par/$action', body: body);
 
+  /// OS12: the activity sheet of the leader's unit in this mission's intervention (ICS-214 style).
+  Future<Map<String, dynamic>> unitLog(String missionId) =>
+      _call('GET', '/missions/$missionId/unit-log');
+
+  /// OS12: a line the system could not know, or a correction under an automatic line.
+  Future<Map<String, dynamic>> unitLogLine(
+    String missionId,
+    Map<String, dynamic> line,
+  ) => _call('POST', '/missions/$missionId/unit-log/lines', body: _write(line));
+
+  /// OS12: the leader confirms and signs (an SVG path); the sheet is frozen with its digest.
+  Future<Map<String, dynamic>> unitLogConfirm(
+    String missionId,
+    String signature,
+  ) => _call(
+    'POST',
+    '/missions/$missionId/unit-log/confirm',
+    body: _write({'statement': true, 'signature': signature}),
+  );
+
   /// OS8: «قرأت التحذيرات», every warning shown at once.
   Future<Map<String, dynamic>> ackAddressWarnings(String missionId) => _call(
     'POST',
@@ -224,7 +244,14 @@ class StaffApi {
 
   /// The mission sheet (أمر مهمة) as a PDF: the order, the incident, the place with its QR code, the team, and the
   /// page of the intervention report the leader fills in by hand (`GET /missions/{id}/sheet`).
-  Future<Uint8List> missionSheet(String missionId) async {
+  Future<Uint8List> missionSheet(String missionId) =>
+      _pdf('/missions/${Uri.encodeComponent(missionId)}/sheet');
+
+  /// OS12: the activity sheet of the leader's unit in the mission's intervention, as a PDF.
+  Future<Uint8List> unitLogPdf(String missionId) =>
+      _pdf('/missions/${Uri.encodeComponent(missionId)}/unit-log/print');
+
+  Future<Uint8List> _pdf(String path) async {
     final headers = {
       'Authorization': 'Bearer ${await _token()}',
       'Accept': 'application/pdf',
@@ -232,7 +259,7 @@ class StaffApi {
     final device = await _vault.deviceId();
     if (device != null) headers['X-Staff-Device'] = device;
     final r = await _dio.get<List<int>>(
-      '$_base/api/v1/crew/missions/${Uri.encodeComponent(missionId)}/sheet',
+      '$_base/api/v1/crew$path',
       options: Options(
         headers: headers,
         responseType: ResponseType.bytes,

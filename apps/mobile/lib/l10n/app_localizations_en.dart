@@ -8722,4 +8722,137 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffSurveyNext => 'Next';
+
+  @override
+  String get unitLogTitle => 'Unit activity log';
+
+  @override
+  String get unitLogDraft => 'Fills itself during the mission';
+
+  @override
+  String get unitLogReview => 'Review it, then confirm and sign';
+
+  @override
+  String unitLogConfirmedAt(String time) {
+    return 'Confirmed and signed at $time';
+  }
+
+  @override
+  String get unitLogStateDraft => 'Automatic draft';
+
+  @override
+  String get unitLogStateReview => 'Waiting for you';
+
+  @override
+  String get unitLogStateConfirmed => 'Confirmed and signed';
+
+  @override
+  String get unitLogLeader => 'Unit leader';
+
+  @override
+  String get unitLogPeople => 'Personnel';
+
+  @override
+  String get unitLogVehicles => 'Vehicles and equipment';
+
+  @override
+  String get unitLogLines => 'Activity log';
+
+  @override
+  String get unitLogAddenda => 'Addenda after signing';
+
+  @override
+  String get unitLogAdd => 'Add a line';
+
+  @override
+  String get unitLogAddendum => 'Add an addendum';
+
+  @override
+  String get unitLogCorrect => 'Correct this line';
+
+  @override
+  String get unitLogCorrection => 'Correction';
+
+  @override
+  String get unitLogTime => 'Time';
+
+  @override
+  String get unitLogKind => 'What happened';
+
+  @override
+  String get unitLogAbout => 'About whom or what';
+
+  @override
+  String get unitLogText => 'In words';
+
+  @override
+  String get unitLogTextRequired => 'Say it in words';
+
+  @override
+  String get unitLogSend => 'Save the line';
+
+  @override
+  String get unitLogConfirm => 'Confirm and sign';
+
+  @override
+  String get unitLogStatement =>
+      'I confirm this sheet is accurate and complete.';
+
+  @override
+  String get unitLogPrint => 'The sheet as a PDF';
+
+  @override
+  String get unitLogFailed => 'Not saved, try again';
+
+  @override
+  String get unitLogOutOfPeriod => 'This time is outside the mission';
+
+  @override
+  String get unitLogMissionOpen =>
+      'You confirm it once the vehicle is released.';
+
+  @override
+  String get unitLogConfirmedNote =>
+      'The sheet is confirmed: new lines are dated addenda.';
+
+  @override
+  String unitLogDigest(String digest) {
+    return 'Digest $digest';
+  }
+
+  @override
+  String get unitLogSourceVehicle => 'Vehicle status';
+
+  @override
+  String get unitLogSourceMission => 'Mission log';
+
+  @override
+  String get unitLogSourceSitrep => 'Situation report';
+
+  @override
+  String get unitLogSourcePar => 'PAR check';
+
+  @override
+  String get unitLogSourceLeader => 'Added by the leader';
+
+  @override
+  String get unitLogKindWaterFuel => 'Water or fuel';
+
+  @override
+  String get unitLogKindCrewChange => 'Crew change';
+
+  @override
+  String get unitLogKindInjury => 'Injured staff';
+
+  @override
+  String get unitLogKindEquipment => 'Equipment fault';
+
+  @override
+  String get unitLogKindCoordination => 'Coordination';
+
+  @override
+  String get unitLogKindRest => 'Team rest';
+
+  @override
+  String get unitLogKindOther => 'Other';
 }

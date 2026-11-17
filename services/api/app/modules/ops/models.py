@@ -679,3 +679,51 @@ class CrewPosition(Base):
     location: Mapped[object] = mapped_column(Geography("POINT", srid=4326))
     accuracy_m: Mapped[float | None] = mapped_column(Float(precision=24))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class UnitLog(Base):
+    """OS12: the activity log of one unit on one intervention (ICS-214 style, additions/31-unit-log).
+
+    Nothing of the mission is copied here: the sheet reads the vehicles' steps, the mission's timeline, the situation
+    reports, the crew check and the record where they already are. This row keeps only what is new: the room's
+    reminder to the leader, and the leader's confirmation with the frozen sheet and its digest."""
+
+    __tablename__ = "unit_log"
+    __table_args__ = {"schema": "ops"}
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    incident_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.incident.id", ondelete="CASCADE")
+    )
+    unit_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.unit.id"))
+    reminded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reminded_by_name: Mapped[str | None] = mapped_column(Text)
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    confirmed_by: Mapped[str | None] = mapped_column(Text)
+    confirmed_by_name: Mapped[str | None] = mapped_column(Text)
+    device_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.staff_device.id"))
+    signature: Mapped[str | None] = mapped_column(Text)
+    digest: Mapped[str | None] = mapped_column(Text)
+    snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class UnitLogLine(Base):
+    """OS12: a line the unit's leader adds from the staff app (what the system could not know), or a correction under
+    an automatic line; after the confirmation, a dated addendum."""
+
+    __tablename__ = "unit_log_line"
+    __table_args__ = {"schema": "ops"}
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    log_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.unit_log.id", ondelete="CASCADE"))
+    client_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), unique=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    kind: Mapped[str] = mapped_column(Text)
+    text: Mapped[str | None] = mapped_column(Text)
+    about: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
+    corrects: Mapped[str | None] = mapped_column(Text)
+    after_confirm: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    author: Mapped[str] = mapped_column(Text)
+    author_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

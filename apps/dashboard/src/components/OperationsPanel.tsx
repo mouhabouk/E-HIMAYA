@@ -32,6 +32,8 @@ import { CrewLine, FieldFlowLine, FieldSection, PositionLine, crewTimelineParts 
 import { MissionIndicators, MissionRecordEditor } from "./MissionRecord";
 import { Stepper } from "./Stepper";
 import { Icon } from "./Icon";
+import { UnitLogSheetView, UnitLogStatePill } from "./UnitLog";
+import { unitLogKeys, type UnitLogSummary } from "../lib/unitLog";
 
 /** A recommendation's "open assignment" (phase 7 §3): preselects a resource; the operator still submits. */
 export interface AssignPreset {
@@ -172,15 +174,22 @@ function AssignmentRow({
   canEdit,
   calledAt,
   onPickTarget,
+  unitLog,
+  canRemind = false,
 }: {
   assignment: Assignment;
   canEdit: boolean;
   calledAt?: string | null;
   onPickTarget?: (assignment: Assignment) => void;
+  /** OS12: the sheet of this vehicle's unit, when the room may read it. */
+  unitLog?: UnitLogSummary;
+  canRemind?: boolean;
 }) {
   const { t } = useTranslation();
   const [recordOpen, setRecordOpen] = useState(false);
   const recordId = useId();
+  const [logOpen, setLogOpen] = useState(false);
+  const logId = useId();
   const { api } = useServices();
   const fmt = useFormat();
   const refresh = useRefreshIncident(assignment.incident_id);
@@ -299,6 +308,17 @@ function AssignmentRow({
               {t("record.open")}
             </button>
           )}
+          {unitLog && (
+            <button
+              type="button"
+              className="btn btn--small"
+              aria-expanded={logOpen}
+              aria-controls={logId}
+              onClick={() => setLogOpen((o) => !o)}
+            >
+              {t("unitLog.button")} <UnitLogStatePill state={unitLog.state} />
+            </button>
+          )}
         </td>
       </tr>
       {recordOpen && (
@@ -313,6 +333,18 @@ function AssignmentRow({
                 refresh();
                 void qc.invalidateQueries({ queryKey: opsKeys.resourcesAll });
               }}
+            />
+          </td>
+        </tr>
+      )}
+      {logOpen && unitLog && (
+        <tr className="record-row" id={logId}>
+          <td colSpan={4}>
+            <UnitLogSheetView
+              incidentId={unitLog.incident_id}
+              unitId={unitLog.unit_id}
+              canRemind={canRemind}
+              onClose={() => setLogOpen(false)}
             />
           </td>
         </tr>
@@ -432,7 +464,19 @@ function AssignmentsSection({
   onPickTarget?: (assignment: Assignment) => void;
 }) {
   const { t } = useTranslation();
+  const { api } = useServices();
+  const { user } = useAuth();
   const assignments = incident.assignments ?? [];
+  // OS12: one sheet per unit; each vehicle of the unit opens the same sheet (hidden with «incidents.unit_log»).
+  const logsOn = useCan("incidents.unit_log", true);
+  const canRemind = useCan("incidents.unit_log_remind", canDispatch(user?.identity.roles ?? []));
+  const hasVehicle = assignments.some((a) => a.kind === "resource" && a.status !== "cancelled");
+  const logs = useQuery({
+    queryKey: unitLogKeys.incident(incident.id),
+    queryFn: ({ signal }) => api.unitLogs(incident.id, signal),
+    enabled: logsOn && hasVehicle,
+  });
+  const logOf = (a: Assignment) => (logsOn ? logs.data : undefined)?.find((s) => s.assignment_ids.includes(a.id));
   const active = assignments.filter((a) => ACTIVE_ASSIGNMENT_STATUSES.includes(a.status));
   const past = assignments.filter((a) => !ACTIVE_ASSIGNMENT_STATUSES.includes(a.status));
   const table = (rows: Assignment[], caption: string) => (
@@ -455,6 +499,8 @@ function AssignmentsSection({
               canEdit={canEdit}
               calledAt={incident.opened_at}
               onPickTarget={onPickTarget}
+              unitLog={logOf(a)}
+              canRemind={canEdit && canRemind}
             />
           ))}
         </tbody>

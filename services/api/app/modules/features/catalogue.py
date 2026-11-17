@@ -334,6 +334,20 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /assignments/{assignment_id}/record/suggestions",
             act_as=R.OPERATOR,
         ),
+        # OS12 (Yamen 2026-11-17): the unit activity log in the mission (read and print), and the room's reminder.
+        tab(
+            "incidents.unit_log",
+            ("سجل نشاط الوحدة في المهمة", "Journal d'activité de l'unité", "Unit activity log"),
+            "GET /incidents/{incident_id}/unit-logs",
+            "GET /incidents/{incident_id}/unit-logs/{unit_id}",
+            "GET /incidents/{incident_id}/unit-logs/{unit_id}/print",
+        ),
+        button(
+            "incidents.unit_log_remind",
+            ("تذكير القائد بتأكيد سجل الوحدة", "Rappel au chef : confirmer le journal", "Remind the leader to confirm"),
+            "POST /incidents/{incident_id}/unit-logs/{unit_id}/remind",
+            act_as=R.OPERATOR,
+        ),
         button(
             "incidents.callout",
             ("استنفار المتطوعين", "Appeler des bénévoles", "Call volunteers out"),
@@ -1128,6 +1142,17 @@ CATALOGUE: tuple[Spec, ...] = (
             ("حساب المعرّضين للخطر", "Calcul de la population exposée", "Exposure estimate"),
             "POST /crisis/axes/{axis_id}/exposure",
             act_as=R.OPS_MANAGER,
+        ),
+        # OS12 (2026-11-17): the sheets of every unit of the axis' interventions, and their file for the report.
+        tab(
+            "axes.unit_logs",
+            (
+                "سجلات نشاط الوحدات: التبويب والملف",
+                "Journaux des unités : onglet et dossier",
+                "Unit logs: tab and file",
+            ),
+            "GET /crisis/axes/{axis_id}/unit-logs",
+            "GET /crisis/axes/{axis_id}/unit-logs/print",
         ),
         # OS15 (2026-11-16): the building cards of the axis, read in its tab and on the disasters map only.
         tab(
@@ -2499,6 +2524,25 @@ CATALOGUE: tuple[Spec, ...] = (
             ("مورد مفقود وردّ الخبر", "Ressource manquante et compte rendu", "Missing resource and sitrep"),
             f"{_PAR_M}/missing",
             f"{_PAR_M}/sitrep",
+            act_as=R.TEAM_LEADER,
+        ),
+    ),
+    page(
+        "field_unit_log",
+        "field_app",
+        "",
+        ("سجل نشاط الوحدة", "Journal d'activité de l'unité", "Unit activity log"),
+        ("GET /@crew/missions/{assignment_id}/unit-log", "GET /@crew/missions/{assignment_id}/unit-log/print"),
+        button(
+            "field_unit_log.line",
+            ("إضافة سطر أو تصحيح", "Ajout d'une ligne ou correction", "Adding a line or a correction"),
+            "POST /@crew/missions/{assignment_id}/unit-log/lines",
+            act_as=R.TEAM_LEADER,
+        ),
+        button(
+            "field_unit_log.confirm",
+            ("تأكيد السجل وتوقيعه", "Confirmation et signature", "Confirm and sign"),
+            "POST /@crew/missions/{assignment_id}/unit-log/confirm",
             act_as=R.TEAM_LEADER,
         ),
     ),

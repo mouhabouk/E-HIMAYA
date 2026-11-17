@@ -123,6 +123,18 @@ IDEAS: tuple[Idea, ...] = (
         ),
     ),
     Idea(
+        "unit_log",
+        _n("سجل نشاط الوحدة (ICS-214)", "Journal d'activité de l'unité (ICS-214)", "Unit activity log (ICS-214)"),
+        ("OS12",),
+        "os",
+        ("incidents.unit_log", "incidents.unit_log_remind", "axes.unit_logs", "field_unit_log"),
+        loops=("unit-log-reminders",),
+        also=(
+            _n("الملف المجمّع لمحور الأزمة", "Dossier de l'axe de crise", "The crisis axis file"),
+            _n("تذكير القائد بعد نهاية المهمة", "Rappel au chef après la mission", "Leader reminder after the mission"),
+        ),
+    ),
+    Idea(
         "buildings",
         _n("التقييم السريع لأضرار المباني", "Évaluation rapide des bâtiments", "Rapid building damage assessment"),
         ("OS15",),
