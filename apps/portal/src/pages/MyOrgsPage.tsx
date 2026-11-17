@@ -4,6 +4,8 @@ import { Link } from "react-router";
 import { Badge, OrgStatusBadge, RoleBadge } from "../components/Badges";
 import { ErrorBox, ForwardIcon, Loading } from "../components/Feedback";
 import { IconTile } from "../components/Icon";
+import { HospitalAccountSection } from "../components/HospitalAccountSection";
+import { KindGate } from "../components/KindPicker";
 import { useServices } from "../context/services";
 import { useFormat } from "../lib/hooks";
 import { queryKeys } from "../lib/portalApi";
@@ -24,6 +26,7 @@ export function MyOrgsPage() {
           {t("myOrgs.register")}
         </Link>
       </div>
+      <KindGate />
       {query.isPending ? (
         <Loading />
       ) : query.isError ? (
@@ -61,6 +64,7 @@ export function MyOrgsPage() {
           ))}
         </ul>
       )}
+      <HospitalAccountSection />
     </div>
   );
 }

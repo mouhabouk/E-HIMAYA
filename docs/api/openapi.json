@@ -435,6 +435,31 @@
         "title": "AccountIn",
         "type": "object"
       },
+      "AccountKindOut": {
+        "description": "The account's institutions and grants in the hospital space (the app's «مؤسستي» and the portal).",
+        "properties": {
+          "kinds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/AccountRequestOut"
+            },
+            "title": "Requests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kinds",
+          "requests"
+        ],
+        "title": "AccountKindOut",
+        "type": "object"
+      },
       "AccountOut": {
         "properties": {
           "email": {
@@ -594,6 +619,220 @@
           }
         },
         "title": "AccountPatch",
+        "type": "object"
+      },
+      "AccountRequestIn": {
+        "properties": {
+          "full_name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Full Name",
+            "type": "string"
+          },
+          "org_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
+          },
+          "org_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Name"
+          },
+          "phone": {
+            "maxLength": 20,
+            "minLength": 6,
+            "title": "Phone",
+            "type": "string"
+          },
+          "source": {
+            "default": "portal",
+            "enum": [
+              "app",
+              "portal"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "full_name",
+          "phone",
+          "title"
+        ],
+        "title": "AccountRequestIn",
+        "type": "object"
+      },
+      "AccountRequestOut": {
+        "properties": {
+          "can_capacity": {
+            "title": "Can Capacity",
+            "type": "boolean"
+          },
+          "can_card": {
+            "title": "Can Card",
+            "type": "boolean"
+          },
+          "can_delete": {
+            "title": "Can Delete",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "on_list": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On List"
+          },
+          "org_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
+          },
+          "org_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "phone",
+          "title",
+          "org_id",
+          "org_name",
+          "source",
+          "status",
+          "role",
+          "can_card",
+          "can_capacity",
+          "can_delete",
+          "reason",
+          "decided_by_name",
+          "decided_at",
+          "created_at"
+        ],
+        "title": "AccountRequestOut",
         "type": "object"
       },
       "AccountingOut": {
@@ -839,23 +1078,96 @@
         "title": "Actions",
         "type": "object"
       },
-      "ActivateIn": {
-        "description": "The inspector general activates a registration; an external inspector's account needs its end date.",
+      "ActivationIn": {
         "properties": {
-          "expires_on": {
+          "gouvernorats": {
+            "items": {
+              "maximum": 99.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 24,
+            "title": "Gouvernorats",
+            "type": "array"
+          }
+        },
+        "title": "ActivationIn",
+        "type": "object"
+      },
+      "ActivationOut": {
+        "properties": {
+          "activated_at": {
+            "format": "date-time",
+            "title": "Activated At",
+            "type": "string"
+          },
+          "activated_by_name": {
             "anyOf": [
               {
-                "format": "date",
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Expires On"
+            "title": "Activated By Name"
+          },
+          "axis_id": {
+            "format": "uuid",
+            "title": "Axis Id",
+            "type": "string"
+          },
+          "gouvernorats": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Gouvernorats",
+            "type": "array"
+          },
+          "health": {
+            "title": "Health",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "stopped_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopped At"
+          },
+          "stopped_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopped By Name"
           }
         },
-        "title": "ActivateIn",
+        "required": [
+          "id",
+          "axis_id",
+          "gouvernorats",
+          "health",
+          "activated_by_name",
+          "activated_at",
+          "stopped_at",
+          "stopped_by_name"
+        ],
+        "title": "ActivationOut",
         "type": "object"
       },
       "ActivityIn": {
@@ -1501,6 +1813,62 @@
           "since"
         ],
         "title": "Alert",
+        "type": "object"
+      },
+      "AlertLine": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "hospital": {
+            "title": "Hospital",
+            "type": "string"
+          },
+          "hospital_id": {
+            "format": "uuid",
+            "title": "Hospital Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "closed",
+              "saturated",
+              "stale",
+              "oxygen",
+              "occupancy"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hospital_id",
+          "hospital",
+          "gouvernorat_code",
+          "kind",
+          "at"
+        ],
+        "title": "AlertLine",
         "type": "object"
       },
       "AlertList": {
@@ -3249,6 +3617,21 @@
         "title": "ApprovalIn",
         "type": "object"
       },
+      "ArchiveIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ArchiveIn",
+        "type": "object"
+      },
       "Area-Output": {
         "properties": {
           "delegation_ids": {
@@ -4277,6 +4660,118 @@
         "title": "AxisBrief",
         "type": "object"
       },
+      "AxisCapacityOut": {
+        "properties": {
+          "activation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/AlertLine"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "axis_id": {
+            "format": "uuid",
+            "title": "Axis Id",
+            "type": "string"
+          },
+          "axis_kind": {
+            "title": "Axis Kind",
+            "type": "string"
+          },
+          "can_manage": {
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "casualties": {
+            "items": {
+              "$ref": "#/components/schemas/CasualtyLine"
+            },
+            "title": "Casualties",
+            "type": "array"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DayPoint"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "gouvernorats": {
+            "items": {
+              "$ref": "#/components/schemas/GouvernoratLine"
+            },
+            "title": "Gouvernorats",
+            "type": "array"
+          },
+          "health": {
+            "title": "Health",
+            "type": "boolean"
+          },
+          "hospitals": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalOut"
+            },
+            "title": "Hospitals",
+            "type": "array"
+          },
+          "oxygen_priority": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalOut"
+            },
+            "title": "Oxygen Priority",
+            "type": "array"
+          },
+          "shelters": {
+            "items": {
+              "$ref": "#/components/schemas/ShelterLine"
+            },
+            "title": "Shelters",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/TransferSuggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "transports": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__capacity__schemas__TransportOut"
+            },
+            "title": "Transports",
+            "type": "array"
+          }
+        },
+        "required": [
+          "axis_id",
+          "axis_kind",
+          "health",
+          "can_manage",
+          "activation",
+          "gouvernorats",
+          "hospitals",
+          "alerts",
+          "suggestions",
+          "oxygen_priority",
+          "days",
+          "casualties",
+          "shelters",
+          "transports"
+        ],
+        "title": "AxisCapacityOut",
+        "type": "object"
+      },
       "AxisDetail": {
         "properties": {
           "axis": {
@@ -5019,6 +5514,75 @@
         "title": "BadgePage",
         "type": "object"
       },
+      "BasePlace": {
+        "description": "A hospital of the field survey's layer, to pick (no copy, no duplicate).",
+        "properties": {
+          "claimed": {
+            "title": "Claimed",
+            "type": "boolean"
+          },
+          "feature_id": {
+            "format": "uuid",
+            "title": "Feature Id",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "layer": {
+            "title": "Layer",
+            "type": "string"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "feature_id",
+          "name",
+          "layer",
+          "lat",
+          "lon",
+          "gouvernorat_code",
+          "phone",
+          "claimed",
+          "simulated"
+        ],
+        "title": "BasePlace",
+        "type": "object"
+      },
       "BasemapOut": {
         "description": "What a map needs to draw the satellite and hybrid views (no key, ever).",
         "properties": {
@@ -5429,6 +5993,103 @@
           "items"
         ],
         "title": "BeachesOut",
+        "type": "object"
+      },
+      "BedTypeIn": {
+        "properties": {
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{1,39}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "name_ar": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Name Ar",
+            "type": "string"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_fr": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Fr"
+          }
+        },
+        "required": [
+          "key",
+          "name_ar"
+        ],
+        "title": "BedTypeIn",
+        "type": "object"
+      },
+      "BedTypeOut": {
+        "properties": {
+          "family": {
+            "title": "Family",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name_ar": {
+            "title": "Name Ar",
+            "type": "string"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_fr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Fr"
+          },
+          "sort": {
+            "title": "Sort",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name_ar",
+          "name_fr",
+          "name_en",
+          "family",
+          "sort"
+        ],
+        "title": "BedTypeOut",
         "type": "object"
       },
       "Bilingual": {
@@ -7806,6 +8467,86 @@
         "title": "CapVersion",
         "type": "object"
       },
+      "CapacityOut": {
+        "properties": {
+          "axis_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Id"
+          },
+          "axis_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Name"
+          },
+          "axis_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Number"
+          },
+          "health": {
+            "title": "Health",
+            "type": "boolean"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__capacity__schemas__LiveOut"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "hospital": {
+            "$ref": "#/components/schemas/HospitalOut"
+          },
+          "next_entry_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Entry At"
+          },
+          "open": {
+            "title": "Open",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hospital",
+          "open",
+          "health",
+          "axis_id",
+          "axis_number",
+          "axis_name",
+          "history",
+          "next_entry_at"
+        ],
+        "title": "CapacityOut",
+        "type": "object"
+      },
       "CaptureIn": {
         "additionalProperties": false,
         "properties": {
@@ -8179,200 +8920,6 @@
         "title": "CardFigures",
         "type": "object"
       },
-      "CardIn": {
-        "description": "A card as the leader saves it; ``client_id`` and ``device_at`` are fixed when the leader presses save.",
-        "properties": {
-          "accuracy_m": {
-            "anyOf": [
-              {
-                "maximum": 100000.0,
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Accuracy M"
-          },
-          "address": {
-            "maxLength": 200,
-            "minLength": 2,
-            "title": "Address",
-            "type": "string"
-          },
-          "building": {
-            "anyOf": [
-              {
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Building"
-          },
-          "client_id": {
-            "format": "uuid",
-            "title": "Client Id",
-            "type": "string"
-          },
-          "colour": {
-            "enum": [
-              "green",
-              "yellow",
-              "red"
-            ],
-            "title": "Colour",
-            "type": "string"
-          },
-          "device_at": {
-            "format": "date-time",
-            "title": "Device At",
-            "type": "string"
-          },
-          "dwellings": {
-            "default": 0,
-            "maximum": 500.0,
-            "minimum": 0.0,
-            "title": "Dwellings",
-            "type": "integer"
-          },
-          "habitable": {
-            "default": true,
-            "title": "Habitable",
-            "type": "boolean"
-          },
-          "lat": {
-            "maximum": 90.0,
-            "minimum": -90.0,
-            "title": "Lat",
-            "type": "number"
-          },
-          "lon": {
-            "maximum": 180.0,
-            "minimum": -180.0,
-            "title": "Lon",
-            "type": "number"
-          },
-          "note": {
-            "anyOf": [
-              {
-                "maxLength": 1000,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          },
-          "photos": {
-            "items": {
-              "format": "uuid",
-              "type": "string"
-            },
-            "maxItems": 4,
-            "title": "Photos",
-            "type": "array"
-          },
-          "pinned": {
-            "default": false,
-            "title": "Pinned",
-            "type": "boolean"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "maxLength": 300,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          },
-          "restriction": {
-            "anyOf": [
-              {
-                "maxLength": 300,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Restriction"
-          },
-          "sector": {
-            "anyOf": [
-              {
-                "maxLength": 80,
-                "minLength": 2,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sector"
-          },
-          "seen": {
-            "items": {
-              "pattern": "^[a-z_]{2,20}$",
-              "type": "string"
-            },
-            "maxItems": 30,
-            "title": "Seen",
-            "type": "array"
-          },
-          "spoken": {
-            "default": false,
-            "title": "Spoken",
-            "type": "boolean"
-          },
-          "storeys": {
-            "default": 1,
-            "maximum": 60.0,
-            "minimum": 0.0,
-            "title": "Storeys",
-            "type": "integer"
-          },
-          "trapped": {
-            "default": false,
-            "title": "Trapped",
-            "type": "boolean"
-          },
-          "use": {
-            "enum": [
-              "home",
-              "school",
-              "health",
-              "public",
-              "shop",
-              "worship",
-              "industry",
-              "farm",
-              "other"
-            ],
-            "title": "Use",
-            "type": "string"
-          }
-        },
-        "required": [
-          "client_id",
-          "device_at",
-          "lat",
-          "lon",
-          "address",
-          "use",
-          "colour"
-        ],
-        "title": "CardIn",
-        "type": "object"
-      },
       "CardRow": {
         "properties": {
           "accuracy_m": {
@@ -8698,6 +9245,31 @@
           }
         },
         "title": "CasualtiesOut",
+        "type": "object"
+      },
+      "CasualtyLine": {
+        "description": "Casualties taken to each hospital from the axis' interventions (from the crews' choices).",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "feature_id": {
+            "format": "uuid",
+            "title": "Feature Id",
+            "type": "string"
+          },
+          "hospital": {
+            "title": "Hospital",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hospital",
+          "feature_id",
+          "count"
+        ],
+        "title": "CasualtyLine",
         "type": "object"
       },
       "CatalogueOut": {
@@ -9786,6 +10358,73 @@
         "title": "ChecklistOut",
         "type": "object"
       },
+      "ChoiceIn": {
+        "properties": {
+          "bed": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{1,39}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bed"
+          },
+          "feature_id": {
+            "format": "uuid",
+            "title": "Feature Id",
+            "type": "string"
+          },
+          "ranking": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Ranking",
+            "type": "array"
+          }
+        },
+        "required": [
+          "feature_id",
+          "ranking"
+        ],
+        "title": "ChoiceIn",
+        "type": "object"
+      },
+      "ChoiceOut": {
+        "properties": {
+          "chosen_at": {
+            "format": "date-time",
+            "title": "Chosen At",
+            "type": "string"
+          },
+          "feature_id": {
+            "format": "uuid",
+            "title": "Feature Id",
+            "type": "string"
+          },
+          "in_axis": {
+            "title": "In Axis",
+            "type": "boolean"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "feature_id",
+          "rank",
+          "in_axis",
+          "chosen_at"
+        ],
+        "title": "ChoiceOut",
+        "type": "object"
+      },
       "CitizenDetail": {
         "properties": {
           "badges": {
@@ -9938,6 +10577,20 @@
           "next_cursor"
         ],
         "title": "CitizenPage",
+        "type": "object"
+      },
+      "ClaimIn": {
+        "properties": {
+          "feature_id": {
+            "format": "uuid",
+            "title": "Feature Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature_id"
+        ],
+        "title": "ClaimIn",
         "type": "object"
       },
       "ClassificationOut": {
@@ -12073,6 +12726,122 @@
         "title": "CrewBuildings",
         "type": "object"
       },
+      "CrewHospital": {
+        "properties": {
+          "beds_free": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Beds Free",
+            "type": "object"
+          },
+          "beds_total": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Beds Total",
+            "type": "object"
+          },
+          "distance_m": {
+            "title": "Distance M",
+            "type": "integer"
+          },
+          "er_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Er Phone"
+          },
+          "er_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Er Status"
+          },
+          "has_bed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Bed"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "in_axis": {
+            "default": false,
+            "title": "In Axis",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "specialties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Specialties",
+            "type": "array"
+          },
+          "stale": {
+            "default": false,
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "distance_m",
+          "simulated"
+        ],
+        "title": "CrewHospital",
+        "type": "object"
+      },
       "CrewKitOut": {
         "properties": {
           "can_manage": {
@@ -13143,6 +13912,42 @@
         "title": "Day",
         "type": "object"
       },
+      "DayPoint": {
+        "properties": {
+          "admissions": {
+            "title": "Admissions",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "discharges": {
+            "title": "Discharges",
+            "type": "integer"
+          },
+          "occupancy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occupancy"
+          }
+        },
+        "required": [
+          "day",
+          "occupancy",
+          "admissions",
+          "discharges"
+        ],
+        "title": "DayPoint",
+        "type": "object"
+      },
       "DayRisk": {
         "properties": {
           "current_kmh": {
@@ -13252,7 +14057,7 @@
             "type": "integer"
           },
           "proposal": {
-            "$ref": "#/components/schemas/ProposalOut"
+            "$ref": "#/components/schemas/app__modules__weather__readiness_router__ProposalOut"
           },
           "schedule": {
             "enum": [
@@ -23868,6 +24673,87 @@
         "title": "GouvernoratCount",
         "type": "object"
       },
+      "GouvernoratLine": {
+        "properties": {
+          "beds_free": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Beds Free",
+            "type": "object"
+          },
+          "beds_total": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Beds Total",
+            "type": "object"
+          },
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "integer"
+          },
+          "hospitals": {
+            "title": "Hospitals",
+            "type": "integer"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "occupancy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occupancy"
+          },
+          "oxygen_low": {
+            "title": "Oxygen Low",
+            "type": "integer"
+          },
+          "reported": {
+            "title": "Reported",
+            "type": "integer"
+          },
+          "saturated": {
+            "title": "Saturated",
+            "type": "integer"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "hospitals",
+          "reported",
+          "stale",
+          "saturated",
+          "closed",
+          "beds_free",
+          "beds_total",
+          "occupancy",
+          "level",
+          "oxygen_low"
+        ],
+        "title": "GouvernoratLine",
+        "type": "object"
+      },
       "GouvernoratOut": {
         "properties": {
           "code": {
@@ -24859,6 +25745,57 @@
         "title": "HazmatOut",
         "type": "object"
       },
+      "HealthOrgOut": {
+        "properties": {
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "has_list": {
+            "title": "Has List",
+            "type": "boolean"
+          },
+          "hospitals": {
+            "title": "Hospitals",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "members": {
+            "title": "Members",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "gouvernorat_code",
+          "hospitals",
+          "members",
+          "has_list"
+        ],
+        "title": "HealthOrgOut",
+        "type": "object"
+      },
       "HeartbeatIn": {
         "properties": {
           "at": {
@@ -25446,6 +26383,197 @@
           "feature_id"
         ],
         "title": "HospitalChoice",
+        "type": "object"
+      },
+      "HospitalOut": {
+        "properties": {
+          "activation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activation Id"
+          },
+          "archive_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archive Reason"
+          },
+          "archived": {
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "beds_total": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Beds Total",
+            "type": "object"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "complete": {
+            "title": "Complete",
+            "type": "integer"
+          },
+          "er_entrance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__orgs__schemas__Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "er_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Er Phone"
+          },
+          "feature_id": {
+            "format": "uuid",
+            "title": "Feature Id",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "health": {
+            "default": false,
+            "title": "Health",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "live": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__capacity__schemas__LiveOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_proposals": {
+            "default": 0,
+            "title": "Open Proposals",
+            "type": "integer"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "reception_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reception Phone"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "specialties": {
+            "items": {
+              "$ref": "#/components/schemas/SpecialtyOut"
+            },
+            "title": "Specialties",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "feature_id",
+          "org_id",
+          "name",
+          "category",
+          "gouvernorat_code",
+          "lat",
+          "lon",
+          "reception_phone",
+          "er_phone",
+          "beds_total",
+          "specialties",
+          "er_entrance",
+          "version",
+          "archived",
+          "archive_reason",
+          "updated_by_name",
+          "updated_at",
+          "complete",
+          "simulated"
+        ],
+        "title": "HospitalOut",
         "type": "object"
       },
       "HourOut": {
@@ -26515,7 +27643,7 @@
           },
           "transports": {
             "items": {
-              "$ref": "#/components/schemas/TransportOut"
+              "$ref": "#/components/schemas/app__modules__ops__schemas__TransportOut"
             },
             "title": "Transports",
             "type": "array"
@@ -28685,6 +29813,53 @@
         "title": "Kind",
         "type": "string"
       },
+      "KindCheckIn": {
+        "properties": {
+          "kind": {
+            "maxLength": 40,
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "KindCheckIn",
+        "type": "object"
+      },
+      "KindCheckOut": {
+        "description": "Whether the account may enter the space of the kind it chose (the server decides, never the page).",
+        "properties": {
+          "allowed": {
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "kinds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "reason": {
+            "enum": [
+              "ok",
+              "kind_crossing",
+              "kind_hidden",
+              "no_institution"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "allowed",
+          "kinds",
+          "reason"
+        ],
+        "title": "KindCheckOut",
+        "type": "object"
+      },
       "KindFieldOut": {
         "properties": {
           "key": {
@@ -28723,6 +29898,109 @@
         "title": "KindFieldOut",
         "type": "object"
       },
+      "KindItem": {
+        "properties": {
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "in_menu": {
+            "default": false,
+            "title": "In Menu",
+            "type": "boolean"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Ar"
+          },
+          "label_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label En"
+          },
+          "label_fr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Fr"
+          },
+          "orgs": {
+            "default": 0,
+            "title": "Orgs",
+            "type": "integer"
+          },
+          "shown": {
+            "title": "Shown",
+            "type": "boolean"
+          },
+          "sort": {
+            "title": "Sort",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "shown",
+          "sort",
+          "label_ar",
+          "label_fr",
+          "label_en",
+          "icon"
+        ],
+        "title": "KindItem",
+        "type": "object"
+      },
+      "KindMenuOut": {
+        "description": "The drop-down «صبغة المؤسسة» of the portal's sign-in window: the kinds shown, in order.",
+        "properties": {
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/KindItem"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "shown": {
+            "title": "Shown",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "shown",
+          "kinds"
+        ],
+        "title": "KindMenuOut",
+        "type": "object"
+      },
       "KindOut": {
         "properties": {
           "fields": {
@@ -28741,6 +30019,95 @@
           "fields"
         ],
         "title": "KindOut",
+        "type": "object"
+      },
+      "KindPatch": {
+        "properties": {
+          "icon": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "in_menu": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Menu"
+          },
+          "label_ar": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Ar"
+          },
+          "label_en": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label En"
+          },
+          "label_fr": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Fr"
+          },
+          "shown": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown"
+          },
+          "sort": {
+            "anyOf": [
+              {
+                "maximum": 99.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort"
+          }
+        },
+        "title": "KindPatch",
         "type": "object"
       },
       "KitItemOut": {
@@ -29622,71 +30989,6 @@
         "title": "LiveIn",
         "type": "object"
       },
-      "LiveOut": {
-        "properties": {
-          "active": {
-            "title": "Active",
-            "type": "boolean"
-          },
-          "battery": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Battery"
-          },
-          "expires_at": {
-            "format": "date-time",
-            "title": "Expires At",
-            "type": "string"
-          },
-          "points": {
-            "items": {
-              "$ref": "#/components/schemas/app__modules__safety__router__PointOut"
-            },
-            "title": "Points",
-            "type": "array"
-          },
-          "stopped_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Stopped At"
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Updated At"
-          }
-        },
-        "required": [
-          "active",
-          "points",
-          "battery",
-          "updated_at",
-          "expires_at",
-          "stopped_at"
-        ],
-        "title": "LiveOut",
-        "type": "object"
-      },
       "LiveStartOut": {
         "properties": {
           "expires_at": {
@@ -29951,6 +31253,31 @@
           "accuracy_m"
         ],
         "title": "LocationOut",
+        "type": "object"
+      },
+      "LocationReportIn": {
+        "properties": {
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__orgs__schemas__Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "LocationReportIn",
         "type": "object"
       },
       "LockedFileIn": {
@@ -30480,6 +31807,132 @@
           "points"
         ],
         "title": "MapAxis",
+        "type": "object"
+      },
+      "MapHospital": {
+        "description": "A point of the layer «طاقة المستشفيات» (dashboard and portal maps).",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "beds_free": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Beds Free",
+            "type": "object"
+          },
+          "beds_total": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Beds Total",
+            "type": "object"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "complete": {
+            "title": "Complete",
+            "type": "integer"
+          },
+          "er_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Er Phone"
+          },
+          "er_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Er Status"
+          },
+          "feature_id": {
+            "format": "uuid",
+            "title": "Feature Id",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "in_axis": {
+            "title": "In Axis",
+            "type": "boolean"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "feature_id",
+          "name",
+          "lat",
+          "lon",
+          "gouvernorat_code",
+          "category",
+          "er_phone",
+          "beds_total",
+          "complete",
+          "er_status",
+          "beds_free",
+          "stale",
+          "at",
+          "in_axis",
+          "simulated"
+        ],
+        "title": "MapHospital",
         "type": "object"
       },
       "MapOut": {
@@ -31405,6 +32858,19 @@
           "role"
         ],
         "title": "MemberRoleIn",
+        "type": "object"
+      },
+      "MenuPatch": {
+        "properties": {
+          "shown": {
+            "title": "Shown",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "shown"
+        ],
+        "title": "MenuPatch",
         "type": "object"
       },
       "MessageIn": {
@@ -33792,6 +35258,174 @@
           "reason"
         ],
         "title": "NoInterventionIn",
+        "type": "object"
+      },
+      "NominalEntry": {
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 20,
+            "minLength": 6,
+            "title": "Phone",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "phone"
+        ],
+        "title": "NominalEntry",
+        "type": "object"
+      },
+      "NominalEntryOut": {
+        "properties": {
+          "account": {
+            "enum": [
+              "active",
+              "pending",
+              "none",
+              "suspended"
+            ],
+            "title": "Account",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "phone",
+          "account"
+        ],
+        "title": "NominalEntryOut",
+        "type": "object"
+      },
+      "NominalListIn": {
+        "properties": {
+          "director_name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Director Name",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/NominalEntry"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Entries",
+            "type": "array"
+          },
+          "sent_on": {
+            "format": "date",
+            "title": "Sent On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "director_name",
+          "sent_on",
+          "entries"
+        ],
+        "title": "NominalListIn",
+        "type": "object"
+      },
+      "NominalListOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "director_name": {
+            "title": "Director Name",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/NominalEntryOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "org_name": {
+            "title": "Org Name",
+            "type": "string"
+          },
+          "recorded_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded By Name"
+          },
+          "sent_on": {
+            "format": "date",
+            "title": "Sent On",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "org_id",
+          "org_name",
+          "director_name",
+          "sent_on",
+          "source",
+          "recorded_by_name",
+          "created_at",
+          "entries"
+        ],
+        "title": "NominalListOut",
         "type": "object"
       },
       "NominationIn": {
@@ -40208,6 +41842,31 @@
         "title": "ProofStep",
         "type": "object"
       },
+      "ProposalDecisionIn": {
+        "properties": {
+          "accept": {
+            "title": "Accept",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "accept"
+        ],
+        "title": "ProposalDecisionIn",
+        "type": "object"
+      },
       "ProposalIn": {
         "properties": {
           "address": {
@@ -40253,149 +41912,35 @@
         "title": "ProposalIn",
         "type": "object"
       },
-      "ProposalOut": {
+      "ProposeNewIn": {
         "properties": {
-          "axis_suggested": {
-            "title": "Axis Suggested",
-            "type": "boolean"
+          "location": {
+            "$ref": "#/components/schemas/app__modules__orgs__schemas__Point"
           },
-          "can_decide": {
-            "title": "Can Decide",
-            "type": "boolean"
-          },
-          "computed_at": {
-            "format": "date-time",
-            "title": "Computed At",
+          "name": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Name",
             "type": "string"
           },
-          "day": {
-            "format": "date",
-            "title": "Day",
-            "type": "string"
-          },
-          "decided_at": {
+          "note": {
             "anyOf": [
               {
-                "format": "date-time",
+                "maxLength": 500,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Decided At"
-          },
-          "decided_by_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Decided By Name"
-          },
-          "decided_levels": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "type": "integer"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Decided Levels"
-          },
-          "earlier": {
-            "items": {
-              "$ref": "#/components/schemas/EarlierOut"
-            },
-            "title": "Earlier",
-            "type": "array"
-          },
-          "gouvernorat_code": {
-            "title": "Gouvernorat Code",
-            "type": "integer"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "levels": {
-            "items": {
-              "type": "integer"
-            },
-            "title": "Levels",
-            "type": "array"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          },
-          "reminded_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reminded At"
-          },
-          "schedule_items": {
-            "title": "Schedule Items",
-            "type": "integer"
-          },
-          "simulated": {
-            "title": "Simulated",
-            "type": "boolean"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "zones": {
-            "items": {
-              "$ref": "#/components/schemas/app__modules__weather__readiness_router__ZoneOut"
-            },
-            "title": "Zones",
-            "type": "array"
+            "title": "Note"
           }
         },
         "required": [
-          "id",
-          "gouvernorat_code",
-          "day",
-          "computed_at",
-          "levels",
-          "status",
-          "zones",
-          "decided_levels",
-          "reason",
-          "decided_by_name",
-          "decided_at",
-          "reminded_at",
-          "schedule_items",
-          "simulated",
-          "can_decide",
-          "axis_suggested",
-          "earlier"
+          "name",
+          "location"
         ],
-        "title": "ProposalOut",
+        "title": "ProposeNewIn",
         "type": "object"
       },
       "PublicAlert": {
@@ -47933,6 +49478,15 @@
             "title": "Capacity",
             "type": "integer"
           },
+          "kind": {
+            "default": "shelter",
+            "enum": [
+              "shelter",
+              "isolation"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "location": {
             "anyOf": [
               {
@@ -47964,6 +49518,70 @@
         "title": "ShelterIn",
         "type": "object"
       },
+      "ShelterLine": {
+        "properties": {
+          "capacity": {
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "occupants": {
+            "title": "Occupants",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "capacity",
+          "occupants",
+          "lat",
+          "lon",
+          "updated_at"
+        ],
+        "title": "ShelterLine",
+        "type": "object"
+      },
       "ShelterOut": {
         "properties": {
           "axis_id": {
@@ -47976,6 +49594,11 @@
           },
           "id": {
             "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "default": "shelter",
+            "title": "Kind",
             "type": "string"
           },
           "lat": {
@@ -49237,6 +50860,45 @@
           "updated_at"
         ],
         "title": "SpecialRiskOut",
+        "type": "object"
+      },
+      "SpecialtyIn": {
+        "properties": {
+          "name": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "SpecialtyIn",
+        "type": "object"
+      },
+      "SpecialtyOut": {
+        "properties": {
+          "hospitals": {
+            "default": 0,
+            "title": "Hospitals",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "SpecialtyOut",
         "type": "object"
       },
       "SplitIn": {
@@ -53107,6 +54769,126 @@
           "status"
         ],
         "title": "StatusChangeIn",
+        "type": "object"
+      },
+      "StatusIn": {
+        "properties": {
+          "admissions": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admissions"
+          },
+          "beds_free": {
+            "maxProperties": 40,
+            "patternProperties": {
+              "^[a-z][a-z0-9_]{1,39}$": {
+                "maximum": 5000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              }
+            },
+            "title": "Beds Free",
+            "type": "object"
+          },
+          "discharges": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discharges"
+          },
+          "er_status": {
+            "enum": [
+              "normal",
+              "saturated",
+              "closed"
+            ],
+            "title": "Er Status",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "oxygen_daily_l": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oxygen Daily L"
+          },
+          "oxygen_stock_l": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oxygen Stock L"
+          },
+          "staff_absent": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Absent"
+          },
+          "transfers": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transfers"
+          }
+        },
+        "required": [
+          "er_status"
+        ],
+        "title": "StatusIn",
         "type": "object"
       },
       "Step": {
@@ -57607,6 +59389,44 @@
         "title": "TransferOut",
         "type": "object"
       },
+      "TransferSuggestion": {
+        "properties": {
+          "source": {
+            "title": "Source",
+            "type": "integer"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "source_occupancy": {
+            "title": "Source Occupancy",
+            "type": "number"
+          },
+          "target": {
+            "title": "Target",
+            "type": "integer"
+          },
+          "target_name": {
+            "title": "Target Name",
+            "type": "string"
+          },
+          "target_occupancy": {
+            "title": "Target Occupancy",
+            "type": "number"
+          }
+        },
+        "required": [
+          "source",
+          "source_name",
+          "target",
+          "target_name",
+          "source_occupancy",
+          "target_occupancy"
+        ],
+        "title": "TransferSuggestion",
+        "type": "object"
+      },
       "TransitionIn": {
         "properties": {
           "note": {
@@ -57644,196 +59464,22 @@
         "title": "TransitionIn",
         "type": "object"
       },
-      "TransportIn": {
+      "TransportDecisionIn": {
         "properties": {
-          "age_band": {
+          "status": {
             "enum": [
-              "under_12",
-              "12_17",
-              "18_29",
-              "30_44",
-              "45_59",
-              "60_plus",
-              "unknown"
+              "accepted",
+              "done",
+              "refused"
             ],
-            "title": "Age Band",
-            "type": "string"
-          },
-          "client_id": {
-            "format": "uuid",
-            "title": "Client Id",
-            "type": "string"
-          },
-          "device_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Device At"
-          },
-          "hospital": {
-            "anyOf": [
-              {
-                "maxLength": 120,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hospital"
-          },
-          "hospital_ref": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hospital Ref"
-          },
-          "sex": {
-            "enum": [
-              "female",
-              "male",
-              "unknown"
-            ],
-            "title": "Sex",
-            "type": "string"
-          },
-          "triage": {
-            "enum": [
-              "red",
-              "yellow",
-              "green",
-              "black"
-            ],
-            "title": "Triage",
+            "title": "Status",
             "type": "string"
           }
         },
         "required": [
-          "client_id",
-          "triage",
-          "age_band",
-          "sex"
+          "status"
         ],
-        "title": "TransportIn",
-        "type": "object"
-      },
-      "TransportOut": {
-        "properties": {
-          "age_band": {
-            "enum": [
-              "under_12",
-              "12_17",
-              "18_29",
-              "30_44",
-              "45_59",
-              "60_plus",
-              "unknown",
-              "child",
-              "adult",
-              "elderly"
-            ],
-            "title": "Age Band",
-            "type": "string"
-          },
-          "assignment_id": {
-            "format": "uuid",
-            "title": "Assignment Id",
-            "type": "string"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "created_by_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created By Name"
-          },
-          "device_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Device At"
-          },
-          "hospital": {
-            "title": "Hospital",
-            "type": "string"
-          },
-          "hospital_ref": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hospital Ref"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "sex": {
-            "enum": [
-              "female",
-              "male",
-              "unknown"
-            ],
-            "title": "Sex",
-            "type": "string"
-          },
-          "triage": {
-            "enum": [
-              "red",
-              "yellow",
-              "green",
-              "black"
-            ],
-            "title": "Triage",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "assignment_id",
-          "triage",
-          "age_band",
-          "sex",
-          "hospital",
-          "created_by_name",
-          "device_at",
-          "created_at"
-        ],
-        "title": "TransportOut",
+        "title": "TransportDecisionIn",
         "type": "object"
       },
       "TreeNode": {
@@ -62304,6 +63950,598 @@
         "title": "SettingsOut",
         "type": "object"
       },
+      "app__modules__capacity__schemas__ActivateIn": {
+        "properties": {
+          "can_capacity": {
+            "default": true,
+            "title": "Can Capacity",
+            "type": "boolean"
+          },
+          "can_card": {
+            "default": true,
+            "title": "Can Card",
+            "type": "boolean"
+          },
+          "can_delete": {
+            "default": false,
+            "title": "Can Delete",
+            "type": "boolean"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "role": {
+            "default": "editor",
+            "enum": [
+              "admin",
+              "editor",
+              "member"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "org_id"
+        ],
+        "title": "ActivateIn",
+        "type": "object"
+      },
+      "app__modules__capacity__schemas__CardIn": {
+        "properties": {
+          "beds_total": {
+            "maxProperties": 40,
+            "patternProperties": {
+              "^[a-z][a-z0-9_]{1,39}$": {
+                "maximum": 5000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              }
+            },
+            "title": "Beds Total",
+            "type": "object"
+          },
+          "category": {
+            "enum": [
+              "university",
+              "regional",
+              "district",
+              "local",
+              "private",
+              "military",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "er_entrance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__orgs__schemas__Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "er_phone": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "minLength": 6,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Er Phone"
+          },
+          "reception_phone": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "minLength": 6,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reception Phone"
+          },
+          "specialties": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 80,
+            "title": "Specialties",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "category"
+        ],
+        "title": "CardIn",
+        "type": "object"
+      },
+      "app__modules__capacity__schemas__DecisionIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
+      "app__modules__capacity__schemas__LiveOut": {
+        "properties": {
+          "admissions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admissions"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "beds_free": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Beds Free",
+            "type": "object"
+          },
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "discharges": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discharges"
+          },
+          "er_status": {
+            "title": "Er Status",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "occupancy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occupancy"
+          },
+          "oxygen_daily_l": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oxygen Daily L"
+          },
+          "oxygen_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oxygen Days"
+          },
+          "oxygen_stock_l": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oxygen Stock L"
+          },
+          "staff_absent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Absent"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "transfers": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transfers"
+          }
+        },
+        "required": [
+          "er_status",
+          "beds_free",
+          "note",
+          "at",
+          "by_name",
+          "stale"
+        ],
+        "title": "LiveOut",
+        "type": "object"
+      },
+      "app__modules__capacity__schemas__MergeIn": {
+        "properties": {
+          "into": {
+            "format": "uuid",
+            "title": "Into",
+            "type": "string"
+          }
+        },
+        "required": [
+          "into"
+        ],
+        "title": "MergeIn",
+        "type": "object"
+      },
+      "app__modules__capacity__schemas__ProposalOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "hospital_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hospital Id"
+          },
+          "hospital_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hospital Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "org_name": {
+            "title": "Org Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "org_id",
+          "org_name",
+          "hospital_id",
+          "hospital_name",
+          "name",
+          "lat",
+          "lon",
+          "note",
+          "status",
+          "decided_by_name",
+          "decided_at",
+          "created_at"
+        ],
+        "title": "ProposalOut",
+        "type": "object"
+      },
+      "app__modules__capacity__schemas__TransportIn": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "kind": {
+            "enum": [
+              "patient_transfer",
+              "oxygen_escort",
+              "disinfection",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "patients": {
+            "anyOf": [
+              {
+                "maximum": 200.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patients"
+          },
+          "to_hospital_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Hospital Id"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "TransportIn",
+        "type": "object"
+      },
+      "app__modules__capacity__schemas__TransportOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "hospital_id": {
+            "format": "uuid",
+            "title": "Hospital Id",
+            "type": "string"
+          },
+          "hospital_name": {
+            "title": "Hospital Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "patients": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patients"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "to_hospital_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Hospital Name"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "hospital_id",
+          "hospital_name",
+          "to_hospital_name",
+          "patients",
+          "detail",
+          "status",
+          "created_by_name",
+          "created_at",
+          "decided_by_name"
+        ],
+        "title": "TransportOut",
+        "type": "object"
+      },
       "app__modules__checklist__schemas__ApproveIn": {
         "properties": {
           "version": {
@@ -63101,6 +65339,200 @@
           "reason"
         ],
         "title": "ItemPatch",
+        "type": "object"
+      },
+      "app__modules__crisis__building_schemas__CardIn": {
+        "description": "A card as the leader saves it; ``client_id`` and ``device_at`` are fixed when the leader presses save.",
+        "properties": {
+          "accuracy_m": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy M"
+          },
+          "address": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Address",
+            "type": "string"
+          },
+          "building": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Building"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "colour": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Colour",
+            "type": "string"
+          },
+          "device_at": {
+            "format": "date-time",
+            "title": "Device At",
+            "type": "string"
+          },
+          "dwellings": {
+            "default": 0,
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Dwellings",
+            "type": "integer"
+          },
+          "habitable": {
+            "default": true,
+            "title": "Habitable",
+            "type": "boolean"
+          },
+          "lat": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "type": "number"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "photos": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Photos",
+            "type": "array"
+          },
+          "pinned": {
+            "default": false,
+            "title": "Pinned",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "restriction": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restriction"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector"
+          },
+          "seen": {
+            "items": {
+              "pattern": "^[a-z_]{2,20}$",
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Seen",
+            "type": "array"
+          },
+          "spoken": {
+            "default": false,
+            "title": "Spoken",
+            "type": "boolean"
+          },
+          "storeys": {
+            "default": 1,
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Storeys",
+            "type": "integer"
+          },
+          "trapped": {
+            "default": false,
+            "title": "Trapped",
+            "type": "boolean"
+          },
+          "use": {
+            "enum": [
+              "home",
+              "school",
+              "health",
+              "public",
+              "shop",
+              "worship",
+              "industry",
+              "farm",
+              "other"
+            ],
+            "title": "Use",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "device_at",
+          "lat",
+          "lon",
+          "address",
+          "use",
+          "colour"
+        ],
+        "title": "CardIn",
         "type": "object"
       },
       "app__modules__crisis__building_schemas__CardOut": {
@@ -65986,6 +68418,25 @@
           "locale"
         ],
         "title": "ProfileOut",
+        "type": "object"
+      },
+      "app__modules__inspections__schemas__ActivateIn": {
+        "description": "The inspector general activates a registration; an external inspector's account needs its end date.",
+        "properties": {
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          }
+        },
+        "title": "ActivateIn",
         "type": "object"
       },
       "app__modules__inspections__schemas__AudienceIn": {
@@ -72074,7 +74525,7 @@
           },
           "transports": {
             "items": {
-              "$ref": "#/components/schemas/TransportOut"
+              "$ref": "#/components/schemas/app__modules__ops__schemas__TransportOut"
             },
             "title": "Transports",
             "type": "array"
@@ -72433,6 +74884,198 @@
           "approved_at"
         ],
         "title": "TemplateOut",
+        "type": "object"
+      },
+      "app__modules__ops__schemas__TransportIn": {
+        "properties": {
+          "age_band": {
+            "enum": [
+              "under_12",
+              "12_17",
+              "18_29",
+              "30_44",
+              "45_59",
+              "60_plus",
+              "unknown"
+            ],
+            "title": "Age Band",
+            "type": "string"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "device_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device At"
+          },
+          "hospital": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hospital"
+          },
+          "hospital_ref": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hospital Ref"
+          },
+          "sex": {
+            "enum": [
+              "female",
+              "male",
+              "unknown"
+            ],
+            "title": "Sex",
+            "type": "string"
+          },
+          "triage": {
+            "enum": [
+              "red",
+              "yellow",
+              "green",
+              "black"
+            ],
+            "title": "Triage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "triage",
+          "age_band",
+          "sex"
+        ],
+        "title": "TransportIn",
+        "type": "object"
+      },
+      "app__modules__ops__schemas__TransportOut": {
+        "properties": {
+          "age_band": {
+            "enum": [
+              "under_12",
+              "12_17",
+              "18_29",
+              "30_44",
+              "45_59",
+              "60_plus",
+              "unknown",
+              "child",
+              "adult",
+              "elderly"
+            ],
+            "title": "Age Band",
+            "type": "string"
+          },
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "device_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device At"
+          },
+          "hospital": {
+            "title": "Hospital",
+            "type": "string"
+          },
+          "hospital_ref": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hospital Ref"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "sex": {
+            "enum": [
+              "female",
+              "male",
+              "unknown"
+            ],
+            "title": "Sex",
+            "type": "string"
+          },
+          "triage": {
+            "enum": [
+              "red",
+              "yellow",
+              "green",
+              "black"
+            ],
+            "title": "Triage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "assignment_id",
+          "triage",
+          "age_band",
+          "sex",
+          "hospital",
+          "created_by_name",
+          "device_at",
+          "created_at"
+        ],
+        "title": "TransportOut",
         "type": "object"
       },
       "app__modules__ops__schemas__UnitOut": {
@@ -78214,7 +80857,7 @@
           "live": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/LiveOut"
+                "$ref": "#/components/schemas/app__modules__safety__router__LiveOut"
               },
               {
                 "type": "null"
@@ -78497,6 +81140,71 @@
           "created_at"
         ],
         "title": "LinkOut",
+        "type": "object"
+      },
+      "app__modules__safety__router__LiveOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "battery": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__safety__router__PointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "stopped_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopped At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "active",
+          "points",
+          "battery",
+          "updated_at",
+          "expires_at",
+          "stopped_at"
+        ],
+        "title": "LiveOut",
         "type": "object"
       },
       "app__modules__safety__router__PointOut": {
@@ -82013,7 +84721,7 @@
           },
           "proposals": {
             "items": {
-              "$ref": "#/components/schemas/ProposalOut"
+              "$ref": "#/components/schemas/app__modules__weather__readiness_router__ProposalOut"
             },
             "title": "Proposals",
             "type": "array"
@@ -82035,6 +84743,151 @@
           "climate_simulated"
         ],
         "title": "Overview",
+        "type": "object"
+      },
+      "app__modules__weather__readiness_router__ProposalOut": {
+        "properties": {
+          "axis_suggested": {
+            "title": "Axis Suggested",
+            "type": "boolean"
+          },
+          "can_decide": {
+            "title": "Can Decide",
+            "type": "boolean"
+          },
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "decided_levels": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided Levels"
+          },
+          "earlier": {
+            "items": {
+              "$ref": "#/components/schemas/EarlierOut"
+            },
+            "title": "Earlier",
+            "type": "array"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "levels": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reminded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminded At"
+          },
+          "schedule_items": {
+            "title": "Schedule Items",
+            "type": "integer"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__weather__readiness_router__ZoneOut"
+            },
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "gouvernorat_code",
+          "day",
+          "computed_at",
+          "levels",
+          "status",
+          "zones",
+          "decided_levels",
+          "reason",
+          "decided_by_name",
+          "decided_at",
+          "reminded_at",
+          "schedule_items",
+          "simulated",
+          "can_decide",
+          "axis_suggested",
+          "earlier"
+        ],
+        "title": "ProposalOut",
         "type": "object"
       },
       "app__modules__weather__readiness_router__ZoneOut": {
@@ -86732,7 +89585,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CardIn"
+                "$ref": "#/components/schemas/app__modules__crisis__building_schemas__CardIn"
               }
             }
           },
@@ -87214,6 +90067,169 @@
           }
         ],
         "summary": "Hospitals",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/missions/{assignment_id}/hospitals/choice": {
+      "post": {
+        "description": "The hospital chosen, kept with the ranking the crew saw (the axis' distribution of casualties reads it).",
+        "operationId": "choose_hospital_api_v1_crew_missions__assignment_id__hospitals_choice_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChoiceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoiceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Choose Hospital",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/missions/{assignment_id}/hospitals/ranked": {
+      "get": {
+        "description": "The nearest hospitals with their card (always), and inside an activated crisis axis the emergency status, the\nfree beds and «الأنسب» for the bed needed. The crew decides.",
+        "operationId": "ranked_hospitals_api_v1_crew_missions__assignment_id__hospitals_ranked_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "bed",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z][a-z0-9_]{1,39}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bed"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CrewHospital"
+                  },
+                  "title": "Response Ranked Hospitals Api V1 Crew Missions  Assignment Id  Hospitals Ranked Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ranked Hospitals",
         "tags": [
           "crew"
         ]
@@ -89001,7 +92017,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TransportIn"
+                "$ref": "#/components/schemas/app__modules__ops__schemas__TransportIn"
               }
             }
           },
@@ -91807,6 +94823,277 @@
         ]
       }
     },
+    "/api/v1/hospital-accounts": {
+      "post": {
+        "operationId": "request_account_api_v1_hospital_accounts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Account",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/hospital-accounts/mine": {
+      "get": {
+        "operationId": "my_account_api_v1_hospital_accounts_mine_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountKindOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Account",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/hospitals/base": {
+      "get": {
+        "description": "The hospitals of the field survey (its layer), to pick: no second copy of a hospital.",
+        "operationId": "base_api_v1_hospitals_base_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BasePlace"
+                  },
+                  "title": "Response Base Api V1 Hospitals Base Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Base",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/hospitals/bed-types": {
+      "get": {
+        "operationId": "bed_types_api_v1_hospitals_bed_types_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BedTypeOut"
+                  },
+                  "title": "Response Bed Types Api V1 Hospitals Bed Types Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bed Types",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/hospitals/map": {
+      "get": {
+        "description": "The portal's map of the hospitals (the same layer as the interactive map), coloured by the emergency status\ninside an activated axis, otherwise by the card's completeness.",
+        "operationId": "hospitals_map_api_v1_hospitals_map_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MapHospital"
+                  },
+                  "title": "Response Hospitals Map Api V1 Hospitals Map Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hospitals Map",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/hospitals/specialties": {
+      "get": {
+        "operationId": "specialties_api_v1_hospitals_specialties_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SpecialtyOut"
+                  },
+                  "title": "Response Specialties Api V1 Hospitals Specialties Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Specialties",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
     "/api/v1/inspect/activate": {
       "post": {
         "operationId": "app_activate_api_v1_inspect_activate_post",
@@ -92611,7 +95898,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LiveOut"
+                  "$ref": "#/components/schemas/app__modules__safety__router__LiveOut"
                 }
               }
             },
@@ -95784,6 +99071,52 @@
         ]
       }
     },
+    "/api/v1/orgs/kind-check": {
+      "post": {
+        "operationId": "kind_check_api_v1_orgs_kind_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KindCheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KindCheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kind Check",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
     "/api/v1/orgs/mine": {
       "get": {
         "operationId": "my_orgs_api_v1_orgs_mine_get",
@@ -96185,6 +99518,65 @@
         "summary": "Awareness",
         "tags": [
           "institutions"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/bed-types": {
+      "post": {
+        "description": "«+ إضافة صنف سرير»: a type of bed the six base ones lack (isolation, dialysis...), shared by every hospital.",
+        "operationId": "add_bed_type_api_v1_orgs__org_id__bed_types_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BedTypeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BedTypeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Bed Type",
+        "tags": [
+          "hospitals"
         ]
       }
     },
@@ -98172,6 +101564,634 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/hospital-proposals": {
+      "get": {
+        "operationId": "org_proposals_api_v1_orgs__org_id__hospital_proposals_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "open",
+              "pattern": "^(open|accepted|refused)$",
+              "title": "State",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/app__modules__capacity__schemas__ProposalOut"
+                  },
+                  "title": "Response Org Proposals Api V1 Orgs  Org Id  Hospital Proposals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Org Proposals",
+        "tags": [
+          "hospitals"
+        ]
+      },
+      "post": {
+        "description": "«اقتراح مستشفى جديد»: a point sent to the field survey, not a hospital until it is captured and published.",
+        "operationId": "propose_new_api_v1_orgs__org_id__hospital_proposals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeNewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__capacity__schemas__ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Propose New",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/hospitals": {
+      "get": {
+        "operationId": "org_hospitals_api_v1_orgs__org_id__hospitals_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HospitalOut"
+                  },
+                  "title": "Response Org Hospitals Api V1 Orgs  Org Id  Hospitals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Org Hospitals",
+        "tags": [
+          "hospitals"
+        ]
+      },
+      "post": {
+        "description": "Pick a hospital of the base for the institution; its location stays the survey's.",
+        "operationId": "claim_api_v1_orgs__org_id__hospitals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HospitalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Claim",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/hospitals/{hospital_id}": {
+      "put": {
+        "operationId": "update_card_api_v1_orgs__org_id__hospitals__hospital_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "hospital_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Hospital Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__capacity__schemas__CardIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HospitalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Card",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/hospitals/{hospital_id}/archive": {
+      "post": {
+        "operationId": "archive_api_v1_orgs__org_id__hospitals__hospital_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "hospital_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Hospital Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HospitalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/hospitals/{hospital_id}/capacity": {
+      "get": {
+        "operationId": "get_capacity_api_v1_orgs__org_id__hospitals__hospital_id__capacity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "hospital_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Hospital Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Capacity",
+        "tags": [
+          "hospitals"
+        ]
+      },
+      "post": {
+        "description": "Opens only inside a crisis axis where «طاقة المستشفيات» is activated (409 ``capacity_closed`` otherwise).",
+        "operationId": "enter_capacity_api_v1_orgs__org_id__hospitals__hospital_id__capacity_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "hospital_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Hospital Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Enter Capacity",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/hospitals/{hospital_id}/location-report": {
+      "post": {
+        "description": "«الموقع خاطئ»: sent to the field survey; the point moves only once the administrator accepts.",
+        "operationId": "report_location_api_v1_orgs__org_id__hospitals__hospital_id__location_report_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "hospital_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Hospital Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__capacity__schemas__ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report Location",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/hospitals/{hospital_id}/transport": {
+      "post": {
+        "description": "A health crisis: the hospital asks the Civil Protection (a transfer, an oxygen escort, a disinfection).",
+        "operationId": "request_transport_api_v1_orgs__org_id__hospitals__hospital_id__transport_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "hospital_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Hospital Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__capacity__schemas__TransportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__capacity__schemas__TransportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Transport",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/invitations": {
       "get": {
         "operationId": "list_invitations_api_v1_orgs__org_id__invitations_get",
@@ -98677,6 +102697,119 @@
         "summary": "Ack Message",
         "tags": [
           "institutions"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/nominal-list": {
+      "get": {
+        "operationId": "get_nominal_list_api_v1_orgs__org_id__nominal_list_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/NominalListOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Nominal List Api V1 Orgs  Org Id  Nominal List Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Nominal List",
+        "tags": [
+          "hospitals"
+        ]
+      },
+      "post": {
+        "description": "The general manager (the institution's administrator) sends the list of the people to activate.",
+        "operationId": "send_nominal_list_api_v1_orgs__org_id__nominal_list_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NominalListIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NominalListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Nominal List",
+        "tags": [
+          "hospitals"
         ]
       }
     },
@@ -99302,6 +103435,64 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/specialties": {
+      "post": {
+        "operationId": "add_specialty_api_v1_orgs__org_id__specialties_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpecialtyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialtyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Specialty",
+        "tags": [
+          "hospitals"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/summary": {
       "get": {
         "operationId": "org_summary_api_v1_orgs__org_id__summary_get",
@@ -99665,6 +103856,29 @@
         "summary": "Org Kinds",
         "tags": [
           "institutions",
+          "public"
+        ]
+      }
+    },
+    "/api/v1/public/portal-kinds": {
+      "get": {
+        "description": "The kinds shown in the drop-down «صبغة المؤسسة», in the order and with the names the administrator set.",
+        "operationId": "portal_kinds_api_v1_public_portal_kinds_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KindMenuOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Portal Kinds",
+        "tags": [
+          "hospitals",
           "public"
         ]
       }
@@ -101355,7 +105569,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LiveOut"
+                  "$ref": "#/components/schemas/app__modules__safety__router__LiveOut"
                 }
               }
             },
@@ -101428,7 +105642,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LiveOut"
+                  "$ref": "#/components/schemas/app__modules__safety__router__LiveOut"
                 }
               }
             },
@@ -101493,7 +105707,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LiveOut"
+                  "$ref": "#/components/schemas/app__modules__safety__router__LiveOut"
                 }
               }
             },
@@ -109275,6 +113489,234 @@
         ]
       }
     },
+    "/api/v1/staff/crisis/axes/{axis_id}/capacity": {
+      "get": {
+        "operationId": "axis_capacity_api_v1_staff_crisis_axes__axis_id__capacity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AxisCapacityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Axis Capacity",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/capacity/activate": {
+      "post": {
+        "description": "The commander (or the regional room's manager on their axis) opens «طاقة المستشفيات» for the axis'\ngouvernorats: the hospitals' officials are told, the live capacity opens until the axis closes. A health\ncrisis (kind «health», national) covers the 24 gouvernorats, entered twice a day.",
+        "operationId": "activate_capacity_api_v1_staff_crisis_axes__axis_id__capacity_activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AxisCapacityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Activate Capacity",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/capacity/stop": {
+      "post": {
+        "operationId": "stop_capacity_api_v1_staff_crisis_axes__axis_id__capacity_stop_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AxisCapacityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop Capacity",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/capacity/transports/{transport_id}": {
+      "post": {
+        "description": "The Civil Protection answers a hospital's request (health crisis).",
+        "operationId": "decide_transport_api_v1_staff_crisis_axes__axis_id__capacity_transports__transport_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "transport_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Transport Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransportDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__capacity__schemas__TransportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Transport",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
     "/api/v1/staff/crisis/axes/{axis_id}/checklist": {
       "get": {
         "operationId": "get_checklist_api_v1_staff_crisis_axes__axis_id__checklist_get",
@@ -114444,6 +118886,139 @@
         ]
       }
     },
+    "/api/v1/staff/features/org-kinds": {
+      "get": {
+        "operationId": "org_kinds_api_v1_staff_features_org_kinds_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KindMenuOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Org Kinds",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/features/org-kinds/menu": {
+      "put": {
+        "operationId": "set_menu_api_v1_staff_features_org_kinds_menu_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KindMenuOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Menu",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/features/org-kinds/{kind}": {
+      "patch": {
+        "description": "Show or hide a kind (hidden: no new institution of it, and its pages close), rename it, change its icon or\nits place. The institutions already registered keep their accounts.",
+        "operationId": "update_kind_api_v1_staff_features_org_kinds__kind__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KindPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KindMenuOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Kind",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
     "/api/v1/staff/features/preview": {
       "get": {
         "description": "What an account with these roles (and this subject, for its own rules) sees once the rules apply.",
@@ -115948,6 +120523,643 @@
         "tags": [
           "staff",
           "boards"
+        ]
+      }
+    },
+    "/api/v1/staff/hospital-accounts": {
+      "get": {
+        "operationId": "list_accounts_api_v1_staff_hospital_accounts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "pattern": "^(pending|active|refused|suspended)$",
+              "title": "State",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountRequestOut"
+                  },
+                  "title": "Response List Accounts Api V1 Staff Hospital Accounts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Accounts",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/hospital-accounts/orgs": {
+      "get": {
+        "operationId": "health_orgs_api_v1_staff_hospital_accounts_orgs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HealthOrgOut"
+                  },
+                  "title": "Response Health Orgs Api V1 Staff Hospital Accounts Orgs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Health Orgs",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/hospital-accounts/orgs/{org_id}/list": {
+      "get": {
+        "operationId": "get_list_api_v1_staff_hospital_accounts_orgs__org_id__list_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/NominalListOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get List Api V1 Staff Hospital Accounts Orgs  Org Id  List Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get List",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      },
+      "post": {
+        "description": "The stamped list received from the general manager, entered by the administrator.",
+        "operationId": "record_list_api_v1_staff_hospital_accounts_orgs__org_id__list_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NominalListIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NominalListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record List",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/hospital-accounts/proposals": {
+      "get": {
+        "operationId": "proposals_api_v1_staff_hospital_accounts_proposals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "open",
+              "pattern": "^(open|accepted|refused)$",
+              "title": "State",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/app__modules__capacity__schemas__ProposalOut"
+                  },
+                  "title": "Response Proposals Api V1 Staff Hospital Accounts Proposals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Proposals",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/hospital-accounts/proposals/{proposal_id}/decide": {
+      "post": {
+        "description": "What the portal sent to the field survey: accepted into the layer's next version, or refused.",
+        "operationId": "decide_proposal_api_v1_staff_hospital_accounts_proposals__proposal_id__decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__capacity__schemas__ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Proposal",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/hospital-accounts/specialties": {
+      "get": {
+        "operationId": "specialties_api_v1_staff_hospital_accounts_specialties_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SpecialtyOut"
+                  },
+                  "title": "Response Specialties Api V1 Staff Hospital Accounts Specialties Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Specialties",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/hospital-accounts/specialties/{specialty_id}/merge": {
+      "post": {
+        "operationId": "merge_specialty_api_v1_staff_hospital_accounts_specialties__specialty_id__merge_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "specialty_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Specialty Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__capacity__schemas__MergeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Merge Specialty",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/hospital-accounts/{request_id}/activate": {
+      "post": {
+        "description": "Activate and assign: only a person named on the institution's nominative list (409 ``not_on_nominal_list``).",
+        "operationId": "activate_api_v1_staff_hospital_accounts__request_id__activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__capacity__schemas__ActivateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Activate",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/hospital-accounts/{request_id}/refuse": {
+      "post": {
+        "operationId": "refuse_api_v1_staff_hospital_accounts__request_id__refuse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__capacity__schemas__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Refuse",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/hospital-accounts/{request_id}/suspend": {
+      "post": {
+        "operationId": "suspend_api_v1_staff_hospital_accounts__request_id__suspend_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__capacity__schemas__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Suspend",
+        "tags": [
+          "staff",
+          "hospitals"
+        ]
+      }
+    },
+    "/api/v1/staff/hospital-capacity/map": {
+      "get": {
+        "description": "The layer «طاقة المستشفيات»: every card, and the live status inside an activated axis.",
+        "operationId": "capacity_map_api_v1_staff_hospital_capacity_map_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MapHospital"
+                  },
+                  "title": "Response Capacity Map Api V1 Staff Hospital Capacity Map Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Capacity Map",
+        "tags": [
+          "staff",
+          "hospitals"
         ]
       }
     },
@@ -118290,7 +123502,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ActivateIn"
+                "$ref": "#/components/schemas/app__modules__inspections__schemas__ActivateIn"
               }
             }
           },
@@ -127710,6 +132922,38 @@
         "summary": "Org Events",
         "tags": [
           "staff-institutions"
+        ]
+      }
+    },
+    "/api/v1/staff/org-kinds/menu": {
+      "get": {
+        "description": "The kinds shown as their own entry of the dashboard's main menu (the institutions page, filtered).",
+        "operationId": "menu_kinds_api_v1_staff_org_kinds_menu_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KindItem"
+                  },
+                  "title": "Response Menu Kinds Api V1 Staff Org Kinds Menu Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Menu Kinds",
+        "tags": [
+          "staff",
+          "hospitals"
         ]
       }
     },

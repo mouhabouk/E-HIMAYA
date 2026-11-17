@@ -14525,3 +14525,112 @@ body::after {
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- OS5: a kind singled out in the menu, health institutions' accounts, the axis' capacity tab ---------- */
+.kind-orgs {
+  display: grid;
+  gap: 1rem;
+}
+
+.ha-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ha-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem 1.5rem;
+}
+
+.ha-item p {
+  margin: 0.25rem 0;
+}
+
+.ha-decide {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ha-nominal {
+  margin-top: 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+
+.capacity-tab {
+  display: grid;
+  gap: 1rem;
+}
+
+.capacity-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.capacity-head--on {
+  border: 2px solid var(--tone-green);
+  background: var(--tone-green-tint);
+}
+
+.capacity-head p {
+  margin: 0.25rem 0 0;
+}
+
+.capacity-alerts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.capacity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.capacity-days {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  block-size: 6rem;
+}
+
+.capacity-days li {
+  flex: 1;
+  block-size: 100%;
+  display: flex;
+  align-items: flex-end;
+  background: var(--surface-2, #edf0f6);
+  border-radius: 4px;
+}
+
+.capacity-days li > span:first-child {
+  display: block;
+  inline-size: 100%;
+  background: var(--tone-navy);
+  border-radius: 4px;
+}
+
+.kind-orgs .inline-form,
+.capacity-tab .inline-form,
+.perm-layout .inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}

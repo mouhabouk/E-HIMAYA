@@ -284,6 +284,8 @@ async function mockApi(page: Page): Promise<string[]> {
       return json(route, { days: 30, count: 0, average: null, by_stars: {}, by_build: [], remarks: [] });
     }
     if (pathname === "/api/v1/staff/alerts/active") return json(route, []);
+    // OS5: no kind singled out in the main menu.
+    if (pathname === "/api/v1/staff/org-kinds/menu") return json(route, []);
     if (pathname === "/api/v1/staff/volunteers/map") return json(route, { type: "FeatureCollection", features: [] });
     if (pathname === "/api/v1/staff/reports/map") return json(route, { type: "FeatureCollection", features: [] });
     // Coastal safety (phase L1b): one simulated red beach.

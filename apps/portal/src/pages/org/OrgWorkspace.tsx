@@ -38,7 +38,11 @@ export const TABS: readonly { path: string; key: string; icon: IconName; tone: T
   { path: "certificate", key: "certificate", icon: "workspacePremium", tone: "amber" },
   { path: "prevention", key: "prevention", icon: "policy", tone: "purple" },
   { path: "changes", key: "changes", icon: "historyEdu", tone: "slate" },
+  { path: "hospitals", key: "hospitals", icon: "medicalServices", tone: "red" },
 ];
+
+/** Sections of one kind only: the hospitals space belongs to health institutions (OS5). */
+const KIND_TABS: Record<string, string> = { hospitals: "health" };
 
 /** Sections only an administrator of the institution opens. */
 const ADMIN_TABS = new Set(["changes"]);
@@ -99,7 +103,10 @@ export function OrgWorkspace() {
       </div>
       <nav className="tabs" aria-label={t("workspace.sections")}>
         {TABS.filter(
-          (tab) => !closed.has(featureOfTab(tab.key)) && (!ADMIN_TABS.has(tab.key) || org.my_role === "admin"),
+          (tab) =>
+            !closed.has(featureOfTab(tab.key)) &&
+            (!ADMIN_TABS.has(tab.key) || org.my_role === "admin") &&
+            (!KIND_TABS[tab.key] || KIND_TABS[tab.key] === org.kind),
         ).map((tab) => (
           <NavLink key={tab.key} to={tab.path ? `${base}/${tab.path}` : base} end={tab.path === ""}>
             <IconTile name={tab.icon} tone={tab.tone} size="sm" />

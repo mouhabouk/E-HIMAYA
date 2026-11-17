@@ -30,6 +30,7 @@ import { NewReportPage, ReportsTab } from "./pages/org/ReportsTab";
 import { TeamTab } from "./pages/org/TeamTab";
 import { PreventionTab } from "./pages/org/PreventionTab";
 import { ChangesTab } from "./pages/org/ChangesTab";
+import { HospitalPage, HospitalsTab } from "./pages/org/HospitalsTab";
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({
@@ -98,6 +99,8 @@ export function AppRoutes() {
           <Route path="certificate" element={<CertificatesTab />} />
           <Route path="prevention" element={<PreventionTab />} />
           <Route path="changes" element={<ChangesTab />} />
+          <Route path="hospitals" element={<HospitalsTab />} />
+          <Route path="hospitals/:hospitalId" element={<HospitalPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

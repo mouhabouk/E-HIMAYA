@@ -466,6 +466,13 @@ CATALOGUE: tuple[Spec, ...] = (
             "DELETE /places/{place_id}",
             act_as=R.OPERATOR,
         ),
+        # OS5 (Yamen 2026-11-17): the layer «طاقة المستشفيات» of the interactive map (the cards, and the live status
+        # inside an activated crisis axis).
+        tab(
+            "map.hospital_capacity",
+            ("طبقة طاقة المستشفيات", "Couche capacité hospitalière", "Hospital capacity layer"),
+            "GET /hospital-capacity/map",
+        ),
         # The field layers (Yamen 2026-11-13): the places of the inspections for the general inspectorate, the vehicles'
         # last positions and the PAR teams for the inspector general, the head of the room and the field commander
         # only. The administrator reveals each one to another role or account, or hides it, here.
@@ -1178,6 +1185,26 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /crisis/axes/{axis_id}/unit-logs",
             "GET /crisis/axes/{axis_id}/unit-logs/print",
         ),
+        # OS5 (Yamen 2026-11-17): «الطاقة والإيواء»: the hospitals' capacity activated in the axis, the shelters and
+        # isolation centres, the health crisis' figures and suggestions; the commander activates, the room answers.
+        tab(
+            "axes.capacity",
+            ("تبويب الطاقة والإيواء", "Onglet capacité et hébergement", "Capacity and shelter tab"),
+            "GET /crisis/axes/{axis_id}/capacity",
+        ),
+        button(
+            "axes.capacity_activate",
+            ("تفعيل طاقة المستشفيات وإيقافها", "Activer la capacité hospitalière", "Activate hospital capacity"),
+            "POST /crisis/axes/{axis_id}/capacity/activate",
+            "POST /crisis/axes/{axis_id}/capacity/stop",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "axes.capacity_transport",
+            ("الرد على طلبات المستشفيات للنقل", "Répondre aux demandes de transport", "Answer transport requests"),
+            "POST /crisis/axes/{axis_id}/capacity/transports/{transport_id}",
+            act_as=R.OPS_MANAGER,
+        ),
         # OS15 (2026-11-16): the building cards of the axis, read in its tab and on the disasters map only.
         tab(
             "axes.buildings_view",
@@ -1765,7 +1792,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "orgs",
         "/orgs",
         ("المؤسسات", "Établissements", "Institutions"),
-        ("* /orgs", "* /org-events", "GET /prealerts", "GET /camera-licenses"),
+        ("* /orgs", "* /org-events", "GET /org-kinds/menu", "GET /prealerts", "GET /camera-licenses"),
         button(
             "orgs.review",
             ("دراسة التسجيل", "Examiner l'inscription", "Review the registration"),
@@ -1811,6 +1838,40 @@ CATALOGUE: tuple[Spec, ...] = (
             ),
             "POST /camera-licenses/payments/{payment_id}/refunded",
             act_as=R.INSPECTOR_GENERAL,
+        ),
+        # OS5 (Yamen 2026-11-17): the health institutions are institutions like the others, singled out in this list.
+        # Their accounts (one account for the app and the portal) are activated by the system administrator only, for
+        # the people of the nominative list; what the portal sends to the field survey and the shared lists sit here.
+        tab(
+            "orgs.hospitals",
+            ("المؤسسات الاستشفائية", "Établissements de santé", "Health institutions"),
+            "GET /hospital-accounts",
+            "GET /hospital-accounts/orgs",
+            "GET /hospital-accounts/orgs/{org_id}/list",
+            "GET /hospital-accounts/proposals",
+            "GET /hospital-accounts/specialties",
+            flags="fixed",
+        ),
+        button(
+            "orgs.hospitals_decide",
+            ("تفعيل الحسابات وإسنادها وتعليقها", "Activer, affecter, suspendre", "Activate, assign, suspend"),
+            "POST /hospital-accounts/{request_id}/activate",
+            "POST /hospital-accounts/{request_id}/refuse",
+            "POST /hospital-accounts/{request_id}/suspend",
+            flags="fixed",
+        ),
+        button(
+            "orgs.hospitals_lists",
+            ("تسجيل القائمة الاسمية", "Saisir la liste nominative", "Record the nominative list"),
+            "POST /hospital-accounts/orgs/{org_id}/list",
+            flags="fixed",
+        ),
+        button(
+            "orgs.hospitals_proposals",
+            ("البت في مقترحات المسح الميداني", "Décider les propositions", "Decide the survey proposals"),
+            "POST /hospital-accounts/proposals/{proposal_id}/decide",
+            "POST /hospital-accounts/specialties/{specialty_id}/merge",
+            flags="fixed",
         ),
         flags="personal",
     ),
@@ -2270,6 +2331,8 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /features/ideas",
             "* /features/profiles",
             "* /features/profile-assignments",
+            # The kinds of the portal's drop-down (OS5, Yamen 2026-11-17: «القائمة وصبغ المؤسسات باللوحة الأم»).
+            "* /features/org-kinds",
         ),
         # Who sees what (Yamen 2026-11-17): the groups of agents a rule reaches, and the two questions of the page.
         tab(
@@ -2433,6 +2496,18 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("المهام الميدانية", "Missions de terrain", "Field missions"),
         ("* /@crew/missions", "* /@crew/streams", "* /@crew/repositions"),
+        # OS5 (Yamen 2026-11-17): the transport screen's hospitals with their card, and «الأنسب» in an activated axis.
+        tab(
+            "field_missions.hospital_ranking",
+            ("المستشفى الأنسب في شاشة النقل", "Hôpital le plus adapté", "Best hospital on the transport screen"),
+            "GET /@crew/missions/{assignment_id}/hospitals/ranked",
+        ),
+        button(
+            "field_missions.hospital_choice",
+            ("تسجيل المستشفى الذي اختاره الطاقم", "Enregistrer l'hôpital choisi", "Record the chosen hospital"),
+            "POST /@crew/missions/{assignment_id}/hospitals/choice",
+            act_as=R.TEAM_LEADER,
+        ),
         button(
             "field_missions.steps",
             ("مراحل المهمة", "Étapes de la mission", "Mission steps"),
@@ -2824,6 +2899,40 @@ CATALOGUE: tuple[Spec, ...] = (
         (
             "* /@public/orgs/{org_id}/certificate",
             "* /@public/orgs/{org_id}/certificates",
+        ),
+        flags="fixed",
+    ),
+    # OS5 (Yamen 2026-11-17): the space of the health institutions (one account with the app): the hospitals picked
+    # from the field survey, their cards, the live capacity in an activated axis, the map, the nominative list.
+    page(
+        "portal_hospitals",
+        "portal",
+        "",
+        ("فضاء المؤسسات الاستشفائية", "Espace des établissements de santé", "Health institutions' space"),
+        (
+            "* /@public/orgs/{org_id}/hospitals",
+            "* /@public/orgs/{org_id}/hospital-proposals",
+            "* /@public/orgs/{org_id}/specialties",
+            "* /@public/orgs/{org_id}/bed-types",
+            "* /@public/orgs/{org_id}/nominal-list",
+            "* /@public/hospitals",
+            "* /@public/hospital-accounts",
+        ),
+        tab(
+            "portal_hospitals.capacity",
+            ("إدخال الطاقة الاستيعابية", "Saisie de la capacité", "Capacity entry"),
+            "GET /@public/orgs/{org_id}/hospitals/{hospital_id}/capacity",
+            "POST /@public/orgs/{org_id}/hospitals/{hospital_id}/capacity",
+        ),
+        button(
+            "portal_hospitals.transport",
+            ("طلب نقل من الحماية المدنية", "Demande de transport", "Transport request"),
+            "POST /@public/orgs/{org_id}/hospitals/{hospital_id}/transport",
+        ),
+        tab(
+            "portal_hospitals.map",
+            ("خريطة المستشفيات", "Carte des hôpitaux", "Hospitals map"),
+            "GET /@public/hospitals/map",
         ),
         flags="fixed",
     ),

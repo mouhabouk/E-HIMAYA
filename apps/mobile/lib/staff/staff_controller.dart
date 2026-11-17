@@ -1035,6 +1035,20 @@ class StaffController extends Notifier<StaffState> {
   Future<List<Hospital>> hospitals(String id) async =>
       await _guard(() => _api.hospitals(id)) ?? const [];
 
+  /// OS5: records which hospital the crew chose and the ranking it saw. Best effort: the transport
+  /// itself is already queued, and the choice is lost offline rather than blocking it.
+  Future<void> chooseHospital(
+    String id,
+    String featureId,
+    List<String> ranking,
+  ) async {
+    try {
+      await _api.chooseHospital(id, featureId, ranking);
+    } on Object {
+      // Offline or withheld: nothing to show the crew.
+    }
+  }
+
   void clearError() => state = state.copyWith(clearError: true);
 
   // ------------------------------------------------------------------ text messages (design §9.3)

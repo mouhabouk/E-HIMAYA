@@ -5823,6 +5823,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get staffSimHospital => '[SIM]';
 
   @override
+  String get staffHospitalBest => 'Le plus adapté';
+
+  @override
+  String get staffErNormal => 'Urgences normales';
+
+  @override
+  String get staffErSaturated => 'Urgences saturées';
+
+  @override
+  String get staffErClosed => 'Urgences fermées';
+
+  @override
+  String get staffErStale => 'non mis à jour';
+
+  @override
+  String get staffHospitalCrewDecides => 'Dans l\'axe de crise : état des urgences et le plus adapté. L\'équipe décide.';
+
+  @override
   String get staffTriageGreenShort => 'Vert';
 
   @override

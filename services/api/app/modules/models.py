@@ -11,6 +11,20 @@ from app.modules.appinfo.models import AppRating
 from app.modules.audit.models import AuditLog, Change
 from app.modules.availability.models import AvailabilitySlot
 from app.modules.basemap.models import Basemap
+from app.modules.capacity.models import (
+    AccountRequest,
+    Activation,
+    BedType,
+    Choice,
+    Hospital,
+    KindMenu,
+    KindSetting,
+    NominalList,
+    Proposal,
+    Specialty,
+    Transport,
+)
+from app.modules.capacity.models import Status as CapacityStatus
 from app.modules.checklist.models import Checklist, ChecklistTask
 from app.modules.coastal.models import Beach, BeachDay, CoastalAlert, CoastalSettings, MarineHour, Presence, RiskModel
 from app.modules.contact.models import ContactEvent, ContactRequest
@@ -169,6 +183,8 @@ from app.modules.window.models import WindowDelegation, WindowEvent
 
 __all__ = [
     "Account",
+    "AccountRequest",
+    "Activation",
     "AddressWarningAck",
     "AddressWarningCategory",
     "AddressWarningMarker",
@@ -192,10 +208,12 @@ __all__ = [
     "Basemap",
     "Beach",
     "BeachDay",
+    "BedType",
     "Call",
     "Callout",
     "CalloutTarget",
     "CameraTower",
+    "CapacityStatus",
     "CasualtyCount",
     "CasualtyTransport",
     "Category",
@@ -203,6 +221,7 @@ __all__ = [
     "Change",
     "Checklist",
     "ChecklistTask",
+    "Choice",
     "CoastalAlert",
     "CoastalSettings",
     "CommandDecision",
@@ -254,6 +273,7 @@ __all__ = [
     "GuideItem",
     "GuideTopic",
     "Hazmat",
+    "Hospital",
     "Incident",
     "IndexState",
     "Inspection",
@@ -263,6 +283,8 @@ __all__ = [
     "Inspector",
     "InventoryRevision",
     "Invitation",
+    "KindMenu",
+    "KindSetting",
     "Layer",
     "LayerFeature",
     "LayerImport",
@@ -292,6 +314,7 @@ __all__ = [
     "MissionSite",
     "ModelDecision",
     "Need",
+    "NominalList",
     "Nomination",
     "Notification",
     "Observation",
@@ -315,6 +338,7 @@ __all__ = [
     "Programme",
     "ProgrammePoint",
     "ProgrammeRevision",
+    "Proposal",
     "Recommendation",
     "RefItem",
     "RefList",
@@ -362,6 +386,7 @@ __all__ = [
     "SnacrIntervention",
     "SnacrPlan",
     "SpecialRisk",
+    "Specialty",
     "StaffDevice",
     "StatusHistory",
     "Stock",
@@ -382,6 +407,7 @@ __all__ = [
     "TimelineEvent",
     "TowerEvent",
     "TrainingJob",
+    "Transport",
     "Unit",
     "UnitCheck",
     "Volunteer",

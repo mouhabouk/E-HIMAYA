@@ -45,6 +45,10 @@ from app.modules.availability.router import router as availability_router
 from app.modules.basemap.router import router as basemap_router
 from app.modules.basemap.router import tiles_router as basemap_tiles_router
 from app.modules.boards.router import router as boards_router
+from app.modules.capacity.router import router as capacity_router
+from app.modules.capacity.service import reminders_forever as capacity_reminders_forever
+from app.modules.capacity.staff_router import crew_router as capacity_crew_router
+from app.modules.capacity.staff_router import router as capacity_staff_router
 from app.modules.checklist.router import router as checklist_router
 from app.modules.checklist.service import checklist_forever
 from app.modules.coastal.router import public_router as coastal_router
@@ -243,6 +247,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("camera-bridges", bridges_forever),
     ("address-warning-reminders", aw_reminders_forever),
     ("unit-log-reminders", unit_log_reminders_forever),
+    ("hospital-capacity-reminders", capacity_reminders_forever),
 ]
 # Paths a worker-role process still serves: probes and the metrics scrape, never SOS traffic.
 _WORKER_PATHS = ("/health/", "/metrics")
@@ -447,6 +452,7 @@ def create_app() -> FastAPI:
         programmes_router,
         crisis_router,
         unit_log_router,
+        capacity_staff_router,
         buildings_router,
         register_router,
         exchange_router,
@@ -506,6 +512,8 @@ def create_app() -> FastAPI:
     app.include_router(par_crew_router)
     app.include_router(buildings_crew_router)
     app.include_router(unit_log_crew_router)
+    app.include_router(capacity_crew_router)
+    app.include_router(capacity_router)
     app.include_router(field_map_router)
     features_registry.install(app.routes)
     return app

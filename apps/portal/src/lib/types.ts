@@ -557,3 +557,225 @@ export interface OrgActivity extends ActivityInput {
   created_by: string | null;
   created_at: string;
 }
+
+// ---------------------------------------------------------------- OS5: kinds, health accounts, hospitals
+
+export interface KindItem {
+  kind: OrgKind;
+  shown: boolean;
+  sort: number;
+  label_ar: string | null;
+  label_fr: string | null;
+  label_en: string | null;
+  icon: string | null;
+  orgs: number;
+}
+
+export interface KindMenu {
+  shown: boolean;
+  kinds: KindItem[];
+}
+
+export interface KindCheck {
+  allowed: boolean;
+  kinds: OrgKind[];
+  reason: "ok" | "kind_crossing" | "kind_hidden" | "no_institution";
+}
+
+export interface HospitalAccountRequest {
+  id: string;
+  full_name: string;
+  phone: string | null;
+  title: string;
+  org_id: string | null;
+  org_name: string | null;
+  source: "app" | "portal";
+  status: "pending" | "active" | "refused" | "suspended";
+  role: OrgRole | null;
+  can_card: boolean;
+  can_capacity: boolean;
+  can_delete: boolean;
+  reason: string | null;
+  decided_by_name: string | null;
+  decided_at: string | null;
+  created_at: string;
+}
+
+export interface HospitalAccountInput {
+  full_name: string;
+  phone: string;
+  title: string;
+  org_name?: string;
+  org_id?: string;
+  source: "portal";
+}
+
+export interface MyHospitalAccount {
+  kinds: OrgKind[];
+  requests: HospitalAccountRequest[];
+}
+
+export interface BedType {
+  key: string;
+  name_ar: string;
+  name_fr: string | null;
+  name_en: string | null;
+  family: "base" | "epidemic" | "added";
+  sort: number;
+}
+
+export interface Specialty {
+  id: string;
+  name: string;
+  hospitals: number;
+}
+
+export interface BasePlace {
+  feature_id: string;
+  name: string;
+  layer: string;
+  lat: number;
+  lon: number;
+  gouvernorat_code: number | null;
+  phone: string | null;
+  claimed: boolean;
+  simulated: boolean;
+}
+
+export type ErStatus = "normal" | "saturated" | "closed";
+
+export interface LiveStatus {
+  er_status: ErStatus;
+  beds_free: Record<string, number>;
+  note: string | null;
+  at: string;
+  by_name: string | null;
+  stale: boolean;
+  oxygen_stock_l: number | null;
+  oxygen_daily_l: number | null;
+  oxygen_days: number | null;
+  admissions: number | null;
+  discharges: number | null;
+  transfers: number | null;
+  staff_absent: number | null;
+  occupancy: number | null;
+}
+
+export const HOSPITAL_CATEGORIES = ["university", "regional", "district", "local", "private", "military", "other"] as const;
+export type HospitalCategory = (typeof HOSPITAL_CATEGORIES)[number];
+
+export interface Hospital {
+  id: string;
+  feature_id: string;
+  org_id: string;
+  name: string;
+  category: HospitalCategory;
+  gouvernorat_code: number | null;
+  lat: number;
+  lon: number;
+  reception_phone: string | null;
+  er_phone: string | null;
+  beds_total: Record<string, number>;
+  specialties: { id: string; name: string }[];
+  er_entrance: GeoPoint | null;
+  version: number;
+  archived: boolean;
+  archive_reason: string | null;
+  updated_by_name: string | null;
+  updated_at: string;
+  complete: number;
+  simulated: boolean;
+  activation_id: string | null;
+  health: boolean;
+  live: LiveStatus | null;
+  open_proposals: number;
+}
+
+export interface HospitalCardInput {
+  version: number;
+  category: HospitalCategory;
+  reception_phone: string | null;
+  er_phone: string | null;
+  beds_total: Record<string, number>;
+  specialties: string[];
+  er_entrance: GeoPoint | null;
+}
+
+export interface CapacityInput {
+  er_status: ErStatus;
+  beds_free: Record<string, number>;
+  note?: string;
+  oxygen_stock_l?: number;
+  oxygen_daily_l?: number;
+  admissions?: number;
+  discharges?: number;
+  transfers?: number;
+  staff_absent?: number;
+}
+
+export interface Capacity {
+  hospital: Hospital;
+  open: boolean;
+  health: boolean;
+  axis_id: string | null;
+  axis_number: string | null;
+  axis_name: string | null;
+  history: LiveStatus[];
+  next_entry_at: string | null;
+}
+
+export interface HospitalProposal {
+  id: string;
+  kind: "new" | "location" | "delete" | "card";
+  hospital_id: string | null;
+  hospital_name: string | null;
+  name: string | null;
+  lat: number | null;
+  lon: number | null;
+  note: string | null;
+  status: "open" | "accepted" | "refused";
+  created_at: string;
+}
+
+export interface MapHospital {
+  id: string;
+  feature_id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  gouvernorat_code: number | null;
+  category: HospitalCategory;
+  er_phone: string | null;
+  beds_total: Record<string, number>;
+  complete: number;
+  er_status: ErStatus | null;
+  beds_free: Record<string, number>;
+  stale: boolean;
+  at: string | null;
+  in_axis: boolean;
+  simulated: boolean;
+}
+
+export interface NominalEntry {
+  name: string;
+  title: string;
+  phone: string | null;
+  account: "active" | "pending" | "none" | "suspended";
+}
+
+export interface NominalList {
+  id: string;
+  director_name: string;
+  sent_on: string;
+  source: "portal" | "dashboard";
+  created_at: string;
+  entries: NominalEntry[];
+}
+
+export interface NominalListInput {
+  director_name: string;
+  sent_on: string;
+  entries: { name: string; title: string; phone: string }[];
+}
+
+export type TransportKind = "patient_transfer" | "oxygen_escort" | "disinfection" | "other";

@@ -10186,6 +10186,42 @@ abstract class AppLocalizations {
   /// **'[SIM]'**
   String get staffSimHospital;
 
+  /// No description provided for @staffHospitalBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best fit'**
+  String get staffHospitalBest;
+
+  /// No description provided for @staffErNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'ER normal'**
+  String get staffErNormal;
+
+  /// No description provided for @staffErSaturated.
+  ///
+  /// In en, this message translates to:
+  /// **'ER saturated'**
+  String get staffErSaturated;
+
+  /// No description provided for @staffErClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'ER closed'**
+  String get staffErClosed;
+
+  /// No description provided for @staffErStale.
+  ///
+  /// In en, this message translates to:
+  /// **'not updated'**
+  String get staffErStale;
+
+  /// No description provided for @staffHospitalCrewDecides.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside the crisis axis: emergency room status and best fit. The crew decides.'**
+  String get staffHospitalCrewDecides;
+
   /// No description provided for @staffTriageGreenShort.
   ///
   /// In en, this message translates to:

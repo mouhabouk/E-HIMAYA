@@ -5,6 +5,7 @@ import { Icon, iconOr, toneOr } from "./Icon";
 import { allowed, useMyFeatures } from "../lib/features";
 import { useWindowOpen } from "../lib/window";
 import { itemPath, useStrategyItems } from "../lib/strategies";
+import { kindEntries, useMenuKinds } from "../lib/kindMenu";
 import { localized } from "../lib/localized";
 import { Disclosure, MainNav, navGroups } from "./Navigation";
 import { useAuth } from "../context/auth";
@@ -296,6 +297,7 @@ export function Layout() {
   const windowOpen = useWindowOpen(user?.identity ?? null);
   const lang = useLanguage();
   const strategyItems = useStrategyItems(user !== null);
+  const menuKinds = useMenuKinds(user !== null);
   const platformSettings = usePlatformSettings(user !== null);
   if (!user) return null;
   const { identity } = user;
@@ -316,7 +318,7 @@ export function Layout() {
   }));
   // Phase D (review point 9): the order the system administrator saved.
   const groups = applyMenuOrder(
-    navGroups(identity, t, access, windowOpen, strategies, lang),
+    navGroups(identity, t, access, windowOpen, strategies, lang, kindEntries(menuKinds, t, lang)),
     menuOrderOf(settingOf(platformSettings.data, MENU_ORDER_KEY)?.value),
     lang,
   );
