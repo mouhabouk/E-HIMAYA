@@ -1,10 +1,11 @@
 import type { FeatureCollection } from "geojson";
 import type { GeoJSONSource, Map as MlMap, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { mapStyle } from "../lib/mapStyle";
 import { maplibregl } from "../lib/maplibre";
 import type { GeoPoint } from "../lib/types";
+import { MapControls } from "./MapControls";
 
 export type MarkerKind =
   | "org"
@@ -122,7 +123,6 @@ export function MapView({
   markers,
   ariaLabel,
   styleUrl,
-  dir,
   className,
   followCenter = false,
   circle,
@@ -133,6 +133,8 @@ export function MapView({
 }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
+  // The same map as state, for the shared control drawn into it (+ and −, the return, the background).
+  const [mapObj, setMapObj] = useState<MlMap | null>(null);
   const registry = useRef(new Map<string, { marker: Marker; el: HTMLElement; data: MapMarker }>());
   const callbacks = useRef({ onMapClick, onMarkerClick, onMarkerDragEnd });
   const circleRef = useRef(circle);
@@ -150,7 +152,6 @@ export function MapView({
       zoom,
       attributionControl: { compact: true },
     });
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), dir === "rtl" ? "top-left" : "top-right");
     map.on("click", (e) => callbacks.current.onMapClick?.({ lat: e.lngLat.lat, lon: e.lngLat.lng }));
     map.on("load", () => {
       map.addSource("radius", { type: "geojson", data: circleData(circleRef.current) });
@@ -163,12 +164,14 @@ export function MapView({
       });
     });
     mapRef.current = map;
+    setMapObj(map);
     const markersNow = registry.current;
     return () => {
       for (const { marker } of markersNow.values()) marker.remove();
       markersNow.clear();
       map.remove();
       mapRef.current = null;
+      setMapObj(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the map is created once per mount
   }, []);
@@ -219,5 +222,9 @@ export function MapView({
     }
   }, [markers, resetToken]);
 
-  return <div ref={container} className={className ?? "map"} role="region" aria-label={ariaLabel} />;
+  return (
+    <div ref={container} className={className ?? "map"} role="region" aria-label={ariaLabel}>
+      <MapControls map={mapObj} onHome={() => mapObj?.easeTo({ center: [lon, lat], zoom })} />
+    </div>
+  );
 }

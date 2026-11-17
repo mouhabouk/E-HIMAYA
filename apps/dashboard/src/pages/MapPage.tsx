@@ -11,7 +11,6 @@ import { useReadinessLayer } from "../lib/fireReadiness";
 import { useSavedPlaces } from "../components/SavedPlaces";
 import { useAdminLayer } from "../components/AdminLayer";
 import { useAddressWarningsLayer } from "../components/AddressWarningsLayer";
-import { useBasemap } from "../components/BasemapSwitch";
 import { useFleetMapLayers } from "../components/FleetMapLayers";
 import { useMapDataLayers, type FolderExtra } from "../components/MapDataLayers";
 import { useResourceSearchLayer } from "../components/ResourceSearchLayer";
@@ -288,7 +287,6 @@ export function MapPage() {
   const clock = useNow(60_000);
   const qc = useQueryClient();
   const gouvernorats = useGouvernorats();
-  const basemap = useBasemap();
   const adminLayer = useAdminLayer();
   const savedPlaces = useSavedPlaces(reads);
   // The view follows the last of two choices (phase N, design §6): the gouvernorats picked in the filters (their joint
@@ -1037,11 +1035,13 @@ export function MapPage() {
         )}
       </div>
       {reads && <FiltersBar showGouvernorat={national} />}
-      {/* Yamen 2026-11-13: every switch sits in its folder of the layer panel; this row keeps the legend and basemap. */}
-      <div className="map-layers" role="group" aria-label={t("ops.map.layers")}>
-        {legend.length > 0 && <MapLegend items={legend} />}
-        {basemap.control}
-      </div>
+      {/* Yamen 2026-11-13: every switch sits in its folder of the layer panel; this row keeps the legend. The background
+          (street map or satellite) is the chip on the map itself, as on every map (Yamen 2026-11-17). */}
+      {legend.length > 0 && (
+        <div className="map-layers" role="group" aria-label={t("ops.map.layers")}>
+          <MapLegend items={legend} />
+        </div>
+      )}
       {dataLayers.controls}
       {adminLayer.controls}
       {showWeather && (
@@ -1131,7 +1131,6 @@ export function MapPage() {
               weather={mapWeather}
               admin={adminLayer.admin}
               onAdminClick={adminLayer.onAdminClick}
-              basemap={basemap.view}
               onMapClick={onMapClick}
               popup={savedPlaces.popup ?? weatherPopup ?? adminLayer.popup}
               onPopupClose={() => {

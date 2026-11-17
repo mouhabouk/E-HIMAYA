@@ -4,13 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../core/config/app_config.dart';
-import '../../core/config/providers.dart';
 import '../../core/http/error_messages.dart';
 import '../../core/http/models.dart';
 import '../../core/routing/app_router.dart' show Routes;
 import '../../core/ui/components.dart';
 import '../../core/ui/language_bar.dart';
+import '../../core/ui/map_controls.dart';
 import '../../core/ui/sim_banner.dart';
 import '../../core/ui/tokens.dart';
 import '../../l10n/app_localizations.dart';
@@ -191,7 +190,6 @@ class _BeachMap extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final config = ref.watch(appConfigProvider);
     final centre = here == null
         ? const LatLng(35.9, 10.2)
         : LatLng(here!.lat, here!.lon);
@@ -210,10 +208,7 @@ class _BeachMap extends ConsumerWidget {
               ),
             ),
             children: [
-              TileLayer(
-                urlTemplate: config.mapTileUrl,
-                userAgentPackageName: AppConfig.applicationId,
-              ),
+              const MapBase(),
               MarkerLayer(
                 markers: [
                   for (final b in beaches)
@@ -245,6 +240,7 @@ class _BeachMap extends ConsumerWidget {
                     ),
                 ],
               ),
+              MapControls(home: centre, homeZoom: here == null ? 6 : 10),
             ],
           ),
         ),

@@ -5910,10 +5910,6 @@
     "map": {
       "aria": "Command map: the gouvernorats and the level of their axes. The lists beside it give every value.",
       "axisAria": "Map of the axis {{name}}: area, interventions, shelters, evacuation and decision areas.",
-      "controls": "Map controls",
-      "zoomIn": "Zoom in",
-      "zoomOut": "Zoom out",
-      "home": "Back to the whole view",
       "tilt": "Switch between flat and tilted view",
       "hideLayers": "Hide layers",
       "showLayers": "Layers",
@@ -6878,16 +6874,6 @@
     "cancel": "Cancel"
   },
   "basemap": {
-    "label": "Map background",
-    "mode": {
-      "map": "Map",
-      "satellite": "Satellite",
-      "hybrid": "Hybrid"
-    },
-    "source": {
-      "open": "Open Sentinel‑2 imagery",
-      "paid": "Imagery of the provider chosen by the administration"
-    },
     "settings": {
       "title": "Map background: satellite imagery",
       "open": "Without any setting, the maps use the open Sentinel‑2 imagery (EOX, CC BY-NC-SA 4.0 licence, non-commercial use), with CARTO place names in the hybrid view.",
@@ -12629,5 +12615,17 @@
       },
       "names": "Name in the three languages"
     }
+  },
+  "mapControls": {
+    "label": "Map tools",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "home": "Back to the shown area",
+    "toMap": "Map",
+    "toSatellite": "Satellite",
+    "offline": "Satellite imagery needs an internet connection",
+    "noInternet": "Offline",
+    "placeNames": "Place names",
+    "lost": "Internet lost: the map is back to the street view"
   }
 }

@@ -5714,7 +5714,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get staffErStale => 'لم يُحدَّث';
 
   @override
-  String get staffHospitalCrewDecides => 'داخل محور الأزمة: حالة الاستعجالي والأنسب. القرار للطاقم.';
+  String get staffHospitalCrewDecides =>
+      'داخل محور الأزمة: حالة الاستعجالي والأنسب. القرار للطاقم.';
 
   @override
   String get staffTriageGreenShort => 'أخضر';
@@ -8774,4 +8775,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get unitLogKindOther => 'أخرى';
+
+  @override
+  String get mapZoomIn => 'تكبير';
+
+  @override
+  String get mapZoomOut => 'تصغير';
+
+  @override
+  String get mapHome => 'العودة إلى منطقة العرض';
+
+  @override
+  String get mapToStreet => 'خريطة';
+
+  @override
+  String get mapToSatellite => 'ساتيليت';
+
+  @override
+  String get mapSatelliteOffline => 'صور الساتيليت تحتاج اتصالا بالإنترنت';
+
+  @override
+  String get mapNoInternet => 'دون إنترنت';
+
+  @override
+  String get mapPlaceNames => 'أسماء الأماكن';
 }

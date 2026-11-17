@@ -456,7 +456,15 @@ CATALOGUE: tuple[Spec, ...] = (
         "gis",
         "/map",
         ("الخريطة", "Carte", "Map"),
-        ("GET /layers", "GET /route", "GET /weather", "GET /basemap", "GET /places"),
+        ("GET /layers", "GET /route", "GET /weather", "GET /places"),
+        # The satellite background of every map of the dashboard, the field app and the centre screen (phase R; one
+        # control on every map, Yamen 2026-11-17). Hidden, the background chip leaves every map and the API refuses
+        # the imagery; the street map, the + and − buttons and the hand stay (the base of every map).
+        tab(
+            "map.satellite",
+            ("الخريطة بالساتيليت", "Fond satellite", "Satellite background"),
+            "GET /basemap",
+        ),
         # Phase M (design-m §7): the room's saved places, with a name, a kind and a note.
         button(
             "map.places",
@@ -2814,6 +2822,14 @@ CATALOGUE: tuple[Spec, ...] = (
         flags="fixed",
     ),
     page(
+        "app_map_satellite",
+        "citizen_app",
+        "",
+        ("الخريطة بالساتيليت", "Fond satellite", "Satellite background"),
+        ("GET /@public/map-background/app",),
+        flags="fixed",
+    ),
+    page(
         "citizen_contact",
         "citizen_app",
         "",
@@ -2860,6 +2876,14 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("خريطة المؤسسة", "Carte de l'établissement", "Organisation map"),
         ("* /@public/orgs/{org_id}/features",),
+        flags="fixed",
+    ),
+    page(
+        "portal_map_satellite",
+        "portal",
+        "",
+        ("الخريطة بالساتيليت", "Fond satellite", "Satellite background"),
+        ("GET /@public/map-background/portal",),
         flags="fixed",
     ),
     page(
