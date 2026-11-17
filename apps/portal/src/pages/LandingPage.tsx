@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { ForwardIcon } from "../components/Feedback";
+import { KindPicker } from "../components/KindPicker";
 import { SignInButtons } from "../components/Layout";
 import { useAuth } from "../context/auth";
 
@@ -48,7 +49,9 @@ export function LandingPage() {
           <li>{t("landing.point2")}</li>
           <li>{t("landing.point3")}</li>
           <li>{t("landing.point4")}</li>
+          <li>{t("landing.point5")}</li>
         </ul>
+        {status === "signedOut" && <KindPicker />}
         <div className="actions">
           {status === "signedIn" ? (
             <Link className="btn btn--primary" to="/orgs/mine">

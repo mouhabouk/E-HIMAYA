@@ -67,6 +67,24 @@ export const ERROR_CODES = [
   "invalid_year",
   // 2026-11-08: visit records stay with the safety officer, the editors and the administrators.
   "prevention_only",
+  // OS5 (2026-11-17): the kinds of the portal, the health institutions' accounts and the hospitals' space.
+  "kind_crossing",
+  "kind_hidden",
+  "request_pending",
+  "not_a_health_institution",
+  "org_required",
+  "not_on_nominal_list",
+  "grant_required",
+  "hospital_not_in_base",
+  "hospital_already_claimed",
+  "hospital_not_found",
+  "hospital_archived",
+  "unknown_bed_type",
+  "unknown_specialty",
+  "bed_type_exists",
+  "capacity_closed",
+  "free_over_total",
+  "health_crisis_only",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -84,6 +102,9 @@ const DETAIL_ALIASES: Readonly<Record<string, ErrorCode>> = {
   "Not authenticated": "authentication_required",
   "Not Found": "not_found",
   media_too_large: "document_too_large",
+  "grant_required:card": "grant_required",
+  "grant_required:capacity": "grant_required",
+  "grant_required:delete": "grant_required",
 };
 
 function codeFromStatus(status: number): ErrorCode {

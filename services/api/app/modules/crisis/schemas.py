@@ -220,6 +220,8 @@ class ShelterIn(BaseModel):
     location: Point | None = None
     capacity: Annotated[int, Field(ge=0, le=1_000_000)]
     occupants: Annotated[int, Field(ge=0, le=1_000_000)] = 0
+    # OS5: an isolation or quarantine centre of a health crisis, kept by the Civil Protection like a shelter.
+    kind: Literal["shelter", "isolation"] = "shelter"
 
 
 class ShelterPatch(BaseModel):
@@ -236,6 +238,7 @@ class ShelterOut(BaseModel):
     capacity: int
     occupants: int
     updated_at: datetime
+    kind: str = "shelter"
 
 
 class EvacuationIn(BaseModel):

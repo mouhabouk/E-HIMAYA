@@ -1755,6 +1755,76 @@
       "photoOptional": "Photo of the stamped paper (optional, JPEG or PNG, 5 MB max)",
       "stamp": "Record the stamp",
       "stampedOk": "Stamp of certificate {{code}} recorded."
+    },
+    "kindList": "Institutions: {{kind}}",
+    "kindLists": {
+      "health": "Health institutions"
+    },
+    "kindPage": {
+      "intro": "The «Institutions» page itself, kept on the kind «{{kind}}», put in the main menu by the administrator. The institutions stay in «Institutions» too.",
+      "nothing": "No tab open to you here.",
+      "tab": {
+        "list": "Institutions",
+        "accounts": "Accounts and nominative lists",
+        "proposals": "Survey proposals and specialties"
+      }
+    },
+    "hospitals": {
+      "requests": "Account requests",
+      "requestsHelp": "One account for the app and the portal, activated only for the nominative list; the administrator sets the institution, role and rights.",
+      "state": "State",
+      "states": {
+        "pending": "Under review",
+        "active": "Active",
+        "suspended": "Suspended",
+        "refused": "Refused",
+        "none": "No request"
+      },
+      "none": "No requests.",
+      "source": {
+        "app": "From the app",
+        "portal": "From the portal"
+      },
+      "onList": "On the nominative list",
+      "notOnList": "Not on the nominative list",
+      "grants": {
+        "can_card": "Update the card",
+        "can_capacity": "Enter capacity",
+        "can_delete": "Delete"
+      },
+      "roles": {
+        "admin": "Administrator",
+        "editor": "Editor",
+        "viewer": "Viewer"
+      },
+      "org": "Institution",
+      "role": "Role",
+      "activate": "Activate",
+      "reason": "Reason",
+      "refuse": "Refuse",
+      "suspend": "Suspend",
+      "accept": "Accept",
+      "lists": "Institutions' nominative lists",
+      "hospitals": "Hospitals",
+      "members": "Members",
+      "list": "Nominative list",
+      "showList": "Show the list",
+      "noList": "Not sent",
+      "listSent": "Sent by {{director}} on {{date}}.",
+      "proposals": "Proposals to the field survey",
+      "proposalsHelp": "What the portal sent: a new hospital, a wrong location, a deletion, a card update. Accepting applies it to the survey layer.",
+      "noProposals": "No open proposals.",
+      "proposalKind": {
+        "new": "New hospital",
+        "location": "Wrong location",
+        "delete": "Deletion",
+        "card": "Card update"
+      },
+      "specialties": "Specialties",
+      "specialtiesHelp": "The shared list the institutions add to. Merging a duplicate moves its hospitals.",
+      "usedBy": "{{n}} hospitals",
+      "mergeInto": "Merge «{{name}}» into…",
+      "merge": "Merge"
     }
   },
   "levels": {
@@ -5557,7 +5627,17 @@
     "estimate": "estimate without routing engine",
     "add": "Add to the incident",
     "added": "Added",
-    "showRoute": "Route to {{name}}"
+    "showRoute": "Route to {{name}}",
+    "layer": "Hospital capacity",
+    "er": {
+      "normal": "Emergency room normal",
+      "saturated": "Emergency room saturated",
+      "closed": "Emergency room closed"
+    },
+    "noLive": "Outside an activated axis",
+    "stale": "Not updated for 6 h",
+    "erPhone": "Emergency room phone",
+    "complete": "Card {{n}}% complete"
   },
   "programmes": {
     "title": "Seasonal programmes",
@@ -5872,7 +5952,8 @@
         "tasks": "Plan tasks",
         "exposure": "People exposed",
         "buildings": "Damaged buildings",
-        "unit_logs": "Unit activity logs"
+        "unit_logs": "Unit activity logs",
+        "capacity": "Capacity and shelters"
       }
     },
     "axes": {
@@ -5942,7 +6023,8 @@
       "need": "Raise a shortfall",
       "needName": "Shortfall (pumps, blankets…)",
       "needCount": "Quantity",
-      "submit": "Add"
+      "submit": "Add",
+      "shelterKind": "Shelter type"
     },
     "need": {
       "raised": "Raised",
@@ -6186,6 +6268,10 @@
       "saveSectors": "Save",
       "cancel": "Cancel",
       "sectorsHelp": "The number of buildings per neighbourhood is an estimate: the progress, the order of visit and the estimate read it."
+    },
+    "shelterKind": {
+      "shelter": "Shelter",
+      "isolation": "Isolation centre"
     }
   },
   "register": {
@@ -7185,7 +7271,26 @@
       "hidden": "Hidden",
       "granted": "Granted"
     },
-    "everyoneHint": "Applies to every user of this surface, even without an account. Hiding only."
+    "everyoneHint": "Applies to every user of this surface, even without an account. Hiding only.",
+    "kinds": {
+      "title": "Institution kinds",
+      "help": "The portal's drop-down «Institution kind», each kind in it, and putting a kind in the dashboard's main menu (the «Institutions» page, filtered). Every change is logged.",
+      "dropDown": "Drop-down shown in the portal",
+      "kind": "Kind",
+      "orgs": "Registered institutions",
+      "portal": "In the portal",
+      "mainMenu": "In the dashboard",
+      "names": "Name",
+      "shown": "Shown",
+      "hidden": "Hidden",
+      "inMenu": "In the main menu",
+      "insideOrgs": "Inside «Institutions» only",
+      "inMenuFor": "Put «{{kind}}» in the main menu",
+      "label_ar": "Arabic name ({{kind}})",
+      "label_fr": "French name ({{kind}})",
+      "label_en": "English name ({{kind}})",
+      "save": "Save"
+    }
   },
   "window": {
     "title": "Decision window",
@@ -12243,5 +12348,73 @@
     "counts": "{{people}} staff · {{lines}} lines",
     "open": "Open the sheet",
     "openFor": "Open the sheet of {{unit}}"
+  },
+  "capacity": {
+    "live": "Hospital capacity activated",
+    "off": "Hospital capacity not activated",
+    "since": "Since {{at}}, by {{by}} · {{n}} gouvernorats",
+    "offHelp": "Once activated, the hospitals of the axis' gouvernorats enter their status and free beds, shown on the map and on the crews' transport screen.",
+    "offHealth": "In a health crisis: two entries a day, oxygen, occupancy by gouvernorat and transfer suggestions.",
+    "activate": "Activate hospital capacity",
+    "stop": "Stop",
+    "alerts": "Alerts",
+    "alert": {
+      "closed": "{{hospital}}: emergency room closed",
+      "saturated": "{{hospital}}: emergency room saturated",
+      "stale": "{{hospital}}: not updated",
+      "oxygen": "{{hospital}}: oxygen under 3 days",
+      "occupancy": "{{hospital}}: occupancy above the threshold"
+    },
+    "byGouvernorat": "Occupancy by gouvernorat",
+    "gouvernorat": "Gouvernorat",
+    "reported": "Entered",
+    "occupancy": "Occupancy",
+    "saturated": "Saturated or closed",
+    "oxygenLow": "Oxygen under 3 days",
+    "suggestions": "Transfer suggestions",
+    "suggestion": "From {{from}} ({{a}}) to {{to}} ({{b}})",
+    "days": "Occupancy over 14 days",
+    "hospitals": "Hospitals ({{n}})",
+    "noHospitals": "No hospital in the axis' gouvernorats yet.",
+    "hospital": "Hospital",
+    "er": "Emergency room",
+    "freeBeds": "Free beds",
+    "oxygenDays": "Days of oxygen",
+    "updated": "Updated",
+    "bed": {
+      "icu": "Intensive care",
+      "emergency": "Emergency",
+      "burns": "Burns",
+      "paediatric": "Paediatric",
+      "maternity": "Maternity",
+      "ventilator": "Ventilators",
+      "epidemic": "Epidemic beds",
+      "oxygen": "Oxygen beds",
+      "epidemic_icu": "Epidemic intensive care",
+      "isolation": "Isolation"
+    },
+    "casualties": "Casualties by hospital",
+    "noCasualties": "No transport recorded yet.",
+    "shelters": "Shelters",
+    "sheltersHealth": "Shelters and isolation centres",
+    "sheltersHelp": "Kept by the Civil Protection from the axis board.",
+    "transports": "Hospitals' transport requests",
+    "noTransports": "No requests.",
+    "patients": "{{n}} patients",
+    "accept": "Accept",
+    "refuse": "Refuse",
+    "done": "Done",
+    "transportKind": {
+      "patient_transfer": "Patient transfer",
+      "oxygen_escort": "Oxygen escort",
+      "disinfection": "Disinfection",
+      "other": "Other"
+    },
+    "transportStatus": {
+      "open": "Open",
+      "accepted": "Accepted",
+      "done": "Done",
+      "refused": "Refused"
+    }
   }
 }

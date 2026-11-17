@@ -167,6 +167,11 @@ export function commonAnswer(
   // The guided call-taking cards (OS2): the nine simulated cards of migration 0100.
   if (method === "GET" && pathname === "/api/v1/staff/call-cards")
     return json(route, { cards: SIM_CALL_CARDS });
+  // OS5: no kind singled out in the main menu, no hospital capacity layer, the kinds as shipped.
+  if (method === "GET" && pathname === "/api/v1/staff/org-kinds/menu") return json(route, []);
+  if (method === "GET" && pathname === "/api/v1/staff/hospital-capacity/map") return json(route, []);
+  if (method === "GET" && pathname === "/api/v1/staff/features/org-kinds")
+    return json(route, { shown: true, kinds: [] });
   // Saved places of the room (phase M): none.
   if (method === "GET" && pathname === "/api/v1/staff/places") return json(route, []);
   if (method === "GET" && pathname === "/api/v1/staff/levels")

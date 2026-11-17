@@ -127,6 +127,8 @@ export interface Shelter {
   capacity: number;
   occupants: number;
   updated_at: string;
+  /** OS5: a shelter, or an isolation centre of a health crisis (still kept by the Civil Protection). */
+  kind?: "shelter" | "isolation";
 }
 
 export interface Evacuation {
@@ -419,7 +421,7 @@ export function crisisApi(api: ApiClient) {
       api.request<undefined>(`${axis(id)}/incidents/${enc(incidentId)}/detach`, { method: "POST", body: { reason } }),
     dismissAxisSuggestion: (id: string, incidentId: string) =>
       api.request<undefined>(`${axis(id)}/suggestions/${enc(incidentId)}/dismiss`, { method: "POST", body: {} }),
-    addShelter: (id: string, body: { name: string; capacity: number; occupants: number }) =>
+    addShelter: (id: string, body: { name: string; capacity: number; occupants: number; kind?: "shelter" | "isolation" }) =>
       api.request<Shelter>(`${axis(id)}/shelters`, { method: "POST", body }),
     updateShelter: (id: string, shelterId: string, body: { capacity?: number; occupants?: number }) =>
       api.request<Shelter>(`${axis(id)}/shelters/${enc(shelterId)}`, { method: "PATCH", body }),

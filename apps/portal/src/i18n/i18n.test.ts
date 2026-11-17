@@ -9,6 +9,7 @@ import {
   FAMILIES,
   FEATURE_KINDS,
   HAZMAT_UNITS,
+  HOSPITAL_CATEGORIES,
   MAINTENANCE_STATUSES,
   ORG_KINDS,
   ORG_ROLES,
@@ -84,6 +85,8 @@ describe("translation files", () => {
       ...VERSION_STATUSES.map((s) => `versionStatus.${s}`),
       ...CERTIFICATE_STATUSES.map((s) => `certificateStatus.${s}`),
       ...ERROR_CODES.map((c) => `errors.${c}`),
+      ...HOSPITAL_CATEGORIES.map((c) => `hospitals.category.${c}`),
+      ...ORG_KINDS.map((k) => `kindMenu.kinds.${k}`),
       "charter.versions.2026-10.body",
       "charter.versions.2026-10.checkbox",
     ];

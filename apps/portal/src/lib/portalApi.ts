@@ -34,6 +34,24 @@ import type {
   TeamMember,
   TeamMemberInput,
   TextLang,
+  BasePlace,
+  BedType,
+  Capacity,
+  CapacityInput,
+  GeoPoint,
+  Hospital,
+  HospitalAccountInput,
+  HospitalAccountRequest,
+  HospitalCardInput,
+  HospitalProposal,
+  KindCheck,
+  KindMenu,
+  MapHospital,
+  MyHospitalAccount,
+  NominalList,
+  NominalListInput,
+  Specialty,
+  TransportKind,
 } from "./types";
 
 const enc = encodeURIComponent;
@@ -183,6 +201,56 @@ export function portalApi(api: ApiClient) {
     // geo reference (public)
     gouvernorats: (signal?: AbortSignal) =>
       api.request<Gouvernorat[]>("/api/v1/geo/gouvernorats", { query: { lang: "ar" }, signal, anonymous: true }),
+
+    // OS5 (2026-11-17): the kinds' drop-down, the health institutions' accounts and the hospitals' space.
+    portalKinds: (signal?: AbortSignal) =>
+      api.request<KindMenu>("/api/v1/public/portal-kinds", { signal, anonymous: true }),
+    kindCheck: (kind: string) => api.request<KindCheck>("/api/v1/orgs/kind-check", { method: "POST", body: { kind } }),
+    requestHospitalAccount: (input: HospitalAccountInput) =>
+      api.request<HospitalAccountRequest>("/api/v1/hospital-accounts", { method: "POST", body: input }),
+    myHospitalAccount: (signal?: AbortSignal) =>
+      api.request<MyHospitalAccount>("/api/v1/hospital-accounts/mine", { signal }),
+    bedTypes: (signal?: AbortSignal) => api.request<BedType[]>("/api/v1/hospitals/bed-types", { signal }),
+    specialties: (signal?: AbortSignal) => api.request<Specialty[]>("/api/v1/hospitals/specialties", { signal }),
+    hospitalBase: (q: string, signal?: AbortSignal) =>
+      api.request<BasePlace[]>("/api/v1/hospitals/base", { query: { q: q || undefined }, signal }),
+    hospitalsMap: (signal?: AbortSignal) => api.request<MapHospital[]>("/api/v1/hospitals/map", { signal }),
+    hospitals: (orgId: string, signal?: AbortSignal) => api.request<Hospital[]>(`${orgPath(orgId)}/hospitals`, { signal }),
+    claimHospital: (orgId: string, featureId: string) =>
+      api.request<Hospital>(`${orgPath(orgId)}/hospitals`, { method: "POST", body: { feature_id: featureId } }),
+    updateHospital: (orgId: string, id: string, input: HospitalCardInput) =>
+      api.request<Hospital>(`${orgPath(orgId)}/hospitals/${enc(id)}`, { method: "PUT", body: input }),
+    archiveHospital: (orgId: string, id: string, reason: string) =>
+      api.request<Hospital>(`${orgPath(orgId)}/hospitals/${enc(id)}/archive`, { method: "POST", body: { reason } }),
+    reportLocation: (orgId: string, id: string, note: string, location: GeoPoint | null) =>
+      api.request<HospitalProposal>(`${orgPath(orgId)}/hospitals/${enc(id)}/location-report`, {
+        method: "POST",
+        body: { note, location },
+      }),
+    proposeHospital: (orgId: string, name: string, location: GeoPoint, note: string) =>
+      api.request<HospitalProposal>(`${orgPath(orgId)}/hospital-proposals`, {
+        method: "POST",
+        body: { name, location, note: note || null },
+      }),
+    hospitalProposals: (orgId: string, signal?: AbortSignal) =>
+      api.request<HospitalProposal[]>(`${orgPath(orgId)}/hospital-proposals`, { signal }),
+    addSpecialty: (orgId: string, name: string) =>
+      api.request<Specialty>(`${orgPath(orgId)}/specialties`, { method: "POST", body: { name } }),
+    addBedType: (orgId: string, key: string, nameAr: string) =>
+      api.request<BedType>(`${orgPath(orgId)}/bed-types`, { method: "POST", body: { key, name_ar: nameAr } }),
+    capacity: (orgId: string, id: string, signal?: AbortSignal) =>
+      api.request<Capacity>(`${orgPath(orgId)}/hospitals/${enc(id)}/capacity`, { signal }),
+    enterCapacity: (orgId: string, id: string, input: CapacityInput) =>
+      api.request<Capacity>(`${orgPath(orgId)}/hospitals/${enc(id)}/capacity`, { method: "POST", body: input }),
+    requestTransport: (orgId: string, id: string, kind: TransportKind, detail: string, patients: number | null) =>
+      api.request<unknown>(`${orgPath(orgId)}/hospitals/${enc(id)}/transport`, {
+        method: "POST",
+        body: { kind, detail: detail || null, patients },
+      }),
+    nominalList: (orgId: string, signal?: AbortSignal) =>
+      api.request<NominalList | null>(`${orgPath(orgId)}/nominal-list`, { signal }),
+    sendNominalList: (orgId: string, input: NominalListInput) =>
+      api.request<NominalList>(`${orgPath(orgId)}/nominal-list`, { method: "POST", body: input }),
   };
 }
 
@@ -221,6 +289,16 @@ export const queryKeys = {
   certificateKey: ["certificate-key"] as const,
   liveView: (token: string) => ["live-view", token] as const,
   gouvernorats: ["gouvernorats"] as const,
+  portalKinds: ["portal-kinds"] as const,
+  myHospitalAccount: ["hospital-account", "mine"] as const,
+  bedTypes: ["hospital", "bed-types"] as const,
+  specialties: ["hospital", "specialties"] as const,
+  hospitalBase: (q: string) => ["hospital", "base", q] as const,
+  hospitalsMap: ["hospital", "map"] as const,
+  hospitals: (id: string) => ["org", id, "hospitals"] as const,
+  hospitalProposals: (id: string) => ["org", id, "hospital-proposals"] as const,
+  capacity: (id: string, hospitalId: string) => ["org", id, "hospitals", hospitalId, "capacity"] as const,
+  nominalList: (id: string) => ["org", id, "nominal-list"] as const,
 };
 
 export interface OrgChange {
