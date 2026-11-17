@@ -11,8 +11,8 @@
 
 Row level security: a location is seen with its intervention.
 
-Revision ID: 0125_incident_sites
-Revises: 0124_hospital_capacity
+Revision ID: 0126_incident_sites
+Revises: 0125_feature_audiences
 Create Date: 2026-11-17
 """
 
@@ -20,8 +20,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0125_incident_sites"
-down_revision: str | None = "0124_hospital_capacity"
+revision: str = "0126_incident_sites"
+down_revision: str | None = "0125_feature_audiences"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

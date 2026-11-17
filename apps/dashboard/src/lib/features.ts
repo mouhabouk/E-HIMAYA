@@ -3,6 +3,10 @@ import type { ApiClient } from "./api";
 import { useServices } from "../context/services";
 import { useAuth } from "../context/auth";
 import type {
+  Audience,
+  AudienceIn,
+  SeesRow,
+  WhoOut,
   Announcement,
   Feature,
   FeatureRule,
@@ -37,6 +41,25 @@ export function featuresApi(api: ApiClient) {
       api.request<FeatureRule>(`${F}/rules/${enc(id)}/revoke`, { method: "POST", body: { reason } }),
     featurePreview: (roles: string[], gouvernorat: number | null, subject: string | null, signal?: AbortSignal) =>
       api.request<PreviewRow[]>(`${F}/preview`, { signal, query: { roles, gouvernorat, subject } }),
+    // Who sees what (2026-11-17): the groups of agents, and the two questions.
+    featureAudiences: (signal?: AbortSignal) => api.request<Audience[]>(`${F}/audiences`, { signal }),
+    createAudience: (body: AudienceIn) => api.request<Audience>(`${F}/audiences`, { method: "POST", body }),
+    updateAudience: (id: string, body: AudienceIn) =>
+      api.request<Audience>(`${F}/audiences/${enc(id)}`, { method: "PUT", body }),
+    featureExplain: (key: string, signal?: AbortSignal) => api.request<WhoOut>(`${F}/explain`, { signal, query: { key } }),
+    featureSees: (
+      who: { account?: string | null; roles?: string[]; gouvernorat?: number | null; subject?: string | null },
+      signal?: AbortSignal,
+    ) =>
+      api.request<SeesRow[]>(`${F}/sees`, {
+        signal,
+        query: {
+          account: who.account ?? null,
+          roles: who.roles?.join(",") ?? null,
+          gouvernorat: who.gouvernorat ?? null,
+          subject: who.subject ?? null,
+        },
+      }),
     // The axes of the system (2026-11-16).
     featureIdeas: (signal?: AbortSignal) => api.request<Ideas>(`${F}/ideas`, { signal }),
     // The systems of the menu as a whole (2026-11-13).
@@ -205,6 +228,27 @@ export function lentRoles(access: FeatureAccess, page: string): string[] {
   return Object.entries(access.lent)
     .filter(([key]) => pageOf(key) === page)
     .map(([, role]) => role);
+}
+
+/**
+ * The finer elements of a page (Yamen 2026-11-17): the items of a list the administrator withholds from the caller
+ * (catalogue keys ``reports.cat_<category>`` and ``orgs.kind_<activity>``). ``keep`` stays listed (a value already
+ * saved on a record). The API refuses a hidden item anyway.
+ */
+export const ITEM_PREFIX = { report_category: "reports.cat_", org_kind: "orgs.kind_" } as const;
+
+export function visibleItems<T extends string>(
+  access: FeatureAccess,
+  list: keyof typeof ITEM_PREFIX,
+  values: readonly T[],
+  keep?: T | null,
+): T[] {
+  const prefix = ITEM_PREFIX[list];
+  return values.filter((v) => v === keep || !access.hidden.has(`${prefix}${v}`));
+}
+
+export function useVisibleItems<T extends string>(list: keyof typeof ITEM_PREFIX, values: readonly T[], keep?: T | null): T[] {
+  return visibleItems(useMyFeatures(), list, values, keep);
 }
 
 /** One feature for a button: shown when the roles allow it or it was granted, never when hidden. */

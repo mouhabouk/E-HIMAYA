@@ -58,6 +58,7 @@ import {
   type StaffOrgDetail,
 } from "../lib/types";
 import { PageTitle } from "../components/PageTitle";
+import { useVisibleItems } from "../lib/features";
 import { OrgVisits } from "../components/PreventionBits";
 
 function Phone({ phone }: { phone: string | null | undefined }) {
@@ -96,6 +97,8 @@ function OrgReviewSection({ org }: { org: StaffOrgDetail }) {
   const [reasonError, setReasonError] = useState(false);
   const [done, setDone] = useState(false);
   const [kind, setKind] = useState<OrgKind>(org.kind);
+  // The activities the administrator withholds from this account (2026-11-17); the saved one stays listed.
+  const kinds = useVisibleItems("org_kind", ORG_KINDS, org.kind);
   const kindId = useId();
   const key = queryKeys.org(org.id);
 
@@ -207,7 +210,7 @@ function OrgReviewSection({ org }: { org: StaffOrgDetail }) {
                 disabled={mutation.isPending}
                 onChange={(e) => setKind(e.target.value as OrgKind)}
               >
-                {ORG_KINDS.map((k) => (
+                {kinds.map((k) => (
                   <option key={k} value={k}>
                     {t(`orgs.kind.${k}`)}
                   </option>

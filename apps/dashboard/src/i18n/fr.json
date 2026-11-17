@@ -761,7 +761,12 @@
     "unit_log_no_leader": "Aucun chef inscrit pour cette unité dans la garde : pas de téléphone à relancer.",
     "place_not_found": "Ce lieu n'est plus dans la période ou le périmètre choisis.",
     "place_not_recurring": "Ce lieu n'est pas assez récurrent pour être proposé aux adresses dangereuses.",
-    "place_already_marked": "Ce lieu est déjà proposé ou inscrit aux adresses dangereuses."
+    "place_already_marked": "Ce lieu est déjà proposé ou inscrit aux adresses dangereuses.",
+    "unknown_audience": "Groupe introuvable ou archivé.",
+    "team_label_needs_team": "Le nom de garde ne concerne que les équipes.",
+    "unit_needs_centre": "L’unité ne concerne que les centres.",
+    "duplicate_member": "Agent présent deux fois dans le groupe.",
+    "audience_kind_fixed": "Le type d’un groupe ne change pas."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -7200,7 +7205,10 @@
     "kind": {
       "page": "Page",
       "tab": "Onglet",
-      "button": "Bouton"
+      "button": "Bouton",
+      "column": "Colonne",
+      "card": "Carte",
+      "item": "Élément"
     },
     "effect": "Décision",
     "effects": {
@@ -7211,7 +7219,10 @@
     "targets": {
       "role": "Un rôle",
       "user": "Un compte",
-      "everyone": "Tout le monde"
+      "everyone": "Tout le monde",
+      "list": "Liste d’agents",
+      "team": "Équipe",
+      "centre": "Centre ou unité"
     },
     "role": "Rôle",
     "gouvernorat": "Gouvernorat",
@@ -7278,6 +7289,8 @@
       "granted": "Accordée"
     },
     "everyoneHint": "S'applique à tous les utilisateurs de cette surface, même sans compte. Masquage seulement.",
+    "everyoneIn": "Tous dans un gouvernorat (facultatif)",
+    "fineHint": "Élément fin : « accorder » l’affiche seulement, sans droit supplémentaire. Masquer la page le masque aussi.",
     "kinds": {
       "title": "Natures d'établissements",
       "help": "Le menu « Nature de l'établissement » du portail, chaque nature, et la mise d'une nature dans le menu principal du tableau de bord (la page « Établissements » filtrée). Chaque changement est journalisé.",
@@ -12359,6 +12372,75 @@
     "counts": "{{people}} agents · {{lines}} lignes",
     "open": "Ouvrir la fiche",
     "openFor": "Ouvrir la fiche de {{unit}}"
+  },
+  "audiences": {
+    "title": "Groupes : centres, équipes, listes d’agents",
+    "intro": "Un groupe choisi par l’administrateur pour y diriger une règle. Priorité : compte, liste, équipe, centre, rôle, tous.",
+    "new": "Nouveau groupe",
+    "none": "Aucun groupe.",
+    "noneOfKind": "Aucun groupe de ce type : créez-le dans « Groupes ».",
+    "kind": {
+      "centre": "Centre ou unité",
+      "team": "Équipe",
+      "list": "Liste d’agents"
+    },
+    "kindLabel": "Type de groupe",
+    "name": "Nom",
+    "teamLabel": "Nom de garde (facultatif)",
+    "teamLabelHint": "Les agents de terrain de cette garde rejoignent l’équipe d’eux-mêmes et la quittent avec le planning.",
+    "members": "Membres",
+    "addMember": "Ajouter un agent",
+    "searchHint": "Chercher par nom ou identifiant…",
+    "removeMember": "Retirer {{name}}",
+    "save": "Enregistrer le groupe",
+    "archive": "Archiver le groupe",
+    "edit": "Modifier",
+    "count": "{{count}} agent(s)",
+    "roster": "dont {{count}} de la garde",
+    "rules": "Règles en vigueur : {{count}}",
+    "shift": "Garde : {{label}}"
+  },
+  "who": {
+    "title": "Qui voit quoi",
+    "ladder": "L’échelle se lit de haut en bas : socle, arrêté pour tous, compte, liste, équipe, centre, rôle, tous, défaut. Au même niveau, le masquage l’emporte.",
+    "byElement": "Qui voit cet élément ?",
+    "byAgent": "Que voit cet agent ?",
+    "summary": "Le voient : {{seeing}} sur {{total}} publics affichés",
+    "agent": "Agent",
+    "change": "Changer",
+    "showAll": "Tous les éléments, pas seulement ce qui diffère du rôle",
+    "sameAsRole": "Rien ne diffère de ce que porte son rôle.",
+    "visible": "Visible",
+    "hidden": "Masqué",
+    "conflict": "Conflit au même niveau : le masquage l’emporte",
+    "kind": {
+      "role": "Rôle",
+      "centre": "Centre",
+      "team": "Équipe",
+      "list": "Liste",
+      "user": "Compte"
+    },
+    "level": {
+      "user": "Niveau compte",
+      "list": "Niveau liste",
+      "team": "Niveau équipe",
+      "centre": "Niveau centre",
+      "role_gouvernorat": "Niveau rôle du gouvernorat",
+      "role": "Niveau rôle",
+      "everyone_gouvernorat": "Niveau tous du gouvernorat",
+      "everyone": "Niveau tous"
+    },
+    "cause": {
+      "rule": "{{level}} : {{effect}}",
+      "safety": "Socle : jamais masqué",
+      "admin_keeps": "Conservé par l’administrateur national",
+      "stopped": "Arrêté pour tous : aucune exception",
+      "dormant": "En sommeil jusqu’à l’octroi",
+      "default": "Par défaut : porté par son rôle",
+      "not_held": "Non porté par son rôle",
+      "ceiling": "Plafond de sécurité : non accordé"
+    },
+    "element": "Élément"
   },
   "capacity": {
     "live": "Capacité hospitalière activée",

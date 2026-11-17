@@ -15,6 +15,7 @@ import {
   type OrgFilters,
 } from "../lib/orgs";
 import { queryKeys } from "../lib/staffApi";
+import { useVisibleItems } from "../lib/features";
 import { ORG_CERTIFICATE_STATES, ORG_KINDS, ORG_STATUSES, type OrgKind, type StaffOrg } from "../lib/types";
 import { PageTitle } from "../components/PageTitle";
 import { MapLayerLink } from "../components/MapLayerLink";
@@ -62,6 +63,7 @@ function OrgFiltersBar({
   kindLocked?: boolean;
 }) {
   const { t } = useTranslation();
+  const kinds = useVisibleItems("org_kind", ORG_KINDS, filters.kind);
   const gouvernorats = useGouvernorats();
   const ids = { status: useId(), kind: useId(), gouv: useId(), cert: useId(), hazmat: useId() };
   const [resetCount, setResetCount] = useState(0);
@@ -93,7 +95,7 @@ function OrgFiltersBar({
             onChange={(e) => onChange({ kind: (e.target.value || null) as OrgFilters["kind"] })}
           >
             <option value="">{t("orgs.filters.any")}</option>
-            {ORG_KINDS.map((k) => (
+            {kinds.map((k) => (
               <option key={k} value={k}>
                 {t(`orgs.kind.${k}`)}
               </option>

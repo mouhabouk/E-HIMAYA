@@ -1,10 +1,14 @@
 /** Types of the administrator's permissions API (L4, docs/phase-l/design-l4.md §8). */
 
 /** «idea» (2026-11-16): an axis of the system (services/api/app/modules/features/ideas.py). */
-export type FeatureKind = "page" | "tab" | "button" | "system" | "idea";
+export type FeatureKind = "page" | "tab" | "button" | "system" | "idea" | "column" | "card" | "item";
+/** The finer elements of a page (2026-11-17): a table column, a dashboard card, a list item. */
+export const FINE_KINDS: readonly FeatureKind[] = ["column", "card", "item"];
 /** «suspend» (2026-11-13): a whole system closed for a while, with a message shown in its place. */
 export type Effect = "grant" | "hide" | "suspend";
-export type TargetKind = "user" | "role" | "everyone";
+/** «centre», «team», «list» (2026-11-17): a group of agents; the target is the group's id. */
+export type TargetKind = "user" | "role" | "everyone" | "centre" | "team" | "list";
+export type AudienceKind = "centre" | "team" | "list";
 
 export interface Feature {
   key: string;
@@ -18,6 +22,10 @@ export interface Feature {
   act_as: string | null;
   grantable: boolean;
   routes: string[];
+  /** A finer element: the field it shows or the item's value, the list of an item. */
+  value?: string | null;
+  list_key?: string | null;
+  within?: string | null;
 }
 
 export interface MyFeatures {
@@ -139,4 +147,72 @@ export interface Ideas {
   core_codes: { key: string; reason: string }[];
   core_pages: { key: string; reason: string }[];
   core_loops: { key: string; reason: string }[];
+}
+
+/** A group of agents a rule reaches (2026-11-17). */
+export interface AudienceMember {
+  subject: string;
+  name: string | null;
+}
+
+export interface Audience {
+  id: string;
+  kind: AudienceKind;
+  name: string;
+  description: string | null;
+  gouvernorat_code: number | null;
+  unit_id: string | null;
+  unit_name: string | null;
+  team_label: string | null;
+  members: AudienceMember[];
+  /** The field agents a team takes in by its shift label. */
+  roster_count: number;
+  rules: number;
+  archived: boolean;
+  created_by_name: string | null;
+  updated_at: string;
+}
+
+export interface AudienceIn {
+  kind: AudienceKind;
+  name: string;
+  description?: string | null;
+  gouvernorat_code?: number | null;
+  unit_id?: string | null;
+  team_label?: string | null;
+  members: AudienceMember[];
+  archived?: boolean;
+}
+
+export type WhyCause = "safety" | "admin_keeps" | "stopped" | "rule" | "dormant" | "default" | "not_held" | "ceiling";
+
+/** Why an element shows or not: the deciding rule, its step of the ladder and where it sits. */
+export interface Why {
+  key: string;
+  visible: boolean;
+  cause: WhyCause;
+  on: string | null;
+  rule_id: string | null;
+  level: string | null;
+  effect: string | null;
+  conflict: boolean;
+}
+
+export interface WhoRow {
+  kind: "role" | "centre" | "team" | "list" | "user";
+  target: string;
+  name: string | null;
+  gouvernorat_code: number | null;
+  count: number | null;
+  why: Why;
+}
+
+export interface WhoOut {
+  key: string;
+  rows: WhoRow[];
+}
+
+export interface SeesRow extends Why {
+  by_role: boolean;
+  differs: boolean;
 }
