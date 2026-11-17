@@ -28,7 +28,8 @@ export function useMenuKinds(enabled: boolean): KindItem[] {
     enabled: enabled && seesKindLists(user?.identity.roles ?? []),
     staleTime: 5 * 60_000,
   });
-  return q.data ?? [];
+  // Only a list is a menu: anything else (an older server, a proxy page) adds no entry and never breaks the layout.
+  return Array.isArray(q.data) ? q.data : [];
 }
 
 /** A kind's own list name: the administrator's name for it, or «المؤسسات: <kind>». */

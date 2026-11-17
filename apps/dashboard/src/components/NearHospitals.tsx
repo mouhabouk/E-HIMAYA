@@ -47,7 +47,7 @@ export function NearHospitals({
     enabled: liveAllowed,
     refetchInterval: 60_000,
   });
-  const liveOf = new Map((live.data ?? []).map((m) => [m.feature_id, m]));
+  const liveOf = new Map((Array.isArray(live.data) ? live.data : []).map((m) => [m.feature_id, m]));
   const choose = useMutation({
     mutationFn: (featureId: string) => api.chooseHospital(incident.id, featureId),
     onSuccess: (h) => {
