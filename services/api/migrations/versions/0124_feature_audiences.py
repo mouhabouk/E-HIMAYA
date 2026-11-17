@@ -61,6 +61,9 @@ ALTER TABLE access.audience_member ENABLE ROW LEVEL SECURITY;
 CREATE POLICY audience_member_system ON access.audience_member
     USING (ehimaya.scope() = 'system') WITH CHECK (ehimaya.scope() = 'system');
 
+SELECT audit.journal_attach('access.audience', true);
+SELECT audit.journal_attach('access.audience_member', true);
+
 ALTER TABLE access.feature_rule DROP CONSTRAINT feature_rule_target_kind_check;
 ALTER TABLE access.feature_rule ADD CONSTRAINT feature_rule_target_kind_check
     CHECK (target_kind IN ('user', 'role', 'everyone', 'centre', 'team', 'list'));
