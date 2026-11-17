@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select, text
+from sqlalchemy import Integer, cast, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
@@ -263,7 +263,7 @@ async def spi_grid(principal: Reader, session: Session, scale: Annotated[int, Qu
     await _visible(principal)
     if scale not in sources.SPI_SCALES:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "spi_scale")
-    newest = await session.scalar(select(func.max(Spi.year * 100 + Spi.month)).where(Spi.scale == scale))
+    newest = await session.scalar(select(func.max(cast(Spi.year, Integer) * 100 + Spi.month)).where(Spi.scale == scale))
     total = await svc.grid_points(session)
     step = await svc.grid_step(session)
     if newest is None:

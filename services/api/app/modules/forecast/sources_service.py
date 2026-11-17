@@ -19,7 +19,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import structlog
-from sqlalchemy import func, select, text
+from sqlalchemy import Integer, cast, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -521,7 +521,7 @@ async def spi_at(
             select(Spi.value, Spi.simulated, Spi.year, Spi.month).where(
                 Spi.point_id.in_(point_ids),
                 Spi.scale == scale,
-                (Spi.year * 100 + Spi.month).in_((year * 100 + month, prev[0] * 100 + prev[1])),
+                (cast(Spi.year, Integer) * 100 + Spi.month).in_((year * 100 + month, prev[0] * 100 + prev[1])),
             )
         )
     ).all()

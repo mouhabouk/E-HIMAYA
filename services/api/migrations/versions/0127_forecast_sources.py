@@ -56,6 +56,12 @@ def _row(p: tuple) -> str:  # type: ignore[type-arg]
 
 VALUES = ",\n    ".join(_row(p) for p in POINTS)
 
+# The metrics of an alert suggestion as migration 0070 left them.
+_METRICS = (
+    "'fire_danger', 'wind_gust', 'rain_24h', 'rain_1h', 'sensor_rain_1h', 'sensor_water_level', 'sensor_temperature', "
+    "'tower_fire', 'tower_smoke'"
+)
+
 UPGRADE = f"""
 CREATE TABLE weather.river_point (
     id                   serial PRIMARY KEY,
@@ -146,15 +152,23 @@ CREATE TABLE weather.source_key (
 );
 
 SELECT audit.journal_attach('weather.river_point', false);
+
+-- The river discharge joins the metrics of an alert suggestion.
+ALTER TABLE weather.alert_suggestion DROP CONSTRAINT ck_suggestion_metric;
+ALTER TABLE weather.alert_suggestion ADD CONSTRAINT ck_suggestion_metric
+    CHECK (metric IN ({_METRICS}, 'river_discharge'));
 """  # noqa: S608 (constant SQL, nothing is interpolated from input)
 
-DOWNGRADE = """
+DOWNGRADE = f"""
+DELETE FROM weather.alert_suggestion WHERE metric = 'river_discharge';
+ALTER TABLE weather.alert_suggestion DROP CONSTRAINT ck_suggestion_metric;
+ALTER TABLE weather.alert_suggestion ADD CONSTRAINT ck_suggestion_metric CHECK (metric IN ({_METRICS}));
 DROP TABLE weather.source_key;
 DROP TABLE weather.spi;
 DROP TABLE weather.rain_month;
 DROP TABLE weather.river_forecast;
 DROP TABLE weather.river_point;
-"""
+"""  # noqa: S608 (constants only, no input)
 
 
 def upgrade() -> None:
