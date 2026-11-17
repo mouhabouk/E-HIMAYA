@@ -74,11 +74,14 @@ describe("MapControls", () => {
     fireEvent.click(chip);
     await waitFor(() => expect(layers.map((l) => l.id)).toEqual(["osm", "ehimaya-basemap", "reports"]));
     expect(layers[0]?.layout).toEqual({ visibility: "none" });
+    // The page's layers (and their cards) stay drawn over the imagery, whatever the background (Yamen 2026-11-17).
+    expect(layers.find((l) => l.id === "reports")?.layout).toBeUndefined();
     expect(screen.getByRole("button", { name: "خريطة" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByLabelText("أسماء الأماكن"));
     await waitFor(() => expect(layers.map((l) => l.id)).toContain("ehimaya-basemap-labels"));
     fireEvent.click(screen.getByRole("button", { name: "خريطة" }));
     await waitFor(() => expect(layers[0]?.layout).toEqual({ visibility: "visible" }));
+    expect(layers.find((l) => l.id === "reports")?.layout).toBeUndefined();
   });
 
   it("keeps the street map without internet and says why", async () => {
