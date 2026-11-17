@@ -112,6 +112,31 @@ IDEAS: tuple[Idea, ...] = (
         ),
     ),
     Idea(
+        "auditor",
+        _n("نافذة المدقق", "Fenêtre de l'auditeur", "Auditor's window"),
+        ("AU1",),
+        "gov",
+        (
+            "auditor",
+            "auditor.changes",
+            "auditor.accounts",
+            "auditor.permissions",
+            "auditor.readiness",
+            "auditor.log",
+            "auditor.notes",
+            "auditor.notes_send",
+            "auditor.export",
+            "dispatches.auditor_notes",
+        ),
+        also=(
+            _n(
+                "ملاحظات المدقق في «المراسلات» وتأكيد فتحها",
+                "Notes de l'auditeur dans les courriers et accusés d'ouverture",
+                "Auditor's notes in the dispatches and their receipts",
+            ),
+        ),
+    ),
+    Idea(
         "field_survey",
         _n("المسح الميداني لطبقات الخريطة", "Relevé de terrain des couches", "Field survey of map layers"),
         ("FS1",),

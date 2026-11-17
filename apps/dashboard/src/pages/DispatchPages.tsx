@@ -2,6 +2,7 @@
 // of a regional room to the centre about an event, and the threads of replies (one per gouvernorat: it reads its own,
 // the centre reads them all), written in a text box or as attached Office, PDF or other files.
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AuditorInbox } from "../components/AuditorInbox";
 import { useId, useRef, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
@@ -329,6 +330,7 @@ export function DispatchesPage() {
       </div>
       <p className="muted">{t("dispatch.intro")}</p>
       {compose !== "none" && <Compose mode={compose} onClose={() => setCompose("none")} />}
+      <AuditorInbox />
       <div className="segmented" role="radiogroup" aria-label={t("dispatch.box")}>
         {(["inbox", "sent", "all"] as const).map((b) => (
           <label key={b} className="segmented__item">

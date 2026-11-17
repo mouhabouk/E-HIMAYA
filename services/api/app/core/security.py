@@ -74,6 +74,10 @@ class Role(StrEnum):
     # owns the vehicle register: cards, faults sent to the workshop, maintenance and decommissioning. The operations
     # rooms only set the operational state of a vehicle (at its unit, reinforcement, broken).
     MAINTENANCE_OFFICER = "maintenance_officer"
+    # AU1 (Yamen 2026-11-17, additions/38-auditor): the auditor follows the platform read-only (deletions and updates,
+    # accounts, permissions, ready teams and available resources) through the window the system administrator grants,
+    # and sends notes and recommendations whose opening is recorded; no operational right, no write anywhere else.
+    AUDITOR = "auditor"
 
 
 REALM_ROLES: dict[Realm, frozenset[Role]] = {
@@ -94,6 +98,7 @@ REALM_ROLES: dict[Realm, frozenset[Role]] = {
             Role.MEDICAL_COORDINATOR,
             Role.PERSONNEL_OFFICER,
             Role.MAINTENANCE_OFFICER,
+            Role.AUDITOR,
             Role.TEAM_LEADER,
             Role.GOVERNOR,
             Role.MINISTER,
@@ -136,6 +141,7 @@ FUNCTION_ROLES: dict[Function, frozenset[Role]] = {
             Role.PERSONNEL_OFFICER,
             Role.INSPECTOR_GENERAL,
             Role.MAINTENANCE_OFFICER,
+            Role.AUDITOR,
         }
     ),
     Function.FIELD: frozenset({Role.TEAM_LEADER}),

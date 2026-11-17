@@ -121,7 +121,8 @@
     "shelters": "Capacité des hôpitaux et abris",
     "training": "Formation continue",
     "consumables": "Consommables et péremption",
-    "forecastSources": "Débit des oueds et sécheresse"
+    "forecastSources": "Débit des oueds et sécheresse",
+    "auditor": "Fenêtre de l'auditeur"
   },
   "header": {
     "scope": "Périmètre géographique",
@@ -181,7 +182,8 @@
     "org_admin": "Responsable d'établissement",
     "org_member": "Membre d'établissement",
     "maintenance_officer": "Direction de la maintenance et du parc",
-    "inspector_general": "Inspection générale"
+    "inspector_general": "Inspection générale",
+    "auditor": "Auditeur"
   },
   "status": {
     "received": "Reçu",
@@ -12759,6 +12761,165 @@
           "help": "Créée depuis un compte gratuit sur ewds.climate.copernicus.eu après acceptation des conditions de cems-glofas-forecast. Gardée chiffrée, jamais renvoyée au navigateur ; sa connexion peut être testée. Les données passent pour l'instant par Open-Meteo."
         }
       }
+    }
+  },
+  "auditor": {
+    "title": "Fenêtre de l'auditeur",
+    "readOnly": "Lecture seule",
+    "intro": "Suivre les ajouts, mises à jour et suppressions, les comptes et les autorisations, les équipes prêtes et les moyens. Lu dans le journal des modifications et le journal d'audit existants, sans aucune modification possible.",
+    "scopeNational": "Portée : nationale",
+    "scopeRegional": "Portée : votre gouvernorat",
+    "logged": "Tout ce que vous ouvrez ou exportez ici est inscrit à votre nom dans le journal d'audit",
+    "tabsLabel": "Onglets de la fenêtre de l'auditeur",
+    "tabs": {
+      "summary": "Synthèse",
+      "changes": "Suppressions et mises à jour",
+      "accounts": "Comptes",
+      "permissions": "Autorisations",
+      "readiness": "Équipes prêtes et moyens",
+      "log": "Journal des opérations",
+      "notes": "Notes et recommandations"
+    },
+    "kpi": {
+      "changes": "Modifications sur 24 h",
+      "accounts": "Modifications de comptes",
+      "permissions": "Modifications d'autorisations",
+      "week": "7 derniers jours",
+      "teams": "Équipes prêtes / de garde",
+      "resources": "Moyens disponibles {{n}} sur {{total}}"
+    },
+    "signals": {
+      "title": "À surveiller",
+      "none": "Rien à signaler.",
+      "rules": "Règles fixes : 20 suppressions ou plus dans une table en 10 minutes, autorisation accordée entre 22 h et 6 h, compte réactivé, gouvernorat avec des moyens et sans équipe de garde.",
+      "bulk_delete": "Suppression en masse",
+      "night_grant": "Autorisation hors heures",
+      "account_reenabled": "Compte réactivé",
+      "no_ready_team": "Gouvernorat sans équipe de garde"
+    },
+    "details": "Détails",
+    "bySchema": "Modifications par domaine · 24 h",
+    "lastDeletes": "Dernières suppressions",
+    "noDeletes": "Aucune suppression sur 24 h.",
+    "col": {
+      "at": "Heure",
+      "table": "Table",
+      "row": "Enregistrement",
+      "by": "Par",
+      "account": "Compte",
+      "roles": "Rôle",
+      "gouvernorat": "Gouvernorat",
+      "lastChange": "Dernière modification",
+      "effect": "Opération",
+      "feature": "Élément",
+      "to": "Pour",
+      "until": "Échéance",
+      "teams": "Équipes de garde",
+      "ready": "Prêtes",
+      "engaged": "En mission",
+      "available": "Disponibles",
+      "outOfService": "Hors service",
+      "kind": "Type",
+      "details": "Détails",
+      "recipient": "Destinataire",
+      "delivered": "Envoyée",
+      "opened": "Ouverture"
+    },
+    "export": "Exporter CSV",
+    "request": "Requête",
+    "more": "Afficher plus",
+    "sameJournal": "Le même journal que lit l'administrateur : pas de second journal. Les valeurs personnelles et secrètes ne sont jamais conservées, les comptes publics sont pseudonymisés.",
+    "pickChange": "Choisissez une ligne pour voir ses valeurs avant et après.",
+    "valuesBefore": "Valeurs avant suppression",
+    "values": "Valeurs",
+    "sameRequest": "Tout ce qu'a fait la même requête",
+    "rowHistory": "Historique de cet enregistrement",
+    "noteAbout": "Note ou recommandation sur cette modification",
+    "noRestore": "Ni restauration ni modification : l'auditeur consulte et exporte.",
+    "searchAccount": "Rechercher un compte",
+    "state": "État",
+    "enabled": "Actif",
+    "disabled": "Désactivé",
+    "national": "National",
+    "noContact": "Ni courriel ni téléphone. Les comptes viennent de l'annuaire, leur historique du journal d'administration des comptes.",
+    "pickAccount": "Choisissez un compte pour voir son historique.",
+    "accountHistory": "Historique du compte",
+    "rulesToday": "Règles d'autorisation de ce compte aujourd'hui",
+    "accountAction": {
+      "account.create": "Création du compte",
+      "account.update": "Rôle ou état modifié",
+      "account.reset": "Réinitialisation de l'accès",
+      "account.sign_out": "Déconnexion de toutes les sessions",
+      "permission.grant": "Accordé",
+      "permission.hide": "Masqué",
+      "permission.suspend": "Suspendu",
+      "permission.revoke": "Règle retirée"
+    },
+    "period": "Période",
+    "days": "{{n}} jours",
+    "noRules": "Aucune modification d'autorisation sur la période.",
+    "effect": {
+      "grant": "Accordé",
+      "hide": "Masqué",
+      "suspend": "Suspendu"
+    },
+    "ruleState": {
+      "ended": "Échue",
+      "revoked": "Retirée",
+      "planned": "À venir"
+    },
+    "revokedBy": "Retirée par {{name}} le {{at}}",
+    "everyone": "Tous",
+    "targetKind": {
+      "user": "Compte",
+      "role": "Rôle",
+      "everyone": "Tous",
+      "centre": "Centre",
+      "team": "Équipe",
+      "list": "Liste"
+    },
+    "stopped": "Axes arrêtés pour tous",
+    "noneStopped": "Aucun axe arrêté.",
+    "permissionsNote": "Les règles de la page des autorisations, en lecture seule.",
+    "byGouvernorat": "Par gouvernorat",
+    "byKind": "Moyens par type",
+    "readinessChanges": "Changements de disponibilité · 24 h",
+    "noReadinessChanges": "Aucun changement d'état des moyens.",
+    "readinessNote": "Équipe prête : une équipe de garde dont le véhicule est disponible. Les données des pages équipage et moyens, en lecture seule.",
+    "status": {
+      "available": "Disponible",
+      "assigned": "En mission",
+      "out_of_service": "Hors service"
+    },
+    "action": "Opération",
+    "logNote": "Le journal d'audit chaîné, sans identifiant de compte ni empreinte, comme la vue régionale.",
+    "recipients": "Destinataires",
+    "headOfRoom": "Chef de salle des opérations",
+    "chosen": "Destinataires choisis",
+    "newNote": "Nouvelle note ou recommandation",
+    "noteKind": "Type",
+    "kind": {
+      "note": "Note",
+      "recommendation": "Recommandation"
+    },
+    "subject": "Objet",
+    "body": "Texte",
+    "send": "Envoyer ({{n}})",
+    "receiptNote": "Elle arrive dans « Envois » pour chaque destinataire ; sa première ouverture est enregistrée avec la date et l'heure.",
+    "withUnopened": "Pas encore ouvertes par tous",
+    "noNotes": "Aucune note envoyée.",
+    "openedOf": "Ouverte par {{opened}} sur {{total}}",
+    "aboutChange": "Sur la modification n° {{id}}",
+    "openedAt": "Ouverte {{at}}",
+    "opens": "{{n}} fois",
+    "notOpened": "Pas encore ouverte",
+    "inbox": {
+      "title": "Notes et recommandations de l'auditeur",
+      "unopened": "{{n}} non ouvertes",
+      "auditor": "L'auditeur",
+      "open": "Ouvrir",
+      "reopen": "Rouvrir",
+      "receipt": "L'ouverture d'une note est enregistrée ; l'auditeur en voit la date et l'heure."
     }
   }
 }

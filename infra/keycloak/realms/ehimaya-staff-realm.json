@@ -122,6 +122,10 @@
         "description": "إدارة الصيانة والتصرف في الوسائل (جهوي أو مركزي)"
       },
       {
+        "name": "auditor",
+        "description": "المدقق: متابعة المنظومة للقراءة فقط عبر النافذة التي يمنحها مدير النظام"
+      },
+      {
         "name": "default-roles-ehimaya-staff",
         "description": "Default roles",
         "composite": true,

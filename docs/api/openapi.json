@@ -367,6 +367,71 @@
         "title": "AccessOut",
         "type": "object"
       },
+      "AccountEvent": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          }
+        },
+        "required": [
+          "at",
+          "action",
+          "details",
+          "by"
+        ],
+        "title": "AccountEvent",
+        "type": "object"
+      },
+      "AccountHistory": {
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/AccountRow"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/AccountEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleRow"
+            },
+            "title": "Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "account",
+          "events",
+          "rules"
+        ],
+        "title": "AccountHistory",
+        "type": "object"
+      },
       "AccountIn": {
         "properties": {
           "email": {
@@ -558,34 +623,6 @@
           "mfa_configured"
         ],
         "title": "AccountOut",
-        "type": "object"
-      },
-      "AccountPage": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/AccountOut"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "required": [
-          "items",
-          "next_cursor"
-        ],
-        "title": "AccountPage",
         "type": "object"
       },
       "AccountPatch": {
@@ -833,6 +870,100 @@
           "created_at"
         ],
         "title": "AccountRequestOut",
+        "type": "object"
+      },
+      "AccountRow": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Change"
+          },
+          "last_change_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Change At"
+          },
+          "mfa_configured": {
+            "title": "Mfa Configured",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "scope_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "national",
+                  "gouvernorat"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope Level"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "name",
+          "enabled",
+          "roles",
+          "scope_level",
+          "gouvernorat_code",
+          "mfa_configured",
+          "last_change_at",
+          "last_change"
+        ],
+        "title": "AccountRow",
         "type": "object"
       },
       "AccountingOut": {
@@ -24797,6 +24928,59 @@
         "title": "GouvernoratOut",
         "type": "object"
       },
+      "GouvernoratReadiness": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "resources_assigned": {
+            "title": "Resources Assigned",
+            "type": "integer"
+          },
+          "resources_available": {
+            "title": "Resources Available",
+            "type": "integer"
+          },
+          "resources_out_of_service": {
+            "title": "Resources Out Of Service",
+            "type": "integer"
+          },
+          "resources_total": {
+            "title": "Resources Total",
+            "type": "integer"
+          },
+          "teams_engaged": {
+            "title": "Teams Engaged",
+            "type": "integer"
+          },
+          "teams_on_duty": {
+            "title": "Teams On Duty",
+            "type": "integer"
+          },
+          "teams_ready": {
+            "title": "Teams Ready",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "teams_on_duty",
+          "teams_ready",
+          "teams_engaged",
+          "resources_total",
+          "resources_available",
+          "resources_assigned",
+          "resources_out_of_service"
+        ],
+        "title": "GouvernoratReadiness",
+        "type": "object"
+      },
       "GouvernoratRisk": {
         "properties": {
           "average_score": {
@@ -27298,6 +27482,72 @@
         "title": "ImportsOut",
         "type": "object"
       },
+      "InboxNote": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "delivered_at": {
+            "format": "date-time",
+            "title": "Delivered At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "opened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened At"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "subject",
+          "body",
+          "created_by_name",
+          "created_at",
+          "delivered_at",
+          "opened_at"
+        ],
+        "title": "InboxNote",
+        "type": "object"
+      },
       "InboxOut": {
         "properties": {
           "items": {
@@ -27330,34 +27580,6 @@
           "overdue"
         ],
         "title": "InboxOut",
-        "type": "object"
-      },
-      "InboxPage": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/app__modules__notify__schemas__InboxItem"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "required": [
-          "items",
-          "next_cursor"
-        ],
-        "title": "InboxPage",
         "type": "object"
       },
       "IncidentCardIn": {
@@ -30185,6 +30407,34 @@
           }
         },
         "title": "KindPatch",
+        "type": "object"
+      },
+      "KindReadiness": {
+        "properties": {
+          "assigned": {
+            "title": "Assigned",
+            "type": "integer"
+          },
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "out_of_service": {
+            "title": "Out Of Service",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "available",
+          "assigned",
+          "out_of_service"
+        ],
+        "title": "KindReadiness",
         "type": "object"
       },
       "KitItemOut": {
@@ -35760,19 +36010,109 @@
         "title": "NominationPatch",
         "type": "object"
       },
-      "NoteIn": {
+      "NoteOut": {
         "properties": {
-          "text": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Text",
+          "body": {
+            "title": "Body",
             "type": "string"
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "opened": {
+            "title": "Opened",
+            "type": "integer"
+          },
+          "recipients": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__auditor__router__ReceiptOut"
+            },
+            "title": "Recipients",
+            "type": "array"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
           }
         },
         "required": [
-          "text"
+          "id",
+          "kind",
+          "subject",
+          "body",
+          "change_id",
+          "gouvernorat_code",
+          "created_by_name",
+          "created_at",
+          "recipients",
+          "opened",
+          "total"
         ],
-        "title": "NoteIn",
+        "title": "NoteOut",
+        "type": "object"
+      },
+      "NotePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NoteOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "NotePage",
         "type": "object"
       },
       "NotificationOut": {
@@ -39536,6 +39876,35 @@
         "title": "PeriodSlot",
         "type": "object"
       },
+      "PermissionsOut": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleRow"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "stopped": {
+            "items": {
+              "$ref": "#/components/schemas/RuleRow"
+            },
+            "title": "Stopped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "rules",
+          "stopped"
+        ],
+        "title": "PermissionsOut",
+        "type": "object"
+      },
       "Person-Input": {
         "properties": {
           "email": {
@@ -42934,6 +43303,110 @@
         "title": "ReadOut",
         "type": "object"
       },
+      "Readiness": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ReadinessChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "gouvernorats": {
+            "items": {
+              "$ref": "#/components/schemas/GouvernoratReadiness"
+            },
+            "title": "Gouvernorats",
+            "type": "array"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/KindReadiness"
+            },
+            "title": "Kinds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "gouvernorats",
+          "kinds",
+          "changes"
+        ],
+        "title": "Readiness",
+        "type": "object"
+      },
+      "ReadinessChange": {
+        "properties": {
+          "actor_kind": {
+            "title": "Actor Kind",
+            "type": "string"
+          },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Name"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "new": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New"
+          },
+          "old": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "label",
+          "old",
+          "new",
+          "actor_name",
+          "actor_kind"
+        ],
+        "title": "ReadinessChange",
+        "type": "object"
+      },
       "ReadinessIn": {
         "properties": {
           "accuracy_m": {
@@ -43146,39 +43619,51 @@
         "title": "Reason",
         "type": "string"
       },
-      "ReceiptOut": {
+      "RecentDelete": {
         "properties": {
-          "inspection_id": {
-            "format": "uuid",
-            "title": "Inspection Id",
+          "actor": {
+            "title": "Actor",
             "type": "string"
           },
-          "receipt": {
-            "title": "Receipt",
-            "type": "string"
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Name"
           },
-          "received_at": {
+          "at": {
             "format": "date-time",
-            "title": "Received At",
+            "title": "At",
             "type": "string"
           },
-          "score": {
-            "title": "Score",
+          "id": {
+            "title": "Id",
             "type": "integer"
           },
-          "verdict": {
-            "title": "Verdict",
+          "row_key": {
+            "additionalProperties": true,
+            "title": "Row Key",
+            "type": "object"
+          },
+          "table": {
+            "title": "Table",
             "type": "string"
           }
         },
         "required": [
-          "inspection_id",
-          "receipt",
-          "score",
-          "verdict",
-          "received_at"
+          "id",
+          "at",
+          "table",
+          "row_key",
+          "actor",
+          "actor_name"
         ],
-        "title": "ReceiptOut",
+        "title": "RecentDelete",
         "type": "object"
       },
       "Recipient": {
@@ -47266,7 +47751,8 @@
           "inspector_general",
           "inspector",
           "inspector_external",
-          "maintenance_officer"
+          "maintenance_officer",
+          "auditor"
         ],
         "title": "Role",
         "type": "string"
@@ -47882,6 +48368,153 @@
           }
         },
         "title": "RulePatch",
+        "type": "object"
+      },
+      "RuleRow": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "effect": {
+            "title": "Effect",
+            "type": "string"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "feature_key": {
+            "title": "Feature Key",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "revoked_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked By Name"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "target_kind": {
+            "title": "Target Kind",
+            "type": "string"
+          },
+          "target_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Name"
+          }
+        },
+        "required": [
+          "id",
+          "feature_key",
+          "feature",
+          "kind",
+          "effect",
+          "target_kind",
+          "target",
+          "target_name",
+          "gouvernorat_code",
+          "reason",
+          "starts_at",
+          "ends_at",
+          "created_at",
+          "created_by_name",
+          "revoked_at",
+          "revoked_by_name",
+          "state"
+        ],
+        "title": "RuleRow",
         "type": "object"
       },
       "Rules": {
@@ -50442,6 +51075,54 @@
           "programmes"
         ],
         "title": "Side",
+        "type": "object"
+      },
+      "Signal": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Params",
+            "type": "object"
+          },
+          "tab": {
+            "title": "Tab",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "at",
+          "title",
+          "detail",
+          "tab"
+        ],
+        "title": "Signal",
         "type": "object"
       },
       "SigningKeyOut": {
@@ -56586,136 +57267,6 @@
           "items"
         ],
         "title": "SuggestionsOut",
-        "type": "object"
-      },
-      "Summary": {
-        "properties": {
-          "assignment_id": {
-            "format": "uuid",
-            "title": "Assignment Id",
-            "type": "string"
-          },
-          "assignment_ids": {
-            "items": {
-              "format": "uuid",
-              "type": "string"
-            },
-            "title": "Assignment Ids",
-            "type": "array"
-          },
-          "confirmed_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Confirmed At"
-          },
-          "incident_id": {
-            "format": "uuid",
-            "title": "Incident Id",
-            "type": "string"
-          },
-          "incident_title": {
-            "title": "Incident Title",
-            "type": "string"
-          },
-          "leader": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Leader"
-          },
-          "lines": {
-            "title": "Lines",
-            "type": "integer"
-          },
-          "people": {
-            "title": "People",
-            "type": "integer"
-          },
-          "reminded_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reminded At"
-          },
-          "since": {
-            "format": "date-time",
-            "title": "Since",
-            "type": "string"
-          },
-          "state": {
-            "enum": [
-              "draft",
-              "review",
-              "confirmed"
-            ],
-            "title": "State",
-            "type": "string"
-          },
-          "unit": {
-            "title": "Unit",
-            "type": "string"
-          },
-          "unit_id": {
-            "format": "uuid",
-            "title": "Unit Id",
-            "type": "string"
-          },
-          "until": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Until"
-          },
-          "vehicles": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Vehicles",
-            "type": "array"
-          }
-        },
-        "required": [
-          "incident_id",
-          "incident_title",
-          "unit_id",
-          "unit",
-          "leader",
-          "vehicles",
-          "people",
-          "lines",
-          "state",
-          "since",
-          "until",
-          "confirmed_at",
-          "reminded_at",
-          "assignment_id",
-          "assignment_ids"
-        ],
-        "title": "Summary",
         "type": "object"
       },
       "SummaryHazmat": {
@@ -63483,6 +64034,34 @@
         "title": "ZoneUpdate",
         "type": "object"
       },
+      "app__modules__access__schemas__AccountPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AccountOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "AccountPage",
+        "type": "object"
+      },
       "app__modules__access__schemas__ReviewIn": {
         "properties": {
           "note": {
@@ -64229,6 +64808,292 @@
           "count"
         ],
         "title": "Count",
+        "type": "object"
+      },
+      "app__modules__auditor__router__AccountPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AccountRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "AccountPage",
+        "type": "object"
+      },
+      "app__modules__auditor__router__Count": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "count"
+        ],
+        "title": "Count",
+        "type": "object"
+      },
+      "app__modules__auditor__router__InboxPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InboxNote"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "unopened": {
+            "title": "Unopened",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "unopened"
+        ],
+        "title": "InboxPage",
+        "type": "object"
+      },
+      "app__modules__auditor__router__NoteIn": {
+        "properties": {
+          "body": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Id"
+          },
+          "kind": {
+            "default": "note",
+            "enum": [
+              "note",
+              "recommendation"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "recipients": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Recipients",
+            "type": "array"
+          },
+          "subject": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "body",
+          "recipients"
+        ],
+        "title": "NoteIn",
+        "type": "object"
+      },
+      "app__modules__auditor__router__ReceiptOut": {
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "delivered_at": {
+            "format": "date-time",
+            "title": "Delivered At",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "last_opened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Opened At"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "opened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened At"
+          },
+          "opens": {
+            "title": "Opens",
+            "type": "integer"
+          },
+          "roles": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roles"
+          }
+        },
+        "required": [
+          "account_id",
+          "name",
+          "roles",
+          "gouvernorat_code",
+          "delivered_at",
+          "opened_at",
+          "last_opened_at",
+          "opens"
+        ],
+        "title": "ReceiptOut",
+        "type": "object"
+      },
+      "app__modules__auditor__router__Summary": {
+        "properties": {
+          "accounts_changed": {
+            "title": "Accounts Changed",
+            "type": "integer"
+          },
+          "by_op": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__auditor__router__Count"
+            },
+            "title": "By Op",
+            "type": "array"
+          },
+          "by_schema": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__auditor__router__Count"
+            },
+            "title": "By Schema",
+            "type": "array"
+          },
+          "changes": {
+            "title": "Changes",
+            "type": "integer"
+          },
+          "deletes": {
+            "items": {
+              "$ref": "#/components/schemas/RecentDelete"
+            },
+            "title": "Deletes",
+            "type": "array"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "integer"
+          },
+          "permissions_changed": {
+            "title": "Permissions Changed",
+            "type": "integer"
+          },
+          "resources_available": {
+            "title": "Resources Available",
+            "type": "integer"
+          },
+          "resources_total": {
+            "title": "Resources Total",
+            "type": "integer"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "teams_on_duty": {
+            "title": "Teams On Duty",
+            "type": "integer"
+          },
+          "teams_ready": {
+            "title": "Teams Ready",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hours",
+          "changes",
+          "by_op",
+          "by_schema",
+          "deletes",
+          "accounts_changed",
+          "permissions_changed",
+          "teams_on_duty",
+          "teams_ready",
+          "resources_available",
+          "resources_total",
+          "signals"
+        ],
+        "title": "Summary",
         "type": "object"
       },
       "app__modules__availability__schemas__SlotIn": {
@@ -69597,6 +70462,41 @@
         "title": "ProfileOut",
         "type": "object"
       },
+      "app__modules__inspections__schemas__ReceiptOut": {
+        "properties": {
+          "inspection_id": {
+            "format": "uuid",
+            "title": "Inspection Id",
+            "type": "string"
+          },
+          "receipt": {
+            "title": "Receipt",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inspection_id",
+          "receipt",
+          "score",
+          "verdict",
+          "received_at"
+        ],
+        "title": "ReceiptOut",
+        "type": "object"
+      },
       "app__modules__inspections__schemas__RecommendationIn": {
         "properties": {
           "item_key": {
@@ -73669,6 +74569,34 @@
         "title": "InboxItem",
         "type": "object"
       },
+      "app__modules__notify__schemas__InboxPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__notify__schemas__InboxItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "InboxPage",
+        "type": "object"
+      },
       "app__modules__notify__schemas__PublishIn": {
         "description": "Optional body of a publication: the author of an alert publishes it alone only with an emergency reason.",
         "properties": {
@@ -75235,6 +76163,21 @@
         "title": "MissionOut",
         "type": "object"
       },
+      "app__modules__ops__schemas__NoteIn": {
+        "properties": {
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "NoteIn",
+        "type": "object"
+      },
       "app__modules__ops__schemas__Point": {
         "properties": {
           "lat": {
@@ -76035,6 +76978,136 @@
           "name"
         ],
         "title": "Person",
+        "type": "object"
+      },
+      "app__modules__ops__unit_log__Summary": {
+        "properties": {
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "assignment_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Assignment Ids",
+            "type": "array"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "incident_title": {
+            "title": "Incident Title",
+            "type": "string"
+          },
+          "leader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          },
+          "reminded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminded At"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "review",
+              "confirmed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "unit_id": {
+            "format": "uuid",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "vehicles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Vehicles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "incident_id",
+          "incident_title",
+          "unit_id",
+          "unit",
+          "leader",
+          "vehicles",
+          "people",
+          "lines",
+          "state",
+          "since",
+          "until",
+          "confirmed_at",
+          "reminded_at",
+          "assignment_id",
+          "assignment_ids"
+        ],
+        "title": "Summary",
         "type": "object"
       },
       "app__modules__orgs__cameras_router__ApproveIn": {
@@ -96028,7 +97101,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReceiptOut"
+                  "$ref": "#/components/schemas/app__modules__inspections__schemas__ReceiptOut"
                 }
               }
             },
@@ -99728,7 +100801,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InboxPage"
+                  "$ref": "#/components/schemas/app__modules__notify__schemas__InboxPage"
                 }
               }
             },
@@ -106543,7 +107616,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountPage"
+                  "$ref": "#/components/schemas/app__modules__access__schemas__AccountPage"
                 }
               }
             },
@@ -109843,6 +110916,1074 @@
         "summary": "List Scoped",
         "tags": [
           "audit"
+        ]
+      }
+    },
+    "/api/v1/staff/auditor-notes": {
+      "get": {
+        "description": "The notes and recommendations of the auditors sent to the caller; the text shows once opened.",
+        "operationId": "my_notes_api_v1_staff_auditor_notes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__auditor__router__InboxPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Notes",
+        "tags": [
+          "staff",
+          "auditor"
+        ]
+      }
+    },
+    "/api/v1/staff/auditor-notes/{note_id}/open": {
+      "post": {
+        "description": "Open a note: the first opening is the receipt the auditor sees (date and time); later ones are counted.",
+        "operationId": "open_note_api_v1_staff_auditor_notes__note_id__open_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Note Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxNote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Note",
+        "tags": [
+          "staff",
+          "auditor"
+        ]
+      }
+    },
+    "/api/v1/staff/auditor/accounts": {
+      "get": {
+        "description": "The staff accounts (no e-mail, no phone): roles, state, and the last change made to each by an administrator.",
+        "operationId": "accounts_api_v1_staff_auditor_accounts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Role"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "in": "query",
+            "name": "enabled",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Enabled"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{1,6}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__auditor__router__AccountPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accounts",
+        "tags": [
+          "staff",
+          "auditor"
+        ]
+      }
+    },
+    "/api/v1/staff/auditor/accounts/{account_id}/history": {
+      "get": {
+        "operationId": "account_history_api_v1_staff_auditor_accounts__account_id__history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountHistory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Account History",
+        "tags": [
+          "staff",
+          "auditor"
+        ]
+      }
+    },
+    "/api/v1/staff/auditor/changes": {
+      "get": {
+        "operationId": "changes_api_v1_staff_auditor_changes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "op",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "I",
+                    "U",
+                    "D"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Op"
+            }
+          },
+          {
+            "in": "query",
+            "name": "schema",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 63,
+                  "pattern": "^[a-z_][a-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Schema"
+            }
+          },
+          {
+            "in": "query",
+            "name": "table",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 63,
+                  "pattern": "^[a-z_][a-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Table"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actor_kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "staff",
+                    "public",
+                    "system",
+                    "database"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "request_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Request Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "row",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Row"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Changes",
+        "tags": [
+          "staff",
+          "auditor"
+        ]
+      }
+    },
+    "/api/v1/staff/auditor/export": {
+      "get": {
+        "description": "The changes of the filter as a CSV file (opened by Excel), at most 5 000 rows, the newest first.",
+        "operationId": "export_api_v1_staff_auditor_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "op",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "I",
+                    "U",
+                    "D"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Op"
+            }
+          },
+          {
+            "in": "query",
+            "name": "schema",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 63,
+                  "pattern": "^[a-z_][a-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Schema"
+            }
+          },
+          {
+            "in": "query",
+            "name": "table",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 63,
+                  "pattern": "^[a-z_][a-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Table"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actor_kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "staff",
+                    "public",
+                    "system",
+                    "database"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export",
+        "tags": [
+          "staff",
+          "auditor"
+        ]
+      }
+    },
+    "/api/v1/staff/auditor/log": {
+      "get": {
+        "description": "The audit log, redacted as in the scoped view (no account identifier, a whitelist of details, no hash).",
+        "operationId": "action_log_api_v1_staff_auditor_log_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{1,18}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopedPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Action Log",
+        "tags": [
+          "staff",
+          "auditor"
+        ]
+      }
+    },
+    "/api/v1/staff/auditor/notes": {
+      "get": {
+        "description": "The notes and recommendations sent in the auditor's scope, with who opened each one and when.",
+        "operationId": "notes_api_v1_staff_auditor_notes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "unopened",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Unopened",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Notes",
+        "tags": [
+          "staff",
+          "auditor"
+        ]
+      },
+      "post": {
+        "description": "Send a note or a recommendation to one or several accounts; each recipient's opening is recorded.",
+        "operationId": "send_note_api_v1_staff_auditor_notes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__auditor__router__NoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Note",
+        "tags": [
+          "staff",
+          "auditor"
+        ]
+      }
+    },
+    "/api/v1/staff/auditor/notes/{note_id}": {
+      "get": {
+        "operationId": "note_api_v1_staff_auditor_notes__note_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Note Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Note",
+        "tags": [
+          "staff",
+          "auditor"
+        ]
+      }
+    },
+    "/api/v1/staff/auditor/permissions": {
+      "get": {
+        "description": "Every rule of the permissions page made or revoked in the period, and the axes stopped for everyone.",
+        "operationId": "permissions_api_v1_staff_auditor_permissions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 366,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "effect",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "grant",
+                    "hide",
+                    "suspend"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Effect"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Permissions",
+        "tags": [
+          "staff",
+          "auditor"
+        ]
+      }
+    },
+    "/api/v1/staff/auditor/readiness": {
+      "get": {
+        "operationId": "readiness_api_v1_staff_auditor_readiness_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Readiness",
+        "tags": [
+          "staff",
+          "auditor"
+        ]
+      }
+    },
+    "/api/v1/staff/auditor/summary": {
+      "get": {
+        "operationId": "summary_api_v1_staff_auditor_summary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "hours",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 744,
+              "minimum": 1,
+              "title": "Hours",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__auditor__router__Summary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Summary",
+        "tags": [
+          "staff",
+          "auditor"
         ]
       }
     },
@@ -116424,7 +118565,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/Summary"
+                    "$ref": "#/components/schemas/app__modules__ops__unit_log__Summary"
                   },
                   "title": "Response Axis Logs Api V1 Staff Crisis Axes  Axis Id  Unit Logs Get",
                   "type": "array"
@@ -124298,7 +126439,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NoteIn"
+                "$ref": "#/components/schemas/app__modules__ops__schemas__NoteIn"
               }
             }
           },
@@ -124640,7 +126781,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/Summary"
+                    "$ref": "#/components/schemas/app__modules__ops__unit_log__Summary"
                   },
                   "title": "Response Incident Logs Api V1 Staff Incidents  Incident Id  Unit Logs Get",
                   "type": "array"
@@ -124826,7 +126967,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Summary"
+                  "$ref": "#/components/schemas/app__modules__ops__unit_log__Summary"
                 }
               }
             },

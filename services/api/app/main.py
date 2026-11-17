@@ -41,6 +41,8 @@ from app.modules.appinfo.feedback import router as appinfo_feedback_router
 from app.modules.appinfo.router import router as appinfo_router
 from app.modules.audit.journal import router as journal_router
 from app.modules.audit.router import router as audit_router
+from app.modules.auditor.router import inbox_router as auditor_inbox_router
+from app.modules.auditor.router import router as auditor_router
 from app.modules.availability.router import router as availability_router
 from app.modules.basemap.router import router as basemap_router
 from app.modules.basemap.router import tiles_router as basemap_tiles_router
@@ -458,6 +460,8 @@ def create_app() -> FastAPI:
         crisis_router,
         unit_log_router,
         incident_sites_router,
+        auditor_router,
+        auditor_inbox_router,
         capacity_staff_router,
         buildings_router,
         register_router,

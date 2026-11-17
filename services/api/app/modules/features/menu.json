@@ -987,6 +987,13 @@
               "gate": "systemTrail"
             },
             {
+              "key": "auditor",
+              "path": "/auditor",
+              "icon": "verified",
+              "tone": "navy",
+              "gate": "auditor"
+            },
+            {
               "key": "sqlConsole",
               "path": "/sql",
               "icon": "database",

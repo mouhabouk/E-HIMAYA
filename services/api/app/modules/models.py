@@ -9,6 +9,7 @@ from app.modules.analytics.models import Notification, Scenario, Schedule
 from app.modules.analytics.models import Report as AnalyticsReport
 from app.modules.appinfo.models import AppRating
 from app.modules.audit.models import AuditLog, Change
+from app.modules.auditor.models import AuditorNote, AuditorNoteRecipient
 from app.modules.availability.models import AvailabilitySlot
 from app.modules.basemap.models import Basemap
 from app.modules.capacity.models import (
@@ -201,6 +202,8 @@ __all__ = [
     "AppRating",
     "Assignment",
     "AuditLog",
+    "AuditorNote",
+    "AuditorNoteRecipient",
     "AvailabilitySlot",
     "Axis",
     "AxisEvent",
