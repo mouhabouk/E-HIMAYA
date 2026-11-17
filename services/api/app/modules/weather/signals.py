@@ -57,11 +57,12 @@ async def weather_signal(
             return None
         value = DANGER_RANK[FireDanger(danger)] / (len(FireDanger) - 1)
         fire = {**detail, "source": "fire_danger", "class": danger, "fwi": round(rows[0].fwi or 0.0, 1)}
-        # OS13: an accepted readiness level of 4 or 5 in the report's forest zone raises the component.
+        # OS13: an accepted readiness level of 4 or 5 in the report's forest zone raises the component; at equal value
+        # the decided level is named as the source, so the operator sees the decision rather than the raw forecast.
         from app.modules.weather import readiness_service
 
         ready = await readiness_service.level_at(session, lat, lon, now)
-        if ready is not None and ready["level"] in READINESS_VALUES and READINESS_VALUES[ready["level"]] > value:
+        if ready is not None and ready["level"] in READINESS_VALUES and READINESS_VALUES[ready["level"]] >= value:
             return READINESS_VALUES[ready["level"]], {**fire, "source": "fire_readiness", "readiness": ready}
         return value, fire
     if category is Category.FLOOD:
