@@ -268,7 +268,7 @@ async def test_the_axis_stops_every_screen_and_keeps_them(client: httpx.AsyncCli
 
 def test_the_builtin_kinds() -> None:
     keys = [k[0] for k in domain.BUILTIN_KINDS]
-    assert keys[:4] == ["alert", "handover", "leader_instruction", "director_instruction"]
+    assert keys[:5] == ["central_directive", "alert", "handover", "leader_instruction", "director_instruction"]
     assert {k[0]: k[2] for k in domain.BUILTIN_KINDS}["pinned"] == "pinned"
     assert all(k[3] in domain.TONES and k[4] in domain.ICONS for k in domain.BUILTIN_KINDS)
 
@@ -281,7 +281,14 @@ async def test_kinds_and_updating_a_line(client: httpx.AsyncClient, staff: Staff
     operator, manager = staff(["operator"], 61), staff(["ops_manager"], 61)
 
     listed = (await client.get(f"{STAFF}/kinds", headers=operator)).json()
-    assert [k["key"] for k in listed][:4] == ["alert", "handover", "leader_instruction", "director_instruction"]
+    assert [k["key"] for k in listed][:5] == [
+        "central_directive",
+        "alert",
+        "handover",
+        "leader_instruction",
+        "director_instruction",
+    ]
+    assert listed[0]["urgent"] and listed[0]["gouvernorat_code"] is None
 
     body = {"name": {"ar": "[SIM] حالة الطرقات", "fr": "État des routes"}, "tone": "amber", "icon": "map"}
     assert (await client.post(f"{STAFF}/kinds", json=body, headers=operator)).status_code == 403
@@ -327,3 +334,124 @@ async def test_kinds_and_updating_a_line(client: httpx.AsyncClient, staff: Staff
         f"{STAFF}/items", json={"kind": roads["key"], "text": {"ar": "x"}, "gouvernorat_code": 61}, headers=operator
     )
     assert again.json()["detail"] == "screen_kind_unknown"
+
+
+async def test_each_gouvernorat_keeps_its_axes_and_the_central_room_sends_to_some_or_all(
+    client: httpx.AsyncClient, staff: Staff
+) -> None:
+    """Yamen 2026-11-17: each gouvernorat handles its own bar; the central room reads every bar and sends urgent
+    directives to one gouvernorat, several, or all of them, shown so they draw the eye."""
+    _, resource = await _on_shift(client, staff)
+    token, _ = await _pair(client, staff, resource["unit_id"])
+    tv = {"X-Screen-Token": token}
+    sfax_manager, sfax_room = staff(["ops_manager"], 61), staff(["operator"], 61)
+    tunis_manager, tunis_room = staff(["ops_manager"], 11), staff(["operator"], 11)
+    central = staff(["ops_manager"], None)
+
+    # A regional axis stays in its gouvernorat; another gouvernorat neither sees it nor writes under it.
+    r = await client.post(
+        f"{STAFF}/kinds",
+        json={"name": {"ar": "[SIM] أشغال الميناء"}, "tone": "teal", "icon": "water"},
+        headers=sfax_manager,
+    )
+    assert r.status_code == 201, r.text
+    port = r.json()
+    assert port["gouvernorat_code"] == 61 and not port["urgent"]
+    assert port["key"] not in [k["key"] for k in (await client.get(f"{STAFF}/kinds", headers=tunis_room)).json()]
+    assert port["key"] in [k["key"] for k in (await client.get(f"{STAFF}/kinds", headers=sfax_room)).json()]
+    stranger = await client.post(
+        f"{STAFF}/items", json={"kind": port["key"], "text": {"ar": "x"}, "gouvernorat_code": 11}, headers=tunis_room
+    )
+    assert stranger.json()["detail"] == "screen_kind_unknown"
+    # Neither may a gouvernorat change the national axes, nor another gouvernorat's.
+    alert = next(k for k in (await client.get(f"{STAFF}/kinds", headers=sfax_manager)).json() if k["key"] == "alert")
+    r = await client.patch(
+        f"{STAFF}/kinds/alert", json={"version": alert["version"], "tone": "navy"}, headers=sfax_manager
+    )
+    assert r.status_code == 403
+    r = await client.patch(f"{STAFF}/kinds/{port['key']}", json={"version": 1, "tone": "red"}, headers=tunis_manager)
+    assert r.status_code in (403, 404)
+    # The urgent axis is the central room's.
+    r = await client.post(
+        f"{STAFF}/items",
+        json={"kind": "central_directive", "text": {"ar": "x"}, "gouvernorat_code": 61},
+        headers=sfax_room,
+    )
+    assert r.json()["detail"] == "screen_kind_central"
+    r = await client.post(f"{STAFF}/kinds", json={"name": {"ar": "عاجل"}, "urgent": True}, headers=sfax_manager)
+    assert r.json()["detail"] == "screen_kind_central"
+
+    # The central room sends a directive to Sfax and Sousse; Tunis does not get it.
+    r = await client.post(
+        f"{STAFF}/items",
+        json={
+            "kind": "central_directive",
+            "text": {"ar": "[SIM] رفع درجة التأهب في الولايات الساحلية"},
+            "targets": [61, 51],
+        },
+        headers=central,
+    )
+    assert r.status_code == 201, r.text
+    directive = r.json()
+    assert directive["central"] and directive["gouvernorat_code"] is None and directive["targets"] == [51, 61]
+    board = (await client.get(f"{DEVICE}/board", headers=tv)).json()
+    assert board["ticker"][0]["id"] == directive["id"] and board["ticker"][0]["urgent"]
+    assert board["directives"][0]["text"] == "[SIM] رفع درجة التأهب في الولايات الساحلية"
+    assert any(i["id"] == directive["id"] for i in (await client.get(f"{STAFF}/items", headers=sfax_room)).json())
+    assert all(i["id"] != directive["id"] for i in (await client.get(f"{STAFF}/items", headers=tunis_room)).json())
+    # A gouvernorat reads it but cannot change or withdraw it.
+    r = await client.patch(
+        f"{STAFF}/items/{directive['id']}", json={"version": 1, "text": {"ar": "y"}}, headers=sfax_room
+    )
+    assert r.status_code == 403
+    assert (await client.delete(f"{STAFF}/items/{directive['id']}", headers=sfax_room)).status_code == 403
+
+    # To all gouvernorats; and the central room reads every gouvernorat's lines.
+    r = await client.post(
+        f"{STAFF}/items",
+        json={
+            "kind": "central_directive",
+            "text": {"ar": "[SIM] تعليمات من القاعة المركزية للجميع"},
+            "everywhere": True,
+        },
+        headers=central,
+    )
+    assert r.status_code == 201 and r.json()["targets"] is None
+    assert any(i["id"] == r.json()["id"] for i in (await client.get(f"{STAFF}/items", headers=tunis_room)).json())
+    own = await client.post(
+        f"{STAFF}/items", json={"kind": port["key"], "text": {"ar": "[SIM] رصيف 3 مغلق"}}, headers=sfax_room
+    )
+    assert own.status_code == 201, own.text
+    assert any(i["id"] == own.json()["id"] for i in (await client.get(f"{STAFF}/items", headers=central)).json())
+    # It reads them, and changes none of them: a gouvernorat's lines and axes are its own.
+    r = await client.patch(
+        f"{STAFF}/items/{own.json()['id']}", json={"version": 1, "text": {"ar": "y"}}, headers=central
+    )
+    assert r.json()["detail"] == "screen_regional"
+    assert (await client.delete(f"{STAFF}/items/{own.json()['id']}", headers=central)).json()[
+        "detail"
+    ] == "screen_regional"
+    assert (await client.delete(f"{STAFF}/items/{directive['id']}", headers=central)).status_code == 204
+
+
+async def test_the_central_room_has_its_own_screen(client: httpx.AsyncClient, staff: Staff) -> None:
+    central = staff(["ops_manager"], None)
+    pairing = (await client.post(f"{DEVICE}/pairings")).json()
+    r = await client.post(
+        STAFF, json={"code": pairing["code"], "name": "[SIM] القاعة المركزية", "content": "national"}, headers=central
+    )
+    assert r.status_code == 201, r.text
+    screen = r.json()
+    assert screen["gouvernorat_code"] is None
+    regional = await client.post(
+        STAFF,
+        json={"code": pairing["code"], "name": "x", "content": "national"},
+        headers=staff(["ops_manager"], 61),
+    )
+    assert regional.status_code == 403
+    preview = await client.get(f"{STAFF}/{screen['id']}/board", headers=central)
+    assert preview.status_code == 200, preview.text
+    board = preview.json()
+    assert len(board["regions"]) == 24 and {"code", "name", "states", "incidents"} <= set(board["regions"][0])
+    assert board["vehicles"] == [] and board["centre"] is None
+    assert all(s["id"] != screen["id"] for s in (await client.get(STAFF, headers=staff(["operator"], 61))).json())

@@ -40,7 +40,8 @@ POSITION_MAX_AGE = timedelta(minutes=30)
 # The device's «last seen» is written at most this often.
 SEEN_EVERY = timedelta(seconds=60)
 
-Content = Literal["centre", "gouvernorat"]
+# «national»: the central room's own screen (Yamen 2026-11-17), its news and a summary of every gouvernorat.
+Content = Literal["centre", "gouvernorat", "national"]
 CONTENTS: tuple[str, ...] = ("centre", "gouvernorat")
 
 
@@ -166,6 +167,7 @@ ICONS: tuple[str, ...] = (
     "water",
     "map",
     "localShipping",
+    "crisisAlert",
 )
 Tone = Literal["red", "navy", "purple", "green", "amber", "teal", "sky", "orange", "slate"]
 IconName = Literal[
@@ -183,9 +185,17 @@ IconName = Literal[
     "water",
     "map",
     "localShipping",
+    "crisisAlert",
 ]
 # key, (ar, fr, en), place, tone, icon
 BUILTIN_KINDS: tuple[tuple[str, tuple[str, str, str], str, str, str], ...] = (
+    (
+        "central_directive",
+        ("توجيهات قيادية من القاعة المركزية", "Directive de la salle centrale", "Directive from the central room"),
+        "ticker",
+        "red",
+        "crisisAlert",
+    ),
     ("alert", ("تنبيه", "Alerte", "Alert"), "ticker", "red", "warning"),
     ("handover", ("تسليم المناوبة", "Relève", "Handover"), "ticker", "teal", "schedule"),
     (
@@ -207,6 +217,9 @@ BUILTIN_KINDS: tuple[tuple[str, tuple[str, str, str], str, str, str], ...] = (
     ("pinned", ("معطى مهم", "À retenir", "Key fact"), "pinned", "amber", "keep"),
 )
 KIND_NAME_MAX = 40
+# The central room's urgent axis («توجيهات قيادية من القاعة المركزية»), and how many of its lines lead the board.
+DIRECTIVE_KEY = "central_directive"
+MAX_DIRECTIVES = 3
 LANGS: tuple[str, ...] = ("ar", "fr", "en")
 TEXT_MAX = 280
 MAX_PINNED = 6

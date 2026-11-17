@@ -19,7 +19,7 @@ from datetime import UTC, datetime, time, timedelta
 from typing import Any
 
 from geoalchemy2 import Geometry
-from sqlalchemy import and_, cast, func, or_, select, true
+from sqlalchemy import and_, cast, false, func, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.basemap.router import view_of as basemap_view
@@ -52,7 +52,7 @@ def _lon(col: Any) -> Any:
     return func.ST_X(cast(col, Geometry))
 
 
-async def stopped(gouvernorat: int, now: datetime | None = None) -> bool:
+async def stopped(gouvernorat: int | None, now: datetime | None = None) -> bool:
     """The screens of this gouvernorat are stopped: the axis, the fleet page or the display hidden or suspended for
     everyone, nationally or in this gouvernorat (the administrator's «حسب الولاية»)."""
     now = now or datetime.now(UTC)
@@ -76,6 +76,8 @@ def settings_of(screen: DisplayScreen) -> domain.ScreenSettings:
 
 
 async def _units(session: AsyncSession, screen: DisplayScreen) -> list[Unit]:
+    if screen.content == "national":
+        return []
     if screen.content == "centre":
         unit = await session.get(Unit, screen.unit_id)
         return [unit] if unit is not None else []
@@ -193,7 +195,7 @@ async def _incidents(
         if not by_incident:
             return []
         where.append(Incident.id.in_(by_incident))
-    else:
+    elif screen.content == "gouvernorat":
         where.append(Incident.gouvernorat_code == screen.gouvernorat_code)
     rows = await session.execute(
         select(
@@ -296,6 +298,8 @@ async def _programme(
     session: AsyncSession, screen: DisplayScreen, unit_ids: list[uuid.UUID], now: datetime
 ) -> list[dict[str, Any]]:
     """Today's activities of the centre (or of the gouvernorat) in an approved schedule («البرنامج اليومي»)."""
+    if screen.gouvernorat_code is None:
+        return []
     today = now.astimezone(TUNIS).date()
     where = [
         ScheduleItem.on_date == today,
@@ -353,17 +357,30 @@ async def _ticker(
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """The cards the room pinned on the board, and the lines of the news bar: the published alerts of the gouvernorat
     first, then what the room wrote (news, instructions, information, the handover), newest first."""
+    g = screen.gouvernorat_code
+    # The central room's lines for this gouvernorat (named, or sent to all); the central screen shows all of them.
+    sent = and_(
+        DisplayItem.gouvernorat_code.is_(None),
+        or_(DisplayItem.targets.is_(None), DisplayItem.targets.contains([g])) if g is not None else true(),
+    )
+    own = (
+        and_(
+            DisplayItem.gouvernorat_code == g,
+            or_(DisplayItem.unit_id.is_(None), DisplayItem.unit_id.in_(unit_ids))
+            if screen.content == "centre"
+            else true(),
+        )
+        if g is not None
+        else false()
+    )
     items = list(
         await session.scalars(
             select(DisplayItem)
             .where(
-                DisplayItem.gouvernorat_code == screen.gouvernorat_code,
+                or_(own, sent),
                 DisplayItem.withdrawn_at.is_(None),
                 DisplayItem.starts_at <= now,
                 or_(DisplayItem.ends_at.is_(None), DisplayItem.ends_at > now),
-                or_(DisplayItem.unit_id.is_(None), DisplayItem.unit_id.in_(unit_ids))
-                if screen.content == "centre"
-                else true(),
             )
             .order_by(DisplayItem.starts_at.desc())
         )
@@ -373,12 +390,16 @@ async def _ticker(
     def styled(key: str) -> dict[str, Any]:
         k = kinds.get(key)
         if k is None:
-            return {"label": key, "tone": "slate", "icon": "description"}
-        return {"label": domain.text_in(k.name, lang), "tone": k.tone, "icon": k.icon}
+            return {"label": key, "tone": "slate", "icon": "description", "urgent": False}
+        return {"label": domain.text_in(k.name, lang), "tone": k.tone, "icon": k.icon, "urgent": k.urgent}
 
-    def order(i: DisplayItem) -> int:
+    def urgent(i: DisplayItem) -> bool:
         k = kinds.get(i.kind)
-        return k.sort if k is not None else 999
+        return k is not None and k.urgent
+
+    def order(i: DisplayItem) -> tuple[int, int]:
+        k = kinds.get(i.kind)
+        return (0 if urgent(i) else 1, k.sort if k is not None else 999)
 
     def placed(i: DisplayItem) -> str:
         k = kinds.get(i.kind)
@@ -391,6 +412,19 @@ async def _ticker(
         if placed(i) == "pinned"
     ][: domain.MAX_PINNED]
     lines: list[dict[str, Any]] = []
+
+    def line(i: DisplayItem) -> dict[str, Any]:
+        return {
+            "id": str(i.id),
+            "kind": i.kind,
+            "text": domain.text_in(i.text, lang),
+            "since": i.starts_at,
+            "central": i.gouvernorat_code is None,
+            **styled(i.kind),
+        }
+
+    # The central room's urgent lines lead the bar, before the published alerts.
+    lines.extend(line(i) for i in shown if placed(i) == "ticker" and urgent(i))
     alerts = await session.execute(
         select(Message.id, Message.title, Message.severity, Message.hazard)
         .where(
@@ -399,7 +433,7 @@ async def _ticker(
             Message.cancelled_at.is_(None),
             or_(Message.expires_at.is_(None), Message.expires_at > now),
             or_(
-                Message.gouvernorat_codes.contains([screen.gouvernorat_code]),
+                Message.gouvernorat_codes.contains([g]) if g is not None else false(),
                 func.cardinality(Message.gouvernorat_codes) == 0,
             ),
         )
@@ -419,18 +453,43 @@ async def _ticker(
                     **styled("alert"),
                 }
             )
-    for i in shown:
-        if placed(i) == "ticker":
-            lines.append(
-                {
-                    "id": str(i.id),
-                    "kind": i.kind,
-                    "text": domain.text_in(i.text, lang),
-                    "since": i.starts_at,
-                    **styled(i.kind),
-                }
-            )
+    lines.extend(line(i) for i in shown if placed(i) == "ticker" and not urgent(i))
     return pinned, lines[: domain.MAX_TICKER]
+
+
+async def _regions(session: AsyncSession) -> list[dict[str, Any]]:
+    """The central room's screen: for each gouvernorat, its vehicles by state and its open interventions."""
+    states: dict[int, Counter[str]] = {}
+    for status_, out_reason, unit_id, stationed_id, code in await session.execute(
+        select(
+            Resource.status, Resource.out_reason, Resource.unit_id, Resource.stationed_unit_id, Unit.gouvernorat_code
+        ).join(Unit, Unit.id == Resource.unit_id)
+    ):
+        stationed = stationed_id is not None and stationed_id != unit_id
+        state = inv_domain.vehicle_state(status_, out_reason, stationed)
+        if state not in HIDDEN_STATES:
+            states.setdefault(code, Counter())[state] += 1
+    open_ = dict(
+        (
+            await session.execute(
+                select(Incident.gouvernorat_code, func.count())
+                .where(Incident.closed_at.is_(None), Incident.merged_into.is_(None))
+                .group_by(Incident.gouvernorat_code)
+            )
+        ).all()
+    )
+    out = []
+    for gov in await session.scalars(select(Gouvernorat).order_by(Gouvernorat.code)):
+        counts = states.get(gov.code, Counter())
+        out.append(
+            {
+                "code": gov.code,
+                "name": {"ar": gov.name_ar, "fr": gov.name_fr, "en": gov.name_en},
+                "states": {s: counts.get(s, 0) for s in inv_domain.VEHICLE_STATES if s not in HIDDEN_STATES},
+                "incidents": int(open_.get(gov.code, 0)),
+            }
+        )
+    return out
 
 
 async def board(session: AsyncSession, screen: DisplayScreen, now: datetime | None = None) -> dict[str, Any]:
@@ -442,7 +501,7 @@ async def board(session: AsyncSession, screen: DisplayScreen, now: datetime | No
     vehicles, by_incident = await _vehicles(session, unit_ids, settings.names, now)
     incidents = await _incidents(session, screen, by_incident)
     own = [uuid.UUID(v["id"]) for v in vehicles if not v["guest"] or screen.content == "centre"]
-    gov = await session.get(Gouvernorat, screen.gouvernorat_code)
+    gov = await session.get(Gouvernorat, screen.gouvernorat_code) if screen.gouvernorat_code is not None else None
     centre = units[0] if screen.content == "centre" and units else None
     lat = lon = None
     if centre is not None:
@@ -460,14 +519,18 @@ async def board(session: AsyncSession, screen: DisplayScreen, now: datetime | No
         ).first()
         if point is not None:
             lat, lon = point
-    unit_points = [
-        {"id": str(uid), "name": {"ar": ar, "fr": fr}, "lat": la, "lon": lo, "ours": uid in set(unit_ids)}
-        for uid, ar, fr, la, lo in await session.execute(
-            select(Unit.id, Unit.name_ar, Unit.name_fr, _lat(Unit.location), _lon(Unit.location)).where(
-                Unit.gouvernorat_code == screen.gouvernorat_code
+    unit_points = (
+        [
+            {"id": str(uid), "name": {"ar": ar, "fr": fr}, "lat": la, "lon": lo, "ours": uid in set(unit_ids)}
+            for uid, ar, fr, la, lo in await session.execute(
+                select(Unit.id, Unit.name_ar, Unit.name_fr, _lat(Unit.location), _lon(Unit.location)).where(
+                    Unit.gouvernorat_code == screen.gouvernorat_code
+                )
             )
-        )
-    ]
+        ]
+        if screen.gouvernorat_code is not None
+        else []
+    )
     pinned, lines = await _ticker(session, screen, unit_ids, settings.lang, now)
     states = Counter(v["state"] for v in vehicles)
     return {
@@ -494,6 +557,10 @@ async def board(session: AsyncSession, screen: DisplayScreen, now: datetime | No
         "basemap": (await basemap_view(session)).model_dump(mode="json"),
         "pinned": pinned,
         "ticker": lines,
+        # The central room's urgent lines, also on a band across the board so they draw the eye.
+        "directives": [ln for ln in lines if ln.get("urgent")][: domain.MAX_DIRECTIVES],
+        # The central room's screen: one row per gouvernorat.
+        "regions": await _regions(session) if screen.content == "national" else [],
         "units": unit_points,
     }
 
@@ -531,6 +598,8 @@ def kind_out(k: DisplayItemKind) -> dict[str, Any]:
         "sort": k.sort,
         "active": k.active,
         "builtin": k.builtin,
+        "urgent": k.urgent,
+        "gouvernorat_code": k.gouvernorat_code,
         "updated_by_name": k.updated_by_name,
         "version": k.version,
     }
@@ -542,6 +611,9 @@ def item_out(i: DisplayItem, unit: Unit | None) -> dict[str, Any]:
         "kind": i.kind,
         "text": i.text,
         "gouvernorat_code": i.gouvernorat_code,
+        # The central room's line: the gouvernorats it goes to (None: all of them).
+        "central": i.gouvernorat_code is None,
+        "targets": i.targets,
         "unit": {"id": str(unit.id), "name": _names(unit)} if unit else None,
         "starts_at": i.starts_at,
         "ends_at": i.ends_at,
@@ -551,6 +623,17 @@ def item_out(i: DisplayItem, unit: Unit | None) -> dict[str, Any]:
         "updated_at": i.updated_at,
         "version": i.version,
     }
+
+
+def seen_by(g: int) -> Any:
+    """The items a gouvernorat reads: its own, and the central room's sent to it (or to all)."""
+    return or_(
+        DisplayItem.gouvernorat_code == g,
+        and_(
+            DisplayItem.gouvernorat_code.is_(None),
+            or_(DisplayItem.targets.is_(None), DisplayItem.targets.contains([g])),
+        ),
+    )
 
 
 def live(now: datetime) -> Any:

@@ -15,7 +15,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import as_system, get_session
@@ -41,9 +41,25 @@ def _not_found() -> HTTPException:
     return HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
 
 
-def _scope(principal: Principal, code: int) -> None:
-    if not principal.can_access_gouvernorat(code):
+def _scope(principal: Principal, code: int | None) -> None:
+    """A gouvernorat's screens, axes and items are its own (Yamen 2026-11-17: «لا دخل لباقي الجهات بإعدادات جهات
+    أخرى»); what has no gouvernorat (the central room's screen, axes and lines) is the central room's."""
+    allowed = principal.is_national if code is None else principal.can_access_gouvernorat(code)
+    if not allowed:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "out_of_scope")
+
+
+def _own(principal: Principal, code: int | None) -> None:
+    """What a room changes is its own: a gouvernorat its screens, axes and lines; the central room its own screen,
+    the national axes and its directives. The central room reads every gouvernorat's bar but changes none of it
+    (Yamen 2026-11-17)."""
+    _scope(principal, code)
+    if code is not None and principal.is_national:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "screen_regional")
+
+
+def _govs(code: int | None) -> list[int] | None:
+    return [code] if code is not None else None
 
 
 async def _unit(session: AsyncSession, principal: Principal, unit_id: uuid.UUID) -> Unit:
@@ -122,10 +138,14 @@ async def pair(principal: Manager, session: Session, body: PairIn) -> dict[str, 
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "screen_code_invalid")
     now = datetime.now(UTC)
     unit = None
+    gouvernorat: int | None
     if body.content == "centre":
         assert body.unit_id is not None
         unit = await _unit(session, principal, body.unit_id)
         gouvernorat = unit.gouvernorat_code
+    elif body.content == "national":
+        _scope(principal, None)
+        gouvernorat = None
     else:
         gouvernorat = body.gouvernorat_code or principal.gouvernorat_code or 0
         if not gouvernorat:
@@ -157,7 +177,7 @@ async def pair(principal: Manager, session: Session, body: PairIn) -> dict[str, 
         action="screen.pair",
         target=str(screen.id),
         details={"content": screen.content, "unit_id": str(unit.id) if unit else None},
-        gouvernorats=[gouvernorat],
+        gouvernorats=_govs(gouvernorat),
     )
     await session.commit()
     await session.refresh(screen)
@@ -167,6 +187,7 @@ async def pair(principal: Manager, session: Session, body: PairIn) -> dict[str, 
 @staff_router.patch("/{screen_id}")
 async def update(principal: Reader, session: Session, screen_id: uuid.UUID, body: ScreenPatch) -> dict[str, Any]:
     screen = await _screen(session, principal, screen_id)
+    _own(principal, screen.gouvernorat_code)
     if body.version != screen.version:
         raise HTTPException(status.HTTP_409_CONFLICT, "version_conflict")
     if body.name is not None:
@@ -180,7 +201,7 @@ async def update(principal: Reader, session: Session, screen_id: uuid.UUID, body
         actor=audit.actor_of(principal),
         action="screen.update",
         target=str(screen.id),
-        gouvernorats=[screen.gouvernorat_code],
+        gouvernorats=_govs(screen.gouvernorat_code),
     )
     await session.commit()
     units = await _units_of(session, {screen.unit_id} if screen.unit_id else set())
@@ -199,7 +220,7 @@ async def revoke(principal: Manager, session: Session, screen_id: uuid.UUID) -> 
         actor=audit.actor_of(principal),
         action="screen.revoke",
         target=str(screen.id),
-        gouvernorats=[screen.gouvernorat_code],
+        gouvernorats=_govs(screen.gouvernorat_code),
     )
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -243,6 +264,8 @@ class KindIn(BaseModel):
     place: domain.Place = "ticker"
     tone: domain.Tone = "navy"
     icon: domain.IconName = "campaign"
+    # The central room only: an axis whose lines draw the eye (a band on the board, first in the bar).
+    urgent: bool = False
 
 
 class KindPatch(BaseModel):
@@ -258,15 +281,27 @@ class KindPatch(BaseModel):
 
 
 @staff_router.get("/kinds")
-async def kinds(principal: Reader, session: Session) -> list[dict[str, Any]]:
-    """The kinds of what the room writes, in their order (a national list)."""
-    rows = await session.scalars(select(DisplayItemKind).order_by(DisplayItemKind.sort, DisplayItemKind.key))
-    return [service.kind_out(k) for k in rows]
+async def kinds(
+    principal: Reader, session: Session, gouvernorat: Annotated[int | None, Query(ge=1, le=99)] = None
+) -> list[dict[str, Any]]:
+    """The axes a room writes under, in their order: the national ones and those of its gouvernorat (a national
+    caller without a gouvernorat: every axis)."""
+    q = select(DisplayItemKind).order_by(DisplayItemKind.sort, DisplayItemKind.key)
+    g = gouvernorat if gouvernorat is not None else (None if principal.is_national else principal.gouvernorat_code)
+    if g is not None:
+        _scope(principal, g)
+        q = q.where(or_(DisplayItemKind.gouvernorat_code.is_(None), DisplayItemKind.gouvernorat_code == g))
+    return [service.kind_out(k) for k in await session.scalars(q)]
 
 
 @staff_router.post("/kinds", status_code=status.HTTP_201_CREATED)
 async def add_kind(principal: Manager, session: Session, body: KindIn) -> dict[str, Any]:
-    """«إضافة نوع»: a manager adds a kind (an axis of the news bar, or a kind of card pinned on the board)."""
+    """«إضافة محور»: a regional manager adds an axis of their gouvernorat only; the central room a national one."""
+    gouvernorat = None if principal.is_national else principal.gouvernorat_code
+    if principal.is_national is False and gouvernorat is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "gouvernorat_required")
+    if body.urgent and gouvernorat is not None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "screen_kind_central")
     last = await session.scalar(select(func.max(DisplayItemKind.sort)))
     kind = DisplayItemKind(
         key=f"k_{uuid.uuid4().hex[:10]}",
@@ -277,6 +312,8 @@ async def add_kind(principal: Manager, session: Session, body: KindIn) -> dict[s
         sort=min(999, (last or 0) + 10),
         active=True,
         builtin=False,
+        urgent=body.urgent,
+        gouvernorat_code=gouvernorat,
         updated_by_name=audit.name_of(principal),
     )
     session.add(kind)
@@ -286,7 +323,8 @@ async def add_kind(principal: Manager, session: Session, body: KindIn) -> dict[s
         actor=audit.actor_of(principal),
         action="screen.kind_add",
         target=kind.key,
-        details={"place": kind.place},
+        details={"place": kind.place, "urgent": kind.urgent},
+        gouvernorats=_govs(gouvernorat),
     )
     await session.commit()
     await session.refresh(kind)
@@ -299,6 +337,8 @@ async def update_kind(principal: Manager, session: Session, kind_key: KindKey, b
     kind = await session.get(DisplayItemKind, kind_key)
     if kind is None:
         raise _not_found()
+    # A national axis is the central room's; a gouvernorat's axis is its own.
+    _own(principal, kind.gouvernorat_code)
     if kind.version != body.version:
         raise HTTPException(status.HTTP_409_CONFLICT, "version_conflict")
     changes = body.model_dump(exclude_unset=True, exclude={"version"})
@@ -317,16 +357,21 @@ async def update_kind(principal: Manager, session: Session, kind_key: KindKey, b
         action="screen.kind_update",
         target=kind.key,
         details={"fields": sorted(changes)},
+        gouvernorats=_govs(kind.gouvernorat_code),
     )
     await session.commit()
     await session.refresh(kind)
     return service.kind_out(kind)
 
 
-async def _active_kind(session: AsyncSession, key: str) -> DisplayItemKind:
+async def _active_kind(session: AsyncSession, key: str, gouvernorat: int | None) -> DisplayItemKind:
+    """An axis a line of this gouvernorat (None: of the central room) may be written under: active, national or of
+    this gouvernorat; an urgent axis for the central room's lines only."""
     kind = await session.get(DisplayItemKind, key)
-    if kind is None or not kind.active:
+    if kind is None or not kind.active or kind.gouvernorat_code not in (None, gouvernorat):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "screen_kind_unknown")
+    if kind.urgent and gouvernorat is not None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "screen_kind_central")
     return kind
 
 
@@ -337,6 +382,9 @@ class ItemIn(BaseModel):
     text: ItemText
     unit_id: uuid.UUID | None = None
     gouvernorat_code: int | None = Field(default=None, ge=1, le=99)
+    # The central room: the gouvernorats a line goes to, or all of them.
+    targets: list[Annotated[int, Field(ge=1, le=99)]] | None = Field(default=None, max_length=30)
+    everywhere: bool = False
     starts_at: datetime | None = None
     ends_at: datetime | None = None
 
@@ -354,11 +402,11 @@ async def items(
     """What is on the screens now or later (withdrawn and ended items are left out)."""
     now = datetime.now(UTC)
     q = select(DisplayItem).where(service.live(now)).order_by(DisplayItem.starts_at.desc()).limit(200)
-    if gouvernorat is not None:
-        _scope(principal, gouvernorat)
-        q = q.where(DisplayItem.gouvernorat_code == gouvernorat)
-    elif not principal.is_national:
-        q = q.where(DisplayItem.gouvernorat_code == principal.gouvernorat_code)
+    # A gouvernorat reads its own lines and the central room's sent to it; the central room reads them all.
+    g = gouvernorat if gouvernorat is not None else (None if principal.is_national else principal.gouvernorat_code)
+    if g is not None:
+        _scope(principal, g)
+        q = q.where(service.seen_by(g))
     rows = list(await session.scalars(q))
     units = await _units_of(session, {i.unit_id for i in rows if i.unit_id})
     return [service.item_out(i, units.get(i.unit_id) if i.unit_id else None) for i in rows]
@@ -366,21 +414,33 @@ async def items(
 
 @staff_router.post("/items", status_code=status.HTTP_201_CREATED)
 async def add_item(principal: Reader, session: Session, body: ItemIn) -> dict[str, Any]:
-    """A room agent writes for the screens: an important fact (a card) or a line of the news bar."""
+    """A room agent writes for the screens: an important fact (a card) or a line of the news bar. A gouvernorat writes
+    for its own screens; the central room for one gouvernorat, several, or all of them."""
     unit = None
+    gouvernorat: int | None
+    targets: list[int] | None = None
     if body.unit_id is not None:
         unit = await _unit(session, principal, body.unit_id)
         gouvernorat = unit.gouvernorat_code
+    elif principal.is_national:
+        gouvernorat = None
+        if not body.everywhere:
+            targets = sorted(set(body.targets or ([body.gouvernorat_code] if body.gouvernorat_code else [])))
+            if not targets:
+                raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "gouvernorat_required")
     else:
+        if body.everywhere or body.targets:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "out_of_scope")
         gouvernorat = body.gouvernorat_code or principal.gouvernorat_code or 0
         if not gouvernorat:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "gouvernorat_required")
         _scope(principal, gouvernorat)
-    await _active_kind(session, body.kind)
+    await _active_kind(session, body.kind, gouvernorat)
     now = datetime.now(UTC)
     text = {k: v for k, v in body.text.model_dump().items() if v}
     item = DisplayItem(
         gouvernorat_code=gouvernorat,
+        targets=targets,
         unit_id=unit.id if unit else None,
         kind=body.kind,
         text=text,
@@ -396,8 +456,8 @@ async def add_item(principal: Reader, session: Session, body: ItemIn) -> dict[st
         actor=audit.actor_of(principal),
         action="screen.item_add",
         target=str(item.id),
-        details={"kind": item.kind},
-        gouvernorats=[gouvernorat],
+        details={"kind": item.kind, "central": gouvernorat is None, "everywhere": body.everywhere},
+        gouvernorats=_govs(gouvernorat) or targets,
     )
     await session.commit()
     await session.refresh(item)
@@ -419,12 +479,12 @@ async def update_item(principal: Reader, session: Session, item_id: uuid.UUID, b
     item = await session.get(DisplayItem, item_id)
     if item is None or item.withdrawn_at is not None:
         raise _not_found()
-    _scope(principal, item.gouvernorat_code)
+    _own(principal, item.gouvernorat_code)
     if item.version != body.version:
         raise HTTPException(status.HTTP_409_CONFLICT, "version_conflict")
     changes = body.model_dump(exclude_unset=True, exclude={"version"})
     if body.kind is not None:
-        await _active_kind(session, body.kind)
+        await _active_kind(session, body.kind, item.gouvernorat_code)
         item.kind = body.kind
     if body.text is not None:
         item.text = {k: v for k, v in body.text.model_dump().items() if v}
@@ -442,7 +502,7 @@ async def update_item(principal: Reader, session: Session, item_id: uuid.UUID, b
         action="screen.item_update",
         target=str(item.id),
         details={"fields": sorted(changes), "kind": item.kind},
-        gouvernorats=[item.gouvernorat_code],
+        gouvernorats=_govs(item.gouvernorat_code),
     )
     await session.commit()
     await session.refresh(item)
@@ -455,7 +515,7 @@ async def withdraw_item(principal: Reader, session: Session, item_id: uuid.UUID)
     item = await session.get(DisplayItem, item_id)
     if item is None or item.withdrawn_at is not None:
         raise _not_found()
-    _scope(principal, item.gouvernorat_code)
+    _own(principal, item.gouvernorat_code)
     item.withdrawn_at = datetime.now(UTC)
     item.withdrawn_by_name = audit.name_of(principal)
     await audit.record(
@@ -463,7 +523,7 @@ async def withdraw_item(principal: Reader, session: Session, item_id: uuid.UUID)
         actor=audit.actor_of(principal),
         action="screen.item_withdraw",
         target=str(item.id),
-        gouvernorats=[item.gouvernorat_code],
+        gouvernorats=_govs(item.gouvernorat_code),
     )
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

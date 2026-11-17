@@ -773,7 +773,9 @@
     "screen_code_used": "This code was already used to pair a screen.",
     "screen_unpaired": "This screen is no longer paired.",
     "screen_stopped": "The system administrator stopped the display screens.",
-    "screen_kind_unknown": "This axis does not exist or was set aside."
+    "screen_kind_unknown": "This axis does not exist or was set aside.",
+    "screen_kind_central": "This axis belongs to the central room.",
+    "screen_regional": "The central room reads the governorates' lines without changing them."
   },
   "kpi": {
     "title": "Key indicators",
@@ -12802,7 +12804,11 @@
       "keyReady": "Vehicle ready",
       "keyIncident": "Ongoing intervention",
       "keyUnit": "Centre",
-      "legendNote": "Vehicle positions from the last half hour only."
+      "legendNote": "Vehicle positions from the last half hour only.",
+      "centralRoom": "Central room",
+      "nationalScreen": "Central room screen: every governorate",
+      "regions": "Governorates",
+      "openIncidents": "{{count}} ongoing"
     },
     "kind": {
       "alert": "Alert",
@@ -12811,7 +12817,8 @@
       "leader_instruction": "Team leader's instruction",
       "director_instruction": "Regional director's instruction",
       "info": "Information",
-      "handover": "Handover"
+      "handover": "Handover",
+      "central_directive": "Directive from the central room"
     },
     "out": {
       "title": "Vehicle sent out",
@@ -12851,7 +12858,8 @@
     },
     "content": {
       "centre": "Centre",
-      "gouvernorat": "Whole governorate"
+      "gouvernorat": "Whole governorate",
+      "national": "Central room screen"
     },
     "pairForm": {
       "title": "Pair a new screen",
@@ -12949,12 +12957,17 @@
       "add": "Add",
       "empty": "Nothing shown right now.",
       "withdraw": "Withdraw",
-      "endsAt": "until {{time}}"
+      "endsAt": "until {{time}}",
+      "targets": "To which governorates",
+      "everywhere": "All governorates",
+      "some": "Chosen governorates",
+      "fromCentral": "From the central room",
+      "centralRoom": "Central room"
     },
     "kinds": {
       "manage": "Manage the axes",
       "title": "Axes of the lines and facts",
-      "intro": "A national list: a manager adds axes, changes their name, colour and icon, or sets them aside. Lines already written stay until they end.",
+      "intro": "The basic axes are national (central room). Those a regional manager adds stay with their governorate only. Lines already written stay until they end.",
       "add": "Add an axis",
       "editOf": "Edit the axis “{{name}}”",
       "nameAr": "Name in Arabic",
@@ -12969,7 +12982,10 @@
       "resume": "Resume",
       "builtin": "Built-in",
       "stopped": "Set aside",
-      "preview": "Preview"
+      "preview": "Preview",
+      "urgent": "Urgent",
+      "regional": "This governorate only",
+      "urgentHint": "Urgent axis: a red band at the top of each screen and first in the news bar"
     },
     "tone": {
       "red": "Red",
@@ -12996,7 +13012,8 @@
       "healthAndSafety": "Safety",
       "water": "Water",
       "map": "Map",
-      "localShipping": "Transport"
+      "localShipping": "Transport",
+      "crisisAlert": "Alarm"
     }
   }
 }

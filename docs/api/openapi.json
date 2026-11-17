@@ -29994,7 +29994,8 @@
               "healthAndSafety",
               "water",
               "map",
-              "localShipping"
+              "localShipping",
+              "crisisAlert"
             ],
             "title": "Icon",
             "type": "string"
@@ -30026,6 +30027,11 @@
             ],
             "title": "Tone",
             "type": "string"
+          },
+          "urgent": {
+            "default": false,
+            "title": "Urgent",
+            "type": "boolean"
           }
         },
         "required": [
@@ -38371,7 +38377,8 @@
             "default": "centre",
             "enum": [
               "centre",
-              "gouvernorat"
+              "gouvernorat",
+              "national"
             ],
             "title": "Content",
             "type": "string"
@@ -83652,6 +83659,11 @@
             ],
             "title": "Ends At"
           },
+          "everywhere": {
+            "default": false,
+            "title": "Everywhere",
+            "type": "boolean"
+          },
           "gouvernorat_code": {
             "anyOf": [
               {
@@ -83681,6 +83693,23 @@
               }
             ],
             "title": "Starts At"
+          },
+          "targets": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 99.0,
+                  "minimum": 1.0,
+                  "type": "integer"
+                },
+                "maxItems": 30,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targets"
           },
           "text": {
             "$ref": "#/components/schemas/app__modules__screens__router__ItemText"
@@ -83824,7 +83853,8 @@
                   "healthAndSafety",
                   "water",
                   "map",
-                  "localShipping"
+                  "localShipping",
+                  "crisisAlert"
                 ],
                 "type": "string"
               },
@@ -148620,7 +148650,7 @@
         ]
       },
       "post": {
-        "description": "A room agent writes for the screens: an important fact (a card) or a line of the news bar.",
+        "description": "A room agent writes for the screens: an important fact (a card) or a line of the news bar. A gouvernorat writes\nfor its own screens; the central room for one gouvernorat, several, or all of them.",
         "operationId": "add_item_api_v1_staff_screens_items_post",
         "requestBody": {
           "content": {
@@ -148772,8 +148802,28 @@
     },
     "/api/v1/staff/screens/kinds": {
       "get": {
-        "description": "The kinds of what the room writes, in their order (a national list).",
+        "description": "The axes a room writes under, in their order: the national ones and those of its gouvernorat (a national\ncaller without a gouvernorat: every axis).",
         "operationId": "kinds_api_v1_staff_screens_kinds_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -148789,6 +148839,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -148803,7 +148863,7 @@
         ]
       },
       "post": {
-        "description": "«إضافة نوع»: a manager adds a kind (an axis of the news bar, or a kind of card pinned on the board).",
+        "description": "«إضافة محور»: a regional manager adds an axis of their gouvernorat only; the central room a national one.",
         "operationId": "add_kind_api_v1_staff_screens_kinds_post",
         "requestBody": {
           "content": {

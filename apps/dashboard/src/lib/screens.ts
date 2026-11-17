@@ -11,7 +11,7 @@ import type { VehicleState } from "./inventory";
 export type ScreenPage = "board" | "map";
 export type ScreenLang = "ar" | "fr" | "en";
 export type TickerTheme = "navy" | "red" | "green" | "purple" | "teal" | "amber" | "night" | "light";
-export type ScreenContent = "centre" | "gouvernorat";
+export type ScreenContent = "centre" | "gouvernorat" | "national";
 /** A kind's key: a built-in one (alert, handover, leader_instruction, director_instruction, news, info, pinned) or one
  * a manager added («k_…»). The kinds are a national list read from the server. */
 export type ItemKind = string;
@@ -34,6 +34,7 @@ export const KIND_ICONS = [
   "water",
   "map",
   "localShipping",
+  "crisisAlert",
 ] as const;
 export type KindIcon = (typeof KIND_ICONS)[number];
 
@@ -46,6 +47,10 @@ export interface ItemKindDef {
   sort: number;
   active: boolean;
   builtin: boolean;
+  /** The central room's axis: its lines lead the bar and cross the board on a band. */
+  urgent: boolean;
+  /** None: a national axis; else the gouvernorat whose manager added it (only that gouvernorat sees it). */
+  gouvernorat_code: number | null;
   updated_by_name: string | null;
   version: number;
 }
@@ -55,6 +60,7 @@ export interface KindBody {
   place: KindPlace;
   tone: KindTone;
   icon: KindIcon;
+  urgent?: boolean;
 }
 
 export interface ScreenSettings {
@@ -168,13 +174,24 @@ export interface BoardLine {
   label: string;
   tone: KindTone;
   icon: KindIcon;
+  urgent?: boolean;
+  /** Written by the central room. */
+  central?: boolean;
+}
+
+/** The central room's screen: one row per gouvernorat. */
+export interface BoardRegion {
+  code: number;
+  name: Named;
+  states: Partial<Record<VehicleState, number>>;
+  incidents: number;
 }
 
 export interface Board {
   screen: { id: string; name: string; content: ScreenContent; settings: ScreenSettings };
   now: string;
   centre: { id: string; name: Named; lat: number | null; lon: number | null } | null;
-  gouvernorat: { code: number; name: Named | null };
+  gouvernorat: { code: number | null; name: Named | null };
   states: Partial<Record<VehicleState, number>>;
   vehicles: BoardVehicle[];
   incidents: BoardIncident[];
@@ -186,6 +203,9 @@ export interface Board {
   basemap: Basemap | null;
   pinned: { id: string; kind: ItemKind; text: string; since: string; label?: string; tone?: KindTone; icon?: KindIcon }[];
   ticker: BoardLine[];
+  /** The central room's urgent lines, on a band across the board. */
+  directives: BoardLine[];
+  regions: BoardRegion[];
   units: { id: string; name: Named; lat: number; lon: number; ours: boolean }[];
 }
 
@@ -194,7 +214,7 @@ export interface Screen {
   name: string;
   content: ScreenContent;
   unit: { id: string; name: Named } | null;
-  gouvernorat_code: number;
+  gouvernorat_code: number | null;
   settings: ScreenSettings;
   paired: boolean;
   online: boolean;
@@ -209,7 +229,10 @@ export interface ScreenItem {
   id: string;
   kind: ItemKind;
   text: { ar: string; fr?: string; en?: string };
-  gouvernorat_code: number;
+  gouvernorat_code: number | null;
+  /** The central room's line: the gouvernorats it goes to (null: all of them). */
+  central: boolean;
+  targets: number[] | null;
   unit: { id: string; name: Named } | null;
   starts_at: string;
   ends_at: string | null;
@@ -234,6 +257,9 @@ export interface ItemBody {
   text: { ar: string; fr?: string; en?: string };
   unit_id?: string | null;
   gouvernorat_code?: number | null;
+  /** The central room: the gouvernorats a line goes to, or all of them. */
+  targets?: number[] | null;
+  everywhere?: boolean;
   ends_at?: string | null;
 }
 
@@ -244,7 +270,7 @@ export const screenKeys = {
   list: (gouvernorat: number | null) => ["screens", gouvernorat] as const,
   items: (gouvernorat: number | null) => ["screens", "items", gouvernorat] as const,
   preview: (id: string) => ["screens", "preview", id] as const,
-  kinds: ["screens", "kinds"] as const,
+  kinds: (gouvernorat: number | null) => ["screens", "kinds", gouvernorat] as const,
 };
 
 export function screensApi(api: ApiClient) {
@@ -261,7 +287,8 @@ export function screensApi(api: ApiClient) {
     addScreenItem: (body: ItemBody) => api.request<ScreenItem>(`${S}/items`, { method: "POST", body }),
     updateScreenItem: (id: string, body: { version: number; kind?: ItemKind; text?: ItemBody["text"]; ends_at?: string | null }) =>
       api.request<ScreenItem>(`${S}/items/${enc(id)}`, { method: "PATCH", body }),
-    screenKinds: (signal?: AbortSignal) => api.request<ItemKindDef[]>(`${S}/kinds`, { signal }),
+    screenKinds: (gouvernorat: number | null, signal?: AbortSignal) =>
+      api.request<ItemKindDef[]>(`${S}/kinds`, { query: { gouvernorat }, signal }),
     addScreenKind: (body: KindBody) => api.request<ItemKindDef>(`${S}/kinds`, { method: "POST", body }),
     updateScreenKind: (key: string, body: Partial<KindBody> & { version: number; active?: boolean; sort?: number }) =>
       api.request<ItemKindDef>(`${S}/kinds/${enc(key)}`, { method: "PATCH", body }),

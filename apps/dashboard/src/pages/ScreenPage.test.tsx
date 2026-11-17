@@ -58,6 +58,8 @@ function board(over: Partial<Board> = {}): Board {
     pinned: [{ id: "n-1", kind: "pinned", text: "الطريق الحزامية مغلقة", since: "2026-11-17T08:00:00Z" }],
     ticker: [{ id: "t-1", kind: "handover", text: "تسليم المناوبة: صهريج في الصيانة", label: "تسليم المناوبة", tone: "teal", icon: "schedule" }],
     units: [],
+    directives: [],
+    regions: [],
     ...over,
   };
 }
@@ -210,6 +212,8 @@ describe("ScreensView (the fleet's tab)", () => {
       kind: "leader_instruction",
       text: { ar: "تفقد المعدات قبل 18:00" },
       gouvernorat_code: 61,
+      central: false,
+      targets: null,
       unit: null,
       starts_at: "2026-11-17T12:00:00Z",
       ends_at: null,
@@ -251,5 +255,61 @@ describe("ScreensView (the fleet's tab)", () => {
     await waitFor(() =>
       expect(api.addScreenKind).toHaveBeenCalledWith({ name: { ar: "حالة الطرقات" }, place: "ticker", tone: "amber", icon: "map" }),
     );
+  });
+
+  it("lets the central room send a directive to chosen gouvernorats, which a gouvernorat reads but cannot change", async () => {
+    const CENTRAL = { sub: "u-9", name: "Central", realm_access: { roles: ["ops_manager"] }, scope_level: "national" };
+    const api = fakeApi({
+      screens: vi.fn(() => Promise.resolve([])),
+      addScreenItem: vi.fn(() => Promise.resolve({} as never)),
+    });
+    renderApp(<ScreensView gouvernorat={null} />, { api, auth: fakeAuth(CENTRAL) });
+    expect(await screen.findByRole("radio", { name: /توجيهات قيادية من القاعة المركزية/ })).toBeChecked();
+    // A gouvernorat's own axes are not offered to the central room's lines; the national ones are.
+    expect(screen.queryByRole("radio", { name: /معطى مهم/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "ولايات مختارة" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "صفاقس" }));
+    fireEvent.change(screen.getByLabelText("النص بالعربية"), { target: { value: "رفع درجة التأهب" } });
+    fireEvent.click(screen.getByRole("button", { name: "إضافة" }));
+    await waitFor(() =>
+      expect(api.addScreenItem).toHaveBeenCalledWith(expect.objectContaining({ kind: "central_directive", targets: [61], unit_id: null })),
+    );
+  });
+
+  it("shows a gouvernorat the central room's line without the buttons to change it", async () => {
+    const sent: ScreenItem = {
+      id: "c-1",
+      kind: "central_directive",
+      text: { ar: "تعليمات من القاعة المركزية للجميع" },
+      gouvernorat_code: null,
+      central: true,
+      targets: null,
+      unit: null,
+      starts_at: "2026-11-17T12:00:00Z",
+      ends_at: null,
+      created_by_name: "القاعة المركزية",
+      created_at: "2026-11-17T12:00:00Z",
+      updated_by_name: null,
+      updated_at: null,
+      version: 1,
+    };
+    renderApp(<ScreensView gouvernorat={null} />, { api: fakeApi({ screens: vi.fn(() => Promise.resolve([])), screenItems: vi.fn(() => Promise.resolve([sent])) }) });
+    const line = (await screen.findByText("تعليمات من القاعة المركزية للجميع")).closest("li") as HTMLElement;
+    expect(within(line).getByText(/من القاعة المركزية ·/)).toBeInTheDocument();
+    expect(within(line).queryByRole("button", { name: "تحيين" })).not.toBeInTheDocument();
+    // The urgent axis is not offered to a gouvernorat.
+    expect(screen.queryByRole("radio", { name: /توجيهات قيادية/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("ScreenBoard (the central room's directives)", () => {
+  it("lays the directive across the board and leads the bar with it", async () => {
+    localStorage.setItem(TOKEN_KEY, "tok");
+    const line = { id: "d-1", kind: "central_directive", text: "رفع درجة التأهب", label: "توجيهات قيادية من القاعة المركزية", tone: "red" as const, icon: "crisisAlert" as const, urgent: true, central: true };
+    const b = board({ directives: [line], ticker: [line] });
+    renderApp(<ScreenPage client={client({ board: vi.fn(() => Promise.resolve(b)) })} />);
+    const band = await screen.findByRole("alert");
+    expect(band).toHaveTextContent("رفع درجة التأهب");
+    expect(band).toHaveTextContent("توجيهات قيادية من القاعة المركزية");
   });
 });

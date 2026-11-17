@@ -15165,6 +15165,76 @@ body::after {
   gap: 2.5em;
   padding-inline-end: 2.5em;
 }
+/* The central room's directives (Yamen 2026-11-17): a red band across the board under its head, and the first
+   lines of the bar with a stronger chip; the icon beats slowly unless the viewer asked for less motion. */
+.sb-directive {
+  display: grid;
+  gap: 0.35em;
+  margin: 0.8em 1.6em 0;
+  padding: 0.7em 1.1em;
+  border: 3px solid var(--tone-red-ink);
+  border-radius: 14px;
+  background: var(--tone-red);
+  color: var(--tone-red-on);
+  font-size: 1.35em;
+}
+.sb-directive p {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin: 0;
+}
+.sb-directive__label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.1em 0.7em;
+  border-radius: 999px;
+  background: var(--tone-red-on);
+  color: var(--tone-red-ink);
+  font-size: 0.8em;
+  font-weight: 700;
+}
+.sb-directive__label svg {
+  animation: sb-beat 1.6s ease-in-out infinite;
+}
+.sb-ticker .sb-line--urgent {
+  font-weight: 800;
+}
+.sb-ticker .sb-line--urgent .sb-line__kind {
+  outline: 2px solid var(--tone-on);
+  outline-offset: 2px;
+}
+@keyframes sb-beat {
+  50% {
+    transform: scale(1.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-directive__label svg {
+    animation: none;
+  }
+}
+.sb-units--regions th {
+  white-space: nowrap;
+}
+/* 24 gouvernorats fit on one television: tighter rows than a gouvernorat's centres. */
+.sb-units--regions {
+  font-size: 1.1em;
+}
+.sb-units.sb-units--regions th,
+.sb-units.sb-units--regions td {
+  padding-block: 0.16em;
+}
+.sb-units--regions .pill {
+  padding-block: 0;
+}
+.sb-units--regions thead th {
+  color: var(--sb-muted);
+  font-size: 0.8em;
+  font-weight: 600;
+}
 /* The bar's size follows the board's text (Yamen 2026-11-17): the cards' text, between, or their titles. */
 .sb-ticker--small {
   padding-block: 0.4em;
@@ -15596,6 +15666,20 @@ body::after {
 .sb-kind input:focus-visible + span {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+.sb-targets {
+  margin: 0 0 0.6rem;
+  padding: 0;
+  border: 0;
+}
+.sb-targets legend {
+  font-weight: 600;
+}
+.sb-targets__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.3rem 0.8rem;
+  margin-block-start: 0.5rem;
 }
 .sb-kindsmgr {
   display: grid;

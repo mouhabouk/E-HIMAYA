@@ -773,7 +773,9 @@
     "screen_code_used": "Ce code a déjà servi à associer un écran.",
     "screen_unpaired": "Cet écran n'est plus associé.",
     "screen_stopped": "L'administrateur a suspendu les écrans d'affichage.",
-    "screen_kind_unknown": "Cet axe n'existe pas ou est suspendu."
+    "screen_kind_unknown": "Cet axe n'existe pas ou est suspendu.",
+    "screen_kind_central": "Cet axe est réservé à la salle centrale.",
+    "screen_regional": "La salle centrale lit les lignes des gouvernorats sans les changer."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -12802,7 +12804,11 @@
       "keyReady": "Véhicule disponible",
       "keyIncident": "Intervention en cours",
       "keyUnit": "Centre",
-      "legendNote": "Positions des véhicules de la dernière demi-heure seulement."
+      "legendNote": "Positions des véhicules de la dernière demi-heure seulement.",
+      "centralRoom": "Salle centrale",
+      "nationalScreen": "Écran de la salle centrale : tous les gouvernorats",
+      "regions": "Gouvernorats",
+      "openIncidents": "{{count}} en cours"
     },
     "kind": {
       "alert": "Alerte",
@@ -12811,7 +12817,8 @@
       "leader_instruction": "Consigne du chef d'équipe",
       "director_instruction": "Consigne du directeur régional",
       "info": "Information",
-      "handover": "Relève"
+      "handover": "Relève",
+      "central_directive": "Directive de la salle centrale"
     },
     "out": {
       "title": "Départ d'un véhicule",
@@ -12851,7 +12858,8 @@
     },
     "content": {
       "centre": "Centre",
-      "gouvernorat": "Tout le gouvernorat"
+      "gouvernorat": "Tout le gouvernorat",
+      "national": "Écran de la salle centrale"
     },
     "pairForm": {
       "title": "Associer un nouvel écran",
@@ -12949,12 +12957,17 @@
       "add": "Ajouter",
       "empty": "Rien d'affiché pour l'instant.",
       "withdraw": "Retirer",
-      "endsAt": "jusqu'à {{time}}"
+      "endsAt": "jusqu'à {{time}}",
+      "targets": "Vers quels gouvernorats",
+      "everywhere": "Tous les gouvernorats",
+      "some": "Gouvernorats choisis",
+      "fromCentral": "De la salle centrale",
+      "centralRoom": "Salle centrale"
     },
     "kinds": {
       "manage": "Gérer les axes",
       "title": "Axes des lignes et des faits",
-      "intro": "Liste nationale : le responsable ajoute des axes, change leur nom, couleur et icône, ou les suspend. Les lignes déjà écrites restent jusqu'à leur fin.",
+      "intro": "Les axes de base sont nationaux (salle centrale). Ceux qu'ajoute un responsable régional restent propres à son gouvernorat. Les lignes déjà écrites restent jusqu'à leur fin.",
       "add": "Ajouter un axe",
       "editOf": "Modifier l'axe « {{name}} »",
       "nameAr": "Nom en arabe",
@@ -12969,7 +12982,10 @@
       "resume": "Réactiver",
       "builtin": "De base",
       "stopped": "Suspendu",
-      "preview": "Aperçu"
+      "preview": "Aperçu",
+      "urgent": "Urgent",
+      "regional": "Propre au gouvernorat",
+      "urgentHint": "Axe urgent : bandeau rouge en haut de chaque écran et en tête du bandeau"
     },
     "tone": {
       "red": "Rouge",
@@ -12996,7 +13012,8 @@
       "healthAndSafety": "Sécurité",
       "water": "Eau",
       "map": "Carte",
-      "localShipping": "Transport"
+      "localShipping": "Transport",
+      "crisisAlert": "Alarme"
     }
   }
 }

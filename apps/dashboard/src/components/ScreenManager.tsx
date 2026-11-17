@@ -193,7 +193,8 @@ function PairForm({ gouvernorat, onDone }: { gouvernorat: number | null; onDone:
   const [tried, setTried] = useState(false);
   const units = useQuery({ queryKey: inventoryKeys.units(gouv), queryFn: ({ signal }) => api.inventoryUnits(gouv, signal) });
   const clean = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const missing = clean.length !== 6 || name.trim().length < 2 || (content === "centre" ? !unit : national && gouv === null);
+  const missing =
+    clean.length !== 6 || name.trim().length < 2 || (content === "centre" ? !unit : content === "gouvernorat" && national && gouv === null);
   const pair = useMutation({
     mutationFn: () =>
       api.pairScreen({
@@ -240,13 +241,13 @@ function PairForm({ gouvernorat, onDone }: { gouvernorat: number | null; onDone:
       <Segmented
         legend={t("screens.pairForm.content")}
         name={`${id}-content`}
-        options={["centre", "gouvernorat"] as const}
+        options={national ? (["centre", "gouvernorat", "national"] as const) : (["centre", "gouvernorat"] as const)}
         value={content}
         label={(c) => t(`screens.content.${c}`)}
         onChange={setContent}
       />
       <div className="form-grid">
-        {national && (
+        {national && content !== "national" && (
           <Field id={`${id}-gouv`} label={t("filters.gouvernorat")}>
             <select id={`${id}-gouv`} value={gouv ?? ""} onChange={(e) => setGouv(e.target.value ? Number(e.target.value) : null)}>
               <option value="">—</option>
@@ -392,7 +393,7 @@ function KindPicker({ kinds, value, onChange, name }: { kinds: ItemKindDef[]; va
 }
 
 /** «إدارة المحاور»: a manager adds an axis, renames it, changes its colour, icon or place, or sets it aside. */
-function KindsManager({ kinds }: { kinds: ItemKindDef[] }) {
+function KindsManager({ kinds, national }: { kinds: ItemKindDef[]; national: boolean }) {
   const { t } = useTranslation();
   const { api } = useServices();
   const lang = useLanguage();
@@ -405,6 +406,9 @@ function KindsManager({ kinds }: { kinds: ItemKindDef[] }) {
   const [place, setPlace] = useState<KindPlace>("ticker");
   const [tone, setTone] = useState<KindTone>("navy");
   const [icon, setIcon] = useState<KindIcon>("campaign");
+  const [urgent, setUrgent] = useState(false);
+  // A gouvernorat changes its own axes only; the national ones (and every other) are the central room's.
+  const mine = (k: ItemKindDef) => (national ? k.gouvernorat_code === null : k.gouvernorat_code !== null);
   const reset = (k: ItemKindDef | null) => {
     setEditing(k);
     setAr(k?.name.ar ?? "");
@@ -413,6 +417,7 @@ function KindsManager({ kinds }: { kinds: ItemKindDef[] }) {
     setPlace(k?.place ?? "ticker");
     setTone(k?.tone ?? "navy");
     setIcon(k?.icon ?? "campaign");
+    setUrgent(false);
   };
   const done = () => {
     reset(null);
@@ -423,6 +428,7 @@ function KindsManager({ kinds }: { kinds: ItemKindDef[] }) {
     place,
     tone,
     icon,
+    ...(national && !editing && urgent ? { urgent: true } : {}),
   });
   const save = useMutation({
     mutationFn: () => (editing ? api.updateScreenKind(editing.key, { version: editing.version, ...body() }) : api.addScreenKind(body())),
@@ -442,19 +448,23 @@ function KindsManager({ kinds }: { kinds: ItemKindDef[] }) {
             <div>
               <b>{kindName(k, k.key, lang)}</b>{" "}
               {k.builtin && <span className="pill tone-slate">{t("screens.kinds.builtin")}</span>}{" "}
-              {!k.active && <span className="pill tone-amber">{t("screens.kinds.stopped")}</span>}
+              {!k.active && <span className="pill tone-amber">{t("screens.kinds.stopped")}</span>}{" "}
+              {k.urgent && <span className="pill tone-red">{t("screens.kinds.urgent")}</span>}{" "}
+              {k.gouvernorat_code !== null && <span className="pill tone-teal">{t("screens.kinds.regional")}</span>}
               <div className="muted">{t(k.place === "pinned" ? "screens.items.placePinned" : "screens.items.placeTicker")}</div>
             </div>
+            {mine(k) && (
             <div className="actions">
               <button type="button" className="btn btn--ghost btn--small" onClick={() => reset(k)}>
                 {t("screens.kinds.edit")}
               </button>
-              {k.key !== "alert" && (
+              {k.key !== "alert" && k.key !== "central_directive" && (
                 <button type="button" className="btn btn--ghost btn--small" disabled={toggle.isPending} onClick={() => toggle.mutate(k)}>
                   {t(k.active ? "screens.kinds.stop" : "screens.kinds.resume")}
                 </button>
               )}
             </div>
+            )}
           </li>
         ))}
       </ul>
@@ -512,6 +522,11 @@ function KindsManager({ kinds }: { kinds: ItemKindDef[] }) {
             ))}
           </div>
         </fieldset>
+        {national && !editing && (
+          <label className="checkbox">
+            <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} /> {t("screens.kinds.urgentHint")}
+          </label>
+        )}
         <p className="sb-kindpreview">
           {t("screens.kinds.preview")}:{" "}
           <span className={`pill tone-${tone}`}>
@@ -549,20 +564,29 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
   const id = useId();
   const national = user?.identity.national ?? false;
   const list = useQuery({ queryKey: screenKeys.items(gouvernorat), queryFn: ({ signal }) => api.screenItems(gouvernorat, signal) });
-  const kindsQ = useQuery({ queryKey: screenKeys.kinds, queryFn: ({ signal }) => api.screenKinds(signal) });
+  const kindsQ = useQuery({ queryKey: screenKeys.kinds(gouvernorat), queryFn: ({ signal }) => api.screenKinds(gouvernorat, signal) });
   const kinds = kindsQ.data ?? [];
   const byKey = new Map(kinds.map((k) => [k.key, k]));
-  const usable = kinds.filter((k) => k.active);
+  // The central room writes under the national axes; a gouvernorat under the national ones and its own, never urgent.
+  const usable = kinds.filter((k) => k.active && (national ? k.gouvernorat_code === null : !k.urgent));
+  const [everywhere, setEverywhere] = useState(gouvernorat === null);
+  const [targets, setTargets] = useState<number[]>(gouvernorat !== null ? [gouvernorat] : []);
   const [editing, setEditing] = useState<ScreenItem | null>(null);
   const [manage, setManage] = useState(false);
-  const [kind, setKind] = useState<ItemKind>("news");
+  const [picked, setKind] = useState<ItemKind | null>(null);
+  // The axis chosen, else the central room's directive (central room) or a news line, else the first one offered.
+  const wanted = picked ?? (national ? "central_directive" : "news");
+  const kind = usable.some((k) => k.key === wanted) || usable.length === 0 ? wanted : (usable[0]?.key ?? wanted);
   const [ar, setAr] = useState("");
   const [fr, setFr] = useState("");
   const [en, setEn] = useState("");
   const [unit, setUnit] = useState("");
-  const [gouv, setGouv] = useState<number | null>(gouvernorat);
   const [until, setUntil] = useState("");
-  const units = useQuery({ queryKey: inventoryKeys.units(gouv), queryFn: ({ signal }) => api.inventoryUnits(gouv, signal), enabled: canWrite });
+  const units = useQuery({
+    queryKey: inventoryKeys.units(gouvernorat),
+    queryFn: ({ signal }) => api.inventoryUnits(gouvernorat, signal),
+    enabled: canWrite && !national,
+  });
   const text = () => ({ ar: ar.trim(), ...(fr.trim() ? { fr: fr.trim() } : {}), ...(en.trim() ? { en: en.trim() } : {}) });
   const clear = () => {
     setEditing(null);
@@ -579,8 +603,8 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
         : api.addScreenItem({
             kind,
             text: text(),
-            unit_id: unit || null,
-            gouvernorat_code: national ? gouv : null,
+            unit_id: national ? null : unit || null,
+            ...(national ? (everywhere ? { everywhere: true } : { targets }) : {}),
             ends_at: until ? new Date(until).toISOString() : null,
           }),
     onSuccess: clear,
@@ -613,7 +637,7 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
       <p className="muted">{t("screens.items.intro")}</p>
       {manage && canKinds && (
         <InlineDialog title={t("screens.kinds.title")} onClose={() => setManage(false)}>
-          <KindsManager kinds={kinds} />
+          <KindsManager kinds={kinds} national={national} />
         </InlineDialog>
       )}
       {canWrite && (
@@ -622,7 +646,7 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
           aria-label={editing ? t("screens.items.editing") : t("screens.items.title")}
           onSubmit={(e) => {
             e.preventDefault();
-            if (ar.trim().length >= 3 && (editing || !national || gouv !== null)) add.mutate();
+            if (ar.trim().length >= 3 && (editing || !national || everywhere || targets.length > 0)) add.mutate();
           }}
         >
           {editing && (
@@ -631,6 +655,35 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
             </p>
           )}
           <KindPicker kinds={usable} value={kind} onChange={setKind} name={`${id}-kind`} />
+          {national && !editing && (
+            <fieldset className="sb-targets">
+              <legend>{t("screens.items.targets")}</legend>
+              <div className="segmented">
+                <label className="segmented__item">
+                  <input type="radio" name={`${id}-to`} checked={everywhere} onChange={() => setEverywhere(true)} />
+                  <span>{t("screens.items.everywhere")}</span>
+                </label>
+                <label className="segmented__item">
+                  <input type="radio" name={`${id}-to`} checked={!everywhere} onChange={() => setEverywhere(false)} />
+                  <span>{t("screens.items.some")}</span>
+                </label>
+              </div>
+              {!everywhere && (
+                <div className="sb-targets__list">
+                  {gouvernorats.list.map((g) => (
+                    <label key={g.code} className="checkbox">
+                      <input
+                        type="checkbox"
+                        checked={targets.includes(g.code)}
+                        onChange={(e) => setTargets((ts) => (e.target.checked ? [...ts, g.code] : ts.filter((x) => x !== g.code)))}
+                      />{" "}
+                      {gouvernorats.nameOf(g.code)}
+                    </label>
+                  ))}
+                </div>
+              )}
+            </fieldset>
+          )}
           <Field id={`${id}-ar`} label={t("screens.items.textAr")}>
             <textarea id={`${id}-ar`} dir="rtl" lang="ar" rows={2} maxLength={280} aria-required="true" value={ar} onChange={(e) => setAr(e.target.value)} />
           </Field>
@@ -643,20 +696,8 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
             </Field>
           </div>
           <div className="form-grid">
-            {national && !editing && (
-              <Field id={`${id}-gouv`} label={t("filters.gouvernorat")}>
-                <select id={`${id}-gouv`} value={gouv ?? ""} onChange={(e) => setGouv(e.target.value ? Number(e.target.value) : null)}>
-                  <option value="">—</option>
-                  {gouvernorats.list.map((g) => (
-                    <option key={g.code} value={g.code}>
-                      {gouvernorats.nameOf(g.code)}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            )}
-            {editing ? (
-              <p className="muted">{t("screens.items.scopeFixed")}</p>
+            {editing || national ? (
+              editing && <p className="muted">{t("screens.items.scopeFixed")}</p>
             ) : (
               <Field id={`${id}-unit`} label={t("screens.items.scope")}>
                 <select id={`${id}-unit`} value={unit} onChange={(e) => setUnit(e.target.value)}>
@@ -703,14 +744,20 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
                 <IconTile name={iconOr(k?.icon ?? "campaign", "campaign")} tone={tone} size="sm" />
                 <div>
                   <span className={`pill tone-${tone}`}>{kindName(k, it.kind, lang)}</span>{" "}
+                  {it.central && (
+                    <span className="pill tone-red">
+                      {t("screens.items.fromCentral")} ·{" "}
+                      {it.targets ? it.targets.map((c) => gouvernorats.nameOf(c)).join("، ") : t("screens.items.everywhere")}
+                    </span>
+                  )}{" "}
                   <span dir="auto">{(lang !== "ar" && it.text[lang]) || it.text.ar}</span>
                   <div className="muted">
-                    {it.unit ? named(it.unit.name, lang) : t("screens.items.allScreens")} · {it.created_by_name ?? "—"} · {fmt.dateTime(it.created_at)}
+                    {it.unit ? named(it.unit.name, lang) : it.central ? t("screens.items.centralRoom") : t("screens.items.allScreens")} · {it.created_by_name ?? "—"} · {fmt.dateTime(it.created_at)}
                     {it.ends_at && ` · ${t("screens.items.endsAt", { time: fmt.dateTime(it.ends_at) })}`}
                     {it.updated_at && ` · ${t("screens.items.updatedBy", { name: it.updated_by_name ?? "—", time: fmt.dateTime(it.updated_at) })}`}
                   </div>
                 </div>
-                {canWrite && (
+                {canWrite && it.central === national && (
                   <div className="actions">
                     <button type="button" className="btn btn--ghost btn--small" onClick={() => edit(it)}>
                       {t("screens.items.edit")}
@@ -748,6 +795,7 @@ export function ScreensView({ gouvernorat }: { gouvernorat: number | null }) {
   const gouvernorats = useGouvernorats();
   const qc = useQueryClient();
   const roles = user?.identity.roles ?? [];
+  const national = user?.identity.national ?? false;
   const canPair = useCan("fleet.screens_pair", canManageScreens(roles));
   const canSet = useCan("fleet.screens_settings", canReadScreens(roles));
   const canItems = useCan("fleet.screens_items", canReadScreens(roles));
@@ -805,7 +853,13 @@ export function ScreensView({ gouvernorat }: { gouvernorat: number | null }) {
                 {list.data.map((s) => (
                   <tr key={s.id}>
                     <th scope="row">{s.name}</th>
-                    <td>{s.unit ? named(s.unit.name, lang) : `${t("screens.content.gouvernorat")} · ${gouvernorats.nameOf(s.gouvernorat_code) ?? ""}`}</td>
+                    <td>
+                      {s.unit
+                        ? named(s.unit.name, lang)
+                        : s.gouvernorat_code === null
+                          ? t("screens.content.national")
+                          : `${t("screens.content.gouvernorat")} · ${gouvernorats.nameOf(s.gouvernorat_code) ?? ""}`}
+                    </td>
                     <td>
                       <span className={`pill tone-${s.online ? "green" : "slate"}`}>{t(s.online ? "screens.list.online" : "screens.list.offline")}</span>
                       {s.last_seen_at && <div className="muted">{t("screens.list.seen", { time: fmt.dateTime(s.last_seen_at) })}</div>}
@@ -815,7 +869,7 @@ export function ScreensView({ gouvernorat }: { gouvernorat: number | null }) {
                       {s.paired_by_name && <div className="muted">{t("screens.list.pairedBy", { name: s.paired_by_name })}</div>}
                     </td>
                     <td className="actions">
-                      {canSet && (
+                      {canSet && (s.gouvernorat_code === null) === national && (
                         <button type="button" className="btn btn--ghost btn--small" onClick={() => setOpen({ kind: "settings", screen: s })}>
                           {t("screens.list.settings")}
                         </button>

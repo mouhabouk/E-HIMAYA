@@ -55,14 +55,19 @@ function Header({ board, now, lang }: { board: Board; now: Date; lang: ScreenLan
   const locale = lang === "ar" ? "ar-TN-u-nu-latn" : lang === "fr" ? "fr-TN" : "en-GB";
   const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Africa/Tunis" }).format(now);
   const date = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Tunis" }).format(now);
-  const title = board.centre ? named(board.centre.name, lang) : named(board.gouvernorat.name, lang);
+  const national = board.screen.content === "national";
+  const title = board.centre ? named(board.centre.name, lang) : national ? t("screens.board.centralRoom") : named(board.gouvernorat.name, lang);
   const w = board.weather;
   return (
     <header className="sb-head">
       <img src="/brand/logo.png" alt="" width="64" height="64" />
       <div className="sb-head__title">
         <h1>{title}</h1>
-        <span>{board.centre ? t("screens.board.ofGouvernorat", { name: named(board.gouvernorat.name, lang) }) : t("screens.board.gouvernoratScreen")}</span>
+        <span>
+          {board.centre
+            ? t("screens.board.ofGouvernorat", { name: named(board.gouvernorat.name, lang) })
+            : t(national ? "screens.board.nationalScreen" : "screens.board.gouvernoratScreen")}
+        </span>
       </div>
       <span className="sb-spacer" />
       {w && (
@@ -155,10 +160,68 @@ function StateCounts({ board }: { board: Board }) {
   );
 }
 
+/** The central room's screen: one row per gouvernorat, its vehicles by state and its open interventions. */
+function Regions({ board, lang }: { board: Board; lang: ScreenLang }) {
+  const { t } = useTranslation();
+  const totals: Partial<Record<VehicleState, number>> = {};
+  for (const r of board.regions) for (const s of SHOWN_STATES) totals[s] = (totals[s] ?? 0) + (r.states[s] ?? 0);
+  return (
+    <section className="sb-panel sb-panel--vehicles" aria-label={t("screens.board.regions")}>
+      <h2>
+        <Icon name="map" size={28} /> {t("screens.board.regions")} <StateCounts board={{ ...board, states: totals }} />
+      </h2>
+      <table className="sb-units sb-units--regions">
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className="visually-hidden">{t("screens.board.regions")}</span>
+            </th>
+            {SHOWN_STATES.map((s) => (
+              <th key={s} scope="col">
+                {t(`inventory.state.${s}`)}
+              </th>
+            ))}
+            <th scope="col">{t("screens.board.incidents")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {board.regions.map((r) => (
+            <tr key={r.code}>
+              <th scope="row">{named(r.name, lang)}</th>
+              {SHOWN_STATES.map((s) => (
+                <td key={s}>{r.states[s] ? <span className={`pill tone-${STATE_TONE[s]}`}>{r.states[s]}</span> : null}</td>
+              ))}
+              <td>{r.incidents > 0 && <span className="pill tone-red">{r.incidents}</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+/** The central room's directives: a band across the board, so a room cannot miss them (Yamen 2026-11-17). */
+function Directives({ board }: { board: Board }) {
+  if (board.directives.length === 0) return null;
+  return (
+    <section className="sb-directive" role="alert">
+      {board.directives.map((d) => (
+        <p key={d.id}>
+          <span className="sb-directive__label">
+            <Icon name={iconOr(d.icon, "crisisAlert")} size={30} /> {d.label}
+          </span>
+          <b>{d.text}</b>
+        </p>
+      ))}
+    </section>
+  );
+}
+
 function Vehicles({ board, now, lang }: { board: Board; now: Date; lang: ScreenLang }) {
   const { t } = useTranslation();
   const order = (v: BoardVehicle) => SHOWN_STATES.indexOf(v.state as Exclude<VehicleState, "retired">);
   const sorted = [...board.vehicles].sort((a, b) => order(a) - order(b) || a.label.localeCompare(b.label));
+  if (board.screen.content === "national") return <Regions board={board} lang={lang} />;
   if (board.screen.content === "gouvernorat") {
     // A gouvernorat's screen: one row per centre with its counts, the vehicles would not fit.
     const rows = new Map<string, { name: string; counts: Partial<Record<VehicleState, number>> }>();
@@ -335,7 +398,7 @@ export function Ticker({ board, lang }: { board: Board; lang: ScreenLang }) {
   if (lines.length === 0) return null;
   const content = lines.map((l) => {
     return (
-      <span key={l.id} className="sb-line">
+      <span key={l.id} className={`sb-line${l.urgent ? " sb-line--urgent" : ""}`}>
         <span className={`sb-line__kind pill tone-${toneOr(l.tone, "sky")}`}>
           <Icon name={iconOr(l.icon, "description")} size={22} /> {l.label}
         </span>
@@ -548,6 +611,7 @@ export function ScreenBoard({
       lang={lang}
     >
       <Header board={board} now={now} lang={lang} />
+      {!dispatch && <Directives board={board} />}
       {dispatch ? (
         <DispatchBanner d={dispatch} lang={lang} now={now} />
       ) : page === "map" ? (
@@ -568,8 +632,8 @@ export function ScreenBoard({
           </section>
           <div className="sb-side">
             <Pinned board={board} />
-            <Duty board={board} />
-            <Programme board={board} />
+            {board.screen.content !== "national" && <Duty board={board} />}
+            {board.screen.content !== "national" && <Programme board={board} />}
           </div>
         </div>
       )}

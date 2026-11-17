@@ -235,6 +235,7 @@ export const REFERENCES: RefLists = {
 /** The built-in axes of what the room writes for the screens (OS17), as the server seeds them. */
 export const SCREEN_KINDS: ItemKindDef[] = (
   [
+    ["central_directive", "توجيهات قيادية من القاعة المركزية", "ticker", "red", "crisisAlert"],
     ["alert", "تنبيه", "ticker", "red", "warning"],
     ["handover", "تسليم المناوبة", "ticker", "teal", "schedule"],
     ["leader_instruction", "تعليمات رئيس الفرقة", "ticker", "purple", "groups"],
@@ -243,7 +244,7 @@ export const SCREEN_KINDS: ItemKindDef[] = (
     ["info", "معلومة", "ticker", "slate", "description"],
     ["pinned", "معطى مهم", "pinned", "amber", "keep"],
   ] as const
-).map(([key, ar, place, tone, icon], i) => ({ key, name: { ar }, place, tone, icon, sort: (i + 1) * 10, active: true, builtin: true, updated_by_name: null, version: 1 }));
+).map(([key, ar, place, tone, icon], i) => ({ key, name: { ar }, place, tone, icon, sort: (i + 1) * 10, active: true, builtin: true, urgent: key === "central_directive", gouvernorat_code: null, updated_by_name: null, version: 1 }));
 
 export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
   return {

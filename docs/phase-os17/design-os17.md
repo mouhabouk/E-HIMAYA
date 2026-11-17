@@ -73,6 +73,23 @@ in three languages, a design-system tone and an icon. The board carries each lin
 adds an axis (`POST /staff/screens/kinds`, button `fleet.screens_kinds`), renames it, changes its tone, icon or place,
 or sets it aside (`PATCH /staff/screens/kinds/{key}`); lines already written under an axis set aside stay until they end.
 
+Each gouvernorat handles its own bar (Yamen 2026-11-17: «كل ولاية تتصرف في شريط الأخبار جهويا ... ولا دخل لباقي الجهات
+بإعدادات جهات أخرى»): the axes a regional manager adds carry its gouvernorat and no other gouvernorat sees or uses them;
+its screens, settings and lines are its own (row-level security on screens, axes and items). The basic axes are
+national and set by the central room.
+
+The central room reads every gouvernorat's lines and changes none of them (403 `screen_regional`). It writes for one
+gouvernorat, several or all (`targets`, `everywhere`; the row has no gouvernorat and names its targets, null for all),
+under the urgent national axis «توجيهات قيادية من القاعة المركزية» (`central_directive`, red, `crisisAlert`) or another
+national axis. An urgent axis is the central room's only (403 `screen_kind_central`). Its urgent lines lead the news
+bar and cross the board on a red band under its head (`board.directives`, at most three), so a room cannot miss them.
+The central room has its own large screen (`content = national`, no gouvernorat): its news, the open interventions of
+the country and one row per gouvernorat with its vehicles by state and its open interventions (`board.regions`).
+
+![A directive across a centre's board](os17-15-directive.png)
+![The central room's screen](os17-16-central-screen.png)
+![The central room sends to chosen gouvernorats](os17-17-central-send.png)
+
 «تحيين»: `PATCH /staff/screens/items/{id}` corrects a published line (text, axis, end) with its version; the scope does
 not change once published. The screens show it at their next reading.
 

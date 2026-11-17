@@ -2605,6 +2605,7 @@ erDiagram
     ops__display_item {
         uuid id PK
         smallint gouvernorat_code FK
+        array targets
         uuid unit_id FK
         text kind FK
         jsonb text
@@ -2628,6 +2629,8 @@ erDiagram
         smallint sort
         boolean active
         boolean builtin
+        boolean urgent
+        smallint gouvernorat_code FK
         text updated_by_name
         datetime updated_at
         integer version
@@ -2993,6 +2996,7 @@ erDiagram
     geo__gouvernorat ||--o{ ops__directive : "issuer_scope"
     geo__gouvernorat ||--o{ ops__directive_ack : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__display_item : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__display_item_kind : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__display_screen : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__field_agent : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__incident : "gouvernorat_code"

@@ -169,6 +169,8 @@ function board(settings: Record<string, unknown> = {}, extra: Record<string, unk
       { id: "t5", kind: "director_instruction", text: "رفع درجة التأهب إلى المستوى 2 ابتداء من الساعة 14:00", label: "تعليمات المدير الجهوي", tone: "navy", icon: "policy" },
       { id: "t4", kind: "news", text: "تمرين جهوي يوم السبت بميناء صفاقس", label: "خبر", tone: "sky", icon: "campaign" },
     ],
+    directives: [],
+    regions: [],
     units: [
       { id: "u-1", name: { ar: "مركز صفاقس المدينة", fr: "Centre Sfax Ville" }, lat: 34.74, lon: 10.76, ours: true },
       { id: "u-2", name: { ar: "مركز ساقية الزيت", fr: "Centre Sakiet Ezzit" }, lat: 34.8, lon: 10.76, ours: false },
@@ -180,6 +182,7 @@ function board(settings: Record<string, unknown> = {}, extra: Record<string, unk
 
 const KINDS = (
   [
+    ["central_directive", "توجيهات قيادية من القاعة المركزية", "ticker", "red", "crisisAlert"],
     ["alert", "تنبيه", "ticker", "red", "warning"],
     ["handover", "تسليم المناوبة", "ticker", "teal", "schedule"],
     ["leader_instruction", "تعليمات رئيس الفرقة", "ticker", "purple", "groups"],
@@ -188,7 +191,7 @@ const KINDS = (
     ["info", "معلومة", "ticker", "slate", "description"],
     ["pinned", "معطى مهم", "pinned", "amber", "keep"],
   ] as const
-).map(([key, ar, place, tone, icon], i) => ({ key, name: { ar }, place, tone, icon, sort: (i + 1) * 10, active: true, builtin: true, updated_by_name: null, version: 1 }));
+).map(([key, ar, place, tone, icon], i) => ({ key, name: { ar }, place, tone, icon, sort: (i + 1) * 10, active: true, builtin: true, urgent: key === "central_directive", gouvernorat_code: null, updated_by_name: null, version: 1 }));
 
 async function mockTelevision(page: Page, answer: () => unknown, opts: { token?: string | null } = {}) {
   const base = await baseMock(page);
@@ -345,8 +348,8 @@ test("the fleet's tab lists the screens, sets the news bar colours and previews 
     },
   ];
   const items = [
-    { id: "n1", kind: "pinned", text: { ar: "الطريق الحزامية كلم 4 مغلقة للأشغال حتى الجمعة" }, gouvernorat_code: 61, unit: null, starts_at: ago(300), ends_at: null, created_by_name: "سامي الفقي", created_at: ago(300), updated_by_name: null, updated_at: null, version: 1 },
-    { id: "t2", kind: "handover", text: { ar: "تسليم المناوبة: صهريج 2 في الصيانة إلى الغد" }, gouvernorat_code: 61, unit: { id: "u-1", name: { ar: "مركز صفاقس المدينة", fr: "Centre Sfax Ville" } }, starts_at: ago(60), ends_at: null, created_by_name: "ليلى بن عمر", created_at: ago(60), updated_by_name: null, updated_at: null, version: 1 },
+    { id: "n1", kind: "pinned", text: { ar: "الطريق الحزامية كلم 4 مغلقة للأشغال حتى الجمعة" }, gouvernorat_code: 61, unit: null, starts_at: ago(300), ends_at: null, created_by_name: "سامي الفقي", created_at: ago(300), updated_by_name: null, updated_at: null, version: 1, central: false, targets: null },
+    { id: "t2", kind: "handover", text: { ar: "تسليم المناوبة: صهريج 2 في الصيانة إلى الغد" }, gouvernorat_code: 61, unit: { id: "u-1", name: { ar: "مركز صفاقس المدينة", fr: "Centre Sfax Ville" } }, starts_at: ago(60), ends_at: null, created_by_name: "ليلى بن عمر", created_at: ago(60), updated_by_name: null, updated_at: null, version: 1, central: false, targets: null },
   ];
   await page.route(`${API}/**`, (route) => {
     const request = route.request();
@@ -389,9 +392,9 @@ test("the room writes a line under an axis, updates it, and a manager adds an ax
   await baseMock(page);
   const kinds: Record<string, unknown>[] = [...KINDS];
   const items: Record<string, unknown>[] = [
-    { id: "t3", kind: "leader_instruction", text: { ar: "التثبت من معدات التنفس قبل كل خروج" }, gouvernorat_code: 61, unit: null, starts_at: ago(90), ends_at: null, created_by_name: "ع. الشابي", created_at: ago(90), updated_by_name: null, updated_at: null, version: 1 },
-    { id: "t5", kind: "director_instruction", text: { ar: "رفع درجة التأهب إلى المستوى 2 ابتداء من الساعة 14:00" }, gouvernorat_code: 61, unit: null, starts_at: ago(40), ends_at: null, created_by_name: "المدير الجهوي", created_at: ago(40), updated_by_name: null, updated_at: null, version: 1 },
-    { id: "t2", kind: "handover", text: { ar: "صهريج 2 في الصيانة إلى الغد" }, gouvernorat_code: 61, unit: null, starts_at: ago(60), ends_at: null, created_by_name: "ليلى بن عمر", created_at: ago(60), updated_by_name: null, updated_at: null, version: 2 },
+    { id: "t3", kind: "leader_instruction", text: { ar: "التثبت من معدات التنفس قبل كل خروج" }, gouvernorat_code: 61, unit: null, starts_at: ago(90), ends_at: null, created_by_name: "ع. الشابي", created_at: ago(90), updated_by_name: null, updated_at: null, version: 1, central: false, targets: null },
+    { id: "t5", kind: "director_instruction", text: { ar: "رفع درجة التأهب إلى المستوى 2 ابتداء من الساعة 14:00" }, gouvernorat_code: 61, unit: null, starts_at: ago(40), ends_at: null, created_by_name: "المدير الجهوي", created_at: ago(40), updated_by_name: null, updated_at: null, version: 1, central: false, targets: null },
+    { id: "t2", kind: "handover", text: { ar: "صهريج 2 في الصيانة إلى الغد" }, gouvernorat_code: 61, unit: null, starts_at: ago(60), ends_at: null, created_by_name: "ليلى بن عمر", created_at: ago(60), updated_by_name: null, updated_at: null, version: 2, central: false, targets: null },
   ];
   const patches: unknown[] = [];
   await page.route(`${API}/**`, async (route) => {
@@ -410,7 +413,7 @@ test("the room writes a line under an axis, updates it, and a manager adds an ax
     }
     if (pathname === "/api/v1/staff/screens/kinds" && request.method() === "POST") {
       const body = request.postDataJSON() as Record<string, unknown>;
-      const k = { key: "k_roads", ...body, sort: 80, active: true, builtin: false, updated_by_name: "سامي الفقي", version: 1 };
+      const k = { key: "k_roads", ...body, sort: 80, active: true, builtin: false, urgent: false, gouvernorat_code: 61, updated_by_name: "سامي الفقي", version: 1 };
       kinds.push(k);
       return json(route, k, 201);
     }
@@ -450,3 +453,99 @@ test("the room writes a line under an axis, updates it, and a manager adds an ax
   await page.getByRole("button", { name: "إضافة محور" }).click();
   await expect(page.getByRole("radio", { name: /حالة الطرقات/ })).toBeVisible();
 });
+
+const GOVS: [number, string][] = [
+  [11, "تونس"], [12, "أريانة"], [13, "بن عروس"], [14, "منوبة"], [21, "نابل"], [22, "زغوان"], [23, "بنزرت"], [31, "باجة"],
+  [32, "جندوبة"], [33, "الكاف"], [34, "سليانة"], [41, "القيروان"], [42, "القصرين"], [43, "سيدي بوزيد"], [51, "سوسة"], [52, "المنستير"],
+  [53, "المهدية"], [61, "صفاقس"], [71, "قفصة"], [72, "توزر"], [73, "قبلي"], [81, "قابس"], [82, "مدنين"], [83, "تطاوين"],
+];
+
+const DIRECTIVE = {
+  id: "d1",
+  kind: "central_directive",
+  text: "رفع درجة التأهب إلى المستوى 3 بالولايات الساحلية ابتداء من الساعة 18:00",
+  label: "توجيهات قيادية من القاعة المركزية",
+  tone: "red",
+  icon: "crisisAlert",
+  urgent: true,
+  central: true,
+};
+
+test("the central room's directive crosses the board of the gouvernorats it was sent to", async ({ page }) => {
+  const b = board({}, {});
+  await mockTelevision(page, () => ({ ...b, directives: [DIRECTIVE], ticker: [DIRECTIVE, ...b.ticker] }));
+  await page.goto("/screen");
+  await expect(page.locator(".sb-directive")).toContainText("رفع درجة التأهب");
+  await page.waitForTimeout(1200);
+  await shot(page, "cs-15-directive");
+});
+
+test("the central room has its own screen: every gouvernorat on one board", async ({ page }) => {
+  const regions = GOVS.map(([code, ar], i) => ({
+    code,
+    name: { ar, fr: ar },
+    states: { ready: 6 + (i % 5), assigned: i % 4, reinforcing: i % 3 === 0 ? 1 : 0, broken: i % 7 === 0 ? 1 : 0, maintenance: i % 5 === 0 ? 1 : 0 },
+    incidents: i % 4,
+  }));
+  const b = board({}, {});
+  await mockTelevision(page, () => ({
+    ...b,
+    screen: { ...b.screen, content: "national", name: "القاعة المركزية" },
+    centre: null,
+    gouvernorat: { code: null, name: null },
+    vehicles: [],
+    weather: null,
+    programme: [],
+    pinned: [],
+    regions,
+    directives: [DIRECTIVE],
+    ticker: [DIRECTIVE, ...b.ticker],
+    units: [],
+  }));
+  await page.goto("/screen");
+  await expect(page.getByText("سيدي بوزيد")).toBeVisible();
+  await page.waitForTimeout(1200);
+  await shot(page, "cs-16-central-screen");
+});
+
+test("the central room sends a directive to chosen gouvernorats; a gouvernorat reads it without changing it", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 1700 });
+  await baseMock(page);
+  const items: Record<string, unknown>[] = [
+    { id: "d1", kind: "central_directive", text: { ar: DIRECTIVE.text }, gouvernorat_code: null, central: true, targets: [51, 52, 53, 61], unit: null, starts_at: ago(20), ends_at: null, created_by_name: "القاعة المركزية", created_at: ago(20), updated_by_name: null, updated_at: null, version: 1 },
+    { id: "t2", kind: "handover", text: { ar: "صهريج 2 في الصيانة إلى الغد" }, gouvernorat_code: 61, central: false, targets: null, unit: null, starts_at: ago(60), ends_at: null, created_by_name: "ليلى بن عمر", created_at: ago(60), updated_by_name: null, updated_at: null, version: 1 },
+  ];
+  const posted: unknown[] = [];
+  await page.route(`${API}/**`, async (route) => {
+    const request = route.request();
+    const { pathname } = new URL(request.url());
+    if (pathname === "/api/v1/geo/gouvernorats") {
+      return json(route, GOVS.map(([code, ar]) => ({ code, iso_code: `TN-${code}`, name: ar, name_ar: ar, name_fr: ar, delegation_count: 10 })));
+    }
+    const common = commonAnswer(request.method(), pathname, route);
+    if (common) return common;
+    if (pathname === "/api/v1/staff/screens") return json(route, []);
+    if (pathname === "/api/v1/staff/screens/items" && request.method() === "POST") {
+      posted.push(request.postDataJSON());
+      return json(route, items[0], 201);
+    }
+    if (pathname === "/api/v1/staff/screens/items") return json(route, items);
+    if (pathname === "/api/v1/staff/screens/kinds") return json(route, KINDS);
+    if (pathname === "/api/v1/staff/fleet/vehicles") return json(route, { items: [], can_edit: false, can_set_state: true, can_maintain: false });
+    if (pathname === "/api/v1/staff/inventory/units") return json(route, { items: [] });
+    return json(route, { detail: "not_found" }, 404);
+  });
+  await signIn(page, ["ops_manager"], "القاعة المركزية", { scope_level: "national" });
+  await page.addInitScript(() => window.localStorage.setItem("ehimaya.lang", "ar"));
+  await page.goto("/fleet/screens");
+  const card = page.locator("section.card").filter({ has: page.getByRole("heading", { name: "ما تحمله الشاشات" }) });
+  await expect(page.getByRole("radio", { name: /توجيهات قيادية من القاعة المركزية/ })).toBeChecked({ timeout: 15_000 });
+  await page.getByText("ولايات مختارة", { exact: true }).click();
+  for (const name of ["سوسة", "المنستير", "المهدية", "صفاقس"]) await page.getByRole("checkbox", { name }).check();
+  await page.getByLabel("النص بالعربية").fill(DIRECTIVE.text);
+  if (SHOTS) await card.screenshot({ path: `${SHOTS}/cs-17-central-send.png` });
+  await page.getByRole("button", { name: "إضافة", exact: true }).click();
+  await expect.poll(() => posted.length).toBe(1);
+  expect(posted[0]).toMatchObject({ kind: "central_directive", targets: [51, 52, 53, 61] });
+});
+

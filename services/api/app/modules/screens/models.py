@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, SmallInteger, Text, func
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -21,7 +21,8 @@ class DisplayScreen(Base):
     name: Mapped[str] = mapped_column(Text)
     content: Mapped[str] = mapped_column(Text)
     unit_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.unit.id", ondelete="CASCADE"))
-    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    # None for the central room's own screen («national»).
+    gouvernorat_code: Mapped[int | None] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
     settings: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
     # Fingerprint of the device's token, set when the device collects it; null before and after a revocation.
     token_hash: Mapped[str | None] = mapped_column(Text, unique=True)
@@ -70,6 +71,10 @@ class DisplayItemKind(Base):
     sort: Mapped[int] = mapped_column(SmallInteger)
     active: Mapped[bool] = mapped_column(Boolean, server_default="true")
     builtin: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    # Written by the central room only, and shown so it draws the eye (a band on the board, first in the bar).
+    urgent: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    # None: a national axis (the built-in ones, the central room's); else the gouvernorat of the manager who added it.
+    gouvernorat_code: Mapped[int | None] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
     updated_by_name: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     version: Mapped[int] = mapped_column(Integer, server_default="1")
@@ -85,7 +90,9 @@ class DisplayItem(Base):
     __table_args__ = {"schema": "ops"}
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
-    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    # None: written by the central room, for the gouvernorats in ``targets`` (all of them when None).
+    gouvernorat_code: Mapped[int | None] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    targets: Mapped[list[int] | None] = mapped_column(ARRAY(SmallInteger))
     unit_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.unit.id", ondelete="CASCADE"))
     kind: Mapped[str] = mapped_column(Text, ForeignKey("ops.display_item_kind.key"))
     # ar (required), fr, en: the screen shows the text of its own language, else the Arabic one.
