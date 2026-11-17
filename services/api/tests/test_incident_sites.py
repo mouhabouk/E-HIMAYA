@@ -78,6 +78,7 @@ async def _site(incident_id: str) -> dict[str, Any] | None:
 def test_the_rules_without_the_database() -> None:
     rules = domain.Settings.model_validate(domain.DEFAULT_SETTINGS)
     assert domain.kind_of(rules.kinds, "drowning", "beach").key == "beach_rescue"  # type: ignore[union-attr]
+    assert domain.kind_of(rules.kinds, "drowning", "open_sea").key == "sea_rescue"  # type: ignore[union-attr]
     assert domain.kind_of(rules.kinds, "drowning", "well").key == "drowning"  # type: ignore[union-attr]
     assert domain.kind_of(rules.kinds, "sos", None).key == "other"  # type: ignore[union-attr]
     assert domain.located(36.0, 10.0, 12, (36.1, 10.1), 30) == (36.0, 10.0, "gps")

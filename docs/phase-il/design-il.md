@@ -19,8 +19,9 @@ decisions:
 2. **Weak fix: the report position, approximate.** A fix weaker than 30 m (setting) keeps the report position and is
    marked «تقريبي». A fix of unknown accuracy (an older app) is kept as GPS.
 3. **Kinds.** The administrator's kinds give each intervention its kind from its category and classification: an exact
-   classification first, then the whole category, then the catch-all «*». Thirteen kinds at the start (forest fire
-   200 m, crop fire 100 m, home or building fire, other fires, road accident, beach rescue, drowning, flood, landslide,
+   classification first, then the whole category, then the catch-all «*». Fourteen kinds at the start (forest fire
+   200 m, crop fire 100 m, home or building fire, other fires, road accident, beach rescue, sea rescue 300 m, drowning,
+   flood, landslide,
    gas leak, hazardous leak, medical, other interventions).
 4. **Merge.** Interventions of one kind inside the merge radius (50 m, or the kind's own radius) are one place with a
    repeat counter, at the accuracy-weighted mean of its exact points (the field survey's rule, FS1); an approximate
@@ -68,7 +69,8 @@ and the map layer `sites`. Stopped for everyone, no arrival is recorded and ever
 
 ## 6. Limits and open questions
 
-- A kind gathers existing categories and classifications. A truly new nature (for example a rescue at sea) needs a new
-  classification of the report vocabulary first.
+- A kind gathers existing categories and classifications. A truly new nature needs a new classification of the report
+  vocabulary first: on Yamen's answer (2026-11-17, «نعم واصل») the drowning reports gained `open_sea` («عرض البحر»),
+  gathered by the kind «إنقاذ في البحر».
 - The general count reads every intervention; the board reads only the interventions with an arrival recorded since
   this phase (older interventions have no first-vehicle fix).

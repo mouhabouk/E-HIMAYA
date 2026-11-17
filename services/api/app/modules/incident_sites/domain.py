@@ -130,6 +130,8 @@ DEFAULT_KINDS: list[dict[str, object]] = [
     _k("fire", "حرائق أخرى", "Autres feux", "Other fires", "#F08C00", "fire"),
     _k("road", "حادث مرور", "Accident de la route", "Road accident", "#7838A0", "traffic_accident", suggest_aw=True),
     _k("beach_rescue", "إنقاذ بالشواطئ", "Sauvetage en plage", "Beach rescue", "#1976D2", "drowning", "beach"),
+    # Yamen 2026-11-17: rescue at sea, its own sub-type of the drowning reports (IL1).
+    _k("sea_rescue", "إنقاذ في البحر", "Sauvetage en mer", "Sea rescue", "#0D47A1", "drowning", "open_sea", 300),
     _k("drowning", "غرق", "Noyade", "Drowning", "#00806A", "drowning"),
     _k("flood", "فيضان", "Inondation", "Flood", "#1F3FA0", "flood"),
     _k("landslide", "انزلاق تربة", "Glissement de terrain", "Landslide", "#5B6478", "landslide"),
