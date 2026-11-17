@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useServices } from "../context/services";
-import { basemapKeys, storedMode, storeMode, type BasemapMode } from "../lib/basemap";
+import { basemapKeys, storedMode, storeMode, type Basemap, type BasemapMode } from "../lib/basemap";
 import { applyBackground, BASEMAP_SOURCE, type Background } from "../lib/mapBackground";
 import { useCan } from "../lib/features";
 
@@ -62,15 +62,24 @@ export interface MapControlsProps {
   children?: ReactNode;
   /** Without the background chip (a map whose style must stay, e.g. the night room). */
   noBackground?: boolean;
+  /**
+   * Where the imagery comes from, for a screen without a staff sign-in (the centre screen reads it from its board);
+   * the staff API is not asked then.
+   */
+  basemap?: Basemap | null;
+  /** Whether the satellite is offered, decided by the caller's own server (skips the caller's features). */
+  satellite?: boolean;
   /** Drawn where the component sits (beside a map container named as an image) instead of inside the map. */
   inline?: boolean;
 }
 
-export function MapControls({ map, size = "normal", onHome, idleMs, children, noBackground = false, inline = false }: MapControlsProps) {
+export function MapControls({ map, size = "normal", onHome, idleMs, children, noBackground = false, inline = false, basemap, satellite: offered }: MapControlsProps) {
   const { t } = useTranslation();
   const { api } = useServices();
   const online = useOnline();
-  const allowed = useCan(SATELLITE_FEATURE, true) && !noBackground;
+  const can = useCan(SATELLITE_FEATURE, true);
+  const allowed = (offered ?? can) && !noBackground;
+  const given = basemap !== undefined;
   const [mode, setModeState] = useState<BasemapMode>(storedMode);
   const [unreachable, setUnreachable] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -80,10 +89,10 @@ export function MapControls({ map, size = "normal", onHome, idleMs, children, no
     staleTime: 60 * 60 * 1000,
     refetchInterval: 6 * 60 * 60 * 1000,
     retry: false,
-    enabled: allowed && online,
+    enabled: allowed && online && !given,
     queryFn: ({ signal }) => api.basemap(signal),
   });
-  const data = query.data;
+  const data = given ? (basemap ?? undefined) : query.data;
   const available = allowed && online && !unreachable && data !== undefined;
   const effective: BasemapMode = available ? mode : "map";
   const background = useMemo<Background | null>(

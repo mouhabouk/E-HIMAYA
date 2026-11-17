@@ -4,7 +4,7 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import type { Map as MlMap } from "maplibre-gl";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fakeBasemapApi } from "../test/basemapFixtures";
+import { BASEMAP, fakeBasemapApi } from "../test/basemapFixtures";
 import { NO_FEATURES } from "../test/featuresData";
 import { fakeApi, renderApp } from "../test/render";
 import { MapControls } from "./MapControls";
@@ -108,5 +108,15 @@ describe("MapControls", () => {
     await waitFor(() => expect(api.myFeatures).toHaveBeenCalled());
     await waitFor(() => expect(screen.queryByRole("button", { name: "ساتيليت" })).not.toBeInTheDocument());
     expect(screen.getByRole("button", { name: "تكبير" })).toBeInTheDocument();
+  });
+
+  it("takes the imagery from its caller on a screen without a staff sign-in", async () => {
+    online.mockReturnValue(true);
+    const { map, layers } = fakeMap();
+    const b = fakeBasemapApi();
+    renderApp(<MapControls map={map} basemap={BASEMAP} satellite size="tv" />, { api: fakeApi(b), lang: "ar" });
+    fireEvent.click(screen.getByRole("button", { name: "ساتيليت" }));
+    await waitFor(() => expect(layers.map((l) => l.id)).toContain("ehimaya-basemap"));
+    expect(b.basemap).not.toHaveBeenCalled();
   });
 });
