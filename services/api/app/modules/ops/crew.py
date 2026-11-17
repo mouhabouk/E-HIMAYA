@@ -27,6 +27,7 @@ from app.core.storage import get_store
 from app.modules.audit import service as audit
 from app.modules.features import service as features_service
 from app.modules.geo.models import Delegation, Layer, LayerFeature
+from app.modules.incident_sites import service as incident_sites
 from app.modules.inventory import kit_service
 from app.modules.ops import field_agents, interventions, record, resources, schemas, templates
 from app.modules.ops import service as incidents
@@ -659,6 +660,8 @@ async def step(
     )
     if body.status == "on_scene":
         await interventions.advance_reports(session, assignment.incident_id, Status.INTERVENED)
+        # IL1: where the intervention really happened, from the first vehicle that arrives.
+        await incident_sites.record_arrival(session, assignment, body.lat, body.lon, body.accuracy_m, at)
     await _announce(session, assignment)
     if assignment.resource_id is not None:
         await resources.announce(session, assignment.resource_id)

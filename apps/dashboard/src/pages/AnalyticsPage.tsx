@@ -43,7 +43,8 @@ import {
   type Hotspots,
   type Trends,
 } from "../lib/phase8Types";
-import { canCreateReports, canRunScenarios } from "../lib/roles";
+import { canCreateReports, canReadAnalytics, canRunScenarios } from "../lib/roles";
+import { useCan } from "../lib/features";
 import { CATEGORIES, REPORT_STATUSES } from "../lib/types";
 import { PageTitle } from "../components/PageTitle";
 import { MapLayerLink } from "../components/MapLayerLink";
@@ -54,9 +55,15 @@ export const HEX_SIZES_KM = [2, 5, 10, 20] as const;
 export function AnalyticsTabs() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const roles = user?.identity.roles ?? [];
+  // IL1: the actual incident locations and the general count, each a tab the administrator can withhold.
+  const sites = useCan("analytics.sites", canReadAnalytics(roles));
+  const compare = useCan("analytics.compare", canReadAnalytics(roles));
   const tabs = [
     { to: "/analytics", label: t("analytics.tabs.overview"), end: true },
   ];
+  if (sites) tabs.push({ to: "/analytics/sites", label: t("analytics.tabs.sites"), end: false });
+  if (compare) tabs.push({ to: "/analytics/compare", label: t("analytics.tabs.compare"), end: false });
   if (canRunScenarios(user?.identity.roles ?? []))
     tabs.push({
       to: "/analytics/scenarios",

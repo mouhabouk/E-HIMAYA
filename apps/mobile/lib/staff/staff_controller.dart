@@ -790,7 +790,13 @@ class StaffController extends Notifier<StaffState> {
   Future<bool> step(String id, String status, {GeoPoint? at}) => _write(
     id,
     'status',
-    {'status': status, 'lat': ?at?.lat, 'lon': ?at?.lon},
+    {
+      'status': status,
+      'lat': ?at?.lat,
+      'lon': ?at?.lon,
+      // IL1: the fix's accuracy decides whether the place is exact or approximate.
+      'accuracy_m': ?at?.accuracyM,
+    },
   );
 
   /// Left the scene, at the hospital, back at the unit (phase S2): the phone's time, kept in order
@@ -952,6 +958,7 @@ class StaffController extends Notifier<StaffState> {
             'status': s.step,
             'lat': ?s.position?.lat,
             'lon': ?s.position?.lon,
+            'accuracy_m': ?s.position?.accuracyM,
           }, at: s.at)
         : _write(s.missionId, 'milestone', {'step': s.step}, at: s.at);
   }

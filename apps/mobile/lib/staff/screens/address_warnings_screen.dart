@@ -116,6 +116,8 @@ IconData awCategoryIcon(String key) => switch (key) {
   'mob' => Icons.accessible,
   'oxy' => Icons.air,
   'deaf' => Icons.hearing_disabled,
+  // IL1: a recurring place proposed from the actual incident locations.
+  'rep' => Icons.repeat,
   _ => Icons.warning_amber,
 };
 

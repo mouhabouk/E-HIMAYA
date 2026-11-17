@@ -877,6 +877,9 @@ class StepIn(CrewWrite):
     status: CrewStep
     lat: float | None = Field(default=None, ge=-90, le=90)
     lon: float | None = Field(default=None, ge=-180, le=180)
+    # IL1: the accuracy of the phone's fix, in metres; a fix weaker than the administrator's limit keeps the report
+    # position as the incident's actual location, marked approximate.
+    accuracy_m: float | None = Field(default=None, ge=0, le=100_000)
 
 
 class MilestoneIn(CrewWrite):

@@ -9,6 +9,8 @@ import { AppReleaseCard, ModerationTermsCard } from "../components/PhaseASetting
 import { ReasonField } from "../components/Phase9Bits";
 import { LocationHistoryCard } from "../components/SafetySettings";
 import { CameraPricesCard } from "../components/CameraPricesCard";
+import { IncidentSitesSettingsCard } from "../components/IncidentSitesSettingsCard";
+import { SITES_SETTING } from "../lib/incidentSites";
 import { CapPartnersCard, CapSettingsCard } from "../components/CapPanels";
 import { LicenseIssuersCard, PaymentAuditorsCard } from "../components/LicenseIssuersCard";
 import { useAuth } from "../context/auth";
@@ -262,6 +264,7 @@ export function SettingsPage() {
   const prices = settingOf(items, "orgs.camera_prices");
   const auditors = settingOf(items, "orgs.payment_auditors");
   const capExport = settingOf(items, "alerts.cap");
+  const sites = settingOf(items, SITES_SETTING);
   const anyEditable = items.some((s) => s.editable);
   const seconds = t("settings.seconds");
 
@@ -404,6 +407,8 @@ export function SettingsPage() {
       {capExport && <CapSettingsCard key={`${capExport.key}-${capExport.version}`} setting={capExport} />}
       {/* The partners' keys are prepared even while the axis «idea.cap» is stopped on the permissions page (2026-11-16). */}
       {capExport?.editable && <CapPartnersCard editable />}
+
+      {sites && <IncidentSitesSettingsCard key={`${sites.key}-${sites.version}`} setting={sites} />}
 
       {thresholds && specs.data && specs.data.length > 0 && <ThresholdsCards setting={thresholds} specs={specs.data} />}
 

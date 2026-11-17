@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from app.core.security import Role
 from app.modules.features.registry import menu_systems
+from app.modules.incident_sites import domain as sites
 from app.modules.settings import thresholds
 from app.modules.weather import readiness
 
@@ -63,6 +64,9 @@ CAP_EXPORT = "alerts.cap"
 # Daily fire readiness level (OS13, Yamen 2026-11-15): the season, the hours and the table of actions per level
 # (a proposal [SIM] until the Office sends its own).
 FIRE_READINESS = "fire.readiness"
+# Actual incident locations (IL1, Yamen 2026-11-17): the merge radius, the weakest accepted fix, the repeat threshold
+# and the kinds of the board (their colours and the interventions each gathers), set by the system administrator.
+INCIDENT_SITES = sites.SETTING
 SURFACES = ("citizen_app", "field_app", "portal", "dashboard")
 # The groups of the menu: the first screen («home») and the 20 systems of the menu's one source (Yamen 2026-11-13).
 MENU_GROUPS: tuple[str, ...] = ("home", *(s.key for s in menu_systems()))
@@ -439,6 +443,7 @@ DEFAULTS: dict[str, Any] = {
         "beach_radius_km": 1.5,
     },
     FIRE_READINESS: readiness.DEFAULT_SETTINGS,
+    INCIDENT_SITES: sites.DEFAULT_SETTINGS,
     ANNOUNCEMENT: {
         "active": False,
         "tone": "info",
@@ -471,6 +476,7 @@ EDITORS: dict[str, frozenset[Role]] = {
     PAYMENT_AUDITORS: frozenset({Role.SYSADMIN}),
     CAP_EXPORT: frozenset({Role.SYSADMIN}),
     FIRE_READINESS: frozenset({Role.SYSADMIN, Role.CENTRAL_COMMITTEE}),
+    INCIDENT_SITES: frozenset({Role.SYSADMIN}),
 }
 # Keys no one may change in phase 9: enabling them needs a formal approval outside the platform (§7.4).
 FORMAL_APPROVAL = frozenset({NOTIFY_REAL_SEND})
@@ -495,6 +501,7 @@ VALIDATORS: dict[str, Callable[[Any], Any]] = {
     CAMERA_PRICES: _camera_prices,
     PAYMENT_AUDITORS: _roles_among(AUDITOR_CHOICES),
     FIRE_READINESS: readiness.validate_settings,
+    INCIDENT_SITES: sites.validate_settings,
     ANNOUNCEMENT: lambda v: Announcement.model_validate(v).model_dump(mode="json"),
     CAP_EXPORT: lambda v: CapExport.model_validate(v).model_dump(mode="json"),
 }

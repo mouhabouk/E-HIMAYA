@@ -111,6 +111,8 @@ export const PAGE_PATHS: readonly (readonly [string, string])[] = [
   ["/orgs/certificates", "certificates"],
   ["/orgs/prevention", "prevention"],
   ["/orgs", "orgs"],
+  ["/analytics/sites", "analytics.sites"],
+  ["/analytics/compare", "analytics.compare"],
   ["/analytics", "analytics"],
   ["/reports-library", "reports_library"],
   ["/report-templates", "report_templates"],

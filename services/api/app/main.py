@@ -83,6 +83,7 @@ from app.modules.health.router import router as health_router
 from app.modules.identity.email import router as identity_email_router
 from app.modules.identity.internal import router as identity_internal_router
 from app.modules.identity.router import router as identity_router
+from app.modules.incident_sites.router import router as incident_sites_router
 from app.modules.inspections.router import admin_router as inspections_admin_router
 from app.modules.inspections.router import app_router as inspections_app_router
 from app.modules.inspections.router import public_router as inspections_public_router
@@ -447,6 +448,7 @@ def create_app() -> FastAPI:
         programmes_router,
         crisis_router,
         unit_log_router,
+        incident_sites_router,
         buildings_router,
         register_router,
         exchange_router,

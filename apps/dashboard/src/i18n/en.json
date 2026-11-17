@@ -334,7 +334,7 @@
     "softphone_not_registered": "The dashboard phone is not connected. Enable it and try again.",
     "telephony_unavailable": "Telephony is unavailable at the moment.",
     "forecast_unavailable": "The forecast is unavailable at the moment.",
-    "invalid_period": "Invalid period.",
+    "invalid_period": "Invalid period: one to three periods, each starting before it ends.",
     "period_too_long": "The requested period is too long.",
     "invalid_filters": "Invalid filters.",
     "incident_required": "This report type requires an incident.",
@@ -758,7 +758,10 @@
     "unit_log_not_found": "There is no activity sheet for this unit on this intervention.",
     "unit_log_confirmed": "The leader confirmed and signed the sheet: no more reminders.",
     "unit_log_reminded_recently": "The leader was reminded a moment ago: try again in ten minutes.",
-    "unit_log_no_leader": "No leader is on the shift for this unit: there is no phone to remind."
+    "unit_log_no_leader": "No leader is on the shift for this unit: there is no phone to remind.",
+    "place_not_found": "This place is no longer in the chosen period or scope.",
+    "place_not_recurring": "This place does not recur enough to be proposed to the dangerous addresses.",
+    "place_already_marked": "This place is already proposed or listed in the dangerous addresses."
   },
   "kpi": {
     "title": "Key indicators",
@@ -3052,7 +3055,9 @@
     "tabs": {
       "label": "Analytics",
       "overview": "Overview",
-      "whatIf": "“What if” simulation"
+      "whatIf": "“What if” simulation",
+      "sites": "Actual locations",
+      "compare": "Count and comparison"
     },
     "filters": "Analytics filters",
     "from": "From",
@@ -10028,7 +10033,8 @@
       "org": "Institutions register",
       "municipality": "Municipality",
       "report": "Intervention report",
-      "citizen": "Medical file, with consent"
+      "citizen": "Medical file, with consent",
+      "sites": "Actual incident locations"
     },
     "filter": "Show",
     "filterOption": {
@@ -11223,7 +11229,8 @@
       "inspections": "Periodic inspections",
       "par": "Crew accountability (PAR)",
       "orgCameras": "Institution cameras",
-      "readiness": "Fire readiness level"
+      "readiness": "Fire readiness level",
+      "sites": "Actual locations"
     },
     "unplaced": "{{n}} with no known position yet",
     "inspections": {
@@ -11265,6 +11272,9 @@
       "toggle": "Fire readiness level",
       "day": "Day shown",
       "count": "{{count}} forest zones"
+    },
+    "sites": {
+      "toggle": "Actual incident locations (30 days)"
     }
   },
   "fireReadiness": {
@@ -12243,5 +12253,125 @@
     "counts": "{{people}} staff · {{lines}} lines",
     "open": "Open the sheet",
     "openFor": "Open the sheet of {{unit}}"
+  },
+  "sites": {
+    "intro": "Where the interventions really happened: the position of the first vehicle that presses \"Arrived on scene\". Interventions of the same kind inside the merge radius are one place with a repeat counter.",
+    "times": "{{n}} intervention(s)",
+    "approximate": "Approximate",
+    "approximateHelp": "The phone's accuracy was weak or missing: the report position is kept.",
+    "gps": "GPS",
+    "recurring": "Recurring",
+    "recurringTitle": "Recurring places ({{n}} interventions or more)",
+    "noRecurring": "No recurring place in this period.",
+    "rules": "Merge radius {{radius}} m · accuracy accepted up to {{accuracy}} m · recurring: {{repeat}} interventions or more.",
+    "export": {
+      "label": "Export",
+      "pdf": "PDF",
+      "xlsx": "Excel",
+      "busy": "Preparing…"
+    },
+    "filters": {
+      "kinds": "Incident kinds",
+      "period": "Period",
+      "unit": "Station",
+      "allUnits": "All stations"
+    },
+    "preset": {
+      "day": "Today",
+      "week": "Week",
+      "month": "Month",
+      "season": "Season",
+      "year": "Year"
+    },
+    "kpi": {
+      "interventions": "Interventions",
+      "places": "Places",
+      "recurring": "Recurring places",
+      "approximate": "Approximate positions"
+    },
+    "map": {
+      "label": "Map of the actual incident locations",
+      "legend": "Colours of the incident kinds"
+    },
+    "place": {
+      "title": "Place",
+      "events": "Interventions at this place",
+      "open": "Open the intervention",
+      "openCard": "Place card"
+    },
+    "col": {
+      "count": "Count",
+      "coordinates": "Coordinates",
+      "first": "First intervention",
+      "last": "Last intervention",
+      "accuracy": "Accuracy",
+      "arrival": "Arrival",
+      "intervention": "Intervention",
+      "unit": "Station",
+      "vehicle": "First vehicle",
+      "kind": "Kind",
+      "units": "Stations",
+      "actions": "Actions"
+    },
+    "suggest": {
+      "marked": "This place is proposed or listed in the dangerous addresses.",
+      "help": "A recurring place of a kind the administrator proposes: submit it to the dangerous addresses; it stays pending until decided there.",
+      "address": "Address",
+      "addressRequired": "Enter the address (at least 2 characters).",
+      "submit": "Propose to the dangerous addresses",
+      "done": "Proposal sent to the dangerous addresses, awaiting a decision.",
+      "pill": "Can be proposed",
+      "markedPill": "In the dangerous addresses"
+    },
+    "compare": {
+      "intro": "The general count of interventions over one to three periods: by kind and by gouvernorat, each kind's share of its period and the change against the first period.",
+      "filters": "Compared periods",
+      "period": "Period {{n}}",
+      "remove": "Remove the period",
+      "add": "Add a period",
+      "days": "{{n}} days",
+      "byKind": "By incident kind",
+      "total": "Total",
+      "legend": "Beside each number: its share of the period's total, then the change against the first period.",
+      "byGouvernorat": "By gouvernorat"
+    },
+    "settings": {
+      "title": "Actual incident locations",
+      "help": "Merge radius, accepted accuracy, repeat threshold, and the incident kinds with their colours on the commander's board.",
+      "months": "months",
+      "radius_m": "Merge radius",
+      "accuracy_max_m": "Largest accepted phone accuracy",
+      "repeat": "Recurring place: number of interventions",
+      "repeat_months": "Window counted for a proposal",
+      "kinds": "Incident kinds",
+      "colour": "Colour",
+      "colourOf": "Colour of {{name}}",
+      "nameAr": "Arabic name",
+      "nameFr": "French name",
+      "nameEn": "English name",
+      "category": "Category",
+      "classification": "Sub-type",
+      "kindRadius": "Own radius",
+      "kindRadiusOf": "Radius of {{name}}",
+      "suggest": "Proposed to dangerous addresses",
+      "suggestOf": "Propose the recurring places of {{name}}",
+      "shown": "Shown",
+      "shownOf": "Show {{name}}",
+      "remove": "Remove",
+      "add": "Add a kind",
+      "kindsHelp": "Each kind gathers a category or one of its sub-types; a sub-type comes before its whole category, and \"everything else\" gathers the rest. Empty own radius: the general merge radius applies.",
+      "anyCategory": "Everything else",
+      "wholeCategory": "Whole category",
+      "error": {
+        "range": "Value outside the allowed range.",
+        "kinds": "At least one kind and at most 40.",
+        "key": "Invalid kind code.",
+        "name": "Every kind needs a name of 2 to 60 characters in the three languages.",
+        "colour": "Invalid colour.",
+        "duplicateKey": "Two kinds share a code.",
+        "duplicateRule": "Two kinds gather the same interventions (same category and sub-type)."
+      },
+      "names": "Name in the three languages"
+    }
   }
 }
