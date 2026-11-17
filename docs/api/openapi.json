@@ -29804,6 +29804,83 @@
         "title": "KeyCount",
         "type": "object"
       },
+      "KeyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "maxLength": 400,
+            "title": "Api Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_key"
+        ],
+        "title": "KeyIn",
+        "type": "object"
+      },
+      "KeyOut": {
+        "properties": {
+          "has_key": {
+            "title": "Has Key",
+            "type": "boolean"
+          },
+          "key_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Hint"
+          },
+          "last_test_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Test At"
+          },
+          "last_test_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Test Detail"
+          },
+          "last_test_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Test Ok"
+          }
+        },
+        "required": [
+          "has_key",
+          "key_hint",
+          "last_test_ok",
+          "last_test_at",
+          "last_test_detail"
+        ],
+        "title": "KeyOut",
+        "type": "object"
+      },
       "Kind-Output": {
         "enum": [
           "rain_1h",
@@ -38200,6 +38277,75 @@
           "asked"
         ],
         "title": "Outcome",
+        "type": "object"
+      },
+      "Outlook": {
+        "properties": {
+          "day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "fetched_at": {
+            "format": "date-time",
+            "title": "Fetched At",
+            "type": "string"
+          },
+          "issued_on": {
+            "title": "Issued On",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "minimal",
+              "low",
+              "moderate",
+              "high"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "probability": {
+            "title": "Probability",
+            "type": "number"
+          },
+          "return_period": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Period"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "day",
+          "probability",
+          "return_period",
+          "issued_on",
+          "fetched_at",
+          "source",
+          "simulated"
+        ],
+        "title": "Outlook",
         "type": "object"
       },
       "ParTeamOut": {
@@ -46740,6 +46886,360 @@
         "title": "RevokeIn",
         "type": "object"
       },
+      "RiverDetail": {
+        "properties": {
+          "days": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "medians": {
+            "default": [],
+            "items": {
+              "type": "number"
+            },
+            "title": "Medians",
+            "type": "array"
+          },
+          "members": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Members"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Name",
+            "type": "object"
+          },
+          "outlook": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outlook"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "river": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "River",
+            "type": "object"
+          },
+          "thresholds": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thresholds"
+          },
+          "thresholds_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thresholds Source"
+          },
+          "thresholds_years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thresholds Years"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "river",
+          "lat",
+          "lon",
+          "gouvernorat_code",
+          "enabled",
+          "thresholds",
+          "thresholds_source",
+          "thresholds_years",
+          "outlook",
+          "days",
+          "members"
+        ],
+        "title": "RiverDetail",
+        "type": "object"
+      },
+      "RiverIn": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "pattern": "^[a-z0-9_]{2,60}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "lat": {
+            "maximum": 38.0,
+            "minimum": 30.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 12.0,
+            "minimum": 7.0,
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Name",
+            "type": "object"
+          },
+          "river": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "River",
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "river",
+          "lat",
+          "lon"
+        ],
+        "title": "RiverIn",
+        "type": "object"
+      },
+      "RiverOut": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "medians": {
+            "default": [],
+            "items": {
+              "type": "number"
+            },
+            "title": "Medians",
+            "type": "array"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Name",
+            "type": "object"
+          },
+          "outlook": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outlook"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "river": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "River",
+            "type": "object"
+          },
+          "thresholds": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thresholds"
+          },
+          "thresholds_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thresholds Source"
+          },
+          "thresholds_years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thresholds Years"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "river",
+          "lat",
+          "lon",
+          "gouvernorat_code",
+          "enabled",
+          "thresholds",
+          "thresholds_source",
+          "thresholds_years",
+          "outlook"
+        ],
+        "title": "RiverOut",
+        "type": "object"
+      },
+      "RiverPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "RiverPatch",
+        "type": "object"
+      },
+      "RiversOut": {
+        "properties": {
+          "attribution": {
+            "title": "Attribution",
+            "type": "string"
+          },
+          "horizon_days": {
+            "title": "Horizon Days",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RiverOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "probability": {
+            "title": "Probability",
+            "type": "number"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "attribution",
+          "simulated",
+          "probability",
+          "horizon_days"
+        ],
+        "title": "RiversOut",
+        "type": "object"
+      },
       "Role": {
         "enum": [
           "citizen",
@@ -50899,6 +51399,140 @@
           "name"
         ],
         "title": "SpecialtyOut",
+        "type": "object"
+      },
+      "SpiCell": {
+        "properties": {
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "normal_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Mm"
+          },
+          "point_id": {
+            "title": "Point Id",
+            "type": "integer"
+          },
+          "rain_mm": {
+            "title": "Rain Mm",
+            "type": "number"
+          },
+          "spi_class": {
+            "title": "Spi Class",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "point_id",
+          "lat",
+          "lon",
+          "value",
+          "spi_class",
+          "rain_mm",
+          "normal_mm"
+        ],
+        "title": "SpiCell",
+        "type": "object"
+      },
+      "SpiOut": {
+        "properties": {
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/SpiCell"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "first_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Year"
+          },
+          "last_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Year"
+          },
+          "month": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month"
+          },
+          "points_total": {
+            "title": "Points Total",
+            "type": "integer"
+          },
+          "scale": {
+            "title": "Scale",
+            "type": "integer"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "step_deg": {
+            "title": "Step Deg",
+            "type": "number"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "scale",
+          "year",
+          "month",
+          "step_deg",
+          "first_year",
+          "last_year",
+          "cells",
+          "simulated",
+          "points_total"
+        ],
+        "title": "SpiOut",
         "type": "object"
       },
       "SplitIn": {
@@ -84978,6 +85612,20 @@
             "title": "Delegation Id",
             "type": "integer"
           },
+          "drought": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "boolean"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drought"
+          },
           "forest_km2": {
             "title": "Forest Km2",
             "type": "number"
@@ -85049,6 +85697,17 @@
             },
             "title": "Rank",
             "type": "array"
+          },
+          "spi3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spi3"
           },
           "why": {
             "items": {
@@ -85283,7 +85942,8 @@
                   "sensor_water_level",
                   "sensor_temperature",
                   "tower_fire",
-                  "tower_smoke"
+                  "tower_smoke",
+                  "river_discharge"
                 ],
                 "type": "string"
               }
@@ -121188,6 +121848,395 @@
           }
         ],
         "summary": "Decide",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      }
+    },
+    "/api/v1/staff/forecast-sources/key/{source}": {
+      "get": {
+        "operationId": "get_key_api_v1_staff_forecast_sources_key__source__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ewds",
+                "open_meteo"
+              ],
+              "title": "Source",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Key",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      },
+      "put": {
+        "operationId": "put_key_api_v1_staff_forecast_sources_key__source__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ewds",
+                "open_meteo"
+              ],
+              "title": "Source",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Key",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      }
+    },
+    "/api/v1/staff/forecast-sources/key/{source}/test": {
+      "post": {
+        "operationId": "test_key_api_v1_staff_forecast_sources_key__source__test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ewds",
+                "open_meteo"
+              ],
+              "title": "Source",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Test Key",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      }
+    },
+    "/api/v1/staff/forecast-sources/rivers": {
+      "get": {
+        "operationId": "rivers_api_v1_staff_forecast_sources_rivers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiversOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rivers",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      },
+      "post": {
+        "operationId": "add_river_api_v1_staff_forecast_sources_rivers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiverIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiverOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add River",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      }
+    },
+    "/api/v1/staff/forecast-sources/rivers/{point_id}": {
+      "get": {
+        "operationId": "river_api_v1_staff_forecast_sources_rivers__point_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "point_id",
+            "required": true,
+            "schema": {
+              "title": "Point Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiverDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "River",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      },
+      "patch": {
+        "operationId": "edit_river_api_v1_staff_forecast_sources_rivers__point_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "point_id",
+            "required": true,
+            "schema": {
+              "title": "Point Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiverPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiverOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit River",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      }
+    },
+    "/api/v1/staff/forecast-sources/spi": {
+      "get": {
+        "operationId": "spi_grid_api_v1_staff_forecast_sources_spi_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scale",
+            "required": false,
+            "schema": {
+              "default": 3,
+              "title": "Scale",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Spi Grid",
         "tags": [
           "staff",
           "weather"

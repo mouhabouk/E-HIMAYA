@@ -120,7 +120,8 @@
     "damage": "Building damage assessment",
     "shelters": "Hospital and shelter capacity",
     "training": "Continuous training",
-    "consumables": "Consumables and expiry"
+    "consumables": "Consumables and expiry",
+    "forecastSources": "River flow and drought"
   },
   "header": {
     "scope": "Geographic scope",
@@ -2849,7 +2850,10 @@
       "rain_24h_mm": "Rain over 24 h (mm)",
       "precipitation_mm_h": "Precipitation (mm/h)",
       "temperature_c": "Temperature (°C)",
-      "humidity_pct": "Humidity (%)"
+      "humidity_pct": "Humidity (%)",
+      "river_discharge": "Expected median flow (m³/s)",
+      "return_period": "Return period (years)",
+      "probability": "Share of members"
     },
     "suggestions": {
       "title": "Suggested weather alerts",
@@ -11349,7 +11353,9 @@
       "par": "Crew accountability (PAR)",
       "orgCameras": "Institution cameras",
       "readiness": "Fire readiness level",
-      "sites": "Actual locations"
+      "sites": "Actual locations",
+      "glofas": "River flow",
+      "spi": "Drought index"
     },
     "unplaced": "{{n}} with no known position yet",
     "inspections": {
@@ -11394,6 +11400,17 @@
     },
     "sites": {
       "toggle": "Actual incident locations (30 days)"
+    },
+    "glofas": {
+      "toggle": "Expected river flow (GloFAS)",
+      "count": "{{count}} river points · {{alerts}} above thresholds",
+      "credit": "Source: GloFAS, Copernicus"
+    },
+    "spi": {
+      "toggle": "SPI drought index",
+      "scale": "Index period",
+      "count": "{{count}} cells out of normal · {{month}}",
+      "none": "No values yet"
     }
   },
   "fireReadiness": {
@@ -11431,7 +11448,8 @@
     "rank": "Higher than {{n}}% of the month's days",
     "why": {
       "effis": "No history yet: EFFIS class",
-      "low_cap": "Low index: 2 at most"
+      "low_cap": "Low index: 2 at most",
+      "drought": "severe drought (SPI {{spi}}): +1"
     },
     "computedWas": "(computed {{n}})",
     "computedAt": "Computed {{at}}",
@@ -12628,6 +12646,119 @@
         "duplicateRule": "Two kinds gather the same interventions (same category and sub-type)."
       },
       "names": "Name in the three languages"
+    }
+  },
+  "forecastSources": {
+    "title": "Extra forecasting sources",
+    "intro": "The 30-day river flow forecast of Copernicus (GloFAS) and the SPI drought index from the rain archive. They feed the flood advisory, the alert suggestions, the priority of flood reports and the fire readiness level, and are two layers of the interactive map.",
+    "simBand": "Simulated flows and rain [SIM]: not the real Copernicus data.",
+    "onMap": "On the map",
+    "credit": "Source: Global Flood Awareness System (GloFAS), Copernicus Emergency Management Service, European Commission / ECMWF. An estimate, not a gauge reading.",
+    "noForecast": "No forecast yet",
+    "paused": "paused",
+    "save": "Save",
+    "rp": "{{rp}} years",
+    "over": "> {{rp}} years",
+    "exceeds": "{{pct}}% above the {{rp}}-year threshold",
+    "exceedsOn": "{{pct}}% above the {{rp}}-year threshold on {{day}}",
+    "rule": "A river is above a threshold when at least {{pct}}% of the members exceed it on one of the next {{days}} days: 2 years low, 5 years moderate, 20 years high.",
+    "tab": {
+      "rivers": "River flow",
+      "spi": "SPI drought index"
+    },
+    "level": {
+      "minimal": "Below thresholds",
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High"
+    },
+    "col": {
+      "river": "River",
+      "gouvernorat": "Gouvernorat",
+      "level": "Level",
+      "first": "First day",
+      "prob": "Probability",
+      "peak": "Highest median (m³/s)",
+      "day": "Day",
+      "point": "Grid point",
+      "rain": "Rain (mm)",
+      "normal": "Normal (mm)"
+    },
+    "hydro": {
+      "label": "Expected flow over 30 days",
+      "legend": "Line: median · dark band: half of the members (25-75%) · light band: all members · dashes: return thresholds (m³/s)"
+    },
+    "window": {
+      "summary": "{{pct}}% of the members above the {{rp}}-year threshold on {{day}}.",
+      "calm": "The flow stays below the thresholds over the next days.",
+      "prob": "Share of the members ({{n}}) above each threshold, day by day",
+      "thresholds": "Thresholds from the yearly maxima of {{n}} years (Gumbel) · {{source}}",
+      "inSystem": "This level enters the flood advisory of nearby incidents and the priority of flood reports, and suggests an alert in the decision window from the threshold set in the settings.",
+      "issued": "Issued {{day}} · {{source}}"
+    },
+    "flood": {
+      "rain": "Level from the rain",
+      "distance": "{{km}} km",
+      "kept": "Level kept",
+      "fromRiver": "from the river (higher than the rain)",
+      "fromRain": "from the rain",
+      "drought": "Drought of the place (3-month SPI, for information):"
+    },
+    "spi": {
+      "title": "SPI drought index",
+      "intro": "The rain of the last months at each weather grid point against the same months of the reference years, in standard deviations (gamma fit, McKee 1993).",
+      "scale": "Period",
+      "months": "{{count}}-month",
+      "month": "Month {{month}} against {{first}}-{{last}} · {{n}} of {{total}} points",
+      "none": "Not computed yet: the rain archive arrives point by point ({{total}} points).",
+      "driest": "Driest points",
+      "class": {
+        "extreme_dry": "Extremely dry",
+        "severe_dry": "Severely dry",
+        "moderate_dry": "Moderately dry",
+        "normal": "Near normal",
+        "moderate_wet": "Moderately wet",
+        "severe_wet": "Very wet",
+        "extreme_wet": "Extremely wet"
+      }
+    },
+    "settings": {
+      "title": "Forecasting sources settings",
+      "open": "Edit",
+      "glofasEnabled": "Fetch GloFAS every day",
+      "method": "Fetch method",
+      "methodOpenMeteo": "Open-Meteo Flood API (no key)",
+      "methodEwds": "Copernicus EWDS (with key; data still through Open-Meteo)",
+      "probability": "Share of members that counts (%)",
+      "horizon": "Level horizon (days)",
+      "distance": "Distance to the river in the flood advisory (km)",
+      "alertFrom": "Suggest an alert from",
+      "spiEnabled": "Compute the SPI index",
+      "scales": "Periods computed",
+      "years": "Reference years",
+      "raiseAt": "3-month SPI that raises a readiness zone one level (or lower)",
+      "fromLevel": "From level",
+      "floodNote": "Show the SPI on the flood advisory (information)",
+      "reason": "Reason for the change"
+    },
+    "admin": {
+      "title": "Source keys and river points",
+      "noKey": "No key",
+      "test": "Test the connection",
+      "forget": "Delete the key",
+      "testOk": "Test passed {{at}}",
+      "testFail": "Test failed {{at}} ({{detail}})",
+      "points": "River points followed",
+      "keys": {
+        "open_meteo": {
+          "label": "Open-Meteo key (commercial plan, optional)",
+          "help": "Without a key the system uses the free Open-Meteo service, meant for non-commercial use and a limited number of calls. With the key, the river discharge and rain archive calls go to the subscribers' customer- address. If none is entered here, WEATHER_API_KEY of the environment file is used. Kept encrypted, never sent back to the browser."
+        },
+        "ewds": {
+          "label": "Copernicus EWDS key (Personal Access Token)",
+          "help": "Created from a free account on ewds.climate.copernicus.eu after accepting the terms of cems-glofas-forecast. Kept encrypted, never sent back to the browser; its connection can be tested. The data still comes through Open-Meteo for now."
+        }
+      }
     }
   }
 }

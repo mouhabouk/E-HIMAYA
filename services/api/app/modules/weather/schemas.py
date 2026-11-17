@@ -15,7 +15,10 @@ Metric = Literal["fire_danger", "wind_gust", "rain_24h", "rain_1h"]
 # A suggestion may also come from a sensor or a watch tower of the local network (L5b, design-l5.md §3.1 and §3.2);
 # rules stay weather only.
 SuggestionMetric = (
-    Metric | Literal["sensor_rain_1h", "sensor_water_level", "sensor_temperature", "tower_fire", "tower_smoke"]
+    Metric
+    | Literal[
+        "sensor_rain_1h", "sensor_water_level", "sensor_temperature", "tower_fire", "tower_smoke", "river_discharge"
+    ]
 )
 Severity = Literal["high", "medium", "low"]
 

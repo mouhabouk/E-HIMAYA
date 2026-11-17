@@ -1079,3 +1079,12 @@ Keycloak بـ `java.security` القياسية. تطبيق الهاتف لم ي�
     `incident.sites` (دائرة الدمج 50 م، الدقة 30 م، التكرار 3، والأنواع بألوانها) بيد مدير النظام. تبويبا «المواقع الفعلية»
     و«التعداد والمقارنة» في التحليلات مع PDF و Excel، وطبقة `sites` في الخريطة التفاعلية؛ تطبيق الأعوان يرسل `accuracy_m`.
     الفكرة كلها بيد مدير النظام (المحور `idea.incident_sites`).
+91. المرحلة OS23، مصادر التنبؤ الإضافية: تصريف الأودية (GloFAS) ومؤشر الجفاف SPI (موافقة يامن 2026-11-17،
+    `docs/phase-os23/design-os23.md`، التقرير `docs/phase-os23-report.html`، النموذج المعزول `additions/35-forecast-sources`):
+    لا حزمة جديدة. الترحيل `0127_forecast_sources` (بعد `0126_incident_sites`) ينشئ `weather.river_point` (14 نقطة)
+    و `weather.river_forecast` و `weather.rain_month` و `weather.spi` و `weather.source_key` (مفتاح كوبرنيكوس مشفّرا). إعداد
+    وطني جديد `forecast.sources` بيد مدير النظام، وأربعة متغيرات بيئة: `FLOOD_API_URL` و `EWDS_API_URL` و
+    `SPI_POINTS_PER_CYCLE` (4) و `GLOFAS_POINTS_PER_CYCLE` (14)، وحلقة `forecast-sources`. تبويب «تصريف الأودية والجفاف» في
+    مقترحات الطقس، وطبقتا `glofas` و `spi` في الخريطة التفاعلية، وسطر الوادي والجفاف في تقدير الفيضان، واقتراح تنبيه
+    فيضان، ورفع التأهب للحرائق بالجفاف الشديد. الفكرة كلها بيد مدير النظام (المحور `idea.forecast_sources`). النسخة
+    السابقة حزمة git لفرع main عند `e64f326`.

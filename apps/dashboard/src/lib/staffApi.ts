@@ -11,6 +11,7 @@ import { modelCardsApi } from "./modelCards";
 import { learningApi } from "./learning";
 import { crisisApi } from "./crisis";
 import { fireReadinessApi } from "./fireReadiness";
+import { forecastSourcesApi } from "./forecastSources";
 import { adminApi } from "./admin";
 import { placesApi } from "./places";
 import { basemapApi } from "./basemap";
@@ -294,6 +295,7 @@ export function staffApi(api: ApiClient) {
     ...streamsApi(api),
     ...phase7Api(api),
     ...fireReadinessApi(api),
+    ...forecastSourcesApi(api),
     ...phase8Api(api),
     ...phase9Api(api),
     ...systemApi(api),

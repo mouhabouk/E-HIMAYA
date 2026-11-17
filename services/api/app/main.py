@@ -81,6 +81,8 @@ from app.modules.features.router import public_router as features_public_router
 from app.modules.features.router import router as features_router
 from app.modules.features.systems import router as feature_systems_router
 from app.modules.forecast.router import router as forecast_router
+from app.modules.forecast.sources_router import router as forecast_sources_router
+from app.modules.forecast.sources_service import forecast_sources_forever
 from app.modules.geo.router import router as geo_router
 from app.modules.health.router import metrics_router
 from app.modules.health.router import router as health_router
@@ -249,6 +251,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("address-warning-reminders", aw_reminders_forever),
     ("unit-log-reminders", unit_log_reminders_forever),
     ("hospital-capacity-reminders", capacity_reminders_forever),
+    ("forecast-sources", forecast_sources_forever),
 ]
 # Paths a worker-role process still serves: probes and the metrics scrape, never SOS traffic.
 _WORKER_PATHS = ("/health/", "/metrics")
@@ -425,6 +428,7 @@ def create_app() -> FastAPI:
         weather_router,
         weather_staff_router,
         fire_readiness_router,
+        forecast_sources_router,
         forecast_router,
         decision_router,
         telephony_staff_router,
