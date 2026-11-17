@@ -69,7 +69,7 @@ tests (`# covers: FR-…` comments, docstrings, names). Do not edit by hand. A r
 | NFR-13 | المراقبة | مقاييس وسجلات وتتبع موزع لكل الخدمات، مع تنبيهات تشغيلية للفريق التقني. | `apps/dashboard/src/pages/RepoMap.test.tsx`<br>`apps/dashboard/src/pages/SqlConsole.test.tsx`<br>`apps/dashboard/src/pages/SystemTrail.test.tsx`<br>`infra/monitoring/alerts.test.yml`<br>`services/api/tests/test_devtools.py`<br>`services/api/tests/test_sql_console.py`<br>`services/api/tests/test_syslogs.py` |
 | UC-01 | use case | بلاغ مواطن مسجّل عن حريق | `services/api/tests/test_reports.py`<br>`services/api/tests/test_scenarios_e2e.py` |
 | UC-02 | use case | بلاغ مجهول | `services/api/tests/test_reports.py` |
-| UC-04 | use case | تنبيه جغرافي عن أمطار غزيرة | `services/api/tests/test_fire_readiness.py`<br>`services/api/tests/test_weather.py` |
+| UC-04 | use case | تنبيه جغرافي عن أمطار غزيرة | `services/api/tests/test_fire_readiness.py`<br>`services/api/tests/test_forecast_sources.py`<br>`services/api/tests/test_weather.py` |
 | UC-05 | use case | استدعاء متطوعين | `services/api/tests/test_operations.py`<br>`services/api/tests/test_scenarios_e2e.py` |
 | UC-06 | use case | بث مباشر مع تحليل | `services/api/tests/test_field_news_stream.py`<br>`services/api/tests/test_streams.py` |
 
