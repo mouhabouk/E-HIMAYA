@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/http/api_client.dart';
 import '../../core/logging/log.dart';
+import '../charter/charter_controller.dart';
 import '../institution/institution_providers.dart';
 import '../places/places_providers.dart';
 
@@ -16,7 +17,7 @@ const _placeKinds = {'layer', 'layer_feature', 'beach', 'hospital'};
 /// Data sync (Yamen 2026-11-18): the citizen app and its institution space follow the system's
 /// single change feed (`GET /api/v1/sync/changes?surface=citizen_app`). A place of the public map
 /// or an institution card updated anywhere (dashboard, mapping team, portal) is read again at
-/// start, each time the app comes back to the front, and on the period the administrator set; an
+/// start (once the charter is accepted), each time the app comes back to the front, and on the period the administrator set; an
 /// item says what changed, never its content: each screen reloads through its own endpoint.
 class DataSyncFollower extends ConsumerStatefulWidget {
   const DataSyncFollower({super.key, required this.child});
@@ -37,7 +38,10 @@ class _DataSyncFollowerState extends ConsumerState<DataSyncFollower>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    unawaited(_poll());
+    // Nothing is sent before the charter is accepted (privacy): the follow starts then.
+    ref.listenManual(charterAcceptedProvider, (_, accepted) {
+      if (accepted) unawaited(_poll());
+    }, fireImmediately: true);
   }
 
   @override
@@ -57,7 +61,7 @@ class _DataSyncFollowerState extends ConsumerState<DataSyncFollower>
   }
 
   Future<void> _poll() async {
-    if (_busy) return;
+    if (_busy || !ref.read(charterAcceptedProvider)) return;
     _busy = true;
     _timer?.cancel();
     var every = 0;
