@@ -787,17 +787,14 @@ class StaffController extends Notifier<StaffState> {
   Future<bool> acknowledge(String id) => _write(id, 'ack', const {});
 
   /// Next step of the mission, with the phone's position when one comes quickly.
-  Future<bool> step(String id, String status, {GeoPoint? at}) => _write(
-    id,
-    'status',
-    {
-      'status': status,
-      'lat': ?at?.lat,
-      'lon': ?at?.lon,
-      // IL1: the fix's accuracy decides whether the place is exact or approximate.
-      'accuracy_m': ?at?.accuracyM,
-    },
-  );
+  Future<bool> step(String id, String status, {GeoPoint? at}) =>
+      _write(id, 'status', {
+        'status': status,
+        'lat': ?at?.lat,
+        'lon': ?at?.lon,
+        // IL1: the fix's accuracy decides whether the place is exact or approximate.
+        'accuracy_m': ?at?.accuracyM,
+      });
 
   /// Left the scene, at the hospital, back at the unit (phase S2): the phone's time, kept in order
   /// by the server; back at the unit ends the mission.
