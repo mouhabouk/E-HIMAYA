@@ -24,6 +24,7 @@ APP = ROOT / "apps" / "dashboard" / "src" / "App.tsx"
 # Screens opened from inside another one, not from the menu.
 REACHED_INSIDE = {
     "/callback",  # the sign-in's return
+    "/screen",  # the television of a centre (OS17): its link is shown in the fleet tab «شاشات العرض»
     "/reports/new",  # the «enter a report» button of the reports
     "/notifications/new",  # the «new notification» button
     "/memory/new",  # the «new entry» button of the national memory
