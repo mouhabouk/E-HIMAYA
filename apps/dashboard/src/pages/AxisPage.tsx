@@ -8,6 +8,7 @@ import { ErrorBox, Loading } from "../components/Feedback";
 import { BuildingsPanel } from "../components/crisis/BuildingsPanel";
 import { AxisUnitLogs } from "../components/UnitLog";
 import { ExposurePanel } from "../components/crisis/ExposurePanel";
+import { CapacityPanel } from "../components/crisis/CapacityPanel";
 import { buildingPoints } from "../lib/buildings";
 import { Bars, Clock, DirectiveItem, FigureTiles, LevelPill, Panel, SimBadge } from "../components/crisis/CrisisBits";
 import { useServices } from "../context/services";
@@ -24,7 +25,7 @@ import { initialBoundsFor } from "../lib/mapStyle";
 
 const CommandMap = lazy(() => import("../components/crisis/CommandMap").then((m) => ({ default: m.CommandMap })));
 
-type Tab = "decisions" | "tasks" | "documents" | "sitreps" | "timeline" | "resources" | "exposure" | "buildings" | "unit_logs";
+type Tab = "decisions" | "tasks" | "documents" | "sitreps" | "timeline" | "resources" | "exposure" | "buildings" | "unit_logs" | "capacity";
 
 function useInvalidate() {
   const qc = useQueryClient();
@@ -80,10 +81,13 @@ function QuickAdd({ axis, kind }: { axis: Axis; kind: "shelter" | "evacuation" |
   const [name, setName] = useState("");
   const [n, setN] = useState("");
   const [m, setM] = useState("");
+  // OS5: in a health crisis, a shelter may be an isolation centre.
+  const [shelterKind, setShelterKind] = useState<"shelter" | "isolation">("shelter");
   const add = useMutation({
     mutationFn: (): Promise<unknown> => {
       const a = Number(n) || 0;
-      if (kind === "shelter") return api.addShelter(axis.id, { name: name.trim(), capacity: a, occupants: Number(m) || 0 });
+      if (kind === "shelter")
+        return api.addShelter(axis.id, { name: name.trim(), capacity: a, occupants: Number(m) || 0, kind: shelterKind });
       if (kind === "evacuation") return api.addEvacuation(axis.id, { name: name.trim(), evacuated: a });
       return api.raiseNeed(axis.id, { label: name.trim(), quantity: Math.max(1, a) });
     },
@@ -114,6 +118,12 @@ function QuickAdd({ axis, kind }: { axis: Axis; kind: "shelter" | "evacuation" |
             {t("crisis.add.occupants")}
           </label>
           <input id={`${id}-o`} inputMode="numeric" value={m} placeholder={t("crisis.add.occupants")} onChange={(e) => setM(e.target.value)} />
+          {axis.kind === "health" && (
+            <select aria-label={t("crisis.add.shelterKind")} value={shelterKind} onChange={(e) => setShelterKind(e.target.value as "shelter" | "isolation")}>
+              <option value="shelter">{t("crisis.shelterKind.shelter")}</option>
+              <option value="isolation">{t("crisis.shelterKind.isolation")}</option>
+            </select>
+          )}
         </>
       )}
       <button type="submit" className="btn btn--small btn--primary" disabled={add.isPending}>
@@ -350,7 +360,9 @@ export function AxisPage() {
   const [params] = useSearchParams();
   const [tab, setTab] = useState<Tab>(() => {
     const asked = params.get("tab");
-    return asked === "resources" || asked === "exposure" || asked === "buildings" || asked === "unit_logs" ? asked : "decisions";
+    return asked === "resources" || asked === "exposure" || asked === "buildings" || asked === "unit_logs" || asked === "capacity"
+      ? asked
+      : "decisions";
   });
   const [building, setBuilding] = useState<number | null>(() => {
     const n = Number(params.get("building"));
@@ -369,6 +381,8 @@ export function AxisPage() {
   // axis on the permissions page, and not for a health crisis.
   // OS12: the activity sheets of every unit sent to the axis' interventions; hidden with its idea.
   const unitLogsOpen = useCan("axes.unit_logs", true);
+  // OS5: «الطاقة والإيواء», the hospitals' live capacity and the shelters; hidden with its idea.
+  const capacityOpen = useCan("axes.capacity", true);
   const canRemindLeaders = useCan("incidents.unit_log_remind", true);
   const buildingsAllowed = useCan("axes.buildings_view", true);
   const buildingsOpen = buildingsAllowed && detail.data !== undefined && detail.data.axis.kind !== "health";
@@ -481,7 +495,10 @@ export function AxisPage() {
           <ul className="shelter-list">
             {d.shelters.map((s) => (
               <li key={s.id}>
-                <span>{s.name}</span>
+                <span>
+                  {s.name}
+                  {s.kind === "isolation" && <span className="pill tone-purple">{t("crisis.shelterKind.isolation")}</span>}
+                </span>
                 <span className="meter" aria-hidden="true">
                   <span style={{ inlineSize: `${s.capacity ? Math.min(100, (s.occupants / s.capacity) * 100) : 0}%` }} />
                 </span>
@@ -523,9 +540,13 @@ export function AxisPage() {
 
       <section className="ops-bottom" aria-label={t("crisis.command.follow")}>
         <div role="tablist" className="ops-tabs" aria-label={t("crisis.command.follow")}>
-          {(["decisions", "tasks", "documents", "sitreps", "timeline", "resources", "exposure", "buildings", "unit_logs"] as const)
+          {(["decisions", "tasks", "documents", "sitreps", "timeline", "resources", "exposure", "buildings", "unit_logs", "capacity"] as const)
             .filter(
-              (k) => (k !== "exposure" || exposureOpen) && (k !== "buildings" || buildingsOpen) && (k !== "unit_logs" || unitLogsOpen),
+              (k) =>
+                (k !== "exposure" || exposureOpen) &&
+                (k !== "buildings" || buildingsOpen) &&
+                (k !== "unit_logs" || unitLogsOpen) &&
+                (k !== "capacity" || capacityOpen),
             )
             .map((k) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} className="ops-tab" onClick={() => setTab(k)}>
@@ -554,6 +575,7 @@ export function AxisPage() {
           {tab === "sitreps" && <Sitreps d={d} />}
           {tab === "resources" && <AreaResources axis={a} />}
           {tab === "exposure" && exposureOpen && <ExposurePanel axis={a} />}
+          {tab === "capacity" && capacityOpen && <CapacityPanel axis={a} />}
           {tab === "unit_logs" && unitLogsOpen && <AxisUnitLogs axisId={a.id} canRemind={a.can_manage && canRemindLeaders} />}
           {tab === "buildings" && buildingsOpen && <BuildingsPanel axis={a} selected={building} onSelect={setBuilding} />}
           {tab === "timeline" && (

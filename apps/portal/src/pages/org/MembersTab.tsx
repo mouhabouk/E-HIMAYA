@@ -12,6 +12,7 @@ import { useFormat } from "../../lib/hooks";
 import { queryKeys } from "../../lib/portalApi";
 import { ORG_ROLES, type CreatedInvitation, type Member, type OrgRole } from "../../lib/types";
 import { isValidEmail } from "../../lib/validators";
+import { NominalListSection } from "./HospitalsTab";
 import { BlockedNote, useOrg } from "./OrgWorkspace";
 import { Field } from "./RegisterParts";
 
@@ -340,6 +341,7 @@ export function MembersTab() {
         </dl>
       </section>
       {admin && <Invitations />}
+      {admin && org.kind === "health" && <NominalListSection />}
       <LeaveSection me={me} />
     </div>
   );

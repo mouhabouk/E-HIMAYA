@@ -403,6 +403,188 @@ erDiagram
     org__organization ||--o{ aw__marker : "org_id"
 ```
 
+## cap
+
+```mermaid
+erDiagram
+    cap__account_request {
+        uuid id PK
+        uuid user_id FK
+        text kind
+        text full_name
+        text phone
+        text title
+        uuid org_id FK
+        text org_name
+        text source
+        text status
+        text role
+        boolean can_card
+        boolean can_capacity
+        boolean can_delete
+        text reason
+        text decided_by
+        text decided_by_name
+        datetime decided_at
+        datetime created_at
+    }
+    cap__activation {
+        uuid id PK
+        uuid axis_id FK
+        array gouvernorats
+        boolean health
+        text activated_by
+        text activated_by_name
+        datetime activated_at
+        datetime stopped_at
+        text stopped_by_name
+    }
+    cap__bed_type {
+        text key PK
+        text name_ar
+        text name_fr
+        text name_en
+        text family
+        smallint sort
+        text created_by
+        datetime created_at
+    }
+    cap__choice {
+        uuid id PK
+        uuid assignment_id FK
+        uuid feature_id FK
+        text bed
+        smallint rank
+        array ranking
+        boolean in_axis
+        text chosen_by
+        datetime chosen_at
+    }
+    cap__hospital {
+        uuid id PK
+        uuid feature_id FK
+        uuid org_id FK
+        text category
+        smallint gouvernorat_code FK
+        text reception_phone
+        text er_phone
+        jsonb beds_total
+        array specialties
+        geography_point_4326 er_entrance
+        integer version
+        datetime reminded_at
+        datetime archived_at
+        text archive_reason
+        text updated_by
+        text updated_by_name
+        datetime updated_at
+        datetime created_at
+    }
+    cap__kind_menu {
+        smallint id PK
+        boolean shown
+        text updated_by
+        datetime updated_at
+    }
+    cap__kind_setting {
+        text kind PK
+        boolean shown
+        boolean in_menu
+        smallint sort
+        text label_ar
+        text label_fr
+        text label_en
+        text icon
+        text updated_by
+        datetime updated_at
+    }
+    cap__nominal_list {
+        uuid id PK
+        uuid org_id FK
+        text director_name
+        date sent_on
+        jsonb entries
+        text source
+        text recorded_by
+        text recorded_by_name
+        datetime created_at
+    }
+    cap__proposal {
+        uuid id PK
+        text kind
+        uuid org_id FK
+        uuid hospital_id FK
+        text name
+        geography_point_4326 location
+        text note
+        jsonb payload
+        text status
+        text decided_by_name
+        datetime decided_at
+        uuid created_by FK
+        datetime created_at
+    }
+    cap__specialty {
+        uuid id PK
+        text name
+        uuid merged_into FK
+        text created_by
+        datetime created_at
+    }
+    cap__status {
+        uuid id PK
+        uuid hospital_id FK
+        uuid activation_id FK
+        text er_status
+        jsonb beds_free
+        text note
+        integer oxygen_stock_l
+        integer oxygen_daily_l
+        integer admissions
+        integer discharges
+        integer transfers
+        integer staff_absent
+        datetime at
+        uuid by_user FK
+        text by_name
+    }
+    cap__transport {
+        uuid id PK
+        uuid activation_id FK
+        uuid hospital_id FK
+        text kind
+        uuid to_hospital_id FK
+        smallint patients
+        text detail
+        text status
+        uuid created_by FK
+        text created_by_name
+        datetime created_at
+        text decided_by_name
+        datetime decided_at
+    }
+    cap__activation ||--o{ cap__status : "activation_id"
+    cap__activation ||--o{ cap__transport : "activation_id"
+    cap__hospital ||--o{ cap__proposal : "hospital_id"
+    cap__hospital ||--o{ cap__status : "hospital_id"
+    cap__hospital ||--o{ cap__transport : "hospital_id"
+    cap__hospital ||--o{ cap__transport : "to_hospital_id"
+    cap__specialty ||--o{ cap__specialty : "merged_into"
+    crisis__axis ||--o{ cap__activation : "axis_id"
+    geo__gouvernorat ||--o{ cap__hospital : "gouvernorat_code"
+    geo__layer_feature ||--o{ cap__choice : "feature_id"
+    geo__layer_feature ||--o{ cap__hospital : "feature_id"
+    identity__account ||--o{ cap__account_request : "user_id"
+    identity__account ||--o{ cap__proposal : "created_by"
+    identity__account ||--o{ cap__status : "by_user"
+    identity__account ||--o{ cap__transport : "created_by"
+    ops__assignment ||--o{ cap__choice : "assignment_id"
+    org__organization ||--o{ cap__account_request : "org_id"
+    org__organization ||--o{ cap__hospital : "org_id"
+    org__organization ||--o{ cap__nominal_list : "org_id"
+    org__organization ||--o{ cap__proposal : "org_id"
+```
+
 ## coastal
 
 ```mermaid
@@ -818,6 +1000,7 @@ erDiagram
         geography_point_4326 location
         integer capacity
         integer occupants
+        text kind
         text updated_by
         datetime updated_at
     }

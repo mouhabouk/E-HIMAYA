@@ -6,6 +6,7 @@ import { ErrorBox, Loading } from "../components/Feedback";
 import { FiltersBar } from "../components/FiltersBar";
 import { LazyMapView } from "../components/LazyMap";
 import { useExposureLayer } from "../lib/exposure";
+import { readsHospitalLayer, useHospitalCapacityLayer } from "../lib/hospitals";
 import { useReadinessLayer } from "../lib/fireReadiness";
 import { useSavedPlaces } from "../components/SavedPlaces";
 import { useAdminLayer } from "../components/AdminLayer";
@@ -88,6 +89,7 @@ const TOWER_VIEW = "#ea580c";
 const TOWER_VIEW_ALERT = "#dc2626";
 const DRONE_LAYER_KEY = "ehimaya.mapDroneLayer";
 const EXPOSURE_LAYER_KEY = "ehimaya.mapExposureLayer";
+const HOSPITAL_LAYER_KEY = "ehimaya.mapHospitalCapacityLayer";
 const HOTSPOTS_LAYER_KEY = "ehimaya.mapHotspotsLayer";
 const INCIDENTS_LAYER_KEY = "ehimaya.mapIncidentsLayer";
 const COASTAL_LAYER_KEY = "ehimaya.mapCoastalLayer";
@@ -231,6 +233,10 @@ export function MapPage() {
   const exposureLayerAllowed = useCan("axes.exposure_view", crisisAllowed);
   const [exposureLayer, setExposureLayer] = useLayer(EXPOSURE_LAYER_KEY, wants("exposure"));
   const exposure = useExposureLayer(exposureLayerAllowed && exposureLayer);
+  // OS5: «طاقة المستشفيات», every hospital card and its ER status inside an activated axis (optional layer).
+  const hospitalLayerAllowed = useCan("map.hospital_capacity", readsHospitalLayer(user?.identity.roles ?? []));
+  const [hospitalLayer, setHospitalLayer] = useLayer(HOSPITAL_LAYER_KEY, wants("hospital-capacity"));
+  const hospitals = useHospitalCapacityLayer(hospitalLayerAllowed && hospitalLayer);
   // Yamen 2026-11-13: the data the other screens draw on their maps, as optional layers here. Each reads its source
   // screen's own request (same permissions, same scope by gouvernorat) and links back to it.
   const hotspotsAllowed = useCan("analytics", canReadAnalytics(roles));
@@ -682,6 +688,11 @@ export function MapPage() {
         extra("exposure", t("crisis.map.layer.exposure"), exposureLayer, setExposureLayer, src("/disasters", "mapLayers.screen.disasters")),
       );
     }
+    if (hospitalLayerAllowed) {
+      crisisFolder.push(
+        extra("hospital-capacity", t("hospitals.layer"), hospitalLayer, setHospitalLayer, src("/disasters", "mapLayers.screen.disasters")),
+      );
+    }
     const civil: FolderExtra[] = [];
     if (resourceSearch.extra) civil.push(resourceSearch.extra);
     if (resourceLayerAllowed) {
@@ -850,6 +861,8 @@ export function MapPage() {
     exposureLayerAllowed,
     crisisLayer,
     exposureLayer,
+    hospitalLayerAllowed,
+    hospitalLayer,
     resourceSearch.extra,
     fleetLayers.extras,
     resourceLayerAllowed,
@@ -889,6 +902,7 @@ export function MapPage() {
       ...awMarks.pois,
       ...savedPlaces.pois,
       ...exposure.pois,
+      ...hospitals.pois,
       ...readiness.pois,
       ...incidents.pois,
       ...coastal.pois,
@@ -907,6 +921,7 @@ export function MapPage() {
       awMarks.pois,
       savedPlaces.pois,
       exposure.pois,
+      hospitals.pois,
       readiness.pois,
       incidents.pois,
       coastal.pois,

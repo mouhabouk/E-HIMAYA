@@ -210,7 +210,7 @@ CATALOG: dict[str, tuple[str, str | None, str, str]] = {
     "s-live": ("field", "s-mission-onscene", "بث مباشر للقاعة", "القاعة ترى المكان كما يراه الطاقم."),
     "s-situation": ("field", "s-mission-onscene", "تقرير الوضع", "نوع الحادث وخطورته وطلب التعزيز، مع صور وصوت."),
     "s-record": ("field", "s-mission-onscene", "الأعوان والموارد", "من تدخّل وبأي وسائل: أساس محضر التدخل."),
-    "s-transport": ("field", "s-mission-onscene", "المصابون المنقولون", "من نُقل وإلى أي مستشفى."),
+    "s-transport": ("field", "s-mission-onscene", "المصابون المنقولون", "من نُقل وإلى أي مستشفى؛ داخل محور مفعّل: حالة الطوارئ لكل مستشفى و«الأنسب»، والقرار للطاقم."),
     "s-detailed-report": ("field", "s-mission-onscene", "التقرير المفصّل", "تقرير ما بعد التدخل بأقسامه."),
     "s-intervention-report": ("field", "s-mission-onscene", "محضر التدخل", "المحضر الرسمي يُختم ويُرسل إلى القاعة."),
     "sw-backup": ("field", "s-mission-onscene", "نافذة: طلب تعزيز", "اختيار الوسائل المطلوبة (إطفاء، إسعاف، سلّم…) وإرسالها."),
