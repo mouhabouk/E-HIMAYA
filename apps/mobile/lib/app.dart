@@ -9,6 +9,7 @@ import 'core/ui/environment_strip.dart';
 import 'core/ui/messenger.dart';
 import 'core/ui/theme.dart';
 import 'features/admin/app_features.dart';
+import 'features/admin/data_sync.dart';
 import 'l10n/app_localizations.dart';
 
 class EHimayaApp extends ConsumerWidget {
@@ -32,7 +33,9 @@ class EHimayaApp extends ConsumerWidget {
         palette: settings.palette,
         child: ScreenFlash(
           child: AppFeaturesRefresher(
-            child: EnvironmentStrip(child: child ?? const SizedBox.shrink()),
+            child: DataSyncFollower(
+              child: EnvironmentStrip(child: child ?? const SizedBox.shrink()),
+            ),
           ),
         ),
       ),

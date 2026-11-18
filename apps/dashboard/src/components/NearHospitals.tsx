@@ -44,8 +44,8 @@ export function NearHospitals({
   const live = useQuery({
     queryKey: hospitalKeys.map,
     queryFn: ({ signal }) => api.hospitalsMap(signal),
+    // Data sync: a change of a hospital's capacity marks it stale (lib/sync.ts), no timer of its own.
     enabled: liveAllowed,
-    refetchInterval: 60_000,
   });
   const liveOf = new Map((Array.isArray(live.data) ? live.data : []).map((m) => [m.feature_id, m]));
   const choose = useMutation({

@@ -20,6 +20,7 @@ import 'screens/shift_screen.dart';
 import 'staff_chrome.dart';
 import 'staff_config.dart';
 import 'staff_controller.dart';
+import 'staff_sync.dart';
 
 /// Opens a link in the phone's browser (the sign-in page). Overridden in tests.
 final staffLauncherProvider = Provider<Future<bool> Function(Uri)>(
@@ -105,7 +106,7 @@ class StaffHome extends ConsumerWidget {
       text: l10n.staffTrackingText,
       channel: l10n.staffMissionChannel,
     );
-    return switch (phase) {
+    final screen = switch (phase) {
       StaffPhase.loading => const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       ),
@@ -117,6 +118,10 @@ class StaffHome extends ConsumerWidget {
       StaffPhase.prevention => const PreventionVisitsScreen(home: true),
       StaffPhase.charter => const CharterScreen(),
     };
+    // Data sync: followed while signed in and unlocked.
+    return phase == StaffPhase.onShift || phase == StaffPhase.prevention
+        ? StaffSyncFollower(child: screen)
+        : screen;
   }
 }
 

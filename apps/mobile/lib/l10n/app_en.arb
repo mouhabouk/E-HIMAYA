@@ -4700,6 +4700,8 @@
   "staffSurveyAddHere": "Add my position",
   "staffSurveyMineTitle": "My captures",
   "staffSurveyNoCapture": "No capture yet.",
+  "staffSurveyApprovedTitle": "Approved and up to date",
+  "staffSurveyApprovedHere": "This point is approved and up to date: no need to capture it again.",
   "staffSurveyPending": "On the phone",
   "staffSurveyReceived": "Received",
   "staffSurveyWeak": "Weak accuracy",

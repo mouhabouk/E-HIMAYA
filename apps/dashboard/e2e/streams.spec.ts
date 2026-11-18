@@ -203,6 +203,11 @@ async function mock(page: Page, streams: StaffStream[]): Promise<Mock> {
     if (method === "GET" && pathname === "/api/v1/staff/features/mine") return json(route, { granted: [], hidden: [], lent: {} });
     // The menu order (phase D, review point 9): the built-in order.
     if (method === "GET" && pathname === "/api/v1/staff/settings") return json(route, { items: [] });
+    // Data sync (SY1): the fallback poll nothing changed.
+    if (method === "GET" && pathname === "/api/v1/staff/sync/changes") {
+      const rule = { surface: "dashboard", mode: "live", every_s: 20, on: true, pulse: true, resurvey_days: 30 };
+      return json(route, { cursor: "0.0", items: [], rule, reset: false });
+    }
     m.unexpected.push(`${method} ${pathname}`);
     return json(route, { detail: "not_found" }, 404);
   });

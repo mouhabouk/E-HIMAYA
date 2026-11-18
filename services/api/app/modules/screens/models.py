@@ -1,4 +1,4 @@
-"""The paired screens and the pairings waiting for a code, OS17 (migration 0128_display_screens)."""
+"""The paired screens and the pairings waiting for a code, OS17 (migration 0131_display_screens)."""
 
 import uuid
 from datetime import datetime

@@ -110,7 +110,8 @@ async def test_a_hidden_page_and_a_granted_button(client: httpx.AsyncClient, sta
     # Only the dormant features (the dry run, the inspections in progress) stay hidden until granted.
     # So does the CAP export, its axis stopped until the administrator shows it (2026-11-16).
     stopped = {"inspection_results.live", "notifications.cap"}
-    assert all(key.split(".")[0] == "drill" or key in stopped for key in mine.pop("hidden"))
+    # The auditor's window (AU1) is dormant too, held by nobody until granted.
+    assert all(key.split(".")[0] in ("drill", "auditor") or key in stopped for key in mine.pop("hidden"))
     assert mine == {
         "granted": ["schedule.settings"],
         "lent": {"schedule.settings": "ops_manager"},

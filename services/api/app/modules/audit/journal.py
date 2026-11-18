@@ -76,6 +76,8 @@ EXCLUDED: frozenset[str] = frozenset(
         "geo.layer_feature",
         # The SQL window's own history (migration 0098): every run is already in the audit log with its text.
         "platform.sql_query",
+        # Data sync (0127): the last poll of each screen or phone, a heartbeat for the monitor.
+        "sync.client",
         "geo.gouvernorat",
         "geo.delegation",
         "geo.municipality",

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import delete, func, or_, select, text
+from sqlalchemy import any_, delete, func, literal, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import Principal, Role
@@ -499,3 +499,45 @@ async def _near_published(session: AsyncSession, layer: SurveyLayer, approved: l
         },
     )
     return [{"number": n, "layer": k, "name": name, "distance_m": round(d)} for n, k, name, d in rows.all()]
+
+
+# ---------------------------------------------------------------- data sync (Yamen 2026-11-17)
+
+
+async def on_mapping_team(session: AsyncSession, p: Principal, layer_key: str) -> bool:
+    """A member of the mapping team of a survey of this map layer (national scope): corrects its cards by hand, as the
+    system administrator does. Only they and the administrator change a card; the field proposes."""
+    if not (p.is_staff and p.is_national):
+        return False
+    found = await session.scalar(
+        select(SurveyLayer.id).where(
+            or_(SurveyLayer.source_layer_key == layer_key, SurveyLayer.target_layer_key == layer_key),
+            literal(p.subject) == any_(SurveyLayer.team),
+        )
+    )
+    return found is not None
+
+
+async def follow_source(
+    session: AsyncSession,
+    layer_key: str,
+    ref: str,
+    values: dict[str, Any],
+    lat: float,
+    lon: float,
+    by: str | None,
+) -> int:
+    """A place of a map layer was corrected: the survey points called up from it take its card and position, and keep
+    when and by whom, so the survey teams see it approved and up to date instead of capturing it again. Returns how
+    many points followed."""
+    surveys = select(SurveyLayer.id).where(
+        or_(SurveyLayer.source_layer_key == layer_key, SurveyLayer.target_layer_key == layer_key)
+    )
+    points = (await session.scalars(select(Point).where(Point.layer_id.in_(surveys), Point.feature_ref == ref))).all()
+    now = datetime.now(UTC)
+    for point in points:
+        point.values = {**(point.values or {}), **values}
+        point.lat, point.lon = lat, lon
+        point.source_synced_at, point.source_synced_by = now, by
+        point.updated_at = now
+    return len(points)

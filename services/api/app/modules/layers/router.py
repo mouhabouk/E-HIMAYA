@@ -31,6 +31,8 @@ from app.modules.decision import routing
 from app.modules.geo.models import Layer, LayerFeature, LayerGroup, LayerImport, LayerRevision
 from app.modules.layers import access, domain, geoformats, schemas, service
 from app.modules.ops.models import Unit
+from app.modules.survey import service as survey_service
+from app.modules.sync import links as sync_links
 
 router = APIRouter(prefix="/api/v1/staff/layers", tags=["staff", "layers"])
 public_router = APIRouter(prefix="/api/v1/layers", tags=["layers"])
@@ -68,6 +70,14 @@ def can_edit_places(principal: Principal, layer: Layer) -> bool:
     if access.manages(principal):
         return True
     return Role.CONTENT_EDITOR in principal.roles and layer.editors_allowed and not layer.sensitive
+
+
+async def _edits_cards(session: AsyncSession, principal: Principal, layer: Layer) -> bool:
+    """Who changes a card of the map (Yamen 2026-11-17): the system administrator, the content editors on the layers
+    opened to them, and the mapping team of a survey of this layer. The field proposes (a survey capture)."""
+    if can_edit_places(principal, layer):
+        return True
+    return layer.deleted_at is None and await survey_service.on_mapping_team(session, principal, layer.key)
 
 
 def can_import(principal: Principal, layer: Layer) -> bool:
@@ -1078,7 +1088,7 @@ async def _relocate(session: AsyncSession, lat: float, lon: float) -> int:
 @router.post("/{key}/features", response_model=schemas.FeatureOut, status_code=status.HTTP_201_CREATED)
 async def create_feature(principal: Staff, session: Session, key: str, body: schemas.FeatureIn) -> schemas.FeatureOut:
     layer = await _layer(session, key, lock=True)
-    _require(can_edit_places(principal, layer), principal)
+    _require(await _edits_cards(session, principal, layer), principal)
     ref = body.ref or domain.auto_ref(body.name, body.lat, body.lon)
     if await session.scalar(select(LayerFeature.id).where(LayerFeature.layer_id == layer.id, LayerFeature.ref == ref)):
         raise HTTPException(status.HTTP_409_CONFLICT, "duplicate_id")
@@ -1118,7 +1128,7 @@ async def update_feature(
     principal: Staff, session: Session, key: str, feature_id: uuid.UUID, body: schemas.FeaturePatch
 ) -> schemas.FeatureOut:
     layer = await _layer(session, key, lock=True)
-    _require(can_edit_places(principal, layer), principal)
+    _require(await _edits_cards(session, principal, layer), principal)
     found = (
         await session.execute(
             select(LayerFeature, service.LAT, service.LON)
@@ -1132,7 +1142,8 @@ async def update_feature(
     if body.version != feature.version:
         raise HTTPException(status.HTTP_409_CONFLICT, "version_conflict")
     changes = body.model_dump(exclude_unset=True, exclude={"version", "reason"})
-    if "lat" in changes or "lon" in changes:
+    moved = "lat" in changes or "lon" in changes
+    if moved:
         lat, lon = changes.pop("lat", lat) or lat, changes.pop("lon", lon) or lon
         feature.location = service.point(lat, lon)
         feature.gouvernorat_code = await _relocate(session, lat, lon)
@@ -1157,6 +1168,20 @@ async def update_feature(
         details={"feature": str(feature.id), "fields": sorted(body.model_fields_set - {"version", "reason"})},
     )
     await session.flush()
+    # Data sync (Yamen 2026-11-17): the survey points called up from this place follow its card and position.
+    await survey_service.follow_source(
+        session,
+        layer.key,
+        feature.ref,
+        {"name": feature.name, **({"phone": feature.phone} if feature.phone else {}), **(feature.props or {})},
+        float(lat),
+        float(lon),
+        audit.name_of(principal),
+    )
+    # Data sync step 3: the shelters, liaison bodies, programme points and institution cards linked to this place move
+    # with it, so the place is never drawn in two spots.
+    if moved:
+        await sync_links.follow_feature(session, feature.id, service.point(float(lat), float(lon)))
     found = (
         await session.execute(select(LayerFeature, service.LAT, service.LON).where(LayerFeature.id == feature.id))
     ).one()

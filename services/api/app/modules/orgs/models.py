@@ -53,6 +53,10 @@ class Organization(Base):
     receives_public: Mapped[bool] = mapped_column(Boolean, server_default="false")
     address: Mapped[str | None] = mapped_column(Text)
     location: Mapped[object] = mapped_column(Geography("POINT", srid=4326))
+    # Data sync step 3: the map feature this place is (the map is its one source; the position follows it).
+    feature_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("geo.layer_feature.id", ondelete="SET NULL")
+    )
     gouvernorat_code: Mapped[int | None] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
     delegation_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("geo.delegation.id"))
     manager: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")

@@ -952,6 +952,13 @@
               "gate": "sysadmin"
             },
             {
+              "key": "dataSync",
+              "path": "/settings/sync",
+              "icon": "sync",
+              "tone": "slate",
+              "gate": "sysadmin"
+            },
+            {
               "key": "menuOrder",
               "path": "/settings/menu",
               "icon": "menu",
@@ -985,6 +992,13 @@
               "icon": "historyEdu",
               "tone": "slate",
               "gate": "systemTrail"
+            },
+            {
+              "key": "auditor",
+              "path": "/auditor",
+              "icon": "verified",
+              "tone": "navy",
+              "gate": "auditor"
             },
             {
               "key": "sqlConsole",

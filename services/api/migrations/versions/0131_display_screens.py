@@ -17,8 +17,8 @@ the central room by the gouvernorats it names; only a national caller writes wha
 seen by any scoped caller (the device creates it through the system scope, the room chief finds it by the fingerprint
 of its code).
 
-Revision ID: 0128_display_screens
-Revises: 0127_forecast_sources
+Revision ID: 0131_display_screens
+Revises: 0129_auditor, 0130_place_links
 Create Date: 2026-11-17
 """
 
@@ -26,8 +26,9 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0128_display_screens"
-down_revision: str | None = "0127_forecast_sources"
+revision: str = "0131_display_screens"
+# Also joins the two heads main carried (the auditor and the place links), both after 0128_data_sync.
+down_revision: str | tuple[str, ...] | None = ("0129_auditor", "0130_place_links")
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

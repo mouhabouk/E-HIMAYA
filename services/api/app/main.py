@@ -41,6 +41,8 @@ from app.modules.appinfo.feedback import router as appinfo_feedback_router
 from app.modules.appinfo.router import router as appinfo_router
 from app.modules.audit.journal import router as journal_router
 from app.modules.audit.router import router as audit_router
+from app.modules.auditor.router import inbox_router as auditor_inbox_router
+from app.modules.auditor.router import router as auditor_router
 from app.modules.availability.router import router as availability_router
 from app.modules.basemap.router import public_router as basemap_public_router
 from app.modules.basemap.router import router as basemap_router
@@ -190,6 +192,10 @@ from app.modules.streams.staff_router import router as streams_staff_router
 from app.modules.streams.worker import ingest_forever, streams_forever, vision_images_forever
 from app.modules.survey.router import crew_router as survey_crew_router
 from app.modules.survey.router import router as survey_router
+from app.modules.sync.router import crew_router as sync_crew_router
+from app.modules.sync.router import public_router as sync_public_router
+from app.modules.sync.router import router as sync_router
+from app.modules.sync.worker import sync_forever
 from app.modules.syslogs.router import router as syslogs_router
 from app.modules.telephony.internal import router as telephony_internal_router
 from app.modules.telephony.staff_router import router as telephony_staff_router
@@ -255,6 +261,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("unit-log-reminders", unit_log_reminders_forever),
     ("hospital-capacity-reminders", capacity_reminders_forever),
     ("forecast-sources", forecast_sources_forever),
+    ("data-sync", sync_forever),
 ]
 # Paths a worker-role process still serves: probes and the metrics scrape, never SOS traffic.
 _WORKER_PATHS = ("/health/", "/metrics")
@@ -471,6 +478,8 @@ def create_app() -> FastAPI:
         incident_sites_router,
         screens_router,
         screen_device_router,
+        auditor_router,
+        auditor_inbox_router,
         capacity_staff_router,
         buildings_router,
         register_router,
@@ -478,6 +487,9 @@ def create_app() -> FastAPI:
         exchange_crew_router,
         survey_router,
         survey_crew_router,
+        sync_router,
+        sync_crew_router,
+        sync_public_router,
         schedule_router,
         inventory_router,
         fleet_router,
