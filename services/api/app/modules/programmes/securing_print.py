@@ -84,6 +84,18 @@ def render_html(ref: str, digest: str, closure: dict[str, Any], report: dict[str
         f"<tr><td>{e(d['name'])}</td><td>{d['size'] // 1024 or 1} ك.ب</td><td class='digest'>{d['digest']}</td></tr>"
         for d in closure.get("documents") or []
     )
+    open_recs = closure.get("pending_recommendations") or []
+    pending = (
+        "<h2>توصيات غير منجزة عند الغلق</h2><table><tr><th>التوصية</th><th>المسؤول</th><th>الأجل</th><th>الحالة</th></tr>"
+        + "".join(
+            f"<tr><td>{e(r['text'])}</td><td>{e(r['owner'] or '—')}</td><td>{r['due_on'] or '—'}</td>"
+            f"<td>{LESSON_STATUS[r['status']]}</td></tr>"
+            for r in open_recs
+        )
+        + f'</table><div class="box"><b>تعليل الغلق:</b> {e(closure.get("pending_reason") or "")}</div>'
+        if open_recs
+        else ""
+    )
     if report:
         commander = f"""<h2>تقرير القائد الميداني</h2>
 <table><tr><th>القائد</th><td>{e(report.get("signed_by_name") or x.get("commander_name") or "—")}</td><th>وقّع</th><td>{_d(report.get("signed_at"))}</td></tr>
@@ -109,8 +121,9 @@ def render_html(ref: str, digest: str, closure: dict[str, Any], report: dict[str
 {commander}
 {f"<h2>الدروس والتوصيات</h2><table><tr><th>الصنف</th><th>النص</th><th>المسؤول</th><th>الأجل</th><th>الحالة</th></tr>{lessons}</table>" if lessons else ""}
 <h2>حوصلة القاعة</h2><div class="box">{e(closure["summary"])}</div>
+{pending}
 {f"<h2>الوثائق المرجعية المرفقة</h2><table><tr><th>الوثيقة</th><th>الحجم</th><th>البصمة</th></tr>{docs}</table>" if docs else ""}
-<h2>الغلق</h2><table><tr><th>أغلقه</th><td>{e(closure.get("closed_by_name") or "—")}</td><th>في</th><td>{_d(closure.get("closed_at"))}</td></tr></table>
+<h2>الغلق</h2><table><tr><th>أغلقه</th><td>{e(closure.get("closed_by_name") or "—")}</td><th>الرقم</th><td dir="ltr">{e(closure.get("closed_by_number") or "—")}</td><th>في</th><td>{_d(closure.get("closed_at"))}</td></tr></table>
 <div class="digest">SHA-256 {digest}</div>
 <p class="sub">العتبات ونسب الموارد المقترحة <span class="sim">[SIM]</span> إلى أن يضبطها الديوان.</p>
 </body></html>"""

@@ -268,6 +268,9 @@ class ReportOut(BaseModel):
 
 class CloseIn(BaseModel):
     summary: Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=4000)]
+    #: Yamen 2026-11-19: a securing closed while recommendations are neither done nor dropped takes the room's
+    #: written reason; the room agent who closes answers for them. Without it the closure is refused.
+    pending_reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] = ""
 
 
 class LessonIn(BaseModel):
@@ -341,6 +344,9 @@ class SecuringSummary(BaseModel):
     report_state: ReportState | None
     closed_at: datetime | None
     closure_digest: str | None
+    #: The room agent who closed it, by name and professional number (Yamen 2026-11-19).
+    closed_by_name: str | None
+    closed_by_number: str | None
 
 
 class SecuringDetail(SecuringSummary):
@@ -359,7 +365,9 @@ class SecuringDetail(SecuringSummary):
     report: ReportOut | None
     lessons: list[LessonOut]
     cancel_reason: str | None
-    closed_by_name: str | None
+    #: The closing agent's reason for the recommendations left open at the closure, and how many there were.
+    pending_reason: str | None
+    pending_count: int
     can: Can
 
 

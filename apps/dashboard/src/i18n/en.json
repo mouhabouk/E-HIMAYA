@@ -13418,7 +13418,13 @@
       "open": "Close with a report",
       "summary": "Room's summary",
       "help": "The PDF builds on the commander's approved report and this summary; the securing then leaves the map and the staff app.",
-      "confirm": "Close"
+      "confirm": "Close",
+      "pendingTitle": "Recommendations not done ({{n}})",
+      "pendingHelp": "These recommendations are not marked done or dropped yet. You answer for closing the securing: write the reason or a note; the recommendations stay open for follow-up after the closure.",
+      "pendingReason": "Reason for closing with recommendations not done",
+      "closedBy": "Closed by {{name}} (number {{number}}) on {{at}}",
+      "pendingClosed": "Closed with {{n}} recommendations not done: {{reason}}",
+      "closedByCol": "Closed by"
     },
     "closure": {
       "pdf": "Closing report PDF"

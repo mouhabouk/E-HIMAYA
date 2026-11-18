@@ -13418,7 +13418,13 @@
       "open": "Clôturer avec un rapport",
       "summary": "Synthèse de la salle",
       "help": "Le rapport PDF reprend le rapport approuvé du chef et la synthèse ; la sécurisation quitte ensuite la carte et l'application.",
-      "confirm": "Clôturer"
+      "confirm": "Clôturer",
+      "pendingTitle": "Recommandations non réalisées ({{n}})",
+      "pendingHelp": "Ces recommandations ne sont pas encore marquées réalisées ou abandonnées. Vous répondez de la clôture : écrivez la justification ou une note ; les recommandations restent suivies après la clôture.",
+      "pendingReason": "Justification de la clôture avec des recommandations non réalisées",
+      "closedBy": "Clôturée par {{name}} (matricule {{number}}) le {{at}}",
+      "pendingClosed": "Clôturée avec {{n}} recommandations non réalisées : {{reason}}",
+      "closedByCol": "Clôturée par"
     },
     "closure": {
       "pdf": "Rapport de clôture PDF"

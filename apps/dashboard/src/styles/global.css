@@ -16382,6 +16382,20 @@ body::after {
 .securing-panel .label,
 .securing-detail .label {
   font-weight: 600;
+}
+
+/* Yamen 2026-11-19: closing over recommendations not done lists them and takes the room agent's reason. */
+.securing-pending {
+  border-inline-start: 3px solid var(--tone-amber);
+  padding-inline-start: 0.75rem;
+  margin-block: 0.75rem;
+}
+
+.securing-pending h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
 /* OS16: the continuous training (personnel management). The library is a tree of axes beside the axis's shelves;
    every state reads as a word on a tag, never by colour alone. */
 .tabs--sub {
