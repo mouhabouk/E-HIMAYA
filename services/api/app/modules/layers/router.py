@@ -23,6 +23,7 @@ from geoalchemy2 import Geometry
 from sqlalchemy import cast, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.config import get_settings
 from app.core.db import as_system, get_session
 from app.core.security import CurrentPrincipal, Principal, Role
@@ -865,9 +866,13 @@ def _cell(value: Any, *, numeric_text: bool) -> Any:
 
 
 def _table_response(table: list[list[Any]], fmt: str, stem: str, phone_columns: Sequence[int] = ()) -> Response:
-    """CSV (UTF-8 with BOM, read correctly by Excel) or XLSX; text cells neutralised against formula injection."""
+    """CSV (UTF-8 with BOM, read correctly by Excel), XLSX (text cells neutralised against formula injection) or the
+    printed PDF of the platform."""
     safe = set(phone_columns)
     cleaned = [[_cell(v, numeric_text=i in safe) for i, v in enumerate(row)] for row in table]
+    if fmt == "pdf":
+        head = [str(v) for v in table[0]] if table else [""]
+        return table_export.respond(table_export.single(stem, head, table[1:]), "pdf", stem)
     if fmt == "xlsx":
         from openpyxl import Workbook
 
@@ -890,10 +895,11 @@ async def export_layer(
     principal: Staff,
     session: Session,
     key: str,
-    format: Annotated[Literal["csv", "xlsx", "geojson"], Query()] = "csv",
+    format: Annotated[Literal["csv", "xlsx", "pdf", "geojson"], Query()] = "csv",
     lang: Annotated[Lang, Query()] = "fr",
 ) -> Response:
-    """The whole layer with every column (staff-only ones included): edit it and import it again."""
+    """The whole layer with every column (staff-only ones included): edit it and import it again (CSV, Excel,
+    GeoJSON), or print it (PDF)."""
     layer = await _layer(session, key)
     _require(can_edit_places(principal, layer) or can_manage(principal), principal)
     found = await service.features_in(session, layer, include_hidden=True, limit=domain.MAX_ROWS)

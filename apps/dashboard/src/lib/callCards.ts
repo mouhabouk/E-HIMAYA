@@ -5,6 +5,7 @@
  */
 
 import type { ApiClient } from "./api";
+import type { ExportTable } from "./exports";
 import type { Category } from "./types";
 
 export const CARD_BANDS = ["low", "normal", "high", "critical"] as const;
@@ -210,37 +211,45 @@ export function minutes(seconds: number | null): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** The statistics as CSV: one line per room, then one per card (opened in a spreadsheet). */
-export function statsCsv(stats: CardStats, roomName: (room: string) => string): string {
-  const cell = (v: string | number | null) => {
-    const s = v === null ? "" : String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+/** The statistics for the shared export (CSV, Excel, PDF; Yamen 2026-11-18): one sheet per room, one per card. */
+export function statsTable(
+  stats: CardStats,
+  roomName: (room: string) => string,
+  names: { name: string; title: string; rooms: string; cards: string },
+): ExportTable {
+  return {
+    name: names.name,
+    title: names.title,
+    sheets: [
+      {
+        title: names.rooms,
+        head: ["room", "entered", "with_card", "median_with_s", "median_without_s", "p90_s", "field_checked", "field_confirmed"],
+        rows: stats.rooms.map((r) => [
+          roomName(r.room),
+          r.entered,
+          r.with_card,
+          r.median_with_s,
+          r.median_without_s,
+          r.p90_s,
+          r.field_checked,
+          r.field_confirmed,
+        ]),
+      },
+      {
+        title: names.cards,
+        head: ["card", "used", "median_s", "key_unknown", "key_answered", "field_checked", ...STATS_CHECKS],
+        rows: stats.cards.map((c) => [
+          c.title,
+          c.used,
+          c.median_s,
+          c.key_unknown,
+          c.key_answered,
+          c.field_checked,
+          ...STATS_CHECKS.map((k) => c.checks[k]),
+        ]),
+      },
+    ],
   };
-  const lines = [
-    ["room", "entered", "with_card", "median_with_s", "median_without_s", "p90_s", "field_checked", "field_confirmed"],
-    ...stats.rooms.map((r) => [
-      roomName(r.room),
-      r.entered,
-      r.with_card,
-      r.median_with_s,
-      r.median_without_s,
-      r.p90_s,
-      r.field_checked,
-      r.field_confirmed,
-    ]),
-    [],
-    ["card", "used", "median_s", "key_unknown", "key_answered", "field_checked", ...STATS_CHECKS],
-    ...stats.cards.map((c) => [
-      c.title,
-      c.used,
-      c.median_s,
-      c.key_unknown,
-      c.key_answered,
-      c.field_checked,
-      ...STATS_CHECKS.map((k) => c.checks[k]),
-    ]),
-  ];
-  return lines.map((l) => l.map(cell).join(",")).join("\n");
 }
 
 export interface CardOutcome {

@@ -4,13 +4,14 @@ three periods (tab «التعداد والمقارنة»), and their exports. Sc
 
 import uuid
 from datetime import date
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import get_session
 from app.core.security import Principal, require_roles
 from app.modules.analytics import domain as analytics_domain
@@ -22,11 +23,7 @@ router = APIRouter(prefix="/api/v1/staff/analytics/sites", tags=["staff", "analy
 Session = Annotated[AsyncSession, Depends(get_session)]
 Reader = Annotated[Principal, Depends(require_roles(*analytics_domain.READ_ROLES))]
 Planner = Annotated[Principal, Depends(require_roles(*analytics_domain.PLANNER_ROLES))]
-Format = Literal["pdf", "xlsx"]
-MEDIA = {
-    "pdf": "application/pdf",
-    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-}
+Format = table_export.Format
 
 
 def _filter(
@@ -122,9 +119,7 @@ async def _scope_name(session: AsyncSession, codes: list[int]) -> str:
 
 
 def _file(content: bytes, fmt: Format, name: str) -> Response:
-    return Response(
-        content, media_type=MEDIA[fmt], headers={"Content-Disposition": f'attachment; filename="{name}.{fmt}"'}
-    )
+    return table_export.response(content, fmt, name)
 
 
 @router.get("/export")
@@ -147,6 +142,8 @@ async def export_places(
         content = export.places_pdf(data, await _scope_name(session, f.codes), recurring)
     else:
         content = export.places_xlsx(data, await service.details(session, f))
+        if fmt == "csv":
+            content = table_export.to_csv(table_export.book_from_xlsx(content, "المواقع الفعلية للحوادث"))
     await session.commit()
     return _file(content, fmt, f"incident-sites-{f.start}-{f.end}")
 
@@ -201,5 +198,7 @@ async def export_compare(
         content = export.compare_pdf(data, await _scope_name(session, codes))
     else:
         content = export.compare_xlsx(data)
+        if fmt == "csv":
+            content = table_export.to_csv(table_export.book_from_xlsx(content, "مقارنة أعداد التدخلات"))
     await session.commit()
     return _file(content, fmt, "incident-count-compare")

@@ -1,4 +1,5 @@
 import type { ApiClient } from "./api";
+import type { ExportFormat } from "./exports";
 import type { BBox } from "./filters";
 import type {
   FeatureBody,
@@ -162,7 +163,7 @@ export function layersApi(api: ApiClient) {
     updateFeature: (key: string, id: string, body: FeaturePatch) =>
       api.request<LayerFeature>(`${layerPath(key)}/features/${enc(id)}`, { method: "PATCH", body }),
 
-    exportLayer: async (key: string, format: "csv" | "xlsx" | "geojson", lang: string): Promise<Download> => {
+    exportLayer: async (key: string, format: ExportFormat | "geojson", lang: string): Promise<Download> => {
       const response = await api.requestRaw(`${layerPath(key)}/export`, { query: { format, lang }, accept: "*/*" });
       return { blob: await response.blob(), filename: filenameOf(response, `${key}.${format}`) };
     },

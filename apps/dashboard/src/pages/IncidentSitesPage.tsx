@@ -7,6 +7,7 @@
  *   with each kind's share of its period and the change against the first period.
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ExportButtons } from "../components/ExportButtons";
 import { Suspense, useId, useMemo, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -38,7 +39,6 @@ import {
   type SitesFilter,
 } from "../lib/incidentSites";
 import { LAYER_ICON_PATHS } from "../lib/layers";
-import { saveDownload } from "../lib/layersApi";
 import { initialBoundsFor } from "../lib/mapStyle";
 import { opsKeys } from "../lib/opsApi";
 import { canReadAnalytics, canRunScenarios } from "../lib/roles";
@@ -46,39 +46,6 @@ import { AnalyticsTabs } from "./AnalyticsPage";
 
 function useKinds(kinds: SiteKind[] | undefined) {
   return useMemo(() => new Map((kinds ?? []).map((k) => [k.key, k])), [kinds]);
-}
-
-/** Export buttons: the file is fetched with the caller's token, then saved. */
-function ExportButtons({ run, label }: { run: (format: "pdf" | "xlsx") => Promise<void>; label: string }) {
-  const { t } = useTranslation();
-  const [busy, setBusy] = useState<"pdf" | "xlsx" | null>(null);
-  const [error, setError] = useState<unknown>(null);
-  const go = (format: "pdf" | "xlsx") => {
-    setBusy(format);
-    setError(null);
-    run(format).then(
-      () => setBusy(null),
-      (e: unknown) => {
-        setBusy(null);
-        setError(e);
-      },
-    );
-  };
-  return (
-    <div className="sites-export" role="group" aria-label={label}>
-      <button type="button" className="btn btn--small" disabled={busy !== null} onClick={() => go("pdf")}>
-        {busy === "pdf" ? t("sites.export.busy") : t("sites.export.pdf")}
-      </button>
-      <button type="button" className="btn btn--small" disabled={busy !== null} onClick={() => go("xlsx")}>
-        {busy === "xlsx" ? t("sites.export.busy") : t("sites.export.xlsx")}
-      </button>
-      {error !== null && (
-        <span className="field__error" role="alert">
-          {t(errorMessageKey(error))}
-        </span>
-      )}
-    </div>
-  );
 }
 
 function KindChips({
@@ -391,7 +358,7 @@ export function IncidentSitesPage() {
         {canExport && (
           <ExportButtons
             label={t("sites.export.label")}
-            run={async (format) => saveDownload(await api.sitesExport(filter, format, format === "pdf"))}
+            file={(format) => api.sitesExport(filter, format, format === "pdf")}
           />
         )}
       </div>
@@ -621,9 +588,7 @@ export function IncidentCountPage() {
         {canExport && (
           <ExportButtons
             label={t("sites.export.label")}
-            run={async (format) =>
-              saveDownload(await api.sitesCompareExport(periods, gouvernorat, kindsSel, format))
-            }
+            file={(format) => api.sitesCompareExport(periods, gouvernorat, kindsSel, format)}
           />
         )}
       </div>

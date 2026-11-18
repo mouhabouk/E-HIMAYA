@@ -19,8 +19,6 @@ group or a role (the role «auditor» first), tab by tab, for one gouvernorat or
 reads their gouvernorat only. Every read and export is written to the audit log under the auditor's name.
 """
 
-import csv
-import io
 import uuid
 from datetime import UTC, datetime, timedelta, timezone
 from typing import Annotated, Any, Literal
@@ -31,6 +29,7 @@ from sqlalchemy import Select, func, or_, select, text, true
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import as_system, get_session
 from app.core.security import REALM_ROLES, Principal, Realm, Role, require_roles
 from app.modules.access.accounts import ALL_STAFF_ROLES, directory
@@ -179,8 +178,9 @@ async def export(
     actor_kind: journal.ActorKind | None = None,
     from_: Annotated[datetime | None, Query(alias="from")] = None,
     to: datetime | None = None,
+    format: table_export.Format = "csv",
 ) -> Response:
-    """The changes of the filter as a CSV file (opened by Excel), at most 5 000 rows, the newest first."""
+    """The changes of the filter as a file (CSV, Excel or PDF), at most 5 000 rows, the newest first."""
     query = _changes_query(
         principal,
         op=op,
@@ -196,33 +196,27 @@ async def export(
     )
     async with as_system(session):
         rows = [journal.admin_view(r) for r in await session.scalars(query)]
-    out = io.StringIO()
-    out.write("﻿")
-    w = csv.writer(out)
-    w.writerow(["id", "at", "op", "table", "row", "columns", "actor_kind", "actor", "actor_name", "request_id"])
-    for c in rows:
-        w.writerow(
-            [
-                c.id,
-                c.at.isoformat(),
-                c.op,
-                f"{c.schema_name}.{c.table_name}",
-                " ".join(f"{k}={v}" for k, v in c.row_key.items()),
-                " ".join(c.columns),
-                c.actor_kind,
-                c.actor,
-                c.actor_name or "",
-                c.request_id or "",
-            ]
-        )
-    await _read(session, principal, "export", op=op, schema=schema, table=table, count=len(rows))
+    head = ["id", "at", "op", "table", "row", "columns", "actor_kind", "actor", "actor_name", "request_id"]
+    lines = [
+        [
+            c.id,
+            c.at.isoformat(),
+            c.op,
+            f"{c.schema_name}.{c.table_name}",
+            " ".join(f"{k}={v}" for k, v in c.row_key.items()),
+            " ".join(c.columns),
+            c.actor_kind,
+            c.actor,
+            c.actor_name or "",
+            c.request_id or "",
+        ]
+        for c in rows
+    ]
+    await _read(session, principal, "export", op=op, schema=schema, table=table, count=len(rows), format=format)
     await session.commit()
     stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M")
-    return Response(
-        out.getvalue(),
-        media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="auditor-changes-{stamp}.csv"'},
-    )
+    book = table_export.single("سجل التغييرات (المدقق)", head, lines)
+    return table_export.respond(book, format, f"auditor-changes-{stamp}")
 
 
 # ---------------------------------------------------------------- summary

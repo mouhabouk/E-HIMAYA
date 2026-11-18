@@ -3,6 +3,7 @@
 // lost and their units, the places of the damages and of the programmes, the fields of intervention. Read by every
 // staff member, kept by the central room (add, rename, retire), exported as a workbook or a CSV.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ExportButtons } from "../components/ExportButtons";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorBox, Loading } from "../components/Feedback";
@@ -10,7 +11,6 @@ import { PageTitle } from "../components/PageTitle";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { useFormat, useLanguage } from "../lib/hooks";
-import { saveDownload } from "../lib/layersApi";
 import { referenceKeys, type DamageUnit, type RefItem, type RefList } from "../lib/references";
 
 const UNITS: readonly DamageUnit[] = ["ha", "bale", "bag"];
@@ -151,10 +151,6 @@ export function ReferencesPage() {
       void qc.invalidateQueries({ queryKey: referenceKeys.all });
     },
   });
-  const exporter = useMutation({
-    mutationFn: ({ format, only }: { format: "xlsx" | "csv"; only?: string }) => api.referencesExport(format, only),
-    onSuccess: saveDownload,
-  });
   const q = query.trim();
   const shown = (list?.items ?? []).filter((i) => !q || i.label_ar.includes(q) || (i.code ?? "") === q);
   return (
@@ -164,9 +160,7 @@ export function ReferencesPage() {
           {t("references.title")}
         </PageTitle>
         <div className="actions">
-          <button type="button" className="btn" disabled={exporter.isPending} onClick={() => exporter.mutate({ format: "xlsx" })}>
-            {t("references.exportAll")}
-          </button>
+          <ExportButtons label={t("references.exportAll")} showLabel file={(format) => api.referencesExport(format)} />
         </div>
       </div>
       <p className="muted">{t("references.intro")}</p>
@@ -202,22 +196,7 @@ export function ReferencesPage() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
-                <button
-                  type="button"
-                  className="btn btn--small"
-                  disabled={exporter.isPending}
-                  onClick={() => exporter.mutate({ format: "csv", only: list.key })}
-                >
-                  CSV
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--small"
-                  disabled={exporter.isPending}
-                  onClick={() => exporter.mutate({ format: "xlsx", only: list.key })}
-                >
-                  Excel
-                </button>
+                <ExportButtons label={listName(list, lang)} file={(format) => api.referencesExport(format, list.key)} />
               </div>
             </div>
             <div className="table-wrap">
@@ -274,11 +253,6 @@ export function ReferencesPage() {
           </section>
         </div>
       )}
-      {exporter.error ? (
-        <p className="alert alert--error" role="alert">
-          {t(errorMessageKey(exporter.error))}
-        </p>
-      ) : null}
     </div>
   );
 }

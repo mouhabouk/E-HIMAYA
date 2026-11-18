@@ -1,4 +1,5 @@
 import type { FeatureCollection } from "geojson";
+import { fetchExport, type ExportFormat } from "./exports";
 import type { ApiClient } from "./api";
 import type { Download } from "./layersApi";
 
@@ -603,13 +604,9 @@ export function inventoryApi(api: ApiClient) {
     searchInventory: (body: SearchQuery, signal?: AbortSignal) =>
       api.request<SearchResult>(`${I}/search`, { method: "POST", body, signal }),
     inventoryBoundaries: (signal?: AbortSignal) => api.request<FeatureCollection>(`${I}/boundaries`, { signal }),
-    exportSearch: async (body: SearchQuery): Promise<Download> => {
-      const response = await api.requestRaw(`${I}/search/export`, { method: "POST", body, accept: "*/*" });
-      return { blob: await response.blob(), filename: filenameOf(response, `inventory-search-${body.what}.csv`) };
-    },
-    exportInventory: async (entity: Entity, gouvernorat: number | null): Promise<Download> => {
-      const response = await api.requestRaw(`${I}/export`, { query: { entity, gouvernorat }, accept: "*/*" });
-      return { blob: await response.blob(), filename: filenameOf(response, `inventory-${entity}.csv`) };
-    },
+    exportSearch: (body: SearchQuery, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${I}/search/export`, format, `inventory-search-${body.what}`, { method: "POST", body }),
+    exportInventory: (entity: Entity, gouvernorat: number | null, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${I}/export`, format, `inventory-${entity}`, { query: { entity, gouvernorat } }),
   };
 }

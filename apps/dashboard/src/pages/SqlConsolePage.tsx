@@ -29,8 +29,10 @@ import {
 
 const PAGE = 50;
 const EXPORTS: { format: SqlExportFormat; label: string; icon: IconName }[] = [
-  { format: "xlsx", label: "Excel", icon: "table" },
+  // The three formats of the platform first, in the order of every export (CSV, Excel, PDF), then the console's own.
   { format: "csv", label: "CSV", icon: "description" },
+  { format: "xlsx", label: "Excel", icon: "table" },
+  { format: "pdf", label: "PDF", icon: "print" },
   { format: "json", label: "JSON", icon: "description" },
   { format: "sql", label: "SQL", icon: "database" },
   { format: "html", label: "HTML", icon: "description" },

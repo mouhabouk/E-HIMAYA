@@ -3,6 +3,7 @@
 // videos and PDF files. The training team feeds and updates it; an update of published content waits for «نشر
 // التحيين», and a question under update or withdrawn leaves the apps at once.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ExportButtons } from "../components/ExportButtons";
 import { useId, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, useNavigate } from "react-router";
@@ -15,7 +16,6 @@ import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { useCan } from "../lib/features";
 import { useDebounced, useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
-import { saveDownload } from "../lib/layersApi";
 import { canReadPersonnel } from "../lib/roles";
 import { sha256Hex } from "../lib/sha256";
 import {
@@ -1715,7 +1715,6 @@ function ResultsTab({ meta }: { meta: Meta }) {
     status: null,
   });
   const sheet = useQuery({ queryKey: trainingKeys.sheet(f), queryFn: ({ signal }) => api.trainingSheet(f, signal) });
-  const xlsx = useMutation({ mutationFn: () => api.trainingSheetXlsx(f), onSuccess: saveDownload });
   return (
     <>
       <section className="filters card no-print" aria-label={t("training.filters")}>
@@ -1763,11 +1762,8 @@ function ResultsTab({ meta }: { meta: Meta }) {
           <button type="button" className="btn" onClick={() => window.print()}>
             {t("training.printPdf")}
           </button>
-          <button type="button" className="btn" disabled={xlsx.isPending} onClick={() => xlsx.mutate()}>
-            {t("training.excel")}
-          </button>
+          <ExportButtons label={t("training.excel")} file={(format) => api.trainingSheetExport(f, format)} />
         </div>
-        <Problem error={xlsx.error} />
       </section>
       {sheet.isPending && <Loading />}
       {sheet.isError && <ErrorBox error={sheet.error} onRetry={() => void sheet.refetch()} />}

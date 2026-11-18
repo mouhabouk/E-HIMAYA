@@ -3,18 +3,17 @@
 // the six tables SEC_GLOB, SAP, SR, LCI, SB, DIV per unit and délégation, the archive of the earlier studies, and the
 // PDF and Excel exports of any of them.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ExportButtons } from "./ExportButtons";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
-import { saveDownload } from "../lib/layersApi";
 import { useFormat, useGouvernorats } from "../lib/hooks";
 import {
   STUDY_TABLES,
   snacrKeys,
   type SnacrStudy,
-  type SnacrStudySummary,
   type StudyDamages,
   type StudyFigures,
   type StudyFindings,
@@ -434,11 +433,7 @@ export function StudiesTab({ gouvernorat, years }: { gouvernorat: number | null;
       void qc.invalidateQueries({ queryKey: snacrKeys.all });
     },
   });
-  const exporter = useMutation({
-    mutationFn: ({ s, format }: { s: SnacrStudySummary; format: "pdf" | "xlsx" }) => api.snacrStudyExport(s, format),
-    onSuccess: saveDownload,
-  });
-  const error = launch.error ?? exporter.error;
+  const error = launch.error;
   const scopeName = scope === null ? t("snacr.plan.national") : gouvernorats.nameOf(scope);
   const shown = study.data;
   const current = shown?.tables.tables.find((x) => x.key === table);
@@ -520,22 +515,7 @@ export function StudiesTab({ gouvernorat, years }: { gouvernorat: number | null;
                     <button type="button" className="btn btn--small" onClick={() => setSelected(s.id)}>
                       {t("snacr.study.show")}
                     </button>
-                    <button
-                      type="button"
-                      className="btn btn--small"
-                      disabled={exporter.isPending}
-                      onClick={() => exporter.mutate({ s, format: "pdf" })}
-                    >
-                      PDF
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn--small"
-                      disabled={exporter.isPending}
-                      onClick={() => exporter.mutate({ s, format: "xlsx" })}
-                    >
-                      Excel
-                    </button>
+                    <ExportButtons file={(format) => api.snacrStudyExport(s, format)} />
                   </td>
                 </tr>
               ))}

@@ -79,6 +79,7 @@ from app.modules.drones.router import internal_router as drones_internal_router
 from app.modules.drones.router import router as drones_router
 from app.modules.evidence.router import router as evidence_router
 from app.modules.evidence.worker import evidence_forever
+from app.modules.exports.router import router as exports_router
 from app.modules.features import registry as features_registry
 from app.modules.features.loops import gated
 from app.modules.features.profiles import router as profiles_router
@@ -447,6 +448,7 @@ def create_app() -> FastAPI:
         orgs_field_router,
         ai_router,
         dictation_router,
+        exports_router,
         live_router,
         uploads_router,
         streams_router,

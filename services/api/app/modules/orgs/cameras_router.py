@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.config import get_settings
 from app.core.db import as_system, get_session
 from app.core.security import Principal, require_roles
@@ -957,14 +958,14 @@ async def payments_audit_panel(
 async def payments_audit_export(
     principal: AuditorCandidate,
     session: Session,
-    format: Literal["xlsx", "pdf"] = "xlsx",
+    format: table_export.Format = "xlsx",
     date_from: date | None = None,
     date_to: date | None = None,
     gouvernorat: Annotated[int | None, Query(ge=1, le=99)] = None,
     state: AuditState | None = None,
     provider: AuditProvider | None = None,
 ) -> Response:
-    """The same panel as an Excel workbook (payments, totals, prices) or a PDF with the printed footer."""
+    """The same panel as an Excel workbook (payments, totals, prices), its CSV, or a PDF with the printed footer."""
     found = await _audit_report(session, principal, date_from, date_to, gouvernorat, state, provider)
     await audit.record(
         session,
@@ -975,17 +976,9 @@ async def payments_audit_export(
     )
     await session.commit()
     stem = f"ehimaya-camera-payments-{found.date_from}-{found.date_to}"
-    if format == "xlsx":
-        return Response(
-            payments_audit.render_xlsx(found),
-            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={"Content-Disposition": f'attachment; filename="{stem}.xlsx"'},
-        )
-    return Response(
-        payments_audit.render_pdf(found),
-        media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{stem}.pdf"'},
-    )
+    if format == "pdf":
+        return table_export.response(payments_audit.render_pdf(found), "pdf", stem)
+    return table_export.convert(payments_audit.render_xlsx(found), format, stem, "تدقيق الدفعات الإلكترونية للكاميرات")
 
 
 @staff_router.post("/payments/{payment_id}/refunded", response_model=AuditRowOut)

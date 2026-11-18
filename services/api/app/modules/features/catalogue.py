@@ -893,6 +893,7 @@ CATALOGUE: tuple[Spec, ...] = (
             ("الجرد العام للاستهلاك وتصديره", "Inventaire général et export", "General inventory and export"),
             "GET /consumables/accounting",
             "GET /consumables/accounting.xlsx",
+            "GET /consumables/accounting/export",
         ),
         button(
             "consumables.odometer",
@@ -1867,6 +1868,7 @@ CATALOGUE: tuple[Spec, ...] = (
             ("كشف النتائج للفترة", "Relevé des résultats", "Results sheet"),
             "GET /training/results",
             "GET /training/results.xlsx",
+            "GET /training/results/export",
             nav="/personnel/training/results",
         ),
         tab(

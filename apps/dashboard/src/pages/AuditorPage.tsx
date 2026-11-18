@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
+import { ExportButtons } from "../components/ExportButtons";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { ErrorBox, Loading } from "../components/Feedback";
@@ -20,7 +21,6 @@ import {
 } from "../lib/auditor";
 import { useMyFeatures, allowed } from "../lib/features";
 import { useDebounced, useFormat, useGouvernorats } from "../lib/hooks";
-import { saveDownload } from "../lib/layersApi";
 import { valueText, type ChangeEntry, type ChangeOp } from "../lib/systemApi";
 
 const OPS: ChangeOp[] = ["D", "U", "I"];
@@ -290,7 +290,6 @@ function ChangesTab({ canExport, canSend }: { canExport: boolean; canSend: boole
     queryFn: ({ pageParam, signal }) => api.auditChanges(effective, { cursor: pageParam, signal }),
     getNextPageParam: (last) => last.next_cursor,
   });
-  const exporter = useMutation({ mutationFn: () => api.auditExport(effective), onSuccess: saveDownload });
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
   const set = (k: keyof AuditChangeFilters, v: string) => setFilters((f) => ({ ...f, [k]: v }));
   return (
@@ -332,12 +331,9 @@ function ChangesTab({ canExport, canSend }: { canExport: boolean; canSend: boole
           <input id={`${base}-to`} type="date" value={filters.to} onChange={(e) => set("to", e.target.value)} />
         </div>
         {canExport && (
-          <button type="button" className="btn" disabled={exporter.isPending} onClick={() => exporter.mutate()}>
-            {t("auditor.export")}
-          </button>
+          <ExportButtons label={t("auditor.export")} file={(format) => api.auditExport(effective, format)} />
         )}
       </div>
-      {exporter.isError && <ErrorBox error={exporter.error} />}
       {noteFor && (
         <NoteForm
           change={noteFor}

@@ -1,14 +1,14 @@
 // covers: phase R2 (docs/phase-r/design-resources.md §2.3 and §2.4): one question across the gouvernorats the caller sees ("the
 // fire trucks of 2000 L or more", "the divers of level 2"), answered with counts by gouvernorat and unit (no name), sent
 // to the map into the «موارد الحماية المدنية» folder or exported as CSV.
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import { ExportButtons } from "./ExportButtons";
 import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Stepper } from "./Stepper";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
-import { errorMessageKey } from "../lib/api";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import {
   EMPTY_SEARCH,
@@ -22,7 +22,6 @@ import {
   type SearchQuery,
   type SpecCondition,
 } from "../lib/inventory";
-import { saveDownload } from "../lib/layersApi";
 import { hasReadAccess } from "../lib/roles";
 import { ErrorBox, Loading } from "./Feedback";
 import { categoryName } from "./InventoryForms";
@@ -190,7 +189,6 @@ export function SearchTab({
       return api.searchInventory(asked, signal);
     },
   });
-  const exporting = useMutation({ mutationFn: (q: SearchQuery) => api.exportSearch(q), onSuccess: saveDownload });
 
   const kinds = catalogue.filter((c) => c.kind === KIND_OF[draft.what] && c.active);
   const category = catalogue.find((c) => c.key === draft.category);
@@ -324,14 +322,7 @@ export function SearchTab({
                 {t("inventory.search.toMap")}
               </button>
             )}
-            <button type="button" className="btn" disabled={exporting.isPending} onClick={() => exporting.mutate(asked)}>
-              {t("inventory.search.export")}
-            </button>
-            {exporting.isError && (
-              <span className="field__error" role="alert">
-                {t(errorMessageKey(exporting.error))}
-              </span>
-            )}
+            <ExportButtons label={t("inventory.search.export")} file={(format) => api.exportSearch(asked, format)} />
           </div>
           {!mapAllowed && <p className="muted">{t("inventory.search.mapRoomsOnly")}</p>}
           {result.data.axis && (

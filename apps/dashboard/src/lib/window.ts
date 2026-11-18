@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { EXPORT_ACCEPT } from "./exports";
 import { useServices } from "../context/services";
 import type { ApiClient } from "./api";
 import { canOpenWindowFull } from "./roles";
@@ -72,7 +73,7 @@ export function windowApi(api: ApiClient) {
         },
       }),
     windowExport: async (body: ExportIn): Promise<Download> => {
-      const response = await api.requestRaw(`${W}/export`, { method: "POST", body, accept: "*/*" });
+      const response = await api.requestRaw(`${W}/export`, { method: "POST", body, accept: EXPORT_ACCEPT[body.format] });
       return { blob: await response.blob(), filename: filenameOf(response, `e-himaya-window.${body.format}`) };
     },
     windowSummary: (body: SummaryIn) => api.request<WindowSummary>(`${W}/summary`, { method: "POST", body }),

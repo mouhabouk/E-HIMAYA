@@ -3406,8 +3406,9 @@
         "failed": "Échec"
       },
       "formats": {
-        "pdf": "PDF",
-        "xlsx": "Excel (XLSX)"
+        "csv": "CSV",
+        "xlsx": "Excel",
+        "pdf": "PDF"
       },
       "form": {
         "title": "Générer un rapport",
@@ -4308,7 +4309,7 @@
     },
     "paymentAuditors": {
       "title": "Qui audite les paiements en ligne",
-      "help": "Les rôles qui voient le panneau de l'auditeur sur l'écran des caméras des établissements : paiements, tarifs et leurs modifications, exports Excel et PDF, remboursements.",
+      "help": "Les rôles qui voient le panneau de l'auditeur sur l'écran des caméras des établissements : paiements, tarifs et leurs modifications, exports CSV, Excel et PDF, remboursements.",
       "label": "Rôles autorisés"
     },
     "cap": {
@@ -6620,7 +6621,7 @@
     "delete": "Supprimer",
     "deleteNamed": "Supprimer {{label}}",
     "confirmDelete": "Confirmer la suppression",
-    "export": "Exporter en CSV",
+    "export": "Exporter le registre",
     "exportWithNames": "Avec les noms et téléphones (salle du gouvernorat) ; l'export est journalisé.",
     "exportNoNames": "Sans les noms ni les téléphones ; l'export est journalisé.",
     "tabs": {
@@ -6871,7 +6872,7 @@
       "readyCount": "{{label}} : {{ready}}",
       "inGouvernorats": "dans {{count}} gouvernorat(s)",
       "toMap": "Afficher sur la carte",
-      "export": "Exporter le résultat (CSV)",
+      "export": "Exporter le résultat",
       "none": "Aucun résultat pour cette recherche.",
       "caption": "Résultat de la recherche par gouvernorat",
       "count": "Nombre",
@@ -7424,8 +7425,6 @@
       }
     },
     "export": {
-      "pdf": "Rapport PDF",
-      "xlsx": "Tableau XLSX",
       "audited": "Chaque export est journalisé."
     },
     "now": {
@@ -8790,7 +8789,7 @@
       "note": "Calculé sur les heures saisies par les équipes et les salles ; l'archive de l'Office n'a ni le départ des lieux, ni l'hôpital, ni le retour."
     },
     "study": {
-      "intro": "Étude SNACR au format de l’Office : les six tableaux par unité d’intervention et délégation, sur les années choisies, jour et nuit ou journée entière, avec le temps mis en route moyen. Lancer une nouvelle étude archive la précédente telle quelle, toujours exportable en PDF et Excel.",
+      "intro": "Étude SNACR au format de l’Office : les six tableaux par unité d’intervention et délégation, sur les années choisies, jour et nuit ou journée entière, avec le temps mis en route moyen. Lancer une nouvelle étude archive la précédente telle quelle, toujours exportable en CSV, Excel et PDF.",
       "unit": "Unité d’intervention",
       "delegation": "Délégation",
       "area": "Superficie (km²)",
@@ -9157,8 +9156,6 @@
       "to": "Au",
       "state": "État",
       "allStates": "Tous les états",
-      "excel": "Exporter en Excel",
-      "pdf": "Exporter en PDF",
       "payment": {
         "created": "Ouvert",
         "paid": "Payé",
@@ -9873,7 +9870,7 @@
       "room": "Salle",
       "allRooms": "Toutes les salles",
       "channel": "Canal",
-      "csv": "Exporter en CSV",
+      "csv": "Exporter les statistiques",
       "pickChannel": "Choisissez au moins un canal.",
       "summary": "Résumé des statistiques",
       "entered": "Signalements saisis par les salles",
@@ -10452,9 +10449,10 @@
       "costly": "Véhicules les plus coûteux du mois",
       "stays": "{{n}} passage(s)",
       "dinars": "{{n}} DT",
-      "csv": "Exporter CSV",
+      "csv": "Exporter le rapport de flotte",
       "none": "Aucun véhicule dans ce périmètre.",
-      "split": "Pièces {{parts}} · main-d'œuvre {{labour}} · extérieur {{external}}"
+      "split": "Pièces {{parts}} · main-d'œuvre {{labour}} · extérieur {{external}}",
+      "title": "Rapport de flotte"
     }
   },
   "coverage": {
@@ -10597,7 +10595,6 @@
       "accounts": "Comptes des inspecteurs",
       "settings": "Modèle et politique"
     },
-    "export": "Exporter CSV",
     "filters": "Filtres",
     "from": "Du",
     "to": "Au",
@@ -11771,7 +11768,7 @@
     "accounting": {
       "title": "Inventaire général des consommations par unité · {{month}}",
       "intro": "Missions, distance parcourue (compteur avant et après), consommations des comptes rendus et articles pris dans la dotation des véhicules. Le tableau exporté sert à la comptabilité analytique.",
-      "export": "Exporter le tableau Excel",
+      "export": "Exporter l'inventaire général",
       "empty": "Aucune mission ni mouvement ce mois-ci.",
       "missions": "Missions",
       "distance": "Distance parcourue (km)",
@@ -12569,10 +12566,7 @@
     "noRecurring": "Aucun lieu récurrent sur cette période.",
     "rules": "Rayon de fusion {{radius}} m · précision acceptée jusqu'à {{accuracy}} m · récurrent : {{repeat}} interventions ou plus.",
     "export": {
-      "label": "Exporter",
-      "pdf": "PDF",
-      "xlsx": "Excel",
-      "busy": "Préparation…"
+      "label": "Exporter"
     },
     "filters": {
       "kinds": "Types d'incident",
@@ -13121,7 +13115,7 @@
       "delivered": "Envoyée",
       "opened": "Ouverture"
     },
-    "export": "Exporter CSV",
+    "export": "Exporter les changements",
     "request": "Requête",
     "more": "Afficher plus",
     "sameJournal": "Le même journal que lit l'administrateur : pas de second journal. Les valeurs personnelles et secrètes ne sont jamais conservées, les comptes publics sont pseudonymisés.",
@@ -13699,7 +13693,7 @@
     "editAxis": "Modifier l'axe",
     "editQuestion": "Modifier la question",
     "evidenceReports": "{{n}} rapports d'intervention",
-    "excel": "Exporter Excel",
+    "excel": "Exporter le relevé",
     "explanation": "Explication (après la réponse)",
     "filters": "Filtres",
     "from": "Du",
@@ -13921,6 +13915,20 @@
       "shown": "Afficher",
       "hidden": "Masquer",
       "withdrawn": "Retirer"
+    }
+  },
+  "export": {
+    "label": "Exporter",
+    "busy": "Préparation…",
+    "format": {
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "pdf": "PDF"
+    },
+    "hint": {
+      "csv": "Fichier texte CSV (s'ouvre dans Excel)",
+      "xlsx": "Classeur Excel",
+      "pdf": "PDF à imprimer"
     }
   }
 }

@@ -11,18 +11,17 @@ fields to fill in, the captures sent as they are (offline queue), their own capt
 The whole idea is an axis of the administrator (``idea.field_survey``, features/ideas.py).
 """
 
-import csv
-import io
 import json
 import re
 import uuid
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import as_system, get_session
 from app.core.security import CurrentPrincipal, Principal
 from app.modules.audit import service as audit
@@ -1269,7 +1268,10 @@ async def visibility(
 
 @router.get("/layers/{layer_id}/export")
 async def export(
-    principal: Staff, session: Session, layer_id: uuid.UUID, fmt: Annotated[str, Query(pattern="^(geojson|csv)$")]
+    principal: Staff,
+    session: Session,
+    layer_id: uuid.UUID,
+    fmt: Annotated[str, Query(pattern="^(geojson|csv|xlsx|pdf)$")],
 ) -> Response:
     layer = await _layer(session, principal, layer_id)
     points = await _points_out(
@@ -1305,27 +1307,22 @@ async def export(
             media_type="application/geo+json",
             headers={"Content-Disposition": f'attachment; filename="{layer.key}.geojson"'},
         )
-    buf = io.StringIO()
-    w = csv.writer(buf)
-    w.writerow(["code", "lat", "lon", "state", "proposal", "agents", "accuracy_m", *keys])
-    for p in points:
-        w.writerow(
-            [
-                p.code,
-                f"{p.lat:.5f}",
-                f"{p.lon:.5f}",
-                p.state,
-                p.proposal,
-                p.agents,
-                p.accuracy_m,
-                *[p.values.get(k, "") for k in keys],
-            ]
-        )
-    return Response(
-        "﻿" + buf.getvalue(),
-        media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{layer.key}.csv"'},
-    )
+    head = ["code", "lat", "lon", "state", "proposal", "agents", "accuracy_m", *keys]
+    rows = [
+        [
+            p.code,
+            f"{p.lat:.5f}",
+            f"{p.lon:.5f}",
+            p.state,
+            p.proposal,
+            p.agents,
+            p.accuracy_m,
+            *[p.values.get(k, "") for k in keys],
+        ]
+        for p in points
+    ]
+    book = table_export.single(layer.key, head, rows)
+    return table_export.respond(book, cast(table_export.Format, fmt), layer.key)
 
 
 # ---------------------------------------------------------------- the staff app

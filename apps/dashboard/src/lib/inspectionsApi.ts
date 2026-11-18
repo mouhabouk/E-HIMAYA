@@ -1,4 +1,5 @@
 import type { ApiClient } from "./api";
+import type { ExportCell } from "./exports";
 import { saveDownload } from "./layersApi";
 
 /**
@@ -368,22 +369,14 @@ export function inspectionsApi(api: ApiClient) {
   };
 }
 
-/** A CSV cell: quoted when it holds a separator, a quote or a line break. */
-function cell(value: string | number | null | undefined): string {
-  const text = value === null || value === undefined ? "" : String(value);
-  return /[",;\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+/** A table of the inspections for the shared export (CSV, Excel, PDF; Yamen 2026-11-18): the file's stem, the head
+ * and the rows; the page names it with the heading it shows. */
+export interface InspectionTable {
+  name: string;
+  head: string[];
+  rows: ExportCell[][];
 }
 
-/** The CSV of a table, with a byte order mark so that a spreadsheet reads the Arabic as UTF-8. */
-export function toCsv(head: string[], rows: (string | number | null | undefined)[][]): string {
-  return "﻿" + [head, ...rows].map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
-}
-
-/** Hands a table to the browser as `e-himaya-<name>-<day>.csv`. */
-export function exportCsv(name: string, head: string[], rows: (string | number | null | undefined)[][]): void {
-  const day = new Date().toISOString().slice(0, 10);
-  saveDownload({
-    blob: new Blob([toCsv(head, rows)], { type: "text/csv;charset=utf-8" }),
-    filename: `e-himaya-${name}-${day}.csv`,
-  });
+export function tableOf(name: string, head: string[], rows: ExportCell[][]): InspectionTable {
+  return { name, head, rows };
 }
