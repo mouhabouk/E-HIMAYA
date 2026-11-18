@@ -11,7 +11,7 @@ one source of the place, and when the mapping team moves it, the linked cards fo
 Row level security: the cards keep their policies; the dismissals are the national system administrator's.
 
 Revision ID: 0130_place_links
-Revises: 0128_data_sync
+Revises: 0129_auditor
 Create Date: 2026-11-18
 """
 
@@ -20,7 +20,7 @@ from collections.abc import Sequence
 from migrations.sqlutil import run_script
 
 revision: str = "0130_place_links"
-down_revision: str | None = "0128_data_sync"
+down_revision: str | None = "0129_auditor"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
