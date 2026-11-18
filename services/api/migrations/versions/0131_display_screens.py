@@ -18,7 +18,7 @@ seen by any scoped caller (the device creates it through the system scope, the r
 of its code).
 
 Revision ID: 0131_display_screens
-Revises: 0129_auditor, 0130_place_links
+Revises: 0130_place_links
 Create Date: 2026-11-17
 """
 
@@ -27,8 +27,7 @@ from collections.abc import Sequence
 from migrations.sqlutil import run_script
 
 revision: str = "0131_display_screens"
-# Also joins the two heads main carried (the auditor and the place links), both after 0128_data_sync.
-down_revision: str | tuple[str, ...] | None = ("0129_auditor", "0130_place_links")
+down_revision: str | None = "0130_place_links"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

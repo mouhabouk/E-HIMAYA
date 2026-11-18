@@ -107,7 +107,7 @@ they show «الشاشة موقوفة» (403 `screen_stopped`) and come back by 
 
 ## 7. Data
 
-Migration `0131_display_screens` (after `0129_auditor` and `0130_place_links`, joining them): `ops.display_screen`, `ops.display_pairing`,
+Migration `0131_display_screens` (after `0130_place_links`): `ops.display_screen`, `ops.display_pairing`,
 `ops.display_item`, with row-level security by gouvernorat (screens, items) and the journal on screens and items.
 
 ## 8. Tests

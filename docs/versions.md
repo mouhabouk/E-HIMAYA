@@ -1106,7 +1106,7 @@ Keycloak بـ `java.security` القياسية. تطبيق الهاتف لم ي�
     كل قراءة للمدقق تُسجّل باسمه. الفكرة كلها بيد مدير النظام (المحور `idea.auditor`).
 94. المرحلة OS17، شاشة المركز الكبيرة (موافقة يامن 2026-11-17، `docs/phase-os17/design-os17.md`، التقرير
     `docs/phase-os17-report.html`، النموذج المعزول `additions/35-centre-screen`): لا حزمة جديدة. الترحيل
-    `0131_display_screens` (بعد `0129_auditor` و `0130_place_links`، ويجمعهما) ينشئ `ops.display_screen` و `ops.display_pairing` و `ops.display_item_kind` و `ops.display_item`
+    `0131_display_screens` (بعد `0130_place_links`) ينشئ `ops.display_screen` و `ops.display_pairing` و `ops.display_item_kind` و `ops.display_item`
     مع أمن الصفوف حسب الولاية. التلفاز يفتح `/screen` ويُربط برمز من ستة حروف دون دخول عون (`/api/v1/screen`، مفتاح خاص
     بالجهاز تُحفظ بصمته فقط)، ويعرض اللوحة من معطيات المنظومة والخريطة بأزرار + و − والقمر الصناعي وشريط خروج الوسيلة.
     عون القاعة يكتب تحت محور (تنبيه، تسليم المناوبة، تعليمات رئيس الفرقة، تعليمات المدير الجهوي، خبر، معلومة، معطى مهم،
