@@ -183,7 +183,7 @@ def test_every_export_call_of_the_dashboard_takes_the_three_formats() -> None:
     loose = [
         p.name
         for p in lib.glob("*.ts")
-        if EXPORT_CALL.search(text := p.read_text(encoding="utf-8")) and "from \"./exports\"" not in text
+        if EXPORT_CALL.search(text := p.read_text(encoding="utf-8")) and 'from "./exports"' not in text
     ]
     assert not loose, loose
     buttons = (ROOT / "apps/dashboard/src/components/ExportButtons.tsx").read_text(encoding="utf-8")
