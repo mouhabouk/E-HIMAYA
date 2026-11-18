@@ -149098,6 +149098,90 @@
         ]
       }
     },
+    "/api/v1/staff/screens/kinds/{kind_key}/hide": {
+      "delete": {
+        "description": "«إظهار»: the room takes the built-in axis back.",
+        "operationId": "show_kind_api_v1_staff_screens_kinds__kind_key__hide_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind_key",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z][a-z0-9_]{1,39}$",
+              "title": "Kind Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Show Kind",
+        "tags": [
+          "staff",
+          "screens"
+        ]
+      },
+      "post": {
+        "description": "«إخفاء عندنا» (Yamen 2026-11-18): a room hides a built-in axis for itself, after a warning; its own lines under\nit are withdrawn, the other rooms keep the axis and their lines.",
+        "operationId": "hide_kind_api_v1_staff_screens_kinds__kind_key__hide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind_key",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z][a-z0-9_]{1,39}$",
+              "title": "Kind Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hide Kind",
+        "tags": [
+          "staff",
+          "screens"
+        ]
+      }
+    },
     "/api/v1/staff/screens/{screen_id}": {
       "delete": {
         "description": "«سحب الربط»: the device's token stops at once; the television goes back to its pairing code.",

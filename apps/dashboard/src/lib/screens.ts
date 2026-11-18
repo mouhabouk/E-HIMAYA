@@ -51,6 +51,8 @@ export interface ItemKindDef {
   urgent: boolean;
   /** None: a national axis; else the gouvernorat whose manager added it (only that gouvernorat sees it). */
   gouvernorat_code: number | null;
+  /** «إخفاء عندنا»: a built-in axis this room hid for itself (the other rooms keep it). */
+  hidden?: boolean;
   updated_by_name: string | null;
   version: number;
 }
@@ -292,6 +294,8 @@ export function screensApi(api: ApiClient) {
     addScreenKind: (body: KindBody) => api.request<ItemKindDef>(`${S}/kinds`, { method: "POST", body }),
     updateScreenKind: (key: string, body: Partial<KindBody> & { version: number; active?: boolean; sort?: number }) =>
       api.request<ItemKindDef>(`${S}/kinds/${enc(key)}`, { method: "PATCH", body }),
+    hideScreenKind: (key: string) => api.request<undefined>(`${S}/kinds/${enc(key)}/hide`, { method: "POST" }),
+    showScreenKind: (key: string) => api.request<undefined>(`${S}/kinds/${enc(key)}/hide`, { method: "DELETE" }),
     removeScreenKind: (key: string) => api.request<undefined>(`${S}/kinds/${enc(key)}`, { method: "DELETE" }),
     withdrawScreenItem: (id: string) => api.request<undefined>(`${S}/items/${enc(id)}`, { method: "DELETE" }),
   };

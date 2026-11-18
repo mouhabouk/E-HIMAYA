@@ -24,7 +24,7 @@ from app.core.security import Principal, require_roles
 from app.modules.audit import service as audit
 from app.modules.ops.models import Unit
 from app.modules.screens import domain, service
-from app.modules.screens.models import DisplayItem, DisplayItemKind, DisplayPairing, DisplayScreen
+from app.modules.screens.models import DisplayItem, DisplayItemKind, DisplayKindHidden, DisplayPairing, DisplayScreen
 
 staff_router = APIRouter(prefix="/api/v1/staff/screens", tags=["staff", "screens"])
 device_router = APIRouter(prefix="/api/v1/screen", tags=["screens"])
@@ -295,7 +295,100 @@ async def kinds(
     if g is not None:
         _scope(principal, g)
         q = q.where(or_(DisplayItemKind.gouvernorat_code.is_(None), DisplayItemKind.gouvernorat_code == g))
-    return [service.kind_out(k) for k in await session.scalars(q)]
+    hidden = await _hidden(session, g)
+    return [service.kind_out(k) | {"hidden": k.key in hidden} for k in await session.scalars(q)]
+
+
+async def _hidden(session: AsyncSession, room: int | None) -> set[str]:
+    """The built-in axes a room (a gouvernorat, or None: the central room) hid for itself."""
+    rows = await session.scalars(
+        select(DisplayKindHidden.kind).where(DisplayKindHidden.gouvernorat_code.is_not_distinct_from(room))
+    )
+    return set(rows)
+
+
+def _room(principal: Principal) -> int | None:
+    """The room of a manager: their gouvernorat, or None for the central room."""
+    if principal.is_national:
+        return None
+    if principal.gouvernorat_code is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "gouvernorat_required")
+    return principal.gouvernorat_code
+
+
+async def _withdraw_under(session: AsyncSession, principal: Principal, kind: str, room: int | None) -> int:
+    """The cascade (Yamen 2026-11-18): the lines of this room only, still on the screens under the axis, are withdrawn
+    one by one, each in the audit; no other room's line is touched."""
+    now = datetime.now(UTC)
+    name = audit.name_of(principal)
+    lines = await session.scalars(
+        select(DisplayItem).where(
+            DisplayItem.kind == kind, DisplayItem.gouvernorat_code.is_not_distinct_from(room), service.live(now)
+        )
+    )
+    count = 0
+    for item in lines:
+        item.withdrawn_at = now
+        item.withdrawn_by_name = name
+        count += 1
+        await audit.record(
+            session,
+            actor=audit.actor_of(principal),
+            action="screen.item_withdraw",
+            target=str(item.id),
+            details={"cascade": kind},
+            gouvernorats=_govs(item.gouvernorat_code) or item.targets,
+        )
+    return count
+
+
+@staff_router.post("/kinds/{kind_key}/hide", status_code=status.HTTP_204_NO_CONTENT)
+async def hide_kind(principal: Manager, session: Session, kind_key: KindKey) -> Response:
+    """«إخفاء عندنا» (Yamen 2026-11-18): a room hides a built-in axis for itself, after a warning; its own lines under
+    it are withdrawn, the other rooms keep the axis and their lines."""
+    room = _room(principal)
+    kind = await session.get(DisplayItemKind, kind_key)
+    if kind is None or kind.removed_at is not None:
+        raise _not_found()
+    if not kind.builtin or kind.urgent:
+        raise HTTPException(status.HTTP_409_CONFLICT, "screen_kind_not_builtin")
+    if kind_key in await _hidden(session, room):
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    withdrawn = await _withdraw_under(session, principal, kind.key, room)
+    session.add(DisplayKindHidden(kind=kind.key, gouvernorat_code=room, hidden_by_name=audit.name_of(principal)))
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="screen.kind_hide",
+        target=kind.key,
+        details={"withdrawn": withdrawn},
+        gouvernorats=_govs(room),
+    )
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@staff_router.delete("/kinds/{kind_key}/hide", status_code=status.HTTP_204_NO_CONTENT)
+async def show_kind(principal: Manager, session: Session, kind_key: KindKey) -> Response:
+    """«إظهار»: the room takes the built-in axis back."""
+    room = _room(principal)
+    row = await session.scalar(
+        select(DisplayKindHidden).where(
+            DisplayKindHidden.kind == kind_key, DisplayKindHidden.gouvernorat_code.is_not_distinct_from(room)
+        )
+    )
+    if row is None:
+        raise _not_found()
+    await session.delete(row)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="screen.kind_show",
+        target=kind_key,
+        gouvernorats=_govs(room),
+    )
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @staff_router.post("/kinds", status_code=status.HTTP_201_CREATED)
@@ -379,28 +472,8 @@ async def remove_kind(principal: Manager, session: Session, kind_key: KindKey) -
     _own(principal, kind.gouvernorat_code)
     if kind.builtin:
         raise HTTPException(status.HTTP_409_CONFLICT, "screen_kind_builtin")
+    withdrawn = await _withdraw_under(session, principal, kind.key, kind.gouvernorat_code)
     now = datetime.now(UTC)
-    name = audit.name_of(principal)
-    lines = await session.scalars(
-        select(DisplayItem).where(
-            DisplayItem.kind == kind.key,
-            DisplayItem.gouvernorat_code.is_not_distinct_from(kind.gouvernorat_code),
-            service.live(now),
-        )
-    )
-    withdrawn = 0
-    for item in lines:
-        item.withdrawn_at = now
-        item.withdrawn_by_name = name
-        withdrawn += 1
-        await audit.record(
-            session,
-            actor=audit.actor_of(principal),
-            action="screen.item_withdraw",
-            target=str(item.id),
-            details={"cascade": kind.key},
-            gouvernorats=_govs(item.gouvernorat_code) or item.targets,
-        )
     kind.removed_at = now
     kind.active = False
     kind.version += 1
@@ -432,6 +505,8 @@ async def _active_kind(session: AsyncSession, key: str, gouvernorat: int | None)
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "screen_kind_unknown")
     if gouvernorat is not None and (kind.urgent or (kind.gouvernorat_code is None and not kind.builtin)):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "screen_kind_central")
+    if kind.key in await _hidden(session, gouvernorat):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "screen_kind_unknown")
     return kind
 
 

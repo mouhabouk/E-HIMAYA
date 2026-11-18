@@ -665,3 +665,45 @@ test("the central room adds an axis of its own beside its directives", async ({ 
   await expect(dialog.getByText("تعليمات هذا الأسبوع")).toHaveCount(0);
   await expect(page.getByText("مراجعة خطط الإخلاء")).toHaveCount(0);
 });
+
+test("a gouvernorat hides a built-in axis for itself: a warning, then its own lines under it go", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 2300 });
+  await baseMock(page);
+  let hidden = false;
+  const calls: string[] = [];
+  const alerts = Array.from({ length: 5 }, (_, i) => ({ id: `a${i}`, kind: "alert", text: { ar: `[SIM] تنبيه رقم ${i + 1}` }, gouvernorat_code: 61, central: false, targets: null, unit: null, starts_at: ago(10 + i), ends_at: null, created_by_name: "ليلى بن عمر", created_at: ago(10 + i), updated_by_name: null, updated_at: null, version: 1 }));
+  await page.route(`${API}/**`, async (route) => {
+    const request = route.request();
+    const { pathname } = new URL(request.url());
+    const common = commonAnswer(request.method(), pathname, route);
+    if (common) return common;
+    if (pathname === "/api/v1/staff/screens") return json(route, []);
+    if (pathname === "/api/v1/staff/screens/kinds/alert/hide") {
+      calls.push(request.method());
+      hidden = request.method() === "POST";
+      return route.fulfill({ status: 204 });
+    }
+    if (pathname === "/api/v1/staff/screens/kinds") return json(route, KINDS.map((k) => ({ ...k, hidden: hidden && k.key === "alert" })));
+    if (pathname === "/api/v1/staff/screens/items") return json(route, hidden ? [] : alerts);
+    if (pathname === "/api/v1/staff/fleet/vehicles") return json(route, { items: [], can_edit: false, can_set_state: true, can_maintain: false });
+    if (pathname === "/api/v1/staff/inventory/units") return json(route, { items: [] });
+    return json(route, { detail: "not_found" }, 404);
+  });
+  await signIn(page, ["ops_manager"], "سامي الفقي", { scope_level: "regional", gouvernorat_code: 61 });
+  await page.addInitScript(() => window.localStorage.setItem("ehimaya.lang", "ar"));
+  await page.goto("/fleet/screens");
+  await page.getByRole("button", { name: "إدارة المحاور" }).click({ timeout: 15_000 });
+  const dialog = page.locator(".inline-dialog").filter({ has: page.locator(".sb-kindsmgr") });
+  const row = dialog.getByRole("listitem").filter({ hasText: "تنبيه" }).first();
+  await row.getByRole("button", { name: "إخفاء عندنا" }).click();
+  await expect(row.getByRole("alert")).toContainText("(5)");
+  if (SHOTS) await row.screenshot({ path: `${SHOTS}/cs-24-axis-hide.png` });
+  await row.getByRole("button", { name: "تأكيد الإخفاء" }).click();
+  await expect.poll(() => calls).toEqual(["POST"]);
+  await expect(row.getByText("مخفي عندكم")).toBeVisible();
+  if (SHOTS) await row.screenshot({ path: `${SHOTS}/cs-25-axis-hidden.png` });
+  await expect(page.getByRole("radio", { name: /^تنبيه/ })).toHaveCount(0);
+  await row.getByRole("button", { name: "إظهار" }).click();
+  await expect.poll(() => calls).toEqual(["POST", "DELETE"]);
+  await expect(row.getByText("مخفي عندكم")).toHaveCount(0);
+});

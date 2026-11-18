@@ -777,7 +777,8 @@
     "screen_kind_central": "This axis belongs to the central room.",
     "screen_regional": "The central room reads the governorates' lines without changing them.",
     "screen_kind_builtin": "A built-in axis can be set aside, not removed.",
-    "screen_targets_central": "Only the central room's lines change gouvernorats."
+    "screen_targets_central": "Only the central room's lines change gouvernorats.",
+    "screen_kind_not_builtin": "Only a built-in axis is hidden; an added axis is removed."
   },
   "kpi": {
     "title": "Key indicators",
@@ -12986,6 +12987,11 @@
       "remove": "Remove",
       "removeConfirm": "Confirm removal",
       "removeWarn": "Warning: removing this axis also withdraws the lines shown under it on your screens ({{count}}), without touching other rooms' lines. It cannot be undone.",
+      "hide": "Hide for us",
+      "hideConfirm": "Confirm",
+      "hideWarn": "Warning: hiding this axis for you withdraws your lines shown under it ({{count}}); the other rooms keep it. You can show it again.",
+      "hidden": "Hidden for you",
+      "show": "Show again",
       "preview": "Preview",
       "urgent": "Urgent",
       "regional": "This governorate only",

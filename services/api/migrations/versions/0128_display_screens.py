@@ -105,6 +105,17 @@ CREATE INDEX ix_display_item_kind_gouvernorat ON ops.display_item_kind (gouverno
 INSERT INTO ops.display_item_kind (key, name, place, tone, icon, sort, builtin, urgent) VALUES
 {_KINDS};
 
+-- «إخفاء عندنا» (Yamen 2026-11-18): a room (a gouvernorat, or the central room: NULL) hides a built-in axis for itself;
+-- the other rooms keep it.
+CREATE TABLE ops.display_kind_hidden (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    kind             text NOT NULL REFERENCES ops.display_item_kind(key),
+    gouvernorat_code smallint REFERENCES geo.gouvernorat(code),
+    hidden_by_name   text,
+    hidden_at        timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX ux_display_kind_hidden ON ops.display_kind_hidden (kind, coalesce(gouvernorat_code, 0));
+
 CREATE TABLE ops.display_item (
     id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     gouvernorat_code  smallint REFERENCES geo.gouvernorat(code),
@@ -135,6 +146,8 @@ CREATE POLICY display_item_all ON ops.display_item USING ({_GOV} OR ({_SENT})) W
 ALTER TABLE ops.display_item_kind ENABLE ROW LEVEL SECURITY;
 CREATE POLICY display_item_kind_all ON ops.display_item_kind
     USING (gouvernorat_code IS NULL OR {_GOV}) WITH CHECK ({_GOV});
+ALTER TABLE ops.display_kind_hidden ENABLE ROW LEVEL SECURITY;
+CREATE POLICY display_kind_hidden_all ON ops.display_kind_hidden USING ({_GOV}) WITH CHECK ({_GOV});
 ALTER TABLE ops.display_pairing ENABLE ROW LEVEL SECURITY;
 CREATE POLICY display_pairing_all ON ops.display_pairing
     USING (ehimaya.scope() <> 'none') WITH CHECK (ehimaya.scope() <> 'none');
@@ -142,10 +155,12 @@ CREATE POLICY display_pairing_all ON ops.display_pairing
 SELECT audit.journal_attach('ops.display_screen', false);
 SELECT audit.journal_attach('ops.display_item', false);
 SELECT audit.journal_attach('ops.display_item_kind', false);
+SELECT audit.journal_attach('ops.display_kind_hidden', false);
 """  # noqa: S608 (constant SQL fragments, nothing is interpolated from input)
 
 DOWNGRADE = """
 DROP TABLE ops.display_item;
+DROP TABLE ops.display_kind_hidden;
 DROP TABLE ops.display_item_kind;
 DROP TABLE ops.display_pairing;
 DROP TABLE ops.display_screen;

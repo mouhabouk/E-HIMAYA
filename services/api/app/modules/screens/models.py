@@ -82,6 +82,19 @@ class DisplayItemKind(Base):
     version: Mapped[int] = mapped_column(Integer, server_default="1")
 
 
+class DisplayKindHidden(Base):
+    """«إخفاء عندنا» (Yamen 2026-11-18): a room hides a built-in axis for itself (None: the central room)."""
+
+    __tablename__ = "display_kind_hidden"
+    __table_args__ = {"schema": "ops"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    kind: Mapped[str] = mapped_column(Text, ForeignKey("ops.display_item_kind.key"))
+    gouvernorat_code: Mapped[int | None] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    hidden_by_name: Mapped[str | None] = mapped_column(Text)
+    hidden_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class DisplayItem(Base):
     """What a room agent writes for the screens (Yamen 2026-11-17): an important fact shown as a card on the board,
     or a line of the moving news bar (news, an instruction, an information, what one duty hands over to the next).

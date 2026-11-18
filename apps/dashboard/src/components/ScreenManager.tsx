@@ -438,10 +438,12 @@ function KindsManager({ kinds, national, lines }: { kinds: ItemKindDef[]; nation
     mutationFn: (k: ItemKindDef) => api.updateScreenKind(k.key, { version: k.version, active: !k.active }),
     onSuccess: done,
   });
+  const show = useMutation({ mutationFn: (k: ItemKindDef) => api.showScreenKind(k.key), onSuccess: done });
   // «حذف محور» (Yamen 2026-11-18): an added axis, once confirmed; a built-in one is only set aside.
   const [removing, setRemoving] = useState<string | null>(null);
   const remove = useMutation({
-    mutationFn: (k: ItemKindDef) => api.removeScreenKind(k.key),
+    // A built-in axis is hidden for this room only; an added one is removed. Either way, this room's lines under it go.
+    mutationFn: (k: ItemKindDef) => (k.builtin ? api.hideScreenKind(k.key) : api.removeScreenKind(k.key)),
     onSuccess: () => {
       setRemoving(null);
       done();
@@ -466,26 +468,41 @@ function KindsManager({ kinds, national, lines }: { kinds: ItemKindDef[]; nation
               {k.urgent && <span className="pill tone-red">{t("screens.kinds.urgent")}</span>}{" "}
               {k.gouvernorat_code !== null && <span className="pill tone-teal">{t("screens.kinds.regional")}</span>}
               {k.gouvernorat_code === null && !k.builtin && <span className="pill tone-red">{t("screens.kinds.central")}</span>}
+              {k.hidden && <span className="pill tone-amber">{t("screens.kinds.hidden")}</span>}
               <div className="muted">{t(k.place === "pinned" ? "screens.items.placePinned" : "screens.items.placeTicker")}</div>
             </div>
-            {mine(k) && (
+            {(mine(k) || (k.builtin && !k.urgent)) && (
             <div className="actions">
-              <button type="button" className="btn btn--ghost btn--small" onClick={() => reset(k)}>
-                {t("screens.kinds.edit")}
-              </button>
-              {k.key !== "alert" && k.key !== "central_directive" && (
+              {mine(k) && (
+                <button type="button" className="btn btn--ghost btn--small" onClick={() => reset(k)}>
+                  {t("screens.kinds.edit")}
+                </button>
+              )}
+              {mine(k) && k.key !== "alert" && k.key !== "central_directive" && (
                 <button type="button" className="btn btn--ghost btn--small" disabled={toggle.isPending} onClick={() => toggle.mutate(k)}>
                   {t(k.active ? "screens.kinds.stop" : "screens.kinds.resume")}
                 </button>
               )}
-              {!k.builtin &&
+              {k.builtin && !k.urgent && k.hidden && (
+                <button type="button" className="btn btn--ghost btn--small" disabled={show.isPending} onClick={() => show.mutate(k)}>
+                  {t("screens.kinds.show")}
+                </button>
+              )}
+              {((k.builtin && !k.urgent && !k.hidden) || (!k.builtin && mine(k))) &&
                 (removing === k.key ? (
                   <>
                     <p className="alert alert--warning sb-kind__warn" role="alert">
-                      {t("screens.kinds.removeWarn", { count: lines.filter((it) => it.kind === k.key && it.central === national).length })}
+                      {t(k.builtin ? "screens.kinds.hideWarn" : "screens.kinds.removeWarn", {
+                        count: lines.filter((it) => it.kind === k.key && it.central === national).length,
+                      })}
                     </p>
-                    <button type="button" className="btn btn--danger btn--small" disabled={remove.isPending} onClick={() => remove.mutate(k)}>
-                      {t("screens.kinds.removeConfirm")}
+                    <button
+                      type="button"
+                      className="btn btn--danger btn--small"
+                      disabled={remove.isPending}
+                      onClick={() => remove.mutate(k)}
+                    >
+                      {t(k.builtin ? "screens.kinds.hideConfirm" : "screens.kinds.removeConfirm")}
                     </button>
                     <button type="button" className="btn btn--ghost btn--small" onClick={() => setRemoving(null)}>
                       {t("screens.items.cancel")}
@@ -500,7 +517,7 @@ function KindsManager({ kinds, national, lines }: { kinds: ItemKindDef[]; nation
                       setRemoving(k.key);
                     }}
                   >
-                    {t("screens.kinds.remove")}
+                    {t(k.builtin ? "screens.kinds.hide" : "screens.kinds.remove")}
                   </button>
                 ))}
             </div>
@@ -609,7 +626,7 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
   const byKey = new Map(kinds.map((k) => [k.key, k]));
   // The central room writes under the national axes; a gouvernorat under the built-in ones and its own, never under
   // an urgent axis nor one the central room added.
-  const usable = kinds.filter((k) => k.active && (national ? k.gouvernorat_code === null : !k.urgent && (k.builtin || k.gouvernorat_code !== null)));
+  const usable = kinds.filter((k) => k.active && !k.hidden && (national ? k.gouvernorat_code === null : !k.urgent && (k.builtin || k.gouvernorat_code !== null)));
   const [everywhere, setEverywhere] = useState(gouvernorat === null);
   const [targets, setTargets] = useState<number[]>(gouvernorat !== null ? [gouvernorat] : []);
   const [editing, setEditing] = useState<ScreenItem | null>(null);

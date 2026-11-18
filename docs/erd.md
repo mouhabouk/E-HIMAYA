@@ -2636,6 +2636,13 @@ erDiagram
         datetime removed_at
         integer version
     }
+    ops__display_kind_hidden {
+        uuid id PK
+        text kind FK
+        smallint gouvernorat_code FK
+        text hidden_by_name
+        datetime hidden_at
+    }
     ops__display_pairing {
         uuid id PK
         text code_hash
@@ -2998,6 +3005,7 @@ erDiagram
     geo__gouvernorat ||--o{ ops__directive_ack : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__display_item : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__display_item_kind : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__display_kind_hidden : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__display_screen : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__field_agent : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__incident : "gouvernorat_code"
@@ -3029,6 +3037,7 @@ erDiagram
     ops__callout ||--o{ ops__callout_target : "callout_id"
     ops__directive ||--o{ ops__directive_ack : "directive_id"
     ops__display_item_kind ||--o{ ops__display_item : "kind"
+    ops__display_item_kind ||--o{ ops__display_kind_hidden : "kind"
     ops__display_screen ||--o{ ops__display_pairing : "screen_id"
     ops__field_agent ||--o{ ops__staff_device : "agent_id"
     ops__incident ||--o{ ops__assignment : "incident_id"

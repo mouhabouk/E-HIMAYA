@@ -494,6 +494,33 @@ async def test_each_gouvernorat_keeps_its_axes_and_the_central_room_sends_to_som
     assert r.status_code == 200, r.text
     assert (await client.delete(f"{STAFF}/items/{own.json()['id']}", headers=next_shift)).status_code == 204
 
+    # Yamen 2026-11-18: a room hides a built-in axis for itself (after a warning): its own lines under it go, the other
+    # rooms keep the axis and their lines; it can take it back.
+    sfax_alert = await client.post(
+        f"{STAFF}/items", json={"kind": "alert", "text": {"ar": "[SIM] تنبيه صفاقس"}}, headers=sfax_room
+    )
+    tunis_alert = await client.post(
+        f"{STAFF}/items", json={"kind": "alert", "text": {"ar": "[SIM] تنبيه تونس"}}, headers=tunis_room
+    )
+    assert sfax_alert.status_code == tunis_alert.status_code == 201
+    assert (await client.post(f"{STAFF}/kinds/{port['key']}/hide", headers=sfax_manager)).status_code == 409
+    assert (await client.post(f"{STAFF}/kinds/alert/hide", headers=sfax_room)).status_code == 403
+    assert (await client.post(f"{STAFF}/kinds/alert/hide", headers=sfax_manager)).status_code == 204
+    sfax_kinds = {k["key"]: k for k in (await client.get(f"{STAFF}/kinds", headers=sfax_room)).json()}
+    assert sfax_kinds["alert"]["hidden"]
+    assert not {k["key"]: k for k in (await client.get(f"{STAFF}/kinds", headers=tunis_room)).json()}["alert"]["hidden"]
+    assert sfax_alert.json()["id"] not in {
+        i["id"] for i in (await client.get(f"{STAFF}/items", headers=sfax_room)).json()
+    }
+    assert tunis_alert.json()["id"] in {
+        i["id"] for i in (await client.get(f"{STAFF}/items", headers=tunis_room)).json()
+    }
+    r = await client.post(f"{STAFF}/items", json={"kind": "alert", "text": {"ar": "x"}}, headers=sfax_room)
+    assert r.json()["detail"] == "screen_kind_unknown"
+    assert (await client.delete(f"{STAFF}/kinds/alert/hide", headers=sfax_manager)).status_code == 204
+    r = await client.post(f"{STAFF}/items", json={"kind": "alert", "text": {"ar": "[SIM] تنبيه"}}, headers=sfax_room)
+    assert r.status_code == 201, r.text
+
     # Sfax removes its own axis: its line under it goes, the central room's lines stay.
     quay = await client.post(
         f"{STAFF}/items", json={"kind": port["key"], "text": {"ar": "[SIM] رصيف 4 مغلق"}}, headers=sfax_room

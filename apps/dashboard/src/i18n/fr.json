@@ -777,7 +777,8 @@
     "screen_kind_central": "Cet axe est réservé à la salle centrale.",
     "screen_regional": "La salle centrale lit les lignes des gouvernorats sans les changer.",
     "screen_kind_builtin": "Axe de base : on peut le suspendre, pas le supprimer.",
-    "screen_targets_central": "Seules les lignes de la salle centrale changent de gouvernorats."
+    "screen_targets_central": "Seules les lignes de la salle centrale changent de gouvernorats.",
+    "screen_kind_not_builtin": "Seul un axe de base se masque ; un axe ajouté se supprime."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -12986,6 +12987,11 @@
       "remove": "Supprimer",
       "removeConfirm": "Confirmer la suppression",
       "removeWarn": "Attention : supprimer cet axe retire aussi les lignes affichées dessous sur vos écrans ({{count}}), sans toucher celles des autres salles. Irréversible.",
+      "hide": "Masquer chez nous",
+      "hideConfirm": "Confirmer",
+      "hideWarn": "Attention : masquer cet axe chez vous retire vos lignes affichées dessous ({{count}}) ; les autres salles le gardent. Vous pourrez le réafficher.",
+      "hidden": "Masqué chez vous",
+      "show": "Réafficher",
       "preview": "Aperçu",
       "urgent": "Urgent",
       "regional": "Propre au gouvernorat",
