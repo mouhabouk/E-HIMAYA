@@ -29,7 +29,9 @@ import {
   type PersonnelUnit,
   type StrengthCount,
 } from "../lib/personnelApi";
-import { canManagePersonnel } from "../lib/roles";
+import { useCan } from "../lib/features";
+import { canManagePersonnel, canReadPersonnel } from "../lib/roles";
+import { AgentTrainingSection } from "./TrainingPage";
 
 export type PersonnelTab = "agents" | "absences" | "strength";
 const TABS: readonly [PersonnelTab, string][] = [
@@ -199,6 +201,8 @@ export function PersonnelPage({ tab }: { tab: PersonnelTab }) {
   const { t } = useTranslation();
   const { api } = useServices();
   const { officer, national } = useIdentity();
+  const { user } = useAuth();
+  const training = useCan("training", canReadPersonnel(user?.identity.roles ?? []));
   const gouvernorats = useGouvernorats();
   const gouvId = useId();
   const [gouvernorat, setGouvernorat] = useState<number | null>(null);
@@ -225,6 +229,11 @@ export function PersonnelPage({ tab }: { tab: PersonnelTab }) {
             {t(`personnel.tabs.${key}`)}
           </NavLink>
         ))}
+        {training && (
+          <NavLink to="/personnel/training" className="tabs__tab">
+            {t("personnel.tabs.training")}
+          </NavLink>
+        )}
       </nav>
       {national && (
         <div className="filters__row">
@@ -927,6 +936,7 @@ export function PersonnelFilePage() {
               </table>
             </div>
           )}
+          <AgentTrainingSection agentId={id} />
         </>
       )}
     </div>

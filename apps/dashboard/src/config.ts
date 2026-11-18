@@ -15,6 +15,8 @@ export interface AppConfig {
   oidcIssuer: string;
   oidcClientId: string;
   mapStyleUrl: string | null;
+  /** The resumable uploads (tus) of the training videos and PDF files (OS16). */
+  tusEndpoint: string;
 }
 
 export function toWebSocketUrl(apiBaseUrl: string, path: string): string {
@@ -32,6 +34,7 @@ export function loadConfig(env: ImportMetaEnv = import.meta.env): AppConfig {
     oidcIssuer: stripTrailingSlash(value(env.VITE_OIDC_ISSUER, "http://localhost:8080/realms/ehimaya-staff")),
     oidcClientId: value(env.VITE_OIDC_CLIENT_ID, "ehimaya-dashboard"),
     mapStyleUrl: style ? style : null,
+    tusEndpoint: `${stripTrailingSlash(value(env.VITE_TUS_ENDPOINT, "http://localhost:1080/api/v1/uploads/"))}/`,
   };
 }
 
