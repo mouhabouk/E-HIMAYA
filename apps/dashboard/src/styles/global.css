@@ -16249,6 +16249,31 @@ body::after {
 .tabs--sub {
   margin-block-start: -0.25rem;
 }
+.training-page :is(input:not([type="checkbox"], [type="file"], [type="radio"], [type="range"]), select),
+.training-agent :is(input:not([type="checkbox"], [type="file"], [type="radio"]), select) {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  inline-size: 100%;
+}
+.training-page .field--wide {
+  grid-column: 1 / -1;
+}
+.training-page textarea {
+  inline-size: 100%;
+  min-block-size: 5rem;
+}
+.training-page .form-grid {
+  align-items: start;
+}
+.training-axis__head > .tag {
+  align-self: center;
+}
 .training-library {
   display: grid;
   grid-template-columns: minmax(14rem, 18rem) 1fr;
