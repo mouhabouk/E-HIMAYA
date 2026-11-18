@@ -15735,6 +15735,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Place names'**
   String get mapPlaceNames;
+
+  /// No description provided for @staffTrainingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My training'**
+  String get staffTrainingTitle;
+
+  /// No description provided for @staffTrainingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons and quizzes offline'**
+  String get staffTrainingSub;
+
+  /// No description provided for @staffTrainingOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lessons to do'**
+  String staffTrainingOpen(int count);
+
+  /// No description provided for @staffTrainingOfflineCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy kept on the phone'**
+  String get staffTrainingOfflineCopy;
+
+  /// No description provided for @staffTrainingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} attempts waiting for the network'**
+  String staffTrainingWaiting(int count);
+
+  /// No description provided for @staffTrainingAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'My assigned lessons'**
+  String get staffTrainingAssigned;
+
+  /// No description provided for @staffTrainingNoAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons assigned for now.'**
+  String get staffTrainingNoAssigned;
+
+  /// No description provided for @staffTrainingCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'My certificates'**
+  String get staffTrainingCertificates;
+
+  /// No description provided for @staffTrainingLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String staffTrainingLevel(int level);
+
+  /// No description provided for @staffTrainingCertUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String staffTrainingCertUntil(String date);
+
+  /// No description provided for @staffTrainingLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library by axis'**
+  String get staffTrainingLibrary;
+
+  /// No description provided for @staffTrainingMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String staffTrainingMinutes(int minutes);
+
+  /// No description provided for @staffTrainingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String staffTrainingDue(String date);
+
+  /// No description provided for @staffTrainingBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best score {pct}%'**
+  String staffTrainingBest(int pct);
+
+  /// No description provided for @staffTrainingMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos and documents'**
+  String get staffTrainingMedia;
+
+  /// No description provided for @staffTrainingVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video (needs a network)'**
+  String get staffTrainingVideo;
+
+  /// No description provided for @staffTrainingPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF document (needs a network)'**
+  String get staffTrainingPdf;
+
+  /// No description provided for @staffTrainingStartQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the quiz (pass mark {pct}%)'**
+  String staffTrainingStartQuiz(int pct);
+
+  /// No description provided for @staffTrainingQuizPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz paused: some of its questions are being updated. The lesson still reads.'**
+  String get staffTrainingQuizPaused;
+
+  /// No description provided for @staffTrainingQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get staffTrainingQuiz;
+
+  /// No description provided for @staffTrainingQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {n} of {total}'**
+  String staffTrainingQuestion(int n, int total);
+
+  /// No description provided for @staffTrainingSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit answers'**
+  String get staffTrainingSubmit;
+
+  /// No description provided for @staffTrainingPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed: {pct}%'**
+  String staffTrainingPassed(int pct);
+
+  /// No description provided for @staffTrainingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}%, the pass mark is {pass}%. Review the paragraphs and try again.'**
+  String staffTrainingFailed(int pct, int pass);
+
+  /// No description provided for @staffTrainingWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation: {text}'**
+  String staffTrainingWhy(String text);
 }
 
 class _AppLocalizationsDelegate

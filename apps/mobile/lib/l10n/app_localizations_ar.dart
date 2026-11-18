@@ -8806,4 +8806,104 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mapPlaceNames => 'أسماء الأماكن';
+
+  @override
+  String get staffTrainingTitle => 'تكويني';
+
+  @override
+  String get staffTrainingSub => 'الدروس والاختبارات دون اتصال';
+
+  @override
+  String staffTrainingOpen(int count) {
+    return '$count درس في انتظارك';
+  }
+
+  @override
+  String get staffTrainingOfflineCopy => 'نسخة محفوظة على الهاتف';
+
+  @override
+  String staffTrainingWaiting(int count) {
+    return '$count محاولة في انتظار الشبكة';
+  }
+
+  @override
+  String get staffTrainingAssigned => 'دروسي المسندة';
+
+  @override
+  String get staffTrainingNoAssigned => 'لا دروس مسندة حاليًا.';
+
+  @override
+  String get staffTrainingCertificates => 'شهاداتي';
+
+  @override
+  String staffTrainingLevel(int level) {
+    return 'المستوى $level';
+  }
+
+  @override
+  String staffTrainingCertUntil(String date) {
+    return 'صالحة إلى $date';
+  }
+
+  @override
+  String get staffTrainingLibrary => 'المكتبة بالمحاور';
+
+  @override
+  String staffTrainingMinutes(int minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String staffTrainingDue(String date) {
+    return 'الأجل $date';
+  }
+
+  @override
+  String staffTrainingBest(int pct) {
+    return 'أفضل نتيجة $pct%';
+  }
+
+  @override
+  String get staffTrainingMedia => 'الفيديو والوثائق';
+
+  @override
+  String get staffTrainingVideo => 'فيديو (يتطلب الشبكة)';
+
+  @override
+  String get staffTrainingPdf => 'وثيقة PDF (تتطلب الشبكة)';
+
+  @override
+  String staffTrainingStartQuiz(int pct) {
+    return 'بدء الاختبار (النجاح $pct%)';
+  }
+
+  @override
+  String get staffTrainingQuizPaused =>
+      'الاختبار موقوف مؤقتًا: بعض أسئلته قيد التحيين. الدرس متاح للقراءة.';
+
+  @override
+  String get staffTrainingQuiz => 'الاختبار';
+
+  @override
+  String staffTrainingQuestion(int n, int total) {
+    return 'السؤال $n من $total';
+  }
+
+  @override
+  String get staffTrainingSubmit => 'تأكيد الإجابات';
+
+  @override
+  String staffTrainingPassed(int pct) {
+    return 'نجحت: $pct%';
+  }
+
+  @override
+  String staffTrainingFailed(int pct, int pass) {
+    return '$pct%، والنجاح من $pass%. راجع الفقرات وأعد المحاولة.';
+  }
+
+  @override
+  String staffTrainingWhy(String text) {
+    return 'الشرح: $text';
+  }
 }

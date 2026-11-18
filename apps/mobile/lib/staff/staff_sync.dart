@@ -7,6 +7,7 @@ import 'kit.dart';
 import 'roster.dart';
 import 'staff_api.dart';
 import 'staff_controller.dart';
+import 'training.dart';
 
 /// Data sync (Yamen 2026-11-18): the leader's phone follows the system's single change feed
 /// (`GET /api/v1/crew/sync/changes?surface=staff_app`) on the administrator's period, so a kit, a
@@ -85,6 +86,11 @@ class _StaffSyncFollowerState extends ConsumerState<StaffSyncFollower> {
         kinds.contains('incident_site') ||
         kinds.contains('layer_feature')) {
       unawaited(ref.read(staffControllerProvider.notifier).poll());
+    }
+    // OS16: the library, my lessons and their results (the library comes again only when its
+    // revision changed).
+    if (kinds.any((k) => k is String && k.startsWith('training_'))) {
+      unawaited(ref.read(trainingControllerProvider.notifier).load());
     }
   }
 

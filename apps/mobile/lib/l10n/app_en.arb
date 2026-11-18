@@ -4799,5 +4799,120 @@
   "mapPlaceNames": "Place names",
   "@mapPlaceNames": {
     "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "staffTrainingTitle": "My training",
+  "staffTrainingSub": "Lessons and quizzes offline",
+  "staffTrainingOpen": "{count} lessons to do",
+  "@staffTrainingOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingOfflineCopy": "Copy kept on the phone",
+  "staffTrainingWaiting": "{count} attempts waiting for the network",
+  "@staffTrainingWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingAssigned": "My assigned lessons",
+  "staffTrainingNoAssigned": "No lessons assigned for now.",
+  "staffTrainingCertificates": "My certificates",
+  "staffTrainingLevel": "Level {level}",
+  "@staffTrainingLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingCertUntil": "Valid until {date}",
+  "@staffTrainingCertUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffTrainingLibrary": "Library by axis",
+  "staffTrainingMinutes": "{minutes} min",
+  "@staffTrainingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingDue": "Due {date}",
+  "@staffTrainingDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffTrainingBest": "Best score {pct}%",
+  "@staffTrainingBest": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingMedia": "Videos and documents",
+  "staffTrainingVideo": "Video (needs a network)",
+  "staffTrainingPdf": "PDF document (needs a network)",
+  "staffTrainingStartQuiz": "Start the quiz (pass mark {pct}%)",
+  "@staffTrainingStartQuiz": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingQuizPaused": "Quiz paused: some of its questions are being updated. The lesson still reads.",
+  "staffTrainingQuiz": "Quiz",
+  "staffTrainingQuestion": "Question {n} of {total}",
+  "@staffTrainingQuestion": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingSubmit": "Submit answers",
+  "staffTrainingPassed": "Passed: {pct}%",
+  "@staffTrainingPassed": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingFailed": "{pct}%, the pass mark is {pass}%. Review the paragraphs and try again.",
+  "@staffTrainingFailed": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "pass": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingWhy": "Explanation: {text}",
+  "@staffTrainingWhy": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -8981,4 +8981,105 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mapPlaceNames => 'Noms des lieux';
+
+  @override
+  String get staffTrainingTitle => 'Ma formation';
+
+  @override
+  String get staffTrainingSub => 'Leçons et quiz hors ligne';
+
+  @override
+  String staffTrainingOpen(int count) {
+    return '$count leçons à faire';
+  }
+
+  @override
+  String get staffTrainingOfflineCopy => 'Copie conservée sur le téléphone';
+
+  @override
+  String staffTrainingWaiting(int count) {
+    return '$count tentatives en attente du réseau';
+  }
+
+  @override
+  String get staffTrainingAssigned => 'Mes leçons assignées';
+
+  @override
+  String get staffTrainingNoAssigned =>
+      'Aucune leçon assignée pour l\'instant.';
+
+  @override
+  String get staffTrainingCertificates => 'Mes certificats';
+
+  @override
+  String staffTrainingLevel(int level) {
+    return 'Niveau $level';
+  }
+
+  @override
+  String staffTrainingCertUntil(String date) {
+    return 'Valable jusqu\'au $date';
+  }
+
+  @override
+  String get staffTrainingLibrary => 'Bibliothèque par axe';
+
+  @override
+  String staffTrainingMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String staffTrainingDue(String date) {
+    return 'Échéance $date';
+  }
+
+  @override
+  String staffTrainingBest(int pct) {
+    return 'Meilleur score $pct %';
+  }
+
+  @override
+  String get staffTrainingMedia => 'Vidéos et documents';
+
+  @override
+  String get staffTrainingVideo => 'Vidéo (réseau requis)';
+
+  @override
+  String get staffTrainingPdf => 'Document PDF (réseau requis)';
+
+  @override
+  String staffTrainingStartQuiz(int pct) {
+    return 'Commencer le quiz (réussite $pct %)';
+  }
+
+  @override
+  String get staffTrainingQuizPaused =>
+      'Quiz suspendu : certaines questions sont en mise à jour. La leçon reste lisible.';
+
+  @override
+  String get staffTrainingQuiz => 'Quiz';
+
+  @override
+  String staffTrainingQuestion(int n, int total) {
+    return 'Question $n sur $total';
+  }
+
+  @override
+  String get staffTrainingSubmit => 'Valider les réponses';
+
+  @override
+  String staffTrainingPassed(int pct) {
+    return 'Réussi : $pct %';
+  }
+
+  @override
+  String staffTrainingFailed(int pct, int pass) {
+    return '$pct %, réussite à $pass %. Relisez les paragraphes et réessayez.';
+  }
+
+  @override
+  String staffTrainingWhy(String text) {
+    return 'Explication : $text';
+  }
 }

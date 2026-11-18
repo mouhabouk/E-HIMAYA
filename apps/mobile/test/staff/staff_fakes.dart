@@ -25,6 +25,7 @@ import 'package:ehimaya/staff/staff_controller.dart';
 import 'package:ehimaya/staff/staff_models.dart';
 import 'package:ehimaya/staff/staff_push.dart';
 import 'package:ehimaya/staff/survey.dart';
+import 'package:ehimaya/staff/training.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,6 +80,21 @@ class FakeCrewServer {
   /// OS15: the disaster axis of the mission's intervention (null: daily work, no cards).
   Map<String, dynamic>? buildingsAxis;
   final buildingCards = <Map<String, dynamic>>[];
+
+  /// OS16: the training library (null answers 403 as when the administrator withdrew it), my
+  /// lessons, the attempts received and the library's revision (the ETag).
+  Map<String, dynamic>? trainingLibrary;
+  Map<String, dynamic> trainingMine = {
+    'agent': true,
+    'assignments': <Object>[],
+    'suggested': <Object>[],
+    'lessons': <Object>[],
+    'certificates': <Object>[],
+    'done_this_year': 0,
+  };
+  final trainingAttempts = <Map<String, dynamic>>[];
+  int trainingRevision = 1;
+  int trainingLibraryFetches = 0;
 
   /// The account's field roles (phase P4c: `org_auditor` for inspectors).
   List<String> roles = ['team_leader'];
@@ -444,6 +460,41 @@ class FakeCrewServer {
         final k = kit!;
         k['check'] = (r.json! as Map)['check'];
         return FakeResponse(200, json: k);
+      case ('GET', '/training/library'):
+        final lib = trainingLibrary;
+        if (lib == null) {
+          return const FakeResponse(403, json: {'detail': 'feature_hidden'});
+        }
+        final etag = '"training-$trainingRevision"';
+        final asked = [
+          for (final h in r.headers.entries)
+            if (h.key.toLowerCase() == 'if-none-match') h.value,
+        ];
+        if (asked.contains(etag)) return const FakeResponse(304);
+        trainingLibraryFetches++;
+        return FakeResponse(
+          200,
+          json: {...lib, 'revision': trainingRevision},
+          headers: {'ETag': etag},
+        );
+      case ('GET', '/training/mine'):
+        return trainingLibrary == null
+            ? const FakeResponse(403, json: {'detail': 'feature_hidden'})
+            : FakeResponse(200, json: trainingMine);
+      case ('POST', '/training/attempts'):
+        trainingAttempts.add((r.json! as Map).cast<String, dynamic>());
+        return const FakeResponse(
+          200,
+          json: {
+            'id': 'at-1',
+            'score_pct': 100,
+            'passed': true,
+            'review': <int>[],
+            'attempts': 1,
+            'max_attempts': 3,
+            'created': true,
+          },
+        );
       case ('GET', '/survey'):
         final sv = survey;
         return sv == null
@@ -1137,6 +1188,7 @@ Future<void> pumpStaffApp(
   MemoryBlobStore? blobs,
   MemoryBlobStore? missionBlobs,
   MemoryBlobStore? inspectBlobs,
+  MemoryBlobStore? trainingBlobs,
   SignatureEncoder? signature,
   StaffPush? push,
   String smsNumber = '',
@@ -1178,6 +1230,10 @@ Future<void> pumpStaffApp(
         ),
         // FS1: the survey captures that wait on the phone.
         surveyBlobStoreProvider.overrideWithValue(MemoryBlobStore()),
+        // OS16: the training library kept on the phone.
+        trainingBlobStoreProvider.overrideWithValue(
+          trainingBlobs ?? MemoryBlobStore(),
+        ),
         // Phase I3: the inspector's sealed box.
         inspectBlobStoreProvider.overrideWithValue(
           inspectBlobs ?? MemoryBlobStore(),

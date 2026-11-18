@@ -10,6 +10,7 @@ import '../core/logging/log.dart';
 import '../core/push/push_messaging.dart' show firebaseOptionsFromEnvironment;
 import '../core/push/push_notifications.dart'
     show alertSoundAndroid, alertVibrationPattern, alertLightColor;
+import 'training.dart' show trainingPushes;
 
 final _log = logger('staff.push');
 
@@ -195,6 +196,8 @@ class FirebaseStaffPush implements StaffPush {
         await messaging.requestPermission();
         FirebaseMessaging.onMessage.listen((m) {
           if (_ringing.contains(m.data['type'])) _missions.add(null);
+          // OS16: the library changed (silent): «تكويني» refreshes.
+          if (m.data['type'] == 'training') trainingPushes.add(null);
           if (_reminders.contains(m.data['type'])) {
             unawaited(_showReminder(_local, m.data));
           }
