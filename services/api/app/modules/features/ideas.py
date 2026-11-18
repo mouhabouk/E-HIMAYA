@@ -176,6 +176,11 @@ IDEAS: tuple[Idea, ...] = (
                 "Pulsation « mis à jour » sur la carte",
                 "«Updated now» pulse on the map",
             ),
+            _n(
+                "كل جدول جديد يُزامَن آليًّا إلا ما استُثني بسبب",
+                "Toute nouvelle table synchronisée d'office, sauf exception motivée",
+                "Every new table synced by default, unless left out with a reason",
+            ),
         ),
     ),
     Idea(

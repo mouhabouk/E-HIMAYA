@@ -6,15 +6,21 @@ screens reload it through their own endpoints and checks."""
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import and_, func, or_, select, tuple_
+from sqlalchemy import and_, func, not_, or_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import as_system
 from app.modules.audit.models import AuditLog, Change
 from app.modules.sync import domain
 
-_TABLES = list(domain.JOURNAL_KINDS)
 _ACTIONS = list(domain.LOG_ACTIONS)
+
+
+def synced() -> Any:
+    """Every table of the change journal but those left out with their reason (domain.NOT_SYNCED): opt-out."""
+    table = tuple_(Change.schema_name, Change.table_name)
+    personal = and_(Change.schema_name.in_(domain.PERSONAL_SCHEMAS), not_(table.in_(domain.NAMED_PERSONAL)))
+    return and_(not_(table.in_(domain.SKIPPED_TABLES)), not_(personal))
 
 
 async def head(session: AsyncSession) -> tuple[int, int]:
@@ -48,7 +54,7 @@ async def since(
                     Change.at,
                     Change.actor_name,
                 )
-                .where(Change.id > journal_from, tuple_(Change.schema_name, Change.table_name).in_(_TABLES))
+                .where(Change.id > journal_from, synced())
                 .order_by(Change.id)
                 .limit(limit)
             )
@@ -122,7 +128,7 @@ async def history(session: AsyncSession, kind: str, ident: str, limit: int = 30)
                     }
                 )
             return out
-        tables = [t for t, k in domain.JOURNAL_KINDS.items() if k == kind]
+        tables = domain.tables_of(kind)
         if not tables:
             return out
         key = (

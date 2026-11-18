@@ -20,6 +20,16 @@
   `services/api/app/modules/features/ideas.py` (its pages, tabs, buttons, background loops and map layers) before it
   is merged, so the system administrator can hide it for some or stop it for everyone from the permissions page;
   `tests/test_ideas.py` fails otherwise.
+- Every idea joins the data sync, automatically (Yamen, 2026-11-18, standing rule: «one piece of information is the same
+  on the dashboard and in every app»): migrations/env.py attaches the change journal to every new table, and every
+  journaled table reaches the feed of every surface, named in `JOURNAL_KINDS` (`services/api/app/modules/sync/domain.py`)
+  or as «schema.table». Leaving a table out takes a line in `NOT_SYNCED` with its reason; give a new card a kind name
+  and its query roots in `apps/dashboard/src/lib/sync.ts` (`STALE`), and reload it in the apps that show it.
+  `tests/test_sync_registry.py` fails otherwise.
+- A closed record is closed for every surface (Yamen, 2026-11-18, standing rule): a new idea with a closed state (ended,
+  cancelled, closed...) locks its table and its parts in `services/api/app/modules/closed/rules.py` (the database
+  refuses the change, the API answers 409 `closed_record`, the screens show it read-only), or says there why it stays
+  open. `tests/test_closed_records.py` fails otherwise.
 - Never merge pull requests; the owner merges.
 - GitHub visibility (Yamen, 2026-10-25): the repository stays public while work and CI run, to shorten CI time.
   At the end of every step, tell Yamen in so many words "اجعل الجيت هيب عام" (before pushing or while CI must

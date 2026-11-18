@@ -5,6 +5,8 @@
 
 /** Machine codes the dashboard knows how to translate (`errors.<code>` in the i18n files). */
 export const ERROR_CODES = [
+  // A closed record is closed for every surface (the database refuses the change, Yamen 2026-11-18).
+  "closed_record",
   "authentication_required",
   // Phase 10 §1: the token does not prove a second factor, or its session was revoked.
   "mfa_required",

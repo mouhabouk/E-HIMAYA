@@ -234,7 +234,7 @@ async def history(
     id: Annotated[str, Query(min_length=1, max_length=80)],
 ) -> list[HistoryEntry]:
     """Who updated a card and when (the traceability), newest first."""
-    if kind not in domain.KINDS:
+    if not domain.known_kind(kind):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_kind")
     return [HistoryEntry(**row) for row in await feed.history(session, kind, id)]
 
@@ -256,9 +256,7 @@ async def monitor(principal: Staff, session: Session) -> MonitorOut:
         journal_today = await session.scalar(
             select(func.count()).where(
                 Change.at >= midnight,
-                func.concat(Change.schema_name, ".", Change.table_name).in_(
-                    [f"{s}.{t}" for s, t in domain.JOURNAL_KINDS]
-                ),
+                feed.synced(),
             )
         )
         log_today = await session.scalar(

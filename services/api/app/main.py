@@ -9,9 +9,10 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 import structlog
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core import metrics
@@ -54,6 +55,7 @@ from app.modules.capacity.staff_router import crew_router as capacity_crew_route
 from app.modules.capacity.staff_router import router as capacity_staff_router
 from app.modules.checklist.router import router as checklist_router
 from app.modules.checklist.service import checklist_forever
+from app.modules.closed.rules import CLOSED_SQLSTATE
 from app.modules.coastal.router import public_router as coastal_router
 from app.modules.coastal.router import router as coastal_staff_router
 from app.modules.coastal.worker import coastal_forever
@@ -356,6 +358,13 @@ def create_app() -> FastAPI:
     async def api_error(request: Request, exc: ApiError) -> JSONResponse:
         # Errors naming more than a code, e.g. 409 already_claimed with the claiming room.
         return JSONResponse({"detail": exc.detail, **exc.extra}, status_code=exc.status_code, headers=exc.headers)
+
+    @app.exception_handler(DBAPIError)
+    async def closed_record(request: Request, exc: DBAPIError) -> Response:
+        # A closed record is closed for every surface (app/modules/closed/rules.py): the database refuses the change.
+        if getattr(exc.orig, "sqlstate", None) == CLOSED_SQLSTATE:
+            return JSONResponse({"detail": "closed_record"}, status_code=status.HTTP_409_CONFLICT)
+        raise exc
 
     @app.middleware("http")
     async def request_context(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
