@@ -13233,7 +13233,8 @@
       "resource_request": "Demande de moyens",
       "shift_exchange": "Échange de garde",
       "inspection": "Inspection",
-      "kit": "Lot de consommables"
+      "kit": "Lot de consommables",
+      "securing": "Sécurisation"
     },
     "op": {
       "I": "Ajout",

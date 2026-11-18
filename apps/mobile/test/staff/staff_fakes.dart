@@ -1562,7 +1562,13 @@ Map<String, dynamic> demoSecuring() => {
   'lessons': <Map<String, dynamic>>[],
   'cancel_reason': null,
   'closed_by_name': null,
-  'can': {'edit': false, 'upgrade': false, 'close': false, 'review': false},
+  'can': {
+    'edit': false,
+    'upgrade': false,
+    'close': false,
+    'review': false,
+    'lessons': false,
+  },
 };
 
 /// OS12: a released vehicle's sheet waiting for its leader.

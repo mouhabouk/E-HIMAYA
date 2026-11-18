@@ -284,6 +284,42 @@ UPGRADE += "".join(
     for t in ("securing_type", "securing", "securing_disclosure", *_CHILDREN)
 )
 
+# A closed or cancelled securing is frozen (Yamen 2026-11-18: «لا يحق لأحد تحيين معطيات لبرامج مغلقة»): the database
+# refuses any change to it and to what it holds, whoever writes; only its lessons and recommendations are followed after.
+UPGRADE += """
+CREATE FUNCTION programme.securing_frozen() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, programme AS $$
+DECLARE
+    sid uuid;
+    st text;
+BEGIN
+    IF TG_TABLE_NAME = 'securing' THEN
+        IF OLD.status IN ('closed', 'cancelled') THEN
+            RAISE EXCEPTION 'securing_closed' USING ERRCODE = 'check_violation';
+        END IF;
+    ELSE
+        sid := CASE WHEN TG_OP = 'DELETE' THEN OLD.securing_id ELSE NEW.securing_id END;
+        SELECT status INTO st FROM programme.securing WHERE id = sid;
+        IF st IN ('closed', 'cancelled') THEN
+            RAISE EXCEPTION 'securing_closed' USING ERRCODE = 'check_violation';
+        END IF;
+    END IF;
+    IF TG_OP = 'DELETE' THEN
+        RETURN OLD;
+    END IF;
+    RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION programme.securing_frozen() FROM PUBLIC;
+CREATE TRIGGER securing_frozen BEFORE UPDATE OR DELETE ON programme.securing
+    FOR EACH ROW EXECUTE FUNCTION programme.securing_frozen();
+"""
+UPGRADE += "".join(
+    f"CREATE TRIGGER {t}_frozen BEFORE INSERT OR UPDATE OR DELETE ON programme.{t} "
+    "FOR EACH ROW EXECUTE FUNCTION programme.securing_frozen();\n"
+    for t in _CHILDREN
+    if t != "securing_lesson"
+)
+
 DOWNGRADE = """
 DROP TABLE programme.securing_lesson;
 DROP TABLE programme.securing_report;
@@ -294,6 +330,7 @@ DROP TABLE programme.securing_resource;
 DROP TABLE programme.securing;
 DROP TABLE programme.securing_disclosure;
 DROP TABLE programme.securing_type;
+DROP FUNCTION programme.securing_frozen();
 """
 
 

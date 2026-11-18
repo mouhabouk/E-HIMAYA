@@ -64,6 +64,16 @@ the administrator hides one for some accounts or for everyone; its securings are
 10. Lessons and recommendations (what worked, what to improve, what to share, recommendation); a recommendation has an
     owner, a deadline and a status, and needs a proof to be marked done. Late ones are flagged.
 
+## 4b. Data sync and the frozen closure
+
+- Every securing table is in the data sync (`sync/domain.py`, kind `securing`; a resource, document, case, log line,
+  report or lesson names its securing). A change made by a regional room (a third agent added to a programme of two)
+  reaches the central room, the map layer, the institution card and the staff app by itself (`e2e` screenshots
+  `os21-05-sync-before.png` and `os21-06-sync-after.png`).
+- A closed or cancelled securing is frozen (Yamen 2026-11-18): the API refuses every change (409 `securing_closed`)
+  and the database refuses it too (trigger `programme.securing_frozen` on the securing and its resources, documents,
+  cases, log and report), whoever writes. Only the lessons and recommendations are followed after the closure.
+
 ## 5. The central room
 
 - Its choice of gouvernorats (all, or a subset with undo).

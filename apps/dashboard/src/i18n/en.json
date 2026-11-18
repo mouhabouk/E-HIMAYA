@@ -13233,7 +13233,8 @@
       "resource_request": "Resource request",
       "shift_exchange": "Shift exchange",
       "inspection": "Inspection",
-      "kit": "Kit lot"
+      "kit": "Kit lot",
+      "securing": "Securing"
     },
     "op": {
       "I": "Added",

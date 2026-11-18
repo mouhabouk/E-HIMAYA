@@ -181,7 +181,7 @@ const DETAIL: Row = {
   lessons: [],
   cancel_reason: null,
   closed_by_name: null,
-  can: { edit: true, upgrade: true, close: true, review: true },
+  can: { edit: true, upgrade: true, close: true, review: true, lessons: true },
 };
 
 const SUGGESTION: Row = {
@@ -270,6 +270,50 @@ test.describe("OS21: the securings of the programmes", () => {
     const central = page.locator(".securing-central");
     await expect(central.getByText("[SIM] مقابلة الدربي بملعب رادس")).toBeVisible();
     await page.locator("main").screenshot({ path: `${SHOTS}/os21-04-central.png` });
+    expect(m.unexpected).toEqual([]);
+  });
+  test("a resource added in Sfax reaches the central room by itself (data sync)", async ({ page }) => {
+    const m = await mockApi(page);
+    // The Sfax derby is programmed with 2 agents and 2 vehicles, then the room adds a third agent.
+    let resources = 4;
+    const national = () => ({
+      ...NATIONAL,
+      major_running: [summary({ resources }), ...(NATIONAL.major_running as Row[]).slice(1)],
+    });
+    await page.route(`${API}${X}/national`, (route) => json(route, national()));
+    await signIn(page, ["ops_manager"], "غرفة العمليات المركزية");
+    await page.addInitScript(() => window.localStorage.setItem("ehimaya.lang", "ar"));
+    await page.goto("/programmes/securings");
+    await page.locator(".securings-tab").getByRole("tab").nth(2).click();
+    const row = page.locator(".securing-central tr", { hasText: "[SIM] مقابلة النادي الصفاقسي" });
+    await expect(row.getByRole("cell", { name: "4", exact: true })).toBeVisible();
+    await row.screenshot({ path: `${SHOTS}/os21-05-sync-before.png` });
+
+    resources = 5;
+    await expect.poll(() => m.live !== null).toBe(true);
+    m.live?.send(
+      JSON.stringify({
+        type: "data.changed",
+        gouvernorat_codes: [61],
+        items: [
+          {
+            source: "journal",
+            seq: 9001,
+            kind: "securing",
+            id: "s1",
+            op: "I",
+            layer: null,
+            gouvernorat_code: null,
+            at: new Date().toISOString(),
+            by: "منير الحاج",
+            fields: [],
+          },
+        ],
+      }),
+    );
+    // No reload and no click: the line reads 5 on its own.
+    await expect(row.getByRole("cell", { name: "5", exact: true })).toBeVisible();
+    await row.screenshot({ path: `${SHOTS}/os21-06-sync-after.png` });
     expect(m.unexpected).toEqual([]);
   });
 });

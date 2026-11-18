@@ -309,6 +309,8 @@ class Can(BaseModel):
     upgrade: bool
     close: bool
     review: bool
+    #: Lessons and recommendations are followed after the closure (owner, deadline, status, proof).
+    lessons: bool
 
 
 class SecuringSummary(BaseModel):

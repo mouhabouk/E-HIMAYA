@@ -253,6 +253,9 @@ async def revoke(
     """The system administrator withdraws any disclosure (a grant or a central choice); the owner of a choice too."""
     row = await session.get(SecuringDisclosure, disclosure_id, with_for_update=True)
     if row is None:
+        # Another viewer's disclosure is not even readable here (row security): refused like the rest.
+        if not _is_admin(principal):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "sysadmin_only")
         raise HTTPException(status.HTTP_404_NOT_FOUND, "disclosure_not_found")
     if not _is_admin(principal) and not (row.kind == "selection" and row.viewer == principal.subject):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "sysadmin_only")
@@ -341,13 +344,22 @@ async def patch_type(
 ) -> SecuringType:
     if not can_types(principal):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "insufficient_role")
-    row = await session.get(SecuringType, type_id, with_for_update=True)
+    # Read first (every staff account reads the types), lock only what this account may write: row security
+    # hides a base type or another gouvernorat's type from a regional room's FOR UPDATE.
+    row = await session.get(SecuringType, type_id)
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "type_not_found")
     changes = body.model_dump(exclude_unset=True)
     if row.builtin and ({"active", "secret", "fields"} & set(changes)):
         # A base type is hidden from the permissions page, never withdrawn here.
         raise HTTPException(status.HTTP_409_CONFLICT, "builtin_type")
+    if not (_is_admin(principal) or principal.is_national) and (
+        row.gouvernorat_code is None or row.gouvernorat_code != principal.gouvernorat_code
+    ):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "type_not_yours")
+    row = await session.get(SecuringType, type_id, with_for_update=True, populate_existing=True)
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "type_not_found")
     for key, value in changes.items():
         if value is None:
             continue
@@ -683,7 +695,8 @@ async def detail(
             edit=writable and x.status in OPEN,
             upgrade=writable and x.status in OPEN and t.base == "presence",
             close=writable and x.status in OPEN,
-            review=writable,
+            review=writable and x.status in OPEN,
+            lessons=writable,
         ),
     )
 
@@ -1229,6 +1242,7 @@ async def convert(session: AsyncSession, principal: Principal, x: Securing, case
     from app.modules.reports.schemas import LocationIn, RoomReportIn
 
     _require_write(principal, x)
+    _require_open(x)
     case = await session.get(SecuringCase, case_id, with_for_update=True)
     if case is None or case.securing_id != x.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "case_not_found")
@@ -1344,6 +1358,7 @@ async def review_report(
     session: AsyncSession, principal: Principal, x: Securing, *, approve: bool, note: str | None = None
 ) -> SecuringReport:
     _require_write(principal, x)
+    _require_open(x)
     row = await session.get(SecuringReport, x.id, with_for_update=True)
     if row is None or row.state != "signed":
         raise HTTPException(status.HTTP_409_CONFLICT, "report_not_signed")

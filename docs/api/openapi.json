@@ -8338,6 +8338,10 @@
             "title": "Edit",
             "type": "boolean"
           },
+          "lessons": {
+            "title": "Lessons",
+            "type": "boolean"
+          },
           "review": {
             "title": "Review",
             "type": "boolean"
@@ -8351,7 +8355,8 @@
           "edit",
           "upgrade",
           "close",
-          "review"
+          "review",
+          "lessons"
         ],
         "title": "Can",
         "type": "object"

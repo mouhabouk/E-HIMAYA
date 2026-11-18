@@ -9,7 +9,9 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
-from sqlalchemy import select
+import pytest
+from sqlalchemy import select, text
+from sqlalchemy.exc import DBAPIError
 
 from app.core.db import get_system_sessionmaker
 from app.modules.features import ideas, registry
@@ -154,6 +156,8 @@ async def test_from_programming_to_the_closed_report(client: httpx.AsyncClient, 
     assert any(f["properties"].get("id") == sid for f in layer["features"])
 
     # The commander on the staff app: the securing, the document for him only, the log and the cases (offline: once).
+    # Every surface follows them through the data sync: the room's feed names the securing, never the case.
+    feed = (await client.get("/api/v1/staff/sync/changes", headers=operator)).json()["cursor"]
     mine = (await leader.get("/securings")).json()
     assert [m["id"] for m in mine] == [sid]
     seen = (await leader.get(f"/securings/{sid}")).json()
@@ -168,6 +172,10 @@ async def test_from_programming_to_the_closed_report(client: httpx.AsyncClient, 
     r = await client.post(f"/api/v1/crew/securings/{sid}/cases", json=[case, case], headers=leader.h)
     assert r.status_code == 200, r.text
     assert r.json()["cases"] == 2
+    r = await client.get("/api/v1/staff/sync/changes", headers=operator, params={"since": feed})
+    assert r.status_code == 200, r.text
+    synced = [i for i in r.json()["items"] if i["kind"] == "securing"]
+    assert sid in {i["id"] for i in synced}
 
     # A closure needs the commander's approved report.
     r = await client.post(f"{URL}/{sid}/close", json={"summary": "مرّت المقابلة دون حوادث تذكر [SIM]"}, headers=operator)
@@ -223,6 +231,30 @@ async def test_from_programming_to_the_closed_report(client: httpx.AsyncClient, 
     assert "حضور وقائي (تظاهرة كبرى)" in page.text and "انتشار الأعوان" in page.text
     r = await client.post(f"{URL}/{sid}/resources", json={"kind": "agent", "id": agent.row["id"]}, headers=operator)
     assert r.json()["detail"] == "securing_closed"
+    # Nobody changes a closed securing (Yamen 2026-11-18): not its data, its note, its report nor its documents...
+    r = await client.patch(f"{URL}/{sid}", json={"title": "عنوان آخر بعد الغلق"}, headers=admin(staff))
+    assert r.json()["detail"] == "securing_closed"
+    r = await client.post(
+        f"{URL}/{sid}/notes", json={**write(kind="note", text="بعد الغلق"), "at": when(0)}, headers=operator
+    )
+    assert r.json()["detail"] == "securing_closed"
+    assert (await client.post(f"{URL}/{sid}/report/return", json={"note": "إعادة بعد الغلق"}, headers=operator)).json()[
+        "detail"
+    ] == "securing_closed"
+    # ...and the database refuses it too, whoever writes.
+    async with get_system_sessionmaker()() as db:
+        for sql in (
+            "UPDATE programme.securing SET title = 'x' WHERE id = :sid",
+            "UPDATE programme.securing_case SET count = 9 WHERE securing_id = :sid",
+            "DELETE FROM programme.securing_log WHERE securing_id = :sid",
+        ):
+            with pytest.raises(DBAPIError, match="securing_closed"):
+                async with db.begin():
+                    await db.execute(text(sql), {"sid": sid})
+    # Its lessons and recommendations are still followed after the closure.
+    r = await client.patch(f"{URL}/{sid}/lessons/{rec['id']}", json={"owner": "الإدارة الجهوية"}, headers=operator)
+    assert r.status_code == 200, r.text
+    assert r.json()["can"]["lessons"] and not r.json()["can"]["review"]
 
 
 async def test_each_room_sees_its_own_and_the_central_room_chooses(client: httpx.AsyncClient, staff: Staff) -> None:

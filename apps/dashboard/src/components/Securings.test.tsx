@@ -88,7 +88,7 @@ const DETAIL: SecuringDetail = {
   lessons: [],
   cancel_reason: null,
   closed_by_name: null,
-  can: { edit: true, upgrade: true, close: true, review: true },
+  can: { edit: true, upgrade: true, close: true, review: true, lessons: true },
 };
 
 const ROOM = { ...OPS_MANAGER_CLAIMS, gouvernorat_code: "61" };

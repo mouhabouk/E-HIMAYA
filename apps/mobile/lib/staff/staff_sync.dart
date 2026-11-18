@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'kit.dart';
 import 'roster.dart';
+import 'securings.dart';
 import 'staff_api.dart';
 import 'staff_controller.dart';
 
@@ -80,6 +81,12 @@ class _StaffSyncFollowerState extends ConsumerState<StaffSyncFollower> {
       ref
         ..invalidate(rosterProvider)
         ..invalidate(crewProvider);
+    }
+    // OS21: a securing changed by the room (resources, documents, level, report returned) or closed.
+    if (kinds.contains('securing')) {
+      ref
+        ..invalidate(mySecuringsProvider)
+        ..invalidate(securingProvider);
     }
     if (kinds.contains('hospital') ||
         kinds.contains('incident_site') ||

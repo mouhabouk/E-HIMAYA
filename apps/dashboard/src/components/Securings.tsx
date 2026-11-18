@@ -712,7 +712,7 @@ function Lessons({ s }: { s: SecuringDetail }) {
   const fmt = useFormat();
   const err = useErr();
   const id = useId();
-  const allowed = useCan("securings.lessons", s.can.review);
+  const allowed = useCan("securings.lessons", s.can.lessons);
   const [kind, setKind] = useState<LessonKind>(s.base === "drill" ? "worked" : "recommendation");
   const [text, setText] = useState("");
   const [owner, setOwner] = useState("");

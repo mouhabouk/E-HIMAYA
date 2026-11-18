@@ -188,7 +188,7 @@ export interface SecuringDetail extends SecuringSummary {
   lessons: SecuringLesson[];
   cancel_reason: string | null;
   closed_by_name: string | null;
-  can: { edit: boolean; upgrade: boolean; close: boolean; review: boolean };
+  can: { edit: boolean; upgrade: boolean; close: boolean; review: boolean; lessons: boolean };
 }
 
 export interface SecuringScope {
