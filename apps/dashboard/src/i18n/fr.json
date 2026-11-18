@@ -5916,10 +5916,6 @@
     "map": {
       "aria": "Carte de commandement : les gouvernorats et le niveau de leurs axes. Les listes à côté donnent toutes les valeurs.",
       "axisAria": "Carte de l’axe {{name}} : zone, interventions, hébergement, évacuation et zones des décisions.",
-      "controls": "Commandes de la carte",
-      "zoomIn": "Zoom avant",
-      "zoomOut": "Zoom arrière",
-      "home": "Recentrer",
       "tilt": "Basculer entre vue à plat et vue inclinée",
       "hideLayers": "Masquer les couches",
       "showLayers": "Couches",
@@ -6884,16 +6880,6 @@
     "cancel": "Annuler"
   },
   "basemap": {
-    "label": "Fond de carte",
-    "mode": {
-      "map": "Plan",
-      "satellite": "Satellite",
-      "hybrid": "Hybride"
-    },
-    "source": {
-      "open": "Images ouvertes Sentinel‑2",
-      "paid": "Images du fournisseur retenu par l'administration"
-    },
     "settings": {
       "title": "Fond de carte : images satellite",
       "open": "Sans réglage, les cartes utilisent les images ouvertes Sentinel‑2 (EOX, licence CC BY-NC-SA 4.0, usage non commercial), avec les noms de lieux de CARTO en mode hybride.",
@@ -12649,6 +12635,18 @@
       },
       "names": "Nom dans les trois langues"
     }
+  },
+  "mapControls": {
+    "label": "Outils de la carte",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "home": "Revenir à la zone affichée",
+    "toMap": "Plan",
+    "toSatellite": "Satellite",
+    "offline": "L'imagerie satellite demande une connexion à Internet",
+    "noInternet": "Hors ligne",
+    "placeNames": "Noms des lieux",
+    "lost": "Internet coupé : la carte revient au plan"
   },
   "forecastSources": {
     "title": "Sources de prévision supplémentaires",

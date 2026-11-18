@@ -4,7 +4,6 @@ import type { FeatureCollection } from "geojson";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CATEGORY_ICON_PATHS } from "../lib/categoryIcons";
-import type { BasemapView } from "../lib/basemap";
 import type { BBox } from "../lib/filters";
 import { maplibregl } from "../lib/maplibre";
 import { mapStyle } from "../lib/mapStyle";
@@ -12,6 +11,7 @@ import { POI_ICON_PATHS, type PoiKind } from "../lib/poiIcons";
 import type { DialBody } from "../lib/telephonyTypes";
 import type { Category, ReportStatus } from "../lib/types";
 import { windArrowImage } from "../lib/weather";
+import { MapControls } from "./MapControls";
 
 export interface MapMarker {
   id: string;
@@ -153,8 +153,6 @@ interface MapViewProps {
   admin?: MapAdmin | null;
   /** A click on an administrative unit: its properties and the clicked point. */
   onAdminClick?: (properties: Record<string, unknown>, lon: number, lat: number) => void;
-  /** Satellite or hybrid background (phase R); the street map of the style when absent or in "map" mode. */
-  basemap?: BasemapView | null;
   /** A click on the map background (not on a marker): e.g. the weather of that point. */
   onMapClick?: (lon: number, lat: number) => void;
   /** React-rendered popup; `onPopupClose` is called when the user closes it. */
@@ -185,8 +183,6 @@ const SHAPE_SOURCE = "ehimaya-shapes";
 const WEATHER_SOURCE = "ehimaya-weather";
 const ADMIN_SOURCE = "ehimaya-admin";
 const WIND_ICON = "ehimaya-wind-arrow";
-const BASEMAP_SOURCE = "ehimaya-basemap";
-const LABEL_SOURCE = "ehimaya-basemap-labels";
 const TONE_COLOURS: Record<MapPolygon["tone"], string> = { high: "#D7141A", medium: "#C25E00", low: "#5B6478" };
 
 /** Run `fn` now if the style is ready, otherwise once it has loaded. */
@@ -481,7 +477,6 @@ export function MapView({
   interactive = true,
   zoom,
   className,
-  dir,
   centroid,
   pois,
   poiOpenLabel,
@@ -495,7 +490,6 @@ export function MapView({
   weather,
   admin,
   onAdminClick,
-  basemap,
   onMapClick,
   popup,
   onPopupClose,
@@ -506,6 +500,12 @@ export function MapView({
 }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
+  // The same map as state, for the shared control drawn into it.
+  const [mapObj, setMapObj] = useState<MlMap | null>(null);
+  const homeBounds = useRef(bounds);
+  useEffect(() => {
+    homeBounds.current = bounds;
+  });
   const markersRef = useRef(new Map<string, { marker: Marker; el: HTMLElement; data: MapMarker }>());
   const poisRef = useRef(new Map<string, { marker: Marker; key: string }>());
   const callbacks = useRef({ onOpen, onBoundsChange, onOpenPoi, onMapClick, onPopupClose, onCall, onAdminClick, focus });
@@ -644,9 +644,6 @@ export function MapView({
       attributionControl: { compact: true },
       cooperativeGestures: false,
     });
-    if (interactive) {
-      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), dir === "rtl" ? "top-left" : "top-right");
-    }
     const emit = () => callbacks.current.onBoundsChange?.(boundsOf(map));
     map.on("load", emit);
     map.on("moveend", emit);
@@ -671,6 +668,7 @@ export function MapView({
     });
     map.on("load", () => STYLE_LOADED.add(map));
     mapRef.current = map;
+    setMapObj(map);
     const registry = markersRef.current;
     const poiRegistry = poisRef.current;
     return () => {
@@ -682,6 +680,7 @@ export function MapView({
       popupRef.current = null;
       map.remove();
       mapRef.current = null;
+      setMapObj(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the map is created once per mount
   }, []);
@@ -971,53 +970,7 @@ export function MapView({
     });
   }, [shapes]);
 
-  // Satellite background (phase R): imagery under every layer of the application, the style's own layers hidden; in
-  // the hybrid view the place names are drawn over it. The sources are rebuilt when their address changes (the
-  // signed address of a paid provider is renewed).
-  const basemapMode = basemap?.mode ?? "map";
-  const satelliteKey = basemap ? JSON.stringify(basemap.satellite) : "";
-  const labelsKey = basemap ? JSON.stringify(basemap.labels) : "";
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || (basemapMode === "map" && !map.getSource(BASEMAP_SOURCE))) return;
-    whenStyleReady(map, () => {
-      const own = (id: string) => id.startsWith("ehimaya-");
-      const sources: [string, string][] = [
-        [BASEMAP_SOURCE, satelliteKey],
-        [LABEL_SOURCE, labelsKey],
-      ];
-      for (const [id, key] of sources) {
-        if (!key) continue;
-        const spec = JSON.parse(key) as { tiles: string[]; attribution: string; max_zoom: number };
-        const existing = map.getSource(id) as { tiles?: string[] } | undefined;
-        if (existing && JSON.stringify(existing.tiles) !== JSON.stringify(spec.tiles)) {
-          if (map.getLayer(id)) map.removeLayer(id);
-          map.removeSource(id);
-        }
-        if (!map.getSource(id)) {
-          map.addSource(id, {
-            type: "raster",
-            tiles: spec.tiles,
-            tileSize: 256,
-            maxzoom: spec.max_zoom,
-            attribution: spec.attribution,
-          });
-        }
-        if (!map.getLayer(id)) {
-          const above = map.getStyle().layers.find((l) => own(l.id) && l.id !== BASEMAP_SOURCE && l.id !== LABEL_SOURCE);
-          map.addLayer({ id, type: "raster", source: id }, above?.id);
-        }
-      }
-      const show = (id: string, on: boolean) => {
-        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-      };
-      for (const layer of map.getStyle().layers) {
-        if (!own(layer.id) && layer.type !== "background") show(layer.id, basemapMode === "map");
-      }
-      show(BASEMAP_SOURCE, basemapMode !== "map");
-      show(LABEL_SOURCE, basemapMode === "hybrid");
-    });
-  }, [basemapMode, satelliteKey, labelsKey]);
+  // The satellite background (phase R) and the + and − buttons: the shared control of every map (MapControls).
 
   // Location tracks: one line source, created on first use and then only updated.
   useEffect(() => {
@@ -1161,6 +1114,15 @@ export function MapView({
     <>
       <div className="map-frame">
         <div ref={container} className={`${className ?? "map"}${focused ? " map--focused" : ""}`} role="region" aria-label={ariaLabel} />
+        {interactive && (
+          <MapControls
+            map={mapObj}
+            onHome={() => {
+              const b = homeBounds.current;
+              mapObj?.fitBounds([b[0], b[1], b[2], b[3]], { padding: 24, maxZoom: zoom ?? 14, pitch: 0, bearing: 0 });
+            }}
+          />
+        )}
         {focused && focus && (
           <button type="button" className="btn btn--small map-focus-exit" onClick={leaveFocus}>
             {focus.exitLabel}

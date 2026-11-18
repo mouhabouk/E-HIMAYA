@@ -18,6 +18,7 @@ import type { BuildingPoint } from "../../lib/buildings";
 import type { BBox } from "../../lib/filters";
 import { maplibregl } from "../../lib/maplibre";
 import { OSM_RASTER_STYLE } from "../../lib/mapStyle";
+import { MapControls } from "../MapControls";
 import { useDarkMode } from "./theme";
 
 /**
@@ -152,6 +153,8 @@ export function CommandMap(props: CommandMapProps) {
   const markers = useRef<Marker[]>([]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  // The same map as state, for the shared control of every map (+ and −, the return, the background).
+  const [mapObj, setMapObj] = useState<MlMap | null>(null);
   const [tilted, setTilted] = useState(props.tilted ?? true);
   const [visible, setVisible] = useState<Record<LayerKey, boolean>>({
     gouvernorats: true,
@@ -250,6 +253,7 @@ export function CommandMap(props: CommandMapProps) {
       return;
     }
     map.current = instance;
+    setMapObj(instance);
     const c = palette(dark);
     const levelColour: unknown[] = ["match", ["get", "level"], 1, c.level[1], 2, c.level[2], 3, c.level[3], 4, c.level[4], c.land];
     instance.on("load", () => {
@@ -417,6 +421,7 @@ export function CommandMap(props: CommandMapProps) {
       markers.current = [];
       instance.remove();
       map.current = null;
+      setMapObj(null);
     };
     // The map is rebuilt only when the theme or the base style changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -472,31 +477,18 @@ export function CommandMap(props: CommandMapProps) {
     setTilted(next);
     map.current?.easeTo({ pitch: next ? 45 : 0, bearing: next ? -12 : 0, duration: 700 });
   };
-  const zoom = (delta: number) => {
-    const m = map.current;
-    m?.easeTo({ zoom: m.getZoom() + delta, duration: 300 });
-  };
   const home = () => map.current?.fitBounds(box(props.bounds), { padding: framePadding(container.current, props.framed), duration: 600, pitch: tilted ? 45 : 0, bearing: 0 });
 
   return (
     <div className={`command-map ${props.className ?? ""}`}>
       <div ref={container} className="command-map__canvas" role="img" aria-label={props.ariaLabel} />
       {failed && <p className="command-map__fallback">{t("crisis.map.unavailable")}</p>}
-      <div className="command-map__controls" role="group" aria-label={t("crisis.map.controls")}>
-        <button type="button" className="map-fab" onClick={() => zoom(1)} aria-label={t("crisis.map.zoomIn")}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        </button>
-        <button type="button" className="map-fab" onClick={() => zoom(-1)} aria-label={t("crisis.map.zoomOut")}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
-        </button>
-        <button type="button" className="map-fab" onClick={home} aria-label={t("crisis.map.home")}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v9h12v-9" /></svg>
-        </button>
-        <button type="button" className="map-fab map-fab--text" onClick={toggleTilt} aria-pressed={tilted}>
+      <MapControls map={mapObj} onHome={home} inline>
+        <button type="button" onClick={toggleTilt} aria-pressed={tilted}>
           {tilted ? "3D" : "2D"}
           <span className="visually-hidden">{t("crisis.map.tilt")}</span>
         </button>
-      </div>
+      </MapControls>
       <div className="command-map__layers">
         <button
           type="button"

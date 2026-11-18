@@ -2595,5 +2595,13 @@
   "unitLogKindEquipment": "Matériel en panne",
   "unitLogKindCoordination": "Coordination",
   "unitLogKindRest": "Repos de l'équipe",
-  "unitLogKindOther": "Autre"
+  "unitLogKindOther": "Autre",
+  "mapZoomIn": "Zoom avant",
+  "mapZoomOut": "Zoom arrière",
+  "mapHome": "Revenir à la zone affichée",
+  "mapToStreet": "Plan",
+  "mapToSatellite": "Satellite",
+  "mapSatelliteOffline": "L'imagerie satellite demande une connexion à Internet",
+  "mapNoInternet": "Hors ligne",
+  "mapPlaceNames": "Noms des lieux"
 }

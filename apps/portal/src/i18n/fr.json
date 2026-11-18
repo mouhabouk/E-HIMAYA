@@ -1328,5 +1328,17 @@
       "hospital_closed": "Hôpital · fermé",
       "hospital_stale": "Hôpital · non mis à jour"
     }
+  },
+  "mapControls": {
+    "label": "Outils de la carte",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "home": "Revenir à la zone affichée",
+    "toMap": "Plan",
+    "toSatellite": "Satellite",
+    "offline": "L'imagerie satellite demande une connexion à Internet",
+    "noInternet": "Hors ligne",
+    "placeNames": "Noms des lieux",
+    "lost": "Internet coupé : la carte revient au plan"
   }
 }

@@ -7,6 +7,7 @@
 import { expect, test, type Page, type Route, type WebSocketRoute } from "@playwright/test";
 import type { StaffStream, StaffStreamDetail, StreamDetection, ViewerGrant } from "../src/lib/streamTypes";
 import { E2E_ENV } from "../playwright.config";
+import { BASEMAP } from "../src/test/basemapData";
 
 const API = E2E_ENV.VITE_API_BASE_URL;
 // ┏━━ SIMULATION ━━ MediaMTX's WHEP endpoint, answered in the browser (see answerOffer)
@@ -196,6 +197,8 @@ async function mock(page: Page, streams: StaffStream[]): Promise<Mock> {
         return json(route, { ...found });
       }
     }
+    // The satellite background of the map controls (MC1): where the imagery comes from.
+    if (method === "GET" && pathname === "/api/v1/staff/basemap") return json(route, BASEMAP);
     // What the system administrator grants and hides (phase L4 §8): nothing here.
     if (method === "GET" && pathname === "/api/v1/staff/features/mine") return json(route, { granted: [], hidden: [], lent: {} });
     // The menu order (phase D, review point 9): the built-in order.

@@ -5,8 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:latlong2/latlong.dart';
 
-import '../../core/config/app_config.dart';
-import '../../core/config/providers.dart';
 import '../../core/http/api_error.dart';
 import '../../core/http/ehimaya_api.dart';
 import '../../core/http/models.dart';
@@ -14,6 +12,7 @@ import '../../core/location/location_service.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/storage/app_prefs.dart';
 import '../../core/ui/language_bar.dart';
+import '../../core/ui/map_controls.dart';
 import '../../core/ui/sim_banner.dart';
 import '../../core/ui/tokens.dart';
 import '../../l10n/app_localizations.dart';
@@ -499,7 +498,6 @@ class _NearestMapScreenState extends ConsumerState<NearestMapScreen> {
     List<(PlaceLayer, Place)> shown,
     GeoPoint? here,
   ) {
-    final config = ref.watch(appConfigProvider);
     final centre = here != null
         ? LatLng(here.lat, here.lon)
         : shown.isNotEmpty
@@ -520,10 +518,7 @@ class _NearestMapScreenState extends ConsumerState<NearestMapScreen> {
               ),
             ),
             children: [
-              TileLayer(
-                urlTemplate: config.mapTileUrl,
-                userAgentPackageName: AppConfig.applicationId,
-              ),
+              const MapBase(),
               MarkerLayer(
                 markers: [
                   for (final (layer, p) in shown)
@@ -567,8 +562,11 @@ class _NearestMapScreenState extends ConsumerState<NearestMapScreen> {
                 ],
               ),
               RichAttributionWidget(
-                attributions: [TextSourceAttribution(config.mapAttribution)],
+                attributions: [
+                  TextSourceAttribution(ref.watch(mapAttributionProvider)),
+                ],
               ),
+              MapControls(home: centre, homeZoom: here == null ? 7 : 12),
             ],
           ),
         ),

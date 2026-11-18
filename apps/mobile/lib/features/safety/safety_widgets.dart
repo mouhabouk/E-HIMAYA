@@ -3,10 +3,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../core/config/app_config.dart';
-import '../../core/config/providers.dart';
 import '../../core/http/error_messages.dart';
 import '../../core/http/models.dart';
+import '../../core/ui/map_controls.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/login_actions.dart';
 
@@ -43,7 +42,6 @@ class SafetyMap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final config = ref.watch(appConfigProvider);
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final center = LatLng(point.lat, point.lon);
@@ -63,10 +61,7 @@ class SafetyMap extends ConsumerWidget {
                 ),
               ),
               children: [
-                TileLayer(
-                  urlTemplate: config.mapTileUrl,
-                  userAgentPackageName: AppConfig.applicationId,
-                ),
+                const MapBase(),
                 if (accuracy != null && accuracy.isFinite && accuracy > 0)
                   CircleLayer(
                     circles: [
@@ -98,6 +93,7 @@ class SafetyMap extends ConsumerWidget {
                     ),
                   ],
                 ),
+                MapControls(home: center, homeZoom: 16, bottom: 28),
               ],
             ),
             PositionedDirectional(
@@ -107,7 +103,7 @@ class SafetyMap extends ConsumerWidget {
                 color: theme.colorScheme.surface.withValues(alpha: 0.85),
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 child: Text(
-                  config.mapAttribution,
+                  ref.watch(mapAttributionProvider),
                   textDirection: TextDirection.ltr,
                   style: theme.textTheme.labelSmall,
                 ),

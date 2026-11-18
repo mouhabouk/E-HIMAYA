@@ -44,6 +44,7 @@ from app.modules.audit.router import router as audit_router
 from app.modules.auditor.router import inbox_router as auditor_inbox_router
 from app.modules.auditor.router import router as auditor_router
 from app.modules.availability.router import router as availability_router
+from app.modules.basemap.router import public_router as basemap_public_router
 from app.modules.basemap.router import router as basemap_router
 from app.modules.basemap.router import tiles_router as basemap_tiles_router
 from app.modules.boards.router import router as boards_router
@@ -491,6 +492,7 @@ def create_app() -> FastAPI:
         liaison_router,
         basemap_router,
         basemap_tiles_router,
+        basemap_public_router,
         appdownload_router,
         identity_internal_router,
         sensors_router,
