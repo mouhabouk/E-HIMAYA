@@ -39,6 +39,9 @@ _PUBLIC_SKIP = (
     # The CAP 1.2 feed (OS1): read by machines (the weather institute, broadcasters, WMO), shown or stopped as a whole
     # by the administrator's axis «idea.cap» (permissions page), with a partner key while the public feed is closed.
     "/api/v1/cap/",
+    # The televisions of the centres (OS17): a device bound by a room chief, read only, no person to grant a button;
+    # stopped as a whole by the axis «idea.centre_screen» or the fleet page hidden for everyone (in its gouvernorat).
+    "/api/v1/screen/",
 )
 WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 TECHNICAL = frozenset({Role.SYSADMIN, Role.SECURITY_ADMIN, Role.AI_ADMIN, Role.REGIONAL_ACCOUNT_ADMIN})

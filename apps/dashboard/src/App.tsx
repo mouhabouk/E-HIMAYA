@@ -277,6 +277,8 @@ const ProgrammeDetailPage = page(
 );
 // OS3: the fleet and its maintenance, the live coverage.
 const FleetPage = lazy(() => import("./pages/FleetPage").then((m) => ({ default: m.FleetPage })));
+// OS17: the television of a centre, paired by a code, outside the agents' sign-in.
+const ScreenPage = lazy(() => import("./pages/ScreenPage").then((m) => ({ default: m.ScreenPage })));
 const CoveragePage = page(() => import("./pages/CoveragePage"), "CoveragePage");
 // Phase I2: the periodic inspections (the inspectorate, the rooms' results, the administrator's bin).
 const InspectionsPage = lazy(() => import("./pages/InspectionsPage").then((m) => ({ default: m.InspectionsPage })));
@@ -440,6 +442,14 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/callback" element={<CallbackPage />} />
+      <Route
+        path="/screen"
+        element={
+          <Suspense fallback={<Loading />}>
+            <ScreenPage />
+          </Suspense>
+        }
+      />
       <Route
         element={
           <RequireAuth>
@@ -791,6 +801,7 @@ export function AppRoutes() {
         <Route path="fleet/log" element={gated(canReadFleet, <FleetPage view="log" />)} />
         <Route path="fleet/report" element={gated(canReadFleet, <FleetPage view="report" />)} />
         <Route path="fleet/consumables" element={gated(canReadFleet, <FleetPage view="consumables" />)} />
+        <Route path="fleet/screens" element={gated(canReadFleet, <FleetPage view="screens" />)} />
         <Route path="coverage" element={gated(canReadCoverage, <CoveragePage />)} />
         <Route
           path="disasters"

@@ -551,6 +551,18 @@ export const ERROR_CODES = [
   "place_not_found",
   "place_not_recurring",
   "place_already_marked",
+  // OS17: the large screen of a centre.
+  "screen_code_invalid",
+  "screen_code_unknown",
+  "screen_code_used",
+  "screen_unpaired",
+  "screen_stopped",
+  "screen_kind_unknown",
+  "screen_kind_central",
+  "screen_kind_builtin",
+  "screen_kind_not_builtin",
+  "screen_targets_central",
+  "screen_regional",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

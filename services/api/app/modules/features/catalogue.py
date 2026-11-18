@@ -798,6 +798,60 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /inventory/vehicles/{vehicle_id}/state",
             act_as=R.OPERATOR,
         ),
+        # OS17 (Yamen 2026-11-17): the large screen of a centre or of the operations room, bound to a device.
+        tab(
+            "fleet.screens",
+            ("شاشات العرض", "Écrans d'affichage", "Display screens"),
+            "GET /screens",
+            "GET /screens/items",
+            "GET /screens/kinds",
+            nav="/fleet/screens",
+        ),
+        button(
+            "fleet.screens_pair",
+            ("ربط شاشة وسحب ربطها", "Associer et retirer un écran", "Pair and revoke a screen"),
+            "POST /screens",
+            "DELETE /screens/{screen_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "fleet.screens_settings",
+            ("إعدادات الشاشة (الصفحات، الألوان، اللغة)", "Réglages de l'écran", "Screen settings"),
+            "PATCH /screens/{screen_id}",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "fleet.screens_items",
+            (
+                "معطيات مهمة وأخبار وتعليمات وتسليم المناوبة",
+                "Faits importants, nouvelles, consignes, relève",
+                "Key facts, news, instructions, handover",
+            ),
+            "POST /screens/items",
+            "PATCH /screens/items/{item_id}",
+            "DELETE /screens/items/{item_id}",
+            act_as=R.OPERATOR,
+        ),
+        # The kinds of those lines (alert, handover, a team leader's or the regional director's instruction ...): the
+        # managers add others, rename them, give them a tone and an icon, set them aside, remove an added one or hide a
+        # built-in one for their room (in cascade, after a warning).
+        button(
+            "fleet.screens_kinds",
+            ("أنواع الأخبار والمعطيات (المحاور)", "Types d'informations (axes)", "Kinds of lines (axes)"),
+            "POST /screens/kinds",
+            "PATCH /screens/kinds/{kind_key}",
+            "DELETE /screens/kinds/{kind_key}",
+            "POST /screens/kinds/{kind_key}/hide",
+            "DELETE /screens/kinds/{kind_key}/hide",
+            act_as=R.OPS_MANAGER,
+        ),
+        # What the bound devices read (their own route is outside the catalogue): hidden for everyone, nationally or in
+        # one gouvernorat, the televisions there show «الشاشة موقوفة»; the room's preview follows it.
+        button(
+            "fleet.screens_display",
+            ("عرض الشاشة على الأجهزة المربوطة", "Affichage sur les écrans associés", "Display on the paired screens"),
+            "GET /screens/{screen_id}/board",
+        ),
     ),
     # OS6 (Yamen 2026-11-16): the consumables on the vehicles and their expiry, a tab of the fleet and of the vehicle
     # card. The system administrator reveals or withdraws the whole idea here (hidden for everyone, the mission

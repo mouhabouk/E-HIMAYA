@@ -770,7 +770,18 @@
     "team_label_needs_team": "A shift label is for teams only.",
     "unit_needs_centre": "A unit is for centres only.",
     "duplicate_member": "An agent is listed twice in the group.",
-    "audience_kind_fixed": "A group’s kind does not change."
+    "audience_kind_fixed": "A group’s kind does not change.",
+    "screen_code_invalid": "Invalid code: 6 characters as shown on the screen.",
+    "screen_code_unknown": "No screen is waiting with this code, or it expired.",
+    "screen_code_used": "This code was already used to pair a screen.",
+    "screen_unpaired": "This screen is no longer paired.",
+    "screen_stopped": "The system administrator stopped the display screens.",
+    "screen_kind_unknown": "This axis does not exist or was set aside.",
+    "screen_kind_central": "This axis belongs to the central room.",
+    "screen_regional": "The central room reads the governorates' lines without changing them.",
+    "screen_kind_builtin": "A built-in axis can be set aside, not removed.",
+    "screen_targets_central": "Only the central room's lines change gouvernorats.",
+    "screen_kind_not_builtin": "Only a built-in axis is hidden; an added axis is removed."
   },
   "kpi": {
     "title": "Key indicators",
@@ -10308,7 +10319,8 @@
       "archive": "Archive",
       "log": "Log",
       "report": "Monthly report",
-      "consumables": "Consumables"
+      "consumables": "Consumables",
+      "screens": "Display screens"
     },
     "kpi": {
       "active": "Vehicles in service"
@@ -12760,6 +12772,262 @@
           "help": "Created from a free account on ewds.climate.copernicus.eu after accepting the terms of cems-glofas-forecast. Kept encrypted, never sent back to the browser; its connection can be tested. The data still comes through Open-Meteo for now."
         }
       }
+    }
+  },
+  "screens": {
+    "board": {
+      "vehicles": "Vehicles",
+      "incidents": "Ongoing interventions",
+      "duty": "On duty",
+      "teams": "teams",
+      "crewTotal": "{{n}} crew on vehicles",
+      "crew": "{{n}} crew",
+      "noCrew": "No crew recorded",
+      "programme": "Today's programme",
+      "noProgramme": "Nothing scheduled today",
+      "pinned": "Key facts",
+      "ticker": "News bar",
+      "weather": "Weather",
+      "wind": "Wind {{speed}} km/h",
+      "humidity": "Humidity {{pct}}%",
+      "fireDanger": "Fire danger: {{level}}",
+      "readiness": "Readiness {{level}}",
+      "minutes": "{{n}} min",
+      "since": "since {{time}}",
+      "highPriority": "High priority",
+      "noIncidents": "No ongoing intervention",
+      "noVehicles": "No vehicle at this centre",
+      "ofGouvernorat": "{{name}} governorate",
+      "gouvernoratScreen": "Governorate screen: all centres",
+      "reinforcementAt": "Reinforcing: {{name}}",
+      "guestFrom": "Reinforcement from {{name}}",
+      "map": "Map of vehicles and interventions",
+      "mapHint": "Zoom and pan by hand; the map returns by itself after a minute",
+      "legend": "Legend",
+      "keyBusy": "Vehicle on a mission",
+      "keyReady": "Vehicle ready",
+      "keyIncident": "Ongoing intervention",
+      "keyUnit": "Centre",
+      "legendNote": "Vehicle positions from the last half hour only.",
+      "centralRoom": "Central room",
+      "nationalScreen": "Central room screen: every governorate",
+      "regions": "Governorates",
+      "openIncidents": "{{count}} ongoing"
+    },
+    "kind": {
+      "alert": "Alert",
+      "pinned": "Key fact",
+      "news": "News",
+      "leader_instruction": "Team leader's instruction",
+      "director_instruction": "Regional director's instruction",
+      "info": "Information",
+      "handover": "Handover",
+      "central_directive": "Directive from the central room"
+    },
+    "out": {
+      "title": "Vehicle sent out",
+      "sub": "A new order from the operations room",
+      "foot": "The screen returns to the board after 45 seconds."
+    },
+    "pair": {
+      "title": "Pair this screen",
+      "how": "Enter this code in the dashboard: Fleet → Display screens → Pair a screen",
+      "expires": "The code is valid for 10 minutes and renews itself.",
+      "loading": "Connecting to the platform…",
+      "unreachable": "The platform cannot be reached, trying again shortly."
+    },
+    "stopped": {
+      "title": "Screen stopped",
+      "sub": "The system administrator stopped the display screens. They will come back by themselves."
+    },
+    "offline": "Connection lost: showing the last data",
+    "hidden": "Display screens are not available to your account.",
+    "list": {
+      "title": "Paired screens",
+      "intro": "Open this link on the centre's television, then enter the code it shows:",
+      "pair": "Pair a screen",
+      "empty": "No screen paired yet.",
+      "name": "Screen",
+      "content": "Content",
+      "state": "State",
+      "device": "Device",
+      "actions": "Actions",
+      "online": "Online",
+      "offline": "Offline",
+      "seen": "Last seen {{time}}",
+      "pairedBy": "Paired by {{name}}",
+      "settings": "Settings",
+      "preview": "Preview",
+      "revoke": "Revoke"
+    },
+    "content": {
+      "centre": "Centre",
+      "gouvernorat": "Whole governorate",
+      "national": "Central room screen"
+    },
+    "pairForm": {
+      "title": "Pair a new screen",
+      "how": "The code shows on the television once the link is open.",
+      "code": "Code on the screen",
+      "name": "Screen name",
+      "content": "What it shows",
+      "unit": "Centre",
+      "missing": "Fill in the code (6 characters), the name and the centre.",
+      "submit": "Pair"
+    },
+    "settings": {
+      "title": "Display settings",
+      "titleOf": "Settings of “{{name}}”",
+      "pages": "Pages shown",
+      "seconds": "Time per page",
+      "secondsUnit": "s",
+      "lang": "Screen language",
+      "night": "Night colours",
+      "names": "Agent names",
+      "show": "Also shows",
+      "dispatch": "Dispatch banner",
+      "sound": "Alert sound",
+      "programme": "Today's programme",
+      "tickerTheme": "News bar colours",
+      "tickerThemeHint": "Harmonious pairs, legible text with a contrast of at least 4.5:1.",
+      "sample": "News text",
+      "tickerSpeed": "News bar speed",
+      "save": "Save",
+      "tickerSize": "Size of the bar (in step with the board's text)"
+    },
+    "page": {
+      "board": "Board",
+      "map": "Map"
+    },
+    "lang": {
+      "ar": "Arabic",
+      "fr": "French",
+      "en": "English"
+    },
+    "night": {
+      "auto": "Auto 19:00 to 07:00",
+      "always": "Always",
+      "never": "Never"
+    },
+    "names": {
+      "full": "Full",
+      "initials": "Initial and surname",
+      "hidden": "Hidden"
+    },
+    "size": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    },
+    "speed": {
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    },
+    "theme": {
+      "navy": "Navy",
+      "red": "Red",
+      "green": "Green",
+      "purple": "Purple",
+      "teal": "Teal",
+      "amber": "Amber",
+      "night": "Night",
+      "light": "Light"
+    },
+    "preview": {
+      "titleOf": "Preview of “{{name}}”",
+      "page": "Page"
+    },
+    "items": {
+      "title": "What the screens carry",
+      "intro": "The room writes here what the screens carry, under an axis: alert, handover, team leader's or regional director's instruction, news, information (news bar) or key fact (pinned), and updates or withdraws it.",
+      "kind": "Axis",
+      "kindHint": "Choose the axis: its name, colour and icon come before the text on the screen.",
+      "placePinned": "Pinned on the board",
+      "placeTicker": "In the news bar",
+      "edit": "Update",
+      "editing": "Updating a published line",
+      "editingHint": "The screens show the update at their next reading (within 15 seconds).",
+      "save": "Save the update",
+      "cancel": "Cancel",
+      "updatedBy": "updated by {{name}} {{time}}",
+      "scopeFixed": "The scope does not change once published; withdraw and write again to change it.",
+      "targetsEdit": "Untick a gouvernorat and press Save: the line leaves its screens and stays with the others; tick it again to bring it back.",
+      "textAr": "Text in Arabic",
+      "textFr": "In French (optional)",
+      "textEn": "In English (optional)",
+      "scope": "On which screen",
+      "allScreens": "All screens of the governorate",
+      "until": "Until (optional)",
+      "add": "Add",
+      "empty": "Nothing shown right now.",
+      "withdraw": "Withdraw",
+      "endsAt": "until {{time}}",
+      "targets": "To which governorates",
+      "everywhere": "All governorates",
+      "some": "Chosen governorates",
+      "fromCentral": "From the central room",
+      "centralRoom": "Central room"
+    },
+    "kinds": {
+      "manage": "Manage the axes",
+      "title": "Axes of the lines and facts",
+      "intro": "The basic axes are national (central room). Those a regional manager adds stay with their governorate only. Lines already written stay until they end.",
+      "add": "Add an axis",
+      "editOf": "Edit the axis “{{name}}”",
+      "nameAr": "Name in Arabic",
+      "nameFr": "In French (optional)",
+      "nameEn": "In English (optional)",
+      "place": "Where it shows",
+      "tone": "Colour",
+      "icon": "Icon",
+      "save": "Save",
+      "edit": "Edit",
+      "stop": "Set aside",
+      "resume": "Resume",
+      "builtin": "Built-in",
+      "stopped": "Set aside",
+      "remove": "Remove",
+      "removeConfirm": "Confirm removal",
+      "removeWarn": "Warning: removing this axis also withdraws the lines shown under it on your screens ({{count}}), without touching other rooms' lines. It cannot be undone.",
+      "hide": "Hide for us",
+      "hideConfirm": "Confirm",
+      "hideWarn": "Warning: hiding this axis for you withdraws your lines shown under it ({{count}}); the other rooms keep it. You can show it again.",
+      "hidden": "Hidden for you",
+      "show": "Show again",
+      "preview": "Preview",
+      "urgent": "Urgent",
+      "regional": "This governorate only",
+      "central": "Central room only",
+      "urgentHint": "Urgent axis: a red band at the top of each screen and first in the news bar"
+    },
+    "tone": {
+      "red": "Red",
+      "navy": "Navy",
+      "purple": "Purple",
+      "green": "Green",
+      "amber": "Amber",
+      "teal": "Teal",
+      "sky": "Sky",
+      "orange": "Orange",
+      "slate": "Slate"
+    },
+    "icon": {
+      "warning": "Warning",
+      "campaign": "Announcement",
+      "policy": "Policy",
+      "description": "Document",
+      "schedule": "Clock",
+      "keep": "Pin",
+      "groups": "Team",
+      "calendarMonth": "Calendar",
+      "localFireDepartment": "Fire",
+      "medicalServices": "Medical",
+      "healthAndSafety": "Safety",
+      "water": "Water",
+      "map": "Map",
+      "localShipping": "Transport",
+      "crisisAlert": "Alarm"
     }
   },
   "auditor": {

@@ -11,7 +11,7 @@ import { POI_ICON_PATHS, type PoiKind } from "../lib/poiIcons";
 import type { DialBody } from "../lib/telephonyTypes";
 import type { Category, ReportStatus } from "../lib/types";
 import { windArrowImage } from "../lib/weather";
-import { MapControls } from "./MapControls";
+import { MapControls, type MapControlsProps } from "./MapControls";
 
 export interface MapMarker {
   id: string;
@@ -125,6 +125,8 @@ interface MapViewProps {
   onOpen?: (id: string) => void;
   onBoundsChange?: (bbox: BBox) => void;
   interactive?: boolean;
+  /** The shared control's options for this map (the centre screen: "tv" size, return after a while, its imagery). */
+  controls?: Pick<MapControlsProps, "size" | "idleMs" | "basemap" | "satellite">;
   zoom?: number;
   className?: string;
   dir: "rtl" | "ltr";
@@ -475,6 +477,7 @@ export function MapView({
   onOpen,
   onBoundsChange,
   interactive = true,
+  controls,
   zoom,
   className,
   centroid,
@@ -1117,6 +1120,7 @@ export function MapView({
         {interactive && (
           <MapControls
             map={mapObj}
+            {...controls}
             onHome={() => {
               const b = homeBounds.current;
               mapObj?.fitBounds([b[0], b[1], b[2], b[3]], { padding: 24, maxZoom: zoom ?? 14, pitch: 0, bearing: 0 });

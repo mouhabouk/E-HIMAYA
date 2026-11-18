@@ -2606,6 +2606,75 @@ erDiagram
         datetime acked_at
         text note
     }
+    ops__display_item {
+        uuid id PK
+        smallint gouvernorat_code FK
+        array targets
+        uuid unit_id FK
+        text kind FK
+        jsonb text
+        datetime starts_at
+        datetime ends_at
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime withdrawn_at
+        text withdrawn_by_name
+        text updated_by_name
+        datetime updated_at
+        integer version
+    }
+    ops__display_item_kind {
+        text key PK
+        jsonb name
+        text place
+        text tone
+        text icon
+        smallint sort
+        boolean active
+        boolean builtin
+        boolean urgent
+        smallint gouvernorat_code FK
+        text updated_by_name
+        datetime updated_at
+        datetime removed_at
+        integer version
+    }
+    ops__display_kind_hidden {
+        uuid id PK
+        text kind FK
+        smallint gouvernorat_code FK
+        text hidden_by_name
+        datetime hidden_at
+    }
+    ops__display_pairing {
+        uuid id PK
+        text code_hash
+        text secret_hash
+        datetime expires_at
+        uuid screen_id FK
+        datetime delivered_at
+        text device_label
+        datetime created_at
+    }
+    ops__display_screen {
+        uuid id PK
+        text name
+        text content
+        uuid unit_id FK
+        smallint gouvernorat_code FK
+        jsonb settings
+        text token_hash
+        text paired_by
+        text paired_by_name
+        datetime created_at
+        datetime last_seen_at
+        text device_label
+        datetime revoked_at
+        text revoked_by_name
+        integer version
+        datetime updated_at
+    }
     ops__field_agent {
         uuid id PK
         smallint gouvernorat_code FK
@@ -2938,6 +3007,10 @@ erDiagram
     geo__delegation ||--o{ ops__saved_place : "delegation_id"
     geo__gouvernorat ||--o{ ops__directive : "issuer_scope"
     geo__gouvernorat ||--o{ ops__directive_ack : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__display_item : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__display_item_kind : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__display_kind_hidden : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__display_screen : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__field_agent : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__incident : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__incident_gouvernorat : "gouvernorat_code"
@@ -2967,6 +3040,9 @@ erDiagram
     ops__callout ||--o{ ops__assignment : "callout_id"
     ops__callout ||--o{ ops__callout_target : "callout_id"
     ops__directive ||--o{ ops__directive_ack : "directive_id"
+    ops__display_item_kind ||--o{ ops__display_item : "kind"
+    ops__display_item_kind ||--o{ ops__display_kind_hidden : "kind"
+    ops__display_screen ||--o{ ops__display_pairing : "screen_id"
     ops__field_agent ||--o{ ops__staff_device : "agent_id"
     ops__incident ||--o{ ops__assignment : "incident_id"
     ops__incident ||--o{ ops__callout : "incident_id"
@@ -2996,6 +3072,8 @@ erDiagram
     ops__shift ||--o{ ops__reposition_order : "shift_id"
     ops__staff_device ||--o{ ops__shift : "device_id"
     ops__staff_device ||--o{ ops__unit_log : "device_id"
+    ops__unit ||--o{ ops__display_item : "unit_id"
+    ops__unit ||--o{ ops__display_screen : "unit_id"
     ops__unit ||--o{ ops__incident_site : "unit_id"
     ops__unit ||--o{ ops__reposition_order : "from_unit_id"
     ops__unit ||--o{ ops__reposition_order : "to_unit_id"

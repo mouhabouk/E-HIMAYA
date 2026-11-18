@@ -175,6 +175,8 @@ from app.modules.schedule.exchange import exchange_forever
 from app.modules.schedule.exchange_router import crew_router as exchange_crew_router
 from app.modules.schedule.exchange_router import router as exchange_router
 from app.modules.schedule.router import router as schedule_router
+from app.modules.screens.router import device_router as screen_device_router
+from app.modules.screens.router import staff_router as screens_router
 from app.modules.sensors.router import internal_router as sensors_internal_router
 from app.modules.sensors.router import router as sensors_router
 from app.modules.settings import service as platform_settings
@@ -328,7 +330,15 @@ def create_app() -> FastAPI:
             CORSMiddleware,
             allow_origins=settings.api_cors_origins,
             allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-            allow_headers=["Authorization", "Content-Type", "Accept-Language", "X-Request-ID", "X-Device-Key"],
+            allow_headers=[
+                "Authorization",
+                "Content-Type",
+                "Accept-Language",
+                "X-Request-ID",
+                "X-Device-Key",
+                "X-Screen-Token",
+                "X-Pairing-Secret",
+            ],
             # Anonymous report quota (phase 9 §3), read by the app after each report.
             expose_headers=["X-Anon-Quota-Limit", "X-Anon-Quota-Remaining"],
             max_age=600,
@@ -466,6 +476,8 @@ def create_app() -> FastAPI:
         crisis_router,
         unit_log_router,
         incident_sites_router,
+        screens_router,
+        screen_device_router,
         auditor_router,
         auditor_inbox_router,
         capacity_staff_router,

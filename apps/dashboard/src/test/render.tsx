@@ -28,6 +28,7 @@ import { ServicesProvider, type Services } from "../context/services";
 import { SoftphoneProvider } from "../context/softphone";
 import { createI18n, type Language } from "../i18n";
 import type { StaffApi } from "../lib/staffApi";
+import type { ItemKindDef } from "../lib/screens";
 import { FakeWebSocket } from "./FakeWebSocket";
 import { AI_STATUS_READY, fakeJwt } from "./fixtures";
 import { fakeOpsApi } from "./opsFixtures";
@@ -231,6 +232,20 @@ export const REFERENCES: RefLists = {
   ],
 };
 
+/** The built-in axes of what the room writes for the screens (OS17), as the server seeds them. */
+export const SCREEN_KINDS: ItemKindDef[] = (
+  [
+    ["central_directive", "توجيهات قيادية من القاعة المركزية", "ticker", "red", "crisisAlert"],
+    ["alert", "تنبيه", "ticker", "red", "warning"],
+    ["handover", "تسليم المناوبة", "ticker", "teal", "schedule"],
+    ["leader_instruction", "تعليمات رئيس الفرقة", "ticker", "purple", "groups"],
+    ["director_instruction", "تعليمات المدير الجهوي", "ticker", "navy", "policy"],
+    ["news", "خبر", "ticker", "sky", "campaign"],
+    ["info", "معلومة", "ticker", "slate", "description"],
+    ["pinned", "معطى مهم", "pinned", "amber", "keep"],
+  ] as const
+).map(([key, ar, place, tone, icon], i) => ({ key, name: { ar }, place, tone, icon, sort: (i + 1) * 10, active: true, builtin: true, urgent: key === "central_directive", gouvernorat_code: null, updated_by_name: null, version: 1 }));
+
 export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
   return {
     // Phase P5b: ratings of the mobile app (settings page).
@@ -261,6 +276,22 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     adminBoardOverview: vi.fn(),
     // OS3: the fleet, the live coverage and the access profiles.
     fleetVehicles: vi.fn(() => Promise.resolve({ items: [], can_edit: false, can_set_state: false, can_maintain: false })),
+    // OS17: the large screens of the centres.
+    screens: vi.fn(() => Promise.resolve([])),
+    pairScreen: vi.fn(),
+    updateScreen: vi.fn(),
+    revokeScreen: vi.fn(() => Promise.resolve(undefined)),
+    screenPreview: vi.fn(),
+    screenItems: vi.fn(() => Promise.resolve([])),
+    addScreenItem: vi.fn(),
+    withdrawScreenItem: vi.fn(() => Promise.resolve(undefined)),
+    removeScreenKind: vi.fn(() => Promise.resolve(undefined)),
+    hideScreenKind: vi.fn(() => Promise.resolve(undefined)),
+    showScreenKind: vi.fn(() => Promise.resolve(undefined)),
+    updateScreenItem: vi.fn(),
+    screenKinds: vi.fn(() => Promise.resolve(SCREEN_KINDS)),
+    addScreenKind: vi.fn(),
+    updateScreenKind: vi.fn(),
     setVehicleState: vi.fn(),
     startMaintenance: vi.fn(),
     endMaintenance: vi.fn(),

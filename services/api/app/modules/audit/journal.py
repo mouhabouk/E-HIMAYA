@@ -63,6 +63,8 @@ EXCLUDED: frozenset[str] = frozenset(
         "weather.source_key",
         # OS6: the movements of a vehicle's kit are themselves the log of its lots (who, when, why, which mission).
         "inv.kit_event",
+        # OS17: a television's pairing code lives ten minutes and holds only hashes; the pairing itself is audited.
+        "ops.display_pairing",
         # OS4: every look at «who was on the vehicle» is itself a log of reads.
         "sched.crew_lookup",
         "coastal.presence",

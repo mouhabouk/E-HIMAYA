@@ -99,6 +99,11 @@ async def portal_background() -> schemas.PublicBasemapOut:
 @router.get("", response_model=schemas.BasemapOut)
 async def basemap(principal: Annotated[Principal, Depends(get_principal)], session: Session) -> schemas.BasemapOut:
     _staff(principal)
+    return await view_of(session)
+
+
+async def view_of(session: AsyncSession) -> schemas.BasemapOut:
+    """Where the satellite and hybrid tiles come from; also read by the large screens of the centres (OS17)."""
     row = await session.get(Basemap, KEY)
     labels = _labels()
     if row is None or not row.enabled:
