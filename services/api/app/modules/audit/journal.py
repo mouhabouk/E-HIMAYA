@@ -61,6 +61,10 @@ EXCLUDED: frozenset[str] = frozenset(
         "weather.rain_month",
         "weather.spi",
         "weather.source_key",
+        # OS16: an attempt is itself the record of a quiz (who, when, the answers, the score), never updated; the
+        # phones' sync is telemetry (the revision each phone last fetched).
+        "training.attempt",
+        "training.device_sync",
         # OS6: the movements of a vehicle's kit are themselves the log of its lots (who, when, why, which mission).
         "inv.kit_event",
         # OS17: a television's pairing code lives ten minutes and holds only hashes; the pairing itself is audited.

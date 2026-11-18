@@ -67,6 +67,8 @@ _POLICIES = "\n".join(
             "campaign",
             "assignment",
             "slot",
+            "lesson_question",
+            "suggestion",
         )
     ]
 )
