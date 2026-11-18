@@ -104,6 +104,8 @@ export const FUNCTION_ROLES = {
     "personnel_officer",
     "maintenance_officer",
     "inspector_general",
+    // AU1: the auditor reads through the window the administrator grants, never operates.
+    "auditor",
   ],
   /** Phase P4a: team leaders use the staff app only, never the dashboard. */
   field: ["team_leader"],
@@ -148,6 +150,8 @@ export const NATIONAL_GRANTABLE_ROLES = [
   "minister",
   // Phase I: a national account only.
   "inspector_general",
+  // AU1: an auditor account; the window itself is granted on the permissions page.
+  "auditor",
 ] as const;
 
 /** Every role the dashboard knows (shown in the header). */
@@ -162,6 +166,7 @@ export const STAFF_ROLES = [
   "team_leader",
   "governor",
   "minister",
+  "auditor",
 ] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
@@ -198,6 +203,8 @@ export function hasDashboardAccess(roles: readonly string[]): boolean {
     canManageFleet(roles) ||
     // Phase I: the general inspectorate, its inspections.
     canManageInspections(roles) ||
+    // AU1: the auditor opens the dashboard on its window only (the API refuses it until the administrator grants it).
+    roles.includes("auditor") ||
     PHASE9_TECHNICAL_ROLES.some((r) => roles.includes(r))
   );
 }
@@ -493,6 +500,8 @@ export function landingPath(roles: readonly string[]): string {
   if (canUseNotifications(roles)) return "/notifications";
   if (canEditTips(roles)) return "/safety-tips";
   if (canReadResources(roles)) return "/resources";
+  // AU1: an auditor account opens on its window.
+  if (roles.includes("auditor")) return "/auditor";
   return "/";
 }
 

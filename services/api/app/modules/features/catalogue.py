@@ -1329,6 +1329,15 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /register/dispatches/{dispatch_id}/close",
             act_as=R.OPS_MANAGER,
         ),
+        # AU1 (Yamen 2026-11-17): the auditor's notes and recommendations reach their recipients here; opening one is
+        # the receipt the auditor sees (date and time). Every staff member reads the notes sent to them.
+        tab(
+            "dispatches.auditor_notes",
+            ("ملاحظات المدقق وتوصياته", "Notes et recommandations de l'auditeur", "Auditor's notes"),
+            "GET /auditor-notes",
+            "POST /auditor-notes/{note_id}/open",
+            act_as=R.OPERATOR,
+        ),
     ),
     page(
         "committee",
@@ -2379,6 +2388,69 @@ CATALOGUE: tuple[Spec, ...] = (
         "/changes",
         ("سجل التغييرات", "Journal des modifications", "Change journal"),
         flags="national fixed",
+    ),
+    # AU1 (Yamen 2026-11-17, additions/38-auditor): the auditor's window, read-only. Dormant: nobody holds it until the
+    # system administrator grants it (to an account, a group or the role «auditor»), tab by tab, for one gouvernorat or
+    # all, until a date. Its only write is a note or a recommendation whose opening is recorded per recipient.
+    page(
+        "auditor",
+        "settings",
+        "/auditor",
+        ("نافذة المدقق", "Fenêtre de l'auditeur", "Auditor's window"),
+        ("GET /auditor",),
+        tab(
+            "auditor.changes",
+            ("الحذف والتحيين", "Suppressions et mises à jour", "Deletions and updates"),
+            "GET /auditor/changes",
+            act_as=R.AUDITOR,
+        ),
+        tab(
+            "auditor.accounts",
+            ("الحسابات", "Comptes", "Accounts"),
+            "GET /auditor/accounts",
+            "GET /auditor/accounts/{account_id}/history",
+            flags="personal",
+            act_as=R.AUDITOR,
+        ),
+        tab(
+            "auditor.permissions",
+            ("الصلاحيات", "Autorisations", "Permissions"),
+            "GET /auditor/permissions",
+            act_as=R.AUDITOR,
+        ),
+        tab(
+            "auditor.readiness",
+            ("الفرق الجاهزة والموارد المتاحة", "Équipes prêtes et moyens disponibles", "Ready teams and resources"),
+            "GET /auditor/readiness",
+            act_as=R.AUDITOR,
+        ),
+        tab(
+            "auditor.log",
+            ("سجل العمليات", "Journal des opérations", "Action log"),
+            "GET /auditor/log",
+            act_as=R.AUDITOR,
+        ),
+        tab(
+            "auditor.notes",
+            ("الملاحظات والتوصيات", "Notes et recommandations", "Notes and recommendations"),
+            "GET /auditor/notes",
+            "GET /auditor/notes/{note_id}",
+            act_as=R.AUDITOR,
+        ),
+        button(
+            "auditor.notes_send",
+            ("إرسال ملاحظة أو توصية", "Envoyer une note", "Send a note"),
+            "POST /auditor/notes",
+            act_as=R.AUDITOR,
+        ),
+        button(
+            "auditor.export",
+            ("تصدير", "Exporter", "Export"),
+            "GET /auditor/export",
+            act_as=R.AUDITOR,
+        ),
+        flags="dormant",
+        act_as=R.AUDITOR,
     ),
     page(
         "break_glass",

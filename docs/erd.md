@@ -3671,6 +3671,28 @@ erDiagram
         text created_by
         datetime created_at
     }
+    register__auditor_note {
+        uuid id PK
+        text kind
+        text subject
+        text body
+        bigint change_id
+        smallint gouvernorat_code FK
+        text created_by
+        text created_by_name
+        datetime created_at
+    }
+    register__auditor_note_recipient {
+        uuid note_id PK,FK
+        text account_id PK
+        text name
+        text roles
+        smallint gouvernorat_code FK
+        datetime delivered_at
+        datetime opened_at
+        datetime last_opened_at
+        integer opens
+    }
     register__counter {
         text series PK
         integer year PK
@@ -3802,11 +3824,14 @@ erDiagram
     crisis__axis ||--o{ register__dispatch : "axis_id"
     crisis__directive ||--o{ register__document : "directive_id"
     geo__gouvernorat ||--o{ register__attachment : "gouvernorat_code"
+    geo__gouvernorat ||--o{ register__auditor_note : "gouvernorat_code"
+    geo__gouvernorat ||--o{ register__auditor_note_recipient : "gouvernorat_code"
     geo__gouvernorat ||--o{ register__dispatch : "origin_gouvernorat"
     geo__gouvernorat ||--o{ register__dispatch_target : "gouvernorat_code"
     geo__gouvernorat ||--o{ register__document : "gouvernorat_code"
     geo__gouvernorat ||--o{ register__reply : "gouvernorat_code"
     ops__incident ||--o{ register__dispatch : "incident_id"
+    register__auditor_note ||--o{ register__auditor_note_recipient : "note_id"
     register__dispatch ||--o{ register__attachment : "dispatch_id"
     register__dispatch ||--o{ register__dispatch_target : "dispatch_id"
     register__dispatch ||--o{ register__reply : "dispatch_id"

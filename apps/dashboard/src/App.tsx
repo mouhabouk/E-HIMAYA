@@ -151,6 +151,7 @@ import { ForecastSourcesPage } from "./pages/ForecastSourcesPage";
 import { MenuOrderPage } from "./pages/MenuOrderPage";
 import { SyncPage } from "./pages/SyncPage";
 import { SystemsPage } from "./pages/SystemsPage";
+import { canOpenAuditor } from "./lib/auditor";
 
 // Phase 8 screens are loaded on demand: they bring the chart (uPlot) and Markdown (markdown-it, DOMPurify) code.
 const page = <K extends string>(
@@ -161,6 +162,7 @@ const AnalyticsPage = page(
   () => import("./pages/AnalyticsPage"),
   "AnalyticsPage",
 );
+const AuditorPage = page(() => import("./pages/AuditorPage"), "AuditorPage");
 const IncidentSitesPage = page(
   () => import("./pages/IncidentSitesPage"),
   "IncidentSitesPage",
@@ -580,6 +582,7 @@ export function AppRoutes() {
           path="changes"
           element={scoped(canReadSystemTrail, <ChangesPage />)}
         />
+        <Route path="auditor" element={gated(canOpenAuditor, <AuditorPage />)} />
         <Route
           path="sql"
           element={scoped(canUseSqlConsole, <SqlConsolePage />)}

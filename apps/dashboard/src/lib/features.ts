@@ -158,6 +158,7 @@ export const PAGE_PATHS: readonly (readonly [string, string])[] = [
   ["/sql", "sql_console"],
   ["/dev/map", "repo_map"],
   ["/changes", "changes"],
+  ["/auditor", "auditor"],
   ["/break-glass", "break_glass"],
   ["/permissions", "permissions"],
   ["/window", "window"],

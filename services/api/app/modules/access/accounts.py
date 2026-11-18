@@ -53,6 +53,8 @@ NATIONAL_GRANTABLE = REGIONAL_GRANTABLE | {
     Role.ORG_AUDITOR,
     Role.MINISTER,
     Role.INSPECTOR_GENERAL,
+    # AU1: an auditor account (national, or of one gouvernorat); the window itself is granted on the permissions page.
+    Role.AUDITOR,
 }
 ALL_STAFF_ROLES = REALM_ROLES[Realm.STAFF]
 PAGE = 50

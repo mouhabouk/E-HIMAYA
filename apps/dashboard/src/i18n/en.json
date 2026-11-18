@@ -122,6 +122,7 @@
     "training": "Continuous training",
     "consumables": "Consumables and expiry",
     "forecastSources": "River flow and drought",
+    "auditor": "Auditor's window",
     "dataSync": "Data sync"
   },
   "header": {
@@ -182,7 +183,8 @@
     "org_admin": "Organisation admin",
     "org_member": "Organisation member",
     "maintenance_officer": "Maintenance and fleet directorate",
-    "inspector_general": "General inspectorate"
+    "inspector_general": "General inspectorate",
+    "auditor": "Auditor"
   },
   "status": {
     "received": "Received",
@@ -12758,6 +12760,165 @@
           "help": "Created from a free account on ewds.climate.copernicus.eu after accepting the terms of cems-glofas-forecast. Kept encrypted, never sent back to the browser; its connection can be tested. The data still comes through Open-Meteo for now."
         }
       }
+    }
+  },
+  "auditor": {
+    "title": "Auditor's window",
+    "readOnly": "Read-only",
+    "intro": "Follow every addition, update and deletion, the accounts and permissions, the ready teams and the resources. Read from the existing change journal and audit log, with no way to change anything.",
+    "scopeNational": "Scope: national",
+    "scopeRegional": "Scope: your gouvernorat",
+    "logged": "Everything you open or export here is written to the audit log under your name",
+    "tabsLabel": "Tabs of the auditor's window",
+    "tabs": {
+      "summary": "Summary",
+      "changes": "Deletions and updates",
+      "accounts": "Accounts",
+      "permissions": "Permissions",
+      "readiness": "Ready teams and resources",
+      "log": "Action log",
+      "notes": "Notes and recommendations"
+    },
+    "kpi": {
+      "changes": "Changes in 24 h",
+      "accounts": "Account changes",
+      "permissions": "Permission changes",
+      "week": "Last 7 days",
+      "teams": "Teams ready / on duty",
+      "resources": "Resources available {{n}} of {{total}}"
+    },
+    "signals": {
+      "title": "Needs attention",
+      "none": "Nothing needs attention now.",
+      "rules": "Fixed rules: 20 or more deletions in one table within 10 minutes, a permission granted between 22:00 and 06:00, an account enabled again, a gouvernorat with resources and no team on duty.",
+      "bulk_delete": "Bulk deletion",
+      "night_grant": "Permission granted after hours",
+      "account_reenabled": "Account enabled again",
+      "no_ready_team": "Gouvernorat with no team on duty"
+    },
+    "details": "Details",
+    "bySchema": "Changes by area · 24 h",
+    "lastDeletes": "Latest deletions",
+    "noDeletes": "No deletion in 24 h.",
+    "col": {
+      "at": "Time",
+      "table": "Table",
+      "row": "Record",
+      "by": "By",
+      "account": "Account",
+      "roles": "Role",
+      "gouvernorat": "Gouvernorat",
+      "lastChange": "Last change",
+      "effect": "Operation",
+      "feature": "Element",
+      "to": "For",
+      "until": "Until",
+      "teams": "Teams on duty",
+      "ready": "Ready",
+      "engaged": "On a mission",
+      "available": "Available",
+      "outOfService": "Out of service",
+      "kind": "Kind",
+      "details": "Details",
+      "recipient": "Recipient",
+      "delivered": "Sent",
+      "opened": "Opened"
+    },
+    "export": "Export CSV",
+    "request": "Request",
+    "more": "Show more",
+    "sameJournal": "The same change journal the administrator reads: no second log. Personal and secret values are never kept; public accounts show as pseudonyms.",
+    "pickChange": "Pick a row to see its values before and after.",
+    "valuesBefore": "Values before deletion",
+    "values": "Values",
+    "sameRequest": "Everything the same request did",
+    "rowHistory": "History of this record",
+    "noteAbout": "Note or recommendation about this change",
+    "noRestore": "No restore and no edit: the auditor reads and exports only.",
+    "searchAccount": "Search an account",
+    "state": "State",
+    "enabled": "Active",
+    "disabled": "Disabled",
+    "national": "National",
+    "noContact": "No e-mail and no phone. Accounts come from the directory, their history from the account administration log.",
+    "pickAccount": "Pick an account to see its history.",
+    "accountHistory": "Account history",
+    "rulesToday": "Permission rules on this account today",
+    "accountAction": {
+      "account.create": "Account created",
+      "account.update": "Role or state changed",
+      "account.reset": "Sign-in reset",
+      "account.sign_out": "Signed out everywhere",
+      "permission.grant": "Granted",
+      "permission.hide": "Hidden",
+      "permission.suspend": "Suspended",
+      "permission.revoke": "Rule revoked"
+    },
+    "period": "Period",
+    "days": "{{n}} days",
+    "noRules": "No permission change in this period.",
+    "effect": {
+      "grant": "Granted",
+      "hide": "Hidden",
+      "suspend": "Suspended"
+    },
+    "ruleState": {
+      "ended": "Ended",
+      "revoked": "Revoked",
+      "planned": "Starts later"
+    },
+    "revokedBy": "Revoked by {{name}} on {{at}}",
+    "everyone": "Everyone",
+    "targetKind": {
+      "user": "Account",
+      "role": "Role",
+      "everyone": "Everyone",
+      "centre": "Centre",
+      "team": "Team",
+      "list": "List"
+    },
+    "stopped": "Axes stopped for everyone",
+    "noneStopped": "No axis stopped.",
+    "permissionsNote": "The rules of the permissions page, read-only.",
+    "byGouvernorat": "By gouvernorat",
+    "byKind": "Resources by kind",
+    "readinessChanges": "Readiness changes · 24 h",
+    "noReadinessChanges": "No change in the state of the resources.",
+    "readinessNote": "A ready team is a team on duty whose vehicle is available. The data of the crew and resources pages, read-only.",
+    "status": {
+      "available": "Available",
+      "assigned": "On a mission",
+      "out_of_service": "Out of service"
+    },
+    "action": "Action",
+    "logNote": "The hash-chained audit log, without account identifiers or hashes, as in the regional view.",
+    "recipients": "Recipients",
+    "headOfRoom": "Head of the operations room",
+    "chosen": "Chosen recipients",
+    "newNote": "New note or recommendation",
+    "noteKind": "Kind",
+    "kind": {
+      "note": "Note",
+      "recommendation": "Recommendation"
+    },
+    "subject": "Subject",
+    "body": "Text",
+    "send": "Send ({{n}})",
+    "receiptNote": "It reaches each recipient in «Dispatches»; their first opening is recorded with the date and time.",
+    "withUnopened": "Not opened by everyone",
+    "noNotes": "No note sent yet.",
+    "openedOf": "Opened by {{opened}} of {{total}}",
+    "aboutChange": "About change no. {{id}}",
+    "openedAt": "Opened {{at}}",
+    "opens": "{{n}} times",
+    "notOpened": "Not opened yet",
+    "inbox": {
+      "title": "The auditor's notes and recommendations",
+      "unopened": "{{n}} unopened",
+      "auditor": "The auditor",
+      "open": "Open",
+      "reopen": "Open again",
+      "receipt": "Opening a note is recorded; the auditor sees the date and time."
     }
   },
   "sync": {
