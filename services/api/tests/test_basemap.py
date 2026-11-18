@@ -130,3 +130,40 @@ async def test_the_administrator_sets_tests_and_enables_a_paid_provider(
     ).all()
     assert entries and all(KEY not in str(e.details) and "expired" not in str(e.details) for e in entries)
     await client.put(f"{URL}/settings", json={**SETTINGS, "enabled": False}, headers=admin)
+
+
+async def test_every_surface_has_its_satellite_and_the_administrator_holds_it(
+    client: httpx.AsyncClient, staff: Staff
+) -> None:
+    """One control on every map (Yamen 2026-11-17): the citizen app and the portal get the open imagery and the place
+    names (never a paid key); the axis «idea.map_satellite» stopped for everyone closes the background on every surface,
+    the street map stays."""
+    from tests.test_features import revoke, rule
+
+    for surface in ("app", "portal"):
+        r = await client.get(f"/api/v1/map-background/{surface}")
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["satellite"]["tiles"] == [domain.OPEN_TILES] and body["labels"]["tiles"] == domain.LABEL_TILES
+        assert "key" not in r.text
+    r = await rule(client, staff, feature_key="idea.map_satellite", effect="hide", target_kind="everyone", target="*")
+    assert r.status_code == 201, r.text
+    stopped = r.json()
+    try:
+        for surface in ("app", "portal"):
+            r = await client.get(f"/api/v1/map-background/{surface}")
+            assert r.status_code == 403 and r.json()["detail"] == "feature_hidden"
+        assert (await client.get(URL, headers=staff(["operator"], gouvernorat=11))).status_code == 403
+        hidden = (await client.get("/api/v1/app/features")).json()["hidden"]
+        assert "app_map_satellite" in hidden
+        assert "portal_map_satellite" in (await client.get("/api/v1/app/features?surface=portal")).json()["hidden"]
+        mine = (await client.get("/api/v1/staff/features/mine", headers=staff(["operator"], gouvernorat=11))).json()
+        assert "map.satellite" in mine["hidden"]
+        # The rest of the map stays: its layers answer.
+        assert (
+            await client.get("/api/v1/staff/layers", headers=staff(["operator"], gouvernorat=11))
+        ).status_code == 200
+    finally:
+        await revoke(client, staff, stopped["id"])
+    assert (await client.get("/api/v1/map-background/app")).status_code == 200
+    assert (await client.get(URL, headers=staff(["operator"], gouvernorat=11))).status_code == 200

@@ -6,12 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
 
-import '../core/config/app_config.dart';
-import '../core/config/providers.dart';
 import '../core/http/models.dart' show GeoPoint;
 import '../core/location/location_service.dart';
 import '../core/storage/secure_store.dart';
 import '../core/ui/components.dart';
+import '../core/ui/map_controls.dart';
 import '../core/ui/tokens.dart';
 import '../features/places/places_models.dart' show distanceM;
 import '../l10n/app_localizations.dart';
@@ -748,7 +747,6 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final config = ref.watch(appConfigProvider);
     final s = ref.watch(surveyControllerProvider);
     final layer = s.layers.where((l) => l.id == widget.layerId).firstOrNull;
     if (layer == null) {
@@ -783,10 +781,7 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
                     ),
                   ),
                   children: [
-                    TileLayer(
-                      urlTemplate: config.mapTileUrl,
-                      userAgentPackageName: AppConfig.applicationId,
-                    ),
+                    const MapBase(),
                     if (here?.accuracyM != null)
                       CircleLayer(
                         circles: [
@@ -852,6 +847,11 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
                           ),
                       ],
                     ),
+                    MapControls(
+                      home: centre,
+                      homeZoom: here == null ? 7 : 17,
+                      bottom: 28,
+                    ),
                   ],
                 ),
                 PositionedDirectional(
@@ -864,7 +864,7 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
                       vertical: 2,
                     ),
                     child: Text(
-                      config.mapAttribution,
+                      ref.watch(mapAttributionProvider),
                       textDirection: TextDirection.ltr,
                       style: theme.textTheme.labelSmall,
                     ),

@@ -1,4 +1,5 @@
 import type { ApiClient } from "./api";
+import type { MapBackground } from "./mapBackground";
 import type {
   ActivityInput,
   AnnualReport,
@@ -74,6 +75,8 @@ export function portalApi(api: ApiClient) {
     /** Phase 5: the windows the system administrator closed, and their message. */
     adminFeatures: (signal?: AbortSignal) =>
       api.request<AdminFeatures>("/api/v1/app/features", { query: { surface: "portal" }, signal }),
+    /** The satellite background of the maps (Yamen 2026-11-17): the open imagery and the place names. */
+    mapBackground: (signal?: AbortSignal) => api.request<MapBackground>("/api/v1/map-background/portal", { signal }),
 
     // §1 institutions
     /** The data sync feed (SY1): what changed on the reader's institutions and the public map after ``since``. */
@@ -289,6 +292,7 @@ export interface SyncChanges {
 export const queryKeys = {
   environment: ["environment"] as const,
   adminFeatures: ["admin-features"] as const,
+  mapBackground: ["map-background"] as const,
   myOrgs: ["orgs", "mine"] as const,
   org: (id: string) => ["org", id] as const,
   register: (id: string, register: RegisterName) => ["org", id, register] as const,

@@ -2597,5 +2597,13 @@
   "unitLogKindEquipment": "عطب أو تجهيز تالف",
   "unitLogKindCoordination": "تنسيق مع جهة أخرى",
   "unitLogKindRest": "استراحة الفريق",
-  "unitLogKindOther": "أخرى"
+  "unitLogKindOther": "أخرى",
+  "mapZoomIn": "تكبير",
+  "mapZoomOut": "تصغير",
+  "mapHome": "العودة إلى منطقة العرض",
+  "mapToStreet": "خريطة",
+  "mapToSatellite": "ساتيليت",
+  "mapSatelliteOffline": "صور الساتيليت تحتاج اتصالا بالإنترنت",
+  "mapNoInternet": "دون إنترنت",
+  "mapPlaceNames": "أسماء الأماكن"
 }

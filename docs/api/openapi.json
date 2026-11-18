@@ -42475,6 +42475,23 @@
         "title": "PublicAlert",
         "type": "object"
       },
+      "PublicBasemapOut": {
+        "description": "The satellite background of the citizen app and of the portal: the open source and the place names.",
+        "properties": {
+          "labels": {
+            "$ref": "#/components/schemas/TileSource"
+          },
+          "satellite": {
+            "$ref": "#/components/schemas/TileSource"
+          }
+        },
+        "required": [
+          "satellite",
+          "labels"
+        ],
+        "title": "PublicBasemapOut",
+        "type": "object"
+      },
       "PublicFeature": {
         "properties": {
           "distance_m": {
@@ -97146,6 +97163,50 @@
         "summary": "View Live",
         "tags": [
           "safety"
+        ]
+      }
+    },
+    "/api/v1/map-background/app": {
+      "get": {
+        "description": "The satellite background of the maps of the citizen app (the open source; a paid provider stays for staff).",
+        "operationId": "app_background_api_v1_map_background_app_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBasemapOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "App Background",
+        "tags": [
+          "basemap"
+        ]
+      }
+    },
+    "/api/v1/map-background/portal": {
+      "get": {
+        "description": "The satellite background of the maps of the organisations' portal.",
+        "operationId": "portal_background_api_v1_map_background_portal_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBasemapOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Portal Background",
+        "tags": [
+          "basemap"
         ]
       }
     },

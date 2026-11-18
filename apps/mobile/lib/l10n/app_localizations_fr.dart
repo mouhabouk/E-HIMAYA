@@ -5838,7 +5838,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get staffErStale => 'non mis à jour';
 
   @override
-  String get staffHospitalCrewDecides => 'Dans l\'axe de crise : état des urgences et le plus adapté. L\'équipe décide.';
+  String get staffHospitalCrewDecides =>
+      'Dans l\'axe de crise : état des urgences et le plus adapté. L\'équipe décide.';
 
   @override
   String get staffTriageGreenShort => 'Vert';
@@ -8955,4 +8956,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get unitLogKindOther => 'Autre';
+
+  @override
+  String get mapZoomIn => 'Zoom avant';
+
+  @override
+  String get mapZoomOut => 'Zoom arrière';
+
+  @override
+  String get mapHome => 'Revenir à la zone affichée';
+
+  @override
+  String get mapToStreet => 'Plan';
+
+  @override
+  String get mapToSatellite => 'Satellite';
+
+  @override
+  String get mapSatelliteOffline =>
+      'L\'imagerie satellite demande une connexion à Internet';
+
+  @override
+  String get mapNoInternet => 'Hors ligne';
+
+  @override
+  String get mapPlaceNames => 'Noms des lieux';
 }
