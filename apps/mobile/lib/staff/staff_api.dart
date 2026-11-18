@@ -105,6 +105,15 @@ class StaffApi {
   /// FS1: the survey layers given to the agent and the agent's own captures (see survey.dart).
   Future<Map<String, dynamic>> surveyJson() => _call('GET', '/survey');
 
+  /// Data sync (Yamen 2026-11-17): what changed since [since] (kind, row, who, when, never the
+  /// content), with the administrator's rule for this surface (period, on/off).
+  Future<Map<String, dynamic>> syncChangesJson(String? since, String surface) =>
+      _call(
+        'GET',
+        '/sync/changes',
+        query: {'surface': surface, 'since': ?since},
+      );
+
   /// FS1: the captures kept on the phone, sent together; each one is answered on its own.
   Future<Map<String, dynamic>> surveyCapturesJson(
     List<Map<String, dynamic>> captures,

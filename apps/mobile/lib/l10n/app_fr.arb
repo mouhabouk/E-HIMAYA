@@ -2544,6 +2544,8 @@
   "staffSurveyAddHere": "Ajouter ma position",
   "staffSurveyMineTitle": "Mes relevés",
   "staffSurveyNoCapture": "Aucun relevé.",
+  "staffSurveyApprovedTitle": "Validés et à jour",
+  "staffSurveyApprovedHere": "Ce point est validé et à jour : inutile de le relever à nouveau.",
   "staffSurveyPending": "Sur le téléphone",
   "staffSurveyReceived": "Reçu",
   "staffSurveyWeak": "Précision faible",

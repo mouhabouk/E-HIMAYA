@@ -16,6 +16,7 @@ from app.modules.features.registry import menu_systems
 from app.modules.forecast import sources_config
 from app.modules.incident_sites import domain as sites
 from app.modules.settings import thresholds
+from app.modules.sync import domain as data_sync
 from app.modules.weather import readiness
 
 SLA_BANDS = "sla.bands"
@@ -70,6 +71,8 @@ FORECAST_SOURCES = sources_config.SETTING
 # Actual incident locations (IL1, Yamen 2026-11-17): the merge radius, the weakest accepted fix, the repeat threshold
 # and the kinds of the board (their colours and the interventions each gathers), set by the system administrator.
 INCIDENT_SITES = sites.SETTING
+# Data sync (Yamen 2026-11-17): the period of each screen and app, live or polled, and the rules against double updates.
+DATA_SYNC = data_sync.SETTING
 SURFACES = ("citizen_app", "field_app", "portal", "dashboard")
 # The groups of the menu: the first screen («home») and the 20 systems of the menu's one source (Yamen 2026-11-13).
 MENU_GROUPS: tuple[str, ...] = ("home", *(s.key for s in menu_systems()))
@@ -448,6 +451,7 @@ DEFAULTS: dict[str, Any] = {
     FIRE_READINESS: readiness.DEFAULT_SETTINGS,
     FORECAST_SOURCES: sources_config.DEFAULT_SETTINGS,
     INCIDENT_SITES: sites.DEFAULT_SETTINGS,
+    DATA_SYNC: data_sync.DEFAULT_SETTINGS,
     ANNOUNCEMENT: {
         "active": False,
         "tone": "info",
@@ -482,6 +486,7 @@ EDITORS: dict[str, frozenset[Role]] = {
     FIRE_READINESS: frozenset({Role.SYSADMIN, Role.CENTRAL_COMMITTEE}),
     FORECAST_SOURCES: frozenset({Role.SYSADMIN}),
     INCIDENT_SITES: frozenset({Role.SYSADMIN}),
+    DATA_SYNC: frozenset({Role.SYSADMIN}),
 }
 # Keys no one may change in phase 9: enabling them needs a formal approval outside the platform (§7.4).
 FORMAL_APPROVAL = frozenset({NOTIFY_REAL_SEND})
@@ -508,6 +513,7 @@ VALIDATORS: dict[str, Callable[[Any], Any]] = {
     FIRE_READINESS: readiness.validate_settings,
     FORECAST_SOURCES: sources_config.validate_settings,
     INCIDENT_SITES: sites.validate_settings,
+    DATA_SYNC: data_sync.validate_settings,
     ANNOUNCEMENT: lambda v: Announcement.model_validate(v).model_dump(mode="json"),
     CAP_EXPORT: lambda v: CapExport.model_validate(v).model_dump(mode="json"),
 }

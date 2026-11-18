@@ -8713,6 +8713,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffSurveyNoCapture => 'No capture yet.';
 
   @override
+  String get staffSurveyApprovedTitle => 'Approved and up to date';
+
+  @override
+  String get staffSurveyApprovedHere =>
+      'This point is approved and up to date: no need to capture it again.';
+
+  @override
   String get staffSurveyPending => 'On the phone';
 
   @override

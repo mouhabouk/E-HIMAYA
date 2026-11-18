@@ -289,7 +289,7 @@ export function readsHospitalLayer(roles: readonly string[]): boolean {
 export function useHospitalCapacityLayer(enabled: boolean): { pois: MapPoi[]; isError: boolean } {
   const { api } = useServices();
   const { t } = useTranslation();
-  const q = useQuery({ queryKey: hospitalKeys.map, enabled, queryFn: ({ signal }) => api.hospitalsMap(signal), refetchInterval: 60_000 });
+  const q = useQuery({ queryKey: hospitalKeys.map, enabled, queryFn: ({ signal }) => api.hospitalsMap(signal) });
   return useMemo(() => {
     const items = enabled && Array.isArray(q.data) ? q.data : [];
     return {

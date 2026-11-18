@@ -149,6 +149,7 @@ import { WeatherSuggestionsPage } from "./pages/WeatherSuggestionsPage";
 import { FireReadinessPage } from "./pages/FireReadinessPage";
 import { ForecastSourcesPage } from "./pages/ForecastSourcesPage";
 import { MenuOrderPage } from "./pages/MenuOrderPage";
+import { SyncPage } from "./pages/SyncPage";
 import { SystemsPage } from "./pages/SystemsPage";
 
 // Phase 8 screens are loaded on demand: they bring the chart (uPlot) and Markdown (markdown-it, DOMPurify) code.
@@ -518,6 +519,10 @@ export function AppRoutes() {
         <Route
           path="admin"
           element={scoped((id) => id.national && id.roles.includes("sysadmin"), <AdminBoardPage />)}
+        />
+        <Route
+          path="settings/sync"
+          element={scoped((id) => id.national && id.roles.includes("sysadmin"), <SyncPage />)}
         />
         <Route
           path="settings/menu"

@@ -174,6 +174,7 @@ from app.modules.survey.models import Preset as SurveyPreset
 from app.modules.survey.models import SurveyLayer
 from app.modules.survey.models import TeamGroup as SurveyTeamGroup
 from app.modules.survey.models import TeamMember as SurveyTeamMember
+from app.modules.sync.models import Client as SyncClient
 from app.modules.telephony.models import Call, Conference, OperatorEndpoint, SmsInbound
 from app.modules.towers.models import CameraTower, TowerEvent
 from app.modules.volunteers.models import Volunteer, VolunteerReview
@@ -405,6 +406,7 @@ __all__ = [
     "SurveyPreset",
     "SurveyTeamGroup",
     "SurveyTeamMember",
+    "SyncClient",
     "TeamMember",
     "TimelineEvent",
     "TowerEvent",

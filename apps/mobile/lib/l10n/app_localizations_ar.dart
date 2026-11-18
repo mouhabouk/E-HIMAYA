@@ -8616,6 +8616,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get staffSurveyNoCapture => 'لا تسجيل بعد.';
 
   @override
+  String get staffSurveyApprovedTitle => 'مُقرّة ومحيّنة';
+
+  @override
+  String get staffSurveyApprovedHere =>
+      'هذه النقطة مُقرّة ومحيّنة، لا حاجة لإعادة مسحها.';
+
+  @override
   String get staffSurveyPending => 'في الهاتف';
 
   @override

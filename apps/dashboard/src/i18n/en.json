@@ -121,7 +121,8 @@
     "shelters": "Hospital and shelter capacity",
     "training": "Continuous training",
     "consumables": "Consumables and expiry",
-    "forecastSources": "River flow and drought"
+    "forecastSources": "River flow and drought",
+    "dataSync": "Data sync"
   },
   "header": {
     "scope": "Geographic scope",
@@ -12757,6 +12758,109 @@
           "help": "Created from a free account on ewds.climate.copernicus.eu after accepting the terms of cems-glofas-forecast. Kept encrypted, never sent back to the browser; its connection can be tested. The data still comes through Open-Meteo for now."
         }
       }
+    }
+  },
+  "sync": {
+    "title": "Data sync",
+    "intro": "Every update of a point or a card reaches every map, layer, screen and app: at once over the live channel, otherwise on each cycle. The source is the existing traceability; only the system administrator and the mapping team edit cards.",
+    "tab": {
+      "settings": "Settings",
+      "monitor": "Sync monitor"
+    },
+    "badge": {
+      "live": "In sync",
+      "poll": "Periodic refresh",
+      "ago": "last update {{s}} s ago",
+      "help": "Data sync: updates arrive live, or on the configured cycle while the live channel is down."
+    },
+    "toast": {
+      "region": "Updates received",
+      "title": "Updates received: {{n}}",
+      "by": "by {{who}}"
+    },
+    "kind": {
+      "layer_feature": "Place of a layer",
+      "layer": "Layer",
+      "survey_point": "Survey point",
+      "survey_layer": "Survey map",
+      "aw_marker": "Dangerous address",
+      "org": "Institution",
+      "org_feature": "Institution map item",
+      "incident_site": "Incident location"
+    },
+    "op": {
+      "I": "Added",
+      "U": "Updated",
+      "D": "Deleted"
+    },
+    "history": {
+      "title": "Who updated it and when",
+      "system": "The system"
+    },
+    "conflict": "Someone just changed this card: the newer version is loaded, review it and save again.",
+    "mode": {
+      "live": "Live",
+      "poll": "Periodic"
+    },
+    "surface": {
+      "dashboard": "Dashboard and interactive map",
+      "centre_screen": "Centre big screen",
+      "staff_app": "Staff app",
+      "survey_app": "Survey and mapping teams",
+      "portal": "Institutions portal",
+      "citizen_app": "Citizen app"
+    },
+    "surfaceHelp": {
+      "dashboard": "Live channel, periodic refresh as a fallback",
+      "centre_screen": "The same live channel",
+      "staff_app": "Asks what changed and loads only that",
+      "survey_app": "Points called up from a layer follow the layer",
+      "portal": "Public layers and institution cards",
+      "citizen_app": "Public layers kept offline"
+    },
+    "settings": {
+      "title": "Period per surface",
+      "help": "Default period of the periodic refresh (5 s to 5 min), for every surface without its own.",
+      "default": "Default period",
+      "seconds": "seconds",
+      "surfaces": "Surfaces",
+      "surface": "Surface",
+      "mode": "Mode",
+      "every": "Every",
+      "on": "On",
+      "modeOf": "Mode of {{name}}",
+      "everyOf": "Period of {{name}}",
+      "onOf": "Turn on {{name}}",
+      "usesDefault": "(default: {{s}} s)",
+      "rules": "No double updates",
+      "editors": "Only the system administrator and the mapping team edit cards; the field proposes. Saving over an older version is always refused.",
+      "pulse": "Show «updated now» with who updated it",
+      "resurvey": "A point approved or updated within these days shows «approved» to survey teams",
+      "days": "days",
+      "error": {
+        "period": "Each period between 5 and 300 seconds.",
+        "days": "Days between 0 and 365."
+      }
+    },
+    "monitor": {
+      "today": "Updates today",
+      "clients": "Screens and devices (last 24 h)",
+      "who": "Who",
+      "lastSeen": "Last sync",
+      "state": "State",
+      "every": "every {{s}} s",
+      "none": "No device has asked yet.",
+      "latest": "Latest updates (traceability)",
+      "at": "Time",
+      "what": "What",
+      "layer": "Layer",
+      "fields": "Fields",
+      "source": "The source is the traceability itself, no second log. An offline device gets everything it missed when back (staff app: every {{s}} s)."
+    },
+    "state": {
+      "ok": "In sync",
+      "late": "Late",
+      "offline": "Offline"
     }
   }
 }

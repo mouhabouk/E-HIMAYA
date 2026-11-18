@@ -121,7 +121,8 @@
     "shelters": "Capacité des hôpitaux et abris",
     "training": "Formation continue",
     "consumables": "Consommables et péremption",
-    "forecastSources": "Débit des oueds et sécheresse"
+    "forecastSources": "Débit des oueds et sécheresse",
+    "dataSync": "Synchronisation des données"
   },
   "header": {
     "scope": "Périmètre géographique",
@@ -12757,6 +12758,109 @@
           "help": "Créée depuis un compte gratuit sur ewds.climate.copernicus.eu après acceptation des conditions de cems-glofas-forecast. Gardée chiffrée, jamais renvoyée au navigateur ; sa connexion peut être testée. Les données passent pour l'instant par Open-Meteo."
         }
       }
+    }
+  },
+  "sync": {
+    "title": "Synchronisation des données",
+    "intro": "Toute mise à jour d'un point ou d'une fiche atteint toutes les cartes, couches, écrans et applications : aussitôt par le canal en direct, sinon à chaque cycle. La source est la traçabilité existante ; seuls l'administrateur et l'équipe SIG modifient les fiches.",
+    "tab": {
+      "settings": "Paramètres",
+      "monitor": "Suivi"
+    },
+    "badge": {
+      "live": "Synchronisé",
+      "poll": "Rafraîchissement périodique",
+      "ago": "dernière mise à jour il y a {{s}} s",
+      "help": "Synchronisation : les mises à jour arrivent en direct, sinon à chaque cycle paramétré."
+    },
+    "toast": {
+      "region": "Mises à jour reçues",
+      "title": "Mises à jour reçues : {{n}}",
+      "by": "par {{who}}"
+    },
+    "kind": {
+      "layer_feature": "Lieu d'une couche",
+      "layer": "Couche",
+      "survey_point": "Point de relevé",
+      "survey_layer": "Carte de relevé",
+      "aw_marker": "Adresse dangereuse",
+      "org": "Établissement",
+      "org_feature": "Élément d'établissement",
+      "incident_site": "Lieu d'intervention"
+    },
+    "op": {
+      "I": "Ajout",
+      "U": "Mise à jour",
+      "D": "Suppression"
+    },
+    "history": {
+      "title": "Qui a mis à jour et quand",
+      "system": "Le système"
+    },
+    "conflict": "Quelqu'un vient de modifier cette fiche : la version la plus récente est chargée, revoyez-la puis enregistrez.",
+    "mode": {
+      "live": "En direct",
+      "poll": "Périodique"
+    },
+    "surface": {
+      "dashboard": "Tableau de bord et carte interactive",
+      "centre_screen": "Grand écran du centre",
+      "staff_app": "Application terrain",
+      "survey_app": "Équipes de relevé et SIG",
+      "portal": "Portail des établissements",
+      "citizen_app": "Application citoyenne"
+    },
+    "surfaceHelp": {
+      "dashboard": "Canal en direct, cycle périodique en secours",
+      "centre_screen": "Le même canal en direct",
+      "staff_app": "Demande ce qui a changé et ne charge que cela",
+      "survey_app": "Les points appelés d'une couche suivent la couche",
+      "portal": "Couches publiques et fiches d'établissement",
+      "citizen_app": "Couches publiques gardées hors ligne"
+    },
+    "settings": {
+      "title": "Période par interface",
+      "help": "Période par défaut (5 s à 5 min), appliquée à toute interface sans période propre.",
+      "default": "Période par défaut",
+      "seconds": "secondes",
+      "surfaces": "Interfaces",
+      "surface": "Interface",
+      "mode": "Mode",
+      "every": "Toutes les",
+      "on": "Actif",
+      "modeOf": "Mode de {{name}}",
+      "everyOf": "Période de {{name}}",
+      "onOf": "Activer {{name}}",
+      "usesDefault": "(par défaut : {{s}} s)",
+      "rules": "Éviter les doubles mises à jour",
+      "editors": "Seuls l'administrateur et l'équipe SIG modifient les fiches ; le terrain propose. Un enregistrement sur une version ancienne est toujours refusé.",
+      "pulse": "Afficher « mis à jour » avec le nom de l'auteur",
+      "resurvey": "Un point validé ou mis à jour dans ces jours apparaît « validé » aux équipes de relevé",
+      "days": "jours",
+      "error": {
+        "period": "Chaque période entre 5 et 300 secondes.",
+        "days": "Jours entre 0 et 365."
+      }
+    },
+    "monitor": {
+      "today": "Mises à jour aujourd'hui",
+      "clients": "Écrans et appareils (24 h)",
+      "who": "Qui",
+      "lastSeen": "Dernière synchro",
+      "state": "État",
+      "every": "toutes les {{s}} s",
+      "none": "Aucun appareil pour l'instant.",
+      "latest": "Dernières mises à jour (traçabilité)",
+      "at": "Heure",
+      "what": "Quoi",
+      "layer": "Couche",
+      "fields": "Champs",
+      "source": "Source : la traçabilité elle-même, aucun second journal. Un appareil hors ligne reçoit tout à son retour (app terrain : toutes les {{s}} s)."
+    },
+    "state": {
+      "ok": "Synchronisé",
+      "late": "En retard",
+      "offline": "Hors ligne"
     }
   }
 }
