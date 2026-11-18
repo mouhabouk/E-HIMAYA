@@ -153,33 +153,91 @@ export const syncKeys = {
  * 2026-11-18 («one piece of information across the whole platform») added every card more than one surface shows.
  */
 const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
-  layer_feature: [["layers"]],
-  layer: [["layers"]],
+  layer_feature: [["layers"], ["map-layer"]],
+  layer: [["layers"], ["map-layer"]],
+  basemap: [["basemap"]],
   survey_point: [["survey"]],
   survey_layer: [["survey"]],
   aw_marker: [["address-warnings"]],
-  org: [["orgs"], ["org"], ["orgs-map"], ["org-visits"], ["prevention-visits"], ["hospital-accounts"]],
+  org: [["orgs"], ["org"], ["orgs-map"], ["org-visits"], ["prevention-visits"], ["hospital-accounts"], ["certificates"]],
+  org_kinds: [["org-kinds"]],
   incident_site: [["incident-sites"]],
+  unit: [["units"], ["resources-map"], ["inventory"]],
+  reposition: [["resources"], ["resources-map"], ["field-map"]],
+  report_template: [["crew"]],
+  unit_log: [["unit-log"]],
+  display: [["screens"]],
   shelter: [["crisis"]],
+  building: [["crisis"]],
+  crisis: [["crisis"], ["active-alerts"]],
+  checklist: [["checklist"], ["crisis"]],
   liaison_body: [["liaison"]],
-  programme_point: [["programmes"]],
-  hospital: [["hospital-capacity-map"], ["axis-capacity"], ["incident-hospitals"], ["hospital-accounts"]],
+  liaison_incident: [["liaison"]],
+  programme_point: [["programmes"], ["layers"]],
+  hospital: [
+    ["hospital-capacity-map"],
+    ["axis-capacity"],
+    ["incident-hospitals"],
+    ["hospital-accounts"],
+    ["hospital-proposals"],
+    ["hospital-specialties"],
+    ["cap"],
+  ],
   beach: [["coastal"], ["layers"]],
   setting: [["platform-settings"], ["sync"]],
   features: [["features"]],
   resource_request: [["resource-requests"]],
   shift_exchange: [["shift-exchange"]],
-  inspection: [["inspections"]],
+  roster: [["schedule"], ["crew"]],
+  inspection: [["inspections"], ["inspection-results"], ["inspection-admin"], ["field-map"]],
   kit: [["consumables"]],
+  stock: [["inventory"], ["consumables"]],
+  agent: [["inventory"], ["personnel"], ["schedule"]],
+  auditor_note: [["auditor"], ["auditor-inbox"]],
+  reference: [["references"]],
+  river_point: [["forecast-sources"]],
+  fire_readiness: [["fire-readiness"]],
+  weather_rule: [["weather-grid"], ["weather-at"], ["platform-settings"]],
+  drone_zone: [["drones"]],
+  camera_tower: [["towers"]],
+  sensor: [["sensors"]],
+  guide: [["emergency-guide"]],
+  tips: [["safety-tips"]],
+  par: [["par"], ["field-map"]],
+  snacr: [["snacr"]],
+  drill: [["drills"]],
+  register: [["register"]],
+  memory: [["memory"]],
+  strategy: [["strategies"]],
+  window: [["window"]],
+  cap_partner: [["cap"]],
+  call_card: [["call-cards"]],
+  rewards: [["reward-rules"], ["reward-settings"]],
+  ai: [["ai-settings"], ["ai-status"], ["learning"], ["model-cards"], ["anomalies"]],
+  sync_link: [["sync"]],
   securing: [["securings"]],
 };
 
-/** Mark stale what the items changed (once per root), and the history of every card they touched. */
+/** The kinds of change the dashboard and the centre screen reload (tests/test_sync_registry.py reads this list). */
+export const SYNC_KINDS: readonly string[] = Object.keys(STALE);
+
+/**
+ * Mark stale what the items changed (once per root), and the history of every card they touched. A kind no screen
+ * named yet (a table added after this build: the server names it «schema.table») reloads every query on screen, so a
+ * new idea follows the sync the day it ships (Yamen 2026-11-18, «the sync principle applies automatically»).
+ */
 export function applySyncItems(qc: QueryClient, items: readonly SyncItem[]): void {
   const roots = new Map<string, QueryKey>();
+  let unknown = false;
   for (const item of items) {
-    for (const key of STALE[item.kind] ?? []) roots.set(JSON.stringify(key), key);
+    const keys = STALE[item.kind];
+    if (keys === undefined) unknown = true;
+    for (const key of keys ?? []) roots.set(JSON.stringify(key), key);
     roots.set(JSON.stringify(syncKeys.history(item.kind, item.id)), syncKeys.history(item.kind, item.id));
+  }
+  if (unknown) {
+    void qc.invalidateQueries({ refetchType: "active" });
+    return;
   }
   for (const key of roots.values()) void qc.invalidateQueries({ queryKey: key });
 }

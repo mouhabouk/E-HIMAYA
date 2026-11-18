@@ -453,6 +453,7 @@
     "code_taken": "Cet identifiant est déjà pris par un autre programme.",
     "dates_reversed": "La fin ne peut pas précéder le début.",
     "programme_closed": "Le programme est terminé ou annulé : il ne se modifie plus.",
+    "closed_record": "Cet enregistrement est clôturé : il ne peut plus être modifié.",
     "cancel_instead": "Un programme approuvé ne se supprime pas : annulez-le avec un motif.",
     "programme_not_draft": "Le programme n’est plus un brouillon.",
     "no_points": "Un programme sans points ne peut pas être approuvé.",

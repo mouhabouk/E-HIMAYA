@@ -4,10 +4,43 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'kit.dart';
+import 'reposition.dart';
 import 'roster.dart';
+import 'screens/address_warnings_screen.dart';
+import 'screens/buildings_screen.dart';
+import 'screens/par_screen.dart';
+import 'screens/unit_log_screen.dart';
 import 'securings.dart';
 import 'staff_api.dart';
 import 'staff_controller.dart';
+
+/// The kinds the leader's phone reloads by name (tests/test_sync_registry.py
+/// checks this list against the server's).
+const staffSyncKinds = {
+  'kit',
+  'stock',
+  'shift_exchange',
+  'resource_request',
+  'roster',
+  'agent',
+  'reposition',
+  'unit',
+  'unit_log',
+  'par',
+  'aw_marker',
+  'building',
+  'crisis',
+  'hospital',
+  'incident_site',
+  'layer_feature',
+  'layer',
+  'programme_point',
+  'securing',
+  'report_template',
+  'reference',
+  'features',
+  'setting',
+};
 
 /// Data sync (Yamen 2026-11-18): the leader's phone follows the system's single change feed
 /// (`GET /api/v1/crew/sync/changes?surface=staff_app`) on the administrator's period, so a kit, a
@@ -69,28 +102,48 @@ class _StaffSyncFollowerState extends ConsumerState<StaffSyncFollower> {
   void _apply(List<Object?> items) {
     final kinds = {
       for (final i in items)
-        if (i is Map) i['kind'],
+        if (i is Map && i['kind'] is String) i['kind'] as String,
     };
-    if (kinds.contains('kit')) {
+    if (kinds.isEmpty) return;
+    // A kind this build does not know yet (an idea added after it, named
+    // «schema.table» by the server): everything on the phone reloads.
+    final unknown = kinds.any((k) => !staffSyncKinds.contains(k));
+    bool any(Set<String> these) => unknown || kinds.any(these.contains);
+    if (any(const {'kit', 'stock'})) {
       ref
         ..invalidate(crewKitProvider)
         ..invalidate(vehicleKitProvider);
     }
-    if (kinds.contains('shift_exchange') ||
-        kinds.contains('resource_request')) {
+    if (any(const {'shift_exchange', 'resource_request', 'roster', 'agent'})) {
       ref
         ..invalidate(rosterProvider)
         ..invalidate(crewProvider);
     }
-    // OS21: a securing changed by the room (resources, documents, level, report returned) or closed.
-    if (kinds.contains('securing')) {
+    if (any(const {'reposition', 'unit'})) ref.invalidate(repositionsProvider);
+    if (any(const {'unit_log'})) ref.invalidate(unitLogProvider);
+    if (any(const {'par'})) ref.invalidate(parProvider);
+    if (any(const {'aw_marker'})) ref.invalidate(missionWarningsProvider);
+    if (any(const {'building', 'crisis'})) {
+      ref.invalidate(crewBuildingsProvider);
+    }
+    // OS21: a securing changed by the room (resources, documents, level, report
+    // returned) or closed.
+    if (any(const {'securing'})) {
       ref
         ..invalidate(mySecuringsProvider)
         ..invalidate(securingProvider);
     }
-    if (kinds.contains('hospital') ||
-        kinds.contains('incident_site') ||
-        kinds.contains('layer_feature')) {
+    if (any(const {
+      'hospital',
+      'incident_site',
+      'layer_feature',
+      'layer',
+      'programme_point',
+      'report_template',
+      'reference',
+      'features',
+      'setting',
+    })) {
       unawaited(ref.read(staffControllerProvider.notifier).poll());
     }
   }
