@@ -3706,11 +3706,192 @@ erDiagram
         text created_by_name
         datetime created_at
     }
+    programme__securing {
+        uuid id PK
+        text ref
+        uuid type_id FK
+        text level
+        array level_reasons
+        text level_note
+        text level_by_name
+        datetime level_at
+        text title
+        text description
+        smallint gouvernorat_code FK
+        array extra_gouvernorats
+        text place_name
+        geography_point_4326 location
+        uuid org_id FK
+        uuid activity_id FK
+        text source
+        datetime starts_at
+        datetime ends_at
+        integer attendance
+        text commander_subject
+        text commander_name
+        jsonb fields
+        smallint case_threshold
+        text status
+        datetime started_at
+        datetime closed_at
+        text closed_by
+        text closed_by_name
+        jsonb closure
+        text closure_digest
+        text cancel_reason
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    programme__securing_case {
+        uuid id PK
+        uuid securing_id FK
+        uuid client_id
+        datetime at
+        text kind
+        smallint severity
+        smallint count
+        text post
+        text note
+        text outcome
+        uuid incident_id FK
+        text author
+        text author_name
+        datetime created_at
+    }
+    programme__securing_disclosure {
+        uuid id PK
+        text viewer
+        smallint gouvernorat_code FK
+        text kind
+        text opened_by
+        text opened_by_name
+        datetime opened_at
+        datetime closed_at
+        text closed_by
+        text closed_by_name
+        text close_reason
+    }
+    programme__securing_document {
+        uuid id PK
+        uuid securing_id FK
+        text name
+        text content_type
+        integer size
+        text storage_key
+        text digest
+        text visibility
+        text created_by
+        text created_by_name
+        datetime created_at
+    }
+    programme__securing_lesson {
+        uuid id PK
+        uuid securing_id FK
+        text kind
+        text text
+        text owner
+        date due_on
+        text status
+        text proof
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    programme__securing_log {
+        uuid id PK
+        uuid securing_id FK
+        uuid client_id
+        text key
+        datetime at
+        text kind
+        text text
+        uuid resource_id FK
+        integer figure
+        text source
+        text author
+        text author_name
+        datetime created_at
+    }
+    programme__securing_report {
+        uuid securing_id PK,FK
+        text state
+        text narrative
+        text difficulties
+        text recommendations
+        integer attendance
+        jsonb photos
+        datetime signed_at
+        text signed_by
+        text signed_by_name
+        uuid device_id FK
+        text signature
+        jsonb snapshot
+        text digest
+        text returned_note
+        datetime reviewed_at
+        text reviewed_by
+        text reviewed_by_name
+        datetime updated_at
+    }
+    programme__securing_resource {
+        uuid id PK
+        uuid securing_id FK
+        text kind
+        uuid agent_id FK
+        uuid resource_id FK
+        text label
+        text post
+        datetime starts_at
+        datetime ends_at
+        datetime arrived_at
+        smallint away_count
+        boolean away
+        text created_by
+        datetime created_at
+    }
+    programme__securing_type {
+        uuid id PK
+        text key
+        text base
+        boolean builtin
+        text name_ar
+        text name_fr
+        text name_en
+        text color
+        text icon
+        jsonb fields
+        boolean secret
+        boolean active
+        smallint gouvernorat_code FK
+        text created_by
+        text created_by_name
+        datetime created_at
+    }
     geo__gouvernorat ||--o{ programme__point : "gouvernorat_code"
+    geo__gouvernorat ||--o{ programme__securing : "gouvernorat_code"
+    geo__gouvernorat ||--o{ programme__securing_disclosure : "gouvernorat_code"
+    geo__gouvernorat ||--o{ programme__securing_type : "gouvernorat_code"
     geo__layer ||--o{ programme__programme : "layer_id"
     geo__layer_feature ||--o{ programme__point : "feature_id"
+    ops__field_agent ||--o{ programme__securing_resource : "agent_id"
+    ops__incident ||--o{ programme__securing_case : "incident_id"
+    ops__resource ||--o{ programme__securing_resource : "resource_id"
+    ops__staff_device ||--o{ programme__securing_report : "device_id"
+    org__activity ||--o{ programme__securing : "activity_id"
+    org__organization ||--o{ programme__securing : "org_id"
     programme__programme ||--o{ programme__point : "programme_id"
     programme__programme ||--o{ programme__revision : "programme_id"
+    programme__securing ||--o{ programme__securing_case : "securing_id"
+    programme__securing ||--o{ programme__securing_document : "securing_id"
+    programme__securing ||--o{ programme__securing_lesson : "securing_id"
+    programme__securing ||--o{ programme__securing_log : "securing_id"
+    programme__securing ||--o{ programme__securing_report : "securing_id"
+    programme__securing ||--o{ programme__securing_resource : "securing_id"
+    programme__securing_resource ||--o{ programme__securing_log : "resource_id"
+    programme__securing_type ||--o{ programme__securing : "type_id"
 ```
 
 ## ref

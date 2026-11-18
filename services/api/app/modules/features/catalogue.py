@@ -502,6 +502,12 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /field-map/par",
             act_as=R.OPS_MANAGER,
         ),
+        # OS21: the running and planned securings with their vehicles; a closed one leaves the layer.
+        tab(
+            "map.securings",
+            ("طبقة التأمينات", "Couche des sécurisations", "Securings layer"),
+            "GET /securings/map",
+        ),
     ),
     page(
         "streams",
@@ -1434,6 +1440,110 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
         ),
     ),
+    # OS21 (Yamen 2026-11-18, additions/39-event-coverage): the room's securings, a tab «التأمينات» of the programmes
+    # in two halves (running, closed). Each type (base or special) is an item of the list ``securing_type`` the
+    # administrator hides alone; the central room's view is national; every button below is withheld on its own.
+    page(
+        "securings",
+        "strategies",
+        "/programmes/securings",
+        ("التأمينات", "Sécurisations", "Securings"),
+        ("* /securings",),
+        tab(
+            "securings.closed",
+            ("التأمينات المغلقة وتقارير الغلق", "Sécurisations clôturées et rapports", "Closed securings and reports"),
+            "GET /securings/closed",
+            "GET /securings/{securing_id}/closure",
+            nav="/programmes/securings/closed",
+        ),
+        tab(
+            "securings.national",
+            (
+                "القاعة المركزية: كل الولايات والتزام الأفراد",
+                "Salle centrale : gouvernorats et conformité",
+                "Central room: gouvernorats and compliance",
+            ),
+            "GET /securings/national",
+            "PUT /securings/scope",
+            "GET /securings/disclosures",
+            "POST /securings/disclosures/{disclosure_id}/revoke",
+            flags="national",
+        ),
+        button(
+            "securings.disclose",
+            ("كشف ولاية لقاعة أو حساب", "Ouvrir un gouvernorat à une salle", "Disclose a gouvernorat to a room"),
+            "POST /securings/disclosures",
+            flags="national",
+        ),
+        button(
+            "securings.edit",
+            ("برمجة التأمين وموارده ووثائقه", "Programmer, ressources, documents", "Program, resources, documents"),
+            "POST /securings",
+            "PATCH /securings/{securing_id}",
+            "POST /securings/{securing_id}/start",
+            "POST /securings/{securing_id}/cancel",
+            "POST /securings/{securing_id}/resources",
+            "DELETE /securings/{securing_id}/resources/{link_id}",
+            "POST /securings/{securing_id}/documents",
+            "DELETE /securings/{securing_id}/documents/{doc_id}",
+            "POST /securings/{securing_id}/notes",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.from_declaration",
+            (
+                "تحويل تصريح مؤسسة إلى حضور وقائي",
+                "Déclaration → présence préventive",
+                "Declaration → preventive presence",
+            ),
+            "POST /securings/from-activity/{activity_id}",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.upgrade",
+            ("الترقية إلى تظاهرة كبرى والإرجاع", "Passer en grand événement", "Upgrade to a large event"),
+            "POST /securings/{securing_id}/level",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.convert",
+            ("تحويل حالة إلى تدخّل", "Convertir un cas en intervention", "Convert a case into an intervention"),
+            "POST /securings/{securing_id}/cases/{case_id}/convert",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.review",
+            ("اعتماد تقرير القائد أو إعادته", "Approuver ou renvoyer le rapport", "Approve or return the report"),
+            "POST /securings/{securing_id}/report/approve",
+            "POST /securings/{securing_id}/report/return",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.close",
+            ("غلق التأمين بتقرير PDF", "Clôturer avec un rapport PDF", "Close with a PDF report"),
+            "POST /securings/{securing_id}/close",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.lessons",
+            ("الدروس المستفادة والتوصيات", "Leçons et recommandations", "Lessons and recommendations"),
+            "POST /securings/{securing_id}/lessons",
+            "PATCH /securings/{securing_id}/lessons/{lesson_id}",
+            act_as=R.OPERATOR,
+        ),
+        tab(
+            "securings.ai",
+            ("اقتراح الموارد (للاستئناس)", "Suggestion de ressources", "Resource suggestion"),
+            "GET /securings/{securing_id}/suggestion",
+        ),
+        button(
+            "securings.types",
+            ("إحداث الأنواع الخاصة", "Créer des types spéciaux", "Create special types"),
+            "POST /securings/types",
+            "PATCH /securings/types/{type_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+    ),
     # Phase S (docs/phase-s/design-s.md §2.2): the strategies menu; its own items are the system administrator's.
     page(
         "strategies",
@@ -1903,6 +2013,12 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         # Early-warning cameras (Yamen 2026-11-14): the written requests, the codes and their withdrawal; the
         # setting ``orgs.license_issuers`` (the system administrator) names the roles that hold them.
+        # OS21: the tab «العمليات البيضاء والتأمينات» of an institution's card.
+        tab(
+            "orgs.securings",
+            ("العمليات البيضاء والتأمينات", "Exercices et sécurisations", "Drills and securings"),
+            "GET /securings/by-org/{org_id}",
+        ),
         tab(
             "orgs.prealerts",
             ("التنبيهات المسبقة للمؤسسات", "Préalertes des établissements", "Institutions' pre-alerts"),
@@ -2899,6 +3015,32 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
     ),
     page(
+        "field_securings",
+        "field_app",
+        "",
+        ("التأمينات: القائد الميداني", "Sécurisations : chef sur le terrain", "Securings: field commander"),
+        (
+            "GET /@crew/securings",
+            "GET /@crew/securings/{securing_id}",
+            "GET /@crew/securings/{securing_id}/documents/{doc_id}",
+        ),
+        button(
+            "field_securings.log",
+            ("سجل القائد والحالات", "Journal du chef et cas", "Commander's log and cases"),
+            "POST /@crew/securings/{securing_id}/log",
+            "POST /@crew/securings/{securing_id}/cases",
+            act_as=R.TEAM_LEADER,
+        ),
+        button(
+            "field_securings.report",
+            ("تقرير المهمة وتوقيعه", "Rapport de mission et signature", "Mission report and signature"),
+            "PUT /@crew/securings/{securing_id}/report",
+            "POST /@crew/securings/{securing_id}/report/photos",
+            "POST /@crew/securings/{securing_id}/report/sign",
+            act_as=R.TEAM_LEADER,
+        ),
+    ),
+    page(
         "field_buildings",
         "field_app",
         "",
@@ -3234,6 +3376,14 @@ _ORG_KINDS: tuple[tuple[str, Names], ...] = (
     ("other", ("أخرى", "Autre", "Other")),
 )
 
+# OS21: every type of securing is hidden alone; the special types the managers build are one item together.
+_SECURING_TYPES: tuple[tuple[str, Names], ...] = (
+    ("presence", ("حضور وقائي", "Présence préventive", "Preventive presence")),
+    ("drill", ("عملية بيضاء", "Exercice", "Drill")),
+    ("seminar", ("ندوة تحسيسية", "Séance de sensibilisation", "Awareness seminar")),
+    ("special", ("تأمينات خاصة", "Sécurisations spéciales", "Special securings")),
+)
+
 FINE: dict[str, tuple[Spec, ...]] = {
     "home": (
         card(
@@ -3277,6 +3427,10 @@ FINE: dict[str, tuple[Spec, ...]] = {
             )
             for value, n in _REPORT_CATEGORIES
         ),
+    ),
+    "securings": tuple(
+        item(f"securings.type_{value}", (f"نوع «{n[0]}»", f"Type « {n[1]} »", f"Type «{n[2]}»"), "securing_type", value)
+        for value, n in _SECURING_TYPES
     ),
     "orgs": tuple(
         item(f"orgs.kind_{value}", (f"بند «{n[0]}»", f"Élément « {n[1]} »", f"Item «{n[2]}»"), "org_kind", value)

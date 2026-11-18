@@ -227,6 +227,56 @@ class StaffApi {
     body: _write({'statement': true, 'signature': signature}),
   );
 
+  /// OS21: the open securings this leader commands (planned or running).
+  Future<Map<String, dynamic>> securings() => _call('GET', '/securings');
+
+  /// OS21: one securing on the commander's phone, with the documents shared with the commander.
+  Future<Map<String, dynamic>> securing(String id) =>
+      _call('GET', '/securings/$id');
+
+  /// OS21: the signed link of a document shared with the commander.
+  Future<Map<String, dynamic>> securingDocument(String id, String docId) =>
+      _call('GET', '/securings/$id/documents/$docId');
+
+  /// OS21 «سجل القائد»: a line already carrying its `client_id` and `at` (kept once by the server).
+  Future<Map<String, dynamic>> securingLog(
+    String id,
+    Map<String, dynamic> line,
+  ) => _call('POST', '/securings/$id/log', body: line);
+
+  /// OS21: the cases recorded on site, several at once after a time without network.
+  Future<Map<String, dynamic>> securingCases(
+    String id,
+    List<Map<String, dynamic>> cases,
+  ) => _call('POST', '/securings/$id/cases', body: cases);
+
+  /// OS21: the draft of the mission report.
+  Future<Map<String, dynamic>> securingReport(
+    String id,
+    Map<String, dynamic> report,
+  ) => _call('PUT', '/securings/$id/report', body: report);
+
+  /// OS21: a photo joined to the mission report.
+  Future<Map<String, dynamic>> securingPhoto(String id, CapturedMedia media) =>
+      _call(
+        'POST',
+        '/securings/$id/report/photos',
+        body: media.bytes,
+        contentType: media.contentType,
+      );
+
+  /// OS21: the commander signs the report; the room approves it or returns it.
+  Future<Map<String, dynamic>> securingSign(String id, String signature) =>
+      _call(
+        'POST',
+        '/securings/$id/report/sign',
+        body: {
+          'client_id': _newId(),
+          'statement': true,
+          'signature': signature,
+        },
+      );
+
   /// OS8: «قرأت التحذيرات», every warning shown at once.
   Future<Map<String, dynamic>> ackAddressWarnings(String missionId) => _call(
     'POST',

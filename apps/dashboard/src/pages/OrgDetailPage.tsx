@@ -60,6 +60,7 @@ import {
 import { PageTitle } from "../components/PageTitle";
 import { useVisibleItems } from "../lib/features";
 import { OrgVisits } from "../components/PreventionBits";
+import { OrgSecuringsSection } from "../components/Securings";
 
 function Phone({ phone }: { phone: string | null | undefined }) {
   const { t } = useTranslation();
@@ -1104,6 +1105,8 @@ export function OrgDetailPage() {
           )}
         </section>
       )}
+
+      {!org.restricted && <OrgSecuringsSection orgId={org.id} />}
 
       <section className="card" aria-labelledby="sec-org-docs">
         <h2 id="sec-org-docs">

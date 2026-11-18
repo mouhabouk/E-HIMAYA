@@ -16243,3 +16243,143 @@ body::after {
   gap: 1rem;
   margin-block-start: 1rem;
 }
+
+/* OS21 «التأمينات» (docs/phase-os21/design-os21.md): the tab of the programmes, a securing opened, the central room. */
+.securings-tab,
+.securing-detail,
+.securing-central {
+  display: grid;
+  gap: 1rem;
+}
+
+.securing-detail .grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.securing-detail .grid-2 > div {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+@media (max-width: 1100px) {
+  .securing-detail .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.securing-head .pills,
+.securing-detail .pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.securing-section h3,
+.securing-head h3 {
+  margin-block: 0 0.5rem;
+}
+
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.plain-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.securing-post + .securing-post {
+  margin-block-start: 0.75rem;
+}
+
+.securing-post h4 {
+  margin-block: 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.securing-candidates {
+  margin-block-start: 0.75rem;
+  max-block-size: 22rem;
+  overflow-y: auto;
+}
+
+.securing-fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 0.75rem;
+}
+
+.securing-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: 0.75rem;
+}
+
+.securing-log__alert {
+  color: var(--tone-red);
+  font-weight: 600;
+}
+
+.kpi-inline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.digest {
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.chip--on {
+  background: var(--tone-navy);
+  border-color: var(--tone-navy);
+  color: #fff;
+}
+
+.securing-central .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.securing-central .chip {
+  cursor: pointer;
+  background: var(--surface);
+}
+
+.securing-central .chip.chip--on {
+  background: var(--tone-navy);
+  color: #fff;
+}
+
+.undo-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-start: 0.5rem;
+}
+
+.securing-panel .label,
+.securing-detail .label {
+  font-weight: 600;
+}

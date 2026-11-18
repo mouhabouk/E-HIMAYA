@@ -8981,4 +8981,198 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mapPlaceNames => 'Noms des lieux';
+
+  @override
+  String get securingsTitle => 'Sécurisations';
+
+  @override
+  String get securingsMine => 'Mes sécurisations';
+
+  @override
+  String get securingPlanned => 'Programmée';
+
+  @override
+  String get securingRunning => 'En cours';
+
+  @override
+  String get securingMajor => 'Grand événement';
+
+  @override
+  String get securingResources => 'Moyens et postes';
+
+  @override
+  String get securingOnPost => 'Au poste';
+
+  @override
+  String get securingDocuments => 'Documents';
+
+  @override
+  String get securingCases => 'Cas';
+
+  @override
+  String get securingNoCase => 'Aucun cas';
+
+  @override
+  String get securingTimeline => 'Journal du chef';
+
+  @override
+  String get securingAddCase => 'Noter un cas';
+
+  @override
+  String get securingAddLine => 'Ajouter au journal';
+
+  @override
+  String get securingLogArrival => 'Arrivée';
+
+  @override
+  String get securingLogAway => 'Poste quitté';
+
+  @override
+  String get securingLogBack => 'Retour au poste';
+
+  @override
+  String get securingLogAttendance => 'Affluence réelle';
+
+  @override
+  String get securingLogIncident => 'Incident';
+
+  @override
+  String get securingLogSupport => 'Demande de renfort';
+
+  @override
+  String get securingLogPar => 'Appel du personnel';
+
+  @override
+  String get securingLogNote => 'Note';
+
+  @override
+  String get securingLogAlert => 'Alerte';
+
+  @override
+  String get securingLogLevel => 'Niveau';
+
+  @override
+  String get securingLogStatus => 'Statut';
+
+  @override
+  String get securingCaseMalaise => 'Malaise';
+
+  @override
+  String get securingCaseInjury => 'Blessure';
+
+  @override
+  String get securingCaseFall => 'Chute';
+
+  @override
+  String get securingCaseBurn => 'Brûlure';
+
+  @override
+  String get securingCaseCrush => 'Bousculade';
+
+  @override
+  String get securingCaseLostChild => 'Enfant perdu';
+
+  @override
+  String get securingCaseOther => 'Autre cas';
+
+  @override
+  String get securingCount => 'Nombre';
+
+  @override
+  String get securingSeverity => 'Gravité';
+
+  @override
+  String get securingPost => 'Poste';
+
+  @override
+  String get securingOutcome => 'Issue';
+
+  @override
+  String get securingOutcomeTreated => 'Traité sur place';
+
+  @override
+  String get securingOutcomeEvacuated => 'Évacué';
+
+  @override
+  String get securingOutcomeRefused => 'Refus de soins';
+
+  @override
+  String get securingConverted => 'Intervention';
+
+  @override
+  String get securingNote => 'Détails';
+
+  @override
+  String get securingSend => 'Envoyer';
+
+  @override
+  String get securingSendNow => 'Toucher pour envoyer';
+
+  @override
+  String get securingReport => 'Rapport de mission';
+
+  @override
+  String get securingReportDraft => 'Brouillon';
+
+  @override
+  String get securingReportSigned => 'Signé, en attente de la salle';
+
+  @override
+  String get securingReportReturned => 'Renvoyé par la salle';
+
+  @override
+  String get securingReportApproved => 'Validé par la salle';
+
+  @override
+  String get securingNarrative => 'Déroulement de la mission';
+
+  @override
+  String get securingDifficulties => 'Difficultés';
+
+  @override
+  String get securingRecommendations => 'Recommandations';
+
+  @override
+  String get securingPhoto => 'Ajouter une photo';
+
+  @override
+  String get securingSave => 'Enregistrer';
+
+  @override
+  String get securingSaved => 'Brouillon enregistré';
+
+  @override
+  String get securingSign => 'Signer le rapport';
+
+  @override
+  String get securingStatement =>
+      'Je certifie ce rapport exact et complet à ma connaissance';
+
+  @override
+  String get securingFrozen => 'Le rapport signé ne se modifie plus.';
+
+  @override
+  String get securingNarrativeRequired =>
+      'Écrivez au moins 10 caractères sur le déroulement';
+
+  @override
+  String get securingGone => 'Cette sécurisation est close';
+
+  @override
+  String get securingFailed => 'Envoi impossible, réessayez';
+
+  @override
+  String securingWaiting(int n) {
+    return '$n en attente du réseau';
+  }
+
+  @override
+  String securingPhotos(int n) {
+    return '$n photos';
+  }
+
+  @override
+  String securingReturnedNote(String note) {
+    return 'Renvoyé par la salle : $note';
+  }
 }
