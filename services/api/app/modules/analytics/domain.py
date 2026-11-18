@@ -29,11 +29,12 @@ REPORT_KINDS: tuple[ReportKind, ...] = (
 )
 SCHEDULABLE_KINDS = ("period_summary", "gouvernorat_summary")
 INCIDENT_KINDS = ("incident_summary", "after_action")
-ReportFormat = Literal["pdf", "xlsx"]
+ReportFormat = Literal["pdf", "xlsx", "csv"]
 ReportLang = Literal["ar", "fr", "en"]
 CONTENT_TYPES = {
     "pdf": "application/pdf",
     "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "csv": "text/csv; charset=utf-8",
 }
 
 # Report statuses grouped for the overview totals: "verified" = an operator took the report past triage.

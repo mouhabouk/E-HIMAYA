@@ -318,7 +318,7 @@ class SynonymOut(SynonymIn):
 
 class ExportIn(BaseModel):
     kind: Literal["search", "compare"]
-    format: Literal["pdf", "xlsx"]
+    format: Literal["pdf", "xlsx", "csv"]
     lang: Lang = "ar"
     filters: Filters = Field(default_factory=Filters)
     compare: CompareIn | None = None

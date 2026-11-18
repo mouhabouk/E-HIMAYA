@@ -5,6 +5,7 @@
  * published; a question under update or withdrawn leaves the apps at once.
  */
 import type { ApiClient } from "./api";
+import { fetchExport, type ExportFormat } from "./exports";
 import type { Download } from "./layersApi";
 
 const T = "/api/v1/staff/training";
@@ -644,10 +645,8 @@ export function trainingApi(api: ApiClient) {
       api.request<Board>(`${T}/board`, { query: { gouvernorat: gouvernorat ?? undefined }, signal }),
     trainingSheet: (f: SheetFilters, signal?: AbortSignal) =>
       api.request<Sheet>(`${T}/results`, { query: sheetQuery(f), signal }),
-    trainingSheetXlsx: async (f: SheetFilters): Promise<Download> => {
-      const response = await api.requestRaw(`${T}/results.xlsx`, { query: sheetQuery(f), accept: XLSX });
-      return { blob: await response.blob(), filename: `training-results-${f.from}-${f.to}.xlsx` };
-    },
+    trainingSheetExport: (f: SheetFilters, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/results/export`, format, `training-results-${f.from}-${f.to}`, { query: sheetQuery(f) }),
 
     trainingSuggestions: (state: string, signal?: AbortSignal) =>
       api.request<Suggestion[]>(`${T}/suggestions`, { query: { state }, signal }),

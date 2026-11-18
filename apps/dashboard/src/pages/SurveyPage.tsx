@@ -5,6 +5,8 @@
 // card of each point, points added by hand or from a file read against the map, the integrity check, registering on
 // the interactive map (shown or kept hidden) and deleting. Every delete asks for a confirmation.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ExportButtons } from "../components/ExportButtons";
+import type { ExportFormat } from "../lib/exports";
 import { Suspense, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorBox, Loading } from "../components/Feedback";
@@ -2206,11 +2208,15 @@ function PublishTab({ layer }: { layer: SurveyLayer }) {
     onSuccess: done,
   });
   const download = useMutation({
-    mutationFn: async (fmt: "geojson" | "csv") => {
+    mutationFn: async (fmt: "geojson") => {
       const r = await sv.exportFile(layer.id, fmt);
       saveDownload({ blob: await r.blob(), filename: `${layer.key}.${fmt}` });
     },
   });
+  const file = async (fmt: ExportFormat) => {
+    const r = await sv.exportFile(layer.id, fmt);
+    return { blob: await r.blob(), filename: `${layer.key}.${fmt}` };
+  };
   if (check.isLoading) return <Loading />;
   if (check.error)
     return (
@@ -2364,7 +2370,7 @@ function PublishTab({ layer }: { layer: SurveyLayer }) {
           <p className="muted">{t("survey.publish.adminOnly")}</p>
         )}
         <h3>{t("survey.export.title")}</h3>
-        <div className="form-actions">
+        <ExportButtons label={t("survey.export.title")} file={file}>
           <button
             type="button"
             className="btn btn--small"
@@ -2372,14 +2378,7 @@ function PublishTab({ layer }: { layer: SurveyLayer }) {
           >
             <Icon name="download" size={16} /> GeoJSON
           </button>
-          <button
-            type="button"
-            className="btn btn--small"
-            onClick={() => download.mutate("csv")}
-          >
-            <Icon name="download" size={16} /> CSV
-          </button>
-        </div>
+        </ExportButtons>
         {download.error && <p className="form-error">{err(download.error)}</p>}
       </section>
     </div>

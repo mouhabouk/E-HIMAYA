@@ -3,6 +3,7 @@
 // the scene, the instructions read and what the team found compared with the card. A regional room sees its own row
 // with the national figures beside it. No agent is named.
 import { useQuery } from "@tanstack/react-query";
+import { ExportButtons } from "./ExportButtons";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/auth";
@@ -14,14 +15,13 @@ import {
   callCardKeys,
   minutes,
   percent,
-  statsCsv,
+  statsTable,
   type CardFigures,
   type StatsChannel,
   type StatsFigures,
 } from "../lib/callCards";
 import { CATEGORY_TILE } from "../lib/categoryIcons";
 import { useFormat } from "../lib/hooks";
-import { saveDownload } from "../lib/layersApi";
 import { ErrorBox, Loading } from "./Feedback";
 import { IconTile } from "./Icon";
 import { useRoomName } from "./Phase9Bits";
@@ -187,20 +187,20 @@ export function CallCardStats() {
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          className="btn btn--small cc-filters__csv"
+        <ExportButtons
+          className="cc-filters__csv"
+          label={t("callCards.stats.csv")}
           disabled={!data}
-          onClick={() =>
-            data &&
-            saveDownload({
-              blob: new Blob(["﻿", statsCsv(data, roomName)], { type: "text/csv;charset=utf-8" }),
-              filename: `call-cards-stats-${days}d.csv`,
-            })
-          }
-        >
-          {t("callCards.stats.csv")}
-        </button>
+          table={() => {
+            if (!data) throw new Error("no statistics yet");
+            return statsTable(data, roomName, {
+              name: `call-cards-stats-${days}d`,
+              title: `${t("callCards.stats.summary")} · ${t("callCards.stats.days", { n: days })}`,
+              rooms: t("callCards.stats.byRoom"),
+              cards: t("callCards.stats.byCard"),
+            });
+          }}
+        />
       </section>
 
       {channels.length === 0 ? (

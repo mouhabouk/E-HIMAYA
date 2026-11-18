@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.access import ApiError, room_of
 from app.core.db import as_system, get_session
 from app.core.security import REALM_ROLES, Principal, Realm, Role, require_roles
@@ -167,10 +168,7 @@ async def compare(
     return await service.compare(session, viewer, body)
 
 
-_MEDIA = {
-    "pdf": "application/pdf",
-    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-}
+_MEDIA = table_export.MEDIA_TYPES
 
 
 @router.post("/export")

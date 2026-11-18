@@ -165,7 +165,7 @@ describe("Reports library", () => {
     fireEvent.click(within(form).getByRole("button", { name: "Générer" }));
     expect(within(form).getByText("Indiquez un titre.")).toBeInTheDocument();
     fireEvent.change(within(form).getByRole("textbox", { name: "Titre" }), { target: { value: "Sfax septembre" } });
-    fireEvent.click(within(form).getByRole("radio", { name: "Excel (XLSX)" }));
+    fireEvent.click(within(form).getByRole("radio", { name: "Excel" }));
     fireEvent.click(within(form).getByRole("button", { name: "Générer" }));
     await waitFor(() =>
       expect(api.createLibraryReport).toHaveBeenCalledWith({

@@ -4,6 +4,7 @@
  * first opening of each recipient is the receipt the auditor sees, with its date and time.
  */
 import type { ApiClient } from "./api";
+import { fetchExport, type ExportFormat } from "./exports";
 import type { Download } from "./layersApi";
 import type { ActorKind, ChangeOp, ChangePage } from "./systemApi";
 
@@ -277,10 +278,8 @@ export function auditorApi(api: ApiClient) {
         query: { ...changeQuery(f), cursor: opts.cursor ?? undefined, limit: 50 },
         signal: opts.signal,
       }),
-    auditExport: async (f: AuditChangeFilters): Promise<Download> => {
-      const response = await api.requestRaw(`${S}/export`, { query: changeQuery(f), accept: "text/csv" });
-      return { blob: await response.blob(), filename: `auditor-changes.csv` };
-    },
+    auditExport: (f: AuditChangeFilters, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${S}/export`, format, "auditor-changes", { query: changeQuery(f) }),
     auditAccounts: (
       f: { gouvernorat?: number | null; role?: string; enabled?: boolean | null; q?: string; cursor?: string | null },
       signal?: AbortSignal,

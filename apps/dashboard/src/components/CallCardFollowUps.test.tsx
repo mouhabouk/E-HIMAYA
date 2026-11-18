@@ -6,7 +6,7 @@ import {
   minutes,
   percent,
   questionChanges,
-  statsCsv,
+  statsTable,
   stepChanges,
   type CallCard,
   type CardStats,
@@ -122,8 +122,8 @@ describe("call-taking cards: statistics and review", () => {
     expect(minutes(125)).toBe("2:05");
     expect(minutes(null)).toBe("—");
     expect(percent(1, 0)).toBeNull();
-    const csv = statsCsv(stats, (r) => (r === "g:21" ? "نابل, الجهوية" : r));
-    expect(csv.split("\n")[1]).toBe('"نابل, الجهوية",10,7,125,160,240,5,4');
+    const table = statsTable(stats, (r) => (r === "g:21" ? "نابل, الجهوية" : r), { name: "s", title: "t", rooms: "r", cards: "c" });
+    expect(table.sheets[0]?.rows[0]).toEqual(["نابل, الجهوية", 10, 7, 125, 160, 240, 5, 4]);
   });
 
   it("shows card use and call time per room, and a card's questions", async () => {

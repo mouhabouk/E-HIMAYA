@@ -118,7 +118,7 @@ describe("InventoryPage", () => {
     expect(within(table).getAllByRole("row")).toHaveLength(3);
     expect(within(table).getByRole("row", { name: /تونس/ })).toHaveTextContent("وحدة باب سعدون");
     expect(screen.getByText(/في 2 ولاية/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "تصدير النتيجة (CSV)" }));
+    fireEvent.click(screen.getByRole("button", { name: "CSV" }));
     await waitFor(() => expect(inv.exportSearch).toHaveBeenCalled());
     // The minister reads the counts here; the live map is the rooms' screen.
     expect(screen.queryByRole("button", { name: "عرض على الخريطة" })).not.toBeInTheDocument();

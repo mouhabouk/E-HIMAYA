@@ -25,6 +25,8 @@ SHARED = {
     ("POST", "/users/lookup"),
     ("POST", "/dictation"),
     ("POST", "/dictation/{dictation_id}/kept"),
+    # The table a page already shows, as a file in the three formats (Yamen 2026-11-18): under the page that shows it.
+    ("POST", "/exports/table"),
 }
 
 

@@ -14603,6 +14603,25 @@ body::after {
   gap: 0.5rem;
 }
 
+/* The export rule (Yamen 2026-11-18): the same three buttons, CSV · Excel · PDF, under every table of the platform. */
+.export-buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.export-buttons .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.export-buttons__label {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
 /* IL1: the actual incident locations and the general count (analytics tabs, settings card). */
 .sites-export {
   display: inline-flex;

@@ -2,6 +2,7 @@
 // and the cost of maintenance per gouvernorat, the trend of the last months and the costliest vehicles; and the cost
 // of a stay in the workshop, entered at the exit or later when the invoice arrives.
 import type { TFunction } from "i18next";
+import { ExportButtons } from "./ExportButtons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,7 +18,7 @@ import {
   type VehicleEvent,
 } from "../lib/fleet";
 import { useFormat, useLanguage } from "../lib/hooks";
-import { exportCsv } from "../lib/inspectionsApi";
+import { oneSheet, type ExportTable } from "../lib/exports";
 import { inventoryKeys } from "../lib/inventory";
 import { useServices } from "../context/services";
 import { ErrorBox, Loading } from "./Feedback";
@@ -186,9 +187,7 @@ export function FleetReportView({ gouvernorat }: { gouvernorat: number | null })
           <input id={monthId} type="month" dir="ltr" max={thisMonth()} value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
         </div>
         {r && r.rows.length > 0 && (
-          <button type="button" className="btn btn--ghost" onClick={() => exportReport(r, name, t)}>
-            {t("fleet.report.csv")}
-          </button>
+          <ExportButtons label={t("fleet.report.csv")} table={() => reportTable(r, name, t)} />
         )}
       </div>
       {q.isPending && <Loading />}
@@ -303,10 +302,11 @@ export function FleetReportView({ gouvernorat }: { gouvernorat: number | null })
   );
 }
 
-function exportReport(r: FleetReport, name: (row: FleetReportRow) => string, t: (k: string) => string) {
+function reportTable(r: FleetReport, name: (row: FleetReportRow) => string, t: (k: string) => string): ExportTable {
   const rows = [...r.rows, ...(r.total ? [r.total] : [])];
-  exportCsv(
+  return oneSheet(
     `fleet-report-${r.month}`,
+    `${t("fleet.report.title")} ${r.month}`,
     [
       t("fleet.report.gouvernorat"),
       t("fleet.report.vehicles"),

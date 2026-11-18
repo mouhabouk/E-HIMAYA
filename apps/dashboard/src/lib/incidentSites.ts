@@ -5,6 +5,7 @@
  * the merge radius are one place with a repeat counter.
  */
 import type { ApiClient } from "./api";
+import { fetchExport, type ExportFormat } from "./exports";
 import type { Download } from "./layersApi";
 
 export interface SiteKindNames {
@@ -117,7 +118,6 @@ export const MAX_PERIODS = 3;
 
 const S = "/api/v1/staff/analytics/sites";
 const enc = encodeURIComponent;
-const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 function query(f: SitesFilter) {
   return { from: f.from, to: f.to, gouvernorat: f.gouvernorat, kind: f.kinds, unit: f.unit };
@@ -147,13 +147,8 @@ export function incidentSitesApi(api: ApiClient) {
         method: "POST",
         body: { key, address, from: f.from, to: f.to, gouvernorat: f.gouvernorat },
       }),
-    sitesExport: async (f: SitesFilter, format: "pdf" | "xlsx", recurring: boolean): Promise<Download> => {
-      const response = await api.requestRaw(`${S}/export`, {
-        query: { ...query(f), format, recurring },
-        accept: format === "pdf" ? "application/pdf" : XLSX,
-      });
-      return { blob: await response.blob(), filename: `incident-sites-${f.from}-${f.to}.${format}` };
-    },
+    sitesExport: (f: SitesFilter, format: ExportFormat, recurring: boolean): Promise<Download> =>
+      fetchExport(api, `${S}/export`, format, `incident-sites-${f.from}-${f.to}`, { query: { ...query(f), recurring } }),
     sitesCompare: (periods: Period[], gouvernorat: number | null, kinds: string[], signal?: AbortSignal) =>
       api.request<SitesCompare>(`${S}/compare`, {
         query: { period: periodsQuery(periods), gouvernorat, kind: kinds },
@@ -163,14 +158,11 @@ export function incidentSitesApi(api: ApiClient) {
       periods: Period[],
       gouvernorat: number | null,
       kinds: string[],
-      format: "pdf" | "xlsx",
-    ): Promise<Download> => {
-      const response = await api.requestRaw(`${S}/compare/export`, {
-        query: { period: periodsQuery(periods), gouvernorat, kind: kinds, format },
-        accept: format === "pdf" ? "application/pdf" : XLSX,
-      });
-      return { blob: await response.blob(), filename: `incident-count-compare.${format}` };
-    },
+      format: ExportFormat,
+    ): Promise<Download> =>
+      fetchExport(api, `${S}/compare/export`, format, "incident-count-compare", {
+        query: { period: periodsQuery(periods), gouvernorat, kind: kinds },
+      }),
   };
 }
 

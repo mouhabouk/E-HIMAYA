@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import as_system, get_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
@@ -639,14 +640,17 @@ async def accounting(
     )  # fmt: skip
 
 
+@router.get("/accounting/export")
 @router.get("/accounting.xlsx")
-async def accounting_xlsx(
+async def accounting_export(
     principal: Viewer,
     session: Session,
     gouvernorat: Annotated[int | None, Query()] = None,
     month: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$")] = None,
+    format: table_export.Format = "xlsx",
 ) -> Response:
-    """The same inventory as a workbook for the accounting office: by unit, by mission, the kit items by unit."""
+    """The same inventory for the accounting office (by unit, by mission, the kit items by unit) as CSV, Excel or
+    PDF; ``/accounting.xlsx`` is the former address of the workbook."""
     await _open(principal)
     code = _scope(principal, gouvernorat)
     label, start, end = _month(month)
@@ -654,11 +658,7 @@ async def accounting_xlsx(
     names = {k: i.name.get("ar", k) for k, i in (await svc.items(session)).items()}
     content = kit_accounting.render_xlsx(inv, names, await register_service.gouvernorat_names(session), label)
     scope_ = f"{code:02d}" if code is not None else "all"
-    return Response(
-        content,
-        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": f'attachment; filename="consumables-{scope_}-{label}.xlsx"'},
-    )
+    return table_export.convert(content, format, f"consumables-{scope_}-{label}", f"الجرد العام للاستهلاك · {label}")
 
 
 # ---------------------------------------------------------------- the field app

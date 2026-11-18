@@ -26,6 +26,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, R
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import get_session
 from app.core.security import Principal, Role, require_roles
 from app.core.storage import get_store
@@ -1774,8 +1775,9 @@ REASON_AR = {
 }
 
 
+@router.get("/results/export")
 @router.get("/results.xlsx")
-async def results_xlsx(
+async def results_export(
     principal: Reader,
     session: Session,
     date_from: Annotated[date | None, Query(alias="from")] = None,
@@ -1786,64 +1788,58 @@ async def results_xlsx(
     lesson_id: uuid.UUID | None = None,
     campaign_id: uuid.UUID | None = None,
     status_: Annotated[str | None, Query(alias="status")] = None,
+    format: table_export.Format = "xlsx",
 ) -> Response:
-    from openpyxl import Workbook
-
+    """The results sheet as CSV, Excel or PDF (``/results.xlsx`` is the former address of the workbook)."""
     frm, to = _period(date_from, date_to)
     sheet = await _sheet(session, principal, frm, to, gouvernorat, unit_id, skill, lesson_id, campaign_id, status_)
-    wb = Workbook()
-    ws = wb.active
-    assert ws is not None
-    ws.title = "كشف النتائج"
-    ws.sheet_view.rightToLeft = True
-    ws.append([f"كشف نتائج التكوين المستمر من {frm.isoformat()} إلى {to.isoformat()}"])
-    ws.append(
+    head = [
+        "الولاية",
+        "المركز",
+        "العون",
+        "الرقم",
+        "الرتبة",
+        "الدرس",
+        "السبب",
+        "الحملة",
+        "الأجل",
+        "تاريخ الإنجاز",
+        "المحاولات",
+        "أفضل علامة %",
+        "الحالة",
+    ]
+    rows = [
         [
-            "الولاية",
-            "المركز",
-            "العون",
-            "الرقم",
-            "الرتبة",
-            "الدرس",
-            "السبب",
-            "الحملة",
-            "الأجل",
-            "تاريخ الإنجاز",
-            "المحاولات",
-            "أفضل علامة %",
-            "الحالة",
+            r.gouvernorat_code,
+            r.unit_name or "",
+            r.agent_name,
+            r.matricule,
+            r.rank or "",
+            r.lesson_title,
+            REASON_AR.get(r.reason, r.reason),
+            r.campaign_title or "",
+            r.due.isoformat() if r.due else "",
+            r.done_at.date().isoformat() if r.done_at else "",
+            r.attempts,
+            r.best_pct if r.best_pct is not None else "",
+            STATUS_AR[r.status],
         ]
+        for r in sheet.rows
+    ]
+    title = f"كشف نتائج التكوين المستمر من {frm.isoformat()} إلى {to.isoformat()}"
+    book = table_export.Book(
+        title,
+        [
+            table_export.Sheet("كشف النتائج", head, rows),
+            table_export.Sheet("الحصيلة", ["الحالة", "العدد"], [[STATUS_AR[k], n] for k, n in sheet.counts.items()]),
+        ],
     )
-    for r in sheet.rows:
-        ws.append(
-            [
-                r.gouvernorat_code,
-                r.unit_name or "",
-                r.agent_name,
-                r.matricule,
-                r.rank or "",
-                r.lesson_title,
-                REASON_AR.get(r.reason, r.reason),
-                r.campaign_title or "",
-                r.due.isoformat() if r.due else "",
-                r.done_at.date().isoformat() if r.done_at else "",
-                r.attempts,
-                r.best_pct if r.best_pct is not None else "",
-                STATUS_AR[r.status],
-            ]
-        )
-    ws.append([])
-    for k, n in sheet.counts.items():
-        ws.append([STATUS_AR[k], n])
-    buf = io.BytesIO()
-    wb.save(buf)
-    await _audit(session, principal, "results_exported", "training:results", gouvernorat, rows=len(sheet.rows))
+    content = table_export.render(book, format)
+    await _audit(
+        session, principal, "results_exported", "training:results", gouvernorat, rows=len(sheet.rows), format=format
+    )
     await session.commit()
-    return Response(
-        buf.getvalue(),
-        media_type=XLSX,
-        headers={"Content-Disposition": f'attachment; filename="training-results-{frm}-{to}.xlsx"'},
-    )
+    return table_export.response(content, format, f"training-results-{frm}-{to}")
 
 
 @router.get("/board", response_model=s.Board)
