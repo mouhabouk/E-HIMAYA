@@ -63,6 +63,16 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("insp", "inspection"): "inspection",
     ("insp", "recommendation"): "inspection",
     ("inv", "kit_lot"): "kit",
+    # OS16 continuous training: the library (axes, lessons, questions, videos and PDFs), its revision, the campaigns and
+    # their results. The «تكويني» tab and the training page reload through their own endpoints on these kinds.
+    ("training", "setting"): "training_library",
+    ("training", "topic"): "training_topic",
+    ("training", "lesson"): "training_lesson",
+    ("training", "question"): "training_question",
+    ("training", "media"): "training_media",
+    ("training", "campaign"): "training_campaign",
+    ("training", "assignment"): "training_result",
+    ("training", "slot"): "training_slot",
 }
 # A row that is a part of another card names that card: (schema, table) → the column that holds its id.
 PARENT: dict[tuple[str, str], str] = {
@@ -71,6 +81,8 @@ PARENT: dict[tuple[str, str], str] = {
     ("cap", "status"): "hospital_id",
     ("insp", "recommendation"): "inspection_id",
     ("inv", "kit_lot"): "vehicle_id",
+    # A result belongs to the agent's file (the board and the results sheet reload the agent's row).
+    ("training", "assignment"): "agent_id",
 }
 # What the public apps may follow (the citizen app, the portal): the public map and the cards of the institutions the
 # reader belongs to. They get the kind, the row and the time, never who changed it or which fields.

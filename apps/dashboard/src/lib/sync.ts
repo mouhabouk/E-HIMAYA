@@ -171,6 +171,15 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   shift_exchange: [["shift-exchange"]],
   inspection: [["inspections"]],
   kit: [["consumables"]],
+  // OS16: the training page (library, held updates, campaigns, board, results) and the agent file reload together.
+  training_library: [["training"]],
+  training_topic: [["training"]],
+  training_lesson: [["training"]],
+  training_question: [["training"]],
+  training_media: [["training"]],
+  training_campaign: [["training"]],
+  training_result: [["training"]],
+  training_slot: [["training"]],
 };
 
 /** Mark stale what the items changed (once per root), and the history of every card they touched. */

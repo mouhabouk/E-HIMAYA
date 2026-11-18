@@ -1863,7 +1863,11 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         button(
             "training.settings",
-            ("قواعد التكوين وأنواعه ورؤساء المراكز", "Règles, types et chefs de centre", "Rules, kinds and centre heads"),
+            (
+                "قواعد التكوين وأنواعه ورؤساء المراكز",
+                "Règles, types et chefs de centre",
+                "Rules, kinds and centre heads",
+            ),
             "PUT /training/settings",
             "PUT /training/kinds/{key}",
             "PUT /training/units/{unit_id}/head",

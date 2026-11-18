@@ -4,7 +4,7 @@ the apps at once, the phones' sync, and the axis in the administrator's hands.""
 
 import uuid
 from collections.abc import Callable
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any
 
 import httpx
@@ -13,6 +13,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.features import ideas, registry
+from app.modules.sync import domain as sync
 from app.modules.training import domain
 from tests.test_crew import Leader
 from tests.test_features import revoke, rule
@@ -46,6 +47,19 @@ def test_the_rules_without_the_database() -> None:
     assert domain.sheet_state("open", date(2026, 11, 1), None, 0, date(2026, 11, 18)) == "late"
     assert domain.topics_in("حريق سيارة كهربائية وبطارية ليثيوم") == ["ev_fire"]
     assert domain.draw(["q1", "q2", "q3", "q4"], 3, "s") == domain.draw(["q4", "q3", "q2", "q1"], 3, "s")
+
+
+def test_the_library_rides_the_one_change_feed() -> None:
+    """Yamen's standing rule: one piece of information synchronised across the apps. The training tables more than one
+    surface shows are in the change feed; a result names the agent's card."""
+    for table in ("setting", "topic", "lesson", "question", "media", "campaign", "assignment", "slot"):
+        assert ("training", table) in sync.JOURNAL_KINDS
+    at = datetime.now(UTC)
+    held = sync.journal_item(1, "training", "question", "U", {"id": "q1"}, ["pending"], {}, {}, None, at, "x")
+    assert held is not None and held.kind == "training_question" and held.id == "q1" and held.fields == ["pending"]
+    result = sync.journal_item(2, "training", "assignment", "U", {"id": "a1"}, [], {"agent_id": "ag"}, {}, 21, at, "x")
+    assert result is not None and result.kind == "training_result" and result.id == "ag"
+    assert "training_library" in sync.KINDS
 
 
 def test_the_catalogue_and_the_axis_hold_the_training() -> None:
