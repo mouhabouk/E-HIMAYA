@@ -31,7 +31,7 @@ National content has no gouvernorat (``gouvernorat_code`` NULL): every room read
 it. Regional content, assignments and results follow the gouvernorat, like the personnel (migration 0096).
 
 Revision ID: 0134_training
-Revises: 0132_securings
+Revises: 0133_closed_records
 Create Date: 2026-11-18
 """
 
@@ -40,7 +40,7 @@ from collections.abc import Sequence
 from migrations.sqlutil import run_script
 
 revision: str = "0134_training"
-down_revision: str | None = "0132_securings"
+down_revision: str | None = "0133_closed_records"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

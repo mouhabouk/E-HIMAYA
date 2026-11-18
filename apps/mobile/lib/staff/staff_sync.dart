@@ -149,7 +149,7 @@ class _StaffSyncFollowerState extends ConsumerState<StaffSyncFollower> {
     }
     // OS16: the library, my lessons and their results (the library comes again only when its
     // revision changed).
-    if (kinds.any((k) => k is String && k.startsWith('training_'))) {
+    if (kinds.any((k) => k.startsWith('training_'))) {
       unawaited(ref.read(trainingControllerProvider.notifier).load());
     }
   }
