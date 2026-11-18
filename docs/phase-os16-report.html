@@ -36,6 +36,25 @@ ul,ol{padding-inline-start:22px}
 .bar span{display:block;height:100%;background:var(--ok)}
 .pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
 .pipeline div{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);font-weight:600}
+.pipeline div.now{border-color:var(--accent);background:rgba(179,38,30,.08)}
+.pipeline i{color:var(--muted);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .v{color:var(--muted);font-size:13px;margin:0 0 6px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0;font-size:14px}
+.card dt{color:var(--muted);font-weight:600}
+.card dd{margin:0}
+.prio{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}
+.p1{background:#b3261e}.p2{background:#a15c00}.p3{background:#0b5cad}.p4{background:#5b6675}
+footer{color:var(--muted);text-align:center;font-size:13px}
+@media print{body{background:#fff}section,header.cover,.card{border:none;break-inside:avoid-page}}
+</style>
+<style>.shot{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="cover">
   <h1>ء-حماية <span class="ltr">e-Himaya</span></h1>
   <p class="sub">تقرير المرحلة OS16: التكوين المستمر للأعوان، مكتبة بالمحاور (دروس، بنك أسئلة وأجوبة، فيديو وPDF) يغذيها فريق التكوين ويحينها، تحيين محجوب حتى النشر، وتبويب «تكويني» في تطبيق الأعوان دون اتصال، وبيد مدير النظام كشفها أو حجبها</p>
   <div class="meta">
