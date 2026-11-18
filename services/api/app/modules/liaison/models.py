@@ -28,6 +28,10 @@ class Body(Base):
     domain: Mapped[str | None] = mapped_column(Text)
     address: Mapped[str | None] = mapped_column(Text)
     location: Mapped[object | None] = mapped_column(Geography("POINT", srid=4326))
+    # Data sync step 3: the map feature this place is (the map is its one source; the position follows it).
+    feature_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("geo.layer_feature.id", ondelete="SET NULL")
+    )
     public_phone: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(Text, server_default="active")
     origin_incident_id: Mapped[uuid.UUID | None] = mapped_column(

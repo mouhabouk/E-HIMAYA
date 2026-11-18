@@ -144,6 +144,7 @@ export function checkSyncSettings(s: SyncSettings): string | null {
 export const syncKeys = {
   all: ["sync"] as const,
   monitor: ["sync", "monitor"] as const,
+  links: (kind: LinkKind, state: LinkState) => ["sync", "links", kind, state] as const,
   history: (kind: string, id: string) => ["sync", "history", kind, id] as const,
 };
 
@@ -182,6 +183,32 @@ export function applySyncItems(qc: QueryClient, items: readonly SyncItem[]): voi
   for (const key of roots.values()) void qc.invalidateQueries({ queryKey: key });
 }
 
+/** Step 3 (Yamen 2026-11-18): the places kept twice, linked to their map feature. */
+export const LINK_KINDS = ["shelter", "liaison_body", "programme_point", "org"] as const;
+export type LinkKind = (typeof LINK_KINDS)[number];
+export const LINK_STATES = ["suggested", "unlinked", "linked"] as const;
+export type LinkState = (typeof LINK_STATES)[number];
+/** The radius of a suggestion, as the server reads it (``links.RADIUS_M``). */
+export const LINK_RADIUS_M = 150;
+
+export interface LinkedFeature {
+  id: string;
+  name: string;
+  layer: string;
+  layer_name: Record<string, string>;
+  distance_m: number;
+}
+
+export interface LinkRow {
+  kind: LinkKind;
+  id: string;
+  name: string;
+  lat: number | null;
+  lon: number | null;
+  feature: LinkedFeature | null;
+  suggestion: LinkedFeature | null;
+}
+
 export function syncApi(api: ApiClient) {
   return {
     syncChanges: (since: string | null, label: string, signal?: AbortSignal) =>
@@ -195,5 +222,17 @@ export function syncApi(api: ApiClient) {
         signal,
       }),
     syncMonitor: (signal?: AbortSignal) => api.request<SyncMonitor>(`${S}/monitor`, { signal }),
+    syncLinks: (kind: LinkKind, state: LinkState, signal?: AbortSignal) =>
+      api.request<LinkRow[]>(`${S}/links`, { query: { kind, state }, signal }),
+    setSyncLink: (kind: LinkKind, id: string, featureId: string | null) =>
+      api.request<undefined>(`${S}/links/${kind}/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        body: { feature_id: featureId },
+      }),
+    dismissSyncLink: (kind: LinkKind, id: string, featureId: string) =>
+      api.request<undefined>(`${S}/links/${kind}/${encodeURIComponent(id)}/dismiss`, {
+        method: "POST",
+        body: { feature_id: featureId },
+      }),
   };
 }

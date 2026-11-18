@@ -12926,7 +12926,8 @@
     "intro": "Toute mise à jour d'un point ou d'une fiche atteint toutes les cartes, couches, écrans et applications : aussitôt par le canal en direct, sinon à chaque cycle. La source est la traçabilité existante ; seuls l'administrateur et l'équipe SIG modifient les fiches.",
     "tab": {
       "settings": "Paramètres",
-      "monitor": "Suivi"
+      "monitor": "Suivi",
+      "links": "Lier les lieux"
     },
     "badge": {
       "live": "Synchronisé",
@@ -12947,7 +12948,18 @@
       "aw_marker": "Adresse dangereuse",
       "org": "Établissement",
       "org_feature": "Élément d'établissement",
-      "incident_site": "Lieu d'intervention"
+      "incident_site": "Lieu d'intervention",
+      "shelter": "Abri",
+      "liaison_body": "Organisme de liaison",
+      "programme_point": "Point de programme",
+      "hospital": "Hôpital",
+      "beach": "Plage",
+      "setting": "Paramètre",
+      "features": "Permissions",
+      "resource_request": "Demande de moyens",
+      "shift_exchange": "Échange de garde",
+      "inspection": "Inspection",
+      "kit": "Lot de consommables"
     },
     "op": {
       "I": "Ajout",
@@ -13022,6 +13034,25 @@
       "ok": "Synchronisé",
       "late": "En retard",
       "offline": "Hors ligne"
+    },
+    "links": {
+      "help": "Des lieux tenus deux fois : un abri, un organisme de liaison, un point de programme ou une fiche d'établissement a sa propre position, alors que le même lieu est un élément de la carte. Liez la fiche à son élément : la carte devient sa seule source, la fiche prend la position de l'élément et la suit quand l'équipe cartographique le déplace. La suggestion est l'élément visible le plus proche dans {{m}} m.",
+      "kind": "Type",
+      "state": "État",
+      "states": {
+        "suggested": "Avec suggestion",
+        "unlinked": "Non liées",
+        "linked": "Liées"
+      },
+      "place": "Fiche",
+      "feature": "Élément de la carte",
+      "distance": "{{m}} m",
+      "link": "Lier",
+      "dismiss": "Écarter la suggestion",
+      "unlink": "Délier",
+      "none": "Rien dans cette liste.",
+      "noSuggestion": "Aucun élément proche",
+      "linkedTo": "Liée à"
     }
   }
 }

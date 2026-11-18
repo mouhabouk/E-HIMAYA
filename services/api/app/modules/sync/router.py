@@ -6,12 +6,15 @@
 * ``GET /api/v1/sync/changes``: the same for the citizen app, the institution's app and the portal: the public map
   and the cards of the reader's institutions only, without who changed them nor which fields.
 * ``GET /api/v1/staff/sync/history``: who updated a card and when, from the traceability.
+* ``GET/PUT /api/v1/staff/sync/links``: step 3, the places kept twice (shelters, liaison bodies, programme points,
+  institution cards) linked to their map feature, with the review list «ربط الأماكن».
 * ``GET /api/v1/staff/sync/monitor``: the system administrator's monitor (the screens and phones, their last poll,
   the latest changes, the counts of the day).
 
 The live path is the event ``data.changed`` (``worker.py``) on the live channel the dashboard already holds.
 """
 
+import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Literal
 
@@ -30,7 +33,7 @@ from app.modules.ops.crew_router import FieldDevice, FieldStaff
 from app.modules.orgs.models import Member
 from app.modules.orgs.service import get_portal_user
 from app.modules.settings import service as platform_settings
-from app.modules.sync import domain, feed
+from app.modules.sync import domain, feed, links
 from app.modules.sync.models import Client
 
 router = APIRouter(prefix="/api/v1/staff/sync", tags=["staff", "sync"])
@@ -288,3 +291,76 @@ async def monitor(principal: Staff, session: Session) -> MonitorOut:
         latest=list(reversed(latest))[:50],
         today=int(journal_today or 0) + int(log_today or 0),
     )
+
+
+# ---------------------------------------------------------------------- step 3: places kept twice, linked to the map
+
+
+class LinkedFeature(BaseModel):
+    id: str
+    name: str
+    layer: str
+    layer_name: dict[str, str]
+    distance_m: float
+
+
+class LinkRow(BaseModel):
+    kind: links.Kind
+    id: str
+    name: str
+    lat: float | None
+    lon: float | None
+    feature: LinkedFeature | None
+    suggestion: LinkedFeature | None
+
+
+class LinkIn(BaseModel):
+    feature_id: uuid.UUID | None
+
+
+class DismissIn(BaseModel):
+    feature_id: uuid.UUID
+
+
+def _sysadmin(principal: Principal) -> None:
+    if Role.SYSADMIN not in principal.roles or not principal.is_national:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "sysadmin_only")
+
+
+@router.get("/links", response_model=list[LinkRow])
+async def place_links(
+    principal: Staff,
+    session: Session,
+    kind: links.Kind,
+    state: links.State = "suggested",
+    limit: Annotated[int, Query(ge=1, le=500)] = 200,
+) -> list[LinkRow]:
+    """«ربط الأماكن»: the cards of a kind with the map feature they are linked to, or the nearest one to link."""
+    _sysadmin(principal)
+    return [LinkRow(**row) for row in await links.review(session, kind, state, limit)]
+
+
+@router.put("/links/{kind}/{row_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def set_place_link(principal: Staff, session: Session, kind: links.Kind, row_id: uuid.UUID, body: LinkIn) -> None:
+    """Link a card to its map feature (it takes the feature's position and follows it), or unlink it (null)."""
+    _sysadmin(principal)
+    if not await links.link(session, kind, row_id, body.feature_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="sync.place_link" if body.feature_id else "sync.place_unlink",
+        target=f"{kind}:{row_id}",
+        details={"feature": str(body.feature_id) if body.feature_id else None},
+    )
+    await session.commit()
+
+
+@router.post("/links/{kind}/{row_id}/dismiss", status_code=status.HTTP_204_NO_CONTENT)
+async def dismiss_place_link(
+    principal: Staff, session: Session, kind: links.Kind, row_id: uuid.UUID, body: DismissIn
+) -> None:
+    """Set a suggested feature aside: the list offers the next nearest one, or none."""
+    _sysadmin(principal)
+    await links.dismiss(session, kind, row_id, body.feature_id, audit.name_of(principal))
+    await session.commit()
