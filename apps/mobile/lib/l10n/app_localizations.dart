@@ -15675,6 +15675,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get unitLogKindOther;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get mapZoomIn;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get mapZoomOut;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the shown area'**
+  String get mapHome;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get mapToStreet;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Satellite'**
+  String get mapToSatellite;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Satellite imagery needs an internet connection'**
+  String get mapSatelliteOffline;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get mapNoInternet;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Place names'**
+  String get mapPlaceNames;
 }
 
 class _AppLocalizationsDelegate

@@ -779,9 +779,12 @@ test.describe("accessibility of the layer folders (ar)", () => {
       await page.getByRole("button", { name: /موارد الحماية المدنية/ }).click();
       await expect(page.getByRole("checkbox", { name: /نقاط التزود بالماء/ })).toBeVisible();
       await audit(page, "/map", "main .layer-folder");
-      // The satellite background, chosen beside the layers.
-      await page.getByRole("radio", { name: "قمر صناعي" }).check({ force: true });
-      await expect(page.getByText("صور Sentinel‑2 المفتوحة")).toBeVisible();
+      // The satellite background: the chip on the map itself, as on every map (Yamen 2026-11-17).
+      await page.getByRole("button", { name: "ساتيليت" }).click();
+      await expect(page.getByRole("button", { name: "خريطة" })).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByLabel("أسماء الأماكن")).toBeVisible();
+      // The click scrolled the chip into view; the scan reads the page from its top, the sticky bar over nothing.
+      await page.evaluate(() => window.scrollTo(0, 0));
       const onMap = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
       expect(onMap.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
 

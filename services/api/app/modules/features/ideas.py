@@ -311,6 +311,21 @@ IDEAS: tuple[Idea, ...] = (
         loops=("plan-checklist",),
     ),
     Idea(
+        "map_satellite",
+        _n("الخريطة بالساتيليت", "Fond satellite des cartes", "Satellite map background"),
+        ("R-S", "MC1"),
+        "map",
+        ("map.satellite", "app_map_satellite", "portal_map_satellite"),
+        also=(
+            _n(
+                "بطاقة الخلفية في كل الخرائط (اللوحة، البوابة، التطبيقان، الشاشة المركزية)",
+                "La vignette de fond sur toutes les cartes",
+                "The background chip on every map",
+            ),
+            _n("العرض الهجين بأسماء الأماكن", "La vue hybride", "The hybrid view"),
+        ),
+    ),
+    Idea(
         "schedule",
         _n("البرمجة اليومية والأسبوعية والشهرية", "Programmation", "Scheduling"),
         ("PL",),
@@ -555,7 +570,6 @@ CORE_CODES: dict[str, str] = {
     "P5b": "النفاذ حق لذوي الإعاقة",
     "UI-3": "ترتيب القائمة",
     "L1a": "إدارة الطبقات",
-    "R-S": "الخريطة الأساسية",
     "M": "الخرائط والتقسيم الإداري",
     "PERM": "الصلاحيات",
     "T": "الأمن",

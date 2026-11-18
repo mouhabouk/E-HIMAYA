@@ -5,6 +5,7 @@
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import type { Message, MessageBody } from "../src/lib/opsTypes";
 import { E2E_ENV } from "../playwright.config";
+import { BASEMAP } from "../src/test/basemapData";
 
 const API = E2E_ENV.VITE_API_BASE_URL;
 interface Bounds {
@@ -118,6 +119,8 @@ async function mockApi(page: Page): Promise<ApiMock> {
       ]);
     }
     if (method === "GET" && pathname === "/api/v1/staff/levels") return json(route, []);
+    // The background chip of every map (Yamen 2026-11-17) asks where the satellite imagery comes from.
+    if (method === "GET" && pathname === "/api/v1/staff/basemap") return json(route, BASEMAP);
     if (method === "GET" && pathname === "/api/v1/app/environment") return json(route, { banner: null });
     if (method === "GET" && pathname === "/api/v1/staff/strategies") return json(route, { items: [], can_manage: false });
     if (method === "POST" && pathname === "/api/v1/staff/notifications") {
