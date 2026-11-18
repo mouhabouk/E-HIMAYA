@@ -451,6 +451,7 @@ function KindsManager({ kinds, national }: { kinds: ItemKindDef[]; national: boo
               {!k.active && <span className="pill tone-amber">{t("screens.kinds.stopped")}</span>}{" "}
               {k.urgent && <span className="pill tone-red">{t("screens.kinds.urgent")}</span>}{" "}
               {k.gouvernorat_code !== null && <span className="pill tone-teal">{t("screens.kinds.regional")}</span>}
+              {k.gouvernorat_code === null && !k.builtin && <span className="pill tone-red">{t("screens.kinds.central")}</span>}
               <div className="muted">{t(k.place === "pinned" ? "screens.items.placePinned" : "screens.items.placeTicker")}</div>
             </div>
             {mine(k) && (
@@ -567,8 +568,9 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
   const kindsQ = useQuery({ queryKey: screenKeys.kinds(gouvernorat), queryFn: ({ signal }) => api.screenKinds(gouvernorat, signal) });
   const kinds = kindsQ.data ?? [];
   const byKey = new Map(kinds.map((k) => [k.key, k]));
-  // The central room writes under the national axes; a gouvernorat under the national ones and its own, never urgent.
-  const usable = kinds.filter((k) => k.active && (national ? k.gouvernorat_code === null : !k.urgent));
+  // The central room writes under the national axes; a gouvernorat under the built-in ones and its own, never under
+  // an urgent axis nor one the central room added.
+  const usable = kinds.filter((k) => k.active && (national ? k.gouvernorat_code === null : !k.urgent && (k.builtin || k.gouvernorat_code !== null)));
   const [everywhere, setEverywhere] = useState(gouvernorat === null);
   const [targets, setTargets] = useState<number[]>(gouvernorat !== null ? [gouvernorat] : []);
   const [editing, setEditing] = useState<ScreenItem | null>(null);

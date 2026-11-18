@@ -12984,6 +12984,7 @@
       "preview": "Aperçu",
       "urgent": "Urgent",
       "regional": "Propre au gouvernorat",
+      "central": "Propre à la salle centrale",
       "urgentHint": "Axe urgent : bandeau rouge en haut de chaque écran et en tête du bandeau"
     },
     "tone": {

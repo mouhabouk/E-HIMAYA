@@ -451,6 +451,23 @@ async def test_each_gouvernorat_keeps_its_axes_and_the_central_room_sends_to_som
     ] == "screen_regional"
     assert (await client.delete(f"{STAFF}/items/{directive['id']}", headers=central)).status_code == 204
 
+    # Yamen 2026-11-18: the central room adds an axis beside its directives; it is the central room's to write under.
+    r = await client.post(
+        f"{STAFF}/kinds",
+        json={"name": {"ar": "[SIM] تعليمات من القاعة المركزية"}, "tone": "navy", "icon": "campaign"},
+        headers=central,
+    )
+    assert r.status_code == 201, r.text
+    extra = r.json()
+    assert extra["gouvernorat_code"] is None and not extra["builtin"]
+    assert extra["key"] in [k["key"] for k in (await client.get(f"{STAFF}/kinds", headers=sfax_room)).json()]
+    r = await client.post(
+        f"{STAFF}/items", json={"kind": extra["key"], "text": {"ar": "x"}, "everywhere": True}, headers=central
+    )
+    assert r.status_code == 201, r.text
+    r = await client.post(f"{STAFF}/items", json={"kind": extra["key"], "text": {"ar": "x"}}, headers=sfax_room)
+    assert r.json()["detail"] == "screen_kind_central"
+
     # Yamen 2026-11-18: on shift, any agent of the room updates or withdraws a line, not only the one who wrote it.
     next_shift = staff(["operator"], 61)
     r = await client.patch(

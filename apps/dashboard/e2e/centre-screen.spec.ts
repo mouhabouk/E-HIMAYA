@@ -602,3 +602,47 @@ test("the central room unticks one gouvernorat and updates: the line stays for t
   await expect(card.locator(".sb-items > li")).toHaveCount(3);
   if (SHOTS) await card.screenshot({ path: `${SHOTS}/cs-19-central-updated.png` });
 });
+
+test("the central room adds an axis of its own beside its directives", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 2300 });
+  await baseMock(page);
+  const kinds: Record<string, unknown>[] = [...KINDS];
+  const added: Record<string, unknown>[] = [];
+  await page.route(`${API}/**`, async (route) => {
+    const request = route.request();
+    const { pathname } = new URL(request.url());
+    if (pathname === "/api/v1/geo/gouvernorats") {
+      return json(route, GOVS.map(([code, ar]) => ({ code, iso_code: `TN-${code}`, name: ar, name_ar: ar, name_fr: ar, delegation_count: 10 })));
+    }
+    const common = commonAnswer(request.method(), pathname, route);
+    if (common) return common;
+    if (pathname === "/api/v1/staff/screens") return json(route, []);
+    if (pathname === "/api/v1/staff/screens/kinds" && request.method() === "POST") {
+      const body = request.postDataJSON() as Record<string, unknown>;
+      added.push(body);
+      const k = { key: "k_week", ...body, place: "ticker", sort: 90, active: true, builtin: false, urgent: false, gouvernorat_code: null, updated_by_name: "القاعة المركزية", version: 1 };
+      kinds.push(k);
+      return json(route, k, 201);
+    }
+    if (pathname === "/api/v1/staff/screens/kinds") return json(route, kinds);
+    if (pathname === "/api/v1/staff/screens/items") return json(route, []);
+    if (pathname === "/api/v1/staff/fleet/vehicles") return json(route, { items: [], can_edit: false, can_set_state: true, can_maintain: false });
+    return json(route, { detail: "not_found" }, 404);
+  });
+  await signIn(page, ["ops_manager"], "القاعة المركزية", { scope_level: "national" });
+  await page.addInitScript(() => window.localStorage.setItem("ehimaya.lang", "ar"));
+  await page.goto("/fleet/screens");
+  await page.getByRole("button", { name: "إدارة المحاور" }).click({ timeout: 15_000 });
+  await page.getByLabel("اسم المحور بالعربية").fill("تعليمات هذا الأسبوع");
+  await page.getByText("كهرماني", { exact: true }).click();
+  const dialog = page.locator(".inline-dialog").filter({ has: page.locator(".sb-kindsmgr") });
+  if (SHOTS) await dialog.screenshot({ path: `${SHOTS}/cs-21-central-axis.png` });
+  await page.getByRole("button", { name: "إضافة محور" }).click();
+  await expect.poll(() => added.length).toBe(1);
+  await expect(dialog.getByText("خاص بالقاعة المركزية")).toBeVisible();
+  await expect(page.getByRole("radio", { name: /تعليمات هذا الأسبوع/ })).toBeVisible();
+  await page.getByRole("button", { name: /إغلاق/ }).first().click();
+  const card = page.locator("section.card").filter({ has: page.getByRole("heading", { name: "ما تحمله الشاشات" }) });
+  await page.getByRole("radio", { name: /تعليمات هذا الأسبوع/ }).check({ force: true });
+  if (SHOTS) await card.locator(".sb-itemform").screenshot({ path: `${SHOTS}/cs-22-central-axis-pick.png` });
+});

@@ -366,11 +366,12 @@ async def update_kind(principal: Manager, session: Session, kind_key: KindKey, b
 
 async def _active_kind(session: AsyncSession, key: str, gouvernorat: int | None) -> DisplayItemKind:
     """An axis a line of this gouvernorat (None: of the central room) may be written under: active, national or of
-    this gouvernorat; an urgent axis for the central room's lines only."""
+    this gouvernorat; an urgent axis, or one the central room added, for the central room's lines only
+    (Yamen 2026-11-18). The built-in axes stay common to every room."""
     kind = await session.get(DisplayItemKind, key)
     if kind is None or not kind.active or kind.gouvernorat_code not in (None, gouvernorat):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "screen_kind_unknown")
-    if kind.urgent and gouvernorat is not None:
+    if gouvernorat is not None and (kind.urgent or (kind.gouvernorat_code is None and not kind.builtin)):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "screen_kind_central")
     return kind
 

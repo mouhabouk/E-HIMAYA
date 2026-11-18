@@ -12984,6 +12984,7 @@
       "preview": "Preview",
       "urgent": "Urgent",
       "regional": "This governorate only",
+      "central": "Central room only",
       "urgentHint": "Urgent axis: a red band at the top of each screen and first in the news bar"
     },
     "tone": {
