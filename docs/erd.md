@@ -2633,6 +2633,7 @@ erDiagram
         smallint gouvernorat_code FK
         text updated_by_name
         datetime updated_at
+        datetime removed_at
         integer version
     }
     ops__display_pairing {

@@ -292,6 +292,7 @@ export function screensApi(api: ApiClient) {
     addScreenKind: (body: KindBody) => api.request<ItemKindDef>(`${S}/kinds`, { method: "POST", body }),
     updateScreenKind: (key: string, body: Partial<KindBody> & { version: number; active?: boolean; sort?: number }) =>
       api.request<ItemKindDef>(`${S}/kinds/${enc(key)}`, { method: "PATCH", body }),
+    removeScreenKind: (key: string) => api.request<undefined>(`${S}/kinds/${enc(key)}`, { method: "DELETE" }),
     withdrawScreenItem: (id: string) => api.request<undefined>(`${S}/items/${enc(id)}`, { method: "DELETE" }),
   };
 }

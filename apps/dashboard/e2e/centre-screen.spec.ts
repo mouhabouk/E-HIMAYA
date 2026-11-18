@@ -608,6 +608,8 @@ test("the central room adds an axis of its own beside its directives", async ({ 
   await baseMock(page);
   const kinds: Record<string, unknown>[] = [...KINDS];
   const added: Record<string, unknown>[] = [];
+  const removed: string[] = [];
+  const weekLines = [{ id: "w1", kind: "k_week", text: { ar: "[SIM] مراجعة خطط الإخلاء في المؤسسات التربوية" }, gouvernorat_code: null, central: true, targets: null, unit: null, starts_at: ago(10), ends_at: null, created_by_name: "القاعة المركزية", created_at: ago(10), updated_by_name: null, updated_at: null, version: 1 }];
   await page.route(`${API}/**`, async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
@@ -624,8 +626,13 @@ test("the central room adds an axis of its own beside its directives", async ({ 
       kinds.push(k);
       return json(route, k, 201);
     }
+    if (pathname === "/api/v1/staff/screens/kinds/k_week" && request.method() === "DELETE") {
+      removed.push("k_week");
+      kinds.splice(kinds.findIndex((k) => k.key === "k_week"), 1);
+      return route.fulfill({ status: 204 });
+    }
     if (pathname === "/api/v1/staff/screens/kinds") return json(route, kinds);
-    if (pathname === "/api/v1/staff/screens/items") return json(route, []);
+    if (pathname === "/api/v1/staff/screens/items") return json(route, removed.length ? [] : weekLines);
     if (pathname === "/api/v1/staff/fleet/vehicles") return json(route, { items: [], can_edit: false, can_set_state: true, can_maintain: false });
     return json(route, { detail: "not_found" }, 404);
   });
@@ -645,4 +652,16 @@ test("the central room adds an axis of its own beside its directives", async ({ 
   const card = page.locator("section.card").filter({ has: page.getByRole("heading", { name: "ما تحمله الشاشات" }) });
   await page.getByRole("radio", { name: /تعليمات هذا الأسبوع/ }).check({ force: true });
   if (SHOTS) await card.locator(".sb-itemform").screenshot({ path: `${SHOTS}/cs-22-central-axis-pick.png` });
+
+  // Yamen 2026-11-18: the room removes an axis it added (a built-in one offers no removal), after a confirmation.
+  await page.getByRole("button", { name: "إدارة المحاور" }).click();
+  const row = dialog.getByRole("listitem").filter({ hasText: "تعليمات هذا الأسبوع" });
+  await expect(dialog.getByRole("listitem").filter({ hasText: "تنبيه" }).getByRole("button", { name: "حذف" })).toHaveCount(0);
+  await row.getByRole("button", { name: "حذف" }).click();
+  await expect(row.getByRole("alert")).toContainText("(1)");
+  if (SHOTS) await row.screenshot({ path: `${SHOTS}/cs-23-axis-remove.png` });
+  await row.getByRole("button", { name: "تأكيد الحذف" }).click();
+  await expect.poll(() => removed.length).toBe(1);
+  await expect(dialog.getByText("تعليمات هذا الأسبوع")).toHaveCount(0);
+  await expect(page.getByText("مراجعة خطط الإخلاء")).toHaveCount(0);
 });

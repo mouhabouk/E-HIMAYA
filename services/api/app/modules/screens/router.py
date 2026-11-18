@@ -286,7 +286,11 @@ async def kinds(
 ) -> list[dict[str, Any]]:
     """The axes a room writes under, in their order: the national ones and those of its gouvernorat (a national
     caller without a gouvernorat: every axis)."""
-    q = select(DisplayItemKind).order_by(DisplayItemKind.sort, DisplayItemKind.key)
+    q = (
+        select(DisplayItemKind)
+        .where(DisplayItemKind.removed_at.is_(None))
+        .order_by(DisplayItemKind.sort, DisplayItemKind.key)
+    )
     g = gouvernorat if gouvernorat is not None else (None if principal.is_national else principal.gouvernorat_code)
     if g is not None:
         _scope(principal, g)
@@ -335,7 +339,7 @@ async def add_kind(principal: Manager, session: Session, body: KindIn) -> dict[s
 async def update_kind(principal: Manager, session: Session, kind_key: KindKey, body: KindPatch) -> dict[str, Any]:
     """Rename a kind, change its tone, icon, place or order, or set it aside (its items stay)."""
     kind = await session.get(DisplayItemKind, kind_key)
-    if kind is None:
+    if kind is None or kind.removed_at is not None:
         raise _not_found()
     # A national axis is the central room's; a gouvernorat's axis is its own.
     _own(principal, kind.gouvernorat_code)
@@ -364,12 +368,67 @@ async def update_kind(principal: Manager, session: Session, kind_key: KindKey, b
     return service.kind_out(kind)
 
 
+@staff_router.delete("/kinds/{kind_key}", status_code=status.HTTP_204_NO_CONTENT)
+async def remove_kind(principal: Manager, session: Session, kind_key: KindKey) -> Response:
+    """«حذف محور» in cascade (Yamen 2026-11-18): the room takes away an axis it added, after a warning; the lines of
+    this room still on the screens under it are withdrawn one by one. An axis is one room's (a gouvernorat's, or the
+    central room's), so no other room's lines are touched. A built-in axis is only set aside."""
+    kind = await session.get(DisplayItemKind, kind_key)
+    if kind is None or kind.removed_at is not None:
+        raise _not_found()
+    _own(principal, kind.gouvernorat_code)
+    if kind.builtin:
+        raise HTTPException(status.HTTP_409_CONFLICT, "screen_kind_builtin")
+    now = datetime.now(UTC)
+    name = audit.name_of(principal)
+    lines = await session.scalars(
+        select(DisplayItem).where(
+            DisplayItem.kind == kind.key,
+            DisplayItem.gouvernorat_code.is_not_distinct_from(kind.gouvernorat_code),
+            service.live(now),
+        )
+    )
+    withdrawn = 0
+    for item in lines:
+        item.withdrawn_at = now
+        item.withdrawn_by_name = name
+        withdrawn += 1
+        await audit.record(
+            session,
+            actor=audit.actor_of(principal),
+            action="screen.item_withdraw",
+            target=str(item.id),
+            details={"cascade": kind.key},
+            gouvernorats=_govs(item.gouvernorat_code) or item.targets,
+        )
+    kind.removed_at = now
+    kind.active = False
+    kind.version += 1
+    kind.updated_by_name = audit.name_of(principal)
+    kind.updated_at = now
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="screen.kind_remove",
+        target=kind.key,
+        details={"withdrawn": withdrawn},
+        gouvernorats=_govs(kind.gouvernorat_code),
+    )
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 async def _active_kind(session: AsyncSession, key: str, gouvernorat: int | None) -> DisplayItemKind:
     """An axis a line of this gouvernorat (None: of the central room) may be written under: active, national or of
     this gouvernorat; an urgent axis, or one the central room added, for the central room's lines only
     (Yamen 2026-11-18). The built-in axes stay common to every room."""
     kind = await session.get(DisplayItemKind, key)
-    if kind is None or not kind.active or kind.gouvernorat_code not in (None, gouvernorat):
+    if (
+        kind is None
+        or not kind.active
+        or kind.removed_at is not None
+        or kind.gouvernorat_code not in (None, gouvernorat)
+    ):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "screen_kind_unknown")
     if gouvernorat is not None and (kind.urgent or (kind.gouvernorat_code is None and not kind.builtin)):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "screen_kind_central")

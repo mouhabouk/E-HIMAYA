@@ -285,6 +285,7 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     screenItems: vi.fn(() => Promise.resolve([])),
     addScreenItem: vi.fn(),
     withdrawScreenItem: vi.fn(() => Promise.resolve(undefined)),
+    removeScreenKind: vi.fn(() => Promise.resolve(undefined)),
     updateScreenItem: vi.fn(),
     screenKinds: vi.fn(() => Promise.resolve(SCREEN_KINDS)),
     addScreenKind: vi.fn(),

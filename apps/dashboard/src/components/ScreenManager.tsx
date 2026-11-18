@@ -393,7 +393,7 @@ function KindPicker({ kinds, value, onChange, name }: { kinds: ItemKindDef[]; va
 }
 
 /** «إدارة المحاور»: a manager adds an axis, renames it, changes its colour, icon or place, or sets it aside. */
-function KindsManager({ kinds, national }: { kinds: ItemKindDef[]; national: boolean }) {
+function KindsManager({ kinds, national, lines }: { kinds: ItemKindDef[]; national: boolean; lines: ScreenItem[] }) {
   const { t } = useTranslation();
   const { api } = useServices();
   const lang = useLanguage();
@@ -438,9 +438,23 @@ function KindsManager({ kinds, national }: { kinds: ItemKindDef[]; national: boo
     mutationFn: (k: ItemKindDef) => api.updateScreenKind(k.key, { version: k.version, active: !k.active }),
     onSuccess: done,
   });
+  // «حذف محور» (Yamen 2026-11-18): an added axis, once confirmed; a built-in one is only set aside.
+  const [removing, setRemoving] = useState<string | null>(null);
+  const remove = useMutation({
+    mutationFn: (k: ItemKindDef) => api.removeScreenKind(k.key),
+    onSuccess: () => {
+      setRemoving(null);
+      done();
+    },
+  });
   return (
     <div className="sb-kindsmgr">
       <p className="muted">{t("screens.kinds.intro")}</p>
+      {remove.isError && (
+        <p className="alert alert--error" role="alert">
+          {t(errorMessageKey(remove.error))}
+        </p>
+      )}
       <ul className="sb-items">
         {kinds.map((k) => (
           <li key={k.key} className={k.active ? undefined : "sb-items__off"}>
@@ -464,6 +478,31 @@ function KindsManager({ kinds, national }: { kinds: ItemKindDef[]; national: boo
                   {t(k.active ? "screens.kinds.stop" : "screens.kinds.resume")}
                 </button>
               )}
+              {!k.builtin &&
+                (removing === k.key ? (
+                  <>
+                    <p className="alert alert--warning sb-kind__warn" role="alert">
+                      {t("screens.kinds.removeWarn", { count: lines.filter((it) => it.kind === k.key && it.central === national).length })}
+                    </p>
+                    <button type="button" className="btn btn--danger btn--small" disabled={remove.isPending} onClick={() => remove.mutate(k)}>
+                      {t("screens.kinds.removeConfirm")}
+                    </button>
+                    <button type="button" className="btn btn--ghost btn--small" onClick={() => setRemoving(null)}>
+                      {t("screens.items.cancel")}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--small"
+                    onClick={() => {
+                      remove.reset();
+                      setRemoving(k.key);
+                    }}
+                  >
+                    {t("screens.kinds.remove")}
+                  </button>
+                ))}
             </div>
             )}
           </li>
@@ -652,7 +691,7 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
       <p className="muted">{t("screens.items.intro")}</p>
       {manage && canKinds && (
         <InlineDialog title={t("screens.kinds.title")} onClose={() => setManage(false)}>
-          <KindsManager kinds={kinds} national={national} />
+          <KindsManager kinds={kinds} national={national} lines={list.data ?? []} />
         </InlineDialog>
       )}
       {canWrite && (

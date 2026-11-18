@@ -468,6 +468,22 @@ async def test_each_gouvernorat_keeps_its_axes_and_the_central_room_sends_to_som
     r = await client.post(f"{STAFF}/items", json={"kind": extra["key"], "text": {"ar": "x"}}, headers=sfax_room)
     assert r.json()["detail"] == "screen_kind_central"
 
+    # Yamen 2026-11-18: a room removes an axis it added, in cascade: its own lines under it are withdrawn, no other
+    # room's are touched; never a built-in axis, nor another room's.
+    under = [i["id"] for i in (await client.get(f"{STAFF}/items", headers=central)).json() if i["kind"] == extra["key"]]
+    assert under
+    assert (await client.delete(f"{STAFF}/kinds/{extra['key']}", headers=sfax_manager)).status_code == 403
+    assert (await client.delete(f"{STAFF}/kinds/{extra['key']}", headers=central)).status_code == 204
+    left = {i["id"] for i in (await client.get(f"{STAFF}/items", headers=central)).json()}
+    assert not left & set(under) and own.json()["id"] in left
+    assert extra["key"] not in [k["key"] for k in (await client.get(f"{STAFF}/kinds", headers=central)).json()]
+    r = await client.post(
+        f"{STAFF}/items", json={"kind": extra["key"], "text": {"ar": "x"}, "everywhere": True}, headers=central
+    )
+    assert r.json()["detail"] == "screen_kind_unknown"
+    assert (await client.delete(f"{STAFF}/kinds/news", headers=central)).json()["detail"] == "screen_kind_builtin"
+    assert (await client.delete(f"{STAFF}/kinds/{port['key']}", headers=central)).status_code == 403
+
     # Yamen 2026-11-18: on shift, any agent of the room updates or withdraws a line, not only the one who wrote it.
     next_shift = staff(["operator"], 61)
     r = await client.patch(
@@ -477,6 +493,14 @@ async def test_each_gouvernorat_keeps_its_axes_and_the_central_room_sends_to_som
     )
     assert r.status_code == 200, r.text
     assert (await client.delete(f"{STAFF}/items/{own.json()['id']}", headers=next_shift)).status_code == 204
+
+    # Sfax removes its own axis: its line under it goes, the central room's lines stay.
+    quay = await client.post(
+        f"{STAFF}/items", json={"kind": port["key"], "text": {"ar": "[SIM] رصيف 4 مغلق"}}, headers=sfax_room
+    )
+    assert (await client.delete(f"{STAFF}/kinds/{port['key']}", headers=sfax_manager)).status_code == 204
+    seen = {i["id"] for i in (await client.get(f"{STAFF}/items", headers=sfax_room)).json()}
+    assert quay.json()["id"] not in seen and seen
 
 
 async def test_the_central_room_has_its_own_screen(client: httpx.AsyncClient, staff: Staff) -> None:

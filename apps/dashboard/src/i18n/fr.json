@@ -775,7 +775,9 @@
     "screen_stopped": "L'administrateur a suspendu les écrans d'affichage.",
     "screen_kind_unknown": "Cet axe n'existe pas ou est suspendu.",
     "screen_kind_central": "Cet axe est réservé à la salle centrale.",
-    "screen_regional": "La salle centrale lit les lignes des gouvernorats sans les changer."
+    "screen_regional": "La salle centrale lit les lignes des gouvernorats sans les changer.",
+    "screen_kind_builtin": "Axe de base : on peut le suspendre, pas le supprimer.",
+    "screen_targets_central": "Seules les lignes de la salle centrale changent de gouvernorats."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -12981,6 +12983,9 @@
       "resume": "Réactiver",
       "builtin": "De base",
       "stopped": "Suspendu",
+      "remove": "Supprimer",
+      "removeConfirm": "Confirmer la suppression",
+      "removeWarn": "Attention : supprimer cet axe retire aussi les lignes affichées dessous sur vos écrans ({{count}}), sans toucher celles des autres salles. Irréversible.",
       "preview": "Aperçu",
       "urgent": "Urgent",
       "regional": "Propre au gouvernorat",

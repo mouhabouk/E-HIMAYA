@@ -559,6 +559,8 @@ export const ERROR_CODES = [
   "screen_stopped",
   "screen_kind_unknown",
   "screen_kind_central",
+  "screen_kind_builtin",
+  "screen_targets_central",
   "screen_regional",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];

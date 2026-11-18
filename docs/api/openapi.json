@@ -148996,6 +148996,47 @@
       }
     },
     "/api/v1/staff/screens/kinds/{kind_key}": {
+      "delete": {
+        "description": "«حذف محور» in cascade (Yamen 2026-11-18): the room takes away an axis it added, after a warning; the lines of\nthis room still on the screens under it are withdrawn one by one. An axis is one room's (a gouvernorat's, or the\ncentral room's), so no other room's lines are touched. A built-in axis is only set aside.",
+        "operationId": "remove_kind_api_v1_staff_screens_kinds__kind_key__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind_key",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z][a-z0-9_]{1,39}$",
+              "title": "Kind Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Kind",
+        "tags": [
+          "staff",
+          "screens"
+        ]
+      },
       "patch": {
         "description": "Rename a kind, change its tone, icon, place or order, or set it aside (its items stay).",
         "operationId": "update_kind_api_v1_staff_screens_kinds__kind_key__patch",

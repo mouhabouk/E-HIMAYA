@@ -97,6 +97,8 @@ CREATE TABLE ops.display_item_kind (
     gouvernorat_code smallint REFERENCES geo.gouvernorat(code),
     updated_by_name text,
     updated_at      timestamptz NOT NULL DEFAULT now(),
+    -- «حذف محور»: an added axis taken away; the lines once written under it keep their history.
+    removed_at      timestamptz,
     version         integer NOT NULL DEFAULT 1
 );
 CREATE INDEX ix_display_item_kind_gouvernorat ON ops.display_item_kind (gouvernorat_code);
