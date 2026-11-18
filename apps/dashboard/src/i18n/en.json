@@ -5911,7 +5911,12 @@
       "follow_up": "Daily follow-up",
       "restore": "Back to a version"
     },
-    "unlocatedCount": "{{count}} without position"
+    "unlocatedCount": "{{count}} without position",
+    "tabs": {
+      "label": "Programme sections",
+      "seasonal": "Seasonal programmes",
+      "securings": "Securings"
+    }
   },
   "crisis": {
     "sim": "simulated data",
@@ -11378,7 +11383,8 @@
       "readiness": "Fire readiness level",
       "sites": "Actual locations",
       "glofas": "River flow",
-      "spi": "Drought index"
+      "spi": "Drought index",
+      "securings": "Securings"
     },
     "unplaced": "{{n}} with no known position yet",
     "inspections": {
@@ -13249,7 +13255,8 @@
       "resource_request": "Resource request",
       "shift_exchange": "Shift exchange",
       "inspection": "Inspection",
-      "kit": "Kit lot"
+      "kit": "Kit lot",
+      "securing": "Securing"
     },
     "op": {
       "I": "Added",
@@ -13343,6 +13350,276 @@
       "none": "Nothing in this list.",
       "noSuggestion": "No feature nearby",
       "linkedTo": "Linked to"
+    }
+  },
+  "securings": {
+    "intro": "What the room programs and secures: preventive presence, drills, awareness seminars and special securings. Each regional room sees its own gouvernorat only.",
+    "halves": "Running and closed securings",
+    "half": {
+      "current": "Running",
+      "closed": "Closed",
+      "central": "Central room"
+    },
+    "current": {
+      "caption": "Running and planned securings"
+    },
+    "empty": "No securings.",
+    "dates": "Dates",
+    "back": "Back to the list",
+    "cancel": "Cancel",
+    "cancelSecuring": "Cancel the securing",
+    "start": "Start",
+    "reason": "Reason",
+    "attendance": "Attendance {{n}}",
+    "commander": "Field commander",
+    "chooseCommander": "Choose the commander",
+    "noCommanders": "No team leader on duty in this gouvernorat now.",
+    "field": {
+      "type": "Type",
+      "title": "Title",
+      "place": "Place",
+      "gouvernorat": "Gouvernorat",
+      "starts": "Start",
+      "ends": "End",
+      "attendance": "Expected attendance",
+      "threshold": "Case threshold in 30 min",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "description": "Precise description",
+      "status": "Status"
+    },
+    "new": {
+      "open": "New securing",
+      "title": "Program a securing",
+      "save": "Save",
+      "descriptionHelp": "Entrances, public, programme, special risks. Reference documents are added after saving."
+    },
+    "status": {
+      "planned": "Planned",
+      "running": "Running",
+      "closed": "Closed",
+      "cancelled": "Cancelled"
+    },
+    "level": {
+      "up": "Upgrade to a large event",
+      "down": "Back to normal",
+      "reasons": "Reasons",
+      "because": "Large event because of"
+    },
+    "levelReason": {
+      "attendance": "Attendance",
+      "value": "Value of the show",
+      "vip": "VIPs",
+      "broadcast": "Live broadcast",
+      "risk": "Special risks"
+    },
+    "close": {
+      "open": "Close with a report",
+      "summary": "Room's summary",
+      "help": "The PDF builds on the commander's approved report and this summary; the securing then leaves the map and the staff app.",
+      "confirm": "Close"
+    },
+    "closure": {
+      "pdf": "Closing report PDF"
+    },
+    "closed": {
+      "caption": "Closed securings",
+      "map": "Map of the closed securings",
+      "mapNote": "Archive map: closed securings do not show on the interactive map. Click one to open its report.",
+      "openReport": "Open the report"
+    },
+    "resources": {
+      "title": "Resources",
+      "add": "Link resources",
+      "empty": "No resources linked yet.",
+      "kind": {
+        "agent": "Agent",
+        "vehicle": "Vehicle"
+      },
+      "arrived": "Arrived {{at}}",
+      "notArrived": "Not arrived yet",
+      "away": "Away from the post",
+      "unlink": "Unlink",
+      "post": "Post",
+      "override": "Reason despite another securing (optional)",
+      "candidates": "Agents and vehicles of the gouvernorat",
+      "resource": "Resource",
+      "state": "State",
+      "linked": "Linked",
+      "free": "Available",
+      "link": "Link"
+    },
+    "conflict": {
+      "securing": "On another securing",
+      "intervention": "On an intervention",
+      "maintenance": "In maintenance",
+      "unavailable": "Unavailable"
+    },
+    "documents": {
+      "title": "Description and documents",
+      "empty": "No documents.",
+      "add": "Add a document (PDF or image)",
+      "delete": "Delete",
+      "who": "Who sees the document",
+      "visibility": {
+        "commander": "The room and the commander",
+        "room": "The room only"
+      }
+    },
+    "suggestion": {
+      "title": "Suggested resources (guidance)",
+      "agents": "{{n}} agents",
+      "ambulances": "{{n}} ambulances",
+      "fire": "{{n}} fire vehicles",
+      "posts": "{{n}} first-aid posts",
+      "lessons": "Lessons from similar securings",
+      "note": "A local ratio rule; it never links a resource by itself."
+    },
+    "cases": {
+      "title": "Cases",
+      "threshold": "Threshold {{n}} in 30 min",
+      "empty": "No cases.",
+      "at": "Time",
+      "kind": "Case",
+      "count": "Count",
+      "post": "Post",
+      "outcome": "Outcome",
+      "severity": "Severity {{n}}",
+      "intervention": "Intervention",
+      "convert": "Convert into an intervention",
+      "converted": "Intervention opened: open it"
+    },
+    "caseKind": {
+      "malaise": "Malaise",
+      "injury": "Injury",
+      "fall": "Fall",
+      "burn": "Burn",
+      "crush": "Crush",
+      "lost_child": "Lost child",
+      "other": "Other"
+    },
+    "outcome": {
+      "treated": "Treated on site",
+      "evacuated": "Evacuated",
+      "refused": "Refused"
+    },
+    "log": {
+      "title": "Timeline and commander's log",
+      "empty": "No events yet.",
+      "note": "A note or an instruction of the room",
+      "add": "Add"
+    },
+    "logKind": {
+      "arrival": "Arrival",
+      "away": "Left the post",
+      "back": "Back at the post",
+      "attendance": "Real attendance",
+      "incident": "Incident",
+      "support": "Support request",
+      "par": "PAR check",
+      "note": "Note",
+      "alert": "Alert",
+      "level": "Level",
+      "status": "Status"
+    },
+    "source": {
+      "commander": "Commander",
+      "room": "Room",
+      "system": "System"
+    },
+    "report": {
+      "title": "Mission report",
+      "none": "Not written",
+      "waiting": "The commander writes and signs it from the staff app after the event.",
+      "state": {
+        "draft": "Draft",
+        "signed": "Signed",
+        "returned": "Returned",
+        "approved": "Approved"
+      },
+      "narrative": "How it went",
+      "difficulties": "Difficulties",
+      "recommendations": "Recommendations",
+      "signed": "Signed by {{name}} at {{at}}",
+      "photos": "{{n}} photo(s)",
+      "returnedNote": "Returned: {{note}}",
+      "approve": "Approve",
+      "return": "Return with a note",
+      "returnNote": "Note"
+    },
+    "lessons": {
+      "title": "Lessons and recommendations",
+      "empty": "No lessons or recommendations yet.",
+      "kind": "Kind",
+      "text": "Text",
+      "owner": "Owner",
+      "due": "Deadline",
+      "add": "Add",
+      "done": "Done",
+      "proof": "Proof of completion",
+      "overdue": "Overdue"
+    },
+    "lessonKind": {
+      "worked": "What worked",
+      "improve": "To improve",
+      "share": "To share",
+      "recommendation": "Recommendation"
+    },
+    "lessonStatus": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "done": "Done",
+      "dropped": "Dropped"
+    },
+    "central": {
+      "scope": "Gouvernorats shown",
+      "all": "All ({{n}})",
+      "changed": "The gouvernorats shown changed.",
+      "undo": "Undo",
+      "note": "The choice is kept for this account and logged; the administrator can withdraw any disclosure.",
+      "major": "Running large events",
+      "running": "Running securings",
+      "planned": "Planned securings",
+      "compliance": "Personnel compliance by gouvernorat",
+      "securings": "Securings (large)",
+      "onPost": "On post",
+      "onTime": "On-time arrival",
+      "staying": "Staying in post",
+      "reports": "Report on time",
+      "how": "From existing data, no extra entry: arrivals and absences from the commander's log, PAR checks, the report signed within 24 h. Thresholds [SIM]."
+    },
+    "types": {
+      "open": "Special types",
+      "title": "Securing types",
+      "builtin": "Base type",
+      "special": "Special type built on «{{base}}»",
+      "secret": "Secret",
+      "inactive": "Withdrawn",
+      "withdraw": "Withdraw",
+      "restore": "Restore",
+      "hideNote": "Hiding a type for a role, group, account or gouvernorat is done from the permissions page, without touching its data or the other types.",
+      "name": "Name",
+      "key": "Key (lowercase letters)",
+      "base": "Built on",
+      "fields": "Extra fields (comma separated)",
+      "secretHelp": "Secret: seen by its maker and its commander only",
+      "create": "Create the type"
+    },
+    "base": {
+      "presence": "Preventive presence",
+      "drill": "Drill",
+      "seminar": "Awareness seminar"
+    },
+    "org": {
+      "title": "Drills and securings",
+      "empty": "No drills or securings for this institution.",
+      "recommendations": "Open recommendations",
+      "newDrill": "Program a drill for this institution"
+    },
+    "map": {
+      "toggle": "Securings (running and planned)",
+      "resource": "Securing resource",
+      "counts": "{{resources}} resources · {{cases}} cases"
     }
   },
   "training": {

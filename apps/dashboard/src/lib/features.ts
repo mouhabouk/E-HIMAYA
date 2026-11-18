@@ -111,6 +111,8 @@ export const PAGE_PATHS: readonly (readonly [string, string])[] = [
   ["/register/dispatches", "dispatches"],
   ["/register", "register"],
   ["/committee", "committee"],
+  ["/programmes/securings/closed", "securings.closed"],
+  ["/programmes/securings", "securings"],
   ["/programmes", "programmes"],
   ["/coastal", "coastal"],
   ["/notifications", "notifications"],

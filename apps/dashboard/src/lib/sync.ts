@@ -171,6 +171,7 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   shift_exchange: [["shift-exchange"]],
   inspection: [["inspections"]],
   kit: [["consumables"]],
+  securing: [["securings"]],
   // OS16: the training page (library, held updates, campaigns, board, results) and the agent file reload together.
   training_library: [["training"]],
   training_topic: [["training"]],

@@ -508,3 +508,18 @@ def test_tile_dataset_cuts_frames_keeps_visible_boxes_and_groups(tmp_path: Path)
         assert tile.size == (1280, 1280)
     every = td.tile_split(src, tmp_path / "all", {**options, "negatives": 1.0})
     assert every["tiles"] == 6 and every["empty_tiles"] == 5
+
+
+def test_test_groups_pins_groups_to_the_test_split(tmp_path: Path) -> None:
+    """--test-groups puts the named groups in test whatever the hash says (a water actor kept for measurement)."""
+    src = tmp_path / "field"
+    for folder in ("flightA", "flightB", "flightC"):
+        image(src / folder / "img_000001.jpg").with_suffix(".txt").write_text("0 0.5 0.5 0.1 0.1\n")
+    summary = convert("yolo", src, tmp_path / "out", "--name", "ex", "--test-groups", "ex-flightB,ex-flightC")
+    metas = {
+        json.loads(line)["group"]: split
+        for split in ("train", "test")
+        for line in (tmp_path / "out" / "ex" / split / "meta.jsonl").read_text().splitlines()
+    }
+    assert metas["ex-flightB"] == metas["ex-flightC"] == "test"
+    assert summary["images"]["test"] >= 2

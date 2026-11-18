@@ -13,6 +13,7 @@ import '../../l10n/app_localizations.dart';
 import '../kit.dart';
 import '../reposition.dart';
 import '../roster.dart';
+import '../securings.dart';
 import '../staff_chrome.dart';
 import '../staff_controller.dart';
 import '../staff_labels.dart';
@@ -116,6 +117,11 @@ class MissionsScreen extends ConsumerWidget {
                   ],
                   // FS1: «مسح ميداني» for the agents assigned to a survey layer.
                   const SurveyCard(),
+                  // OS21: the securings this leader commands in the field.
+                  if (!readOnly &&
+                      (s.me?.leader ?? true) &&
+                      (s.me?.shows('field_securings') ?? true))
+                    const SecuringCards(),
                   const SizedBox(height: 16),
                   SectionTitle(l10n.staffActiveMissions),
                   if (active.isEmpty)

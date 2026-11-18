@@ -127,6 +127,17 @@ from app.modules.personnel.models import Absence as PersonnelAbsence
 from app.modules.personnel.models import Event as PersonnelEvent
 from app.modules.places.models import SavedPlace
 from app.modules.programmes.models import Programme, ProgrammePoint, ProgrammeRevision
+from app.modules.programmes.securing_models import (
+    Securing,
+    SecuringCase,
+    SecuringDisclosure,
+    SecuringDocument,
+    SecuringLesson,
+    SecuringLog,
+    SecuringReport,
+    SecuringResource,
+    SecuringType,
+)
 from app.modules.references.models import RefItem, RefList
 from app.modules.register.models import Attachment as RegisterAttachment
 from app.modules.register.models import Counter as RegisterCounter
@@ -399,6 +410,15 @@ __all__ = [
     "ScheduleSetting",
     "ScheduleTemplate",
     "SearchDoc",
+    "Securing",
+    "SecuringCase",
+    "SecuringDisclosure",
+    "SecuringDocument",
+    "SecuringLesson",
+    "SecuringLog",
+    "SecuringReport",
+    "SecuringResource",
+    "SecuringType",
     "SensorDevice",
     "SensorReading",
     "Shelter",

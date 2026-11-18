@@ -12,7 +12,7 @@ published, and every question under update or withdrawn hidden from the apps at 
   section «التكوين المستمر» in the agent's file, and one card «تكويني» in the staff app (shift and missions screens).
 - The certificates and skills stay where they were (`inv.agent_skill`); the training reads them to assign a lesson
   60 days before a certificate expires, and alerts the centre head.
-- The only new data is the training schema (migration `0132_training`): axes (`topic`), media, lessons and their
+- The only new data is the training schema (migration `0134_training`): axes (`topic`), media, lessons and their
   questions, campaigns, assignments, attempts, duty slots, the assistant's suggestions, the rules (`setting`) and the
   phones' sync (`device_sync`), with row security by gouvernorat (national content is read by all).
 

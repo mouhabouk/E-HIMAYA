@@ -61,6 +61,7 @@ import { incidentSitesApi } from "./incidentSites";
 import { auditorApi } from "./auditor";
 import { syncApi } from "./sync";
 import { hospitalsApi } from "./hospitals";
+import { securingsApi } from "./securings";
 import { preventionApi } from "./preventionApi";
 import type {
   AiSettings,
@@ -356,6 +357,7 @@ export function staffApi(api: ApiClient) {
     ...auditorApi(api),
     ...syncApi(api),
     ...hospitalsApi(api),
+    ...securingsApi(api),
   };
 }
 

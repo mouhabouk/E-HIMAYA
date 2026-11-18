@@ -39,6 +39,14 @@ _ORG_PARTS = (
     "maintenance",
     "prealert",
 )
+_SECURING_PARTS = (
+    "securing_resource",
+    "securing_document",
+    "securing_case",
+    "securing_log",
+    "securing_report",
+    "securing_lesson",
+)
 JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("geo", "layer"): "layer",
     ("survey", "point"): "survey_point",
@@ -63,6 +71,10 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("insp", "inspection"): "inspection",
     ("insp", "recommendation"): "inspection",
     ("inv", "kit_lot"): "kit",
+    # OS21 (Yamen 2026-11-18: a new idea joins the sync): a securing and what its room and commander add to it.
+    ("programme", "securing_type"): "securing",
+    ("programme", "securing"): "securing",
+    **{("programme", t): "securing" for t in _SECURING_PARTS},
     # OS16 continuous training: the library (axes, lessons, questions, videos and PDFs), its revision, the campaigns and
     # their results. The «تكويني» tab and the training page reload through their own endpoints on these kinds.
     ("training", "setting"): "training_library",
@@ -81,6 +93,7 @@ PARENT: dict[tuple[str, str], str] = {
     ("cap", "status"): "hospital_id",
     ("insp", "recommendation"): "inspection_id",
     ("inv", "kit_lot"): "vehicle_id",
+    **{("programme", t): "securing_id" for t in _SECURING_PARTS},
     # A result belongs to the agent's file (the board and the results sheet reload the agent's row).
     ("training", "assignment"): "agent_id",
 }

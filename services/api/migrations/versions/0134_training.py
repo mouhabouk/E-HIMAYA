@@ -30,8 +30,8 @@ of training; quizzes taken offline in the staff app; lessons assigned before a c
 National content has no gouvernorat (``gouvernorat_code`` NULL): every room reads it, only a national account writes
 it. Regional content, assignments and results follow the gouvernorat, like the personnel (migration 0096).
 
-Revision ID: 0132_training
-Revises: 0131_display_screens
+Revision ID: 0134_training
+Revises: 0132_securings
 Create Date: 2026-11-18
 """
 
@@ -39,8 +39,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0132_training"
-down_revision: str | None = "0131_display_screens"
+revision: str = "0134_training"
+down_revision: str | None = "0132_securings"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

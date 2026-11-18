@@ -15736,6 +15736,378 @@ abstract class AppLocalizations {
   /// **'Place names'**
   String get mapPlaceNames;
 
+  /// OS21 securings on the commander's phone (additions/39-event-coverage).
+  ///
+  /// In en, this message translates to:
+  /// **'Securings'**
+  String get securingsTitle;
+
+  /// No description provided for @securingsMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My securings'**
+  String get securingsMine;
+
+  /// No description provided for @securingPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get securingPlanned;
+
+  /// No description provided for @securingRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get securingRunning;
+
+  /// No description provided for @securingMajor.
+  ///
+  /// In en, this message translates to:
+  /// **'Major event'**
+  String get securingMajor;
+
+  /// No description provided for @securingResources.
+  ///
+  /// In en, this message translates to:
+  /// **'Resources and posts'**
+  String get securingResources;
+
+  /// No description provided for @securingOnPost.
+  ///
+  /// In en, this message translates to:
+  /// **'On post'**
+  String get securingOnPost;
+
+  /// No description provided for @securingDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get securingDocuments;
+
+  /// No description provided for @securingCases.
+  ///
+  /// In en, this message translates to:
+  /// **'Cases'**
+  String get securingCases;
+
+  /// No description provided for @securingNoCase.
+  ///
+  /// In en, this message translates to:
+  /// **'No case yet'**
+  String get securingNoCase;
+
+  /// No description provided for @securingTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Commander\'s log'**
+  String get securingTimeline;
+
+  /// No description provided for @securingAddCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a case'**
+  String get securingAddCase;
+
+  /// No description provided for @securingAddLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the log'**
+  String get securingAddLine;
+
+  /// No description provided for @securingLogArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get securingLogArrival;
+
+  /// No description provided for @securingLogAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Left the post'**
+  String get securingLogAway;
+
+  /// No description provided for @securingLogBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back on post'**
+  String get securingLogBack;
+
+  /// No description provided for @securingLogAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Real attendance'**
+  String get securingLogAttendance;
+
+  /// No description provided for @securingLogIncident.
+  ///
+  /// In en, this message translates to:
+  /// **'Incident'**
+  String get securingLogIncident;
+
+  /// No description provided for @securingLogSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support request'**
+  String get securingLogSupport;
+
+  /// No description provided for @securingLogPar.
+  ///
+  /// In en, this message translates to:
+  /// **'Personnel check'**
+  String get securingLogPar;
+
+  /// No description provided for @securingLogNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get securingLogNote;
+
+  /// No description provided for @securingLogAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert'**
+  String get securingLogAlert;
+
+  /// No description provided for @securingLogLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get securingLogLevel;
+
+  /// No description provided for @securingLogStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get securingLogStatus;
+
+  /// No description provided for @securingCaseMalaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Malaise'**
+  String get securingCaseMalaise;
+
+  /// No description provided for @securingCaseInjury.
+  ///
+  /// In en, this message translates to:
+  /// **'Injury'**
+  String get securingCaseInjury;
+
+  /// No description provided for @securingCaseFall.
+  ///
+  /// In en, this message translates to:
+  /// **'Fall'**
+  String get securingCaseFall;
+
+  /// No description provided for @securingCaseBurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Burn'**
+  String get securingCaseBurn;
+
+  /// No description provided for @securingCaseCrush.
+  ///
+  /// In en, this message translates to:
+  /// **'Crowd crush'**
+  String get securingCaseCrush;
+
+  /// No description provided for @securingCaseLostChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost child'**
+  String get securingCaseLostChild;
+
+  /// No description provided for @securingCaseOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other case'**
+  String get securingCaseOther;
+
+  /// No description provided for @securingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get securingCount;
+
+  /// No description provided for @securingSeverity.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity'**
+  String get securingSeverity;
+
+  /// No description provided for @securingPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get securingPost;
+
+  /// No description provided for @securingOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome'**
+  String get securingOutcome;
+
+  /// No description provided for @securingOutcomeTreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Treated on site'**
+  String get securingOutcomeTreated;
+
+  /// No description provided for @securingOutcomeEvacuated.
+  ///
+  /// In en, this message translates to:
+  /// **'Evacuated'**
+  String get securingOutcomeEvacuated;
+
+  /// No description provided for @securingOutcomeRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused care'**
+  String get securingOutcomeRefused;
+
+  /// No description provided for @securingConverted.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervention'**
+  String get securingConverted;
+
+  /// No description provided for @securingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get securingNote;
+
+  /// No description provided for @securingSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get securingSend;
+
+  /// No description provided for @securingSendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to send now'**
+  String get securingSendNow;
+
+  /// No description provided for @securingReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission report'**
+  String get securingReport;
+
+  /// No description provided for @securingReportDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get securingReportDraft;
+
+  /// No description provided for @securingReportSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed, waiting for the room'**
+  String get securingReportSigned;
+
+  /// No description provided for @securingReportReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned by the room'**
+  String get securingReportReturned;
+
+  /// No description provided for @securingReportApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved by the room'**
+  String get securingReportApproved;
+
+  /// No description provided for @securingNarrative.
+  ///
+  /// In en, this message translates to:
+  /// **'How the mission went'**
+  String get securingNarrative;
+
+  /// No description provided for @securingDifficulties.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulties'**
+  String get securingDifficulties;
+
+  /// No description provided for @securingRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations'**
+  String get securingRecommendations;
+
+  /// No description provided for @securingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get securingPhoto;
+
+  /// No description provided for @securingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the draft'**
+  String get securingSave;
+
+  /// No description provided for @securingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get securingSaved;
+
+  /// No description provided for @securingSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign the report'**
+  String get securingSign;
+
+  /// No description provided for @securingStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'I certify this report is true and complete to my knowledge'**
+  String get securingStatement;
+
+  /// No description provided for @securingFrozen.
+  ///
+  /// In en, this message translates to:
+  /// **'The signed report can no longer be changed.'**
+  String get securingFrozen;
+
+  /// No description provided for @securingNarrativeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write at least 10 characters on how the mission went'**
+  String get securingNarrativeRequired;
+
+  /// No description provided for @securingGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This securing is closed'**
+  String get securingGone;
+
+  /// No description provided for @securingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send, try again'**
+  String get securingFailed;
+
+  /// No description provided for @securingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} waiting for the network'**
+  String securingWaiting(int n);
+
+  /// No description provided for @securingPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} photos'**
+  String securingPhotos(int n);
+
+  /// No description provided for @securingReturnedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The room returned it: {note}'**
+  String securingReturnedNote(String note);
+
   /// No description provided for @staffTrainingTitle.
   ///
   /// In en, this message translates to:

@@ -9,6 +9,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { vi } from "vitest";
 import { ApiError, type ApiClient } from "../lib/api";
 import { surveyApi } from "../lib/survey";
+import { securingsApi } from "../lib/securings";
 import { fakeFeaturesApi } from "./featuresFixtures";
 import { fakeWindowApi } from "./windowFixtures";
 import { fakeDrillApi } from "./drillFixtures";
@@ -784,6 +785,8 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     stopCapacity: vi.fn(),
     decideTransport: vi.fn(),
     hospitalsMap: vi.fn(() => Promise.resolve([])),
+    // OS21 securings: every call a mock, none answered.
+    ...(Object.fromEntries(Object.keys(securingsApi({} as ApiClient)).map((k) => [k, vi.fn()])) as unknown as ReturnType<typeof securingsApi>),
     // FS1 field survey: every call a mock, none answered.
     survey: Object.fromEntries(Object.keys(surveyApi({} as ApiClient)).map((k) => [k, vi.fn()])) as unknown as StaffApi["survey"],
     ...overrides,
