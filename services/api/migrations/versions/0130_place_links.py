@@ -48,6 +48,7 @@ ALTER TABLE sync.link_dismissal ENABLE ROW LEVEL SECURITY;
 CREATE POLICY link_dismissal_all ON sync.link_dismissal
     USING (ehimaya.scope() IN ('system', 'national'))
     WITH CHECK (ehimaya.scope() IN ('system', 'national'));
+SELECT audit.journal_attach('sync.link_dismissal'::regclass, false);
 """
 )
 
