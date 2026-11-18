@@ -525,6 +525,8 @@ def _summary(
         report_state=report,
         closed_at=x.closed_at,
         closure_digest=x.closure_digest,
+        closed_by_name=x.closed_by_name,
+        closed_by_number=(x.closure or {}).get("closed_by_number"),
     )
 
 
@@ -690,7 +692,8 @@ async def detail(
         report=report_out(await session.get(SecuringReport, x.id)),
         lessons=[lesson_out(r) for r in lessons],
         cancel_reason=x.cancel_reason,
-        closed_by_name=x.closed_by_name,
+        pending_reason=(x.closure or {}).get("pending_reason"),
+        pending_count=len((x.closure or {}).get("pending_recommendations") or []),
         can=s.Can(
             edit=writable and x.status in OPEN,
             upgrade=writable and x.status in OPEN and t.base == "presence",
@@ -1377,6 +1380,19 @@ async def review_report(
 # ---------------------------------------------------------------- closing
 
 
+def number_of(principal: Principal) -> str | None:
+    """The professional number of a room agent: the ``matricule`` claim of their account, else their user name."""
+    for key in ("matricule", "preferred_username"):
+        value = principal.claims.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()[:64]
+    return None
+
+
+#: A recommendation neither marked done nor dropped: closing over it takes the room's written reason.
+PENDING_RECOMMENDATION = ("open", "in_progress")
+
+
 async def close(session: AsyncSession, principal: Principal, x: Securing, t: SecuringType, body: s.CloseIn) -> None:
     """Every closure takes a report: the commander's approved one when there is a commander, and the room's summary.
     It is frozen with its digest (the PDF with a QR); the securing leaves the map and the staff app."""
@@ -1385,6 +1401,19 @@ async def close(session: AsyncSession, principal: Principal, x: Securing, t: Sec
     report = await session.get(SecuringReport, x.id)
     if x.commander_subject and (report is None or report.state != "approved"):
         raise HTTPException(status.HTTP_409_CONFLICT, "report_not_approved")
+    pending = (
+        await session.scalars(
+            select(SecuringLesson)
+            .where(
+                SecuringLesson.securing_id == x.id,
+                SecuringLesson.kind == "recommendation",
+                SecuringLesson.status.in_(PENDING_RECOMMENDATION),
+            )
+            .order_by(SecuringLesson.created_at)
+        )
+    ).all()
+    if pending and len(body.pending_reason) < 10:
+        raise HTTPException(status.HTTP_409_CONFLICT, "pending_recommendations")
     current = await detail(session, principal, x, t)
     docs = (await session.scalars(select(SecuringDocument).where(SecuringDocument.securing_id == x.id))).all()
     now = _now()
@@ -1393,8 +1422,11 @@ async def close(session: AsyncSession, principal: Principal, x: Securing, t: Sec
         "summary": body.summary,
         "documents": [{"name": d.name, "digest": d.digest, "size": d.size} for d in docs],
         "report_digest": report.digest if report else None,
+        "pending_recommendations": [lesson_out(r).model_dump(mode="json") for r in pending],
+        "pending_reason": body.pending_reason if pending else None,
         "closed_at": now.isoformat(),
         "closed_by_name": audit.name_of(principal),
+        "closed_by_number": number_of(principal),
     }
     x.status, x.closed_at, x.closed_by, x.closed_by_name = (
         "closed",
@@ -1404,7 +1436,16 @@ async def close(session: AsyncSession, principal: Principal, x: Securing, t: Sec
     )
     x.closure, x.closure_digest = snapshot, digest_of(snapshot)
     await session.flush()
-    await _audit(session, principal, "securing.close", x, digest=x.closure_digest)
+    await _audit(
+        session,
+        principal,
+        "securing.close",
+        x,
+        digest=x.closure_digest,
+        closed_by_number=number_of(principal),
+        pending_recommendations=len(pending),
+        pending_reason=body.pending_reason if pending else None,
+    )
 
 
 # ---------------------------------------------------------------- lessons and recommendations

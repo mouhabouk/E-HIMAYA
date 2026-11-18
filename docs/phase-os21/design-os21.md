@@ -61,6 +61,10 @@ the administrator hides one for some accounts or for everyone; its securings are
    approves it or returns it with a note (the digest is cleared and the commander signs again).
 9. Closing: every closure needs a summary; a securing with a commander also needs its approved report. The closure is a
    frozen snapshot with its digest, printed as an Arabic A4 PDF with a QR code (`/closure?format=pdf`).
+   The closure records the room agent who closed it, by name and professional number (the `matricule` claim, else the
+   user name), shown in the closed half and printed in the PDF (Yamen 2026-11-19). Recommendations neither done nor
+   dropped are listed to that agent in the closing window; the closure then needs the agent's written reason
+   (`pending_reason`, 409 `pending_recommendations` otherwise), kept in the frozen snapshot with the list and printed.
 10. Lessons and recommendations (what worked, what to improve, what to share, recommendation); a recommendation has an
     owner, a deadline and a status, and needs a proof to be marked done. Late ones are flagged.
 
@@ -102,5 +106,5 @@ layer `securings`. Stopping the idea stops the loop and hides every surface; the
 - Staff app: `test/staff/securings_test.dart` (arrival, attendance, a case written offline then sent once, the report
   signed) and three atlas screens.
 
-Screenshots: `os21-01-current.png`, `os21-02-securing.png`, `os21-03-closed.png`, `os21-04-central.png`,
+Screenshots: `os21-01-current.png`, `os21-07-close-pending.png`, `os21-02-securing.png`, `os21-03-closed.png`, `os21-04-central.png`,
 `os21-app-s-securing.png`, `os21-app-sw-securing-case.png`, `os21-app-s-securing-report.png`.

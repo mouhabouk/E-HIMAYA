@@ -53383,6 +53383,17 @@
             ],
             "title": "Closed By Name"
           },
+          "closed_by_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By Number"
+          },
           "closure_digest": {
             "anyOf": [
               {
@@ -53577,6 +53588,21 @@
               }
             ]
           },
+          "pending_count": {
+            "title": "Pending Count",
+            "type": "integer"
+          },
+          "pending_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Reason"
+          },
           "place_name": {
             "title": "Place Name",
             "type": "string"
@@ -53684,6 +53710,8 @@
           "report_state",
           "closed_at",
           "closure_digest",
+          "closed_by_name",
+          "closed_by_number",
           "description",
           "fields",
           "level_reasons",
@@ -53699,7 +53727,8 @@
           "report",
           "lessons",
           "cancel_reason",
-          "closed_by_name",
+          "pending_reason",
+          "pending_count",
           "can"
         ],
         "title": "SecuringDetail",
@@ -54082,6 +54111,28 @@
             ],
             "title": "Closed At"
           },
+          "closed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By Name"
+          },
+          "closed_by_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By Number"
+          },
           "closure_digest": {
             "anyOf": [
               {
@@ -54276,7 +54327,9 @@
           "cases",
           "report_state",
           "closed_at",
-          "closure_digest"
+          "closure_digest",
+          "closed_by_name",
+          "closed_by_number"
         ],
         "title": "SecuringSummary",
         "type": "object"
@@ -85970,6 +86023,12 @@
       },
       "app__modules__programmes__securing_schemas__CloseIn": {
         "properties": {
+          "pending_reason": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Pending Reason",
+            "type": "string"
+          },
           "summary": {
             "maxLength": 4000,
             "minLength": 10,

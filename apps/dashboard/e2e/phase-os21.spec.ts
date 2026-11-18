@@ -47,6 +47,8 @@ const summary = (over: Row): Row => ({
   report_state: "signed",
   closed_at: null,
   closure_digest: null,
+  closed_by_name: null,
+  closed_by_number: null,
   ...over,
 });
 
@@ -178,9 +180,14 @@ const DETAIL: Row = {
     reviewed_at: null,
     reviewed_by_name: null,
   },
-  lessons: [],
+  lessons: [
+    { id: "l1", securing_id: "s1", kind: "worked", text: "[SIM] انتشار الأعوان قبل فتح الأبواب بساعة", owner: null, due_on: null, status: "open", proof: null, overdue: false, created_by_name: "منير الحاج", updated_at: `${DAY}19:00:00Z` },
+    { id: "l2", securing_id: "s1", kind: "recommendation", text: "[SIM] تركيز نقطة إسعاف قارة عند الباب 4", owner: "الإدارة الجهوية", due_on: "2026-12-15", status: "in_progress", proof: null, overdue: false, created_by_name: "منير الحاج", updated_at: `${DAY}19:05:00Z` },
+    { id: "l3", securing_id: "s1", kind: "recommendation", text: "[SIM] لافتات الإخلاء بالمدرج الشمالي", owner: "إدارة الملعب", due_on: "2026-11-01", status: "open", proof: null, overdue: true, created_by_name: "منير الحاج", updated_at: `${DAY}19:06:00Z` },
+  ],
   cancel_reason: null,
-  closed_by_name: null,
+  pending_reason: null,
+  pending_count: 0,
   can: { edit: true, upgrade: true, close: true, review: true, lessons: true },
 };
 
@@ -195,9 +202,9 @@ const SUGGESTION: Row = {
 };
 
 const CLOSED: Row[] = [
-  summary({ id: "k1", ref: "SEC-61-2026-0002", title: "[SIM] معرض صفاقس الدولي", place_name: "معرض صفاقس", lat: 34.728, lon: 10.749, status: "closed", report_state: "approved", closed_at: "2026-11-02T20:00:00Z", closure_digest: "d4".repeat(32), starts_at: "2026-10-25T09:00:00Z", ends_at: "2026-11-02T19:00:00Z" }),
-  summary({ id: "k2", ref: "SEC-61-2026-0004", type_key: "drill", family: "drill", base: "drill", label: "عملية بيضاء", color: "amber", level: "normal", title: "[SIM] إخلاء ميناء صفاقس", place_name: "ميناء صفاقس التجاري", lat: 34.722, lon: 10.778, status: "closed", report_state: "approved", closed_at: "2026-11-10T12:00:00Z", closure_digest: "e5".repeat(32), starts_at: "2026-11-10T08:00:00Z", ends_at: "2026-11-10T11:00:00Z" }),
-  summary({ id: "k3", ref: "SEC-61-2026-0005", title: "[SIM] مهرجان سيدي منصور", place_name: "شاطئ سيدي منصور", lat: 34.83, lon: 10.875, status: "closed", report_state: "approved", closed_at: "2026-08-15T23:30:00Z", closure_digest: "f6".repeat(32), starts_at: "2026-08-15T17:00:00Z", ends_at: "2026-08-15T23:00:00Z" }),
+  summary({ id: "k1", ref: "SEC-61-2026-0002", title: "[SIM] معرض صفاقس الدولي", place_name: "معرض صفاقس", lat: 34.728, lon: 10.749, status: "closed", report_state: "approved", closed_at: "2026-11-02T20:00:00Z", closed_by_name: "[SIM] منير الصفاقسي", closed_by_number: "61-4417", closure_digest: "d4".repeat(32), starts_at: "2026-10-25T09:00:00Z", ends_at: "2026-11-02T19:00:00Z" }),
+  summary({ id: "k2", ref: "SEC-61-2026-0004", type_key: "drill", family: "drill", base: "drill", label: "عملية بيضاء", color: "amber", level: "normal", title: "[SIM] إخلاء ميناء صفاقس", place_name: "ميناء صفاقس التجاري", lat: 34.722, lon: 10.778, status: "closed", report_state: "approved", closed_at: "2026-11-10T12:00:00Z", closed_by_name: "[SIM] سلوى بن علي", closed_by_number: "61-3920", closure_digest: "e5".repeat(32), starts_at: "2026-11-10T08:00:00Z", ends_at: "2026-11-10T11:00:00Z" }),
+  summary({ id: "k3", ref: "SEC-61-2026-0005", title: "[SIM] مهرجان سيدي منصور", place_name: "شاطئ سيدي منصور", lat: 34.83, lon: 10.875, status: "closed", report_state: "approved", closed_at: "2026-08-15T23:30:00Z", closed_by_name: "[SIM] منير الصفاقسي", closed_by_number: "61-4417", closure_digest: "f6".repeat(32), starts_at: "2026-08-15T17:00:00Z", ends_at: "2026-08-15T23:00:00Z" }),
 ];
 
 const NATIONAL: Row = {
@@ -251,9 +258,20 @@ test.describe("OS21: the securings of the programmes", () => {
     await expect(detail.getByText("فتح الباب 4 بين الشوطين", { exact: false })).toBeVisible();
     await page.locator("main").screenshot({ path: `${SHOTS}/os21-02-securing.png` });
 
+    // Closing over recommendations not done (Yamen 2026-11-19): listed, and the room agent's reason is required.
+    await detail.getByRole("button", { name: "غلق بتقرير" }).click();
+    const head = page.locator(".securing-head");
+    await expect(head.getByText("توصيات غير منجزة (2)")).toBeVisible();
+    await head.getByLabel("حوصلة القاعة").fill("[SIM] مرّت المقابلة دون حوادث كبرى، حالتا توعّك عولجتا بعين المكان.");
+    await expect(head.getByRole("button", { name: "غلق التأمين" })).toBeDisabled();
+    await head.getByLabel("تعليل الغلق مع توصيات غير منجزة").fill("[SIM] التوصيتان تتابعهما الإدارة الجهوية مع إدارة الملعب قبل المقابلة القادمة.");
+    await expect(head.getByRole("button", { name: "غلق التأمين" })).toBeEnabled();
+    await head.screenshot({ path: `${SHOTS}/os21-07-close-pending.png` });
+
     await detail.getByRole("button", { name: "العودة إلى القائمة" }).first().click();
     await page.locator(".securings-tab").getByRole("tab").nth(1).click();
     await expect(page.locator(".securings-tab").getByText("[SIM] معرض صفاقس الدولي").first()).toBeVisible();
+    await expect(page.locator(".securings-tab").getByText("61-3920")).toBeVisible();
     await page.waitForTimeout(1500);
     await page.locator("main").screenshot({ path: `${SHOTS}/os21-03-closed.png` });
     expect(m.unexpected).toEqual([]);
