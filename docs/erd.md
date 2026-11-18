@@ -1022,6 +1022,7 @@ erDiagram
         uuid axis_id FK
         text name
         geography_point_4326 location
+        uuid feature_id FK
         integer capacity
         integer occupants
         text kind
@@ -1064,6 +1065,7 @@ erDiagram
     drill__exercise ||--o{ crisis__checklist : "exercise_id"
     geo__gouvernorat ||--o{ crisis__axis : "gouvernorat_code"
     geo__gouvernorat ||--o{ crisis__request : "gouvernorat_code"
+    geo__layer_feature ||--o{ crisis__shelter : "feature_id"
     ops__assignment ||--o{ crisis__building_card : "assignment_id"
     ops__incident ||--o{ crisis__axis_incident : "incident_id"
     ops__incident ||--o{ crisis__building_card : "incident_id"
@@ -2178,6 +2180,7 @@ erDiagram
         text domain
         text address
         geography_point_4326 location
+        uuid feature_id FK
         text public_phone
         text status
         uuid origin_incident_id FK
@@ -2254,6 +2257,7 @@ erDiagram
     geo__gouvernorat ||--o{ liaison__incident_level : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__official : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__party : "gouvernorat_code"
+    geo__layer_feature ||--o{ liaison__body : "feature_id"
     liaison__body ||--o{ liaison__official : "body_id"
     liaison__body ||--o{ liaison__party : "body_id"
     liaison__official ||--o{ liaison__call : "official_id"
@@ -3243,6 +3247,7 @@ erDiagram
         boolean receives_public
         text address
         geography_point_4326 location
+        uuid feature_id FK
         smallint gouvernorat_code FK
         integer delegation_id FK
         jsonb manager
@@ -3359,6 +3364,7 @@ erDiagram
     }
     geo__delegation ||--o{ org__organization : "delegation_id"
     geo__gouvernorat ||--o{ org__organization : "gouvernorat_code"
+    geo__layer_feature ||--o{ org__organization : "feature_id"
     identity__account ||--o{ org__activity : "created_by"
     identity__account ||--o{ org__camera_license : "redeemed_by"
     identity__account ||--o{ org__camera_payment : "created_by"
@@ -3569,6 +3575,7 @@ erDiagram
         text place_name
         text sub_points
         geography_point_4326 location
+        uuid feature_id FK
         text geo_confidence
         text geo_note
         integer staff_count
@@ -3623,6 +3630,7 @@ erDiagram
     }
     geo__gouvernorat ||--o{ programme__point : "gouvernorat_code"
     geo__layer ||--o{ programme__programme : "layer_id"
+    geo__layer_feature ||--o{ programme__point : "feature_id"
     programme__programme ||--o{ programme__point : "programme_id"
     programme__programme ||--o{ programme__revision : "programme_id"
 ```

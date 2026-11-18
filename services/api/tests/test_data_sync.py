@@ -269,3 +269,89 @@ async def test_settings_and_the_axis(client: httpx.AsyncClient, staff: Staff) ->
             headers=admin,
             json={"value": domain.DEFAULT_SETTINGS, "version": row["version"], "reason": REASON},
         )
+
+
+async def test_places_kept_twice_link_to_their_map_feature(client: httpx.AsyncClient, staff: Staff) -> None:
+    """Step 3: a liaison body kept apart from the map is offered the nearest feature, linked to it, and follows it."""
+    sv = await Survey(client, staff).build(1)
+    key = f"pl_{secrets.token_hex(3)}"
+    r = await client.post(
+        "/api/v1/staff/layers",
+        headers=sv.admin,
+        json={
+            "key": key,
+            "name": {"ar": "[SIM] مراكز", "fr": "Postes", "en": "Posts"},
+            "icon": "pin",
+            "colour": "#00695C",
+            "source": "SIM",
+            "licence": "SIM",
+            "status": "published",
+            "reason": REASON,
+        },
+    )
+    assert r.status_code == 201, r.text
+    lat, lon = sv.at(0, 0)
+    near, far = [], []
+    for name, d in (("مركز الحرس", 0.0004), ("مركز بعيد", 0.0008)):
+        r = await client.post(
+            f"/api/v1/staff/layers/{key}/features",
+            headers=sv.admin,
+            json={"name": name, "lat": lat + d, "lon": lon, "reason": REASON},
+        )
+        assert r.status_code == 201, r.text
+        (near if not near else far).append(r.json())
+    body_id = uuid.uuid4()
+    async with get_system_sessionmaker()() as s, s.begin():
+        await s.execute(
+            text(
+                "INSERT INTO liaison.body (id, category, name, location)"
+                " VALUES (:id, 'security', '[SIM] الحرس الوطني', ST_SetSRID(ST_MakePoint(:lon, :lat), 4326)::geography)"
+            ),
+            {"id": body_id, "lat": lat, "lon": lon},
+        )
+
+    links = f"{SYNC}/links"
+    room = staff(["operator"], gouvernorat=G, sub=f"room-{secrets.token_hex(3)}")
+    assert (await client.get(links, headers=room, params={"kind": "liaison_body"})).status_code == 403
+
+    async def row() -> dict[str, Any]:
+        r = await client.get(links, headers=sv.admin, params={"kind": "liaison_body", "state": "all", "limit": 500})
+        assert r.status_code == 200, r.text
+        return next(x for x in r.json() if x["id"] == str(body_id))
+
+    # The nearest feature is suggested; set aside, the next one is.
+    found = await row()
+    assert found["feature"] is None and found["suggestion"]["id"] == near[0]["id"]
+    assert found["suggestion"]["layer"] == key and 30 < found["suggestion"]["distance_m"] < 60
+    r = await client.post(
+        f"{links}/liaison_body/{body_id}/dismiss", headers=sv.admin, json={"feature_id": near[0]["id"]}
+    )
+    assert r.status_code == 204, r.text
+    assert (await row())["suggestion"]["id"] == far[0]["id"]
+
+    # Linked: the card takes the feature's place, then follows it when the mapping team moves it.
+    r = await client.put(f"{links}/liaison_body/{body_id}", headers=sv.admin, json={"feature_id": near[0]["id"]})
+    assert r.status_code == 204, r.text
+    found = await row()
+    assert found["feature"]["id"] == near[0]["id"] and found["suggestion"] is None
+    assert abs(found["lat"] - (lat + 0.0004)) < 1e-6
+    cursor = (await _changes(client, sv.admin, None))["cursor"]
+    r = await client.patch(
+        f"/api/v1/staff/layers/{key}/features/{near[0]['id']}",
+        headers=sv.admin,
+        json={"version": near[0]["version"], "lat": lat + 0.001, "lon": lon + 0.001, "reason": REASON},
+    )
+    assert r.status_code == 200, r.text
+    found = await row()
+    assert abs(found["lat"] - (lat + 0.001)) < 1e-6 and abs(found["lon"] - (lon + 0.001)) < 1e-6
+    # Its screens reload through the one change feed.
+    seen = await _changes(client, sv.admin, cursor)
+    assert any(i["kind"] == "liaison_body" and i["id"] == str(body_id) for i in seen["items"])
+
+    # Unlinked: the card keeps its last position and no longer follows.
+    r = await client.put(f"{links}/liaison_body/{body_id}", headers=sv.admin, json={"feature_id": None})
+    assert r.status_code == 204 and (await row())["feature"] is None
+    missing = await client.put(f"{links}/shelter/{uuid.uuid4()}", headers=sv.admin, json={"feature_id": None})
+    assert missing.status_code == 404
+    async with get_system_sessionmaker()() as s, s.begin():
+        await s.execute(text("DELETE FROM liaison.body WHERE id = :id"), {"id": body_id})

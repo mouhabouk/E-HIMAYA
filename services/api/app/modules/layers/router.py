@@ -32,6 +32,7 @@ from app.modules.geo.models import Layer, LayerFeature, LayerGroup, LayerImport,
 from app.modules.layers import access, domain, geoformats, schemas, service
 from app.modules.ops.models import Unit
 from app.modules.survey import service as survey_service
+from app.modules.sync import links as sync_links
 
 router = APIRouter(prefix="/api/v1/staff/layers", tags=["staff", "layers"])
 public_router = APIRouter(prefix="/api/v1/layers", tags=["layers"])
@@ -1141,7 +1142,8 @@ async def update_feature(
     if body.version != feature.version:
         raise HTTPException(status.HTTP_409_CONFLICT, "version_conflict")
     changes = body.model_dump(exclude_unset=True, exclude={"version", "reason"})
-    if "lat" in changes or "lon" in changes:
+    moved = "lat" in changes or "lon" in changes
+    if moved:
         lat, lon = changes.pop("lat", lat) or lat, changes.pop("lon", lon) or lon
         feature.location = service.point(lat, lon)
         feature.gouvernorat_code = await _relocate(session, lat, lon)
@@ -1176,6 +1178,10 @@ async def update_feature(
         float(lon),
         audit.name_of(principal),
     )
+    # Data sync step 3: the shelters, liaison bodies, programme points and institution cards linked to this place move
+    # with it, so the place is never drawn in two spots.
+    if moved:
+        await sync_links.follow_feature(session, feature.id, service.point(float(lat), float(lon)))
     found = (
         await session.execute(select(LayerFeature, service.LAT, service.LON).where(LayerFeature.id == feature.id))
     ).one()

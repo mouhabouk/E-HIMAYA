@@ -2482,6 +2482,17 @@ CATALOGUE: tuple[Spec, ...] = (
             ("سجلّ «من حيّن ومتى» في البطاقة", "Historique de la fiche", "Who updated the card and when"),
             "GET /sync/history",
         ),
+        tab(
+            "data_sync.links",
+            ("ربط الأماكن بمعالم الخريطة", "Lier les lieux à la carte", "Link places to the map"),
+            "GET /sync/links",
+        ),
+        button(
+            "data_sync.links.decide",
+            ("ربط المكان أو فكّه أو تجاهل الاقتراح", "Lier, délier ou écarter", "Link, unlink or set aside"),
+            "PUT /sync/links/{kind}/{row_id}",
+            "POST /sync/links/{kind}/{row_id}/dismiss",
+        ),
     ),
     page(
         "menu_order",

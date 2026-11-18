@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -7,22 +7,30 @@ import { PageTitle } from "../components/PageTitle";
 import { SettingForm } from "../components/PhaseASettings";
 import { Stepper } from "../components/Stepper";
 import { useServices } from "../context/services";
-import { useFormat } from "../lib/hooks";
+import { useCan } from "../lib/features";
+import { useFormat, useLanguage } from "../lib/hooks";
 import type { PlatformSetting } from "../lib/phase9Types";
 import { settingOf, usePlatformSettings } from "../lib/phase9";
 import {
   checkSyncSettings,
   everyS,
+  LINK_KINDS,
+  LINK_RADIUS_M,
+  LINK_STATES,
   SYNC_SETTING,
   SYNC_SURFACES,
   syncKeys,
   syncSettingsOf,
+  type LinkedFeature,
+  type LinkKind,
+  type LinkRow,
+  type LinkState,
   type SyncMode,
   type SyncSettings,
   type SyncSurface,
 } from "../lib/sync";
 
-type Tab = "settings" | "monitor";
+type Tab = "settings" | "monitor" | "links";
 
 /** The period of each screen and app, live or polled, and the rules against updating a card twice. */
 function SyncSettingsCard({ setting }: { setting: PlatformSetting }) {
@@ -269,11 +277,154 @@ function SyncMonitorPanel() {
   );
 }
 
+/** Step 3 «ربط الأماكن» (Yamen 2026-11-18): each place kept twice is linked to its map feature, the map's one source. */
+function SyncLinksPanel() {
+  const { t } = useTranslation();
+  const fmt = useFormat();
+  const lang = useLanguage();
+  const { api } = useServices();
+  const client = useQueryClient();
+  const canDecide = useCan("data_sync.links.decide", true);
+  const [kind, setKind] = useState<LinkKind>("shelter");
+  const [state, setState] = useState<LinkState>("suggested");
+  const q = useQuery({
+    queryKey: syncKeys.links(kind, state),
+    queryFn: ({ signal }) => api.syncLinks(kind, state, signal),
+  });
+  const done = () => void client.invalidateQueries({ queryKey: [...syncKeys.all, "links"] });
+  const link = useMutation({
+    mutationFn: (v: { row: LinkRow; featureId: string | null }) => api.setSyncLink(v.row.kind, v.row.id, v.featureId),
+    onSuccess: done,
+  });
+  const dismiss = useMutation({
+    mutationFn: (v: { row: LinkRow; featureId: string }) => api.dismissSyncLink(v.row.kind, v.row.id, v.featureId),
+    onSuccess: done,
+  });
+  const busy = link.isPending || dismiss.isPending;
+  const featureText = (f: LinkedFeature, distance: boolean) =>
+    [
+      f.name,
+      f.layer_name[lang] || f.layer_name.ar || f.layer,
+      distance ? t("sync.links.distance", { m: fmt.number(Math.round(f.distance_m)) }) : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  return (
+    <div className="sync-links" data-testid="sync-links">
+      <p className="muted">{t("sync.links.help", { m: fmt.number(LINK_RADIUS_M) })}</p>
+      <div className="filters">
+        <label className="field">
+          <span>{t("sync.links.kind")}</span>
+          <select value={kind} onChange={(e) => setKind(e.target.value as LinkKind)}>
+            {LINK_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {t(`sync.kind.${k}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>{t("sync.links.state")}</span>
+          <select value={state} onChange={(e) => setState(e.target.value as LinkState)}>
+            {LINK_STATES.map((k) => (
+              <option key={k} value={k}>
+                {t(`sync.links.states.${k}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {link.isError && <ErrorBox error={link.error} />}
+      {dismiss.isError && <ErrorBox error={dismiss.error} />}
+      {q.isPending ? (
+        <Loading />
+      ) : q.isError ? (
+        <ErrorBox error={q.error} onRetry={() => void q.refetch()} />
+      ) : (
+        <div className="table-wrap">
+          <table className="table table--compact">
+            <caption>{t(`sync.links.states.${state}`)}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t("sync.links.place")}</th>
+                <th scope="col">{t("sync.links.feature")}</th>
+                {canDecide && <th scope="col" aria-label={t("sync.links.link")} />}
+              </tr>
+            </thead>
+            <tbody>
+              {q.data.length === 0 && (
+                <tr>
+                  <td colSpan={canDecide ? 3 : 2} className="muted">
+                    {t("sync.links.none")}
+                  </td>
+                </tr>
+              )}
+              {q.data.map((row) => (
+                <tr key={row.id} data-testid={`sync-link-${row.id}`}>
+                  <td dir="auto">{row.name}</td>
+                  <td dir="auto">
+                    {row.feature ? (
+                      <>
+                        <span className="pill pill--sync-ok">{t("sync.links.linkedTo")}</span>{" "}
+                        {featureText(row.feature, false)}
+                      </>
+                    ) : row.suggestion ? (
+                      featureText(row.suggestion, true)
+                    ) : (
+                      <span className="muted">{t("sync.links.noSuggestion")}</span>
+                    )}
+                  </td>
+                  {canDecide && (
+                    <td className="actions">
+                      {row.feature && (
+                        <button
+                          type="button"
+                          className="btn btn--ghost"
+                          disabled={busy}
+                          onClick={() => link.mutate({ row, featureId: null })}
+                        >
+                          {t("sync.links.unlink")}
+                        </button>
+                      )}
+                      {!row.feature && row.suggestion && (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn--primary"
+                            disabled={busy}
+                            onClick={() => row.suggestion && link.mutate({ row, featureId: row.suggestion.id })}
+                          >
+                            {t("sync.links.link")}
+                          </button>{" "}
+                          <button
+                            type="button"
+                            className="btn btn--ghost"
+                            disabled={busy}
+                            onClick={() => row.suggestion && dismiss.mutate({ row, featureId: row.suggestion.id })}
+                          >
+                            {t("sync.links.dismiss")}
+                          </button>
+                        </>
+                      )}
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** «مزامنة البيانات» (Yamen 2026-11-17): settings and monitor, for the national system administrator. */
 export function SyncPage() {
   const { t } = useTranslation();
   const settings = usePlatformSettings();
   const [tab, setTab] = useState<Tab>("settings");
+  const linksOpen = useCan("data_sync.links", true);
+  const tabs: Tab[] = linksOpen ? ["settings", "monitor", "links"] : ["settings", "monitor"];
   const setting = settingOf(settings.data, SYNC_SETTING);
   return (
     <div className="page sync-page">
@@ -287,7 +438,7 @@ export function SyncPage() {
       </div>
       <p className="muted">{t("sync.intro")}</p>
       <div className="tabs" role="tablist" aria-label={t("sync.title")}>
-        {(["settings", "monitor"] as const).map((k) => (
+        {tabs.map((k) => (
           <button
             key={k}
             type="button"
@@ -309,6 +460,7 @@ export function SyncPage() {
           <SyncSettingsCard key={`${setting.key}-${setting.version}`} setting={setting} />
         ) : null)}
       {tab === "monitor" && <SyncMonitorPanel />}
+      {tab === "links" && linksOpen && <SyncLinksPanel />}
     </div>
   );
 }

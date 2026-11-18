@@ -12765,7 +12765,8 @@
     "intro": "Every update of a point or a card reaches every map, layer, screen and app: at once over the live channel, otherwise on each cycle. The source is the existing traceability; only the system administrator and the mapping team edit cards.",
     "tab": {
       "settings": "Settings",
-      "monitor": "Sync monitor"
+      "monitor": "Sync monitor",
+      "links": "Link places"
     },
     "badge": {
       "live": "In sync",
@@ -12786,7 +12787,18 @@
       "aw_marker": "Dangerous address",
       "org": "Institution",
       "org_feature": "Institution map item",
-      "incident_site": "Incident location"
+      "incident_site": "Incident location",
+      "shelter": "Shelter",
+      "liaison_body": "Liaison body",
+      "programme_point": "Programme point",
+      "hospital": "Hospital",
+      "beach": "Beach",
+      "setting": "Setting",
+      "features": "Permissions",
+      "resource_request": "Resource request",
+      "shift_exchange": "Shift exchange",
+      "inspection": "Inspection",
+      "kit": "Kit lot"
     },
     "op": {
       "I": "Added",
@@ -12861,6 +12873,25 @@
       "ok": "In sync",
       "late": "Late",
       "offline": "Offline"
+    },
+    "links": {
+      "help": "Places kept twice: a shelter, a liaison body, a programme point or an institution card has its own position while the same place is a feature of the map. Link the card to its feature: the map becomes its one source, and the card takes the feature's position and follows it when the mapping team moves it. The suggestion is the nearest visible feature within {{m}} m.",
+      "kind": "Kind",
+      "state": "State",
+      "states": {
+        "suggested": "With a suggestion",
+        "unlinked": "Not linked",
+        "linked": "Linked"
+      },
+      "place": "Card",
+      "feature": "Map feature",
+      "distance": "{{m}} m",
+      "link": "Link",
+      "dismiss": "Set aside",
+      "unlink": "Unlink",
+      "none": "Nothing in this list.",
+      "noSuggestion": "No feature nearby",
+      "linkedTo": "Linked to"
     }
   }
 }

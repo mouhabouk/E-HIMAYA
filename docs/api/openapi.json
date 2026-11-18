@@ -15755,21 +15755,6 @@
         "title": "DisclosureIn",
         "type": "object"
       },
-      "DismissIn": {
-        "properties": {
-          "reason": {
-            "maxLength": 500,
-            "minLength": 3,
-            "title": "Reason",
-            "type": "string"
-          }
-        },
-        "required": [
-          "reason"
-        ],
-        "title": "DismissIn",
-        "type": "object"
-      },
       "DispatchDetail": {
         "properties": {
           "attachments": {
@@ -31255,6 +31240,117 @@
           "items"
         ],
         "title": "LinkList",
+        "type": "object"
+      },
+      "LinkRow": {
+        "properties": {
+          "feature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkedFeature"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "shelter",
+              "liaison_body",
+              "programme_point",
+              "org"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkedFeature"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "lat",
+          "lon",
+          "feature",
+          "suggestion"
+        ],
+        "title": "LinkRow",
+        "type": "object"
+      },
+      "LinkedFeature": {
+        "properties": {
+          "distance_m": {
+            "title": "Distance M",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "layer": {
+            "title": "Layer",
+            "type": "string"
+          },
+          "layer_name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Layer Name",
+            "type": "object"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "layer",
+          "layer_name",
+          "distance_m"
+        ],
+        "title": "LinkedFeature",
         "type": "object"
       },
       "ListOut": {
@@ -85464,6 +85560,20 @@
         "title": "ValuesIn",
         "type": "object"
       },
+      "app__modules__sync__router__DismissIn": {
+        "properties": {
+          "feature_id": {
+            "format": "uuid",
+            "title": "Feature Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature_id"
+        ],
+        "title": "DismissIn",
+        "type": "object"
+      },
       "app__modules__sync__router__HistoryEntry": {
         "properties": {
           "action": {
@@ -85506,6 +85616,27 @@
           "fields"
         ],
         "title": "HistoryEntry",
+        "type": "object"
+      },
+      "app__modules__sync__router__LinkIn": {
+        "properties": {
+          "feature_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feature Id"
+          }
+        },
+        "required": [
+          "feature_id"
+        ],
+        "title": "LinkIn",
         "type": "object"
       },
       "app__modules__telephony__schemas__CallOut": {
@@ -86151,6 +86282,21 @@
           "why"
         ],
         "title": "ZoneOut",
+        "type": "object"
+      },
+      "app__modules__weather__schemas__DismissIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "DismissIn",
         "type": "object"
       },
       "app__modules__weather__schemas__RuleIn": {
@@ -152232,6 +152378,229 @@
         ]
       }
     },
+    "/api/v1/staff/sync/links": {
+      "get": {
+        "description": "«ربط الأماكن»: the cards of a kind with the map feature they are linked to, or the nearest one to link.",
+        "operationId": "place_links_api_v1_staff_sync_links_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "shelter",
+                "liaison_body",
+                "programme_point",
+                "org"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "suggested",
+              "enum": [
+                "suggested",
+                "unlinked",
+                "linked",
+                "all"
+              ],
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LinkRow"
+                  },
+                  "title": "Response Place Links Api V1 Staff Sync Links Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Place Links",
+        "tags": [
+          "staff",
+          "sync"
+        ]
+      }
+    },
+    "/api/v1/staff/sync/links/{kind}/{row_id}": {
+      "put": {
+        "description": "Link a card to its map feature (it takes the feature's position and follows it), or unlink it (null).",
+        "operationId": "set_place_link_api_v1_staff_sync_links__kind___row_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "shelter",
+                "liaison_body",
+                "programme_point",
+                "org"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "row_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Row Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__sync__router__LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Place Link",
+        "tags": [
+          "staff",
+          "sync"
+        ]
+      }
+    },
+    "/api/v1/staff/sync/links/{kind}/{row_id}/dismiss": {
+      "post": {
+        "description": "Set a suggested feature aside: the list offers the next nearest one, or none.",
+        "operationId": "dismiss_place_link_api_v1_staff_sync_links__kind___row_id__dismiss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "shelter",
+                "liaison_body",
+                "programme_point",
+                "org"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "row_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Row Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__sync__router__DismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Place Link",
+        "tags": [
+          "staff",
+          "sync"
+        ]
+      }
+    },
     "/api/v1/staff/sync/monitor": {
       "get": {
         "description": "The system administrator's monitor «مراقبة المزامنة» (national scope).",
@@ -153485,7 +153854,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DismissIn"
+                "$ref": "#/components/schemas/app__modules__weather__schemas__DismissIn"
               }
             }
           },
