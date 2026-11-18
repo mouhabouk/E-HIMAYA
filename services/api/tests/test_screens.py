@@ -451,6 +451,16 @@ async def test_each_gouvernorat_keeps_its_axes_and_the_central_room_sends_to_som
     ] == "screen_regional"
     assert (await client.delete(f"{STAFF}/items/{directive['id']}", headers=central)).status_code == 204
 
+    # Yamen 2026-11-18: on shift, any agent of the room updates or withdraws a line, not only the one who wrote it.
+    next_shift = staff(["operator"], 61)
+    r = await client.patch(
+        f"{STAFF}/items/{own.json()['id']}",
+        json={"version": 1, "text": {"ar": "[SIM] رصيف 3 أعيد فتحه"}},
+        headers=next_shift,
+    )
+    assert r.status_code == 200, r.text
+    assert (await client.delete(f"{STAFF}/items/{own.json()['id']}", headers=next_shift)).status_code == 204
+
 
 async def test_the_central_room_has_its_own_screen(client: httpx.AsyncClient, staff: Staff) -> None:
     central = staff(["ops_manager"], None)
