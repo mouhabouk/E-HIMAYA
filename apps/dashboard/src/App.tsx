@@ -267,9 +267,8 @@ const LayersPage = page(() => import("./pages/LayersPage"), "LayersPage");
 const SurveyPage = page(() => import("./pages/SurveyPage"), "SurveyPage");
 const CoastalPage = page(() => import("./pages/CoastalPage"), "CoastalPage");
 // Phase L2: seasonal programmes.
-const ProgrammesPage = page(
-  () => import("./pages/ProgrammesPage"),
-  "ProgrammesPage",
+const ProgrammesPage = lazy(() =>
+  import("./pages/ProgrammesPage").then((m) => ({ default: m.ProgrammesPage })),
 );
 const ProgrammeDetailPage = page(
   () => import("./pages/ProgrammeDetailPage"),
@@ -786,6 +785,14 @@ export function AppRoutes() {
           element={gated(() => true, <StrategyItemPage />)}
         />
         <Route path="snacr" element={gated(canOpenSnacr, <SnacrPage />)} />
+        <Route
+          path="programmes/securings"
+          element={gated(canOpenProgrammes, <ProgrammesPage view="securings" />)}
+        />
+        <Route
+          path="programmes/securings/closed"
+          element={gated(canOpenProgrammes, <ProgrammesPage view="closed" />)}
+        />
         <Route
           path="programmes/:id"
           element={gated(canOpenProgrammes, <ProgrammeDetailPage />)}

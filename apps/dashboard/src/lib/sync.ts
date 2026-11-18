@@ -171,6 +171,7 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   shift_exchange: [["shift-exchange"]],
   inspection: [["inspections"]],
   kit: [["consumables"]],
+  securing: [["securings"]],
 };
 
 /** Mark stale what the items changed (once per root), and the history of every card they touched. */

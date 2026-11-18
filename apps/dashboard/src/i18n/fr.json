@@ -5890,7 +5890,12 @@
       "follow_up": "Suivi du jour",
       "restore": "Retour à une version"
     },
-    "unlocatedCount": "{{count}} sans position"
+    "unlocatedCount": "{{count}} sans position",
+    "tabs": {
+      "label": "Sections des programmes",
+      "seasonal": "Programmes saisonniers",
+      "securings": "Sécurisations"
+    }
   },
   "crisis": {
     "sim": "données simulées",
@@ -11356,7 +11361,8 @@
       "readiness": "Niveau de préparation aux feux",
       "sites": "Lieux réels",
       "glofas": "Débit des oueds",
-      "spi": "Indice de sécheresse"
+      "spi": "Indice de sécheresse",
+      "securings": "Sécurisations"
     },
     "unplaced": "{{n}} sans position connue",
     "inspections": {
@@ -13227,7 +13233,8 @@
       "resource_request": "Demande de moyens",
       "shift_exchange": "Échange de garde",
       "inspection": "Inspection",
-      "kit": "Lot de consommables"
+      "kit": "Lot de consommables",
+      "securing": "Sécurisation"
     },
     "op": {
       "I": "Ajout",
@@ -13321,6 +13328,276 @@
       "none": "Rien dans cette liste.",
       "noSuggestion": "Aucun élément proche",
       "linkedTo": "Liée à"
+    }
+  },
+  "securings": {
+    "intro": "Ce que la salle programme et sécurise : présence préventive, exercices, séances de sensibilisation et sécurisations spéciales. Chaque salle régionale ne voit que son gouvernorat.",
+    "halves": "Sécurisations en cours et clôturées",
+    "half": {
+      "current": "En cours",
+      "closed": "Clôturées",
+      "central": "Salle centrale"
+    },
+    "current": {
+      "caption": "Sécurisations en cours et programmées"
+    },
+    "empty": "Aucune sécurisation.",
+    "dates": "Dates",
+    "back": "Retour à la liste",
+    "cancel": "Annuler",
+    "cancelSecuring": "Annuler la sécurisation",
+    "start": "Démarrer",
+    "reason": "Motif",
+    "attendance": "Affluence {{n}}",
+    "commander": "Chef sur le terrain",
+    "chooseCommander": "Désigner le chef",
+    "noCommanders": "Aucun chef d'équipe de garde dans ce gouvernorat.",
+    "field": {
+      "type": "Type",
+      "title": "Intitulé",
+      "place": "Lieu",
+      "gouvernorat": "Gouvernorat",
+      "starts": "Début",
+      "ends": "Fin",
+      "attendance": "Affluence attendue",
+      "threshold": "Seuil de cas en 30 min",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "description": "Description précise",
+      "status": "État"
+    },
+    "new": {
+      "open": "Nouvelle sécurisation",
+      "title": "Programmer une sécurisation",
+      "save": "Enregistrer",
+      "descriptionHelp": "Accès, public, programme, risques particuliers. Les documents s'ajoutent après l'enregistrement."
+    },
+    "status": {
+      "planned": "Programmée",
+      "running": "En cours",
+      "closed": "Clôturée",
+      "cancelled": "Annulée"
+    },
+    "level": {
+      "up": "Passer en grand événement",
+      "down": "Revenir au niveau normal",
+      "reasons": "Motifs",
+      "because": "Grand événement en raison de"
+    },
+    "levelReason": {
+      "attendance": "Affluence",
+      "value": "Importance de l'événement",
+      "vip": "Personnalités",
+      "broadcast": "Diffusion en direct",
+      "risk": "Risques particuliers"
+    },
+    "close": {
+      "open": "Clôturer avec un rapport",
+      "summary": "Synthèse de la salle",
+      "help": "Le rapport PDF reprend le rapport approuvé du chef et la synthèse ; la sécurisation quitte ensuite la carte et l'application.",
+      "confirm": "Clôturer"
+    },
+    "closure": {
+      "pdf": "Rapport de clôture PDF"
+    },
+    "closed": {
+      "caption": "Sécurisations clôturées",
+      "map": "Carte des sécurisations clôturées",
+      "mapNote": "Carte d'archive : les sécurisations clôturées n'apparaissent pas sur la carte interactive.",
+      "openReport": "Ouvrir le rapport"
+    },
+    "resources": {
+      "title": "Ressources",
+      "add": "Lier des ressources",
+      "empty": "Aucune ressource liée.",
+      "kind": {
+        "agent": "Agent",
+        "vehicle": "Engin"
+      },
+      "arrived": "Arrivé {{at}}",
+      "notArrived": "Pas encore arrivé",
+      "away": "Hors du poste",
+      "unlink": "Délier",
+      "post": "Poste",
+      "override": "Motif malgré une autre sécurisation (facultatif)",
+      "candidates": "Agents et engins du gouvernorat",
+      "resource": "Ressource",
+      "state": "État",
+      "linked": "Lié",
+      "free": "Disponible",
+      "link": "Lier"
+    },
+    "conflict": {
+      "securing": "Sur une autre sécurisation",
+      "intervention": "En intervention",
+      "maintenance": "En maintenance",
+      "unavailable": "Indisponible"
+    },
+    "documents": {
+      "title": "Description et documents",
+      "empty": "Aucun document.",
+      "add": "Ajouter un document (PDF ou image)",
+      "delete": "Supprimer",
+      "who": "Qui voit le document",
+      "visibility": {
+        "commander": "La salle et le chef",
+        "room": "La salle seulement"
+      }
+    },
+    "suggestion": {
+      "title": "Ressources suggérées (indicatif)",
+      "agents": "{{n}} agents",
+      "ambulances": "{{n}} ambulances",
+      "fire": "{{n}} engins incendie",
+      "posts": "{{n}} postes de secours",
+      "lessons": "Leçons de sécurisations similaires",
+      "note": "Règle de ratios locale ; elle ne lie aucune ressource d'elle-même."
+    },
+    "cases": {
+      "title": "Cas",
+      "threshold": "Seuil {{n}} en 30 min",
+      "empty": "Aucun cas.",
+      "at": "Heure",
+      "kind": "Cas",
+      "count": "Nombre",
+      "post": "Poste",
+      "outcome": "Issue",
+      "severity": "Gravité {{n}}",
+      "intervention": "Intervention",
+      "convert": "Convertir en intervention",
+      "converted": "Intervention ouverte : l'ouvrir"
+    },
+    "caseKind": {
+      "malaise": "Malaise",
+      "injury": "Blessure",
+      "fall": "Chute",
+      "burn": "Brûlure",
+      "crush": "Bousculade",
+      "lost_child": "Enfant égaré",
+      "other": "Autre"
+    },
+    "outcome": {
+      "treated": "Traité sur place",
+      "evacuated": "Évacué",
+      "refused": "Refus"
+    },
+    "log": {
+      "title": "Chronologie et journal du chef",
+      "empty": "Aucun événement.",
+      "note": "Note ou consigne de la salle",
+      "add": "Ajouter"
+    },
+    "logKind": {
+      "arrival": "Arrivée",
+      "away": "Départ du poste",
+      "back": "Retour au poste",
+      "attendance": "Affluence réelle",
+      "incident": "Incident",
+      "support": "Demande de renfort",
+      "par": "Appel PAR",
+      "note": "Note",
+      "alert": "Alerte",
+      "level": "Niveau",
+      "status": "État"
+    },
+    "source": {
+      "commander": "Chef",
+      "room": "Salle",
+      "system": "Système"
+    },
+    "report": {
+      "title": "Rapport de mission",
+      "none": "Non rédigé",
+      "waiting": "Le chef le rédige et le signe depuis l'application après l'événement.",
+      "state": {
+        "draft": "Brouillon",
+        "signed": "Signé",
+        "returned": "Renvoyé",
+        "approved": "Approuvé"
+      },
+      "narrative": "Déroulement",
+      "difficulties": "Difficultés",
+      "recommendations": "Recommandations",
+      "signed": "Signé par {{name}} le {{at}}",
+      "photos": "{{n}} photo(s)",
+      "returnedNote": "Renvoyé : {{note}}",
+      "approve": "Approuver",
+      "return": "Renvoyer avec une note",
+      "returnNote": "Note de renvoi"
+    },
+    "lessons": {
+      "title": "Leçons et recommandations",
+      "empty": "Aucune leçon ni recommandation.",
+      "kind": "Catégorie",
+      "text": "Texte",
+      "owner": "Responsable",
+      "due": "Échéance",
+      "add": "Ajouter",
+      "done": "Réalisée",
+      "proof": "Preuve de réalisation",
+      "overdue": "En retard"
+    },
+    "lessonKind": {
+      "worked": "Ce qui a marché",
+      "improve": "À améliorer",
+      "share": "À diffuser",
+      "recommendation": "Recommandation"
+    },
+    "lessonStatus": {
+      "open": "Ouverte",
+      "in_progress": "En cours",
+      "done": "Réalisée",
+      "dropped": "Abandonnée"
+    },
+    "central": {
+      "scope": "Gouvernorats affichés",
+      "all": "Tous ({{n}})",
+      "changed": "Les gouvernorats affichés ont changé.",
+      "undo": "Annuler",
+      "note": "Le choix est gardé pour ce compte et journalisé ; l'administrateur peut retirer toute ouverture.",
+      "major": "Grands événements en cours",
+      "running": "Sécurisations en cours",
+      "planned": "Sécurisations programmées",
+      "compliance": "Conformité du personnel par gouvernorat",
+      "securings": "Sécurisations (grandes)",
+      "onPost": "Au poste",
+      "onTime": "Arrivée à l'heure",
+      "staying": "Maintien au poste",
+      "reports": "Rapport dans les délais",
+      "how": "Calculé à partir des données existantes ; seuils [SIM]."
+    },
+    "types": {
+      "open": "Types spéciaux",
+      "title": "Types de sécurisations",
+      "builtin": "Type de base",
+      "special": "Type spécial fondé sur « {{base}} »",
+      "secret": "Confidentiel",
+      "inactive": "Retiré",
+      "withdraw": "Retirer",
+      "restore": "Rétablir",
+      "hideNote": "Masquer un type pour un rôle, un groupe, un compte ou un gouvernorat se fait depuis la page des permissions.",
+      "name": "Nom",
+      "key": "Identifiant (minuscules)",
+      "base": "Fondé sur",
+      "fields": "Champs supplémentaires (séparés par une virgule)",
+      "secretHelp": "Confidentiel : visible de son auteur et de son chef seulement",
+      "create": "Créer le type"
+    },
+    "base": {
+      "presence": "Présence préventive",
+      "drill": "Exercice",
+      "seminar": "Séance de sensibilisation"
+    },
+    "org": {
+      "title": "Exercices et sécurisations",
+      "empty": "Aucun exercice ni sécurisation pour cet établissement.",
+      "recommendations": "Recommandations ouvertes",
+      "newDrill": "Programmer un exercice pour cet établissement"
+    },
+    "map": {
+      "toggle": "Sécurisations (en cours et programmées)",
+      "resource": "Ressource de sécurisation",
+      "counts": "{{resources}} ressources · {{cases}} cas"
     }
   }
 }

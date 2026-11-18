@@ -7,6 +7,7 @@ import { FiltersBar } from "../components/FiltersBar";
 import { LazyMapView } from "../components/LazyMap";
 import { useExposureLayer } from "../lib/exposure";
 import { readsHospitalLayer, useHospitalCapacityLayer } from "../lib/hospitals";
+import { readsSecurings, useSecuringsLayer } from "../lib/securings";
 import { useReadinessLayer } from "../lib/fireReadiness";
 import { useRiverLayer, useSpiLayer } from "../lib/forecastSources";
 import { useSavedPlaces } from "../components/SavedPlaces";
@@ -93,6 +94,7 @@ const TOWER_VIEW_ALERT = "#dc2626";
 const DRONE_LAYER_KEY = "ehimaya.mapDroneLayer";
 const EXPOSURE_LAYER_KEY = "ehimaya.mapExposureLayer";
 const HOSPITAL_LAYER_KEY = "ehimaya.mapHospitalCapacityLayer";
+const SECURINGS_LAYER_KEY = "ehimaya.mapSecuringsLayer";
 const HOTSPOTS_LAYER_KEY = "ehimaya.mapHotspotsLayer";
 const INCIDENTS_LAYER_KEY = "ehimaya.mapIncidentsLayer";
 const COASTAL_LAYER_KEY = "ehimaya.mapCoastalLayer";
@@ -242,6 +244,10 @@ export function MapPage() {
   const hospitalLayerAllowed = useCan("map.hospital_capacity", readsHospitalLayer(user?.identity.roles ?? []));
   const [hospitalLayer, setHospitalLayer] = useLayer(HOSPITAL_LAYER_KEY, wants("hospital-capacity"));
   const hospitals = useHospitalCapacityLayer(hospitalLayerAllowed && hospitalLayer);
+  // OS21: «التأمينات», the running and planned securings with their vehicles (a closed one leaves the layer).
+  const securingsLayerAllowed = useCan("map.securings", readsSecurings(user?.identity.roles ?? []));
+  const [securingsLayer, setSecuringsLayer] = useLayer(SECURINGS_LAYER_KEY, wants("securings"));
+  const securingsMarks = useSecuringsLayer(securingsLayerAllowed && securingsLayer);
   // Yamen 2026-11-13: the data the other screens draw on their maps, as optional layers here. Each reads its source
   // screen's own request (same permissions, same scope by gouvernorat) and links back to it.
   const hotspotsAllowed = useCan("analytics", canReadAnalytics(roles));
@@ -714,6 +720,9 @@ export function MapPage() {
     }
     const civil: FolderExtra[] = [];
     if (resourceSearch.extra) civil.push(resourceSearch.extra);
+    if (securingsLayerAllowed) {
+      civil.push(extra("securings", t("securings.map.toggle"), securingsLayer, setSecuringsLayer, src("/programmes/securings", "mapLayers.screen.securings")));
+    }
     if (resourceLayerAllowed) {
       civil.push(extra("ops-resources", t("ops.map.resourcesToggle"), resourceLayer, setResourceLayer, src("/resources", "mapLayers.screen.resources")));
     }
@@ -933,6 +942,8 @@ export function MapPage() {
     exposureLayer,
     hospitalLayerAllowed,
     hospitalLayer,
+    securingsLayerAllowed,
+    securingsLayer,
     resourceSearch.extra,
     fleetLayers.extras,
     resourceLayerAllowed,
@@ -984,6 +995,7 @@ export function MapPage() {
       ...savedPlaces.pois,
       ...exposure.pois,
       ...hospitals.pois,
+      ...securingsMarks.pois,
       ...readiness.pois,
       ...rivers.pois,
       ...incidents.pois,
@@ -1005,6 +1017,7 @@ export function MapPage() {
       savedPlaces.pois,
       exposure.pois,
       hospitals.pois,
+      securingsMarks.pois,
       readiness.pois,
       rivers.pois,
       incidents.pois,

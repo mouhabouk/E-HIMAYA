@@ -8806,4 +8806,197 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mapPlaceNames => 'أسماء الأماكن';
+
+  @override
+  String get securingsTitle => 'التأمينات';
+
+  @override
+  String get securingsMine => 'تأميناتي';
+
+  @override
+  String get securingPlanned => 'مبرمج';
+
+  @override
+  String get securingRunning => 'جارٍ';
+
+  @override
+  String get securingMajor => 'تظاهرة كبرى';
+
+  @override
+  String get securingResources => 'الموارد والمراكز';
+
+  @override
+  String get securingOnPost => 'في المركز';
+
+  @override
+  String get securingDocuments => 'الوثائق';
+
+  @override
+  String get securingCases => 'الحالات';
+
+  @override
+  String get securingNoCase => 'لا حالات بعد';
+
+  @override
+  String get securingTimeline => 'سجل القائد';
+
+  @override
+  String get securingAddCase => 'سجّل حالة';
+
+  @override
+  String get securingAddLine => 'أضف إلى السجل';
+
+  @override
+  String get securingLogArrival => 'وصول';
+
+  @override
+  String get securingLogAway => 'مغادرة المركز';
+
+  @override
+  String get securingLogBack => 'عودة للمركز';
+
+  @override
+  String get securingLogAttendance => 'الحضور الفعلي';
+
+  @override
+  String get securingLogIncident => 'حادثة';
+
+  @override
+  String get securingLogSupport => 'طلب دعم';
+
+  @override
+  String get securingLogPar => 'تفقّد الأفراد';
+
+  @override
+  String get securingLogNote => 'ملاحظة';
+
+  @override
+  String get securingLogAlert => 'إنذار';
+
+  @override
+  String get securingLogLevel => 'المستوى';
+
+  @override
+  String get securingLogStatus => 'الحالة';
+
+  @override
+  String get securingCaseMalaise => 'توعّك';
+
+  @override
+  String get securingCaseInjury => 'إصابة';
+
+  @override
+  String get securingCaseFall => 'سقوط';
+
+  @override
+  String get securingCaseBurn => 'حرق';
+
+  @override
+  String get securingCaseCrush => 'تدافع أو انضغاط';
+
+  @override
+  String get securingCaseLostChild => 'طفل تائه';
+
+  @override
+  String get securingCaseOther => 'حالة أخرى';
+
+  @override
+  String get securingCount => 'العدد';
+
+  @override
+  String get securingSeverity => 'الخطورة';
+
+  @override
+  String get securingPost => 'المركز';
+
+  @override
+  String get securingOutcome => 'المآل';
+
+  @override
+  String get securingOutcomeTreated => 'عولجت';
+
+  @override
+  String get securingOutcomeEvacuated => 'أُجليت';
+
+  @override
+  String get securingOutcomeRefused => 'رفض';
+
+  @override
+  String get securingConverted => 'تدخّل';
+
+  @override
+  String get securingNote => 'التفاصيل';
+
+  @override
+  String get securingSend => 'أرسل';
+
+  @override
+  String get securingSendNow => 'اضغط للإرسال الآن';
+
+  @override
+  String get securingReport => 'تقرير المهمة';
+
+  @override
+  String get securingReportDraft => 'مسودة';
+
+  @override
+  String get securingReportSigned => 'موقّع، بانتظار القاعة';
+
+  @override
+  String get securingReportReturned => 'أعادته القاعة';
+
+  @override
+  String get securingReportApproved => 'اعتمدته القاعة';
+
+  @override
+  String get securingNarrative => 'سير المهمة';
+
+  @override
+  String get securingDifficulties => 'الصعوبات';
+
+  @override
+  String get securingRecommendations => 'التوصيات';
+
+  @override
+  String get securingPhoto => 'أضف صورة';
+
+  @override
+  String get securingSave => 'احفظ المسودة';
+
+  @override
+  String get securingSaved => 'حُفظت المسودة';
+
+  @override
+  String get securingSign => 'وقّع التقرير';
+
+  @override
+  String get securingStatement => 'أشهد أن هذا التقرير صحيح وكامل حسب علمي';
+
+  @override
+  String get securingFrozen => 'لا يُعدَّل التقرير بعد توقيعه.';
+
+  @override
+  String get securingNarrativeRequired =>
+      'اكتب عشرة أحرف على الأقل في سير المهمة';
+
+  @override
+  String get securingGone => 'أُغلق هذا التأمين';
+
+  @override
+  String get securingFailed => 'تعذّر الإرسال، أعد المحاولة';
+
+  @override
+  String securingWaiting(int n) {
+    return '$n بانتظار الشبكة';
+  }
+
+  @override
+  String securingPhotos(int n) {
+    return '$n صور';
+  }
+
+  @override
+  String securingReturnedNote(String note) {
+    return 'أعادته القاعة: $note';
+  }
 }

@@ -39,6 +39,14 @@ _ORG_PARTS = (
     "maintenance",
     "prealert",
 )
+_SECURING_PARTS = (
+    "securing_resource",
+    "securing_document",
+    "securing_case",
+    "securing_log",
+    "securing_report",
+    "securing_lesson",
+)
 JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("geo", "layer"): "layer",
     ("survey", "point"): "survey_point",
@@ -63,6 +71,10 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("insp", "inspection"): "inspection",
     ("insp", "recommendation"): "inspection",
     ("inv", "kit_lot"): "kit",
+    # OS21 (Yamen 2026-11-18: a new idea joins the sync): a securing and what its room and commander add to it.
+    ("programme", "securing_type"): "securing",
+    ("programme", "securing"): "securing",
+    **{("programme", t): "securing" for t in _SECURING_PARTS},
 }
 # A row that is a part of another card names that card: (schema, table) → the column that holds its id.
 PARENT: dict[tuple[str, str], str] = {
@@ -71,6 +83,7 @@ PARENT: dict[tuple[str, str], str] = {
     ("cap", "status"): "hospital_id",
     ("insp", "recommendation"): "inspection_id",
     ("inv", "kit_lot"): "vehicle_id",
+    **{("programme", t): "securing_id" for t in _SECURING_PARTS},
 }
 # What the public apps may follow (the citizen app, the portal): the public map and the cards of the institutions the
 # reader belongs to. They get the kind, the row and the time, never who changed it or which fields.

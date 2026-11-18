@@ -8328,19 +8328,83 @@
         "title": "CameraOut",
         "type": "object"
       },
-      "CancelIn": {
+      "Can": {
         "properties": {
-          "reason": {
-            "maxLength": 500,
-            "minLength": 3,
-            "title": "Reason",
-            "type": "string"
+          "close": {
+            "title": "Close",
+            "type": "boolean"
+          },
+          "edit": {
+            "title": "Edit",
+            "type": "boolean"
+          },
+          "lessons": {
+            "title": "Lessons",
+            "type": "boolean"
+          },
+          "review": {
+            "title": "Review",
+            "type": "boolean"
+          },
+          "upgrade": {
+            "title": "Upgrade",
+            "type": "boolean"
           }
         },
         "required": [
-          "reason"
+          "edit",
+          "upgrade",
+          "close",
+          "review",
+          "lessons"
         ],
-        "title": "CancelIn",
+        "title": "Can",
+        "type": "object"
+      },
+      "Candidate": {
+        "properties": {
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/Conflict"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "vehicle"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "linked": {
+            "title": "Linked",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "label",
+          "detail",
+          "linked",
+          "conflicts"
+        ],
+        "title": "Candidate",
         "type": "object"
       },
       "CapOut": {
@@ -9318,6 +9382,178 @@
           "photos"
         ],
         "title": "CardRow",
+        "type": "object"
+      },
+      "CaseIn": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "count": {
+            "default": 1,
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "malaise",
+              "injury",
+              "fall",
+              "burn",
+              "crush",
+              "lost_child",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "outcome": {
+            "default": "treated",
+            "enum": [
+              "treated",
+              "evacuated",
+              "refused"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "post": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Post",
+            "type": "string"
+          },
+          "severity": {
+            "default": 1,
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Severity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "client_id",
+          "at",
+          "kind"
+        ],
+        "title": "CaseIn",
+        "type": "object"
+      },
+      "CaseOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "kind": {
+            "enum": [
+              "malaise",
+              "injury",
+              "fall",
+              "burn",
+              "crush",
+              "lost_child",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "outcome": {
+            "enum": [
+              "treated",
+              "evacuated",
+              "refused"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "post": {
+            "title": "Post",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "kind",
+          "severity",
+          "count",
+          "post",
+          "note",
+          "outcome",
+          "incident_id",
+          "author_name"
+        ],
+        "title": "CaseOut",
         "type": "object"
       },
       "Casualties": {
@@ -11496,6 +11732,43 @@
         "title": "CommandTextOut",
         "type": "object"
       },
+      "Commander": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "vehicle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle"
+          }
+        },
+        "required": [
+          "subject",
+          "name",
+          "vehicle"
+        ],
+        "title": "Commander",
+        "type": "object"
+      },
       "CommitteeMember": {
         "properties": {
           "available": {
@@ -11928,6 +12201,91 @@
         "title": "Completeness",
         "type": "object"
       },
+      "Compliance": {
+        "description": "The compliance of one gouvernorat's personnel with the instructions, over the running securings.",
+        "properties": {
+          "away_now": {
+            "title": "Away Now",
+            "type": "integer"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "late": {
+            "title": "Late",
+            "type": "integer"
+          },
+          "major": {
+            "title": "Major",
+            "type": "integer"
+          },
+          "on_post": {
+            "title": "On Post",
+            "type": "integer"
+          },
+          "on_time_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Time Pct"
+          },
+          "par_checks": {
+            "title": "Par Checks",
+            "type": "integer"
+          },
+          "reports_on_time_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reports On Time Pct"
+          },
+          "resources": {
+            "title": "Resources",
+            "type": "integer"
+          },
+          "securings": {
+            "title": "Securings",
+            "type": "integer"
+          },
+          "staying_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staying Pct"
+          }
+        },
+        "required": [
+          "gouvernorat_code",
+          "securings",
+          "major",
+          "resources",
+          "on_post",
+          "on_time_pct",
+          "staying_pct",
+          "reports_on_time_pct",
+          "par_checks",
+          "late",
+          "away_now"
+        ],
+        "title": "Compliance",
+        "type": "object"
+      },
       "ConferenceList": {
         "properties": {
           "items": {
@@ -12039,6 +12397,30 @@
           "signature"
         ],
         "title": "Confirmation",
+        "type": "object"
+      },
+      "Conflict": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "securing",
+              "intervention",
+              "maintenance",
+              "unavailable"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "detail"
+        ],
+        "title": "Conflict",
         "type": "object"
       },
       "ConflictOut": {
@@ -12468,6 +12850,39 @@
           "message"
         ],
         "title": "ContactIn",
+        "type": "object"
+      },
+      "ConvertOut": {
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/CaseOut"
+          },
+          "hospitals": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Hospitals",
+            "type": "array"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case",
+          "incident_id",
+          "report_id",
+          "hospitals"
+        ],
+        "title": "ConvertOut",
         "type": "object"
       },
       "CopyIn": {
@@ -15884,6 +16299,101 @@
           "room"
         ],
         "title": "DisclosureIn",
+        "type": "object"
+      },
+      "DisclosureOut": {
+        "properties": {
+          "close_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close Reason"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By Name"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "selection",
+              "grant"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "opened_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened By Name"
+          },
+          "viewer": {
+            "title": "Viewer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "viewer",
+          "gouvernorat_code",
+          "kind",
+          "opened_by_name",
+          "opened_at",
+          "closed_at",
+          "closed_by_name",
+          "close_reason"
+        ],
+        "title": "DisclosureOut",
         "type": "object"
       },
       "DispatchDetail": {
@@ -23068,6 +23578,40 @@
         "title": "FieldSettings",
         "type": "object"
       },
+      "FieldSpec": {
+        "description": "An extra field of a special type (the route of a convoy, the reference hospital ...).",
+        "properties": {
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{1,30}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "default": "text",
+            "enum": [
+              "text",
+              "number",
+              "date",
+              "line",
+              "point"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "FieldSpec",
+        "type": "object"
+      },
       "FieldStat": {
         "properties": {
           "dictations": {
@@ -25349,66 +25893,6 @@
           "needs_open"
         ],
         "title": "GouvernoratState",
-        "type": "object"
-      },
-      "GrantIn": {
-        "properties": {
-          "duration_min": {
-            "default": 60,
-            "maximum": 240.0,
-            "minimum": 15.0,
-            "title": "Duration Min",
-            "type": "integer"
-          },
-          "gouvernorat_code": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gouvernorat Code"
-          },
-          "justification": {
-            "anyOf": [
-              {
-                "maxLength": 5000,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Justification"
-          },
-          "target_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Id"
-          },
-          "target_kind": {
-            "enum": [
-              "report",
-              "incident",
-              "gouvernorat"
-            ],
-            "title": "Target Kind",
-            "type": "string"
-          }
-        },
-        "required": [
-          "target_kind"
-        ],
-        "title": "GrantIn",
         "type": "object"
       },
       "GrantOut": {
@@ -31188,6 +31672,235 @@
         "title": "LeaderboardOut",
         "type": "object"
       },
+      "LessonIn": {
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "kind": {
+            "enum": [
+              "worked",
+              "improve",
+              "share",
+              "recommendation"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "text": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "LessonIn",
+        "type": "object"
+      },
+      "LessonOut": {
+        "properties": {
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "worked",
+              "improve",
+              "share",
+              "recommendation"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "proof": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof"
+          },
+          "securing_id": {
+            "format": "uuid",
+            "title": "Securing Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "in_progress",
+              "done",
+              "dropped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "securing_id",
+          "kind",
+          "text",
+          "owner",
+          "due_on",
+          "status",
+          "proof",
+          "overdue",
+          "created_by_name",
+          "updated_at"
+        ],
+        "title": "LessonOut",
+        "type": "object"
+      },
+      "LessonPatch": {
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "proof": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "in_progress",
+                  "done",
+                  "dropped"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "title": "LessonPatch",
+        "type": "object"
+      },
       "Level": {
         "enum": [
           "bronze",
@@ -32013,6 +32726,78 @@
         "title": "LockedFileIn",
         "type": "object"
       },
+      "LogIn": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "figure": {
+            "anyOf": [
+              {
+                "maximum": 500000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Figure"
+          },
+          "kind": {
+            "enum": [
+              "arrival",
+              "away",
+              "back",
+              "attendance",
+              "incident",
+              "support",
+              "par",
+              "note"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "client_id",
+          "at",
+          "kind"
+        ],
+        "title": "LogIn",
+        "type": "object"
+      },
       "LogLine": {
         "properties": {
           "at": {
@@ -32091,6 +32876,103 @@
           "text"
         ],
         "title": "LogLine",
+        "type": "object"
+      },
+      "LogOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
+          "figure": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Figure"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "arrival",
+              "away",
+              "back",
+              "attendance",
+              "incident",
+              "support",
+              "par",
+              "note",
+              "alert",
+              "level",
+              "status"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "source": {
+            "enum": [
+              "commander",
+              "room",
+              "system"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "kind",
+          "text",
+          "resource_id",
+          "figure",
+          "source",
+          "author_name"
+        ],
+        "title": "LogOut",
         "type": "object"
       },
       "LogPage": {
@@ -35608,6 +36490,44 @@
         "title": "MyWarningsOut",
         "type": "object"
       },
+      "NationalOut": {
+        "properties": {
+          "compliance": {
+            "items": {
+              "$ref": "#/components/schemas/Compliance"
+            },
+            "title": "Compliance",
+            "type": "array"
+          },
+          "major_running": {
+            "items": {
+              "$ref": "#/components/schemas/SecuringSummary"
+            },
+            "title": "Major Running",
+            "type": "array"
+          },
+          "planned": {
+            "title": "Planned",
+            "type": "integer"
+          },
+          "running": {
+            "title": "Running",
+            "type": "integer"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ScopeOut"
+          }
+        },
+        "required": [
+          "scope",
+          "major_running",
+          "running",
+          "planned",
+          "compliance"
+        ],
+        "title": "NationalOut",
+        "type": "object"
+      },
       "NatureIn": {
         "properties": {
           "client_id": {
@@ -38376,29 +39296,6 @@
         "title": "OrgOut",
         "type": "object"
       },
-      "OrgRef": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/OrgKind"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "kind"
-        ],
-        "title": "OrgRef",
-        "type": "object"
-      },
       "OrgReport": {
         "properties": {
           "category": {
@@ -38541,6 +39438,30 @@
         ],
         "title": "OrgRole",
         "type": "string"
+      },
+      "OrgSecurings": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SecuringSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "open_recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/LessonOut"
+            },
+            "title": "Open Recommendations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "open_recommendations"
+        ],
+        "title": "OrgSecurings",
+        "type": "object"
       },
       "OrgStatus": {
         "enum": [
@@ -46578,86 +47499,6 @@
         "title": "ResourceAssignmentRef",
         "type": "object"
       },
-      "ResourceIn": {
-        "properties": {
-          "kind": {
-            "enum": [
-              "fire_engine",
-              "water_tanker",
-              "ambulance",
-              "rescue_vehicle",
-              "heavy_equipment",
-              "drone",
-              "large_extinguisher",
-              "boat",
-              "command_vehicle",
-              "other"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "label": {
-            "maxLength": 60,
-            "minLength": 1,
-            "title": "Label",
-            "type": "string"
-          },
-          "location": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/LatLon-Input"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "notes": {
-            "anyOf": [
-              {
-                "maxLength": 500,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notes"
-          },
-          "status": {
-            "default": "available",
-            "enum": [
-              "available",
-              "out_of_service"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "unit_id": {
-            "format": "uuid",
-            "title": "Unit Id",
-            "type": "string"
-          },
-          "version": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Version"
-          }
-        },
-        "required": [
-          "unit_id",
-          "kind",
-          "label"
-        ],
-        "title": "ResourceIn",
-        "type": "object"
-      },
       "ResourceLine": {
         "properties": {
           "available_at_start": {
@@ -47403,26 +48244,6 @@
           "reason"
         ],
         "title": "RetireIn",
-        "type": "object"
-      },
-      "ReturnIn": {
-        "properties": {
-          "reason": {
-            "maxLength": 1000,
-            "minLength": 5,
-            "title": "Reason",
-            "type": "string"
-          },
-          "version": {
-            "title": "Version",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "version",
-          "reason"
-        ],
-        "title": "ReturnIn",
         "type": "object"
       },
       "RevealIn": {
@@ -49979,6 +50800,68 @@
         "title": "SchedulePatch",
         "type": "object"
       },
+      "ScopeIn": {
+        "description": "The central room's choice: null for every gouvernorat, or some of them.",
+        "properties": {
+          "gouvernorats": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 83.0,
+                  "minimum": 11.0,
+                  "type": "integer"
+                },
+                "maxItems": 24,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorats"
+          }
+        },
+        "title": "ScopeIn",
+        "type": "object"
+      },
+      "ScopeOut": {
+        "description": "What the caller sees: its gouvernorat, or the central room's choice (null: every gouvernorat).",
+        "properties": {
+          "gouvernorats": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorats"
+          },
+          "granted": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Granted",
+            "type": "array"
+          },
+          "national": {
+            "title": "National",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "national",
+          "gouvernorats",
+          "granted"
+        ],
+        "title": "ScopeOut",
+        "type": "object"
+      },
       "ScopedEntryOut": {
         "properties": {
           "action": {
@@ -50530,6 +51413,1016 @@
           "sectors"
         ],
         "title": "SectorsIn",
+        "type": "object"
+      },
+      "SecuringDetail": {
+        "properties": {
+          "attendance": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attendance"
+          },
+          "base": {
+            "enum": [
+              "presence",
+              "drill",
+              "seminar"
+            ],
+            "title": "Base",
+            "type": "string"
+          },
+          "can": {
+            "$ref": "#/components/schemas/Can"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "case_list": {
+            "items": {
+              "$ref": "#/components/schemas/CaseOut"
+            },
+            "title": "Case List",
+            "type": "array"
+          },
+          "case_threshold": {
+            "title": "Case Threshold",
+            "type": "integer"
+          },
+          "cases": {
+            "title": "Cases",
+            "type": "integer"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By Name"
+          },
+          "closure_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closure Digest"
+          },
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "commander_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commander Name"
+          },
+          "commander_subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commander Subject"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__DocumentOut"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "extra_gouvernorats": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Extra Gouvernorats",
+            "type": "array"
+          },
+          "family": {
+            "enum": [
+              "presence",
+              "drill",
+              "seminar",
+              "special"
+            ],
+            "title": "Family",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "title": "Fields",
+            "type": "object"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/LessonOut"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "level": {
+            "enum": [
+              "normal",
+              "major"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "level_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level At"
+          },
+          "level_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level By Name"
+          },
+          "level_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level Note"
+          },
+          "level_reasons": {
+            "items": {
+              "enum": [
+                "attendance",
+                "value",
+                "vip",
+                "broadcast",
+                "risk"
+              ],
+              "type": "string"
+            },
+            "title": "Level Reasons",
+            "type": "array"
+          },
+          "log": {
+            "items": {
+              "$ref": "#/components/schemas/LogOut"
+            },
+            "title": "Log",
+            "type": "array"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "org": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__OrgRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "place_name": {
+            "title": "Place Name",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__ReportOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report_state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "draft",
+                  "signed",
+                  "returned",
+                  "approved"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report State"
+          },
+          "resource_list": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__ResourceOut"
+            },
+            "title": "Resource List",
+            "type": "array"
+          },
+          "resources": {
+            "title": "Resources",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "room",
+              "declaration",
+              "request"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "running",
+              "closed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type_key": {
+            "title": "Type Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ref",
+          "type_key",
+          "family",
+          "base",
+          "label",
+          "color",
+          "icon",
+          "level",
+          "title",
+          "gouvernorat_code",
+          "extra_gouvernorats",
+          "place_name",
+          "lat",
+          "lon",
+          "org",
+          "source",
+          "starts_at",
+          "ends_at",
+          "attendance",
+          "commander_name",
+          "status",
+          "resources",
+          "cases",
+          "report_state",
+          "closed_at",
+          "closure_digest",
+          "description",
+          "fields",
+          "level_reasons",
+          "level_note",
+          "level_by_name",
+          "level_at",
+          "case_threshold",
+          "commander_subject",
+          "resource_list",
+          "documents",
+          "case_list",
+          "log",
+          "report",
+          "lessons",
+          "cancel_reason",
+          "closed_by_name",
+          "can"
+        ],
+        "title": "SecuringDetail",
+        "type": "object"
+      },
+      "SecuringIn": {
+        "properties": {
+          "attendance": {
+            "anyOf": [
+              {
+                "maximum": 500000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attendance"
+          },
+          "case_threshold": {
+            "default": 5,
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Case Threshold",
+            "type": "integer"
+          },
+          "commander_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commander Name"
+          },
+          "commander_subject": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commander Subject"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 8000,
+            "title": "Description",
+            "type": "string"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "extra_gouvernorats": {
+            "items": {
+              "maximum": 83.0,
+              "minimum": 11.0,
+              "type": "integer"
+            },
+            "maxItems": 6,
+            "title": "Extra Gouvernorats",
+            "type": "array"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "title": "Fields",
+            "type": "object"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "maximum": 83.0,
+                "minimum": 11.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "maximum": 37.6,
+                "minimum": 30.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "maximum": 11.7,
+                "minimum": 7.4,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "org_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
+          },
+          "place_name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Place Name",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          },
+          "type_key": {
+            "pattern": "^[a-z][a-z0-9_]{1,40}$",
+            "title": "Type Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type_key",
+          "title",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "SecuringIn",
+        "type": "object"
+      },
+      "SecuringPatch": {
+        "properties": {
+          "attendance": {
+            "anyOf": [
+              {
+                "maximum": 500000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attendance"
+          },
+          "case_threshold": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Threshold"
+          },
+          "commander_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commander Name"
+          },
+          "commander_subject": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commander Subject"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 8000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "extra_gouvernorats": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 83.0,
+                  "minimum": 11.0,
+                  "type": "integer"
+                },
+                "maxItems": 6,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra Gouvernorats"
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fields"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "maximum": 37.6,
+                "minimum": 30.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "maximum": 11.7,
+                "minimum": 7.4,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "org_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
+          },
+          "place_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Name"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "SecuringPatch",
+        "type": "object"
+      },
+      "SecuringSummary": {
+        "properties": {
+          "attendance": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attendance"
+          },
+          "base": {
+            "enum": [
+              "presence",
+              "drill",
+              "seminar"
+            ],
+            "title": "Base",
+            "type": "string"
+          },
+          "cases": {
+            "title": "Cases",
+            "type": "integer"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closure_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closure Digest"
+          },
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "commander_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commander Name"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "extra_gouvernorats": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Extra Gouvernorats",
+            "type": "array"
+          },
+          "family": {
+            "enum": [
+              "presence",
+              "drill",
+              "seminar",
+              "special"
+            ],
+            "title": "Family",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "level": {
+            "enum": [
+              "normal",
+              "major"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "org": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__OrgRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "place_name": {
+            "title": "Place Name",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "report_state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "draft",
+                  "signed",
+                  "returned",
+                  "approved"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report State"
+          },
+          "resources": {
+            "title": "Resources",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "room",
+              "declaration",
+              "request"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "running",
+              "closed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type_key": {
+            "title": "Type Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ref",
+          "type_key",
+          "family",
+          "base",
+          "label",
+          "color",
+          "icon",
+          "level",
+          "title",
+          "gouvernorat_code",
+          "extra_gouvernorats",
+          "place_name",
+          "lat",
+          "lon",
+          "org",
+          "source",
+          "starts_at",
+          "ends_at",
+          "attendance",
+          "commander_name",
+          "status",
+          "resources",
+          "cases",
+          "report_state",
+          "closed_at",
+          "closure_digest"
+        ],
+        "title": "SecuringSummary",
+        "type": "object"
+      },
+      "SecuringsOut": {
+        "properties": {
+          "can_create": {
+            "title": "Can Create",
+            "type": "boolean"
+          },
+          "can_types": {
+            "title": "Can Types",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SecuringSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ScopeOut"
+          },
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/TypeOut"
+            },
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "types",
+          "can_create",
+          "can_types",
+          "scope"
+        ],
+        "title": "SecuringsOut",
         "type": "object"
       },
       "SeesRow": {
@@ -51747,6 +53640,32 @@
           "programmes"
         ],
         "title": "Side",
+        "type": "object"
+      },
+      "SignIn": {
+        "properties": {
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "signature": {
+            "pattern": "^[MLQCZmlqcz0-9 .,\\-]{8,20000}$",
+            "title": "Signature",
+            "type": "string"
+          },
+          "statement": {
+            "const": true,
+            "title": "Statement",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "client_id",
+          "statement",
+          "signature"
+        ],
+        "title": "SignIn",
         "type": "object"
       },
       "Signal": {
@@ -54435,7 +56354,7 @@
           "organization": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/OrgRef"
+                "$ref": "#/components/schemas/app__modules__orgs__schemas__OrgRef"
               },
               {
                 "type": "null"
@@ -54899,7 +56818,7 @@
           "organization": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/OrgRef"
+                "$ref": "#/components/schemas/app__modules__orgs__schemas__OrgRef"
               },
               {
                 "type": "null"
@@ -61579,6 +63498,281 @@
         "title": "TrialOut",
         "type": "object"
       },
+      "TypeIn": {
+        "properties": {
+          "base": {
+            "enum": [
+              "presence",
+              "drill",
+              "seminar"
+            ],
+            "title": "Base",
+            "type": "string"
+          },
+          "color": {
+            "default": "slate",
+            "pattern": "^[a-z]{3,12}$",
+            "title": "Color",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldSpec"
+            },
+            "maxItems": 12,
+            "title": "Fields",
+            "type": "array"
+          },
+          "icon": {
+            "default": "shield",
+            "pattern": "^[a-zA-Z]{2,30}$",
+            "title": "Icon",
+            "type": "string"
+          },
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{1,40}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "name_ar": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name Ar",
+            "type": "string"
+          },
+          "name_en": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_fr": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Name Fr",
+            "type": "string"
+          },
+          "secret": {
+            "default": false,
+            "title": "Secret",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "base",
+          "name_ar"
+        ],
+        "title": "TypeIn",
+        "type": "object"
+      },
+      "TypeOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "base": {
+            "enum": [
+              "presence",
+              "drill",
+              "seminar"
+            ],
+            "title": "Base",
+            "type": "string"
+          },
+          "builtin": {
+            "title": "Builtin",
+            "type": "boolean"
+          },
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "family": {
+            "enum": [
+              "presence",
+              "drill",
+              "seminar",
+              "special"
+            ],
+            "title": "Family",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldSpec"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "names": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Names",
+            "type": "array"
+          },
+          "secret": {
+            "title": "Secret",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "base",
+          "family",
+          "builtin",
+          "names",
+          "color",
+          "icon",
+          "fields",
+          "secret",
+          "active",
+          "gouvernorat_code"
+        ],
+        "title": "TypeOut",
+        "type": "object"
+      },
+      "TypePatch": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z]{3,12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FieldSpec"
+                },
+                "maxItems": 12,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fields"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "pattern": "^[a-zA-Z]{2,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "name_ar": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_fr": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Fr"
+          },
+          "secret": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret"
+          }
+        },
+        "title": "TypePatch",
+        "type": "object"
+      },
       "Understood": {
         "description": "How one word or phrase of the quick search was read.",
         "properties": {
@@ -64732,6 +66926,66 @@
           "next_cursor"
         ],
         "title": "AccountPage",
+        "type": "object"
+      },
+      "app__modules__access__schemas__GrantIn": {
+        "properties": {
+          "duration_min": {
+            "default": 60,
+            "maximum": 240.0,
+            "minimum": 15.0,
+            "title": "Duration Min",
+            "type": "integer"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "justification": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Justification"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_kind": {
+            "enum": [
+              "report",
+              "incident",
+              "gouvernorat"
+            ],
+            "title": "Target Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_kind"
+        ],
+        "title": "GrantIn",
         "type": "object"
       },
       "app__modules__access__schemas__ReviewIn": {
@@ -70855,6 +73109,21 @@
           "weight"
         ],
         "title": "AxisIn",
+        "type": "object"
+      },
+      "app__modules__inspections__schemas__CancelIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "CancelIn",
         "type": "object"
       },
       "app__modules__inspections__schemas__DeleteIn": {
@@ -77061,6 +79330,86 @@
         "title": "ReasonIn",
         "type": "object"
       },
+      "app__modules__ops__schemas__ResourceIn": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "fire_engine",
+              "water_tanker",
+              "ambulance",
+              "rescue_vehicle",
+              "heavy_equipment",
+              "drone",
+              "large_extinguisher",
+              "boat",
+              "command_vehicle",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LatLon-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "status": {
+            "default": "available",
+            "enum": [
+              "available",
+              "out_of_service"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit_id": {
+            "format": "uuid",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "unit_id",
+          "kind",
+          "label"
+        ],
+        "title": "ResourceIn",
+        "type": "object"
+      },
       "app__modules__ops__schemas__ResourceOut": {
         "properties": {
           "assignment": {
@@ -78800,6 +81149,29 @@
           "joined_at"
         ],
         "title": "MemberOut",
+        "type": "object"
+      },
+      "app__modules__orgs__schemas__OrgRef": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/OrgKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ],
+        "title": "OrgRef",
         "type": "object"
       },
       "app__modules__orgs__schemas__Person": {
@@ -80878,6 +83250,575 @@
           "items"
         ],
         "title": "RevisionsOut",
+        "type": "object"
+      },
+      "app__modules__programmes__securing_schemas__CancelIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "CancelIn",
+        "type": "object"
+      },
+      "app__modules__programmes__securing_schemas__CloseIn": {
+        "properties": {
+          "summary": {
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "title": "CloseIn",
+        "type": "object"
+      },
+      "app__modules__programmes__securing_schemas__DocumentOut": {
+        "properties": {
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "digest": {
+            "title": "Digest",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "visibility": {
+            "enum": [
+              "room",
+              "commander"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "content_type",
+          "size",
+          "digest",
+          "visibility",
+          "created_by_name",
+          "created_at"
+        ],
+        "title": "DocumentOut",
+        "type": "object"
+      },
+      "app__modules__programmes__securing_schemas__GrantIn": {
+        "description": "The system administrator discloses a gouvernorat to another room (``g:<code>``) or to one account.",
+        "properties": {
+          "gouvernorat_code": {
+            "maximum": 83.0,
+            "minimum": 11.0,
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "viewer": {
+            "pattern": "^(g:[1-8][0-9]|[A-Za-z0-9._@:-]{3,80})$",
+            "title": "Viewer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "viewer",
+          "gouvernorat_code"
+        ],
+        "title": "GrantIn",
+        "type": "object"
+      },
+      "app__modules__programmes__securing_schemas__LevelIn": {
+        "properties": {
+          "level": {
+            "enum": [
+              "normal",
+              "major"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Note",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "enum": [
+                "attendance",
+                "value",
+                "vip",
+                "broadcast",
+                "risk"
+              ],
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "level",
+          "note"
+        ],
+        "title": "LevelIn",
+        "type": "object"
+      },
+      "app__modules__programmes__securing_schemas__OrgRef": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "OrgRef",
+        "type": "object"
+      },
+      "app__modules__programmes__securing_schemas__ReportIn": {
+        "properties": {
+          "attendance": {
+            "anyOf": [
+              {
+                "maximum": 500000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attendance"
+          },
+          "difficulties": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Difficulties",
+            "type": "string"
+          },
+          "narrative": {
+            "default": "",
+            "maxLength": 8000,
+            "title": "Narrative",
+            "type": "string"
+          },
+          "recommendations": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Recommendations",
+            "type": "string"
+          }
+        },
+        "title": "ReportIn",
+        "type": "object"
+      },
+      "app__modules__programmes__securing_schemas__ReportOut": {
+        "properties": {
+          "attendance": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attendance"
+          },
+          "difficulties": {
+            "title": "Difficulties",
+            "type": "string"
+          },
+          "digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Digest"
+          },
+          "narrative": {
+            "title": "Narrative",
+            "type": "string"
+          },
+          "photos": {
+            "title": "Photos",
+            "type": "integer"
+          },
+          "recommendations": {
+            "title": "Recommendations",
+            "type": "string"
+          },
+          "returned_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Returned Note"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By Name"
+          },
+          "signed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed At"
+          },
+          "signed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed By Name"
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "signed",
+              "returned",
+              "approved"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "narrative",
+          "difficulties",
+          "recommendations",
+          "attendance",
+          "photos",
+          "signed_at",
+          "signed_by_name",
+          "digest",
+          "returned_note",
+          "reviewed_at",
+          "reviewed_by_name"
+        ],
+        "title": "ReportOut",
+        "type": "object"
+      },
+      "app__modules__programmes__securing_schemas__ResourceIn": {
+        "properties": {
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "vehicle"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "override_reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 5,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override Reason"
+          },
+          "post": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Post",
+            "type": "string"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "title": "ResourceIn",
+        "type": "object"
+      },
+      "app__modules__programmes__securing_schemas__ResourceOut": {
+        "properties": {
+          "arrived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrived At"
+          },
+          "away": {
+            "title": "Away",
+            "type": "boolean"
+          },
+          "away_count": {
+            "title": "Away Count",
+            "type": "integer"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "vehicle"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "position_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position At"
+          },
+          "post": {
+            "title": "Post",
+            "type": "string"
+          },
+          "ref_id": {
+            "format": "uuid",
+            "title": "Ref Id",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "ref_id",
+          "label",
+          "post",
+          "starts_at",
+          "ends_at",
+          "arrived_at",
+          "away",
+          "away_count"
+        ],
+        "title": "ResourceOut",
+        "type": "object"
+      },
+      "app__modules__programmes__securing_schemas__ReturnIn": {
+        "properties": {
+          "note": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "ReturnIn",
+        "type": "object"
+      },
+      "app__modules__programmes__securing_schemas__Suggestion": {
+        "description": "The resources a securing of this size usually takes: a rule of ratios [SIM], for guidance only.",
+        "properties": {
+          "agents": {
+            "title": "Agents",
+            "type": "integer"
+          },
+          "ambulances": {
+            "title": "Ambulances",
+            "type": "integer"
+          },
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "fire_vehicles": {
+            "title": "Fire Vehicles",
+            "type": "integer"
+          },
+          "first_aid_posts": {
+            "title": "First Aid Posts",
+            "type": "integer"
+          },
+          "similar_lessons": {
+            "items": {
+              "$ref": "#/components/schemas/LessonOut"
+            },
+            "title": "Similar Lessons",
+            "type": "array"
+          },
+          "simulated": {
+            "default": true,
+            "title": "Simulated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "agents",
+          "ambulances",
+          "fire_vehicles",
+          "first_aid_posts",
+          "basis",
+          "similar_lessons"
+        ],
+        "title": "Suggestion",
         "type": "object"
       },
       "app__modules__references__schemas__ItemIn": {
@@ -84938,6 +87879,26 @@
           "qty"
         ],
         "title": "ResourceOut",
+        "type": "object"
+      },
+      "app__modules__schedule__schemas__ReturnIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "reason"
+        ],
+        "title": "ReturnIn",
         "type": "object"
       },
       "app__modules__schedule__schemas__SettingIn": {
@@ -96685,6 +99646,593 @@
           }
         ],
         "summary": "Decline Swap",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/securings": {
+      "get": {
+        "operationId": "my_securings_api_v1_crew_securings_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SecuringSummary"
+                  },
+                  "title": "Response My Securings Api V1 Crew Securings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Securings",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/securings/{securing_id}": {
+      "get": {
+        "description": "The securing on the commander's phone: its posts and resources, the documents shared with the commander.",
+        "operationId": "my_securing_api_v1_crew_securings__securing_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Securing",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/securings/{securing_id}/cases": {
+      "post": {
+        "description": "The cases on site, one or several sent together after a time without network (each kept once).",
+        "operationId": "my_cases_api_v1_crew_securings__securing_id__cases_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/CaseIn"
+                },
+                "title": "Body",
+                "type": "array"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Cases",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/securings/{securing_id}/documents/{doc_id}": {
+      "get": {
+        "operationId": "my_document_api_v1_crew_securings__securing_id__documents__doc_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Doc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response My Document Api V1 Crew Securings  Securing Id  Documents  Doc Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Document",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/securings/{securing_id}/log": {
+      "post": {
+        "description": "«سجل القائد»: an arrival, a post left, the real attendance, an incident, a request for support, a PAR check.",
+        "operationId": "my_log_api_v1_crew_securings__securing_id__log_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Log",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/securings/{securing_id}/report": {
+      "put": {
+        "operationId": "my_report_api_v1_crew_securings__securing_id__report_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__ReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Report",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/securings/{securing_id}/report/photos": {
+      "post": {
+        "operationId": "my_photo_api_v1_crew_securings__securing_id__report_photos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Photo",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/securings/{securing_id}/report/sign": {
+      "post": {
+        "description": "The commander signs the mission report: frozen with its digest; the room approves it or returns it.",
+        "operationId": "my_sign_api_v1_crew_securings__securing_id__report_sign_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Sign",
         "tags": [
           "crew"
         ]
@@ -113752,7 +117300,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GrantIn"
+                "$ref": "#/components/schemas/app__modules__access__schemas__GrantIn"
               }
             }
           },
@@ -129347,7 +132895,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CancelIn"
+                "$ref": "#/components/schemas/app__modules__inspections__schemas__CancelIn"
               }
             }
           },
@@ -146753,7 +150301,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ResourceIn"
+                "$ref": "#/components/schemas/app__modules__ops__schemas__ResourceIn"
               }
             }
           },
@@ -146932,7 +150480,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ResourceIn"
+                "$ref": "#/components/schemas/app__modules__ops__schemas__ResourceIn"
               }
             }
           },
@@ -150566,7 +154114,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReturnIn"
+                "$ref": "#/components/schemas/app__modules__schedule__schemas__ReturnIn"
               }
             }
           },
@@ -152117,6 +155665,1836 @@
         "tags": [
           "staff",
           "screens"
+        ]
+      }
+    },
+    "/api/v1/staff/securings": {
+      "get": {
+        "description": "The running and planned securings (or the closed and cancelled ones), with the types the caller may use.",
+        "operationId": "list_securings_api_v1_staff_securings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "half",
+            "required": false,
+            "schema": {
+              "default": "current",
+              "pattern": "^(current|closed)$",
+              "title": "Half",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Securings",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      },
+      "post": {
+        "operationId": "create_api_v1_staff_securings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecuringIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/by-org/{org_id}": {
+      "get": {
+        "description": "The tab «العمليات البيضاء والتأمينات» of an institution's card.",
+        "operationId": "by_org_api_v1_staff_securings_by_org__org_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgSecurings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "By Org",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/closed": {
+      "get": {
+        "description": "The closed half and its archive map: each one opens its closing report.",
+        "operationId": "closed_securings_api_v1_staff_securings_closed_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SecuringSummary"
+                  },
+                  "title": "Response Closed Securings Api V1 Staff Securings Closed Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Closed Securings",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/disclosures": {
+      "get": {
+        "operationId": "disclosures_api_v1_staff_securings_disclosures_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DisclosureOut"
+                  },
+                  "title": "Response Disclosures Api V1 Staff Securings Disclosures Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Disclosures",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      },
+      "post": {
+        "operationId": "grant_api_v1_staff_securings_disclosures_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__GrantIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DisclosureOut"
+                  },
+                  "title": "Response Grant Api V1 Staff Securings Disclosures Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Grant",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/disclosures/{disclosure_id}/revoke": {
+      "post": {
+        "operationId": "revoke_api_v1_staff_securings_disclosures__disclosure_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "disclosure_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Disclosure Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__CancelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DisclosureOut"
+                  },
+                  "title": "Response Revoke Api V1 Staff Securings Disclosures  Disclosure Id  Revoke Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/from-activity/{activity_id}": {
+      "post": {
+        "operationId": "from_activity_api_v1_staff_securings_from_activity__activity_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "activity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Activity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "From Activity",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/map": {
+      "get": {
+        "description": "The «securings» layer of the interactive map: running and planned only.",
+        "operationId": "map_layer_api_v1_staff_securings_map_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Map Layer Api V1 Staff Securings Map Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Map Layer",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/national": {
+      "get": {
+        "operationId": "national_api_v1_staff_securings_national_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NationalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "National",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/scope": {
+      "put": {
+        "operationId": "set_scope_api_v1_staff_securings_scope_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScopeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Scope",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/types": {
+      "get": {
+        "operationId": "types_api_v1_staff_securings_types_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TypeOut"
+                  },
+                  "title": "Response Types Api V1 Staff Securings Types Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Types",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      },
+      "post": {
+        "operationId": "create_type_api_v1_staff_securings_types_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TypeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Type",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/types/{type_id}": {
+      "patch": {
+        "operationId": "patch_type_api_v1_staff_securings_types__type_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Type Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TypePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Type",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}": {
+      "get": {
+        "operationId": "get_securing_api_v1_staff_securings__securing_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Securing",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_v1_staff_securings__securing_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecuringPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/cancel": {
+      "post": {
+        "operationId": "cancel_api_v1_staff_securings__securing_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__CancelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/candidates": {
+      "get": {
+        "operationId": "candidates_api_v1_staff_securings__securing_id__candidates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Candidate"
+                  },
+                  "title": "Response Candidates Api V1 Staff Securings  Securing Id  Candidates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Candidates",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/cases/{case_id}/convert": {
+      "post": {
+        "operationId": "convert_api_v1_staff_securings__securing_id__cases__case_id__convert_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConvertOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Convert",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/close": {
+      "post": {
+        "operationId": "close_api_v1_staff_securings__securing_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__CloseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/closure": {
+      "get": {
+        "description": "The closing report, printed from the frozen closure (its digest in the QR).",
+        "operationId": "closure_api_v1_staff_securings__securing_id__closure_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "pdf",
+              "pattern": "^(pdf|html)$",
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "text/html": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Closure",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/commanders": {
+      "get": {
+        "operationId": "commanders_api_v1_staff_securings__securing_id__commanders_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Commander"
+                  },
+                  "title": "Response Commanders Api V1 Staff Securings  Securing Id  Commanders Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Commanders",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/documents": {
+      "post": {
+        "description": "A reference document as the raw body (PDF or image), with who sees it: the room only, or the commander too.",
+        "operationId": "add_document_api_v1_staff_securings__securing_id__documents_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "maxLength": 160,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "visibility",
+            "required": false,
+            "schema": {
+              "default": "commander",
+              "pattern": "^(room|commander)$",
+              "title": "Visibility",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Document",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/documents/{doc_id}": {
+      "delete": {
+        "operationId": "delete_document_api_v1_staff_securings__securing_id__documents__doc_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Doc Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Document",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      },
+      "get": {
+        "operationId": "document_api_v1_staff_securings__securing_id__documents__doc_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Doc Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Document Api V1 Staff Securings  Securing Id  Documents  Doc Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Document",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/lessons": {
+      "post": {
+        "operationId": "add_lesson_api_v1_staff_securings__securing_id__lessons_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Lesson",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/lessons/{lesson_id}": {
+      "patch": {
+        "operationId": "patch_lesson_api_v1_staff_securings__securing_id__lessons__lesson_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Lesson",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/level": {
+      "post": {
+        "operationId": "set_level_api_v1_staff_securings__securing_id__level_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__LevelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Level",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/notes": {
+      "post": {
+        "description": "A line of the room in the securing's timeline (an instruction, a call, a note).",
+        "operationId": "room_note_api_v1_staff_securings__securing_id__notes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Room Note",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/report/approve": {
+      "post": {
+        "operationId": "approve_report_api_v1_staff_securings__securing_id__report_approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Report",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/report/return": {
+      "post": {
+        "operationId": "return_report_api_v1_staff_securings__securing_id__report_return_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__ReturnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Return Report",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/resources": {
+      "post": {
+        "operationId": "link_resource_api_v1_staff_securings__securing_id__resources_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__ResourceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Link Resource",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/resources/{link_id}": {
+      "delete": {
+        "operationId": "unlink_resource_api_v1_staff_securings__securing_id__resources__link_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unlink Resource",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/start": {
+      "post": {
+        "operationId": "start_api_v1_staff_securings__securing_id__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuringDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start",
+        "tags": [
+          "staff",
+          "programmes"
+        ]
+      }
+    },
+    "/api/v1/staff/securings/{securing_id}/suggestion": {
+      "get": {
+        "operationId": "suggestion_api_v1_staff_securings__securing_id__suggestion_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "securing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Securing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__programmes__securing_schemas__Suggestion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Suggestion",
+        "tags": [
+          "staff",
+          "programmes"
         ]
       }
     },
