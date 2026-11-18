@@ -5,6 +5,7 @@ import { I18nextProvider } from "react-i18next";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { RequireAuth } from "./auth/RequireAuth";
 import { Layout } from "./components/Layout";
+import { SyncFollower } from "./components/SyncFollower";
 import { AuthProvider } from "./context/auth";
 import { ServicesProvider, type Services } from "./context/services";
 import { isApiError } from "./lib/api";
@@ -115,6 +116,7 @@ export function App({ services, i18n }: { services: Services; i18n: i18n }) {
       <ServicesProvider services={services}>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
+            <SyncFollower />
             <BrowserRouter>
               <AppRoutes />
             </BrowserRouter>

@@ -952,6 +952,13 @@
               "gate": "sysadmin"
             },
             {
+              "key": "dataSync",
+              "path": "/settings/sync",
+              "icon": "sync",
+              "tone": "slate",
+              "gate": "sysadmin"
+            },
+            {
               "key": "menuOrder",
               "path": "/settings/menu",
               "icon": "menu",

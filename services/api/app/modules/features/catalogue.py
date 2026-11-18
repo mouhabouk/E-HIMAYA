@@ -2535,6 +2535,26 @@ CATALOGUE: tuple[Spec, ...] = (
         ("* /features/systems",),
         flags="fixed national",
     ),
+    # Data sync (Yamen 2026-11-17): a point or a card updated anywhere reaches every map, layer, screen and app; the
+    # system administrator sets the period of each surface and follows the screens and phones. The changes feed is
+    # read by every staff screen (its own scope), the monitor by the national system administrator.
+    page(
+        "data_sync",
+        "settings",
+        "/settings/sync",
+        ("مزامنة البيانات", "Synchronisation des données", "Data sync"),
+        ("* /sync",),
+        tab(
+            "data_sync.monitor",
+            ("مراقبة المزامنة", "Suivi de la synchronisation", "Sync monitor"),
+            "GET /sync/monitor",
+        ),
+        tab(
+            "data_sync.history",
+            ("سجلّ «من حيّن ومتى» في البطاقة", "Historique de la fiche", "Who updated the card and when"),
+            "GET /sync/history",
+        ),
+    ),
     page(
         "menu_order",
         "settings",
@@ -2618,6 +2638,14 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
     ),
     # FS1 (Yamen 2026-11-16): «مسح ميداني» in the staff app, for the agents assigned to a survey layer only.
+    # Data sync (Yamen 2026-11-17): the staff app and the survey phones follow what changed, on the period set.
+    page(
+        "data_sync_app",
+        "field_app",
+        "",
+        ("مزامنة تطبيق الفرق", "Synchronisation de l'app terrain", "Field app sync"),
+        ("* /@crew/sync",),
+    ),
     page(
         "field_survey_app",
         "field_app",
@@ -2847,6 +2875,15 @@ CATALOGUE: tuple[Spec, ...] = (
     # ------------------------------------------------------------------ the citizen app (phase 5)
     # A window closed for everyone, or for a public role (citizen, volunteer). Nothing is ever granted here; the
     # emergency report, the SOS and the person's own rights (export, deletion) are never hidden.
+    # Data sync (Yamen 2026-11-18): the citizen app, the institution's app and the portal follow what changed on the
+    # public map and on the institution's own card, on the period the administrator set.
+    page(
+        "data_sync_public",
+        "citizen_app",
+        "",
+        ("مزامنة التطبيقات العامة والبوابة", "Synchronisation des apps publiques", "Public apps sync"),
+        ("* /@public/sync",),
+    ),
     page(
         "citizen_reports",
         "citizen_app",

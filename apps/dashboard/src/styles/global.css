@@ -15165,3 +15165,98 @@ body::after {
 .auditor-inbox__list > li.is-unopened .auditor-note__head b {
   color: var(--tone-purple-ink, inherit);
 }
+
+/* Data sync (Yamen 2026-11-17): the badge beside the live indicator, the toast of arrived changes, the history of a card. */
+.sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+.sync-badge--live {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+.sync-badge--poll {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+.sync-badge__ago {
+  opacity: 0.85;
+}
+.toasts--sync {
+  inset-block-end: auto;
+  inset-block-start: 5rem;
+  inset-inline-end: auto;
+  inset-inline-start: 1rem;
+}
+.toast--sync {
+  border-inline-start-color: var(--info-text);
+}
+.sync-history {
+  margin-block-start: 0.75rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--border);
+}
+.sync-history__title {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+}
+.sync-history__list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+}
+.sync-history__list li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.sync-history__dot {
+  flex: none;
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  margin-block-start: 0.3rem;
+  border-radius: 50%;
+  background: var(--status-in_progress);
+}
+.sync-history__dot--I {
+  background: var(--status-closed);
+}
+.sync-history__dot--D {
+  background: var(--status-received);
+}
+.pill--sync-ok {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+.pill--sync-late {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+.pill--sync-offline {
+  background: var(--error-bg);
+  color: var(--error-text, var(--text));
+}
+.sync-page .sync-default {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 1rem;
+}
+.sync-page .sync-rules {
+  display: grid;
+  gap: 0.6rem;
+  margin-block-start: 1rem;
+}
+.sync-monitor {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1rem;
+}

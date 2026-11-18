@@ -57,6 +57,7 @@ import { fieldMapApi } from "./fieldMap";
 import { unitLogApi } from "./unitLog";
 import { incidentSitesApi } from "./incidentSites";
 import { auditorApi } from "./auditor";
+import { syncApi } from "./sync";
 import { hospitalsApi } from "./hospitals";
 import { preventionApi } from "./preventionApi";
 import type {
@@ -349,6 +350,7 @@ export function staffApi(api: ApiClient) {
     ...unitLogApi(api),
     ...incidentSitesApi(api),
     ...auditorApi(api),
+    ...syncApi(api),
     ...hospitalsApi(api),
   };
 }

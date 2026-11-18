@@ -3365,6 +3365,13 @@
             "title": "Accuracy M",
             "type": "integer"
           },
+          "approved": {
+            "items": {
+              "$ref": "#/components/schemas/AppPoint"
+            },
+            "title": "Approved",
+            "type": "array"
+          },
           "campaign": {
             "title": "Campaign",
             "type": "string"
@@ -3397,6 +3404,11 @@
           "one": {
             "title": "One",
             "type": "string"
+          },
+          "radius_m": {
+            "default": 50,
+            "title": "Radius M",
+            "type": "integer"
           },
           "via": {
             "items": {
@@ -3500,6 +3512,91 @@
           "mine"
         ],
         "title": "AppOut",
+        "type": "object"
+      },
+      "AppPoint": {
+        "properties": {
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "source_synced_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Synced At"
+          },
+          "source_synced_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Synced By"
+          },
+          "values": {
+            "additionalProperties": true,
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "lat",
+          "lon",
+          "values",
+          "decided_at",
+          "decided_by_name",
+          "source_synced_at",
+          "source_synced_by"
+        ],
+        "title": "AppPoint",
         "type": "object"
       },
       "AppRefreshIn": {
@@ -10123,6 +10220,36 @@
         "title": "ChangeSummary",
         "type": "object"
       },
+      "ChangesOut": {
+        "properties": {
+          "cursor": {
+            "title": "Cursor",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "reset": {
+            "default": false,
+            "title": "Reset",
+            "type": "boolean"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/Rule"
+          }
+        },
+        "required": [
+          "cursor",
+          "items",
+          "rule"
+        ],
+        "title": "ChangesOut",
+        "type": "object"
+      },
       "ChannelStats": {
         "properties": {
           "failed": {
@@ -10771,6 +10898,69 @@
           "provisional"
         ],
         "title": "ClassificationOut",
+        "type": "object"
+      },
+      "ClientOut": {
+        "properties": {
+          "every_s": {
+            "title": "Every S",
+            "type": "integer"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_seen": {
+            "format": "date-time",
+            "title": "Last Seen",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "state": {
+            "enum": [
+              "ok",
+              "late",
+              "offline"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "surface": {
+            "title": "Surface",
+            "type": "string"
+          }
+        },
+        "required": [
+          "surface",
+          "label",
+          "name",
+          "gouvernorat_code",
+          "last_seen",
+          "every_s",
+          "state"
+        ],
+        "title": "ClientOut",
         "type": "object"
       },
       "ClosureOut": {
@@ -26051,24 +26241,6 @@
         "title": "Hidden",
         "type": "object"
       },
-      "HistoryEntry": {
-        "properties": {
-          "at": {
-            "format": "date-time",
-            "title": "At",
-            "type": "string"
-          },
-          "status": {
-            "$ref": "#/components/schemas/Status"
-          }
-        },
-        "required": [
-          "status",
-          "at"
-        ],
-        "title": "HistoryEntry",
-        "type": "object"
-      },
       "HistoryIn": {
         "additionalProperties": false,
         "properties": {
@@ -29631,6 +29803,95 @@
           "number_masked"
         ],
         "title": "InviteOut",
+        "type": "object"
+      },
+      "Item": {
+        "description": "One change: what, which row, in which layer, by whom, when, and the fields it touched.",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "layer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layer"
+          },
+          "op": {
+            "enum": [
+              "I",
+              "U",
+              "D"
+            ],
+            "title": "Op",
+            "type": "string"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "journal",
+              "log"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "seq",
+          "kind",
+          "id",
+          "op",
+          "at"
+        ],
+        "title": "Item",
         "type": "object"
       },
       "ItemContent": {
@@ -34654,6 +34915,41 @@
           "now"
         ],
         "title": "MissionPar",
+        "type": "object"
+      },
+      "MonitorOut": {
+        "properties": {
+          "clients": {
+            "items": {
+              "$ref": "#/components/schemas/ClientOut"
+            },
+            "title": "Clients",
+            "type": "array"
+          },
+          "latest": {
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "title": "Latest",
+            "type": "array"
+          },
+          "settings": {
+            "additionalProperties": true,
+            "title": "Settings",
+            "type": "object"
+          },
+          "today": {
+            "title": "Today",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "settings",
+          "clients",
+          "latest",
+          "today"
+        ],
+        "title": "MonitorOut",
         "type": "object"
       },
       "MoveIn": {
@@ -48342,6 +48638,48 @@
           "simulated"
         ],
         "title": "RouteOut",
+        "type": "object"
+      },
+      "Rule": {
+        "properties": {
+          "every_s": {
+            "title": "Every S",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "live",
+              "poll"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "on": {
+            "title": "On",
+            "type": "boolean"
+          },
+          "pulse": {
+            "title": "Pulse",
+            "type": "boolean"
+          },
+          "resurvey_days": {
+            "title": "Resurvey Days",
+            "type": "integer"
+          },
+          "surface": {
+            "title": "Surface",
+            "type": "string"
+          }
+        },
+        "required": [
+          "surface",
+          "mode",
+          "every_s",
+          "on",
+          "pulse",
+          "resurvey_days"
+        ],
+        "title": "Rule",
         "type": "object"
       },
       "RulePatch": {
@@ -81585,6 +81923,24 @@
         "title": "CategoryOut",
         "type": "object"
       },
+      "app__modules__reports__schemas__HistoryEntry": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          }
+        },
+        "required": [
+          "status",
+          "at"
+        ],
+        "title": "HistoryEntry",
+        "type": "object"
+      },
       "app__modules__reports__schemas__Kpis": {
         "properties": {
           "analysis_pending": {
@@ -82030,7 +82386,7 @@
         "properties": {
           "history": {
             "items": {
-              "$ref": "#/components/schemas/HistoryEntry"
+              "$ref": "#/components/schemas/app__modules__reports__schemas__HistoryEntry"
             },
             "title": "History",
             "type": "array"
@@ -86179,6 +86535,50 @@
           "values"
         ],
         "title": "ValuesIn",
+        "type": "object"
+      },
+      "app__modules__sync__router__HistoryEntry": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "op": {
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "op",
+          "action",
+          "by",
+          "fields"
+        ],
+        "title": "HistoryEntry",
         "type": "object"
       },
       "app__modules__telephony__schemas__CallOut": {
@@ -96030,6 +96430,103 @@
           }
         ],
         "summary": "Withdraw",
+        "tags": [
+          "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/sync/changes": {
+      "get": {
+        "operationId": "crew_changes_api_v1_crew_sync_changes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "surface",
+            "required": false,
+            "schema": {
+              "default": "staff_app",
+              "enum": [
+                "staff_app",
+                "survey_app"
+              ],
+              "title": "Surface",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 80,
+              "title": "Label",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Changes",
         "tags": [
           "crew"
         ]
@@ -153728,6 +154225,182 @@
         ]
       }
     },
+    "/api/v1/staff/sync/changes": {
+      "get": {
+        "description": "What changed after ``since`` (``<journal>.<log>``); without it, the cursor of now (``reset``).",
+        "operationId": "changes_api_v1_staff_sync_changes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "surface",
+            "required": false,
+            "schema": {
+              "default": "dashboard",
+              "enum": [
+                "dashboard",
+                "centre_screen",
+                "portal"
+              ],
+              "title": "Surface",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 80,
+              "title": "Label",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Changes",
+        "tags": [
+          "staff",
+          "sync"
+        ]
+      }
+    },
+    "/api/v1/staff/sync/history": {
+      "get": {
+        "description": "Who updated a card and when (the traceability), newest first.",
+        "operationId": "history_api_v1_staff_sync_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/app__modules__sync__router__HistoryEntry"
+                  },
+                  "title": "Response History Api V1 Staff Sync History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "History",
+        "tags": [
+          "staff",
+          "sync"
+        ]
+      }
+    },
+    "/api/v1/staff/sync/monitor": {
+      "get": {
+        "description": "The system administrator's monitor «مراقبة المزامنة» (national scope).",
+        "operationId": "monitor_api_v1_staff_sync_monitor_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Monitor",
+        "tags": [
+          "staff",
+          "sync"
+        ]
+      }
+    },
     "/api/v1/staff/telephony/credentials": {
       "post": {
         "description": "Short-lived SIP credentials of the caller's WebRTC endpoint (the dashboard softphone); also joins the queue.",
@@ -156438,6 +157111,76 @@
         "summary": "Stop Stream",
         "tags": [
           "streams"
+        ]
+      }
+    },
+    "/api/v1/sync/changes": {
+      "get": {
+        "description": "What changed on the public map and on the reader's institutions after ``since``; signed in or not. An item says\nwhat and when only: the app reloads the place or the card through its own endpoint.",
+        "operationId": "public_changes_api_v1_sync_changes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "surface",
+            "required": false,
+            "schema": {
+              "default": "citizen_app",
+              "enum": [
+                "citizen_app",
+                "portal"
+              ],
+              "title": "Surface",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Public Changes",
+        "tags": [
+          "sync"
         ]
       }
     },

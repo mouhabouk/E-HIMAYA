@@ -204,6 +204,10 @@ def _route(subject: str, payload: dict[str, Any]) -> tuple[str, Callable[[LiveCl
     if subject.startswith("breakglass."):
         # Break-glass grants (phase 9 §6.1): the national security admins and the holder only.
         return "staff", _breakglass_scope(payload)
+    if subject == "data.changed":
+        # Data sync (Yamen 2026-11-17): a point or a card changed; every staff screen of its gouvernorats reloads it
+        # through its own endpoints (an item names what changed, never its content).
+        return "staff", _among(payload.get("gouvernorat_codes"))
     if subject == "directive.issued":
         directive = payload.get("directive", {})
         return "staff", _among(directive.get("gouvernorat_codes"))

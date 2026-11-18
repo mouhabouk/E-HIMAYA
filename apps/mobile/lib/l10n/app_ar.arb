@@ -2544,6 +2544,8 @@
   "staffSurveyAddHere": "أضف موقعي",
   "staffSurveyMineTitle": "تسجيلاتي",
   "staffSurveyNoCapture": "لا تسجيل بعد.",
+  "staffSurveyApprovedTitle": "مُقرّة ومحيّنة",
+  "staffSurveyApprovedHere": "هذه النقطة مُقرّة ومحيّنة، لا حاجة لإعادة مسحها.",
   "staffSurveyPending": "في الهاتف",
   "staffSurveyReceived": "وصل الخادم",
   "staffSurveyWeak": "دقة ضعيفة",

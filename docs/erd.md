@@ -4876,6 +4876,8 @@ erDiagram
         datetime decided_at
         datetime created_at
         datetime updated_at
+        datetime source_synced_at
+        text source_synced_by
     }
     survey__preset {
         text key PK
@@ -4912,6 +4914,22 @@ erDiagram
     survey__point ||--o{ survey__conflict : "point_id"
     survey__team_group ||--o{ survey__assignee : "group_id"
     survey__team_group ||--o{ survey__team_member : "group_id"
+```
+
+## sync
+
+```mermaid
+erDiagram
+    sync__client {
+        text subject PK
+        text surface PK
+        text label PK
+        text name
+        smallint gouvernorat_code FK
+        text cursor
+        datetime last_seen
+    }
+    geo__gouvernorat ||--o{ sync__client : "gouvernorat_code"
 ```
 
 ## telephony

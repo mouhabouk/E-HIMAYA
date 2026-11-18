@@ -12,7 +12,7 @@ Row level security: open to the signed-in scopes; the API keeps a recipient to t
 notes of their scope. Both tables are in the change journal (the note's text as a personal row: traced, not stored).
 
 Revision ID: 0129_auditor
-Revises: 0127_forecast_sources
+Revises: 0128_data_sync
 Create Date: 2026-11-17
 """
 
@@ -21,7 +21,7 @@ from collections.abc import Sequence
 from migrations.sqlutil import run_script
 
 revision: str = "0129_auditor"
-down_revision: str | None = "0127_forecast_sources"
+down_revision: str | None = "0128_data_sync"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

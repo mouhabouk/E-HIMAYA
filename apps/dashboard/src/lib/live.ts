@@ -17,6 +17,7 @@ import type { Assignment, Callout, Directive, LevelRow, Message, Resource, Staff
 import { isAlertLabel, type AlertLabel, type StaffStream } from "./streamTypes";
 import type { QueueInfo, StaffCall } from "./telephonyTypes";
 import type { CertificateEvent, IncidentSummary, Media, StaffOrg, StaffReport } from "./types";
+import type { SyncItem } from "./sync";
 import type { WeatherSuggestion } from "./weatherTypes";
 
 export type LiveEvent =
@@ -128,7 +129,11 @@ export type LiveEvent =
       call: StaffCall | null;
       queue: QueueInfo | null;
       media_id: string | null;
-    };
+    }
+  | { type: "data.changed"; items: SyncItem[]; gouvernorat_codes: number[] };
+
+// Data sync (Yamen 2026-11-17): what changed in the traceability, for every screen that shows it.
+export type DataChangedEvent = Extract<LiveEvent, { type: "data.changed" }>;
 
 export type CallLiveEvent = Extract<LiveEvent, { type: `call.${string}` }>;
 
@@ -362,6 +367,17 @@ function parseEvent(raw: unknown): LiveEvent | { type: "ready" } | null {
     case "drone.alert":
       return typeof m.drone_id === "string" && typeof m.kind === "string" && typeof m.at === "string"
         ? (m as unknown as LiveEvent)
+        : null;
+    case "data.changed":
+      return Array.isArray(m.items) &&
+        m.items.every((i) => isObject(i) && typeof i.kind === "string" && typeof i.id === "string")
+        ? {
+            type: "data.changed",
+            items: m.items as SyncItem[],
+            gouvernorat_codes: Array.isArray(m.gouvernorat_codes)
+              ? m.gouvernorat_codes.filter((c): c is number => typeof c === "number")
+              : [],
+          }
         : null;
     case "weather.suggestion":
     case "call.ringing":
