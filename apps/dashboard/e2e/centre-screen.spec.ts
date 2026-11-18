@@ -8,6 +8,8 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { E2E_ENV } from "../playwright.config";
 import { BASEMAP } from "../src/test/basemapData";
+
+const AR_CONTROLS = { zoomIn: "تكبير", zoomOut: "تصغير", toSatellite: "ساتيليت" };
 import { API, baseMock, commonAnswer, json, signIn } from "./phase7Helpers";
 
 // ┏━━ SIMULATION ━━ [SIM] the board of the Sfax Ville centre: vehicles, crews, interventions, programme, news
@@ -279,11 +281,13 @@ test.describe("the television", () => {
     await page.goto("/screen");
     const map = page.locator(".sb-map canvas.maplibregl-canvas");
     await expect(map).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator(".maplibregl-ctrl-zoom-in")).toBeVisible();
-    await expect(page.locator(".maplibregl-ctrl-zoom-out")).toBeVisible();
+    // The platform's shared control, at the television's size.
+    await expect(page.locator(".map-controls--tv")).toBeVisible();
+    await expect(page.getByRole("button", { name: AR_CONTROLS.zoomIn })).toBeVisible();
+    await expect(page.getByRole("button", { name: AR_CONTROLS.zoomOut })).toBeVisible();
     await page.waitForTimeout(2500);
     await shot(page, "cs-03-map");
-    await page.getByText("قمر صناعي", { exact: true }).click();
+    await page.getByRole("button", { name: AR_CONTROLS.toSatellite }).click();
     await page.waitForTimeout(1500);
     await shot(page, "cs-03b-satellite");
     expect(errors.filter((e) => !e.includes("Failed to load resource"))).toEqual([]);

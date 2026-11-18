@@ -4765,5 +4765,37 @@
   "unitLogKindEquipment": "Equipment fault",
   "unitLogKindCoordination": "Coordination",
   "unitLogKindRest": "Team rest",
-  "unitLogKindOther": "Other"
+  "unitLogKindOther": "Other",
+  "mapZoomIn": "Zoom in",
+  "@mapZoomIn": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapZoomOut": "Zoom out",
+  "@mapZoomOut": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapHome": "Back to the shown area",
+  "@mapHome": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapToStreet": "Map",
+  "@mapToStreet": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapToSatellite": "Satellite",
+  "@mapToSatellite": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapSatelliteOffline": "Satellite imagery needs an internet connection",
+  "@mapSatelliteOffline": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapNoInternet": "Offline",
+  "@mapNoInternet": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapPlaceNames": "Place names",
+  "@mapPlaceNames": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  }
 }

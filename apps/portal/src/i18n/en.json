@@ -1328,5 +1328,17 @@
       "hospital_closed": "Hospital · closed",
       "hospital_stale": "Hospital · not updated"
     }
+  },
+  "mapControls": {
+    "label": "Map tools",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "home": "Back to the shown area",
+    "toMap": "Map",
+    "toSatellite": "Satellite",
+    "offline": "Satellite imagery needs an internet connection",
+    "noInternet": "Offline",
+    "placeNames": "Place names",
+    "lost": "Internet lost: the map is back to the street view"
   }
 }

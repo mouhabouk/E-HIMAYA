@@ -1,9 +1,8 @@
 // covers: OS17 (docs/phase-os17/design-os17.md, Yamen 2026-11-17): what the large screen of a centre shows, read only,
 // from the board the server builds out of the platform's own data. The same component draws the television
 // (pages/ScreenPage.tsx) and the room's preview in the fleet's tab «شاشات العرض»: one drawing, never two.
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { BASEMAP_MODES, type BasemapMode, type BasemapView } from "../lib/basemap";
 import { CATEGORY_TILE } from "../lib/categoryIcons";
 import { STATE_TONE, VEHICLE_STATES, type VehicleState } from "../lib/inventory";
 import type { BBox } from "../lib/filters";
@@ -433,31 +432,10 @@ function boundsOf(board: Board): BBox {
 
 function MapPage({ board, lang, styleUrl }: { board: Board; lang: ScreenLang; styleUrl: string | null }) {
   const { t } = useTranslation();
-  // Satellite when the television is online (Yamen 2026-11-17), from the sources the board carries: the screen has
-  // no sign-in to ask the staff API. The shared map control of the platform replaces this switch once it lands.
-  const [mode, setMode] = useState<BasemapMode>("map");
-  const view: BasemapView | null = board.basemap ? { mode, satellite: board.basemap.satellite, labels: board.basemap.labels } : null;
-  const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
+  // The platform's shared map control (additions/36-map-controls): + and −, hand panning, the satellite chip when the
+  // television is online, from the imagery the board carries (the screen has no sign-in to ask the staff API), and
+  // the return to the view of the centre after a minute without a touch.
   const bounds = useMemo(() => boundsOf(board), [board]);
-  const [focus, setFocus] = useState<BBox | null>(null);
-  const timer = useRef<number | null>(null);
-  useEffect(() => {
-    const up = () => setOnline(true);
-    const down = () => setOnline(false);
-    window.addEventListener("online", up);
-    window.addEventListener("offline", down);
-    return () => {
-      window.removeEventListener("online", up);
-      window.removeEventListener("offline", down);
-    };
-  }, []);
-  const touched = () => {
-    if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setFocus([...bounds] as BBox), RECENTRE_MS);
-  };
-  useEffect(() => () => {
-    if (timer.current) window.clearTimeout(timer.current);
-  }, []);
   const pois: MapPoi[] = [
     ...board.units.map((u) => ({
       id: `u-${u.id}`,
@@ -499,33 +477,20 @@ function MapPage({ board, lang, styleUrl }: { board: Board; lang: ScreenLang; st
   ];
   return (
     <div className="sb-map">
-      <section className="sb-panel sb-map__canvas" onPointerDown={touched} onWheel={touched} aria-label={t("screens.board.map")}>
+      <section className="sb-panel sb-map__canvas" aria-label={t("screens.board.map")}>
         <Suspense fallback={null}>
           <LazyMap
             markers={[]}
             pois={pois}
             bounds={bounds}
-            focusBounds={focus}
             styleUrl={styleUrl}
             ariaLabel={t("screens.board.map")}
             dir={lang === "ar" ? "rtl" : "ltr"}
             interactive
-            basemap={online ? view : null}
+            controls={{ size: "tv", idleMs: RECENTRE_MS, basemap: board.basemap, satellite: board.basemap !== null }}
             className="sb-map__map"
           />
         </Suspense>
-        {online && board.basemap && (
-          <div className="sb-map__basemap basemap-switch">
-            <fieldset className="segmented" aria-label={t("basemap.label")}>
-              {BASEMAP_MODES.map((m) => (
-                <label key={m} className="segmented__item">
-                  <input type="radio" name={`sb-basemap-${board.screen.id}`} checked={mode === m} onChange={() => setMode(m)} />
-                  <span>{t(`basemap.mode.${m}`)}</span>
-                </label>
-              ))}
-            </fieldset>
-          </div>
-        )}
         <div className="sb-map__hint">
           <Icon name="map" size={18} /> {t("screens.board.mapHint")}
         </div>

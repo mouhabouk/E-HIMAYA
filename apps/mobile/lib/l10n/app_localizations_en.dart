@@ -5785,7 +5785,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffErStale => 'not updated';
 
   @override
-  String get staffHospitalCrewDecides => 'Inside the crisis axis: emergency room status and best fit. The crew decides.';
+  String get staffHospitalCrewDecides =>
+      'Inside the crisis axis: emergency room status and best fit. The crew decides.';
 
   @override
   String get staffTriageGreenShort => 'Green';
@@ -8873,4 +8874,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitLogKindOther => 'Other';
+
+  @override
+  String get mapZoomIn => 'Zoom in';
+
+  @override
+  String get mapZoomOut => 'Zoom out';
+
+  @override
+  String get mapHome => 'Back to the shown area';
+
+  @override
+  String get mapToStreet => 'Map';
+
+  @override
+  String get mapToSatellite => 'Satellite';
+
+  @override
+  String get mapSatelliteOffline =>
+      'Satellite imagery needs an internet connection';
+
+  @override
+  String get mapNoInternet => 'Offline';
+
+  @override
+  String get mapPlaceNames => 'Place names';
 }

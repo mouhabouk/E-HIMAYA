@@ -24,6 +24,10 @@ from app.modules.basemap.models import Basemap
 
 router = APIRouter(prefix="/api/v1/staff/basemap", tags=["staff", "basemap"])
 tiles_router = APIRouter(prefix="/api/v1/basemap", tags=["basemap"])
+# The citizen app and the portal (Yamen 2026-11-17, «every map has + and −, the hand, and the satellite when online»):
+# the open imagery and the place names, one route per surface so the administrator closes it for one or the other
+# (catalogue ``app_map_satellite`` and ``portal_map_satellite``, axis «idea.map_satellite»).
+public_router = APIRouter(prefix="/api/v1/map-background", tags=["basemap"])
 Session = Annotated[AsyncSession, Depends(get_session)]
 Admin = Annotated[Principal, Depends(require_roles(Role.SYSADMIN))]
 KEY = "satellite"
@@ -75,6 +79,23 @@ def _open() -> schemas.TileSource:
     return schemas.TileSource(tiles=tiles, attribution=attribution, max_zoom=max_zoom)
 
 
+def _labels() -> schemas.TileSource:
+    tiles, attribution, max_zoom = domain.label_source()
+    return schemas.TileSource(tiles=tiles, attribution=attribution, max_zoom=max_zoom)
+
+
+@public_router.get("/app", response_model=schemas.PublicBasemapOut)
+async def app_background() -> schemas.PublicBasemapOut:
+    """The satellite background of the maps of the citizen app (the open source; a paid provider stays for staff)."""
+    return schemas.PublicBasemapOut(satellite=_open(), labels=_labels())
+
+
+@public_router.get("/portal", response_model=schemas.PublicBasemapOut)
+async def portal_background() -> schemas.PublicBasemapOut:
+    """The satellite background of the maps of the organisations' portal."""
+    return schemas.PublicBasemapOut(satellite=_open(), labels=_labels())
+
+
 @router.get("", response_model=schemas.BasemapOut)
 async def basemap(principal: Annotated[Principal, Depends(get_principal)], session: Session) -> schemas.BasemapOut:
     _staff(principal)
@@ -84,8 +105,7 @@ async def basemap(principal: Annotated[Principal, Depends(get_principal)], sessi
 async def view_of(session: AsyncSession) -> schemas.BasemapOut:
     """Where the satellite and hybrid tiles come from; also read by the large screens of the centres (OS17)."""
     row = await session.get(Basemap, KEY)
-    label_tiles, label_attribution, label_max_zoom = domain.label_source()
-    labels = schemas.TileSource(tiles=label_tiles, attribution=label_attribution, max_zoom=label_max_zoom)
+    labels = _labels()
     if row is None or not row.enabled:
         return schemas.BasemapOut(source="open", satellite=_open(), labels=labels, open=_open())
     paid = schemas.TileSource(

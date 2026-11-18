@@ -3,10 +3,11 @@
 import type { FeatureCollection, Point, Polygon } from "geojson";
 import type { GeoJSONSource, Map as MlMap, MapMouseEvent, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BBox } from "../lib/filters";
 import { maplibregl } from "../lib/maplibre";
 import { mapStyle } from "../lib/mapStyle";
+import { MapControls } from "./MapControls";
 import { opsRoomRestyle } from "../lib/opsRoom";
 
 export interface OpsRoomLayers {
@@ -47,6 +48,7 @@ function setVisible(map: MlMap, ids: string[], on: boolean) {
 export function OpsRoomMap(props: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
+  const [mapObj, setMapObj] = useState<MlMap | null>(null);
   const latest = useRef(props);
   useEffect(() => {
     latest.current = props;
@@ -68,7 +70,9 @@ export function OpsRoomMap(props: Props) {
       attributionControl: { compact: true },
     });
     mapRef.current = map;
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), dir === "rtl" ? "top-left" : "top-right");
+    setMapObj(map);
+    // + and −, the return and the background are the shared control (MapControls); the compass stays for the 3D view.
+    map.addControl(new maplibregl.NavigationControl({ showZoom: false, visualizePitch: true }), dir === "rtl" ? "top-right" : "top-left");
 
     map.on("load", () => {
       // Night colours over the street style (or the raster fallback).
@@ -178,6 +182,7 @@ export function OpsRoomMap(props: Props) {
       ringMarker.current?.remove();
       map.remove();
       mapRef.current = null;
+      setMapObj(null);
     };
   }, []);
 
@@ -226,7 +231,17 @@ export function OpsRoomMap(props: Props) {
     ringMarker.current = new maplibregl.Marker({ element: ring.current }).setLngLat([props.selected.lon, props.selected.lat]).addTo(map);
   }, [props.selected]);
 
-  return <div ref={container} className="ops-room__map" role="region" aria-label={props.ariaLabel} />;
+  return (
+    <div ref={container} className="ops-room__map" role="region" aria-label={props.ariaLabel}>
+      <MapControls
+        map={mapObj}
+        onHome={() => {
+          const b = latest.current.bounds;
+          mapObj?.fitBounds([b[0], b[1], b[2], b[3]], { padding: 32 });
+        }}
+      />
+    </div>
+  );
 }
 
 function applyLayers(map: MlMap, layers: OpsRoomLayers, threeD: boolean) {
