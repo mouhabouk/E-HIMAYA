@@ -833,12 +833,16 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPERATOR,
         ),
         # The kinds of those lines (alert, handover, a team leader's or the regional director's instruction ...): the
-        # managers add others, rename them, give them a tone and an icon, or set them aside.
+        # managers add others, rename them, give them a tone and an icon, set them aside, remove an added one or hide a
+        # built-in one for their room (in cascade, after a warning).
         button(
             "fleet.screens_kinds",
             ("أنواع الأخبار والمعطيات (المحاور)", "Types d'informations (axes)", "Kinds of lines (axes)"),
             "POST /screens/kinds",
             "PATCH /screens/kinds/{kind_key}",
+            "DELETE /screens/kinds/{kind_key}",
+            "POST /screens/kinds/{kind_key}/hide",
+            "DELETE /screens/kinds/{kind_key}/hide",
             act_as=R.OPS_MANAGER,
         ),
         # What the bound devices read (their own route is outside the catalogue): hidden for everyone, nationally or in
