@@ -179,6 +179,20 @@ from app.modules.survey.models import TeamMember as SurveyTeamMember
 from app.modules.sync.models import Client as SyncClient
 from app.modules.telephony.models import Call, Conference, OperatorEndpoint, SmsInbound
 from app.modules.towers.models import CameraTower, TowerEvent
+from app.modules.training.models import Assignment as TrainingAssignment
+from app.modules.training.models import Attempt as TrainingAttempt
+from app.modules.training.models import Campaign as TrainingCampaign
+from app.modules.training.models import DeviceSync as TrainingDeviceSync
+from app.modules.training.models import Kind as TrainingKind
+from app.modules.training.models import Lesson as TrainingLesson
+from app.modules.training.models import LessonQuestion as TrainingLessonQuestion
+from app.modules.training.models import Media as TrainingMedia
+from app.modules.training.models import Question as TrainingQuestion
+from app.modules.training.models import Setting as TrainingSetting
+from app.modules.training.models import Slot as TrainingSlot
+from app.modules.training.models import Suggestion as TrainingSuggestion
+from app.modules.training.models import Topic as TrainingTopic
+from app.modules.training.models import UnitHead as TrainingUnitHead
 from app.modules.volunteers.models import Volunteer, VolunteerReview
 from app.modules.weather.models import AlertSuggestion, GridPoint, Observation, Rule
 from app.modules.window.models import SavedSearch as WindowSavedSearch
@@ -418,7 +432,21 @@ __all__ = [
     "TeamMember",
     "TimelineEvent",
     "TowerEvent",
+    "TrainingAssignment",
+    "TrainingAttempt",
+    "TrainingCampaign",
+    "TrainingDeviceSync",
     "TrainingJob",
+    "TrainingKind",
+    "TrainingLesson",
+    "TrainingLessonQuestion",
+    "TrainingMedia",
+    "TrainingQuestion",
+    "TrainingSetting",
+    "TrainingSlot",
+    "TrainingSuggestion",
+    "TrainingTopic",
+    "TrainingUnitHead",
     "Transport",
     "Unit",
     "UnitCheck",
