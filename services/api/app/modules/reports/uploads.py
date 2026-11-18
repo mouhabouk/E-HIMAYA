@@ -7,7 +7,8 @@ tusd stores the bytes in S3 and calls these hooks:
 * ``post-finish``: the object is complete; mark the media ``verifying``.
 * ``post-terminate``: the client abandoned the upload; mark it ``rejected``.
 
-Uploads whose metadata says ``target=org_document`` are institution documents (``orgs.documents``).
+Uploads whose metadata says ``target=org_document`` are institution documents (``orgs.documents``), and
+``target=training_media`` the videos and PDF files of the training library (``training.media``, OS16).
 
 A background worker then re-reads every finished object, recomputes SHA-256 and compares it with the
 hash declared by the device: ``rejected`` (object deleted) when they differ. It then reads the first bytes
@@ -48,6 +49,7 @@ from app.modules.reports import sniff
 from app.modules.reports.domain import MEDIA_MAX_BYTES, MEDIA_PER_REPORT, MEDIA_TYPES, MEDIA_UPLOAD_WINDOW_H
 from app.modules.reports.models import Media, Report
 from app.modules.reports.service import media_out
+from app.modules.training import media as training_media
 
 log = structlog.get_logger()
 router = APIRouter(include_in_schema=False)
@@ -104,6 +106,13 @@ async def _pre_create(session: AsyncSession, event: dict[str, Any]) -> dict[str,
         # Institution documents (FR-B-004): signed-in members only, rules in orgs.documents.
         try:
             return await documents.pre_create(session, upload, meta, await _bearer(event))
+        except HTTPException as exc:
+            await session.rollback()
+            return _reject(exc.status_code, str(exc.detail))
+    if meta.get("target") == training_media.TARGET:
+        # OS16: the short videos and PDF files of the training library, rules in training.media.
+        try:
+            return await training_media.pre_create(session, upload, meta, await _bearer(event))
         except HTTPException as exc:
             await session.rollback()
             return _reject(exc.status_code, str(exc.detail))
@@ -172,7 +181,8 @@ async def _post_finish(session: AsyncSession, event: dict[str, Any]) -> dict[str
     storage = event.get("Upload", {}).get("Storage") or {}
     media = await _media_by_upload(session, upload_id)
     if media is None:
-        await documents.post_finish(session, upload_id, storage.get("Key"))
+        if not await documents.post_finish(session, upload_id, storage.get("Key")):
+            await training_media.post_finish(session, upload_id, storage.get("Key"))
         return {}
     if media.status != "uploading":
         return {}
@@ -189,7 +199,8 @@ async def _post_terminate(session: AsyncSession, event: dict[str, Any]) -> dict[
         return {}
     media = await _media_by_upload(session, upload_id)
     if media is None:
-        await documents.post_terminate(session, upload_id)
+        if not await documents.post_terminate(session, upload_id):
+            await training_media.post_terminate(session, upload_id)
     elif media.status == "uploading":
         media.status = "rejected"
         await session.commit()
@@ -317,6 +328,7 @@ async def verify_forever(sessionmaker: async_sessionmaker[AsyncSession], idle_s:
             store = get_store()
             worked = await verify_one(sessionmaker, store)
             worked = await documents.verify_one(sessionmaker, store) or worked
+            worked = await training_media.verify_one(sessionmaker, store) or worked
         except asyncio.CancelledError:
             raise
         except Exception:
