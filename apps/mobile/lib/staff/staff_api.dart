@@ -102,6 +102,47 @@ class StaffApi {
     return data is Map<String, dynamic> ? data : {'items': data};
   }
 
+  /// OS16: the library by axis (lessons, questions with their answers, media), asked again with
+  /// the revision it holds: null when unchanged (304), so the phone keeps its offline copy.
+  Future<Map<String, dynamic>?> trainingLibraryJson(String? etag) async {
+    final headers = {'Authorization': 'Bearer ${await _token()}'};
+    final device = await _vault.deviceId();
+    if (device != null) headers['X-Staff-Device'] = device;
+    if (etag != null) headers['If-None-Match'] = etag;
+    final r = await _dio.request<Object>(
+      '$_base/api/v1/crew/training/library',
+      options: Options(
+        method: 'GET',
+        headers: headers,
+        validateStatus: (_) => true,
+      ),
+    );
+    final status = r.statusCode ?? 0;
+    if (status == 304) return null;
+    if (status == 410) throw const DeviceRevoked();
+    if (status == 401) throw const StaffSignedOut();
+    final data = r.data;
+    if (status >= 400) {
+      final detail = data is Map ? data['detail'] : null;
+      throw CrewError(status, detail is String ? detail : 'http_$status');
+    }
+    final j = data is Map<String, dynamic> ? data : <String, dynamic>{};
+    final tag = r.headers.value('etag');
+    return {...j, '_etag': ?tag};
+  }
+
+  /// OS16: my lessons (assigned, suggested), my certificates.
+  Future<Map<String, dynamic>> trainingMineJson() =>
+      _call('GET', '/training/mine');
+
+  /// OS16: one attempt at a quiz, sent once (the server knows it again by its local id).
+  Future<Map<String, dynamic>> trainingAttemptJson(Map<String, dynamic> body) =>
+      _call('POST', '/training/attempts', body: body);
+
+  /// OS16: a short-lived address of a video or a PDF file of the library.
+  Future<Map<String, dynamic>> trainingMediaJson(String id) =>
+      _call('GET', '/training/media/$id');
+
   /// FS1: the survey layers given to the agent and the agent's own captures (see survey.dart).
   Future<Map<String, dynamic>> surveyJson() => _call('GET', '/survey');
 

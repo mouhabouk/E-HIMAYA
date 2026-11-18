@@ -16382,4 +16382,224 @@ body::after {
 .securing-panel .label,
 .securing-detail .label {
   font-weight: 600;
+/* OS16: the continuous training (personnel management). The library is a tree of axes beside the axis's shelves;
+   every state reads as a word on a tag, never by colour alone. */
+.tabs--sub {
+  margin-block-start: -0.25rem;
+}
+.training-page :is(input:not([type="checkbox"], [type="file"], [type="radio"], [type="range"]), select),
+.training-agent :is(input:not([type="checkbox"], [type="file"], [type="radio"]), select) {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  inline-size: 100%;
+}
+.training-page .field--wide {
+  grid-column: 1 / -1;
+}
+.training-page textarea {
+  inline-size: 100%;
+  min-block-size: 5rem;
+}
+.training-page .form-grid {
+  align-items: start;
+}
+.training-axis__head > .tag {
+  align-self: center;
+}
+.training-library {
+  display: grid;
+  grid-template-columns: minmax(14rem, 18rem) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .training-library {
+    grid-template-columns: 1fr;
+  }
+}
+.training-tree ul {
+  list-style: none;
+  margin: 0;
+  padding-inline-start: 1rem;
+}
+.training-tree > ul {
+  padding-inline-start: 0;
+}
+.training-tree__all,
+.training-tree__node {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.training-tree__all:hover,
+.training-tree__node:hover {
+  background: var(--surface-2);
+}
+.training-tree__node[aria-current="true"],
+.training-tree__all[aria-current="true"] {
+  background: var(--info-bg);
+  color: var(--info-text);
+  font-weight: 600;
+}
+.training-axis__head,
+.training-form__head,
+.training-question__head,
+.training-media-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+.training-axis__tools,
+.training-vis-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.training-form,
+.training-lesson,
+.training-agent {
+  margin-block-start: 1rem;
+}
+.training-paragraphs,
+.training-questions,
+.training-options,
+.training-alerts {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.training-paragraph,
+.training-question,
+.training-media__item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+}
+.training-question__text {
+  font-weight: 600;
+}
+.training-option-inputs {
+  display: grid;
+  gap: 0.5rem;
+}
+.training-option-input {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.training-media {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+.training-checklist,
+.training-picker,
+.training-states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.training-checklist--cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+.training-upload,
+.training-attach {
+  display: grid;
+  gap: 0.5rem;
+}
+.training-upload progress {
+  width: 100%;
+}
+/* The held update and the paused quiz: amber, with their own words on the tag. */
+.training-held,
+.training-short,
+.training-review--pending,
+.training-media-state--verifying,
+.training-media-state--processing,
+.training-media-state--uploading,
+.training-status--in_progress,
+.training-alert--cert_soon,
+.training-state--draft {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+.training-vis--hidden,
+.training-vis--withdrawn,
+.training-review--rejected,
+.training-media-state--rejected,
+.training-status--late,
+.training-status--done_late,
+.training-alert--late,
+.training-alert--failed {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+.training-vis--shown,
+.training-state--published,
+.training-media-state--ready,
+.training-status--done {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+.training-state--archived,
+.training-status--not_started,
+.training-status--cancelled {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.step-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  counter-reset: step;
+}
+.step-bar__step {
+  counter-increment: step;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.step-bar__step::before {
+  content: counter(step) ". ";
+}
+.step-bar__step--done {
+  background: var(--info-bg);
+  color: var(--info-text);
+}
+.step-bar__step[aria-current="step"] {
+  font-weight: 700;
+}
+@media print {
+  .training-page .tabs,
+  .training-page .filters__row,
+  .training-page .btn {
+    display: none;
+  }
 }

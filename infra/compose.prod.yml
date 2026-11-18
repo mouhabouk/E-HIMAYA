@@ -124,6 +124,7 @@ services:
         VITE_OIDC_ISSUER: https://${AUTH_HOST}/realms/ehimaya-staff
         VITE_OIDC_CLIENT_ID: ehimaya-dashboard
         VITE_MAP_STYLE_URL: ${MAP_STYLE_URL:-}
+        VITE_TUS_ENDPOINT: https://${API_HOST}/api/v1/uploads/
         CSP_MAP_SRC: ${CSP_MAP_SRC:-}
         CSP_MEDIA_SRC: https://${MEDIA_HOST}
         # WHEP/HLS playback of live streams, served by Caddy on the API host (infra/caddy/Caddyfile, /live/*).

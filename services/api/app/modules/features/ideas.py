@@ -290,6 +290,18 @@ IDEAS: tuple[Idea, ...] = (
         ),
     ),
     Idea(
+        "training",
+        _n("التكوين المستمر للأعوان", "Formation continue des agents", "Continuous training of the agents"),
+        ("OS16",),
+        "os",
+        ("training", "field_training"),
+        loops=("training-watch",),
+        also=(
+            _n("قسم التكوين في ملف العون", "Formation dans le dossier de l'agent", "Training in the agent's file"),
+            _n("رفع فيديوهات التكوين وملفاته", "Téléversement des médias de formation", "Upload of training media"),
+        ),
+    ),
+    Idea(
         "buildings",
         _n("التقييم السريع لأضرار المباني", "Évaluation rapide des bâtiments", "Rapid building damage assessment"),
         ("OS15",),

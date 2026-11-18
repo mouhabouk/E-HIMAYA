@@ -197,6 +197,16 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("programme", "securing_disclosure"): "securing",
     ("programme", "securing"): "securing",
     **{("programme", t): "securing" for t in _SECURING_PARTS},
+    # OS16 continuous training: the library (axes, lessons, questions, videos and PDFs), its revision, the campaigns and
+    # their results. The «تكويني» tab and the training page reload through their own endpoints on these kinds.
+    ("training", "setting"): "training_library",
+    ("training", "topic"): "training_topic",
+    ("training", "lesson"): "training_lesson",
+    ("training", "question"): "training_question",
+    ("training", "media"): "training_media",
+    ("training", "campaign"): "training_campaign",
+    ("training", "assignment"): "training_result",
+    ("training", "slot"): "training_slot",
 }
 # A row that is a part of another card names that card: (schema, table) → the column that holds its id.
 PARENT: dict[tuple[str, str], str] = {
@@ -234,6 +244,8 @@ PARENT: dict[tuple[str, str], str] = {
     ("knowledge", "memory_entry_version"): "entry_id",
     ("decision_window", "delegation_event"): "delegation_id",
     **{("programme", t): "securing_id" for t in _SECURING_PARTS},
+    # A result belongs to the agent's file (the board and the results sheet reload the agent's row).
+    ("training", "assignment"): "agent_id",
 }
 
 # Why a table of the change journal stays out of the feed (the standing rule of Yamen 2026-11-18: a table is synced,

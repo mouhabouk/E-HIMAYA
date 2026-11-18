@@ -24,6 +24,8 @@ CLOSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "register.dispatch": ("status", ("closed",)),
     "inv.restock_request": ("status", ("closed",)),
     "insp.mission": ("status", ("cancelled",)),
+    # OS16: a closed training campaign; its agents' own assignments stay open (OPEN_ON_PURPOSE) so they can finish.
+    "training.campaign": ("state", ("closed",)),
 }
 
 # A row that belongs to a closed record: (schema.table) → (parent table, the column that holds the parent's id, the
@@ -114,6 +116,11 @@ OPEN_ON_PURPOSE: dict[str, str] = {
     "ai.training_job": _LIVE,
     "ai.learning_model": _CATALOGUE,
     "analytics.scenario": _DECIDED,
+    # OS16 continuous training.
+    "training.lesson": _CATALOGUE,
+    "training.assignment": "an agent's own training: it is finished after its campaign closes, and a done one carries "
+    "the certificate whose validity and reminders are written to it until it lapses",
+    "training.slot": _DECIDED,
 }
 
 # The words of a status that mean «closed»: a CHECK constraint naming one of them makes a table a candidate.

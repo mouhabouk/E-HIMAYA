@@ -216,6 +216,15 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   ai: [["ai-settings"], ["ai-status"], ["learning"], ["model-cards"], ["anomalies"]],
   sync_link: [["sync"]],
   securing: [["securings"]],
+  // OS16: the training page (library, held updates, campaigns, board, results) and the agent file reload together.
+  training_library: [["training"]],
+  training_topic: [["training"]],
+  training_lesson: [["training"]],
+  training_question: [["training"]],
+  training_media: [["training"]],
+  training_campaign: [["training"]],
+  training_result: [["training"]],
+  training_slot: [["training"]],
 };
 
 /** The kinds of change the dashboard and the centre screen reload (tests/test_sync_registry.py reads this list). */

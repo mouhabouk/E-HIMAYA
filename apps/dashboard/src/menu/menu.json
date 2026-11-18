@@ -548,7 +548,6 @@
               "icon": "historyEdu",
               "tone": "purple",
               "gate": "personnel",
-              "planned": true,
               "ref": "OS16"
             }
           ]

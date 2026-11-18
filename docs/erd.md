@@ -5274,6 +5274,266 @@ erDiagram
     reports__report ||--o{ telephony__sms_inbound : "report_id"
 ```
 
+## training
+
+```mermaid
+erDiagram
+    training__assignment {
+        uuid id PK
+        smallint gouvernorat_code
+        uuid agent_id FK
+        uuid unit_id
+        uuid lesson_id FK
+        text reason
+        uuid campaign_id
+        text skill_key
+        date cert_expires
+        datetime assigned_at
+        date due
+        text state
+        datetime done_at
+        smallint best_pct
+        smallint attempts
+        datetime reminded_at
+        datetime alerted_at
+        datetime failed_alerted_at
+        text cancelled_reason
+    }
+    training__attempt {
+        uuid id PK
+        smallint gouvernorat_code
+        uuid agent_id FK
+        uuid lesson_id FK
+        uuid assignment_id
+        text local_id
+        boolean practice
+        datetime taken_at
+        datetime received_at
+        jsonb answers
+        smallint score_pct
+        boolean passed
+    }
+    training__campaign {
+        uuid id PK
+        smallint gouvernorat_code
+        text title
+        text source_kind
+        text source_ref
+        uuid incident_id
+        array lesson_ids
+        array skill_keys
+        array unit_ids
+        array agent_ids
+        array target_gouvernorats
+        date due
+        text state
+        integer assigned
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime closed_at
+    }
+    training__device_sync {
+        uuid device_id PK,FK
+        smallint gouvernorat_code
+        bigint rev
+        integer lessons
+        integer media
+        datetime synced_at
+    }
+    training__kind {
+        text key PK
+        text label_ar
+        text label_fr
+        text label_en
+        text assign
+        boolean active
+        smallint sort
+        text updated_by_name
+        datetime updated_at
+    }
+    training__lesson {
+        uuid id PK
+        smallint gouvernorat_code
+        text title
+        text summary
+        array skill_keys
+        smallint min_level
+        array kind_keys
+        array topic_ids
+        smallint minutes
+        jsonb paragraphs
+        array media_ids
+        smallint pass_pct
+        smallint quiz_size
+        smallint max_attempts
+        smallint validity_months
+        boolean offline
+        jsonb pending
+        text pending_by_name
+        datetime pending_at
+        text state
+        text visibility
+        text visibility_reason
+        text visibility_by_name
+        datetime visibility_at
+        integer version
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime published_at
+        datetime updated_at
+    }
+    training__lesson_question {
+        uuid lesson_id PK,FK
+        uuid question_id PK,FK
+        smallint position
+    }
+    training__media {
+        uuid id PK
+        smallint gouvernorat_code
+        text kind
+        text title
+        array skill_keys
+        array kind_keys
+        array topic_ids
+        text source
+        text upload_id
+        text object_key
+        text mobile_key
+        text thumb_key
+        text content_type
+        text sha256
+        bigint bytes
+        bigint mobile_bytes
+        integer duration_s
+        integer pages
+        jsonb chapters
+        smallint version
+        uuid replaces_id
+        text state
+        text visibility
+        text visibility_reason
+        text visibility_by_name
+        datetime visibility_at
+        boolean published
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    training__question {
+        uuid id PK
+        smallint gouvernorat_code
+        array skill_keys
+        array topic_ids
+        text text
+        jsonb options
+        smallint correct
+        text explanation
+        jsonb ref
+        array tags
+        text difficulty
+        text origin
+        text review
+        text review_reason
+        text reviewed_by_name
+        datetime reviewed_at
+        jsonb pending
+        text pending_by_name
+        datetime pending_at
+        boolean active
+        text visibility
+        text visibility_reason
+        integer version
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    training__setting {
+        smallint id PK
+        smallint assign_days
+        smallint remind_days
+        smallint alert_days
+        smallint pass_pct
+        smallint max_attempts
+        smallint quiz_size
+        smallint validity_months
+        smallint campaign_repeat
+        bigint library_rev
+        text updated_by_name
+        datetime updated_at
+    }
+    training__slot {
+        uuid id PK
+        smallint gouvernorat_code
+        uuid unit_id FK
+        datetime starts_at
+        smallint minutes
+        array lesson_ids
+        text note
+        text state
+        text cancelled_reason
+        text created_by_name
+        datetime created_at
+    }
+    training__suggestion {
+        uuid id PK
+        smallint gouvernorat_code
+        text kind
+        text subject
+        text title
+        text detail
+        jsonb evidence
+        uuid agent_id
+        uuid lesson_id
+        text state
+        text reason
+        text decided_by_name
+        datetime decided_at
+        datetime created_at
+    }
+    training__topic {
+        uuid id PK
+        text key
+        smallint gouvernorat_code
+        uuid parent_id FK
+        text name_ar
+        text name_fr
+        text name_en
+        text summary
+        array skill_keys
+        smallint sort
+        text visibility
+        text visibility_reason
+        text visibility_by_name
+        datetime visibility_at
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    training__unit_head {
+        uuid unit_id PK,FK
+        smallint gouvernorat_code
+        uuid agent_id FK
+        text set_by_name
+        datetime set_at
+    }
+    inv__agent ||--o{ training__assignment : "agent_id"
+    inv__agent ||--o{ training__attempt : "agent_id"
+    inv__agent ||--o{ training__unit_head : "agent_id"
+    ops__staff_device ||--o{ training__device_sync : "device_id"
+    ops__unit ||--o{ training__slot : "unit_id"
+    ops__unit ||--o{ training__unit_head : "unit_id"
+    training__lesson ||--o{ training__assignment : "lesson_id"
+    training__lesson ||--o{ training__attempt : "lesson_id"
+    training__lesson ||--o{ training__lesson_question : "lesson_id"
+    training__question ||--o{ training__lesson_question : "question_id"
+    training__topic ||--o{ training__topic : "parent_id"
+```
+
 ## weather
 
 ```mermaid

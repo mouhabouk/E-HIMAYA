@@ -13,6 +13,7 @@ import 'screens/unit_log_screen.dart';
 import 'securings.dart';
 import 'staff_api.dart';
 import 'staff_controller.dart';
+import 'training.dart';
 
 /// The kinds the leader's phone reloads by name (tests/test_sync_registry.py
 /// checks this list against the server's).
@@ -145,6 +146,11 @@ class _StaffSyncFollowerState extends ConsumerState<StaffSyncFollower> {
       'setting',
     })) {
       unawaited(ref.read(staffControllerProvider.notifier).poll());
+    }
+    // OS16: the library, my lessons and their results (the library comes again only when its
+    // revision changed).
+    if (kinds.any((k) => k.startsWith('training_'))) {
+      unawaited(ref.read(trainingControllerProvider.notifier).load());
     }
   }
 

@@ -14,6 +14,7 @@ import '../staff_controller.dart';
 import '../staff_labels.dart';
 import '../staff_models.dart';
 import '../survey.dart';
+import '../training.dart';
 import 'field_widgets.dart';
 
 /// F-STF-02: the leader takes a vehicle of the gouvernorat and gives the crew size.
@@ -109,6 +110,7 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                   // OS4: my duties, the swaps, the open shifts and the check-in.
                   const SizedBox(height: 8),
                   const RosterCard(),
+                  const TrainingCard(),
                   // FS1: «مسح ميداني» for the agents assigned to a survey layer.
                   const SurveyCard(),
                   if (s.me?.readOnly ?? false) ...[

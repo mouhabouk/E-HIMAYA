@@ -19,6 +19,7 @@ import '../staff_controller.dart';
 import '../staff_labels.dart';
 import '../staff_models.dart';
 import '../survey.dart';
+import '../training.dart';
 import 'field_flow.dart';
 import 'field_widgets.dart' show push;
 import 'mission_screen.dart';
@@ -153,6 +154,8 @@ class MissionsScreen extends ConsumerWidget {
                   // OS4: my duties, the swaps, the open shifts and the check-in, after the missions.
                   const SizedBox(height: 16),
                   const RosterCard(),
+                  // OS16: «تكويني», my lessons and quizzes offline.
+                  const TrainingCard(),
                 ],
               ),
             ),

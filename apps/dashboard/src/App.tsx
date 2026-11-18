@@ -118,6 +118,7 @@ import { CommitteePage } from "./pages/CommitteePage";
 import { DoctorDetailPage } from "./pages/DoctorDetailPage";
 import { DoctorsPage } from "./pages/DoctorsPage";
 import { PersonnelFilePage, PersonnelPage } from "./pages/PersonnelPage";
+import { TrainingPage } from "./pages/TrainingPage";
 import { MedicalCommitteePage } from "./pages/MedicalCommitteePage";
 import { HomePage } from "./pages/HomePage";
 import { IncidentDetailPage } from "./pages/IncidentDetailPage";
@@ -724,6 +725,14 @@ export function AppRoutes() {
         <Route path="personnel/absences" element={gated(canReadPersonnel, <PersonnelPage tab="absences" />)} />
         <Route path="personnel/strength" element={gated(canReadPersonnel, <PersonnelPage tab="strength" />)} />
         <Route path="personnel/agents/:id" element={gated(canReadPersonnel, <PersonnelFilePage />)} />
+        <Route path="personnel/training" element={gated(canReadPersonnel, <TrainingPage tab="library" />)} />
+        {(["bank", "media", "campaigns", "board", "results", "suggestions", "slots", "sync"] as const).map((tab) => (
+          <Route
+            key={tab}
+            path={`personnel/training/${tab}`}
+            element={gated(canReadPersonnel, <TrainingPage tab={tab} />)}
+          />
+        ))}
         <Route path="inspections" element={gated(canManageInspections, <InspectionsPage tab="overview" />)} />
         <Route path="inspections/missions" element={gated(canManageInspections, <InspectionsPage tab="missions" />)} />
         <Route path="inspections/records" element={gated(canManageInspections, <InspectionsPage tab="records" />)} />
