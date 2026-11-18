@@ -34,6 +34,7 @@ const staffSyncKinds = {
   'layer_feature',
   'layer',
   'programme_point',
+  'securing',
   'report_template',
   'reference',
   'features',
@@ -123,6 +124,13 @@ class _StaffSyncFollowerState extends ConsumerState<StaffSyncFollower> {
     if (any(const {'aw_marker'})) ref.invalidate(missionWarningsProvider);
     if (any(const {'building', 'crisis'})) {
       ref.invalidate(crewBuildingsProvider);
+    }
+    // OS21: a securing changed by the room (resources, documents, level, report
+    // returned) or closed.
+    if (any(const {'securing'})) {
+      ref
+        ..invalidate(mySecuringsProvider)
+        ..invalidate(securingProvider);
     }
     if (any(const {
       'hospital',

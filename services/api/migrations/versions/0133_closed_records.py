@@ -11,8 +11,8 @@ Both let through the transaction that closes the record (``ehimaya.closing``, lo
 scope (lifecycle, retention, erasure) and a direct connection of the owner (``ehimaya.scope`` unset). The error is
 SQLSTATE ``EH409``; the API answers 409 ``closed_record``.
 
-Revision ID: 0132_closed_records
-Revises: 0131_display_screens
+Revision ID: 0133_closed_records
+Revises: 0132_securings
 Create Date: 2026-11-18
 """
 
@@ -20,8 +20,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0132_closed_records"
-down_revision: str | None = "0131_display_screens"
+revision: str = "0133_closed_records"
+down_revision: str | None = "0132_securings"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

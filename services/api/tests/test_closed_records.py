@@ -40,9 +40,10 @@ async def test_every_closable_table_is_locked_or_left_open_with_a_reason(owner: 
         for r in rows
         if any(f"'{w}'" in r.body for w in rules.CLOSED_WORDS) and ("status" in r.body or "state" in r.body)
     }
-    missing = sorted(closable - set(rules.CLOSED) - set(rules.OPEN_ON_PURPOSE))
+    missing = sorted(closable - set(rules.CLOSED) - set(rules.LOCKED_ELSEWHERE) - set(rules.OPEN_ON_PURPOSE))
     assert missing == [], f"tables with a closed state: lock them in closed/rules.py or say why not: {missing}"
     assert not set(rules.CLOSED) & set(rules.OPEN_ON_PURPOSE)
+    assert not set(rules.LOCKED_ELSEWHERE) & (set(rules.CLOSED) | set(rules.OPEN_ON_PURPOSE))
     assert all(reason.strip() for reason in rules.OPEN_ON_PURPOSE.values())
     for parent, _, _ in rules.CHILDREN.values():
         assert parent in rules.CLOSED
@@ -56,6 +57,15 @@ async def test_every_closable_table_is_locked_or_left_open_with_a_reason(owner: 
     attached = {(r.tab, r.tgname) for r in found}
     assert {(t, "zz_closed") for t in rules.CLOSED} <= attached
     assert {(t, "zz_closed_parent") for t in rules.CHILDREN} <= attached
+    own = await owner.execute(
+        text(
+            "SELECT c.oid::regclass::text AS tab, p.oid::regprocedure::text AS fn FROM pg_trigger t "
+            "JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_proc p ON p.oid = t.tgfoid WHERE NOT t.tgisinternal"
+        )
+    )
+    functions = {(r.tab, r.fn.split("(")[0]) for r in own}
+    for table, where in rules.LOCKED_ELSEWHERE.items():
+        assert (table, where.split(" ")[0]) in functions, table
 
 
 async def _as(conn: AsyncConnection, scope: str) -> None:

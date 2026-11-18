@@ -17,6 +17,7 @@ import 'package:ehimaya/staff/mission_box.dart';
 import 'package:ehimaya/staff/mission_sheet.dart';
 import 'package:ehimaya/staff/prevention/prevention_store.dart';
 import 'package:ehimaya/staff/prevention/sign_screen.dart';
+import 'package:ehimaya/staff/securings.dart';
 import 'package:ehimaya/staff/staff_api.dart';
 import 'package:ehimaya/staff/staff_app.dart';
 import 'package:ehimaya/staff/staff_capture.dart';
@@ -75,6 +76,10 @@ class FakeCrewServer {
   /// OS12: the unit's activity sheet of the leader (null: 404, no card) and what the phone sent.
   Map<String, dynamic>? unitLog;
   final unitLogCalls = <(String, Map<String, dynamic>)>[];
+
+  /// OS21: the securing this leader commands (null: none) and what the phone sent to it.
+  Map<String, dynamic>? securing;
+  final securingCalls = <(String, Object?)>[];
 
   /// OS15: the disaster axis of the mission's intervention (null: daily work, no cards).
   Map<String, dynamic>? buildingsAxis;
@@ -371,6 +376,9 @@ class FakeCrewServer {
     }
     final sub = p.substring('/api/v1/crew'.length);
     if (r.method == 'POST') writes.add(r);
+    if (sub == '/securings' || sub.startsWith('/securings/')) {
+      return _securing(r, sub.substring('/securings'.length));
+    }
     if (r.method == 'GET' &&
         sub.startsWith('/roster/slots/') &&
         sub.endsWith('/candidates')) {
@@ -892,6 +900,86 @@ extension on FakeCrewServer {
     );
   }
 
+  FakeResponse _securing(SeenRequest r, String path) {
+    final x = securing;
+    if (path.isEmpty) return FakeResponse(200, json: [?x]);
+    if (x == null || !path.startsWith('/${x['id']}')) {
+      return const FakeResponse(404, json: {'detail': 'securing_not_found'});
+    }
+    final rest = path.substring('/${x['id']}'.length);
+    if (r.method == 'GET' && rest.startsWith('/documents/')) {
+      return const FakeResponse(200, json: {'url': 'https://files.test/doc'});
+    }
+    if (r.method != 'GET') {
+      final body = r.json;
+      securingCalls.add((rest, body));
+      final at = '2026-10-26T10:30:00Z';
+      switch (rest) {
+        case '/cases':
+          for (final c in (body! as List).cast<Map<String, dynamic>>()) {
+            (x['case_list'] as List).add({
+              ...c,
+              'id': 'c-${(x['case_list'] as List).length}',
+              'post': c['post'] ?? '',
+              'note': c['note'],
+              'incident_id': null,
+              'author_name': 'Sami',
+            });
+          }
+        case '/log':
+          final b = body! as Map<String, dynamic>;
+          for (final res
+              in (x['resource_list'] as List).cast<Map<String, dynamic>>()) {
+            if (res['id'] != b['resource_id']) continue;
+            if (b['kind'] == 'arrival') res['arrived_at'] = at;
+            if (b['kind'] == 'away') res['away'] = true;
+            if (b['kind'] == 'back') res['away'] = false;
+          }
+          if (b['kind'] == 'attendance') x['attendance'] = b['figure'];
+          (x['log'] as List).add({
+            'id': 'g-${(x['log'] as List).length}',
+            'at': b['at'],
+            'kind': b['kind'],
+            'text': b['text'],
+            'resource_id': b['resource_id'],
+            'figure': b['figure'],
+            'source': 'commander',
+            'author_name': 'Sami',
+          });
+        case '/report':
+          x['report'] = {
+            ...(x['report'] as Map<String, dynamic>? ?? _emptyReport),
+            ...(body! as Map<String, dynamic>),
+          };
+        case '/report/sign':
+          x['report'] = {
+            ...(x['report'] as Map<String, dynamic>),
+            'state': 'signed',
+            'signed_at': at,
+            'signed_by_name': 'Sami',
+            'digest': 'cd' * 32,
+          };
+          x['report_state'] = 'signed';
+      }
+    }
+    return FakeResponse(200, json: x);
+  }
+
+  static const _emptyReport = <String, dynamic>{
+    'state': 'draft',
+    'narrative': '',
+    'difficulties': '',
+    'recommendations': '',
+    'attendance': null,
+    'photos': 0,
+    'signed_at': null,
+    'signed_by_name': null,
+    'digest': null,
+    'returned_note': null,
+    'reviewed_at': null,
+    'reviewed_by_name': null,
+  };
+
   FakeResponse _unitLog(SeenRequest r, String path) {
     final sheet = unitLog;
     if (sheet == null) {
@@ -1178,6 +1266,8 @@ Future<void> pumpStaffApp(
         ),
         // FS1: the survey captures that wait on the phone.
         surveyBlobStoreProvider.overrideWithValue(MemoryBlobStore()),
+        // OS21: the commander's lines and cases that wait for the network.
+        securingBlobStoreProvider.overrideWithValue(MemoryBlobStore()),
         // Phase I3: the inspector's sealed box.
         inspectBlobStoreProvider.overrideWithValue(
           inspectBlobs ?? MemoryBlobStore(),
@@ -1402,6 +1492,84 @@ Map<String, dynamic> demoRoster() {
     'crew': duty('i-1', const Duration(minutes: -10), crew),
   };
 }
+
+/// OS21: a running securing commanded by the leader, with one post and one shared document.
+Map<String, dynamic> demoSecuring() => {
+  'id': 's-1',
+  'ref': 'SEC-23-2026-0001',
+  'type_key': 'presence',
+  'family': 'presence',
+  'base': 'presence',
+  'label': 'Preventive presence (major event)',
+  'color': '#1D4ED8',
+  'icon': 'shield',
+  'level': 'major',
+  'title': 'Tabarka jazz festival',
+  'gouvernorat_code': 23,
+  'extra_gouvernorats': <int>[],
+  'place_name': 'Tabarka amphitheatre',
+  'lat': 36.95,
+  'lon': 8.75,
+  'org': null,
+  'source': 'room',
+  'starts_at': '2026-10-26T08:00:00Z',
+  'ends_at': '2026-10-26T23:00:00Z',
+  'attendance': null,
+  'commander_name': 'Sami',
+  'status': 'running',
+  'resources': 1,
+  'cases': 0,
+  'report_state': null,
+  'closed_at': null,
+  'closure_digest': null,
+  'description': 'Main stage and two gates.',
+  'fields': <String, dynamic>{},
+  'level_reasons': ['attendance'],
+  'level_note': null,
+  'level_by_name': 'Room',
+  'level_at': '2026-10-25T08:00:00Z',
+  'case_threshold': 10,
+  'commander_subject': 'sub-sami',
+  'resource_list': [
+    {
+      'id': 'r-1',
+      'kind': 'vehicle',
+      'ref_id': 'v-1',
+      'label': 'ASM-3',
+      'post': 'Gate A',
+      'starts_at': '2026-10-26T08:00:00Z',
+      'ends_at': '2026-10-26T23:00:00Z',
+      'arrived_at': null,
+      'away': false,
+      'away_count': 0,
+    },
+  ],
+  'documents': [
+    {
+      'id': 'd-1',
+      'name': 'Site plan.pdf',
+      'content_type': 'application/pdf',
+      'size': 2048,
+      'digest': 'ef' * 32,
+      'visibility': 'commander',
+      'created_by_name': 'Room',
+      'created_at': '2026-10-25T08:00:00Z',
+    },
+  ],
+  'case_list': <Map<String, dynamic>>[],
+  'log': <Map<String, dynamic>>[],
+  'report': null,
+  'lessons': <Map<String, dynamic>>[],
+  'cancel_reason': null,
+  'closed_by_name': null,
+  'can': {
+    'edit': false,
+    'upgrade': false,
+    'close': false,
+    'review': false,
+    'lessons': false,
+  },
+};
 
 /// OS12: a released vehicle's sheet waiting for its leader.
 Map<String, dynamic> demoUnitLog() => {

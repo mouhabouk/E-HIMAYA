@@ -4799,5 +4799,91 @@
   "mapPlaceNames": "Place names",
   "@mapPlaceNames": {
     "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "securingsTitle": "Securings",
+  "@securingsTitle": {
+    "description": "OS21 securings on the commander's phone (additions/39-event-coverage)."
+  },
+  "securingsMine": "My securings",
+  "securingPlanned": "Planned",
+  "securingRunning": "Running",
+  "securingMajor": "Major event",
+  "securingResources": "Resources and posts",
+  "securingOnPost": "On post",
+  "securingDocuments": "Documents",
+  "securingCases": "Cases",
+  "securingNoCase": "No case yet",
+  "securingTimeline": "Commander's log",
+  "securingAddCase": "Record a case",
+  "securingAddLine": "Add to the log",
+  "securingLogArrival": "Arrived",
+  "securingLogAway": "Left the post",
+  "securingLogBack": "Back on post",
+  "securingLogAttendance": "Real attendance",
+  "securingLogIncident": "Incident",
+  "securingLogSupport": "Support request",
+  "securingLogPar": "Personnel check",
+  "securingLogNote": "Note",
+  "securingLogAlert": "Alert",
+  "securingLogLevel": "Level",
+  "securingLogStatus": "Status",
+  "securingCaseMalaise": "Malaise",
+  "securingCaseInjury": "Injury",
+  "securingCaseFall": "Fall",
+  "securingCaseBurn": "Burn",
+  "securingCaseCrush": "Crowd crush",
+  "securingCaseLostChild": "Lost child",
+  "securingCaseOther": "Other case",
+  "securingCount": "Number",
+  "securingSeverity": "Severity",
+  "securingPost": "Post",
+  "securingOutcome": "Outcome",
+  "securingOutcomeTreated": "Treated on site",
+  "securingOutcomeEvacuated": "Evacuated",
+  "securingOutcomeRefused": "Refused care",
+  "securingConverted": "Intervention",
+  "securingNote": "Details",
+  "securingSend": "Send",
+  "securingSendNow": "Tap to send now",
+  "securingReport": "Mission report",
+  "securingReportDraft": "Draft",
+  "securingReportSigned": "Signed, waiting for the room",
+  "securingReportReturned": "Returned by the room",
+  "securingReportApproved": "Approved by the room",
+  "securingNarrative": "How the mission went",
+  "securingDifficulties": "Difficulties",
+  "securingRecommendations": "Recommendations",
+  "securingPhoto": "Add a photo",
+  "securingSave": "Save the draft",
+  "securingSaved": "Draft saved",
+  "securingSign": "Sign the report",
+  "securingStatement": "I certify this report is true and complete to my knowledge",
+  "securingFrozen": "The signed report can no longer be changed.",
+  "securingNarrativeRequired": "Write at least 10 characters on how the mission went",
+  "securingGone": "This securing is closed",
+  "securingFailed": "Could not send, try again",
+  "securingWaiting": "{n} waiting for the network",
+  "@securingWaiting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "securingPhotos": "{n} photos",
+  "@securingPhotos": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "securingReturnedNote": "The room returned it: {note}",
+  "@securingReturnedNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
   }
 }

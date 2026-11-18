@@ -17,6 +17,7 @@ import 'package:ehimaya/staff/screens/staff_live_screen.dart';
 import 'package:ehimaya/staff/screens/stage_message_screen.dart';
 import 'package:ehimaya/staff/screens/transport_screen.dart';
 import 'package:ehimaya/staff/screens/unit_log_screen.dart';
+import 'package:ehimaya/staff/securings.dart';
 import 'package:ehimaya/staff/staff_auth.dart';
 import 'package:ehimaya/staff/survey.dart';
 import 'package:flutter/material.dart';
@@ -115,6 +116,25 @@ final cases = <Case>[
     Who.onScene,
     push: () => const UnitLogScreen(missionId: m),
     taps: ['__pin', 'unit-log-confirm'],
+  ),
+  // OS21: the securing the leader commands, a case on site and the mission report.
+  Case(
+    's-securing',
+    Who.onShift,
+    push: () => const SecuringScreen(securingId: 's-1'),
+    taps: ['__pin'],
+  ),
+  Case(
+    'sw-securing-case',
+    Who.onShift,
+    push: () => const SecuringScreen(securingId: 's-1'),
+    taps: ['__pin', 'securing-add-case'],
+  ),
+  Case(
+    's-securing-report',
+    Who.onShift,
+    push: () => const SecuringReportScreen(securingId: 's-1'),
+    taps: ['__pin'],
   ),
   Case(
     's-toll',
@@ -398,6 +418,7 @@ void main() {
         }
         server.roster = demoRoster();
         server.survey = demoSurvey();
+        server.securing = demoSecuring();
         if (c.who == Who.onShift || c.who == Who.onScene) {
           server.shiftOpen = true;
         }

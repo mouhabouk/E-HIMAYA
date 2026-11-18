@@ -215,6 +215,7 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   rewards: [["reward-rules"], ["reward-settings"]],
   ai: [["ai-settings"], ["ai-status"], ["learning"], ["model-cards"], ["anomalies"]],
   sync_link: [["sync"]],
+  securing: [["securings"]],
 };
 
 /** The kinds of change the dashboard and the centre screen reload (tests/test_sync_registry.py reads this list). */

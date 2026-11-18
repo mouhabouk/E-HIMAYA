@@ -70,9 +70,9 @@ async def test_every_table_is_synced_unless_left_out_with_a_reason(session: Asyn
 
 
 def test_a_table_added_tomorrow_is_synced_by_itself() -> None:
-    assert domain.kind_of("programme", "securing") == "programme.securing"
-    assert domain.known_kind("programme.securing") and domain.tables_of("programme.securing") == [
-        ("programme", "securing")
+    assert domain.kind_of("programme", "tomorrow") == "programme.tomorrow"
+    assert domain.known_kind("programme.tomorrow") and domain.tables_of("programme.tomorrow") == [
+        ("programme", "tomorrow")
     ]
     # Left out: the reasoned list, the personal schemas, and names that are not tables.
     assert domain.kind_of("ops", "incident") is None and not domain.known_kind("ops.incident")
@@ -80,8 +80,8 @@ def test_a_table_added_tomorrow_is_synced_by_itself() -> None:
     assert domain.kind_of("access", "feature_rule") == "features"
     assert not domain.known_kind("x; drop") and not domain.known_kind("programme.point")
     now = datetime.now(UTC)
-    item = domain.journal_item(1, "programme", "securing", "U", {"id": "s1"}, ["staff"], {}, None, 32, now, "ع")
-    assert item is not None and (item.kind, item.id) == ("programme.securing", "s1")
+    item = domain.journal_item(1, "programme", "tomorrow", "U", {"id": "s1"}, ["staff"], {}, None, 32, now, "ع")
+    assert item is not None and (item.kind, item.id) == ("programme.tomorrow", "s1")
     # The preventive-presence example (Yamen 2026-11-18): a point of a programme updated from 2 to 3 agents.
     point = domain.journal_item(
         2, "programme", "point", "U", {"id": "p1"}, ["staff_count"], {"programme_id": "g"}, None, 32, now, "ع"

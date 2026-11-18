@@ -43,6 +43,15 @@ CHILDREN: dict[str, tuple[str, str, str]] = {
     "register.attachment": ("register.dispatch", "dispatch_id", "uuid"),
 }
 
+# Locked by a trigger of their own, as strict (no bypass): (schema.table) → where. They count as locked.
+LOCKED_ELSEWHERE: dict[str, str] = {
+    "programme.securing": "programme.securing_frozen (migration 0132_securings, OS21)",
+    **{
+        f"programme.{t}": "programme.securing_frozen (migration 0132_securings, OS21)"
+        for t in ("securing_resource", "securing_document", "securing_case", "securing_log", "securing_report")
+    },
+}
+
 # Tables with a closed-like state that stay open on purpose, and why.
 _REOPEN = "can be reopened from its window: closing is a state of the work, not the end of the record"
 _FIELD = "written by the field apps from an offline queue: a capture that arrives after closing is kept and flagged"
@@ -53,6 +62,8 @@ OPEN_ON_PURPOSE: dict[str, str] = {
     # A point closed or postponed while its programme is live comes back in a new version; the programme's end locks
     # it with the programme (CHILDREN).
     "programme.point": _REOPEN,
+    # OS21: the lessons and recommendations of a securing are followed after its closure (owner, deadline, proof).
+    "programme.securing_lesson": "followed after the securing closes: owner, deadline, status and proof",
     "ops.reposition_order": _DECIDED,
     "survey.layer": _REOPEN,
     "survey.point": _FIELD,
@@ -108,5 +119,5 @@ OPEN_ON_PURPOSE: dict[str, str] = {
 # The words of a status that mean «closed»: a CHECK constraint naming one of them makes a table a candidate.
 CLOSED_WORDS: tuple[str, ...] = ("closed", "ended", "cancelled", "archived", "retired", "done")
 
-# The SQLSTATE of the refusal (migration 0132); app/main.py answers 409 ``closed_record``.
+# The SQLSTATE of the refusal (migration 0133); app/main.py answers 409 ``closed_record``.
 CLOSED_SQLSTATE = "EH409"

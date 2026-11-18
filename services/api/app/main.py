@@ -155,6 +155,9 @@ from app.modules.places.router import router as places_router
 from app.modules.privacy.retention import retention_forever
 from app.modules.privacy.router import router as privacy_router
 from app.modules.programmes.router import router as programmes_router
+from app.modules.programmes.securing_router import crew_router as securings_crew_router
+from app.modules.programmes.securing_router import router as securings_router
+from app.modules.programmes.securing_worker import securings_forever
 from app.modules.programmes.worker import programmes_forever
 from app.modules.references.router import router as references_router
 from app.modules.register.router import router as register_router
@@ -241,6 +244,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("weather-grid", weather_forever),
     ("coastal", coastal_forever),
     ("programmes", programmes_forever),
+    ("securings-watch", securings_forever),
     ("crisis", crisis_forever),
     ("register", register_forever),
     ("procedures-index", procedures_forever),
@@ -482,6 +486,7 @@ def create_app() -> FastAPI:
         coastal_router,
         coastal_staff_router,
         programmes_router,
+        securings_router,
         crisis_router,
         unit_log_router,
         incident_sites_router,
@@ -553,6 +558,7 @@ def create_app() -> FastAPI:
     app.include_router(par_crew_router)
     app.include_router(buildings_crew_router)
     app.include_router(unit_log_crew_router)
+    app.include_router(securings_crew_router)
     app.include_router(capacity_crew_router)
     app.include_router(capacity_router)
     app.include_router(field_map_router)

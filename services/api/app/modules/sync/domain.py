@@ -59,6 +59,14 @@ _ROSTER = ("period", "item", "duty_slot", "attendance", "template", "setting")
 _PAR = ("team", "event", "missing", "sitrep", "closure")
 _SNACR = ("special_risk", "alias", "dataset", "plan", "study")
 _INSPECTION = ("mission", "order_note", "policy", "profile", "inspector")
+_SECURING_PARTS = (
+    "securing_resource",
+    "securing_document",
+    "securing_case",
+    "securing_log",
+    "securing_report",
+    "securing_lesson",
+)
 JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("geo", "layer"): "layer",
     ("geo", "layer_group"): "layer",
@@ -184,6 +192,11 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("ai", "learning_model"): "ai",
     ("ai", "model_decision"): "ai",
     ("sync", "link_dismissal"): "sync_link",
+    # OS21 (Yamen 2026-11-18: a new idea joins the sync): a securing and what its room and commander add to it.
+    ("programme", "securing_type"): "securing",
+    ("programme", "securing_disclosure"): "securing",
+    ("programme", "securing"): "securing",
+    **{("programme", t): "securing" for t in _SECURING_PARTS},
 }
 # A row that is a part of another card names that card: (schema, table) → the column that holds its id.
 PARENT: dict[tuple[str, str], str] = {
@@ -220,6 +233,7 @@ PARENT: dict[tuple[str, str], str] = {
     ("programme", "revision"): "programme_id",
     ("knowledge", "memory_entry_version"): "entry_id",
     ("decision_window", "delegation_event"): "delegation_id",
+    **{("programme", t): "securing_id" for t in _SECURING_PARTS},
 }
 
 # Why a table of the change journal stays out of the feed (the standing rule of Yamen 2026-11-18: a table is synced,
