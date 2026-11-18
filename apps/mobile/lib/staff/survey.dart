@@ -446,10 +446,12 @@ class SurveyController extends Notifier<SurveyState> {
       final items = j['items'] as List? ?? const [];
       final touched = items.any((i) {
         final kind = (i as Map<String, dynamic>)['kind'];
+        // A survey table added after this build reaches the feed as «survey.<table>».
         return kind == 'survey_point' ||
             kind == 'survey_layer' ||
             kind == 'layer_feature' ||
-            kind == 'layer';
+            kind == 'layer' ||
+            (kind is String && kind.startsWith('survey.'));
       });
       if (!first && (touched || j['reset'] == true)) await load();
       if (rule['on'] == false) return 0;

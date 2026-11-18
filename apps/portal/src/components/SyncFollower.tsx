@@ -7,12 +7,17 @@ import { queryKeys, type SyncChanges } from "../lib/portalApi";
 
 /** The portal follows the system's single change feed (SY1): an institution card or a hospital updated anywhere
  * (dashboard, mapping team, another member) is reloaded here within the period the administrator set. */
+/** The kinds the portal reloads (tests/test_sync_registry.py checks them against the server's public kinds). */
+export const PORTAL_SYNC_KINDS = ["org", "hospital", "org_kinds"] as const;
+
 export function applyPortalSync(client: QueryClient, answer: SyncChanges): void {
   if (answer.reset) return;
   for (const item of answer.items) {
     if (item.kind === "org") {
       void client.invalidateQueries({ queryKey: queryKeys.org(item.id) });
       void client.invalidateQueries({ queryKey: queryKeys.myOrgs });
+    } else if (item.kind === "org_kinds") {
+      void client.invalidateQueries({ queryKey: queryKeys.portalKinds });
     } else if (item.kind === "hospital") {
       void client.invalidateQueries({ queryKey: ["hospital"] });
       void client.invalidateQueries({ queryKey: ["org"], predicate: (q) => q.queryKey.includes("hospitals") });

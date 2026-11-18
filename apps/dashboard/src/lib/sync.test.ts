@@ -1,6 +1,14 @@
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
-import { applySyncItems, checkSyncSettings, DEFAULT_SYNC, everyS, syncSettingsOf, type SyncItem } from "./sync";
+import {
+  applySyncItems,
+  checkSyncSettings,
+  DEFAULT_SYNC,
+  everyS,
+  SYNC_KINDS,
+  syncSettingsOf,
+  type SyncItem,
+} from "./sync";
 
 const item = (kind: string, id: string): SyncItem => ({
   source: "journal",
@@ -52,5 +60,19 @@ describe("applySyncItems", () => {
     expect(keys).toEqual(
       expect.arrayContaining(['["hospital-capacity-map"]', '["platform-settings"]', '["features"]', '["incident-hospitals"]']),
     );
+  });
+
+  it("follows a kind no screen named yet by reloading what is on screen (programme.securing tomorrow)", () => {
+    const qc = new QueryClient();
+    const spy = vi.spyOn(qc, "invalidateQueries").mockResolvedValue();
+    applySyncItems(qc, [item("programme.securing", "s"), item("org", "o")]);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0]?.[0]).toEqual({ refetchType: "active" });
+  });
+
+  it("names every kind the server names (the preventive-presence programme, the PAR board, the centre screen)", () => {
+    for (const kind of ["programme_point", "par", "display", "roster", "unit_log", "stock", "guide", "tips"]) {
+      expect(SYNC_KINDS).toContain(kind);
+    }
   });
 });

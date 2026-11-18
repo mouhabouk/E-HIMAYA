@@ -6,13 +6,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/http/api_client.dart';
 import '../../core/logging/log.dart';
 import '../charter/charter_controller.dart';
+import '../guide/guide_providers.dart';
 import '../institution/institution_providers.dart';
 import '../places/places_providers.dart';
+import '../tips/tips_providers.dart';
 
 final _log = logger('data_sync');
 
 /// Kinds of the system's change feed that move a place of the public map.
 const _placeKinds = {'layer', 'layer_feature', 'beach', 'hospital'};
+
+/// The kinds the citizen app reloads (tests/test_sync_registry.py checks them against the server's public kinds):
+/// the public map, the institution cards of the reader, and the emergency guide and safety tips, which the app keeps
+/// a local copy of and used to refresh only when it started.
+const citizenSyncKinds = {..._placeKinds, 'org', 'guide', 'tips'};
 
 /// Data sync (Yamen 2026-11-18): the citizen app and its institution space follow the system's
 /// single change feed (`GET /api/v1/sync/changes?surface=citizen_app`). A place of the public map
@@ -95,11 +102,15 @@ class _DataSyncFollowerState extends ConsumerState<DataSyncFollower>
 
   void _apply(List<Object?> items) {
     var places = false;
+    var guide = false;
+    var tips = false;
     for (final i in items) {
       if (i is! Map) continue;
       final kind = i['kind'];
       final id = i['id'];
       if (_placeKinds.contains(kind)) places = true;
+      if (kind == 'guide') guide = true;
+      if (kind == 'tips') tips = true;
       if (kind == 'org' && id is String) {
         ref
           ..invalidate(orgSummaryProvider(id))
@@ -114,6 +125,9 @@ class _DataSyncFollowerState extends ConsumerState<DataSyncFollower>
     }
     // The places show the offline copy at once, then read the server again (ETag).
     if (places) ref.invalidate(placesProvider);
+    // The local copies of the guide and the tips read the server again (ETag): no one keeps an old version.
+    if (guide) unawaited(ref.read(emergencyGuideProvider.notifier).refresh());
+    if (tips) unawaited(ref.read(safetyTipsProvider.notifier).refresh());
   }
 
   @override

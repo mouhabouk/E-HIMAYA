@@ -453,6 +453,7 @@
     "code_taken": "This code is already used by another programme.",
     "dates_reversed": "The end cannot come before the start.",
     "programme_closed": "The programme has ended or was cancelled: it can no longer change.",
+    "closed_record": "This record is closed: it can no longer be changed.",
     "cancel_instead": "An approved programme is not deleted: cancel it with a reason.",
     "programme_not_draft": "The programme is no longer a draft.",
     "no_points": "A programme without points cannot be approved.",
