@@ -553,3 +553,52 @@ test("the central room sends a directive to chosen gouvernorats; a gouvernorat r
   expect(posted[0]).toMatchObject({ kind: "central_directive", targets: [51, 52, 53, 61] });
 });
 
+
+test("the central room unticks one gouvernorat and updates: the line stays for the others", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 1700 });
+  await baseMock(page);
+  // Yamen 2026-11-18: several lines at once, each to its own gouvernorats: Sousse and Gabès, all of them, Nabeul.
+  const line = (id: string, ar: string, targets: number[] | null, minutes: number) => ({ id, kind: "central_directive", text: { ar }, gouvernorat_code: null, central: true, targets, unit: null, starts_at: ago(minutes), ends_at: null, created_by_name: "القاعة المركزية", created_at: ago(minutes), updated_by_name: null, updated_at: null, version: 1 });
+  const directive = line("d1", "[SIM] متابعة حالة البحر في سوسة وقابس وتأمين الشواطئ", [51, 81], 30);
+  const lines = [line("d3", "[SIM] تعزيز فرق الإنقاذ في نابل بوحدتين", [21], 5), line("d2", DIRECTIVE.text, null, 15), directive];
+  const patched: Record<string, unknown>[] = [];
+  await page.route(`${API}/**`, async (route) => {
+    const request = route.request();
+    const { pathname } = new URL(request.url());
+    if (pathname === "/api/v1/geo/gouvernorats") {
+      return json(route, GOVS.map(([code, ar]) => ({ code, iso_code: `TN-${code}`, name: ar, name_ar: ar, name_fr: ar, delegation_count: 10 })));
+    }
+    const common = commonAnswer(request.method(), pathname, route);
+    if (common) return common;
+    if (pathname === "/api/v1/staff/screens") return json(route, []);
+    if (pathname === "/api/v1/staff/screens/items/d1" && request.method() === "PATCH") {
+      const body = request.postDataJSON() as { targets: number[] };
+      patched.push(body);
+      Object.assign(directive, { targets: body.targets, version: 2, updated_by_name: "القاعة المركزية", updated_at: new Date().toISOString() });
+      return json(route, directive);
+    }
+    if (pathname === "/api/v1/staff/screens/items") return json(route, lines);
+    if (pathname === "/api/v1/staff/screens/kinds") return json(route, KINDS);
+    if (pathname === "/api/v1/staff/fleet/vehicles") return json(route, { items: [], can_edit: false, can_set_state: true, can_maintain: false });
+    if (pathname === "/api/v1/staff/inventory/units") return json(route, { items: [] });
+    return json(route, { detail: "not_found" }, 404);
+  });
+  await signIn(page, ["ops_manager"], "القاعة المركزية", { scope_level: "national" });
+  await page.addInitScript(() => window.localStorage.setItem("ehimaya.lang", "ar"));
+  await page.goto("/fleet/screens");
+  const card = page.locator("section.card").filter({ has: page.getByRole("heading", { name: "ما تحمله الشاشات" }) });
+  await expect(card.locator(".sb-items > li")).toHaveCount(3, { timeout: 15_000 });
+  if (SHOTS) await card.locator(".sb-items").screenshot({ path: `${SHOTS}/cs-20-central-three.png` });
+  await card.getByRole("listitem").filter({ hasText: "سوسة وقابس" }).getByRole("button", { name: "تحيين" }).click();
+  await expect(page.getByRole("checkbox", { name: "قابس" })).toBeChecked();
+  await page.getByRole("checkbox", { name: "قابس" }).uncheck();
+  if (SHOTS) await card.screenshot({ path: `${SHOTS}/cs-18-central-untick.png` });
+  await page.getByRole("button", { name: "حفظ التحيين" }).click();
+  await expect.poll(() => patched.length).toBe(1);
+  expect(patched[0]).toMatchObject({ version: 1, targets: [51] });
+  const first = card.getByRole("listitem").filter({ hasText: "سوسة وقابس" });
+  await expect(first.locator(".pill").filter({ hasText: "·" })).toHaveText("من القاعة المركزية · سوسة");
+  // The other two lines are untouched.
+  await expect(card.locator(".sb-items > li")).toHaveCount(3);
+  if (SHOTS) await card.screenshot({ path: `${SHOTS}/cs-19-central-updated.png` });
+});

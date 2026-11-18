@@ -285,7 +285,7 @@ export function screensApi(api: ApiClient) {
     screenItems: (gouvernorat: number | null, signal?: AbortSignal) =>
       api.request<ScreenItem[]>(`${S}/items`, { query: { gouvernorat }, signal }),
     addScreenItem: (body: ItemBody) => api.request<ScreenItem>(`${S}/items`, { method: "POST", body }),
-    updateScreenItem: (id: string, body: { version: number; kind?: ItemKind; text?: ItemBody["text"]; ends_at?: string | null }) =>
+    updateScreenItem: (id: string, body: { version: number; kind?: ItemKind; text?: ItemBody["text"]; ends_at?: string | null; targets?: number[]; everywhere?: boolean }) =>
       api.request<ScreenItem>(`${S}/items/${enc(id)}`, { method: "PATCH", body }),
     screenKinds: (gouvernorat: number | null, signal?: AbortSignal) =>
       api.request<ItemKindDef[]>(`${S}/kinds`, { query: { gouvernorat }, signal }),

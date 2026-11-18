@@ -12946,6 +12946,7 @@
       "cancel": "Cancel",
       "updatedBy": "updated by {{name}} {{time}}",
       "scopeFixed": "The scope does not change once published; withdraw and write again to change it.",
+      "targetsEdit": "Untick a gouvernorat and press Save: the line leaves its screens and stays with the others; tick it again to bring it back.",
       "textAr": "Text in Arabic",
       "textFr": "In French (optional)",
       "textEn": "In English (optional)",

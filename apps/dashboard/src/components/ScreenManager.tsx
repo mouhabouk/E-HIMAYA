@@ -594,12 +594,21 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
     setFr("");
     setEn("");
     setUntil("");
+    setEverywhere(gouvernorat === null);
+    setTargets(gouvernorat !== null ? [gouvernorat] : []);
     void qc.invalidateQueries({ queryKey: ["screens"] });
   };
   const add = useMutation({
     mutationFn: () =>
       editing
-        ? api.updateScreenItem(editing.id, { version: editing.version, kind, text: text(), ends_at: until ? new Date(until).toISOString() : null })
+        ? api.updateScreenItem(editing.id, {
+            version: editing.version,
+            kind,
+            text: text(),
+            ends_at: until ? new Date(until).toISOString() : null,
+            // The central room unticks (or ticks) a gouvernorat and presses «تحيين»; the line itself stays.
+            ...(editing.central ? (everywhere ? { everywhere: true } : { targets }) : {}),
+          })
         : api.addScreenItem({
             kind,
             text: text(),
@@ -620,6 +629,10 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
     setFr(it.text.fr ?? "");
     setEn(it.text.en ?? "");
     setUntil(it.ends_at ? localInput(it.ends_at) : "");
+    if (it.central) {
+      setEverywhere(it.targets === null);
+      setTargets(it.targets ?? gouvernorats.list.map((g) => g.code));
+    }
     add.reset();
   };
   return (
@@ -646,7 +659,7 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
           aria-label={editing ? t("screens.items.editing") : t("screens.items.title")}
           onSubmit={(e) => {
             e.preventDefault();
-            if (ar.trim().length >= 3 && (editing || !national || everywhere || targets.length > 0)) add.mutate();
+            if (ar.trim().length >= 3 && ((editing && !editing.central) || !national || everywhere || targets.length > 0)) add.mutate();
           }}
         >
           {editing && (
@@ -655,9 +668,10 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
             </p>
           )}
           <KindPicker kinds={usable} value={kind} onChange={setKind} name={`${id}-kind`} />
-          {national && !editing && (
+          {national && (!editing || editing.central) && (
             <fieldset className="sb-targets">
               <legend>{t("screens.items.targets")}</legend>
+              {editing && <p className="muted">{t("screens.items.targetsEdit")}</p>}
               <div className="segmented">
                 <label className="segmented__item">
                   <input type="radio" name={`${id}-to`} checked={everywhere} onChange={() => setEverywhere(true)} />
@@ -697,7 +711,7 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
           </div>
           <div className="form-grid">
             {editing || national ? (
-              editing && <p className="muted">{t("screens.items.scopeFixed")}</p>
+              editing && !editing.central && <p className="muted">{t("screens.items.scopeFixed")}</p>
             ) : (
               <Field id={`${id}-unit`} label={t("screens.items.scope")}>
                 <select id={`${id}-unit`} value={unit} onChange={(e) => setUnit(e.target.value)}>
@@ -720,7 +734,11 @@ function Items({ gouvernorat, canWrite, canKinds }: { gouvernorat: number | null
             </p>
           )}
           <div className="actions">
-            <button type="submit" className="btn btn--primary" disabled={add.isPending || ar.trim().length < 3}>
+            <button
+              type="submit"
+              className="btn btn--primary"
+              disabled={add.isPending || ar.trim().length < 3 || (national && !everywhere && targets.length === 0)}
+            >
               {editing ? t("screens.items.save") : t("screens.items.add")}
             </button>
             {editing && (

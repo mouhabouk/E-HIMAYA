@@ -471,6 +471,9 @@ class ItemPatch(BaseModel):
     kind: KindKey | None = None
     text: ItemText | None = None
     ends_at: datetime | None = None
+    # The central room narrows (or widens) the gouvernorats its line goes to; an empty list is a withdrawal.
+    targets: list[Annotated[int, Field(ge=1, le=99)]] | None = Field(default=None, min_length=1, max_length=30)
+    everywhere: bool = False
 
 
 @staff_router.patch("/items/{item_id}")
@@ -492,6 +495,12 @@ async def update_item(principal: Reader, session: Session, item_id: uuid.UUID, b
         if body.ends_at is not None and body.ends_at <= item.starts_at:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_period")
         item.ends_at = body.ends_at
+    before = item.targets
+    if body.targets is not None or body.everywhere:
+        # Only the central room's line has gouvernorats to go to (Yamen 2026-11-18: take one gouvernorat off it).
+        if item.gouvernorat_code is not None:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "screen_targets_central")
+        item.targets = None if body.everywhere else sorted(set(body.targets or []))
     now = datetime.now(UTC)
     item.version += 1
     item.updated_at = now
@@ -502,7 +511,7 @@ async def update_item(principal: Reader, session: Session, item_id: uuid.UUID, b
         action="screen.item_update",
         target=str(item.id),
         details={"fields": sorted(changes), "kind": item.kind},
-        gouvernorats=_govs(item.gouvernorat_code),
+        gouvernorats=_govs(item.gouvernorat_code) or sorted(set(before or []) | set(item.targets or [])) or None,
     )
     await session.commit()
     await session.refresh(item)

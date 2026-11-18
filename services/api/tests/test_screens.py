@@ -405,6 +405,24 @@ async def test_each_gouvernorat_keeps_its_axes_and_the_central_room_sends_to_som
     )
     assert r.status_code == 403
     assert (await client.delete(f"{STAFF}/items/{directive['id']}", headers=sfax_room)).status_code == 403
+    r = await client.patch(f"{STAFF}/items/{directive['id']}", json={"version": 1, "targets": [51]}, headers=sfax_room)
+    assert r.status_code == 403
+
+    # Yamen 2026-11-18: the central room takes Sfax off the line; Sousse keeps it, Sfax's screens drop it.
+    r = await client.patch(f"{STAFF}/items/{directive['id']}", json={"version": 1, "targets": []}, headers=central)
+    assert r.status_code == 422
+    r = await client.patch(f"{STAFF}/items/{directive['id']}", json={"version": 1, "targets": [51]}, headers=central)
+    assert r.status_code == 200, r.text
+    assert r.json()["targets"] == [51] and r.json()["version"] == 2
+    assert all(i["id"] != directive["id"] for i in (await client.get(f"{STAFF}/items", headers=sfax_room)).json())
+    board = (await client.get(f"{DEVICE}/board", headers=tv)).json()
+    assert all(line["id"] != directive["id"] for line in board["ticker"] + board["directives"])
+    # Only a line of the central room has gouvernorats to go to.
+    mine = await client.post(f"{STAFF}/items", json={"kind": "news", "text": {"ar": "[SIM] خبر"}}, headers=sfax_room)
+    r = await client.patch(
+        f"{STAFF}/items/{mine.json()['id']}", json={"version": 1, "targets": [11]}, headers=sfax_room
+    )
+    assert r.json()["detail"] == "screen_targets_central"
 
     # To all gouvernorats; and the central room reads every gouvernorat's lines.
     r = await client.post(

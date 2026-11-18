@@ -12946,6 +12946,7 @@
       "cancel": "Annuler",
       "updatedBy": "mis à jour par {{name}} {{time}}",
       "scopeFixed": "La portée ne change pas après publication ; retirez et réécrivez pour la changer.",
+      "targetsEdit": "Décochez un gouvernorat puis « Enregistrer » : la ligne quitte ses écrans et reste chez les autres ; recochez-le pour la lui rendre.",
       "textAr": "Texte en arabe",
       "textFr": "En français (facultatif)",
       "textEn": "En anglais (facultatif)",

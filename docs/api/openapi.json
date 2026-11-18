@@ -83766,6 +83766,11 @@
             ],
             "title": "Ends At"
           },
+          "everywhere": {
+            "default": false,
+            "title": "Everywhere",
+            "type": "boolean"
+          },
           "kind": {
             "anyOf": [
               {
@@ -83777,6 +83782,24 @@
               }
             ],
             "title": "Kind"
+          },
+          "targets": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 99.0,
+                  "minimum": 1.0,
+                  "type": "integer"
+                },
+                "maxItems": 30,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targets"
           },
           "text": {
             "anyOf": [
