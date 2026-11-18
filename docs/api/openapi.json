@@ -52383,7 +52383,8 @@
             "default": "pdf",
             "enum": [
               "pdf",
-              "xlsx"
+              "xlsx",
+              "csv"
             ],
             "title": "Format",
             "type": "string"
@@ -52619,7 +52620,8 @@
               {
                 "enum": [
                   "pdf",
-                  "xlsx"
+                  "xlsx",
+                  "csv"
                 ],
                 "type": "string"
               },
@@ -54948,6 +54950,59 @@
           "keys"
         ],
         "title": "ShareIn",
+        "type": "object"
+      },
+      "SheetIn": {
+        "properties": {
+          "head": {
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Head",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "maxItems": 20000,
+            "title": "Rows",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "head",
+          "rows"
+        ],
+        "title": "SheetIn",
         "type": "object"
       },
       "SheetRow": {
@@ -62497,6 +62552,53 @@
         "title": "Table",
         "type": "object"
       },
+      "TableIn": {
+        "properties": {
+          "format": {
+            "enum": [
+              "csv",
+              "xlsx",
+              "pdf"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "name": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
+            "title": "Name",
+            "type": "string"
+          },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/SheetIn"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Sheets",
+            "type": "array"
+          },
+          "subtitle": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Subtitle",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "name",
+          "title",
+          "sheets"
+        ],
+        "title": "TableIn",
+        "type": "object"
+      },
       "Tally": {
         "properties": {
           "assigned": {
@@ -69588,7 +69690,8 @@
             "default": "pdf",
             "enum": [
               "pdf",
-              "xlsx"
+              "xlsx",
+              "csv"
             ],
             "title": "Format",
             "type": "string"
@@ -91756,6 +91859,7 @@
             "enum": [
               "csv",
               "xlsx",
+              "pdf",
               "json",
               "sql",
               "html",
@@ -95756,7 +95860,8 @@
           "format": {
             "enum": [
               "pdf",
-              "xlsx"
+              "xlsx",
+              "csv"
             ],
             "title": "Format",
             "type": "string"
@@ -119461,8 +119566,9 @@
             "schema": {
               "default": "xlsx",
               "enum": [
-                "pdf",
-                "xlsx"
+                "csv",
+                "xlsx",
+                "pdf"
               ],
               "title": "Format",
               "type": "string"
@@ -119551,8 +119657,9 @@
             "schema": {
               "default": "xlsx",
               "enum": [
-                "pdf",
-                "xlsx"
+                "csv",
+                "xlsx",
+                "pdf"
               ],
               "title": "Format",
               "type": "string"
@@ -121006,7 +121113,7 @@
     },
     "/api/v1/staff/auditor/export": {
       "get": {
-        "description": "The changes of the filter as a CSV file (opened by Excel), at most 5 000 rows, the newest first.",
+        "description": "The changes of the filter as a file (CSV, Excel or PDF), at most 5 000 rows, the newest first.",
         "operationId": "export_api_v1_staff_auditor_export_get",
         "parameters": [
           {
@@ -121120,6 +121227,21 @@
                 }
               ],
               "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
             }
           }
         ],
@@ -123421,7 +123543,7 @@
     },
     "/api/v1/staff/camera-licenses/payments/export": {
       "get": {
-        "description": "The same panel as an Excel workbook (payments, totals, prices) or a PDF with the printed footer.",
+        "description": "The same panel as an Excel workbook (payments, totals, prices), its CSV, or a PDF with the printed footer.",
         "operationId": "payments_audit_export_api_v1_staff_camera_licenses_payments_export_get",
         "parameters": [
           {
@@ -123431,6 +123553,7 @@
             "schema": {
               "default": "xlsx",
               "enum": [
+                "csv",
                 "xlsx",
                 "pdf"
               ],
@@ -125164,8 +125287,8 @@
     },
     "/api/v1/staff/consumables/accounting.xlsx": {
       "get": {
-        "description": "The same inventory as a workbook for the accounting office: by unit, by mission, the kit items by unit.",
-        "operationId": "accounting_xlsx_api_v1_staff_consumables_accounting_xlsx_get",
+        "description": "The same inventory for the accounting office (by unit, by mission, the kit items by unit) as CSV, Excel or\nPDF; ``/accounting.xlsx`` is the former address of the workbook.",
+        "operationId": "accounting_export_api_v1_staff_consumables_accounting_xlsx_get",
         "parameters": [
           {
             "in": "query",
@@ -125199,6 +125322,21 @@
               ],
               "title": "Month"
             }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -125226,7 +125364,93 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Accounting Xlsx",
+        "summary": "Accounting Export",
+        "tags": [
+          "staff",
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/staff/consumables/accounting/export": {
+      "get": {
+        "description": "The same inventory for the accounting office (by unit, by mission, the kit items by unit) as CSV, Excel or\nPDF; ``/accounting.xlsx`` is the former address of the workbook.",
+        "operationId": "accounting_export_api_v1_staff_consumables_accounting_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accounting Export",
         "tags": [
           "staff",
           "inventory"
@@ -131715,6 +131939,50 @@
         "summary": "List Anchors",
         "tags": [
           "evidence"
+        ]
+      }
+    },
+    "/api/v1/staff/exports/table": {
+      "post": {
+        "operationId": "export_table_api_v1_staff_exports_table_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Table",
+        "tags": [
+          "exports"
         ]
       }
     },
@@ -138647,7 +138915,7 @@
     },
     "/api/v1/staff/inventory/export": {
       "get": {
-        "description": "CSV of the register as the caller sees it. The names, matricules and phones of the staff are in the file only\nfor the room of their own gouvernorat; every export is audited.",
+        "description": "The register as the caller sees it, as CSV, Excel or PDF. The names, matricules and phones of the staff are in\nthe file only for the room of their own gouvernorat; every export is audited.",
         "operationId": "export_register_api_v1_staff_inventory_export_get",
         "parameters": [
           {
@@ -138680,6 +138948,21 @@
                 }
               ],
               "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
             }
           }
         ],
@@ -139230,8 +139513,25 @@
     },
     "/api/v1/staff/inventory/search/export": {
       "post": {
-        "description": "The result of a search as CSV (counts by unit, no name); audited like every export of the register.",
+        "description": "The result of a search as CSV, Excel or PDF (counts by unit, no name); audited like every export of the\nregister.",
         "operationId": "export_search_api_v1_staff_inventory_search_export_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -141107,7 +141407,7 @@
     },
     "/api/v1/staff/layers/{key}/export": {
       "get": {
-        "description": "The whole layer with every column (staff-only ones included): edit it and import it again.",
+        "description": "The whole layer with every column (staff-only ones included): edit it and import it again (CSV, Excel,\nGeoJSON), or print it (PDF).",
         "operationId": "export_layer_api_v1_staff_layers__key__export_get",
         "parameters": [
           {
@@ -141128,6 +141428,7 @@
               "enum": [
                 "csv",
                 "xlsx",
+                "pdf",
                 "geojson"
               ],
               "title": "Format",
@@ -150359,7 +150660,7 @@
     },
     "/api/v1/staff/references/export": {
       "get": {
-        "description": "The lists as a workbook (one sheet per list) or one list as CSV (UTF-8 with BOM, for Excel).",
+        "description": "The lists as a workbook (one sheet per list), as CSV (UTF-8 with BOM, for Excel) or as a printed PDF.",
         "operationId": "export_references_api_v1_staff_references_export_get",
         "parameters": [
           {
@@ -150369,8 +150670,9 @@
             "schema": {
               "default": "xlsx",
               "enum": [
+                "csv",
                 "xlsx",
-                "csv"
+                "pdf"
               ],
               "title": "Format",
               "type": "string"
@@ -150397,6 +150699,7 @@
         "responses": {
           "200": {
             "content": {
+              "application/pdf": {},
               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
               "text/csv": {}
             },
@@ -163592,7 +163895,7 @@
     },
     "/api/v1/staff/snacr/studies/{study_id}/export": {
       "get": {
-        "description": "The study as the Office's file: PDF (A4 landscape) or Excel (one sheet per table, the layout of \"ariana\"),\nfor the current study as for any archived one.",
+        "description": "The study as the Office's file: PDF (A4 landscape), Excel (one sheet per table, the layout of \"ariana\") or its\nCSV, for the current study as for any archived one.",
         "operationId": "export_study_api_v1_staff_snacr_studies__study_id__export_get",
         "parameters": [
           {
@@ -163611,7 +163914,7 @@
             "required": false,
             "schema": {
               "default": "pdf",
-              "pattern": "^(pdf|xlsx|html)$",
+              "pattern": "^(pdf|xlsx|csv|html)$",
               "title": "Format",
               "type": "string"
             }
@@ -165199,7 +165502,7 @@
             "name": "fmt",
             "required": true,
             "schema": {
-              "pattern": "^(geojson|csv)$",
+              "pattern": "^(geojson|csv|xlsx|pdf)$",
               "title": "Fmt",
               "type": "string"
             }
@@ -168601,7 +168904,8 @@
     },
     "/api/v1/staff/training/results.xlsx": {
       "get": {
-        "operationId": "results_xlsx_api_v1_staff_training_results_xlsx_get",
+        "description": "The results sheet as CSV, Excel or PDF (``/results.xlsx`` is the former address of the workbook).",
+        "operationId": "results_export_api_v1_staff_training_results_xlsx_get",
         "parameters": [
           {
             "in": "query",
@@ -168735,6 +169039,21 @@
               ],
               "title": "Status"
             }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -168762,7 +169081,193 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Results Xlsx",
+        "summary": "Results Export",
+        "tags": [
+          "staff",
+          "training"
+        ]
+      }
+    },
+    "/api/v1/staff/training/results/export": {
+      "get": {
+        "description": "The results sheet as CSV, Excel or PDF (``/results.xlsx`` is the former address of the workbook).",
+        "operationId": "results_export_api_v1_staff_training_results_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unit_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unit Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skill",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Skill"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lesson_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lesson Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "campaign_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Campaign Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Results Export",
         "tags": [
           "staff",
           "training"
