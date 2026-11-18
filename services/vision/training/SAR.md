@@ -114,6 +114,67 @@ What the figures say:
 - The hashed group split leaves a single visible flight on WiSARD's test side: pin the test flights by hand before
   training on WiSARD.
 
+## Measured on 2026-11-17 and 18 (v0.4 to v0.6, thermal v0.2; none is a release)
+
+Test sides fixed by hand from v0.4 on: HERIDAL test, NOMAD actors 003, 006, 009 (then 038 water and 039, then 063
+and 069, pinned with `--test-groups` or left out of training), and three whole WiSARD visible flights
+(200321-Baker-Phantom, 210417-MtErie-Enterprise, 210812-Hannegan-Enterprise, the last one without anybody). The
+WiSARD figures therefore differ from the sample used in the table above. "Any person" AP50 / recall at 0.45.
+
+| Test | Model | Whole frame | 2 x 2 tiles |
+| --- | --- | --- | --- |
+| HERIDAL | rgb v0.4 (+ WiSARD tiles, 42,014 images) | 0.279 / 0.16 | 0.559 / 0.55 |
+| | rgb v0.5 (+ NOMAD 031-040, 051-060; 53,768) | 0.256 / 0.18 | 0.570 / 0.55 |
+| | rgb v0.6 (+ NOMAD 041-050, 061-070; about 72,000) | 0.257 / 0.16 | 0.555 / 0.52 |
+| NOMAD 003, 006, 009 | COCO person | 0.021 / 0.02 | 0.052 / 0.05 |
+| | rgb v0.4 | 0.052 / 0.04 | 0.098 / 0.10 |
+| | rgb v0.5 | 0.062 / 0.05 | 0.121 / 0.12 |
+| | rgb v0.6 | 0.064 / 0.06 | 0.129 / 0.12 |
+| NOMAD 038 (water), 039 | rgb v0.5 | 0.269 / 0.19 | 0.466 / 0.37 |
+| | rgb v0.6 | 0.255 / 0.18 | 0.438 / 0.37 |
+| NOMAD 063, 069 | rgb v0.5 | 0.075 / 0.04 | 0.231 / 0.19 |
+| | rgb v0.6 | 0.093 / 0.07 | 0.250 / 0.18 |
+| WiSARD, 3 test flights | COCO person | 0.085 / 0.06 | 0.104 / 0.10 |
+| | rgb v0.2 | 0.163 / 0.21 | 0.183 / 0.29 |
+| | rgb v0.3 | 0.206 / 0.22 | 0.193 / 0.30 |
+| | rgb v0.4 | 0.223 / 0.31 | 0.182 / 0.34 |
+| | rgb v0.5 | 0.140 / 0.13 | 0.190 / 0.29 |
+| | rgb v0.6 | 0.103 / 0.13 | 0.168 / 0.32 |
+
+Operating points on the WiSARD test flights, 2 x 2 tiles (recall / false boxes per image without anybody):
+
+| Model | 0.45 | 0.6 | 0.7 |
+| --- | --- | --- | --- |
+| COCO person | 0.099 / 0.003 | – / 0 | – |
+| rgb v0.2 | 0.291 / 0.57 | 0.230 / 0.048 | – |
+| rgb v0.5 | 0.295 / 1.11 | 0.260 / 0.57 | 0.217 / 0.031 |
+
+Thermal, whole frame (one model per camera type):
+
+| Test | COCO person | thermal v0.1 (HIT-UAV) | thermal v0.2 (+ 7 WiSARD thermal flights) |
+| --- | --- | --- | --- |
+| HIT-UAV test | 0.016 / 0.00 | 0.912 / 0.89 | 0.918 / 0.90 |
+| WiSARD thermal, MtErie (unseen flight) | 0.093 / 0.07 | 0.015 / 0.05 | 0.498 / 0.60 |
+
+What the figures say:
+
+- `person_in_water` is learned once water actors are in training: on actor 038, never seen, AP50 0.659 and recall
+  0.61 with tiles for v0.5 (0.669 / 0.59 for v0.6). By altitude, any person on 038 and 039: 0.59 up to 30 m, 0.41
+  from 31 to 60 m, 0.13 above. `person_lying` stays weak (0.205, then 0.246 for v0.6).
+- v0.6 had the higher validation score (0.401 against 0.365) and is not better on the test sides: eighteen more
+  NOMAD actors bring about two points on NOMAD and lose two to three elsewhere. Validation ranks epochs, the fixed
+  test sides rank versions.
+- More NOMAD lowers the whole-frame WiSARD score (0.223 for v0.4, 0.140 for v0.5): tile-trained models are meant for
+  tiled inference.
+- The candidate is v0.5 final with 2 x 2 tiles and threshold 0.7: 0.031 false boxes per empty WiSARD image, recall
+  0.217 there, 0.365 on HERIDAL, 0.071 on NOMAD and 0.138 on 038 and 039. It still raises more false boxes than the
+  COCO model, so the acceptance rule is not met.
+- Thermal v0.2 generalises to an unseen WiSARD flight, and raises 0.89 false boxes per image on the empty Hannegan
+  flight at 0.45 (0.61 at 0.7, COCO 0): hot ground. Empty thermal flights belong in the next training.
+
+Recipe from v0.4 on: 1280-pixel tiles of every large-frame set, NOMAD training actors one frame in two with their
+empty "TN" frames, WiSARD one frame in three, empty tiles about 14 % of the list, `--zoom 0.6`, 30 epochs.
+
 ## In the platform
 
 The four labels are known end to end: the vision service (`app/models.py` `PERSON_LABELS`, one box per person

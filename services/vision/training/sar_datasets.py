@@ -572,9 +572,10 @@ def convert(key: str, src: Path, out: Path, args: argparse.Namespace) -> dict[st
     for split in ("train", "test"):
         (root / split / "images").mkdir(parents=True, exist_ok=True)
         (root / split / "labels").mkdir(parents=True, exist_ok=True)
+    pinned = {slug(g) for g in (getattr(args, "test_groups", "") or "").split(",") if g.strip()}
     for item in CONVERTERS[key](src, args):
         group = slug(item.group)
-        split = item.split or split_of(name, group)
+        split = "test" if group in pinned else item.split or split_of(name, group)
         stem = f"{slug(name)}-{group}_{indexes[group]:06d}"
         indexes[group] += 1
         write_image(item.source, root / split / "images" / f"{stem}.jpg")
@@ -638,6 +639,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--names", default="person", help="yolo/wisard: SAR class of each source class id")
     parser.add_argument("--modality", choices=("rgb", "thermal"), default="rgb", help="yolo: image modality")
     parser.add_argument("--accept-licence", action="store_true", help="do not print the licence reminder")
+    parser.add_argument(
+        "--test-groups",
+        default="",
+        help="groups always put in the test split, comma-separated (e.g. a NOMAD water actor: Actor038)",
+    )
     args = parser.parse_args(argv)
     for name in (n for n in args.names.split(",") if n not in ("", "-")):
         if name not in SAR_CLASSES:
