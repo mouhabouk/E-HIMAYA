@@ -51,6 +51,11 @@ CHILDREN: dict[str, tuple[str, str, str]] = {
 LOCKED_ELSEWHERE: dict[str, str] = {
     "programme.securing": "programme.securing_frozen (migration 0132_securings, OS21)",
     "tracking.odo_fix": "tracking.odo_fix_frozen (migration 0138_fleet_costs, OS11): append-only, undone by another",
+    # OS25: the field map of a closed, merged or dissolved intervention (ops.incident stays open on purpose, _LIVE):
+    # nothing is drawn, edited or removed; a drawing the phone made before the closing and sends after it is kept and
+    # marked late.
+    "ops.field_drawing": "ops.field_drawing_frozen (migration 0139_field_drawing, OS25): frozen with the intervention",
+    "ops.field_drawing_event": "ops.field_drawing_frozen (migration 0139_field_drawing, OS25): its history follows it",
     **{
         f"programme.{t}": "programme.securing_frozen (migration 0132_securings, OS21)"
         for t in ("securing_resource", "securing_document", "securing_case", "securing_log", "securing_report")

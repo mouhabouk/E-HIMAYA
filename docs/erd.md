@@ -2717,6 +2717,42 @@ erDiagram
         text stage
         boolean spoken
     }
+    ops__field_drawing {
+        uuid id PK
+        uuid incident_id FK
+        smallint gouvernorat_code FK
+        text symbol FK
+        geography_geometry_4326 shape
+        text text
+        smallint count
+        text by_kind
+        text by_subject
+        text by_name
+        uuid assignment_id FK
+        uuid device_id
+        datetime drawn_at
+        datetime created_at
+        datetime updated_at
+        uuid client_uid
+        boolean late
+        uuid aw_marker_id FK
+        datetime deleted_at
+        text deleted_by_name
+        integer version
+    }
+    ops__field_drawing_event {
+        bigint id PK
+        uuid drawing_id FK
+        uuid incident_id FK
+        smallint gouvernorat_code FK
+        datetime at
+        text kind
+        text symbol
+        geography_geometry_4326 shape
+        text text
+        smallint count
+        text by_name
+    }
     ops__field_report {
         uuid id PK
         uuid incident_id FK
@@ -2737,6 +2773,20 @@ erDiagram
         text author_name
         datetime device_at
         datetime created_at
+    }
+    ops__field_symbol {
+        text key PK
+        text name_ar
+        text name_fr
+        text name_en
+        text colour
+        text shape
+        boolean counted
+        boolean hot
+        smallint position
+        boolean active
+        datetime updated_at
+        text updated_by_name
     }
     ops__incident {
         uuid id PK
@@ -3005,6 +3055,7 @@ erDiagram
         text cost_by_name
         datetime cost_at
     }
+    aw__marker ||--o{ ops__field_drawing : "aw_marker_id"
     geo__delegation ||--o{ ops__incident : "delegation_id"
     geo__delegation ||--o{ ops__saved_place : "delegation_id"
     geo__gouvernorat ||--o{ ops__directive : "issuer_scope"
@@ -3014,6 +3065,8 @@ erDiagram
     geo__gouvernorat ||--o{ ops__display_kind_hidden : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__display_screen : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__field_agent : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__field_drawing : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__field_drawing_event : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__incident : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__incident_gouvernorat : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__incident_site : "gouvernorat_code"
@@ -3037,6 +3090,7 @@ erDiagram
     ops__assignment ||--o{ ops__crew_event : "assignment_id"
     ops__assignment ||--o{ ops__crew_position : "assignment_id"
     ops__assignment ||--o{ ops__field_attachment : "assignment_id"
+    ops__assignment ||--o{ ops__field_drawing : "assignment_id"
     ops__assignment ||--o{ ops__field_report : "assignment_id"
     ops__assignment ||--o{ ops__incident_site : "assignment_id"
     ops__callout ||--o{ ops__assignment : "callout_id"
@@ -3046,6 +3100,8 @@ erDiagram
     ops__display_item_kind ||--o{ ops__display_kind_hidden : "kind"
     ops__display_screen ||--o{ ops__display_pairing : "screen_id"
     ops__field_agent ||--o{ ops__staff_device : "agent_id"
+    ops__field_drawing ||--o{ ops__field_drawing_event : "drawing_id"
+    ops__field_symbol ||--o{ ops__field_drawing : "symbol"
     ops__incident ||--o{ ops__assignment : "incident_id"
     ops__incident ||--o{ ops__callout : "incident_id"
     ops__incident ||--o{ ops__casualty_count : "incident_id"
@@ -3053,6 +3109,8 @@ erDiagram
     ops__incident ||--o{ ops__crew_alert : "incident_id"
     ops__incident ||--o{ ops__crew_position : "incident_id"
     ops__incident ||--o{ ops__field_attachment : "incident_id"
+    ops__incident ||--o{ ops__field_drawing : "incident_id"
+    ops__incident ||--o{ ops__field_drawing_event : "incident_id"
     ops__incident ||--o{ ops__field_report : "incident_id"
     ops__incident ||--o{ ops__incident : "merged_into"
     ops__incident ||--o{ ops__incident_gouvernorat : "incident_id"

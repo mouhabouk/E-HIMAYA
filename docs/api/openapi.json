@@ -5400,7 +5400,7 @@
           },
           "incidents": {
             "items": {
-              "$ref": "#/components/schemas/IncidentOut"
+              "$ref": "#/components/schemas/app__modules__crisis__schemas__IncidentOut"
             },
             "title": "Incidents",
             "type": "array"
@@ -17758,7 +17758,7 @@
           },
           "incidents": {
             "items": {
-              "$ref": "#/components/schemas/IncidentOut"
+              "$ref": "#/components/schemas/app__modules__crisis__schemas__IncidentOut"
             },
             "title": "Incidents",
             "type": "array"
@@ -19239,6 +19239,277 @@
         "title": "DraftUpdateIn",
         "type": "object"
       },
+      "DrawingIn": {
+        "description": "A symbol drawn: ``client_uid`` is made by the surface, so a drawing sent twice (the phone's offline queue) is\nstored once; ``drawn_at`` is the device's time.",
+        "properties": {
+          "client_uid": {
+            "format": "uuid",
+            "title": "Client Uid",
+            "type": "string"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "maximum": 999.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "drawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawn At"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/app__modules__field_drawing__schemas__Geometry"
+          },
+          "symbol": {
+            "maxLength": 31,
+            "title": "Symbol",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "client_uid",
+          "symbol",
+          "geometry"
+        ],
+        "title": "DrawingIn",
+        "type": "object"
+      },
+      "DrawingOut": {
+        "properties": {
+          "area_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area M2"
+          },
+          "aw_marker_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aw Marker Id"
+          },
+          "by_kind": {
+            "enum": [
+              "room",
+              "crew"
+            ],
+            "title": "By Kind",
+            "type": "string"
+          },
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "client_uid": {
+            "format": "uuid",
+            "title": "Client Uid",
+            "type": "string"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "drawn_at": {
+            "format": "date-time",
+            "title": "Drawn At",
+            "type": "string"
+          },
+          "geometry": {
+            "additionalProperties": true,
+            "title": "Geometry",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "late": {
+            "title": "Late",
+            "type": "boolean"
+          },
+          "length_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length M"
+          },
+          "mine": {
+            "default": false,
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "perimeter_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perimeter M"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "client_uid",
+          "incident_id",
+          "symbol",
+          "geometry",
+          "text",
+          "count",
+          "by_kind",
+          "by_name",
+          "drawn_at",
+          "created_at",
+          "updated_at",
+          "late",
+          "aw_marker_id",
+          "version"
+        ],
+        "title": "DrawingOut",
+        "type": "object"
+      },
+      "DrawingPatch": {
+        "properties": {
+          "count": {
+            "anyOf": [
+              {
+                "maximum": 999.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__field_drawing__schemas__Geometry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "DrawingPatch",
+        "type": "object"
+      },
       "DroneCreated": {
         "description": "The new drone and its publish token, shown once (MediaMTX takes its video; nothing is ever sent back).",
         "properties": {
@@ -19730,7 +20001,7 @@
           "geometry": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Geometry"
+                "$ref": "#/components/schemas/Geometry-Output"
               },
               {
                 "type": "null"
@@ -19826,7 +20097,7 @@
           "geometry": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Geometry"
+                "$ref": "#/components/schemas/app__modules__knowledge__schemas__Geometry"
               },
               {
                 "type": "null"
@@ -19940,7 +20211,7 @@
           "geometry": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Geometry"
+                "$ref": "#/components/schemas/Geometry-Output"
               },
               {
                 "type": "null"
@@ -20145,7 +20416,7 @@
           "geometry": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Geometry"
+                "$ref": "#/components/schemas/app__modules__knowledge__schemas__Geometry"
               },
               {
                 "type": "null"
@@ -27212,7 +27483,7 @@
         "title": "GeoVerifyIn",
         "type": "object"
       },
-      "Geometry": {
+      "Geometry-Output": {
         "description": "GeoJSON area of the event (Polygon or MultiPolygon, WGS 84).",
         "properties": {
           "coordinates": {
@@ -30510,7 +30781,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/IncidentOut"
+              "$ref": "#/components/schemas/app__modules__crisis__schemas__IncidentOut"
             },
             "title": "Items",
             "type": "array"
@@ -30520,149 +30791,6 @@
           "items"
         ],
         "title": "IncidentList",
-        "type": "object"
-      },
-      "IncidentOut": {
-        "description": "An intervention of the axis as the command sees it: the facts, no reporter, no victim identity.",
-        "properties": {
-          "attached_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Attached At"
-          },
-          "attached_by_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Attached By Name"
-          },
-          "axis_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Axis Id"
-          },
-          "category": {
-            "title": "Category",
-            "type": "string"
-          },
-          "deceased": {
-            "default": 0,
-            "title": "Deceased",
-            "type": "integer"
-          },
-          "gouvernorat_code": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gouvernorat Code"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "injured": {
-            "default": 0,
-            "title": "Injured",
-            "type": "integer"
-          },
-          "lat": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lat"
-          },
-          "lon": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lon"
-          },
-          "opened_at": {
-            "format": "date-time",
-            "title": "Opened At",
-            "type": "string"
-          },
-          "rescued": {
-            "default": 0,
-            "title": "Rescued",
-            "type": "integer"
-          },
-          "resources": {
-            "default": 0,
-            "title": "Resources",
-            "type": "integer"
-          },
-          "severity": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Severity"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "title": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title"
-          }
-        },
-        "required": [
-          "id",
-          "category",
-          "severity",
-          "status",
-          "gouvernorat_code",
-          "lat",
-          "lon",
-          "opened_at"
-        ],
-        "title": "IncidentOut",
         "type": "object"
       },
       "IncidentPage": {
@@ -33475,6 +33603,48 @@
         "title": "LaunchIn",
         "type": "object"
       },
+      "LayerItem": {
+        "properties": {
+          "drawing": {
+            "$ref": "#/components/schemas/DrawingOut"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "incident_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Title"
+          }
+        },
+        "required": [
+          "incident_id",
+          "incident_title",
+          "gouvernorat_code",
+          "drawing"
+        ],
+        "title": "LayerItem",
+        "type": "object"
+      },
       "LayersOut": {
         "properties": {
           "can_manage": {
@@ -35684,42 +35854,6 @@
           "simulated"
         ],
         "title": "MapHospital",
-        "type": "object"
-      },
-      "MapOut": {
-        "properties": {
-          "captures": {
-            "items": {
-              "$ref": "#/components/schemas/CaptureOut"
-            },
-            "title": "Captures",
-            "type": "array"
-          },
-          "layer": {
-            "$ref": "#/components/schemas/app__modules__survey__schemas__LayerOut"
-          },
-          "others": {
-            "items": {
-              "$ref": "#/components/schemas/app__modules__survey__schemas__PointOut"
-            },
-            "title": "Others",
-            "type": "array"
-          },
-          "points": {
-            "items": {
-              "$ref": "#/components/schemas/app__modules__survey__schemas__PointOut"
-            },
-            "title": "Points",
-            "type": "array"
-          }
-        },
-        "required": [
-          "layer",
-          "points",
-          "captures",
-          "others"
-        ],
-        "title": "MapOut",
         "type": "object"
       },
       "MapPoint": {
@@ -46735,6 +46869,40 @@
           "description"
         ],
         "title": "ProposalIn",
+        "type": "object"
+      },
+      "ProposeIn": {
+        "description": "A drawn danger zone proposed as a dangerous address (OS8): pending until the room reviews it.",
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "category": {
+            "maxLength": 20,
+            "title": "Category",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "description"
+        ],
+        "title": "ProposeIn",
         "type": "object"
       },
       "ProposeNewIn": {
@@ -63675,6 +63843,210 @@
         "title": "SwapIn",
         "type": "object"
       },
+      "SymbolIn": {
+        "description": "A symbol of the list (the system administrator): its names, colour and shape. A symbol in use keeps its shape.",
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "colour": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Colour",
+            "type": "string"
+          },
+          "counted": {
+            "default": false,
+            "title": "Counted",
+            "type": "boolean"
+          },
+          "hot": {
+            "default": false,
+            "title": "Hot",
+            "type": "boolean"
+          },
+          "name_ar": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Name Ar",
+            "type": "string"
+          },
+          "name_en": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_fr": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Name Fr",
+            "type": "string"
+          },
+          "position": {
+            "default": 100,
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Position",
+            "type": "integer"
+          },
+          "shape": {
+            "enum": [
+              "point",
+              "line",
+              "area"
+            ],
+            "title": "Shape",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name_ar",
+          "name_fr",
+          "name_en",
+          "colour",
+          "shape"
+        ],
+        "title": "SymbolIn",
+        "type": "object"
+      },
+      "SymbolNew": {
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "colour": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Colour",
+            "type": "string"
+          },
+          "counted": {
+            "default": false,
+            "title": "Counted",
+            "type": "boolean"
+          },
+          "hot": {
+            "default": false,
+            "title": "Hot",
+            "type": "boolean"
+          },
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{1,30}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "name_ar": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Name Ar",
+            "type": "string"
+          },
+          "name_en": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_fr": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Name Fr",
+            "type": "string"
+          },
+          "position": {
+            "default": 100,
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Position",
+            "type": "integer"
+          },
+          "shape": {
+            "enum": [
+              "point",
+              "line",
+              "area"
+            ],
+            "title": "Shape",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name_ar",
+          "name_fr",
+          "name_en",
+          "colour",
+          "shape",
+          "key"
+        ],
+        "title": "SymbolNew",
+        "type": "object"
+      },
+      "SymbolOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "colour": {
+            "title": "Colour",
+            "type": "string"
+          },
+          "counted": {
+            "title": "Counted",
+            "type": "boolean"
+          },
+          "hot": {
+            "title": "Hot",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name_ar": {
+            "title": "Name Ar",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_fr": {
+            "title": "Name Fr",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "shape": {
+            "enum": [
+              "point",
+              "line",
+              "area"
+            ],
+            "title": "Shape",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name_ar",
+          "name_fr",
+          "name_en",
+          "colour",
+          "shape",
+          "counted",
+          "hot",
+          "position",
+          "active"
+        ],
+        "title": "SymbolOut",
+        "type": "object"
+      },
       "SyncStatus": {
         "description": "What is published against what is updated, and the phones in step with the library.",
         "properties": {
@@ -70449,25 +70821,6 @@
         "title": "Warning",
         "type": "object"
       },
-      "WarningOut": {
-        "properties": {
-          "building": {
-            "title": "Building",
-            "type": "integer"
-          },
-          "warning_id": {
-            "format": "uuid",
-            "title": "Warning Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "building",
-          "warning_id"
-        ],
-        "title": "WarningOut",
-        "type": "object"
-      },
       "WeakQuestion": {
         "properties": {
           "answered": {
@@ -74357,6 +74710,25 @@
         "title": "ReadIn",
         "type": "object"
       },
+      "app__modules__crisis__building_schemas__WarningOut": {
+        "properties": {
+          "building": {
+            "title": "Building",
+            "type": "integer"
+          },
+          "warning_id": {
+            "format": "uuid",
+            "title": "Warning Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building",
+          "warning_id"
+        ],
+        "title": "WarningOut",
+        "type": "object"
+      },
       "app__modules__crisis__schemas__Area": {
         "description": "GeoJSON polygon drawn on the map (Polygon or MultiPolygon, WGS 84).",
         "properties": {
@@ -74965,6 +75337,149 @@
           }
         },
         "title": "Figures",
+        "type": "object"
+      },
+      "app__modules__crisis__schemas__IncidentOut": {
+        "description": "An intervention of the axis as the command sees it: the facts, no reporter, no victim identity.",
+        "properties": {
+          "attached_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attached At"
+          },
+          "attached_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attached By Name"
+          },
+          "axis_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Id"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "deceased": {
+            "default": 0,
+            "title": "Deceased",
+            "type": "integer"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "injured": {
+            "default": 0,
+            "title": "Injured",
+            "type": "integer"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "rescued": {
+            "default": 0,
+            "title": "Rescued",
+            "type": "integer"
+          },
+          "resources": {
+            "default": 0,
+            "title": "Resources",
+            "type": "integer"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "severity",
+          "status",
+          "gouvernorat_code",
+          "lat",
+          "lon",
+          "opened_at"
+        ],
+        "title": "IncidentOut",
         "type": "object"
       },
       "app__modules__crisis__schemas__NeedIn": {
@@ -76896,6 +77411,439 @@
           "state"
         ],
         "title": "RuleOut",
+        "type": "object"
+      },
+      "app__modules__field_drawing__schemas__AlertOut": {
+        "description": "A team inside a hot zone drawn on the map whose team is not in the roll call («نداء الحضور», OS7).",
+        "properties": {
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/app__modules__ops__field_map__Point"
+          },
+          "mine": {
+            "default": false,
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "zone_id": {
+            "format": "uuid",
+            "title": "Zone Id",
+            "type": "string"
+          },
+          "zone_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone Text"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "resource_id",
+          "label",
+          "zone_id",
+          "zone_text",
+          "at",
+          "location"
+        ],
+        "title": "AlertOut",
+        "type": "object"
+      },
+      "app__modules__field_drawing__schemas__EventOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "drawing_id": {
+            "format": "uuid",
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geometry"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "add",
+              "edit",
+              "delete"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "id",
+          "drawing_id",
+          "at",
+          "kind",
+          "symbol",
+          "geometry",
+          "text",
+          "count",
+          "by_name"
+        ],
+        "title": "EventOut",
+        "type": "object"
+      },
+      "app__modules__field_drawing__schemas__Geometry": {
+        "description": "GeoJSON: a point, a line (2 to 200 positions) or an area (one ring of 3 to 200 positions, closed or not).",
+        "properties": {
+          "coordinates": {
+            "title": "Coordinates"
+          },
+          "type": {
+            "enum": [
+              "Point",
+              "LineString",
+              "Polygon"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "Geometry",
+        "type": "object"
+      },
+      "app__modules__field_drawing__schemas__IncidentOut": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "centroid": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__ops__field_map__Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "frozen": {
+            "title": "Frozen",
+            "type": "boolean"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "category",
+          "status",
+          "gouvernorat_code",
+          "centroid",
+          "closed_at",
+          "frozen"
+        ],
+        "title": "IncidentOut",
+        "type": "object"
+      },
+      "app__modules__field_drawing__schemas__LayerOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LayerItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "symbols": {
+            "items": {
+              "$ref": "#/components/schemas/SymbolOut"
+            },
+            "title": "Symbols",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "symbols"
+        ],
+        "title": "LayerOut",
+        "type": "object"
+      },
+      "app__modules__field_drawing__schemas__MapOut": {
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__field_drawing__schemas__AlertOut"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "can_draw": {
+            "title": "Can Draw",
+            "type": "boolean"
+          },
+          "can_propose": {
+            "title": "Can Propose",
+            "type": "boolean"
+          },
+          "drawings": {
+            "items": {
+              "$ref": "#/components/schemas/DrawingOut"
+            },
+            "title": "Drawings",
+            "type": "array"
+          },
+          "incident": {
+            "$ref": "#/components/schemas/app__modules__field_drawing__schemas__IncidentOut"
+          },
+          "symbols": {
+            "items": {
+              "$ref": "#/components/schemas/SymbolOut"
+            },
+            "title": "Symbols",
+            "type": "array"
+          },
+          "teams": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ParTeamOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teams"
+          },
+          "vehicles": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/app__modules__ops__field_map__VehicleOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicles"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__field_drawing__schemas__WarningOut"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "incident",
+          "symbols",
+          "drawings",
+          "alerts",
+          "warnings",
+          "can_draw",
+          "can_propose",
+          "at"
+        ],
+        "title": "MapOut",
+        "type": "object"
+      },
+      "app__modules__field_drawing__schemas__WarningOut": {
+        "description": "A mark of the dangerous addresses (OS8) near the intervention, and the drawn area it is inside, if any.",
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "category_name": {
+            "title": "Category Name",
+            "type": "string"
+          },
+          "critical": {
+            "title": "Critical",
+            "type": "boolean"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "distance_m": {
+            "title": "Distance M",
+            "type": "integer"
+          },
+          "inside": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inside"
+          },
+          "location": {
+            "$ref": "#/components/schemas/app__modules__ops__field_map__Point"
+          },
+          "marker_id": {
+            "format": "uuid",
+            "title": "Marker Id",
+            "type": "string"
+          },
+          "personal": {
+            "title": "Personal",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "marker_id",
+          "category",
+          "category_name",
+          "address",
+          "description",
+          "location",
+          "distance_m",
+          "critical",
+          "personal"
+        ],
+        "title": "WarningOut",
         "type": "object"
       },
       "app__modules__forecast__schemas__Point": {
@@ -79525,6 +80473,30 @@
         ],
         "title": "Kind",
         "type": "string"
+      },
+      "app__modules__knowledge__schemas__Geometry": {
+        "description": "GeoJSON area of the event (Polygon or MultiPolygon, WGS 84).",
+        "properties": {
+          "coordinates": {
+            "items": {},
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "Polygon",
+              "MultiPolygon"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "Geometry",
+        "type": "object"
       },
       "app__modules__knowledge__schemas__ItemOut": {
         "properties": {
@@ -94785,6 +95757,42 @@
         "title": "LayerPatch",
         "type": "object"
       },
+      "app__modules__survey__schemas__MapOut": {
+        "properties": {
+          "captures": {
+            "items": {
+              "$ref": "#/components/schemas/CaptureOut"
+            },
+            "title": "Captures",
+            "type": "array"
+          },
+          "layer": {
+            "$ref": "#/components/schemas/app__modules__survey__schemas__LayerOut"
+          },
+          "others": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__survey__schemas__PointOut"
+            },
+            "title": "Others",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__survey__schemas__PointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "layer",
+          "points",
+          "captures",
+          "others"
+        ],
+        "title": "MapOut",
+        "type": "object"
+      },
       "app__modules__survey__schemas__MergeIn": {
         "additionalProperties": false,
         "properties": {
@@ -103289,6 +104297,387 @@
         "summary": "Detailed Report",
         "tags": [
           "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/missions/{assignment_id}/field-map": {
+      "get": {
+        "operationId": "crew_map_api_v1_crew_missions__assignment_id__field_map_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__field_drawing__schemas__MapOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Map",
+        "tags": [
+          "crew",
+          "field-map"
+        ]
+      }
+    },
+    "/api/v1/crew/missions/{assignment_id}/field-map/drawings": {
+      "post": {
+        "operationId": "crew_draw_api_v1_crew_missions__assignment_id__field_map_drawings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrawingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Draw",
+        "tags": [
+          "crew",
+          "field-map"
+        ]
+      }
+    },
+    "/api/v1/crew/missions/{assignment_id}/field-map/drawings/{drawing_id}": {
+      "delete": {
+        "operationId": "crew_delete_api_v1_crew_missions__assignment_id__field_map_drawings__drawing_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "drawing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Drawing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Delete",
+        "tags": [
+          "crew",
+          "field-map"
+        ]
+      },
+      "patch": {
+        "operationId": "crew_patch_api_v1_crew_missions__assignment_id__field_map_drawings__drawing_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "drawing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Drawing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrawingPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Patch",
+        "tags": [
+          "crew",
+          "field-map"
+        ]
+      }
+    },
+    "/api/v1/crew/missions/{assignment_id}/field-map/drawings/{drawing_id}/address-warning": {
+      "post": {
+        "operationId": "crew_propose_api_v1_crew_missions__assignment_id__field_map_drawings__drawing_id__address_warning_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "drawing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Drawing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Propose",
+        "tags": [
+          "crew",
+          "field-map"
         ]
       }
     },
@@ -129862,7 +131251,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WarningOut"
+                  "$ref": "#/components/schemas/app__modules__crisis__building_schemas__WarningOut"
                 }
               }
             },
@@ -136593,6 +137982,552 @@
         "summary": "Disable",
         "tags": [
           "field-agents"
+        ]
+      }
+    },
+    "/api/v1/staff/field-drawings/drawings/{drawing_id}": {
+      "delete": {
+        "operationId": "delete_drawing_api_v1_staff_field_drawings_drawings__drawing_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "drawing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Drawing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Drawing",
+        "tags": [
+          "staff",
+          "field-map"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_drawing_api_v1_staff_field_drawings_drawings__drawing_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "drawing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Drawing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrawingPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Drawing",
+        "tags": [
+          "staff",
+          "field-map"
+        ]
+      }
+    },
+    "/api/v1/staff/field-drawings/drawings/{drawing_id}/address-warning": {
+      "post": {
+        "description": "«اقترحه عنوانا خطرا»: a drawn danger zone becomes a dangerous address pending the room's review (OS8).",
+        "operationId": "propose_warning_api_v1_staff_field_drawings_drawings__drawing_id__address_warning_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "drawing_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Drawing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Propose Warning",
+        "tags": [
+          "staff",
+          "field-map"
+        ]
+      }
+    },
+    "/api/v1/staff/field-drawings/incidents/{incident_id}": {
+      "get": {
+        "operationId": "get_map_api_v1_staff_field_drawings_incidents__incident_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__field_drawing__schemas__MapOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Map",
+        "tags": [
+          "staff",
+          "field-map"
+        ]
+      }
+    },
+    "/api/v1/staff/field-drawings/incidents/{incident_id}/drawings": {
+      "post": {
+        "operationId": "add_drawing_api_v1_staff_field_drawings_incidents__incident_id__drawings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrawingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Drawing",
+        "tags": [
+          "staff",
+          "field-map"
+        ]
+      }
+    },
+    "/api/v1/staff/field-drawings/incidents/{incident_id}/export": {
+      "get": {
+        "description": "The table of the elements of the map in CSV, Excel or PDF (the export rule; the annex of the report).",
+        "operationId": "export_drawings_api_v1_staff_field_drawings_incidents__incident_id__export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Drawings",
+        "tags": [
+          "staff",
+          "field-map"
+        ]
+      }
+    },
+    "/api/v1/staff/field-drawings/incidents/{incident_id}/history": {
+      "get": {
+        "description": "Every drawing added, edited or removed, in order: the replay of the map (also after the closing).",
+        "operationId": "get_history_api_v1_staff_field_drawings_incidents__incident_id__history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/app__modules__field_drawing__schemas__EventOut"
+                  },
+                  "title": "Response Get History Api V1 Staff Field Drawings Incidents  Incident Id  History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get History",
+        "tags": [
+          "staff",
+          "field-map"
+        ]
+      }
+    },
+    "/api/v1/staff/field-drawings/map": {
+      "get": {
+        "operationId": "get_layer_api_v1_staff_field_drawings_map_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__field_drawing__schemas__LayerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Layer",
+        "tags": [
+          "staff",
+          "field-map"
+        ]
+      }
+    },
+    "/api/v1/staff/field-drawings/symbols": {
+      "get": {
+        "operationId": "get_symbols_api_v1_staff_field_drawings_symbols_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SymbolOut"
+                  },
+                  "title": "Response Get Symbols Api V1 Staff Field Drawings Symbols Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Symbols",
+        "tags": [
+          "staff",
+          "field-map"
+        ]
+      },
+      "post": {
+        "operationId": "add_symbol_api_v1_staff_field_drawings_symbols_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SymbolNew"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SymbolOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Symbol",
+        "tags": [
+          "staff",
+          "field-map"
+        ]
+      }
+    },
+    "/api/v1/staff/field-drawings/symbols/{key}": {
+      "put": {
+        "description": "A symbol of the list changed or retired (``active``): the drawings already made keep it.",
+        "operationId": "put_symbol_api_v1_staff_field_drawings_symbols__key__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SymbolIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SymbolOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Symbol",
+        "tags": [
+          "staff",
+          "field-map"
         ]
       }
     },
@@ -168718,7 +170653,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MapOut"
+                  "$ref": "#/components/schemas/app__modules__survey__schemas__MapOut"
                 }
               }
             },

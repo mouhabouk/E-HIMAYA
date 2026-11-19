@@ -363,6 +363,57 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.FIELD_COMMANDER,
         ),
     ),
+    # OS25 (Yamen 2026-11-19, additions/41-field-map): the shared intervention field map, a section of the incident
+    # file (and of the mission on the field app, field_missions.field_drawing). The field commander, the team leader
+    # and the head of the regional room draw; everyone who sees the intervention watches; the system administrator
+    # sets the list of symbols.
+    page(
+        "field_drawing",
+        "reports",
+        "/incidents/field-map",
+        ("خريطة التدخل الميدانية المشتركة", "Carte d'intervention partagée", "Shared intervention field map"),
+        ("* /field-drawings",),
+        button(
+            "field_drawing.add",
+            ("رسم رمز على خريطة التدخل", "Dessiner un symbole", "Draw a symbol"),
+            "POST /field-drawings/incidents/{incident_id}/drawings",
+            act_as=R.FIELD_COMMANDER,
+        ),
+        button(
+            "field_drawing.edit",
+            ("تعديل رمز على خريطة التدخل", "Modifier un symbole", "Edit a symbol"),
+            "PATCH /field-drawings/drawings/{drawing_id}",
+            act_as=R.FIELD_COMMANDER,
+        ),
+        button(
+            "field_drawing.delete",
+            ("حذف رمز من خريطة التدخل", "Retirer un symbole", "Remove a symbol"),
+            "DELETE /field-drawings/drawings/{drawing_id}",
+            act_as=R.FIELD_COMMANDER,
+        ),
+        button(
+            "field_drawing.propose",
+            (
+                "اقتراح منطقة خطر عنوانا خطرا",
+                "Proposer une zone comme adresse dangereuse",
+                "Propose a zone as a dangerous address",
+            ),
+            "POST /field-drawings/drawings/{drawing_id}/address-warning",
+            act_as=R.FIELD_COMMANDER,
+        ),
+        tab(
+            "field_drawing.history",
+            ("إعادة تشغيل تطوّر الخريطة", "Rejouer l'évolution de la carte", "Replay of the map"),
+            "GET /field-drawings/incidents/{incident_id}/history",
+        ),
+        button(
+            "field_drawing.symbols",
+            ("قائمة رموز الحماية المدنية", "Liste des symboles", "List of the symbols"),
+            "POST /field-drawings/symbols",
+            "PUT /field-drawings/symbols/{key}",
+            flags="national fixed",
+        ),
+    ),
     page(
         "incidents",
         "reports",
@@ -545,6 +596,12 @@ CATALOGUE: tuple[Spec, ...] = (
             ("طبقة فرق نداء الحضور", "Couche des équipes en appel nominal", "Roll-call teams layer"),
             "GET /field-map/par",
             act_as=R.OPS_MANAGER,
+        ),
+        # OS25: the drawings of the running interventions' field maps (a closed intervention leaves the layer).
+        tab(
+            "map.field_drawings",
+            ("طبقة خرائط التدخلات الجارية", "Couche des cartes d'intervention", "Running interventions' field maps"),
+            "GET /field-drawings/map",
         ),
         # OS21: the running and planned securings with their vehicles; a closed one leaves the layer.
         tab(
@@ -3580,6 +3637,17 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /@crew/missions/{assignment_id}/address-warnings",
             "POST /@crew/missions/{assignment_id}/address-warnings/ack",
             "POST /@crew/missions/{assignment_id}/address-warnings/propose",
+            act_as=R.TEAM_LEADER,
+        ),
+        # OS25: the mission's field map on the leader's phone (what he drew from the scene, the hot-zone alert).
+        tab(
+            "field_missions.field_drawing",
+            ("خريطة التدخل في المهمة", "Carte d'intervention de la mission", "The mission's field map"),
+            "GET /@crew/missions/{assignment_id}/field-map",
+            "POST /@crew/missions/{assignment_id}/field-map/drawings",
+            "PATCH /@crew/missions/{assignment_id}/field-map/drawings/{drawing_id}",
+            "DELETE /@crew/missions/{assignment_id}/field-map/drawings/{drawing_id}",
+            "POST /@crew/missions/{assignment_id}/field-map/drawings/{drawing_id}/address-warning",
             act_as=R.TEAM_LEADER,
         ),
         button(

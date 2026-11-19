@@ -86,6 +86,8 @@ from app.modules.features.profiles import router as profiles_router
 from app.modules.features.router import public_router as features_public_router
 from app.modules.features.router import router as features_router
 from app.modules.features.systems import router as feature_systems_router
+from app.modules.field_drawing.router import crew_router as field_drawing_crew_router
+from app.modules.field_drawing.router import router as field_drawing_router
 from app.modules.forecast.router import router as forecast_router
 from app.modules.forecast.sources_router import router as forecast_sources_router
 from app.modules.forecast.sources_service import forecast_sources_forever
@@ -573,6 +575,8 @@ def create_app() -> FastAPI:
     app.include_router(capacity_crew_router)
     app.include_router(capacity_router)
     app.include_router(field_map_router)
+    app.include_router(field_drawing_router)
+    app.include_router(field_drawing_crew_router)
     app.include_router(training_router)
     app.include_router(training_crew_router)
     app.include_router(tracking_router)

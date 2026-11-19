@@ -208,6 +208,11 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("tracking", "voucher"): "upkeep",
     ("tracking", "settings"): "upkeep",
     ("tracking", "kind_rule"): "upkeep",
+    # OS25: the shared intervention field map (the incident file, the mission on the field app, the big screen and the
+    # interactive map's layer reload on it), and the list of symbols.
+    ("ops", "field_drawing"): "field_drawing",
+    ("ops", "field_drawing_event"): "field_drawing",
+    ("ops", "field_symbol"): "field_symbol",
     # OS16 continuous training: the library (axes, lessons, questions, videos and PDFs), its revision, the campaigns and
     # their results. The «تكويني» tab and the training page reload through their own endpoints on these kinds.
     ("training", "setting"): "training_library",
@@ -255,6 +260,8 @@ PARENT: dict[tuple[str, str], str] = {
     ("knowledge", "memory_entry_version"): "entry_id",
     ("decision_window", "delegation_event"): "delegation_id",
     **{("programme", t): "securing_id" for t in _SECURING_PARTS},
+    ("ops", "field_drawing"): "incident_id",
+    ("ops", "field_drawing_event"): "incident_id",
     # A result belongs to the agent's file (the board and the results sheet reload the agent's row).
     ("training", "assignment"): "agent_id",
 }
