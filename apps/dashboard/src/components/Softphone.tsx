@@ -413,7 +413,7 @@ export function CallButton({ body, label, className }: { body: DialBody; label?:
   });
   if (!phone || !canUseTelephony(user?.identity.roles ?? [])) return null;
   return (
-    <span className="call-button">
+    <span className="call-button" data-feature="calls.dial">
       <button
         type="button"
         className={className ?? "btn btn--small btn--call"}

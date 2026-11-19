@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 import { Icon, iconOr, toneOr } from "./Icon";
 import { allowed, useMyFeatures } from "../lib/features";
+import { HiddenButtons } from "./HiddenButtons";
 import { useWindowOpen } from "../lib/window";
 import { itemPath, useStrategyItems } from "../lib/strategies";
 import { kindEntries, useMenuKinds } from "../lib/kindMenu";
@@ -330,6 +331,7 @@ export function Layout() {
         {t("app.skipToContent")}
       </a>
       <EnvironmentStrip />
+      <HiddenButtons access={access} />
       <header className={`header header--${top ? "top" : "side"} header--${menu.shape}`} ref={headerRef}>
         <div className="header__brand">
           {/* Logo of the Office (phase A, §2.5): the name next to it is the accessible text. */}

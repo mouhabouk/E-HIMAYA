@@ -14068,7 +14068,8 @@
       "pick": "Associer {{name}} à un véhicule",
       "pickPlaceholder": "Choisir le véhicule…",
       "ignore": "Pas à nous",
-      "restore": "Rétablir"
+      "restore": "Rétablir",
+      "search": "Recherche par nom, véhicule ou groupe"
     },
     "source": {
       "tracker": "GPS (Traccar)",

@@ -344,7 +344,7 @@ function Editor({ entry, onSaved }: { entry: MemoryEntry | null; onSaved: (e: Me
         save.isError && <MutationError error={save.error} />
       )}
       <div className="actions">
-        <button type="submit" className="btn btn--primary" disabled={save.isPending}>
+        <button data-feature={entry ? "memory.edit" : "memory.add"} type="submit" className="btn btn--primary" disabled={save.isPending}>
           {save.isPending ? t("ops.working") : entry ? t("memory.editor.save") : t("memory.editor.create")}
         </button>
       </div>
@@ -509,7 +509,7 @@ function Workflow({ entry }: { entry: MemoryEntry }) {
                 </button>
               </>
             ) : (
-              <button type="button" className="btn btn--ghost" onClick={() => setConfirmDelete(true)}>
+              <button data-feature="memory.delete" type="button" className="btn btn--ghost" onClick={() => setConfirmDelete(true)}>
                 {t("memory.workflow.delete")}
               </button>
             ))}

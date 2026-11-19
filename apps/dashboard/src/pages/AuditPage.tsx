@@ -70,7 +70,7 @@ export function AuditPage() {
         <PageTitle icon="policy" tone="slate">{t("audit.title")}</PageTitle>
       </div>
       <p className="muted">{t("audit.intro", { name: gouvernorats.nameOf(user?.identity.gouvernoratCode) ?? "" })}</p>
-      <div className="filters__row">
+      <div data-feature="audit.search" className="filters__row">
         <div className="field">
           <label htmlFor={`${base}-action`}>{t("audit.action")}</label>
           <input id={`${base}-action`} dir="ltr" value={filters.action ?? ""} placeholder="report.claim" onChange={set("action")} />

@@ -532,7 +532,7 @@ function AgentsTab({ q, units, catalogue }: { q: ListQuery; units: UnitRow[]; ca
         <TypeFilter kind="skill" value={skill} onChange={setSkill} categories={catalogue.items} />
         {data && <ExportButton entity="agents" gouvernorat={q.gouvernorat} names={data.can_export_names} />}
         {data?.can_edit && editing === null && (
-          <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
+          <button data-feature="inventory.add" type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
             {t("inventory.agents.newTitle")}
           </button>
         )}

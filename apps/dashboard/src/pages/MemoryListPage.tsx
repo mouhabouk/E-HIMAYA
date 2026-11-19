@@ -44,9 +44,9 @@ export function MemoryListPage() {
       <div className="page__head">
         <PageTitle print icon="historyEdu" tone="purple">{t("memory.title")}</PageTitle>
         {canAuthorMemory(user?.identity.roles ?? []) && (
-          <Link className="btn btn--primary" to="/memory/new">
+          <span className="feature-slot" data-feature="memory.add"><Link className="btn btn--primary" to="/memory/new">
             {t("memory.new")}
-          </Link>
+          </Link></span>
         )}
       </div>
       <p className="muted">{t("memory.intro")}</p>
@@ -54,7 +54,7 @@ export function MemoryListPage() {
         <div className="filters__row">
           <div className="field field--search">
             <label htmlFor={ids.q}>{t("memory.search")}</label>
-            <input id={ids.q} type="search" dir="auto" maxLength={200} value={text} onChange={(e) => setText(e.target.value)} />
+            <input data-feature="memory.search" id={ids.q} type="search" dir="auto" maxLength={200} value={text} onChange={(e) => setText(e.target.value)} />
           </div>
           <div className="field">
             <label htmlFor={ids.status}>{t("memory.statusField")}</label>

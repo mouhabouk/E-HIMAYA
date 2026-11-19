@@ -445,7 +445,7 @@ function AxisTools({ topic, can, onDeleted }: { topic: Topic; can: Can; onDelete
       <VisibilityTag v={topic.visibility} />
       <div className="actions">
         {topic.depth < 3 && (
-          <button type="button" className="btn btn--small" onClick={() => setMode("child")}>
+          <button data-feature="training.add" type="button" className="btn btn--small" onClick={() => setMode("child")}>
             {t("training.addChild")}
           </button>
         )}
@@ -458,7 +458,7 @@ function AxisTools({ topic, can, onDeleted }: { topic: Topic; can: Can; onDelete
           onChange={(v, reason) => visibility.mutate({ v, reason })}
         />
         {topic.lessons + topic.questions + topic.videos + topic.pdfs === 0 && (
-          <button type="button" className="btn btn--small btn--ghost" onClick={() => remove.mutate()}>
+          <button data-feature="training.delete" type="button" className="btn btn--small btn--ghost" onClick={() => remove.mutate()}>
             {t("training.deleteAxis")}
           </button>
         )}
@@ -503,7 +503,7 @@ function TopicForm({ parent, topic, onDone, open }: { parent: Topic | null; topi
   });
   if (!shown)
     return (
-      <button type="button" className="btn btn--small btn--primary" onClick={() => setShown(true)}>
+      <button data-feature="training.add" type="button" className="btn btn--small btn--primary" onClick={() => setShown(true)}>
         {t("training.addRoot")}
       </button>
     );

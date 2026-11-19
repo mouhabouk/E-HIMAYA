@@ -246,6 +246,11 @@ SHARED: dict[str, str] = {
 # The gaps left (ui, nokey, miss). Every fix lowers it; a new page cannot raise it (tests/test_buttons.py).
 GAPS = 105
 
+# Buttons held by a key that their screen still shows when the key is withheld (tests/test_buttons.py): four keys whose
+# button the screen does not have yet (consumables.search, plans.search, weather.rules, forecast_sources.add). A fixed
+# one lowers it.
+UNHIDDEN = 4
+
 
 def parse(slot: str) -> tuple[str, str]:
     """``k:reports.enter`` → (``k``, ``reports.enter``); ``nokey`` → (``nokey``, ``""``)."""

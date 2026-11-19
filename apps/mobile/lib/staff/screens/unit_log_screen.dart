@@ -279,6 +279,12 @@ class _UnitLogScreenState extends ConsumerState<UnitLogScreen> {
     }
   }
 
+  /// A line or a correction: the server's word and the administrator's key field_unit_log.line.
+  bool _mayWrite(UnitLogSheet s) =>
+      s.canAdd &&
+      (ref.read(staffControllerProvider).me?.shows('field_unit_log.line') ??
+          true);
+
   Future<void> _addLine(UnitLogSheet s, {UnitLogLine? correcting}) async {
     final line = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
@@ -316,6 +322,7 @@ class _UnitLogScreenState extends ConsumerState<UnitLogScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final async = ref.watch(unitLogProvider(widget.missionId));
+    ref.watch(staffControllerProvider); // the keys of _mayWrite
     final s = async.value;
     return Scaffold(
       appBar: StaffAppBar(title: l10n.unitLogTitle, subtitle: s?.unit),
@@ -335,11 +342,11 @@ class _UnitLogScreenState extends ConsumerState<UnitLogScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: s == null || !(s.canAdd || s.canConfirm)
+      bottomNavigationBar: s == null || !(_mayWrite(s) || s.canConfirm)
           ? null
           : BottomActionBar(
               actions: [
-                if (s.canAdd)
+                if (_mayWrite(s))
                   BarAction(
                     key: const Key('unit-log-add'),
                     icon: Icons.add,
@@ -373,7 +380,7 @@ class _UnitLogScreenState extends ConsumerState<UnitLogScreen> {
         (corrections[l.corrects!] ??= []).add(l);
       }
     }
-    final mayCorrect = s.canAdd && !s.confirmed;
+    final mayCorrect = _mayWrite(s) && !s.confirmed;
     Widget line(UnitLogLine l, {bool sub = false}) => Padding(
       padding: EdgeInsetsDirectional.only(start: sub ? 24 : 0, bottom: 6),
       child: AppCard(

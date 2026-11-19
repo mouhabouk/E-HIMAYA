@@ -75,7 +75,12 @@ function PlaceForm({
         </p>
       )}
       <div className="actions">
-        <button type="submit" className="btn btn--small" disabled={busy || !name.trim()}>
+        <button
+          type="submit"
+          className="btn btn--small"
+          data-feature={onDelete ? "map.edit" : "map.add"}
+          disabled={busy || !name.trim()}
+        >
           {t("places.save")}
         </button>
         <button type="button" className="btn btn--small btn--ghost" onClick={onCancel}>
@@ -83,11 +88,11 @@ function PlaceForm({
         </button>
         {onDelete &&
           (confirming ? (
-            <button type="button" className="btn btn--small btn--danger" disabled={busy} onClick={onDelete}>
+            <button data-feature="map.delete" type="button" className="btn btn--small btn--danger" disabled={busy} onClick={onDelete}>
               {t("places.deleteConfirm")}
             </button>
           ) : (
-            <button type="button" className="btn btn--small btn--ghost" onClick={() => setConfirming(true)}>
+            <button data-feature="map.delete" type="button" className="btn btn--small btn--ghost" onClick={() => setConfirming(true)}>
               {t("places.delete")}
             </button>
           ))}
@@ -210,7 +215,7 @@ export function useSavedPlaces(enabled = true) {
     <section className="card saved-places" aria-label={t("places.title")}>
       <div className="saved-places__head">
         <h2>{t("places.title")}</h2>
-        <button
+        <button data-feature="map.add"
           type="button"
           className={`btn btn--small${adding ? "" : " btn--ghost"}`}
           aria-pressed={adding}

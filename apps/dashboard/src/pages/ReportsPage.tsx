@@ -124,9 +124,9 @@ export function ReportsPage() {
           {t("reports.title")}
         </PageTitle>
         {canEnterReports(roles) && (
-          <Link className="btn" to="/reports/new">
+          <span className="feature-slot" data-feature="reports.enter"><Link className="btn" to="/reports/new">
             {t("intake.open")}
-          </Link>
+          </Link></span>
         )}
         {unread > 0 && (
           <button type="button" className="btn btn--primary new-badge" onClick={acknowledge}>
@@ -138,7 +138,7 @@ export function ReportsPage() {
         {unread > 0 ? t("reports.newCount", { count: unread }) : ""}
       </div>
       <AiStatusBanner />
-      <FiltersBar showGouvernorat={national} />
+      <span className="feature-slot" data-feature="reports.search"><FiltersBar showGouvernorat={national} /></span>
       <div className="list-tools">
         <SortToggle value={sort} onChange={setSort} />
       </div>

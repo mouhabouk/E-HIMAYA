@@ -16710,3 +16710,7 @@ body::after {
   margin: 0;
   padding-inline-start: 1.25rem;
 }
+/* قاعدة الأزرار (2026-11-19): a wrapper that carries a button's catalogue key without changing the layout. */
+.feature-slot {
+  display: contents;
+}

@@ -327,13 +327,13 @@ function DraftEditor({ draft, canEdit }: { draft: ReportTemplate; canEdit: boole
             >
               {t("templates.addField")}
             </button>
-            <button type="button" className="btn" disabled={!valid || busy} onClick={() => save.mutate()}>
+            <button data-feature="report_templates.edit" type="button" className="btn" disabled={!valid || busy} onClick={() => save.mutate()}>
               {t("templates.save")}
             </button>
             <button type="button" className="btn btn--primary" disabled={!valid || busy} onClick={() => approve.mutate()}>
               {t("templates.approve")}
             </button>
-            <button type="button" className="btn btn--danger" disabled={busy} onClick={() => discard.mutate()}>
+            <button data-feature="report_templates.delete" type="button" className="btn btn--danger" disabled={busy} onClick={() => discard.mutate()}>
               {t("templates.discard")}
             </button>
           </div>
@@ -389,7 +389,7 @@ function TemplateCard({ template, all, canEdit }: { template: ReportTemplate; al
             </button>
             {canEdit && template.status === "approved" && (
               <>
-                <button
+                <button data-feature="report_templates.edit"
                   type="button"
                   className="btn btn--small btn--primary"
                   disabled={hasDraft || newVersion.isPending}
@@ -398,7 +398,7 @@ function TemplateCard({ template, all, canEdit }: { template: ReportTemplate; al
                 >
                   {t("templates.newVersion")}
                 </button>
-                <button
+                <button data-feature="report_templates.delete"
                   type="button"
                   className="btn btn--small"
                   disabled={retire.isPending}
@@ -441,7 +441,7 @@ function NewTemplateForm() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: crewKeys.templatesAll }),
   });
   return (
-    <form
+    <form data-feature="report_templates.add"
       className="ops-form"
       aria-label={t("templates.newTitle")}
       onSubmit={(e) => {

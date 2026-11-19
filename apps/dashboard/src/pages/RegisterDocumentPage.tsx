@@ -91,7 +91,7 @@ function FilePanel({ d }: { d: DocumentDetail }) {
                 e.target.value = "";
               }}
             />
-            <button type="button" className="btn" onClick={() => input.current?.click()} disabled={upload.isPending}>
+            <button data-feature="register.edit" type="button" className="btn" onClick={() => input.current?.click()} disabled={upload.isPending}>
               {x.file_name ? t("register.file.replace") : t("register.file.upload")}
             </button>
             <span className="hint">{t("register.file.allowed")}</span>
@@ -246,7 +246,7 @@ function LinkForm({ d }: { d: DocumentDetail }) {
     },
   });
   return (
-    <form
+    <form data-feature="register.add"
       className="ops-form register-link-form"
       onSubmit={(e) => {
         e.preventDefault();
@@ -311,7 +311,7 @@ function Links({ d }: { d: DocumentDetail }) {
               </Link>
               <DocStatus status={l.status} />
               {x.can_edit && l.direction === "out" && l.relation !== "repeals" && (
-                <button type="button" className="btn btn--small btn--ghost" onClick={() => unlink.mutate(l.id)} disabled={unlink.isPending}>
+                <button data-feature="register.delete" type="button" className="btn btn--small btn--ghost" onClick={() => unlink.mutate(l.id)} disabled={unlink.isPending}>
                   {t("register.links.remove")}
                 </button>
               )}
@@ -427,17 +427,17 @@ export function RegisterDocumentPage() {
         </PageTitle>
         <div className="page-head__actions">
           {writer && mode === "view" && (
-            <button type="button" className="btn" onClick={() => setMode("edit")}>
+            <button data-feature="register.edit" type="button" className="btn" onClick={() => setMode("edit")}>
               {t("register.edit")}
             </button>
           )}
           {writer && mode === "view" && (x.status === "in_force" || x.status === "expired") && (
-            <button type="button" className="btn btn--danger" onClick={() => setMode("repeal")}>
+            <button data-feature="register.repeal" type="button" className="btn btn--danger" onClick={() => setMode("repeal")}>
               {t("register.repeal.action")}
             </button>
           )}
           {writer && x.status === "draft" && (
-            <button type="button" className="btn btn--danger" onClick={() => remove.mutate()} disabled={remove.isPending}>
+            <button data-feature="register.delete" type="button" className="btn btn--danger" onClick={() => remove.mutate()} disabled={remove.isPending}>
               {t("register.deleteDraft")}
             </button>
           )}

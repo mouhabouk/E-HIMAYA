@@ -304,7 +304,7 @@ function AgentsTab({ gouvernorat, units, officer }: { gouvernorat: number | null
         </div>
         {officer && !adding && (
           <div className="actions">
-            <button type="button" className="btn btn--primary" onClick={() => setAdding(true)}>
+            <button data-feature="personnel.add" type="button" className="btn btn--primary" onClick={() => setAdding(true)}>
               {t("personnel.addAgent")}
             </button>
           </div>
@@ -465,7 +465,7 @@ function AbsencesTab({ gouvernorat, units, officer }: { gouvernorat: number | nu
         </div>
         {officer && editing === null && (
           <div className="actions">
-            <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
+            <button data-feature="personnel.add" type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
               {t("personnel.addAbsence")}
             </button>
           </div>
@@ -555,11 +555,11 @@ function AbsencesTab({ gouvernorat, units, officer }: { gouvernorat: number | nu
                         <button type="button" className="btn btn--small" onClick={() => setEditing(a)}>
                           {t("personnel.edit")}
                         </button>
-                        <CancelWithReason
+                        <span className="feature-slot" data-feature="personnel.delete"><CancelWithReason
                           label={t("personnel.cancelAbsence")}
                           pending={cancel.isPending}
                           onConfirm={(reason) => cancel.mutate({ id: a.id, reason })}
-                        />
+                        /></span>
                       </td>
                     )}
                   </tr>
@@ -845,10 +845,10 @@ export function PersonnelFilePage() {
             </dl>
             {adding === null && (
               <div className="actions">
-                <button type="button" className="btn btn--primary" onClick={() => setAdding("event")}>
+                <button data-feature="personnel.add" type="button" className="btn btn--primary" onClick={() => setAdding("event")}>
                   {t("personnel.addEvent")}
                 </button>
-                <button type="button" className="btn" onClick={() => setAdding("absence")}>
+                <button data-feature="personnel.add" type="button" className="btn" onClick={() => setAdding("absence")}>
                   {t("personnel.addAbsence")}
                 </button>
                 <button type="button" className="btn btn--ghost" onClick={() => setAdding("identity")}>
@@ -887,11 +887,11 @@ export function PersonnelFilePage() {
                       {t("personnel.cancelled")}: {e.cancel_reason}
                     </span>
                   ) : (
-                    <CancelWithReason
+                    <span className="feature-slot" data-feature="personnel.delete"><CancelWithReason
                       label={t("personnel.cancelEvent")}
                       pending={cancelEvent.isPending}
                       onConfirm={(reason) => cancelEvent.mutate({ eventId: e.id, reason })}
-                    />
+                    /></span>
                   )}
                 </li>
               ))}

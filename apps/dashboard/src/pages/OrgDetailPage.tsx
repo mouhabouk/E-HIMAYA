@@ -177,7 +177,7 @@ function OrgReviewSection({ org }: { org: StaffOrgDetail }) {
       ) : (
         <div className="actions">
           {decisions.map((d) => (
-            <button
+            <button data-feature="orgs.review"
               key={d}
               type="button"
               className={`btn${d === "approve" || d === "reinstate" ? " btn--primary" : ""}`}

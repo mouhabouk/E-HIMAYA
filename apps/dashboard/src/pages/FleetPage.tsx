@@ -297,7 +297,7 @@ function Vehicles({
   return (
     <>
       <div className="filters__row">
-        <div className="field">
+        <div className="field" data-feature="fleet.search">
           <label htmlFor={searchId}>{t("fleet.search")}</label>
           <input id={searchId} type="search" dir="auto" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
@@ -315,7 +315,7 @@ function Vehicles({
           </div>
         )}
         {canEdit && !workshop && action === null && (
-          <button type="button" className="btn btn--primary" onClick={() => setAction({ kind: "new" })}>
+          <button data-feature="fleet.add" type="button" className="btn btn--primary" onClick={() => setAction({ kind: "new" })}>
             {t("fleet.add")}
           </button>
         )}
@@ -394,27 +394,27 @@ function Vehicles({
                         </button>
                       )}
                       {canSetState && v.state !== "assigned" && v.state !== "maintenance" && (
-                        <button type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "state" })}>
+                        <button data-feature="fleet.edit" type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "state" })}>
                           {t("fleet.action.state")}
                         </button>
                       )}
                       {canEdit && !workshop && (
-                        <button type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "edit" })}>
+                        <button data-feature="fleet.edit" type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "edit" })}>
                           {t("inventory.edit")}
                         </button>
                       )}
                       {canMaintain && v.state !== "assigned" && v.state !== "maintenance" && (
-                        <button type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "workshop" })}>
+                        <button data-feature="fleet.edit" type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "workshop" })}>
                           {t("fleet.action.workshop")}
                         </button>
                       )}
                       {canMaintain && v.state === "maintenance" && (
-                        <button type="button" className="btn btn--small btn--primary" onClick={() => setAction({ vehicle: v, kind: "back" })}>
+                        <button data-feature="fleet.edit" type="button" className="btn btn--small btn--primary" onClick={() => setAction({ vehicle: v, kind: "back" })}>
                           {t("fleet.action.back")}
                         </button>
                       )}
                       {canMaintain && !workshop && v.state !== "assigned" && (
-                        <button type="button" className="btn btn--small btn--ghost" onClick={() => setAction({ vehicle: v, kind: "retire" })}>
+                        <button data-feature="fleet.delete" type="button" className="btn btn--small btn--ghost" onClick={() => setAction({ vehicle: v, kind: "retire" })}>
                           {t("fleet.action.retire")}
                         </button>
                       )}
