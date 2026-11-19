@@ -7622,7 +7622,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get parTitle => 'Contrôle en zone de danger';
+  String get parTitle => 'Appel nominal en zone de danger';
 
   @override
   String get parEnterHint =>
@@ -8931,7 +8931,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unitLogSourceSitrep => 'Point de situation';
 
   @override
-  String get unitLogSourcePar => 'Appel PAR';
+  String get unitLogSourcePar => 'Appel nominal';
 
   @override
   String get unitLogSourceLeader => 'Ajouté par le chef';

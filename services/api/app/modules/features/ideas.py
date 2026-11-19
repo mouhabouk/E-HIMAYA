@@ -203,7 +203,7 @@ IDEAS: tuple[Idea, ...] = (
     ),
     Idea(
         "par",
-        _n("تفقّد الأعوان في منطقة الخطر (PAR)", "Contrôle des équipes en zone (PAR)", "Crews in the hazard zone (PAR)"),
+        _n("نداء الحضور في منطقة الخطر", "Appel nominal en zone de danger", "Roll call in danger zones"),
         ("OS7", "إ17"),
         "os",
         ("par", "field_par", "map.par"),
