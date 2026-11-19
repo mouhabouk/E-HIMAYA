@@ -10,6 +10,7 @@ the kit's movements.
 
 import io
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -156,8 +157,15 @@ async def gather(session: AsyncSession, code: int | None, start: datetime, end: 
     return Inventory(start, end, ordered, missions)
 
 
-def render_xlsx(inv: Inventory, item_names: dict[str, str], gouvernorat_names: dict[int, str], period: str) -> bytes:
-    """Three sheets, right to left, numbers as numbers: by unit, by mission, and the kit items by unit."""
+def render_xlsx(
+    inv: Inventory,
+    item_names: dict[str, str],
+    gouvernorat_names: dict[int, str],
+    period: str,
+    extra: Sequence[tuple[str, list[str], list[list[object]]]] = (),
+) -> bytes:
+    """Three sheets, right to left, numbers as numbers: by unit, by mission, and the kit items by unit; then the
+    ``extra`` sheets (OS11 package B: the fuel by refuel and the costs by vehicle)."""
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill
 
@@ -218,6 +226,8 @@ def render_xlsx(inv: Inventory, item_names: dict[str, str], gouvernorat_names: d
             for u in inv.units for k in sorted({*u.kit_used, *u.kit_restocked}, key=lambda k: item_names.get(k, k))
         ],
     )  # fmt: skip
+    for title, head, rows in extra:
+        sheet(title, head, rows)
     out = io.BytesIO()
     wb.save(out)
     return out.getvalue()

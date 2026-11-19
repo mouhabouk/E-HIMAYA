@@ -84,3 +84,43 @@ Page `tracking` (system «الأسطول»): tab `tracking.devices`, button `tra
 
 Enable AVL 239 (ignition) and confirm io87 (CAN odometer) on the devices, the moving interval, and an allowlist of the
 platform's address on the Cloudflare WAF before switching to push.
+
+## 9. Package B: odometer, oil, fuel vouchers and costs (2026-11-19)
+
+Five tabs of the fleet under the page `tracking`, each a key of the catalogue: `/fleet/tracking/odometer`, `/oil`,
+`/vouchers`, `/fuel`, `/costs`. Each directorate sees its own vehicles; the central room and the inspector general all.
+
+![Odometer](os11b-1-odometer.png)
+
+- **Odometer.** `tracking.odo_day` keeps one reading a day per vehicle (the tracker's, else the card's once a day); the
+  distance of a period is the difference of the readings that bound it.
+- **Correction** (`tracking.odo_fix`, append-only: the trigger refuses any change, EH409). The system administrator, or
+  an account granted the button (the maintenance role is hidden from it by a seeded rule), gives the right reading, its
+  date and a reason. The gap with the tracker's raw reading is added to every later reading (`offset_at`), never to
+  one before the reading date; the vehicle carries the badge «مصحّح» on every table and on its card.
+
+![Correction](os11b-8-odo-fix.png)
+
+- **Oil** (`tracking.oil_change`). The plan of a type (fire 10 000 km, ambulance 8 000 km, default 10 000 km) is copied
+  on each change; the first change a unit records starts the count. Reminders from 500 km before, then every 100 km;
+  overdue for `central_over_days` reaches the central room. The layer «oil» of the interactive map shows the vehicles
+  due or overdue, unless the vehicles layer already draws them (their card then shows the oil line).
+
+![Oil](os11b-2-oil.png)
+
+- **Fuel vouchers** (`tracking.voucher`, closed when used or cancelled). Number per gouvernorat and year, printed as a
+  PDF. Refused: no voucher (404), used twice (409 `voucher_used`), another vehicle (409 `wrong_vehicle`), over the
+  authorised litres (422 `over_authorised`) or the tank (422 `over_tank`), another directorate (404). Late after 7 days.
+
+![Vouchers](os11b-4-vouchers.png)
+
+- **Consumption and costs.** l/100 km against the norm of the type, with the cases to check. The cost of a vehicle is
+  the fuel and oil entered here plus the workshop costs of OS3 (`cost_labour + cost_external`, `cost_parts`); mission
+  consumables (OS6) stay out. The accounting workbook of OS6 gains the sheets «الوقود» and «تكاليف الوسائل».
+
+![Costs](os11b-7-costs.png)
+
+- **Settings** (`tracking.settings`, `tracking.kind_rule`): national, maintenance department. Norms and tanks [SIM].
+- **Sync:** kind `upkeep` (settings, rules, corrections, oil changes, vouchers); `tracking.odo_day` is a measurement
+  left out of the journal. Migration `0138_fleet_costs` (after `0137_merge_heads`).
+- **Left out:** the photo of the dashboard with a correction (no staff upload path yet; it can come through tus).
