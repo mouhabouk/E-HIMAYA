@@ -473,6 +473,37 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /safety/history/search",
             act_as=R.OPERATOR,
         ),
+        # The life of a report (OS25, Yamen 2026-11-19, «حياة البلاغ»): the stages of every intervention read from the
+        # times already kept, on this page, the incidents list, the large screen and the staff app. Read only.
+        tab(
+            "incidents.life",
+            ("حياة البلاغ", "Vie du signalement", "Life of a report"),
+            "GET /life/incidents",
+            "GET /life/incidents/{incident_id}",
+        ),
+        card(
+            "incidents.life_units",
+            ("خطوط الوحدات المسخّرة", "Lignes des moyens engagés", "Engaged units' lines"),
+            "units",
+        ),
+        card(
+            "incidents.life_partners",
+            ("خطوط الجهات المُبلَّغة", "Lignes des organismes informés", "Informed bodies' lines"),
+            "partners",
+        ),
+        tab(
+            "incidents.life_screen",
+            (
+                "حياة البلاغ على الشاشة الكبرى",
+                "Vie du signalement au grand écran",
+                "Life of a report on the large screen",
+            ),
+        ),
+        button(
+            "incidents.life_export",
+            ("تصدير سجل المراحل", "Exporter le journal des étapes", "Export the stages log"),
+            "GET /life/incidents/{incident_id}/export",
+        ),
         flags="personal",
     ),
     page(
@@ -3455,6 +3486,12 @@ CATALOGUE: tuple[Spec, ...] = (
             ("بطاقة الاستقبال في الميدان", "Fiche d'appel sur le terrain", "Call-taking card in the field"),
             "POST /@crew/missions/{assignment_id}/call-card",
             act_as=R.TEAM_LEADER,
+        ),
+        # The life of the report in the mission card (Yamen 2026-11-19): the report's line and the team's own.
+        tab(
+            "field_missions.report_life",
+            ("حياة البلاغ في بطاقة المهمة", "Vie du signalement dans la mission", "Life of the report in the mission"),
+            "GET /@crew/missions/{assignment_id}/life",
         ),
         button(
             "field_missions.address_warnings",

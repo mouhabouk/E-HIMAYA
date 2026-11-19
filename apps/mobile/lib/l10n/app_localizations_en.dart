@@ -7110,6 +7110,53 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get lifeTitle => 'Life of the report';
+
+  @override
+  String get lifeReadOnly => 'Closed · read only';
+
+  @override
+  String get lifeReceived => 'Received';
+
+  @override
+  String get lifeDispatched => 'Means sent';
+
+  @override
+  String get lifeEnRoute => 'En route';
+
+  @override
+  String get lifeOnScene => 'On scene';
+
+  @override
+  String get lifeControlled => 'Under control';
+
+  @override
+  String get lifeClosed => 'Closed';
+
+  @override
+  String get lifeStateDone => 'done';
+
+  @override
+  String get lifeStateCurrent => 'awaited';
+
+  @override
+  String get lifeStateLate => 'late';
+
+  @override
+  String get lifeStateSkipped => 'skipped';
+
+  @override
+  String get lifeStateFailed => 'failed';
+
+  @override
+  String get lifeStateTodo => 'to come';
+
+  @override
+  String lifeWaiting(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
   String get awAllRead => 'Read by the team';
 
   @override

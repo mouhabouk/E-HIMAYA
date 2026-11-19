@@ -12151,6 +12151,102 @@ body::after {
   justify-content: center;
 }
 
+/* ---------- Life of a report (OS25): the incident panel, the list's line, the large screen ---------- */
+.life-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.life-panel__head h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  margin-inline-end: auto;
+}
+.life-panel__intro {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+}
+.life-panel__sub {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0.25rem;
+  font-size: 1rem;
+}
+.life-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+.life-kpi {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.life-kpi--warn {
+  border-color: var(--tone-orange);
+  background: var(--tone-orange-tint);
+}
+.life-kpi__label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.life-kpi__value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.life-lines {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.life-line {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.life-line--off {
+  opacity: 0.7;
+}
+.life-line__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.life-line__name {
+  margin-inline-end: auto;
+}
+.stage-track__step--late .stage-track__dot {
+  border-color: var(--tone-orange);
+  background: var(--tone-orange);
+  color: var(--tone-orange-on);
+}
+.stage-track__step--late .stage-track__at,
+.stage-track__step--late .stage-track__sub {
+  color: var(--tone-orange-ink);
+  font-weight: 700;
+}
+.incidents-life {
+  min-inline-size: 22rem;
+}
+.incidents-life .stage-track {
+  margin: 0;
+}
+.sb-life .stage-track__label {
+  font-size: 0.95rem;
+}
+
 /* ---------- Address warnings (OS8) ---------- */
 .aw-panel__head,
 .aw-toolbar,
@@ -16668,4 +16764,90 @@ body::after {
   word-break: break-all;
   font-size: 0.85em;
   margin: 0;
+}
+
+/* ---------------------------------------------------------------- stage track (generic; OS20-1 share, report life) */
+.stage-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+.stage-track__step {
+  position: relative;
+  flex: 1 1 6.5rem;
+  min-inline-size: 6.5rem;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.15rem;
+  padding-inline: 0.25rem;
+  font-size: 0.85rem;
+}
+.stage-track__step::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.8rem;
+  inset-inline: -50% 50%;
+  block-size: 2px;
+  background: var(--border);
+  z-index: 0;
+}
+.stage-track__step:first-child::before {
+  display: none;
+}
+.stage-track__dot {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+}
+.stage-track__step--done .stage-track__dot {
+  background: var(--tone-green);
+  border-color: var(--tone-green);
+  color: var(--tone-green-on, #fff);
+}
+.stage-track__step--done::before {
+  background: var(--tone-green);
+}
+.stage-track__step--current .stage-track__dot {
+  border-color: var(--tone-teal);
+  color: var(--tone-teal-ink);
+  box-shadow: 0 0 0 3px var(--tone-teal-tint, transparent);
+}
+.stage-track__step--current .stage-track__label {
+  font-weight: 700;
+}
+.stage-track__step--failed .stage-track__dot {
+  background: var(--tone-red);
+  border-color: var(--tone-red);
+  color: var(--tone-red-on);
+}
+.stage-track__step--failed .stage-track__label {
+  color: var(--tone-red-ink);
+  font-weight: 700;
+}
+.stage-track__step--skipped {
+  opacity: 0.6;
+}
+.stage-track__step--todo .stage-track__label {
+  color: var(--muted);
+}
+.stage-track__at {
+  font-size: 0.78rem;
+}
+.stage-track__sub {
+  font-size: 0.78rem;
+}
+.stage-track--compact .stage-track__step {
+  flex-basis: 4.5rem;
+  min-inline-size: 4.5rem;
 }

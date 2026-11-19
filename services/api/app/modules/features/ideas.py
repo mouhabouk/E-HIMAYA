@@ -67,6 +67,22 @@ IDEAS: tuple[Idea, ...] = (
         ),
     ),
     Idea(
+        "report_life",
+        _n("حياة البلاغ", "Vie du signalement", "Life of a report"),
+        ("OS25",),
+        "os",
+        ("incidents.life", "incidents.life_screen", "incidents.life_export", "field_missions.report_life"),
+        also=(
+            _n(
+                "خط البلاغ في صفحة الحادثة وقائمة الحوادث",
+                "Ligne de l'incident et de la liste",
+                "Incident and list line",
+            ),
+            _n("خط البلاغ على الشاشة الكبرى", "Ligne sur le grand écran", "Line on the large screen"),
+            _n("حياة البلاغ في بطاقة المهمة", "Vie du signalement dans la mission", "Life in the mission card"),
+        ),
+    ),
+    Idea(
         "fleet",
         _n("الأسطول والتغطية الحية وإعادة التمركز", "Flotte, couverture et repositionnement", "Fleet, coverage, moves"),
         ("OS3",),

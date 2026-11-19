@@ -3679,6 +3679,29 @@
       }
     }
   },
+  "lifeTitle": "Life of the report",
+  "lifeReadOnly": "Closed · read only",
+  "lifeReceived": "Received",
+  "lifeDispatched": "Means sent",
+  "lifeEnRoute": "En route",
+  "lifeOnScene": "On scene",
+  "lifeControlled": "Under control",
+  "lifeClosed": "Closed",
+  "lifeStateDone": "done",
+  "lifeStateCurrent": "awaited",
+  "lifeStateLate": "late",
+  "lifeStateSkipped": "skipped",
+  "lifeStateFailed": "failed",
+  "lifeStateTodo": "to come",
+  "lifeWaiting": "{minutes} min",
+  "@lifeWaiting": {
+    "description": "OS25: how long the next stage of the report has been awaited.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "awAllRead": "Read by the team",
   "awProposeHint": "Saw a danger here? Propose a mark; the room approves it",
   "awAcked": "Recorded: the warnings were read",

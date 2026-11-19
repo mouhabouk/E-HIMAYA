@@ -7027,6 +7027,53 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get lifeTitle => 'حياة البلاغ';
+
+  @override
+  String get lifeReadOnly => 'مغلق · للقراءة فقط';
+
+  @override
+  String get lifeReceived => 'ورد البلاغ';
+
+  @override
+  String get lifeDispatched => 'أُرسلت الوسائل';
+
+  @override
+  String get lifeEnRoute => 'في الطريق';
+
+  @override
+  String get lifeOnScene => 'على المكان';
+
+  @override
+  String get lifeControlled => 'تحت السيطرة';
+
+  @override
+  String get lifeClosed => 'أُغلق';
+
+  @override
+  String get lifeStateDone => 'منجز';
+
+  @override
+  String get lifeStateCurrent => 'بانتظار';
+
+  @override
+  String get lifeStateLate => 'متأخر';
+
+  @override
+  String get lifeStateSkipped => 'متجاوز';
+
+  @override
+  String get lifeStateFailed => 'متعذر';
+
+  @override
+  String get lifeStateTodo => 'لم يبدأ';
+
+  @override
+  String lifeWaiting(int minutes) {
+    return 'منذ $minutes د';
+  }
+
+  @override
   String get awAllRead => 'قرأها الفريق';
 
   @override

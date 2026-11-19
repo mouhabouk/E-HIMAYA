@@ -212,6 +212,10 @@ class StaffApi {
     Map<String, dynamic> body = const {},
   ]) => _call('POST', path, body: body);
 
+  /// OS25: the life of the report of a mission: the report's line and the team's own.
+  Future<Map<String, dynamic>> missionLife(String missionId) =>
+      _call('GET', '/missions/$missionId/life');
+
   /// OS8: the address warnings of a mission the team sees, most dangerous first.
   Future<Map<String, dynamic>> addressWarnings(String missionId) =>
       _call('GET', '/missions/$missionId/address-warnings');

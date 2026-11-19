@@ -29673,6 +29673,73 @@
         "title": "IncidentLiaison",
         "type": "object"
       },
+      "IncidentLife": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "boolean"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "partners": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PartnerLine"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partners"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step-Output"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitLine"
+            },
+            "title": "Units",
+            "type": "array"
+          }
+        },
+        "required": [
+          "incident_id",
+          "status",
+          "stage",
+          "closed",
+          "steps",
+          "units",
+          "partners"
+        ],
+        "title": "IncidentLife",
+        "type": "object"
+      },
       "IncidentLinkIn": {
         "description": "accept_suggestion: follow the AI suggestion; link: into a chosen incident; new: start an incident.",
         "properties": {
@@ -33396,6 +33463,51 @@
           "can_issue"
         ],
         "title": "LicensePage",
+        "type": "object"
+      },
+      "LifeLine": {
+        "description": "The report's own line, enough for a list or a screen.",
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "boolean"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step-Output"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "incident_id",
+          "status",
+          "stage",
+          "closed",
+          "steps"
+        ],
+        "title": "LifeLine",
         "type": "object"
       },
       "Line": {
@@ -41748,6 +41860,45 @@
           "parties"
         ],
         "title": "PartiesIn",
+        "type": "object"
+      },
+      "PartnerLine": {
+        "properties": {
+          "body_name": {
+            "title": "Body Name",
+            "type": "string"
+          },
+          "official_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Role"
+          },
+          "party_id": {
+            "format": "uuid",
+            "title": "Party Id",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step-Output"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "party_id",
+          "body_name",
+          "official_role",
+          "steps"
+        ],
+        "title": "PartnerLine",
         "type": "object"
       },
       "PartyIn": {
@@ -60913,7 +61064,7 @@
         "title": "StatusIn",
         "type": "object"
       },
-      "Step": {
+      "Step-Input": {
         "properties": {
           "version": {
             "title": "Version",
@@ -60922,6 +61073,88 @@
         },
         "required": [
           "version"
+        ],
+        "title": "Step",
+        "type": "object"
+      },
+      "Step-Output": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "late_after_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late After Min"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "state": {
+            "enum": [
+              "done",
+              "current",
+              "todo",
+              "skipped",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "state"
         ],
         "title": "Step",
         "type": "object"
@@ -66204,6 +66437,74 @@
           "location"
         ],
         "title": "UnitIn",
+        "type": "object"
+      },
+      "UnitLine": {
+        "properties": {
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "resource_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Kind"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step-Output"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Name"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "kind",
+          "label",
+          "resource_kind",
+          "unit_name",
+          "status",
+          "steps"
+        ],
+        "title": "UnitLine",
         "type": "object"
       },
       "UnitOption": {
@@ -101634,6 +101935,73 @@
         "summary": "Ranked Hospitals",
         "tags": [
           "crew"
+        ]
+      }
+    },
+    "/api/v1/crew/missions/{assignment_id}/life": {
+      "get": {
+        "description": "The report's line and the team's own: the leader sees whether a unit arrived first or the fire is under\ncontrol. The other units and the bodies stay with the room.",
+        "operationId": "crew_life_api_v1_crew_missions__assignment_id__life_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Staff-Device",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Staff-Device"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentLife"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Life",
+        "tags": [
+          "crew",
+          "life"
         ]
       }
     },
@@ -146358,6 +146726,172 @@
         ]
       }
     },
+    "/api/v1/staff/life/incidents": {
+      "get": {
+        "description": "The report's line of each incident asked (those out of the caller's scope are left out).",
+        "operationId": "list_lines_api_v1_staff_life_incidents_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "maxLength": 3700,
+              "title": "Ids",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LifeLine"
+                  },
+                  "title": "Response List Lines Api V1 Staff Life Incidents Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Lines",
+        "tags": [
+          "staff",
+          "life"
+        ]
+      }
+    },
+    "/api/v1/staff/life/incidents/{incident_id}": {
+      "get": {
+        "operationId": "get_life_api_v1_staff_life_incidents__incident_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentLife"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Life",
+        "tags": [
+          "staff",
+          "life"
+        ]
+      }
+    },
+    "/api/v1/staff/life/incidents/{incident_id}/export": {
+      "get": {
+        "description": "The stages log: every stage reached, its time, who it concerns, the note and who gave the time.",
+        "operationId": "export_life_api_v1_staff_life_incidents__incident_id__export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Life",
+        "tags": [
+          "staff",
+          "life"
+        ]
+      }
+    },
     "/api/v1/staff/media/{media_id}/proof": {
       "get": {
         "description": "Only for staff who may read the report the media belongs to (404 otherwise, like the report itself).",
@@ -159853,7 +160387,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Step"
+                "$ref": "#/components/schemas/Step-Input"
               }
             }
           },
@@ -159913,7 +160447,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Step"
+                "$ref": "#/components/schemas/Step-Input"
               }
             }
           },
@@ -160093,7 +160627,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Step"
+                "$ref": "#/components/schemas/Step-Input"
               }
             }
           },
