@@ -190,6 +190,10 @@ from app.modules.survey.models import TeamMember as SurveyTeamMember
 from app.modules.sync.models import Client as SyncClient
 from app.modules.telephony.models import Call, Conference, OperatorEndpoint, SmsInbound
 from app.modules.towers.models import CameraTower, TowerEvent
+from app.modules.tracking.models import Device as TrackingDevice
+from app.modules.tracking.models import Fix as TrackingFix
+from app.modules.tracking.models import Group as TrackingGroup
+from app.modules.tracking.models import Link as TrackingLink
 from app.modules.training.models import Assignment as TrainingAssignment
 from app.modules.training.models import Attempt as TrainingAttempt
 from app.modules.training.models import Campaign as TrainingCampaign
@@ -452,6 +456,10 @@ __all__ = [
     "TeamMember",
     "TimelineEvent",
     "TowerEvent",
+    "TrackingDevice",
+    "TrackingFix",
+    "TrackingGroup",
+    "TrackingLink",
     "TrainingAssignment",
     "TrainingAttempt",
     "TrainingCampaign",

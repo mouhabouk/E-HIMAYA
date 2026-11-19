@@ -134,6 +134,10 @@ export interface Overview {
   can_see_names: boolean;
 }
 
+/** OS11 (Yamen 2026-11-19): a vehicle is placed by its GPS tracker, by the staff app when connected, or not at all. */
+export const POSITIONINGS = ["gps", "phone", "none"] as const;
+export type Positioning = (typeof POSITIONINGS)[number];
+
 export interface Vehicle {
   id: string;
   unit_id: string;
@@ -151,6 +155,8 @@ export interface Vehicle {
   plate?: string | null;
   odometer_km?: number | null;
   acquired_on?: string | null;
+  /** OS11: how the vehicle is placed (its Traccar device, the staff app, or none: off the map). */
+  positioning?: Positioning;
   stationed_unit_id?: string | null;
   stationed_unit_name?: string | null;
   stationed_gouvernorat_code?: number | null;
@@ -179,6 +185,7 @@ export interface VehicleBody {
   plate?: string | null;
   odometer_km?: number | null;
   acquired_on?: string | null;
+  positioning?: Positioning;
   reason: string;
   version?: number;
 }

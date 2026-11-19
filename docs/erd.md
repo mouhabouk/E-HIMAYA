@@ -2840,6 +2840,8 @@ erDiagram
         text notes
         geography_point_4326 location
         datetime location_at
+        text location_source
+        text positioning
         text category_key FK
         jsonb specs
         text code
@@ -5272,6 +5274,84 @@ erDiagram
     reports__media ||--o{ telephony__call : "recording_media_id"
     reports__report ||--o{ telephony__call : "report_id"
     reports__report ||--o{ telephony__sms_inbound : "report_id"
+```
+
+## tracking
+
+```mermaid
+erDiagram
+    tracking__device {
+        integer traccar_id PK
+        text unique_id
+        text name
+        text model
+        text category
+        integer group_id
+        text traccar_state
+        datetime last_update
+        boolean disabled
+        uuid resource_id FK
+        text matched_by
+        boolean ignored
+        smallint gouvernorat_code FK
+        datetime seen_at
+        text updated_by_name
+        datetime updated_at
+    }
+    tracking__fix {
+        uuid resource_id PK,FK
+        integer device_id
+        smallint gouvernorat_code FK
+        datetime at
+        geography_point_4326 location
+        float lat
+        float lon
+        smallint kmh
+        smallint course
+        boolean motion
+        boolean ignition
+        numeric_10__1 odometer_km
+        text odometer_source
+        float power_v
+        smallint sat
+        float hdop
+        datetime received_at
+    }
+    tracking__grp {
+        integer traccar_id PK
+        text name
+        smallint gouvernorat_code FK
+        text set_by
+        datetime updated_at
+    }
+    tracking__link {
+        smallint id PK
+        text base_url
+        blob token_enc
+        boolean enabled
+        text mode
+        text push_secret_hash
+        datetime last_push_at
+        smallint poll_s
+        smallint silence_s
+        smallint divergence_m
+        smallint down_after_s
+        smallint stale_days
+        text server_version
+        datetime last_ok_at
+        text last_error
+        datetime last_error_at
+        datetime last_fix_at
+        datetime down_since
+        datetime devices_synced_at
+        text updated_by_name
+        datetime updated_at
+    }
+    geo__gouvernorat ||--o{ tracking__device : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__fix : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__grp : "gouvernorat_code"
+    ops__resource ||--o{ tracking__device : "resource_id"
+    ops__resource ||--o{ tracking__fix : "resource_id"
 ```
 
 ## training

@@ -180,6 +180,11 @@ class Resource(Base):
     location: Mapped[object | None] = mapped_column(Geography("POINT", srid=4326))
     # Phase P4d: when the team's phone last gave the position.
     location_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # OS11 (migration 0135): who gave that position, "tracker" (its Traccar device) or "phone" (the staff app).
+    location_source: Mapped[str | None] = mapped_column(Text)
+    # OS11: how the vehicle is placed, chosen on its fleet card: "gps", "phone" (the staff app) or "none" (it stays a
+    # resource of its unit without appearing on the map).
+    positioning: Mapped[str] = mapped_column(Text, server_default="phone")
     # Phase R1: the catalogue type and its specifications (2000 L), internal number, year, why out of service.
     category_key: Mapped[str | None] = mapped_column(Text, ForeignKey("inv.category.key", onupdate="CASCADE"))
     specs: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")

@@ -85,6 +85,8 @@ class VehicleOut(BaseModel):
     location: Point
     at: datetime | None
     incident_id: uuid.UUID | None
+    # OS11: who gave the position, "tracker" (its Traccar device) or "phone" (the staff app).
+    source: str | None = None
 
 
 class VehiclesOut(BaseModel):
@@ -240,7 +242,8 @@ async def vehicles(session: AsyncSession, principal: Principal) -> VehiclesOut:
         if resource.id in seen:
             continue
         seen.add(resource.id)
-        if lat is None:
+        # OS11: a vehicle without positioning stays a resource of its unit, off the map.
+        if lat is None or resource.positioning == "none":
             unplaced += 1
             continue
         items.append(
@@ -254,6 +257,7 @@ async def vehicles(session: AsyncSession, principal: Principal) -> VehiclesOut:
                 location=Point(lat=float(lat), lon=float(lon)),
                 at=resource.location_at,
                 incident_id=incident_id,
+                source=resource.location_source,
             )
         )
     return VehiclesOut(items=items, unplaced=unplaced)

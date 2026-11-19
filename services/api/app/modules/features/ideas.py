@@ -290,6 +290,23 @@ IDEAS: tuple[Idea, ...] = (
         ),
     ),
     Idea(
+        "tracking",
+        _n("ربط تتبع الآليات مع Traccar", "Suivi des véhicules par Traccar", "Vehicle tracking with Traccar"),
+        ("OS11",),
+        "os",
+        ("tracking",),
+        loops=("tracking-traccar",),
+        also=(
+            _n(
+                "مواقع GPS في طبقة الآليات (يبقى موقع تطبيق الأعوان)",
+                "Positions GPS sur la couche des engins (le téléphone reste)",
+                "GPS positions on the vehicles layer (the phone stays)",
+            ),
+            _n("عدّاد المهمة من جهاز التتبع", "Compteur de mission par le traceur", "Mission odometer from the tracker"),
+            _n("استقبال المواقع في وضع الدفع", "Réception en mode poussé", "Positions received in push mode"),
+        ),
+    ),
+    Idea(
         "training",
         _n("التكوين المستمر للأعوان", "Formation continue des agents", "Continuous training of the agents"),
         ("OS16",),

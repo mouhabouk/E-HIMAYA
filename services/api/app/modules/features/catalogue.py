@@ -934,6 +934,61 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         button("fleet.search", ("البحث", "Recherche", "Search")),
     ),
+    # OS11 (Yamen 2026-11-17/19): the link with the Office's Traccar server, the tab «أجهزة التتبع» of the fleet and
+    # the vehicle card of the map. The system administrator holds the link (national); the maintenance department
+    # links the devices of its gouvernorat; the card is shown to whoever sees the vehicles layer.
+    page(
+        "tracking",
+        "fleet",
+        "/fleet/tracking",
+        ("أجهزة التتبع (Traccar)", "Traceurs (Traccar)", "Trackers (Traccar)"),
+        ("* /tracking",),
+        tab(
+            "tracking.devices",
+            ("الأجهزة والوسائل المرتبطة بها", "Traceurs et véhicules", "Devices and their vehicles"),
+            "GET /tracking/devices",
+            "GET /tracking/devices/export",
+            "GET /tracking/link",
+            nav="/fleet/tracking",
+        ),
+        button(
+            "tracking.link",
+            (
+                "إعدادات الربط: العنوان والرمز وطريقة النقل (سحب أو دفع)",
+                "Réglages du lien : adresse, jeton, mode (tirer ou pousser)",
+                "Link settings: address, token, transfer mode (pull or push)",
+            ),
+            "PUT /tracking/link",
+            "POST /tracking/link/test",
+            "POST /tracking/link/push-secret",
+            "POST /tracking/sync",
+            "GET /tracking/groups",
+            "PATCH /tracking/groups/{traccar_id}",
+            flags="national fixed",
+        ),
+        button(
+            "tracking.match",
+            ("ربط جهاز بوسيلة أو تجاهله", "Associer un traceur à un véhicule", "Link a device to a vehicle"),
+            "PATCH /tracking/devices/{traccar_id}",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        tab(
+            "tracking.card",
+            (
+                "بطاقة الوسيلة على الخريطة: السرعة والعدّاد والمسافة والزمن",
+                "Fiche du véhicule sur la carte",
+                "Vehicle card on the map",
+            ),
+            "GET /tracking/vehicles/{resource_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.path",
+            ("مسار الوسيلة (48 ساعة على الأكثر)", "Trajet du véhicule (48 h)", "Vehicle path (48 h at most)"),
+            "GET /tracking/vehicles/{resource_id}/path",
+            act_as=R.OPS_MANAGER,
+        ),
+    ),
     # OS6 (Yamen 2026-11-16): the consumables on the vehicles and their expiry, a tab of the fleet and of the vehicle
     # card. The system administrator reveals or withdraws the whole idea here (hidden for everyone, the mission
     # records take nothing from the vehicles), and grants each button to whoever he chooses.

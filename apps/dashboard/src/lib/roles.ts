@@ -938,6 +938,17 @@ export function canPlanSnacr(roles: readonly string[]): boolean {
 export const SCREEN_READ_ROLES = ["operator", "ops_manager", "field_commander", "sysadmin"] as const;
 export const SCREEN_MANAGE_ROLES = ["ops_manager", "field_commander", "sysadmin"] as const;
 
+/** OS11: the Traccar devices tab of the fleet (the link's health, the devices of the gouvernorat). */
+export const TRACKING_READ_ROLES = ["sysadmin", "maintenance_officer", "ops_manager", "inspector_general"] as const;
+export function canReadTracking(roles: readonly string[]): boolean {
+  return TRACKING_READ_ROLES.some((r) => roles.includes(r));
+}
+/** OS11: the vehicle card opened from the vehicles layer (the roles of the layer, and the rooms and maintenance). */
+export const VEHICLE_CARD_ROLES = ["inspector_general", "ops_manager", "field_commander", "operator", "maintenance_officer"] as const;
+export function canOpenVehicleCard(roles: readonly string[]): boolean {
+  return VEHICLE_CARD_ROLES.some((r) => roles.includes(r));
+}
+
 export function canReadScreens(roles: readonly string[]): boolean {
   return SCREEN_READ_ROLES.some((r) => roles.includes(r));
 }

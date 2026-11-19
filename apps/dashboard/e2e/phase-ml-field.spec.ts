@@ -137,8 +137,8 @@ test.describe("Interactive map: the field layers by role", () => {
     await expect(box(page, "آخر موقع للآليات")).toBeChecked();
     await expect(box(page, "فرق PAR داخل مناطق الخطر")).toBeChecked();
     await expect(page.getByRole("button", { name: /^مركز الحماية المدنية بالمحرس — .*غير مطابق/ })).toBeVisible();
-    // The inspector general opens neither the interventions nor the PAR board: the points have no link.
-    await expect(page.getByRole("img", { name: /^VSAV-61-11 · .* — متاح/ })).toBeVisible();
+    // The inspector general opens neither the interventions nor the PAR board; a vehicle opens its card (OS11).
+    await expect(page.getByRole("button", { name: /^VSAV-61-11 · .* — متاح/ })).toBeVisible();
     await expect(page.getByRole("img", { name: /^CCF-61-07 · منطقة ساخنة — لم يؤكّد/ })).toBeVisible();
     await expect(page.getByText("الأماكن المعروضة: 5 · 1 بلا موقع معروف بعد")).toBeVisible();
     // The map of the inspector general reads the field layers only: no reports, no room's layers.
@@ -150,7 +150,7 @@ test.describe("Interactive map: the field layers by role", () => {
     await page.screenshot({ path: `${SHOTS}/ml-field-general-panel.png` });
     const map = page.locator(".maplibregl-map").first();
     await map.scrollIntoViewIfNeeded();
-    const point = await page.getByRole("img", { name: /^VSAV-61-11 · / }).boundingBox();
+    const point = await page.getByRole("button", { name: /^VSAV-61-11 · / }).boundingBox();
     if (point) {
       await page.mouse.move(point.x + point.width / 2, point.y + point.height / 2);
       for (let i = 0; i < 6; i += 1) {

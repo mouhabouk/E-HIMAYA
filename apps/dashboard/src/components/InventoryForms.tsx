@@ -14,6 +14,8 @@ import {
   inventoryKeys,
   specStep,
   WRITABLE_STATES,
+  POSITIONINGS,
+  type Positioning,
   type Agent,
   type Availability,
   type Category,
@@ -250,6 +252,7 @@ export function VehicleForm({
   const [plate, setPlate] = useState(vehicle?.plate ?? "");
   const [odometer, setOdometer] = useState(vehicle?.odometer_km != null ? String(vehicle.odometer_km) : "");
   const [acquired, setAcquired] = useState(vehicle?.acquired_on ?? "");
+  const [positioning, setPositioning] = useState<Positioning>(vehicle?.positioning ?? "phone");
   const [year, setYear] = useState(vehicle?.year ? String(vehicle.year) : "");
   const [notes, setNotes] = useState(vehicle?.notes ?? "");
   const [reason, setReason] = useState("");
@@ -280,6 +283,7 @@ export function VehicleForm({
         plate: plate.trim() || null,
         odometer_km: odometer ? Number(odometer) : null,
         acquired_on: acquired || null,
+        positioning,
         reason: reason.trim(),
         version: vehicle?.version,
       }),
@@ -335,6 +339,15 @@ export function VehicleForm({
         </Field>
         <Field id={`${id}-acquired`} label={t("fleet.field.acquired")}>
           <input id={`${id}-acquired`} type="date" dir="ltr" value={acquired} onChange={(e) => setAcquired(e.target.value)} />
+        </Field>
+        <Field id={`${id}-positioning`} label={t("fleet.field.positioning")} help={t(`fleet.positioning.help.${positioning}`)}>
+          <select id={`${id}-positioning`} value={positioning} onChange={(e) => setPositioning(e.target.value as Positioning)}>
+            {POSITIONINGS.map((p) => (
+              <option key={p} value={p}>
+                {t(`fleet.positioning.${p}`)}
+              </option>
+            ))}
+          </select>
         </Field>
         <Field id={`${id}-state`} label={t("inventory.field.state")}>
           {vehicle ? (

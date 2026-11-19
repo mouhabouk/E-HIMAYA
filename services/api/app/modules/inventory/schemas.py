@@ -160,6 +160,9 @@ class VehicleIn(BaseModel):
     plate: str | None = Field(default=None, max_length=30)
     odometer_km: int | None = Field(default=None, ge=0, le=5_000_000)
     acquired_on: date | None = None
+    # OS11: how the vehicle is placed (its Traccar device, the staff app, or none: it stays a resource of its unit
+    # without appearing on the map). Left out: unchanged («phone» for a new card).
+    positioning: Literal["gps", "phone", "none"] | None = None
     reason: str = Field(default="", max_length=500)
     version: int | None = None
 
@@ -180,6 +183,7 @@ class VehicleOut(BaseModel):
     plate: str | None = None
     odometer_km: int | None = None
     acquired_on: date | None = None
+    positioning: str = "phone"
     # Reinforcement: the unit where it waits and since when.
     stationed_unit_id: uuid.UUID | None = None
     stationed_unit_name: str | None = None

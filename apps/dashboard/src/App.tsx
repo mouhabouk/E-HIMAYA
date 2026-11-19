@@ -73,6 +73,8 @@ import {
   canAdministerInspections,
   canReadCoverage,
   canReadFleet,
+  canReadTracking,
+  canOpenVehicleCard,
   canReviewDoctors,
   canReviewWeatherSuggestions,
   canReadFireReadiness,
@@ -277,6 +279,7 @@ const ProgrammeDetailPage = page(
 );
 // OS3: the fleet and its maintenance, the live coverage.
 const FleetPage = lazy(() => import("./pages/FleetPage").then((m) => ({ default: m.FleetPage })));
+const FleetTrackingCard = lazy(() => import("./pages/FleetPage").then((m) => ({ default: m.FleetTrackingCard })));
 // OS17: the television of a centre, paired by a code, outside the agents' sign-in.
 const ScreenPage = lazy(() => import("./pages/ScreenPage").then((m) => ({ default: m.ScreenPage })));
 const CoveragePage = page(() => import("./pages/CoveragePage"), "CoveragePage");
@@ -818,6 +821,8 @@ export function AppRoutes() {
         <Route path="fleet/report" element={gated(canReadFleet, <FleetPage view="report" />)} />
         <Route path="fleet/consumables" element={gated(canReadFleet, <FleetPage view="consumables" />)} />
         <Route path="fleet/screens" element={gated(canReadFleet, <FleetPage view="screens" />)} />
+        <Route path="fleet/tracking" element={gated(canReadTracking, <FleetPage view="tracking" />)} />
+        <Route path="fleet/tracking/vehicles/:vehicleId" element={gated(canOpenVehicleCard, <FleetTrackingCard />)} />
         <Route path="coverage" element={gated(canReadCoverage, <CoveragePage />)} />
         <Route
           path="disasters"

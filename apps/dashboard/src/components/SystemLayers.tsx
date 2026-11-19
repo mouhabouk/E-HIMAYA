@@ -471,7 +471,7 @@ export function useInspectionSitesLayer(enabled: boolean): FieldLayer {
  */
 export function useVehiclesLayer(
   enabled: boolean,
-  opens: { incidents: boolean; resources: boolean },
+  opens: { incidents: boolean; resources: boolean; card?: boolean },
 ): FieldLayer & { ids: ReadonlySet<string> } {
   const { t } = useTranslation();
   const { api } = useServices();
@@ -488,8 +488,11 @@ export function useVehiclesLayer(
     const now = q.dataUpdatedAt;
     return (q.data?.items ?? []).map((v) => {
       const stale = v.at === null || now - new Date(v.at).getTime() > VEHICLE_STALE_MS;
-      const href =
-        v.incident_id && opens.incidents
+      // OS11: the vehicle card (source, speed, odometer, road to the incident and to the hospital) opens first; it links
+      // to the intervention itself.
+      const href = opens.card
+        ? `/fleet/tracking/vehicles/${encodeURIComponent(v.id)}`
+        : v.incident_id && opens.incidents
           ? `/incidents/${encodeURIComponent(v.incident_id)}`
           : opens.resources
             ? "/resources"
@@ -504,13 +507,16 @@ export function useVehiclesLayer(
           t(`resources.status.${v.status}`, { defaultValue: v.status }),
           v.unit_name,
           v.at ? t("mapLayers.vehicles.at", { time: fmt.dateTime(v.at) }) : t("mapLayers.vehicles.noFix"),
-        ].join(" · "),
+          v.source ? t(`tracking.source.${v.source}`) : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
         iconPath: POI_ICON_PATHS[v.incident_id ? "resource_busy" : "resource"],
         colour: stale ? VEHICLE_COLOURS.stale : v.incident_id ? VEHICLE_COLOURS.engaged : VEHICLE_COLOURS.free,
         ...(href ? { href } : {}),
       };
     });
-  }, [enabled, q.data, q.dataUpdatedAt, opens.incidents, opens.resources, t, fmt]);
+  }, [enabled, q.data, q.dataUpdatedAt, opens.incidents, opens.resources, opens.card, t, fmt]);
   // The vehicles drawn here: the units and resources layer leaves them out (one vehicle, one mark on the map).
   const ids = useMemo(() => new Set(enabled ? (q.data?.items ?? []).map((v) => v.id) : []), [enabled, q.data]);
   return {

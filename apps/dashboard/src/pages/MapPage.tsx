@@ -60,6 +60,7 @@ import {
   canReadOrgs,
   canReadPar,
   canReadResources,
+  canOpenVehicleCard,
   canSeeFieldUnits,
   canSeeInspectionSites,
   canUseTelephony,
@@ -288,8 +289,10 @@ export function MapPage() {
   const inspectionSites = useInspectionSitesLayer(inspectionsAllowed && inspectionsLayer);
   const vehiclesAllowed = useCan("map.vehicles", canSeeFieldUnits(roles));
   const [vehiclesLayer, setVehiclesLayer] = useLayer(VEHICLES_LAYER_KEY, wants("vehicles"));
+  const vehicleCard = useCan("tracking.card", canOpenVehicleCard(roles));
   const vehicles = useVehiclesLayer(vehiclesAllowed && vehiclesLayer, {
     incidents: reads,
+    card: vehicleCard,
     resources: canReadResources(roles),
   });
   const parAllowed = useCan("map.par", canSeeFieldUnits(roles));
