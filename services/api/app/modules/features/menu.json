@@ -162,9 +162,9 @@
           "icon": "groups",
           "tone": "red",
           "names": {
-            "ar": "نداء الحضور في منطقة الخطر",
-            "fr": "Appel nominal en zone de danger",
-            "en": "Roll call in danger zones"
+            "ar": "تفقد الأعوان عند الخطر",
+            "fr": "Contrôle des agents en zone de danger",
+            "en": "Crew accountability in danger"
           },
           "items": [
             {
