@@ -9200,4 +9200,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String staffTrainingWhy(String text) {
     return 'Explanation: $text';
   }
+
+  @override
+  String get fieldMapTitle => 'Intervention field map';
+
+  @override
+  String get fieldMapHint =>
+      'The symbols the commander and the room draw on this intervention.';
+
+  @override
+  String fieldMapCount(int count) {
+    return '$count elements on the map';
+  }
+
+  @override
+  String get fieldMapAlert =>
+      'You are inside a hot zone and your team is not registered in the roll call.';
+
+  @override
+  String fieldMapAlertOther(String team) {
+    return '$team is inside a hot zone without the roll call.';
+  }
+
+  @override
+  String get fieldMapAlertAct => 'Register my team in the roll call';
+
+  @override
+  String get fieldMapFrozen => 'The intervention is closed: its map is frozen.';
+
+  @override
+  String get fieldMapDraw => 'Draw a symbol';
+
+  @override
+  String get fieldMapHintPoint => 'Tap the map to place it.';
+
+  @override
+  String get fieldMapHintLine => 'Tap two points or more.';
+
+  @override
+  String get fieldMapHintArea => 'Tap three points or more.';
+
+  @override
+  String get fieldMapText => 'Text';
+
+  @override
+  String get fieldMapNumber => 'Number';
+
+  @override
+  String get fieldMapSave => 'Save on the map';
+
+  @override
+  String get fieldMapUndo => 'Undo the last point';
+
+  @override
+  String get fieldMapCancel => 'Cancel';
+
+  @override
+  String get fieldMapWaiting => 'Waiting for the network';
+
+  @override
+  String get fieldMapSaved =>
+      'Drawn. It reaches the room as soon as the network allows.';
+
+  @override
+  String get fieldMapFailed => 'The map could not be updated.';
+
+  @override
+  String get fieldMapElements => 'Elements of the map';
+
+  @override
+  String get fieldMapEmpty => 'Nothing drawn yet.';
+
+  @override
+  String get fieldMapDelete => 'Delete';
+
+  @override
+  String get fieldMapByRoom => 'Room';
+
+  @override
+  String get fieldMapByField => 'Field';
+
+  @override
+  String get fieldMapLate => 'Received after the closing';
+
+  @override
+  String fieldMapWarnings(int count) {
+    return '$count dangerous addresses nearby';
+  }
+
+  @override
+  String get fieldMapInsideZone => 'inside a drawn zone';
 }

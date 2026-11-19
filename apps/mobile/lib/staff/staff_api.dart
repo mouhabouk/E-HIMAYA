@@ -216,6 +216,15 @@ class StaffApi {
   Future<Map<String, dynamic>> addressWarnings(String missionId) =>
       _call('GET', '/missions/$missionId/address-warnings');
 
+  /// OS25: the shared field map of the mission's intervention (the symbols, the drawings, the
+  /// hot-zone alerts, the dangerous addresses nearby, whether the leader may draw).
+  Future<Map<String, dynamic>> fieldMap(String missionId) =>
+      _call('GET', '/missions/$missionId/field-map');
+
+  /// OS25: removes a drawing the leader made (another's answers 404).
+  Future<void> deleteFieldDrawing(String missionId, String drawingId) =>
+      _call('DELETE', '/missions/$missionId/field-map/drawings/$drawingId');
+
   /// OS15: the building damage cards of a mission (the axis, the grid, my cards, the buildings
   /// near [at]); `axis` is null when the intervention is not in a disaster or crisis axis.
   Future<Map<String, dynamic>> crewBuildings(
@@ -521,6 +530,9 @@ class StaffApi {
 
   /// A write of a mission, stamped now: it keeps its id and time however late it is sent
   /// (phase P4d, design §9.1).
+  /// OS25: the write of a symbol drawn on the field map (`/missions/{id}/field-map/drawings`).
+  static const fieldDrawingAction = 'field-map/drawings';
+
   MissionWrite write(
     String missionId,
     String action,
@@ -543,6 +555,15 @@ class StaffApi {
     // OS15: a building card answers with the building, not the mission.
     if (w.action == 'buildings') {
       await _call('POST', path, body: w.body);
+      return null;
+    }
+    // OS25: a symbol drawn on the field map answers with the drawing; its unique id and the
+    // phone's time are the write's own, so a drawing sent twice is stored once.
+    if (w.action == fieldDrawingAction) {
+      final b = Map<String, dynamic>.of(w.body);
+      final id = b.remove('client_id');
+      final at = b.remove('device_at');
+      await _call('POST', path, body: {...b, 'client_uid': id, 'drawn_at': at});
       return null;
     }
     return Mission.fromJson(

@@ -9276,4 +9276,95 @@ class AppLocalizationsFr extends AppLocalizations {
   String staffTrainingWhy(String text) {
     return 'Explication : $text';
   }
+
+  @override
+  String get fieldMapTitle => 'Carte d\'intervention';
+
+  @override
+  String get fieldMapHint =>
+      'Les symboles dessinés sur l\'intervention par le commandant et la salle.';
+
+  @override
+  String fieldMapCount(int count) {
+    return '$count éléments sur la carte';
+  }
+
+  @override
+  String get fieldMapAlert =>
+      'Vous êtes dans une zone chaude et votre équipe n\'est pas inscrite à l\'appel de présence.';
+
+  @override
+  String fieldMapAlertOther(String team) {
+    return '$team est dans une zone chaude sans appel de présence.';
+  }
+
+  @override
+  String get fieldMapAlertAct => 'Inscrire mon équipe à l\'appel de présence';
+
+  @override
+  String get fieldMapFrozen =>
+      'L\'intervention est close : sa carte est figée.';
+
+  @override
+  String get fieldMapDraw => 'Dessiner un symbole';
+
+  @override
+  String get fieldMapHintPoint => 'Touchez la carte pour le placer.';
+
+  @override
+  String get fieldMapHintLine => 'Touchez deux points ou plus.';
+
+  @override
+  String get fieldMapHintArea => 'Touchez trois points ou plus.';
+
+  @override
+  String get fieldMapText => 'Texte';
+
+  @override
+  String get fieldMapNumber => 'Nombre';
+
+  @override
+  String get fieldMapSave => 'Enregistrer sur la carte';
+
+  @override
+  String get fieldMapUndo => 'Annuler le dernier point';
+
+  @override
+  String get fieldMapCancel => 'Annuler';
+
+  @override
+  String get fieldMapWaiting => 'En attente du réseau';
+
+  @override
+  String get fieldMapSaved =>
+      'Dessiné. Il parvient à la salle dès que le réseau le permet.';
+
+  @override
+  String get fieldMapFailed => 'La carte n\'a pas pu être mise à jour.';
+
+  @override
+  String get fieldMapElements => 'Éléments de la carte';
+
+  @override
+  String get fieldMapEmpty => 'Rien n\'est encore dessiné.';
+
+  @override
+  String get fieldMapDelete => 'Supprimer';
+
+  @override
+  String get fieldMapByRoom => 'Salle';
+
+  @override
+  String get fieldMapByField => 'Terrain';
+
+  @override
+  String get fieldMapLate => 'Reçu après la clôture';
+
+  @override
+  String fieldMapWarnings(int count) {
+    return '$count adresses dangereuses à proximité';
+  }
+
+  @override
+  String get fieldMapInsideZone => 'dans une zone dessinée';
 }

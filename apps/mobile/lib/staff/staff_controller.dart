@@ -895,6 +895,12 @@ class StaffController extends Notifier<StaffState> {
   Future<bool> buildingCard(String id, Map<String, dynamic> body) =>
       _write(id, 'buildings', body);
 
+  /// OS25: a symbol drawn on the field map, kept on the phone and sent in order like the other
+  /// writes of the mission (a drawing made before the intervention closed and sent after it is
+  /// kept and marked late by the server); false only when the server refused it.
+  Future<bool> fieldDrawing(String id, Map<String, dynamic> body) =>
+      _write(id, StaffApi.fieldDrawingAction, body);
+
   /// A photo or a voice note, sealed on the phone until it is sent.
   Future<bool> upload(String id, String kind, CapturedMedia media) => _write(
     id,
