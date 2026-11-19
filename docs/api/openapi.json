@@ -6781,6 +6781,13 @@
             ],
             "title": "Agency"
           },
+          "archived_officials": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialOut"
+            },
+            "title": "Archived Officials",
+            "type": "array"
+          },
           "category": {
             "title": "Category",
             "type": "string"
@@ -39508,6 +39515,18 @@
               }
             ],
             "title": "Role"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
           }
         },
         "title": "OfficialPatch",
@@ -143836,6 +143855,55 @@
         ]
       }
     },
+    "/api/v1/staff/liaison/bodies/{body_id}/restore": {
+      "post": {
+        "operationId": "restore_body_api_v1_staff_liaison_bodies__body_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "body_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Body Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Restore Body",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
     "/api/v1/staff/liaison/calls": {
       "get": {
         "operationId": "call_log_api_v1_staff_liaison_calls_get",
@@ -144633,6 +144701,55 @@
           }
         ],
         "summary": "Patch Official",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/officials/{official_id}/restore": {
+      "post": {
+        "operationId": "restore_official_api_v1_staff_liaison_officials__official_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "official_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Official Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfficialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Restore Official",
         "tags": [
           "staff",
           "liaison"
