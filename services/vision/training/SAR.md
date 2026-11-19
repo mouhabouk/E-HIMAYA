@@ -265,6 +265,28 @@ Hannegan was 1,137 of the 1,166 "empty" RGB test images and 1,137 of the 1,140 t
 - `sar_datasets.py` now leaves these sequences out (unknown, never a negative). Empty WiSARD frames must come from
   sequences labelled image by image.
 
+**Thermal v0.4 "cleaned" (2026-11-19).** Recipe and seed of v0.3 without 1,566 doubtful "empty" training images:
+the 1,552 of the four `count.txt` thermal sequences and 14 images with an empty label where v0.3 final finds a person
+at 0.7 or above (11 WiSARD, 3 HIT-UAV); 5,001 images with people and 3,783 confirmed-empty ones remain. 30 epochs,
+71 minutes. Final weights (ONNX sha256 `a5a7c491…cac0`); the best validation epoch (13) is again much weaker on the
+test (HIT-UAV recall 0.510 at 0.7). Whole frame, v0.2 / v0.3 / v0.4, all measured without the `count.txt` sequences:
+
+| Test | Threshold | Recall | Precision | False / empty |
+| --- | --- | --- | --- | --- |
+| HIT-UAV test (224 empty images) | 0.45 | 0.902 / 0.895 / 0.899 | 0.904 / 0.905 / 0.908 | 0.174 / 0.116 / 0.116 |
+| | 0.5 | 0.889 / 0.882 / 0.883 | 0.913 / 0.919 / 0.920 | 0.165 / 0.103 / 0.107 |
+| | 0.6 | 0.855 / 0.838 / 0.845 | 0.936 / 0.940 / 0.942 | 0.116 / 0.080 / 0.080 |
+| | 0.7 | 0.737 / 0.700 / 0.699 | 0.963 / 0.969 / 0.974 | 0.058 / 0.027 / 0.031 |
+| WiSARD thermal, MtErie | 0.45 | 0.597 / 0.548 / 0.580 | 0.809 / 0.875 / 0.818 | not measurable |
+| | 0.7 | 0.498 / 0.455 / 0.465 | 0.867 / 0.906 / 0.868 | |
+
+v0.4 final is about equal to v0.3 final: the same false boxes on HIT-UAV and part of the WiSARD recall recovered
+(three points at 0.45, one at 0.7). Removing the doubtful negatives was right and harmless, and it was not the main
+cause of the lower recall. v0.4 final is the thermal candidate (clean training data), whole frame, threshold 0.6 to
+0.7. The next gain is expected from data, not from another run: a WiSARD flight checked by eye as a real empty test
+side, Hannegan labelled, real empty hot ground. The same cleaning of the RGB training (FHL VIS_0403, VIS_0409,
+VIS_0564, VIS_0566) waits for that.
+
 Data, models, measurement files and step-by-step guides are kept outside the repository, in the owner's training
 package (`Victim_Detection_kit`, `Fire_Smoke_kit`, entry point `START-HERE-training.md`).
 
