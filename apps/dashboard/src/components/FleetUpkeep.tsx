@@ -83,7 +83,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (v: string)
   return (
     <div className="field">
       <label htmlFor={id}>{t("upkeep.search")}</label>
-      <input id={id} type="search" value={value} placeholder={t("upkeep.searchHint")} onChange={(e) => onChange(e.target.value)} />
+      <input id={id} type="search" data-feature="tracking.search" value={value} placeholder={t("upkeep.searchHint")} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
 }
@@ -191,7 +191,7 @@ export function OdometerView({ gouvernorat }: { gouvernorat: number | null }) {
                     {canFix && (
                       <td>
                         {r.tracked && (
-                          <button type="button" className="btn btn--small btn--ghost" onClick={() => setFixing(r)}>
+                          <button type="button" className="btn btn--small btn--ghost" data-feature="tracking.odo_fix" onClick={() => setFixing(r)}>
                             {t("upkeep.odometer.fix")}
                           </button>
                         )}
@@ -390,7 +390,7 @@ export function OilView({ gouvernorat }: { gouvernorat: number | null }) {
                     </td>
                     <td>
                       {canAdd && (
-                        <button type="button" className="btn btn--small btn--primary" onClick={() => setAdding(r)}>
+                        <button type="button" className="btn btn--small btn--primary" data-feature="tracking.oil_add" onClick={() => setAdding(r)}>
                           {t("upkeep.oil.add")}
                         </button>
                       )}{" "}
@@ -576,12 +576,12 @@ function OilHistory({ row, onClose }: { row: OilRow; onClose: () => void }) {
                   {(canEdit || canDelete) && (
                     <td>
                       {canEdit && (
-                        <button type="button" className="btn btn--small btn--ghost" onClick={() => setEditing(c)}>
+                        <button type="button" className="btn btn--small btn--ghost" data-feature="tracking.oil_edit" onClick={() => setEditing(c)}>
                           {t("upkeep.edit")}
                         </button>
                       )}{" "}
                       {canDelete && (
-                        <button type="button" className="btn btn--small btn--danger" disabled={remove.isPending} onClick={() => remove.mutate(c.id)}>
+                        <button type="button" className="btn btn--small btn--danger" data-feature="tracking.oil_delete" disabled={remove.isPending} onClick={() => remove.mutate(c.id)}>
                           {t("upkeep.delete")}
                         </button>
                       )}
@@ -640,7 +640,7 @@ export function VouchersView({ gouvernorat }: { gouvernorat: number | null }) {
         <div className="card__head">
           <h2 id="upkeep-vouchers">{t("upkeep.vouchers.title", { n: rows.length })}</h2>
           {canIssue && (
-            <button type="button" className="btn btn--primary btn--small" onClick={() => setIssuing(true)}>
+            <button type="button" className="btn btn--primary btn--small" data-feature="tracking.voucher_issue" onClick={() => setIssuing(true)}>
               {t("upkeep.vouchers.issue")}
             </button>
           )}
@@ -705,12 +705,12 @@ export function VouchersView({ gouvernorat }: { gouvernorat: number | null }) {
                           {t("upkeep.vouchers.print")}
                         </button>{" "}
                         {open && canRefuel && (
-                          <button type="button" className="btn btn--small btn--primary" onClick={() => setRefuelling(v)}>
+                          <button type="button" className="btn btn--small btn--primary" data-feature="tracking.refuel" onClick={() => setRefuelling(v)}>
                             {t("upkeep.vouchers.recordRefuel")}
                           </button>
                         )}{" "}
                         {open && canCancel && (
-                          <button type="button" className="btn btn--small btn--danger" onClick={() => setCancelling(v)}>
+                          <button type="button" className="btn btn--small btn--danger" data-feature="tracking.voucher_cancel" onClick={() => setCancelling(v)}>
                             {t("upkeep.vouchers.cancel")}
                           </button>
                         )}
