@@ -41,12 +41,10 @@ describe("WeatherRulesCard", () => {
       target: { value: "90" },
     });
     fireEvent.click(within(card).getByRole("button", { name: "حفظ القواعد" }));
-    await waitFor(() =>
-      expect(api.setWeatherRules).toHaveBeenCalledWith({
-        gouvernorat_code: 32,
-        rules: expect.arrayContaining([expect.objectContaining({ metric: "wind_gust", threshold: 90 })]),
-      }),
-    );
+    await waitFor(() => expect(api.setWeatherRules).toHaveBeenCalled());
+    const [body] = vi.mocked(api.setWeatherRules).mock.calls[0] ?? [];
+    expect(body?.gouvernorat_code).toBe(32);
+    expect(body?.rules.find((r) => r.metric === "wind_gust")?.threshold).toBe(90);
   });
 
   it("is read-only without the key's role", async () => {
