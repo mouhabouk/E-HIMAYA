@@ -366,6 +366,28 @@ IDEAS: tuple[Idea, ...] = (
         also=(_n("لوحة الجهات في صفحة الحادثة", "Panneau des partenaires", "Partners panel of an incident"),),
     ),
     Idea(
+        "liaison_exchange",
+        _n(
+            "الربط الآلي مع الجهات الشريكة",
+            "Lien automatique avec les organismes partenaires",
+            "Automatic link with the partner bodies",
+        ),
+        ("OS20-1",),
+        "os",
+        ("liaison.share", "liaison.inbox", "liaison.inbox_decide", "liaison.exchange_log", "liaison.agreements"),
+        loops=("liaison-exchange",),
+        also=(
+            _n(
+                "كل الجهات تُقرأ «هاتف فقط» والاتصال الهاتفي يبقى كما هو",
+                "Tous les organismes repassent au téléphone",
+                "Every body reads as phone only; the phone flow stays",
+            ),
+            _n(
+                "نداءات منظومات الجهات تُرفض (503)", "Appels des organismes refusés (503)", "Bodies' calls refused (503)"
+            ),
+        ),
+    ),
+    Idea(
         "cap",
         _n("تصدير التنبيهات بمعيار CAP 1.2", "Export des alertes CAP 1.2", "CAP 1.2 alert export"),
         ("OS1", "#226"),

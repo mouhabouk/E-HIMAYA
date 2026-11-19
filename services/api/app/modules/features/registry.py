@@ -36,6 +36,9 @@ _PUBLIC_SKIP = (
     "/api/v1/admin/",
     # The camera bridges: machines signing with their camera's key, no person to grant or deny a button.
     "/api/v1/camera-events",
+    # The partner bodies' systems (OS20-1): machines signing with their agreement's key, answered 503 while the
+    # administrator stops the axis «idea.liaison_exchange» (app/modules/liaison/partner_router.py).
+    "/api/v1/partners/",
     # The CAP 1.2 feed (OS1): read by machines (the weather institute, broadcasters, WMO), shown or stopped as a whole
     # by the administrator's axis «idea.cap» (permissions page), with a partner key while the public feed is closed.
     "/api/v1/cap/",

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ء-حماية | تقرير المرحلة OS20-1</title>
+<style>
+:root{--bg:#f7f8fa;--paper:#fff;--ink:#1b2430;--muted:#5b6675;--line:#dfe3e8;--accent:#b3261e;--accent2:#0b5cad;--ok:#1e7d3a;--warn:#a15c00;--chip:#eef1f5;--head:#f1f3f6;--navy:#1f3d99;--orange:#e07b00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--paper:#161b22;--ink:#e6eaef;--muted:#9aa5b1;--line:#2a313b;--accent:#ff6b5e;--accent2:#5aa9ff;--ok:#5cc97a;--warn:#e0a24a;--chip:#1f2630;--head:#1c222b;--navy:#8fa8ff;--orange:#ffb35c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+header.cover{background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:10px;padding:28px 24px;margin-bottom:20px}
+header.cover h1{margin:0 0 6px;font-size:30px}
+header.cover .sub{color:var(--muted);margin:0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:16px}
+.meta div{background:var(--chip);border-radius:6px;padding:8px 12px;font-size:14px}
+.meta b{display:block;color:var(--muted);font-weight:600;font-size:12px}
+a{color:var(--accent2);text-decoration:none}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:20px}
+h2{margin-top:0;font-size:23px;border-bottom:2px solid var(--line);padding-bottom:8px}
+h3{font-size:18px;margin:18px 0 8px}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:start;vertical-align:top}
+th{background:var(--head);font-weight:700;white-space:nowrap}
+code{direction:ltr;unicode-bidi:isolate;background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{direction:ltr;text-align:left;background:var(--chip);padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:13px;margin:6px 0}
+.note{border-inline-start:4px solid var(--accent2);background:var(--chip);padding:10px 14px;border-radius:6px;margin:12px 0}
+.warn{border-inline-start:4px solid var(--warn)}
+.sim{display:inline-block;background:#ffb300;color:#1f1300;font-weight:700;font-size:12px;padding:1px 8px;border-radius:999px;margin-inline-end:6px}
+.simbox{border:2px dashed #ffb300;background:rgba(255,179,0,.10);border-radius:8px;padding:12px 16px;margin:12px 0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+ul,ol{padding-inline-start:22px}
+.bar{height:10px;background:var(--chip);border-radius:6px;overflow:hidden;min-width:90px}
+.bar span{display:block;height:100%;background:var(--ok)}
+.pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.pipeline div{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);font-weight:600}
+.pipeline div.now{border-color:var(--accent);background:rgba(179,38,30,.08)}
+.pipeline i{color:var(--muted);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .v{color:var(--muted);font-size:13px;margin:0 0 6px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0;font-size:14px}
+.card dt{color:var(--muted);font-weight:600}
+.card dd{margin:0}
+.prio{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}
+.p1{background:#b3261e}.p2{background:#a15c00}.p3{background:#0b5cad}.p4{background:#5b6675}
+footer{color:var(--muted);text-align:center;font-size:13px}
+@media print{body{background:#fff}section,header.cover,.card{border:none;break-inside:avoid-page}}
+</style>
+<style>.shot{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="cover">
+  <h1>ء-حماية <span class="ltr">e-Himaya</span></h1>
+  <p class="sub">تقرير المرحلة OS20-1: الربط الآلي مع الجهات التي تملك منظومة، فوق الإبلاغ الهاتفي لـ OS20</p>
+  <div class="meta">
+    <div><b>التاريخ</b>2026-11-19</div>
+    <div><b>الفرع</b><span class="ltr">claude/project-thread-dxpvhj</span></div>
+    <div><b>الترحيل</b><span class="ltr">0139_liaison_exchange</span></div>
+    <div><b>المحور في الصلاحيات</b><span class="ltr">idea.liaison_exchange</span></div>
+  </div>
+</header>
+
+<section>
+<h2>1. القرار</h2>
+<p>أبعد يامن الربط الآلي في 2026-11-12 («الترابط بين الجهات لا يتم إلا عن طريق الهاتف»)، ثم أعاد فتحه بعد النموذج المعزول
+(17 شاشة): «أعجبتني الفكرة بإمكانك استغلالها عند كل تدخل»، و«انطلق في تنفيذها وإلى أن تتم عملية الاتفاق مع الجهات يمكن لمدير
+النظام حجبها وقتيا». لذلك الفكرة كلها محور واحد في صفحة الصلاحيات: إن حُجبت عادت كل جهة إلى الهاتف كما في OS20، دون فقد أي بيانات.</p>
+</section>
+
+<section>
+<h2>2. ما أُنجز</h2>
+<ul>
+<li><b>قناة لكل جهة:</b> اتجاهان، إشعار فقط، تجريبية <span class="sim">[SIM]</span>، أو هاتف (الافتراضي). تظهر القناة في سطر الجهة داخل البلاغ وفي بطاقتها في نظام الاتصال.</li>
+<li><b>الاتفاقية:</b> وطنية، يمسكها مدير العمليات بالقاعة المركزية: المرجع والتاريخ، عنوان منظومة الجهة (https)، المفتاح (يُعرض مرة واحدة ومشفّر في القاعدة) وتاريخ انتهائه مع تنبيه قبل 30 يوما، ملف المعطيات، مهلة الاستلام وعدد المحاولات، اختبار الاتصال وإحصاء آخر 30 يوما.</li>
+<li><b>ملف المعطيات:</b> النوع والموقع والوقت تُرسل دائما؛ كل حقل آخر «يُرسل» أو «بسبب مكتوب فقط» أو «لا يُرسل». هوية المُبلِّغ والصور لا تُرسل أبدا دون سبب مكتوب، والمُبلِّغ برمز تتبع لا باسمه ولا برقمه.</li>
+<li><b>المشاركة من البلاغ:</b> يختار العون ما يُرسل ويرى المعاينة كما ستستلمها الجهة، ثم يتابع المراحل: أُرسل، استُلم (إشعار موقّع)، قُبل (الوسائل والوصول المتوقع)، في الطريق، في الموقع، أو اعتُذر مع السبب. رسائل قصيرة في الاتجاهين، وإرسال تحديث البيانات.</li>
+<li><b>الشريط الأحمر:</b> إن لم يصل الاستلام بعد المحاولات أو المهلة، يطلب شريط أحمر الاتصال بالجهة الآن، ويفتح مسجّل المكالمات نفسه في سطر الجهة.</li>
+<li><b>الوارد من الجهات:</b> حادث أو طلب دعم من منظومة جهة ينتظر قرارا بشريا: إنشاء بلاغ مصدره الجهة، أو ربطه ببلاغ مفتوح قريب يقترحه النظام (1 كم، آخر ساعة)، أو رفضه مع السبب. الرد يعود إلى الجهة.</li>
+<li><b>سجل التبادل:</b> كل رسالة صادرة أو واردة، حتى المرفوضة، بالحالة والتوقيع والمحاولات والخطأ، مع البحث والتصفية والتصدير CSV · Excel · PDF.</li>
+<li><b>البلاغ المغلق:</b> المشاركة ورسائلها للاطلاع فقط (409 <code>closed_record</code>)، ولا يغيّر رد الجهة شيئا بعد الغلق.</li>
+<li><b>مسار المراحل العام <code>StageTrack</code>:</b> مكوّن بلا منطق خاص، تستعمله المشاركة اليوم ويمكن لـ«حياة البلاغ» أن تستعمله.</li>
+</ul>
+</section>
+
+<section>
+<h2>3. الأمن والمعيار المفتوح</h2>
+<ul>
+<li>mTLS على <code>/api/v1/partners/</code>، وتوقيع HMAC-SHA256 على «الطابع الزمني.المحتوى» في الاتجاهين، ومفتاح عدم التكرار، وساعة لا تتجاوز 5 دقائق.</li>
+<li>إعادة المحاولة كل 30 ثانية حتى 40 مرة، ثم «متوقف».</li>
+<li>غلاف شبيه بـ EDXL-DE حول الحدث وتنبيه CAP 1.2 بنطاق <code>Restricted</code> (مُصيّر OS1).</li>
+<li>كل شيء مستضاف في تونس مع المنصة.</li>
+</ul>
+</section>
+
+<section>
+<h2>4. القناة التجريبية <span class="sim">[SIM]</span></h2>
+<div class="simbox">إلى أن تُمضى الاتفاقيات، يمكن تجربة المسار كاملا مع شريك محاكى داخل الخادم: يستلم فورا، يقبل بعد 20 ثانية، ينطلق عند 45 ثانية ويصل في الوقت المعلن. وتستطيع القاعة إرسال عرض تجريبي إلى صندوقها. كل ما يصدر عنه موسوم [SIM].</div>
+</section>
+
+<section>
+<h2>5. القواعد الدائمة</h2>
+<div class="tbl"><table>
+<tr><th>القاعدة</th><th>كيف احتُرمت</th></tr>
+<tr><td>بيد مدير النظام</td><td>المحور <code>idea.liaison_exchange</code>: المشاركة، الوارد، القرار فيه، سجل التبادل، الاتفاقيات، والحلقة <code>liaison-exchange</code>.</td></tr>
+<tr><td>الاندماج أولا</td><td>لا صفحة جديدة: سطر الجهة في البلاغ، وتبويبان وبطاقة الاتفاقية في <code>/liaison</code>.</td></tr>
+<tr><td>المزامنة</td><td>الاتفاقيات والمشاركات والرسائل والوارد في خيط المزامنة؛ سجل التبادل خارجه لأنه سجل حي.</td></tr>
+<tr><td>السجل المغلق</td><td>المشاركة تتبع غلق البلاغ؛ عنصر الوارد المقرَّر لا يُعدَّل.</td></tr>
+<tr><td>التصدير</td><td>الوارد وسجل التبادل: CSV · Excel · PDF.</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>6. الاختبارات</h2>
+<ul>
+<li>الخادم: <code>tests/test_liaison_exchange.py</code>، 7 اختبارات (الاتفاقية والمعطيات الشخصية، المراحل مع الشريك التجريبي، الجهة الهاتفية، الشريط الأحمر وتوقيع الرسالة، الأحداث الموقّعة والمكررة والمرفوضة، الوارد، والمحور الموقوف يعيد الهاتف).</li>
+<li>لوحة القيادة: <code>LiaisonLink.test.tsx</code>، 5 اختبارات.</li>
+</ul>
+<p class="note">الوثائق الخمس الكبرى تُحدَّث معا في نهاية المرحلة كما في <code>docs/phase-end.md</code>.</p>
+</section>
+<footer>ء-حماية · المرحلة OS20-1 · <a href="phase-os20-1/design-os20-1.md">وثيقة التصميم</a></footer>
+</div>
+</body>
+</html>

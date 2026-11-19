@@ -2069,6 +2069,316 @@
         "title": "AgentTraining",
         "type": "object"
       },
+      "AgreementIn": {
+        "properties": {
+          "attempts": {
+            "default": 3,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "channel": {
+            "enum": [
+              "two_way",
+              "notify",
+              "trial",
+              "phone"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "pattern": "^https://[^ ]{4,300}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint"
+          },
+          "key_expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Expires On"
+          },
+          "profile": {
+            "additionalProperties": {
+              "enum": [
+                "send",
+                "reason",
+                "never"
+              ],
+              "type": "string"
+            },
+            "propertyNames": {
+              "enum": [
+                "kind",
+                "location",
+                "time",
+                "casualties",
+                "means",
+                "description",
+                "warnings",
+                "photos",
+                "reporter"
+              ]
+            },
+            "title": "Profile",
+            "type": "object"
+          },
+          "receipt_window_s": {
+            "default": 60,
+            "maximum": 600.0,
+            "minimum": 10.0,
+            "title": "Receipt Window S",
+            "type": "integer"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "signed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed On"
+          },
+          "version": {
+            "default": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "channel"
+        ],
+        "title": "AgreementIn",
+        "type": "object"
+      },
+      "AgreementOut": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "body_id": {
+            "format": "uuid",
+            "title": "Body Id",
+            "type": "string"
+          },
+          "channel": {
+            "enum": [
+              "two_way",
+              "notify",
+              "trial",
+              "phone"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint"
+          },
+          "key_expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Expires On"
+          },
+          "key_expiring": {
+            "title": "Key Expiring",
+            "type": "boolean"
+          },
+          "key_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Id"
+          },
+          "profile": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Profile",
+            "type": "object"
+          },
+          "receipt_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt S"
+          },
+          "receipt_window_s": {
+            "title": "Receipt Window S",
+            "type": "integer"
+          },
+          "received_30d": {
+            "title": "Received 30D",
+            "type": "integer"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "sent_30d": {
+            "title": "Sent 30D",
+            "type": "integer"
+          },
+          "signed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed On"
+          },
+          "test_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Detail"
+          },
+          "test_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Ok"
+          },
+          "tested_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tested At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "body_id",
+          "channel",
+          "reference",
+          "signed_on",
+          "endpoint",
+          "key_id",
+          "key_expires_on",
+          "key_expiring",
+          "profile",
+          "receipt_window_s",
+          "attempts",
+          "tested_at",
+          "test_ok",
+          "test_detail",
+          "updated_at",
+          "updated_by_name",
+          "version",
+          "sent_30d",
+          "received_30d",
+          "receipt_s"
+        ],
+        "title": "AgreementOut",
+        "type": "object"
+      },
       "AiSettings": {
         "properties": {
           "assist": {
@@ -7077,6 +7387,11 @@
           },
           "category": {
             "title": "Category",
+            "type": "string"
+          },
+          "channel": {
+            "default": "phone",
+            "title": "Channel",
             "type": "string"
           },
           "created_by_name": {
@@ -14238,6 +14553,24 @@
         "title": "CoverageOut",
         "type": "object"
       },
+      "CreateIn": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z_]{2,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          }
+        },
+        "title": "CreateIn",
+        "type": "object"
+      },
       "CredentialsOut": {
         "properties": {
           "display_name": {
@@ -16554,6 +16887,21 @@
           "decided_at"
         ],
         "title": "DecisionOut",
+        "type": "object"
+      },
+      "DeclineIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "DeclineIn",
         "type": "object"
       },
       "Delegate": {
@@ -21010,6 +21358,324 @@
           }
         },
         "title": "Evidence",
+        "type": "object"
+      },
+      "ExchangeDetail": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "body_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Id"
+          },
+          "body_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Name"
+          },
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "delivery": {
+            "title": "Delivery",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "out",
+              "in"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "event": {
+            "title": "Event",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "incident_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Title"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received At"
+          },
+          "signature_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature Ok"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "direction",
+          "body_id",
+          "body_name",
+          "channel",
+          "event",
+          "incident_id",
+          "incident_title",
+          "delivery",
+          "signature_ok",
+          "attempts",
+          "simulated",
+          "error",
+          "by_name",
+          "idempotency_key",
+          "payload",
+          "received_at"
+        ],
+        "title": "ExchangeDetail",
+        "type": "object"
+      },
+      "ExchangeRow": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "body_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Id"
+          },
+          "body_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Name"
+          },
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "delivery": {
+            "title": "Delivery",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "out",
+              "in"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "event": {
+            "title": "Event",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "incident_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Title"
+          },
+          "signature_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature Ok"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "direction",
+          "body_id",
+          "body_name",
+          "channel",
+          "event",
+          "incident_id",
+          "incident_title",
+          "delivery",
+          "signature_ok",
+          "attempts",
+          "simulated",
+          "error",
+          "by_name"
+        ],
+        "title": "ExchangeRow",
         "type": "object"
       },
       "ExerciseIn": {
@@ -29996,6 +30662,231 @@
         "title": "ImportsOut",
         "type": "object"
       },
+      "InboundOut": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "body_id": {
+            "format": "uuid",
+            "title": "Body Id",
+            "type": "string"
+          },
+          "body_name": {
+            "title": "Body Name",
+            "type": "string"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "decline_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decline Reason"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "kind": {
+            "enum": [
+              "incident",
+              "support"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__liaison__schemas__Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nearby_distance_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nearby Distance M"
+          },
+          "nearby_incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nearby Incident Id"
+          },
+          "nearby_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nearby Title"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "report_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Id"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "new",
+              "created",
+              "linked",
+              "declined"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "their_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Their Ref"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "body_id",
+          "body_name",
+          "channel",
+          "kind",
+          "category",
+          "title",
+          "description",
+          "address",
+          "location",
+          "their_ref",
+          "received_at",
+          "state",
+          "decided_at",
+          "decided_by_name",
+          "report_id",
+          "incident_id",
+          "decline_reason",
+          "simulated",
+          "nearby_incident_id",
+          "nearby_title",
+          "nearby_distance_m"
+        ],
+        "title": "InboundOut",
+        "type": "object"
+      },
       "InboxNote": {
         "properties": {
           "body": {
@@ -32709,68 +33600,6 @@
           "api_key"
         ],
         "title": "KeyIn",
-        "type": "object"
-      },
-      "KeyOut": {
-        "properties": {
-          "has_key": {
-            "title": "Has Key",
-            "type": "boolean"
-          },
-          "key_hint": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Key Hint"
-          },
-          "last_test_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Test At"
-          },
-          "last_test_detail": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Test Detail"
-          },
-          "last_test_ok": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Test Ok"
-          }
-        },
-        "required": [
-          "has_key",
-          "key_hint",
-          "last_test_ok",
-          "last_test_at",
-          "last_test_detail"
-        ],
-        "title": "KeyOut",
         "type": "object"
       },
       "Kind-Output": {
@@ -36779,636 +37608,11 @@
         "title": "MenuPatch",
         "type": "object"
       },
-      "MessageIn": {
-        "properties": {
-          "ack_required": {
-            "default": false,
-            "title": "Ack Required",
-            "type": "boolean"
-          },
-          "area": {
-            "$ref": "#/components/schemas/app__modules__notify__schemas__Area"
-          },
-          "audience": {
-            "anyOf": [
-              {
-                "enum": [
-                  "all",
-                  "volunteers",
-                  "organizations",
-                  "user"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Audience"
-          },
-          "body": {
-            "$ref": "#/components/schemas/LocalizedBody"
-          },
-          "cap_certainty": {
-            "anyOf": [
-              {
-                "enum": [
-                  "Observed",
-                  "Likely",
-                  "Possible"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cap Certainty"
-          },
-          "cap_response": {
-            "anyOf": [
-              {
-                "enum": [
-                  "Shelter",
-                  "Evacuate",
-                  "Prepare",
-                  "Execute",
-                  "Avoid",
-                  "Monitor",
-                  "Assess",
-                  "None"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cap Response"
-          },
-          "cap_urgency": {
-            "anyOf": [
-              {
-                "enum": [
-                  "Immediate",
-                  "Expected",
-                  "Future"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cap Urgency"
-          },
-          "category": {
-            "anyOf": [
-              {
-                "enum": [
-                  "weather",
-                  "climate",
-                  "hazard"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Category"
-          },
-          "channels": {
-            "default": [
-              "push"
-            ],
-            "items": {
-              "enum": [
-                "push",
-                "sms",
-                "email"
-              ],
-              "type": "string"
-            },
-            "maxItems": 3,
-            "minItems": 1,
-            "title": "Channels",
-            "type": "array"
-          },
-          "expires_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Expires At"
-          },
-          "hazard": {
-            "anyOf": [
-              {
-                "enum": [
-                  "heavy_rain",
-                  "flood",
-                  "storm",
-                  "wind",
-                  "heat_wave",
-                  "cold_wave",
-                  "sea",
-                  "forest_fire",
-                  "chemical",
-                  "other"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hazard"
-          },
-          "instruction": {
-            "$ref": "#/components/schemas/LocalizedInstruction"
-          },
-          "kind": {
-            "enum": [
-              "info",
-              "alert"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "org_kinds": {
-            "items": {
-              "$ref": "#/components/schemas/OrgKind"
-            },
-            "maxItems": 12,
-            "title": "Org Kinds",
-            "type": "array"
-          },
-          "severity": {
-            "anyOf": [
-              {
-                "enum": [
-                  "high",
-                  "medium",
-                  "low"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Severity"
-          },
-          "title": {
-            "$ref": "#/components/schemas/LocalizedTitle"
-          },
-          "topic": {
-            "anyOf": [
-              {
-                "enum": [
-                  "activity",
-                  "awareness",
-                  "training",
-                  "world_day",
-                  "other"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Topic"
-          },
-          "user_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "User Id"
-          },
-          "version": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Version"
-          }
-        },
-        "required": [
-          "kind",
-          "title",
-          "body"
-        ],
-        "title": "MessageIn",
-        "type": "object"
-      },
-      "MessageOut": {
-        "properties": {
-          "ack_required": {
-            "default": false,
-            "title": "Ack Required",
-            "type": "boolean"
-          },
-          "area": {
-            "$ref": "#/components/schemas/Area-Output"
-          },
-          "audience": {
-            "anyOf": [
-              {
-                "enum": [
-                  "all",
-                  "volunteers",
-                  "organizations",
-                  "user"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Audience"
-          },
-          "body": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "title": "Body",
-            "type": "object"
-          },
-          "cancelled_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cancelled At"
-          },
-          "cap": {
-            "items": {
-              "$ref": "#/components/schemas/CapRef"
-            },
-            "title": "Cap",
-            "type": "array"
-          },
-          "cap_certainty": {
-            "anyOf": [
-              {
-                "enum": [
-                  "Observed",
-                  "Likely",
-                  "Possible"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cap Certainty"
-          },
-          "cap_response": {
-            "anyOf": [
-              {
-                "enum": [
-                  "Shelter",
-                  "Evacuate",
-                  "Prepare",
-                  "Execute",
-                  "Avoid",
-                  "Monitor",
-                  "Assess",
-                  "None"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cap Response"
-          },
-          "cap_urgency": {
-            "anyOf": [
-              {
-                "enum": [
-                  "Immediate",
-                  "Expected",
-                  "Future"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cap Urgency"
-          },
-          "category": {
-            "anyOf": [
-              {
-                "enum": [
-                  "weather",
-                  "climate",
-                  "hazard"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Category"
-          },
-          "channels": {
-            "items": {
-              "enum": [
-                "push",
-                "sms",
-                "email"
-              ],
-              "type": "string"
-            },
-            "title": "Channels",
-            "type": "array"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "created_by": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created By"
-          },
-          "emergency_reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Emergency Reason"
-          },
-          "expires_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Expires At"
-          },
-          "hazard": {
-            "anyOf": [
-              {
-                "enum": [
-                  "heavy_rain",
-                  "flood",
-                  "storm",
-                  "wind",
-                  "heat_wave",
-                  "cold_wave",
-                  "sea",
-                  "forest_fire",
-                  "chemical",
-                  "other"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hazard"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "instruction": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "title": "Instruction",
-            "type": "object"
-          },
-          "kind": {
-            "enum": [
-              "info",
-              "alert"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "org_kinds": {
-            "items": {
-              "$ref": "#/components/schemas/OrgKind"
-            },
-            "title": "Org Kinds",
-            "type": "array"
-          },
-          "published_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Published At"
-          },
-          "published_by": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Published By"
-          },
-          "reviewed_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reviewed At"
-          },
-          "reviewed_by": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reviewed By"
-          },
-          "severity": {
-            "anyOf": [
-              {
-                "enum": [
-                  "high",
-                  "medium",
-                  "low"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Severity"
-          },
-          "single_reviewer": {
-            "default": false,
-            "title": "Single Reviewer",
-            "type": "boolean"
-          },
-          "stats": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/ChannelStats"
-            },
-            "title": "Stats",
-            "type": "object"
-          },
-          "status": {
-            "enum": [
-              "draft",
-              "published",
-              "cancelled",
-              "expired"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "title": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "title": "Title",
-            "type": "object"
-          },
-          "topic": {
-            "anyOf": [
-              {
-                "enum": [
-                  "activity",
-                  "awareness",
-                  "training",
-                  "world_day",
-                  "other"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Topic"
-          },
-          "updated_by": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Updated By"
-          },
-          "user_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "User Id"
-          },
-          "version": {
-            "title": "Version",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "status",
-          "title",
-          "body",
-          "channels",
-          "topic",
-          "audience",
-          "user_id",
-          "severity",
-          "category",
-          "hazard",
-          "expires_at",
-          "area",
-          "created_by",
-          "created_at",
-          "published_by",
-          "published_at",
-          "cancelled_at",
-          "version",
-          "stats"
-        ],
-        "title": "MessageOut",
-        "type": "object"
-      },
       "MessagePage": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/MessageOut"
+              "$ref": "#/components/schemas/app__modules__notify__schemas__MessageOut"
             },
             "title": "Items",
             "type": "array"
@@ -43434,6 +43638,11 @@
             ],
             "title": "Category"
           },
+          "channel": {
+            "default": "phone",
+            "title": "Channel",
+            "type": "string"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -43524,6 +43733,16 @@
               }
             ],
             "title": "Removed At"
+          },
+          "share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShareOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "suggested": {
             "title": "Suggested",
@@ -52777,7 +52996,8 @@
               "phone",
               "radio",
               "in_person",
-              "other"
+              "other",
+              "partner"
             ],
             "title": "Channel",
             "type": "string"
@@ -56626,30 +56846,245 @@
         "title": "Shapes",
         "type": "object"
       },
-      "ShareIn": {
-        "description": "A committee member's phone locked a file (or an opinion) key for a newly appointed member.",
+      "ShareOffer": {
+        "description": "What the share panel opens on: the profile of the body and the fields the room may send.",
         "properties": {
-          "keys": {
-            "items": {
-              "$ref": "#/components/schemas/WrappedKeyIn"
+          "channel": {
+            "enum": [
+              "two_way",
+              "notify",
+              "trial",
+              "phone"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "preview": {
+            "additionalProperties": true,
+            "title": "Preview",
+            "type": "object"
+          },
+          "profile": {
+            "additionalProperties": {
+              "type": "string"
             },
-            "maxItems": 16,
-            "minItems": 1,
-            "title": "Keys",
+            "title": "Profile",
+            "type": "object"
+          }
+        },
+        "required": [
+          "channel",
+          "profile",
+          "preview"
+        ],
+        "title": "ShareOffer",
+        "type": "object"
+      },
+      "ShareOut": {
+        "properties": {
+          "accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted At"
+          },
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "call_now": {
+            "title": "Call Now",
+            "type": "boolean"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "declined_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declined At"
+          },
+          "declined_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declined Reason"
+          },
+          "en_route_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "En Route At"
+          },
+          "eta_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eta At"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
             "type": "array"
           },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "means": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Means"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__liaison__schemas__MessageOut"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "on_scene_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Scene At"
+          },
           "reason": {
-            "maxLength": 500,
-            "minLength": 3,
-            "title": "Reason",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received At"
+          },
+          "sent_at": {
+            "format": "date-time",
+            "title": "Sent At",
+            "type": "string"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "received",
+              "accepted",
+              "en_route",
+              "on_scene",
+              "declined"
+            ],
+            "title": "State",
             "type": "string"
           }
         },
         "required": [
+          "id",
+          "channel",
+          "fields",
           "reason",
-          "keys"
+          "note",
+          "state",
+          "sent_at",
+          "received_at",
+          "accepted_at",
+          "means",
+          "eta_at",
+          "en_route_at",
+          "on_scene_at",
+          "declined_at",
+          "declined_reason",
+          "attempts",
+          "call_now",
+          "simulated",
+          "by_name",
+          "messages"
         ],
-        "title": "ShareIn",
+        "title": "ShareOut",
         "type": "object"
       },
       "SheetIn": {
@@ -57514,6 +57949,83 @@
           "reasons"
         ],
         "title": "SignupOut",
+        "type": "object"
+      },
+      "SimOfferIn": {
+        "description": "[SIM] An offer from a body on the trial channel, to try the inbox.",
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "body_id": {
+            "format": "uuid",
+            "title": "Body Id",
+            "type": "string"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z_]{2,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "kind": {
+            "default": "incident",
+            "enum": [
+              "incident",
+              "support"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__liaison__schemas__Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body_id",
+          "title"
+        ],
+        "title": "SimOfferIn",
         "type": "object"
       },
       "SiteIn": {
@@ -60087,7 +60599,8 @@
                   "phone",
                   "radio",
                   "in_person",
-                  "other"
+                  "other",
+                  "partner"
                 ],
                 "type": "string"
               },
@@ -60539,7 +61052,8 @@
                   "phone",
                   "radio",
                   "in_person",
-                  "other"
+                  "other",
+                  "partner"
                 ],
                 "type": "string"
               },
@@ -77221,6 +77735,68 @@
         "title": "Point",
         "type": "object"
       },
+      "app__modules__forecast__sources_router__KeyOut": {
+        "properties": {
+          "has_key": {
+            "title": "Has Key",
+            "type": "boolean"
+          },
+          "key_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Hint"
+          },
+          "last_test_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Test At"
+          },
+          "last_test_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Test Detail"
+          },
+          "last_test_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Test Ok"
+          }
+        },
+        "required": [
+          "has_key",
+          "key_hint",
+          "last_test_ok",
+          "last_test_at",
+          "last_test_detail"
+        ],
+        "title": "KeyOut",
+        "type": "object"
+      },
       "app__modules__geo__schemas__DelegationOut": {
         "properties": {
           "code": {
@@ -81584,6 +82160,29 @@
         "title": "CallOut",
         "type": "object"
       },
+      "app__modules__liaison__schemas__KeyOut": {
+        "description": "The new key of a body, shown once to hand over to the body under the agreement.",
+        "properties": {
+          "agreement": {
+            "$ref": "#/components/schemas/AgreementOut"
+          },
+          "key_id": {
+            "title": "Key Id",
+            "type": "string"
+          },
+          "secret": {
+            "title": "Secret",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_id",
+          "secret",
+          "agreement"
+        ],
+        "title": "KeyOut",
+        "type": "object"
+      },
       "app__modules__liaison__schemas__LevelIn": {
         "properties": {
           "level": {
@@ -81656,6 +82255,94 @@
         "title": "LevelOut",
         "type": "object"
       },
+      "app__modules__liaison__schemas__LinkIn": {
+        "properties": {
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "incident_id"
+        ],
+        "title": "LinkIn",
+        "type": "object"
+      },
+      "app__modules__liaison__schemas__MessageIn": {
+        "properties": {
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "MessageIn",
+        "type": "object"
+      },
+      "app__modules__liaison__schemas__MessageOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "direction": {
+            "enum": [
+              "out",
+              "in"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received At"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "direction",
+          "text",
+          "by_name",
+          "at",
+          "received_at"
+        ],
+        "title": "MessageOut",
+        "type": "object"
+      },
       "app__modules__liaison__schemas__Point": {
         "properties": {
           "lat": {
@@ -81676,6 +82363,60 @@
           "lon"
         ],
         "title": "Point",
+        "type": "object"
+      },
+      "app__modules__liaison__schemas__ShareIn": {
+        "properties": {
+          "fields": {
+            "items": {
+              "enum": [
+                "kind",
+                "location",
+                "time",
+                "casualties",
+                "means",
+                "description",
+                "warnings",
+                "photos",
+                "reporter"
+              ],
+              "type": "string"
+            },
+            "maxItems": 9,
+            "minItems": 3,
+            "title": "Fields",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 5,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "title": "ShareIn",
         "type": "object"
       },
       "app__modules__liaison__schemas__Suggestion": {
@@ -81831,6 +82572,32 @@
           }
         },
         "title": "OpenIn",
+        "type": "object"
+      },
+      "app__modules__medical__schemas__ShareIn": {
+        "description": "A committee member's phone locked a file (or an opinion) key for a newly appointed member.",
+        "properties": {
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/WrappedKeyIn"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Keys",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "keys"
+        ],
+        "title": "ShareIn",
         "type": "object"
       },
       "app__modules__modelcards__schemas__CardOut": {
@@ -82256,6 +83023,631 @@
           "next_cursor"
         ],
         "title": "InboxPage",
+        "type": "object"
+      },
+      "app__modules__notify__schemas__MessageIn": {
+        "properties": {
+          "ack_required": {
+            "default": false,
+            "title": "Ack Required",
+            "type": "boolean"
+          },
+          "area": {
+            "$ref": "#/components/schemas/app__modules__notify__schemas__Area"
+          },
+          "audience": {
+            "anyOf": [
+              {
+                "enum": [
+                  "all",
+                  "volunteers",
+                  "organizations",
+                  "user"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audience"
+          },
+          "body": {
+            "$ref": "#/components/schemas/LocalizedBody"
+          },
+          "cap_certainty": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Observed",
+                  "Likely",
+                  "Possible"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Certainty"
+          },
+          "cap_response": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Shelter",
+                  "Evacuate",
+                  "Prepare",
+                  "Execute",
+                  "Avoid",
+                  "Monitor",
+                  "Assess",
+                  "None"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Response"
+          },
+          "cap_urgency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Immediate",
+                  "Expected",
+                  "Future"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Urgency"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "weather",
+                  "climate",
+                  "hazard"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "channels": {
+            "default": [
+              "push"
+            ],
+            "items": {
+              "enum": [
+                "push",
+                "sms",
+                "email"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Channels",
+            "type": "array"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "hazard": {
+            "anyOf": [
+              {
+                "enum": [
+                  "heavy_rain",
+                  "flood",
+                  "storm",
+                  "wind",
+                  "heat_wave",
+                  "cold_wave",
+                  "sea",
+                  "forest_fire",
+                  "chemical",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hazard"
+          },
+          "instruction": {
+            "$ref": "#/components/schemas/LocalizedInstruction"
+          },
+          "kind": {
+            "enum": [
+              "info",
+              "alert"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "org_kinds": {
+            "items": {
+              "$ref": "#/components/schemas/OrgKind"
+            },
+            "maxItems": 12,
+            "title": "Org Kinds",
+            "type": "array"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedTitle"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "enum": [
+                  "activity",
+                  "awareness",
+                  "training",
+                  "world_day",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "body"
+        ],
+        "title": "MessageIn",
+        "type": "object"
+      },
+      "app__modules__notify__schemas__MessageOut": {
+        "properties": {
+          "ack_required": {
+            "default": false,
+            "title": "Ack Required",
+            "type": "boolean"
+          },
+          "area": {
+            "$ref": "#/components/schemas/Area-Output"
+          },
+          "audience": {
+            "anyOf": [
+              {
+                "enum": [
+                  "all",
+                  "volunteers",
+                  "organizations",
+                  "user"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audience"
+          },
+          "body": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Body",
+            "type": "object"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "cap": {
+            "items": {
+              "$ref": "#/components/schemas/CapRef"
+            },
+            "title": "Cap",
+            "type": "array"
+          },
+          "cap_certainty": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Observed",
+                  "Likely",
+                  "Possible"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Certainty"
+          },
+          "cap_response": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Shelter",
+                  "Evacuate",
+                  "Prepare",
+                  "Execute",
+                  "Avoid",
+                  "Monitor",
+                  "Assess",
+                  "None"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Response"
+          },
+          "cap_urgency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Immediate",
+                  "Expected",
+                  "Future"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Urgency"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "weather",
+                  "climate",
+                  "hazard"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "channels": {
+            "items": {
+              "enum": [
+                "push",
+                "sms",
+                "email"
+              ],
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "emergency_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Reason"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "hazard": {
+            "anyOf": [
+              {
+                "enum": [
+                  "heavy_rain",
+                  "flood",
+                  "storm",
+                  "wind",
+                  "heat_wave",
+                  "cold_wave",
+                  "sea",
+                  "forest_fire",
+                  "chemical",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hazard"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "instruction": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Instruction",
+            "type": "object"
+          },
+          "kind": {
+            "enum": [
+              "info",
+              "alert"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "org_kinds": {
+            "items": {
+              "$ref": "#/components/schemas/OrgKind"
+            },
+            "title": "Org Kinds",
+            "type": "array"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          },
+          "single_reviewer": {
+            "default": false,
+            "title": "Single Reviewer",
+            "type": "boolean"
+          },
+          "stats": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ChannelStats"
+            },
+            "title": "Stats",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published",
+              "cancelled",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "enum": [
+                  "activity",
+                  "awareness",
+                  "training",
+                  "world_day",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "title",
+          "body",
+          "channels",
+          "topic",
+          "audience",
+          "user_id",
+          "severity",
+          "category",
+          "hazard",
+          "expires_at",
+          "area",
+          "created_by",
+          "created_at",
+          "published_by",
+          "published_at",
+          "cancelled_at",
+          "version",
+          "stats"
+        ],
+        "title": "MessageOut",
         "type": "object"
       },
       "app__modules__notify__schemas__PublishIn": {
@@ -113040,7 +114432,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ShareIn"
+                "$ref": "#/components/schemas/app__modules__medical__schemas__ShareIn"
               }
             }
           },
@@ -113535,7 +114927,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ShareIn"
+                "$ref": "#/components/schemas/app__modules__medical__schemas__ShareIn"
               }
             }
           },
@@ -118487,6 +119879,42 @@
         ]
       }
     },
+    "/api/v1/partners/liaison/events": {
+      "post": {
+        "operationId": "events_api_v1_partners_liaison_events_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Events Api V1 Partners Liaison Events Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Events",
+        "tags": [
+          "partners"
+        ]
+      }
+    },
     "/api/v1/public/certificate-key": {
       "get": {
         "description": "Public key that signs approved certificates, for independent verification.",
@@ -121990,7 +123418,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/MessageOut"
+                    "$ref": "#/components/schemas/app__modules__notify__schemas__MessageOut"
                   },
                   "title": "Response Staff Active Alerts Api V1 Staff Alerts Active Get",
                   "type": "array"
@@ -137310,7 +138738,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/KeyOut"
+                  "$ref": "#/components/schemas/app__modules__forecast__sources_router__KeyOut"
                 }
               }
             },
@@ -137370,7 +138798,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/KeyOut"
+                  "$ref": "#/components/schemas/app__modules__forecast__sources_router__KeyOut"
                 }
               }
             },
@@ -137422,7 +138850,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/KeyOut"
+                  "$ref": "#/components/schemas/app__modules__forecast__sources_router__KeyOut"
                 }
               }
             },
@@ -147097,6 +148525,210 @@
         ]
       }
     },
+    "/api/v1/staff/liaison/bodies/{body_id}/agreement": {
+      "get": {
+        "operationId": "get_agreement_api_v1_staff_liaison_bodies__body_id__agreement_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "body_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Body Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgreementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Agreement",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      },
+      "put": {
+        "operationId": "put_agreement_api_v1_staff_liaison_bodies__body_id__agreement_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "body_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Body Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgreementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgreementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Agreement",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/bodies/{body_id}/agreement/key": {
+      "post": {
+        "operationId": "new_key_api_v1_staff_liaison_bodies__body_id__agreement_key_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "body_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Body Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__liaison__schemas__KeyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "New Key",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/bodies/{body_id}/agreement/test": {
+      "post": {
+        "operationId": "test_link_api_v1_staff_liaison_bodies__body_id__agreement_test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "body_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Body Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgreementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Test Link",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
     "/api/v1/staff/liaison/bodies/{body_id}/archive": {
       "post": {
         "operationId": "archive_body_api_v1_staff_liaison_bodies__body_id__archive_post",
@@ -147397,6 +149029,199 @@
         ]
       }
     },
+    "/api/v1/staff/liaison/exchange": {
+      "get": {
+        "operationId": "exchange_log_api_v1_staff_liaison_exchange_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "out",
+                    "in"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Direction"
+            }
+          },
+          {
+            "in": "query",
+            "name": "body_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Body Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "incident_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Incident Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "delivery",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "received",
+                    "refused",
+                    "accepted",
+                    "stale"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Delivery"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExchangeRow"
+                  },
+                  "title": "Response Exchange Log Api V1 Staff Liaison Exchange Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Exchange Log",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/exchange/{exchange_id}": {
+      "get": {
+        "operationId": "exchange_detail_api_v1_staff_liaison_exchange__exchange_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exchange_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exchange Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExchangeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Exchange Detail",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
     "/api/v1/staff/liaison/follow-ups": {
       "get": {
         "operationId": "follow_ups_api_v1_staff_liaison_follow_ups_get",
@@ -147541,6 +149366,325 @@
           }
         ],
         "summary": "History",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/inbox": {
+      "get": {
+        "operationId": "inbox_api_v1_staff_liaison_inbox_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "created",
+                    "linked",
+                    "declined"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InboundOut"
+                  },
+                  "title": "Response Inbox Api V1 Staff Liaison Inbox Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Inbox",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/inbox/sim": {
+      "post": {
+        "description": "[SIM] An offer from a body on the trial channel.",
+        "operationId": "inbox_sim_api_v1_staff_liaison_inbox_sim_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimOfferIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Inbox Sim",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/inbox/{inbound_id}/create": {
+      "post": {
+        "operationId": "inbox_create_api_v1_staff_liaison_inbox__inbound_id__create_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inbound_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Inbound Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Inbox Create",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/inbox/{inbound_id}/decline": {
+      "post": {
+        "operationId": "inbox_decline_api_v1_staff_liaison_inbox__inbound_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inbound_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Inbound Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeclineIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Inbox Decline",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/inbox/{inbound_id}/link": {
+      "post": {
+        "operationId": "inbox_link_api_v1_staff_liaison_inbox__inbound_id__link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inbound_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Inbound Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__liaison__schemas__LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Inbox Link",
         "tags": [
           "staff",
           "liaison"
@@ -147903,6 +150047,260 @@
           }
         ],
         "summary": "Add Call",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/incidents/{incident_id}/parties/{party_id}/messages": {
+      "post": {
+        "operationId": "send_message_api_v1_staff_liaison_incidents__incident_id__parties__party_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "party_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Party Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__liaison__schemas__MessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Message",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/incidents/{incident_id}/parties/{party_id}/share": {
+      "get": {
+        "operationId": "share_offer_api_v1_staff_liaison_incidents__incident_id__parties__party_id__share_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "party_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Party Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareOffer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Share Offer",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      },
+      "post": {
+        "operationId": "share_api_v1_staff_liaison_incidents__incident_id__parties__party_id__share_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "party_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Party Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__liaison__schemas__ShareIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Share",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/incidents/{incident_id}/parties/{party_id}/share/update": {
+      "post": {
+        "operationId": "update_share_api_v1_staff_liaison_incidents__incident_id__parties__party_id__share_update_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "party_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Party Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Share",
         "tags": [
           "staff",
           "liaison"
@@ -149881,7 +152279,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MessageIn"
+                "$ref": "#/components/schemas/app__modules__notify__schemas__MessageIn"
               }
             }
           },
@@ -149892,7 +152290,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageOut"
+                  "$ref": "#/components/schemas/app__modules__notify__schemas__MessageOut"
                 }
               }
             },
@@ -149979,7 +152377,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageOut"
+                  "$ref": "#/components/schemas/app__modules__notify__schemas__MessageOut"
                 }
               }
             },
@@ -150024,7 +152422,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MessageIn"
+                "$ref": "#/components/schemas/app__modules__notify__schemas__MessageIn"
               }
             }
           },
@@ -150035,7 +152433,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageOut"
+                  "$ref": "#/components/schemas/app__modules__notify__schemas__MessageOut"
                 }
               }
             },
@@ -150084,7 +152482,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageOut"
+                  "$ref": "#/components/schemas/app__modules__notify__schemas__MessageOut"
                 }
               }
             },
@@ -150229,7 +152627,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageOut"
+                  "$ref": "#/components/schemas/app__modules__notify__schemas__MessageOut"
                 }
               }
             },
@@ -150342,7 +152740,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageOut"
+                  "$ref": "#/components/schemas/app__modules__notify__schemas__MessageOut"
                 }
               }
             },

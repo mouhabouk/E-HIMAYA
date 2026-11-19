@@ -111,6 +111,10 @@ OPEN_ON_PURPOSE: dict[str, str] = {
     "aw.marker": _REOPEN,
     "liaison.body": _REOPEN,
     "liaison.official": _REOPEN,
+    # OS20-1: a share and its messages follow the report (ops.incident, _LIVE): the API refuses a new share, message or
+    # update once the report is closed (409 closed_record) and a body's late answer is kept in the log only.
+    "liaison.share": "follows its report: refused by the API once the report is closed, late answers kept in the log",
+    "liaison.inbound": _DECIDED,
     "ops.report_template": _CATALOGUE,
     "reports.call_card": _CATALOGUE,
     "snacr.plan": _CATALOGUE,
