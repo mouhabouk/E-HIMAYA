@@ -1,0 +1,391 @@
+/**
+ * OS11 package B (Yamen 2026-11-19): the odometer and its correction, the oil changes and their reminders, the fuel
+ * vouchers and refuels, the consumption and the costs of the vehicles (`/api/v1/staff/tracking`). Each directorate sees
+ * its own vehicles; the central room and the inspector general see all; the system administrator grants or hides every
+ * tab and button. The «oil» layer of the interactive map shows the vehicles whose oil change is due or overdue.
+ */
+import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import type { MapPoi } from "../components/MapView";
+import { useServices } from "../context/services";
+import type { ApiClient, QueryValue } from "./api";
+import { fetchExport, fileOf, type ExportFormat } from "./exports";
+import type { Download } from "./layersApi";
+
+const T = "/api/v1/staff/tracking";
+
+export interface Period {
+  start?: string;
+  end?: string;
+  gouvernorat?: number | null;
+}
+
+function q(p: { [key: string]: QueryValue }): Record<string, QueryValue> {
+  const out: Record<string, QueryValue> = {};
+  for (const [k, v] of Object.entries(p)) if (v !== undefined && v !== null && v !== "") out[k] = v;
+  return out;
+}
+
+export interface BoardRow {
+  id: string;
+  label: string;
+  code: string | null;
+  kind: string;
+  unit_name: string;
+  gouvernorat_code: number;
+  positioning: "gps" | "phone" | "none";
+  tracked: boolean;
+  corrected: boolean;
+  location: { lat: number; lon: number } | null;
+  location_at: string | null;
+  location_source: "tracker" | "phone" | null;
+  odometer_start: number | null;
+  odometer_end: number | null;
+  km: number | null;
+  km_day: number | null;
+}
+
+export interface OdoFix {
+  id: string;
+  resource_id: string;
+  label: string;
+  code: string | null;
+  kind: string;
+  gouvernorat_code: number;
+  read_at: string;
+  tracker_km: number;
+  offset_km: number;
+  correct_km: number;
+  reason: string;
+  created_by_name: string | null;
+  created_at: string;
+}
+
+export type OilState = "over" | "due" | "ok" | "unregistered" | "no_odometer";
+export const OIL_TONE: Record<OilState, string> = {
+  over: "red",
+  due: "amber",
+  ok: "green",
+  unregistered: "slate",
+  no_odometer: "slate",
+};
+
+export interface OilRow {
+  id: string;
+  label: string;
+  code: string | null;
+  kind: string;
+  profile: "car" | "truck";
+  unit_name: string;
+  gouvernorat_code: number;
+  tracked: boolean;
+  corrected: boolean;
+  odometer_km: number | null;
+  plan_km: number;
+  registered: boolean;
+  last_on: string | null;
+  last_km: number | null;
+  since_km: number | null;
+  left_km: number | null;
+  days_left: number | null;
+  state: OilState;
+  next_reminder_km: number | null;
+  over_since: string | null;
+  central: boolean;
+  read_on: string | null;
+  reading_old: boolean;
+  location: { lat: number; lon: number; at_unit: boolean } | null;
+}
+
+export interface OilSummaryRow {
+  gouvernorat_code: number;
+  vehicles: number;
+  over: number;
+  soon: number;
+  unregistered: number;
+  car_l: number;
+  truck_l: number;
+  central: number;
+}
+
+export interface OilChange {
+  id: string;
+  resource_id: string;
+  done_on: string;
+  odometer_km: number;
+  plan_km: number;
+  grade: string | null;
+  litres: number | null;
+  cost: number | null;
+  note: string | null;
+  created_by_name: string | null;
+  created_at: string;
+}
+
+export interface OilBody {
+  done_on?: string;
+  odometer_km?: number | null;
+  plan_km?: number | null;
+  grade?: string | null;
+  litres?: number | null;
+  cost?: number | null;
+  note?: string | null;
+}
+
+export type VoucherState = "issued" | "late" | "used" | "cancelled";
+export const VOUCHER_STATES: readonly VoucherState[] = ["issued", "late", "used", "cancelled"];
+export const VOUCHER_TONE: Record<VoucherState, string> = { issued: "sky", late: "amber", used: "green", cancelled: "slate" };
+
+export interface Voucher {
+  id: string;
+  number: string;
+  gouvernorat_code: number;
+  resource_id: string;
+  label: string;
+  code: string | null;
+  kind: string;
+  unit_name: string;
+  litres: number;
+  issued_on: string;
+  issued_by_name: string | null;
+  state: VoucherState;
+  used_on: string | null;
+  litres_given: number | null;
+  odometer_km: number | null;
+  cost: number | null;
+  station: string | null;
+  used_by_name: string | null;
+  cancel_reason: string | null;
+}
+
+export interface RefuelBody {
+  resource_id: string;
+  litres_given: number;
+  used_on?: string;
+  odometer_km?: number | null;
+  station?: string | null;
+}
+
+export interface FuelRow {
+  id: string;
+  label: string;
+  code: string | null;
+  kind: string;
+  unit_name: string;
+  gouvernorat_code: number;
+  tracked: boolean;
+  corrected: boolean;
+  vouchers: number;
+  litres: number;
+  km: number | null;
+  l100: number | null;
+  norm: number | null;
+  deviation_pct: number | null;
+  cost: number;
+}
+
+export type AnomalyKind = "over_tank" | "no_move" | "over_norm" | "old_reading" | "late_voucher";
+export interface Anomaly {
+  level: "red" | "amber";
+  kind: AnomalyKind;
+  resource_id: string;
+  label: string;
+  code: string | null;
+  number?: string | null;
+  on?: string | null;
+  litres?: number | null;
+  tank_l?: number | null;
+  l100?: number | null;
+  norm?: number | null;
+  deviation_pct?: number | null;
+  read_on?: string | null;
+  days?: number | null;
+}
+
+export interface FuelOut {
+  rows: FuelRow[];
+  anomalies: Anomaly[];
+  litres: number;
+  cost: number;
+  price: number;
+}
+
+export interface CostRow {
+  id: string;
+  label: string;
+  code: string | null;
+  kind: string;
+  unit_name: string;
+  gouvernorat_code: number;
+  fuel: number;
+  oil: number;
+  maintenance: number;
+  parts: number;
+  total: number;
+  km: number | null;
+  per_km: number | null;
+  previous: number;
+  change_pct: number | null;
+}
+
+export interface CostsOut {
+  start: string;
+  end: string;
+  cmp_start: string;
+  cmp_end: string;
+  rows: CostRow[];
+  totals: {
+    fuel: number;
+    oil: number;
+    maintenance: number;
+    parts: number;
+    total: number;
+    previous: number;
+    km: number;
+    per_km: number | null;
+  };
+}
+
+export interface KindRule {
+  kind: string;
+  oil_km: number | null;
+  fuel_l100: number | null;
+  tank_l: number | null;
+}
+
+export interface FleetSettings {
+  oil_default_km: number;
+  oil_first_km: number;
+  oil_step_km: number;
+  oil_car_l: number;
+  oil_truck_l: number;
+  fuel_price: number;
+  voucher_late_days: number;
+  reading_days: number;
+  central_over_days: number;
+  updated_by_name: string | null;
+  rules: KindRule[];
+}
+
+export type FleetSettingsBody = Partial<Omit<FleetSettings, "updated_by_name">>;
+
+/** Every query of package B starts with ["tracking"], so the sync kind «upkeep» reloads them together. */
+export const upkeepKeys = {
+  odometer: (p: Period) => ["tracking", "odometer", p] as const,
+  fixes: (id?: string) => ["tracking", "odometer-fixes", id ?? null] as const,
+  oil: (g: number | null) => ["tracking", "oil", g] as const,
+  oilSummary: ["tracking", "oil-summary"] as const,
+  oilHistory: (id: string) => ["tracking", "oil-history", id] as const,
+  oilLayer: ["tracking", "oil-layer"] as const,
+  vouchers: (p: Period, state: VoucherState | null) => ["tracking", "vouchers", p, state] as const,
+  fuel: (p: Period) => ["tracking", "fuel", p] as const,
+  costs: (p: Period) => ["tracking", "costs", p] as const,
+  settings: ["tracking", "fleet-settings"] as const,
+};
+
+export function upkeepApi(api: ApiClient) {
+  return {
+    odometerBoard: (p: Period, signal?: AbortSignal) => api.request<BoardRow[]>(`${T}/odometer`, { query: q({ ...p }), signal }),
+    exportOdometer: (p: Period, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/odometer/export`, format, "odometer", { query: q({ ...p }) }),
+    odometerFixes: (resourceId?: string, signal?: AbortSignal) =>
+      api.request<OdoFix[]>(`${T}/odometer/fixes`, { query: q({ resource_id: resourceId }), signal }),
+    exportOdometerFixes: (format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/odometer/fixes/export`, format, "odometer-fixes"),
+    fixOdometer: (resourceId: string, body: { correct_km: number; read_at?: string; reason: string }) =>
+      api.request<OdoFix>(`${T}/vehicles/${encodeURIComponent(resourceId)}/odometer-fix`, { method: "POST", body }),
+    oilBoard: (gouvernorat: number | null, signal?: AbortSignal) =>
+      api.request<OilRow[]>(`${T}/oil`, { query: q({ gouvernorat }), signal }),
+    exportOil: (gouvernorat: number | null, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/oil/export`, format, "oil-changes", { query: q({ gouvernorat }) }),
+    oilSummary: (signal?: AbortSignal) => api.request<OilSummaryRow[]>(`${T}/oil/summary`, { signal }),
+    exportOilSummary: (format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/oil/summary/export`, format, "oil-summary"),
+    oilHistory: (resourceId: string, signal?: AbortSignal) =>
+      api.request<OilChange[]>(`${T}/vehicles/${encodeURIComponent(resourceId)}/oil`, { signal }),
+    recordOil: (resourceId: string, body: OilBody) =>
+      api.request<OilChange>(`${T}/vehicles/${encodeURIComponent(resourceId)}/oil`, { method: "POST", body }),
+    editOil: (id: string, body: OilBody) => api.request<OilChange>(`${T}/oil/${encodeURIComponent(id)}`, { method: "PATCH", body }),
+    deleteOil: (id: string) => api.request<unknown>(`${T}/oil/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    vouchers: (p: Period, state: VoucherState | null, signal?: AbortSignal) =>
+      api.request<Voucher[]>(`${T}/vouchers`, { query: q({ ...p, state }), signal }),
+    exportVouchers: (p: Period, state: VoucherState | null, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/vouchers/export`, format, "fuel-vouchers", { query: q({ ...p, state }) }),
+    issueVoucher: (body: { resource_id: string; litres: number; issued_on?: string }) =>
+      api.request<Voucher>(`${T}/vouchers`, { method: "POST", body }),
+    refuel: (id: string, body: RefuelBody) =>
+      api.request<Voucher>(`${T}/vouchers/${encodeURIComponent(id)}/refuel`, { method: "POST", body }),
+    cancelVoucher: (id: string, reason: string) =>
+      api.request<Voucher>(`${T}/vouchers/${encodeURIComponent(id)}/cancel`, { method: "POST", body: { reason } }),
+    /** The voucher printed: a document, PDF only. */
+    voucherPdf: async (id: string, number: string): Promise<Download> => {
+      const response = await api.requestRaw(`${T}/vouchers/${encodeURIComponent(id)}/pdf`, { accept: "application/pdf" });
+      return { blob: await response.blob(), filename: fileOf(response, `voucher-${number}.pdf`) };
+    },
+    fuelBoard: (p: Period, signal?: AbortSignal) => api.request<FuelOut>(`${T}/fuel`, { query: q({ ...p }), signal }),
+    exportFuel: (p: Period, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/fuel/export`, format, "fuel", { query: q({ ...p }) }),
+    costBoard: (p: Period, signal?: AbortSignal) => api.request<CostsOut>(`${T}/costs`, { query: q({ ...p }), signal }),
+    exportCosts: (p: Period, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/costs/export`, format, "vehicle-costs", { query: q({ ...p }) }),
+    fleetSettings: (signal?: AbortSignal) => api.request<FleetSettings>(`${T}/settings`, { signal }),
+    saveFleetSettings: (body: FleetSettingsBody) => api.request<FleetSettings>(`${T}/settings`, { method: "PUT", body }),
+  };
+}
+
+/** Today in the browser's calendar, as YYYY-MM-DD. */
+export function isoDay(d = new Date()): string {
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 10);
+}
+
+/** The same day ``days`` earlier. */
+export function daysBefore(day: string, days: number): string {
+  const d = new Date(`${day}T12:00:00`);
+  d.setDate(d.getDate() - days);
+  return isoDay(d);
+}
+
+const DROP = "M12 2C8 8 5 11.5 5 15a7 7 0 0 0 14 0c0-3.5-3-7-7-13z";
+const COLOUR: Record<"over" | "due", string> = { over: "#B3121A", due: "#B45309" };
+
+/**
+ * The «oil» layer of the interactive map: the vehicles whose oil change is due or overdue, at their last tracker
+ * position or at their unit. A vehicle already drawn by the vehicles layer is left to it (its card shows the oil).
+ */
+export function useOilLayer(enabled: boolean, drawnElsewhere: ReadonlySet<string>): { pois: MapPoi[]; isError: boolean } {
+  const { api } = useServices();
+  const { t } = useTranslation();
+  const query = useQuery({
+    queryKey: upkeepKeys.oilLayer,
+    enabled,
+    refetchInterval: 300_000,
+    queryFn: ({ signal }) => api.oilBoard(null, signal),
+  });
+  return useMemo(() => {
+    const rows = enabled && query.data ? query.data : [];
+    const pois: MapPoi[] = [];
+    for (const r of rows) {
+      if ((r.state !== "over" && r.state !== "due") || !r.location || drawnElsewhere.has(r.id)) continue;
+      pois.push({
+        id: `oil-${r.id}`,
+        lat: r.location.lat,
+        lon: r.location.lon,
+        kind: "place",
+        title: [r.code, r.label].filter(Boolean).join(" · "),
+        subtitle: t(`upkeep.oil.state.${r.state}`),
+        href: `/fleet/tracking/oil?vehicle=${encodeURIComponent(r.id)}`,
+        iconPath: DROP,
+        colour: COLOUR[r.state],
+        details: [
+          r.left_km !== null && r.left_km < 0
+            ? t("upkeep.oil.overBy", { km: -r.left_km })
+            : t("upkeep.oil.leftKm", { km: r.left_km ?? 0 }),
+          r.location.at_unit ? t("upkeep.oil.atUnit", { unit: r.unit_name }) : r.unit_name,
+        ],
+      });
+    }
+    return { pois, isError: query.isError };
+  }, [enabled, query.data, query.isError, drawnElsewhere, t]);
+}

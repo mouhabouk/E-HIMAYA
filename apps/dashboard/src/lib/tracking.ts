@@ -153,6 +153,8 @@ export interface VehicleCard {
     odo_end_km: number | null;
   } | null;
   divergence_m: number | null;
+  /** OS11 package B: the odometer corrected or not, and the oil left before the change (null: no plan or stopped). */
+  upkeep?: { corrected: boolean; oil_state: string; oil_left_km: number | null; plan_km: number } | null;
 }
 
 export const trackingKeys = {

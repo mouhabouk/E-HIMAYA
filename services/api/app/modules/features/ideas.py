@@ -312,6 +312,7 @@ IDEAS: tuple[Idea, ...] = (
         "os",
         ("tracking",),
         loops=("tracking-traccar",),
+        layers=("oil",),
         also=(
             _n(
                 "مواقع GPS في طبقة الآليات (يبقى موقع تطبيق الأعوان)",
@@ -320,6 +321,12 @@ IDEAS: tuple[Idea, ...] = (
             ),
             _n("عدّاد المهمة من جهاز التتبع", "Compteur de mission par le traceur", "Mission odometer from the tracker"),
             _n("استقبال المواقع في وضع الدفع", "Réception en mode poussé", "Positions received in push mode"),
+            _n(
+                "عدّاد الوسائل وتصحيحه", "Compteur des véhicules et sa correction", "Vehicle odometer and its correction"
+            ),
+            _n("تذكيرات تغيير الزيوت", "Rappels de vidange", "Oil change reminders"),
+            _n("جذاذات الوقود والتزوّد", "Bons de carburant et pleins", "Fuel vouchers and refuels"),
+            _n("تكاليف الوسائل وورقتا المحاسبة", "Coûts des véhicules", "Vehicle costs and the accounting sheets"),
         ),
     ),
     Idea(

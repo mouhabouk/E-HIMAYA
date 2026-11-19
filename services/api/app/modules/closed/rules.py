@@ -26,6 +26,8 @@ CLOSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "insp.mission": ("status", ("cancelled",)),
     # OS16: a closed training campaign; its agents' own assignments stay open (OPEN_ON_PURPOSE) so they can finish.
     "training.campaign": ("state", ("closed",)),
+    # OS11 package B: a fuel voucher used at its refuel, or cancelled, is closed.
+    "tracking.voucher": ("state", ("used", "cancelled")),
 }
 
 # A row that belongs to a closed record: (schema.table) → (parent table, the column that holds the parent's id, the
@@ -48,6 +50,7 @@ CHILDREN: dict[str, tuple[str, str, str]] = {
 # Locked by a trigger of their own, as strict (no bypass): (schema.table) → where. They count as locked.
 LOCKED_ELSEWHERE: dict[str, str] = {
     "programme.securing": "programme.securing_frozen (migration 0132_securings, OS21)",
+    "tracking.odo_fix": "tracking.odo_fix_frozen (migration 0138_fleet_costs, OS11): append-only, undone by another",
     **{
         f"programme.{t}": "programme.securing_frozen (migration 0132_securings, OS21)"
         for t in ("securing_resource", "securing_document", "securing_case", "securing_log", "securing_report")

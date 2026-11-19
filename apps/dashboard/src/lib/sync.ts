@@ -219,6 +219,8 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   securing: [["securings"]],
   // OS11: the devices tab of the fleet and the vehicle card of the map.
   tracker: [["tracking"], ["field-map"]],
+  // OS11 package B: the odometer, the oil (and its map layer), the vouchers, the fuel, the costs and their settings.
+  upkeep: [["tracking"], ["consumables", "accounting"]],
   // OS16: the training page (library, held updates, campaigns, board, results) and the agent file reload together.
   training_library: [["training"]],
   training_topic: [["training"]],

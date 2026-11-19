@@ -74,12 +74,7 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     "coverage": (_LIVE, _LIVE, _LIVE, _LIVE),
     "inventory": ("k:inventory.search", "k:inventory.edit", "k:inventory.add", "k:inventory.delete"),
     "fleet": ("k:fleet.search", "k:fleet.edit", "k:fleet.add", "k:fleet.delete"),
-    "tracking": (
-        "k:tracking.search",
-        "k:tracking.match",
-        "na:الأجهزة تأتي من خادم Traccar بالمزامنة",
-        "na:الجهاز يحذف في Traccar أو يتجاهل (tracking.match)",
-    ),
+    "tracking": ("k:tracking.search", "k:tracking.oil_edit", "k:tracking.oil_add", "k:tracking.oil_delete"),
     "consumables": ("k:consumables.search", "k:consumables.edit", "k:consumables.add", "k:consumables.delete"),
     "crew": (_LIVE, _LIVE, "na:الفرق تتكوّن من النوبات (البرمجة)", "k:crew.devices"),
     "field_agents": ("miss", "k:field_agents.edit", "k:field_agents.add", "k:field_agents.disable"),
@@ -251,9 +246,9 @@ SHARED: dict[str, str] = {
 # The gaps left (ui, nokey, miss). Every fix lowers it; a new page cannot raise it (tests/test_buttons.py).
 GAPS = 105
 
-# Buttons held by a key that their screen still shows when the key is withheld (tests/test_buttons.py): liaison.contacts
-# (its own thread), and four keys whose button the screen does not have yet (consumables.search, plans.search,
-# weather.rules, forecast_sources.add). A fixed one lowers it.
+# Buttons held by a key that their screen still shows when the key is withheld (tests/test_buttons.py): four keys whose
+# button the screen does not have yet (consumables.search, plans.search, weather.rules, forecast_sources.add). A fixed
+# one lowers it.
 UNHIDDEN = 4
 
 
