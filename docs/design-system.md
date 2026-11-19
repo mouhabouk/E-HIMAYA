@@ -163,6 +163,15 @@ border, shadow `0 1px 3px rgb(24 32 56 / 6%)`. Buttons 52–56 high. Spacing sca
 list is segmented buttons or chips, a long list a searchable select, a yes or no a switch, a reason a set of ready reasons
 with «other» opening the text; free text only where nothing else fits (notes, the description of a report).
 
+**The four buttons (قاعدة الأزرار, Yamen 2026-11-19):** every page that lists records offers search, update, add and
+delete (or archive where the record must be kept), each held by its catalogue key (`<page>.search`, `.edit`, `.add`,
+`.delete`) so the system administrator reveals or withholds it. The same name, icon and place everywhere: the search
+box is `ListSearch` («بحث», first under the page's intro, before the list); add is the primary button at the end of
+the page head; update and delete sit at the end of the record's row or card, update first, delete as a ghost or danger
+button with a confirmation. On the dashboard each control carries `data-feature="<key>"` and `HiddenButtons` hides it
+when the key is withheld; the apps check `shows('<key>')`. A page where one does not apply says why in
+`services/api/app/modules/features/buttons.py`.
+
 Rules kept from phase A: language bar on every screen, red asterisk on required fields, 48 dp targets, no meaning by
 colour alone (every pill has its word, every tile its label), text scaling to 200 %.
 

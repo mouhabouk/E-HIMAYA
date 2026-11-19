@@ -46,9 +46,14 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "k:reports.enter",
         "na:البلاغ سجل رسمي؛ يغلق بتغيير حالته ولا يحذف",
     ),
-    "room_guide": ("miss", "na:دليل قراءة يحرَّر من بطاقات الاستقبال", "na:دليل قراءة", "na:دليل قراءة"),
-    "call_cards": ("miss", "k:call_cards.edit", "k:call_cards.add", "k:call_cards.delete"),
-    "address_warnings": ("miss", "k:address_warnings.edit", "k:address_warnings.add", "k:address_warnings.delete"),
+    "room_guide": ("na:دليل قراءة قصير", "na:دليل قراءة يحرَّر من بطاقات الاستقبال", "na:دليل قراءة", "na:دليل قراءة"),
+    "call_cards": ("na:بطاقة واحدة لكل صنف", "k:call_cards.edit", "k:call_cards.add", "k:call_cards.delete"),
+    "address_warnings": (
+        "k:address_warnings.search",
+        "k:address_warnings.edit",
+        "k:address_warnings.add",
+        "k:address_warnings.delete",
+    ),
     # نظام الاتصال: خيط مستقل «إكمال أزرار نظام الاتصال».
     "liaison": ("nokey", "k:liaison.contacts", "k:liaison.contacts", "k:liaison.contacts"),
     "par": (
@@ -57,20 +62,20 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "na:الفرق تأتي من تعيينات الحادث",
         "na:التفقّد يغلق بزر par.close ولا يحذف",
     ),
-    "incidents": ("miss", "k:incidents.edit", "na:الحادث ينشأ من بلاغ (reports.link)", _OFFICIAL),
+    "incidents": ("k:incidents.search", "k:incidents.edit", "na:الحادث ينشأ من بلاغ (reports.link)", _OFFICIAL),
     "map": ("k:map.search", "k:map.edit", "k:map.add", "k:map.delete"),
-    "streams": ("miss", "na:بث مباشر لا يعدَّل", "k:streams.share", "k:streams.stop"),
-    "sensors": ("miss", "k:sensors.edit", "k:sensors.add", "miss"),
-    "towers": ("miss", "k:towers.edit", "k:towers.add", "miss"),
-    "drones": ("miss", "miss", "k:drones.register", "miss"),
+    "streams": ("k:streams.search", "na:بث مباشر لا يعدَّل", "k:streams.share", "k:streams.stop"),
+    "sensors": ("k:sensors.search", "k:sensors.edit", "k:sensors.add", "miss"),
+    "towers": ("k:towers.search", "k:towers.edit", "k:towers.add", "miss"),
+    "drones": ("k:drones.search", "miss", "k:drones.register", "miss"),
     "calls": ("k:calls.search", "na:سجل المكالمات لا يعدَّل؛ الربط ببلاغ بزر calls.link", "k:calls.dial", _LOG),
     "resource_requests": (
-        "miss",
+        "k:resource_requests.search",
         "na:الطلب يقرَّر بالقبول أو الرفض (resource_requests.decide)",
         "k:incidents.resource_request",
         "k:resource_requests.cancel",
     ),
-    "resources": ("miss", "k:resources.edit", "k:resources.add", "k:resources.delete"),
+    "resources": ("k:resources.search", "k:resources.edit", "k:resources.add", "k:resources.delete"),
     "coverage": (_LIVE, _LIVE, _LIVE, _LIVE),
     "inventory": ("k:inventory.search", "k:inventory.edit", "k:inventory.add", "k:inventory.delete"),
     "fleet": ("k:fleet.search", "k:fleet.edit", "k:fleet.add", "k:fleet.delete"),
@@ -82,7 +87,7 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     ),
     "consumables": ("k:consumables.search", "k:consumables.edit", "k:consumables.add", "k:consumables.delete"),
     "crew": (_LIVE, _LIVE, "na:الفرق تتكوّن من النوبات (البرمجة)", "k:crew.devices"),
-    "field_agents": ("miss", "k:field_agents.edit", "k:field_agents.add", "k:field_agents.disable"),
+    "field_agents": ("k:field_agents.search", "k:field_agents.edit", "k:field_agents.add", "k:field_agents.disable"),
     "schedule": ("na:جدول شهري بالأيام", "k:schedule.edit", "k:schedule.add", "k:schedule.delete"),
     "schedule_exchange": (
         "na:جدول شهري بالأيام",
@@ -90,7 +95,7 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "k:schedule_exchange.add",
         "k:schedule_exchange.delete",
     ),
-    "drill": ("miss", "k:drill.edit", "k:drill.add", "na:التمرين يغلق ويؤرشف (drill.edit) ولا يحذف"),
+    "drill": ("k:drill.search", "k:drill.edit", "k:drill.add", "na:التمرين يغلق ويؤرشف (drill.edit) ولا يحذف"),
     "window": ("k:window.search", "na:نافذة قراءة وتحليل", "na:نافذة قراءة وتحليل", "na:نافذة قراءة وتحليل"),
     "command": (
         "na:لوحة قيادة آنية",
@@ -99,7 +104,7 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "na:التعليمة سجل قيادة لا يحذف",
     ),
     "disasters": (_BOARD, _BOARD, _BOARD, _BOARD),
-    "axes": ("miss", "k:axes.edit", "k:axes.add", "na:المحور يغلق (axes.edit) ويبقى للقراءة"),
+    "axes": ("k:axes.search", "k:axes.edit", "k:axes.add", "na:المحور يغلق (axes.edit) ويبقى للقراءة"),
     "plans": ("k:plans.search", "k:plans.hazards", "k:register.add", "k:register.repeal"),
     "register": ("k:register.search", "k:register.edit", "k:register.add", "k:register.delete"),
     "dispatches": (
@@ -109,9 +114,9 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "na:المراسلة تغلق (dispatches.close) ولا تحذف",
     ),
     "committee": ("na:سجل مستويات قصير", "na:المستوى المعلن لا يعدَّل؛ يعلن مستوى جديد", "k:committee.level", _OFFICIAL),
-    "programmes": ("miss", "k:programmes.edit", "k:programmes.add", "k:programmes.delete"),
-    "securings": ("miss", "k:securings.edit", "k:securings.add", "k:securings.delete"),
-    "strategies": ("miss", "k:strategies.edit", "k:strategies.edit", "k:strategies.delete"),
+    "programmes": ("k:programmes.search", "k:programmes.edit", "k:programmes.add", "k:programmes.delete"),
+    "securings": ("k:securings.search", "k:securings.edit", "k:securings.add", "k:securings.delete"),
+    "strategies": ("k:strategies.search", "k:strategies.edit", "k:strategies.edit", "k:strategies.delete"),
     "snacr": ("na:صفحة تحليل", "k:snacr.edit", "k:snacr.edit", "k:snacr.delete"),
     "coastal": (
         "na:لوحة تنبيهات آنية",
@@ -119,13 +124,18 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "na:التنبيهات يولّدها النظام",
         "na:التنبيه يقرأ (coastal.ack)",
     ),
-    "notifications": ("miss", "k:notifications.edit", "k:notifications.add", "k:notifications.delete"),
+    "notifications": (
+        "k:notifications.search",
+        "k:notifications.edit",
+        "k:notifications.add",
+        "k:notifications.delete",
+    ),
     "weather": (_AUTO, "k:weather.rules", _AUTO, "na:المقترح يرفض (weather.decide) ولا يحذف"),
     "fire_readiness": (_AUTO, "k:fire_readiness.decide", _AUTO, "na:المقترح يرفض ولا يحذف"),
     "forecast_sources": ("na:نقاط قليلة", "k:forecast_sources.edit", "k:forecast_sources.add", "miss"),
-    "safety_tips": ("miss", "k:safety_tips.edit", "k:safety_tips.add", "k:safety_tips.delete"),
-    "emergency_guide": ("miss", "k:emergency_guide.edit", "k:emergency_guide.add", "miss"),
-    "contact": ("miss", "k:contact.act", "na:الرسائل تصل من المواطنين", "k:contact.act"),
+    "safety_tips": ("k:safety_tips.search", "k:safety_tips.edit", "k:safety_tips.add", "k:safety_tips.delete"),
+    "emergency_guide": ("na:دليل قصير مرتب بالمواضيع", "k:emergency_guide.edit", "k:emergency_guide.add", "miss"),
+    "contact": ("k:contact.search", "k:contact.act", "na:الرسائل تصل من المواطنين", "k:contact.act"),
     # ------------------------------------------------------------------ dashboard: people and institutions
     "volunteers": (
         "k:volunteers.search",
@@ -144,16 +154,21 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "k:medical_committee.edit",
         "k:medical_committee.delete",
     ),
-    "rewards": ("miss", "k:rewards.edit", "k:rewards.add", "k:rewards.delete"),
+    "rewards": ("na:قواعد قليلة، قاعدة لكل سبب", "k:rewards.edit", "k:rewards.add", "k:rewards.delete"),
     "orgs": (
         "k:orgs.search",
         "k:orgs.review",
         _FROM_APP,
         "na:المؤسسة تعلَّق أو ترفض (orgs.review) ولا تحذف: مرجع شهاداتها",
     ),
-    "certificates": ("miss", "k:certificates.review", _FROM_APP, "k:certificates.delete"),
-    "counter": ("miss", "na:الشباك يسلّم ما صودق عليه", "na:الطلبات تأتي من البوابة", "na:وثيقة مطبوعة"),
-    "prevention": ("miss", "k:prevention.edit", "k:prevention.add", "k:prevention.delete"),
+    "certificates": ("k:certificates.search", "k:certificates.review", _FROM_APP, "k:certificates.delete"),
+    "counter": (
+        "na:الشباك يبحث برمز الشهادة، وهو عمله",
+        "na:الشباك يسلّم ما صودق عليه",
+        "na:الطلبات تأتي من البوابة",
+        "na:وثيقة مطبوعة",
+    ),
+    "prevention": ("k:prevention.search", "k:prevention.edit", "k:prevention.add", "k:prevention.delete"),
     # ------------------------------------------------------------------ dashboard: analysis and references
     "analytics": ("na:صفحة تحليل", "na:صفحة تحليل", "k:analytics.scenario", "na:صفحة تحليل"),
     "reports_library": (
@@ -162,12 +177,27 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "k:reports_library.create",
         "na:التقرير المولَّد وثيقة مطبوعة",
     ),
-    "report_templates": ("miss", "k:report_templates.edit", "k:report_templates.add", "k:report_templates.delete"),
+    "report_templates": (
+        "na:نموذج واحد لكل صنف",
+        "k:report_templates.edit",
+        "k:report_templates.add",
+        "k:report_templates.delete",
+    ),
     "memory": ("k:memory.search", "k:memory.edit", "k:memory.add", "k:memory.delete"),
     "library": ("k:library.search", "na:مكتبة قراءة", "na:مكتبة قراءة", "na:مكتبة قراءة"),
     "layers": ("k:layers.search", "nokey", "nokey", "nokey"),
-    "field_survey": ("miss", "k:field_survey.edit", "k:field_survey.add", "k:field_survey.delete"),
-    "inspection_admin": ("miss", "na:صفحة حذف واسترجاع", "na:صفحة حذف واسترجاع", "k:inspection_admin.delete"),
+    "field_survey": (
+        "na:خرائط مسح قليلة لكل حملة",
+        "k:field_survey.edit",
+        "k:field_survey.add",
+        "k:field_survey.delete",
+    ),
+    "inspection_admin": (
+        "na:صفحة حذف واسترجاع بنطاق ومدة",
+        "na:صفحة حذف واسترجاع",
+        "na:صفحة حذف واسترجاع",
+        "k:inspection_admin.delete",
+    ),
     "references": ("k:references.search", "k:references.edit", "k:references.add", "k:references.edit"),
     # ------------------------------------------------------------------ dashboard: administration
     "settings": ("na:صفحة إعدادات", "k:settings.edit", "k:settings.add", "k:settings.delete"),
@@ -187,7 +217,7 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     "changes": ("k:changes.search", _LOG, _LOG, _LOG),
     "auditor": ("k:auditor.search", "na:المدقق يقرأ فقط", "k:auditor.notes_send", "na:المدقق يقرأ فقط"),
     "break_glass": ("na:منح قليلة وقتية", "na:المنحة لا تعدَّل؛ تلغى", "nokey", "nokey"),
-    "permissions": ("miss", "nokey", "nokey", "nokey"),
+    "permissions": ("k:permissions.search", "nokey", "nokey", "nokey"),
     "vision": (_BOARD, _BOARD, _BOARD, _BOARD),
     "forecast": (_BOARD, _BOARD, _BOARD, _BOARD),
     "citizens": (_BOARD, _BOARD, _BOARD, _BOARD),
@@ -249,12 +279,11 @@ SHARED: dict[str, str] = {
 }
 
 # The gaps left (ui, nokey, miss). Every fix lowers it; a new page cannot raise it (tests/test_buttons.py).
-GAPS = 105
+GAPS = 77
 
-# Buttons held by a key that their screen still shows when the key is withheld (tests/test_buttons.py): liaison.contacts
-# (its own thread), and four keys whose button the screen does not have yet (consumables.search, plans.search,
-# weather.rules, forecast_sources.add). A fixed one lowers it.
-UNHIDDEN = 7
+# Buttons held by a key that their screen still shows when the key is withheld (tests/test_buttons.py): two keys whose
+# button the screen does not have yet (weather.rules, forecast_sources.add). A fixed one lowers it.
+UNHIDDEN = 2
 
 
 def parse(slot: str) -> tuple[str, str]:

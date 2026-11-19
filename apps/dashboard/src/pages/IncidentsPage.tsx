@@ -12,6 +12,7 @@ import { queryKeys, type IncidentStatusFilter } from "../lib/staffApi";
 import { INCIDENT_STATUSES } from "../lib/types";
 import { PageTitle } from "../components/PageTitle";
 import { MapLayerLink } from "../components/MapLayerLink";
+import { ListSearch, matches } from "../components/ListSearch";
 
 const STATUS_FILTERS: readonly IncidentStatusFilter[] = [...INCIDENT_STATUSES, "all"];
 
@@ -53,6 +54,8 @@ export function IncidentsPage() {
   });
 
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, x.title, t(`category.${x.category}`), gouvernorats.nameOf(x.gouvernorat_code), x.id));
 
   return (
     <div className="page">
@@ -63,6 +66,7 @@ export function IncidentsPage() {
       </div>
       <p className="muted">{t("incidents.intro")}</p>
 
+      <ListSearch feature="incidents.search" value={listQ} onChange={setListQ} />
       {query.isPending && <Loading />}
       {query.isError && <ErrorBox error={query.error} onRetry={() => void query.refetch()} />}
       {query.isSuccess && items.length === 0 && <p className="card empty">{t("incidents.empty")}</p>}
@@ -87,7 +91,7 @@ export function IncidentsPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((i) => (
+              {itemsShown.map((i) => (
                 <tr key={i.id}>
                   <td>
                     <PriorityBadge score={i.severity} />

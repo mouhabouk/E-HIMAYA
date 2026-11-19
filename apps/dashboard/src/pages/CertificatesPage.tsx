@@ -13,6 +13,7 @@ import { canReviewOrgs } from "../lib/roles";
 import { queryKeys } from "../lib/staffApi";
 import { isOneOf, type CertificateReviewBody, type Page, type QueueCertificate } from "../lib/types";
 import { PageTitle } from "../components/PageTitle";
+import { ListSearch, matches } from "../components/ListSearch";
 
 /** Statuses the staff queue accepts (§9): the review queue itself, then decided certificates. */
 export const QUEUE_STATUSES = ["submitted", "approved", "rejected", "revoked"] as const;
@@ -325,6 +326,8 @@ export function CertificatesPage() {
     getNextPageParam: (last) => last.next_cursor,
   });
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, x.code, x.org_name));
 
   return (
     <div className="page">
@@ -336,6 +339,7 @@ export function CertificatesPage() {
         <Link to="/orgs">{t("orgs.detail.back")}</Link>
       </div>
       <p className="muted">{t("orgs.certs.intro")}</p>
+      <ListSearch feature="certificates.search" value={listQ} onChange={setListQ} />
       <div className="filters card filters__row">
         <div className="field">
           <label htmlFor={statusId}>{t("orgs.certs.statusFilter")}</label>
@@ -372,7 +376,7 @@ export function CertificatesPage() {
             status === "submitted" ? t("orgs.certs.caption") : `${t("orgs.certs.title")} — ${t(`orgs.certificate.${status}`)}`
           }
         >
-          {items.map((c) => {
+          {itemsShown.map((c) => {
             const missing = c.completeness?.missing ?? [];
             return (
               <li key={c.id} className="card queue__item">

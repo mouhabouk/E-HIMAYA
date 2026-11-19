@@ -25,6 +25,7 @@ import {
 import { useFormat, useLanguage } from "../lib/hooks";
 import { initialBoundsFor } from "../lib/mapStyle";
 import { canManageIncidents } from "../lib/roles";
+import { ListSearch, matches } from "../components/ListSearch";
 
 type Tab = "register" | "reminders" | "settings" | "reveals";
 const TABS: readonly Tab[] = ["register", "reminders", "settings", "reveals"];
@@ -97,6 +98,9 @@ function Register({ categories }: { categories: AwCategory[] }) {
   const [adding, setAdding] = useState(false);
   const byKey = new Map(categories.map((c) => [c.key, c]));
   const q = useQuery({ queryKey: awKeys.markers(filter), queryFn: ({ signal }) => api.awMarkers(filter, signal) });
+  const markers = q.data?.items ?? [];
+  const [listQ, setListQ] = useState("");
+  const markersShown = markers.filter((x) => matches(listQ, x.address, x.description, byKey.get(x.category)?.name));
   const pending = useQuery({
     queryKey: awKeys.markers("pending"),
     queryFn: ({ signal }) => api.awMarkers("pending", signal),
@@ -210,6 +214,7 @@ function Register({ categories }: { categories: AwCategory[] }) {
             </select>
           </label>
         </div>
+        <ListSearch feature="address_warnings.search" value={listQ} onChange={setListQ} />
         {adding && <AddForm categories={categories} onDone={() => setAdding(false)} />}
         {q.isLoading && <Loading />}
         {q.isError && <ErrorBox error={q.error} onRetry={() => void q.refetch()} />}
@@ -229,7 +234,7 @@ function Register({ categories }: { categories: AwCategory[] }) {
                 </tr>
               </thead>
               <tbody>
-                {q.data.items.map((m) => (
+                {markersShown.map((m) => (
                   <tr key={m.id}>
                     <td>
                       <CategoryCell c={byKey.get(m.category)} />

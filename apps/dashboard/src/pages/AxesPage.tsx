@@ -13,6 +13,7 @@ import { errorMessageKey } from "../lib/api";
 import { AXIS_KINDS, AXIS_LEVELS, crisisKeys, type Axis, type AxisKind, type DeclarationRequest } from "../lib/crisis";
 import { displayName, isSimulated, readPromotion, type Promotion } from "../lib/crisisText";
 import { useFormat, useGouvernorats } from "../lib/hooks";
+import { ListSearch, matches } from "../components/ListSearch";
 
 interface DraftAxis {
   name: string;
@@ -267,6 +268,9 @@ export function AxesPage() {
   const form = picked ?? (promotion && commander ? "open" : promotion && regionalManager ? "request" : "none");
   const axes = useQuery({ queryKey: crisisKeys.axes(state), queryFn: ({ signal }) => api.crisisAxes(state, signal), refetchInterval: 60_000 });
   const requests = useQuery({ queryKey: crisisKeys.requests("pending"), queryFn: ({ signal }) => api.declarationRequests("pending", signal) });
+  const axisList = axes.data ?? [];
+  const [listQ, setListQ] = useState("");
+  const axisListShown = axisList.filter((x) => matches(listQ, x.number, x.name, x.gouvernorat_name));
   return (
     <div className="axes-page">
       <div className="page-head">
@@ -312,8 +316,9 @@ export function AxesPage() {
       {axes.isLoading && <Loading />}
       {axes.isError && <ErrorBox error={axes.error} onRetry={() => void axes.refetch()} />}
       {axes.data && axes.data.length === 0 && <p className="ops-empty card">{t(state === "open" ? "crisis.axes.noneOpen" : "crisis.axes.noneClosed")}</p>}
+      <ListSearch feature="axes.search" value={listQ} onChange={setListQ} />
       <ul className="axis-grid">
-        {axes.data?.map((a) => (
+        {axisListShown.map((a) => (
           <AxisTile key={a.id} a={a} />
         ))}
       </ul>
