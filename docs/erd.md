@@ -4196,6 +4196,9 @@ erDiagram
         text created_by_name
         datetime created_at
         datetime updated_at
+        text state
+        datetime archived_at
+        text archived_by_name
     }
     reports__drone_alert {
         bigint id PK
@@ -4271,6 +4274,8 @@ erDiagram
         text created_by
         datetime location_event_at
         integer segment_seq
+        datetime archived_at
+        text archived_by_name
         text vision_state
         smallint vision_attempts
         datetime vision_next_attempt_at
@@ -4896,6 +4901,9 @@ erDiagram
         text created_by_name
         datetime created_at
         datetime updated_at
+        text state
+        datetime archived_at
+        text archived_by_name
     }
     sensor__reading {
         bigint id PK
@@ -5846,6 +5854,9 @@ erDiagram
         smallint attempts
         text updated_by
         datetime updated_at
+        text state
+        datetime archived_at
+        text archived_by_name
     }
     weather__rule {
         integer id PK

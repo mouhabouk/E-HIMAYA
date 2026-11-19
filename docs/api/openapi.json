@@ -19298,6 +19298,29 @@
       },
       "DroneOut": {
         "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "archived_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived By Name"
+          },
           "camera_view": {
             "anyOf": [
               {
@@ -19385,6 +19408,22 @@
           "can_register"
         ],
         "title": "DronePage",
+        "type": "object"
+      },
+      "DroneUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "DroneUpdate",
         "type": "object"
       },
       "DutyOut": {
@@ -52198,6 +52237,29 @@
       },
       "RiverDetail": {
         "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "archived_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived By Name"
+          },
           "days": {
             "items": {
               "additionalProperties": true,
@@ -52383,6 +52445,29 @@
       },
       "RiverOut": {
         "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "archived_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived By Name"
+          },
           "enabled": {
             "title": "Enabled",
             "type": "boolean"
@@ -56256,6 +56341,29 @@
           "alarm_threshold": {
             "title": "Alarm Threshold",
             "type": "number"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "archived_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived By Name"
           },
           "code": {
             "title": "Code",
@@ -66484,6 +66592,29 @@
       },
       "TowerOut": {
         "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "archived_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived By Name"
+          },
           "bearing_deg": {
             "title": "Bearing Deg",
             "type": "integer"
@@ -134518,7 +134649,20 @@
     },
     "/api/v1/staff/drones": {
       "get": {
+        "description": "The drones in service, or (``archived``) the archived ones with their telemetry and alerts.",
         "operationId": "list_drones_api_v1_staff_drones_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archived",
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -134529,6 +134673,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -134818,6 +134972,114 @@
           }
         ],
         "summary": "Update Zone",
+        "tags": [
+          "drones"
+        ]
+      }
+    },
+    "/api/v1/staff/drones/{drone_id}": {
+      "put": {
+        "description": "Rename a drone (its name on the lists, the map and the alerts).",
+        "operationId": "update_drone_api_v1_staff_drones__drone_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "drone_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Drone Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DroneUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DroneOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Drone",
+        "tags": [
+          "drones"
+        ]
+      }
+    },
+    "/api/v1/staff/drones/{drone_id}/archive": {
+      "post": {
+        "description": "Take a drone out of service for good: its stream is stopped and may not publish again, its telemetry is\nrefused, its history (positions, alerts) is kept.",
+        "operationId": "archive_drone_api_v1_staff_drones__drone_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "drone_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Drone Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DroneOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Drone",
         "tags": [
           "drones"
         ]
@@ -137453,7 +137715,20 @@
     },
     "/api/v1/staff/forecast-sources/rivers": {
       "get": {
+        "description": "The river points followed, or (``archived``) the archived ones.",
         "operationId": "rivers_api_v1_staff_forecast_sources_rivers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archived",
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -137464,6 +137739,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -137621,6 +137906,55 @@
           }
         ],
         "summary": "Edit River",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      }
+    },
+    "/api/v1/staff/forecast-sources/rivers/{point_id}/archive": {
+      "post": {
+        "description": "Stop following a river point for good: no more forecasts fetched, the old ones kept, the row closed.",
+        "operationId": "archive_river_api_v1_staff_forecast_sources_rivers__point_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "point_id",
+            "required": true,
+            "schema": {
+              "title": "Point Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiverOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive River",
         "tags": [
           "staff",
           "weather"
@@ -166013,7 +166347,20 @@
     },
     "/api/v1/staff/sensors": {
       "get": {
+        "description": "The sensors in service, or (``archived``) the archived ones with their history.",
         "operationId": "list_sensors_api_v1_staff_sensors_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archived",
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -166024,6 +166371,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -166134,6 +166491,55 @@
           }
         ],
         "summary": "Update Sensor",
+        "tags": [
+          "sensors"
+        ]
+      }
+    },
+    "/api/v1/staff/sensors/{sensor_id}/archive": {
+      "post": {
+        "description": "Take a sensor out of service for good: its readings are refused, its history is kept, the row is closed.",
+        "operationId": "archive_sensor_api_v1_staff_sensors__sensor_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sensor_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Sensor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SensorOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Sensor",
         "tags": [
           "sensors"
         ]
@@ -170293,7 +170699,20 @@
     },
     "/api/v1/staff/towers": {
       "get": {
+        "description": "The towers in service, or (``archived``) the archived ones with their events.",
         "operationId": "list_towers_api_v1_staff_towers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archived",
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -170304,6 +170723,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -170414,6 +170843,55 @@
           }
         ],
         "summary": "Update Tower",
+        "tags": [
+          "towers"
+        ]
+      }
+    },
+    "/api/v1/staff/towers/{tower_id}/archive": {
+      "post": {
+        "description": "Take a tower out of service for good: its camera is stopped and may not publish again, its edge computer's\nevents are refused, its history is kept and the row is closed.",
+        "operationId": "archive_tower_api_v1_staff_towers__tower_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tower_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tower Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TowerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Tower",
         "tags": [
           "towers"
         ]
