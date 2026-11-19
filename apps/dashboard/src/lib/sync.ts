@@ -203,7 +203,10 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   sensor: [["sensors"]],
   guide: [["emergency-guide"]],
   tips: [["safety-tips"]],
-  par: [["par"], ["field-map"]],
+  par: [["par"], ["field-map"], ["field-drawing"]],
+  // OS25: the shared intervention field map (the drawings, their history, the symbols the administrator lists).
+  field_drawing: [["field-drawing"]],
+  field_symbol: [["field-drawing"]],
   snacr: [["snacr"]],
   drill: [["drills"]],
   register: [["register"]],

@@ -258,6 +258,28 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     fieldInspectionSites: vi.fn(() => Promise.resolve({ items: [], unplaced: 0 })),
     fieldVehicles: vi.fn(() => Promise.resolve({ items: [], unplaced: 0 })),
     fieldParTeams: vi.fn(() => Promise.resolve({ items: [] })),
+    // OS25: the shared intervention field map, empty by default.
+    fieldDrawingMap: vi.fn((id: string) =>
+      Promise.resolve({
+        incident: { id, title: null, category: "fire", status: "open", gouvernorat_code: null, centroid: null, closed_at: null, frozen: false },
+        symbols: [],
+        drawings: [],
+        alerts: [],
+        warnings: [],
+        vehicles: null,
+        teams: null,
+        can_draw: false,
+        can_propose: false,
+        at: "2026-11-19T08:00:00Z",
+      }),
+    ),
+    fieldDrawingHistory: vi.fn(() => Promise.resolve([])),
+    fieldDrawingLayer: vi.fn(() => Promise.resolve({ items: [], symbols: [] })),
+    addFieldDrawing: vi.fn(),
+    editFieldDrawing: vi.fn(),
+    deleteFieldDrawing: vi.fn(),
+    proposeFieldWarning: vi.fn(),
+    exportFieldDrawings: vi.fn(),
     // OS11: the Traccar link off, no devices.
     trackingLink: vi.fn(() =>
       Promise.resolve({

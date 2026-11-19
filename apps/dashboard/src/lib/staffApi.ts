@@ -56,6 +56,7 @@ import { trainingApi } from "./training";
 import { consumablesApi } from "./consumables";
 import { shiftExchangeApi } from "./shiftExchange";
 import { fleetApi } from "./fleet";
+import { fieldDrawingApi } from "./fieldDrawing";
 import { fieldMapApi } from "./fieldMap";
 import { trackingApi } from "./tracking";
 import { upkeepApi } from "./fleetUpkeep";
@@ -356,6 +357,7 @@ export function staffApi(api: ApiClient) {
     ...appFeedbackApi(api),
     ...boardsApi(api),
     ...fieldMapApi(api),
+    ...fieldDrawingApi(api),
     ...trackingApi(api),
     ...upkeepApi(api),
     ...unitLogApi(api),
