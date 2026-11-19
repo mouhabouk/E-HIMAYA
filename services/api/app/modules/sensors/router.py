@@ -202,7 +202,7 @@ async def archive_sensor(principal: Manager, session: Session, sensor_id: uuid.U
         raise HTTPException(status.HTTP_403_FORBIDDEN, "out_of_scope")
     now = _now()
     device.enabled, device.state, device.updated_at = False, "archived", now
-    device.archived_at, device.archived_by_name = now, audit.name_of(principal)
+    device.archived_at, device.archived_by_name = now, audit.name_of(principal) or audit.actor_of(principal)
     await audit.record(
         session,
         actor=audit.actor_of(principal),

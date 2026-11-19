@@ -231,7 +231,7 @@ async def archive_drone(principal: Manager, session: Session, drone_id: uuid.UUI
     now = _now()
     kick = await streams.end(session, stream, EndReason.STAFF_STOPPED, now)
     stream.publish_token_hash = None
-    stream.archived_at, stream.archived_by_name = now, audit.name_of(principal)
+    stream.archived_at, stream.archived_by_name = now, audit.name_of(principal) or audit.actor_of(principal)
     await audit.record(
         session,
         actor=audit.actor_of(principal),

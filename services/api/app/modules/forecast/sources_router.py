@@ -277,7 +277,7 @@ async def archive_river(point_id: int, principal: Admin, session: Session) -> Ri
         raise HTTPException(status.HTTP_404_NOT_FOUND, "river_point_not_found")
     now = datetime.now(UTC)
     p.enabled, p.state, p.updated_by, p.updated_at = False, "archived", audit.actor_of(principal), now
-    p.archived_at, p.archived_by_name = now, audit.name_of(principal)
+    p.archived_at, p.archived_by_name = now, audit.name_of(principal) or audit.actor_of(principal)
     await audit.record(
         session,
         actor=audit.actor_of(principal),
