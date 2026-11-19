@@ -283,19 +283,54 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "k:portal_org.add",
         "na:المؤسسة تغلق من الإدارة ولا تحذف نفسها",
     ),
-    "portal_team": ("miss", "k:portal_team.edit", "k:portal_team.add", "k:portal_team.delete"),
-    "portal_hazmat": ("miss", "k:portal_hazmat.edit", "k:portal_hazmat.add", "k:portal_hazmat.delete"),
-    "portal_equipment": ("miss", "k:portal_equipment.edit", "k:portal_equipment.add", "k:portal_equipment.delete"),
+    "portal_team": ("k:portal_team.search", "k:portal_team.edit", "k:portal_team.add", "k:portal_team.delete"),
+    "portal_hazmat": (
+        "k:portal_hazmat.search",
+        "k:portal_hazmat.edit",
+        "k:portal_hazmat.add",
+        "k:portal_hazmat.delete",
+    ),
+    "portal_equipment": (
+        "k:portal_equipment.search",
+        "k:portal_equipment.edit",
+        "k:portal_equipment.add",
+        "k:portal_equipment.delete",
+    ),
     "portal_map": ("na:عناصر على الخريطة", "k:portal_map.edit", "k:portal_map.add", "k:portal_map.delete"),
     "portal_map_satellite": ("na:خلفية خريطة", "na:خلفية خريطة", "na:خلفية خريطة", "na:خلفية خريطة"),
-    "portal_documents": ("miss", "k:portal_documents.edit", "k:portal_documents.add", "k:portal_documents.delete"),
-    "portal_members": ("miss", "k:portal_members.edit", "k:portal_members.add", "k:portal_members.delete"),
-    "portal_activities": ("miss", "miss", "k:portal_activities.add", "k:portal_activities.delete"),
-    "portal_reports": ("miss", "na:البلاغ يقرأ ويؤكَّد استلامه", "na:البلاغات تأتي من القاعة", _OFFICIAL),
-    "portal_prealerts": (_SHORT, "nokey", _AUTO, "na:التنبيه يقرَّر ولا يحذف"),
-    "portal_cameras": (_SHORT, "na:الطلب لا يعدَّل؛ يسحب ويقدَّم غيره", "nokey", "nokey"),
+    "portal_documents": (
+        "k:portal_documents.search",
+        "k:portal_documents.edit",
+        "k:portal_documents.add",
+        "k:portal_documents.delete",
+    ),
+    "portal_members": (
+        "k:portal_members.search",
+        "k:portal_members.edit",
+        "k:portal_members.add",
+        "k:portal_members.delete",
+    ),
+    "portal_activities": (
+        "k:portal_activities.search",
+        "miss",
+        "k:portal_activities.add",
+        "k:portal_activities.delete",
+    ),
+    "portal_reports": (
+        "k:portal_reports.search",
+        "na:البلاغ يقرأ ويؤكَّد استلامه",
+        "na:البلاغات تأتي من القاعة",
+        _OFFICIAL,
+    ),
+    "portal_prealerts": (_SHORT, "k:portal_prealerts.edit", _AUTO, "na:التنبيه يقرَّر ولا يحذف"),
+    "portal_cameras": (_SHORT, "na:الطلب لا يعدَّل؛ يسحب ويقدَّم غيره", "k:portal_cameras.add", "k:portal_cameras.delete"),
     "portal_certificate": ("na:شهادة واحدة", "na:وثيقة مطبوعة", "k:portal_certificate.add", "na:وثيقة مطبوعة"),
-    "portal_hospitals": ("miss", "k:portal_hospitals.edit", "k:portal_hospitals.add", "k:portal_hospitals.delete"),
+    "portal_hospitals": (
+        "k:portal_hospitals.search",
+        "k:portal_hospitals.edit",
+        "k:portal_hospitals.add",
+        "k:portal_hospitals.delete",
+    ),
     "portal_prevention": (_SHORT, "k:portal_prevention.edit", "k:portal_prevention.add", "k:portal_prevention.delete"),
 }
 
@@ -312,7 +347,7 @@ SHARED: dict[str, str] = {
 }
 
 # The gaps left (ui, nokey, miss). Every fix lowers it; a new page cannot raise it (tests/test_buttons.py).
-GAPS = 19
+GAPS = 8
 
 # Buttons held by a key that their screen still shows when the key is withheld (tests/test_buttons.py): none left. A new
 # button joins its screen hidden with its key.

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { VersionStatusBadge } from "../../components/Badges";
 import { ConfirmDialog, Dialog } from "../../components/Dialog";
 import { ErrorBox, Loading } from "../../components/Feedback";
+import { ListSearch, matches } from "../../components/ListSearch";
 import { useServices } from "../../context/services";
 import { useFormat } from "../../lib/hooks";
 import { openPresigned } from "../../lib/openUrl";
@@ -367,6 +368,7 @@ export function DocumentsTab() {
   const { org, can } = useOrg();
   const { api } = useServices();
   const [creating, setCreating] = useState(false);
+  const [q, setQ] = useState("");
   const query = useQuery({
     queryKey: queryKeys.documents(org.id),
     queryFn: ({ signal }) => api.documents(org.id, signal),
@@ -386,13 +388,14 @@ export function DocumentsTab() {
       </div>
       <p className="muted">{t("documents.help")}</p>
       <BlockedNote action="uploadDocuments" />
+      <ListSearch feature="portal_documents.search" value={q} onChange={setQ} />
       {DOCUMENT_KINDS.map((kind) => {
-        const docs = query.data.filter((d) => d.kind === kind);
+        const docs = query.data.filter((d) => d.kind === kind && matches(q, d.title, d.current_version?.filename));
         return (
           <section key={kind} className="doc-group" aria-labelledby={`dk-${kind}`}>
             <h3 id={`dk-${kind}`}>{t(`documentKinds.${kind}`)}</h3>
             {docs.length === 0 ? (
-              <p className="empty">{t("documents.noneOfKind")}</p>
+              <p className="empty">{t(q.trim() ? "common.noMatch" : "documents.noneOfKind")}</p>
             ) : (
               <ul className="docs">
                 {docs.map((d) => (

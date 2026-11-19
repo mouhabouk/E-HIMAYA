@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "../../components/Badges";
 import { ConfirmDialog, Dialog } from "../../components/Dialog";
 import { ErrorBox, Loading } from "../../components/Feedback";
+import { ListSearch, matches } from "../../components/ListSearch";
 import { useServices } from "../../context/services";
 import { useFormat } from "../../lib/hooks";
 import { queryKeys } from "../../lib/portalApi";
@@ -167,6 +168,7 @@ export function ActivitiesTab() {
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState<OrgActivity | null>(null);
+  const [q, setQ] = useState("");
   const editable = can("editActivities");
   const list = useQuery({ queryKey: queryKeys.activities(org.id), queryFn: ({ signal }) => api.activities(org.id, signal) });
   const remove = useMutation({
@@ -179,6 +181,7 @@ export function ActivitiesTab() {
 
   if (list.isPending) return <Loading />;
   if (list.isError) return <ErrorBox error={list.error} onRetry={() => void list.refetch()} />;
+  const rows = list.data.filter((a) => matches(q, a.title, a.notes, t(`activities.kinds.${a.kind}`), a.created_by));
 
   return (
     <section className="card" aria-labelledby="activities-title">
@@ -192,8 +195,11 @@ export function ActivitiesTab() {
       </div>
       <p className="muted">{t("activities.help")}</p>
       <BlockedNote action="editActivities" />
+      <ListSearch feature="portal_activities.search" value={q} onChange={setQ} />
       {list.data.length === 0 ? (
         <p className="empty">{t("activities.empty")}</p>
+      ) : rows.length === 0 ? (
+        <p className="empty">{t("common.noMatch")}</p>
       ) : (
         <div className="table-wrap">
           <table className="table">
@@ -210,7 +216,7 @@ export function ActivitiesTab() {
               </tr>
             </thead>
             <tbody>
-              {list.data.map((a) => (
+              {rows.map((a) => (
                 <tr key={a.id}>
                   <th scope="row" dir="auto">
                     {a.title}

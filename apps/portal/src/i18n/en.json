@@ -61,7 +61,9 @@
     "copy": "Copy",
     "copied": "Copied to the clipboard.",
     "copyFailed": "Copy failed: select the text and copy it manually.",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "search": "Search",
+    "noMatch": "No result for this search."
   },
   "notFound": {
     "title": "Page not found",

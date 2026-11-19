@@ -365,7 +365,8 @@ async def public_features(
     the administrator's message for that surface."""
     message = await _announcement(surface)
     return schemas.Hidden(
-        hidden=await service.hidden_keys(principal, (surface,)),
+        # The app holds the institution's space too (one account with the portal): its buttons follow the portal's keys.
+        hidden=await service.hidden_keys(principal, (surface,) if surface == "portal" else ("citizen_app", "portal")),
         announcement=schemas.Announcement(**message) if message else None,
     )
 

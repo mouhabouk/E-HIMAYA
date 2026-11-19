@@ -4170,6 +4170,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("فريق السلامة", "Équipe de sécurité", "Safety team"),
         ("* /@public/orgs/{org_id}/team",),
+        button("portal_team.search", ("البحث", "Recherche", "Search")),
         button("portal_team.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/team/{item_id}"),
         button("portal_team.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/team"),
         button("portal_team.delete", ("حذف", "Supprimer", "Delete"), "DELETE /@public/orgs/{org_id}/team/{item_id}"),
@@ -4181,6 +4182,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("المواد الخطرة", "Matières dangereuses", "Hazardous materials"),
         ("* /@public/orgs/{org_id}/hazmat",),
+        button("portal_hazmat.search", ("البحث", "Recherche", "Search")),
         button("portal_hazmat.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/hazmat/{item_id}"),
         button("portal_hazmat.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/hazmat"),
         button(
@@ -4194,6 +4196,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("التجهيزات", "Équipements", "Equipment"),
         ("* /@public/orgs/{org_id}/equipment",),
+        button("portal_equipment.search", ("البحث", "Recherche", "Search")),
         button(
             "portal_equipment.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/equipment/{item_id}"
         ),
@@ -4230,6 +4233,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("الوثائق", "Documents", "Documents"),
         ("* /@public/orgs/{org_id}/documents",),
+        button("portal_documents.search", ("البحث", "Recherche", "Search")),
         button("portal_documents.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/documents/{doc_id}"),
         button("portal_documents.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/documents"),
         button(
@@ -4248,6 +4252,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /@public/orgs/{org_id}/members",
             "* /@public/orgs/{org_id}/invitations",
         ),
+        button("portal_members.search", ("البحث", "Recherche", "Search")),
         button(
             "portal_members.edit",
             ("تحيين", "Modifier", "Edit"),
@@ -4268,6 +4273,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("الأنشطة", "Activités", "Activities"),
         ("* /@public/orgs/{org_id}/activities",),
+        button("portal_activities.search", ("البحث", "Recherche", "Search")),
         button("portal_activities.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/activities"),
         button(
             "portal_activities.delete",
@@ -4285,6 +4291,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /@public/orgs/{org_id}/reports",
             "* /@public/orgs/{org_id}/messages",
         ),
+        button("portal_reports.search", ("البحث", "Recherche", "Search")),
         flags="fixed",
     ),
     # Own windows (2026-11-16) so the axes of the pre-alerts and of the early-warning cameras hide them.
@@ -4294,6 +4301,13 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("التنبيهات المسبقة", "Préalertes", "Pre-alerts"),
         ("* /@public/orgs/{org_id}/prealerts",),
+        # The decision on a pre-alert is a safety step (it escalates to the room on its own): never hidden.
+        button(
+            "portal_prealerts.edit",
+            ("القرار", "Décider", "Decide"),
+            "POST /@public/orgs/{org_id}/prealerts/{prealert_id}/decision",
+            flags="safety",
+        ),
         flags="fixed",
     ),
     page(
@@ -4306,6 +4320,18 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /@public/orgs/{org_id}/cameras",
             "* /@public/orgs/{org_id}/camera-requests",
             "* /@public/orgs/{org_id}/camera-licenses",
+        ),
+        button(
+            "portal_cameras.add",
+            ("إضافة", "Ajouter", "Add"),
+            "POST /@public/orgs/{org_id}/cameras",
+            "POST /@public/orgs/{org_id}/camera-requests",
+            "POST /@public/orgs/{org_id}/camera-orders",
+        ),
+        button(
+            "portal_cameras.delete",
+            ("سحب الطلب", "Retirer la demande", "Withdraw the request"),
+            "POST /@public/orgs/{org_id}/camera-requests/{request_id}/withdraw",
         ),
         flags="fixed",
     ),
@@ -4342,6 +4368,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /@public/hospitals",
             "* /@public/hospital-accounts",
         ),
+        button("portal_hospitals.search", ("البحث", "Recherche", "Search")),
         tab(
             "portal_hospitals.capacity",
             ("إدخال الطاقة الاستيعابية", "Saisie de la capacité", "Capacity entry"),

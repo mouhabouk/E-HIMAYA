@@ -6,6 +6,7 @@ import { RoleBadge } from "../../components/Badges";
 import { CopyButton } from "../../components/CopyButton";
 import { ConfirmDialog, Dialog } from "../../components/Dialog";
 import { ErrorBox, Loading } from "../../components/Feedback";
+import { ListSearch, matches } from "../../components/ListSearch";
 import { useAuth } from "../../context/auth";
 import { useServices } from "../../context/services";
 import { useFormat, useShows } from "../../lib/hooks";
@@ -303,10 +304,12 @@ export function MembersTab() {
   const { user } = useAuth();
   const query = useQuery({ queryKey: queryKeys.members(org.id), queryFn: ({ signal }) => api.members(org.id, signal) });
   const admin = can("manageMembers");
+  const [q, setQ] = useState("");
 
   if (query.isPending) return <Loading />;
   if (query.isError) return <ErrorBox error={query.error} onRetry={() => void query.refetch()} />;
   const me = findMe(query.data, user?.identity.email);
+  const rows = query.data.filter((m) => matches(q, m.display_name, m.email, t(`roles.${m.role}`)));
 
   return (
     <div className="stack">
@@ -315,6 +318,8 @@ export function MembersTab() {
         <p className="muted">{t("members.help")}</p>
         <p className="muted">{t("members.safetyOfficerHelp")}</p>
         <BlockedNote action="manageMembers" />
+        <ListSearch feature="portal_members.search" value={q} onChange={setQ} />
+        {rows.length === 0 && <p className="empty">{t("common.noMatch")}</p>}
         <div className="table-wrap">
           <table className="table">
             <thead>
@@ -328,7 +333,7 @@ export function MembersTab() {
               </tr>
             </thead>
             <tbody>
-              {query.data.map((m) => (
+              {rows.map((m) => (
                 <MemberRow key={m.user_id} member={m} isMe={m.user_id === me?.user_id} admin={admin} />
               ))}
             </tbody>

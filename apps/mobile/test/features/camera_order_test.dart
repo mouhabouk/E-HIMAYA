@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:ehimaya/core/http/ehimaya_api.dart';
 import 'package:ehimaya/core/http/models.dart';
 import 'package:ehimaya/core/storage/app_prefs.dart';
+import 'package:ehimaya/features/admin/app_features.dart';
 import 'package:ehimaya/features/institution/early_warning_screen.dart';
 import 'package:ehimaya/features/institution/institution_providers.dart';
 import 'package:ehimaya/l10n/app_localizations.dart';
@@ -297,4 +298,39 @@ void main() {
       );
     },
   );
+
+  // قاعدة الأزرار (Yamen 2026-11-19): the system administrator withholds adding a camera by its own key.
+  testWidgets('adding a camera follows its catalogue key', (tester) async {
+    final api = EHimayaApi(
+      Dio(BaseOptions(baseUrl: 'http://api.test'))
+        ..httpClientAdapter = FakeAdapter(
+          (_) => FakeResponse(200, json: _overview()),
+        ),
+    );
+    SharedPreferences.setMockInitialValues({});
+    final sp = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          apiProvider.overrideWithValue(api),
+          sharedPreferencesProvider.overrideWithValue(sp),
+          myOrgRoleProvider('o-1').overrideWithValue('admin'),
+          shownFeaturesProvider.overrideWithValue(
+            const AppFeatures(hidden: {'portal_cameras.add'}),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: EarlyWarningScreen(orgId: 'o-1'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('ew-add')), findsNothing);
+    expect(find.byKey(const Key('ew-order')), findsNothing);
+    expect(find.byKey(const Key('ew-request')), findsNothing);
+    expect(find.byKey(const Key('ew-redeem')), findsOneWidget);
+  });
 }

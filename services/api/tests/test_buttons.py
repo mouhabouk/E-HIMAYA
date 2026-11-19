@@ -124,6 +124,9 @@ def test_each_button_holds_its_own_routes() -> None:
         ("POST", "/@public/orgs/{org_id}/prevention/reservations/{reservation_id}/response"): "portal_prevention.edit",
         ("POST", "/@public/orgs/{org_id}/prevention/visits"): "portal_prevention.add",
         ("POST", "/@public/orgs/{org_id}/prevention/visits/{visit_id}/cancel"): "portal_prevention.delete",
+        ("POST", "/@public/orgs/{org_id}/prealerts/{prealert_id}/decision"): "portal_prealerts.edit",
+        ("POST", "/@public/orgs/{org_id}/camera-requests"): "portal_cameras.add",
+        ("POST", "/@public/orgs/{org_id}/camera-requests/{request_id}/withdraw"): "portal_cameras.delete",
         # Leaving an institution stays open: removing another member is held in the handler.
         ("DELETE", "/@public/orgs/{org_id}/members/{user_id}"): "portal_members",
     }

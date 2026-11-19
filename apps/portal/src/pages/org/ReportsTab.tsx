@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { StatusChip } from "../../components/Badges";
 import { Dialog } from "../../components/Dialog";
 import { BackIcon, ErrorBox, Loading } from "../../components/Feedback";
+import { ListSearch, matches } from "../../components/ListSearch";
 import { LocationField } from "../../components/LocationField";
 import { useServices } from "../../context/services";
 import { isApiError } from "../../lib/api";
@@ -23,6 +24,7 @@ export function ReportsTab() {
   const { org, can } = useOrg();
   const { api } = useServices();
   const fmt = useFormat();
+  const [q, setQ] = useState("");
   const query = useInfiniteQuery({
     queryKey: queryKeys.reports(org.id),
     queryFn: ({ pageParam, signal }) => api.orgReports(org.id, pageParam, signal),
@@ -42,6 +44,7 @@ export function ReportsTab() {
       </div>
       <p className="muted">{t("reports.help")}</p>
       <BlockedNote action="report" />
+      <ListSearch feature="portal_reports.search" value={q} onChange={setQ} />
       {query.isPending ? (
         <Loading />
       ) : query.isError ? (
@@ -50,8 +53,10 @@ export function ReportsTab() {
         (() => {
           const items = query.data.pages.flatMap((p) => p.items);
           if (items.length === 0) return <p className="empty">{t("reports.empty")}</p>;
+          const rows = items.filter((r) => matches(q, r.tracking_code, t(`category.${r.category}`), r.text, r.reporter_display_name));
           return (
             <>
+              {rows.length === 0 && <p className="empty">{t("common.noMatch")}</p>}
               <div className="table-wrap">
                 <table className="table">
                   <thead>
@@ -66,7 +71,7 @@ export function ReportsTab() {
                     </tr>
                   </thead>
                   <tbody>
-                    {items.map((r) => (
+                    {rows.map((r) => (
                       <tr key={r.id}>
                         <th scope="row" className="code" dir="ltr">
                           {r.tracking_code}

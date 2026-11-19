@@ -12,6 +12,7 @@ import '../../core/ui/components.dart';
 import '../../core/ui/emergency_action.dart';
 import '../../core/ui/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../admin/app_features.dart';
 import 'institution_providers.dart';
 
 /// Early-warning cameras of the institution (Yamen 2026-11-14).
@@ -59,6 +60,8 @@ class _EarlyWarningScreenState extends ConsumerState<EarlyWarningScreen> {
     final l10n = AppLocalizations.of(context);
     final data = ref.watch(orgCamerasProvider(orgId));
     final admin = ref.watch(myOrgRoleProvider(orgId)) == 'admin';
+    // قاعدة الأزرار: the system administrator holds adding a camera (the order, the trial camera, the request).
+    final adds = ref.watch(shownFeaturesProvider).shows('portal_cameras.add');
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.ewTitle),
@@ -86,7 +89,7 @@ class _EarlyWarningScreenState extends ConsumerState<EarlyWarningScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    if (o.onlinePayment)
+                    if (o.onlinePayment && adds)
                       FilledButton.icon(
                         key: const Key('ew-order'),
                         onPressed: () => showModalBottomSheet<void>(
@@ -98,29 +101,31 @@ class _EarlyWarningScreenState extends ConsumerState<EarlyWarningScreen> {
                         icon: const Icon(Icons.shopping_cart_outlined),
                         label: Text(l10n.ewOrder),
                       ),
-                    FilledButton.icon(
-                      key: const Key('ew-add'),
-                      onPressed: () => _addCamera(context, ref),
-                      icon: const Icon(Icons.add_a_photo_outlined),
-                      label: Text(l10n.ewAdd),
-                    ),
+                    if (adds)
+                      FilledButton.icon(
+                        key: const Key('ew-add'),
+                        onPressed: () => _addCamera(context, ref),
+                        icon: const Icon(Icons.add_a_photo_outlined),
+                        label: Text(l10n.ewAdd),
+                      ),
                     OutlinedButton.icon(
                       key: const Key('ew-redeem'),
                       onPressed: () => _redeem(context, ref),
                       icon: const Icon(Icons.key),
                       label: Text(l10n.ewRedeem),
                     ),
-                    OutlinedButton.icon(
-                      key: const Key('ew-request'),
-                      onPressed: () => showModalBottomSheet<void>(
-                        context: context,
-                        isScrollControlled: true,
-                        builder: (_) =>
-                            _RequestSheet(orgId: orgId, overview: o),
+                    if (adds)
+                      OutlinedButton.icon(
+                        key: const Key('ew-request'),
+                        onPressed: () => showModalBottomSheet<void>(
+                          context: context,
+                          isScrollControlled: true,
+                          builder: (_) =>
+                              _RequestSheet(orgId: orgId, overview: o),
+                        ),
+                        icon: const Icon(Icons.description_outlined),
+                        label: Text(l10n.ewRequest),
                       ),
-                      icon: const Icon(Icons.description_outlined),
-                      label: Text(l10n.ewRequest),
-                    ),
                   ],
                 ),
               ],
@@ -449,6 +454,9 @@ class _RequestRow extends ConsumerWidget {
     };
     final amount = request.amountMillimes;
     final failed = request.payment?.state == 'failed';
+    final withdraws =
+        admin &&
+        ref.watch(shownFeaturesProvider).shows('portal_cameras.delete');
     return NavCard(
       key: Key('ew-request-${request.id}'),
       icon: request.online
@@ -473,11 +481,12 @@ class _RequestRow extends ConsumerWidget {
                   : _withdraw(context, ref),
               itemBuilder: (_) => [
                 PopupMenuItem(value: 'pay', child: Text(l10n.ewPayAgain)),
-                PopupMenuItem(value: 'cancel', child: Text(l10n.ewCancel)),
+                if (withdraws)
+                  PopupMenuItem(value: 'cancel', child: Text(l10n.ewCancel)),
               ],
               child: Pill(label, tone: tone),
             )
-          : admin && request.state == 'pending' && !request.online
+          : withdraws && request.state == 'pending' && !request.online
           ? TextButton(
               onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);

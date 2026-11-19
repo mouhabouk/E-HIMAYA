@@ -1003,6 +1003,9 @@ async def test_the_members_buttons_follow_their_keys(client: httpx.AsyncClient, 
     try:
         hidden = (await client.get("/api/v1/app/features", params={"surface": "portal"}, headers=admin)).json()
         assert {"portal_members.delete", "portal_team.add"} <= set(hidden["hidden"])
+        # The app holds the institution's space too: it reads the same keys.
+        app = (await client.get("/api/v1/app/features", headers=admin)).json()
+        assert {"portal_members.delete", "portal_team.add"} <= set(app["hidden"])
         refused = await client.post(f"{base}/team", json=team, headers=admin)
         assert refused.status_code == 403 and refused.json()["detail"] == "feature_hidden"
         removed = await client.delete(f"{base}/members/{other}", headers=admin)
