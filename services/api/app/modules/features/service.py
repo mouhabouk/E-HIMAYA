@@ -388,6 +388,13 @@ async def guard(principal: Principal | None, method: str, route_path: str | None
         raise HTTPException(status.HTTP_403_FORBIDDEN, FEATURE_HIDDEN)
 
 
+async def withheld(principal: Principal, key: str) -> bool:
+    """A button of the citizen app or of the portal that a handler holds itself, when one route serves two buttons
+    (قاعدة الأزرار, 2026-11-19): leaving an institution and removing a member of it share their route."""
+    rules = await rules_in_force()
+    return bool(rules) and _hidden_for(principal, registry.get().chain(key), "POST", rules)
+
+
 async def hidden_keys(principal: Principal | None, surfaces: Iterable[str]) -> list[str]:
     """The features of the given groups hidden from the caller (the apps and the portal hide their windows)."""
     reg = registry.get()

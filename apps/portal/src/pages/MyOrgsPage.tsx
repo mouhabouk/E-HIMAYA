@@ -22,7 +22,7 @@ export function MyOrgsPage() {
     <div className="page">
       <div className="page__head">
         <PageTitle icon="apartment" tone="navy">{t("myOrgs.title")}</PageTitle>
-        <Link className="btn btn--primary" to="/orgs/new">
+        <Link className="btn btn--primary" data-feature="portal_org.add" to="/orgs/new">
           {t("myOrgs.register")}
         </Link>
       </div>

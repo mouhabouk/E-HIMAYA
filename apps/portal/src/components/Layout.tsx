@@ -8,6 +8,7 @@ import { useLanguage } from "../lib/hooks";
 import { applyTheme, nextTheme, storedTheme, type Theme } from "../lib/theme";
 import { applyBrand, otherBrand, storedBrand, type Brand } from "../lib/brand";
 import { AnnouncementBanner } from "./AnnouncementBanner";
+import { HiddenButtons } from "./HiddenButtons";
 import { EnvironmentStrip } from "./EnvironmentStrip";
 
 /** One button per language, each labelled in its own language (and `lang`), the current one pressed. */
@@ -185,6 +186,7 @@ export function Layout() {
         </div>
       </header>
       <AnnouncementBanner />
+      <HiddenButtons />
       <main id="main" tabIndex={-1} className="main">
         <Outlet />
       </main>

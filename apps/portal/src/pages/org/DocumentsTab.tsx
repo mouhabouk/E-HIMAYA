@@ -243,7 +243,7 @@ function DocumentItem({ doc }: { doc: OrgDocument }) {
       )}
       <div className="actions">
         {can("uploadDocuments") && (
-          <button type="button" className="btn btn--small btn--primary" aria-expanded={panel === "upload"} onClick={() => setPanel(panel === "upload" ? "none" : "upload")}>
+          <button type="button" className="btn btn--small btn--primary" data-feature="portal_documents.edit" aria-expanded={panel === "upload"} onClick={() => setPanel(panel === "upload" ? "none" : "upload")}>
             {t("documents.newVersion")}
           </button>
         )}
@@ -252,12 +252,12 @@ function DocumentItem({ doc }: { doc: OrgDocument }) {
         </button>
         {v?.status === "stored" && <DownloadButton docId={doc.id} version={v.version} filename={v.filename} />}
         {can("uploadDocuments") && (
-          <button type="button" className="btn btn--small" onClick={() => setRenaming(true)}>
+          <button type="button" className="btn btn--small" data-feature="portal_documents.edit" onClick={() => setRenaming(true)}>
             {t("documents.rename")}
           </button>
         )}
         {can("deleteDocuments") && (
-          <button type="button" className="btn btn--small btn--danger-ghost" onClick={() => setDeleting(true)}>
+          <button type="button" className="btn btn--small btn--danger-ghost" data-feature="portal_documents.delete" onClick={() => setDeleting(true)}>
             {t("common.delete")}
           </button>
         )}
@@ -379,7 +379,7 @@ export function DocumentsTab() {
       <div className="section-head">
         <h2 id="documents-title">{t("documents.sectionTitle")}</h2>
         {can("uploadDocuments") && (
-          <button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>
+          <button type="button" className="btn btn--primary" data-feature="portal_documents.add" onClick={() => setCreating(true)}>
             {t("documents.new")}
           </button>
         )}

@@ -159,7 +159,7 @@ export function HazmatTab() {
       <div className="section-head">
         <h2 id="hazmat-title">{t("hazmat.title")}</h2>
         {editable && (
-          <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
+          <button type="button" className="btn btn--primary" data-feature="portal_hazmat.add" onClick={() => setEditing("new")}>
             {t("hazmat.add")}
           </button>
         )}
@@ -199,7 +199,7 @@ export function HazmatTab() {
                   <td>{h.sds_document_id ? (titleOf(h.sds_document_id) ?? t("hazmat.sdsLinked")) : <Badge tone="danger">{t("hazmat.sdsMissing")}</Badge>}</td>
                   {editable && (
                     <td>
-                      <RowActions name={h.name} editable={editable} onEdit={() => setEditing(h)} remove={remove} id={h.id} />
+                      <RowActions editKey="portal_hazmat.edit" deleteKey="portal_hazmat.delete" name={h.name} editable={editable} onEdit={() => setEditing(h)} remove={remove} id={h.id} />
                     </td>
                   )}
                 </tr>

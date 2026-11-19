@@ -195,7 +195,7 @@ export function RegisterOrgPage() {
               {t("common.cancel")}
             </Link>
           )}
-          <button type="submit" className="btn btn--primary" disabled={create.isPending}>
+          <button type="submit" className="btn btn--primary" data-feature={step === "review" ? "portal_org.add" : undefined} disabled={create.isPending}>
             {step === "review" ? t("register.submit") : t("common.next")}
             {step !== "review" && <ForwardIcon />}
           </button>

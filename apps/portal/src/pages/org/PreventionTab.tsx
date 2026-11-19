@@ -65,6 +65,7 @@ function ResponseForm({ item }: { item: Reservation }) {
   return (
     <form
       className="reservation__answer"
+      data-feature="portal_prevention.edit"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -265,7 +266,7 @@ function VisitCard({ visit }: { visit: Visit }) {
           </button>
         )}
         {visit.status === "requested" && can("requestVisit") && (
-          <button type="button" className="btn" disabled={withdraw.isPending} onClick={() => withdraw.mutate()}>
+          <button type="button" className="btn" data-feature="portal_prevention.delete" disabled={withdraw.isPending} onClick={() => withdraw.mutate()}>
             {t("prevention.withdraw")}
           </button>
         )}
@@ -296,6 +297,7 @@ function RequestForm() {
   return (
     <form
       className="form"
+      data-feature="portal_prevention.add"
       onSubmit={(e) => {
         e.preventDefault();
         send.mutate();

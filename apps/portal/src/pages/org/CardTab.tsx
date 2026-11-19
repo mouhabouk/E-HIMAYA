@@ -100,7 +100,7 @@ export function CardTab() {
         </section>
       ))}
       {editable && (
-        <div className="card sticky-actions">
+        <div className="card sticky-actions" data-feature="portal_org.edit">
           {sendsBackToReview && (
             <div className="alert alert--warn" role="status">
               <p>{t("card.backToReview")}</p>

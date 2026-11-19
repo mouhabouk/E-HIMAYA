@@ -94,11 +94,43 @@ def test_each_button_holds_its_own_routes() -> None:
         ("DELETE", "/@public/me/doctor"): "citizen_doctor.delete",
         ("POST", "/@public/coastal/beaches/{feature_id}/presence"): "citizen_beaches.add",
         ("POST", "/@public/contact"): "citizen_contact.add",
+        # Batch 7: the portal of the institutions.
+        ("PUT", "/@public/orgs/{org_id}"): "portal_org.edit",
+        ("POST", "/@public/orgs"): "portal_org.add",
+        ("PUT", "/@public/orgs/{org_id}/team/{item_id}"): "portal_team.edit",
+        ("POST", "/@public/orgs/{org_id}/team"): "portal_team.add",
+        ("DELETE", "/@public/orgs/{org_id}/team/{item_id}"): "portal_team.delete",
+        ("PUT", "/@public/orgs/{org_id}/hazmat/{item_id}"): "portal_hazmat.edit",
+        ("POST", "/@public/orgs/{org_id}/hazmat"): "portal_hazmat.add",
+        ("DELETE", "/@public/orgs/{org_id}/hazmat/{item_id}"): "portal_hazmat.delete",
+        ("PUT", "/@public/orgs/{org_id}/equipment/{item_id}"): "portal_equipment.edit",
+        ("POST", "/@public/orgs/{org_id}/equipment"): "portal_equipment.add",
+        ("DELETE", "/@public/orgs/{org_id}/equipment/{item_id}"): "portal_equipment.delete",
+        ("PUT", "/@public/orgs/{org_id}/features/{item_id}"): "portal_map.edit",
+        ("POST", "/@public/orgs/{org_id}/features"): "portal_map.add",
+        ("DELETE", "/@public/orgs/{org_id}/features/{item_id}"): "portal_map.delete",
+        ("PUT", "/@public/orgs/{org_id}/documents/{doc_id}"): "portal_documents.edit",
+        ("POST", "/@public/orgs/{org_id}/documents"): "portal_documents.add",
+        ("DELETE", "/@public/orgs/{org_id}/documents/{doc_id}"): "portal_documents.delete",
+        ("PUT", "/@public/orgs/{org_id}/members/{user_id}"): "portal_members.edit",
+        ("POST", "/@public/orgs/{org_id}/invitations"): "portal_members.add",
+        ("DELETE", "/@public/orgs/{org_id}/invitations/{invitation_id}"): "portal_members.delete",
+        ("POST", "/@public/orgs/{org_id}/activities"): "portal_activities.add",
+        ("DELETE", "/@public/orgs/{org_id}/activities/{item_id}"): "portal_activities.delete",
+        ("POST", "/@public/orgs/{org_id}/certificate"): "portal_certificate.add",
+        ("PUT", "/@public/orgs/{org_id}/hospitals/{hospital_id}"): "portal_hospitals.edit",
+        ("POST", "/@public/orgs/{org_id}/hospitals"): "portal_hospitals.add",
+        ("POST", "/@public/orgs/{org_id}/hospitals/{hospital_id}/archive"): "portal_hospitals.delete",
+        ("POST", "/@public/orgs/{org_id}/prevention/reservations/{reservation_id}/response"): "portal_prevention.edit",
+        ("POST", "/@public/orgs/{org_id}/prevention/visits"): "portal_prevention.add",
+        ("POST", "/@public/orgs/{org_id}/prevention/visits/{visit_id}/cancel"): "portal_prevention.delete",
+        # Leaving an institution stays open: removing another member is held in the handler.
+        ("DELETE", "/@public/orgs/{org_id}/members/{user_id}"): "portal_members",
     }
     assert {route: reg.owner(*route) for route in owners} == owners
     # Every route a button names is a route of the API (a typo would guard nothing).
     known = set(reg.routes)
-    for key in {*owners.values()}:
+    for key in {k for k in owners.values() if "." in k}:
         for route in reg.features[key].routes:
             method, _, path = route.partition(" ")
             assert (method, path) in known, (key, route)

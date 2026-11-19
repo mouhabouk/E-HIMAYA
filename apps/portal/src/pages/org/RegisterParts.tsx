@@ -4,29 +4,36 @@ import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../components/Dialog";
 import { ErrorBox } from "../../components/Feedback";
 
-/** Table row actions: edit and delete with confirmation (hidden when the role cannot write). */
+/**
+ * Table row actions: edit and delete with confirmation (hidden when the role cannot write); `editKey` and `deleteKey`
+ * are the catalogue keys that hold the two buttons (قاعدة الأزرار).
+ */
 export function RowActions({
   name,
   editable,
   onEdit,
   remove,
   id,
+  editKey,
+  deleteKey,
 }: {
   name: string;
   editable: boolean;
   onEdit: () => void;
   remove: UseMutationResult<undefined, Error, string>;
   id: string;
+  editKey: string;
+  deleteKey: string;
 }) {
   const { t } = useTranslation();
   const [confirm, setConfirm] = useState(false);
   if (!editable) return null;
   return (
     <span className="row-actions">
-      <button type="button" className="btn btn--small" onClick={onEdit} aria-label={t("common.editNamed", { name })}>
+      <button type="button" className="btn btn--small" data-feature={editKey} onClick={onEdit} aria-label={t("common.editNamed", { name })}>
         {t("common.edit")}
       </button>
-      <button type="button" className="btn btn--small btn--danger-ghost" onClick={() => setConfirm(true)} aria-label={t("common.deleteNamed", { name })}>
+      <button type="button" className="btn btn--small btn--danger-ghost" data-feature={deleteKey} onClick={() => setConfirm(true)} aria-label={t("common.deleteNamed", { name })}>
         {t("common.delete")}
       </button>
       {confirm && (

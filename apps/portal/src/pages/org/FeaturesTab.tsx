@@ -114,6 +114,9 @@ export function FeaturesTab() {
   // OS5: the hospitals' layer, optional, offered to health institutions unless the administrator withholds it.
   const { api } = useServices();
   const hidden = new Set(useAdminFeatures().data?.hidden ?? []);
+  // قاعدة الأزرار: the map's own gestures follow the keys of the buttons they stand for.
+  const canAdd = editable && !hidden.has("portal_map.add");
+  const canEdit = editable && !hidden.has("portal_map.edit");
   const canHospitals = org.kind === "health" && !hidden.has("portal_hospitals") && !hidden.has("portal_hospitals.map");
   const [showHospitals, setShowHospitals] = useState(canHospitals);
   const hospitals = useQuery({
@@ -131,7 +134,7 @@ export function FeaturesTab() {
         lon: f.location.lon,
         kind: f.kind,
         label: `${t(`featureKinds.${f.kind}`)} — ${f.label}`,
-        draggable: editable,
+        draggable: canEdit,
       })),
       ...(canHospitals && showHospitals ? (hospitals.data ?? []) : []).map((h) => ({
         id: `h:${h.id}`,
@@ -141,7 +144,7 @@ export function FeaturesTab() {
         label: h.er_status && h.in_axis ? `${h.name} — ${t(`hospitals.er.${h.er_status}`)}` : h.name,
       })),
     ];
-  }, [org, features, editable, t, canHospitals, showHospitals, hospitals.data]);
+  }, [org, features, canEdit, t, canHospitals, showHospitals, hospitals.data]);
 
   if (list.isPending) return <Loading />;
   if (list.isError || !features) return <ErrorBox error={list.error} onRetry={() => void list.refetch()} />;
@@ -171,7 +174,7 @@ export function FeaturesTab() {
         <div className="section-head">
           <h2 id="map-title">{t("features.title")}</h2>
           {editable && (
-            <button type="button" className="btn btn--primary" onClick={() => setEditing({ feature: null, location: org.location })}>
+            <button type="button" className="btn btn--primary" data-feature="portal_map.add" onClick={() => setEditing({ feature: null, location: org.location })}>
               {t("features.add")}
             </button>
           )}
@@ -195,7 +198,7 @@ export function FeaturesTab() {
           resetToken={resetTick}
           circle={{ center: org.location, meters: FEATURE_MAX_DISTANCE_M }}
           onMapClick={
-            editable
+            canAdd
               ? (p) => {
                   if (!isWithinFeatureRadius(org.location, p)) {
                     setNotice("errors.feature_too_far");
@@ -208,9 +211,9 @@ export function FeaturesTab() {
           }
           onMarkerClick={(id) => {
             const f = features.find((x) => x.id === id);
-            if (f && editable) setEditing({ feature: f, location: f.location });
+            if (f && canEdit) setEditing({ feature: f, location: f.location });
           }}
-          onMarkerDragEnd={editable ? moved : undefined}
+          onMarkerDragEnd={canEdit ? moved : undefined}
         />
         <ul className="legend">
           {(["org", ...FEATURE_KINDS] as const).map((k) => (
@@ -261,7 +264,7 @@ export function FeaturesTab() {
                     <td className="num">{t("features.meters", { n: fmt.number(Math.round(distanceMeters(org.location, f.location))) })}</td>
                     {editable && (
                       <td>
-                        <RowActions name={f.label} editable={editable} onEdit={() => setEditing({ feature: f, location: f.location })} remove={remove} id={f.id} />
+                        <RowActions editKey="portal_map.edit" deleteKey="portal_map.delete" name={f.label} editable={editable} onEdit={() => setEditing({ feature: f, location: f.location })} remove={remove} id={f.id} />
                       </td>
                     )}
                   </tr>

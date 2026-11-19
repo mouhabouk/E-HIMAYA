@@ -59,7 +59,7 @@ function StatusPanel() {
             {t("overview.fixCard")}
           </Link>
           {can("resubmit") ? (
-            <button type="button" className="btn btn--primary" disabled={resubmit.isPending} onClick={() => resubmit.mutate()}>
+            <button type="button" className="btn btn--primary" data-feature="portal_org.edit" disabled={resubmit.isPending} onClick={() => resubmit.mutate()}>
               {t("overview.resubmit")}
             </button>
           ) : (
