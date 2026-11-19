@@ -451,19 +451,14 @@ def wisard(src: Path, args: argparse.Namespace) -> Iterator[Item]:
     sensors. Check the full archive with ``inventory`` first and pass ``--names`` if its label ids differ."""
     names: list[str | None] = [None if n in ("", "-") else n for n in args.names.split(",")]
     count = 0
-    nobody: dict[Path, bool] = {}
     for image in images_under(src):
         label = yolo_label_for(image)
         if label is None:
-            # Sequences without anybody ship one count.txt ("number of humans: 0") and no per-image labels: they are
-            # true negatives. Other unlabelled images stay unknown and are left out.
-            folder = image.parent
-            if folder not in nobody:
-                counted = folder / "count.txt"
-                text = counted.read_text(encoding="utf-8", errors="replace") if counted.exists() else ""
-                nobody[folder] = bool(re.search(r"number of humans:\s*0\b", text))
-            if not nobody[folder]:
-                continue
+            # Unknown, left out. That includes the sequences that ship one count.txt ("number of humans: 0") and no
+            # per-image labels: the count is not reliable. 210529_Carnation_Enterprise_IR_0026 and both sensors of
+            # 210812_Hannegan_Enterprise say 0 and show people walking (checked by eye, 2026-11-19), so using them
+            # as negatives teaches a model to ignore people and inflates the false boxes "on empty images".
+            continue
         count += 1
         sensor = wisard_sensor(image)
         yield Item(

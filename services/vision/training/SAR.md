@@ -227,6 +227,44 @@ What the figures say:
   automatic alert: thermal detections stay suggestions for the operator. Hard negatives from empty hot ground, taken
   from training flights only, are the next step if a further version is trained.
 
+**Correction of 2026-11-19: the WiSARD "empty" flights are not empty.** Some WiSARD sequences ship no per-image
+labels, only a `count.txt` saying "number of humans: 0", and the converter used them as images without anybody. The
+count is not reliable: the thermal folder `210529_Carnation_Enterprise_IR_0026` and both sensors of the test flight
+`210812-Hannegan-Enterprise` say 0 and show people walking (checked by eye). Sequences concerned: thermal training
+Carnation IR_0026, FHL IR_0127, IR_0408, IR_0410; RGB training FHL VIS_0403, VIS_0409, VIS_0564, VIS_0566; test
+Hannegan IR_0054, IR_0056, VIS_0053, VIS_0055.
+
+Hannegan was 1,137 of the 1,166 "empty" RGB test images and 1,137 of the 1,140 thermal ones. Without it WiSARD keeps
+29 confirmed-empty RGB test images and 3 thermal ones, too few to measure false boxes. So:
+
+- Every "false boxes per image without anybody" figure measured on WiSARD in this file (RGB and thermal, all
+  versions, including the tables above) is wrong and must not be quoted. The reference for false boxes is HIT-UAV
+  (224 confirmed-empty test images) for thermal and NOMAD (60) for RGB; those figures stand, as do the HERIDAL and
+  NOMAD ones and every recall figure.
+- Re-measured from the saved predictions without the `count.txt` sequences (old → corrected):
+
+| Model, WiSARD test | Threshold | Recall | Precision | False / empty |
+| --- | --- | --- | --- | --- |
+| thermal v0.2, MtErie | 0.45 | 0.597 | 0.461 → 0.809 | not measurable (3 images) |
+| | 0.7 | 0.498 | 0.521 → 0.867 | |
+| thermal v0.3, MtErie | 0.45 | 0.548 | 0.528 → 0.875 | not measurable (3 images) |
+| | 0.7 | 0.455 | 0.589 → 0.906 | |
+| rgb v0.5, 2 x 2 tiles | 0.45 | 0.295 | 0.254 → 0.421 | 1.106 → 0.138 (29 images) |
+| | 0.7 | 0.217 | 0.488 → 0.502 | 0.031 → 0.069 |
+| rgb v0.6, 2 x 2 tiles | 0.45 | 0.322 | 0.192 → 0.252 | 0.964 → 0.552 (29 images) |
+| | 0.7 | 0.220 | 0.360 → 0.364 | 0.018 → 0.034 |
+
+- Thermal: "v0.3 raises about 29 % fewer false boxes than v0.2" holds on HIT-UAV only (0.027 against 0.058 per empty
+  image at 0.7, 0.116 against 0.174 at 0.45), not on WiSARD, where v0.3 simply finds fewer people (0.455 against
+  0.498 at 0.7). Its advantage is small; v0.2 final is a reasonable alternative candidate.
+- RGB: threshold 0.7 still gives the highest precision and 0 false boxes on the 60 empty NOMAD images for v0.6
+  (0.017 for v0.5), but on WiSARD the two versions differ by one false box in 29 images: not separable there.
+- Thermal v0.2 and v0.3 and RGB v0.5 and v0.6 were trained with some of these sequences as negatives (between 1,119
+  and 1,552 of the 5,970 empty thermal training images are doubtful), which may cost recall. A retraining without
+  them is the next step.
+- `sar_datasets.py` now leaves these sequences out (unknown, never a negative). Empty WiSARD frames must come from
+  sequences labelled image by image.
+
 Data, models, measurement files and step-by-step guides are kept outside the repository, in the owner's training
 package (`Victim_Detection_kit`, `Fire_Smoke_kit`, entry point `START-HERE-training.md`).
 
