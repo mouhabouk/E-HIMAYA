@@ -591,10 +591,12 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
     final async = ref.watch(rosterProvider);
     final roster = async.asData?.value;
     final readOnly = s.me?.readOnly ?? false;
-    // قاعدة الأزرار (2026-11-19): asking, answering and cancelling a swap are three keys.
+    // قاعدة الأزرار (2026-11-19): asking, answering and cancelling a swap
+    // are three keys.
     final swapAsk = !readOnly && (s.me?.shows('field_roster.add') ?? true);
     final swaps = !readOnly && (s.me?.shows('field_roster.edit') ?? true);
-    final swapCancel = !readOnly && (s.me?.shows('field_roster.delete') ?? true);
+    final swapCancel =
+        !readOnly && (s.me?.shows('field_roster.delete') ?? true);
     final signup = !readOnly && (s.me?.shows('field_roster.signup') ?? true);
     final leader =
         (s.me?.leader ?? false) &&
