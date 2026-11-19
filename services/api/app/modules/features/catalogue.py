@@ -3066,6 +3066,37 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /layers/{key}/revisions",
         ),
         button("layers.search", ("البحث", "Recherche", "Search")),
+        # قاعدة الأزرار (Yamen 2026-11-19): a layer or a place is added, updated, deleted (restorable) by its own key.
+        button(
+            "layers.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PATCH /layers/{key}",
+            "PATCH /layers/groups/{gkey}",
+            "PATCH /layers/{key}/features/{feature_id}",
+            "POST /layers/{key}/revisions/{number}/restore",
+            "POST /layers/{key}/imports/{import_id}/apply",
+            "POST /layers/{key}/imports/{import_id}/discard",
+            "POST /layers/{key}/imports/{import_id}/undo",
+            "POST /layers/{key}/review",
+        ),
+        button(
+            "layers.add",
+            ("إضافة", "Ajouter", "Add"),
+            "POST /layers",
+            "POST /layers/groups",
+            "POST /layers/{key}/imports",
+            "POST /layers/{key}/features",
+        ),
+        button(
+            "layers.delete",
+            ("حذف", "Supprimer", "Delete"),
+            "DELETE /layers/{key}",
+            "POST /layers/{key}/restore",
+            "DELETE /layers/{key}/purge",
+            "DELETE /layers/groups/{gkey}",
+            "DELETE /layers/{key}/features/{feature_id}",
+            "POST /layers/{key}/features/{feature_id}/restore",
+        ),
         flags="fixed",
     ),
     # FS1 (Yamen 2026-11-16): the field survey, the system administrator's screen. Fixed: nobody is granted it here;
@@ -3322,6 +3353,16 @@ CATALOGUE: tuple[Spec, ...] = (
         ("الحسابات", "Comptes", "Accounts"),
         ("* /accounts",),
         button("accounts.search", ("البحث", "Recherche", "Search")),
+        button(
+            "accounts.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PATCH /accounts/{account_id}",
+            "POST /accounts/{account_id}/reset-credentials",
+            "POST /accounts/{account_id}/sign-out",
+        ),
+        button("accounts.add", ("إضافة", "Ajouter", "Add"), "POST /accounts"),
+        # An account is kept for the audit trail: «delete» disables it (PATCH enabled, refused when this key is hidden).
+        button("accounts.delete", ("تعطيل", "Désactiver", "Disable")),
         flags="personal fixed",
     ),
     page(
@@ -3352,6 +3393,9 @@ CATALOGUE: tuple[Spec, ...] = (
         ("نافذة SQL", "Console SQL", "SQL console"),
         (),
         button("sql_console.search", ("البحث", "Recherche", "Search")),
+        # The saved queries (the routes are under /api/v1/admin/sql/history, which checks these keys itself).
+        button("sql_console.edit", ("تحيين", "Modifier", "Edit")),
+        button("sql_console.delete", ("حذف", "Supprimer", "Delete")),
         flags="national fixed",
     ),
     page(
@@ -3442,6 +3486,8 @@ CATALOGUE: tuple[Spec, ...] = (
         "/break-glass",
         ("الوصول الاستثنائي", "Accès d'urgence", "Break-glass"),
         ("* /break-glass",),
+        button("break_glass.add", ("طلب وصول استثنائي", "Demander l'accès", "Request access"), "POST /break-glass"),
+        button("break_glass.delete", ("إلغاء المنحة", "Révoquer", "Revoke"), "POST /break-glass/{grant_id}/revoke"),
         flags="personal fixed",
     ),
     page(
@@ -3479,6 +3525,27 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /features/sees",
         ),
         button("permissions.search", ("البحث", "Recherche", "Search")),
+        button(
+            "permissions.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PATCH /features/profiles/{profile_id}",
+            "PATCH /features/org-kinds/{kind}",
+            "PUT /features/org-kinds/menu",
+        ),
+        button(
+            "permissions.add",
+            ("إضافة", "Ajouter", "Add"),
+            "POST /features/rules",
+            "POST /features/profiles",
+            "POST /features/profiles/{profile_id}/assign",
+        ),
+        button(
+            "permissions.delete",
+            ("إلغاء", "Révoquer", "Revoke"),
+            "POST /features/rules/{rule_id}/revoke",
+            "DELETE /features/profiles/{profile_id}",
+            "POST /features/profile-assignments/{assignment_id}/revoke",
+        ),
         flags="fixed",
     ),
     # ------------------------------------------------------------------ the screens of the 20 systems (2026-11-13)
@@ -3518,6 +3585,8 @@ CATALOGUE: tuple[Spec, ...] = (
         "/settings/systems",
         ("الأنظمة الفرعية", "Sous-systèmes", "Subsystems"),
         ("* /features/systems",),
+        # Close, grant or restyle a system (its look is saved in the menu order, PUT /settings/menu.order).
+        button("systems.edit", ("تحيين", "Modifier", "Edit"), "POST /features/systems/{key}/grant"),
         flags="fixed national",
     ),
     # Data sync (Yamen 2026-11-17): a point or a card updated anywhere reaches every map, layer, screen and app; the
@@ -3556,6 +3625,9 @@ CATALOGUE: tuple[Spec, ...] = (
         "settings",
         "/settings/menu",
         ("ترتيب القائمة", "Ordre du menu", "Menu order"),
+        (),
+        # PUT /settings/menu.order checks this key (or systems.edit, which saves the systems' look there).
+        button("menu_order.edit", ("تحيين", "Modifier", "Edit")),
         flags="fixed national",
     ),
     # ------------------------------------------------------------------ the field app (phase 5, Yamen 2026-11-01)

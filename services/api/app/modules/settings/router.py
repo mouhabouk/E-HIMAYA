@@ -9,7 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
 from app.core.security import CurrentPrincipal, Principal
-from app.modules.settings import service, thresholds
+from app.modules.features import service as features
+from app.modules.settings import domain, service, thresholds
 from app.modules.settings.models import PlatformSetting
 
 router = APIRouter(prefix="/api/v1/staff/settings", tags=["staff", "settings"])
@@ -84,6 +85,11 @@ async def put_setting(
     body: SettingIn,
     key: Annotated[str, Path(max_length=100)],
 ) -> SettingOut:
+    if key == domain.MENU_ORDER and not any(
+        [await features.as_for(principal, k) is not None for k in ("menu_order.edit", "systems.edit")]
+    ):
+        # The menu order is saved by the menu page and by the systems page (their look): one of their keys is needed.
+        raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
     row = await service.update(session, principal, key, body.value, body.version, body.reason.strip())
     await session.commit()
     service.invalidate(key)

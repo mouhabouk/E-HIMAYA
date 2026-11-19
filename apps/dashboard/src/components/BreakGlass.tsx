@@ -74,7 +74,8 @@ export function RevokeButton({ grant }: { grant: BreakGlassGrant }) {
     <>
       <button
         type="button"
-        className="btn btn--small"
+        className="btn btn--small btn--danger"
+        data-feature="break_glass.delete"
         disabled={revoke.isPending}
         onClick={() => revoke.mutate()}
       >
@@ -312,7 +313,7 @@ export function ReporterSection({ report }: { report: StaffReportDetail }) {
         </dl>
       )}
       {masked && mayRequest && !open && (
-        <button type="button" className="btn" onClick={() => setOpen(true)}>
+        <button type="button" className="btn" data-feature="break_glass.add" onClick={() => setOpen(true)}>
           {t("breakGlass.open")}
         </button>
       )}

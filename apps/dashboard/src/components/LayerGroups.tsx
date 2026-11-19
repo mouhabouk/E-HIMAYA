@@ -201,6 +201,7 @@ function DeleteGroup({ group }: { group: LayerGroup }) {
       <button
         type="button"
         className="btn btn--small btn--danger"
+        data-feature="layers.delete"
         disabled={mutation.isPending}
         aria-label={t("layers.groups.deleteNamed", { group: localized(group.name, lang) })}
         onClick={() => mutation.mutate()}
@@ -259,6 +260,7 @@ export function LayerGroupsCard({ groups }: { groups: readonly LayerGroup[] }) {
                   <button
                     type="button"
                     className="btn btn--small"
+                    data-feature="layers.edit"
                     aria-label={t("layers.groups.editNamed", { group: localized(g.name, lang) })}
                     onClick={() => setEditing(g.key)}
                   >
@@ -272,7 +274,7 @@ export function LayerGroupsCard({ groups }: { groups: readonly LayerGroup[] }) {
         </tbody>
       </table>
       {editing === null && (
-        <button type="button" className="btn" onClick={() => setEditing("new")}>
+        <button type="button" className="btn" data-feature="layers.add" onClick={() => setEditing("new")}>
           {t("layers.groups.newTitle")}
         </button>
       )}

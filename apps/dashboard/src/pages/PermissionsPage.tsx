@@ -237,7 +237,7 @@ function RuleForm({ features }: { features: Feature[] }) {
         </div>
       </div>
       <ReasonField label={t("permissions.reason")} value={reason} onChange={setReason} range={REASON_RANGE} showError={tried} />
-      <button type="submit" className="btn btn--primary" disabled={create.isPending}>
+      <button type="submit" className="btn btn--primary" data-feature="permissions.add" disabled={create.isPending}>
         {t(`permissions.save.${effect}`)}
       </button>
       {tried && !key && (
@@ -275,7 +275,7 @@ function RevokeRule({ rule }: { rule: FeatureRule }) {
   });
   if (!open)
     return (
-      <button type="button" className="btn btn--small" onClick={() => setOpen(true)}>
+      <button type="button" className="btn btn--small btn--danger" data-feature="permissions.delete" onClick={() => setOpen(true)}>
         {t("permissions.revoke")}
       </button>
     );
