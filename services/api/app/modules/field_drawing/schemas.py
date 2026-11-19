@@ -52,7 +52,7 @@ class SymbolNew(SymbolIn):
     key: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{1,30}$")]
 
 
-class Geometry(BaseModel):
+class FieldGeometry(BaseModel):
     """GeoJSON: a point, a line (2 to 200 positions) or an area (one ring of 3 to 200 positions, closed or not)."""
 
     type: Literal["Point", "LineString", "Polygon"]
@@ -78,7 +78,7 @@ class Geometry(BaseModel):
         raise ValueError("coordinates")
 
     @model_validator(mode="after")
-    def _counts(self) -> "Geometry":
+    def _counts(self) -> "FieldGeometry":
         c = self.coordinates
         if self.type == "Point":
             if not (isinstance(c, list) and len(c) == 2 and not isinstance(c[0], list)):
@@ -108,14 +108,14 @@ class DrawingIn(BaseModel):
 
     client_uid: uuid.UUID
     symbol: Annotated[str, Field(max_length=31)]
-    geometry: Geometry
+    geometry: FieldGeometry
     text: Text | None = None
     count: Annotated[int, Field(ge=1, le=999)] | None = None
     drawn_at: datetime | None = None
 
 
 class DrawingPatch(BaseModel):
-    geometry: Geometry | None = None
+    geometry: FieldGeometry | None = None
     text: Text | None = None
     count: Annotated[int, Field(ge=1, le=999)] | None = None
     # The version the surface edited: a newer one on the server answers 409 ``stale``.
@@ -146,7 +146,7 @@ class DrawingOut(BaseModel):
     perimeter_m: float | None = None
 
 
-class AlertOut(BaseModel):
+class FieldAlertOut(BaseModel):
     """A team inside a hot zone drawn on the map whose team is not in the roll call («نداء الحضور», OS7)."""
 
     assignment_id: uuid.UUID
@@ -159,7 +159,7 @@ class AlertOut(BaseModel):
     mine: bool = False
 
 
-class WarningOut(BaseModel):
+class FieldWarningOut(BaseModel):
     """A mark of the dangerous addresses (OS8) near the intervention, and the drawn area it is inside, if any."""
 
     marker_id: uuid.UUID
@@ -174,7 +174,7 @@ class WarningOut(BaseModel):
     inside: uuid.UUID | None = None
 
 
-class IncidentOut(BaseModel):
+class FieldIncidentOut(BaseModel):
     id: uuid.UUID
     title: str | None
     category: str
@@ -185,12 +185,12 @@ class IncidentOut(BaseModel):
     frozen: bool
 
 
-class MapOut(BaseModel):
-    incident: IncidentOut
+class FieldMapOut(BaseModel):
+    incident: FieldIncidentOut
     symbols: list[SymbolOut]
     drawings: list[DrawingOut]
-    alerts: list[AlertOut]
-    warnings: list[WarningOut]
+    alerts: list[FieldAlertOut]
+    warnings: list[FieldWarningOut]
     # The layers «آخر موقع للآليات» and «فرق نداء الحضور» of this intervention, for whoever sees them (same source,
     # same permissions as the interactive map).
     vehicles: list[VehicleOut] | None = None
@@ -200,7 +200,7 @@ class MapOut(BaseModel):
     at: datetime
 
 
-class EventOut(BaseModel):
+class FieldEventOut(BaseModel):
     id: int
     drawing_id: uuid.UUID
     at: datetime
@@ -227,6 +227,6 @@ class LayerItem(BaseModel):
     drawing: DrawingOut
 
 
-class LayerOut(BaseModel):
+class FieldLayerOut(BaseModel):
     items: list[LayerItem]
     symbols: list[SymbolOut]

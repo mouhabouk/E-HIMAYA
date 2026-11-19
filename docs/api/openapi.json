@@ -5710,7 +5710,7 @@
           },
           "incidents": {
             "items": {
-              "$ref": "#/components/schemas/app__modules__crisis__schemas__IncidentOut"
+              "$ref": "#/components/schemas/IncidentOut"
             },
             "title": "Incidents",
             "type": "array"
@@ -18106,7 +18106,7 @@
           },
           "incidents": {
             "items": {
-              "$ref": "#/components/schemas/app__modules__crisis__schemas__IncidentOut"
+              "$ref": "#/components/schemas/IncidentOut"
             },
             "title": "Incidents",
             "type": "array"
@@ -19621,7 +19621,7 @@
             "title": "Drawn At"
           },
           "geometry": {
-            "$ref": "#/components/schemas/app__modules__field_drawing__schemas__Geometry"
+            "$ref": "#/components/schemas/FieldGeometry"
           },
           "symbol": {
             "maxLength": 31,
@@ -19828,7 +19828,7 @@
           "geometry": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__field_drawing__schemas__Geometry"
+                "$ref": "#/components/schemas/FieldGeometry"
               },
               {
                 "type": "null"
@@ -20388,7 +20388,7 @@
           "geometry": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Geometry-Output"
+                "$ref": "#/components/schemas/Geometry"
               },
               {
                 "type": "null"
@@ -20484,7 +20484,7 @@
           "geometry": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__knowledge__schemas__Geometry"
+                "$ref": "#/components/schemas/Geometry"
               },
               {
                 "type": "null"
@@ -20598,7 +20598,7 @@
           "geometry": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Geometry-Output"
+                "$ref": "#/components/schemas/Geometry"
               },
               {
                 "type": "null"
@@ -20803,7 +20803,7 @@
           "geometry": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__knowledge__schemas__Geometry"
+                "$ref": "#/components/schemas/Geometry"
               },
               {
                 "type": "null"
@@ -25606,6 +25606,72 @@
         "title": "FieldAgentPatch",
         "type": "object"
       },
+      "FieldAlertOut": {
+        "description": "A team inside a hot zone drawn on the map whose team is not in the roll call («نداء الحضور», OS7).",
+        "properties": {
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/app__modules__ops__field_map__Point"
+          },
+          "mine": {
+            "default": false,
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "zone_id": {
+            "format": "uuid",
+            "title": "Zone Id",
+            "type": "string"
+          },
+          "zone_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone Text"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "resource_id",
+          "label",
+          "zone_id",
+          "zone_text",
+          "at",
+          "location"
+        ],
+        "title": "FieldAlertOut",
+        "type": "object"
+      },
       "FieldDef": {
         "additionalProperties": false,
         "properties": {
@@ -25779,6 +25845,195 @@
         "title": "FieldDeviceOut",
         "type": "object"
       },
+      "FieldEventOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "drawing_id": {
+            "format": "uuid",
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geometry"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "add",
+              "edit",
+              "delete"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "id",
+          "drawing_id",
+          "at",
+          "kind",
+          "symbol",
+          "geometry",
+          "text",
+          "count",
+          "by_name"
+        ],
+        "title": "FieldEventOut",
+        "type": "object"
+      },
+      "FieldGeometry": {
+        "description": "GeoJSON: a point, a line (2 to 200 positions) or an area (one ring of 3 to 200 positions, closed or not).",
+        "properties": {
+          "coordinates": {
+            "title": "Coordinates"
+          },
+          "type": {
+            "enum": [
+              "Point",
+              "LineString",
+              "Polygon"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "FieldGeometry",
+        "type": "object"
+      },
+      "FieldIncidentOut": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "centroid": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__ops__field_map__Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "frozen": {
+            "title": "Frozen",
+            "type": "boolean"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "category",
+          "status",
+          "gouvernorat_code",
+          "centroid",
+          "closed_at",
+          "frozen"
+        ],
+        "title": "FieldIncidentOut",
+        "type": "object"
+      },
       "FieldInspectionIn": {
         "description": "The grid filled on the phone, with the phone's id for it (a resent inspection is applied once), its clock,\nand the two signatures (design-staff.md §8.4).",
         "properties": {
@@ -25863,6 +26118,118 @@
           "representative_signature"
         ],
         "title": "FieldInspectionIn",
+        "type": "object"
+      },
+      "FieldLayerOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LayerItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "symbols": {
+            "items": {
+              "$ref": "#/components/schemas/SymbolOut"
+            },
+            "title": "Symbols",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "symbols"
+        ],
+        "title": "FieldLayerOut",
+        "type": "object"
+      },
+      "FieldMapOut": {
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/FieldAlertOut"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "can_draw": {
+            "title": "Can Draw",
+            "type": "boolean"
+          },
+          "can_propose": {
+            "title": "Can Propose",
+            "type": "boolean"
+          },
+          "drawings": {
+            "items": {
+              "$ref": "#/components/schemas/DrawingOut"
+            },
+            "title": "Drawings",
+            "type": "array"
+          },
+          "incident": {
+            "$ref": "#/components/schemas/FieldIncidentOut"
+          },
+          "symbols": {
+            "items": {
+              "$ref": "#/components/schemas/SymbolOut"
+            },
+            "title": "Symbols",
+            "type": "array"
+          },
+          "teams": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ParTeamOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teams"
+          },
+          "vehicles": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/app__modules__ops__field_map__VehicleOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicles"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/FieldWarningOut"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "incident",
+          "symbols",
+          "drawings",
+          "alerts",
+          "warnings",
+          "can_draw",
+          "can_propose",
+          "at"
+        ],
+        "title": "FieldMapOut",
         "type": "object"
       },
       "FieldPosition": {
@@ -26558,6 +26925,72 @@
           "taken_by_other"
         ],
         "title": "FieldVisit",
+        "type": "object"
+      },
+      "FieldWarningOut": {
+        "description": "A mark of the dangerous addresses (OS8) near the intervention, and the drawn area it is inside, if any.",
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "category_name": {
+            "title": "Category Name",
+            "type": "string"
+          },
+          "critical": {
+            "title": "Critical",
+            "type": "boolean"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "distance_m": {
+            "title": "Distance M",
+            "type": "integer"
+          },
+          "inside": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inside"
+          },
+          "location": {
+            "$ref": "#/components/schemas/app__modules__ops__field_map__Point"
+          },
+          "marker_id": {
+            "format": "uuid",
+            "title": "Marker Id",
+            "type": "string"
+          },
+          "personal": {
+            "title": "Personal",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "marker_id",
+          "category",
+          "category_name",
+          "address",
+          "description",
+          "location",
+          "distance_m",
+          "critical",
+          "personal"
+        ],
+        "title": "FieldWarningOut",
         "type": "object"
       },
       "FileOut": {
@@ -28188,7 +28621,7 @@
         "title": "GeoVerifyIn",
         "type": "object"
       },
-      "Geometry-Output": {
+      "Geometry": {
         "description": "GeoJSON area of the event (Polygon or MultiPolygon, WGS 84).",
         "properties": {
           "coordinates": {
@@ -31778,7 +32211,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/app__modules__crisis__schemas__IncidentOut"
+              "$ref": "#/components/schemas/IncidentOut"
             },
             "title": "Items",
             "type": "array"
@@ -31788,6 +32221,149 @@
           "items"
         ],
         "title": "IncidentList",
+        "type": "object"
+      },
+      "IncidentOut": {
+        "description": "An intervention of the axis as the command sees it: the facts, no reporter, no victim identity.",
+        "properties": {
+          "attached_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attached At"
+          },
+          "attached_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attached By Name"
+          },
+          "axis_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Id"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "deceased": {
+            "default": 0,
+            "title": "Deceased",
+            "type": "integer"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "injured": {
+            "default": 0,
+            "title": "Injured",
+            "type": "integer"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "rescued": {
+            "default": 0,
+            "title": "Rescued",
+            "type": "integer"
+          },
+          "resources": {
+            "default": 0,
+            "title": "Resources",
+            "type": "integer"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "severity",
+          "status",
+          "gouvernorat_code",
+          "lat",
+          "lon",
+          "opened_at"
+        ],
+        "title": "IncidentOut",
         "type": "object"
       },
       "IncidentPage": {
@@ -36834,6 +37410,42 @@
           "simulated"
         ],
         "title": "MapHospital",
+        "type": "object"
+      },
+      "MapOut": {
+        "properties": {
+          "captures": {
+            "items": {
+              "$ref": "#/components/schemas/CaptureOut"
+            },
+            "title": "Captures",
+            "type": "array"
+          },
+          "layer": {
+            "$ref": "#/components/schemas/app__modules__survey__schemas__LayerOut"
+          },
+          "others": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__survey__schemas__PointOut"
+            },
+            "title": "Others",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__survey__schemas__PointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "layer",
+          "points",
+          "captures",
+          "others"
+        ],
+        "title": "MapOut",
         "type": "object"
       },
       "MapPoint": {
@@ -71767,6 +72379,25 @@
         "title": "Warning",
         "type": "object"
       },
+      "WarningOut": {
+        "properties": {
+          "building": {
+            "title": "Building",
+            "type": "integer"
+          },
+          "warning_id": {
+            "format": "uuid",
+            "title": "Warning Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building",
+          "warning_id"
+        ],
+        "title": "WarningOut",
+        "type": "object"
+      },
       "WeakQuestion": {
         "properties": {
           "answered": {
@@ -75656,25 +76287,6 @@
         "title": "ReadIn",
         "type": "object"
       },
-      "app__modules__crisis__building_schemas__WarningOut": {
-        "properties": {
-          "building": {
-            "title": "Building",
-            "type": "integer"
-          },
-          "warning_id": {
-            "format": "uuid",
-            "title": "Warning Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "building",
-          "warning_id"
-        ],
-        "title": "WarningOut",
-        "type": "object"
-      },
       "app__modules__crisis__schemas__Area": {
         "description": "GeoJSON polygon drawn on the map (Polygon or MultiPolygon, WGS 84).",
         "properties": {
@@ -76283,149 +76895,6 @@
           }
         },
         "title": "Figures",
-        "type": "object"
-      },
-      "app__modules__crisis__schemas__IncidentOut": {
-        "description": "An intervention of the axis as the command sees it: the facts, no reporter, no victim identity.",
-        "properties": {
-          "attached_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Attached At"
-          },
-          "attached_by_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Attached By Name"
-          },
-          "axis_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Axis Id"
-          },
-          "category": {
-            "title": "Category",
-            "type": "string"
-          },
-          "deceased": {
-            "default": 0,
-            "title": "Deceased",
-            "type": "integer"
-          },
-          "gouvernorat_code": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gouvernorat Code"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "injured": {
-            "default": 0,
-            "title": "Injured",
-            "type": "integer"
-          },
-          "lat": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lat"
-          },
-          "lon": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lon"
-          },
-          "opened_at": {
-            "format": "date-time",
-            "title": "Opened At",
-            "type": "string"
-          },
-          "rescued": {
-            "default": 0,
-            "title": "Rescued",
-            "type": "integer"
-          },
-          "resources": {
-            "default": 0,
-            "title": "Resources",
-            "type": "integer"
-          },
-          "severity": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Severity"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "title": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title"
-          }
-        },
-        "required": [
-          "id",
-          "category",
-          "severity",
-          "status",
-          "gouvernorat_code",
-          "lat",
-          "lon",
-          "opened_at"
-        ],
-        "title": "IncidentOut",
         "type": "object"
       },
       "app__modules__crisis__schemas__NeedIn": {
@@ -78357,439 +78826,6 @@
           "state"
         ],
         "title": "RuleOut",
-        "type": "object"
-      },
-      "app__modules__field_drawing__schemas__AlertOut": {
-        "description": "A team inside a hot zone drawn on the map whose team is not in the roll call («نداء الحضور», OS7).",
-        "properties": {
-          "assignment_id": {
-            "format": "uuid",
-            "title": "Assignment Id",
-            "type": "string"
-          },
-          "at": {
-            "format": "date-time",
-            "title": "At",
-            "type": "string"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "location": {
-            "$ref": "#/components/schemas/app__modules__ops__field_map__Point"
-          },
-          "mine": {
-            "default": false,
-            "title": "Mine",
-            "type": "boolean"
-          },
-          "resource_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Resource Id"
-          },
-          "zone_id": {
-            "format": "uuid",
-            "title": "Zone Id",
-            "type": "string"
-          },
-          "zone_text": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Zone Text"
-          }
-        },
-        "required": [
-          "assignment_id",
-          "resource_id",
-          "label",
-          "zone_id",
-          "zone_text",
-          "at",
-          "location"
-        ],
-        "title": "AlertOut",
-        "type": "object"
-      },
-      "app__modules__field_drawing__schemas__EventOut": {
-        "properties": {
-          "at": {
-            "format": "date-time",
-            "title": "At",
-            "type": "string"
-          },
-          "by_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "By Name"
-          },
-          "count": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Count"
-          },
-          "drawing_id": {
-            "format": "uuid",
-            "title": "Drawing Id",
-            "type": "string"
-          },
-          "geometry": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Geometry"
-          },
-          "id": {
-            "title": "Id",
-            "type": "integer"
-          },
-          "kind": {
-            "enum": [
-              "add",
-              "edit",
-              "delete"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "symbol": {
-            "title": "Symbol",
-            "type": "string"
-          },
-          "text": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Text"
-          }
-        },
-        "required": [
-          "id",
-          "drawing_id",
-          "at",
-          "kind",
-          "symbol",
-          "geometry",
-          "text",
-          "count",
-          "by_name"
-        ],
-        "title": "EventOut",
-        "type": "object"
-      },
-      "app__modules__field_drawing__schemas__Geometry": {
-        "description": "GeoJSON: a point, a line (2 to 200 positions) or an area (one ring of 3 to 200 positions, closed or not).",
-        "properties": {
-          "coordinates": {
-            "title": "Coordinates"
-          },
-          "type": {
-            "enum": [
-              "Point",
-              "LineString",
-              "Polygon"
-            ],
-            "title": "Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "type",
-          "coordinates"
-        ],
-        "title": "Geometry",
-        "type": "object"
-      },
-      "app__modules__field_drawing__schemas__IncidentOut": {
-        "properties": {
-          "category": {
-            "title": "Category",
-            "type": "string"
-          },
-          "centroid": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/app__modules__ops__field_map__Point"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "closed_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Closed At"
-          },
-          "frozen": {
-            "title": "Frozen",
-            "type": "boolean"
-          },
-          "gouvernorat_code": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gouvernorat Code"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "title": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "category",
-          "status",
-          "gouvernorat_code",
-          "centroid",
-          "closed_at",
-          "frozen"
-        ],
-        "title": "IncidentOut",
-        "type": "object"
-      },
-      "app__modules__field_drawing__schemas__LayerOut": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/LayerItem"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "symbols": {
-            "items": {
-              "$ref": "#/components/schemas/SymbolOut"
-            },
-            "title": "Symbols",
-            "type": "array"
-          }
-        },
-        "required": [
-          "items",
-          "symbols"
-        ],
-        "title": "LayerOut",
-        "type": "object"
-      },
-      "app__modules__field_drawing__schemas__MapOut": {
-        "properties": {
-          "alerts": {
-            "items": {
-              "$ref": "#/components/schemas/app__modules__field_drawing__schemas__AlertOut"
-            },
-            "title": "Alerts",
-            "type": "array"
-          },
-          "at": {
-            "format": "date-time",
-            "title": "At",
-            "type": "string"
-          },
-          "can_draw": {
-            "title": "Can Draw",
-            "type": "boolean"
-          },
-          "can_propose": {
-            "title": "Can Propose",
-            "type": "boolean"
-          },
-          "drawings": {
-            "items": {
-              "$ref": "#/components/schemas/DrawingOut"
-            },
-            "title": "Drawings",
-            "type": "array"
-          },
-          "incident": {
-            "$ref": "#/components/schemas/app__modules__field_drawing__schemas__IncidentOut"
-          },
-          "symbols": {
-            "items": {
-              "$ref": "#/components/schemas/SymbolOut"
-            },
-            "title": "Symbols",
-            "type": "array"
-          },
-          "teams": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/ParTeamOut"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Teams"
-          },
-          "vehicles": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/app__modules__ops__field_map__VehicleOut"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Vehicles"
-          },
-          "warnings": {
-            "items": {
-              "$ref": "#/components/schemas/app__modules__field_drawing__schemas__WarningOut"
-            },
-            "title": "Warnings",
-            "type": "array"
-          }
-        },
-        "required": [
-          "incident",
-          "symbols",
-          "drawings",
-          "alerts",
-          "warnings",
-          "can_draw",
-          "can_propose",
-          "at"
-        ],
-        "title": "MapOut",
-        "type": "object"
-      },
-      "app__modules__field_drawing__schemas__WarningOut": {
-        "description": "A mark of the dangerous addresses (OS8) near the intervention, and the drawn area it is inside, if any.",
-        "properties": {
-          "address": {
-            "title": "Address",
-            "type": "string"
-          },
-          "category": {
-            "title": "Category",
-            "type": "string"
-          },
-          "category_name": {
-            "title": "Category Name",
-            "type": "string"
-          },
-          "critical": {
-            "title": "Critical",
-            "type": "boolean"
-          },
-          "description": {
-            "title": "Description",
-            "type": "string"
-          },
-          "distance_m": {
-            "title": "Distance M",
-            "type": "integer"
-          },
-          "inside": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Inside"
-          },
-          "location": {
-            "$ref": "#/components/schemas/app__modules__ops__field_map__Point"
-          },
-          "marker_id": {
-            "format": "uuid",
-            "title": "Marker Id",
-            "type": "string"
-          },
-          "personal": {
-            "title": "Personal",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "marker_id",
-          "category",
-          "category_name",
-          "address",
-          "description",
-          "location",
-          "distance_m",
-          "critical",
-          "personal"
-        ],
-        "title": "WarningOut",
         "type": "object"
       },
       "app__modules__forecast__schemas__Point": {
@@ -81481,30 +81517,6 @@
         ],
         "title": "Kind",
         "type": "string"
-      },
-      "app__modules__knowledge__schemas__Geometry": {
-        "description": "GeoJSON area of the event (Polygon or MultiPolygon, WGS 84).",
-        "properties": {
-          "coordinates": {
-            "items": {},
-            "title": "Coordinates",
-            "type": "array"
-          },
-          "type": {
-            "enum": [
-              "Polygon",
-              "MultiPolygon"
-            ],
-            "title": "Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "type",
-          "coordinates"
-        ],
-        "title": "Geometry",
-        "type": "object"
       },
       "app__modules__knowledge__schemas__ItemOut": {
         "properties": {
@@ -97581,42 +97593,6 @@
         "title": "LayerPatch",
         "type": "object"
       },
-      "app__modules__survey__schemas__MapOut": {
-        "properties": {
-          "captures": {
-            "items": {
-              "$ref": "#/components/schemas/CaptureOut"
-            },
-            "title": "Captures",
-            "type": "array"
-          },
-          "layer": {
-            "$ref": "#/components/schemas/app__modules__survey__schemas__LayerOut"
-          },
-          "others": {
-            "items": {
-              "$ref": "#/components/schemas/app__modules__survey__schemas__PointOut"
-            },
-            "title": "Others",
-            "type": "array"
-          },
-          "points": {
-            "items": {
-              "$ref": "#/components/schemas/app__modules__survey__schemas__PointOut"
-            },
-            "title": "Points",
-            "type": "array"
-          }
-        },
-        "required": [
-          "layer",
-          "points",
-          "captures",
-          "others"
-        ],
-        "title": "MapOut",
-        "type": "object"
-      },
       "app__modules__survey__schemas__MergeIn": {
         "additionalProperties": false,
         "properties": {
@@ -106161,7 +106137,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__field_drawing__schemas__MapOut"
+                  "$ref": "#/components/schemas/FieldMapOut"
                 }
               }
             },
@@ -121423,7 +121399,7 @@
             "description": "Not Found"
           },
           "422": {
-            "description": "Unprocessable Content"
+            "description": "Unprocessable Entity"
           },
           "503": {
             "description": "Service Unavailable"
@@ -133178,7 +133154,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__crisis__building_schemas__WarningOut"
+                  "$ref": "#/components/schemas/WarningOut"
                 }
               }
             },
@@ -140222,7 +140198,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__field_drawing__schemas__MapOut"
+                  "$ref": "#/components/schemas/FieldMapOut"
                 }
               }
             },
@@ -140395,7 +140371,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/app__modules__field_drawing__schemas__EventOut"
+                    "$ref": "#/components/schemas/FieldEventOut"
                   },
                   "title": "Response Get History Api V1 Staff Field Drawings Incidents  Incident Id  History Get",
                   "type": "array"
@@ -140435,7 +140411,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__field_drawing__schemas__LayerOut"
+                  "$ref": "#/components/schemas/FieldLayerOut"
                 }
               }
             },
@@ -173991,7 +173967,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__survey__schemas__MapOut"
+                  "$ref": "#/components/schemas/MapOut"
                 }
               }
             },

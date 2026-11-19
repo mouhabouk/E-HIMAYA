@@ -191,7 +191,7 @@ async def _one(session: AsyncSession, drawing_id: uuid.UUID, subject: str | None
     return drawing_out(d, geo, length, area, per, subject)
 
 
-def _shape(geometry: schemas.Geometry) -> Any:
+def _shape(geometry: schemas.FieldGeometry) -> Any:
     import json
 
     return func.ST_GeogFromText(
@@ -199,7 +199,7 @@ def _shape(geometry: schemas.Geometry) -> Any:
     )
 
 
-async def _symbol(session: AsyncSession, key: str, geometry: schemas.Geometry | None) -> Symbol:
+async def _symbol(session: AsyncSession, key: str, geometry: schemas.FieldGeometry | None) -> Symbol:
     s = await session.get(Symbol, key)
     if s is None or not s.active:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_symbol")
@@ -339,7 +339,7 @@ async def delete(session: AsyncSession, principal: Principal, incident: Incident
     )
 
 
-async def history(session: AsyncSession, incident: Incident) -> list[schemas.EventOut]:
+async def history(session: AsyncSession, incident: Incident) -> list[schemas.FieldEventOut]:
     async with as_system(session):
         rows = await session.execute(
             select(Event, func.ST_AsGeoJSON(Event.shape, 7))
@@ -347,7 +347,7 @@ async def history(session: AsyncSession, incident: Incident) -> list[schemas.Eve
             .order_by(Event.at, Event.id)
         )
     return [
-        schemas.EventOut(
+        schemas.FieldEventOut(
             id=e.id,
             drawing_id=e.drawing_id,
             at=e.at,
@@ -375,7 +375,7 @@ def _lon(col: Any) -> Any:
 
 async def alerts(
     session: AsyncSession, incident: Incident, mine: uuid.UUID | None = None, at: datetime | None = None
-) -> list[schemas.AlertOut]:
+) -> list[schemas.FieldAlertOut]:
     """The teams of the intervention whose last position (the leader's phone, under 30 minutes old) is inside a hot
     zone drawn on the map while their team is not in the roll call (Yamen 2026-11-19, question 3: the leader, the
     commander and the room are alerted together)."""
@@ -424,13 +424,13 @@ async def alerts(
             .order_by(last.c.at)
         )
     seen: set[uuid.UUID] = set()
-    out: list[schemas.AlertOut] = []
+    out: list[schemas.FieldAlertOut] = []
     for assignment_id, resource_id, label, zone_id, zone_text, fix_at, lat, lon in rows:
         if assignment_id in seen:
             continue
         seen.add(assignment_id)
         out.append(
-            schemas.AlertOut(
+            schemas.FieldAlertOut(
                 assignment_id=assignment_id,
                 resource_id=resource_id,
                 label=label or "—",
@@ -447,7 +447,7 @@ async def alerts(
 # ---------------------------------------------------------------- the dangerous addresses (OS8)
 
 
-async def warnings(session: AsyncSession, incident: Incident, *, team: bool) -> list[schemas.WarningOut]:
+async def warnings(session: AsyncSession, incident: Incident, *, team: bool) -> list[schemas.FieldWarningOut]:
     """The warnings of the intervention (the OS8 rules: radius of the category, the team's view) and the drawn area
     (hot or warm zone, perimeter, sector) each mark is inside or within 30 m of."""
     found = await aw.warnings(session, incident, team=team)
@@ -481,7 +481,7 @@ async def warnings(session: AsyncSession, incident: Incident, *, team: bool) -> 
                     inside[w.marker_id] = area_id
                     break
     return [
-        schemas.WarningOut(
+        schemas.FieldWarningOut(
             marker_id=w.marker_id,
             category=w.category,
             category_name=w.category_name,
@@ -541,10 +541,10 @@ async def can(principal: Principal, key: str) -> bool:
     return seen_as is not None and bool(seen_as.roles & DRAW_ROLES)
 
 
-def incident_out(incident: Incident, centroid: tuple[float | None, float | None] | None) -> schemas.IncidentOut:
+def incident_out(incident: Incident, centroid: tuple[float | None, float | None] | None) -> schemas.FieldIncidentOut:
     lat, lon = centroid if centroid else (None, None)
     point = Point(lat=float(lat), lon=float(lon)) if lat is not None and lon is not None else None
-    return schemas.IncidentOut(
+    return schemas.FieldIncidentOut(
         id=incident.id,
         title=incident.title,
         category=incident.category,
@@ -572,7 +572,7 @@ async def map_of(
     incident: Incident,
     *,
     crew: Assignment | None = None,
-) -> schemas.MapOut:
+) -> schemas.FieldMapOut:
     """The map of one intervention as ``principal`` sees it (the room or the team leader's phone)."""
     async with as_system(session):
         drawn = await drawings(session, [incident.id], principal.subject)
@@ -585,7 +585,7 @@ async def map_of(
     aw_key = "field_missions.address_warnings" if crew else "address_warnings"
     shows_warnings = await features.visible(principal, aw_key)
     open_ = not frozen(incident)
-    return schemas.MapOut(
+    return schemas.FieldMapOut(
         incident=incident_out(incident, await _centroid(session, incident)),
         symbols=[symbol_out(s) for s in await symbols(session)],
         drawings=drawn,
@@ -599,7 +599,7 @@ async def map_of(
     )
 
 
-async def layer(session: AsyncSession, principal: Principal) -> schemas.LayerOut:
+async def layer(session: AsyncSession, principal: Principal) -> schemas.FieldLayerOut:
     """The interactive map's layer «خرائط التدخلات الجارية»: the drawings of the open interventions the caller sees
     (row-level security keeps a regional account to its gouvernorat)."""
     incidents = list(
@@ -612,7 +612,7 @@ async def layer(session: AsyncSession, principal: Principal) -> schemas.LayerOut
     )
     by_id = {i.id: i for i in incidents}
     drawn = await drawings(session, list(by_id), principal.subject)
-    return schemas.LayerOut(
+    return schemas.FieldLayerOut(
         items=[
             schemas.LayerItem(
                 incident_id=d.incident_id,

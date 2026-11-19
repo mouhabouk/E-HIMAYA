@@ -63,8 +63,8 @@ async def put_symbol(principal: Admin, session: Session, key: str, body: schemas
 # ---------------------------------------------------------------- the interactive map's layer
 
 
-@router.get("/map", response_model=schemas.LayerOut)
-async def get_layer(principal: Reader, session: Session) -> schemas.LayerOut:
+@router.get("/map", response_model=schemas.FieldLayerOut)
+async def get_layer(principal: Reader, session: Session) -> schemas.FieldLayerOut:
     return await service.layer(session, principal)
 
 
@@ -81,8 +81,8 @@ async def _drawing(session: AsyncSession, principal: Principal, drawing_id: uuid
     return await _incident(session, principal, d.incident_id, write=True), d
 
 
-@router.get("/incidents/{incident_id}", response_model=schemas.MapOut)
-async def get_map(principal: Reader, session: Session, incident_id: uuid.UUID) -> schemas.MapOut:
+@router.get("/incidents/{incident_id}", response_model=schemas.FieldMapOut)
+async def get_map(principal: Reader, session: Session, incident_id: uuid.UUID) -> schemas.FieldMapOut:
     incident = await _incident(session, principal, incident_id, write=False)
     return await service.map_of(session, principal, incident)
 
@@ -127,8 +127,8 @@ async def propose_warning(
     return out
 
 
-@router.get("/incidents/{incident_id}/history", response_model=list[schemas.EventOut])
-async def get_history(principal: Reader, session: Session, incident_id: uuid.UUID) -> list[schemas.EventOut]:
+@router.get("/incidents/{incident_id}/history", response_model=list[schemas.FieldEventOut])
+async def get_history(principal: Reader, session: Session, incident_id: uuid.UUID) -> list[schemas.FieldEventOut]:
     """Every drawing added, edited or removed, in order: the replay of the map (also after the closing)."""
     incident = await _incident(session, principal, incident_id, write=False)
     return await service.history(session, incident)
@@ -188,10 +188,10 @@ async def _mine(session: AsyncSession, principal: Principal, incident: Incident,
     return d
 
 
-@crew_router.get("/{assignment_id}/field-map", response_model=schemas.MapOut)
+@crew_router.get("/{assignment_id}/field-map", response_model=schemas.FieldMapOut)
 async def crew_map(
     principal: Leader, session: Session, assignment_id: uuid.UUID, device_id: DeviceId = None
-) -> schemas.MapOut:
+) -> schemas.FieldMapOut:
     incident, assignment = await _mission(session, principal, device_id, assignment_id)
     return await service.map_of(session, principal, incident, crew=assignment)
 
