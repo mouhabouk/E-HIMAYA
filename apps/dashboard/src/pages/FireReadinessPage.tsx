@@ -175,13 +175,13 @@ function DecideForm({ proposal, onDone }: { proposal: ReadinessProposal; onDone:
       <p className="muted">{t("fireReadiness.humanDecides")}</p>
       {mode === null ? (
         <div className="actions">
-          <button type="button" className="btn btn--primary" disabled={decide.isPending} onClick={() => decide.mutate("accept")}>
+          <button data-feature="fire_readiness.decide" type="button" className="btn btn--primary" disabled={decide.isPending} onClick={() => decide.mutate("accept")}>
             {decide.isPending ? t("ops.working") : t("fireReadiness.accept")}
           </button>
-          <button type="button" className="btn" onClick={() => setMode("edit")}>
+          <button data-feature="fire_readiness.decide" type="button" className="btn" onClick={() => setMode("edit")}>
             {t("fireReadiness.edit")}
           </button>
-          <button type="button" className="btn" onClick={() => setMode("refuse")}>
+          <button data-feature="fire_readiness.decide" type="button" className="btn" onClick={() => setMode("refuse")}>
             {t("fireReadiness.refuse")}
           </button>
         </div>

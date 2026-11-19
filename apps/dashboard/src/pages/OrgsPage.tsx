@@ -69,7 +69,7 @@ function OrgFiltersBar({
   const [resetCount, setResetCount] = useState(0);
   return (
     <section className="filters card" aria-label={t("orgs.filters.title")}>
-      <OrgSearch key={resetCount} value={filters.q} onChange={(q) => onChange({ q })} />
+      <span className="feature-slot" data-feature="orgs.search"><OrgSearch key={resetCount} value={filters.q} onChange={(q) => onChange({ q })} /></span>
       <div className="filters__row">
         <div className="field">
           <label htmlFor={ids.status}>{t("orgs.filters.status")}</label>

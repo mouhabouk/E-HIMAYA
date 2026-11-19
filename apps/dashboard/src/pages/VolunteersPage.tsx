@@ -176,7 +176,7 @@ export function VolunteersPage() {
       <p className="muted">{t("volunteers.intro")}</p>
 
       <section className="filters card" aria-label={t("volunteers.filters.title")}>
-        <div className="field field--search">
+        <div data-feature="volunteers.search" className="field field--search">
           <label htmlFor={ids.q}>{t("volunteers.filters.search")}</label>
           <input
             id={ids.q}

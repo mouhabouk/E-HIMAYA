@@ -63,8 +63,15 @@ def source(kind: str) -> str:
     return _sources[kind]
 
 
+def _all(specs):
+    for s in specs:
+        yield s
+        yield from _all(getattr(s, "children", ()) or ())
+
+
 def rows() -> list[dict[str, object]]:
     out: list[dict[str, object]] = []
+    flags = {s.key: s.flags for s in _all(CATALOGUE)}
     for spec in CATALOGUE:
         if spec.kind != "page":
             continue
@@ -76,7 +83,8 @@ def rows() -> list[dict[str, object]]:
         for name, slot in zip(buttons.SLOTS, slots, strict=True):
             st, rest = buttons.parse(slot)
             hides = None
-            if st == "k":
+            if st == "k" and "safety" not in flags.get(rest, ""):
+                # A safety button (the distress call, the stop of a dry run) is never hidden, so no screen hides it.
                 hides = f'"{rest}"' in source(kind) or f"'{rest}'" in source(kind)
             cells.append({"slot": name, "status": st, "rest": rest, "shared": rest in shared, "hides": hides})
         out.append({"key": spec.key, "name": spec.names[0], "nav": spec.nav or "", "surface": kind, "cells": cells})

@@ -486,7 +486,7 @@ function RulesEditor() {
     if (!problem && !reasonMissing) save.mutate(rules);
   };
   return (
-    <form className="ops-form" onSubmit={submit} noValidate aria-describedby={`${id}-note`}>
+    <form data-feature="coastal.settings" className="ops-form" onSubmit={submit} noValidate aria-describedby={`${id}-note`}>
       <p id={`${id}-note`} className="muted">
         {t("coastal.rules.note")}
         {settings.data.updated_by &&

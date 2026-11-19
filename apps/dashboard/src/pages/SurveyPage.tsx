@@ -351,7 +351,7 @@ function NewLayerForm({ data }: { data: Overview }) {
   return (
     <section className="card">
       <h2>{t("survey.create.title")}</h2>
-      <form
+      <form data-feature="field_survey.add"
         className="form-grid"
         onSubmit={(e) => {
           e.preventDefault();
@@ -639,7 +639,7 @@ function KindsCard({ data }: { data: Overview }) {
                     : (p.updated_by_name ?? "")}
                 </td>
                 <td>
-                  <button
+                  <button data-feature="field_survey.edit"
                     type="button"
                     className="btn btn--small"
                     onClick={() => setEdit(edit === p.key ? null : p.key)}
@@ -647,7 +647,7 @@ function KindsCard({ data }: { data: Overview }) {
                     <Icon name="edit" size={16} /> {t("survey.edit")}
                   </button>{" "}
                   {!p.builtin && (
-                    <button
+                    <button data-feature="field_survey.edit"
                       type="button"
                       className="btn btn--small btn--danger"
                       onClick={() => setRemoving(p.key)}
@@ -774,7 +774,7 @@ function LayerSettings({ layer }: { layer: SurveyLayer }) {
         </Pill>
       </h2>
       <div className="form-actions">
-        <button
+        <button data-feature="field_survey.edit"
           type="button"
           className="btn btn--small"
           aria-expanded={open}
@@ -782,7 +782,7 @@ function LayerSettings({ layer }: { layer: SurveyLayer }) {
         >
           <Icon name="edit" size={16} /> {t("survey.fields.title")}
         </button>
-        <button
+        <button data-feature="field_survey.edit"
           type="button"
           className="btn btn--small"
           onClick={() => setClosing(true)}
@@ -792,7 +792,7 @@ function LayerSettings({ layer }: { layer: SurveyLayer }) {
             : t("survey.status.reopen")}
         </button>
         {layer.can_delete && (
-          <button
+          <button data-feature="field_survey.delete"
             type="button"
             className="btn btn--small btn--danger"
             onClick={() => setRemoving(true)}

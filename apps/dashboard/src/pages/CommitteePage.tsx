@@ -107,7 +107,7 @@ function LevelForm({ rows }: { rows: LevelRow[] }) {
 
   const reasonId = `${base}-reason`;
   return (
-    <form className="level-form" onSubmit={submit} noValidate aria-labelledby={`${base}-title`}>
+    <form data-feature="committee.level" className="level-form" onSubmit={submit} noValidate aria-labelledby={`${base}-title`}>
       <h3 id={`${base}-title`}>{t("committee.levels.formTitle")}</h3>
       <GouvernoratPicker
         legend={t("committee.levels.targets")}
@@ -417,7 +417,7 @@ function IssueForm() {
   const titleId = `${base}-title`;
   const bodyId = `${base}-body`;
   return (
-    <form className="directive-form" onSubmit={submit} noValidate aria-labelledby={`${base}-heading`}>
+    <form data-feature="command.directive" className="directive-form" onSubmit={submit} noValidate aria-labelledby={`${base}-heading`}>
       <h3 id={`${base}-heading`}>{t("committee.directives.issueTitle")}</h3>
       <div className={`field${errors.title ? " field--invalid" : ""}`}>
         <label htmlFor={titleId}>{t("committee.directives.fieldTitle")}</label>

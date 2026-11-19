@@ -490,6 +490,7 @@ function CardDetail({ category, cards, startEditing }: { category: Category; car
             <button
               type="button"
               className="btn"
+              data-feature={draft ? "call_cards.edit" : "call_cards.add"}
               onClick={() =>
                 setEditing(structuredClone((draft ?? approved)?.content ?? emptyContent(t(`category.${category}`))))
               }
@@ -498,7 +499,12 @@ function CardDetail({ category, cards, startEditing }: { category: Category; car
             </button>
           )}
           {draft && rights.edit && (
-            <button type="button" className="btn btn--danger" onClick={() => act.mutate(() => api.discardCardDraft(draft.id))}>
+            <button
+              type="button"
+              className="btn btn--danger"
+              data-feature="call_cards.delete"
+              onClick={() => act.mutate(() => api.discardCardDraft(draft.id))}
+            >
               {t("callCards.discard")}
             </button>
           )}

@@ -320,7 +320,7 @@ function Resources({ s }: { s: SecuringDetail }) {
                   {r.away && ` · ${t("securings.resources.away")}`}
                 </span>
                 {edit && (
-                  <button type="button" className="btn btn--small btn--ghost" onClick={() => unlink.mutate(r.id)}>
+                  <button data-feature="securings.delete" type="button" className="btn btn--small btn--ghost" onClick={() => unlink.mutate(r.id)}>
                     {t("securings.resources.unlink")}
                   </button>
                 )}
@@ -447,7 +447,7 @@ function Documents({ s }: { s: SecuringDetail }) {
             </button>{" "}
             <Pill tone={d.visibility === "commander" ? "sky" : "slate"}>{t(`securings.documents.visibility.${d.visibility}`)}</Pill>
             {edit && (
-              <button type="button" className="btn btn--small btn--ghost" onClick={() => remove.mutate(d.id)}>
+              <button data-feature="securings.delete" type="button" className="btn btn--small btn--ghost" onClick={() => remove.mutate(d.id)}>
                 {t("securings.documents.delete")}
               </button>
             )}
@@ -916,7 +916,7 @@ function Head({ s }: { s: SecuringDetail }) {
           </button>
         )}
         {edit && s.status === "planned" && (
-          <button type="button" className="btn btn--ghost" onClick={() => setPanel("cancel")}>
+          <button data-feature="securings.delete" type="button" className="btn btn--ghost" onClick={() => setPanel("cancel")}>
             {t("securings.cancelSecuring")}
           </button>
         )}

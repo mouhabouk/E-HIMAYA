@@ -14016,7 +14016,8 @@
       "pick": "Link {{name}} to a vehicle",
       "pickPlaceholder": "Choose the vehicle…",
       "ignore": "Not ours",
-      "restore": "Restore"
+      "restore": "Restore",
+      "search": "Search by name, vehicle or group"
     },
     "source": {
       "tracker": "GPS (Traccar)",

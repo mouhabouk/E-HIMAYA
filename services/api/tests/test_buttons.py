@@ -2,7 +2,9 @@
 buttons, search, update, add and delete (or archive), each held by a catalogue key the administrator reveals or
 withholds, or not applicable with its reason; the gaps left are counted and only go down."""
 
+import importlib.util
 from collections import Counter
+from pathlib import Path
 
 from app.modules.features import buttons, registry
 
@@ -55,3 +57,15 @@ def test_each_button_has_its_own_key() -> None:
         if n > 1 and key not in buttons.SHARED
     )
     assert shared == []
+
+
+def test_the_screens_hide_the_buttons_the_administrator_withholds() -> None:
+    # A button held by a key is hidden by its screen when the key is withheld (data-feature="<key>" on the dashboard,
+    # shows('<key>') in the apps); the buttons left are counted in buttons.UNHIDDEN and only go down.
+    path = Path(__file__).resolve().parents[3] / "scripts" / "buttons_audit.py"
+    spec = importlib.util.spec_from_file_location("buttons_audit", path)
+    assert spec is not None and spec.loader is not None
+    audit = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(audit)
+    left = sorted((r["key"], c["rest"]) for r in audit.rows() for c in r["cells"] if c["hides"] is False)
+    assert len(left) == buttons.UNHIDDEN, left

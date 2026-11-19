@@ -294,7 +294,7 @@ function ChangesTab({ canExport, canSend }: { canExport: boolean; canSend: boole
   const set = (k: keyof AuditChangeFilters, v: string) => setFilters((f) => ({ ...f, [k]: v }));
   return (
     <>
-      <div className="filters__row">
+      <div data-feature="auditor.search" className="filters__row">
         <div className="segmented" role="radiogroup" aria-label={t("changes.op")}>
           {(["", ...OPS] as const).map((op) => (
             <label key={op || "all"} className="segmented__item">
@@ -482,7 +482,7 @@ function AccountsTab() {
   return (
     <div className="auditor-grid">
       <section className="card">
-        <div className="filters__row">
+        <div data-feature="auditor.search" className="filters__row">
           <div className="field field--search">
             <label htmlFor={`${base}-q`}>{t("auditor.searchAccount")}</label>
             <input id={`${base}-q`} type="search" dir="auto" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -902,7 +902,7 @@ function RecipientPicker({ chosen, onChange }: { chosen: AuditAccount[]; onChang
   return (
     <fieldset className="auditor-recipients">
       <legend>{t("auditor.recipients")}</legend>
-      <div className="filters__row">
+      <div data-feature="auditor.search" className="filters__row">
         <div className="field">
           <label htmlFor={`${base}-r`}>{t("auditor.col.roles")}</label>
           <select id={`${base}-r`} value={role} onChange={(e) => setRole(e.target.value)}>
@@ -1031,7 +1031,7 @@ function NotesTab({ canSend }: { canSend: boolean }) {
   });
   return (
     <>
-      <div className="filters__row">
+      <div data-feature="auditor.search" className="filters__row">
         <div className="segmented" role="radiogroup" aria-label={t("auditor.tabs.notes")}>
           <label className="segmented__item">
             <input type="radio" name="aud-unopened" checked={!unopened} onChange={() => setUnopened(false)} />

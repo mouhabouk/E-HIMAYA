@@ -360,9 +360,9 @@ export function ReportsLibraryPage() {
       <div className="page__head">
         <PageTitle icon="folderOpen" tone="slate">{t("library.reports.title")}</PageTitle>
         {canCreate && !creating && (
-          <Link className="btn btn--primary" to="/reports-library?new=1">
+          <span className="feature-slot" data-feature="reports_library.create"><Link className="btn btn--primary" to="/reports-library?new=1">
             {t("library.reports.new")}
-          </Link>
+          </Link></span>
         )}
       </div>
       <ReportsLibraryTabs />
@@ -372,7 +372,7 @@ export function ReportsLibraryPage() {
         <div className="filters__row">
           <div className="field field--search">
             <label htmlFor={ids.q}>{t("library.reports.search")}</label>
-            <input id={ids.q} type="search" dir="auto" maxLength={200} value={text} onChange={(e) => setText(e.target.value)} />
+            <input data-feature="reports_library.search" id={ids.q} type="search" dir="auto" maxLength={200} value={text} onChange={(e) => setText(e.target.value)} />
           </div>
           <div className="field">
             <label htmlFor={ids.kind}>{t("library.reports.kind")}</label>

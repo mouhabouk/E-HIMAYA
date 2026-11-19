@@ -529,7 +529,7 @@ function SearchTab({ access }: { access: WindowAccess }) {
   };
   return (
     <div className="win-search">
-      <form className="card" role="search" onSubmit={submit}>
+      <form data-feature="window.search" className="card" role="search" onSubmit={submit}>
         <div className="win-quick">
           <label htmlFor={`${id}-q`}>{t("window.quick")}</label>
           <input

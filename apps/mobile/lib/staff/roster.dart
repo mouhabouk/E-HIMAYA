@@ -410,7 +410,9 @@ class RosterCard extends ConsumerWidget {
           trailing: waiting > 0 ? Pill('$waiting', tone: Tone.orange) : null,
           onTap: () => push(context, const RosterScreen()),
         ),
-        if (confirm != null && (s.me?.shows('field_attendance') ?? true)) ...[
+        if (confirm != null &&
+            (s.me?.shows('field_attendance') ?? true) &&
+            (s.me?.shows('field_attendance.checkin') ?? true)) ...[
           const SizedBox(height: 8),
           CheckinCard(duty: confirm, method: roster!.checkinMethod),
         ],
@@ -642,7 +644,8 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
                         ),
                       ),
                     if (roster.toConfirm != null &&
-                        (s.me?.shows('field_attendance') ?? true)) ...[
+                        (s.me?.shows('field_attendance') ?? true) &&
+                        (s.me?.shows('field_attendance.checkin') ?? true)) ...[
                       const SizedBox(height: 8),
                       CheckinCard(
                         duty: roster.toConfirm!,

@@ -730,7 +730,7 @@ function PointsTable({
                 )}
                 <td className="ops-row-actions">
                   {programme.can_edit && (
-                    <button type="button" className="btn btn--small" onClick={() => onEdit(p)}>
+                    <button data-feature="programmes.edit" type="button" className="btn btn--small" onClick={() => onEdit(p)}>
                       {t("programmes.points.editShort")}
                       <span className="visually-hidden"> {p.ref}</span>
                     </button>
@@ -742,7 +742,7 @@ function PointsTable({
                     </button>
                   )}
                   {programme.can_edit && programme.status === "draft" && (
-                    <button type="button" className="btn btn--small btn--danger" onClick={() => onDelete(p)}>
+                    <button data-feature="programmes.delete" type="button" className="btn btn--small btn--danger" onClick={() => onDelete(p)}>
                       {t("programmes.points.delete")}
                       <span className="visually-hidden"> {p.ref}</span>
                     </button>
@@ -836,7 +836,7 @@ function Revisions({ programme }: { programme: Programme }) {
                       </button>
                     )}
                     {canRestore && r.number < programme.version && (
-                      <button type="button" className="btn btn--small" onClick={() => setRestoring(r.number)}>
+                      <button data-feature="programmes.edit" type="button" className="btn btn--small" onClick={() => setRestoring(r.number)}>
                         {t("programmes.revisions.restore", { n: r.number })}
                       </button>
                     )}
@@ -1029,24 +1029,24 @@ export function ProgrammeDetailPage() {
           )}
           {(p.status === "draft" || live) && (
             <>
-              <button type="button" className="btn" onClick={() => setAction("edit")}>
+              <button data-feature="programmes.edit" type="button" className="btn" onClick={() => setAction("edit")}>
                 {t("programmes.action.edit.title")}
               </button>
-              <button type="button" className="btn" onClick={() => setEditing("new")}>
+              <button data-feature="programmes.add" type="button" className="btn" onClick={() => setEditing("new")}>
                 {t("programmes.points.add")}
               </button>
             </>
           )}
-          <button type="button" className="btn" onClick={() => setAction("copy")}>
+          <button data-feature="programmes.add" type="button" className="btn" onClick={() => setAction("copy")}>
             {t("programmes.action.copy.title")}
           </button>
           {live && (
-            <button type="button" className="btn btn--danger" onClick={() => setAction("cancel")}>
+            <button data-feature="programmes.edit" type="button" className="btn btn--danger" onClick={() => setAction("cancel")}>
               {t("programmes.action.cancel.title")}
             </button>
           )}
           {p.status === "draft" && (
-            <button type="button" className="btn btn--danger" onClick={() => setAction("delete")}>
+            <button data-feature="programmes.delete" type="button" className="btn btn--danger" onClick={() => setAction("delete")}>
               {t("programmes.action.delete.title")}
             </button>
           )}

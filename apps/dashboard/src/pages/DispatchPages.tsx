@@ -314,12 +314,12 @@ export function DispatchesPage() {
         </PageTitle>
         <div className="page-head__actions">
           {data?.can_direct && (
-            <button type="button" className="btn btn--primary" onClick={() => setCompose("directive")}>
+            <button data-feature="dispatches.send" type="button" className="btn btn--primary" onClick={() => setCompose("directive")}>
               {t("dispatch.newDirective")}
             </button>
           )}
           {data?.can_notify && (
-            <button type="button" className="btn btn--danger" onClick={() => setCompose("notice")}>
+            <button data-feature="dispatches.send" type="button" className="btn btn--danger" onClick={() => setCompose("notice")}>
               {t("dispatch.newNotice")}
             </button>
           )}
@@ -342,7 +342,7 @@ export function DispatchesPage() {
           </label>
         ))}
       </div>
-      <form role="search" className="filters" onSubmit={(e) => e.preventDefault()}>
+      <form data-feature="dispatches.search" role="search" className="filters" onSubmit={(e) => e.preventDefault()}>
         <div className="filters__row">
           <div className="field field--search">
             <label htmlFor={`${id}-q`}>{t("dispatch.search")}</label>

@@ -944,7 +944,7 @@ function Places({ layer }: { layer: MapLayer }) {
       <h3 id={`${id}-title`}>{t("layers.places.title", { count: layer.feature_count })}</h3>
       {layer.can_edit && <AddPlace layer={layer} />}
       {layer.can_edit && layer.quality.deleted > 0 && <DeletedPlaces layer={layer} />}
-      <div className="field">
+      <div data-feature="layers.search" className="field">
         <label htmlFor={`${id}-filter`}>{t("layers.places.filter")}</label>
         <input id={`${id}-filter`} type="search" dir="auto" value={filter} onChange={(e) => setFilter(e.target.value)} />
       </div>

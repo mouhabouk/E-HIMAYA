@@ -187,14 +187,14 @@ export function RegisterPage() {
           {t("register.title")}
         </PageTitle>
         {data?.can_create && !creating && (
-          <button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>
+          <button data-feature="register.add" type="button" className="btn btn--primary" onClick={() => setCreating(true)}>
             {t("register.new")}
           </button>
         )}
       </div>
       <p className="muted">{t("register.intro")}</p>
       {creating && <DocumentForm canCentral={Boolean(data?.can_create_central)} initial={prefill} onClose={() => setCreating(false)} />}
-      <form role="search" className="filters" onSubmit={(e) => e.preventDefault()}>
+      <form data-feature="register.search" role="search" className="filters" onSubmit={(e) => e.preventDefault()}>
         <div className="filters__row">
           <div className="field field--search">
             <label htmlFor={`${id}-q`}>{t("register.search.label")}</label>
