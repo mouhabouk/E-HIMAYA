@@ -252,7 +252,7 @@ async def test_axes_lessons_held_updates_and_the_phones(
     assert (await client.delete(f"{URL}/topics/{empty['id']}", headers=h)).status_code == 204
 
 
-@pytest.mark.parametrize("key", ["training.topics", "idea.training"])
+@pytest.mark.parametrize("key", ["training.add", "idea.training"])
 async def test_the_administrator_hides_the_training(client: httpx.AsyncClient, staff: Staff, key: str) -> None:
     h = _trainer(staff)
     r = await rule(client, staff, feature_key=key, effect="hide", target_kind="everyone", target="*")
@@ -261,7 +261,7 @@ async def test_the_administrator_hides_the_training(client: httpx.AsyncClient, s
         refused = await client.post(f"{URL}/topics", json={"name_ar": "[SIM] محجوب"}, headers=h)
         assert refused.json()["detail"] == "feature_hidden"
         listed = await client.get(f"{URL}/topics", headers=h)
-        assert (listed.status_code == 200) == (key == "training.topics")
+        assert (listed.status_code == 200) == (key == "training.add")
     finally:
         await revoke(client, staff, r.json()["id"])
     assert (await client.get(f"{URL}/topics", headers=h)).status_code == 200
