@@ -526,10 +526,10 @@ function SpecialTab({ gouvernorat, canEdit }: { gouvernorat: number | null; canE
                   <td dir="auto">{r.note ?? "—"}</td>
                   {canEdit && (
                     <td className="actions">
-                      <button type="button" className="btn btn--small" onClick={() => edit(r)}>
+                      <button data-feature="snacr.edit" type="button" className="btn btn--small" onClick={() => edit(r)}>
                         {t("snacr.special.edit")}
                       </button>
-                      <button type="button" className="btn btn--small btn--danger" onClick={() => remove.mutate(r)}>
+                      <button data-feature="snacr.delete" type="button" className="btn btn--small btn--danger" onClick={() => remove.mutate(r)}>
                         {t("snacr.special.delete")}
                       </button>
                     </td>
@@ -541,7 +541,7 @@ function SpecialTab({ gouvernorat, canEdit }: { gouvernorat: number | null; canE
         </div>
       )}
       {canEdit && (
-        <form
+        <form data-feature="snacr.edit"
           className="card snacr-form"
           onSubmit={(e) => {
             e.preventDefault();

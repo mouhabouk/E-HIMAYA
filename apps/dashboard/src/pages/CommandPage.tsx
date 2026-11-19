@@ -108,7 +108,7 @@ export function CommandPage() {
         </span>
         <Clock />
         {isIssuer(roles) && o.axes.length > 0 && (
-          <button type="button" className="btn btn--primary" onClick={() => setIssuing(true)} aria-expanded={issuing}>
+          <button data-feature="command.directive" type="button" className="btn btn--primary" onClick={() => setIssuing(true)} aria-expanded={issuing}>
             {t("crisis.directive.new")}
           </button>
         )}

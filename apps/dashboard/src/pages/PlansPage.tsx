@@ -92,9 +92,9 @@ function HazardCard({ group, canCreate }: { group: HazardPlans; canCreate: boole
       )}
       {canCreate && (
         <p className="plan-card__foot">
-          <Link className="btn btn--small" to={`/register?new=plan&hazard=${enc(h.key)}`}>
+          <span className="feature-slot" data-feature="register.add"><Link className="btn btn--small" to={`/register?new=plan&hazard=${enc(h.key)}`}>
             {t("plans.new")}
-          </Link>
+          </Link></span>
         </p>
       )}
     </li>
@@ -218,7 +218,7 @@ function HazardsTab() {
       <div className="page__head">
         <h2 id="hazards-title">{t("plans.hazards.title")}</h2>
         {editing === null && (
-          <button type="button" className="btn" onClick={() => setEditing("new")}>
+          <button data-feature="plans.hazards" type="button" className="btn" onClick={() => setEditing("new")}>
             {t("plans.hazards.add")}
           </button>
         )}
@@ -255,7 +255,7 @@ function HazardsTab() {
                 {h.updated_by_name ?? "—"} · {fmt.dateTime(h.updated_at)}
               </td>
               <td>
-                <button
+                <button data-feature="plans.hazards"
                   type="button"
                   className="btn btn--small"
                   onClick={() => setEditing(h)}

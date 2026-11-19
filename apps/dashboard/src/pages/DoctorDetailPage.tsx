@@ -61,7 +61,7 @@ function ReviewForm({ doctor }: { doctor: StaffDoctorDetail }) {
     mutation.mutate({ decision, reason: reason.trim() });
   };
   return (
-    <form className="review" onSubmit={submit} noValidate>
+    <form data-feature="doctors.review" className="review" onSubmit={submit} noValidate>
       {doctor.status === "pending" && <p>{t("doctors.review.check")}</p>}
       <div className="actions" role="group" aria-label={t("volunteers.review.choose")}>
         {decisions.map((d) => (

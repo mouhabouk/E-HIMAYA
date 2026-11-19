@@ -172,7 +172,7 @@ function StatusChangeForm({ report }: { report: StaffReportDetail }) {
   };
 
   return (
-    <form className="status-form" onSubmit={submit}>
+    <form data-feature="reports.status" className="status-form" onSubmit={submit}>
       {changedUnderneath && (
         <div className="alert alert--warn" role="status" data-testid="draft-changed">
           <p>{t("drafts.changedWhileTyping")}</p>

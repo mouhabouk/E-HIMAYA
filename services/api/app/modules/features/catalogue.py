@@ -998,6 +998,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /tracking/vehicles/{resource_id}/path",
             act_as=R.OPS_MANAGER,
         ),
+        button("tracking.search", ("البحث", "Recherche", "Search")),
     ),
     # OS6 (Yamen 2026-11-16): the consumables on the vehicles and their expiry, a tab of the fleet and of the vehicle
     # card. The system administrator reveals or withdraws the whole idea here (hidden for everyone, the mission

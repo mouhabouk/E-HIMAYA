@@ -275,7 +275,10 @@ class BuildingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final s = ref.watch(staffControllerProvider);
-    final readOnly = s.me?.readOnly ?? false;
+    // Sending a card is the key field_buildings.card; without it the list stays to read.
+    final readOnly =
+        (s.me?.readOnly ?? false) ||
+        !(s.me?.shows('field_buildings.card') ?? true);
     final async = ref.watch(crewBuildingsProvider(missionId));
     final b = async.value;
     final waiting = pendingCards(s, missionId);

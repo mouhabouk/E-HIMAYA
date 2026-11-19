@@ -195,7 +195,7 @@ export function RepoMapPage() {
       <p className="muted">{t("repoMap.intro", { date: fmt.dateTime(data.generated_at) })}</p>
 
       <div className="card repo-bar">
-        <input
+        <input data-feature="repo_map.search"
           type="search"
           className="sql-search repo-bar__search"
           aria-label={t("repoMap.search")}

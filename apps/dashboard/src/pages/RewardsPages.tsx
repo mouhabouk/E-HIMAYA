@@ -156,7 +156,7 @@ function RuleRow({ rule, editable }: { rule: RewardRule; editable: boolean }) {
               onChange={(n) => setValue(String(n))}
               onClear={() => setValue("")}
             />
-            <button
+            <button data-feature="rewards.edit"
               type="button"
               className="btn btn--small"
               disabled={invalid || Number(value) === current || save.isPending}
@@ -195,7 +195,7 @@ function RuleRow({ rule, editable }: { rule: RewardRule; editable: boolean }) {
       </td>
       <td>
         {editable && !rule.is_default && (
-          <button type="button" className="btn btn--small btn--ghost" disabled={remove.isPending} onClick={() => remove.mutate()}>
+          <button data-feature="rewards.delete" type="button" className="btn btn--small btn--ghost" disabled={remove.isPending} onClick={() => remove.mutate()}>
             {t("rewards.rules.delete")}
           </button>
         )}
@@ -228,7 +228,7 @@ function NewRuleForm() {
     if (!invalid) create.mutate();
   };
   return (
-    <form className="ops-form" onSubmit={submit} noValidate aria-labelledby={`${base}-h`}>
+    <form data-feature="rewards.add" className="ops-form" onSubmit={submit} noValidate aria-labelledby={`${base}-h`}>
       <h3 id={`${base}-h`}>{t("rewards.rules.newOverride")}</h3>
       <div className="fields-row">
         <div className="field">

@@ -764,7 +764,7 @@ function Composer({ message, kind }: { message: Message | null; kind: MessageKin
 
       {canEdit && (
         <div className="actions">
-          <button type="submit" className="btn btn--primary" disabled={busy}>
+          <button data-feature={message ? "notifications.edit" : "notifications.add"} type="submit" className="btn btn--primary" disabled={busy}>
             {save.isPending ? t("notify.saving") : t("notify.saveDraft")}
           </button>
           {message && canPublish && (
@@ -782,7 +782,7 @@ function Composer({ message, kind }: { message: Message | null; kind: MessageKin
             </button>
           )}
           {message && (
-            <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => setConfirm("delete")}>
+            <button data-feature="notifications.delete" type="button" className="btn btn--ghost" disabled={busy} onClick={() => setConfirm("delete")}>
               {t("notify.deleteDraft")}
             </button>
           )}

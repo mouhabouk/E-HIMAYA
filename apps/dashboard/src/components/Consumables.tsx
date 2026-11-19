@@ -607,7 +607,7 @@ export function VehicleKitPanel({ vehicleId, onClose }: { vehicleId: string; onC
             </div>
           )}
           {q.data.can_manage && action === null && (
-            <button type="button" className="btn btn--primary" onClick={() => setAction({ kind: "add" })}>
+            <button data-feature="consumables.add" type="button" className="btn btn--primary" onClick={() => setAction({ kind: "add" })}>
               {t("consumables.lot.add")}
             </button>
           )}
@@ -681,10 +681,10 @@ function Line({
                 {canManage && (
                   <>
                     {" "}
-                    <button type="button" className="btn btn--small btn--ghost" onClick={() => onAction({ kind: "correct", lot: l, item: line.item_key })}>
+                    <button data-feature="consumables.edit" type="button" className="btn btn--small btn--ghost" onClick={() => onAction({ kind: "correct", lot: l, item: line.item_key })}>
                       {t("consumables.lot.correct")}
                     </button>
-                    <button type="button" className="btn btn--small btn--ghost" onClick={() => onAction({ kind: "remove", lot: l, item: line.item_key })}>
+                    <button data-feature="consumables.delete" type="button" className="btn btn--small btn--ghost" onClick={() => onAction({ kind: "remove", lot: l, item: line.item_key })}>
                       {t("consumables.lot.remove")}
                     </button>
                   </>
@@ -694,7 +694,7 @@ function Line({
           </ul>
         )}
         {canManage && (
-          <button type="button" className="btn btn--small" onClick={() => onAction({ kind: "add", item: line.item_key })}>
+          <button data-feature="consumables.add" type="button" className="btn btn--small" onClick={() => onAction({ kind: "add", item: line.item_key })}>
             {t("consumables.lot.restock")}
           </button>
         )}

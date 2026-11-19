@@ -185,12 +185,12 @@ function Register({ categories }: { categories: AwCategory[] }) {
       <section className="card">
         <div className="aw-toolbar">
           {canWrite && (
-            <button type="button" className="btn btn--primary" onClick={() => setAdding((x) => !x)} aria-expanded={adding}>
+            <button data-feature="address_warnings.add" type="button" className="btn btn--primary" onClick={() => setAdding((x) => !x)} aria-expanded={adding}>
               <Icon name="addLocationAlt" /> {t("addressWarnings.add.button")}
             </button>
           )}
           {canWrite && (
-            <button type="button" className="btn" onClick={() => imported.mutate()} disabled={imported.isPending}>
+            <button data-feature="address_warnings.add" type="button" className="btn" onClick={() => imported.mutate()} disabled={imported.isPending}>
               {t("addressWarnings.import.button")}
             </button>
           )}
@@ -275,7 +275,7 @@ function Register({ categories }: { categories: AwCategory[] }) {
                           </button>
                         )}
                         {(m.status === "active" || m.status === "pending") && (
-                          <button type="button" className="btn btn--small" onClick={() => ask(m.id, "archive")}>
+                          <button data-feature="address_warnings.delete" type="button" className="btn btn--small" onClick={() => ask(m.id, "archive")}>
                             {t("addressWarnings.action.archive")}
                           </button>
                         )}
@@ -709,10 +709,10 @@ function Reminders({ categories }: { categories: AwCategory[] }) {
               >
                 {t("addressWarnings.reminders.confirm", { n: fmt.number(c?.review_months ?? 12) })}
               </button>
-              <button type="button" className="btn btn--small" onClick={() => setParams({}, { replace: true })}>
+              <button data-feature="address_warnings.edit" type="button" className="btn btn--small" onClick={() => setParams({}, { replace: true })}>
                 {t("addressWarnings.reminders.edit")}
               </button>
-              <button type="button" className="btn btn--small" onClick={() => archive(m.id)}>
+              <button data-feature="address_warnings.delete" type="button" className="btn btn--small" onClick={() => archive(m.id)}>
                 {t("addressWarnings.action.archive")}
               </button>
               {!m.check_requested_at && (

@@ -68,10 +68,10 @@ function MemberActions({ member }: { member: CommitteeMember }) {
       {!revoking ? (
         <div className="actions">
           <TermSelect value={months} onChange={setMonths} />
-          <button type="button" className="btn" disabled={renew.isPending} onClick={() => renew.mutate()}>
+          <button data-feature="medical_committee.edit" type="button" className="btn" disabled={renew.isPending} onClick={() => renew.mutate()}>
             {t("medicalCommittee.renew")}
           </button>
-          <button type="button" className="btn btn--danger" onClick={() => setRevoking(true)}>
+          <button data-feature="medical_committee.delete" type="button" className="btn btn--danger" onClick={() => setRevoking(true)}>
             {t("medicalCommittee.revoke")}
           </button>
         </div>
@@ -136,7 +136,7 @@ function Candidates({ full }: { full: boolean }) {
       <h2 id="sec-candidates">{t("medicalCommittee.candidates")}</h2>
       <p className="muted">{t("medicalCommittee.candidatesHelp")}</p>
       <div className="filters__row">
-        <div className="field field--search">
+        <div data-feature="medical_committee.search" className="field field--search">
           <label htmlFor={searchId}>{t("doctors.search")}</label>
           <input
             id={searchId}
@@ -179,7 +179,7 @@ function Candidates({ full }: { full: boolean }) {
                   </td>
                   <td>{gouvernorats.nameOf(d.gouvernorat_code)}</td>
                   <td>
-                    <button
+                    <button data-feature="medical_committee.edit"
                       type="button"
                       className="btn btn--primary"
                       disabled={full || appoint.isPending}

@@ -1195,7 +1195,7 @@ export function MapPage() {
       {/* Phase N (design §7): "what, then where" and the saved places beside the map, not above it. */}
       <div className="map-with-side">
         <aside className="map-with-side__aside">
-          <WhatWhereSearch onPick={(p) => setFocus([p.lon - 0.01, p.lat - 0.008, p.lon + 0.01, p.lat + 0.008])} />
+          <span className="feature-slot" data-feature="map.search"><WhatWhereSearch onPick={(p) => setFocus([p.lon - 0.01, p.lat - 0.008, p.lon + 0.01, p.lat + 0.008])} /></span>
           {reads && savedPlaces.controls}
         </aside>
         <div className="map-with-side__map">
