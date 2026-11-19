@@ -7,8 +7,8 @@ point leaves the lists and the map but keeps its history (readings, events, tele
 * ``reports.live_stream`` gains the same time and name for the drones (a stream stays open on purpose, rules.py): an
   archived drone's stream is ended by staff and its publish token removed, so it can never publish again.
 
-Revision ID: 0139_archive_sources
-Revises: 0138_fleet_costs
+Revision ID: 0140_archive_sources
+Revises: 0139_liaison_exchange
 Create Date: 2026-11-19
 """
 
@@ -16,8 +16,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0139_archive_sources"
-down_revision: str | None = "0138_fleet_costs"
+revision: str = "0140_archive_sources"
+down_revision: str | None = "0139_liaison_exchange"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
