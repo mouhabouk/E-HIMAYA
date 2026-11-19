@@ -3639,8 +3639,9 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /@crew/missions/{assignment_id}/address-warnings/propose",
             act_as=R.TEAM_LEADER,
         ),
-        # OS25: the mission's field map on the leader's phone (what he drew from the scene, the hot-zone alert).
-        tab(
+        # OS25: the mission's field map on the leader's phone (what they draw from the scene, the hot-zone alert); a
+        # button, as every write of the field app is.
+        button(
             "field_missions.field_drawing",
             ("خريطة التدخل في المهمة", "Carte d'intervention de la mission", "The mission's field map"),
             "GET /@crew/missions/{assignment_id}/field-map",
