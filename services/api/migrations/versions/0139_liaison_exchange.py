@@ -22,8 +22,8 @@ The phone stays the link with every body (OS20). The channel becomes a property 
 
 A report entered from an offer is a room report whose intake channel is ``partner``.
 
-Revision ID: 0138_liaison_exchange
-Revises: 0137_merge_heads
+Revision ID: 0139_liaison_exchange
+Revises: 0138_fleet_costs
 Create Date: 2026-11-19
 """
 
@@ -31,8 +31,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0138_liaison_exchange"
-down_revision: str | Sequence[str] | None = "0137_merge_heads"
+revision: str = "0139_liaison_exchange"
+down_revision: str | Sequence[str] | None = "0138_fleet_costs"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

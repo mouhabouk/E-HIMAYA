@@ -589,6 +589,19 @@ export const ERROR_CODES = [
   "topic_out_of_scope",
   "topic_too_deep",
   "video_too_long",
+  // OS11 package B: the odometer, the oil and the fuel vouchers.
+  "no_tracker_odometer",
+  "read_in_future",
+  "date_in_future",
+  "odometer_required",
+  "odometer_ahead",
+  "over_tank",
+  "voucher_used",
+  "voucher_cancelled",
+  "wrong_vehicle",
+  "over_authorised",
+  "used_on_out_of_range",
+  "period_order",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

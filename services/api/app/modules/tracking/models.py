@@ -1,10 +1,12 @@
-"""The link with the Office's Traccar server, its devices and the last fix of each vehicle, OS11 (migration 0135)."""
+"""The link with the Office's Traccar server, its devices, the last fix of each vehicle, the odometer, the oil, the fuel
+vouchers and the settings of the fleet, OS11 (migrations 0136 and 0138)."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 
 from geoalchemy2 import Geography
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, Numeric, SmallInteger, Text, func
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, Numeric, SmallInteger, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -113,3 +115,133 @@ class Fix(Base):
     sat: Mapped[int | None] = mapped_column(SmallInteger)
     hdop: Mapped[float | None] = mapped_column(Float)
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# ---------------------------------------------------------------- package B (migration 0137): odometer, oil, fuel
+
+
+class Settings(Base):
+    """One row: the oil reminders, the price of fuel and the delays, set by the maintenance department."""
+
+    __tablename__ = "settings"
+    __table_args__ = {"schema": "tracking"}
+
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True, server_default="1")
+    oil_default_km: Mapped[int] = mapped_column(Integer, server_default="10000")
+    oil_first_km: Mapped[int] = mapped_column(Integer, server_default="500")
+    oil_step_km: Mapped[int] = mapped_column(Integer, server_default="100")
+    oil_car_l: Mapped[Decimal] = mapped_column(Numeric(5, 1), server_default="7")
+    oil_truck_l: Mapped[Decimal] = mapped_column(Numeric(5, 1), server_default="22")
+    fuel_price: Mapped[Decimal] = mapped_column(Numeric(8, 3), server_default="2.205")
+    voucher_late_days: Mapped[int] = mapped_column(SmallInteger, server_default="7")
+    reading_days: Mapped[int] = mapped_column(SmallInteger, server_default="30")
+    central_over_days: Mapped[int] = mapped_column(SmallInteger, server_default="7")
+    # The day the loop last kept every vehicle's odometer (tracking.odo_day).
+    odo_kept_on: Mapped[date | None] = mapped_column(Date)
+    updated_by_name: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class KindRule(Base):
+    """Per vehicle type: its oil plan (km), its fuel norm (L/100 km) and its tank (L)."""
+
+    __tablename__ = "kind_rule"
+    __table_args__ = {"schema": "tracking"}
+
+    kind: Mapped[str] = mapped_column(Text, primary_key=True)
+    oil_km: Mapped[int | None] = mapped_column(Integer)
+    fuel_l100: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
+    tank_l: Mapped[int | None] = mapped_column(Integer)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class OdoDay(Base):
+    """The odometer of a vehicle on a day (the one its card holds), for distances between two dates."""
+
+    __tablename__ = "odo_day"
+    __table_args__ = {"schema": "tracking"}
+
+    resource_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.resource.id", ondelete="CASCADE"), primary_key=True
+    )
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    km: Mapped[int] = mapped_column(Integer)
+    # "tracker" (its device, corrected) or "card" (a reading the unit typed, or a mission's odometer).
+    source: Mapped[str] = mapped_column(Text)
+    corrected: Mapped[bool] = mapped_column(Boolean, server_default="false")
+
+
+class OdoFix(Base):
+    """A correction of a tracker's odometer: the right reading at a time, and the gap added to every later reading."""
+
+    __tablename__ = "odo_fix"
+    __table_args__ = {"schema": "tracking"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    resource_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.resource.id", ondelete="CASCADE")
+    )
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    read_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    tracker_km: Mapped[Decimal] = mapped_column(Numeric(10, 1))
+    correct_km: Mapped[int] = mapped_column(Integer)
+    offset_km: Mapped[int] = mapped_column(Integer)
+    reason: Mapped[str] = mapped_column(Text)
+    created_by: Mapped[str] = mapped_column(Text)
+    created_by_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class OilChange(Base):
+    """An oil change the room recorded; the first one of a vehicle starts the count."""
+
+    __tablename__ = "oil_change"
+    __table_args__ = {"schema": "tracking"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    resource_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.resource.id", ondelete="CASCADE")
+    )
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    done_on: Mapped[date] = mapped_column(Date)
+    odometer_km: Mapped[int] = mapped_column(Integer)
+    plan_km: Mapped[int] = mapped_column(Integer)
+    grade: Mapped[str | None] = mapped_column(Text)
+    litres: Mapped[Decimal | None] = mapped_column(Numeric(6, 1))
+    cost: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
+    note: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[str] = mapped_column(Text)
+    created_by_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Voucher(Base):
+    """A fuel voucher: its number, the litres authorised and the vehicle; used once at the refuel that closes it."""
+
+    __tablename__ = "voucher"
+    __table_args__ = {"schema": "tracking"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    year: Mapped[int] = mapped_column(SmallInteger)
+    seq: Mapped[int] = mapped_column(Integer)
+    number: Mapped[str] = mapped_column(Text)
+    resource_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.resource.id"))
+    litres: Mapped[int] = mapped_column(Integer)
+    issued_on: Mapped[date] = mapped_column(Date)
+    issued_by: Mapped[str] = mapped_column(Text)
+    issued_by_name: Mapped[str | None] = mapped_column(Text)
+    state: Mapped[str] = mapped_column(Text, server_default="issued")
+    used_on: Mapped[date | None] = mapped_column(Date)
+    litres_given: Mapped[Decimal | None] = mapped_column(Numeric(7, 1))
+    odometer_km: Mapped[int | None] = mapped_column(Integer)
+    price: Mapped[Decimal | None] = mapped_column(Numeric(8, 3))
+    cost: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
+    station: Mapped[str | None] = mapped_column(Text)
+    used_by_name: Mapped[str | None] = mapped_column(Text)
+    cancel_reason: Mapped[str | None] = mapped_column(Text)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -37,6 +37,16 @@ MATCH_ROLES = (Role.SYSADMIN, Role.MAINTENANCE_OFFICER)
 #: Who opens the vehicle card on the map (the same roles as the vehicles layer, map.vehicles).
 CARD_ROLES = (Role.INSPECTOR_GENERAL, Role.OPS_MANAGER, Role.FIELD_COMMANDER, Role.OPERATOR, Role.MAINTENANCE_OFFICER)
 
+#: Package B: who reads the odometer board, the oil changes, the fuel and the costs (the room, the maintenance
+#: department, the inspector general); who records an oil change; who issues and uses fuel vouchers; who sets the oil
+#: plans, the fuel norms and the price (national); who corrects a tracker's odometer (national).
+FLEET_READ_ROLES = (Role.SYSADMIN, Role.MAINTENANCE_OFFICER, Role.OPS_MANAGER, Role.OPERATOR, Role.INSPECTOR_GENERAL)
+OIL_ROLES = (Role.SYSADMIN, Role.MAINTENANCE_OFFICER, Role.OPS_MANAGER, Role.OPERATOR)
+VOUCHER_ROLES = (Role.SYSADMIN, Role.MAINTENANCE_OFFICER, Role.OPS_MANAGER)
+SETTINGS_ROLES = (Role.SYSADMIN, Role.MAINTENANCE_OFFICER)
+# The maintenance department's role is lent by the button's grant only (migration 0138 hides it from the role).
+ODO_FIX_ROLES = (Role.SYSADMIN, Role.MAINTENANCE_OFFICER)
+
 MODES = ("pull", "push")
 #: The header Traccar sends in push mode (``forward.header`` = ``Authorization: Bearer <secret>``).
 PUSH_SECRET_BYTES = 32

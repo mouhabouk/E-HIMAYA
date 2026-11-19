@@ -5442,6 +5442,13 @@ erDiagram
         text set_by
         datetime updated_at
     }
+    tracking__kind_rule {
+        text kind PK
+        integer oil_km
+        numeric_5__1 fuel_l100
+        integer tank_l
+        datetime updated_at
+    }
     tracking__link {
         smallint id PK
         text base_url
@@ -5465,11 +5472,95 @@ erDiagram
         text updated_by_name
         datetime updated_at
     }
+    tracking__odo_day {
+        uuid resource_id PK,FK
+        date day PK
+        smallint gouvernorat_code FK
+        integer km
+        text source
+        boolean corrected
+    }
+    tracking__odo_fix {
+        uuid id PK
+        uuid resource_id FK
+        smallint gouvernorat_code FK
+        datetime read_at
+        numeric_10__1 tracker_km
+        integer correct_km
+        integer offset_km
+        text reason
+        text created_by
+        text created_by_name
+        datetime created_at
+    }
+    tracking__oil_change {
+        uuid id PK
+        uuid resource_id FK
+        smallint gouvernorat_code FK
+        date done_on
+        integer odometer_km
+        integer plan_km
+        text grade
+        numeric_6__1 litres
+        numeric_12__3 cost
+        text note
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    tracking__settings {
+        smallint id PK
+        integer oil_default_km
+        integer oil_first_km
+        integer oil_step_km
+        numeric_5__1 oil_car_l
+        numeric_5__1 oil_truck_l
+        numeric_8__3 fuel_price
+        smallint voucher_late_days
+        smallint reading_days
+        smallint central_over_days
+        date odo_kept_on
+        text updated_by_name
+        datetime updated_at
+    }
+    tracking__voucher {
+        uuid id PK
+        smallint gouvernorat_code FK
+        smallint year
+        integer seq
+        text number
+        uuid resource_id FK
+        integer litres
+        date issued_on
+        text issued_by
+        text issued_by_name
+        text state
+        date used_on
+        numeric_7__1 litres_given
+        integer odometer_km
+        numeric_8__3 price
+        numeric_12__3 cost
+        text station
+        text used_by_name
+        text cancel_reason
+        datetime closed_at
+        datetime created_at
+        datetime updated_at
+    }
     geo__gouvernorat ||--o{ tracking__device : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__fix : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__grp : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__odo_day : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__odo_fix : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__oil_change : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__voucher : "gouvernorat_code"
     ops__resource ||--o{ tracking__device : "resource_id"
     ops__resource ||--o{ tracking__fix : "resource_id"
+    ops__resource ||--o{ tracking__odo_day : "resource_id"
+    ops__resource ||--o{ tracking__odo_fix : "resource_id"
+    ops__resource ||--o{ tracking__oil_change : "resource_id"
+    ops__resource ||--o{ tracking__voucher : "resource_id"
 ```
 
 ## training

@@ -54,6 +54,7 @@ export const MAP_LAYER_IDS = [
   "orgcameras",
   "inspections",
   "vehicles",
+  "oil",
   "par",
   "readiness",
   "glofas",
