@@ -271,10 +271,16 @@ async def test_the_administrator_reveals_and_withdraws(client: httpx.AsyncClient
     assert (await client.get(f"{URL}/vehicles/{engine['id']}", headers=room)).status_code == 200
 
     # Withdrawn from the leaders only: the phone cannot record, the room still reads.
-    hide = await rule("field_kit.manage", "hide", "role", "team_leader")
+    # قاعدة الأزرار: adding, correcting and removing a lot are three keys, each withheld alone.
+    hide = await rule("field_kit.add", "hide", "role", "team_leader")
     try:
         r = await leader.post("/kit/lots", {"item_key": "foam", "qty": 1, "batch": "X", "expires_on": LATER})
         assert r.status_code == 403
+        assert (await leader.get("/kit")).json()["can_manage"] is True
+    finally:
+        await revoke(hide)
+    hide = await rule("field_kit.edit", "hide", "role", "team_leader")
+    try:
         assert (await leader.get("/kit")).json()["can_manage"] is False
     finally:
         await revoke(hide)
@@ -306,7 +312,7 @@ async def test_the_administrator_reveals_and_withdraws(client: httpx.AsyncClient
     assert r.status_code == 200 and r.json()["distance_km"] == 20, r.text
 
     # Revealed to the room: an operator granted the button records lots (as the maintenance department).
-    grant = await rule("consumables.manage", "grant", "role", "operator")
+    grant = await rule("consumables.add", "grant", "role", "operator")
     try:
         r = await client.post(
             f"{URL}/vehicles/{engine['id']}/lots",

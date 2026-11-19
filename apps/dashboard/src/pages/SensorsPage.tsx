@@ -464,7 +464,9 @@ export function SensorsPage() {
   const fmt = useFormat();
   const geo = useGouvernorats();
   const value = useValue();
-  const manager = useCan("sensors.manage", canManageSensors(user?.identity.roles ?? []));
+  const roleManager = canManageSensors(user?.identity.roles ?? []);
+  const adder = useCan("sensors.add", roleManager);
+  const manager = useCan("sensors.edit", roleManager);
   const rotator = useCan("sensors.key", canManageSensors(user?.identity.roles ?? []));
   const [editing, setEditing] = useState<Sensor | "new" | null>(null);
   const [shown, setShown] = useState<SensorKey | null>(null);
@@ -492,7 +494,7 @@ export function SensorsPage() {
           {t("sensors.title")}
         </PageTitle>
         <MapLayerLink layer="sensors" />
-        {manager && list.data?.can_manage && editing === null && (
+        {adder && list.data?.can_manage && editing === null && (
           <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
             {t("sensors.new")}
           </button>

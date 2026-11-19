@@ -296,8 +296,8 @@ python3 infra/smoke/smoke_test.py                            # ينشئ بثا �
 | `streams.watch` | زر «مشاهدة البث» |
 | `streams.share` | «بدء بث وتسجيل الكاميرات»، وتجديد مفتاح الجسر |
 | `streams.stop` | «إيقاف البث» |
-| `sensors`، `sensors.manage`، `sensors.key` | صفحة الحساسات، وتسجيلها وعتباتها، ومفاتيحها |
-| `towers`، `towers.manage`، `towers.key` | أبراج المراقبة |
+| `sensors`، `sensors.add`، `sensors.edit`، `sensors.key` | صفحة الحساسات، وتسجيلها وعتباتها، ومفاتيحها |
+| `towers`، `towers.add`، `towers.edit`، `towers.key` | أبراج المراقبة |
 | `drones`، `drones.register`، `drones.zones`، `drones.ack` | الدرون، وتسجيله، ومناطقه، والإقرار بتنبيهاته |
 | `field_missions.stream` (تطبيق الأعوان) | البث من هاتف الفريق |
 | `citizen_reports.video` (تطبيق المواطن) | البث مع البلاغ، يُغلق للجميع أو لصفة (مواطن، متطوع) |

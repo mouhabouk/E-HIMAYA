@@ -587,7 +587,7 @@ function AdminCard({ items }: { items: RiverPoint[] }) {
   const qc = useQueryClient();
   const headingId = useId();
   const keyAllowed = useCan("forecast_sources.key", true);
-  const pointsAllowed = useCan("forecast_sources.points", true);
+  const pointsAllowed = useCan("forecast_sources.edit", true);
   const toggle = useMutation({
     mutationFn: ({ id, enabled }: { id: number; enabled: boolean }) => api.setRiverEnabled(id, enabled),
     onSuccess: () => void qc.invalidateQueries({ queryKey: sourcesKeys.all }),

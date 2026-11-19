@@ -390,7 +390,7 @@ async def overview(
         await features.as_for(principal, k)
         for k in (
             "schedule_exchange.approve",
-            "schedule_exchange.post",
+            "schedule_exchange.add",
             "schedule_exchange.crew",
             "schedule_exchange.attendance",
         )

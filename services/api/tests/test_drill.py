@@ -79,7 +79,7 @@ async def test_dormant_until_the_administrator_grants_it(client: httpx.AsyncClie
         assert (await client.get(URL, headers=central)).status_code == 200
         # The page opens the reads; planning is a button of its own.
         assert (await client.post(URL, json=plan(), headers=central)).status_code == 403
-        button = await grant(client, staff, "drill.plan", target_kind="role", target="ops_manager")
+        button = await grant(client, staff, "drill.add", target_kind="role", target="ops_manager")
         try:
             r = await client.post(URL, json=plan(), headers=central)
             assert r.status_code == 201, r.text
@@ -94,7 +94,15 @@ async def test_dormant_until_the_administrator_grants_it(client: httpx.AsyncClie
 async def test_a_dry_run_from_plan_to_report(client: httpx.AsyncClient, staff: Staff) -> None:
     rules = [
         await grant(client, staff, key, target_kind="role", target="ops_manager")
-        for key in ("drill", "drill.plan", "drill.scenario", "drill.approve", "drill.start", "drill.respond")
+        for key in (
+            "drill",
+            "drill.add",
+            "drill.edit",
+            "drill.scenario",
+            "drill.approve",
+            "drill.start",
+            "drill.respond",
+        )
     ]
     evaluator_sub = f"eval-{uuid.uuid4()}"
     rules += [
@@ -231,7 +239,7 @@ STRESS = {
 async def test_the_stop_cannot_be_hidden_and_texts_are_never_trusted(client: httpx.AsyncClient, staff: Staff) -> None:
     rules = [
         await grant(client, staff, key, target_kind="role", target="ops_manager")
-        for key in ("drill", "drill.plan", "drill.scenario", "drill.approve", "drill.start")
+        for key in ("drill", "drill.add", "drill.edit", "drill.scenario", "drill.approve", "drill.start")
     ]
     try:
         nabeul = staff(["ops_manager"], gouvernorat=NABEUL)

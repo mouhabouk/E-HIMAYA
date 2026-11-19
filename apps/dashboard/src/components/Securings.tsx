@@ -1433,7 +1433,7 @@ export function SecuringsTab({ half: initial }: { half: "current" | "closed" }) 
     queryKey: securingKeys.list("current"),
     queryFn: ({ signal }) => api.securings("current", signal),
   });
-  const createAllowed = useCan("securings.edit", Boolean(list.data?.can_create));
+  const createAllowed = useCan("securings.add", Boolean(list.data?.can_create));
   const typesAllowed = useCan("securings.types", Boolean(list.data?.can_types));
   const opened = params.get("open");
   const openOne = (id: string | null) => {
@@ -1495,7 +1495,7 @@ export function OrgSecuringsSection({ orgId }: { orgId: string }) {
   const { user } = useAuth();
   const fmt = useFormat();
   const allowed = useCan("orgs.securings", true);
-  const createAllowed = useCan("securings.edit", Boolean(user && !user.identity.national));
+  const createAllowed = useCan("securings.add", Boolean(user && !user.identity.national));
   const [creating, setCreating] = useState(false);
   const q = useQuery({ queryKey: securingKeys.org(orgId), enabled: allowed, queryFn: ({ signal }) => api.orgSecurings(orgId, signal) });
   const types = useQuery({

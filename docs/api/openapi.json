@@ -118084,6 +118084,65 @@
         ]
       }
     },
+    "/api/v1/staff/address-warnings/markers/{marker_id}/archive": {
+      "post": {
+        "operationId": "archive_api_v1_staff_address_warnings_markers__marker_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "marker_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Marker Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__address_warnings__schemas__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive",
+        "tags": [
+          "staff",
+          "address-warnings"
+        ]
+      }
+    },
     "/api/v1/staff/address-warnings/markers/{marker_id}/check": {
       "post": {
         "description": "OS8-3: ask a field check of a mark from the review reminder (kept until a confirm or an archive).",
@@ -118156,7 +118215,6 @@
               "enum": [
                 "approve",
                 "reject",
-                "archive",
                 "confirm"
               ],
               "title": "Action",

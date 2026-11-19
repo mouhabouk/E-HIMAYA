@@ -92,12 +92,22 @@ async def request_check(principal: Writer, session: Session, marker_id: uuid.UUI
     return out
 
 
+# قاعدة الأزرار (2026-11-19): archiving is its own route, so the administrator holds it apart from the decisions.
+@router.post("/markers/{marker_id}/archive", response_model=schemas.MarkerOut)
+async def archive(
+    principal: Writer, session: Session, marker_id: uuid.UUID, body: schemas.DecisionIn
+) -> schemas.MarkerOut:
+    out = await service.decide(session, principal, marker_id, "archive", body.reason)
+    await session.commit()
+    return out
+
+
 @router.post("/markers/{marker_id}/{action}", response_model=schemas.MarkerOut)
 async def decide(
     principal: Writer,
     session: Session,
     marker_id: uuid.UUID,
-    action: Literal["approve", "reject", "archive", "confirm"],
+    action: Literal["approve", "reject", "confirm"],
     body: schemas.DecisionIn,
 ) -> schemas.MarkerOut:
     out = await service.decide(session, principal, marker_id, action, body.reason)
