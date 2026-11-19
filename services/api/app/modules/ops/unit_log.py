@@ -76,7 +76,7 @@ SOURCES: dict[str, str] = {
     "vehicle": "حالة الآلية",
     "mission": "سجل المهمة",
     "sitrep": "تقرير الوضع",
-    "par": "التفقّد PAR",
+    "par": "نداء الحضور",
     "leader": "أضافه القائد",
 }
 #: The steps of a vehicle, in order, with their line.

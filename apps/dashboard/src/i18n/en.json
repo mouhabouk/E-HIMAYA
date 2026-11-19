@@ -103,7 +103,7 @@
     "inspectionResults": "Room inspection results",
     "inspectionAdmin": "Delete inspections",
     "liaison": "Contact system",
-    "par": "Crew accountability",
+    "par": "Roll call",
     "suspended": "Suspended",
     "readiness": "Daily readiness level",
     "scheduleExchange": "Swaps, open shifts, attendance",
@@ -10998,7 +10998,7 @@
     }
   },
   "par": {
-    "title": "Crew accountability in danger zones",
+    "title": "Roll call in danger zones",
     "intro": "The teams inside the danger zone: the time each has left to confirm that it is complete, members out for a while, missing resources and the word from the scene. The operations commander and the room set the next check, pause it with a reason and resume it.",
     "tab": {
       "live": "Current intervention",
@@ -11388,7 +11388,7 @@
       "coverage": "Live coverage",
       "fleet": "Fleet report",
       "inspections": "Periodic inspections",
-      "par": "Crew accountability (PAR)",
+      "par": "Roll call",
       "orgCameras": "Institution cameras",
       "readiness": "Fire readiness level",
       "sites": "Actual locations",
@@ -11418,7 +11418,7 @@
       "legendStale": "Position older than 30 min"
     },
     "par": {
-      "toggle": "PAR teams inside danger zones",
+      "toggle": "Roll-call teams inside danger zones",
       "count": "Teams shown: {{n}}",
       "members": "{{n}} members",
       "confirmed": "Last confirmed {{time}}",
@@ -12407,7 +12407,7 @@
       "vehicle": "Vehicle status",
       "mission": "Mission log",
       "sitrep": "Situation report",
-      "par": "PAR check",
+      "par": "Roll call",
       "leader": "Added by the leader"
     },
     "kpi": {
@@ -13529,7 +13529,7 @@
       "attendance": "Real attendance",
       "incident": "Incident",
       "support": "Support request",
-      "par": "PAR check",
+      "par": "Roll call",
       "note": "Note",
       "alert": "Alert",
       "level": "Level",
@@ -13599,7 +13599,7 @@
       "onTime": "On-time arrival",
       "staying": "Staying in post",
       "reports": "Report on time",
-      "how": "From existing data, no extra entry: arrivals and absences from the commander's log, PAR checks, the report signed within 24 h. Thresholds [SIM]."
+      "how": "From existing data, no extra entry: arrivals and absences from the commander's log, roll calls, the report signed within 24 h. Thresholds [SIM]."
     },
     "types": {
       "open": "Special types",

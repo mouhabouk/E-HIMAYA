@@ -103,7 +103,7 @@
     "inspectionResults": "Résultats des inspections",
     "inspectionAdmin": "Suppression des inspections",
     "liaison": "Système de contact",
-    "par": "Contrôle des équipes",
+    "par": "Appel nominal",
     "suspended": "Suspendu",
     "readiness": "Niveau de préparation du jour",
     "scheduleExchange": "Échanges, gardes ouvertes, présence",
@@ -10998,7 +10998,7 @@
     }
   },
   "par": {
-    "title": "Contrôle des équipes en zone de danger",
+    "title": "Appel nominal en zone de danger",
     "intro": "Suivi des équipes dans la zone de danger : le temps restant à chaque équipe pour confirmer qu'elle est au complet, les sorties temporaires, les ressources manquantes et le compte rendu du terrain. Le commandant des opérations et la salle fixent le prochain contrôle, le suspendent avec un motif et le reprennent.",
     "tab": {
       "live": "Intervention en cours",
@@ -11014,7 +11014,7 @@
       "missing": "{{n}} ressources manquantes"
     },
     "board": {
-      "title": "Tableau du contrôle",
+      "title": "Tableau de l'appel",
       "alarm": "{{team}} n'a pas confirmé · retard {{late}} · appelez par radio"
     },
     "closure": {
@@ -11083,7 +11083,7 @@
       "not_controlled": "Non maîtrisé"
     },
     "log": {
-      "title": "Journal du contrôle",
+      "title": "Journal de l'appel",
       "kept": "Le journal est archivé avec l'intervention."
     },
     "allTeams": "Toutes les équipes de la zone",
@@ -11388,7 +11388,7 @@
       "coverage": "Couverture en direct",
       "fleet": "Rapport de la flotte",
       "inspections": "Inspections périodiques",
-      "par": "Contrôle des équipes (PAR)",
+      "par": "Appel nominal",
       "orgCameras": "Caméras des établissements",
       "readiness": "Niveau de préparation aux feux",
       "sites": "Lieux réels",
@@ -11418,7 +11418,7 @@
       "legendStale": "Position de plus de 30 min"
     },
     "par": {
-      "toggle": "Équipes PAR en zone de danger",
+      "toggle": "Équipes en appel nominal dans les zones de danger",
       "count": "Équipes affichées : {{n}}",
       "members": "{{n}} agents",
       "confirmed": "Dernière confirmation {{time}}",
@@ -12407,7 +12407,7 @@
       "vehicle": "État de l'engin",
       "mission": "Journal de mission",
       "sitrep": "Point de situation",
-      "par": "Appel PAR",
+      "par": "Appel nominal",
       "leader": "Ajouté par le chef"
     },
     "kpi": {
@@ -13529,7 +13529,7 @@
       "attendance": "Affluence réelle",
       "incident": "Incident",
       "support": "Demande de renfort",
-      "par": "Appel PAR",
+      "par": "Appel nominal",
       "note": "Note",
       "alert": "Alerte",
       "level": "Niveau",

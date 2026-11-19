@@ -1288,7 +1288,7 @@ function CentralRoom() {
               <th scope="col">{t("securings.central.onTime")}</th>
               <th scope="col">{t("securings.central.staying")}</th>
               <th scope="col">{t("securings.central.reports")}</th>
-              <th scope="col">PAR</th>
+              <th scope="col">{t("securings.logKind.par")}</th>
             </tr>
           </thead>
           <tbody>
