@@ -15,6 +15,8 @@ export interface Stage {
   /** A short line under the label (who, means, expected arrival...). */
   sub?: string | null;
   state: StageState;
+  /** A current stage waiting past its time limit (drawn orange, said to screen readers). */
+  late?: boolean;
 }
 
 export interface StageTrackProps {
@@ -44,7 +46,7 @@ export function StageTrack({ steps, label, compact }: StageTrackProps) {
       {steps.map((s) => (
         <li
           key={s.key}
-          className={`stage-track__step stage-track__step--${s.state}`}
+          className={`stage-track__step stage-track__step--${s.state}${s.late ? " stage-track__step--late" : ""}`}
           aria-current={s.state === "current" ? "step" : undefined}
         >
           <span className="stage-track__dot" aria-hidden="true">
@@ -52,6 +54,7 @@ export function StageTrack({ steps, label, compact }: StageTrackProps) {
           </span>
           <span className="stage-track__label">{s.label}</span>
           <span className="visually-hidden">{t(`stageTrack.${s.state}`)}</span>
+          {s.late && <span className="visually-hidden">{t("stageTrack.late")}</span>}
           {s.at && (
             <span className="stage-track__at mono">{fmt.time(s.at)}</span>
           )}

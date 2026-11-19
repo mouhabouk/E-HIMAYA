@@ -14261,6 +14261,7 @@
     "current": "in progress",
     "todo": "to do",
     "skipped": "skipped",
-    "failed": "failed"
+    "failed": "failed",
+    "late": "late"
   }
 }
