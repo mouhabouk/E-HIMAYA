@@ -175,6 +175,53 @@ What the figures say:
 Recipe from v0.4 on: 1280-pixel tiles of every large-frame set, NOMAD training actors one frame in two with their
 empty "TN" frames, WiSARD one frame in three, empty tiles about 14 % of the list, `--zoom 0.6`, 30 epochs.
 
+## Measured on 2026-11-18 (v0.6 operating points, thermal v0.3; none is a release)
+
+Operating points of the two RGB candidates, 2 x 2 tiles, threshold 0.7 (recall / false boxes per image without
+anybody; HERIDAL test has no empty image):
+
+| Test | rgb v0.5 final | rgb v0.6 final |
+| --- | --- | --- |
+| HERIDAL | 0.365 | 0.341 |
+| NOMAD 003, 006, 009 | 0.071 / 0.02 | 0.081 / 0 |
+| NOMAD 038 (water), 039 | 0.138 / 0 | 0.120 / 0 |
+| NOMAD 063, 069 | – | 0.071 / 0 |
+| WiSARD, 3 test flights | 0.217 / 0.031 | 0.220 / 0.018 |
+
+At 0.6 both raise about 0.5 false boxes per empty WiSARD image, so 0.7 stays the proposed threshold.
+
+Thermal v0.3, whole frame, final weights (AP50):
+
+| Test | thermal v0.2 | thermal v0.3 |
+| --- | --- | --- |
+| HIT-UAV test | 0.918 | 0.915 |
+| WiSARD thermal, MtErie (unseen flight) | 0.498 | 0.513 |
+
+False boxes per image of the empty WiSARD thermal flight (recall on the flight with people in brackets):
+
+| Threshold | thermal v0.2 | thermal v0.3 |
+| --- | --- | --- |
+| 0.45 | 0.89 (0.60) | 0.66 (0.55) |
+| 0.6 | 0.77 (0.56) | 0.55 (0.51) |
+| 0.7 | 0.61 (0.50) | 0.43 (0.46) |
+
+On HIT-UAV at 0.7: v0.3 raises 0.027 false boxes per empty image with recall 0.70 (v0.2: 0.058 and 0.74).
+
+What the figures say:
+
+- v0.5 final and v0.6 final are both kept as RGB candidates for the committee. v0.6 raises fewer false boxes at 0.7
+  and finds slightly more on NOMAD; v0.5 finds more on HERIDAL and on the water actors. Neither meets the acceptance
+  rule on every test side.
+- Thermal v0.3 final replaces v0.2 as the thermal candidate: about a quarter to a third fewer false boxes on empty
+  hot ground for four to five points of recall. Its "best" checkpoint (epoch 2 by validation) is weak, 0.738 on
+  HIT-UAV and 0.383 on MtErie: the small thermal validation set is noisy, so the final weights are the ones
+  measured and proposed.
+- 0.43 false boxes per empty thermal image at 0.7 is still far from the COCO model (0): thermal detection is an
+  operator aid only. Hard negatives from empty hot ground are the next step if a further version is trained.
+
+The prepared data, models, measurements and step-by-step guides of these runs are kept outside the repository, in
+the owner's training package (`Victim_Detection_kit`, `Fire_Smoke_kit`, entry point `START-HERE-training.md`).
+
 ## In the platform
 
 The four labels are known end to end: the vision service (`app/models.py` `PERSON_LABELS`, one box per person
