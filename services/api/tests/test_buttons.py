@@ -71,7 +71,7 @@ def test_the_screens_hide_the_buttons_the_administrator_withholds() -> None:
     assert len(left) == buttons.UNHIDDEN, left
 
 
-def test_the_administration_pages_route_each_button_to_its_key() -> None:
+def test_each_button_holds_its_own_routes() -> None:
     # Batch 5 (Yamen 2026-11-19): the administration pages' add, update and delete hold their own routes, so hiding a
     # key refuses its route on the server too (and not only the button on the screen).
     reg = _reg()
@@ -87,6 +87,13 @@ def test_the_administration_pages_route_each_button_to_its_key() -> None:
         ("PATCH", "/features/profiles/{profile_id}"): "permissions.edit",
         ("POST", "/features/rules/{rule_id}/revoke"): "permissions.delete",
         ("POST", "/features/systems/{key}/grant"): "systems.edit",
+        # Batch 6: the citizen app.
+        ("PUT", "/@public/me/volunteer"): "citizen_volunteer.edit",
+        ("DELETE", "/@public/me/volunteer"): "citizen_volunteer.delete",
+        ("PUT", "/@public/me/doctor"): "citizen_doctor.edit",
+        ("DELETE", "/@public/me/doctor"): "citizen_doctor.delete",
+        ("POST", "/@public/coastal/beaches/{feature_id}/presence"): "citizen_beaches.add",
+        ("POST", "/@public/contact"): "citizen_contact.add",
     }
     assert {route: reg.owner(*route) for route in owners} == owners
     # Every route a button names is a route of the API (a typo would guard nothing).

@@ -14,6 +14,7 @@ import '../../core/ui/components.dart';
 import '../../core/ui/emergency_action.dart';
 import '../../core/ui/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../admin/app_features.dart';
 import '../alerts/alert_labels.dart';
 import '../onboarding/login_actions.dart';
 import '../profile/profile_screen.dart';
@@ -80,13 +81,15 @@ class DoctorScreen extends ConsumerWidget {
 }
 
 /// The two doctor roles, each opening the form with its kind chosen.
-class _Intro extends StatelessWidget {
+class _Intro extends ConsumerWidget {
   const _Intro();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    // قاعدة الأزرار: joining (citizen_doctor.edit, PUT /me/doctor) is the administrator's to hide.
+    final joins = ref.watch(shownFeaturesProvider).shows('citizen_doctor.edit');
     Widget choice(DoctorKind kind, IconData icon, String help) => NavCard(
       key: Key('doctor-choose-${kind.wire}'),
       icon: icon,
@@ -103,18 +106,20 @@ class _Intro extends StatelessWidget {
         const SizedBox(height: 16),
         Text(l10n.doctorIntro, textAlign: TextAlign.center),
         const SizedBox(height: 16),
-        Text(l10n.doctorChoose, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        choice(
-          DoctorKind.volunteer,
-          Icons.volunteer_activism,
-          l10n.doctorKindVolunteerHelp,
-        ),
-        choice(
-          DoctorKind.civilProtection,
-          Icons.local_hospital,
-          l10n.doctorKindCivilProtectionHelp,
-        ),
+        if (joins) ...[
+          Text(l10n.doctorChoose, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          choice(
+            DoctorKind.volunteer,
+            Icons.volunteer_activism,
+            l10n.doctorKindVolunteerHelp,
+          ),
+          choice(
+            DoctorKind.civilProtection,
+            Icons.local_hospital,
+            l10n.doctorKindCivilProtectionHelp,
+          ),
+        ],
       ],
     );
   }
@@ -169,6 +174,7 @@ class _Space extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final d = doctor;
+    final open = ref.watch(shownFeaturesProvider);
     final gouvernorat = ref
         .watch(gouvernoratsProvider)
         .value
@@ -269,7 +275,9 @@ class _Space extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: 16),
-        if (d.status != VolunteerStatus.withdrawn)
+        if (!open.shows('citizen_doctor.edit'))
+          const SizedBox.shrink()
+        else if (d.status != VolunteerStatus.withdrawn)
           OutlinedButton.icon(
             key: const Key('doctor-edit'),
             icon: const Icon(Icons.edit),
@@ -283,7 +291,8 @@ class _Space extends ConsumerWidget {
             label: Text(l10n.doctorApply),
             onPressed: () => context.push(Routes.doctorApply),
           ),
-        if (d.status != VolunteerStatus.withdrawn) ...[
+        if (d.status != VolunteerStatus.withdrawn &&
+            open.shows('citizen_doctor.delete')) ...[
           const SizedBox(height: 8),
           TextButton(
             key: const Key('doctor-withdraw'),
