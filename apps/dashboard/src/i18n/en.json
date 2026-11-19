@@ -10963,7 +10963,9 @@
       "contacts": "Bodies and officials",
       "history": "Reports history",
       "calls": "Call log",
-      "followUps": "Follow-ups"
+      "followUps": "Follow-ups",
+      "inbox": "From partner bodies",
+      "exchange": "Exchange log"
     },
     "national": "National",
     "internal": "Internal",
@@ -11145,6 +11147,153 @@
       "by": "Agent",
       "eta": "Expected arrival (min)",
       "note": "Note"
+    },
+    "channel": {
+      "two_way": "Automatic two-way link",
+      "notify": "Automatic notification only",
+      "trial": "Trial channel",
+      "phone": "Phone"
+    },
+    "field": {
+      "kind": "Incident type",
+      "location": "Location",
+      "time": "Time",
+      "casualties": "Casualties",
+      "means": "Means sent",
+      "description": "Description",
+      "warnings": "Warnings and hazards",
+      "photos": "Photos",
+      "reporter": "Reporter identity"
+    },
+    "rule": {
+      "send": "Sent",
+      "reason": "Only with a written reason",
+      "never": "Never sent"
+    },
+    "stage": {
+      "pending": "Sent",
+      "received": "Received",
+      "accepted": "Accepted",
+      "en_route": "En route",
+      "on_scene": "On scene",
+      "declined": "Declined"
+    },
+    "share": {
+      "open": "Share with the body's system",
+      "title": "Sent to {{body}}",
+      "fields": "Data sent",
+      "always": "Always sent",
+      "reason": "Reason for sharing personal data (required)",
+      "note": "Short description for the body",
+      "preview": "Preview: what the body will receive",
+      "previewHint": "Photos go as references, the reporter as a tracking code, never a name.",
+      "hint": "Data is sent signed; without a receipt a red bar asks you to call.",
+      "notifyHint": "This body receives the notification but does not answer through the system: follow up by phone.",
+      "trialHint": "The trial partner answers automatically [SIM].",
+      "send": "Send",
+      "closed": "Report closed: read-only",
+      "track": "Share stages with {{body}}",
+      "attempts": "{{n}} attempts",
+      "eta": "Expected arrival {{time}}",
+      "callNow": "No receipt from {{body}} after {{n}} attempts: call them now.",
+      "call": "Call now",
+      "sent": "Sent: {{fields}} · by {{name}}",
+      "reasonGiven": "Reason: {{reason}}",
+      "messages": "Short messages",
+      "delivered": "delivered",
+      "waiting": "waiting",
+      "message": "Short message to the body",
+      "sendMessage": "Send message",
+      "update": "Send data update"
+    },
+    "agreement": {
+      "edit": "Edit agreement",
+      "save": "Save agreement",
+      "newKey": "New key",
+      "test": "Test connection",
+      "testOk": "Test passed",
+      "testFailed": "Test failed",
+      "expiring": "Key expiring soon",
+      "expires": "Key expires {{date}}",
+      "stats": "Last 30 days: {{sent}} sent · {{received}} received · mean receipt {{s}} s",
+      "secretOnce": "Hand this key to the body under the agreement; it will not be shown again:",
+      "channel": "Channel",
+      "reference": "Agreement reference",
+      "signedOn": "Signed on",
+      "endpoint": "Body system endpoint (https)",
+      "keyExpires": "Key expiry",
+      "profile": "Allowed data profile",
+      "window": "Receipt window (s)",
+      "attempts": "Attempts before calling"
+    },
+    "inbox": {
+      "state": "State",
+      "allStates": "All states",
+      "states": {
+        "new": "New",
+        "created": "Report created",
+        "linked": "Linked",
+        "declined": "Declined"
+      },
+      "search": "Search the inbox",
+      "sim": "Trial offer from a body",
+      "simSend": "Send trial offer",
+      "rule": "Nothing enters without a person: create a report with the body as its source, link it to a nearby open report, or decline it with a reason.",
+      "empty": "Nothing received.",
+      "kind": {
+        "incident": "Incident",
+        "support": "Support request"
+      },
+      "col": {
+        "received": "Received",
+        "body": "Body",
+        "kind": "Type",
+        "title": "Title",
+        "state": "State",
+        "by": "Decided by",
+        "reason": "Decline reason"
+      },
+      "nearby": "Nearby open report: {{title}} at {{m}} m — linking avoids a duplicate.",
+      "decided": "Decision: {{name}} · {{date}}",
+      "openReport": "Open report",
+      "create": "Create report",
+      "link": "Link to report",
+      "decline": "Decline",
+      "incident": "Report id",
+      "reason": "Decline reason",
+      "noTrial": "No body on the trial channel: set it in the body's agreement."
+    },
+    "exchange": {
+      "col": {
+        "at": "Time",
+        "direction": "Direction",
+        "body": "Body",
+        "event": "Event",
+        "report": "Report",
+        "delivery": "Delivery",
+        "signature": "Signature",
+        "attempts": "Attempts",
+        "error": "Error"
+      },
+      "allDirections": "All directions",
+      "out": "Outgoing",
+      "in": "Incoming",
+      "allDeliveries": "All states",
+      "delivery": {
+        "pending": "Pending",
+        "received": "Received",
+        "accepted": "Accepted",
+        "refused": "Refused",
+        "stale": "Stopped"
+      },
+      "days": "Period",
+      "lastDays": "Last {{n}} days",
+      "search": "Search the log",
+      "signed": "Signed",
+      "unsigned": "Bad signature",
+      "rule": "Every message sent or received, refused ones too (bad signature, unknown key, clock skew), with its idempotency key.",
+      "empty": "No exchange in this period.",
+      "detail": "Message detail"
     }
   },
   "par": {

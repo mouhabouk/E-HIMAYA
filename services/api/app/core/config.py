@@ -227,6 +227,17 @@ class Settings(BaseSettings):
         default_factory=lambda: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "::1/128"]
     )
 
+    # The automatic link with the partner bodies (OS20-1, docs/phase-os20-1/design-os20-1.md): the client certificate
+    # the API presents to a body's endpoint (mTLS) and the authority that signed the bodies' servers. Unset: a body's
+    # endpoint is called with the system's trusted authorities and no client certificate (the trial [SIM] channel never
+    # leaves the server). The bodies' calls reach POST /api/v1/partners/liaison/events through the reverse proxy, which
+    # asks for their client certificate (infra/caddy); the API checks each message's HMAC signature.
+    liaison_client_cert_file: str | None = None
+    liaison_client_key_file: str | None = None
+    liaison_ca_file: str | None = None
+    # The sender name of the platform in the messages to the bodies.
+    liaison_sender: str = Field(default="e-himaya.protectioncivile.tn", max_length=120)
+
     # Vision service (services/vision, fire/smoke/person detector). Unset: streams and images are not analysed.
     vision_service_url: str | None = None
     # Bearer token the API presents to the vision service.
