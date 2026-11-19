@@ -803,7 +803,10 @@
     "topic_not_empty": "The axis holds content or sub-axes; move them first.",
     "topic_out_of_scope": "The axis is outside your gouvernorat.",
     "topic_too_deep": "Three levels at most, with no loop.",
-    "video_too_long": "The video is longer than allowed."
+    "video_too_long": "The video is longer than allowed.",
+    "body_active": "The body is active.",
+    "official_archived": "Official archived: restore them first.",
+    "official_active": "The official is active."
   },
   "kpi": {
     "title": "Key indicators",
@@ -10981,7 +10984,9 @@
       "duty": "Duty hours",
       "save": "Add",
       "keeperCentral": "Entered in your name, kept by the central room.",
-      "keeperRegional": "Entered in your name, kept by the regional room of {{gov}}."
+      "keeperRegional": "Entered in your name, kept by the regional room of {{gov}}.",
+      "phones": "Phones",
+      "phonesHint": "One to four numbers, separated by a comma."
     },
     "history": {
       "report": "Report",
@@ -10995,6 +11000,35 @@
       "who": "Body and official",
       "detail": "Asked and promised",
       "none": "No call yet."
+    },
+    "edit": "Edit",
+    "editBody": "Edit the body",
+    "saveEdit": "Save",
+    "archive": {
+      "show": "Archived bodies",
+      "back": "Back to active bodies",
+      "badge": "Archived",
+      "hint": "Archiving deletes nothing: the body, its officials and its calls are kept, and the room that keeps it can restore it.",
+      "bodyHint": "The body leaves the lists with its history kept; restore it from the archive.",
+      "officialHint": "The official leaves the list with their history kept; they can be restored.",
+      "officials": "Archived officials ({{n}})",
+      "restore": "Restore",
+      "restoreBody": "Restore the body",
+      "none": "No archived body."
+    },
+    "export": {
+      "contacts": "Contact list",
+      "contactsArchive": "Archived bodies",
+      "history": "Reports and bodies informed",
+      "calls": "Call log",
+      "updatedAt": "Last update",
+      "updatedBy": "By",
+      "category": "Report category",
+      "openedAt": "Report date",
+      "via": "Call mode",
+      "by": "Agent",
+      "eta": "Expected arrival (min)",
+      "note": "Note"
     }
   },
   "par": {

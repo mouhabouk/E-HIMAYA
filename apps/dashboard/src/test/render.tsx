@@ -728,6 +728,9 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     liaisonArchiveBody: vi.fn(),
     liaisonAddOfficial: vi.fn(),
     liaisonArchiveOfficial: vi.fn(),
+    liaisonPatchOfficial: vi.fn(),
+    liaisonRestoreBody: vi.fn(),
+    liaisonRestoreOfficial: vi.fn(),
     liaisonIncident: vi.fn((id: string) =>
       Promise.resolve({ incident_id: id, gouvernorat_code: null, level: null, parties: [], suggestions: [] }),
     ),

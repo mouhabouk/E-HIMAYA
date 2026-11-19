@@ -803,7 +803,10 @@
     "topic_not_empty": "L'axe contient du contenu ou des sous-axes ; déplacez-les d'abord.",
     "topic_out_of_scope": "Axe hors de votre gouvernorat.",
     "topic_too_deep": "Trois niveaux au plus, sans boucle.",
-    "video_too_long": "La vidéo dépasse la durée permise."
+    "video_too_long": "La vidéo dépasse la durée permise.",
+    "body_active": "L'organisme est actif.",
+    "official_archived": "Responsable archivé : restaurez-le d'abord.",
+    "official_active": "Le responsable est actif."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -10981,7 +10984,9 @@
       "duty": "Permanence",
       "save": "Ajouter",
       "keeperCentral": "Saisi à votre nom, tenu par la salle centrale.",
-      "keeperRegional": "Saisi à votre nom, tenu par la salle régionale de {{gov}}."
+      "keeperRegional": "Saisi à votre nom, tenu par la salle régionale de {{gov}}.",
+      "phones": "Téléphones",
+      "phonesHint": "Un à quatre numéros, séparés par une virgule."
     },
     "history": {
       "report": "Signalement",
@@ -10995,6 +11000,35 @@
       "who": "Organisme et responsable",
       "detail": "Demande et engagement",
       "none": "Aucun appel."
+    },
+    "edit": "Modifier",
+    "editBody": "Modifier l'organisme",
+    "saveEdit": "Enregistrer",
+    "archive": {
+      "show": "Organismes archivés",
+      "back": "Retour aux organismes actifs",
+      "badge": "Archivé",
+      "hint": "L'archivage ne supprime rien : l'organisme, ses responsables et ses appels restent conservés, et la salle qui le tient peut le restaurer.",
+      "bodyHint": "L'organisme quitte les listes, son historique est conservé ; il se restaure depuis les archives.",
+      "officialHint": "Le responsable quitte la liste, son historique est conservé ; il peut être restauré.",
+      "officials": "Responsables archivés ({{n}})",
+      "restore": "Restaurer",
+      "restoreBody": "Restaurer l'organisme",
+      "none": "Aucun organisme archivé."
+    },
+    "export": {
+      "contacts": "Liste de contact",
+      "contactsArchive": "Organismes archivés",
+      "history": "Historique des signalements et organismes informés",
+      "calls": "Journal des appels",
+      "updatedAt": "Dernière mise à jour",
+      "updatedBy": "Par",
+      "category": "Catégorie du signalement",
+      "openedAt": "Date du signalement",
+      "via": "Mode d'appel",
+      "by": "Agent",
+      "eta": "Arrivée prévue (min)",
+      "note": "Note"
     }
   },
   "par": {

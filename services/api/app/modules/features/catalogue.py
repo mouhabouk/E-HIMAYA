@@ -294,13 +294,19 @@ CATALOGUE: tuple[Spec, ...] = (
         ("* /liaison",),
         button(
             "liaison.contacts",
-            ("إضافة الجهات والمسؤولين وتحيينهم", "Ajouter et mettre à jour les organismes", "Add and update bodies"),
+            (
+                "إضافة الجهات والمسؤولين وتعديلهم وأرشفتهم واسترجاعهم",
+                "Ajouter, modifier, archiver",
+                "Add, edit, archive",
+            ),
             "POST /liaison/bodies",
             "PATCH /liaison/bodies/{body_id}",
             "POST /liaison/bodies/{body_id}/archive",
+            "POST /liaison/bodies/{body_id}/restore",
             "POST /liaison/bodies/{body_id}/officials",
             "PATCH /liaison/officials/{official_id}",
             "DELETE /liaison/officials/{official_id}",
+            "POST /liaison/officials/{official_id}/restore",
             act_as=R.OPERATOR,
         ),
         button(
