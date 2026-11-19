@@ -185,7 +185,7 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     ),
     "memory": ("k:memory.search", "k:memory.edit", "k:memory.add", "k:memory.delete"),
     "library": ("k:library.search", "na:مكتبة قراءة", "na:مكتبة قراءة", "na:مكتبة قراءة"),
-    "layers": ("k:layers.search", "nokey", "nokey", "nokey"),
+    "layers": ("k:layers.search", "k:layers.edit", "k:layers.add", "k:layers.delete"),
     "field_survey": (
         "na:خرائط مسح قليلة لكل حملة",
         "k:field_survey.edit",
@@ -204,10 +204,15 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     "ai_settings": (_ONE, "k:ai_settings.edit", _ONE, _ONE),
     "ai_models": ("na:بطاقات قليلة", "k:ai_models.decide", "na:النماذج تأتي مع المنظومة", "na:بطاقة النموذج أثر تدقيق"),
     "ai_learning": ("na:مركز تدريب", "na:مهمة التدريب لا تعدَّل", "k:ai_learning.launch", "k:ai_learning.archive_import"),
-    "accounts": ("k:accounts.search", "nokey", "nokey", "nokey"),
+    "accounts": ("k:accounts.search", "k:accounts.edit", "k:accounts.add", "k:accounts.delete"),
     "audit": ("k:audit.search", _LOG, _LOG, _LOG),
     "system_logs": ("k:system_logs.search", _LOG, _LOG, _LOG),
-    "sql_console": ("k:sql_console.search", "nokey", "na:الاستعلام يحفظ من نافذة التنفيذ", "nokey"),
+    "sql_console": (
+        "k:sql_console.search",
+        "k:sql_console.edit",
+        "na:الاستعلام يحفظ من نافذة التنفيذ",
+        "k:sql_console.delete",
+    ),
     "repo_map": (
         "k:repo_map.search",
         "na:خريطة مولّدة من الشيفرة",
@@ -216,15 +221,20 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     ),
     "changes": ("k:changes.search", _LOG, _LOG, _LOG),
     "auditor": ("k:auditor.search", "na:المدقق يقرأ فقط", "k:auditor.notes_send", "na:المدقق يقرأ فقط"),
-    "break_glass": ("na:منح قليلة وقتية", "na:المنحة لا تعدَّل؛ تلغى", "nokey", "nokey"),
-    "permissions": ("k:permissions.search", "nokey", "nokey", "nokey"),
+    "break_glass": ("na:منح قليلة وقتية", "na:المنحة لا تعدَّل؛ تلغى", "k:break_glass.add", "k:break_glass.delete"),
+    "permissions": ("k:permissions.search", "k:permissions.edit", "k:permissions.add", "k:permissions.delete"),
     "vision": (_BOARD, _BOARD, _BOARD, _BOARD),
     "forecast": (_BOARD, _BOARD, _BOARD, _BOARD),
     "citizens": (_BOARD, _BOARD, _BOARD, _BOARD),
     "admin_board": (_BOARD, _BOARD, _BOARD, _BOARD),
-    "systems": ("na:عشرون نظاما في شبكة واحدة", "nokey", "na:الأنظمة ثابتة في القائمة", "na:الأنظمة ثابتة في القائمة"),
+    "systems": (
+        "na:عشرون نظاما في شبكة واحدة",
+        "k:systems.edit",
+        "na:الأنظمة ثابتة في القائمة",
+        "na:الأنظمة ثابتة في القائمة",
+    ),
     "data_sync": ("na:لوحة متابعة", "k:data_sync.links.decide", _AUTO, _LOG),
-    "menu_order": (_ONE, "nokey", _ONE, _ONE),
+    "menu_order": (_ONE, "k:menu_order.edit", _ONE, _ONE),
     # ------------------------------------------------------------------ field app (agents)
     "field_roster": (_SHORT, "na:المناوبة تعدَّل من البرمجة", "k:field_roster.add", "k:field_roster.delete"),
     "field_attendance": (_SHORT, _SIGNED, "k:field_attendance.checkin", _SIGNED),
@@ -279,7 +289,7 @@ SHARED: dict[str, str] = {
 }
 
 # The gaps left (ui, nokey, miss). Every fix lowers it; a new page cannot raise it (tests/test_buttons.py).
-GAPS = 72
+GAPS = 57
 
 # Buttons held by a key that their screen still shows when the key is withheld (tests/test_buttons.py): none left. A new
 # button joins its screen hidden with its key.

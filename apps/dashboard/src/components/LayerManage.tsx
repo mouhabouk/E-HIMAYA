@@ -652,10 +652,10 @@ function DeletedActions({ layer }: { layer: MapLayer }) {
   if (mode === null) {
     return (
       <div className="actions">
-        <button type="button" className="btn btn--small" onClick={() => setMode("restore")}>
+        <button type="button" className="btn btn--small" data-feature="layers.delete" onClick={() => setMode("restore")}>
           {t("layers.manage.deleted.restore")}
         </button>
-        <button type="button" className="btn btn--small btn--danger" onClick={() => setMode("purge")}>
+        <button type="button" className="btn btn--small btn--danger" data-feature="layers.delete" onClick={() => setMode("purge")}>
           {t("layers.manage.deleted.purge")}
         </button>
       </div>

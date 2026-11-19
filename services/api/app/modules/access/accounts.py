@@ -27,6 +27,7 @@ from app.modules.access.keycloak import REQUIRED_ACTIONS, Directory, DirectoryEr
 from app.modules.access.keycloak import get_directory as _get_directory
 from app.modules.access.models import AccountAdminLog
 from app.modules.audit import service as audit
+from app.modules.features import service as features
 
 router = APIRouter(prefix="/api/v1/staff/accounts", tags=["accounts"])
 
@@ -286,6 +287,9 @@ async def update_account(
             account.roles = wanted
             details.update(added=sorted(add), removed=sorted(remove))
     if body.enabled is not None and body.enabled != account.enabled:
+        # Disabling (or enabling again) is the page's «delete» button, its own key (قاعدة الأزرار).
+        if await features.as_for(principal, "accounts.delete") is None:
+            raise _forbidden(features.FEATURE_HIDDEN)
         await _call(directory().set_enabled(account.id, body.enabled))
         account.enabled = body.enabled
         details["enabled"] = body.enabled

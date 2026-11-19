@@ -1089,6 +1089,7 @@ export function SqlConsolePage() {
                   <button
                     type="button"
                     className="btn btn--icon"
+                    data-feature="sql_console.edit"
                     title={t("sqlConsole.history.rename")}
                     aria-label={t("sqlConsole.history.rename")}
                     onClick={() =>
@@ -1100,6 +1101,7 @@ export function SqlConsolePage() {
                   <button
                     type="button"
                     className="btn btn--icon"
+                    data-feature="sql_console.edit"
                     aria-pressed={h.pinned}
                     title={
                       h.pinned
@@ -1121,6 +1123,7 @@ export function SqlConsolePage() {
                     <button
                       type="button"
                       className="btn btn--icon"
+                      data-feature="sql_console.edit"
                       title={t("sqlConsole.history.replace")}
                       aria-label={t("sqlConsole.history.replace")}
                       onClick={() =>
@@ -1136,6 +1139,7 @@ export function SqlConsolePage() {
                   <button
                     type="button"
                     className="btn btn--icon btn--danger"
+                    data-feature="sql_console.delete"
                     title={t("sqlConsole.history.delete")}
                     aria-label={t("sqlConsole.history.delete")}
                     onClick={() => {

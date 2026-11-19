@@ -143,7 +143,8 @@ export function RuleLine({ rule }: { rule: FeatureRule }) {
       <span className="muted"> · {rule.reason}</span>{" "}
       <button
         type="button"
-        className="btn btn--small"
+        className="btn btn--small btn--danger"
+        data-feature="permissions.delete"
         disabled={revoke.isPending}
         onClick={() => revoke.mutate()}
       >

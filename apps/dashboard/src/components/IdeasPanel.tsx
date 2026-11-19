@@ -137,6 +137,7 @@ function IdeaForm({ idea }: { idea: Idea }) {
       <button
         type="submit"
         className={`btn ${everyone ? "btn--danger" : "btn--primary"}`}
+        data-feature="permissions.add"
         disabled={!ready || save.isPending}
       >
         {t(everyone ? "ideas.stop" : "ideas.hide")}
@@ -181,6 +182,7 @@ function IdeaRow({ idea, rules }: { idea: Idea; rules: FeatureRule[] }) {
         <button
           type="button"
           className="btn btn--small"
+          data-feature="permissions.add"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >

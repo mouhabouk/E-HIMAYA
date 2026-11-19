@@ -69,3 +69,29 @@ def test_the_screens_hide_the_buttons_the_administrator_withholds() -> None:
     spec.loader.exec_module(audit)
     left = sorted((r["key"], c["rest"]) for r in audit.rows() for c in r["cells"] if c["hides"] is False)
     assert len(left) == buttons.UNHIDDEN, left
+
+
+def test_the_administration_pages_route_each_button_to_its_key() -> None:
+    # Batch 5 (Yamen 2026-11-19): the administration pages' add, update and delete hold their own routes, so hiding a
+    # key refuses its route on the server too (and not only the button on the screen).
+    reg = _reg()
+    owners = {
+        ("POST", "/layers"): "layers.add",
+        ("PATCH", "/layers/{key}/features/{feature_id}"): "layers.edit",
+        ("DELETE", "/layers/{key}"): "layers.delete",
+        ("POST", "/accounts"): "accounts.add",
+        ("PATCH", "/accounts/{account_id}"): "accounts.edit",
+        ("POST", "/break-glass"): "break_glass.add",
+        ("POST", "/break-glass/{grant_id}/revoke"): "break_glass.delete",
+        ("POST", "/features/rules"): "permissions.add",
+        ("PATCH", "/features/profiles/{profile_id}"): "permissions.edit",
+        ("POST", "/features/rules/{rule_id}/revoke"): "permissions.delete",
+        ("POST", "/features/systems/{key}/grant"): "systems.edit",
+    }
+    assert {route: reg.owner(*route) for route in owners} == owners
+    # Every route a button names is a route of the API (a typo would guard nothing).
+    known = set(reg.routes)
+    for key in {*owners.values()}:
+        for route in reg.features[key].routes:
+            method, _, path = route.partition(" ")
+            assert (method, path) in known, (key, route)

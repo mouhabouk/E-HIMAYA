@@ -616,7 +616,7 @@ function History({ layer }: { layer: MapLayer }) {
                 <td dir="auto">{j.reason ?? "—"}</td>
                 <td>
                   {j.can_undo && (
-                    <button type="button" className="btn btn--small" onClick={() => setUndoing(j.id)}>
+                    <button type="button" className="btn btn--small" data-feature="layers.edit" onClick={() => setUndoing(j.id)}>
                       {t("layers.history.undo")}
                     </button>
                   )}
@@ -715,6 +715,7 @@ function PlaceRow({ layer, feature }: { layer: MapLayer; feature: LayerFeature }
             <button
               type="button"
               className="btn btn--small"
+              data-feature="layers.edit"
               aria-expanded={editing}
               aria-controls={`${id}-edit`}
               onClick={() => setEditing(!editing)}
@@ -726,6 +727,7 @@ function PlaceRow({ layer, feature }: { layer: MapLayer; feature: LayerFeature }
             <button
               type="button"
               className="btn btn--small btn--danger"
+              data-feature="layers.delete"
               aria-expanded={deleting}
               onClick={() => setDeleting(!deleting)}
             >
@@ -942,7 +944,11 @@ function Places({ layer }: { layer: MapLayer }) {
   return (
     <section className="card" aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`}>{t("layers.places.title", { count: layer.feature_count })}</h3>
-      {layer.can_edit && <AddPlace layer={layer} />}
+      {layer.can_edit && (
+        <div data-feature="layers.add">
+          <AddPlace layer={layer} />
+        </div>
+      )}
       {layer.can_edit && layer.quality.deleted > 0 && <DeletedPlaces layer={layer} />}
       <div data-feature="layers.search" className="field">
         <label htmlFor={`${id}-filter`}>{t("layers.places.filter")}</label>
@@ -1031,15 +1037,35 @@ function LayerDetail({ layer, meta, onDeleted }: { layer: MapLayer; meta: MapLay
       </p>
       <LayerBadges layer={layer} />
       {(layer.can_edit || layer.can_manage) && <LayerExport layer={layer} />}
-      {layer.can_manage && <VisibilityCard key={`v-${layer.version}`} layer={layer} />}
-      {layer.can_manage && <LayerForm key={`${layer.key}-${layer.version}`} layer={layer} meta={meta} onDone={() => undefined} />}
-      {layer.can_manage && <FieldsCard key={`f-${layer.version}-${columns.length}`} layer={layer} columns={columns} />}
-      {layer.can_import && <ImportPanel layer={layer} limits={meta.limits} />}
-      {layer.can_edit && (layer.quality.suggested > 0 || layer.quality.duplicates > 0) && <ReviewCard layer={layer} />}
+      {layer.can_manage && (
+        <div data-feature="layers.edit">
+          <VisibilityCard key={`v-${layer.version}`} layer={layer} />
+          <LayerForm key={`${layer.key}-${layer.version}`} layer={layer} meta={meta} onDone={() => undefined} />
+          <FieldsCard key={`f-${layer.version}-${columns.length}`} layer={layer} columns={columns} />
+        </div>
+      )}
+      {layer.can_import && (
+        <div data-feature="layers.add">
+          <ImportPanel layer={layer} limits={meta.limits} />
+        </div>
+      )}
+      {layer.can_edit && (layer.quality.suggested > 0 || layer.quality.duplicates > 0) && (
+        <div data-feature="layers.edit">
+          <ReviewCard layer={layer} />
+        </div>
+      )}
       {(layer.can_edit || layer.can_manage) && <History layer={layer} />}
       <Places layer={layer} />
-      {layer.can_manage && <RevisionsCard layer={layer} />}
-      {layer.can_manage && <DeleteLayerCard layer={layer} onDeleted={onDeleted} />}
+      {layer.can_manage && (
+        <div data-feature="layers.edit">
+          <RevisionsCard layer={layer} />
+        </div>
+      )}
+      {layer.can_manage && (
+        <div data-feature="layers.delete">
+          <DeleteLayerCard layer={layer} onDeleted={onDeleted} />
+        </div>
+      )}
     </section>
   );
 }
@@ -1097,7 +1123,13 @@ export function LayersPage() {
       {meta && (
         <>
           {meta.can_manage && (
-            <button type="button" className="btn" aria-expanded={creating} onClick={() => setCreating(!creating)}>
+            <button
+              type="button"
+              className="btn"
+              data-feature="layers.add"
+              aria-expanded={creating}
+              onClick={() => setCreating(!creating)}
+            >
               {t("layers.form.newTitle")}
             </button>
           )}

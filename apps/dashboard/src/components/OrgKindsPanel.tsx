@@ -34,7 +34,7 @@ export function OrgKindsPanel() {
       {q.data && (
         <>
           <label className="checkbox">
-            <input type="checkbox" checked={q.data.shown} disabled={menu.isPending} onChange={(e) => menu.mutate(e.target.checked)} />
+            <input type="checkbox" data-feature="permissions.edit" checked={q.data.shown} disabled={menu.isPending} onChange={(e) => menu.mutate(e.target.checked)} />
             {t("permissions.kinds.dropDown")}
           </label>
           <div className="table-wrap">
@@ -106,7 +106,7 @@ function KindRow({ item, busy, count, onPatch }: { item: KindItem; busy: boolean
               onChange={(e) => setNames({ ...names, [k]: e.target.value })}
             />
           ))}
-          <button type="button" className="btn btn--small" disabled={busy} onClick={() => onPatch(names)}>
+          <button type="button" className="btn btn--small" data-feature="permissions.edit" disabled={busy} onClick={() => onPatch(names)}>
             {t("permissions.kinds.save")}
           </button>
         </div>
