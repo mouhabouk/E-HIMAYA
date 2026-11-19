@@ -14,6 +14,7 @@ from app.core.ratelimit import enforce, opaque
 from app.core.storage import get_store
 from app.modules.audit import journal
 from app.modules.audit import service as audit
+from app.modules.features import service as features
 from app.modules.orgs import certificate, domain, schemas, service
 from app.modules.orgs.domain import OrgRole, OrgStatus
 from app.modules.orgs.models import Document, Equipment, Hazmat, MapFeature, Member, Organization, TeamMember
@@ -186,6 +187,10 @@ async def set_safety_officer(
 async def remove_member(org_id: OrgId, user_id: uuid.UUID, user: CurrentUser, session: Session) -> Response:
     # An admin removes anyone; any member may leave.
     needed = OrgRole.MEMBER if user_id == user.user_id else OrgRole.ADMIN
+    # Removing another member is the members page's delete button, which the system administrator holds (قاعدة الأزرار);
+    # leaving stays open to every member.
+    if user_id != user.user_id and await features.withheld(user.principal, "portal_members.delete"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
     await service.membership(session, user, org_id, needed, lock=True)
     await service.remove_member(session, org_id, user_id)
     await audit.record(

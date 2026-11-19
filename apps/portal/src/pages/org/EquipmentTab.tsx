@@ -126,7 +126,7 @@ export function EquipmentTab() {
       <div className="section-head">
         <h2 id="equipment-title">{t("equipment.title")}</h2>
         {editable && (
-          <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
+          <button type="button" className="btn btn--primary" data-feature="portal_equipment.add" onClick={() => setEditing("new")}>
             {t("equipment.add")}
           </button>
         )}
@@ -166,7 +166,7 @@ export function EquipmentTab() {
                     <td>{fmt.date(eq.next_maintenance_on)}</td>
                     {editable && (
                       <td>
-                        <RowActions name={eq.location ? `${name} — ${eq.location}` : name} editable={editable} onEdit={() => setEditing(eq)} remove={remove} id={eq.id} />
+                        <RowActions editKey="portal_equipment.edit" deleteKey="portal_equipment.delete" name={eq.location ? `${name} — ${eq.location}` : name} editable={editable} onEdit={() => setEditing(eq)} remove={remove} id={eq.id} />
                       </td>
                     )}
                   </tr>

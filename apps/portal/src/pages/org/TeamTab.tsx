@@ -155,7 +155,7 @@ export function TeamTab() {
       <div className="section-head">
         <h2 id="team-title">{t("team.title")}</h2>
         {editable && (
-          <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
+          <button type="button" className="btn btn--primary" data-feature="portal_team.add" onClick={() => setEditing("new")}>
             {t("team.add")}
           </button>
         )}
@@ -200,7 +200,7 @@ export function TeamTab() {
                   <td>{fmt.date(m.training_expires_on)}</td>
                   {editable && (
                     <td>
-                      <RowActions name={m.full_name} editable={editable} onEdit={() => setEditing(m)} remove={remove} id={m.id} />
+                      <RowActions editKey="portal_team.edit" deleteKey="portal_team.delete" name={m.full_name} editable={editable} onEdit={() => setEditing(m)} remove={remove} id={m.id} />
                     </td>
                   )}
                 </tr>

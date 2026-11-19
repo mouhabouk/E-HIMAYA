@@ -69,7 +69,7 @@ export function HospitalsTab() {
         <div className="section-head">
           <h2 id="hosp-title">{t("hospitals.title")}</h2>
           <div className="actions">
-            <button type="button" className="btn btn--primary" onClick={() => setPicking(true)}>
+            <button type="button" className="btn btn--primary" data-feature="portal_hospitals.add" onClick={() => setPicking(true)}>
               {t("hospitals.pick")}
             </button>
             <button type="button" className="btn" onClick={() => setProposing(true)}>
@@ -147,7 +147,7 @@ function PickDialog({ onClose, onDone }: { onClose: () => void; onDone: () => vo
               {b.claimed ? (
                 <Badge tone="neutral">{t("hospitals.claimed")}</Badge>
               ) : (
-                <button type="button" className="btn" disabled={claim.isPending} onClick={() => claim.mutate(b.feature_id)}>
+                <button type="button" className="btn" data-feature="portal_hospitals.add" disabled={claim.isPending} onClick={() => claim.mutate(b.feature_id)}>
                   {t("hospitals.choose")}
                 </button>
               )}
@@ -781,7 +781,7 @@ function CardEditor({ hospital, beds }: { hospital: Hospital; beds: BedType[] })
           </Notice>
         )}
         <div className="actions actions--end">
-          <button type="submit" className="btn btn--primary" disabled={save.isPending}>
+          <button type="submit" className="btn btn--primary" data-feature="portal_hospitals.edit" disabled={save.isPending}>
             {t("common.save")}
           </button>
         </div>
@@ -831,7 +831,7 @@ function LocationSection({ hospital }: { hospital: Hospital }) {
       </div>
       {report.isSuccess && <p className="muted">{t("hospitals.awaitingSurvey")}</p>}
       {org.my_role === "admin" && !hospital.archived && (
-        <div className="inline-form danger-zone">
+        <div className="inline-form danger-zone" data-feature="portal_hospitals.delete">
           <input aria-label={t("hospitals.archive.reason")} placeholder={t("hospitals.archive.reason")} value={reason} onChange={(e) => setReason(e.target.value)} />
           <button type="button" className="btn btn--danger" disabled={reason.trim().length < 3 || archive.isPending} onClick={() => archive.mutate()}>
             {t("hospitals.archive.button")}

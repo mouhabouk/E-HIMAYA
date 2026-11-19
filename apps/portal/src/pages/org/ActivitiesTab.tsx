@@ -185,7 +185,7 @@ export function ActivitiesTab() {
       <div className="section-head">
         <h2 id="activities-title">{t("activities.title")}</h2>
         {editable && (
-          <button type="button" className="btn btn--primary" onClick={() => setAdding(true)}>
+          <button type="button" className="btn btn--primary" data-feature="portal_activities.add" onClick={() => setAdding(true)}>
             {t("activities.add")}
           </button>
         )}
@@ -230,6 +230,7 @@ export function ActivitiesTab() {
                       <button
                         type="button"
                         className="btn btn--small"
+                        data-feature="portal_activities.delete"
                         aria-label={t("activities.deleteOne", { title: a.title })}
                         onClick={() => setDeleting(a)}
                       >

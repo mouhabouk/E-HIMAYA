@@ -8,7 +8,7 @@ import { ConfirmDialog, Dialog } from "../../components/Dialog";
 import { ErrorBox, Loading } from "../../components/Feedback";
 import { useAuth } from "../../context/auth";
 import { useServices } from "../../context/services";
-import { useFormat } from "../../lib/hooks";
+import { useFormat, useShows } from "../../lib/hooks";
 import { queryKeys } from "../../lib/portalApi";
 import { ORG_ROLES, type CreatedInvitation, type Member, type OrgRole } from "../../lib/types";
 import { isValidEmail } from "../../lib/validators";
@@ -31,6 +31,8 @@ function MemberRow({ member, isMe, admin }: { member: Member; isMe: boolean; adm
   const { org } = useOrg();
   const { api } = useServices();
   const fmt = useFormat();
+  const shows = useShows();
+  const edits = admin && shows("portal_members.edit");
   const queryClient = useQueryClient();
   const [removing, setRemoving] = useState(false);
   const name = member.display_name ?? member.email ?? t("members.unnamed");
@@ -56,7 +58,7 @@ function MemberRow({ member, isMe, admin }: { member: Member; isMe: boolean; adm
         {member.email ?? "—"}
       </td>
       <td>
-        {admin ? (
+        {edits ? (
           <>
             <label className="visually-hidden" htmlFor={`role-${member.user_id}`}>
               {t("members.roleOf", { name })}
@@ -80,7 +82,7 @@ function MemberRow({ member, isMe, admin }: { member: Member; isMe: boolean; adm
         )}
       </td>
       <td>
-        {admin ? (
+        {edits ? (
           <>
             <input
               type="checkbox"
@@ -102,7 +104,7 @@ function MemberRow({ member, isMe, admin }: { member: Member; isMe: boolean; adm
       {admin && (
         <td>
           {!isMe && (
-            <button type="button" className="btn btn--small btn--danger-ghost" onClick={() => setRemoving(true)} aria-label={t("members.removeNamed", { name })}>
+            <button type="button" className="btn btn--small btn--danger-ghost" data-feature="portal_members.delete" onClick={() => setRemoving(true)} aria-label={t("members.removeNamed", { name })}>
               {t("members.remove")}
             </button>
           )}
@@ -158,7 +160,7 @@ function InviteForm() {
   }
 
   return (
-    <form className="form" onSubmit={submit} noValidate>
+    <form className="form" data-feature="portal_members.add" onSubmit={submit} noValidate>
       <h3>{t("members.inviteTitle")}</h3>
       <BlockedNote action="invite" />
       <div className="form-row">
@@ -234,6 +236,7 @@ function Invitations() {
               <button
                 type="button"
                 className="btn btn--small btn--danger-ghost"
+                data-feature="portal_members.delete"
                 disabled={revoke.isPending}
                 onClick={() => revoke.mutate(inv.id)}
                 aria-label={t("members.revokeNamed", { email: inv.email })}

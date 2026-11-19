@@ -53,7 +53,7 @@ function CurrentCertificate({ cert, onRegenerate }: { cert: Certificate; onRegen
   const renew = days !== null && days >= 0 && days <= RENEWAL_NOTICE_DAYS;
   const changes = cert.changes ?? [];
   const regenerate = onRegenerate && (
-    <button type="button" className="btn btn--primary" onClick={onRegenerate}>
+    <button type="button" className="btn btn--primary" data-feature="portal_certificate.add" onClick={onRegenerate}>
       {t("certificate.generateNew")}
     </button>
   );
@@ -183,7 +183,7 @@ function CertificateItem({ cert, onRegenerate }: { cert: Certificate; onRegenera
           </a>
         )}
         {isDraft && can("submitCertificate") && (
-          <button type="button" className="btn btn--primary" disabled={submit.isPending} onClick={() => submit.mutate()}>
+          <button type="button" className="btn btn--primary" data-feature="portal_certificate.add" disabled={submit.isPending} onClick={() => submit.mutate()}>
             {t("certificate.submit")}
           </button>
         )}
@@ -196,7 +196,7 @@ function CertificateItem({ cert, onRegenerate }: { cert: Certificate; onRegenera
         submit.isError && (
           <ErrorBox error={submit.error}>
             {isApiError(submit.error) && submit.error.code === "certificate_outdated" && onRegenerate && (
-              <button type="button" className="btn btn--primary" onClick={onRegenerate}>
+              <button type="button" className="btn btn--primary" data-feature="portal_certificate.add" onClick={onRegenerate}>
                 {t("certificate.regenerate")}
               </button>
             )}
@@ -224,7 +224,7 @@ export function CertificatesTab() {
       <div className="section-head">
         <h2 id="cert-title">{t("certificate.title")}</h2>
         {can("generateCertificate") && (
-          <button type="button" className="btn btn--primary" disabled={generate.isPending} onClick={() => generate.mutate()}>
+          <button type="button" className="btn btn--primary" data-feature="portal_certificate.add" disabled={generate.isPending} onClick={() => generate.mutate()}>
             {t("certificate.generate")}
           </button>
         )}

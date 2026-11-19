@@ -4151,6 +4151,17 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("بطاقة المؤسسة", "Fiche de l'établissement", "Organisation card"),
         ("* /@public/orgs", "* /@public/invitations", "* /@public/public"),
+        button(
+            "portal_org.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PUT /@public/orgs/{org_id}",
+            "POST /@public/orgs/{org_id}/resubmit",
+        ),
+        button(
+            "portal_org.add",
+            ("تسجيل مؤسسة", "Inscrire un établissement", "Register an organisation"),
+            "POST /@public/orgs",
+        ),
         flags="fixed",
     ),
     page(
@@ -4159,6 +4170,9 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("فريق السلامة", "Équipe de sécurité", "Safety team"),
         ("* /@public/orgs/{org_id}/team",),
+        button("portal_team.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/team/{item_id}"),
+        button("portal_team.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/team"),
+        button("portal_team.delete", ("حذف", "Supprimer", "Delete"), "DELETE /@public/orgs/{org_id}/team/{item_id}"),
         flags="fixed",
     ),
     page(
@@ -4167,6 +4181,11 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("المواد الخطرة", "Matières dangereuses", "Hazardous materials"),
         ("* /@public/orgs/{org_id}/hazmat",),
+        button("portal_hazmat.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/hazmat/{item_id}"),
+        button("portal_hazmat.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/hazmat"),
+        button(
+            "portal_hazmat.delete", ("حذف", "Supprimer", "Delete"), "DELETE /@public/orgs/{org_id}/hazmat/{item_id}"
+        ),
         flags="fixed",
     ),
     page(
@@ -4175,6 +4194,15 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("التجهيزات", "Équipements", "Equipment"),
         ("* /@public/orgs/{org_id}/equipment",),
+        button(
+            "portal_equipment.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/equipment/{item_id}"
+        ),
+        button("portal_equipment.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/equipment"),
+        button(
+            "portal_equipment.delete",
+            ("حذف", "Supprimer", "Delete"),
+            "DELETE /@public/orgs/{org_id}/equipment/{item_id}",
+        ),
         flags="fixed",
     ),
     page(
@@ -4183,6 +4211,9 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("خريطة المؤسسة", "Carte de l'établissement", "Organisation map"),
         ("* /@public/orgs/{org_id}/features",),
+        button("portal_map.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/features/{item_id}"),
+        button("portal_map.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/features"),
+        button("portal_map.delete", ("حذف", "Supprimer", "Delete"), "DELETE /@public/orgs/{org_id}/features/{item_id}"),
         flags="fixed",
     ),
     page(
@@ -4199,6 +4230,13 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("الوثائق", "Documents", "Documents"),
         ("* /@public/orgs/{org_id}/documents",),
+        button("portal_documents.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/documents/{doc_id}"),
+        button("portal_documents.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/documents"),
+        button(
+            "portal_documents.delete",
+            ("حذف", "Supprimer", "Delete"),
+            "DELETE /@public/orgs/{org_id}/documents/{doc_id}",
+        ),
         flags="fixed",
     ),
     page(
@@ -4210,6 +4248,18 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /@public/orgs/{org_id}/members",
             "* /@public/orgs/{org_id}/invitations",
         ),
+        button(
+            "portal_members.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PUT /@public/orgs/{org_id}/members/{user_id}",
+            "PUT /@public/orgs/{org_id}/members/{user_id}/safety-officer",
+        ),
+        button("portal_members.add", ("دعوة", "Inviter", "Invite"), "POST /@public/orgs/{org_id}/invitations"),
+        button(
+            "portal_members.delete",
+            ("سحب", "Retirer", "Remove"),
+            "DELETE /@public/orgs/{org_id}/invitations/{invitation_id}",
+        ),
         flags="fixed",
     ),
     page(
@@ -4218,6 +4268,12 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("الأنشطة", "Activités", "Activities"),
         ("* /@public/orgs/{org_id}/activities",),
+        button("portal_activities.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/activities"),
+        button(
+            "portal_activities.delete",
+            ("حذف", "Supprimer", "Delete"),
+            "DELETE /@public/orgs/{org_id}/activities/{item_id}",
+        ),
         flags="fixed",
     ),
     page(
@@ -4262,6 +4318,12 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /@public/orgs/{org_id}/certificate",
             "* /@public/orgs/{org_id}/certificates",
         ),
+        button(
+            "portal_certificate.add",
+            ("طلب الشهادة", "Demander le certificat", "Request the certificate"),
+            "POST /@public/orgs/{org_id}/certificate",
+            "POST /@public/orgs/{org_id}/certificates/{cert_id}/submit",
+        ),
         flags="fixed",
     ),
     # OS5 (Yamen 2026-11-17): the space of the health institutions (one account with the app): the hospitals picked
@@ -4296,6 +4358,15 @@ CATALOGUE: tuple[Spec, ...] = (
             ("خريطة المستشفيات", "Carte des hôpitaux", "Hospitals map"),
             "GET /@public/hospitals/map",
         ),
+        button(
+            "portal_hospitals.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/hospitals/{hospital_id}"
+        ),
+        button("portal_hospitals.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/hospitals"),
+        button(
+            "portal_hospitals.delete",
+            ("أرشفة", "Archiver", "Archive"),
+            "POST /@public/orgs/{org_id}/hospitals/{hospital_id}/archive",
+        ),
         flags="fixed",
     ),
     page(
@@ -4304,6 +4375,21 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("الوقاية", "Prévention", "Prevention"),
         ("* /@public/orgs/{org_id}/prevention",),
+        button(
+            "portal_prevention.edit",
+            ("الرد على التحفظ", "Répondre à la réserve", "Answer the reservation"),
+            "POST /@public/orgs/{org_id}/prevention/reservations/{reservation_id}/response",
+        ),
+        button(
+            "portal_prevention.add",
+            ("طلب زيارة", "Demander une visite", "Ask for a visit"),
+            "POST /@public/orgs/{org_id}/prevention/visits",
+        ),
+        button(
+            "portal_prevention.delete",
+            ("إلغاء الزيارة", "Annuler la visite", "Cancel the visit"),
+            "POST /@public/orgs/{org_id}/prevention/visits/{visit_id}/cancel",
+        ),
         flags="fixed",
     ),
 )
