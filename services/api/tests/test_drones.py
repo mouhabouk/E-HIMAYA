@@ -172,6 +172,36 @@ async def test_zones_telemetry_alerts_and_acknowledgement(
     assert drone["id"] in live["items"]
 
 
+async def test_a_drone_renamed_then_archived_keeps_its_history(
+    client: httpx.AsyncClient, staff: Staff, session: AsyncSession
+) -> None:
+    drone = (await _register(client, staff))["drone"]
+    manager, room = staff(["ops_manager"], gouvernorat=JENDOUBA), staff(["operator"], gouvernorat=JENDOUBA)
+    url = f"{URL}/{drone['id']}"
+    assert (await client.put(url, json={"label": "x [SIM]"}, headers=room)).status_code == 403
+    other = staff(["ops_manager"], gouvernorat=BIZERTE)
+    assert (await client.put(url, json={"label": "x [SIM]"}, headers=other)).status_code == 404
+    r = await client.put(url, json={"label": "درون الحماية 2 [SIM]"}, headers=manager)
+    assert r.status_code == 200 and r.json()["label"] == "درون الحماية 2 [SIM]"
+    assert (await client.post(f"{url}/archive", headers=room)).status_code == 403
+    r = await client.post(f"{url}/archive", headers=manager)
+    assert r.status_code == 200, r.text
+    assert r.json()["archived_at"] and r.json()["archived_by_name"]
+    # Out of the list and the map, in the archived list; it never publishes again, its telemetry is refused.
+    listed = (await client.get(URL, headers=room)).json()["items"]
+    assert drone["id"] not in {d["id"] for d in listed}
+    archived = (await client.get(URL, params={"archived": True}, headers=room)).json()["items"]
+    assert drone["id"] in {d["id"] for d in archived}
+    session.expire_all()
+    stream = await session.get(LiveStream, uuid.UUID(drone["id"]))
+    assert stream is not None and stream.publish_token_hash is None and stream.archived_at is not None
+    body = {"stream_id": drone["id"], "points": [_point(datetime.now(UTC), 36.78, 8.69)]}
+    assert (await client.post(TELEMETRY, json=body, headers=GATEWAY)).status_code == 404
+    # Archived is closed: no rename, no second archive.
+    assert (await client.put(url, json={"label": "y [SIM]"}, headers=manager)).status_code == 409
+    assert (await client.post(f"{url}/archive", headers=manager)).status_code == 409
+
+
 # ---------------------------------------------------------------- permanent: no command path to a drone, ever
 
 # Every drone route there is. A new one fails here until it is shown to send nothing to a drone.
@@ -184,6 +214,8 @@ READ_ONLY = {
     ("GET", "/api/v1/staff/drones/zones"),
     ("POST", "/api/v1/staff/drones/zones"),  # the room's own map
     ("PUT", "/api/v1/staff/drones/zones/{zone_id}"),
+    ("PUT", "/api/v1/staff/drones/{drone_id}"),  # the room's own name for it
+    ("POST", "/api/v1/staff/drones/{drone_id}/archive"),  # stops receiving its video; nothing goes to the drone
     ("GET", "/internal/drones/live"),
     ("POST", "/internal/drones/telemetry"),  # positions coming in
 }

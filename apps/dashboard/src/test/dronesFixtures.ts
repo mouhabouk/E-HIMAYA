@@ -143,5 +143,7 @@ export function fakeDronesApi(): ReturnType<typeof dronesApi> {
     droneZones: vi.fn(() => Promise.resolve(ZONES)),
     createZone: vi.fn(() => Promise.resolve(ZONES[0] as Zone)),
     updateZone: vi.fn(() => Promise.resolve(ZONES[1] as Zone)),
+    updateDrone: vi.fn(() => Promise.resolve(DRONES[0] as Drone)),
+    archiveDrone: vi.fn(() => Promise.resolve(DRONES[0] as Drone)),
   };
 }

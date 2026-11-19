@@ -106,4 +106,25 @@ describe("SensorsPage", () => {
     expect(await screen.findByText("cd".repeat(32))).toBeInTheDocument();
     expect(api.rotateSensorKey).toHaveBeenCalledTimes(1);
   });
+  it("archives a sensor after a confirmation and lists the archived ones read-only", async () => {
+    const api = fakeSensorsApi();
+    const gone = { ...(SENSORS[0] as (typeof SENSORS)[number]), archived_at: "2026-11-19T10:00:00Z", archived_by_name: "مدير" };
+    api.sensors = vi.fn((_signal?: AbortSignal, archived = false) =>
+      Promise.resolve({ items: archived ? [gone] : SENSORS, can_manage: true }),
+    );
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    renderApp(<SensorsPage />, { api: fakeApi(api), auth: fakeAuth(claims(["ops_manager"], "61")), lang: "ar" });
+    const table = await screen.findByRole("table", { name: "الحساسات (3)" });
+    const first = within(table).getAllByRole("row")[1] as HTMLElement;
+    const archive = within(first).getByRole("button", { name: "أرشفة" });
+    expect(archive).toHaveAttribute("data-feature", "sensors.delete");
+    fireEvent.click(archive);
+    await waitFor(() => expect(api.archiveSensor).toHaveBeenCalled());
+    confirm.mockRestore();
+    fireEvent.click(screen.getByRole("checkbox", { name: "المؤرشفة" }));
+    const row = within(await screen.findByRole("table", { name: "الحساسات (1)" })).getAllByRole("row")[1] as HTMLElement;
+    expect(row).toHaveTextContent("مؤرشف في");
+    expect(within(row).queryByRole("button", { name: "أرشفة" })).not.toBeInTheDocument();
+    expect(within(row).queryByRole("button", { name: "تعديل" })).not.toBeInTheDocument();
+  });
 });

@@ -85,6 +85,16 @@ export interface RiverPoint {
   thresholds_years: number | null;
   outlook: Outlook | null;
   medians: number[];
+  archived_at?: string | null;
+  archived_by_name?: string | null;
+}
+
+export interface RiverIn {
+  key: string;
+  name: Texts;
+  river: Texts;
+  lat: number;
+  lon: number;
 }
 
 export interface RiversOut {
@@ -190,6 +200,8 @@ export function forecastSourcesApi(api: ApiClient) {
         method: "PATCH",
         body: { enabled },
       }),
+    addRiver: (body: RiverIn) => api.request<RiverPoint>(`${B}/rivers`, { method: "POST", body }),
+    archiveRiver: (id: number) => api.request<RiverPoint>(`${B}/rivers/${id}/archive`, { method: "POST" }),
     spi: (scale: number, signal?: AbortSignal) => api.request<SpiOut>(`${B}/spi`, { query: { scale }, signal }),
     sourceKey: (source: KeySource, signal?: AbortSignal) => api.request<KeyOut>(`${B}/key/${source}`, { signal }),
     saveSourceKey: (source: KeySource, apiKey: string) =>

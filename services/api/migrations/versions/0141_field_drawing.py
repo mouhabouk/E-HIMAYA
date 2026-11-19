@@ -17,8 +17,8 @@ A closed intervention freezes its map (the closed-record rule, Yamen 2026-11-18)
 ``ops.field_drawing_frozen`` refuses every change once ``ops.incident.status`` is closed, merged or dissolved, except a
 drawing made on a phone before the closing and received after it (the offline queue): it is kept and marked ``late``.
 
-Revision ID: 0140_field_drawing
-Revises: 0139_liaison_exchange
+Revision ID: 0141_field_drawing
+Revises: 0140_archive_sources
 Create Date: 2026-11-19
 """
 
@@ -26,8 +26,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0140_field_drawing"
-down_revision: str | None = "0139_liaison_exchange"
+revision: str = "0141_field_drawing"
+down_revision: str | None = "0140_archive_sources"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

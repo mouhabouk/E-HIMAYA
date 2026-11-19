@@ -28,6 +28,10 @@ CLOSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "training.campaign": ("state", ("closed",)),
     # OS11 package B: a fuel voucher used at its refuel, or cancelled, is closed.
     "tracking.voucher": ("state", ("used", "cancelled")),
+    # قاعدة الأزرار: a sensor, a watch tower or a river point archived keeps its history and changes no more (0140).
+    "sensor.device": ("state", ("archived",)),
+    "reports.camera_tower": ("state", ("archived",)),
+    "weather.river_point": ("state", ("archived",)),
 }
 
 # A row that belongs to a closed record: (schema.table) → (parent table, the column that holds the parent's id, the
@@ -54,8 +58,8 @@ LOCKED_ELSEWHERE: dict[str, str] = {
     # OS26: the field map of a closed, merged or dissolved intervention (ops.incident stays open on purpose, _LIVE):
     # nothing is drawn, edited or removed; a drawing the phone made before the closing and sends after it is kept and
     # marked late.
-    "ops.field_drawing": "ops.field_drawing_frozen (migration 0140_field_drawing, OS26): frozen with the intervention",
-    "ops.field_drawing_event": "ops.field_drawing_frozen (migration 0140_field_drawing, OS26): its history follows it",
+    "ops.field_drawing": "ops.field_drawing_frozen (migration 0141_field_drawing, OS26): frozen with the intervention",
+    "ops.field_drawing_event": "ops.field_drawing_frozen (migration 0141_field_drawing, OS26): its history follows it",
     **{
         f"programme.{t}": "programme.securing_frozen (migration 0132_securings, OS21)"
         for t in ("securing_resource", "securing_document", "securing_case", "securing_log", "securing_report")

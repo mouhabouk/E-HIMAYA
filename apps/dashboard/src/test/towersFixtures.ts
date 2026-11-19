@@ -62,5 +62,6 @@ export function fakeTowersApi(): ReturnType<typeof towersApi> {
     updateTower: vi.fn(() => Promise.resolve(TOWER)),
     rotateTowerKey: vi.fn(() => Promise.resolve({ tower: TOWER, edge_key: "12".repeat(32) })),
     towerEvents: vi.fn(() => Promise.resolve(TOWER_EVENTS)),
+    archiveTower: vi.fn(() => Promise.resolve(TOWER)),
   };
 }

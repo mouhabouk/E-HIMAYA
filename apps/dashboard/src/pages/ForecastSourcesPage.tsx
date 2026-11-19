@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useId, useState, type SyntheticEvent } from "react";
+import { useId, useState, type ChangeEvent, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, useLocation, useSearchParams } from "react-router";
 import { ErrorBox, Loading } from "../components/Feedback";
+import { ArchiveButton } from "../components/Archive";
 import { PageTitle } from "../components/PageTitle";
 import { ReasonField } from "../components/Phase9Bits";
+import { RequiredNote } from "../components/PhaseASettings";
 import { RiverPill, SpiPill } from "../components/ForecastSourcesBits";
 import { SimTag, SimulationBand } from "../components/StreamBits";
 import { useAuth } from "../context/auth";
@@ -580,6 +582,73 @@ function KeyForm({ source }: { source: KeySource }) {
 }
 
 /** The access keys of the outside sources and the list of river points (system administrator). */
+/** A new river point: GloFAS is read there from the next fetch (POST /forecast-sources/rivers). */
+function AddRiverForm() {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const qc = useQueryClient();
+  const id = useId();
+  const [v, setV] = useState({ key: "", riverAr: "", riverFr: "", nameAr: "", nameFr: "", lat: "", lon: "" });
+  const [error, setError] = useState<string | null>(null);
+  const set = (k: keyof typeof v) => (e: ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: e.target.value });
+  const add = useMutation({
+    mutationFn: () =>
+      api.addRiver({
+        key: v.key.trim(),
+        name: { ar: v.nameAr.trim(), fr: v.nameFr.trim(), en: v.nameFr.trim() },
+        river: { ar: v.riverAr.trim(), fr: v.riverFr.trim(), en: v.riverFr.trim() },
+        lat: Number(v.lat),
+        lon: Number(v.lon),
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: sourcesKeys.all });
+      setV({ key: "", riverAr: "", riverFr: "", nameAr: "", nameFr: "", lat: "", lon: "" });
+    },
+    onError: (e) => setError(t(errorMessageKey(e))),
+  });
+  const submit = (e: SyntheticEvent) => {
+    e.preventDefault();
+    setError(null);
+    const lat = Number(v.lat);
+    const lon = Number(v.lon);
+    const named = [v.riverAr, v.riverFr, v.nameAr, v.nameFr].every((x) => x.trim().length > 0);
+    if (!/^[a-z0-9_]{2,60}$/.test(v.key.trim()) || !named || !(lat >= 30 && lat <= 38) || !(lon >= 7 && lon <= 12)) {
+      setError(t("forecastSources.admin.add.invalid"));
+      return;
+    }
+    add.mutate();
+  };
+  const field = (k: keyof typeof v, label: string, extra: { dir?: string; inputMode?: "decimal" } = {}) => (
+    <div className="field">
+      <label htmlFor={`${id}-${k}`}>{label}</label>
+      <input id={`${id}-${k}`} required value={v[k]} onChange={set(k)} dir={extra.dir ?? "auto"} inputMode={extra.inputMode} />
+    </div>
+  );
+  return (
+    <form className="sensor-form" noValidate onSubmit={submit} aria-labelledby={`${id}-title`} data-feature="forecast_sources.add">
+      <h3 id={`${id}-title`}>{t("forecastSources.admin.add.title")}</h3>
+      <RequiredNote />
+      {field("key", t("forecastSources.admin.add.key"), { dir: "ltr" })}
+      {field("riverAr", t("forecastSources.admin.add.riverAr"))}
+      {field("riverFr", t("forecastSources.admin.add.riverFr"))}
+      {field("nameAr", t("forecastSources.admin.add.nameAr"))}
+      {field("nameFr", t("forecastSources.admin.add.nameFr"))}
+      {field("lat", t("forecastSources.admin.add.lat"), { dir: "ltr", inputMode: "decimal" })}
+      {field("lon", t("forecastSources.admin.add.lon"), { dir: "ltr", inputMode: "decimal" })}
+      {error && (
+        <p className="alert alert--error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="actions">
+        <button type="submit" className="btn btn--primary" disabled={add.isPending}>
+          {t("forecastSources.admin.add.submit")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function AdminCard({ items }: { items: RiverPoint[] }) {
   const { t } = useTranslation();
   const { api } = useServices();
@@ -588,6 +657,12 @@ function AdminCard({ items }: { items: RiverPoint[] }) {
   const headingId = useId();
   const keyAllowed = useCan("forecast_sources.key", true);
   const pointsAllowed = useCan("forecast_sources.edit", true);
+  const addAllowed = useCan("forecast_sources.add", true);
+  const archiveAllowed = useCan("forecast_sources.delete", true);
+  const archive = useMutation({
+    mutationFn: (id: number) => api.archiveRiver(id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: sourcesKeys.all }),
+  });
   const toggle = useMutation({
     mutationFn: ({ id, enabled }: { id: number; enabled: boolean }) => api.setRiverEnabled(id, enabled),
     onSuccess: () => void qc.invalidateQueries({ queryKey: sourcesKeys.all }),
@@ -596,8 +671,13 @@ function AdminCard({ items }: { items: RiverPoint[] }) {
     <section className="card" aria-labelledby={headingId}>
       <h2 id={headingId}>{t("forecastSources.admin.title")}</h2>
       {keyAllowed && KEY_SOURCES.map((source) => <KeyForm key={source} source={source} />)}
-      {pointsAllowed && <h3>{t("forecastSources.admin.points")}</h3>}
-      {pointsAllowed && (
+      {(pointsAllowed || archiveAllowed) && <h3>{t("forecastSources.admin.points")}</h3>}
+      {archive.isError && (
+        <p className="alert alert--error" role="alert">
+          {t(errorMessageKey(archive.error))}
+        </p>
+      )}
+      {(pointsAllowed || archiveAllowed) && (
         <ul className="sources-points">
           {items.map((p) => (
             <li key={p.id}>
@@ -605,17 +685,26 @@ function AdminCard({ items }: { items: RiverPoint[] }) {
                 <input
                   type="checkbox"
                   checked={p.enabled}
-                  disabled={toggle.isPending}
+                  disabled={toggle.isPending || !pointsAllowed}
                   onChange={(e) => toggle.mutate({ id: p.id, enabled: e.target.checked })}
                 />
                 <bdi>
                   {p.river[lang] || p.river.ar} · {p.name[lang] || p.name.ar}
                 </bdi>
               </label>
+              {archiveAllowed && (
+                <ArchiveButton
+                  feature="forecast_sources.delete"
+                  name={p.name[lang] || p.name.ar}
+                  pending={archive.isPending}
+                  onArchive={() => archive.mutate(p.id)}
+                />
+              )}
             </li>
           ))}
         </ul>
       )}
+      {addAllowed && <AddRiverForm />}
     </section>
   );
 }

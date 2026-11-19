@@ -69,6 +69,9 @@ class SensorOut(BaseModel):
     level_since: datetime | None
     created_by_name: str | None
     updated_at: datetime
+    # Archived (قاعدة الأزرار): out of the default list and the map, kept with its history, read-only.
+    archived_at: datetime | None = None
+    archived_by_name: str | None = None
 
 
 class SensorPage(BaseModel):
