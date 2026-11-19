@@ -8,6 +8,7 @@ import 'reposition.dart';
 import 'roster.dart';
 import 'screens/address_warnings_screen.dart';
 import 'screens/buildings_screen.dart';
+import 'screens/field_map_screen.dart';
 import 'screens/par_screen.dart';
 import 'screens/report_life_card.dart';
 import 'screens/unit_log_screen.dart';
@@ -29,6 +30,8 @@ const staffSyncKinds = {
   'unit',
   'unit_log',
   'par',
+  'field_drawing',
+  'field_symbol',
   'aw_marker',
   'building',
   'crisis',
@@ -128,6 +131,10 @@ class _StaffSyncFollowerState extends ConsumerState<StaffSyncFollower> {
         ..invalidate(parProvider)
         // OS25: «under control» comes from the team's report.
         ..invalidate(missionLifeProvider);
+    }
+    // OS26: a symbol drawn or removed on the field map, or the administrator's list of symbols.
+    if (any(const {'field_drawing', 'field_symbol', 'par'})) {
+      ref.invalidate(fieldMapProvider);
     }
     if (any(const {'aw_marker'})) ref.invalidate(missionWarningsProvider);
     if (any(const {'building', 'crisis'})) {

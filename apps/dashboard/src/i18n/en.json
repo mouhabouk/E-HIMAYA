@@ -14573,6 +14573,97 @@
       "simNote": "The norms and tank sizes are estimates until the maintenance department sets them."
     }
   },
+  "fieldDrawing": {
+    "title": "Shared intervention field map",
+    "frozen": "Frozen",
+    "frozenHint": "The intervention is closed: its map is frozen as it stood at the closing and can no longer change (closed-record rule).",
+    "alert": {
+      "title": "Hot-zone alert",
+      "line": "{{team}} inside {{zone}} since {{at}}, team not registered in the roll call.",
+      "hotZone": "the hot zone",
+      "open": "Open the roll call"
+    },
+    "tools": "Drawing tools",
+    "symbols": "Symbols",
+    "measureTool": "Measure",
+    "hint": {
+      "point": "Click the map to place the symbol.",
+      "line": "Click two or more points to draw the line.",
+      "area": "Click three or more points to draw the area."
+    },
+    "sectorLeader": "Sector leader's name",
+    "text": "Text",
+    "count": "Number",
+    "save": "Save on the map",
+    "undo": "Undo the last point",
+    "measure": {
+      "length": "{{m}} m",
+      "area": "{{m2}} m² · perimeter {{m}} m",
+      "result": "Distance {{m}} m (straight line {{straight}} m) · bearing {{bearing}}° {{compass}} · about {{walk}} min on foot (estimate)",
+      "areaOnly": "Area {{m2}} m²"
+    },
+    "compass": {
+      "N": "N",
+      "NE": "NE",
+      "E": "E",
+      "SE": "SE",
+      "S": "S",
+      "SW": "SW",
+      "W": "W",
+      "NW": "NW"
+    },
+    "mapLabel": "Intervention field map: the drawn symbols, vehicles, teams and dangerous addresses; every element is listed in the table below.",
+    "legend": {
+      "vehicles": "Vehicles",
+      "teams": "Roll-call teams",
+      "warnings": "Dangerous addresses",
+      "alerts": "Hot-zone alert"
+    },
+    "replay": "Replay",
+    "replayStop": "Stop the replay",
+    "replayAt": "The map at {{at}}",
+    "elements": "Map elements ({{count}})",
+    "elementsExport": "Export the map elements",
+    "empty": "Nothing drawn yet.",
+    "col": {
+      "symbol": "Symbol",
+      "text": "Text",
+      "measure": "Measure",
+      "by": "Drawn by",
+      "at": "Time"
+    },
+    "actions": "Actions",
+    "edit": "Edit",
+    "saveText": "Save",
+    "delete": "Delete",
+    "late": "Received after the closing",
+    "proposed": "Proposed as a dangerous address",
+    "by": {
+      "room": "Room",
+      "crew": "Field"
+    },
+    "propose": "Propose a dangerous address",
+    "proposeTitle": "Propose the area as a dangerous address (address warnings)",
+    "proposeCategory": "Category",
+    "proposeDescription": "Description",
+    "proposeSend": "Send the proposal",
+    "warnings": "Dangerous addresses near the intervention",
+    "distance": "{{m}} m away",
+    "insideZone": "inside {{zone}}",
+    "critical": "Critical",
+    "coverage": {
+      "title": "Operational coverage",
+      "committed": "{{count}} vehicle(s) committed to this intervention",
+      "ok": "No coverage gap in the gouvernorat",
+      "gaps": "{{count}} coverage gap(s) ({{population}} residents)",
+      "suggestion": "{{vehicle}}: from {{from}} to {{to}} (+{{population}} residents)",
+      "open": "Open the operational coverage"
+    },
+    "layer": {
+      "toggle": "Running interventions' field maps",
+      "incident": "Running intervention"
+    }
+  },
   "archiving": {
     "action": "Archive",
     "confirm": "Archive “{{name}}”? It leaves the list and the map, its history is kept and it can no longer be changed.",

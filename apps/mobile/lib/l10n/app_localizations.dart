@@ -16347,6 +16347,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Explanation: {text}'**
   String staffTrainingWhy(String text);
+
+  /// No description provided for @fieldMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervention field map'**
+  String get fieldMapTitle;
+
+  /// No description provided for @fieldMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The symbols the commander and the room draw on this intervention.'**
+  String get fieldMapHint;
+
+  /// No description provided for @fieldMapCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} elements on the map'**
+  String fieldMapCount(int count);
+
+  /// No description provided for @fieldMapAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'You are inside a hot zone and your team is not registered in the roll call.'**
+  String get fieldMapAlert;
+
+  /// No description provided for @fieldMapAlertOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{team} is inside a hot zone without the roll call.'**
+  String fieldMapAlertOther(String team);
+
+  /// No description provided for @fieldMapAlertAct.
+  ///
+  /// In en, this message translates to:
+  /// **'Register my team in the roll call'**
+  String get fieldMapAlertAct;
+
+  /// No description provided for @fieldMapFrozen.
+  ///
+  /// In en, this message translates to:
+  /// **'The intervention is closed: its map is frozen.'**
+  String get fieldMapFrozen;
+
+  /// No description provided for @fieldMapDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a symbol'**
+  String get fieldMapDraw;
+
+  /// No description provided for @fieldMapHintPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map to place it.'**
+  String get fieldMapHintPoint;
+
+  /// No description provided for @fieldMapHintLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap two points or more.'**
+  String get fieldMapHintLine;
+
+  /// No description provided for @fieldMapHintArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap three points or more.'**
+  String get fieldMapHintArea;
+
+  /// No description provided for @fieldMapText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get fieldMapText;
+
+  /// No description provided for @fieldMapNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get fieldMapNumber;
+
+  /// No description provided for @fieldMapSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save on the map'**
+  String get fieldMapSave;
+
+  /// No description provided for @fieldMapUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the last point'**
+  String get fieldMapUndo;
+
+  /// No description provided for @fieldMapCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get fieldMapCancel;
+
+  /// No description provided for @fieldMapWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the network'**
+  String get fieldMapWaiting;
+
+  /// No description provided for @fieldMapSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawn. It reaches the room as soon as the network allows.'**
+  String get fieldMapSaved;
+
+  /// No description provided for @fieldMapFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The map could not be updated.'**
+  String get fieldMapFailed;
+
+  /// No description provided for @fieldMapElements.
+  ///
+  /// In en, this message translates to:
+  /// **'Elements of the map'**
+  String get fieldMapElements;
+
+  /// No description provided for @fieldMapEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing drawn yet.'**
+  String get fieldMapEmpty;
+
+  /// No description provided for @fieldMapDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get fieldMapDelete;
+
+  /// No description provided for @fieldMapByRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get fieldMapByRoom;
+
+  /// No description provided for @fieldMapByField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get fieldMapByField;
+
+  /// No description provided for @fieldMapLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Received after the closing'**
+  String get fieldMapLate;
+
+  /// No description provided for @fieldMapWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dangerous addresses nearby'**
+  String fieldMapWarnings(int count);
+
+  /// No description provided for @fieldMapInsideZone.
+  ///
+  /// In en, this message translates to:
+  /// **'inside a drawn zone'**
+  String get fieldMapInsideZone;
 }
 
 class _AppLocalizationsDelegate

@@ -17046,3 +17046,45 @@ body::after {
 .feature-slot {
   display: contents;
 }
+
+/* OS26: the shared intervention field map (a section of the incident file). */
+.field-map__tools,
+.field-map__draft,
+.field-map__replay,
+.field-map__propose,
+.field-map__coverage {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+.field-map__draft .actions,
+.field-map__propose .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.field-map__measure {
+  margin-block: 0.5rem;
+  font-weight: 600;
+}
+.field-map__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+}
+.field-map__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+}
+.field-map tbody tr[aria-selected="true"] {
+  background: var(--surface-2);
+}
+/* A closed intervention: its frozen map is shown greyed. */
+.map--frozen {
+  filter: grayscale(1);
+}

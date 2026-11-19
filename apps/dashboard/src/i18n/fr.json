@@ -14573,6 +14573,97 @@
       "simNote": "Normes et réservoirs estimés en attendant la direction de la maintenance."
     }
   },
+  "fieldDrawing": {
+    "title": "Carte d'intervention partagée",
+    "frozen": "Figée",
+    "frozenHint": "L'intervention est close : sa carte est figée telle qu'à la clôture et ne se modifie plus (règle du dossier clos).",
+    "alert": {
+      "title": "Alerte zone chaude",
+      "line": "{{team}} dans {{zone}} depuis {{at}}, équipe non inscrite à l'appel de présence.",
+      "hotZone": "zone d'exclusion",
+      "open": "Ouvrir l'appel de présence"
+    },
+    "tools": "Outils de dessin",
+    "symbols": "Symboles",
+    "measureTool": "Mesurer",
+    "hint": {
+      "point": "Cliquez sur la carte pour placer le symbole.",
+      "line": "Cliquez deux points ou plus pour tracer la ligne.",
+      "area": "Cliquez trois points ou plus pour tracer la zone."
+    },
+    "sectorLeader": "Nom du chef de secteur",
+    "text": "Texte",
+    "count": "Nombre",
+    "save": "Enregistrer sur la carte",
+    "undo": "Annuler le dernier point",
+    "measure": {
+      "length": "{{m}} m",
+      "area": "{{m2}} m² · périmètre {{m}} m",
+      "result": "Distance {{m}} m (à vol d'oiseau {{straight}} m) · cap {{bearing}}° {{compass}} · environ {{walk}} min à pied (estimation)",
+      "areaOnly": "Surface {{m2}} m²"
+    },
+    "compass": {
+      "N": "N",
+      "NE": "NE",
+      "E": "E",
+      "SE": "SE",
+      "S": "S",
+      "SW": "SO",
+      "W": "O",
+      "NW": "NO"
+    },
+    "mapLabel": "Carte d'intervention : symboles dessinés, véhicules, équipes et adresses dangereuses ; chaque élément figure dans le tableau en dessous.",
+    "legend": {
+      "vehicles": "Véhicules",
+      "teams": "Équipes de l'appel",
+      "warnings": "Adresses dangereuses",
+      "alerts": "Alerte zone chaude"
+    },
+    "replay": "Rejouer",
+    "replayStop": "Arrêter la relecture",
+    "replayAt": "La carte au {{at}}",
+    "elements": "Éléments de la carte ({{count}})",
+    "elementsExport": "Exporter les éléments de la carte",
+    "empty": "Rien n'est encore dessiné.",
+    "col": {
+      "symbol": "Symbole",
+      "text": "Texte",
+      "measure": "Mesure",
+      "by": "Auteur",
+      "at": "Heure"
+    },
+    "actions": "Actions",
+    "edit": "Modifier",
+    "saveText": "Enregistrer",
+    "delete": "Supprimer",
+    "late": "Reçu après la clôture",
+    "proposed": "Proposé comme adresse dangereuse",
+    "by": {
+      "room": "Salle",
+      "crew": "Terrain"
+    },
+    "propose": "Proposer une adresse dangereuse",
+    "proposeTitle": "Proposer la zone comme adresse dangereuse (alerte adresses)",
+    "proposeCategory": "Catégorie",
+    "proposeDescription": "Description",
+    "proposeSend": "Envoyer la proposition",
+    "warnings": "Adresses dangereuses près de l'intervention",
+    "distance": "à {{m}} m",
+    "insideZone": "dans {{zone}}",
+    "critical": "Critique",
+    "coverage": {
+      "title": "Couverture opérationnelle",
+      "committed": "{{count}} véhicule(s) engagé(s) sur cette intervention",
+      "ok": "Aucun trou de couverture dans le gouvernorat",
+      "gaps": "{{count}} trou(s) de couverture ({{population}} habitants)",
+      "suggestion": "{{vehicle}} : de {{from}} vers {{to}} (+{{population}} habitants)",
+      "open": "Ouvrir la couverture opérationnelle"
+    },
+    "layer": {
+      "toggle": "Cartes des interventions en cours",
+      "incident": "Intervention en cours"
+    }
+  },
   "archiving": {
     "action": "Archiver",
     "confirm": "Archiver « {{name}} » ? Il quitte la liste et la carte, son historique est gardé et il ne se modifie plus.",

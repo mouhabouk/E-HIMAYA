@@ -58,6 +58,9 @@ from app.modules.drill.models import StressRun as DrillStressRun
 from app.modules.drones.models import DroneAlert, DroneTelemetry, DroneZone
 from app.modules.evidence.models import Anchor, Leaf
 from app.modules.features.models import FeatureRule
+from app.modules.field_drawing.models import Drawing as FieldDrawing
+from app.modules.field_drawing.models import Event as FieldDrawingEvent
+from app.modules.field_drawing.models import Symbol as FieldSymbol
 from app.modules.forecast.models import ForecastRun
 from app.modules.geo.models import Delegation, Gouvernorat, Layer, LayerFeature, LayerImport, LayerRevision
 from app.modules.identity.models import Account, Consent, EmailCode, ErasureRequest, Profile
@@ -309,7 +312,10 @@ __all__ = [
     "Evacuation",
     "FeatureRule",
     "FieldAttachment",
+    "FieldDrawing",
+    "FieldDrawingEvent",
     "FieldReport",
+    "FieldSymbol",
     "FileKey",
     "FileOpening",
     "ForecastRun",

@@ -5023,5 +5023,53 @@
         "type": "String"
       }
     }
-  }
+  },
+  "fieldMapTitle": "Intervention field map",
+  "fieldMapHint": "The symbols the commander and the room draw on this intervention.",
+  "fieldMapCount": "{count} elements on the map",
+  "@fieldMapCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldMapAlert": "You are inside a hot zone and your team is not registered in the roll call.",
+  "fieldMapAlertOther": "{team} is inside a hot zone without the roll call.",
+  "@fieldMapAlertOther": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldMapAlertAct": "Register my team in the roll call",
+  "fieldMapFrozen": "The intervention is closed: its map is frozen.",
+  "fieldMapDraw": "Draw a symbol",
+  "fieldMapHintPoint": "Tap the map to place it.",
+  "fieldMapHintLine": "Tap two points or more.",
+  "fieldMapHintArea": "Tap three points or more.",
+  "fieldMapText": "Text",
+  "fieldMapNumber": "Number",
+  "fieldMapSave": "Save on the map",
+  "fieldMapUndo": "Undo the last point",
+  "fieldMapCancel": "Cancel",
+  "fieldMapWaiting": "Waiting for the network",
+  "fieldMapSaved": "Drawn. It reaches the room as soon as the network allows.",
+  "fieldMapFailed": "The map could not be updated.",
+  "fieldMapElements": "Elements of the map",
+  "fieldMapEmpty": "Nothing drawn yet.",
+  "fieldMapDelete": "Delete",
+  "fieldMapByRoom": "Room",
+  "fieldMapByField": "Field",
+  "fieldMapLate": "Received after the closing",
+  "fieldMapWarnings": "{count} dangerous addresses nearby",
+  "@fieldMapWarnings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldMapInsideZone": "inside a drawn zone"
 }

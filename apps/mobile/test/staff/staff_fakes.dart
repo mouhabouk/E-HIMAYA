@@ -67,6 +67,17 @@ class FakeCrewServer {
 
   /// OS8: the address warnings every mission shows, their reading and the marks proposed from the scene.
   final addressWarnings = <Map<String, dynamic>>[];
+
+  /// OS26: the field map of the mission's intervention, and the drawings the phone sent.
+  Map<String, dynamic> fieldMap = {
+    'incident': {'frozen': false, 'centroid': null},
+    'symbols': <Object>[],
+    'drawings': <Object>[],
+    'alerts': <Object>[],
+    'warnings': <Object>[],
+    'can_draw': false,
+  };
+  final fieldDrawings = <Map<String, dynamic>>[];
   final proposals = <Map<String, dynamic>>[];
 
   /// OS7: the danger-zone check of the team leader.
@@ -625,6 +636,17 @@ class FakeCrewServer {
     }
     if (m != null && (m.group(2) == 'par' || m.group(2)!.startsWith('par/'))) {
       return _par(r, m.group(2)!);
+    }
+    if (m != null && m.group(2)!.startsWith('field-map')) {
+      if (r.method == 'POST') {
+        final body = r.json! as Map<String, dynamic>;
+        // The phone's offline queue: a drawing sent twice is stored once.
+        if (!fieldDrawings.any((d) => d['client_uid'] == body['client_uid'])) {
+          fieldDrawings.add(body);
+        }
+        return FakeResponse(201, json: {'id': 'fd-${fieldDrawings.length}'});
+      }
+      return FakeResponse(200, json: fieldMap);
     }
     if (m != null && m.group(2)!.startsWith('address-warnings')) {
       switch ((r.method, m.group(2))) {

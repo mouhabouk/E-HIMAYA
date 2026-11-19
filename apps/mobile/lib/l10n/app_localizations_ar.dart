@@ -9146,4 +9146,93 @@ class AppLocalizationsAr extends AppLocalizations {
   String staffTrainingWhy(String text) {
     return 'الشرح: $text';
   }
+
+  @override
+  String get fieldMapTitle => 'خريطة التدخل الميدانية';
+
+  @override
+  String get fieldMapHint =>
+      'الرموز التي يرسمها قائد الميدان والقاعة على هذا التدخل.';
+
+  @override
+  String fieldMapCount(int count) {
+    return '$count عنصرًا على الخريطة';
+  }
+
+  @override
+  String get fieldMapAlert =>
+      'أنت داخل منطقة ساخنة وفريقك غير مسجّل في نداء الحضور.';
+
+  @override
+  String fieldMapAlertOther(String team) {
+    return '$team داخل منطقة ساخنة دون نداء الحضور.';
+  }
+
+  @override
+  String get fieldMapAlertAct => 'سجّل دخول فريقي في نداء الحضور';
+
+  @override
+  String get fieldMapFrozen => 'أُغلق التدخل فجُمّدت خريطته.';
+
+  @override
+  String get fieldMapDraw => 'ارسم رمزًا';
+
+  @override
+  String get fieldMapHintPoint => 'المس الخريطة لوضعه.';
+
+  @override
+  String get fieldMapHintLine => 'المس نقطتين أو أكثر.';
+
+  @override
+  String get fieldMapHintArea => 'المس ثلاث نقاط أو أكثر.';
+
+  @override
+  String get fieldMapText => 'نص';
+
+  @override
+  String get fieldMapNumber => 'العدد';
+
+  @override
+  String get fieldMapSave => 'حفظ على الخريطة';
+
+  @override
+  String get fieldMapUndo => 'تراجع عن آخر نقطة';
+
+  @override
+  String get fieldMapCancel => 'إلغاء';
+
+  @override
+  String get fieldMapWaiting => 'في انتظار الشبكة';
+
+  @override
+  String get fieldMapSaved => 'رُسم، ويصل إلى القاعة متى توفّرت الشبكة.';
+
+  @override
+  String get fieldMapFailed => 'تعذّر تحديث الخريطة.';
+
+  @override
+  String get fieldMapElements => 'عناصر الخريطة';
+
+  @override
+  String get fieldMapEmpty => 'لم يُرسم شيء بعد.';
+
+  @override
+  String get fieldMapDelete => 'حذف';
+
+  @override
+  String get fieldMapByRoom => 'القاعة';
+
+  @override
+  String get fieldMapByField => 'الميدان';
+
+  @override
+  String get fieldMapLate => 'وصل بعد الإغلاق';
+
+  @override
+  String fieldMapWarnings(int count) {
+    return '$count عنوانًا خطرًا قريبًا';
+  }
+
+  @override
+  String get fieldMapInsideZone => 'داخل منطقة مرسومة';
 }

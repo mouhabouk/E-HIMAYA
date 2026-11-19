@@ -62,6 +62,12 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "na:الفرق تأتي من تعيينات الحادث",
         "na:التفقّد يغلق بزر par.close ولا يحذف",
     ),
+    "field_drawing": (
+        "na:خريطة تدخل واحد تعرض كل عناصرها",
+        "k:field_drawing.edit",
+        "k:field_drawing.add",
+        "k:field_drawing.delete",
+    ),
     "incidents": ("k:incidents.search", "k:incidents.edit", "na:الحادث ينشأ من بلاغ (reports.link)", _OFFICIAL),
     "map": ("k:map.search", "k:map.edit", "k:map.add", "k:map.delete"),
     "streams": ("k:streams.search", "na:بث مباشر لا يعدَّل", "k:streams.share", "k:streams.stop"),

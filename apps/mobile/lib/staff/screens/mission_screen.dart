@@ -22,6 +22,7 @@ import 'buildings_screen.dart';
 import 'call_card_screen.dart';
 import 'detailed_report_screen.dart';
 import 'field_flow.dart';
+import 'field_map_screen.dart';
 import 'field_widgets.dart';
 import 'par_screen.dart';
 import 'record_screen.dart';
@@ -88,6 +89,10 @@ class MissionScreen extends ConsumerWidget {
                   AddressWarningsCard(missionId: m.id),
                 // OS7 (optional module): the danger-zone check; absent while the module is off.
                 if (shows('field_par')) ParCard(missionId: m.id),
+                // OS26: the shared field map of the intervention, with the hot-zone alert: the team
+                // leader's (its crew routes), hidden with its idea.
+                if (!readOnly && shows('field_missions.field_drawing'))
+                  FieldMapCard(missionId: m.id),
                 // OS15: the building damage cards, only for an intervention of a disaster or crisis
                 // axis (nothing otherwise); hidden with its axis.
                 if (shows('field_buildings')) BuildingsCard(missionId: m.id),

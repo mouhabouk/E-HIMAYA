@@ -330,6 +330,23 @@ IDEAS: tuple[Idea, ...] = (
         ),
     ),
     Idea(
+        "field_drawing",
+        _n("خريطة التدخل الميدانية المشتركة", "Carte d'intervention partagée", "Shared intervention field map"),
+        ("OS26",),
+        "os",
+        ("field_drawing", "field_missions.field_drawing", "map.field_drawings"),
+        layers=("field-drawings",),
+        also=(
+            _n(
+                "تنبيه دخول منطقة ساخنة دون نداء الحضور",
+                "Alerte d'entrée en zone chaude sans appel nominal",
+                "Hot-zone entry alert without roll call",
+            ),
+            _n("الخريطة على الشاشة الكبيرة", "La carte sur le grand écran", "The map on the big screen"),
+            _n("ملحق الخريطة في تقرير التدخل", "L'annexe de la carte au rapport", "The map annex of the report"),
+        ),
+    ),
+    Idea(
         "training",
         _n("التكوين المستمر للأعوان", "Formation continue des agents", "Continuous training of the agents"),
         ("OS16",),

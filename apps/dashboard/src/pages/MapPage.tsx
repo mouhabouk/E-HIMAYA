@@ -8,6 +8,7 @@ import { LazyMapView } from "../components/LazyMap";
 import { useExposureLayer } from "../lib/exposure";
 import { readsHospitalLayer, useHospitalCapacityLayer } from "../lib/hospitals";
 import { readsSecurings, useSecuringsLayer } from "../lib/securings";
+import { useFieldDrawingsLayer } from "../lib/fieldDrawing";
 import { useReadinessLayer } from "../lib/fireReadiness";
 import { useRiverLayer, useSpiLayer } from "../lib/forecastSources";
 import { useSavedPlaces } from "../components/SavedPlaces";
@@ -98,6 +99,7 @@ const DRONE_LAYER_KEY = "ehimaya.mapDroneLayer";
 const EXPOSURE_LAYER_KEY = "ehimaya.mapExposureLayer";
 const HOSPITAL_LAYER_KEY = "ehimaya.mapHospitalCapacityLayer";
 const SECURINGS_LAYER_KEY = "ehimaya.mapSecuringsLayer";
+const FIELD_DRAWINGS_LAYER_KEY = "ehimaya.mapFieldDrawingsLayer";
 const HOTSPOTS_LAYER_KEY = "ehimaya.mapHotspotsLayer";
 const INCIDENTS_LAYER_KEY = "ehimaya.mapIncidentsLayer";
 const COASTAL_LAYER_KEY = "ehimaya.mapCoastalLayer";
@@ -264,6 +266,10 @@ export function MapPage() {
   const [incidentsLayer, setIncidentsLayer] = useLayer(INCIDENTS_LAYER_KEY, wants("incidents"));
   const incidentsAllowed = useCan("incidents", reads);
   const incidents = useIncidentsLayer(incidentsAllowed && incidentsLayer);
+  // OS26: «خرائط التدخلات الجارية», the symbols drawn on the open interventions' field maps (a closed one leaves).
+  const fieldDrawingsAllowed = useCan("map.field_drawings", reads);
+  const [fieldDrawingsLayer, setFieldDrawingsLayer] = useLayer(FIELD_DRAWINGS_LAYER_KEY, wants("field-drawings"));
+  const fieldDrawings = useFieldDrawingsLayer(fieldDrawingsAllowed && fieldDrawingsLayer);
   const coastalAllowed = useCan("coastal", canOpenCoastal(roles));
   const [coastalLayer, setCoastalLayer] = useLayer(COASTAL_LAYER_KEY, wants("coastal"));
   const coastal = useCoastalLayer(coastalAllowed && coastalLayer);
@@ -733,6 +739,17 @@ export function MapPage() {
     if (securingsLayerAllowed) {
       civil.push(extra("securings", t("securings.map.toggle"), securingsLayer, setSecuringsLayer, src("/programmes/securings", "mapLayers.screen.securings")));
     }
+    if (fieldDrawingsAllowed) {
+      civil.push(
+        extra(
+          "field-drawings",
+          t("fieldDrawing.layer.toggle"),
+          fieldDrawingsLayer,
+          setFieldDrawingsLayer,
+          incidentsAllowed ? src("/incidents", "mapLayers.screen.incidents") : undefined,
+        ),
+      );
+    }
     if (resourceLayerAllowed) {
       civil.push(extra("ops-resources", t("ops.map.resourcesToggle"), resourceLayer, setResourceLayer, src("/resources", "mapLayers.screen.resources")));
     }
@@ -959,6 +976,8 @@ export function MapPage() {
     hospitalLayer,
     securingsLayerAllowed,
     securingsLayer,
+    fieldDrawingsAllowed,
+    fieldDrawingsLayer,
     resourceSearch.extra,
     fleetLayers.extras,
     resourceLayerAllowed,
@@ -1011,6 +1030,7 @@ export function MapPage() {
       ...exposure.pois,
       ...hospitals.pois,
       ...securingsMarks.pois,
+      ...fieldDrawings.pois,
       ...readiness.pois,
       ...rivers.pois,
       ...incidents.pois,
@@ -1034,6 +1054,7 @@ export function MapPage() {
       exposure.pois,
       hospitals.pois,
       securingsMarks.pois,
+      fieldDrawings.pois,
       readiness.pois,
       rivers.pois,
       incidents.pois,
@@ -1050,8 +1071,8 @@ export function MapPage() {
   );
   const allLines = useMemo(() => [...lines, ...fleetLayers.lines], [lines, fleetLayers.lines]);
   const shapes = useMemo(
-    () => ({ ...dataLayers.shapes, features: [...resourceSearch.shapes, ...dataLayers.shapes.features] }),
-    [dataLayers.shapes, resourceSearch.shapes],
+    () => ({ ...dataLayers.shapes, features: [...resourceSearch.shapes, ...fieldDrawings.shapes, ...dataLayers.shapes.features] }),
+    [dataLayers.shapes, resourceSearch.shapes, fieldDrawings.shapes],
   );
   const heat = useMemo<HeatPoint[]>(
     () =>
