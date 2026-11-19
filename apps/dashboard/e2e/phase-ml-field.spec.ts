@@ -135,7 +135,7 @@ test.describe("Interactive map: the field layers by role", () => {
     await page.goto("/map?layers=inspections,vehicles,par");
     await expect(box(page, "أماكن التفقّدات الدورية")).toBeChecked();
     await expect(box(page, "آخر موقع للآليات")).toBeChecked();
-    await expect(box(page, "فرق PAR داخل مناطق الخطر")).toBeChecked();
+    await expect(box(page, "فرق نداء الحضور داخل مناطق الخطر")).toBeChecked();
     await expect(page.getByRole("button", { name: /^مركز الحماية المدنية بالمحرس — .*غير مطابق/ })).toBeVisible();
     // The inspector general opens neither the interventions nor the PAR board; a vehicle opens its card (OS11).
     await expect(page.getByRole("button", { name: /^VSAV-61-11 · .* — متاح/ })).toBeVisible();
@@ -171,10 +171,10 @@ test.describe("Interactive map: the field layers by role", () => {
     await civil(page).click();
     await expect(box(page, "أماكن التفقّدات الدورية")).toHaveCount(0);
     await box(page, "آخر موقع للآليات").check();
-    await box(page, "فرق PAR داخل مناطق الخطر").check();
+    await box(page, "فرق نداء الحضور داخل مناطق الخطر").check();
     await expect(page.getByRole("button", { name: /^FPT-61-05 · .* — متاح/ })).toBeVisible();
     await expect(page.getByRole("button", { name: /^CCF-61-07 · منطقة ساخنة — لم يؤكّد/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: "المصدر: مساءلة الفرق PAR" })).toHaveAttribute("href", "/par");
+    await expect(page.getByRole("link", { name: "المصدر: نداء الحضور" })).toHaveAttribute("href", "/par");
     expect(m.asked).not.toContain(`${F}/inspections`);
     const map = page.locator(".maplibregl-map").first();
     await map.scrollIntoViewIfNeeded();
@@ -189,7 +189,7 @@ test.describe("Interactive map: the field layers by role", () => {
     await page.goto("/map");
     await civil(page).click();
     await expect(box(page, "آخر موقع للآليات")).toHaveCount(0);
-    await expect(box(page, "فرق PAR داخل مناطق الخطر")).toHaveCount(0);
+    await expect(box(page, "فرق نداء الحضور داخل مناطق الخطر")).toHaveCount(0);
     await expect(box(page, "أماكن التفقّدات الدورية")).toHaveCount(0);
   });
 
@@ -199,7 +199,7 @@ test.describe("Interactive map: the field layers by role", () => {
     await page.addInitScript(() => window.localStorage.setItem("ehimaya.lang", "ar"));
     await page.goto("/map");
     await civil(page).click();
-    await expect(box(page, "فرق PAR داخل مناطق الخطر")).toBeVisible();
+    await expect(box(page, "فرق نداء الحضور داخل مناطق الخطر")).toBeVisible();
     await expect(box(page, "آخر موقع للآليات")).toHaveCount(0);
   });
 });

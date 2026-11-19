@@ -43,6 +43,8 @@ class OfficialPatch(BaseModel):
     email: Short | None = None
     duty: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] | None = None
     position: int | None = Field(default=None, ge=1, le=50)
+    #: The last update the screen read: an official changed since then answers 409 ``version_conflict``.
+    updated_at: datetime | None = None
 
 
 class OfficialOut(BaseModel):
@@ -106,6 +108,8 @@ class BodyOut(BaseModel):
     #: The caller's room keeps this body (regional: its gouvernorat; central: the national bodies).
     editable: bool
     officials: list[OfficialOut]
+    #: The officials archived from this body, kept with their history and restored from the contact system.
+    archived_officials: list[OfficialOut] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------- a report

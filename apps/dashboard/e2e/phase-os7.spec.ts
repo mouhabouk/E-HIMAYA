@@ -113,7 +113,7 @@ function board(paused: boolean) {
     ],
     events: [
       ...(paused
-        ? [{ at: ago(30), kind: "pause", text: "أُوقف التفقّد · كل الفرق في المنطقة · السبب: تحوّل إلى الدفاع خارج المبنى", by_name: "قائد العمليات هشام الدريدي", team_id: null }]
+        ? [{ at: ago(30), kind: "pause", text: "أُوقف نداء الحضور · كل الفرق في المنطقة · السبب: تحوّل إلى الدفاع خارج المبنى", by_name: "قائد العمليات هشام الدريدي", team_id: null }]
         : []),
       { at: ago(60), kind: "sitrep", text: "ردّ خبر من FPT 12 · في طريق السيطرة · طلب تعزيز · رسالة صوتية محوّلة إلى نص", by_name: "الرقيب سامي بن علي", team_id: "t1" },
       { at: ago(120), kind: "missing", text: "مورد مفقود · جهاز لاسلكي · كان مع العريف أنيس الحمدي (FPT 12)", by_name: "الرقيب سامي بن علي", team_id: "t1" },
@@ -175,11 +175,11 @@ test.describe("OS7: crew accountability in danger zones", () => {
     await page.addInitScript(() => window.localStorage.setItem("ehimaya.lang", "ar"));
     await mockApi(page);
     await page.goto("/par");
-    await expect(page.getByRole("heading", { level: 1, name: "تفقّد الأعوان في منطقة الخطر" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "نداء الحضور في منطقة الخطر" })).toBeVisible();
     await expect(page.getByRole("article", { name: "VSR 4 · الفريق 2" })).toBeVisible();
     await expect(page.getByRole("alert").first()).toContainText("لم يؤكّد الحضور");
     await page.getByRole("navigation").getByRole("button", { name: "المجال العملياتي" }).click();
-    await expect(page.getByRole("navigation").getByRole("link", { name: "تفقّد الأعوان" })).toBeVisible();
+    await expect(page.getByRole("navigation").getByRole("link", { name: "نداء الحضور" })).toBeVisible();
     await page.getByRole("navigation").getByRole("button", { name: "المجال العملياتي" }).click();
     await page.screenshot({ path: `${SHOTS}/os7-board.png` });
   });
@@ -211,11 +211,11 @@ test.describe("OS7: crew accountability in danger zones", () => {
     await page.addInitScript(() => window.localStorage.setItem("ehimaya.lang", "ar"));
     await mockApi(page);
     await page.goto("/par");
-    const pauseButton = page.getByRole("button", { name: "إيقاف التفقّد" });
+    const pauseButton = page.getByRole("button", { name: "إيقاف نداء الحضور" });
     await expect(pauseButton).toBeDisabled();
     await page.getByRole("button", { name: "تحوّل إلى الدفاع خارج المبنى" }).click();
     await pauseButton.click();
-    await expect(page.getByRole("button", { name: "استئناف التفقّد" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "استئناف نداء الحضور" })).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/os7-paused.png` });
   });
 
@@ -225,8 +225,8 @@ test.describe("OS7: crew accountability in danger zones", () => {
     await mockApi(page);
     await page.setViewportSize({ width: 1440, height: 1100 });
     await page.goto("/par");
-    await page.getByRole("button", { name: "إعدادات التفقّد" }).click();
-    await expect(page.getByText("المدة بين تفقّدين")).toBeVisible();
+    await page.getByRole("button", { name: "إعدادات نداء الحضور" }).click();
+    await expect(page.getByText("المدة بين نداءين")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/os7-settings.png` });
   });
 });

@@ -134,9 +134,29 @@ async def test_contact_system_follows_the_rooms(client: httpx.AsyncClient, staff
     ).status_code == 403
     r = await client.patch(f"{URL}/officials/{official['id']}", json={"duty": "8:00-17:00"}, headers=sfax)
     assert r.status_code == 200 and r.json()["duty"] == "8:00-17:00"
+    # The last update the screen read guards an official's edit as the version guards a body's.
+    seen_at = r.json()["updated_at"]
+    r = await client.patch(
+        f"{URL}/officials/{official['id']}", json={"role": "الكاتب العام للولاية", "updated_at": seen_at}, headers=sfax
+    )
+    assert r.status_code == 200 and r.json()["role"] == "الكاتب العام للولاية"
+    r = await client.patch(
+        f"{URL}/officials/{official['id']}", json={"role": "قديم", "updated_at": seen_at}, headers=sfax
+    )
+    assert r.status_code == 409 and r.json()["detail"] == "version_conflict"
     assert (await client.delete(f"{URL}/officials/{official['id']}", headers=sfax)).status_code == 204
-    names = [o["name"] for o in (await client.get(f"{URL}/bodies/{mine['id']}", headers=sfax)).json()["officials"]]
-    assert names == ["ع. ب."]
+    kept = (await client.get(f"{URL}/bodies/{mine['id']}", headers=sfax)).json()
+    assert [o["name"] for o in kept["officials"]] == ["ع. ب."]
+    # Archived, not deleted: listed apart, closed to edits, and restored by the owning room.
+    assert [o["id"] for o in kept["archived_officials"]] == [official["id"]]
+    r = await client.patch(f"{URL}/officials/{official['id']}", json={"duty": "x"}, headers=sfax)
+    assert r.status_code == 409 and r.json()["detail"] == "official_archived"
+    assert (await client.post(f"{URL}/officials/{official['id']}/restore", headers=central)).status_code == 403
+    r = await client.post(f"{URL}/officials/{official['id']}/restore", headers=sfax)
+    assert r.status_code == 200 and r.json()["status"] == "active"
+    r = await client.post(f"{URL}/officials/{official['id']}/restore", headers=sfax)
+    assert r.status_code == 409 and r.json()["detail"] == "official_active"
+    assert (await client.delete(f"{URL}/officials/{official['id']}", headers=sfax)).status_code == 204
 
     # The internal national bodies are never archived; a regional body is, by its room.
     r = await client.post(f"{URL}/bodies/{national['id']}/archive", headers=central)
@@ -144,6 +164,20 @@ async def test_contact_system_follows_the_rooms(client: httpx.AsyncClient, staff
     r = await client.post(f"{URL}/bodies/{mine['id']}/archive", headers=sfax)
     assert r.status_code == 200 and r.json()["status"] == "archived"
     assert mine["id"] not in {b["id"] for b in (await client.get(f"{URL}/bodies", headers=sfax)).json()}
+    archived = (await client.get(f"{URL}/bodies", params={"archived": True}, headers=sfax)).json()
+    assert mine["id"] in {b["id"] for b in archived}
+    stale = next(b for b in archived if b["id"] == mine["id"])
+    r = await client.patch(
+        f"{URL}/bodies/{mine['id']}", json={"domain": "x y", "version": stale["version"]}, headers=sfax
+    )
+    assert r.status_code == 409 and r.json()["detail"] == "body_archived"
+    assert (await client.post(f"{URL}/bodies/{mine['id']}/restore", headers=central)).status_code == 403
+    r = await client.post(f"{URL}/bodies/{mine['id']}/restore", headers=sfax)
+    assert r.status_code == 200 and r.json()["status"] == "active" and r.json()["version"] == stale["version"] + 1
+    assert [o["name"] for o in r.json()["officials"]] == ["ع. ب."]
+    r = await client.post(f"{URL}/bodies/{mine['id']}/restore", headers=sfax)
+    assert r.status_code == 409 and r.json()["detail"] == "body_active"
+    assert (await client.post(f"{URL}/bodies/{mine['id']}/archive", headers=sfax)).status_code == 200
 
     # Readers only read.
     viewer = staff(["content_editor"], SFAX)

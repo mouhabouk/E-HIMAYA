@@ -67,6 +67,8 @@ export interface ContactBody {
   version: number;
   editable: boolean;
   officials: Official[];
+  /** Officials archived from this body: kept with their history, restored from the contact system. */
+  archived_officials?: Official[];
   /** OS20-1: how the body is reached (phone by default). */
   channel?: Channel;
 }
@@ -91,6 +93,16 @@ export interface ContactBodyIn {
   public_phone?: string | null;
   officials?: OfficialBody[];
   origin_incident_id?: string | null;
+}
+
+/** An official's edit: `updated_at` is the last update the screen read (another edit since answers 409). */
+export interface OfficialPatch {
+  name?: string;
+  role?: string | null;
+  phones?: string[];
+  email?: string | null;
+  duty?: string | null;
+  updated_at: string;
 }
 
 export interface ContactBodyPatch {
@@ -235,6 +247,8 @@ export interface BodyFilter {
   gouvernorat?: number | null;
   category?: LiaisonCategory | "";
   q?: string;
+  /** The archive: bodies archived from the contact system, to restore. */
+  archived?: boolean;
 }
 
 const CATEGORY_LOOK: Record<LiaisonCategory, { icon: IconName; tone: Tone }> = {
@@ -550,6 +564,7 @@ export function liaisonApi(api: ApiClient) {
           gouvernorat: filter.gouvernorat ?? undefined,
           category: filter.category || undefined,
           q: filter.q?.trim() || undefined,
+          archived: filter.archived || undefined,
         },
         signal,
       }),
@@ -566,13 +581,26 @@ export function liaisonApi(api: ApiClient) {
       api.request<ContactBody>(`${L}/bodies/${enc(id)}/archive`, {
         method: "POST",
       }),
+    liaisonRestoreBody: (id: string) =>
+      api.request<ContactBody>(`${L}/bodies/${enc(id)}/restore`, {
+        method: "POST",
+      }),
     liaisonAddOfficial: (bodyId: string, body: OfficialBody) =>
       api.request<Official>(`${L}/bodies/${enc(bodyId)}/officials`, {
         method: "POST",
         body,
       }),
+    liaisonPatchOfficial: (id: string, body: OfficialPatch) =>
+      api.request<Official>(`${L}/officials/${enc(id)}`, {
+        method: "PATCH",
+        body,
+      }),
     liaisonArchiveOfficial: (id: string) =>
       api.request<undefined>(`${L}/officials/${enc(id)}`, { method: "DELETE" }),
+    liaisonRestoreOfficial: (id: string) =>
+      api.request<Official>(`${L}/officials/${enc(id)}/restore`, {
+        method: "POST",
+      }),
     liaisonIncident: (incidentId: string, signal?: AbortSignal) =>
       api.request<IncidentLiaison>(`${L}/incidents/${enc(incidentId)}`, {
         signal,

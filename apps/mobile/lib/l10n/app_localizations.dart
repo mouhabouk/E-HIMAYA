@@ -13339,7 +13339,7 @@ abstract class AppLocalizations {
   /// No description provided for @parTitle.
   ///
   /// In en, this message translates to:
-  /// **'Danger-zone check'**
+  /// **'Danger-zone roll call'**
   String get parTitle;
 
   /// No description provided for @parEnterHint.
@@ -15637,7 +15637,7 @@ abstract class AppLocalizations {
   /// No description provided for @unitLogSourcePar.
   ///
   /// In en, this message translates to:
-  /// **'PAR check'**
+  /// **'Roll call'**
   String get unitLogSourcePar;
 
   /// No description provided for @unitLogSourceLeader.
