@@ -74,6 +74,9 @@ class FakeCrewServer {
   final parMissing = <Map<String, dynamic>>[];
   final parCalls = <(String, Map<String, dynamic>)>[];
 
+  /// OS25: the life of the report of the mission (null: 404, no card).
+  Map<String, dynamic>? life;
+
   /// OS12: the unit's activity sheet of the leader (null: 404, no card) and what the phone sent.
   Map<String, dynamic>? unitLog;
   final unitLogCalls = <(String, Map<String, dynamic>)>[];
@@ -607,6 +610,12 @@ class FakeCrewServer {
     }
     if (m != null && r.method == 'GET' && m.group(2) == 'hospitals') {
       return const FakeResponse(200, json: hospitals);
+    }
+    if (m != null && r.method == 'GET' && m.group(2) == 'life') {
+      final l = life;
+      return l == null
+          ? const FakeResponse(404, json: {'detail': 'not_found'})
+          : FakeResponse(200, json: l);
     }
     if (m != null && m.group(2)!.startsWith('unit-log')) {
       return _unitLog(r, m.group(2)!);

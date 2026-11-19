@@ -37,6 +37,7 @@ import { canManageIncidents } from "../lib/roles";
 import { promoteLink } from "../lib/crisisText";
 import { NearHospitals } from "../components/NearHospitals";
 import { AddressWarningsPanel } from "../components/AddressWarningsPanel";
+import { ReportLifePanel } from "../components/ReportLifePanel";
 import { LiaisonPanel } from "../components/LiaisonPanel";
 import { queryKeys } from "../lib/staffApi";
 import { TIMELINE_KINDS, type IncidentDetail, type TimelineEntry } from "../lib/types";
@@ -228,6 +229,8 @@ export function IncidentDetailPage() {
   // OS8 and OS20 follow their axes on the permissions page (2026-11-16).
   const awOpen = useCan("address_warnings", true);
   const liaisonOpen = useCan("liaison", true);
+  // OS25: the life of the report, its own tab in the administrator's hands (2026-11-19).
+  const lifeOpen = useCan("incidents.life", true);
   // Phase 7: spread forecast and vehicle route drawn on the incident map; recommendation → assignment form.
   const [forecast, setForecast] = useState<ForecastState | null>(null);
   const [forecastShown, setForecastShown] = useState(true);
@@ -344,6 +347,9 @@ export function IncidentDetailPage() {
 
       {/* OS8: the marks on dangerous addresses around the incident, first in the file. */}
       {awOpen && <AddressWarningsPanel incident={incident} />}
+
+      {/* OS25: the life of the report, at the stage it reached (the call, the units, the bodies informed). */}
+      {lifeOpen && <ReportLifePanel incidentId={incident.id} />}
 
       {/* OS20: the level of the report and the bodies informed by phone. */}
       {liaisonOpen && <LiaisonPanel incident={incident} />}

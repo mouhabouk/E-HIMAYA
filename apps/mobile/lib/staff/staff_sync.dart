@@ -9,6 +9,7 @@ import 'roster.dart';
 import 'screens/address_warnings_screen.dart';
 import 'screens/buildings_screen.dart';
 import 'screens/par_screen.dart';
+import 'screens/report_life_card.dart';
 import 'screens/unit_log_screen.dart';
 import 'securings.dart';
 import 'staff_api.dart';
@@ -122,7 +123,12 @@ class _StaffSyncFollowerState extends ConsumerState<StaffSyncFollower> {
     }
     if (any(const {'reposition', 'unit'})) ref.invalidate(repositionsProvider);
     if (any(const {'unit_log'})) ref.invalidate(unitLogProvider);
-    if (any(const {'par'})) ref.invalidate(parProvider);
+    if (any(const {'par'})) {
+      ref
+        ..invalidate(parProvider)
+        // OS25: «under control» comes from the team's report.
+        ..invalidate(missionLifeProvider);
+    }
     if (any(const {'aw_marker'})) ref.invalidate(missionWarningsProvider);
     if (any(const {'building', 'crisis'})) {
       ref.invalidate(crewBuildingsProvider);
