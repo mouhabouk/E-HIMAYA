@@ -210,7 +210,7 @@ export function FieldMapPanel({ incidentId, styleUrl, dir }: { incidentId: strin
   }, [map, symbols, selected, mode, replay, history.data]);
 
   if (query.isPending) return <section className="card"><Loading /></section>;
-  if (query.isError || !map)
+  if (query.isError || !map?.incident)
     return (
       <section className="card">
         <ErrorBox error={query.error} onRetry={() => void query.refetch()} />

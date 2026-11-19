@@ -212,6 +212,10 @@ async function mockApi(page: Page, central = false) {
         callouts: [],
       });
     }
+    // OS25: the shared field map of the incident (nothing drawn).
+    if (verb === "GET" && pathname === "/api/v1/staff/field-drawings/incidents/i-1") {
+      return json(route, { incident: { id: "i-1", title: null, category: "fire", status: "open", gouvernorat_code: 61, centroid: null, closed_at: null, frozen: false }, symbols: [], drawings: [], alerts: [], warnings: [], vehicles: null, teams: null, can_draw: false, can_propose: false, at: new Date().toISOString() });
+    }
     if (verb === "GET" && pathname === "/api/v1/staff/address-warnings/categories") return json(route, []);
     if (verb === "GET" && pathname === "/api/v1/staff/address-warnings/incidents/i-1") {
       return json(route, { incident_id: "i-1", incident_kind: "fire", location: null, items: [], unread: 0 });
