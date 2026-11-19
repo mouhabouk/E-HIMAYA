@@ -758,6 +758,9 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
       );
     }
     final mine = s.mine(layer.id);
+    final me = ref.watch(staffControllerProvider).me;
+    final canAdd = me?.shows('field_survey_app.add') ?? true;
+    final canDelete = me?.shows('field_survey_app.delete') ?? true;
     final here = _here;
     final near = here == null ? null : layer.approvedNear(here);
     final centre = here == null
@@ -928,12 +931,15 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
                   ),
                 ],
                 const SizedBox(height: 8),
-                FilledButton.icon(
-                  key: const Key('survey-add'),
-                  onPressed: here == null || s.busy ? null : () => _add(layer),
-                  icon: const Icon(Icons.add_location_alt),
-                  label: Text(l10n.staffSurveyAddHere),
-                ),
+                if (canAdd)
+                  FilledButton.icon(
+                    key: const Key('survey-add'),
+                    onPressed: here == null || s.busy
+                        ? null
+                        : () => _add(layer),
+                    icon: const Icon(Icons.add_location_alt),
+                    label: Text(l10n.staffSurveyAddHere),
+                  ),
                 SectionTitle(l10n.staffSurveyMineTitle),
                 if (mine.isEmpty) Text(l10n.staffSurveyNoCapture),
                 for (final c in mine)
@@ -968,7 +974,7 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
                               ],
                             ),
                           ),
-                          if (c.status != 'withdrawn')
+                          if (c.status != 'withdrawn' && canDelete)
                             IconButton(
                               key: Key('survey-delete-${c.clientId}'),
                               tooltip: l10n.staffSurveyDelete,

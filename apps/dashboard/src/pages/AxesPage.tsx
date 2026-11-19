@@ -275,12 +275,12 @@ export function AxesPage() {
         </PageTitle>
         <div className="page-head__actions">
           {commander && (
-            <button type="button" className="btn btn--primary" onClick={() => setForm("open")}>
+            <button data-feature="axes.add" type="button" className="btn btn--primary" onClick={() => setForm("open")}>
               {t("crisis.axes.open")}
             </button>
           )}
           {regionalManager && (
-            <button type="button" className="btn btn--primary" onClick={() => setForm("request")}>
+            <button data-feature="axes.add" type="button" className="btn btn--primary" onClick={() => setForm("request")}>
               {t("crisis.axes.request")}
             </button>
           )}

@@ -133,7 +133,7 @@ function DecisionForm({ card }: { card: ModelCard }) {
     decide.mutate();
   };
   return (
-    <form className="model-card__decide" onSubmit={submit} aria-labelledby={`${id}-t`} noValidate>
+    <form data-feature="ai_models.decide" className="model-card__decide" onSubmit={submit} aria-labelledby={`${id}-t`} noValidate>
       <h4 id={`${id}-t`}>{t("modelCards.decide.title")}</h4>
       <fieldset className="segmented segmented--small">
         <legend className="visually-hidden">{t("modelCards.decide.title")}</legend>

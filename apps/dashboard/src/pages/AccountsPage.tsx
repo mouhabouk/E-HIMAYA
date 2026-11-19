@@ -303,7 +303,7 @@ export function AccountsPage() {
         </InlineDialog>
       )}
       <div className="filters__row">
-        <div className="field">
+        <div data-feature="accounts.search" className="field">
           <label htmlFor={`${base}-q`}>{t("filters.search")}</label>
           <input id={`${base}-q`} type="search" value={filters.q ?? ""} onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))} />
         </div>

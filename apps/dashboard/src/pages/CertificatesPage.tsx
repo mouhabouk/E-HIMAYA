@@ -103,7 +103,7 @@ function CertificateReview({ cert, onDone }: { cert: QueueCertificate; onDone: (
   return (
     <div className="cert-review">
       <div className="actions">
-        <button
+        <button data-feature="certificates.review"
           type="button"
           className="btn btn--primary"
           aria-pressed={mode === "approve"}
@@ -112,7 +112,7 @@ function CertificateReview({ cert, onDone }: { cert: QueueCertificate; onDone: (
         >
           {t("orgs.certs.approve")}
         </button>
-        <button
+        <button data-feature="certificates.review"
           type="button"
           className="btn"
           aria-pressed={mode === "reject"}
@@ -248,7 +248,7 @@ function CertificateRevoke({ cert, onDone }: { cert: QueueCertificate; onDone: (
   if (!open) {
     return (
       <div className="actions">
-        <button type="button" className="btn btn--danger" onClick={() => setOpen(true)}>
+        <button data-feature="certificates.delete" type="button" className="btn btn--danger" onClick={() => setOpen(true)}>
           {t("orgs.certs.revoke")}
         </button>
       </div>

@@ -96,7 +96,7 @@ class MissionScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 if (readOnly)
                   const ReadOnlyBanner()
-                else
+                else if (shows('field_missions.steps'))
                   _NextStep(mission: m, away: away),
                 const StaffErrorText(),
                 const SizedBox(height: 12),

@@ -322,7 +322,7 @@ function RequestCard({ r, o }: { r: ExchangeRequest; o: ExchangeOverview }) {
             </button>
           )}
         {o.can_post && r.kind === "open" && r.status === "open" && (
-          <button
+          <button data-feature="schedule_exchange.delete"
             type="button"
             className="btn btn--small"
             disabled={withdraw.isPending}
@@ -410,7 +410,7 @@ function DutyCard({ d, o }: { d: Duty; o: ExchangeOverview }) {
         )}
         <span className="exchange-duty__tools">
           {o.can_crew && (
-            <button
+            <button data-feature="schedule_exchange.crew"
               type="button"
               className="btn btn--small"
               onClick={() => setEditing(true)}
@@ -559,7 +559,7 @@ function SlotRow({
           d.period_status === "approved" &&
           !s.live_request &&
           new Date(d.starts_at).getTime() > now && (
-            <button
+            <button data-feature="schedule_exchange.add"
               type="button"
               className="btn btn--small"
               onClick={() => setPosting(true)}
@@ -760,7 +760,7 @@ function CrewEditor({
         >
           {t("exchange.crew.add")}
         </button>
-        <button
+        <button data-feature="schedule_exchange.crew"
           type="button"
           className="btn btn--primary"
           disabled={save.isPending}

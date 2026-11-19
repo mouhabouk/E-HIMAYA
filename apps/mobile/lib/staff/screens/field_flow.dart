@@ -340,7 +340,8 @@ class MissionFlowPanel extends ConsumerWidget {
     final step = m.nextStep;
     final children = <Widget>[];
     if (staged != null) children.add(UndoBar(staged: staged));
-    if (step != null && staged == null) {
+    final steps = s.me?.shows('field_missions.steps') ?? true;
+    if (step != null && staged == null && steps) {
       final (label, icon, tone) = stepLook(l10n, step);
       children.add(
         Center(
@@ -366,7 +367,7 @@ class MissionFlowPanel extends ConsumerWidget {
         ),
       );
     }
-    if (staged == null && (m.canSkip || m.canEndWithout)) {
+    if (staged == null && steps && (m.canSkip || m.canEndWithout)) {
       children.add(
         Padding(
           padding: const EdgeInsets.only(top: 10),

@@ -86,7 +86,7 @@ idempotency key and the payload. Search, filters (direction, delivery, period) a
 
 ## 8. Data
 
-Migration `0137_liaison_exchange`: `liaison.body.channel`, `liaison.agreement`, `liaison.share` (one per party),
+Migration `0138_liaison_exchange`: `liaison.body.channel`, `liaison.agreement`, `liaison.share` (one per party),
 `liaison.message`, `liaison.exchange`, `liaison.inbound`; `reports.report` accepts the intake channel `partner`. Row
 security by gouvernorat (agreements readable by all rooms, written by the national level). Change journal on every table;
 the sync feed carries agreements (`liaison_body`), shares and messages (`liaison_incident`) and the inbox

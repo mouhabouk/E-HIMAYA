@@ -145,7 +145,7 @@ function ActionForm({ request, onDone }: { request: ContactDetail; onDone: (d: C
     <div className="contact-actions">
       <div className="actions">
         {actions.map((a) => (
-          <button
+          <button data-feature="contact.act"
             key={a}
             type="button"
             className={a === "answer" ? "btn btn--primary" : "btn"}

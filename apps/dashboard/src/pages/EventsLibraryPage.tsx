@@ -544,7 +544,7 @@ export function EventsLibraryPage() {
         <PageTitle icon="menuBook" tone="purple">{t("events.title")}</PageTitle>
       </div>
       <p className="muted">{t("events.intro")}</p>
-      <form role="search" className="filters" onSubmit={(e) => e.preventDefault()}>
+      <form data-feature="library.search" role="search" className="filters" onSubmit={(e) => e.preventDefault()}>
         <div className="filters__row">
           <div className="field field--search">
             <label htmlFor={id}>{t("events.search")}</label>

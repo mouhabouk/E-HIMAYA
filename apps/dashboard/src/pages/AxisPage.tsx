@@ -157,11 +157,11 @@ function Commander({ axis }: { axis: Axis }) {
           </option>
         ))}
       </select>
-      <button type="button" className="btn btn--small" onClick={() => setMode(mode === "escalate" ? "none" : "escalate")}>
+      <button data-feature="axes.edit" type="button" className="btn btn--small" onClick={() => setMode(mode === "escalate" ? "none" : "escalate")}>
         {axis.scope === "national" ? t("crisis.axis.addGouvernorats") : t("crisis.axis.escalate")}
       </button>
       {!axis.parent_id && (
-        <button type="button" className="btn btn--small btn--danger" onClick={() => setMode(mode === "close" ? "none" : "close")}>
+        <button data-feature="axes.edit" type="button" className="btn btn--small btn--danger" onClick={() => setMode(mode === "close" ? "none" : "close")}>
           {t("crisis.axis.close")}
         </button>
       )}

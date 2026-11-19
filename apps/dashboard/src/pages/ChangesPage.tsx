@@ -148,7 +148,7 @@ export function ChangesPage() {
         </ul>
       )}
 
-      <div className="filters__row trail-filters">
+      <div data-feature="changes.search" className="filters__row trail-filters">
         <div className="field">
           <label htmlFor={`${base}-schema`}>{t("changes.schema")}</label>
           <select

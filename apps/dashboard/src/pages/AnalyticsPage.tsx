@@ -511,7 +511,7 @@ export function AnalyticsPage() {
         </PageTitle>
         <MapLayerLink layer="hotspots" />
         {exportable && (
-          <button
+          <button data-feature="reports_library.create"
             type="button"
             className="btn btn--primary"
             onClick={() =>

@@ -132,14 +132,14 @@ export function NotificationsPage() {
         <PageTitle icon="campaign" tone="sky">{t("notify.title")}</PageTitle>
         <div className="actions">
           {canDraftMessage(roles, "alert") && (
-            <Link className="btn btn--primary" to="/notifications/new?kind=alert">
+            <span className="feature-slot" data-feature="notifications.add"><Link className="btn btn--primary" to="/notifications/new?kind=alert">
               {t("notify.newAlert")}
-            </Link>
+            </Link></span>
           )}
           {canDraftMessage(roles, "info") && (
-            <Link className="btn" to="/notifications/new?kind=info">
+            <span className="feature-slot" data-feature="notifications.add"><Link className="btn" to="/notifications/new?kind=info">
               {t("notify.newInfo")}
-            </Link>
+            </Link></span>
           )}
         </div>
       </div>

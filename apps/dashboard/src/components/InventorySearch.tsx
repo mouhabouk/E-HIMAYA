@@ -201,7 +201,7 @@ export function SearchTab({
   const found = (result.data?.gouvernorats ?? []).filter((g) => g.total > 0);
 
   return (
-    <section className="inventory-search" aria-labelledby={`${id}-title`}>
+    <section data-feature="inventory.search" className="inventory-search" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className="visually-hidden">
         {t("inventory.tabs.search")}
       </h2>

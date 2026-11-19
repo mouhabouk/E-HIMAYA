@@ -35,7 +35,17 @@ export function TrackingView({ gouvernorat }: { gouvernorat: number | null }) {
   const canMatch = useCan("tracking.match", roles.includes("maintenance_officer") || roles.includes("sysadmin"));
   const link = useQuery({ queryKey: trackingKeys.link, queryFn: ({ signal }) => api.trackingLink(signal) });
   const devices = useQuery({ queryKey: trackingKeys.devices, queryFn: ({ signal }) => api.trackingDevices(signal) });
-  const shown = (devices.data ?? []).filter((d) => gouvernorat === null || d.gouvernorat_code === gouvernorat);
+  const [q, setQ] = useState("");
+  const searchId = useId();
+  const needle = q.trim().toLowerCase();
+  const shown = (devices.data ?? []).filter(
+    (d) =>
+      (gouvernorat === null || d.gouvernorat_code === gouvernorat) &&
+      (needle === "" ||
+        [d.name, d.model, d.group_name, d.resource_code, d.resource_label, d.unit_name].some((v) =>
+          (v ?? "").toLowerCase().includes(needle),
+        )),
+  );
   return (
     <div className="tracking-view">
       <p className="muted">{t("tracking.intro")}</p>
@@ -48,6 +58,10 @@ export function TrackingView({ gouvernorat }: { gouvernorat: number | null }) {
         <div className="card__head">
           <h2 id="tracking-devices">{t("tracking.devices.title", { n: shown.length })}</h2>
           <ExportButtons label={t("tracking.export")} file={(format) => api.exportTrackingDevices(format)} />
+        </div>
+        <div className="field" data-feature="tracking.search">
+          <label htmlFor={searchId}>{t("tracking.devices.search")}</label>
+          <input id={searchId} type="search" dir="auto" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         {devices.isPending && <Loading />}
         {devices.isError && <ErrorBox error={devices.error} onRetry={() => void devices.refetch()} />}

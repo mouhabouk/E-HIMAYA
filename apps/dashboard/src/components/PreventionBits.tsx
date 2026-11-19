@@ -207,7 +207,7 @@ function ScheduleNew({ orgId }: { orgId: string }) {
     if (day) mutation.mutate();
   };
   return (
-    <form className="visit-form visit-form--inline" onSubmit={submit} aria-label={t("prevention.scheduleNew")}>
+    <form data-feature="prevention.add" className="visit-form visit-form--inline" onSubmit={submit} aria-label={t("prevention.scheduleNew")}>
       <div className="field">
         <label htmlFor={`${ids}-day`}>{t("prevention.scheduledOn")}</label>
         <input id={`${ids}-day`} type="date" value={day} min={isoDate(new Date())} onChange={(e) => setDay(e.target.value)} />

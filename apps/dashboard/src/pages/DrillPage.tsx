@@ -174,12 +174,12 @@ function PlannerActions({ drill }: { drill: Drill }) {
   return (
     <div className="actions">
       {drill.can_submit && (
-        <button type="button" className="btn btn--primary" disabled={submit.isPending} onClick={() => submit.mutate(undefined)}>
+        <button data-feature="drill.edit" type="button" className="btn btn--primary" disabled={submit.isPending} onClick={() => submit.mutate(undefined)}>
           {t("drill.actions.submit")}
         </button>
       )}
       {drill.can_start && (
-        <button type="button" className="btn btn--primary" disabled={start.isPending} onClick={() => start.mutate(undefined)}>
+        <button data-feature="drill.edit" type="button" className="btn btn--primary" disabled={start.isPending} onClick={() => start.mutate(undefined)}>
           {t("drill.actions.start")}
         </button>
       )}
@@ -200,7 +200,7 @@ function StopBar({ drill }: { drill: Drill }) {
   return (
     <div className="drill-stop" role="region" aria-label={t("drill.stop.label")}>
       {!open ? (
-        <button type="button" className="btn btn--danger" onClick={() => setOpen(true)}>
+        <button data-feature="drill.edit" type="button" className="btn btn--danger" onClick={() => setOpen(true)}>
           {t("drill.stop.open")}
         </button>
       ) : (
@@ -251,7 +251,7 @@ function InjectForm({ drill }: { drill: Drill }) {
     if (titleOk && offsetOk) add.mutate(undefined);
   };
   return (
-    <form className="card drill-inject-form" aria-labelledby={`${id}-t`} onSubmit={submit} noValidate>
+    <form data-feature="drill.edit" className="card drill-inject-form" aria-labelledby={`${id}-t`} onSubmit={submit} noValidate>
       <h3 id={`${id}-t`}>{t("drill.inject.new")}</h3>
       <div className="form-grid">
         <div className="field">
@@ -454,7 +454,7 @@ function InjectTable({ injects, drill, onDelete }: { injects: Inject[]; drill: D
               </td>
               {onDelete && (
                 <td>
-                  <button type="button" className="btn btn--small" onClick={() => onDelete(i)} disabled={!drill.can_edit}>
+                  <button data-feature="drill.edit" type="button" className="btn btn--small" onClick={() => onDelete(i)} disabled={!drill.can_edit}>
                     {t("drill.inject.delete")}
                   </button>
                 </td>
@@ -908,7 +908,7 @@ function ReportTab({ drill }: { drill: Drill }) {
         </section>
       )}
       {drill.can_close && (
-        <form
+        <form data-feature="drill.edit"
           className="card"
           onSubmit={(e) => {
             e.preventDefault();
