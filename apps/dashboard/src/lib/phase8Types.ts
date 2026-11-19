@@ -211,7 +211,7 @@ export const LIBRARY_REPORT_KINDS = [
   "after_action",
 ] as const;
 export type LibraryReportKind = (typeof LIBRARY_REPORT_KINDS)[number];
-export const REPORT_FORMATS = ["pdf", "xlsx"] as const;
+export const REPORT_FORMATS = ["csv", "xlsx", "pdf"] as const;
 export type ReportFormat = (typeof REPORT_FORMATS)[number];
 export const LIBRARY_REPORT_STATUSES = [
   "queued",

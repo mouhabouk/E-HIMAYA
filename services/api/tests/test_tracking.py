@@ -141,7 +141,12 @@ async def test_pull_links_devices_by_internal_number_and_feeds_the_vehicles_laye
     spaced = f"{code[:2]} {code[2:]}"
     r = await client.post(
         "/api/v1/staff/inventory/vehicles",
-        json={"unit_id": unit["id"], "category_key": "ambulance", "label": f"amb-{secrets.token_hex(3)}", "code": spaced},
+        json={
+            "unit_id": unit["id"],
+            "category_key": "ambulance",
+            "label": f"amb-{secrets.token_hex(3)}",
+            "code": spaced,
+        },
         headers=staff(["maintenance_officer"], gouvernorat=JENDOUBA),
     )
     assert r.status_code == 409 and r.json()["detail"] == "code_taken"
@@ -176,7 +181,9 @@ async def test_pull_links_devices_by_internal_number_and_feeds_the_vehicles_laye
     assert card["location_source"] == "tracker" and card["positioning"] == "gps"
     assert card["tracker"]["kmh"] == 50 and card["tracker"]["odometer_km"] == 254040.0
     assert card["odometer_km"] == 254040 and card["mission"] is None
-    assert (await client.get(f"{URL}/vehicles/{vehicle['id']}", headers=staff(["ops_manager"], gouvernorat=SFAX))).status_code == 404
+    assert (
+        await client.get(f"{URL}/vehicles/{vehicle['id']}", headers=staff(["ops_manager"], gouvernorat=SFAX))
+    ).status_code == 404
 
     # An older position never replaces a newer one.
     traccar.positions = [_position(did, 36.0, 8.0, at - timedelta(minutes=5))]
@@ -188,7 +195,10 @@ async def test_pull_links_devices_by_internal_number_and_feeds_the_vehicles_laye
     for fmt, mark in (("csv", b"\xef\xbb\xbf"), ("xlsx", b"PK"), ("pdf", b"%PDF")):
         r = await client.get(f"{URL}/devices/export", params={"format": fmt}, headers=regional)
         assert r.status_code == 200 and r.content.startswith(mark), fmt
-    assert spaced.encode() in (await client.get(f"{URL}/devices/export", params={"format": "csv"}, headers=regional)).content
+    assert (
+        spaced.encode()
+        in (await client.get(f"{URL}/devices/export", params={"format": "csv"}, headers=regional)).content
+    )
 
     # Unlinked by the maintenance department: the vehicle goes back to the staff app.
     r = await client.patch(f"{URL}/devices/{did}", json={"unlink": True}, headers=regional)
@@ -313,9 +323,7 @@ async def test_the_card_of_a_vehicle_on_a_mission_and_its_odometer(
     assignment_id = path.rsplit("/", 1)[1]
     assert (await leader.post(f"{path}/status", write(status="en_route"))).status_code == 200
     async with get_system_sessionmaker()() as s:
-        resource_id = await s.scalar(
-            text("SELECT resource_id FROM ops.assignment WHERE id = :a"), {"a": assignment_id}
-        )
+        resource_id = await s.scalar(text("SELECT resource_id FROM ops.assignment WHERE id = :a"), {"a": assignment_id})
         did = secrets.randbelow(10**8) + 10**6
         await s.execute(
             text(

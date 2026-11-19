@@ -3,6 +3,7 @@
 // «المحتوى» in the vehicles table and a panel «المحتوى والصلاحية» on each vehicle. The system administrator reveals
 // or withdraws every part from the permissions page (feature «consumables» and its buttons).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ExportButtons } from "./ExportButtons";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useServices } from "../context/services";
@@ -25,7 +26,6 @@ import {
 } from "../lib/consumables";
 import { useCan } from "../lib/features";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
-import { saveDownload } from "../lib/layersApi";
 import { inventoryKeys } from "../lib/inventory";
 import { ErrorBox, Loading } from "./Feedback";
 import { IconTile } from "./Icon";
@@ -212,10 +212,6 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
     queryKey: kitKeys.accounting(gouvernorat, month),
     queryFn: ({ signal }) => api.kitAccounting({ gouvernorat, month }, signal),
   });
-  const download = useMutation({
-    mutationFn: () => api.kitAccountingXlsx({ gouvernorat, month }),
-    onSuccess: saveDownload,
-  });
   const data = q.data;
   const several = data ? new Set(data.units.map((u) => u.gouvernorat_code)).size > 1 : false;
   const used = data ? RECORD_KEYS.filter((k) => data.units.some((u) => (u.record[k] ?? 0) > 0)) : [];
@@ -223,16 +219,12 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
     <section className="card" aria-labelledby="kit-accounting">
       <div className="card__head">
         <h2 id="kit-accounting">{t("consumables.accounting.title", { month })}</h2>
-        <button type="button" className="btn btn--small" disabled={download.isPending} onClick={() => download.mutate()}>
-          {t("consumables.accounting.export")}
-        </button>
+        <ExportButtons
+          label={t("consumables.accounting.export")}
+          file={(format) => api.kitAccountingExport({ gouvernorat, month }, format)}
+        />
       </div>
       <p className="muted">{t("consumables.accounting.intro")}</p>
-      {download.isError && (
-        <p className="alert alert--error" role="alert">
-          {t(errorMessageKey(download.error))}
-        </p>
-      )}
       {q.isPending && <Loading />}
       {q.isError && <ErrorBox error={q.error} onRetry={() => void q.refetch()} />}
       {data && data.units.length === 0 && <p className="muted">{t("consumables.accounting.empty")}</p>}

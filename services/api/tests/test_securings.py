@@ -78,7 +78,7 @@ async def test_the_catalogue_and_the_axis_hold_the_securings() -> None:
 
 
 async def test_from_programming_to_the_closed_report(client: httpx.AsyncClient, staff: Staff) -> None:
-    operator = room(staff)
+    operator = room(staff, name="سامي الطرابلسي", matricule="61-4417")
     leader = Leader(client, staff)
     await leader.register()
     x = await new_securing(client, operator, commander_subject=leader.sub, commander_name="سامي الطرابلسي")
@@ -215,12 +215,24 @@ async def test_from_programming_to_the_closed_report(client: httpx.AsyncClient, 
         f"{URL}/{sid}/lessons/{rec['id']}", json={"status": "done", "proof": "صورة المدخل [SIM]"}, headers=operator
     )
     assert r.json()["lessons"][0]["overdue"] is False
+    later = {"kind": "recommendation", "text": "تركيز نقطة إسعاف عند المدخل 1", "owner": "الإدارة الجهوية"}
+    assert (await client.post(f"{URL}/{sid}/lessons", json=later, headers=operator)).status_code == 201
+
+    # A recommendation still open (Yamen 2026-11-19): the room agent who closes gives the reason, or nothing closes.
+    summary = "مرّت المقابلة دون حوادث تذكر [SIM]"
+    r = await client.post(f"{URL}/{sid}/close", json={"summary": summary}, headers=operator)
+    assert r.status_code == 409 and r.json()["detail"] == "pending_recommendations"
+    r = await client.post(f"{URL}/{sid}/close", json={"summary": summary, "pending_reason": "لاحقا"}, headers=operator)
+    assert r.json()["detail"] == "pending_recommendations"
 
     # Closed: frozen with its digest, out of the map and of the staff app, in the closed half with its report.
-    r = await client.post(f"{URL}/{sid}/close", json={"summary": "مرّت المقابلة دون حوادث تذكر [SIM]"}, headers=operator)
+    reason = "التوصية تتابعها الإدارة الجهوية مع إدارة الملعب قبل المقابلة القادمة"
+    r = await client.post(f"{URL}/{sid}/close", json={"summary": summary, "pending_reason": reason}, headers=operator)
     assert r.status_code == 200, r.text
     closed = r.json()
     assert closed["status"] == "closed" and len(closed["closure_digest"]) == 64 and not closed["can"]["edit"]
+    assert closed["pending_count"] == 1 and closed["pending_reason"] == reason
+    assert closed["closed_by_name"] == "سامي الطرابلسي" and closed["closed_by_number"] == "61-4417"
     layer = (await client.get(f"{URL}/map", headers=operator)).json()
     assert not any(f["properties"].get("id") == sid for f in layer["features"])
     assert (await leader.get("/securings")).json() == []
@@ -229,6 +241,10 @@ async def test_from_programming_to_the_closed_report(client: httpx.AsyncClient, 
     page = await client.get(f"{URL}/{sid}/closure", params={"format": "html"}, headers=operator)
     assert page.status_code == 200 and closed["closure_digest"] in page.text and "مخطط الملعب.pdf" in page.text
     assert "حضور وقائي (تظاهرة كبرى)" in page.text and "انتشار الأعوان" in page.text
+    assert closed["closed_by_number"] in page.text
+    listed = next(c for c in (await client.get(f"{URL}/closed", headers=operator)).json() if c["id"] == sid)
+    assert listed["closed_by_number"] == closed["closed_by_number"]
+    assert "توصيات غير منجزة عند الغلق" in page.text and reason in page.text and "تركيز نقطة إسعاف" in page.text
     r = await client.post(f"{URL}/{sid}/resources", json={"kind": "agent", "id": agent.row["id"]}, headers=operator)
     assert r.json()["detail"] == "securing_closed"
     # Nobody changes a closed securing (Yamen 2026-11-18): not its data, its note, its report nor its documents...

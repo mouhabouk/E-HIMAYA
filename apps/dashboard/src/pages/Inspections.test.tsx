@@ -2,7 +2,7 @@
 // administrator's deletion and bin; a unit is named by its gouvernorat, kind and name; every table exports to CSV.
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { CONFIRM_WORD, toCsv } from "../lib/inspectionsApi";
+import { CONFIRM_WORD } from "../lib/inspectionsApi";
 import {
   canAdministerInspections,
   canManageInspections,
@@ -32,16 +32,10 @@ describe("Inspections", () => {
     expect(landingPath(["inspector_general"])).toBe("/inspections");
   });
 
-  it("writes a CSV that a spreadsheet reads as UTF-8, quoting what needs it", () => {
-    const csv = toCsv(["a", "b"], [["x,y", 'say "hi"'], [null, 3]]);
-    expect(csv.charCodeAt(0)).toBe(0xfeff);
-    expect(csv.slice(1)).toBe('a,b\r\n"x,y","say ""hi"""\r\n,3\r\n');
-  });
-
   it("shows the state of every place with a print button and an export", async () => {
     renderApp(<InspectionsPage tab="overview" />, { auth: fakeAuth(GENERAL), lang: "fr" });
     expect(await screen.findByText("القاعة الجهوية بباجة")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Exporter CSV/ })).toBeEnabled();
+    for (const name of ["CSV", "Excel", "PDF"]) expect(screen.getAllByRole("button", { name })[0]).toBeEnabled();
     expect(screen.getByRole("link", { name: "Missions et ordres" })).toHaveAttribute("href", "/inspections/missions");
   });
 

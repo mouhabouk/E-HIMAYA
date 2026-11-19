@@ -12,7 +12,7 @@
   ``ops.resource.positioning``: how it is placed, chosen on its fleet card (``gps``, ``phone`` or ``none``: it stays a
   resource of its unit without appearing on the map).
 
-Revision ID: 0135_tracking
+Revision ID: 0136_tracking
 Revises: 0134_training
 Create Date: 2026-11-19
 """
@@ -21,8 +21,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0135_tracking"
-down_revision: str | None = "0134_training"
+revision: str = "0136_tracking"
+down_revision: str | None = "0135_report_csv"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

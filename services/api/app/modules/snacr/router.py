@@ -7,12 +7,13 @@ its gouvernorat, the national committee the national plan (decree 93-942, articl
 
 import uuid
 from datetime import date, datetime, timedelta
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import get_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.analytics.service import resolve_scope
@@ -622,10 +623,10 @@ async def export_study(
     principal: Reader,
     session: Session,
     study_id: uuid.UUID,
-    format: Annotated[str, Query(pattern="^(pdf|xlsx|html)$")] = "pdf",
+    format: Annotated[str, Query(pattern="^(pdf|xlsx|csv|html)$")] = "pdf",
 ) -> Response:
-    """The study as the Office's file: PDF (A4 landscape) or Excel (one sheet per table, the layout of "ariana"),
-    for the current study as for any archived one."""
+    """The study as the Office's file: PDF (A4 landscape), Excel (one sheet per table, the layout of "ariana") or its
+    CSV, for the current study as for any archived one."""
     found = await _study(session, principal, study_id)
     names = await documents.names(session)
     g_name = names["gouvernorats"].get(found.gouvernorat_code) if found.gouvernorat_code else None
@@ -642,14 +643,7 @@ async def export_study(
     await session.commit()
     if format == "html":
         return Response(study_export.render_html(found, g_name), media_type="text/html; charset=utf-8")
-    if format == "xlsx":
-        return Response(
-            study_export.render_xlsx(found, g_name),
-            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={"Content-Disposition": f'attachment; filename="{stem}.xlsx"'},
-        )
-    return Response(
-        study_export.render_pdf(found, g_name),
-        media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{stem}.pdf"'},
-    )
+    if format in ("xlsx", "csv"):
+        title = study_export.title(found, g_name)
+        return table_export.convert(study_export.render_xlsx(found, g_name), cast(Any, format), stem, title)
+    return table_export.response(study_export.render_pdf(found, g_name), "pdf", stem)

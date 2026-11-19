@@ -74,7 +74,7 @@ Page `tracking` (system «الأسطول»): tab `tracking.devices`, button `tra
 
 ## 7. Data and sync
 
-- Migration `0135_tracking`: schema `tracking` (`link`, `grp`, `device`, `fix`) and the columns `location_source` and
+- Migration `0136_tracking`: schema `tracking` (`link`, `grp`, `device`, `fix`) and the columns `location_source` and
   `positioning` of `ops.resource`.
 - Devices and groups join the sync feed (kind `tracker`); the fix and the link stay out of the change journal (the
   vehicle position already reaches every surface through `ops.resource`).

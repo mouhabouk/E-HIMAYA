@@ -4,26 +4,31 @@
 // published by the inspectorate; the inspections in progress are dormant until the system administrator grants them.
 // Inspections of units never reach the rooms (Yamen 2026-11-11). Every tab prints and exports its table.
 import { useQuery } from "@tanstack/react-query";
+import { oneSheet } from "../lib/exports";
+import { ExportButtons } from "../components/ExportButtons";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 import { ErrorBox, Loading } from "../components/Feedback";
-import { Icon } from "../components/Icon";
 import { PageTitle } from "../components/PageTitle";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { allowed, useMyFeatures } from "../lib/features";
 import { useFormat, useGouvernorats } from "../lib/hooks";
-import { exportCsv, inspectionKeys, type Recommendation } from "../lib/inspectionsApi";
+import { inspectionKeys, tableOf, type InspectionTable, type Recommendation } from "../lib/inspectionsApi";
 
 export type InspectionResultsTab = "results" | "upcoming" | "live";
 
-function ExportButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
-  const { t } = useTranslation();
+/** The shared export of a table of the inspections: CSV, Excel and PDF, named by the heading it sits under. */
+function ExportButton({ table, title, disabled }: { table: () => InspectionTable; title: string; disabled?: boolean }) {
   return (
-    <button type="button" className="btn btn--ghost btn--small no-print" onClick={onClick} disabled={disabled}>
-      <Icon name="download" size={18} />
-      {t("inspections.export")}
-    </button>
+    <ExportButtons
+      label={title}
+      disabled={disabled}
+      table={() => {
+        const x = table();
+        return oneSheet(x.name, title, x.head, x.rows);
+      }}
+    />
   );
 }
 
@@ -101,7 +106,7 @@ function ResultsTab() {
   if (q.isError) return <ErrorBox error={q.error} />;
   const rows = q.data;
   const exportRows = () =>
-    exportCsv(
+    tableOf(
       "inspection-results",
       [
         t("inspections.columns.place"),
@@ -126,7 +131,7 @@ function ResultsTab() {
     <section className="card">
       <div className="inspections-head">
         <h2>{t("inspections.results.reports")}</h2>
-        <ExportButton onClick={exportRows} disabled={rows.length === 0} />
+        <ExportButton table={exportRows} title={t("inspections.results.reports")} disabled={rows.length === 0} />
       </div>
       {rows.length === 0 ? (
         <p className="empty">{t("inspections.results.none")}</p>
@@ -181,7 +186,7 @@ function UpcomingTab() {
   if (q.isError) return <ErrorBox error={q.error} />;
   const rows = q.data;
   const exportRows = () =>
-    exportCsv(
+    tableOf(
       "inspection-programme",
       [t("inspections.columns.ref"), t("inspections.columns.place"), t("filters.gouvernorat"), t("inspections.columns.date"), t("inspections.columns.kind")],
       rows.map((r) => [r.ref, r.place, gouvernorats.nameOf(r.gouvernorat_code) ?? "", fmt.date(r.on_date), t(`inspections.kind.${r.kind}`)]),
@@ -190,7 +195,7 @@ function UpcomingTab() {
     <section className="card">
       <div className="inspections-head">
         <h2>{t("inspections.results.tabs.upcoming")}</h2>
-        <ExportButton onClick={exportRows} disabled={rows.length === 0} />
+        <ExportButton table={exportRows} title={t("inspections.results.tabs.upcoming")} disabled={rows.length === 0} />
       </div>
       {rows.length === 0 ? (
         <p className="empty">{t("inspections.results.noUpcoming")}</p>
@@ -236,7 +241,7 @@ function LiveTab() {
   if (q.isError) return <ErrorBox error={q.error} />;
   const rows = q.data;
   const exportRows = () =>
-    exportCsv(
+    tableOf(
       "inspections-live",
       [
         t("inspections.columns.place"),
@@ -257,7 +262,7 @@ function LiveTab() {
     <section className="card">
       <div className="inspections-head">
         <h2>{t("inspections.results.tabs.live")}</h2>
-        <ExportButton onClick={exportRows} disabled={rows.length === 0} />
+        <ExportButton table={exportRows} title={t("inspections.results.tabs.live")} disabled={rows.length === 0} />
       </div>
       {rows.length === 0 ? (
         <p className="empty">{t("inspections.results.noLive")}</p>

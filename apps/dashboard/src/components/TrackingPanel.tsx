@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { ExportButtons } from "./ExportButtons";
 import { ErrorBox, Loading } from "./Feedback";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
@@ -13,7 +14,6 @@ import { errorMessageKey } from "../lib/api";
 import { useCan } from "../lib/features";
 import { fleetKeys } from "../lib/fleet";
 import { useFormat, useGouvernorats } from "../lib/hooks";
-import { saveDownload } from "../lib/layersApi";
 import {
   km,
   minutes,
@@ -24,9 +24,6 @@ import {
   type TrackingLink,
   type TransferMode,
 } from "../lib/tracking";
-
-const EXPORTS = ["xlsx", "csv", "pdf"] as const;
-type ExportFormat = (typeof EXPORTS)[number];
 
 export function TrackingView({ gouvernorat }: { gouvernorat: number | null }) {
   const { t } = useTranslation();
@@ -50,36 +47,13 @@ export function TrackingView({ gouvernorat }: { gouvernorat: number | null }) {
       <section className="card" aria-labelledby="tracking-devices">
         <div className="card__head">
           <h2 id="tracking-devices">{t("tracking.devices.title", { n: shown.length })}</h2>
-          <ExportButtons />
+          <ExportButtons label={t("tracking.export")} file={(format) => api.exportTrackingDevices(format)} />
         </div>
         {devices.isPending && <Loading />}
         {devices.isError && <ErrorBox error={devices.error} onRetry={() => void devices.refetch()} />}
         {devices.data && shown.length === 0 && <p className="muted">{t("tracking.devices.empty")}</p>}
         {shown.length > 0 && <DevicesTable items={shown} canMatch={canMatch} gouvernorat={gouvernorat} />}
       </section>
-    </div>
-  );
-}
-
-function ExportButtons() {
-  const { t } = useTranslation();
-  const { api } = useServices();
-  const download = useMutation({
-    mutationFn: (fmt: ExportFormat) => api.exportTrackingDevices(fmt),
-    onSuccess: saveDownload,
-  });
-  return (
-    <div className="actions" role="group" aria-label={t("tracking.export")}>
-      {EXPORTS.map((fmt) => (
-        <button key={fmt} type="button" className="btn btn--small btn--ghost" disabled={download.isPending} onClick={() => download.mutate(fmt)}>
-          {t(`tracking.format.${fmt}`)}
-        </button>
-      ))}
-      {download.isError && (
-        <span className="alert alert--error" role="alert">
-          {t(errorMessageKey(download.error))}
-        </span>
-      )}
     </div>
   );
 }

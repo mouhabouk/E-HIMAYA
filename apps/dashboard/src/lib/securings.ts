@@ -40,6 +40,11 @@ export const LEVEL_REASONS: LevelReason[] = ["attendance", "value", "vip", "broa
 export const LESSON_KINDS: LessonKind[] = ["worked", "improve", "share", "recommendation"];
 export const LESSON_STATUSES: LessonStatus[] = ["open", "in_progress", "done", "dropped"];
 
+/** The recommendations neither done nor dropped: closing over them takes the room agent's reason (Yamen 2026-11-19). */
+export function pendingRecommendations(lessons: SecuringLesson[]): SecuringLesson[] {
+  return lessons.filter((l) => l.kind === "recommendation" && (l.status === "open" || l.status === "in_progress"));
+}
+
 export interface FieldSpec {
   key: string;
   label: string;
@@ -89,6 +94,8 @@ export interface SecuringSummary {
   report_state: ReportState | null;
   closed_at: string | null;
   closure_digest: string | null;
+  closed_by_name: string | null;
+  closed_by_number: string | null;
 }
 
 export interface SecuringResource {
@@ -187,7 +194,8 @@ export interface SecuringDetail extends SecuringSummary {
   report: SecuringReport | null;
   lessons: SecuringLesson[];
   cancel_reason: string | null;
-  closed_by_name: string | null;
+  pending_reason: string | null;
+  pending_count: number;
   can: { edit: boolean; upgrade: boolean; close: boolean; review: boolean; lessons: boolean };
 }
 
@@ -379,8 +387,8 @@ export function securingsApi(api: ApiClient) {
       api.request<SecuringDetail>(`${one(id)}/report/approve`, { method: "POST" }),
     returnSecuringReport: (id: string, note: string) =>
       api.request<SecuringDetail>(`${one(id)}/report/return`, { method: "POST", body: { note } }),
-    closeSecuring: (id: string, summary: string) =>
-      api.request<SecuringDetail>(`${one(id)}/close`, { method: "POST", body: { summary } }),
+    closeSecuring: (id: string, summary: string, pendingReason = "") =>
+      api.request<SecuringDetail>(`${one(id)}/close`, { method: "POST", body: { summary, pending_reason: pendingReason } }),
     securingClosure: async (id: string, ref: string): Promise<Download> => {
       const response = await api.requestRaw(`${one(id)}/closure`, { accept: "application/pdf", query: { format: "pdf" } });
       return { blob: await response.blob(), filename: `${ref}.pdf` };

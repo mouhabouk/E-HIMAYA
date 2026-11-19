@@ -392,7 +392,7 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     closeTrainingCampaign: vi.fn(),
     trainingBoard: vi.fn(),
     trainingSheet: vi.fn(),
-    trainingSheetXlsx: vi.fn(),
+    trainingSheetExport: vi.fn(),
     trainingSuggestions: vi.fn(),
     decideTrainingSuggestion: vi.fn(),
     trainingSlots: vi.fn(),
@@ -586,7 +586,8 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
       }),
     ),
     kitAccounting: vi.fn(() => Promise.resolve({ month: "2026-07", units: [], missions: 0, distance_km: 0, without_odometer: 0 })),
-    kitAccountingXlsx: vi.fn(),
+    kitAccountingExport: vi.fn(),
+    exportTable: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "e-himaya-table.csv" })),
     // OS4: no duty, no request; the rules are the [SIM] defaults.
     exchangeOverview: vi.fn(() =>
       Promise.resolve({

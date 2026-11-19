@@ -30,6 +30,12 @@
   cancelled, closed...) locks its table and its parts in `services/api/app/modules/closed/rules.py` (the database
   refuses the change, the API answers 409 `closed_record`, the screens show it read-only), or says there why it stays
   open. `tests/test_closed_records.py` fails otherwise.
+- Every table exports in three formats (Yamen, 2026-11-18, standing rule «قاعدة التصدير»): every table, list or report
+  of the platform is exported as CSV, Excel and PDF, with the same buttons and the same way on every surface. The
+  dashboard shows `components/ExportButtons` (CSV · Excel · PDF, in that order); an export route takes
+  `format: table_export.Format` and builds its file with `app/core/table_export.py` (a route with its own workbook
+  reaches CSV and PDF through `table_export.convert`); a table computed in the browser goes to `POST /exports/table`.
+  A printed document (an order, a certificate, a bulletin) stays a PDF. `tests/test_table_export.py` fails otherwise.
 - Never merge pull requests; the owner merges.
 - GitHub visibility (Yamen, 2026-10-25): the repository stays public while work and CI run, to shorten CI time.
   At the end of every step, tell Yamen in so many words "اجعل الجيت هيب عام" (before pushing or while CI must

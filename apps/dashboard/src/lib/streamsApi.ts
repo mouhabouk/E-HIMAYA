@@ -1,4 +1,5 @@
 import type { ApiClient } from "./api";
+import { EXPORT_ACCEPT, type ExportFormat } from "./exports";
 import type { Page } from "./types";
 import type {
   StaffStream,
@@ -293,9 +294,9 @@ export function streamsApi(api: ApiClient) {
         signal,
       }),
 
-    /** The same panel as an Excel workbook or a PDF (audited `camera_payment.export`). */
+    /** The same panel as CSV, an Excel workbook or a PDF (audited `camera_payment.export`). */
     paymentAuditExport: async (
-      format: "xlsx" | "pdf",
+      format: ExportFormat,
       filters: PaymentAuditFilters,
       gouvernorat: number | null,
     ): Promise<{ blob: Blob; filename: string }> => {
@@ -307,7 +308,7 @@ export function streamsApi(api: ApiClient) {
           state: filters.state || undefined,
           gouvernorat: gouvernorat ?? undefined,
         },
-        accept: format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        accept: EXPORT_ACCEPT[format],
       });
       const match = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "");
       return { blob: await response.blob(), filename: match?.[1] ?? `ehimaya-camera-payments.${format}` };

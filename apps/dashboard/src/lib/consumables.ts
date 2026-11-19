@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { fetchExport, type ExportFormat } from "./exports";
 import { useServices } from "../context/services";
 import type { ApiClient } from "./api";
 import type { Download } from "./layersApi";
@@ -222,14 +223,10 @@ export function consumablesApi(api: ApiClient) {
         query: { gouvernorat: q.gouvernorat ?? undefined, month: q.month ?? undefined },
         signal,
       }),
-    kitAccountingXlsx: async (q: { gouvernorat: number | null; month: string | null }): Promise<Download> => {
-      const response = await api.requestRaw(`${C}/accounting.xlsx`, {
+    kitAccountingExport: (q: { gouvernorat: number | null; month: string | null }, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${C}/accounting/export`, format, "consumables", {
         query: { gouvernorat: q.gouvernorat ?? undefined, month: q.month ?? undefined },
-        accept: "*/*",
-      });
-      const match = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "");
-      return { blob: await response.blob(), filename: match?.[1] ?? "consumables.xlsx" };
-    },
+      }),
   };
 }
 

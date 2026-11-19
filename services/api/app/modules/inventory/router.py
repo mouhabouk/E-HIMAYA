@@ -22,6 +22,7 @@ from sqlalchemy import and_, cast, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from app.core import table_export
 from app.core.db import as_system, get_session, get_system_sessionmaker
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
@@ -1585,6 +1586,14 @@ def _csv(rows: list[list[Any]], stem: str) -> Response:
     )
 
 
+def _table(rows: list[list[Any]], stem: str, fmt: table_export.Format, title: str) -> Response:
+    """The head line then the rows, in the format asked (CSV as before, Excel and PDF through the platform's
+    renderer)."""
+    if fmt == "csv":
+        return _csv(rows, stem)
+    return table_export.respond(table_export.single(title, [str(h) for h in rows[0]], rows[1:]), fmt, stem)
+
+
 def _skill_text(agent: schemas.AgentOut) -> str:
     return "; ".join(
         f"{s.skill_key}:{s.level}" + (f":{s.cert_expires.isoformat()}" if s.cert_expires else "") for s in agent.skills
@@ -1601,9 +1610,10 @@ async def export_register(
     session: Session,
     entity: Annotated[Entity, Query()],
     gouvernorat: Annotated[int | None, Query(ge=1, le=99)] = None,
+    format: table_export.Format = "csv",
 ) -> Response:
-    """CSV of the register as the caller sees it. The names, matricules and phones of the staff are in the file only
-    for the room of their own gouvernorat; every export is audited."""
+    """The register as the caller sees it, as CSV, Excel or PDF. The names, matricules and phones of the staff are in
+    the file only for the room of their own gouvernorat; every export is audited."""
     if gouvernorat is not None and not principal.can_access_gouvernorat(gouvernorat):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "out_of_scope")
     names = False
@@ -1656,12 +1666,13 @@ async def export_register(
         actor=audit.actor_of(principal),
         action="inventory.export",
         target=f"inventory:{entity}",
-        details={"rows": len(rows) - 1, "names": names},
+        details={"rows": len(rows) - 1, "names": names, "format": format},
         gouvernorats=[gouvernorat] if gouvernorat is not None else None,
     )
     await session.commit()
     suffix = f"-{gouvernorat:02d}" if gouvernorat is not None else ""
-    return _csv(rows, f"inventory-{entity}{suffix}")
+    title = {"vehicles": "سجل الآليات", "stock": "سجل المعدات", "agents": "سجل الأعوان"}.get(entity, "السجل")
+    return _table(rows, f"inventory-{entity}{suffix}", format, title)
 
 
 # ---------------------------------------------------------------- search (phase R2)
@@ -1841,8 +1852,11 @@ async def boundaries(principal: Viewer, session: Session, response: Response) ->
 
 
 @router.post("/search/export")
-async def export_search(principal: Viewer, session: Session, body: schemas.SearchIn) -> Response:
-    """The result of a search as CSV (counts by unit, no name); audited like every export of the register."""
+async def export_search(
+    principal: Viewer, session: Session, body: schemas.SearchIn, format: table_export.Format = "csv"
+) -> Response:
+    """The result of a search as CSV, Excel or PDF (counts by unit, no name); audited like every export of the
+    register."""
     result = await _search(session, principal, body)
     rows: list[list[Any]] = [["gouvernorat", "gouvernorat_name", "unit", "total", "ready"]]
     for g in result.gouvernorats:
@@ -1852,11 +1866,11 @@ async def export_search(principal: Viewer, session: Session, body: schemas.Searc
         actor=audit.actor_of(principal),
         action="inventory.search_export",
         target=f"inventory:{body.what}",
-        details={"rows": len(rows) - 1, "query": body.model_dump(mode="json", exclude_none=True)},
+        details={"rows": len(rows) - 1, "query": body.model_dump(mode="json", exclude_none=True), "format": format},
         gouvernorats=body.gouvernorats,
     )
     await session.commit()
-    return _csv(rows, f"inventory-search-{body.what}")
+    return _table(rows, f"inventory-search-{body.what}", format, "نتيجة البحث عبر الولايات")
 
 
 # ---------------------------------------------------------------- R3: transfers between gouvernorats

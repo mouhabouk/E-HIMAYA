@@ -1,4 +1,5 @@
 import type { ApiClient } from "./api";
+import { fetchExport, type ExportFormat } from "./exports";
 import type { Download } from "./layersApi";
 
 /**
@@ -56,10 +57,7 @@ export function referencesApi(api: ApiClient) {
       api.request<RefItem>(`${R}/${enc(key)}/items`, { method: "POST", body }),
     changeReference: (id: string, body: RefItemPatch) =>
       api.request<RefItem>(`${R}/items/${enc(id)}`, { method: "PATCH", body }),
-    referencesExport: async (format: "xlsx" | "csv", key?: string): Promise<Download> => {
-      const accept = format === "csv" ? "text/csv" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-      const response = await api.requestRaw(`${R}/export`, { query: { format, key }, accept });
-      return { blob: await response.blob(), filename: `references-${key ?? "all"}.${format}` };
-    },
+    referencesExport: (format: ExportFormat, key?: string): Promise<Download> =>
+      fetchExport(api, `${R}/export`, format, `references-${key ?? "all"}`, { query: { key } }),
   };
 }

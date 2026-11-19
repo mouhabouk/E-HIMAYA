@@ -1,5 +1,6 @@
 /** The decision window (L4, design-l4.md §3 and §5): the shapes the API answers. */
 import type { Anomaly } from "./anomalies";
+import type { ExportFormat } from "./exports";
 
 export interface WindowFilters {
   q?: string;
@@ -272,7 +273,7 @@ export interface Synonym {
 
 export interface ExportIn {
   kind: "search" | "compare";
-  format: "pdf" | "xlsx";
+  format: ExportFormat;
   lang: "ar" | "fr" | "en";
   filters: WindowFilters;
   compare?: (CompareQuery & { filters: WindowFilters }) | null;

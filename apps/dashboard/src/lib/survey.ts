@@ -1,4 +1,5 @@
 import type { ApiClient } from "./api";
+import type { ExportFormat } from "./exports";
 
 /**
  * FS1 (Yamen 2026-11-16, additions/29-field-survey): the field survey, the system administrator's screen. Survey layers
@@ -424,7 +425,7 @@ export function surveyApi(api: ApiClient) {
         method: "POST",
         query: { show },
       }),
-    exportFile: (id: string, fmt: "geojson" | "csv") =>
+    exportFile: (id: string, fmt: "geojson" | ExportFormat) =>
       api.requestRaw(`${B}/layers/${id}/export`, { query: { fmt } }),
   };
 }

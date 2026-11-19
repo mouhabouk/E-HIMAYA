@@ -3406,8 +3406,9 @@
         "failed": "Failed"
       },
       "formats": {
-        "pdf": "PDF",
-        "xlsx": "Excel (XLSX)"
+        "csv": "CSV",
+        "xlsx": "Excel",
+        "pdf": "PDF"
       },
       "form": {
         "title": "Generate a report",
@@ -4308,7 +4309,7 @@
     },
     "paymentAuditors": {
       "title": "Who audits the online payments",
-      "help": "The roles that see the auditor's panel on the institutions' cameras screen: payments, prices and their changes, Excel and PDF exports, refunds.",
+      "help": "The roles that see the auditor's panel on the institutions' cameras screen: payments, prices and their changes, CSV, Excel and PDF exports, refunds.",
       "label": "Authorised roles"
     },
     "cap": {
@@ -6620,7 +6621,7 @@
     "delete": "Delete",
     "deleteNamed": "Delete {{label}}",
     "confirmDelete": "Confirm deletion",
-    "export": "Export CSV",
+    "export": "Export the register",
     "exportWithNames": "With names and phones (the gouvernorat's room); the export is audited.",
     "exportNoNames": "Without names or phones; the export is audited.",
     "tabs": {
@@ -6871,7 +6872,7 @@
       "readyCount": "{{label}}: {{ready}}",
       "inGouvernorats": "in {{count}} gouvernorat(s)",
       "toMap": "Show on the map",
-      "export": "Export the result (CSV)",
+      "export": "Export the result",
       "none": "No result for this search.",
       "caption": "Search result by gouvernorat",
       "count": "Count",
@@ -7424,8 +7425,6 @@
       }
     },
     "export": {
-      "pdf": "PDF report",
-      "xlsx": "XLSX sheet",
       "audited": "Every export is audited."
     },
     "now": {
@@ -8790,7 +8789,7 @@
       "note": "Computed from the times the teams and rooms recorded; the Office's archive has no left-scene, hospital or return times."
     },
     "study": {
-      "intro": "A SNACR study in the Office's format: the six tables per intervention unit and délégation, over the chosen years, day and night or a whole day, with the mean travel time. Launching a new study archives the previous one as it was, still exportable to PDF and Excel.",
+      "intro": "A SNACR study in the Office's format: the six tables per intervention unit and délégation, over the chosen years, day and night or a whole day, with the mean travel time. Launching a new study archives the previous one as it was, still exportable to CSV, Excel and PDF.",
       "unit": "Intervention unit",
       "delegation": "Délégation",
       "area": "Area (km²)",
@@ -9157,8 +9156,6 @@
       "to": "To",
       "state": "State",
       "allStates": "All states",
-      "excel": "Export to Excel",
-      "pdf": "Export to PDF",
       "payment": {
         "created": "Open",
         "paid": "Paid",
@@ -9873,7 +9870,7 @@
       "room": "Room",
       "allRooms": "All rooms",
       "channel": "Channel",
-      "csv": "Export CSV",
+      "csv": "Export the statistics",
       "pickChannel": "Pick at least one channel.",
       "summary": "Summary",
       "entered": "Reports entered by the rooms",
@@ -10454,9 +10451,10 @@
       "costly": "Costliest vehicles of the month",
       "stays": "{{n}} stay(s)",
       "dinars": "{{n}} TND",
-      "csv": "Export CSV",
+      "csv": "Export the fleet report",
       "none": "No vehicle in this scope.",
-      "split": "Parts {{parts}} · labour {{labour}} · outside {{external}}"
+      "split": "Parts {{parts}} · labour {{labour}} · outside {{external}}",
+      "title": "Fleet report"
     },
     "positioning": {
       "gps": "GPS tracker (Traccar)",
@@ -10609,7 +10607,6 @@
       "accounts": "Inspector accounts",
       "settings": "Model and policy"
     },
-    "export": "Export CSV",
     "filters": "Filters",
     "from": "From",
     "to": "To",
@@ -11783,7 +11780,7 @@
     "accounting": {
       "title": "General inventory of consumption by unit · {{month}}",
       "intro": "Missions, distance travelled (odometer before and after), what the mission records used, and the items taken from the vehicles' kits. The exported table feeds analytical accounting.",
-      "export": "Export the Excel table",
+      "export": "Export the general inventory",
       "empty": "No mission or movement this month.",
       "missions": "Missions",
       "distance": "Distance travelled (km)",
@@ -12581,10 +12578,7 @@
     "noRecurring": "No recurring place in this period.",
     "rules": "Merge radius {{radius}} m · accuracy accepted up to {{accuracy}} m · recurring: {{repeat}} interventions or more.",
     "export": {
-      "label": "Export",
-      "pdf": "PDF",
-      "xlsx": "Excel",
-      "busy": "Preparing…"
+      "label": "Export"
     },
     "filters": {
       "kinds": "Incident kinds",
@@ -13133,7 +13127,7 @@
       "delivered": "Sent",
       "opened": "Opened"
     },
-    "export": "Export CSV",
+    "export": "Export the changes",
     "request": "Request",
     "more": "Show more",
     "sameJournal": "The same change journal the administrator reads: no second log. Personal and secret values are never kept; public accounts show as pseudonyms.",
@@ -13430,7 +13424,13 @@
       "open": "Close with a report",
       "summary": "Room's summary",
       "help": "The PDF builds on the commander's approved report and this summary; the securing then leaves the map and the staff app.",
-      "confirm": "Close"
+      "confirm": "Close",
+      "pendingTitle": "Recommendations not done ({{n}})",
+      "pendingHelp": "These recommendations are not marked done or dropped yet. You answer for closing the securing: write the reason or a note; the recommendations stay open for follow-up after the closure.",
+      "pendingReason": "Reason for closing with recommendations not done",
+      "closedBy": "Closed by {{name}} (number {{number}}) on {{at}}",
+      "pendingClosed": "Closed with {{n}} recommendations not done: {{reason}}",
+      "closedByCol": "Closed by"
     },
     "closure": {
       "pdf": "Closing report PDF"
@@ -13705,7 +13705,7 @@
     "editAxis": "Edit axis",
     "editQuestion": "Edit question",
     "evidenceReports": "{{n}} incident reports",
-    "excel": "Export Excel",
+    "excel": "Export the results sheet",
     "explanation": "Explanation (shown after answering)",
     "filters": "Filters",
     "from": "From",
@@ -13933,11 +13933,6 @@
     "hidden": "The trackers are hidden by the system administrator.",
     "intro": "Vehicle positions from the Office's Traccar server: each directorate sees its own trackers, the central room and the inspector general all of them. A tracker is linked to its vehicle by the internal number; without one, the staff app stays the source.",
     "export": "Export",
-    "format": {
-      "xlsx": "Excel",
-      "csv": "CSV",
-      "pdf": "PDF"
-    },
     "health": {
       "title": "Link status",
       "off": "Off",
@@ -14062,6 +14057,20 @@
       "minutes": "{{min}} min",
       "missionOdometer": "Mission odometer",
       "status_on_scene": "On scene"
+    }
+  },
+  "export": {
+    "label": "Export",
+    "busy": "Preparing…",
+    "format": {
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "pdf": "PDF"
+    },
+    "hint": {
+      "csv": "CSV text file (opens in Excel)",
+      "xlsx": "Excel workbook",
+      "pdf": "Printable PDF"
     }
   }
 }

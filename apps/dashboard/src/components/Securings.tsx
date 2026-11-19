@@ -18,6 +18,7 @@ import {
   COLOURS,
   LESSON_KINDS,
   LEVEL_REASONS,
+  pendingRecommendations,
   securingKeys,
   type Candidate,
   type LessonKind,
@@ -834,11 +835,15 @@ function Head({ s }: { s: SecuringDetail }) {
   const [panel, setPanel] = useState<"level" | "close" | "cancel" | "commander" | null>(null);
   const [reasons, setReasons] = useState<LevelReason[]>([]);
   const [text, setText] = useState("");
+  const [pendingReason, setPendingReason] = useState("");
+  const pending = s.status === "closed" || s.status === "cancelled" ? [] : pendingRecommendations(s.lessons);
+  const closeReady = text.trim().length >= 10 && (pending.length === 0 || pendingReason.trim().length >= 10);
   const done = (d: SecuringDetail) => {
     qc.setQueryData(securingKeys.one(s.id), d);
     void qc.invalidateQueries({ queryKey: securingKeys.all });
     setPanel(null);
     setText("");
+    setPendingReason("");
   };
   const level = useMutation({
     mutationFn: () => api.setSecuringLevel(s.id, { level: s.level === "major" ? "normal" : "major", reasons, note: text.trim() }),
@@ -846,7 +851,8 @@ function Head({ s }: { s: SecuringDetail }) {
   });
   const start = useMutation({ mutationFn: () => api.startSecuring(s.id), onSuccess: done });
   const cancel = useMutation({ mutationFn: () => api.cancelSecuring(s.id, text.trim()), onSuccess: done });
-  const close = useMutation({ mutationFn: () => api.closeSecuring(s.id, text.trim()), onSuccess: done });
+  const close = useMutation({ mutationFn: () => api.closeSecuring(s.id, text.trim(), pending.length > 0 ? pendingReason.trim() : ""),
+    onSuccess: done, });
   const commanders = useQuery({
     queryKey: securingKeys.commanders(s.id),
     enabled: panel === "commander",
@@ -920,6 +926,20 @@ function Head({ s }: { s: SecuringDetail }) {
           </button>
         )}
       </div>
+      {s.status === "closed" && s.closed_at && (
+        <p className="muted" data-testid="securing-closed-by">
+          {t("securings.close.closedBy", {
+            name: s.closed_by_name ?? "—",
+            number: s.closed_by_number ?? "—",
+            at: fmt.dateTime(s.closed_at),
+          })}
+        </p>
+      )}
+      {s.status === "closed" && s.pending_count > 0 && (
+        <p className="muted" dir="auto">
+          {t("securings.close.pendingClosed", { n: fmt.number(s.pending_count), reason: s.pending_reason ?? "—" })}
+        </p>
+      )}
       {s.closure_digest && (
         <p className="digest" dir="ltr">
           SHA-256 {s.closure_digest}
@@ -978,7 +998,7 @@ function Head({ s }: { s: SecuringDetail }) {
           className="securing-panel"
           onSubmit={(e) => {
             e.preventDefault();
-            if (panel === "close" && text.trim().length >= 10) close.mutate();
+            if (panel === "close" && closeReady) close.mutate();
             if (panel === "cancel" && text.trim().length >= 5) cancel.mutate();
           }}
         >
@@ -987,7 +1007,35 @@ function Head({ s }: { s: SecuringDetail }) {
             <textarea id={`${id}-sum`} dir="auto" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
             {panel === "close" && <p className="muted">{t("securings.close.help")}</p>}
           </div>
-          <button type="submit" className="btn btn--primary">
+          {panel === "close" && pending.length > 0 && (
+            <div className="securing-pending" role="group" aria-labelledby={`${id}-pend`}>
+              <h3 id={`${id}-pend`}>{t("securings.close.pendingTitle", { n: pending.length })}</h3>
+              <p className="muted">{t("securings.close.pendingHelp")}</p>
+              <ul className="plain-list">
+                {pending.map((r) => (
+                  <li key={r.id} dir="auto">
+                    {r.text}
+                    <span className="muted">
+                      {" · "}
+                      {r.owner ?? "—"}
+                      {r.due_on && ` · ${fmt.date(r.due_on)}`} · {t(`securings.lessonStatus.${r.status}`)}
+                    </span>
+                    {r.overdue && (
+                      <>
+                        {" "}
+                        <Pill tone="amber">{t("securings.lessons.overdue")}</Pill>
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <div className="field">
+                <label htmlFor={`${id}-pr`}>{t("securings.close.pendingReason")}</label>
+                <textarea id={`${id}-pr`} dir="auto" rows={2} value={pendingReason} onChange={(e) => setPendingReason(e.target.value)} />
+              </div>
+            </div>
+          )}
+          <button type="submit" className="btn btn--primary" disabled={panel === "close" && !closeReady}>
             {panel === "close" ? t("securings.close.confirm") : t("securings.cancelSecuring")}
           </button>
         </form>
@@ -1032,7 +1080,17 @@ export function SecuringPanel({ id, onClose }: { id: string; onClose: () => void
 
 // ---------------------------------------------------------------- the lists
 
-function SecuringTable({ items, onOpen, caption }: { items: SecuringSummary[]; onOpen: (id: string) => void; caption: string }) {
+function SecuringTable({
+  items,
+  onOpen,
+  caption,
+  closer = false,
+}: {
+  items: SecuringSummary[];
+  onOpen: (id: string) => void;
+  caption: string;
+  closer?: boolean;
+}) {
   const { t } = useTranslation();
   const fmt = useFormat();
   const gouvernorats = useGouvernorats();
@@ -1049,12 +1107,13 @@ function SecuringTable({ items, onOpen, caption }: { items: SecuringSummary[]; o
             <th scope="col">{t("securings.resources.title")}</th>
             <th scope="col">{t("securings.cases.title")}</th>
             <th scope="col">{t("securings.report.title")}</th>
+            {closer && <th scope="col">{t("securings.close.closedByCol")}</th>}
           </tr>
         </thead>
         <tbody>
           {items.length === 0 && (
             <tr>
-              <td colSpan={7} className="muted">
+              <td colSpan={closer ? 8 : 7} className="muted">
                 {t("securings.empty")}
               </td>
             </tr>
@@ -1082,6 +1141,17 @@ function SecuringTable({ items, onOpen, caption }: { items: SecuringSummary[]; o
               <td>{fmt.number(x.resources)}</td>
               <td>{fmt.number(x.cases)}</td>
               <td>{x.report_state ? <Pill tone={REPORT_TONE[x.report_state] ?? "slate"}>{t(`securings.report.state.${x.report_state}`)}</Pill> : "—"}</td>
+              {closer && (
+                <td>
+                  {x.closed_by_name ?? "—"}
+                  {x.closed_by_number && (
+                    <div className="muted" dir="ltr">
+                      {x.closed_by_number}
+                    </div>
+                  )}
+                  {x.closed_at && <div className="muted">{fmt.dateTime(x.closed_at)}</div>}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
@@ -1133,7 +1203,7 @@ function ClosedArchive({ onOpen }: { onOpen: (id: string) => void }) {
           />
         </Suspense>
       </section>
-      <SecuringTable items={q.data ?? []} onOpen={onOpen} caption={t("securings.closed.caption")} />
+      <SecuringTable items={q.data ?? []} onOpen={onOpen} caption={t("securings.closed.caption")} closer />
     </>
   );
 }

@@ -1,10 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
+import { ExportButtons } from "./ExportButtons";
 import { useTranslation } from "react-i18next";
 import { useServices } from "../context/services";
 import { isApiError } from "../lib/api";
 import { useFormat } from "../lib/hooks";
-import { saveDownload } from "../lib/layersApi";
 import {
   streamKeys,
   type CameraPayment,
@@ -131,8 +131,6 @@ export function PaymentAuditPanel({ gouvernorat }: { gouvernorat: number | null 
   const { api } = useServices();
   const id = useId();
   const [filters, setFilters] = useState<PaymentAuditFilters>(defaultFilters);
-  const [exporting, setExporting] = useState<"xlsx" | "pdf" | null>(null);
-  const [exportError, setExportError] = useState<unknown>(null);
   const query = useQuery({
     queryKey: streamKeys.paymentAudit(filters, gouvernorat),
     queryFn: ({ signal }) => api.paymentAudit(filters, gouvernorat, signal),
@@ -143,17 +141,6 @@ export function PaymentAuditPanel({ gouvernorat }: { gouvernorat: number | null 
   if (query.isPending) return null;
   if (query.isError && isApiError(query.error) && query.error.status === 403) return null;
 
-  const download = async (format: "xlsx" | "pdf") => {
-    setExporting(format);
-    setExportError(null);
-    try {
-      saveDownload(await api.paymentAuditExport(format, filters, gouvernorat));
-    } catch (e) {
-      setExportError(e);
-    } finally {
-      setExporting(null);
-    }
-  };
   const set = (patch: Partial<PaymentAuditFilters>) => setFilters((f) => ({ ...f, ...patch }));
 
   return (
@@ -196,24 +183,8 @@ export function PaymentAuditPanel({ gouvernorat }: { gouvernorat: number | null 
             ))}
           </select>
         </div>
-        <button
-          type="button"
-          className="btn btn--small"
-          disabled={exporting !== null}
-          onClick={() => void download("xlsx")}
-        >
-          {t("cameras.audit.excel")}
-        </button>
-        <button
-          type="button"
-          className="btn btn--small"
-          disabled={exporting !== null}
-          onClick={() => void download("pdf")}
-        >
-          {t("cameras.audit.pdf")}
-        </button>
+        <ExportButtons label={t("cameras.audit.title")} file={(format) => api.paymentAuditExport(format, filters, gouvernorat)} />
       </div>
-      {exportError !== null && <ErrorBox error={exportError} />}
       {query.isFetching && query.isPlaceholderData && <Loading />}
       {query.isError && <ErrorBox error={query.error} onRetry={() => void query.refetch()} />}
       {query.isSuccess && (

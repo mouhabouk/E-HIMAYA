@@ -22,12 +22,13 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import get_session, get_system_session
 from app.core.security import Principal, require_roles
 from app.modules.audit import service as audit
 from app.modules.features import service as features
 from app.modules.ops.models import Resource, Unit
-from app.modules.tracking import domain, export, service
+from app.modules.tracking import domain, service
 from app.modules.tracking.client import TraccarClient, TraccarError, check_url
 from app.modules.tracking.models import Device, Fix, Group
 
@@ -336,11 +337,11 @@ async def list_devices(principal: Reader, session: Session) -> list[DeviceOut]:
 
 @router.get(
     "/devices/export",
-    responses={200: {"content": {m.split(";")[0]: {} for m in export.MEDIA.values()}}},
     response_class=Response,
+    responses={200: {"content": {m.split(";")[0]: {} for m in table_export.MEDIA_TYPES.values()}}},
 )
 async def export_devices(
-    principal: Reader, session: Session, fmt: Annotated[export.Format, Query(alias="format")]
+    principal: Reader, session: Session, format: Annotated[table_export.Format, Query()] = "xlsx"
 ) -> Response:
     """The devices tab in CSV, Excel or PDF (the export rule of the platform)."""
     rows = [
@@ -373,8 +374,9 @@ async def export_devices(
         "صامت",
     ]
     scope = "وطني" if principal.is_national else f"الولاية {principal.gouvernorat_code}"
-    content = export.render(fmt, "أجهزة التتبع (Traccar)", scope, header, rows)
-    return export.response(fmt, "tracking-devices", content)
+    return table_export.respond(
+        table_export.single("أجهزة التتبع (Traccar)", header, rows, scope), format, "tracking-devices"
+    )
 
 
 @router.patch("/devices/{traccar_id}", response_model=DeviceOut)

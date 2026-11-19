@@ -5,6 +5,7 @@
  * department links the devices of its gouvernorat to their vehicles.
  */
 import type { ApiClient } from "./api";
+import { fetchExport, type ExportFormat } from "./exports";
 import type { Download } from "./layersApi";
 
 const T = "/api/v1/staff/tracking";
@@ -177,10 +178,8 @@ export function trackingApi(api: ApiClient) {
     patchTrackingGroup: (id: number, gouvernorat_code: number | null) =>
       api.request<TrackingGroup>(`${T}/groups/${id}`, { method: "PATCH", body: { gouvernorat_code } }),
     /** The devices tab in Excel, CSV or PDF (the export rule of the platform). */
-    exportTrackingDevices: async (format: "xlsx" | "csv" | "pdf"): Promise<Download> => {
-      const response = await api.requestRaw(`${T}/devices/export`, { query: { format }, accept: "*/*" });
-      return { blob: await response.blob(), filename: `tracking-devices.${format}` };
-    },
+    exportTrackingDevices: (format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/devices/export`, format, "tracking-devices"),
     vehicleCard: (id: string, signal?: AbortSignal) =>
       api.request<VehicleCard>(`${T}/vehicles/${encodeURIComponent(id)}`, { signal }),
   };

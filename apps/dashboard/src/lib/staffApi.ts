@@ -1,4 +1,5 @@
 import type { ApiClient } from "./api";
+import { exportsApi } from "./exports";
 import { bboxParam, filtersToQuery, type BBox, type ReportFilters } from "./filters";
 import { appFeedbackApi } from "./appFeedback";
 import { boardsApi } from "./boardsApi";
@@ -347,6 +348,7 @@ export function staffApi(api: ApiClient) {
     ...personnelApi(api),
     ...trainingApi(api),
     ...inspectionsApi(api),
+    ...exportsApi(api),
     ...fleetApi(api),
     ...consumablesApi(api),
     ...shiftExchangeApi(api),
