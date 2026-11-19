@@ -184,7 +184,8 @@ async def test_the_mission_takes_from_the_vehicle(client: httpx.AsyncClient, sta
     from openpyxl import load_workbook
 
     wb = load_workbook(io.BytesIO(r.content))
-    assert wb.sheetnames == ["حسب الوحدة", "حسب المهمة", "المحتوى حسب الوحدة"]
+    # OS11 package B: the fuel and the costs of the vehicles follow the three sheets of the consumables.
+    assert wb.sheetnames == ["حسب الوحدة", "حسب المهمة", "المحتوى حسب الوحدة", "الوقود", "تكاليف الوسائل"]
 
     # The store restocks: the request closes when every item is back over its minimum.
     store = staff(["maintenance_officer"], gouvernorat=SFAX)

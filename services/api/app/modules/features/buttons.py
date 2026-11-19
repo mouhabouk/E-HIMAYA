@@ -79,12 +79,7 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     "coverage": (_LIVE, _LIVE, _LIVE, _LIVE),
     "inventory": ("k:inventory.search", "k:inventory.edit", "k:inventory.add", "k:inventory.delete"),
     "fleet": ("k:fleet.search", "k:fleet.edit", "k:fleet.add", "k:fleet.delete"),
-    "tracking": (
-        "k:tracking.search",
-        "k:tracking.match",
-        "na:الأجهزة تأتي من خادم Traccar بالمزامنة",
-        "na:الجهاز يحذف في Traccar أو يتجاهل (tracking.match)",
-    ),
+    "tracking": ("k:tracking.search", "k:tracking.oil_edit", "k:tracking.oil_add", "k:tracking.oil_delete"),
     "consumables": ("k:consumables.search", "k:consumables.edit", "k:consumables.add", "k:consumables.delete"),
     "crew": (_LIVE, _LIVE, "na:الفرق تتكوّن من النوبات (البرمجة)", "k:crew.devices"),
     "field_agents": ("k:field_agents.search", "k:field_agents.edit", "k:field_agents.add", "k:field_agents.disable"),

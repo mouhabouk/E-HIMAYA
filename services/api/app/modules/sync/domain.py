@@ -201,6 +201,13 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     # themselves reach every map as resource.updated.
     ("tracking", "device"): "tracker",
     ("tracking", "grp"): "tracker",
+    # OS11 package B: the odometer corrections, the oil changes, the fuel vouchers and the fleet settings (the tabs of
+    # the odometer, the oil, the fuel and the costs, the «oil» layer and the accounting workbook reload on them).
+    ("tracking", "odo_fix"): "upkeep",
+    ("tracking", "oil_change"): "upkeep",
+    ("tracking", "voucher"): "upkeep",
+    ("tracking", "settings"): "upkeep",
+    ("tracking", "kind_rule"): "upkeep",
     # OS16 continuous training: the library (axes, lessons, questions, videos and PDFs), its revision, the campaigns and
     # their results. The «تكويني» tab and the training page reload through their own endpoints on these kinds.
     ("training", "setting"): "training_library",

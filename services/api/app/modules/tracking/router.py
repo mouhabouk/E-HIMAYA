@@ -498,6 +498,8 @@ class CardOut(BaseModel):
     tracker: dict[str, Any] | None
     mission: dict[str, Any] | None
     divergence_m: int | None
+    # OS11 package B: {corrected, oil_state, oil_left_km, plan_km}, or None (no oil plan, or the oil tab stopped).
+    upkeep: dict[str, Any] | None = None
 
 
 class PathOut(BaseModel):
