@@ -117592,7 +117592,7 @@
             "description": "Not Found"
           },
           "422": {
-            "description": "Unprocessable Content"
+            "description": "Unprocessable Entity"
           },
           "503": {
             "description": "Service Unavailable"
