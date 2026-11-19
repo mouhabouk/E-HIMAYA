@@ -1,4 +1,4 @@
-"""The shared intervention field map, OS25 (Yamen 2026-11-19; additions/41-field-map/plan.md).
+"""The shared intervention field map, OS26 (Yamen 2026-11-19; additions/41-field-map/plan.md).
 
 One map per intervention, on which the field commander, the team leaders and the head of the regional room draw the
 civil-protection symbols (the list the system administrator sets), seen live by every surface that shows the

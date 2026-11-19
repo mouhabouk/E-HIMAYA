@@ -1,4 +1,4 @@
-// OS25 (Yamen 2026-11-19, additions/41-field-map): the shared intervention field map, a section of the incident file
+// OS26 (Yamen 2026-11-19, additions/41-field-map): the shared intervention field map, a section of the incident file
 // (integration first: no page of its own). The field commander and the head of the regional room draw; whoever sees the
 // intervention watches. Built on what exists: the vehicles and the roll-call teams are the field layers of the
 // interactive map (same source, same rights), the hot-zone alert names the roll call (OS7), the dangerous addresses are

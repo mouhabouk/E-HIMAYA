@@ -1,4 +1,4 @@
-// OS25: the canvas of the shared intervention field map. The drawings in their symbol's colour (an area filled, a line,
+// OS26: the canvas of the shared intervention field map. The drawings in their symbol's colour (an area filled, a line,
 // a point), the drawing in progress, the measure, and the layers drawn with them (vehicles, roll-call teams, dangerous
 // addresses, hot-zone alerts). Every element is also listed in text beside the map (the panel), so nothing is known
 // from the picture alone.

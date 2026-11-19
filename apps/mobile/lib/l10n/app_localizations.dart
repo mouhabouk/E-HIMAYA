@@ -12544,6 +12544,96 @@ abstract class AppLocalizations {
   /// **'Address warnings: {n}'**
   String awCardTitle(int n);
 
+  /// No description provided for @lifeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Life of the report'**
+  String get lifeTitle;
+
+  /// No description provided for @lifeReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed · read only'**
+  String get lifeReadOnly;
+
+  /// No description provided for @lifeReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get lifeReceived;
+
+  /// No description provided for @lifeDispatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Means sent'**
+  String get lifeDispatched;
+
+  /// No description provided for @lifeEnRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'En route'**
+  String get lifeEnRoute;
+
+  /// No description provided for @lifeOnScene.
+  ///
+  /// In en, this message translates to:
+  /// **'On scene'**
+  String get lifeOnScene;
+
+  /// No description provided for @lifeControlled.
+  ///
+  /// In en, this message translates to:
+  /// **'Under control'**
+  String get lifeControlled;
+
+  /// No description provided for @lifeClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get lifeClosed;
+
+  /// No description provided for @lifeStateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get lifeStateDone;
+
+  /// No description provided for @lifeStateCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'awaited'**
+  String get lifeStateCurrent;
+
+  /// No description provided for @lifeStateLate.
+  ///
+  /// In en, this message translates to:
+  /// **'late'**
+  String get lifeStateLate;
+
+  /// No description provided for @lifeStateSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'skipped'**
+  String get lifeStateSkipped;
+
+  /// No description provided for @lifeStateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get lifeStateFailed;
+
+  /// No description provided for @lifeStateTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'to come'**
+  String get lifeStateTodo;
+
+  /// OS25: how long the next stage of the report has been awaited.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String lifeWaiting(int minutes);
+
   /// No description provided for @awAllRead.
   ///
   /// In en, this message translates to:

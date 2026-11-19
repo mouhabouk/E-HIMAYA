@@ -1,4 +1,4 @@
-// OS25 (Yamen 2026-11-19, additions/41-field-map): the shared intervention field map. One map per intervention on
+// OS26 (Yamen 2026-11-19, additions/41-field-map): the shared intervention field map. One map per intervention on
 // which the field commander, the team leaders and the head of the regional room draw the civil-protection symbols the
 // system administrator lists; seen live in the incident file, on the field app, on the big screen and as the layer
 // «خرائط التدخلات الجارية» of the interactive map. Frozen with the intervention (the closed-record rule).

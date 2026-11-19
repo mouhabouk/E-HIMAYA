@@ -172,7 +172,8 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   crisis: [["crisis"], ["active-alerts"]],
   checklist: [["checklist"], ["crisis"]],
   liaison_body: [["liaison"]],
-  liaison_incident: [["liaison"]],
+  // OS25: the bodies informed and the team's report move the life of the report.
+  liaison_incident: [["liaison"], ["life"]],
   programme_point: [["programmes"], ["layers"]],
   hospital: [
     ["hospital-capacity-map"],
@@ -203,8 +204,8 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   sensor: [["sensors"]],
   guide: [["emergency-guide"]],
   tips: [["safety-tips"]],
-  par: [["par"], ["field-map"], ["field-drawing"]],
-  // OS25: the shared intervention field map (the drawings, their history, the symbols the administrator lists).
+  par: [["par"], ["field-map"], ["life"], ["field-drawing"]],
+  // OS26: the shared intervention field map (the drawings, their history, the symbols the administrator lists).
   field_drawing: [["field-drawing"]],
   field_symbol: [["field-drawing"]],
   snacr: [["snacr"]],

@@ -86,7 +86,7 @@ final cases = <Case>[
     push: () => const ParScreen(missionId: m),
     taps: ['__pin'],
   ),
-  // OS25: the shared field map of the intervention, with the hot-zone alert.
+  // OS26: the shared field map of the intervention, with the hot-zone alert.
   Case(
     's-field-map',
     Who.onScene,
@@ -512,7 +512,7 @@ void main() {
   });
 }
 
-/// OS25: a field map as the atlas shows it: the command post, the hot zone, the access route, and
+/// OS26: a field map as the atlas shows it: the command post, the hot zone, the access route, and
 /// our team inside the hot zone without the roll call.
 Map<String, dynamic> demoFieldMap() {
   Map<String, dynamic> sym(

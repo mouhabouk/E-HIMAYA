@@ -9,6 +9,7 @@ import { compareOrgNames, matchesOrgFilters, type OrgFilters } from "./orgs";
 import { comparePriority } from "./priority";
 import { queryKeys, type IncidentStatusFilter, type ReportSort } from "./staffApi";
 import { applyStreamEvent } from "./streamsCache";
+import { lifeKeys } from "./life";
 import { TRANSITIONS } from "./status";
 import type {
   CertificateEvent,
@@ -282,6 +283,8 @@ function applyOpsEvent(qc: QueryClient, event: LiveEvent): boolean {
       return true;
     case "assignment.updated":
       void qc.invalidateQueries({ queryKey: queryKeys.incident(event.assignment.incident_id) });
+      // OS25: a unit's step moves the life of the report on every screen.
+      void qc.invalidateQueries({ queryKey: lifeKeys.all });
       // The team answered the call-taking card, confirmed the nature or counted the casualties (OS2).
       void qc.invalidateQueries({ queryKey: callCardKeys.reportAll });
       void qc.invalidateQueries({ queryKey: opsKeys.resourcesAll });
@@ -348,6 +351,7 @@ export function applyLiveEvent(qc: QueryClient, event: LiveEvent, now: number = 
   }
   if (event.type === "incident.updated") {
     applyIncidentUpdate(qc, event.incident);
+    void qc.invalidateQueries({ queryKey: lifeKeys.all });
     void qc.invalidateQueries({ queryKey: callCardKeys.reportAll });
     return;
   }
@@ -364,6 +368,8 @@ export function applyLiveEvent(qc: QueryClient, event: LiveEvent, now: number = 
   }
   const report = event.report;
   const isNew = event.type === "report.created";
+  // OS25: a report joined to an incident (its first call) moves the incident's life.
+  if (report.incident_id) void qc.invalidateQueries({ queryKey: lifeKeys.all });
 
   const detail = qc.getQueryData<StaffReportDetail>(queryKeys.report(report.id));
   if (detail) {

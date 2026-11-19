@@ -1,4 +1,4 @@
-// covers: OS25 (additions/41-field-map): the shared intervention field map in the incident file. The commander draws a
+// covers: OS26 (additions/41-field-map): the shared intervention field map in the incident file. The commander draws a
 // symbol by clicking the map, the measure tool, the frozen map of a closed intervention, the hot-zone alert naming the
 // roll call, and the measures computed in the browser.
 import { fireEvent, screen, waitFor } from "@testing-library/react";

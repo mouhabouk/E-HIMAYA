@@ -7174,6 +7174,53 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get lifeTitle => 'Vie du signalement';
+
+  @override
+  String get lifeReadOnly => 'Clos · lecture seule';
+
+  @override
+  String get lifeReceived => 'Reçu';
+
+  @override
+  String get lifeDispatched => 'Moyens envoyés';
+
+  @override
+  String get lifeEnRoute => 'En route';
+
+  @override
+  String get lifeOnScene => 'Sur place';
+
+  @override
+  String get lifeControlled => 'Maîtrisé';
+
+  @override
+  String get lifeClosed => 'Clos';
+
+  @override
+  String get lifeStateDone => 'fait';
+
+  @override
+  String get lifeStateCurrent => 'attendu';
+
+  @override
+  String get lifeStateLate => 'en retard';
+
+  @override
+  String get lifeStateSkipped => 'sauté';
+
+  @override
+  String get lifeStateFailed => 'échoué';
+
+  @override
+  String get lifeStateTodo => 'à venir';
+
+  @override
+  String lifeWaiting(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
   String get awAllRead => 'Lues par l\'équipe';
 
   @override

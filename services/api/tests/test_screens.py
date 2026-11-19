@@ -139,6 +139,7 @@ async def test_pair_read_write_and_revoke(client: httpx.AsyncClient, staff: Staf
         "delegation",
         "vehicles",
         "position",
+        "life",  # OS25: the report's stages, times only.
     }
 
     # What the room writes: a card and a handover line, in the screen's language; a withdrawn one leaves.

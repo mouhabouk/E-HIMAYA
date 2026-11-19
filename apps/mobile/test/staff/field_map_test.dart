@@ -1,4 +1,4 @@
-// OS25 (additions/41-field-map): the shared field map of the intervention on the leader's phone:
+// OS26 (additions/41-field-map): the shared field map of the intervention on the leader's phone:
 // the hot-zone alert with the roll call one tap away, a symbol drawn from the scene and kept on the
 // phone without network.
 import 'package:ehimaya/staff/screens/field_map_screen.dart';

@@ -20,6 +20,8 @@ import {
 } from "../lib/screens";
 import { Icon, IconTile, iconOr, toneOr, type IconName, type Tone } from "./Icon";
 import type { MapPoi } from "./MapView";
+import { StageTrack } from "./StageTrack";
+import { toStages } from "../lib/life";
 
 const LazyMap = lazy(() => import("./MapView").then((m) => ({ default: m.MapView })));
 
@@ -301,6 +303,11 @@ function IncidentCard({ i, now, lang }: { i: BoardIncident; now: Date; lang: Scr
         ))}
         {i.severity !== null && i.severity >= 4 && <span className="pill tone-red">{t("screens.board.highPriority")}</span>}
       </div>
+      {i.life && (
+        <div className="sb-life">
+          <StageTrack steps={toStages(i.life, t, now.getTime())} label={t("life.title")} compact />
+        </div>
+      )}
     </div>
   );
 }

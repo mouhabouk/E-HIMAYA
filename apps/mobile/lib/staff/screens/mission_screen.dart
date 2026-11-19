@@ -26,6 +26,7 @@ import 'field_map_screen.dart';
 import 'field_widgets.dart';
 import 'par_screen.dart';
 import 'record_screen.dart';
+import 'report_life_card.dart';
 import 'situation_screen.dart';
 import 'staff_live_screen.dart';
 import 'stage_message_screen.dart';
@@ -79,13 +80,16 @@ class MissionScreen extends ConsumerWidget {
               children: [
                 _MissionCard(mission: m, away: away),
                 const SizedBox(height: 12),
+                // OS25: the life of the report (a unit there first, under control), hidden with its idea.
+                if (shows('field_missions.report_life'))
+                  ReportLifeCard(missionId: m.id),
                 // OS8: what the room knows about this address, read before going in (hidden with its axis,
                 // 2026-11-16).
                 if (shows('field_missions.address_warnings'))
                   AddressWarningsCard(missionId: m.id),
                 // OS7 (optional module): the danger-zone check; absent while the module is off.
                 if (shows('field_par')) ParCard(missionId: m.id),
-                // OS25: the shared field map of the intervention, with the hot-zone alert: the team
+                // OS26: the shared field map of the intervention, with the hot-zone alert: the team
                 // leader's (its crew routes), hidden with its idea.
                 if (!readOnly && shows('field_missions.field_drawing'))
                   FieldMapCard(missionId: m.id),

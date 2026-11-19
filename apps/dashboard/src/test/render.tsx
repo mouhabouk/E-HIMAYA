@@ -258,7 +258,7 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     fieldInspectionSites: vi.fn(() => Promise.resolve({ items: [], unplaced: 0 })),
     fieldVehicles: vi.fn(() => Promise.resolve({ items: [], unplaced: 0 })),
     fieldParTeams: vi.fn(() => Promise.resolve({ items: [] })),
-    // OS25: the shared intervention field map, empty by default.
+    // OS26: the shared intervention field map, empty by default.
     fieldDrawingMap: vi.fn((id: string) =>
       Promise.resolve({
         incident: { id, title: null, category: "fire", status: "open", gouvernorat_code: null, centroid: null, closed_at: null, frozen: false },
@@ -800,6 +800,20 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     liaisonFollowUpDone: vi.fn(),
     liaisonCalls: vi.fn(() => Promise.resolve([])),
     liaisonHistory: vi.fn(() => Promise.resolve([])),
+    // OS25: the life of a report.
+    incidentLife: vi.fn((id: string) =>
+      Promise.resolve({
+        incident_id: id,
+        status: "open",
+        stage: "received",
+        closed: false,
+        steps: [],
+        units: [],
+        partners: [],
+      }),
+    ),
+    lifeLines: vi.fn(() => Promise.resolve([])),
+    exportLife: vi.fn(),
     // OS7: crew accountability in danger zones.
     parIncidents: vi.fn(() => Promise.resolve([])),
     parBoard: vi.fn(),

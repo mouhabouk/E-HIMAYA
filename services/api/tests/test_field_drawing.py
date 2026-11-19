@@ -1,4 +1,4 @@
-"""The shared intervention field map, OS25 (Yamen 2026-11-19; additions/41-field-map/plan.md): the symbols the system
+"""The shared intervention field map, OS26 (Yamen 2026-11-19; additions/41-field-map/plan.md): the symbols the system
 administrator sets, what the commander and the team leader draw, the offline queue, the hot-zone alert with the roll
 call (OS7), the dangerous addresses (OS8), the frozen map of a closed intervention, the history and the export."""
 

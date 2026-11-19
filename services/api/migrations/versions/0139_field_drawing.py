@@ -1,4 +1,4 @@
-"""The shared intervention field map, OS25 (Yamen 2026-11-19; additions/41-field-map).
+"""The shared intervention field map, OS26 (Yamen 2026-11-19; additions/41-field-map).
 
 The commander, the team leaders and the rooms draw the civil-protection symbols of one intervention on one map: the
 forward command post, the hot and warm zones, the safety perimeter, a sector and its leader, a water point, casualties

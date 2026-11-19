@@ -266,7 +266,7 @@ export function MapPage() {
   const [incidentsLayer, setIncidentsLayer] = useLayer(INCIDENTS_LAYER_KEY, wants("incidents"));
   const incidentsAllowed = useCan("incidents", reads);
   const incidents = useIncidentsLayer(incidentsAllowed && incidentsLayer);
-  // OS25: «خرائط التدخلات الجارية», the symbols drawn on the open interventions' field maps (a closed one leaves).
+  // OS26: «خرائط التدخلات الجارية», the symbols drawn on the open interventions' field maps (a closed one leaves).
   const fieldDrawingsAllowed = useCan("map.field_drawings", reads);
   const [fieldDrawingsLayer, setFieldDrawingsLayer] = useLayer(FIELD_DRAWINGS_LAYER_KEY, wants("field-drawings"));
   const fieldDrawings = useFieldDrawingsLayer(fieldDrawingsAllowed && fieldDrawingsLayer);

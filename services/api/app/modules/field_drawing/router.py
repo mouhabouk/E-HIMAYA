@@ -1,4 +1,4 @@
-"""The shared intervention field map, OS25 (Yamen 2026-11-19; additions/41-field-map/plan.md).
+"""The shared intervention field map, OS26 (Yamen 2026-11-19; additions/41-field-map/plan.md).
 
 * ``/api/v1/staff/field-drawings``: the rooms and the commander. The map of an intervention (its drawings, the vehicles
   and roll-call teams for whoever sees those layers, the hot-zone alerts, the dangerous addresses around it), a symbol

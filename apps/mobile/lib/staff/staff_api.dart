@@ -212,16 +212,20 @@ class StaffApi {
     Map<String, dynamic> body = const {},
   ]) => _call('POST', path, body: body);
 
+  /// OS25: the life of the report of a mission: the report's line and the team's own.
+  Future<Map<String, dynamic>> missionLife(String missionId) =>
+      _call('GET', '/missions/$missionId/life');
+
   /// OS8: the address warnings of a mission the team sees, most dangerous first.
   Future<Map<String, dynamic>> addressWarnings(String missionId) =>
       _call('GET', '/missions/$missionId/address-warnings');
 
-  /// OS25: the shared field map of the mission's intervention (the symbols, the drawings, the
+  /// OS26: the shared field map of the mission's intervention (the symbols, the drawings, the
   /// hot-zone alerts, the dangerous addresses nearby, whether the leader may draw).
   Future<Map<String, dynamic>> fieldMap(String missionId) =>
       _call('GET', '/missions/$missionId/field-map');
 
-  /// OS25: removes a drawing the leader made (another's answers 404).
+  /// OS26: removes a drawing the leader made (another's answers 404).
   Future<void> deleteFieldDrawing(String missionId, String drawingId) =>
       _call('DELETE', '/missions/$missionId/field-map/drawings/$drawingId');
 
@@ -530,7 +534,7 @@ class StaffApi {
 
   /// A write of a mission, stamped now: it keeps its id and time however late it is sent
   /// (phase P4d, design §9.1).
-  /// OS25: the write of a symbol drawn on the field map (`/missions/{id}/field-map/drawings`).
+  /// OS26: the write of a symbol drawn on the field map (`/missions/{id}/field-map/drawings`).
   static const fieldDrawingAction = 'field-map/drawings';
 
   MissionWrite write(
@@ -557,7 +561,7 @@ class StaffApi {
       await _call('POST', path, body: w.body);
       return null;
     }
-    // OS25: a symbol drawn on the field map answers with the drawing; its unique id and the
+    // OS26: a symbol drawn on the field map answers with the drawing; its unique id and the
     // phone's time are the write's own, so a drawing sent twice is stored once.
     if (w.action == fieldDrawingAction) {
       final b = Map<String, dynamic>.of(w.body);

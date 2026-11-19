@@ -1,4 +1,4 @@
-"""The shared intervention field map, OS25 (additions/41-field-map/plan.md)."""
+"""The shared intervention field map, OS26 (additions/41-field-map/plan.md)."""
 
 import uuid
 from datetime import datetime

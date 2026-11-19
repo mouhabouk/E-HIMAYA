@@ -15,7 +15,7 @@ import '../staff_controller.dart';
 import 'field_widgets.dart';
 import 'par_screen.dart';
 
-/// One civil-protection symbol the system administrator lists (OS25, additions/41-field-map).
+/// One civil-protection symbol the system administrator lists (OS26, additions/41-field-map).
 class FieldSymbolDef {
   const FieldSymbolDef({
     required this.key,
