@@ -5071,5 +5071,10 @@
       }
     }
   },
-  "fieldMapInsideZone": "inside a drawn zone"
+  "fieldMapInsideZone": "inside a drawn zone",
+  "listSearch": "Search",
+  "@listSearch": {
+    "description": "The search box of a list (قاعدة الأزرار)."
+  },
+  "listNoMatch": "No result for this search."
 }

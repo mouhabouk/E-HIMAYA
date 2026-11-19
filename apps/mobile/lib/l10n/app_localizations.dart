@@ -16509,6 +16509,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'inside a drawn zone'**
   String get fieldMapInsideZone;
+
+  /// The search box of a list (قاعدة الأزرار).
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get listSearch;
+
+  /// No description provided for @listNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No result for this search.'**
+  String get listNoMatch;
 }
 
 class _AppLocalizationsDelegate

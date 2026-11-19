@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:ehimaya/core/http/models.dart';
 import 'package:ehimaya/core/storage/app_prefs.dart';
+import 'package:ehimaya/core/ui/list_search.dart';
 import 'package:ehimaya/features/beaches/beach_models.dart';
 import 'package:ehimaya/features/beaches/beach_providers.dart';
 import 'package:flutter/material.dart';
@@ -207,6 +208,47 @@ void main() {
       find.text('Thank you, you are counted for 30 minutes.'),
       findsOneWidget,
     );
+    await unmountApp(tester);
+  });
+
+  test('the search of a list folds case, accents and short vowels', () {
+    expect(matchesQuery('', ['x']), isTrue);
+    expect(matchesQuery('plage HAMMAM', ['Plage de Hammamet']), isTrue);
+    expect(matchesQuery('securite', ['Sécurité']), isTrue);
+    expect(matchesQuery('شاطئ', ['شَاطِئ الحمامات']), isTrue);
+    expect(matchesQuery('far near', ['Beach far']), isFalse);
+  });
+
+  // قاعدة الأزرار (Yamen 2026-11-19): the beaches' search box, held by citizen_beaches.search.
+  testWidgets('a name finds a beach', (tester) async {
+    await pumpApp(
+      tester,
+      prefs: {...languageAndIntroDone, 'settings.locale': 'en'},
+      api: (r) => switch (r.path) {
+        '/api/v1/coastal/beaches' => FakeResponse(200, json: _report),
+        '/api/v1/layers' => const FakeResponse(200, json: {'items': []}),
+        _ => const FakeResponse(404, json: {'detail': 'not_found'}),
+      },
+    );
+    await tester.tap(find.byKey(const Key('emergency-numbers-action')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('hub-beaches')), 200);
+    await tester.ensureVisible(find.byKey(const Key('hub-beaches')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('hub-beaches')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('list-search')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(find.byKey(const Key('list-search')), 'far');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('beach-far')), findsOneWidget);
+    expect(find.byKey(const Key('beach-near')), findsNothing);
+    await tester.enterText(find.byKey(const Key('list-search')), 'nowhere');
+    await tester.pumpAndSettle();
+    expect(find.text('No result for this search.'), findsOneWidget);
     await unmountApp(tester);
   });
 }

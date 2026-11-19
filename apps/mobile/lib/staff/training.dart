@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 
 import '../core/storage/secure_store.dart';
 import '../core/ui/components.dart';
+import '../core/ui/list_search.dart';
 import '../core/ui/tokens.dart';
 import '../l10n/app_localizations.dart';
 import 'mission_box.dart' show MissionBox;
@@ -586,7 +587,7 @@ class TrainingScreen extends ConsumerWidget {
                   if (d != null) ...[
                     const SizedBox(height: 16),
                     SectionTitle(l10n.staffTrainingLibrary),
-                    ..._axes(context, d, null, lang),
+                    _Library(data: d, lang: lang),
                   ],
                 ],
               ),
@@ -596,6 +597,63 @@ class TrainingScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The library by axis, as the training team ordered it, with the search box of the page (قاعدة
+/// الأزرار): a word lists the lessons whose title, summary or axis holds it.
+class _Library extends ConsumerStatefulWidget {
+  const _Library({required this.data, required this.lang});
+
+  final TrainingData data;
+  final String lang;
+
+  @override
+  ConsumerState<_Library> createState() => _LibraryState();
+}
+
+class _LibraryState extends ConsumerState<_Library> {
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final searches =
+        ref.watch(staffControllerProvider).me?.shows('field_training.search') ??
+        true;
+    final d = widget.data;
+    final q = searches ? _q.trim() : '';
+    final names = {for (final t in d.topics) t.id: t.name(widget.lang)};
+    final found = [
+      for (final l in d.lessons)
+        if (matchesQuery(q, [
+          l.title,
+          l.summary,
+          for (final id in l.topicIds) names[id],
+        ]))
+          l,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (searches) ListSearchField(onChanged: (v) => setState(() => _q = v)),
+        if (q.isEmpty)
+          ..._axes(context, d, null, widget.lang)
+        else if (found.isEmpty)
+          Text(AppLocalizations.of(context).listNoMatch)
+        else
+          for (final l in found) _lessonTile(context, l),
+      ],
+    );
+  }
+
+  Widget _lessonTile(BuildContext context, TrainingLesson l) => ListTile(
+    key: Key('lesson-${l.id}'),
+    leading: const Icon(Icons.menu_book),
+    title: Text(l.title),
+    subtitle: Text(
+      AppLocalizations.of(context).staffTrainingMinutes(l.minutes),
+    ),
+    onTap: () => push(context, TrainingLessonScreen(lesson: l)),
+  );
 
   /// The library by axis, as the training team ordered it.
   List<Widget> _axes(
@@ -616,17 +674,7 @@ class TrainingScreen extends ConsumerWidget {
             children: [
               ..._axes(context, d, t.id, lang),
               for (final l in lessons)
-                if (l.topicIds.contains(t.id))
-                  ListTile(
-                    key: Key('lesson-${l.id}'),
-                    leading: const Icon(Icons.menu_book),
-                    title: Text(l.title),
-                    subtitle: Text(
-                      AppLocalizations.of(context)
-                          .staffTrainingMinutes(l.minutes),
-                    ),
-                    onTap: () => push(context, TrainingLessonScreen(lesson: l)),
-                  ),
+                if (l.topicIds.contains(t.id)) _lessonTile(context, l),
             ],
           ),
     ];

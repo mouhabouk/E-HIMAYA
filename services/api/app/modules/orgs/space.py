@@ -146,16 +146,20 @@ async def list_activities(org_id: OrgId, user: CurrentUser, session: Session) ->
     return await activities_of(session, org_id)
 
 
-@router.post("/orgs/{org_id}/activities", response_model=schemas.ActivityOut, status_code=status.HTTP_201_CREATED)
-async def add_activity(
-    org_id: OrgId, body: schemas.ActivityIn, user: CurrentUser, session: Session
-) -> schemas.ActivityOut:
-    org, _ = await service.membership(session, user, org_id, OrgRole.EDITOR, lock=True)
+def _check_activity(body: schemas.ActivityIn) -> None:
     if body.ends_on is not None and (body.kind != "event" or body.ends_on < body.starts_on):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_dates")
     # A drill is recorded once held; an event is declared ahead.
     if body.kind == "drill" and body.starts_on > service.today():
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "drill_in_future")
+
+
+@router.post("/orgs/{org_id}/activities", response_model=schemas.ActivityOut, status_code=status.HTTP_201_CREATED)
+async def add_activity(
+    org_id: OrgId, body: schemas.ActivityIn, user: CurrentUser, session: Session
+) -> schemas.ActivityOut:
+    org, _ = await service.membership(session, user, org_id, OrgRole.EDITOR, lock=True)
+    _check_activity(body)
     item = Activity(
         org_id=org_id,
         **body.model_dump(),
@@ -166,6 +170,26 @@ async def add_activity(
     await session.flush()
     await session.refresh(item)
     await _changed(session, org, user, f"org.{body.kind}_add", item_id=str(item.id))
+    out = activity_out(item)
+    await session.commit()
+    return out
+
+
+@router.put("/orgs/{org_id}/activities/{item_id}", response_model=schemas.ActivityOut)
+async def update_activity(
+    org_id: OrgId, item_id: uuid.UUID, body: schemas.ActivityIn, user: CurrentUser, session: Session
+) -> schemas.ActivityOut:
+    """The update of the activities page (قاعدة الأزرار, Yamen 2026-11-19): a date or a count corrected in place."""
+    org, _ = await service.membership(session, user, org_id, OrgRole.EDITOR, lock=True)
+    item = await session.get(Activity, item_id, with_for_update=True)
+    if item is None or item.org_id != org_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
+    _check_activity(body)
+    for field, value in body.model_dump().items():
+        setattr(item, field, value)
+    await session.flush()
+    await session.refresh(item)
+    await _changed(session, org, user, f"org.{body.kind}_update", item_id=str(item.id))
     out = activity_out(item)
     await session.commit()
     return out

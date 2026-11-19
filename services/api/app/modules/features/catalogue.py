@@ -2291,6 +2291,11 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.CONTENT_EDITOR,
         ),
         button(
+            "emergency_guide.delete",
+            ("إخفاء", "Masquer", "Hide"),
+            act_as=R.CONTENT_EDITOR,
+        ),
+        button(
             "emergency_guide.validate",
             ("المصادقة الطبية", "Validation médicale", "Medical validation"),
             "POST /emergency-guide/items/{item_id}/validate",
@@ -3692,6 +3697,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("تكويني", "Ma formation", "My training"),
         ("* /@crew/training",),
+        button("field_training.search", ("البحث", "Recherche", "Search")),
         button(
             "field_training.quiz",
             ("اجتياز الاختبارات", "Passer les quiz", "Take the quizzes"),
@@ -4104,6 +4110,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("الشواطئ", "Plages", "Beaches"),
         ("* /@public/coastal",),
+        button("citizen_beaches.search", ("البحث", "Recherche", "Search")),
         button(
             "citizen_beaches.add",
             ("أنا هنا", "Je suis ici", "I am here"),
@@ -4274,6 +4281,9 @@ CATALOGUE: tuple[Spec, ...] = (
         ("الأنشطة", "Activités", "Activities"),
         ("* /@public/orgs/{org_id}/activities",),
         button("portal_activities.search", ("البحث", "Recherche", "Search")),
+        button(
+            "portal_activities.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/activities/{item_id}"
+        ),
         button("portal_activities.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/activities"),
         button(
             "portal_activities.delete",

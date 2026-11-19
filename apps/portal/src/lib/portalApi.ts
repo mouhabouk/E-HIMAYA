@@ -188,6 +188,8 @@ export function portalApi(api: ApiClient) {
       api.request<OrgActivity[]>(`${orgPath(id)}/activities`, { signal }),
     addActivity: (id: string, input: ActivityInput) =>
       api.request<OrgActivity>(`${orgPath(id)}/activities`, { method: "POST", body: input }),
+    updateActivity: (id: string, activityId: string, input: ActivityInput) =>
+      api.request<OrgActivity>(`${orgPath(id)}/activities/${enc(activityId)}`, { method: "PUT", body: input }),
     deleteActivity: (id: string, activityId: string) =>
       api.request<undefined>(`${orgPath(id)}/activities/${enc(activityId)}`, { method: "DELETE" }),
 

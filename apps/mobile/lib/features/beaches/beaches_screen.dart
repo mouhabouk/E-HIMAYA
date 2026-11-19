@@ -9,6 +9,7 @@ import '../../core/http/models.dart';
 import '../../core/routing/app_router.dart' show Routes;
 import '../../core/ui/components.dart';
 import '../../core/ui/language_bar.dart';
+import '../../core/ui/list_search.dart';
 import '../../core/ui/map_controls.dart';
 import '../../core/ui/sim_banner.dart';
 import '../../core/ui/tokens.dart';
@@ -103,7 +104,6 @@ class BeachesScreen extends ConsumerWidget {
     final danger = warn
         ? dangerNear(report.items, here, report.warnRadiusM)
         : null;
-    final near = byDistance(report.items, here).take(_shown).toList();
     return [
       // ┏━━ SIMULATION ━━ simulated marine weather (WEATHER_PROVIDER=sim)
       // ┃ PRODUCTION: Open-Meteo Marine (or INM) feeds the same colours; the banner disappears.
@@ -137,7 +137,7 @@ class BeachesScreen extends ConsumerWidget {
         ),
       if (report.items.isEmpty)
         Text(l10n.beachesEmpty, key: const Key('beaches-empty')),
-      for (final n in near) _BeachTile(near: n),
+      _BeachList(near: byDistance(report.items, here)),
       if (report.attribution.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -246,6 +246,45 @@ class _BeachMap extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The beaches by distance, with the search box of the page (قاعدة الأزرار): a name finds a beach
+/// beyond the nearest ones.
+class _BeachList extends ConsumerStatefulWidget {
+  const _BeachList({required this.near});
+
+  final List<NearBeach> near;
+
+  @override
+  ConsumerState<_BeachList> createState() => _BeachListState();
+}
+
+class _BeachListState extends ConsumerState<_BeachList> {
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final searches = ref
+        .watch(shownFeaturesProvider)
+        .shows('citizen_beaches.search');
+    final q = searches ? _q : '';
+    final shown = q.trim().isEmpty
+        ? widget.near.take(_shown).toList()
+        : [
+            for (final n in widget.near)
+              if (matchesQuery(q, [n.beach.name])) n,
+          ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (searches && widget.near.isNotEmpty)
+          ListSearchField(onChanged: (v) => setState(() => _q = v)),
+        if (shown.isEmpty && widget.near.isNotEmpty)
+          Text(AppLocalizations.of(context).listNoMatch),
+        for (final n in shown) _BeachTile(near: n),
+      ],
     );
   }
 }

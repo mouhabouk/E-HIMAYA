@@ -9414,4 +9414,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fieldMapInsideZone => 'dans une zone dessinée';
+
+  @override
+  String get listSearch => 'Rechercher';
+
+  @override
+  String get listNoMatch => 'Aucun résultat pour cette recherche.';
 }

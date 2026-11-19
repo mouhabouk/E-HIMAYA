@@ -933,6 +933,7 @@
     "help": "A drill is recorded once held; a public event is declared ahead so the Office can prepare.",
     "add": "Add",
     "addTitle": "Drill or event",
+    "editTitle": "Edit the drill or event",
     "empty": "No drill or event recorded yet.",
     "kind": "Type",
     "kinds": {

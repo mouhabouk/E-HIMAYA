@@ -9337,4 +9337,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldMapInsideZone => 'inside a drawn zone';
+
+  @override
+  String get listSearch => 'Search';
+
+  @override
+  String get listNoMatch => 'No result for this search.';
 }

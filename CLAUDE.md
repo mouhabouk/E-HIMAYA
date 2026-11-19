@@ -42,6 +42,11 @@
   in `services/api/app/modules/features/buttons.py` (the key of each button, or `na:` with the reason it does not apply:
   a read-only log, a printed document, a closed record); a fixed gap lowers `GAPS` there. `tests/test_buttons.py` fails
   otherwise. The table is rebuilt by `scripts/buttons_audit.py`.
+  It is the basis of every change (Yamen, 2026-11-19: «مراجعة أزرار كل صفحات المنظومة تصبح قاعدة على أساسها أي تطوير
+  في المنظومة أو تحيين أو إظافة أو حذف يتم على هذا الأساس»): any development of the system, and any update, addition
+  or removal of a page, tab or button, starts from the buttons review: check the page's row and its four buttons, keep
+  them consistent with the other pages, run `scripts/buttons_audit.py`, and say in the pull request what changed in
+  the table. `GAPS` never goes up.
 - Never merge pull requests; the owner merges.
 - GitHub visibility (Yamen, 2026-10-25): the repository stays public while work and CI run, to shorten CI time.
   At the end of every step, tell Yamen in so many words "اجعل الجيت هيب عام" (before pushing or while CI must
