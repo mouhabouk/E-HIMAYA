@@ -221,3 +221,34 @@ async def test_readings_kept_through_an_outage_fill_the_history_only(client: htt
     # The same late batch again: replays.
     r = await client.post(INGEST, json={"readings": late}, headers=GATEWAY)
     assert r.json()["rejected"] == {"replay": 3}
+
+
+async def test_an_archived_sensor_is_closed_and_its_readings_refused(client: httpx.AsyncClient, staff: Staff) -> None:
+    created = await _create(client, staff)
+    sensor, key = created["sensor"], created["key"]
+    manager, room = staff(["ops_manager"], gouvernorat=GABES), staff(["operator"], gouvernorat=GABES)
+    url = f"{URL}/{sensor['id']}"
+    assert (await client.post(f"{url}/archive", headers=room)).status_code == 403
+    assert (await client.post(f"{url}/archive", headers=staff(["ops_manager"], gouvernorat=BIZERTE))).status_code == 404
+    r = await client.post(f"{url}/archive", headers=manager)
+    assert r.status_code == 200, r.text
+    assert r.json()["enabled"] is False and r.json()["archived_at"] and r.json()["state"] == "disabled"
+    assert sensor["id"] not in {s["id"] for s in (await client.get(URL, headers=room)).json()["items"]}
+    archived = (await client.get(URL, params={"archived": True}, headers=room)).json()["items"]
+    assert sensor["id"] in {s["id"] for s in archived}
+    r = await client.post(INGEST, json={"readings": [_reading(sensor["code"], key, "1")]}, headers=GATEWAY)
+    assert r.json()["rejected"] == {"unknown_sensor": 1}
+    # Closed: the database refuses any change, whatever the endpoint.
+    edit = {
+        "name": "x [SIM]",
+        "lat": 33.9,
+        "lon": 10.1,
+        "provider": "INM",
+        "silent_after_min": 15,
+        "enabled": True,
+        "watch_threshold": 25,
+        "alarm_threshold": 50,
+    }
+    r = await client.put(url, json=edit, headers=manager)
+    assert r.status_code == 409 and r.json()["detail"] == "closed_record"
+    assert (await client.post(f"{url}/key", headers=manager)).status_code == 409

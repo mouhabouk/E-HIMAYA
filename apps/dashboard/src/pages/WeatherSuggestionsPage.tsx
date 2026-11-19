@@ -20,6 +20,7 @@ import type { SuggestionEvidence, WeatherSuggestion } from "../lib/weatherTypes"
 import { localized } from "../lib/localized";
 import { PageTitle } from "../components/PageTitle";
 import { WeatherTabs } from "./FireReadinessPage";
+import { WeatherRulesCard } from "../components/WeatherRules";
 
 const REASON_MIN = 3;
 const KNOWN_METRICS = [
@@ -387,6 +388,7 @@ export function WeatherSuggestionsPage() {
           <SuggestionCard key={s.id} suggestion={s} fresh={fresh.has(s.id)} />
         ))}
       </div>
+      <WeatherRulesCard />
       <WeatherAttributionLine />
     </div>
   );

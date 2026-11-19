@@ -65,9 +65,9 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     "incidents": ("k:incidents.search", "k:incidents.edit", "na:الحادث ينشأ من بلاغ (reports.link)", _OFFICIAL),
     "map": ("k:map.search", "k:map.edit", "k:map.add", "k:map.delete"),
     "streams": ("k:streams.search", "na:بث مباشر لا يعدَّل", "k:streams.share", "k:streams.stop"),
-    "sensors": ("k:sensors.search", "k:sensors.edit", "k:sensors.add", "miss"),
-    "towers": ("k:towers.search", "k:towers.edit", "k:towers.add", "miss"),
-    "drones": ("k:drones.search", "miss", "k:drones.register", "miss"),
+    "sensors": ("k:sensors.search", "k:sensors.edit", "k:sensors.add", "k:sensors.delete"),
+    "towers": ("k:towers.search", "k:towers.edit", "k:towers.add", "k:towers.delete"),
+    "drones": ("k:drones.search", "k:drones.edit", "k:drones.register", "k:drones.delete"),
     "calls": ("k:calls.search", "na:سجل المكالمات لا يعدَّل؛ الربط ببلاغ بزر calls.link", "k:calls.dial", _LOG),
     "resource_requests": (
         "k:resource_requests.search",
@@ -127,7 +127,12 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     ),
     "weather": (_AUTO, "k:weather.rules", _AUTO, "na:المقترح يرفض (weather.decide) ولا يحذف"),
     "fire_readiness": (_AUTO, "k:fire_readiness.decide", _AUTO, "na:المقترح يرفض ولا يحذف"),
-    "forecast_sources": ("na:نقاط قليلة", "k:forecast_sources.edit", "k:forecast_sources.add", "miss"),
+    "forecast_sources": (
+        "na:نقاط قليلة",
+        "k:forecast_sources.edit",
+        "k:forecast_sources.add",
+        "k:forecast_sources.delete",
+    ),
     "safety_tips": ("k:safety_tips.search", "k:safety_tips.edit", "k:safety_tips.add", "k:safety_tips.delete"),
     "emergency_guide": ("na:دليل قصير مرتب بالمواضيع", "k:emergency_guide.edit", "k:emergency_guide.add", "miss"),
     "contact": ("k:contact.search", "k:contact.act", "na:الرسائل تصل من المواطنين", "k:contact.act"),
@@ -274,11 +279,11 @@ SHARED: dict[str, str] = {
 }
 
 # The gaps left (ui, nokey, miss). Every fix lowers it; a new page cannot raise it (tests/test_buttons.py).
-GAPS = 77
+GAPS = 72
 
-# Buttons held by a key that their screen still shows when the key is withheld (tests/test_buttons.py): two keys whose
-# button the screen does not have yet (weather.rules, forecast_sources.add). A fixed one lowers it.
-UNHIDDEN = 2
+# Buttons held by a key that their screen still shows when the key is withheld (tests/test_buttons.py): none left. A new
+# button joins its screen hidden with its key.
+UNHIDDEN = 0
 
 
 def parse(slot: str) -> tuple[str, str]:

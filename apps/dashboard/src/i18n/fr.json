@@ -3014,6 +3014,25 @@
         "openSensors": "Page des capteurs",
         "openTowers": "Page des tours"
       }
+    },
+    "rules": {
+      "title": "Règles météo",
+      "intro": "Les seuils à partir desquels une prévision devient une alerte proposée.",
+      "national": "Règles nationales.",
+      "own": "Règles du gouvernorat de {{name}}.",
+      "followsNational": "suit les règles nationales",
+      "severity": "Gravité",
+      "enabled": "Active",
+      "on": "Active",
+      "off": "Arrêtée",
+      "save": "Enregistrer les règles",
+      "backToNational": "Revenir aux règles nationales",
+      "confirmNational": "Supprimer les règles du gouvernorat et revenir aux règles nationales ?",
+      "sev": {
+        "high": "Élevée",
+        "medium": "Moyenne",
+        "low": "Faible"
+      }
     }
   },
   "decision": {
@@ -8035,7 +8054,9 @@
     "openAlerts": "{{n}} alerte(s) ouverte(s)",
     "register": "Enregistrer",
     "form": {
-      "title": "Enregistrer un drone"
+      "title": "Enregistrer un drone",
+      "editTitle": "Modifier le nom du drone",
+      "save": "Enregistrer"
     },
     "errors": {
       "label": "Le nom est obligatoire.",
@@ -13085,6 +13106,18 @@
           "label": "Clé Copernicus EWDS (Personal Access Token)",
           "help": "Créée depuis un compte gratuit sur ewds.climate.copernicus.eu après acceptation des conditions de cems-glofas-forecast. Gardée chiffrée, jamais renvoyée au navigateur ; sa connexion peut être testée. Les données passent pour l'instant par Open-Meteo."
         }
+      },
+      "add": {
+        "title": "Ajouter un point de rivière",
+        "key": "Identifiant (minuscules latines, chiffres et _)",
+        "riverAr": "Nom de l'oued en arabe",
+        "riverFr": "Nom de l'oued en français",
+        "nameAr": "Nom du point en arabe",
+        "nameFr": "Nom du point en français",
+        "lat": "Latitude",
+        "lon": "Longitude",
+        "submit": "Ajouter le point",
+        "invalid": "Complétez : un identifiant valide, les deux noms, et un lieu en Tunisie (latitude 30 à 38, longitude 7 à 12)."
       }
     }
   },
@@ -14539,5 +14572,11 @@
       "tank": "Réservoir (l)",
       "simNote": "Normes et réservoirs estimés en attendant la direction de la maintenance."
     }
+  },
+  "archiving": {
+    "action": "Archiver",
+    "confirm": "Archiver « {{name}} » ? Il quitte la liste et la carte, son historique est gardé et il ne se modifie plus.",
+    "show": "Archivés",
+    "note": "Archivé le {{at}} par {{by}}"
   }
 }

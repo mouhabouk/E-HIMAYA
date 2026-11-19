@@ -23,8 +23,9 @@ from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
 from app.modules.reports.staff_router import READ_ROLES
 from app.modules.sensors.gateway import Gateway
+from app.modules.streams import mediamtx
 from app.modules.streams import service as streams
-from app.modules.streams.domain import Source
+from app.modules.streams.domain import EndReason, Source
 from app.modules.streams.models import LiveStream
 from app.modules.towers import domain, schemas, service
 from app.modules.towers.models import CameraTower, TowerEvent
@@ -61,6 +62,8 @@ def _out(tower: CameraTower, stream: LiveStream, last: TowerEvent | None) -> sch
         field_of_view=domain.wedge(tower.lat, tower.lon, tower.bearing_deg, tower.fov_deg, tower.range_m),
         created_by_name=tower.created_by_name,
         updated_at=tower.updated_at,
+        archived_at=tower.archived_at,
+        archived_by_name=tower.archived_by_name,
     )
 
 
@@ -96,11 +99,13 @@ async def _load(session: AsyncSession, tower_id: uuid.UUID) -> tuple[CameraTower
 
 
 @router.get("", response_model=schemas.TowerPage)
-async def list_towers(principal: Reader, session: Session) -> schemas.TowerPage:
+async def list_towers(principal: Reader, session: Session, archived: bool = False) -> schemas.TowerPage:
+    """The towers in service, or (``archived``) the archived ones with their events."""
     rows = (
         await session.execute(
             select(CameraTower, LiveStream)
             .join(LiveStream, LiveStream.id == CameraTower.stream_id)
+            .where(CameraTower.state == ("archived" if archived else "active"))
             .order_by(CameraTower.gouvernorat_code, CameraTower.code)
             .limit(MAX_TOWERS)
         )
@@ -196,6 +201,34 @@ async def update_tower(
     )
     out = _out(tower, stream, await _last_event(session, tower.stream_id))
     await session.commit()
+    return out
+
+
+@router.post("/{tower_id}/archive", response_model=schemas.TowerOut)
+async def archive_tower(principal: Manager, session: Session, tower_id: uuid.UUID) -> schemas.TowerOut:
+    """Take a tower out of service for good: its camera is stopped and may not publish again, its edge computer's
+    events are refused, its history is kept and the row is closed."""
+    tower, stream = await _load(session, tower_id)
+    if not _can_manage(principal, tower.gouvernorat_code):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "out_of_scope")
+    now = _now()
+    kick = await streams.end(session, stream, EndReason.STAFF_STOPPED, now)
+    stream.publish_token_hash = None
+    stream.archived_at, stream.archived_by_name = now, audit.name_of(principal) or audit.actor_of(principal)
+    tower.state, tower.updated_at = "archived", now
+    tower.archived_at, tower.archived_by_name = now, audit.name_of(principal) or audit.actor_of(principal)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="tower.archive",
+        target=f"stream:{tower.stream_id}",
+        details={"code": tower.code},
+        gouvernorats=[tower.gouvernorat_code],
+    )
+    out = _out(tower, stream, await _last_event(session, tower.stream_id))
+    await session.commit()
+    if kick:
+        await mediamtx.kick(stream.path)
     return out
 
 

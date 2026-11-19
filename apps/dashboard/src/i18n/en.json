@@ -3014,6 +3014,25 @@
         "openSensors": "Sensors page",
         "openTowers": "Towers page"
       }
+    },
+    "rules": {
+      "title": "Weather rules",
+      "intro": "The thresholds at which a forecast becomes a suggested alert.",
+      "national": "National rules.",
+      "own": "Rules of {{name}} gouvernorat.",
+      "followsNational": "follows the national rules",
+      "severity": "Severity",
+      "enabled": "On",
+      "on": "On",
+      "off": "Off",
+      "save": "Save the rules",
+      "backToNational": "Back to the national rules",
+      "confirmNational": "Remove the gouvernorat's rules and return to the national ones?",
+      "sev": {
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      }
     }
   },
   "decision": {
@@ -8035,7 +8054,9 @@
     "openAlerts": "{{n}} open alert(s)",
     "register": "Register",
     "form": {
-      "title": "Register a drone"
+      "title": "Register a drone",
+      "editTitle": "Edit the drone's name",
+      "save": "Save"
     },
     "errors": {
       "label": "The name is required.",
@@ -13085,6 +13106,18 @@
           "label": "Copernicus EWDS key (Personal Access Token)",
           "help": "Created from a free account on ewds.climate.copernicus.eu after accepting the terms of cems-glofas-forecast. Kept encrypted, never sent back to the browser; its connection can be tested. The data still comes through Open-Meteo for now."
         }
+      },
+      "add": {
+        "title": "Add a river point",
+        "key": "Identifier (lower-case Latin letters, digits and _)",
+        "riverAr": "River name in Arabic",
+        "riverFr": "River name in French",
+        "nameAr": "Point name in Arabic",
+        "nameFr": "Point name in French",
+        "lat": "Latitude",
+        "lon": "Longitude",
+        "submit": "Add the point",
+        "invalid": "Fill in a valid identifier, both names and a place in Tunisia (latitude 30 to 38, longitude 7 to 12)."
       }
     }
   },
@@ -14539,5 +14572,11 @@
       "tank": "Tank (l)",
       "simNote": "The norms and tank sizes are estimates until the maintenance department sets them."
     }
+  },
+  "archiving": {
+    "action": "Archive",
+    "confirm": "Archive “{{name}}”? It leaves the list and the map, its history is kept and it can no longer be changed.",
+    "show": "Archived",
+    "note": "Archived on {{at}} by {{by}}"
   }
 }

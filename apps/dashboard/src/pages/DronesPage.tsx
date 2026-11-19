@@ -35,6 +35,7 @@ import { useNow } from "../lib/phase9";
 import { addVertex, fromPolygon, undoVertex, validateVertices, verticesBounds, type Vertex } from "../lib/polygon";
 import { canAcknowledgeDroneAlerts, canManageDrones } from "../lib/roles";
 import { ListSearch, matches } from "../components/ListSearch";
+import { ArchiveButton, ArchivedNote, ArchivedSwitch } from "../components/Archive";
 
 function VideoPill({ status }: { status: string }) {
   const { t } = useTranslation();
@@ -126,6 +127,63 @@ function RegisterForm({ onDone, onCreated }: { onDone: () => void; onCreated: (c
       <div className="actions">
         <button type="submit" className="btn btn--primary" disabled={save.isPending}>
           {t("drones.register")}
+        </button>
+        <button type="button" className="btn" onClick={onDone}>
+          {t("common.cancel")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** Rename a drone: its name on the lists, the map and the alerts. */
+function EditForm({ drone, onDone }: { drone: Drone; onDone: () => void }) {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const qc = useQueryClient();
+  const id = useId();
+  const [label, setLabel] = useState(drone.label);
+  const [error, setError] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: () => api.updateDrone(drone.id, label.trim()),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: droneKeys.all });
+      onDone();
+    },
+    onError: (e) => setError(t(errorMessageKey(e))),
+  });
+  const submit = (e: SyntheticEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (label.trim().length < 2) {
+      setError(t("drones.errors.label"));
+      return;
+    }
+    save.mutate();
+  };
+  return (
+    <form className="card sensor-form" noValidate onSubmit={submit} aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`}>{t("drones.form.editTitle")}</h2>
+      <RequiredNote />
+      <div className="field">
+        <label htmlFor={`${id}-label`}>{t("sensors.field.name")}</label>
+        <input
+          id={`${id}-label`}
+          dir="auto"
+          required
+          maxLength={100}
+          value={label}
+          onChange={(e) => setLabel(e.target.value)}
+        />
+      </div>
+      {error && (
+        <p className="alert alert--error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="actions">
+        <button type="submit" className="btn btn--primary" disabled={save.isPending}>
+          {t("drones.form.save")}
         </button>
         <button type="button" className="btn" onClick={onDone}>
           {t("common.cancel")}
@@ -471,10 +529,21 @@ export function DronesPage() {
   const registrar = useCan("drones.register", canManageDrones(roles));
   const zoner = useCan("drones.zones", canManageDrones(roles));
   const acker = useCan("drones.ack", canAcknowledgeDroneAlerts(roles));
+  const editor = useCan("drones.edit", canManageDrones(roles));
+  const archiver = useCan("drones.delete", canManageDrones(roles));
+  const [archived, setArchived] = useState(false);
+  const [editing, setEditing] = useState<Drone | null>(null);
   const [registering, setRegistering] = useState(false);
   const [shown, setShown] = useState<DroneCreated | null>(null);
   const [zoneEdit, setZoneEdit] = useState<Zone | "new" | null>(null);
-  const list = useQuery({ queryKey: droneKeys.list, queryFn: ({ signal }) => api.drones(signal) });
+  const list = useQuery({
+    queryKey: archived ? droneKeys.archived : droneKeys.list,
+    queryFn: ({ signal }) => api.drones(signal, archived),
+  });
+  const archive = useMutation({
+    mutationFn: (d: Drone) => api.archiveDrone(d.id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: droneKeys.all }),
+  });
   const alerts = useQuery({ queryKey: droneKeys.alerts, queryFn: ({ signal }) => api.droneAlerts(signal) });
   const zones = useQuery({ queryKey: droneKeys.zones, queryFn: ({ signal }) => api.droneZones(signal) });
   useLiveEvents((e) => {
@@ -508,11 +577,18 @@ export function DronesPage() {
         {t("drones.intro")} <Link to="/map">{t("drones.toMap")}</Link>
       </p>
       <ListSearch feature="drones.search" value={listQ} onChange={setListQ} />
+      <ArchivedSwitch value={archived} onChange={setArchived} />
       <p className="alert alert--info" role="note">
         {t("drones.readOnly")}
       </p>
       {shown && <SecretsPanel shown={shown} onClose={() => setShown(null)} />}
       {registering && <RegisterForm onDone={() => setRegistering(false)} onCreated={setShown} />}
+      {editing && <EditForm key={editing.id} drone={editing} onDone={() => setEditing(null)} />}
+      {archive.isError && (
+        <p className="alert alert--error" role="alert">
+          {t(errorMessageKey(archive.error))}
+        </p>
+      )}
       {alerts.isError && <ErrorBox error={alerts.error} onRetry={() => void alerts.refetch()} />}
       {alerts.data && <AlertsCard alerts={alerts.data} canAck={acker} />}
       {list.isPending && <Loading />}
@@ -529,6 +605,9 @@ export function DronesPage() {
                 <th scope="col">{t("drones.col.video")}</th>
                 <th scope="col">{t("drones.col.position")}</th>
                 <th scope="col">{t("drones.col.alerts")}</th>
+                <th scope="col">
+                  <span className="visually-hidden">{t("sensors.col.actions")}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -549,6 +628,22 @@ export function DronesPage() {
                       <span className="pill tone-red">{t("drones.openAlerts", { n: fmt.number(d.open_alerts) })}</span>
                     ) : (
                       <span className="muted">{t("drones.alerts.none")}</span>
+                    )}
+                  </td>
+                  <td className="actions">
+                    <ArchivedNote at={d.archived_at} by={d.archived_by_name} />
+                    {editor && list.data?.can_register && !d.archived_at && (
+                      <button type="button" className="btn btn--small" onClick={() => setEditing(d)}>
+                        {t("sensors.edit")}
+                      </button>
+                    )}
+                    {archiver && list.data?.can_register && !d.archived_at && (
+                      <ArchiveButton
+                        feature="drones.delete"
+                        name={d.label}
+                        pending={archive.isPending}
+                        onArchive={() => archive.mutate(d)}
+                      />
                     )}
                   </td>
                 </tr>

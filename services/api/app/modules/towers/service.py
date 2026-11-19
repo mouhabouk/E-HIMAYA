@@ -85,7 +85,7 @@ async def ingest(session: AsyncSession, raw: RawEvent, now: datetime | None = No
     """Check and keep one event (system scope); suggest an alert unless one for this tower is still open."""
     now = now or datetime.now(UTC)
     tower = await session.scalar(select(CameraTower).where(CameraTower.code == raw.tower))
-    if tower is None:
+    if tower is None or tower.state == "archived":
         return _refuse("unknown_tower")
     frame = _frame(raw.frame_jpeg_b64) if raw.frame_jpeg_b64 else None
     if raw.frame_jpeg_b64 and frame is None:
