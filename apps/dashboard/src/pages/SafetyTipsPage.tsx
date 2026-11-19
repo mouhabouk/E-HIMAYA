@@ -18,6 +18,7 @@ import {
 import { PageTitle } from "../components/PageTitle";
 import { ORG_KINDS, type OrgKind } from "../lib/types";
 import { Stepper } from "../components/Stepper";
+import { ListSearch, matches } from "../components/ListSearch";
 
 export const MAX_ITEMS = 15;
 export const MAX_ITEM_CHARS = 300;
@@ -480,6 +481,9 @@ export function SafetyTipsPage() {
     () => [...(query.data ?? [])].sort((a, b) => a.position - b.position || a.hazard.localeCompare(b.hazard)),
     [query.data],
   );
+  const tipList = tips;
+  const [listQ, setListQ] = useState("");
+  const tipListShown = tipList.filter((x) => matches(listQ, x.content[lang].title, t(`tips.hazard.${x.hazard}`)));
   const open = (draft: Draft) => {
     setMessage(null);
     setEditing(draft);
@@ -498,6 +502,7 @@ export function SafetyTipsPage() {
         </button>
       </div>
       <p className="muted">{t("tips.intro")}</p>
+      <ListSearch feature="safety_tips.search" value={listQ} onChange={setListQ} />
       <div role="status" aria-live="polite">
         {message && <p className="alert alert--ok">{message}</p>}
       </div>
@@ -532,7 +537,7 @@ export function SafetyTipsPage() {
               </tr>
             </thead>
             <tbody>
-              {tips.map((tip) => (
+              {tipListShown.map((tip) => (
                 <tr key={tip.id}>
                   <td>{fmt.number(tip.position)}</td>
                   <td>

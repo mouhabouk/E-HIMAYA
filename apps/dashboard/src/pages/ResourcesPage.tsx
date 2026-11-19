@@ -26,6 +26,7 @@ import type { Language } from "../i18n";
 import { localizedName } from "../lib/localized";
 import { PageTitle } from "../components/PageTitle";
 import { MapLayerLink } from "../components/MapLayerLink";
+import { ListSearch, matches } from "../components/ListSearch";
 
 const LAT = { min: 30, max: 37.6 };
 const LON = { min: 7.4, max: 11.7 };
@@ -282,6 +283,8 @@ function ResourcesList({ units, canManage, national }: { units: Unit[]; canManag
   });
   const patch = (p: Partial<ResourceFilters>) => setFilters((f) => ({ ...f, ...p }));
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, x.label, t(`resources.kind.${x.kind}`), x.unit_name));
 
   return (
     <section className="card" aria-labelledby="sec-resources">
@@ -293,6 +296,7 @@ function ResourcesList({ units, canManage, national }: { units: Unit[]; canManag
           </button>
         )}
       </div>
+      <ListSearch feature="resources.search" value={listQ} onChange={setListQ} />
       {canManage && units.length === 0 && <p className="muted">{t("resources.needUnit")}</p>}
       {editing !== null && (
         <ResourceForm
@@ -380,7 +384,7 @@ function ResourcesList({ units, canManage, national }: { units: Unit[]; canManag
               </tr>
             </thead>
             <tbody>
-              {items.map((r) => (
+              {itemsShown.map((r) => (
                 <tr key={r.id}>
                   <td className="code" dir="ltr">
                     {r.label}

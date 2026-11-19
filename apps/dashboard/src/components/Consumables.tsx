@@ -32,6 +32,7 @@ import { IconTile } from "./Icon";
 import { categoryName } from "./InventoryForms";
 import { InlineDialog, ReasonField } from "./Phase9Bits";
 import { SimTag } from "./StreamBits";
+import { ListSearch, matches } from "./ListSearch";
 
 const MIN_REASON = { min: 5, max: 300 };
 
@@ -69,6 +70,7 @@ export function ConsumablesView({ gouvernorat }: { gouvernorat: number | null })
   const monthId = useId();
   const [month, setMonth] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [listQ, setListQ] = useState("");
   const items = useKitItems();
   // The general inventory and its export, revealed or withheld by the system administrator (Yamen 2026-11-16).
   const accounting = useCan("consumables.accounting", true);
@@ -82,6 +84,9 @@ export function ConsumablesView({ gouvernorat }: { gouvernorat: number | null })
   const o = q.data;
   const all = items.data.items;
   const sim = all.some((i) => i.simulated);
+  const expiring = o.expiring.filter((l) =>
+    matches(listQ, l.vehicle_label, l.unit_name, itemName(all, l.item_key, lang), l.batch),
+  );
   const kpis: [string, number, "navy" | "green" | "amber" | "red" | "orange"][] = [
     ["vehicles", o.vehicles, "navy"],
     ["complete", o.complete, "green"],
@@ -135,6 +140,7 @@ export function ConsumablesView({ gouvernorat }: { gouvernorat: number | null })
 
       <section className="card" aria-labelledby="kit-expiring">
         <h2 id="kit-expiring">{t("consumables.expiring.title", { n: fmt.number(o.warn_days) })}</h2>
+        <ListSearch feature="consumables.search" value={listQ} onChange={setListQ} />
         {o.expiring.length === 0 ? (
           <p className="muted">{t("consumables.expiring.empty")}</p>
         ) : (
@@ -150,7 +156,7 @@ export function ConsumablesView({ gouvernorat }: { gouvernorat: number | null })
                 </tr>
               </thead>
               <tbody>
-                {o.expiring.map((l) => (
+                {expiring.map((l) => (
                   <tr key={l.lot_id}>
                     <th scope="row" dir="auto">
                       <button type="button" className="btn btn--link" onClick={() => setOpen(l.vehicle_id)}>
