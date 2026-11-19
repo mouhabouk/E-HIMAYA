@@ -29,6 +29,7 @@ import {
   type SensorKind,
   type SensorState,
 } from "../lib/sensors";
+import { ListSearch, matches } from "../components/ListSearch";
 
 const STATE_TONE: Record<SensorState, string> = {
   alarm: "tone-red",
@@ -485,6 +486,8 @@ export function SensorsPage() {
   const items = [...(list.data?.items ?? [])].sort(
     (a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state] || a.name.localeCompare(b.name, "ar"),
   );
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, x.name, x.code, x.provider, t(`sensors.kind.${x.kind}`)));
   const counts = items.reduce<Partial<Record<SensorState, number>>>((acc, s) => ({ ...acc, [s.state]: (acc[s.state] ?? 0) + 1 }), {});
   const chosen = items.find((s) => s.id === selected) ?? null;
   return (
@@ -503,6 +506,7 @@ export function SensorsPage() {
       <p className="muted">
         {t("sensors.intro")} <Link to="/weather/suggestions">{t("sensors.toSuggestions")}</Link>
       </p>
+      <ListSearch feature="sensors.search" value={listQ} onChange={setListQ} />
       {shown && <KeyPanel shown={shown} onClose={() => setShown(null)} />}
       {rotate.isError && (
         <p className="alert alert--error" role="alert">
@@ -546,7 +550,7 @@ export function SensorsPage() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((s) => (
+                {itemsShown.map((s) => (
                   <tr key={s.id} aria-selected={selected === s.id}>
                     <th scope="row" dir="auto">
                       {s.name} {s.simulated && <SimTag />}

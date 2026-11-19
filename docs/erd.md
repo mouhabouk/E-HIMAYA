@@ -2170,6 +2170,25 @@ erDiagram
 
 ```mermaid
 erDiagram
+    liaison__agreement {
+        uuid body_id PK,FK
+        smallint gouvernorat_code FK
+        text reference
+        date signed_on
+        text endpoint
+        text key_id
+        blob key_enc
+        date key_expires_on
+        jsonb profile
+        smallint receipt_window_s
+        smallint attempts
+        datetime tested_at
+        boolean test_ok
+        text test_detail
+        datetime updated_at
+        text updated_by_name
+        integer version
+    }
     liaison__body {
         uuid id PK
         smallint gouvernorat_code FK
@@ -2183,6 +2202,7 @@ erDiagram
         uuid feature_id FK
         text public_phone
         text status
+        text channel
         uuid origin_incident_id FK
         datetime created_at
         text created_by_name
@@ -2213,6 +2233,48 @@ erDiagram
         text by_name
         datetime at
     }
+    liaison__exchange {
+        uuid id PK
+        uuid body_id FK
+        smallint gouvernorat_code FK
+        uuid incident_id FK
+        uuid share_id FK
+        uuid message_id FK
+        text direction
+        text event
+        text idempotency_key
+        jsonb payload
+        boolean signature_ok
+        text delivery
+        smallint attempts
+        datetime next_attempt_at
+        datetime received_at
+        text error
+        boolean simulated
+        text by_name
+        datetime at
+    }
+    liaison__inbound {
+        uuid id PK
+        uuid body_id FK
+        smallint gouvernorat_code FK
+        uuid exchange_id FK
+        text kind
+        text category
+        text title
+        text description
+        text address
+        geography_point_4326 location
+        text their_ref
+        datetime received_at
+        text state
+        datetime decided_at
+        text decided_by_name
+        uuid report_id FK
+        uuid incident_id FK
+        text decline_reason
+        boolean simulated
+    }
     liaison__incident_level {
         uuid incident_id PK,FK
         smallint gouvernorat_code FK
@@ -2220,6 +2282,17 @@ erDiagram
         text note
         text set_by_name
         datetime set_at
+    }
+    liaison__message {
+        uuid id PK
+        uuid share_id FK
+        uuid incident_id FK
+        smallint gouvernorat_code FK
+        text direction
+        text text
+        text by_name
+        datetime at
+        datetime received_at
     }
     liaison__official {
         uuid id PK
@@ -2252,21 +2325,66 @@ erDiagram
         datetime removed_at
         text removed_by_name
     }
+    liaison__share {
+        uuid id PK
+        uuid party_id FK
+        uuid incident_id FK
+        smallint gouvernorat_code FK
+        uuid body_id FK
+        text channel
+        array fields
+        text reason
+        text note
+        text state
+        datetime sent_at
+        datetime received_at
+        datetime accepted_at
+        text means
+        datetime eta_at
+        datetime en_route_at
+        datetime on_scene_at
+        datetime declined_at
+        text declined_reason
+        smallint attempts
+        datetime call_bar_at
+        boolean simulated
+        text by_name
+        datetime updated_at
+    }
+    geo__gouvernorat ||--o{ liaison__agreement : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__body : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__call : "gouvernorat_code"
+    geo__gouvernorat ||--o{ liaison__exchange : "gouvernorat_code"
+    geo__gouvernorat ||--o{ liaison__inbound : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__incident_level : "gouvernorat_code"
+    geo__gouvernorat ||--o{ liaison__message : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__official : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__party : "gouvernorat_code"
+    geo__gouvernorat ||--o{ liaison__share : "gouvernorat_code"
     geo__layer_feature ||--o{ liaison__body : "feature_id"
+    liaison__body ||--o{ liaison__agreement : "body_id"
+    liaison__body ||--o{ liaison__exchange : "body_id"
+    liaison__body ||--o{ liaison__inbound : "body_id"
     liaison__body ||--o{ liaison__official : "body_id"
     liaison__body ||--o{ liaison__party : "body_id"
+    liaison__body ||--o{ liaison__share : "body_id"
+    liaison__exchange ||--o{ liaison__inbound : "exchange_id"
+    liaison__message ||--o{ liaison__exchange : "message_id"
     liaison__official ||--o{ liaison__call : "official_id"
     liaison__official ||--o{ liaison__party : "official_id"
     liaison__party ||--o{ liaison__call : "party_id"
+    liaison__party ||--o{ liaison__share : "party_id"
+    liaison__share ||--o{ liaison__exchange : "share_id"
+    liaison__share ||--o{ liaison__message : "share_id"
     ops__incident ||--o{ liaison__body : "origin_incident_id"
     ops__incident ||--o{ liaison__call : "incident_id"
+    ops__incident ||--o{ liaison__exchange : "incident_id"
+    ops__incident ||--o{ liaison__inbound : "incident_id"
     ops__incident ||--o{ liaison__incident_level : "incident_id"
+    ops__incident ||--o{ liaison__message : "incident_id"
     ops__incident ||--o{ liaison__party : "incident_id"
+    ops__incident ||--o{ liaison__share : "incident_id"
+    reports__report ||--o{ liaison__inbound : "report_id"
     telephony__call ||--o{ liaison__call : "telephony_call_id"
 ```
 

@@ -800,6 +800,21 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     liaisonFollowUpDone: vi.fn(),
     liaisonCalls: vi.fn(() => Promise.resolve([])),
     liaisonHistory: vi.fn(() => Promise.resolve([])),
+    liaisonAgreement: vi.fn(),
+    liaisonPutAgreement: vi.fn(),
+    liaisonNewKey: vi.fn(),
+    liaisonTestLink: vi.fn(),
+    liaisonShareOffer: vi.fn(),
+    liaisonShare: vi.fn(),
+    liaisonShareUpdate: vi.fn(),
+    liaisonMessage: vi.fn(),
+    liaisonInbox: vi.fn(() => Promise.resolve([])),
+    liaisonInboxCreate: vi.fn(),
+    liaisonInboxLink: vi.fn(),
+    liaisonInboxDecline: vi.fn(),
+    liaisonInboxSim: vi.fn(),
+    liaisonExchange: vi.fn(() => Promise.resolve([])),
+    liaisonExchangeDetail: vi.fn(),
     // OS25: the life of a report.
     incidentLife: vi.fn((id: string) =>
       Promise.resolve({

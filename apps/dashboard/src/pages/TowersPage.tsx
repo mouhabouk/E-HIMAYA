@@ -28,6 +28,7 @@ import {
   type TowerIn,
   type TowerLabel,
 } from "../lib/towers";
+import { ListSearch, matches } from "../components/ListSearch";
 
 function EventPill({ label }: { label: TowerLabel }) {
   const { t } = useTranslation();
@@ -446,6 +447,8 @@ export function TowersPage() {
     (a, b) =>
       Number(recentEvent(b, now) !== null) - Number(recentEvent(a, now) !== null) || a.label.localeCompare(b.label, "ar"),
   );
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, x.label, x.code, geo.nameOf(x.gouvernorat_code)));
   const chosen = items.find((tw) => tw.id === selected) ?? null;
   return (
     <div className="page sensors-page">
@@ -463,6 +466,7 @@ export function TowersPage() {
       <p className="muted">
         {t("towers.intro")} <Link to="/weather/suggestions">{t("sensors.toSuggestions")}</Link>
       </p>
+      <ListSearch feature="towers.search" value={listQ} onChange={setListQ} />
       {shown && <SecretsPanel shown={shown} onClose={() => setShown(null)} />}
       {rotate.isError && (
         <p className="alert alert--error" role="alert">
@@ -497,7 +501,7 @@ export function TowersPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((tw) => (
+              {itemsShown.map((tw) => (
                 <tr key={tw.id} aria-selected={selected === tw.id}>
                   <th scope="row" dir="auto">
                     {tw.label} {tw.simulated && <SimTag />}

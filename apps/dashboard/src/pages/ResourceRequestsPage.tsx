@@ -7,6 +7,7 @@ import { useServices } from "../context/services";
 import { p9Keys } from "../lib/phase9Api";
 import { RESOURCE_REQUEST_STATUSES, type ResourceRequestDirection, type ResourceRequestStatus } from "../lib/phase9Types";
 import { PageTitle } from "../components/PageTitle";
+import { ListSearch, matches } from "../components/ListSearch";
 
 /**
  * Resource requests between gouvernorats (phase 9 §5.4): incoming requests (to the user's gouvernorat, decided by
@@ -25,6 +26,8 @@ export function ResourceRequestsPage() {
     getNextPageParam: (last) => last.next_cursor,
   });
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, x.reason, x.resource_kind, x.requested_by_name, x.from_room, x.incident_id));
 
   return (
     <div className="page">
@@ -32,6 +35,7 @@ export function ResourceRequestsPage() {
         <PageTitle print icon="inventory2" tone="amber">{t("resourceRequests.pageTitle")}</PageTitle>
       </div>
       <p className="muted">{t("resourceRequests.intro")}</p>
+      <ListSearch feature="resource_requests.search" value={listQ} onChange={setListQ} />
       <div className="filters__row">
         <fieldset className="segmented">
           <legend>{t("resourceRequests.direction")}</legend>
@@ -59,7 +63,7 @@ export function ResourceRequestsPage() {
       {query.isSuccess && items.length === 0 && <p className="muted">{t("resourceRequests.none")}</p>}
       {items.length > 0 && (
         <ul className="rr-list card">
-          {items.map((r) => (
+          {itemsShown.map((r) => (
             <ResourceRequestItem key={r.id} request={r} showIncident />
           ))}
         </ul>

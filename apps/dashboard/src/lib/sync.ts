@@ -174,6 +174,7 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   liaison_body: [["liaison"]],
   // OS25: the bodies informed and the team's report move the life of the report.
   liaison_incident: [["liaison"], ["life"]],
+  liaison_inbound: [["liaison"]],
   programme_point: [["programmes"], ["layers"]],
   hospital: [
     ["hospital-capacity-map"],

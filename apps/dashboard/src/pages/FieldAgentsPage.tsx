@@ -8,6 +8,7 @@ import { useServices } from "../context/services";
 import { crewKeys } from "../lib/crewApi";
 import type { FieldAgent, FieldFunction } from "../lib/crewTypes";
 import { useFormat, useGouvernorats } from "../lib/hooks";
+import { ListSearch, matches } from "../components/ListSearch";
 
 const FUNCTIONS: FieldFunction[] = ["leader", "agent", "driver"];
 
@@ -307,6 +308,9 @@ export function FieldAgentsPage() {
     queryFn: ({ signal }) => api.fieldAgents(gouvernorat, signal),
     enabled: gouvernorat !== null,
   });
+  const agents = query.data ?? [];
+  const [listQ, setListQ] = useState("");
+  const agentsShown = agents.filter((x) => matches(listQ, x.name, x.matricule, x.function, x.shift_label, x.phone));
   return (
     <div className="page field-agents-page">
       <div className="page__head">
@@ -315,6 +319,7 @@ export function FieldAgentsPage() {
         </PageTitle>
       </div>
       <p className="muted">{t("fieldAgents.intro")}</p>
+      <ListSearch feature="field_agents.search" value={listQ} onChange={setListQ} />
       {national && (
         <div className="field">
           <label htmlFor={pickId}>{t("filters.gouvernorat")}</label>
@@ -349,7 +354,7 @@ export function FieldAgentsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {query.data.map((a) => (
+                  {agentsShown.map((a) => (
                     <AgentRow key={a.id} agent={a} onCode={setShown} />
                   ))}
                 </tbody>

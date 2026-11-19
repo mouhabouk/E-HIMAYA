@@ -17,6 +17,7 @@ import { REASON_RANGE, reasonValid } from "../lib/phase9";
 import { STAFF_ROLES } from "../lib/roles";
 import { localized } from "../lib/localized";
 import { SYSTEMS } from "../menu/menu";
+import { ListSearch, matches } from "../components/ListSearch";
 
 const KEYS = {
   catalogue: ["features", "catalogue"] as const,
@@ -383,16 +384,21 @@ function Catalogue({ features }: { features: Feature[] }) {
     if (system) return `${system.number}. ${localized(system.names, lang)}`;
     return group === "home" ? t("nav.home") : t(`nav.group.${group}`);
   };
-  const pages = tree(features);
+  const all = tree(features);
+  const [listQ, setListQ] = useState("");
+  const pages = all.filter((p) =>
+    matches(listQ, name(p.page, p.page.key), p.page.key, ...p.children.flatMap((c) => [name(c, c.key), c.key])),
+  );
   return (
     <section className="card" aria-labelledby="perm-catalogue">
       <h2 id="perm-catalogue">{t("permissions.catalogue")}</h2>
       <p className="muted">{t("permissions.catalogueIntro")}</p>
+      <ListSearch feature="permissions.search" value={listQ} onChange={setListQ} />
       {GROUPS.map((group) => {
         const inGroup = pages.filter((p) => p.page.group === group);
         if (inGroup.length === 0) return null;
         return (
-          <details key={group} className="perm-group">
+          <details key={group} className="perm-group" open={listQ.trim() !== "" || undefined}>
             <summary>
               {groupName(group)} <span className="muted">({inGroup.length})</span>
             </summary>

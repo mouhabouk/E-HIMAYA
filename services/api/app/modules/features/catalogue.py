@@ -283,6 +283,7 @@ CATALOGUE: tuple[Spec, ...] = (
             flags="national",
             act_as=R.OPS_MANAGER,
         ),
+        button("address_warnings.search", ("البحث", "Recherche", "Search")),
     ),
     # Informing the partner bodies by phone (OS20, Yamen 2026-11-12): the contact system, the level of a report, the
     # bodies informed and their calls.
@@ -319,6 +320,51 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /liaison/incidents/{incident_id}/parties/{party_id}/calls",
             "POST /liaison/calls/{call_id}/follow-up-done",
             act_as=R.OPERATOR,
+        ),
+        # The automatic link with the bodies that have a system (OS20-1, Yamen 2026-11-19): one axis of its own
+        # (ideas.py «liaison_exchange»), hidden by the administrator until the agreements are signed.
+        button(
+            "liaison.share",
+            (
+                "مشاركة البلاغ آليا مع جهة ومتابعتها والرسائل",
+                "Partage automatique avec un organisme",
+                "Automatic share",
+            ),
+            "GET /liaison/incidents/{incident_id}/parties/{party_id}/share",
+            "POST /liaison/incidents/{incident_id}/parties/{party_id}/share",
+            "POST /liaison/incidents/{incident_id}/parties/{party_id}/share/update",
+            "POST /liaison/incidents/{incident_id}/parties/{party_id}/messages",
+            act_as=R.OPERATOR,
+        ),
+        tab(
+            "liaison.inbox",
+            ("الوارد من الجهات", "Reçu des organismes", "Inbox from the bodies"),
+            "GET /liaison/inbox",
+        ),
+        button(
+            "liaison.inbox_decide",
+            ("إنشاء بلاغ من الوارد أو ربطه أو الاعتذار", "Créer, lier ou décliner", "Create, link or decline"),
+            "POST /liaison/inbox/{inbound_id}/create",
+            "POST /liaison/inbox/{inbound_id}/link",
+            "POST /liaison/inbox/{inbound_id}/decline",
+            "POST /liaison/inbox/sim",
+            act_as=R.OPERATOR,
+        ),
+        tab(
+            "liaison.exchange_log",
+            ("سجل التبادل", "Journal des échanges", "Exchange log"),
+            "GET /liaison/exchange",
+            "GET /liaison/exchange/{exchange_id}",
+        ),
+        button(
+            "liaison.agreements",
+            ("قناة الجهة واتفاقها ومفتاحها واختبار الاتصال", "Canal et accord d'un organisme", "Channel and agreement"),
+            "GET /liaison/bodies/{body_id}/agreement",
+            "PUT /liaison/bodies/{body_id}/agreement",
+            "POST /liaison/bodies/{body_id}/agreement/key",
+            "POST /liaison/bodies/{body_id}/agreement/test",
+            flags="national",
+            act_as=R.OPS_MANAGER,
         ),
     ),
     # Crew accountability in danger zones (OS7, Yamen 2026-11-12): the board of the teams inside, the timing of the
@@ -534,6 +580,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /safety/history/search",
             act_as=R.OPERATOR,
         ),
+        button("incidents.search", ("البحث", "Recherche", "Search")),
         # The life of a report (OS25, Yamen 2026-11-19, «حياة البلاغ»): the stages of every intervention read from the
         # times already kept, on this page, the incidents list, the large screen and the staff app. Read only.
         tab(
@@ -669,6 +716,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /streams/{stream_id}/stop",
             act_as=R.OPERATOR,
         ),
+        button("streams.search", ("البحث", "Recherche", "Search")),
         flags="personal",
     ),
     # Sensors of the local network (L5b): rain gauges, water levels and temperatures relayed by the gateway beside
@@ -698,6 +746,7 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
             flags="safety",
         ),
+        button("sensors.search", ("البحث", "Recherche", "Search")),
     ),
     # Phase L5b (design-l5 §3.2): the watch towers, their field of view on the map and the fire or smoke their edge
     # computers confirm; an event becomes a suggestion in the alert centre, never an automatic report.
@@ -726,6 +775,7 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
             flags="safety",
         ),
+        button("towers.search", ("البحث", "Recherche", "Search")),
     ),
     # Phase L5b (design-l5 §3.3): the drones as read-only sources, their position and camera cone on the map, the
     # work areas and no-fly zones the room draws, and the alerts. Nothing is ever sent to a drone.
@@ -754,6 +804,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /drones/alerts/{alert_id}/ack",
             act_as=R.OPERATOR,
         ),
+        button("drones.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "calls",
@@ -802,6 +853,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /resource-requests/{request_id}/cancel",
             act_as=R.OPERATOR,
         ),
+        button("resource_requests.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "resources",
@@ -835,6 +887,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "DELETE /resources/{resource_id}",
             act_as=R.MAINTENANCE_OFFICER,
         ),
+        button("resources.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "coverage",
@@ -1290,6 +1343,7 @@ CATALOGUE: tuple[Spec, ...] = (
             flags="fixed",
             act_as=R.OPS_MANAGER,
         ),
+        button("field_agents.search", ("البحث", "Recherche", "Search")),
         flags="personal",
     ),
     page(
@@ -1471,6 +1525,7 @@ CATALOGUE: tuple[Spec, ...] = (
             ("التقييم", "Évaluer", "Evaluate"),
             "PUT /drills/{exercise_id}/injects/{inject_id}/evaluation",
         ),
+        button("drill.search", ("البحث", "Recherche", "Search")),
         flags="dormant",
     ),
     # The decision window opens through delegations (L4 §5), never through a grant: it can only be hidden.
@@ -1692,6 +1747,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /crisis/requests/{request_id}/decide",
             act_as=R.OPS_MANAGER,
         ),
+        button("axes.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "plans",
@@ -1835,6 +1891,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /programmes/{programme_id}/cancel",
             act_as=R.OPS_MANAGER,
         ),
+        button("programmes.search", ("البحث", "Recherche", "Search")),
     ),
     # OS21 (Yamen 2026-11-18, additions/39-event-coverage): the room's securings, a tab «التأمينات» of the programmes
     # in two halves (running, closed). Each type (base or special) is an item of the list ``securing_type`` the
@@ -1949,6 +2006,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "PATCH /securings/types/{type_id}",
             act_as=R.OPS_MANAGER,
         ),
+        button("securings.search", ("البحث", "Recherche", "Search")),
     ),
     # Phase S (docs/phase-s/design-s.md §2.2): the strategies menu; its own items are the system administrator's.
     page(
@@ -1969,6 +2027,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "DELETE /strategies/{key}",
             flags="fixed",
         ),
+        button("strategies.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "snacr",
@@ -2074,6 +2133,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /notifications/{message_id}/acknowledge",
             act_as=R.OPS_MANAGER,
         ),
+        button("notifications.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "weather",
@@ -2176,6 +2236,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /safety-tips/{tip_id}/unpublish",
             act_as=R.CONTENT_EDITOR,
         ),
+        button("safety_tips.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "emergency_guide",
@@ -2218,6 +2279,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /contact/{request_id}/actions",
             act_as=R.OPS_MANAGER,
         ),
+        button("contact.search", ("البحث", "Recherche", "Search")),
         flags="personal",
     ),
     # ------------------------------------------------------------------ people
@@ -2769,6 +2831,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "PUT /certificates/{cert_id}/stamps/{stamp_id}/photo",
             act_as=R.ORG_AUDITOR,
         ),
+        button("certificates.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "counter", "orgs", "/orgs/certificates/counter", ("الشباك", "Guichet", "Counter"), ("GET /certificates/lookup",)
@@ -2810,6 +2873,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /prevention/reservations/{reservation_id}/lift",
             act_as=R.OPS_MANAGER,
         ),
+        button("prevention.search", ("البحث", "Recherche", "Search")),
     ),
     # ------------------------------------------------------------------ knowledge
     page(
@@ -3384,6 +3448,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /features/explain",
             "GET /features/sees",
         ),
+        button("permissions.search", ("البحث", "Recherche", "Search")),
         flags="fixed",
     ),
     # ------------------------------------------------------------------ the screens of the 20 systems (2026-11-13)

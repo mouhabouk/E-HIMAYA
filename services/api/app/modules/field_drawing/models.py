@@ -1,4 +1,4 @@
-"""The shared intervention field map, OS26 (migration ``0139_field_drawing``)."""
+"""The shared intervention field map, OS26 (migration ``0140_field_drawing``)."""
 
 import uuid
 from datetime import datetime

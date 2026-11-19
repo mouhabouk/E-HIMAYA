@@ -54,8 +54,8 @@ LOCKED_ELSEWHERE: dict[str, str] = {
     # OS26: the field map of a closed, merged or dissolved intervention (ops.incident stays open on purpose, _LIVE):
     # nothing is drawn, edited or removed; a drawing the phone made before the closing and sends after it is kept and
     # marked late.
-    "ops.field_drawing": "ops.field_drawing_frozen (migration 0139_field_drawing, OS26): frozen with the intervention",
-    "ops.field_drawing_event": "ops.field_drawing_frozen (migration 0139_field_drawing, OS26): its history follows it",
+    "ops.field_drawing": "ops.field_drawing_frozen (migration 0140_field_drawing, OS26): frozen with the intervention",
+    "ops.field_drawing_event": "ops.field_drawing_frozen (migration 0140_field_drawing, OS26): its history follows it",
     **{
         f"programme.{t}": "programme.securing_frozen (migration 0132_securings, OS21)"
         for t in ("securing_resource", "securing_document", "securing_case", "securing_log", "securing_report")
@@ -116,6 +116,10 @@ OPEN_ON_PURPOSE: dict[str, str] = {
     "aw.marker": _REOPEN,
     "liaison.body": _REOPEN,
     "liaison.official": _REOPEN,
+    # OS20-1: a share and its messages follow the report (ops.incident, _LIVE): the API refuses a new share, message or
+    # update once the report is closed (409 closed_record) and a body's late answer is kept in the log only.
+    "liaison.share": "follows its report: refused by the API once the report is closed, late answers kept in the log",
+    "liaison.inbound": _DECIDED,
     "ops.report_template": _CATALOGUE,
     "reports.call_card": _CATALOGUE,
     "snacr.plan": _CATALOGUE,

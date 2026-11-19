@@ -34,6 +34,7 @@ import { initialBoundsFor } from "../lib/mapStyle";
 import { useNow } from "../lib/phase9";
 import { addVertex, fromPolygon, undoVertex, validateVertices, verticesBounds, type Vertex } from "../lib/polygon";
 import { canAcknowledgeDroneAlerts, canManageDrones } from "../lib/roles";
+import { ListSearch, matches } from "../components/ListSearch";
 
 function VideoPill({ status }: { status: string }) {
   const { t } = useTranslation();
@@ -487,6 +488,8 @@ export function DronesPage() {
   const items = [...(list.data?.items ?? [])].sort(
     (a, b) => b.open_alerts - a.open_alerts || a.label.localeCompare(b.label, "ar"),
   );
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, x.label, x.gouvernorat_code !== null ? geo.nameOf(x.gouvernorat_code) : ""));
   const canRegister = registrar && Boolean(list.data?.can_register);
   return (
     <div className="page sensors-page">
@@ -504,6 +507,7 @@ export function DronesPage() {
       <p className="muted">
         {t("drones.intro")} <Link to="/map">{t("drones.toMap")}</Link>
       </p>
+      <ListSearch feature="drones.search" value={listQ} onChange={setListQ} />
       <p className="alert alert--info" role="note">
         {t("drones.readOnly")}
       </p>
@@ -528,7 +532,7 @@ export function DronesPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((d) => (
+              {itemsShown.map((d) => (
                 <tr key={d.id}>
                   <th scope="row" dir="auto">
                     {d.label}

@@ -34,6 +34,7 @@ import { Pill, type Tone } from "./Icon";
 import { LazyMapView } from "./LazyMap";
 import { Stepper } from "./Stepper";
 import { SimBadge } from "./crisis/CrisisBits";
+import { ListSearch, matches } from "./ListSearch";
 
 type Half = "current" | "closed" | "central";
 
@@ -1094,7 +1095,12 @@ function SecuringTable({
   const { t } = useTranslation();
   const fmt = useFormat();
   const gouvernorats = useGouvernorats();
+  const rows = items;
+  const [listQ, setListQ] = useState("");
+  const rowsShown = rows.filter((x) => matches(listQ, x.title, x.ref, x.place_name, gouvernorats.nameOf(x.gouvernorat_code)));
   return (
+    <>
+    <ListSearch feature="securings.search" value={listQ} onChange={setListQ} />
     <div className="table-wrap">
       <table className="table">
         <caption>{caption}</caption>
@@ -1118,7 +1124,7 @@ function SecuringTable({
               </td>
             </tr>
           )}
-          {items.map((x) => (
+          {rowsShown.map((x) => (
             <tr key={x.id}>
               <th scope="row">
                 <button type="button" className="link-button" onClick={() => onOpen(x.id)} dir="auto">
@@ -1157,6 +1163,7 @@ function SecuringTable({
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 

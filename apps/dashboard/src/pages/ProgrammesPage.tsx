@@ -25,6 +25,7 @@ import {
   type ProgrammeImport,
   type ProgrammeKind,
 } from "../lib/programmes";
+import { ListSearch, matches } from "../components/ListSearch";
 
 const MAX_FILE = 10 * 1024 * 1024;
 
@@ -366,6 +367,8 @@ function SeasonalProgrammes() {
     queryFn: ({ signal }) => api.programmes(signal),
   });
   const items = list.data?.items ?? [];
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, x.title, x.code, t(`programmes.kind.${x.kind}`)));
   return (
     <div className="page programmes-page">
       <PageTitle icon="schedule" tone="orange">
@@ -373,6 +376,7 @@ function SeasonalProgrammes() {
       </PageTitle>
       <ProgrammeTabs />
       <p className="muted">{t("programmes.intro")}</p>
+      <ListSearch feature="programmes.search" value={listQ} onChange={setListQ} />
       {list.data?.can_create && (
         <div className="actions">
           <button data-feature="programmes.add" type="button" className="btn btn--primary" onClick={() => setOpen("new")}>
@@ -410,7 +414,7 @@ function SeasonalProgrammes() {
                   </td>
                 </tr>
               )}
-              {items.map((p) => {
+              {itemsShown.map((p) => {
                 const c = coverage(p.figures.lifeguards_planned, p.figures.lifeguards_deployed);
                 return (
                   <tr key={p.id}>

@@ -141,7 +141,7 @@ EscalationKind = Literal[
 ]
 
 
-IntakeChannel = Literal["phone", "radio", "in_person", "other"]
+IntakeChannel = Literal["phone", "radio", "in_person", "other", "partner"]
 
 
 class RoomReportIn(BaseModel):

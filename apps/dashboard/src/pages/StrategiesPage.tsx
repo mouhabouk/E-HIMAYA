@@ -25,6 +25,7 @@ import {
   type StrategyItem,
   type StrategyItemIn,
 } from "../lib/strategies";
+import { ListSearch, matches } from "../components/ListSearch";
 
 const LANGS = ["ar", "fr", "en"] as const;
 const TONES: readonly Tone[] = ["purple", "navy", "teal", "green", "sky", "orange", "amber", "red", "pink", "slate"];
@@ -241,6 +242,9 @@ function ManageTab({ items }: { items: StrategyItem[] }) {
   const qc = useQueryClient();
   const fmt = useFormat();
   const lang = useLanguage();
+  const list = items;
+  const [listQ, setListQ] = useState("");
+  const listShown = list.filter((x) => matches(listQ, localized(x.name, lang), x.key));
   const [editing, setEditing] = useState<StrategyItem | "new" | null>(null);
   const remove = useMutation({
     mutationFn: (key: string) => api.deleteStrategyItem(key),
@@ -257,6 +261,7 @@ function ManageTab({ items }: { items: StrategyItem[] }) {
         )}
       </div>
       <p className="muted">{t("strategies.manage.intro")}</p>
+      <ListSearch feature="strategies.search" value={listQ} onChange={setListQ} />
       {editing !== null && (
         <ItemForm key={editing === "new" ? "new" : editing.key} item={editing === "new" ? null : editing} onDone={() => setEditing(null)} />
       )}
@@ -277,7 +282,7 @@ function ManageTab({ items }: { items: StrategyItem[] }) {
             </tr>
           </thead>
           <tbody>
-            {items.map((i) => (
+            {listShown.map((i) => (
               <tr key={i.key}>
                 <td>
                   <span className="strategy-name">

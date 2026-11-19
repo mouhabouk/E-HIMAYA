@@ -1,4 +1,4 @@
-# الإصدارات المثبتة (المراحل 1 إلى 10 والمراحل A و B1 و B2 و C1-a و C1-b و C1-c و UI-2 و P2a و P2b و P3a و P3b و P3c و P5a و P5b و P4a و P4b و P4c و P4d و L1a و L1b و L2 و L3 و L3b و UI-3 و UI-3b و R و PL و L4 و R3 و R4 و L5 و AI5 و M و N و S و S2 و F و D و OS2 و I1 و OS8 و OS20 و OS7 و OS2b ومتابعات OS8 و OS14 و OS3b و ML و OS1 و OS13 و OS6 و AX و OS4 و OS15 و FS1 و OS12 و OS5 و VA و IL1 و OS16)
+# الإصدارات المثبتة (المراحل 1 إلى 10 والمراحل A و B1 و B2 و C1-a و C1-b و C1-c و UI-2 و P2a و P2b و P3a و P3b و P3c و P5a و P5b و P4a و P4b و P4c و P4d و L1a و L1b و L2 و L3 و L3b و UI-3 و UI-3b و R و PL و L4 و R3 و R4 و L5 و AI5 و M و N و S و S2 و F و D و OS2 و I1 و OS8 و OS20 و OS7 و OS2b ومتابعات OS8 و OS14 و OS3b و ML و OS1 و OS13 و OS6 و AX و OS4 و OS15 و FS1 و OS12 و OS5 و VA و IL1 و OS16 و OS11 و OS20-1)
 
 تُحدَّث هذه القائمة مع كل مرحلة. تُعتمد الإصدارات الدقيقة أدناه في الكود والحاويات.
 
@@ -1161,3 +1161,10 @@ Keycloak بـ `java.security` القياسية. تطبيق الهاتف لم ي�
     OS20-1. للقراءة فقط، ومجمّد عند الغلق. الفكرة كلها بيد مدير النظام (المحور `idea.report_life`: التبويبات
     `incidents.life` و`incidents.life_screen` وزر `incidents.life_export` و`field_missions.report_life`، والبطاقتان
     `incidents.life_units` و`incidents.life_partners`).
+101. المرحلة OS20-1، الربط الآلي مع الجهات التي تملك منظومة (موافقة يامن 2026-11-19، `docs/phase-os20-1/design-os20-1.md`،
+    التقرير `docs/phase-os20-1-report.html`، النموذج المعزول `prototypes/partner-exchange/v2-channels`): الترحيل
+    `0139_liaison_exchange` (بعد `0138_fleet_costs`) يضيف قناة لكل جهة (اتجاهان، إشعار، تجريبية
+    [SIM]، هاتف افتراضيا) وجداول الاتفاقية والمشاركة والرسائل وسجل التبادل والوارد، ويقبل قناة إدخال `partner`.
+    رسائل موقّعة HMAC-SHA256 مع مفتاح عدم التكرار و mTLS، بغلاف EDXL وتنبيه CAP 1.2 مقيّد (مُصيّر OS1)، وحلقة
+    `liaison-exchange` لإعادة المحاولة كل 30 ث. مسار المراحل `StageTrack` عام في لوحة القيادة. لا حزمة جديدة.
+    الفكرة كلها بيد مدير النظام (المحور `idea.liaison_exchange`): إن حُجبت عادت كل الجهات إلى الهاتف دون فقد شيء.

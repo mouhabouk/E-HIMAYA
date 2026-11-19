@@ -7,11 +7,13 @@ import { ExportButtons } from "../components/ExportButtons";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon, IconTile, Pill } from "../components/Icon";
 import { ContactForm } from "../components/LiaisonContactForm";
+import { ExchangeLog, Inbox } from "../components/LiaisonInbox";
+import { AgreementBox } from "../components/LiaisonLink";
 import { PageTitle } from "../components/PageTitle";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { oneSheet, type ExportTable } from "../lib/exports";
-import { allowed, useMyFeatures } from "../lib/features";
+import { allowed, useCan, useMyFeatures } from "../lib/features";
 import { useDebounced, useFormat, useGouvernorats } from "../lib/hooks";
 import {
   CALL_RESULTS,
@@ -28,8 +30,8 @@ import {
 } from "../lib/liaison";
 import { canManageIncidents } from "../lib/roles";
 
-type Tab = "contacts" | "history" | "calls" | "followUps";
-const TABS: readonly Tab[] = ["contacts", "history", "calls", "followUps"];
+type Tab = "contacts" | "history" | "calls" | "followUps" | "inbox" | "exchange";
+const TABS: readonly Tab[] = ["contacts", "history", "calls", "followUps", "inbox", "exchange"];
 
 /**
  * The contact system (OS20, docs/phase-os20/design-os20.md): central and regional, every body, ministry or structure
@@ -40,6 +42,15 @@ const TABS: readonly Tab[] = ["contacts", "history", "calls", "followUps"];
 export function LiaisonPage() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>("contacts");
+  // OS20-1: the inbox and the exchange log are tabs of the catalogue (hidden with the automatic link).
+  const shown: Record<Tab, boolean> = {
+    contacts: true,
+    history: true,
+    calls: true,
+    followUps: true,
+    inbox: useCan("liaison.inbox", true),
+    exchange: useCan("liaison.exchange_log", true),
+  };
   return (
     <div className="page">
       <PageTitle print icon="call" tone="teal">
@@ -47,7 +58,7 @@ export function LiaisonPage() {
       </PageTitle>
       <p className="muted">{t("liaison.intro")}</p>
       <div className="aw-tabs" role="group" aria-label={t("liaison.title")}>
-        {TABS.map((k) => (
+        {TABS.filter((k) => shown[k]).map((k) => (
           <button
             key={k}
             type="button"
@@ -62,6 +73,8 @@ export function LiaisonPage() {
       {tab === "history" && <History />}
       {tab === "calls" && <Calls />}
       {tab === "followUps" && <FollowUps />}
+      {tab === "inbox" && shown.inbox && <Inbox />}
+      {tab === "exchange" && shown.exchange && <ExchangeLog />}
     </div>
   );
 }
@@ -431,6 +444,7 @@ function BodyCard({
           <Pill tone="slate">{t("liaison.readOnly")}</Pill>
         )}
       </footer>
+      {active && <AgreementBox body={body} />}
       {failed && <ErrorBox error={failed} />}
       {adding && (
         <ContactForm
