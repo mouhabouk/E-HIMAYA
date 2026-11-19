@@ -7,6 +7,7 @@ import type { ApiClient } from "./api";
 import { ApiError, buildUrl, errorCodeFrom } from "./api";
 import type { Basemap } from "./basemap";
 import type { VehicleState } from "./inventory";
+import type { LifeStep } from "./life";
 
 export type ScreenPage = "board" | "map";
 export type ScreenLang = "ar" | "fr" | "en";
@@ -142,6 +143,8 @@ export interface BoardIncident {
   delegation: Named | null;
   vehicles: { label: string; step: BoardVehicle["step"] }[];
   position: { lat: number; lon: number } | null;
+  /** OS25: the report's line, absent while the administrator stops it on the screens. */
+  life?: LifeStep[];
 }
 
 export interface BoardDispatch {

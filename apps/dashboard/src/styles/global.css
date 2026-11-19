@@ -12151,6 +12151,102 @@ body::after {
   justify-content: center;
 }
 
+/* ---------- Life of a report (OS25): the incident panel, the list's line, the large screen ---------- */
+.life-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.life-panel__head h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  margin-inline-end: auto;
+}
+.life-panel__intro {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+}
+.life-panel__sub {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0.25rem;
+  font-size: 1rem;
+}
+.life-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+.life-kpi {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.life-kpi--warn {
+  border-color: var(--tone-orange);
+  background: var(--tone-orange-tint);
+}
+.life-kpi__label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.life-kpi__value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.life-lines {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.life-line {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.life-line--off {
+  opacity: 0.7;
+}
+.life-line__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.life-line__name {
+  margin-inline-end: auto;
+}
+.stage-track__step--late .stage-track__dot {
+  border-color: var(--tone-orange);
+  background: var(--tone-orange);
+  color: var(--tone-orange-on);
+}
+.stage-track__step--late .stage-track__at,
+.stage-track__step--late .stage-track__sub {
+  color: var(--tone-orange-ink);
+  font-weight: 700;
+}
+.incidents-life {
+  min-inline-size: 22rem;
+}
+.incidents-life .stage-track {
+  margin: 0;
+}
+.sb-life .stage-track__label {
+  font-size: 0.95rem;
+}
+
 /* ---------- Address warnings (OS8) ---------- */
 .aw-panel__head,
 .aw-toolbar,
@@ -16696,21 +16792,6 @@ body::after {
   margin: 0;
 }
 
-/* OS11 package B: the odometer, the oil, the fuel vouchers and the costs of the vehicles. */
-.stepper--wide > input.stepper__value[type="number"] {
-  inline-size: 9ch;
-}
-.upkeep-view {
-  display: grid;
-  gap: 16px;
-}
-.upkeep-anomalies {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding-inline-start: 1.25rem;
-}
-
 /* ---------------------------------------------------------------- stage track (generic; OS20-1 share, report life) */
 .stage-track {
   display: flex;
@@ -16795,6 +16876,22 @@ body::after {
 .stage-track--compact .stage-track__step {
   flex-basis: 4.5rem;
   min-inline-size: 4.5rem;
+}
+
+
+/* OS11 package B: the odometer, the oil, the fuel vouchers and the costs of the vehicles. */
+.stepper--wide > input.stepper__value[type="number"] {
+  inline-size: 9ch;
+}
+.upkeep-view {
+  display: grid;
+  gap: 16px;
+}
+.upkeep-anomalies {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 1.25rem;
 }
 
 /* ---------------------------------------------------------------- OS20-1: the automatic link with partner bodies */

@@ -793,6 +793,20 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     liaisonInboxSim: vi.fn(),
     liaisonExchange: vi.fn(() => Promise.resolve([])),
     liaisonExchangeDetail: vi.fn(),
+    // OS25: the life of a report.
+    incidentLife: vi.fn((id: string) =>
+      Promise.resolve({
+        incident_id: id,
+        status: "open",
+        stage: "received",
+        closed: false,
+        steps: [],
+        units: [],
+        partners: [],
+      }),
+    ),
+    lifeLines: vi.fn(() => Promise.resolve([])),
+    exportLife: vi.fn(),
     // OS7: crew accountability in danger zones.
     parIncidents: vi.fn(() => Promise.resolve([])),
     parBoard: vi.fn(),
