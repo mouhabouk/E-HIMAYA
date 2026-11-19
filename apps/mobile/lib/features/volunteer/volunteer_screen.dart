@@ -14,6 +14,7 @@ import '../../core/ui/components.dart';
 import '../../core/ui/emergency_action.dart';
 import '../../core/ui/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../admin/app_features.dart';
 import '../alerts/alert_labels.dart';
 import '../onboarding/login_actions.dart';
 import '../settings/alert_check.dart';
@@ -107,12 +108,14 @@ class _RegistrationNeeded extends StatelessWidget {
   }
 }
 
-class _Intro extends StatelessWidget {
+class _Intro extends ConsumerWidget {
   const _Intro();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // قاعدة الأزرار: signing up (citizen_volunteer.edit, PUT /me/volunteer) is the administrator's to hide.
+    final open = ref.watch(shownFeaturesProvider);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(24),
@@ -121,12 +124,13 @@ class _Intro extends StatelessWidget {
         const SizedBox(height: 16),
         Text(l10n.volunteerIntro, textAlign: TextAlign.center),
         const SizedBox(height: 24),
-        FilledButton.icon(
-          key: const Key('volunteer-apply'),
-          icon: const Icon(Icons.how_to_reg),
-          label: Text(l10n.volunteerApply),
-          onPressed: () => context.push(Routes.volunteerApply),
-        ),
+        if (open.shows('citizen_volunteer.edit'))
+          FilledButton.icon(
+            key: const Key('volunteer-apply'),
+            icon: const Icon(Icons.how_to_reg),
+            label: Text(l10n.volunteerApply),
+            onPressed: () => context.push(Routes.volunteerApply),
+          ),
         const SizedBox(height: 16),
         const DoctorJoinCard(),
       ],
@@ -171,6 +175,7 @@ class _Space extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final v = volunteer;
+    final open = ref.watch(shownFeaturesProvider);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
@@ -267,15 +272,19 @@ class _Space extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: 16),
-        OutlinedButton.icon(
-          key: const Key('volunteer-edit'),
-          icon: Icon(v.status.canResubmit ? Icons.how_to_reg : Icons.edit),
-          label: Text(
-            v.status.canResubmit ? l10n.volunteerResubmit : l10n.volunteerEdit,
+        if (open.shows('citizen_volunteer.edit'))
+          OutlinedButton.icon(
+            key: const Key('volunteer-edit'),
+            icon: Icon(v.status.canResubmit ? Icons.how_to_reg : Icons.edit),
+            label: Text(
+              v.status.canResubmit
+                  ? l10n.volunteerResubmit
+                  : l10n.volunteerEdit,
+            ),
+            onPressed: () => context.push(Routes.volunteerApply),
           ),
-          onPressed: () => context.push(Routes.volunteerApply),
-        ),
-        if (v.status != VolunteerStatus.withdrawn)
+        if (v.status != VolunteerStatus.withdrawn &&
+            open.shows('citizen_volunteer.delete'))
           TextButton.icon(
             key: const Key('volunteer-withdraw'),
             icon: Icon(Icons.logout, color: theme.colorScheme.error),

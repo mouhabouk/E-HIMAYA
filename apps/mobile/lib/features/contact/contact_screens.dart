@@ -12,6 +12,7 @@ import '../../core/settings/settings_controller.dart';
 import '../../core/ui/emergency_action.dart';
 import '../../core/ui/required_label.dart';
 import '../../l10n/app_localizations.dart';
+import '../admin/app_features.dart';
 import '../emergency/dialer.dart';
 import '../emergency/emergency_numbers.dart';
 import '../profile/profile_screen.dart' show gouvernoratsProvider;
@@ -339,12 +340,14 @@ class _ContactScreenState extends ConsumerState<ContactScreen> {
                 ),
               ),
             const SizedBox(height: 16),
-            FilledButton.icon(
-              key: const Key('contact-send'),
-              onPressed: _sending ? null : _send,
-              icon: const Icon(Icons.send),
-              label: Text(l10n.contactSend),
-            ),
+            // قاعدة الأزرار: sending a request (citizen_contact.add) is the administrator's to hide.
+            if (ref.watch(shownFeaturesProvider).shows('citizen_contact.add'))
+              FilledButton.icon(
+                key: const Key('contact-send'),
+                onPressed: _sending ? null : _send,
+                icon: const Icon(Icons.send),
+                label: Text(l10n.contactSend),
+              ),
           ],
         ),
       ),

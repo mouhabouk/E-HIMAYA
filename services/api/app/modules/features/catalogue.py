@@ -4075,6 +4075,13 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("التطوع", "Bénévolat", "Volunteering"),
         ("* /@public/me/volunteer", "* /@public/me/callouts", "* /@public/me/availability"),
+        # قاعدة الأزرار: signing up or updating is one route (PUT), withdrawing its own key.
+        button(
+            "citizen_volunteer.edit",
+            ("التسجيل أو التحيين", "S'inscrire ou modifier", "Sign up or update"),
+            "PUT /@public/me/volunteer",
+        ),
+        button("citizen_volunteer.delete", ("الانسحاب", "Se retirer", "Withdraw"), "DELETE /@public/me/volunteer"),
         flags="fixed",
     ),
     page(
@@ -4083,6 +4090,12 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("الأطباء المتطوعون", "Médecins bénévoles", "Volunteer doctors"),
         ("* /@public/me/doctor", "* /@public/me/medical", "* /@public/medical", "* /@public/doctors"),
+        button(
+            "citizen_doctor.edit",
+            ("الانضمام أو التحيين", "Rejoindre ou modifier", "Join or update"),
+            "PUT /@public/me/doctor",
+        ),
+        button("citizen_doctor.delete", ("الانسحاب", "Se retirer", "Withdraw"), "DELETE /@public/me/doctor"),
         flags="fixed",
     ),
     page(
@@ -4091,6 +4104,11 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("الشواطئ", "Plages", "Beaches"),
         ("* /@public/coastal",),
+        button(
+            "citizen_beaches.add",
+            ("أنا هنا", "Je suis ici", "I am here"),
+            "POST /@public/coastal/beaches/{feature_id}/presence",
+        ),
         flags="fixed",
     ),
     page(
@@ -4123,6 +4141,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("اتصل بنا", "Nous contacter", "Contact us"),
         ("* /@public/contact",),
+        button("citizen_contact.add", ("إرسال الطلب", "Envoyer", "Send"), "POST /@public/contact"),
         flags="fixed",
     ),
     # ------------------------------------------------------------------ the portal of the organisations (phase 5)

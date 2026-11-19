@@ -154,6 +154,33 @@ void main() {
     await unmountApp(tester);
   });
 
+  // قاعدة الأزرار (Yamen 2026-11-19): the administrator hides the send button by its own key.
+  testWidgets('the send button follows its catalogue key', (tester) async {
+    await pumpApp(
+      tester,
+      prefs: onboardedPrefs(locale: 'en'),
+      api: (r) {
+        if (r.path == '/api/v1/app/features') {
+          return const FakeResponse(
+            200,
+            json: {
+              'hidden': ['citizen_contact.add'],
+            },
+          );
+        }
+        return defaultApiResponse(r);
+      },
+    );
+    unawaited(
+      GoRouter.of(tester.element(find.byType(Scaffold).first))
+          .push(Routes.contact),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('contact-subject')), findsOneWidget);
+    expect(find.byKey(const Key('contact-send')), findsNothing);
+    await unmountApp(tester);
+  });
+
   testWidgets('settings lead to contact us', (tester) async {
     await pumpApp(tester, prefs: onboardedPrefs(locale: 'en'));
     unawaited(

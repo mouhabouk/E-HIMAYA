@@ -247,7 +247,12 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     "field_training": ("miss", "na:المحاولة لا تعدَّل", "k:field_training.quiz", "na:المحاولة سجل تكوين"),
     "field_kit": (_SHORT, "k:field_kit.edit", "k:field_kit.add", "k:field_kit.delete"),
     "data_sync_app": (_SYNC, _SYNC, _SYNC, _SYNC),
-    "field_survey_app": (_SHORT, "miss", "k:field_survey_app.add", "k:field_survey_app.delete"),
+    "field_survey_app": (
+        _SHORT,
+        "na:الالتقاط المرسل لا يعدَّل؛ يسحب ويلتقط من جديد",
+        "k:field_survey_app.add",
+        "k:field_survey_app.delete",
+    ),
     "field_missions": (_SHORT, "k:field_missions.steps", "k:field_missions.open", _OFFICIAL),
     "field_shift": (_SHORT, "na:النوبة تنهى وتبدأ أخرى", "k:field_shift.manage", "na:النوبة تنهى ولا تحذف"),
     "field_par": (_SHORT, "k:field_par.check", "k:field_par.report", _SIGNED),
@@ -259,13 +264,18 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     "data_sync_public": (_SYNC, _SYNC, _SYNC, _SYNC),
     "citizen_reports": (_SHORT, "na:البلاغ لا يعدَّل بعد إرساله", "k:citizen_reports.send", _OFFICIAL),
     "citizen_safety": (_SHORT, "nokey", "k:citizen_safety.sos", "nokey"),
-    "citizen_volunteer": (_SHORT, "nokey", "nokey", "nokey"),
-    "citizen_doctor": (_SHORT, "nokey", "nokey", "nokey"),
-    "citizen_beaches": ("miss", "na:الشاطئ يعدَّل من اللوحة", "nokey", "na:الحضور يمحى آليا"),
+    "citizen_volunteer": (_SHORT, "k:citizen_volunteer.edit", "k:citizen_volunteer.edit", "k:citizen_volunteer.delete"),
+    "citizen_doctor": (_SHORT, "k:citizen_doctor.edit", "k:citizen_doctor.edit", "k:citizen_doctor.delete"),
+    "citizen_beaches": ("miss", "na:الشاطئ يعدَّل من اللوحة", "k:citizen_beaches.add", "na:الحضور يمحى آليا"),
     "citizen_rewards": (_SHORT, "na:الرصيد يحسب آليا", "na:الرصيد يحسب آليا", "na:الرصيد يحسب آليا"),
     "citizen_guide": ("miss", "na:الدليل يحرَّر من اللوحة", "na:الدليل يحرَّر من اللوحة", "na:الدليل يحرَّر من اللوحة"),
     "app_map_satellite": ("na:خلفية خريطة", "na:خلفية خريطة", "na:خلفية خريطة", "na:خلفية خريطة"),
-    "citizen_contact": (_SHORT, "na:الرسالة لا تعدَّل بعد إرسالها", "nokey", "na:الرسالة سجل لدى الإدارة"),
+    "citizen_contact": (
+        _SHORT,
+        "na:الرسالة لا تعدَّل بعد إرسالها",
+        "k:citizen_contact.add",
+        "na:الرسالة سجل لدى الإدارة",
+    ),
     # ------------------------------------------------------------------ portal (institutions)
     "portal_org": ("na:بطاقة مؤسسة واحدة", "nokey", "nokey", "na:المؤسسة تغلق من الإدارة ولا تحذف نفسها"),
     "portal_team": ("miss", "nokey", "nokey", "nokey"),
@@ -291,11 +301,13 @@ SHARED: dict[str, str] = {
     "snacr.edit": "POST /snacr/special-risks يضيف الخطر الخاص أو يحيّنه بمسار واحد",
     "contact.act": "POST /contact/{request_id}/actions يحمل كل إجراءات الرسالة ومنها الأرشفة",
     "medical_committee.edit": "PUT /medical-committee/{doctor_id} يعيّن العضو أو يحيّنه بمسار واحد",
+    "citizen_volunteer.edit": "PUT /me/volunteer يسجّل المتطوع أو يحيّن ملفه بمسار واحد",
+    "citizen_doctor.edit": "PUT /me/doctor يسجّل الطبيب أو يحيّن ملفه بمسار واحد",
     "references.edit": "PATCH /references/items/{item_id} يحيّن العنصر أو يوقفه بمسار واحد",
 }
 
 # The gaps left (ui, nokey, miss). Every fix lowers it; a new page cannot raise it (tests/test_buttons.py).
-GAPS = 57
+GAPS = 48
 
 # Buttons held by a key that their screen still shows when the key is withheld (tests/test_buttons.py): none left. A new
 # button joins its screen hidden with its key.

@@ -13,6 +13,7 @@ import '../../core/ui/map_controls.dart';
 import '../../core/ui/sim_banner.dart';
 import '../../core/ui/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../admin/app_features.dart';
 import '../places/nearest_screen.dart' show myPositionProvider;
 import '../places/places_models.dart' show formatDistance;
 import 'beach_models.dart';
@@ -369,6 +370,10 @@ class _BeachBodyState extends ConsumerState<_BeachBody> {
     final d = widget.detail;
     final b = d.beach;
     final consent = ref.watch(beachPresenceProvider);
+    // قاعدة الأزرار: saying «I am here» (citizen_beaches.add) is the administrator's to hide.
+    final presence = ref
+        .watch(shownFeaturesProvider)
+        .shows('citizen_beaches.add');
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -427,30 +432,31 @@ class _BeachBodyState extends ConsumerState<_BeachBody> {
             ),
         ],
         const SizedBox(height: 12),
-        Card(
-          child: Column(
-            children: [
-              SwitchListTile(
-                key: const Key('beach-presence-consent'),
-                value: consent,
-                title: Text(l10n.beachPresenceToggle),
-                subtitle: Text(l10n.beachPresenceHint),
-                onChanged: (v) =>
-                    ref.read(beachPresenceProvider.notifier).set(v),
-              ),
-              if (consent)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: FilledButton.icon(
-                    key: const Key('beach-presence'),
-                    icon: const Icon(Icons.beach_access_rounded),
-                    label: Text(l10n.beachPresenceButton),
-                    onPressed: _sending ? null : _present,
-                  ),
+        if (presence)
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  key: const Key('beach-presence-consent'),
+                  value: consent,
+                  title: Text(l10n.beachPresenceToggle),
+                  subtitle: Text(l10n.beachPresenceHint),
+                  onChanged: (v) =>
+                      ref.read(beachPresenceProvider.notifier).set(v),
                 ),
-            ],
+                if (consent)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: FilledButton.icon(
+                      key: const Key('beach-presence'),
+                      icon: const Icon(Icons.beach_access_rounded),
+                      label: Text(l10n.beachPresenceButton),
+                      onPressed: _sending ? null : _present,
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
         if (d.attribution.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
