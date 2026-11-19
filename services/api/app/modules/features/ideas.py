@@ -350,7 +350,13 @@ IDEAS: tuple[Idea, ...] = (
         _n("مصادر التنبؤ الإضافية (GloFAS وSPI)", "Prévisions GloFAS et SPI", "Extra forecasts (GloFAS, SPI)"),
         ("OS23",),
         "os",
-        ("forecast_sources", "forecast_sources.spi", "forecast_sources.points", "forecast_sources.key"),
+        (
+            "forecast_sources",
+            "forecast_sources.spi",
+            "forecast_sources.add",
+            "forecast_sources.edit",
+            "forecast_sources.key",
+        ),
         loops=("forecast-sources",),
         layers=("glofas", "spi"),
         also=(

@@ -198,7 +198,7 @@ async def river(point_id: int, principal: Reader, session: Session) -> RiverDeta
 
 @router.post("/rivers", response_model=RiverOut, status_code=status.HTTP_201_CREATED)
 async def add_river(body: RiverIn, principal: Admin, session: Session) -> RiverOut:
-    await _visible(principal, "forecast_sources.points")
+    await _visible(principal, "forecast_sources.add")
     if await session.scalar(select(RiverPoint.id).where(RiverPoint.key == body.key)) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "river_point_exists")
     point = func.ST_SetSRID(func.ST_MakePoint(body.lon, body.lat), 4326)
@@ -239,7 +239,7 @@ async def _locate(session: AsyncSession, p: RiverPoint) -> None:
 
 @router.patch("/rivers/{point_id}", response_model=RiverOut)
 async def edit_river(point_id: int, body: RiverPatch, principal: Admin, session: Session) -> RiverOut:
-    await _visible(principal, "forecast_sources.points")
+    await _visible(principal, "forecast_sources.edit")
     p = await session.get(RiverPoint, point_id)
     if p is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "river_point_not_found")

@@ -334,7 +334,15 @@ async def test_dry_run_list_is_the_expected_answer(
 ) -> None:
     rules = [
         await grant(client, staff, key, target_kind="role", target="ops_manager")
-        for key in ("drill", "drill.plan", "drill.scenario", "drill.approve", "drill.start", "drill.respond")
+        for key in (
+            "drill",
+            "drill.add",
+            "drill.edit",
+            "drill.scenario",
+            "drill.approve",
+            "drill.start",
+            "drill.respond",
+        )
     ]
     try:
         doc = await _plan(client, staff, plan_pdf(PAGE_1, PAGE_2))

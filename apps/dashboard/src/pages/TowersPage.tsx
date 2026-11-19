@@ -421,7 +421,9 @@ export function TowersPage() {
   const qc = useQueryClient();
   const fmt = useFormat();
   const geo = useGouvernorats();
-  const manager = useCan("towers.manage", canManageTowers(user?.identity.roles ?? []));
+  const roleManager = canManageTowers(user?.identity.roles ?? []);
+  const adder = useCan("towers.add", roleManager);
+  const manager = useCan("towers.edit", roleManager);
   const rotator = useCan("towers.key", canManageTowers(user?.identity.roles ?? []));
   const [editing, setEditing] = useState<Tower | "new" | null>(null);
   const [shown, setShown] = useState<TowerCreated | { tower: Tower; edge_key: string } | null>(null);
@@ -452,7 +454,7 @@ export function TowersPage() {
           {t("towers.title")}
         </PageTitle>
         <MapLayerLink layer="towers" />
-        {manager && list.data?.can_manage && editing === null && (
+        {adder && list.data?.can_manage && editing === null && (
           <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
             {t("towers.new")}
           </button>

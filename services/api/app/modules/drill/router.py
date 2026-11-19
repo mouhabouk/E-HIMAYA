@@ -179,13 +179,13 @@ async def _out(
         ],
         injects=injects,
         can_edit=planner and ex.status == "draft" and await _granted(principal, "drill.scenario"),
-        can_submit=planner and ex.status == "draft" and await _granted(principal, "drill.plan"),
+        can_submit=planner and ex.status == "draft" and await _granted(principal, "drill.edit"),
         can_start=planner and ex.status == "ready" and await _granted(principal, "drill.start"),
         can_stop=running and (planner or mine is not None or principal.is_national),
         can_evaluate=_evaluator(principal, ex)
         and ex.status in {"running", "stopped", "ended"}
         and await _granted(principal, "drill.evaluate"),
-        can_close=planner and ex.status in {"stopped", "ended"} and await _granted(principal, "drill.plan"),
+        can_close=planner and ex.status in {"stopped", "ended"} and await _granted(principal, "drill.edit"),
         my_approval=mine
         if mine is not None
         and ex.status in {"submitted", "ready", "running"}

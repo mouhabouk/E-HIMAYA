@@ -36,6 +36,12 @@
   `format: table_export.Format` and builds its file with `app/core/table_export.py` (a route with its own workbook
   reaches CSV and PDF through `table_export.convert`); a table computed in the browser goes to `POST /exports/table`.
   A printed document (an order, a certificate, a bulletin) stays a PDF. `tests/test_table_export.py` fails otherwise.
+- Every page has its four buttons (Yamen, 2026-11-19, standing rule «قاعدة الأزرار»): search, update (edit), add, and
+  delete (or archive where the record must be kept), each held by a catalogue key so the system administrator reveals or
+  withholds it, with the same name, icon, order and place on every page (`docs/design-system.md`). A new page gives its row
+  in `services/api/app/modules/features/buttons.py` (the key of each button, or `na:` with the reason it does not apply:
+  a read-only log, a printed document, a closed record); a fixed gap lowers `GAPS` there. `tests/test_buttons.py` fails
+  otherwise. The table is rebuilt by `scripts/buttons_audit.py`.
 - Never merge pull requests; the owner merges.
 - GitHub visibility (Yamen, 2026-10-25): the repository stays public while work and CI run, to shorten CI time.
   At the end of every step, tell Yamen in so many words "اجعل الجيت هيب عام" (before pushing or while CI must

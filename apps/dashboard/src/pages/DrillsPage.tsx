@@ -219,7 +219,7 @@ export function DrillsPage() {
   const { api } = useServices();
   const fmt = useFormat();
   const geo = useGouvernorats();
-  const canPlan = useCan("drill.plan", false);
+  const canPlan = useCan("drill.add", false);
   const [open, setOpen] = useState(false);
   const list = useQuery({ queryKey: drillKeys.list, queryFn: ({ signal }) => api.drills(signal) });
   const items = list.data ?? [];

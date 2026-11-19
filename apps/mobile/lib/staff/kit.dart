@@ -447,7 +447,7 @@ class _KitScreenState extends ConsumerState<KitScreen> {
     final manage =
         (kit?.canManage ?? false) &&
         !(s.me?.readOnly ?? false) &&
-        (s.me?.shows('field_kit.manage') ?? true);
+        (s.me?.shows('field_kit.edit') ?? true);
     return Scaffold(
       appBar: StaffAppBar(title: l10n.staffKitTitle, subtitle: kit?.label),
       body: Column(

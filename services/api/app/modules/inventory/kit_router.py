@@ -10,8 +10,9 @@ leader adds or removes as found on board (Yamen 2026-11-16: «تسجيل مست�
 الميداني أو من تسند له صلاحية التصرف في التجهيز»).
 
 The system administrator reveals or withdraws every part from the permissions page: the page ``consumables`` (the
-whole idea), its buttons ``consumables.manage`` and ``consumables.standard``, and the field app's ``field_kit`` with
-its button ``field_kit.manage``. Hidden, a route answers 403 ``feature_hidden``.
+whole idea), its buttons ``consumables.add``, ``.edit``, ``.delete`` and ``consumables.standard``, and the field app's
+``field_kit`` with its buttons ``field_kit.add``, ``.edit``, ``.delete``.
+Hidden, a route answers 403 ``feature_hidden``.
 """
 
 import uuid
@@ -251,8 +252,9 @@ def _actor(principal: Principal) -> svc.Actor:
     return svc.Actor(audit.actor_of(principal), audit.name_of(principal))
 
 
-async def _can_manage(principal: Principal, gouvernorat: int | None) -> bool:
-    lent = await features.as_for(principal, "consumables.manage")
+async def _can_manage(principal: Principal, gouvernorat: int | None, key: str = "consumables.edit") -> bool:
+    # قاعدة الأزرار (2026-11-19): consumables.add, .edit and .delete, each in the administrator's hands.
+    lent = await features.as_for(principal, key)
     return lent is not None and can_edit_fleet(lent, gouvernorat)
 
 
@@ -458,8 +460,8 @@ async def vehicle_kit(principal: Viewer, session: Session, vehicle_id: uuid.UUID
     return await _vehicle_out(session, principal, r, u)
 
 
-async def _require_manage(principal: Principal, u: Unit) -> None:
-    if not await _can_manage(principal, u.gouvernorat_code):
+async def _require_manage(principal: Principal, u: Unit, key: str) -> None:
+    if not await _can_manage(principal, u.gouvernorat_code, key):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "insufficient_role")
 
 
@@ -481,7 +483,7 @@ async def add_lot(principal: Manager, session: Session, vehicle_id: uuid.UUID, b
     """The store delivers (a restock) or the department records what is on board."""
     await _open(principal)
     r, u = await _vehicle(session, principal, vehicle_id)
-    await _require_manage(principal, u)
+    await _require_manage(principal, u, "consumables.add")
     await _check_item(session, r, body)
     await svc.add_lot(session, r, _actor(principal), body.item_key, body.qty, body.batch, body.expires_on, body.note)
     return await _finish(session, principal, r, u, "consumables.restock", body.model_dump(mode="json"))
@@ -499,7 +501,7 @@ async def _lot(session: AsyncSession, principal: Principal, lot_id: uuid.UUID) -
 async def correct_lot(principal: Manager, session: Session, lot_id: uuid.UUID, body: LotPatch) -> VehicleKitOut:
     await _open(principal)
     lot, r, u = await _lot(session, principal, lot_id)
-    await _require_manage(principal, u)
+    await _require_manage(principal, u, "consumables.edit")
     await svc.correct_lot(session, r, lot, _actor(principal), body.qty, body.reason)
     return await _finish(session, principal, r, u, "consumables.correct", {"lot": str(lot_id), **body.model_dump()})
 
@@ -509,7 +511,7 @@ async def remove_lot(principal: Manager, session: Session, lot_id: uuid.UUID, bo
     """An expired or damaged lot leaves the vehicle (its movement stays in the vehicle's log)."""
     await _open(principal)
     lot, r, u = await _lot(session, principal, lot_id)
-    await _require_manage(principal, u)
+    await _require_manage(principal, u, "consumables.delete")
     await svc.remove_lot(session, r, lot, _actor(principal), body.reason)
     return await _finish(session, principal, r, u, "consumables.withdraw", {"lot": str(lot_id), **body.model_dump()})
 
@@ -686,7 +688,7 @@ async def _crew_out(session: AsyncSession, principal: Principal, r: Resource, sh
     known = await svc.items(session)
     on = svc.today()
     keys = [i.item for i in vk.items]
-    lent = await features.as_for(principal, "field_kit.manage")
+    lent = await features.as_for(principal, "field_kit.edit")
     return CrewKitOut(
         vehicle_id=r.id, label=r.label, state=vk.state, items=[_item_out(i, on) for i in vk.items],
         names={k: known[k].name for k in keys if k in known}, units={k: known[k].unit for k in keys if k in known},
@@ -730,9 +732,9 @@ async def crew_check(principal: Leader, session: Session, body: CheckIn) -> Crew
     return out
 
 
-async def _crew_manage(session: AsyncSession, principal: Principal) -> tuple[Resource, Shift]:
+async def _crew_manage(session: AsyncSession, principal: Principal, key: str) -> tuple[Resource, Shift]:
     await _crew_open(principal)
-    if await features.as_for(principal, "field_kit.manage") is None:
+    if await features.as_for(principal, key) is None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
     r, shift = await _crew_vehicle(session, principal, None)
     if shift is None:
@@ -751,7 +753,7 @@ async def _crew_lot(session: AsyncSession, r: Resource, lot_id: uuid.UUID) -> Ki
 async def crew_add_lot(principal: Leader, session: Session, body: LotIn) -> CrewKitOut:
     """The leader records what is on board (Yamen 2026-11-16)."""
     async with as_system(session):
-        r, shift = await _crew_manage(session, principal)
+        r, shift = await _crew_manage(session, principal, "field_kit.add")
         await _check_item(session, r, body)
         await svc.add_lot(session, r, _actor(principal), body.item_key, body.qty, body.batch, body.expires_on,
                           body.note, kind="corrected")  # fmt: skip
@@ -764,7 +766,7 @@ async def crew_add_lot(principal: Leader, session: Session, body: LotIn) -> Crew
 @crew_router.patch("/lots/{lot_id}", response_model=CrewKitOut)
 async def crew_correct_lot(principal: Leader, session: Session, lot_id: uuid.UUID, body: LotPatch) -> CrewKitOut:
     async with as_system(session):
-        r, shift = await _crew_manage(session, principal)
+        r, shift = await _crew_manage(session, principal, "field_kit.edit")
         lot = await _crew_lot(session, r, lot_id)
         await svc.correct_lot(session, r, lot, _actor(principal), body.qty, body.reason)
         await session.flush()
@@ -776,7 +778,7 @@ async def crew_correct_lot(principal: Leader, session: Session, lot_id: uuid.UUI
 @crew_router.delete("/lots/{lot_id}", response_model=CrewKitOut)
 async def crew_remove_lot(principal: Leader, session: Session, lot_id: uuid.UUID, body: ReasonIn) -> CrewKitOut:
     async with as_system(session):
-        r, shift = await _crew_manage(session, principal)
+        r, shift = await _crew_manage(session, principal, "field_kit.delete")
         lot = await _crew_lot(session, r, lot_id)
         await svc.remove_lot(session, r, lot, _actor(principal), body.reason)
         await session.flush()

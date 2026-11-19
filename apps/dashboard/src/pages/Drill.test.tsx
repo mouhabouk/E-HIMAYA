@@ -34,7 +34,7 @@ describe("dry run menu entry", () => {
 describe("DrillsPage", () => {
   it("plans a dry run only with the planning button", async () => {
     const drill = fakeDrillApi();
-    renderApp(<DrillsPage />, { api: fakeApi({ ...drill, myFeatures: granted(["drill", "drill.plan"]) }), auth: fakeAuth(claims()), path: "/drills" });
+    renderApp(<DrillsPage />, { api: fakeApi({ ...drill, myFeatures: granted(["drill", "drill.add"]) }), auth: fakeAuth(claims()), path: "/drills" });
     expect(await screen.findByText("لا توجد تمارين بعد.")).toBeInTheDocument();
     expect(screen.getByText("المنظومة أمام عدد هائل من البلاغات")).toBeInTheDocument();
     fireEvent.click(await screen.findByRole("button", { name: "تمرين جديد" }));

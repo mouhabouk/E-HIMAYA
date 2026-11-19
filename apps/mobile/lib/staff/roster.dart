@@ -591,7 +591,12 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
     final async = ref.watch(rosterProvider);
     final roster = async.asData?.value;
     final readOnly = s.me?.readOnly ?? false;
-    final swaps = !readOnly && (s.me?.shows('field_roster.swap') ?? true);
+    // قاعدة الأزرار (2026-11-19): asking, answering and cancelling a swap
+    // are three keys.
+    final swapAsk = !readOnly && (s.me?.shows('field_roster.add') ?? true);
+    final swaps = !readOnly && (s.me?.shows('field_roster.edit') ?? true);
+    final swapCancel =
+        !readOnly && (s.me?.shows('field_roster.delete') ?? true);
     final signup = !readOnly && (s.me?.shows('field_roster.signup') ?? true);
     final leader =
         (s.me?.leader ?? false) &&
@@ -691,7 +696,7 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
                     for (final d in roster.duties)
                       _DutyTile(
                         d,
-                        onAsk: swaps && d.canAsk && !_busy
+                        onAsk: swapAsk && d.canAsk && !_busy
                             ? () => _ask(d)
                             : null,
                       ),
@@ -702,7 +707,7 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
                         _RequestTile(
                           r,
                           actions: [
-                            if (swaps &&
+                            if (swapCancel &&
                                 (r.status == 'asked' || r.status == 'accepted'))
                               OutlinedButton(
                                 key: Key('cancel-${r.id}'),
