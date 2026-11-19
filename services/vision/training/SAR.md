@@ -177,50 +177,58 @@ empty "TN" frames, WiSARD one frame in three, empty tiles about 14 % of the list
 
 ## Measured on 2026-11-18 (v0.6 operating points, thermal v0.3; none is a release)
 
-Operating points of the two RGB candidates, 2 x 2 tiles, threshold 0.7 (recall / false boxes per image without
-anybody; HERIDAL test has no empty image):
+Research versions, trained on one NVIDIA GPU from the COCO `yolox_tiny.pth`; none is installed in the service. Same
+code and fixed test sides as above (`eval/evaluate_sar.py`, CPU onnxruntime, 2 threads). "False / empty" is the
+number of false boxes per test image without anybody (HERIDAL test has none).
 
-| Test | rgb v0.5 final | rgb v0.6 final |
-| --- | --- | --- |
-| HERIDAL | 0.365 | 0.341 |
-| NOMAD 003, 006, 009 | 0.071 / 0.02 | 0.081 / 0 |
-| NOMAD 038 (water), 039 | 0.138 / 0 | 0.120 / 0 |
-| NOMAD 063, 069 | – | 0.071 / 0 |
-| WiSARD, 3 test flights | 0.217 / 0.031 | 0.220 / 0.018 |
+**RGB v0.6 final** (ONNX sha256 `f479159d…17cb9a`), candidate together with **v0.5 final** (sha256
+`277390df…dc73d85`). Recipe: 1280-pixel tiles (overlap 0.2, `body_part` relabelled `person`) of NOMAD (actors
+outside the test groups), HERIDAL, 11 WiSARD visible training flights plus empty WiSARD tiles, and C2A (train only):
 
-At 0.6 both raise about 0.5 false boxes per empty WiSARD image, so 0.7 stays the proposed threshold.
+    python training/train.py --classes person,person_lying,person_in_water,body_part --yolo <tiles>:<classes> ... \
+        --weights yolox_tiny.pth --size 640 --zoom 0.6 --mixup 0.3 --repeat person_in_water:3 --repeat body_part:2 \
+        --val-fraction 0.1 --val-metric box --epochs 30 --batch 32 --device cuda --workers 16
 
-Thermal v0.3, whole frame, final weights (AP50):
+2 x 2 tiles, "any person" recall / precision / false per empty image:
 
-| Test | thermal v0.2 | thermal v0.3 |
-| --- | --- | --- |
-| HIT-UAV test | 0.918 | 0.915 |
-| WiSARD thermal, MtErie (unseen flight) | 0.498 | 0.513 |
+| Test | 0.45 | 0.5 | 0.6 | 0.7 | v0.5 final at 0.7 |
+| --- | --- | --- | --- | --- | --- |
+| HERIDAL | 0.519 / 0.714 / – | 0.493 / 0.751 / – | 0.451 / 0.788 / – | 0.341 / 0.858 / – | 0.365 / 0.891 / – |
+| NOMAD 003, 006, 009 | 0.124 / 0.431 / 0.050 | 0.115 / 0.451 / 0.033 | 0.101 / 0.569 / 0.033 | 0.081 / 0.929 / 0.000 | 0.071 / 0.782 / 0.017 |
+| NOMAD 038 (water), 039 | 0.369 / 0.791 / 0.000 | 0.327 / 0.835 / 0.000 | 0.240 / 0.932 / 0.000 | 0.120 / 0.962 / 0.000 | 0.138 / 0.959 / 0.000 |
+| NOMAD 063, 069 | 0.181 / 0.766 / 0.000 | 0.165 / 0.824 / 0.000 | 0.125 / 0.898 / 0.000 | 0.071 / 0.984 / 0.000 | – |
+| WiSARD, 3 test flights | 0.322 / 0.192 / 0.964 | 0.302 / 0.198 / 0.848 | 0.269 / 0.243 / 0.483 | 0.220 / 0.360 / 0.018 | 0.217 / 0.488 / 0.031 |
 
-False boxes per image of the empty WiSARD thermal flight (recall on the flight with people in brackets):
+Proposed operating point: **2 x 2 tiles, threshold 0.7**. WiSARD false boxes fall from 0.96 per empty image at 0.45
+to 0.018. Recall stays low on the hardest NOMAD actors (altitude, occlusion).
 
-| Threshold | thermal v0.2 | thermal v0.3 |
-| --- | --- | --- |
-| 0.45 | 0.89 (0.60) | 0.66 (0.55) |
-| 0.6 | 0.77 (0.56) | 0.55 (0.51) |
-| 0.7 | 0.61 (0.50) | 0.43 (0.46) |
+**Thermal v0.3 final** (ONNX sha256 `415880e3…12e38f4`). Recipe of v0.2 (HIT-UAV and 7 WiSARD thermal training
+flights, `--zoom 0.5 --mixup 0.3`, other settings as above) with `--negatives-per-positive 1.0`. Whole frames: 2 x 2
+tiles raise the thermal false boxes (0.87 per empty image at 0.7). AP50: HIT-UAV test 0.915 (v0.2: 0.918), WiSARD
+thermal 0.513 (v0.2: 0.498). Recall / precision / false per empty image:
 
-On HIT-UAV at 0.7: v0.3 raises 0.027 false boxes per empty image with recall 0.70 (v0.2: 0.058 and 0.74).
+| Test | Model | 0.45 | 0.5 | 0.6 | 0.7 |
+| --- | --- | --- | --- | --- | --- |
+| HIT-UAV test | thermal v0.2 | 0.902 / 0.904 / 0.174 | 0.889 / 0.913 / 0.165 | 0.855 / 0.936 / 0.116 | 0.737 / 0.963 / 0.058 |
+| | thermal v0.3 | 0.895 / 0.905 / 0.116 | 0.882 / 0.919 / 0.103 | 0.838 / 0.940 / 0.080 | 0.700 / 0.969 / 0.027 |
+| WiSARD thermal, MtErie and Hannegan | thermal v0.2 | 0.597 / 0.461 / 0.890 | 0.586 / 0.467 / 0.863 | 0.557 / 0.488 / 0.775 | 0.498 / 0.521 / 0.611 |
+| | thermal v0.3 | 0.548 / 0.528 / 0.659 | 0.534 / 0.536 / 0.626 | 0.507 / 0.557 / 0.549 | 0.455 / 0.589 / 0.433 |
 
 What the figures say:
 
 - v0.5 final and v0.6 final are both kept as RGB candidates for the committee. v0.6 raises fewer false boxes at 0.7
-  and finds slightly more on NOMAD; v0.5 finds more on HERIDAL and on the water actors. Neither meets the acceptance
-  rule on every test side.
-- Thermal v0.3 final replaces v0.2 as the thermal candidate: about a quarter to a third fewer false boxes on empty
-  hot ground for four to five points of recall. Its "best" checkpoint (epoch 2 by validation) is weak, 0.738 on
-  HIT-UAV and 0.383 on MtErie: the small thermal validation set is noisy, so the final weights are the ones
-  measured and proposed.
-- 0.43 false boxes per empty thermal image at 0.7 is still far from the COCO model (0): thermal detection is an
-  operator aid only. Hard negatives from empty hot ground are the next step if a further version is trained.
+  and finds slightly more on NOMAD 003, 006, 009; v0.5 finds more on HERIDAL and on the water actors. Neither meets
+  the acceptance rule on every test side.
+- Thermal v0.3 final replaces v0.2 as the thermal candidate: at 0.7, about 29 % fewer false boxes on the WiSARD
+  thermal flights for 4 points less recall. Use the final epoch: the best validation epoch (2) is much weaker on the
+  test sides (HIT-UAV AP50 0.738 against 0.915, MtErie 0.383 against 0.513); the small thermal validation set is
+  noisy.
+- 0.43 false boxes per empty thermal image at 0.7 (the Hannegan flight has nobody) is still too many for an
+  automatic alert: thermal detections stay suggestions for the operator. Hard negatives from empty hot ground, taken
+  from training flights only, are the next step if a further version is trained.
 
-The prepared data, models, measurements and step-by-step guides of these runs are kept outside the repository, in
-the owner's training package (`Victim_Detection_kit`, `Fire_Smoke_kit`, entry point `START-HERE-training.md`).
+Data, models, measurement files and step-by-step guides are kept outside the repository, in the owner's training
+package (`Victim_Detection_kit`, `Fire_Smoke_kit`, entry point `START-HERE-training.md`).
 
 ## In the platform
 
