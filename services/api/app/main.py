@@ -207,6 +207,9 @@ from app.modules.telephony.staff_router import router as telephony_staff_router
 from app.modules.telephony.worker import ari_events_forever, endpoints_forever, recordings_forever
 from app.modules.towers.router import internal_router as towers_internal_router
 from app.modules.towers.router import router as towers_router
+from app.modules.tracking.router import push_router as tracking_push_router
+from app.modules.tracking.router import router as tracking_router
+from app.modules.tracking.worker import traccar_forever
 from app.modules.training.router import crew_router as training_crew_router
 from app.modules.training.router import router as training_router
 from app.modules.training.service import training_forever
@@ -272,6 +275,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("forecast-sources", forecast_sources_forever),
     ("data-sync", sync_forever),
     ("training-watch", training_forever),
+    ("tracking-traccar", traccar_forever),
 ]
 # Paths a worker-role process still serves: probes and the metrics scrape, never SOS traffic.
 _WORKER_PATHS = ("/health/", "/metrics")
@@ -568,6 +572,8 @@ def create_app() -> FastAPI:
     app.include_router(field_map_router)
     app.include_router(training_router)
     app.include_router(training_crew_router)
+    app.include_router(tracking_router)
+    app.include_router(tracking_push_router)
     features_registry.install(app.routes)
     return app
 

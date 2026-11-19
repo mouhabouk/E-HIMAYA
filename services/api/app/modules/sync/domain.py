@@ -197,6 +197,10 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("programme", "securing_disclosure"): "securing",
     ("programme", "securing"): "securing",
     **{("programme", t): "securing" for t in _SECURING_PARTS},
+    # OS11: the Traccar devices and groups (the tab «أجهزة التتبع» and the vehicle card reload on them); the positions
+    # themselves reach every map as resource.updated.
+    ("tracking", "device"): "tracker",
+    ("tracking", "grp"): "tracker",
     # OS16 continuous training: the library (axes, lessons, questions, videos and PDFs), its revision, the campaigns and
     # their results. The «تكويني» tab and the training page reload through their own endpoints on these kinds.
     ("training", "setting"): "training_library",

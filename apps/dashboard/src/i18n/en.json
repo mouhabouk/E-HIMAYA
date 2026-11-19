@@ -10348,7 +10348,8 @@
       "log": "Log",
       "report": "Monthly report",
       "consumables": "Consumables",
-      "screens": "Display screens"
+      "screens": "Display screens",
+      "tracking": "Trackers"
     },
     "kpi": {
       "active": "Vehicles in service"
@@ -10411,7 +10412,8 @@
       "when": "When",
       "change": "Change",
       "what": "Details",
-      "by": "By"
+      "by": "By",
+      "positioning": "Positioning"
     },
     "workshopEmpty": "No vehicle broken down or in the workshop.",
     "introRoom": "Your gouvernorat’s vehicles and those waiting there as reinforcement. The room sets the state: at the unit, on reinforcement, broken down. The workshop and retirement belong to maintenance.",
@@ -10455,6 +10457,16 @@
       "csv": "Export CSV",
       "none": "No vehicle in this scope.",
       "split": "Parts {{parts}} · labour {{labour}} · outside {{external}}"
+    },
+    "positioning": {
+      "gps": "GPS tracker (Traccar)",
+      "phone": "Staff app",
+      "none": "No positioning",
+      "help": {
+        "gps": "Its tracker is linked in the «Trackers» tab by its internal number.",
+        "phone": "Placed by the team leader's phone during a mission.",
+        "none": "Stays a resource of its directorate, off the map."
+      }
     }
   },
   "coverage": {
@@ -13915,6 +13927,141 @@
       "shown": "Show",
       "hidden": "Hide",
       "withdrawn": "Withdraw"
+    }
+  },
+  "tracking": {
+    "hidden": "The trackers are hidden by the system administrator.",
+    "intro": "Vehicle positions from the Office's Traccar server: each directorate sees its own trackers, the central room and the inspector general all of them. A tracker is linked to its vehicle by the internal number; without one, the staff app stays the source.",
+    "export": "Export",
+    "format": {
+      "xlsx": "Excel",
+      "csv": "CSV",
+      "pdf": "PDF"
+    },
+    "health": {
+      "title": "Link status",
+      "off": "Off",
+      "down": "Down",
+      "ok": "Running",
+      "waiting": "Waiting",
+      "mode": "Transfer mode",
+      "linked": "trackers linked of {{total}}",
+      "unmatched": "trackers not linked",
+      "lastFix": "Last position received",
+      "downSince": "Down since {{time}}: {{error}}",
+      "version": "Traccar version: {{version}}"
+    },
+    "mode": {
+      "pull": "Pull",
+      "push": "Push",
+      "help": {
+        "pull": "The system reads the latest positions every few seconds with a read-only token (the default).",
+        "push": "Traccar posts every position with a shared secret written in traccar.xml; devices and groups are read once a day."
+      }
+    },
+    "settings": {
+      "title": "Link settings",
+      "intro": "The system administrator's alone. The token is written, never read back.",
+      "url": "Server address (HTTPS)",
+      "token": "Read token",
+      "tokenKept": "Stored, leave empty to keep it",
+      "mode": "Transfer mode",
+      "poll": "Every (seconds, pull)",
+      "test": "Test the link",
+      "saveOn": "Save and turn on",
+      "turnOff": "Turn the link off",
+      "sync": "Read the trackers now"
+    },
+    "push": {
+      "set": "Shared secret stored (its hash only).",
+      "missing": "No secret yet: create it before turning push on.",
+      "create": "Create the secret",
+      "renew": "Renew the secret",
+      "once": "The secret is shown once: copy these lines into traccar.xml, then restart Traccar."
+    },
+    "test": {
+      "ok": "Link working: Traccar {{version}}, {{devices}} trackers, {{groups}} groups."
+    },
+    "error": {
+      "token_refused": "Token refused",
+      "timeout": "Timed out",
+      "unreachable": "Server unreachable",
+      "http_status": "Unexpected answer",
+      "not_json": "Unreadable answer",
+      "traccar_url_https": "The address must start with https",
+      "traccar_link_incomplete": "Address or token missing",
+      "no_push": "No pushed position received"
+    },
+    "groups": {
+      "title": "Traccar groups and gouvernorats",
+      "intro": "Each Traccar group carries its directorate's name; it is matched to a gouvernorat by name and the administrator corrects it.",
+      "name": "Group",
+      "gouvernorat": "Gouvernorat",
+      "gouvernoratOf": "Gouvernorat of group {{name}}",
+      "devices": "Trackers",
+      "central": "Central (no gouvernorat)",
+      "auto": "Auto"
+    },
+    "devices": {
+      "title": "Trackers ({{n}})",
+      "empty": "No trackers yet.",
+      "name": "Tracker",
+      "group": "Group",
+      "vehicle": "Vehicle",
+      "lastFix": "Last position",
+      "action": "Link",
+      "by": {
+        "auto": "auto",
+        "admin": "manual"
+      },
+      "ignored": "Ignored",
+      "unmatched": "Not linked",
+      "stale": "Silent",
+      "unlink": "Unlink",
+      "pick": "Link {{name}} to a vehicle",
+      "pickPlaceholder": "Choose the vehicle…",
+      "ignore": "Not ours",
+      "restore": "Restore"
+    },
+    "source": {
+      "tracker": "GPS (Traccar)",
+      "phone": "Staff app",
+      "none": "No position"
+    },
+    "odometer": {
+      "can": "vehicle odometer",
+      "device": "tracker odometer",
+      "traccar": "computed"
+    },
+    "card": {
+      "kind": "Type",
+      "unit": "Unit",
+      "status": "Status",
+      "plate": "Plate",
+      "odometer": "Odometer",
+      "positioning": "Positioning",
+      "at": "Last position",
+      "tracker": "Tracker readings",
+      "silent": "The tracker is silent while the vehicle was moving.",
+      "stale": "The tracker has not reported for days.",
+      "speed": "Speed",
+      "engine": "Engine",
+      "on": "on",
+      "off": "off",
+      "trackerOdometer": "Tracker odometer",
+      "voltage": "Voltage",
+      "satellites": "Satellites",
+      "fixAt": "Reading time",
+      "divergence": "The phone is {{m}} m away from the tracker.",
+      "mission": "Current mission",
+      "openIncident": "Open the intervention",
+      "toIncident": "To the intervention",
+      "toHospital": "From the intervention to {{name}}",
+      "road": "{{km}} km · {{min}} min",
+      "total": "Total time to the hospital",
+      "minutes": "{{min}} min",
+      "missionOdometer": "Mission odometer",
+      "status_on_scene": "On scene"
     }
   }
 }

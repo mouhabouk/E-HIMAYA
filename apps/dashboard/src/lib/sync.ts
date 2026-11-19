@@ -216,6 +216,8 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   ai: [["ai-settings"], ["ai-status"], ["learning"], ["model-cards"], ["anomalies"]],
   sync_link: [["sync"]],
   securing: [["securings"]],
+  // OS11: the devices tab of the fleet and the vehicle card of the map.
+  tracker: [["tracking"], ["field-map"]],
   // OS16: the training page (library, held updates, campaigns, board, results) and the agent file reload together.
   training_library: [["training"]],
   training_topic: [["training"]],

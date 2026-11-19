@@ -10,6 +10,7 @@ returned to the operations rooms only, and exported by the room of their own gou
 import csv
 import io
 import json
+import re
 import uuid
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
@@ -597,6 +598,7 @@ def _vehicle_out(r: Resource, unit: Unit, host: Unit | None = None) -> schemas.V
         plate=r.plate,
         odometer_km=r.odometer_km,
         acquired_on=r.acquired_on,
+        positioning=r.positioning or "phone",
         stationed_unit_id=r.stationed_unit_id,
         stationed_unit_name=host.name_ar if host is not None else None,
         stationed_gouvernorat_code=host.gouvernorat_code if host is not None else None,
@@ -681,8 +683,11 @@ async def _label_free(session: AsyncSession, unit_id: uuid.UUID, label: str, own
 
 
 async def _card_free(session: AsyncSession, r: Resource, code: str | None, plate: str | None) -> None:
-    """The administrative number and the plate number name one vehicle in the country."""
-    for column, value, error in ((Resource.code, code, "code_taken"), (Resource.plate, plate, "plate_taken")):
+    """The administrative number and the plate number name one vehicle in the country. OS11 (Yamen 2026-11-19: «a
+    vehicle is never entered twice»): «51 260», «51-260» and «51260» are the same internal number."""
+    code_key = func.regexp_replace(func.lower(Resource.code), r"[\s\-_.]+", "", "g")
+    wanted = re.sub(r"[\s\-_.]+", "", code.lower()) if code is not None else None
+    for column, value, error in ((code_key, wanted, "code_taken"), (Resource.plate, plate, "plate_taken")):
         if value is None:
             continue
         query = select(Resource.id).where(column == value)
@@ -724,6 +729,8 @@ def _apply_vehicle(r: Resource, values: dict[str, Any], category: Category, *, w
         values.get("notes"),
     )
     _card(r, values)
+    if values.get("positioning") is not None:
+        r.positioning = values["positioning"]
     if not with_state or r.status == "assigned" or r.out_reason == "retired" or r.stationed_unit_id is not None:
         # An engaged vehicle changes state through its assignment only; afterwards the rooms and the maintenance
         # department set the state through their own actions (OS3).

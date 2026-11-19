@@ -10348,7 +10348,8 @@
       "log": "Journal",
       "report": "Rapport mensuel",
       "consumables": "Consommables",
-      "screens": "Écrans d'affichage"
+      "screens": "Écrans d'affichage",
+      "tracking": "Traceurs"
     },
     "kpi": {
       "active": "Véhicules en service"
@@ -10411,7 +10412,8 @@
       "when": "Date",
       "change": "Changement",
       "what": "Détails",
-      "by": "Par"
+      "by": "Par",
+      "positioning": "Positionnement"
     },
     "workshopEmpty": "Aucun véhicule en panne ou en atelier.",
     "introRoom": "Les véhicules de votre gouvernorat et ceux qui y attendent en renfort. La salle fixe l’état : à l’unité, en renfort, en panne. L’atelier et la réforme relèvent de la maintenance.",
@@ -10455,6 +10457,16 @@
       "csv": "Exporter CSV",
       "none": "Aucun véhicule dans ce périmètre.",
       "split": "Pièces {{parts}} · main-d'œuvre {{labour}} · extérieur {{external}}"
+    },
+    "positioning": {
+      "gps": "Traceur GPS (Traccar)",
+      "phone": "Application des agents",
+      "none": "Sans positionnement",
+      "help": {
+        "gps": "Son traceur est associé dans l'onglet « Traceurs » par son numéro interne.",
+        "phone": "Position donnée par le téléphone du chef d'équipe en mission.",
+        "none": "Reste une ressource de la direction, hors carte."
+      }
     }
   },
   "coverage": {
@@ -13915,6 +13927,141 @@
       "shown": "Afficher",
       "hidden": "Masquer",
       "withdrawn": "Retirer"
+    }
+  },
+  "tracking": {
+    "hidden": "Les traceurs sont masqués par l'administrateur.",
+    "intro": "Positions des engins depuis le serveur Traccar de l'Office : chaque direction voit ses traceurs, la salle centrale et l'inspecteur général tous. Un traceur est associé au véhicule par son numéro interne ; sans traceur, l'application des agents reste la source.",
+    "export": "Exporter",
+    "format": {
+      "xlsx": "Excel",
+      "csv": "CSV",
+      "pdf": "PDF"
+    },
+    "health": {
+      "title": "État du lien",
+      "off": "Arrêté",
+      "down": "Coupé",
+      "ok": "Actif",
+      "waiting": "En attente",
+      "mode": "Mode de transfert",
+      "linked": "traceurs associés sur {{total}}",
+      "unmatched": "traceurs non associés",
+      "lastFix": "Dernière position reçue",
+      "downSince": "Coupé depuis {{time}} : {{error}}",
+      "version": "Version Traccar : {{version}}"
+    },
+    "mode": {
+      "pull": "Tirer",
+      "push": "Pousser",
+      "help": {
+        "pull": "Le système lit les dernières positions toutes les quelques secondes avec un jeton en lecture seule (par défaut).",
+        "push": "Traccar envoie chaque position avec un secret partagé inscrit dans traccar.xml ; les traceurs et groupes sont lus une fois par jour."
+      }
+    },
+    "settings": {
+      "title": "Réglages du lien",
+      "intro": "Réservé à l'administrateur. Le jeton est écrit, jamais relu.",
+      "url": "Adresse du serveur (HTTPS)",
+      "token": "Jeton de lecture",
+      "tokenKept": "Enregistré, laisser vide pour le garder",
+      "mode": "Mode de transfert",
+      "poll": "Toutes les (secondes, mode tirer)",
+      "test": "Tester le lien",
+      "saveOn": "Enregistrer et activer",
+      "turnOff": "Arrêter le lien",
+      "sync": "Lire les traceurs maintenant"
+    },
+    "push": {
+      "set": "Secret partagé enregistré (empreinte seulement).",
+      "missing": "Aucun secret : créez-le avant d'activer le mode pousser.",
+      "create": "Créer le secret",
+      "renew": "Renouveler le secret",
+      "once": "Le secret n'est affiché qu'une fois : copiez ces lignes dans traccar.xml puis redémarrez Traccar."
+    },
+    "test": {
+      "ok": "Lien correct : Traccar {{version}}, {{devices}} traceurs, {{groups}} groupes."
+    },
+    "error": {
+      "token_refused": "Jeton refusé",
+      "timeout": "Délai dépassé",
+      "unreachable": "Serveur injoignable",
+      "http_status": "Réponse inattendue",
+      "not_json": "Réponse illisible",
+      "traccar_url_https": "L'adresse doit commencer par https",
+      "traccar_link_incomplete": "Adresse ou jeton manquant",
+      "no_push": "Aucune position poussée reçue"
+    },
+    "groups": {
+      "title": "Groupes Traccar et gouvernorats",
+      "intro": "Chaque groupe Traccar porte le nom de la direction ; il est associé au gouvernorat par son nom, l'administrateur corrige.",
+      "name": "Groupe",
+      "gouvernorat": "Gouvernorat",
+      "gouvernoratOf": "Gouvernorat du groupe {{name}}",
+      "devices": "Traceurs",
+      "central": "Central (sans gouvernorat)",
+      "auto": "Auto"
+    },
+    "devices": {
+      "title": "Traceurs ({{n}})",
+      "empty": "Aucun traceur.",
+      "name": "Traceur",
+      "group": "Groupe",
+      "vehicle": "Véhicule",
+      "lastFix": "Dernière position",
+      "action": "Association",
+      "by": {
+        "auto": "auto",
+        "admin": "manuel"
+      },
+      "ignored": "Ignoré",
+      "unmatched": "Non associé",
+      "stale": "Muet",
+      "unlink": "Dissocier",
+      "pick": "Associer {{name}} à un véhicule",
+      "pickPlaceholder": "Choisir le véhicule…",
+      "ignore": "Pas à nous",
+      "restore": "Rétablir"
+    },
+    "source": {
+      "tracker": "GPS (Traccar)",
+      "phone": "Application des agents",
+      "none": "Sans position"
+    },
+    "odometer": {
+      "can": "compteur du véhicule",
+      "device": "compteur du traceur",
+      "traccar": "calculé"
+    },
+    "card": {
+      "kind": "Type",
+      "unit": "Unité",
+      "status": "État",
+      "plate": "Plaque",
+      "odometer": "Compteur",
+      "positioning": "Positionnement",
+      "at": "Dernière position",
+      "tracker": "Relevés du traceur",
+      "silent": "Le traceur est muet alors que le véhicule roulait.",
+      "stale": "Le traceur n'a pas émis depuis des jours.",
+      "speed": "Vitesse",
+      "engine": "Moteur",
+      "on": "en marche",
+      "off": "arrêté",
+      "trackerOdometer": "Compteur du traceur",
+      "voltage": "Tension",
+      "satellites": "Satellites",
+      "fixAt": "Heure du relevé",
+      "divergence": "Le téléphone est à {{m}} m du traceur.",
+      "mission": "Mission en cours",
+      "openIncident": "Ouvrir l'intervention",
+      "toIncident": "Vers l'intervention",
+      "toHospital": "De l'intervention à {{name}}",
+      "road": "{{km}} km · {{min}} min",
+      "total": "Temps total jusqu'à l'hôpital",
+      "minutes": "{{min}} min",
+      "missionOdometer": "Compteur de mission",
+      "status_on_scene": "Sur place"
     }
   }
 }

@@ -42,6 +42,9 @@ _PUBLIC_SKIP = (
     # The televisions of the centres (OS17): a device bound by a room chief, read only, no person to grant a button;
     # stopped as a whole by the axis «idea.centre_screen» or the fleet page hidden for everyone (in its gouvernorat).
     "/api/v1/screen/",
+    # The Traccar server in push mode (OS11): a machine posting positions with the link's secret, no person to grant a
+    # button; stopped as a whole by the axis «idea.tracking» or by the link set to pull or off.
+    "/api/v1/tracking/",
 )
 WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 TECHNICAL = frozenset({Role.SYSADMIN, Role.SECURITY_ADMIN, Role.AI_ADMIN, Role.REGIONAL_ACCOUNT_ADMIN})

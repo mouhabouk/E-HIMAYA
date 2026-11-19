@@ -7,13 +7,14 @@ import type { TFunction } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink } from "react-router";
+import { NavLink, useParams } from "react-router";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { IconTile } from "../components/Icon";
 import { CostEditor, CostFields, costBody, costLine, costValid, EMPTY_COST, FleetReportView, type CostState } from "../components/FleetReport";
 import { ConsumablesView, KitPill, VehicleKitPanel } from "../components/Consumables";
 import { CrewLogPanel } from "../components/ShiftExchange";
 import { ScreensView } from "../components/ScreenManager";
+import { TrackingView, VehicleCardView } from "../components/TrackingPanel";
 import { categoryName, DeleteEntry, VehicleForm } from "../components/InventoryForms";
 import { PageTitle } from "../components/PageTitle";
 import { useAuth } from "../context/auth";
@@ -24,9 +25,19 @@ import { useCan } from "../lib/features";
 import { fleetKeys, vehiclesByState, type RoomState, type VehicleEvent } from "../lib/fleet";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { inventoryKeys, STATE_TONE, VEHICLE_STATES, type Vehicle, type VehicleState } from "../lib/inventory";
-import { canReadFleet, canReadScreens, hasReadAccess } from "../lib/roles";
+import { canReadFleet, canReadScreens, canReadTracking, hasReadAccess } from "../lib/roles";
 
-export type FleetView = "dashboard" | "vehicles" | "maintenance" | "archive" | "log" | "report" | "consumables" | "screens";
+export type FleetView =
+  | "dashboard"
+  | "vehicles"
+  | "maintenance"
+  | "archive"
+  | "log"
+  | "report"
+  | "consumables"
+  | "screens"
+  | "tracking"
+  | "trackingCard";
 const TABS: readonly [FleetView, string][] = [
   ["dashboard", "/fleet"],
   ["vehicles", "/fleet/vehicles"],
@@ -36,7 +47,10 @@ const TABS: readonly [FleetView, string][] = [
   ["report", "/fleet/report"],
   ["consumables", "/fleet/consumables"],
   ["screens", "/fleet/screens"],
+  ["tracking", "/fleet/tracking"],
 ];
+// The views that read the vehicle list of the page (the others fetch their own).
+const OWN_DATA: ReadonlySet<FleetView> = new Set(["report", "consumables", "screens", "tracking", "trackingCard"]);
 const MIN_REASON = 5;
 type Action =
   | { vehicle: Vehicle; kind: "edit" | "state" | "workshop" | "back" | "retire" }
@@ -63,7 +77,7 @@ function useCatalogue() {
   return useMemo(() => new Map((q.data?.items ?? []).map((c) => [c.key, c])), [q.data]);
 }
 
-export function FleetPage({ view }: { view: FleetView }) {
+export function FleetPage({ view, vehicleId }: { view: FleetView; vehicleId?: string }) {
   const { t } = useTranslation();
   const { api } = useServices();
   const { user } = useAuth();
@@ -82,6 +96,8 @@ export function FleetPage({ view }: { view: FleetView }) {
   // OS17: the large screens of the centres, revealed or withdrawn by the system administrator (feature «fleet.screens»).
   const screens = useCan("fleet.screens", canReadScreens(user?.identity.roles ?? []));
   const crewLog = useCan("schedule_exchange.crew_log", hasReadAccess(user?.identity.roles ?? []));
+  // OS11: the Traccar devices and the vehicle card, revealed or withdrawn by the system administrator («tracking»).
+  const tracking = useCan("tracking", canReadTracking(user?.identity.roles ?? []));
   return (
     <div className="page fleet-page">
       <div className="page__head">
@@ -91,7 +107,9 @@ export function FleetPage({ view }: { view: FleetView }) {
       </div>
       <p className="muted">{t(data?.can_edit ? "fleet.introMaintenance" : "fleet.introRoom")}</p>
       <nav className="tabs" aria-label={t("fleet.tabs.label")}>
-        {TABS.filter(([key]) => (key !== "consumables" || kit) && (key !== "screens" || screens)).map(([key, to]) => (
+        {TABS.filter(
+          ([key]) => (key !== "consumables" || kit) && (key !== "screens" || screens) && (key !== "tracking" || tracking),
+        ).map(([key, to]) => (
           <NavLink key={key} to={to} end className={({ isActive }) => `tabs__tab${isActive ? " tabs__tab--active" : ""}`}>
             {t(`fleet.tabs.${key}`)}
           </NavLink>
@@ -116,8 +134,8 @@ export function FleetPage({ view }: { view: FleetView }) {
           </div>
         </div>
       )}
-      {view !== "report" && view !== "consumables" && view !== "screens" && list.isPending && <Loading />}
-      {view !== "report" && view !== "consumables" && view !== "screens" && list.isError && <ErrorBox error={list.error} onRetry={() => void list.refetch()} />}
+      {!OWN_DATA.has(view) && list.isPending && <Loading />}
+      {!OWN_DATA.has(view) && list.isError && <ErrorBox error={list.error} onRetry={() => void list.refetch()} />}
       {data && view === "dashboard" && <Dashboard items={data.items} gouvernorat={gouvernorat} kit={kit} />}
       {data && view === "vehicles" && (
         <Vehicles
@@ -145,8 +163,16 @@ export function FleetPage({ view }: { view: FleetView }) {
       {view === "report" && <FleetReportView gouvernorat={gouvernorat} />}
       {view === "screens" && (screens ? <ScreensView gouvernorat={gouvernorat} /> : <p className="card ops-empty">{t("screens.hidden")}</p>)}
       {view === "consumables" && (kit ? <ConsumablesView gouvernorat={gouvernorat} /> : <p className="card ops-empty">{t("consumables.hidden")}</p>)}
+      {view === "tracking" && (tracking ? <TrackingView gouvernorat={gouvernorat} /> : <p className="card ops-empty">{t("tracking.hidden")}</p>)}
+      {view === "trackingCard" && vehicleId && <VehicleCardView id={vehicleId} />}
     </div>
   );
+}
+
+/** OS11: the vehicle card opened from the vehicles layer of the map (/fleet/tracking/vehicles/:vehicleId). */
+export function FleetTrackingCard() {
+  const { vehicleId } = useParams();
+  return <FleetPage view="trackingCard" {...(vehicleId ? { vehicleId } : {})} />;
 }
 
 // ---------------------------------------------------------------- dashboard

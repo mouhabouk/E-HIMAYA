@@ -1055,6 +1055,7 @@ async def positions(
         if resource is not None and (resource.location_at is None or newest.at > resource.location_at):
             resource.location = f"SRID=4326;POINT({newest.lon} {newest.lat})"
             resource.location_at = newest.at
+            resource.location_source = "phone"
             await session.flush()
             await resources.announce(session, resource.id)
             # The incident card's "last position", without touching the incident itself every 30 seconds.

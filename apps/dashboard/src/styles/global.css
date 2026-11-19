@@ -16603,3 +16603,36 @@ body::after {
     display: none;
   }
 }
+
+/* OS11: the Traccar devices tab and the vehicle card (design-system tokens only). */
+.tracking-view,
+.tracking-card {
+  display: grid;
+  gap: 1rem;
+}
+.tracking-card__facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+.tracking-card__facts dt {
+  color: var(--muted);
+}
+.tracking-card__facts dd {
+  margin: 0;
+}
+.tracking-card__row {
+  display: contents;
+}
+.tracking-push {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.tracking-push__xml {
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 0.85em;
+  margin: 0;
+}

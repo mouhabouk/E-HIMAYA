@@ -65,6 +65,10 @@ EXCLUDED: frozenset[str] = frozenset(
         # phones' sync is telemetry (the revision each phone last fetched).
         "training.attempt",
         "training.device_sync",
+        # OS11: the last fix of each vehicle from its tracker is a measurement (its position reaches ops.resource); the
+        # link holds the Traccar token (encrypted) and the push secret's hash, and every change of it is audited.
+        "tracking.fix",
+        "tracking.link",
         # OS6: the movements of a vehicle's kit are themselves the log of its lots (who, when, why, which mission).
         "inv.kit_event",
         # OS17: a television's pairing code lives ten minutes and holds only hashes; the pairing itself is audited.
