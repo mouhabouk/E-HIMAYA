@@ -189,6 +189,36 @@ describe("drills and events (P2b)", () => {
     await waitFor(() => expect(calls("DELETE /api/v1/orgs/o-1/activities/a-1")).toHaveLength(1));
   });
 
+  it("corrects an entry in place and finds it by a word (قاعدة الأزرار)", async () => {
+    const DRILL = {
+      id: "a-1",
+      kind: "drill",
+      title: "Workshop evacuation",
+      starts_on: "2026-09-12",
+      ends_on: null,
+      participants: 48,
+      notes: null,
+      created_by: "Amira",
+      created_at: "2026-09-12T10:00:00Z",
+    };
+    const OTHER = { ...DRILL, id: "a-3", title: "Fire drill" };
+    const { calls } = open("/orgs/o-1/activities", { my_role: "editor" }, {
+      "GET /api/v1/orgs/o-1/activities": { body: [DRILL, OTHER] },
+      "PUT /api/v1/orgs/o-1/activities/a-1": { body: { ...DRILL, participants: 52 } },
+    });
+    await screen.findByRole("rowheader", { name: "Workshop evacuation" });
+    fireEvent.change(screen.getByLabelText("Search"), { target: { value: "workshop" } });
+    expect(screen.queryByRole("rowheader", { name: "Fire drill" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit Workshop evacuation" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByLabelText(/Title/)).toHaveValue("Workshop evacuation");
+    fireEvent.change(within(dialog).getByLabelText("Participants"), { target: { value: "52" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(calls("PUT /api/v1/orgs/o-1/activities/a-1")).toHaveLength(1));
+    expect(calls("PUT /api/v1/orgs/o-1/activities/a-1")[0]?.body).toMatchObject({ participants: 52, title: "Workshop evacuation" });
+  });
+
   it("is read-only for a member", async () => {
     open("/orgs/o-1/activities", { my_role: "member" }, { "GET /api/v1/orgs/o-1/activities": { body: [] } });
     expect(await screen.findByText("No drill or event recorded yet.")).toBeInTheDocument();

@@ -2734,5 +2734,7 @@
   "fieldMapByField": "Terrain",
   "fieldMapLate": "Reçu après la clôture",
   "fieldMapWarnings": "{count} adresses dangereuses à proximité",
-  "fieldMapInsideZone": "dans une zone dessinée"
+  "fieldMapInsideZone": "dans une zone dessinée",
+  "listSearch": "Rechercher",
+  "listNoMatch": "Aucun résultat pour cette recherche."
 }

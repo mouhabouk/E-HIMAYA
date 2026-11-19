@@ -2734,5 +2734,7 @@
   "fieldMapByField": "الميدان",
   "fieldMapLate": "وصل بعد الإغلاق",
   "fieldMapWarnings": "{count} عنوانًا خطرًا قريبًا",
-  "fieldMapInsideZone": "داخل منطقة مرسومة"
+  "fieldMapInsideZone": "داخل منطقة مرسومة",
+  "listSearch": "بحث",
+  "listNoMatch": "لا نتيجة لهذا البحث."
 }

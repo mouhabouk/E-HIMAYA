@@ -933,6 +933,7 @@
     "help": "Un exercice s’enregistre une fois réalisé ; un événement public se déclare à l’avance pour que le bureau se prépare.",
     "add": "Ajouter",
     "addTitle": "Exercice ou événement",
+    "editTitle": "Modifier l'exercice ou l'événement",
     "empty": "Aucun exercice ni événement enregistré.",
     "kind": "Type",
     "kinds": {

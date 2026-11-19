@@ -140,7 +140,12 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "k:forecast_sources.delete",
     ),
     "safety_tips": ("k:safety_tips.search", "k:safety_tips.edit", "k:safety_tips.add", "k:safety_tips.delete"),
-    "emergency_guide": ("na:دليل قصير مرتب بالمواضيع", "k:emergency_guide.edit", "k:emergency_guide.add", "miss"),
+    "emergency_guide": (
+        "na:دليل قصير مرتب بالمواضيع",
+        "k:emergency_guide.edit",
+        "k:emergency_guide.add",
+        "k:emergency_guide.delete",
+    ),
     "contact": ("k:contact.search", "k:contact.act", "na:الرسائل تصل من المواطنين", "k:contact.act"),
     # ------------------------------------------------------------------ dashboard: people and institutions
     "volunteers": (
@@ -244,7 +249,12 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     # ------------------------------------------------------------------ field app (agents)
     "field_roster": (_SHORT, "na:المناوبة تعدَّل من البرمجة", "k:field_roster.add", "k:field_roster.delete"),
     "field_attendance": (_SHORT, _SIGNED, "k:field_attendance.checkin", _SIGNED),
-    "field_training": ("miss", "na:المحاولة لا تعدَّل", "k:field_training.quiz", "na:المحاولة سجل تكوين"),
+    "field_training": (
+        "k:field_training.search",
+        "na:المحاولة لا تعدَّل",
+        "k:field_training.quiz",
+        "na:المحاولة سجل تكوين",
+    ),
     "field_kit": (_SHORT, "k:field_kit.edit", "k:field_kit.add", "k:field_kit.delete"),
     "data_sync_app": (_SYNC, _SYNC, _SYNC, _SYNC),
     "field_survey_app": (
@@ -263,12 +273,27 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     # ------------------------------------------------------------------ citizen app
     "data_sync_public": (_SYNC, _SYNC, _SYNC, _SYNC),
     "citizen_reports": (_SHORT, "na:البلاغ لا يعدَّل بعد إرساله", "k:citizen_reports.send", _OFFICIAL),
-    "citizen_safety": (_SHORT, "nokey", "k:citizen_safety.sos", "nokey"),
+    "citizen_safety": (
+        _SHORT,
+        "na:جهات الاستغاثة والملف الطبي على الهاتف وحده؛ صاحبها يعدّلها (سلامة)",
+        "k:citizen_safety.sos",
+        "na:جهات الاستغاثة والملف الطبي على الهاتف وحده؛ صاحبها يحذفها (سلامة)",
+    ),
     "citizen_volunteer": (_SHORT, "k:citizen_volunteer.edit", "k:citizen_volunteer.edit", "k:citizen_volunteer.delete"),
     "citizen_doctor": (_SHORT, "k:citizen_doctor.edit", "k:citizen_doctor.edit", "k:citizen_doctor.delete"),
-    "citizen_beaches": ("miss", "na:الشاطئ يعدَّل من اللوحة", "k:citizen_beaches.add", "na:الحضور يمحى آليا"),
+    "citizen_beaches": (
+        "k:citizen_beaches.search",
+        "na:الشاطئ يعدَّل من اللوحة",
+        "k:citizen_beaches.add",
+        "na:الحضور يمحى آليا",
+    ),
     "citizen_rewards": (_SHORT, "na:الرصيد يحسب آليا", "na:الرصيد يحسب آليا", "na:الرصيد يحسب آليا"),
-    "citizen_guide": ("miss", "na:الدليل يحرَّر من اللوحة", "na:الدليل يحرَّر من اللوحة", "na:الدليل يحرَّر من اللوحة"),
+    "citizen_guide": (
+        "na:دليل قصير مرتب بالمواضيع",
+        "na:الدليل يحرَّر من اللوحة",
+        "na:الدليل يحرَّر من اللوحة",
+        "na:الدليل يحرَّر من اللوحة",
+    ),
     "app_map_satellite": ("na:خلفية خريطة", "na:خلفية خريطة", "na:خلفية خريطة", "na:خلفية خريطة"),
     "citizen_contact": (
         _SHORT,
@@ -312,7 +337,7 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     ),
     "portal_activities": (
         "k:portal_activities.search",
-        "miss",
+        "k:portal_activities.edit",
         "k:portal_activities.add",
         "k:portal_activities.delete",
     ),
@@ -347,7 +372,7 @@ SHARED: dict[str, str] = {
 }
 
 # The gaps left (ui, nokey, miss). Every fix lowers it; a new page cannot raise it (tests/test_buttons.py).
-GAPS = 8
+GAPS = 1
 
 # Buttons held by a key that their screen still shows when the key is withheld (tests/test_buttons.py): none left. A new
 # button joins its screen hidden with its key.

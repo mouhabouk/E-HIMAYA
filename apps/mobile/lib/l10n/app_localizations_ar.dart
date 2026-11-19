@@ -9235,4 +9235,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldMapInsideZone => 'داخل منطقة مرسومة';
+
+  @override
+  String get listSearch => 'بحث';
+
+  @override
+  String get listNoMatch => 'لا نتيجة لهذا البحث.';
 }
