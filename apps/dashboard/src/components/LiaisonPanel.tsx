@@ -26,6 +26,7 @@ import type { IncidentDetail } from "../lib/types";
 import { ErrorBox, Loading } from "./Feedback";
 import { Icon, IconTile, Pill } from "./Icon";
 import { ContactForm } from "./LiaisonContactForm";
+import { PartyLink } from "./LiaisonLink";
 import { InlineDialog } from "./Phase9Bits";
 import { Stepper } from "./Stepper";
 
@@ -228,6 +229,7 @@ export function LiaisonPanel({ incident }: { incident: IncidentDetail }) {
                     incidentId={incident.id}
                     party={p}
                     canWrite={canWrite}
+                    closed={CLOSED.includes(incident.status)}
                     onChange={put}
                   />
                 ))}
@@ -318,15 +320,19 @@ function Suggestions({
 
 // ---------------------------------------------------------------- a party and its calls
 
+const CLOSED: readonly string[] = ["closed", "dissolved"];
+
 function PartyRow({
   incidentId,
   party,
   canWrite,
+  closed,
   onChange,
 }: {
   incidentId: string;
   party: Party;
   canWrite: boolean;
+  closed: boolean;
   onChange: (data: IncidentLiaison) => void;
 }) {
   const { t } = useTranslation();
@@ -403,6 +409,13 @@ function PartyRow({
         </div>
       )}
       {remove.isError && <ErrorBox error={remove.error} />}
+      <PartyLink
+        incidentId={incidentId}
+        party={party}
+        canWrite={canWrite}
+        closed={closed}
+        onCall={() => setCalling(soft && number ? "softphone" : "manual")}
+      />
       {calling && (
         <CallRecorder
           incidentId={incidentId}

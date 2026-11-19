@@ -102,6 +102,11 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("liaison", "official"): "liaison_body",
     ("liaison", "party"): "liaison_incident",
     ("liaison", "incident_level"): "liaison_incident",
+    # OS20-1: the channel and agreement of a body; a report's shares and messages; the bodies' offers.
+    ("liaison", "agreement"): "liaison_body",
+    ("liaison", "share"): "liaison_incident",
+    ("liaison", "message"): "liaison_incident",
+    ("liaison", "inbound"): "liaison_inbound",
     ("programme", "programme"): "programme_point",
     ("programme", "point"): "programme_point",
     ("cap", "hospital"): "hospital",
@@ -219,6 +224,9 @@ PARENT: dict[tuple[str, str], str] = {
     ("liaison", "official"): "body_id",
     ("liaison", "party"): "incident_id",
     ("liaison", "incident_level"): "incident_id",
+    ("liaison", "agreement"): "body_id",
+    ("liaison", "share"): "incident_id",
+    ("liaison", "message"): "incident_id",
     ("cap", "status"): "hospital_id",
     ("cap", "transport"): "hospital_id",
     ("insp", "recommendation"): "inspection_id",
@@ -306,6 +314,9 @@ NOT_SYNCED: dict[str, str] = {
     "inv.import_profile": _OWN,
     "inv.revision": _HISTORY,
     "liaison.call": _LIVE,
+    # OS20-1: the log of every message to and from the bodies, written by the delivery loop every few seconds; the
+    # exchange tab reads it live.
+    "liaison.exchange": _LIVE,
     "medical.file_opening": _PERSONAL,
     "medical.locked_file": _PERSONAL,
     "medical.opinion": _PERSONAL,

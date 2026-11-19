@@ -16669,3 +16669,237 @@ body::after {
   font-size: 0.85em;
   margin: 0;
 }
+
+/* ---------------------------------------------------------------- stage track (generic; OS20-1 share, report life) */
+.stage-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+.stage-track__step {
+  position: relative;
+  flex: 1 1 6.5rem;
+  min-inline-size: 6.5rem;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.15rem;
+  padding-inline: 0.25rem;
+  font-size: 0.85rem;
+}
+.stage-track__step::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.8rem;
+  inset-inline: -50% 50%;
+  block-size: 2px;
+  background: var(--border);
+  z-index: 0;
+}
+.stage-track__step:first-child::before {
+  display: none;
+}
+.stage-track__dot {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+}
+.stage-track__step--done .stage-track__dot {
+  background: var(--tone-green);
+  border-color: var(--tone-green);
+  color: var(--tone-green-on, #fff);
+}
+.stage-track__step--done::before {
+  background: var(--tone-green);
+}
+.stage-track__step--current .stage-track__dot {
+  border-color: var(--tone-teal);
+  color: var(--tone-teal-ink);
+  box-shadow: 0 0 0 3px var(--tone-teal-tint, transparent);
+}
+.stage-track__step--current .stage-track__label {
+  font-weight: 700;
+}
+.stage-track__step--failed .stage-track__dot {
+  background: var(--tone-red);
+  border-color: var(--tone-red);
+  color: var(--tone-red-on);
+}
+.stage-track__step--failed .stage-track__label {
+  color: var(--tone-red-ink);
+  font-weight: 700;
+}
+.stage-track__step--skipped {
+  opacity: 0.6;
+}
+.stage-track__step--todo .stage-track__label {
+  color: var(--muted);
+}
+.stage-track__at {
+  font-size: 0.78rem;
+}
+.stage-track__sub {
+  font-size: 0.78rem;
+}
+.stage-track--compact .stage-track__step {
+  flex-basis: 4.5rem;
+  min-inline-size: 4.5rem;
+}
+
+/* ---------------------------------------------------------------- OS20-1: the automatic link with partner bodies */
+.liaison-link,
+.liaison-agreement {
+  margin-block-start: 0.6rem;
+  padding-block-start: 0.6rem;
+  border-block-start: 1px dashed var(--border);
+}
+.liaison-link__head,
+.liaison-agreement__head,
+.liaison-inbound__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.liaison-share {
+  margin-block-start: 0.5rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.liaison-share__fields,
+.liaison-agreement__profile {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.4rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem;
+}
+.liaison-share__field,
+.liaison-agreement__profile label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 2.75rem;
+}
+.liaison-share__field small {
+  margin-inline-start: auto;
+}
+.liaison-share__field--never {
+  opacity: 0.6;
+}
+.liaison-share__preview pre,
+.liaison-exchange__detail pre {
+  max-block-size: 18rem;
+  overflow: auto;
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 0.6rem;
+  font-size: 0.8rem;
+}
+.liaison-callbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: var(--tone-red);
+  color: var(--tone-red-on);
+  font-weight: 700;
+}
+.liaison-callbar .btn {
+  margin-inline-start: auto;
+}
+.liaison-share-view__eta,
+.liaison-inbound__nearby {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.liaison-inbound__nearby {
+  color: var(--tone-amber-ink);
+}
+.liaison-messages ol {
+  list-style: none;
+  margin: 0.4rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.liaison-message {
+  display: grid;
+  gap: 0.1rem;
+  max-inline-size: 80%;
+  padding: 0.4rem 0.6rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.liaison-message--out {
+  justify-self: end;
+  background: var(--tone-teal-tint, var(--surface-2));
+}
+.liaison-messages__form,
+.liaison-inbound__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-block-start: 0.4rem;
+}
+.liaison-messages__form input {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+.liaison-agreement__secret {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--tone-amber);
+  border-radius: 8px;
+}
+.liaison-agreement__secret code {
+  word-break: break-all;
+}
+.liaison-agreement__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.6rem 1rem;
+  margin-block-start: 0.5rem;
+}
+.liaison-agreement__form .liaison-agreement__profile,
+.liaison-agreement__form .actions {
+  grid-column: 1 / -1;
+}
+.liaison-inbox {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.liaison-inbound--new {
+  border-inline-start: 4px solid var(--tone-amber);
+}
+:is(.liaison-link, .liaison-agreement, .liaison-inbox, .liaison-inbound__form)
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  min-block-size: 2.75rem;
+}

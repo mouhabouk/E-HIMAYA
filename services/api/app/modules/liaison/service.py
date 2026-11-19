@@ -29,7 +29,8 @@ from app.modules.audit import service as audit
 from app.modules.decision import domain, responders
 from app.modules.decision.context import NoEnvironment, gather
 from app.modules.decision.schemas import Bilingual
-from app.modules.liaison import schemas
+from app.modules.features import service as features
+from app.modules.liaison import links, schemas
 from app.modules.liaison.models import Body, Call, IncidentLevel, Official, Party
 from app.modules.ops.models import Incident, OpLevel
 from app.modules.telephony.models import Call as PhoneCall
@@ -37,6 +38,8 @@ from app.modules.telephony.models import Call as PhoneCall
 #: Priority from which the central room is suggested even at the normal level (the committee rule of the engine).
 CENTRAL_SEVERITY = 80
 HISTORY_LIMIT = 40
+#: The catalogue key of the automatic link in a report (OS20-1).
+SHARE_KEY = "liaison.share"
 USED_BEFORE_LIMIT = 10
 _LAT = func.ST_Y(cast(Body.location, Geometry))
 _LON = func.ST_X(cast(Body.location, Geometry))
@@ -119,6 +122,7 @@ def _body_out(
         updated_at=b.updated_at,
         updated_by_name=b.updated_by_name,
         version=b.version,
+        channel=b.channel or "phone",
         editable=editable(principal, b.gouvernorat_code),
         officials=[_official_out(o) for o in officials],
     )
@@ -469,7 +473,9 @@ def _level_out(level: IncidentLevel | None) -> schemas.LevelOut | None:
     return schemas.LevelOut(level=level.level, note=level.note, set_by_name=level.set_by_name, set_at=level.set_at)
 
 
-async def _parties(session: AsyncSession, incident_id: uuid.UUID, *, removed: bool = False) -> list[schemas.PartyOut]:
+async def _parties(
+    session: AsyncSession, incident_id: uuid.UUID, *, removed: bool = False, exchange: bool = False
+) -> list[schemas.PartyOut]:
     query = select(Party, Body).join(Body, Body.id == Party.body_id).where(Party.incident_id == incident_id)
     if not removed:
         query = query.where(Party.removed_at.is_(None))
@@ -486,6 +492,7 @@ async def _parties(session: AsyncSession, incident_id: uuid.UUID, *, removed: bo
     for c in await session.scalars(select(Call).where(Call.incident_id == incident_id).order_by(Call.at)):
         calls[c.party_id].append(c)
     now = _now()
+    shares = await links.shares_of(session, incident_id) if exchange else {}
     out = []
     for p, b in rows:
         official = officials.get(p.official_id) if p.official_id else None
@@ -509,13 +516,20 @@ async def _parties(session: AsyncSession, incident_id: uuid.UUID, *, removed: bo
                 removed_at=p.removed_at,
                 last_result=mine[-1].result if mine else None,
                 calls=[_call_out(c, p.body_name, now) for c in mine],
+                channel=(b.channel or "phone") if exchange else "phone",
+                share=shares.get(p.id),
             )
         )
     return out
 
 
-async def incident_view(session: AsyncSession, incident: Incident) -> schemas.IncidentLiaison:
-    parties = await _parties(session, incident.id)
+async def incident_view(
+    session: AsyncSession, incident: Incident, principal: Principal | None = None
+) -> schemas.IncidentLiaison:
+    """The automatic link (OS20-1) is shown to a caller it is not hidden from; hidden, every body reads as phone only
+    and its share stays saved."""
+    exchange = principal is not None and await features.visible(principal, SHARE_KEY)
+    parties = await _parties(session, incident.id, exchange=exchange)
     return schemas.IncidentLiaison(
         incident_id=incident.id,
         gouvernorat_code=incident.gouvernorat_code,
@@ -549,7 +563,7 @@ async def set_level(
         before=before,
         after=data.level,
     )
-    return await incident_view(session, incident)
+    return await incident_view(session, incident, principal)
 
 
 async def add_parties(
@@ -598,7 +612,7 @@ async def add_parties(
         await _record(
             session, principal, "parties_add", f"incident:{incident.id}", incident.gouvernorat_code, bodies=added
         )
-    return await incident_view(session, incident)
+    return await incident_view(session, incident, principal)
 
 
 async def _body_official(session: AsyncSession, body: Body, official_id: uuid.UUID | None) -> Official | None:
@@ -643,7 +657,7 @@ async def patch_party(
         incident.gouvernorat_code,
         party_id=str(party.id),
     )
-    return await incident_view(session, incident)
+    return await incident_view(session, incident, principal)
 
 
 async def remove_party(
@@ -664,7 +678,7 @@ async def remove_party(
         incident.gouvernorat_code,
         party_id=str(party.id),
     )
-    return await incident_view(session, incident)
+    return await incident_view(session, incident, principal)
 
 
 async def add_call(

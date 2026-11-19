@@ -419,6 +419,9 @@ async def change_status(
 @router.post("/reports", response_model=schemas.StaffReportDetail, status_code=status.HTTP_201_CREATED)
 async def enter_report(principal: RoomAgent, session: Session, body: schemas.RoomReportIn) -> schemas.StaffReportDetail:
     """A report that came by telephone, radio or in person, written down by the room that answers it."""
+    if body.channel == "partner":
+        # Only an offer of a partner body taken from the inbox (OS20-1) carries this channel.
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "partner_channel")
     if body.category.value in await features.hidden_values(principal, "report_category"):
         # A category the administrator withholds from this account (2026-11-17).
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "feature_hidden")

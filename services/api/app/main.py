@@ -114,6 +114,8 @@ from app.modules.layers.router import public_router as layers_router
 from app.modules.layers.router import router as layers_staff_router
 from app.modules.learning.router import router as learning_router
 from app.modules.learning.worker import learning_forever
+from app.modules.liaison.exchange import exchange_forever as liaison_exchange_forever
+from app.modules.liaison.partner_router import router as liaison_partner_router
 from app.modules.liaison.router import router as liaison_router
 from app.modules.medical.router import me_router as medical_me_router
 from app.modules.medical.router import router as medical_router
@@ -277,6 +279,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("data-sync", sync_forever),
     ("training-watch", training_forever),
     ("tracking-traccar", traccar_forever),
+    ("liaison-exchange", liaison_exchange_forever),
 ]
 # Paths a worker-role process still serves: probes and the metrics scrape, never SOS traffic.
 _WORKER_PATHS = ("/health/", "/metrics")
@@ -534,6 +537,7 @@ def create_app() -> FastAPI:
         address_warnings_crew_router,
         address_warnings_me_router,
         liaison_router,
+        liaison_partner_router,
         basemap_router,
         basemap_tiles_router,
         basemap_public_router,

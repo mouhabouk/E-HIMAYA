@@ -153,6 +153,9 @@ class Draft:
     web_id: str
     references: list[tuple[str, datetime]] = field(default_factory=list)
     weather: bool = False
+    # OS20-1: a report shared with a partner body is «Restricted» to it (CAP 1.2 §3.2.1: the restriction says who).
+    scope: str = "Public"
+    restriction: str | None = None
 
 
 def cap_time(at: datetime) -> str:
@@ -182,7 +185,9 @@ def render(draft: Draft, settings: dict[str, Any]) -> str:
     _sub(root, "status", draft.status)
     _sub(root, "msgType", draft.msg_type)
     _sub(root, "source", "e-Himaya")
-    _sub(root, "scope", "Public")
+    _sub(root, "scope", draft.scope)
+    if draft.restriction:
+        _sub(root, "restriction", draft.restriction)
     if draft.status == "Test":
         _sub(root, "note", "Test: e-Himaya trial / رسالة تجربة / message de test")
     if draft.references:
@@ -218,7 +223,8 @@ def render(draft: Draft, settings: dict[str, Any]) -> str:
             _sub(info, "instruction", instruction)
         if settings.get("web"):
             _sub(info, "web", str(settings["web"]).rstrip("/") + "/" + draft.web_id)
-        _sub(info, "contact", settings["contact"])
+        if settings.get("contact"):
+            _sub(info, "contact", settings["contact"])
         if draft.weather and (authority.get(lang) or authority.get("fr")):
             # The weather institute issues the first weather warning (Yamen 2026-11-15); the Office relays it with
             # its safety instructions.

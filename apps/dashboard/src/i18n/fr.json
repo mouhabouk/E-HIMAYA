@@ -10844,7 +10844,9 @@
       "contacts": "Organismes et responsables",
       "history": "Historique des signalements",
       "calls": "Journal des appels",
-      "followUps": "Rappels"
+      "followUps": "Rappels",
+      "inbox": "Reçu des organismes",
+      "exchange": "Journal des échanges"
     },
     "national": "National",
     "internal": "Interne",
@@ -10995,6 +10997,153 @@
       "who": "Organisme et responsable",
       "detail": "Demande et engagement",
       "none": "Aucun appel."
+    },
+    "channel": {
+      "two_way": "Liaison automatique bidirectionnelle",
+      "notify": "Notification automatique seule",
+      "trial": "Canal d'essai",
+      "phone": "Téléphone"
+    },
+    "field": {
+      "kind": "Type d'incident",
+      "location": "Lieu",
+      "time": "Heure",
+      "casualties": "Victimes",
+      "means": "Moyens engagés",
+      "description": "Description",
+      "warnings": "Alertes et dangers",
+      "photos": "Photos",
+      "reporter": "Identité du déclarant"
+    },
+    "rule": {
+      "send": "Envoyé",
+      "reason": "Avec motif écrit seulement",
+      "never": "Jamais envoyé"
+    },
+    "stage": {
+      "pending": "Envoyé",
+      "received": "Reçu",
+      "accepted": "Accepté",
+      "en_route": "En route",
+      "on_scene": "Sur place",
+      "declined": "Décliné"
+    },
+    "share": {
+      "open": "Partager avec le système de l'organisme",
+      "title": "Envoyé à {{body}}",
+      "fields": "Données envoyées",
+      "always": "Toujours envoyé",
+      "reason": "Motif du partage des données personnelles (obligatoire)",
+      "note": "Courte description pour l'organisme",
+      "preview": "Aperçu : ce que l'organisme recevra",
+      "previewHint": "Les photos partent comme références, le déclarant par un code de suivi, jamais son nom.",
+      "hint": "Les données partent signées ; sans accusé de réception, une barre rouge demande d'appeler.",
+      "notifyHint": "Cet organisme reçoit la notification sans répondre par le système : suivez par téléphone.",
+      "trialHint": "Le partenaire d'essai répond automatiquement [SIM].",
+      "send": "Envoyer",
+      "closed": "Rapport clôturé : lecture seule",
+      "track": "Étapes du partage avec {{body}}",
+      "attempts": "{{n}} tentatives",
+      "eta": "Arrivée prévue {{time}}",
+      "callNow": "Pas d'accusé de réception de {{body}} après {{n}} tentatives : appelez maintenant.",
+      "call": "Appeler",
+      "sent": "Envoyé : {{fields}} · par {{name}}",
+      "reasonGiven": "Motif : {{reason}}",
+      "messages": "Messages courts",
+      "delivered": "reçu",
+      "waiting": "en attente",
+      "message": "Message court à l'organisme",
+      "sendMessage": "Envoyer le message",
+      "update": "Envoyer la mise à jour"
+    },
+    "agreement": {
+      "edit": "Modifier la convention",
+      "save": "Enregistrer la convention",
+      "newKey": "Nouvelle clé",
+      "test": "Tester la liaison",
+      "testOk": "Test réussi",
+      "testFailed": "Test échoué",
+      "expiring": "Clé bientôt expirée",
+      "expires": "Clé valable jusqu'au {{date}}",
+      "stats": "30 derniers jours : {{sent}} envoyés · {{received}} reçus · réception moyenne {{s}} s",
+      "secretOnce": "Remettez cette clé à l'organisme selon la convention ; elle ne sera plus affichée :",
+      "channel": "Canal",
+      "reference": "Référence de la convention",
+      "signedOn": "Signée le",
+      "endpoint": "Adresse du système de l'organisme (https)",
+      "keyExpires": "Expiration de la clé",
+      "profile": "Profil des données autorisées",
+      "window": "Délai de réception (s)",
+      "attempts": "Tentatives avant l'appel"
+    },
+    "inbox": {
+      "state": "État",
+      "allStates": "Tous les états",
+      "states": {
+        "new": "Nouveau",
+        "created": "Rapport créé",
+        "linked": "Rattaché",
+        "declined": "Refusé"
+      },
+      "search": "Rechercher",
+      "sim": "Offre d'essai d'un organisme",
+      "simSend": "Envoyer l'offre d'essai",
+      "rule": "Rien n'entre sans décision humaine : créer un rapport dont l'organisme est la source, le rattacher à un rapport proche ouvert, ou le refuser avec motif.",
+      "empty": "Rien de reçu.",
+      "kind": {
+        "incident": "Incident",
+        "support": "Demande de renfort"
+      },
+      "col": {
+        "received": "Reçu",
+        "body": "Organisme",
+        "kind": "Type",
+        "title": "Titre",
+        "state": "État",
+        "by": "Décidé par",
+        "reason": "Motif du refus"
+      },
+      "nearby": "Rapport ouvert proche : {{title}} à {{m}} m — le rattacher évite un doublon.",
+      "decided": "Décision : {{name}} · {{date}}",
+      "openReport": "Ouvrir le rapport",
+      "create": "Créer un rapport",
+      "link": "Rattacher",
+      "decline": "Refuser",
+      "incident": "Identifiant du rapport",
+      "reason": "Motif du refus",
+      "noTrial": "Aucun organisme sur le canal d'essai : choisissez-le dans sa convention."
+    },
+    "exchange": {
+      "col": {
+        "at": "Heure",
+        "direction": "Sens",
+        "body": "Organisme",
+        "event": "Événement",
+        "report": "Rapport",
+        "delivery": "Remise",
+        "signature": "Signature",
+        "attempts": "Tentatives",
+        "error": "Erreur"
+      },
+      "allDirections": "Tous les sens",
+      "out": "Sortant",
+      "in": "Entrant",
+      "allDeliveries": "Tous les états",
+      "delivery": {
+        "pending": "En attente",
+        "received": "Reçu",
+        "accepted": "Accepté",
+        "refused": "Refusé",
+        "stale": "Abandonné"
+      },
+      "days": "Période",
+      "lastDays": "{{n}} derniers jours",
+      "search": "Rechercher",
+      "signed": "Signé",
+      "unsigned": "Signature invalide",
+      "rule": "Chaque message envoyé ou reçu, même refusé (signature invalide, clé inconnue, horloge décalée), avec sa clé d'idempotence.",
+      "empty": "Aucun échange sur la période.",
+      "detail": "Détail du message"
     }
   },
   "par": {
@@ -14072,5 +14221,12 @@
       "xlsx": "Classeur Excel",
       "pdf": "PDF à imprimer"
     }
+  },
+  "stageTrack": {
+    "done": "fait",
+    "current": "en cours",
+    "todo": "à venir",
+    "skipped": "sauté",
+    "failed": "échoué"
   }
 }

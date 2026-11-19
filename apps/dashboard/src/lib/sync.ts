@@ -173,6 +173,7 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   checklist: [["checklist"], ["crisis"]],
   liaison_body: [["liaison"]],
   liaison_incident: [["liaison"]],
+  liaison_inbound: [["liaison"]],
   programme_point: [["programmes"], ["layers"]],
   hospital: [
     ["hospital-capacity-map"],

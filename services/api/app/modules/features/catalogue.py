@@ -314,6 +314,51 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /liaison/calls/{call_id}/follow-up-done",
             act_as=R.OPERATOR,
         ),
+        # The automatic link with the bodies that have a system (OS20-1, Yamen 2026-11-19): one axis of its own
+        # (ideas.py «liaison_exchange»), hidden by the administrator until the agreements are signed.
+        button(
+            "liaison.share",
+            (
+                "مشاركة البلاغ آليا مع جهة ومتابعتها والرسائل",
+                "Partage automatique avec un organisme",
+                "Automatic share",
+            ),
+            "GET /liaison/incidents/{incident_id}/parties/{party_id}/share",
+            "POST /liaison/incidents/{incident_id}/parties/{party_id}/share",
+            "POST /liaison/incidents/{incident_id}/parties/{party_id}/share/update",
+            "POST /liaison/incidents/{incident_id}/parties/{party_id}/messages",
+            act_as=R.OPERATOR,
+        ),
+        tab(
+            "liaison.inbox",
+            ("الوارد من الجهات", "Reçu des organismes", "Inbox from the bodies"),
+            "GET /liaison/inbox",
+        ),
+        button(
+            "liaison.inbox_decide",
+            ("إنشاء بلاغ من الوارد أو ربطه أو الاعتذار", "Créer, lier ou décliner", "Create, link or decline"),
+            "POST /liaison/inbox/{inbound_id}/create",
+            "POST /liaison/inbox/{inbound_id}/link",
+            "POST /liaison/inbox/{inbound_id}/decline",
+            "POST /liaison/inbox/sim",
+            act_as=R.OPERATOR,
+        ),
+        tab(
+            "liaison.exchange_log",
+            ("سجل التبادل", "Journal des échanges", "Exchange log"),
+            "GET /liaison/exchange",
+            "GET /liaison/exchange/{exchange_id}",
+        ),
+        button(
+            "liaison.agreements",
+            ("قناة الجهة واتفاقها ومفتاحها واختبار الاتصال", "Canal et accord d'un organisme", "Channel and agreement"),
+            "GET /liaison/bodies/{body_id}/agreement",
+            "PUT /liaison/bodies/{body_id}/agreement",
+            "POST /liaison/bodies/{body_id}/agreement/key",
+            "POST /liaison/bodies/{body_id}/agreement/test",
+            flags="national",
+            act_as=R.OPS_MANAGER,
+        ),
     ),
     # Crew accountability in danger zones (OS7, Yamen 2026-11-12): the board of the teams inside, the timing of the
     # checks, the pause, the missing resources, the word from the scene and the end of the check.
