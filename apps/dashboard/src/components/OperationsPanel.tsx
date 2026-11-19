@@ -112,7 +112,7 @@ function CardForm({ incident, canEdit }: { incident: IncidentDetail; canEdit: bo
     );
   }
   return (
-    <form
+    <form data-feature="incidents.edit"
       className="ops-form"
       onSubmit={(e) => {
         e.preventDefault();

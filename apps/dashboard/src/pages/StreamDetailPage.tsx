@@ -125,7 +125,7 @@ function RenewBridgeKey({ stream }: { stream: StaffStreamDetail }) {
           />
         </div>
       ) : (
-        <button
+        <button data-feature="streams.share"
           type="button"
           className="btn"
           disabled={mutation.isPending}
@@ -165,7 +165,7 @@ function StopStream({ stream }: { stream: StaffStreamDetail }) {
         </p>
       )}
       <div className="actions">
-        <button
+        <button data-feature="streams.stop"
           type="button"
           className="btn btn--primary"
           disabled={mutation.isPending}

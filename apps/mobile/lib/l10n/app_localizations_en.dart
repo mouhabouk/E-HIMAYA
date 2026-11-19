@@ -7602,7 +7602,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get parTitle => 'Danger-zone check';
+  String get parTitle => 'Danger-zone roll call';
 
   @override
   String get parEnterHint =>
@@ -8903,7 +8903,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitLogSourceSitrep => 'Situation report';
 
   @override
-  String get unitLogSourcePar => 'PAR check';
+  String get unitLogSourcePar => 'Roll call';
 
   @override
   String get unitLogSourceLeader => 'Added by the leader';

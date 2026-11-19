@@ -17,7 +17,7 @@ import 'staff_api.dart';
 import 'staff_app.dart' show staffLauncherProvider;
 import 'staff_capture.dart' show staffCaptureProvider;
 import 'staff_chrome.dart';
-import 'staff_controller.dart' show staffApiProvider;
+import 'staff_controller.dart' show staffApiProvider, staffControllerProvider;
 import 'staff_labels.dart' show hhmm;
 
 /// OS21 «التأمينات» (additions/39-event-coverage, Yamen 2026-11-18): the field commander of a
@@ -589,7 +589,13 @@ class _SecuringScreenState extends ConsumerState<SecuringScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: v == null
+      bottomNavigationBar:
+          v == null ||
+              !(ref
+                      .watch(staffControllerProvider)
+                      .me
+                      ?.shows('field_securings.log') ??
+                  true)
           ? null
           : BottomActionBar(
               actions: [
@@ -796,15 +802,21 @@ class _SecuringScreenState extends ConsumerState<SecuringScreen> {
             ],
           ),
         ),
-      const SizedBox(height: 12),
-      NavCard(
-        key: const Key('securing-open-report'),
-        icon: Icons.assignment_turned_in,
-        tone: securingReportTone(v.report.state),
-        title: l10n.securingReport,
-        subtitle: securingReportLabel(l10n, v.report.state),
-        onTap: () => push(context, SecuringReportScreen(securingId: _id)),
-      ),
+      if (ref
+              .watch(staffControllerProvider)
+              .me
+              ?.shows('field_securings.report') ??
+          true) ...[
+        const SizedBox(height: 12),
+        NavCard(
+          key: const Key('securing-open-report'),
+          icon: Icons.assignment_turned_in,
+          tone: securingReportTone(v.report.state),
+          title: l10n.securingReport,
+          subtitle: securingReportLabel(l10n, v.report.state),
+          onTap: () => push(context, SecuringReportScreen(securingId: _id)),
+        ),
+      ],
     ];
   }
 }

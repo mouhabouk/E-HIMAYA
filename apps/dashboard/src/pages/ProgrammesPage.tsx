@@ -375,10 +375,10 @@ function SeasonalProgrammes() {
       <p className="muted">{t("programmes.intro")}</p>
       {list.data?.can_create && (
         <div className="actions">
-          <button type="button" className="btn btn--primary" onClick={() => setOpen("new")}>
+          <button data-feature="programmes.add" type="button" className="btn btn--primary" onClick={() => setOpen("new")}>
             {t("programmes.new.open")}
           </button>
-          <button type="button" className="btn" onClick={() => setOpen("import")}>
+          <button data-feature="programmes.add" type="button" className="btn" onClick={() => setOpen("import")}>
             {t("programmes.import.open")}
           </button>
         </div>

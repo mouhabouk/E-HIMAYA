@@ -348,7 +348,7 @@ function MissionsTab() {
         </div>
         <div className="actions">
           {!planning && (
-            <button type="button" className="btn btn--primary" onClick={() => setPlanning(true)}>
+            <button data-feature="inspections.add" type="button" className="btn btn--primary" onClick={() => setPlanning(true)}>
               {t("inspections.plan")}
             </button>
           )}
@@ -438,7 +438,7 @@ function MissionCard({ mission }: { mission: Mission }) {
           {t("inspections.orderPdf")}
         </button>
         {mission.status === "planned" && !cancelling && (
-          <button type="button" className="btn btn--small btn--danger" onClick={() => setCancelling(true)}>
+          <button data-feature="inspections.delete" type="button" className="btn btn--small btn--danger" onClick={() => setCancelling(true)}>
             {t("inspections.cancelMission")}
           </button>
         )}
@@ -1344,7 +1344,7 @@ function ModelSettings() {
           <Problem error={save.error} />
           {draft && (
             <div className="actions no-print">
-              <button type="button" className="btn btn--primary" disabled={save.isPending} onClick={() => save.mutate()}>
+              <button data-feature="inspections.settings.edit" type="button" className="btn btn--primary" disabled={save.isPending} onClick={() => save.mutate()}>
                 {t("inspections.saveModel")}
               </button>
               <button type="button" className="btn" onClick={() => setDraft(null)}>
@@ -1470,7 +1470,7 @@ function PolicySettings() {
           <div className="actions no-print">
             {draft && (
               <>
-                <button type="button" className="btn btn--primary" disabled={save.isPending} onClick={() => save.mutate()}>
+                <button data-feature="inspections.settings.edit" type="button" className="btn btn--primary" disabled={save.isPending} onClick={() => save.mutate()}>
                   {t("inspections.savePolicy")}
                 </button>
                 <button type="button" className="btn" onClick={() => setDraft(null)}>
@@ -1479,7 +1479,7 @@ function PolicySettings() {
               </>
             )}
             {!draft && (
-              <button type="button" className="btn btn--small" disabled={apply.isPending} onClick={() => apply.mutate()}>
+              <button data-feature="inspections.settings.edit" type="button" className="btn btn--small" disabled={apply.isPending} onClick={() => apply.mutate()}>
                 {t("inspections.applyPolicy")}
               </button>
             )}
@@ -1526,7 +1526,7 @@ function NotesSettings() {
           <Problem error={save.error} />
           {draft !== null && (
             <div className="actions no-print">
-              <button type="button" className="btn btn--primary" disabled={save.isPending} onClick={() => save.mutate()}>
+              <button data-feature="inspections.settings.edit" type="button" className="btn btn--primary" disabled={save.isPending} onClick={() => save.mutate()}>
                 {t("inspections.saveNotes")}
               </button>
               <button type="button" className="btn" onClick={() => setDraft(null)}>

@@ -3967,7 +3967,7 @@
       }
     }
   },
-  "parTitle": "Danger-zone check",
+  "parTitle": "Danger-zone roll call",
   "parEnterHint": "Before going into the danger zone, start the timer: the room sees your team and you confirm it is complete at every check.",
   "parEnterHot": "We enter the hot zone",
   "parEnterWarm": "We enter the warm zone",
@@ -4782,7 +4782,7 @@
   "unitLogSourceVehicle": "Vehicle status",
   "unitLogSourceMission": "Mission log",
   "unitLogSourceSitrep": "Situation report",
-  "unitLogSourcePar": "PAR check",
+  "unitLogSourcePar": "Roll call",
   "unitLogSourceLeader": "Added by the leader",
   "unitLogKindWaterFuel": "Water or fuel",
   "unitLogKindCrewChange": "Crew change",

@@ -7514,7 +7514,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get parTitle => 'التفقّد في منطقة الخطر';
+  String get parTitle => 'نداء الحضور في منطقة الخطر';
 
   @override
   String get parEnterHint =>
@@ -7527,18 +7527,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get parEnterWarm => 'دخلنا المنطقة الدافئة';
 
   @override
-  String get parClosed => 'انتهى التفقّد وأُرشف مع التدخّل';
+  String get parClosed => 'انتهى نداء الحضور وأُرشف مع التدخّل';
 
   @override
-  String get parPaused => 'التفقّد موقوف من القائد أو القاعة';
+  String get parPaused => 'نداء الحضور موقوف من القائد أو القاعة';
 
   @override
   String parLeft(String time) {
-    return '$time حتى التفقّد القادم';
+    return '$time حتى نداء الحضور القادم';
   }
 
   @override
-  String get parUntilCheck => 'حتى التفقّد القادم';
+  String get parUntilCheck => 'حتى نداء الحضور القادم';
 
   @override
   String parZoneHot(int min) {
@@ -7590,7 +7590,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get parAwayNote => 'لا يُحسب في التفقّد حتى يعود، وتراه القاعة.';
+  String get parAwayNote => 'لا يُحسب في نداء الحضور حتى يعود، وتراه القاعة.';
 
   @override
   String get parAwayAir => 'تزوّد بالهواء';
@@ -7687,7 +7687,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get parHeadcountIncomplete => 'ما زال عون في الداخل';
 
   @override
-  String get parNote => 'يُحفظ التفقّد مع التدخّل عند انتهائه.';
+  String get parNote => 'يُحفظ نداء الحضور مع التدخّل عند انتهائه.';
 
   @override
   String get parFailed => 'لم يُرسل: تحقّق من الشبكة وأعد المحاولة';
@@ -8804,7 +8804,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unitLogSourceSitrep => 'تقرير الوضع';
 
   @override
-  String get unitLogSourcePar => 'التفقّد PAR';
+  String get unitLogSourcePar => 'نداء الحضور';
 
   @override
   String get unitLogSourceLeader => 'أضافه القائد';

@@ -423,7 +423,7 @@ function TipEditor({ initial, onClose }: { initial: Draft; onClose: (message?: s
               </button>
             )}
             {draft.id && !deleting && (
-              <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => setDeleting(true)}>
+              <button data-feature="safety_tips.delete" type="button" className="btn btn--ghost" disabled={busy} onClick={() => setDeleting(true)}>
                 {t("tips.delete")}
               </button>
             )}
@@ -489,7 +489,7 @@ export function SafetyTipsPage() {
     <div className="page">
       <div className="page__head">
         <PageTitle print icon="healthAndSafety" tone="green">{t("tips.title")}</PageTitle>
-        <button
+        <button data-feature="safety_tips.add"
           type="button"
           className="btn btn--primary"
           onClick={() => open(newDraft((tips.at(-1)?.position ?? 0) + 10))}
@@ -554,7 +554,7 @@ export function SafetyTipsPage() {
                     <time dateTime={tip.updated_at}>{fmt.dateTime(tip.updated_at)}</time>
                   </td>
                   <td>
-                    <button
+                    <button data-feature="safety_tips.edit"
                       type="button"
                       className="btn btn--small"
                       aria-label={t("tips.editOne", { title: tip.content[lang].title || t(`tips.hazard.${tip.hazard}`) })}

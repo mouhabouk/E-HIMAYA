@@ -81,7 +81,7 @@ function DeleteForm() {
   return (
     <section className="card no-print">
       <h2>{t("inspections.admin.deleteTitle")}</h2>
-      <form className="form-grid" onSubmit={submit}>
+      <form data-feature="inspection_admin.delete" className="form-grid" onSubmit={submit}>
         <div className="field">
           <label htmlFor={ids.scope}>{t("inspections.admin.scopeLabel")}</label>
           <select id={ids.scope} value={scope} onChange={(e) => setScope(e.target.value as Scope)}>

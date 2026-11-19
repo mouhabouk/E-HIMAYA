@@ -294,13 +294,19 @@ CATALOGUE: tuple[Spec, ...] = (
         ("* /liaison",),
         button(
             "liaison.contacts",
-            ("إضافة الجهات والمسؤولين وتحيينهم", "Ajouter et mettre à jour les organismes", "Add and update bodies"),
+            (
+                "إضافة الجهات والمسؤولين وتعديلهم وأرشفتهم واسترجاعهم",
+                "Ajouter, modifier, archiver",
+                "Add, edit, archive",
+            ),
             "POST /liaison/bodies",
             "PATCH /liaison/bodies/{body_id}",
             "POST /liaison/bodies/{body_id}/archive",
+            "POST /liaison/bodies/{body_id}/restore",
             "POST /liaison/bodies/{body_id}/officials",
             "PATCH /liaison/officials/{official_id}",
             "DELETE /liaison/officials/{official_id}",
+            "POST /liaison/officials/{official_id}/restore",
             act_as=R.OPERATOR,
         ),
         button(
@@ -321,17 +327,21 @@ CATALOGUE: tuple[Spec, ...] = (
         "par",
         "par",
         "/par",
-        ("تفقّد الأعوان في منطقة الخطر", "Contrôle des équipes en zone de danger", "Crew accountability"),
+        ("نداء الحضور في منطقة الخطر", "Appel nominal en zone de danger", "Roll call"),
         ("* /par",),
         button(
             "par.settings",
-            ("مدد التفقّد والتفقّد الآلي", "Intervalles et contrôles automatiques", "Intervals and automatic checks"),
+            (
+                "مدد نداء الحضور والنداء الآلي",
+                "Intervalles et appels automatiques",
+                "Intervals and automatic roll calls",
+            ),
             "PUT /par/settings",
             act_as=R.FIELD_COMMANDER,
         ),
         button(
             "par.timing",
-            ("توقيت التفقّد القادم وإيقافه واستئنافه", "Prochain contrôle, pause, reprise", "Next check, pause"),
+            ("توقيت نداء الحضور القادم وإيقافه واستئنافه", "Prochain appel, pause, reprise", "Next roll call, pause"),
             f"{_PAR_I}/next",
             f"{_PAR_I}/next/clear",
             f"{_PAR_I}/pause",
@@ -348,7 +358,7 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         button(
             "par.close",
-            ("إنهاء التفقّد وأرشفته", "Clore et archiver le contrôle", "End and archive the check"),
+            ("إنهاء نداء الحضور وأرشفته", "Clore et archiver l'appel", "End and archive the roll call"),
             f"{_PAR_I}/close",
             act_as=R.FIELD_COMMANDER,
         ),
@@ -563,7 +573,7 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         tab(
             "map.par",
-            ("طبقة فرق PAR", "Couche des équipes PAR", "PAR teams layer"),
+            ("طبقة فرق نداء الحضور", "Couche des équipes en appel nominal", "Roll-call teams layer"),
             "GET /field-map/par",
             act_as=R.OPS_MANAGER,
         ),
@@ -1019,6 +1029,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /tracking/vehicles/{resource_id}/path",
             act_as=R.OPS_MANAGER,
         ),
+        button("tracking.search", ("البحث", "Recherche", "Search")),
     ),
     # OS6 (Yamen 2026-11-16): the consumables on the vehicles and their expiry, a tab of the fleet and of the vehicle
     # card. The system administrator reveals or withdraws the whole idea here (hidden for everyone, the mission
@@ -3562,7 +3573,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "field_par",
         "field_app",
         "",
-        ("التفقّد في منطقة الخطر", "Contrôle en zone de danger", "Danger-zone check"),
+        ("نداء الحضور في منطقة الخطر", "Appel nominal en zone de danger", "Danger-zone roll call"),
         ("* /@crew/missions/{assignment_id}/par",),
         button(
             "field_par.check",

@@ -109,7 +109,7 @@ function ScenarioForm() {
   const err = (k: keyof FormState) => touched && errors[k];
   const options = national ? gouvernorats.list.map((g) => g.code) : own !== null ? [own] : [];
   return (
-    <form className="card ops-form scenario-form" onSubmit={submit} noValidate aria-labelledby={`${base}-h`}>
+    <form data-feature="analytics.scenario" className="card ops-form scenario-form" onSubmit={submit} noValidate aria-labelledby={`${base}-h`}>
       <h2 id={`${base}-h`}>{t("scenarios.form.title")}</h2>
       <div className={`field${err("name") ? " field--invalid" : ""}`}>
         <label htmlFor={`${base}-name`}>{t("scenarios.form.name")}</label>

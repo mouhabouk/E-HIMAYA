@@ -75,6 +75,13 @@ async def archive_body(principal: Writer, session: Session, body_id: uuid.UUID) 
     return out
 
 
+@router.post("/bodies/{body_id}/restore", response_model=schemas.BodyOut)
+async def restore_body(principal: Writer, session: Session, body_id: uuid.UUID) -> schemas.BodyOut:
+    out = await service.restore_body(session, principal, body_id)
+    await session.commit()
+    return out
+
+
 @router.post("/bodies/{body_id}/officials", response_model=schemas.OfficialOut, status_code=status.HTTP_201_CREATED)
 async def add_official(
     principal: Writer, session: Session, body_id: uuid.UUID, body: schemas.OfficialIn
@@ -98,6 +105,13 @@ async def archive_official(principal: Writer, session: Session, official_id: uui
     await service.archive_official(session, principal, official_id)
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/officials/{official_id}/restore", response_model=schemas.OfficialOut)
+async def restore_official(principal: Writer, session: Session, official_id: uuid.UUID) -> schemas.OfficialOut:
+    out = await service.restore_official(session, principal, official_id)
+    await session.commit()
+    return out
 
 
 # ---------------------------------------------------------------- a report

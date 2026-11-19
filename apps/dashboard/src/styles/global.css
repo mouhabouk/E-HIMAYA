@@ -12939,6 +12939,32 @@ body::after {
   overflow-x: auto;
   display: block;
 }
+/* An archived body: kept with its history, read only until restored. */
+.liaison-body--archived {
+  border-style: dashed;
+  opacity: 0.85;
+}
+.liaison-official--editing input {
+  width: 100%;
+  min-width: 7rem;
+}
+.liaison-shelved {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.liaison-shelved ul {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.liaison-shelved li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
 .liaison-history__parties {
   margin: 0;
   padding: 0;
@@ -16850,4 +16876,9 @@ body::after {
 .stage-track--compact .stage-track__step {
   flex-basis: 4.5rem;
   min-inline-size: 4.5rem;
+}
+
+/* قاعدة الأزرار (2026-11-19): a wrapper that carries a button's catalogue key without changing the layout. */
+.feature-slot {
+  display: contents;
 }

@@ -387,7 +387,7 @@ async def set_next(session: AsyncSession, principal: Principal, incident: Incide
         incident,
         teams[0] if body.team_id else None,
         "next",
-        f"توقيت خاص للتفقّد القادم {_hm(target)} · {_who(body.team_id, teams)}",
+        f"توقيت خاص لنداء الحضور القادم {_hm(target)} · {_who(body.team_id, teams)}",
         _name(principal),
     )
 
@@ -416,7 +416,7 @@ async def pause(session: AsyncSession, principal: Principal, incident: Incident,
             incident,
             teams[0] if body.team_id else None,
             "pause",
-            f"أُوقف التفقّد · {_who(body.team_id, teams)} · السبب: {reason}",
+            f"أُوقف نداء الحضور · {_who(body.team_id, teams)} · السبب: {reason}",
             _name(principal),
         )
         await audit.record(
@@ -441,7 +441,7 @@ async def resume(session: AsyncSession, principal: Principal, incident: Incident
         t.paused_at, t.pause_reason = None, None
     if teams:
         names = "، ".join(t.label for t in teams)
-        await log(session, incident, None, "resume", f"استُؤنف التفقّد · {names}", _name(principal))
+        await log(session, incident, None, "resume", f"استُؤنف نداء الحضور · {names}", _name(principal))
 
 
 async def check_all(session: AsyncSession, principal: Principal, incident: Incident, body: schemas.CheckAllIn) -> None:
@@ -450,7 +450,7 @@ async def check_all(session: AsyncSession, principal: Principal, incident: Incid
     for t in _live(await _teams(session, incident.id), None):
         if t.paused_at is None:
             t.next_at, t.alarmed_at = at, None
-    text = f"تفقّد عام فوري · السبب: {CHECK_ALL[body.reason]}"
+    text = f"نداء حضور عام فوري · السبب: {CHECK_ALL[body.reason]}"
     await log(session, incident, None, "check_all", text, _name(principal))
 
 
@@ -530,8 +530,9 @@ async def _close(
         summary=summary,
     )
     session.add(closure)
-    text = f"انتهى التفقّد · {summary['teams']} فرق · {summary['agents']} عونا · أُرشف في سجل التدخّل وسُحب من المتابعة" + (
-        " · بغلق التدخّل" if automatic else ""
+    text = (
+        f"انتهى نداء الحضور · {summary['teams']} فرق · {summary['agents']} عونا · أُرشف في سجل التدخّل وسُحب من المتابعة"
+        + (" · بغلق التدخّل" if automatic else "")
     )
     await log(session, incident, None, "closed", text, _name(principal) if principal else None)
     await session.flush()
@@ -705,7 +706,7 @@ async def go_away(
         incident,
         team,
         "away",
-        f"خروج مؤقت · {m['name']} ({team.label}) · {AWAY[body.why]} · لا يُحسب في التفقّد حتى يعود",
+        f"خروج مؤقت · {m['name']} ({team.label}) · {AWAY[body.why]} · لا يُحسب في نداء الحضور حتى يعود",
         _name(principal),
     )
 

@@ -251,7 +251,7 @@ function ManageTab({ items }: { items: StrategyItem[] }) {
       <div className="page__head">
         <h2 id="strategy-manage">{t("strategies.manage.title")}</h2>
         {editing === null && (
-          <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
+          <button data-feature="strategies.edit" type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
             {t("strategies.manage.add")}
           </button>
         )}
@@ -292,10 +292,10 @@ function ManageTab({ items }: { items: StrategyItem[] }) {
                   {i.updated_by_name ?? "—"} · {fmt.dateTime(i.updated_at)}
                 </td>
                 <td className="actions">
-                  <button type="button" className="btn btn--small" onClick={() => setEditing(i)}>
+                  <button data-feature="strategies.edit" type="button" className="btn btn--small" onClick={() => setEditing(i)}>
                     {t("strategies.manage.editShort")}
                   </button>
-                  <button
+                  <button data-feature="strategies.delete"
                     type="button"
                     className="btn btn--small btn--danger"
                     disabled={remove.isPending}

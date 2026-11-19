@@ -358,7 +358,7 @@ function TaskCard({
       <ScheduleControl task={task} entry={task.schedule} editable={launcher} />
       {launcher && (
         <div className="actions">
-          <button
+          <button data-feature="ai_learning.launch"
             type="button"
             className="btn btn--primary btn--small"
             disabled={busy || launch.isPending}

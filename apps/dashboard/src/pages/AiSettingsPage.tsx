@@ -325,7 +325,7 @@ export function AiSettingsFormView({ initial, editable }: { initial: AiSettings;
 
       {editable && (
         <div className="actions">
-          <button type="submit" className="btn btn--primary" disabled={mutation.isPending}>
+          <button data-feature="ai_settings.edit" type="submit" className="btn btn--primary" disabled={mutation.isPending}>
             {mutation.isPending ? t("aiSettings.saving") : t("aiSettings.save")}
           </button>
           <button

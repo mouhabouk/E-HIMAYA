@@ -272,6 +272,9 @@ class _ParScreenState extends ConsumerState<ParScreen> {
     final l10n = AppLocalizations.of(context);
     final s = ref.watch(staffControllerProvider);
     final readOnly = s.me?.readOnly ?? false;
+    // Enter, confirm, away and exit are field_par.check; missing and sitrep are field_par.report.
+    final check = s.me?.shows('field_par.check') ?? true;
+    final report = s.me?.shows('field_par.report') ?? true;
     final async = ref.watch(parProvider(widget.missionId));
     final p = async.value;
     final t = p?.team;
@@ -290,7 +293,7 @@ class _ParScreenState extends ConsumerState<ParScreen> {
                 if (async.hasError && p == null) Text(l10n.parFailed),
                 if (p != null && p.closed)
                   Pill(l10n.parClosed, tone: Tone.navy, icon: Icons.archive),
-                if (p != null && !p.closed && !inside)
+                if (p != null && !p.closed && !inside && check)
                   _Enter(
                     busy: _busy || readOnly,
                     outAt: t?.outAt,
@@ -317,6 +320,7 @@ class _ParScreenState extends ConsumerState<ParScreen> {
                     _MemberTile(
                       member: m,
                       busy: _busy || readOnly,
+                      actions: check,
                       onAway: () => unawaited(
                         _sheet(
                           _AwaySheet(
@@ -348,7 +352,8 @@ class _ParScreenState extends ConsumerState<ParScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: p == null || !inside || readOnly
+      bottomNavigationBar:
+          p == null || !inside || readOnly || !(check || report)
           ? null
           : SafeArea(
               top: false,
@@ -359,90 +364,94 @@ class _ParScreenState extends ConsumerState<ParScreen> {
                   children: [
                     Row(
                       children: [
-                        Expanded(
-                          child: ToneButton(
-                            action: BarAction(
-                              key: const Key('par-confirm'),
-                              label: l10n.parAllHere,
-                              icon: Icons.check,
-                              tone: Tone.green,
-                              onPressed: _busy || t.paused
-                                  ? null
-                                  : () => unawaited(_act('confirm')),
+                        if (check)
+                          Expanded(
+                            child: ToneButton(
+                              action: BarAction(
+                                key: const Key('par-confirm'),
+                                label: l10n.parAllHere,
+                                icon: Icons.check,
+                                tone: Tone.green,
+                                onPressed: _busy || t.paused
+                                    ? null
+                                    : () => unawaited(_act('confirm')),
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: ToneButton(
-                            action: BarAction(
-                              key: const Key('par-sitrep'),
-                              label: l10n.parSitrep,
-                              icon: Icons.campaign,
-                              tone: Tone.navy,
-                              onPressed: _busy
-                                  ? null
-                                  : () => unawaited(
-                                      _sheet(
-                                        _SitrepSheet(
-                                          missionId: widget.missionId,
-                                          onSend: (body) =>
-                                              _act('sitrep', body),
+                        if (check && report) const SizedBox(width: 10),
+                        if (report)
+                          Expanded(
+                            child: ToneButton(
+                              action: BarAction(
+                                key: const Key('par-sitrep'),
+                                label: l10n.parSitrep,
+                                icon: Icons.campaign,
+                                tone: Tone.navy,
+                                onPressed: _busy
+                                    ? null
+                                    : () => unawaited(
+                                        _sheet(
+                                          _SitrepSheet(
+                                            missionId: widget.missionId,
+                                            onSend: (body) =>
+                                                _act('sitrep', body),
+                                          ),
                                         ),
                                       ),
-                                    ),
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        Expanded(
-                          child: ToneButton(
-                            action: BarAction(
-                              key: const Key('par-missing'),
-                              label: l10n.parMissing,
-                              icon: Icons.warning,
-                              tone: Tone.red,
-                              onPressed: _busy
-                                  ? null
-                                  : () => unawaited(
-                                      _sheet(
-                                        _MissingSheet(
-                                          team: t,
-                                          resources: p.resources,
-                                          onSend: (body) =>
-                                              _act('missing', body),
+                        if (report)
+                          Expanded(
+                            child: ToneButton(
+                              action: BarAction(
+                                key: const Key('par-missing'),
+                                label: l10n.parMissing,
+                                icon: Icons.warning,
+                                tone: Tone.red,
+                                onPressed: _busy
+                                    ? null
+                                    : () => unawaited(
+                                        _sheet(
+                                          _MissingSheet(
+                                            team: t,
+                                            resources: p.resources,
+                                            onSend: (body) =>
+                                                _act('missing', body),
+                                          ),
                                         ),
                                       ),
-                                    ),
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: ToneButton(
-                            action: BarAction(
-                              key: const Key('par-exit'),
-                              label: l10n.parWeAreOut,
-                              icon: Icons.logout,
-                              tone: Tone.slate,
-                              onPressed: _busy
-                                  ? null
-                                  : () => unawaited(
-                                      _sheet(
-                                        _ExitSheet(
-                                          team: t,
-                                          onSend: (keys) =>
-                                              _act('exit', {'members': keys}),
+                        if (check && report) const SizedBox(width: 10),
+                        if (check)
+                          Expanded(
+                            child: ToneButton(
+                              action: BarAction(
+                                key: const Key('par-exit'),
+                                label: l10n.parWeAreOut,
+                                icon: Icons.logout,
+                                tone: Tone.slate,
+                                onPressed: _busy
+                                    ? null
+                                    : () => unawaited(
+                                        _sheet(
+                                          _ExitSheet(
+                                            team: t,
+                                            onSend: (keys) =>
+                                                _act('exit', {'members': keys}),
+                                          ),
                                         ),
                                       ),
-                                    ),
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
                   ],
@@ -596,10 +605,14 @@ class _MemberTile extends StatelessWidget {
     required this.busy,
     required this.onAway,
     required this.onBack,
+    this.actions = true,
   });
 
   final ParMember member;
   final bool busy;
+
+  /// False when the administrator withholds field_par.check: away and back are hidden.
+  final bool actions;
   final VoidCallback onAway;
   final VoidCallback onBack;
 
@@ -639,7 +652,7 @@ class _MemberTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (!leader)
+            if (!leader && actions)
               away == null
                   ? OutlinedButton(
                       key: Key('par-away-${member.key}'),

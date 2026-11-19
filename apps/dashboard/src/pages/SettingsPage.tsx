@@ -156,7 +156,7 @@ function SettingCard({
         {editable ? (
           <>
             <ReasonField label={t("settings.reason")} value={reason} onChange={setReason} showError={tried} />
-            <button type="submit" className="btn btn--primary" disabled={mutation.isPending}>
+            <button data-feature="settings.edit" type="submit" className="btn btn--primary" disabled={mutation.isPending}>
               {mutation.isPending ? t("aiSettings.saving") : t("aiSettings.save")}
             </button>
           </>

@@ -65,6 +65,23 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/share/powershell
           df -h /
 
+      - name: Maven Central mirror for Gradle
+        # 2026-11-19: from the hosted runners, the Gradle plugin portal's redirect to Maven Central no longer
+        # resolves Kotlin 2.2.21 for the Flutter SDK's own Gradle build (":gradle"). Google's mirror of Maven
+        # Central is searched first, in every build of the composite (an init script reaches included builds).
+        # Settings repositories only: the SDK's own build sets FAIL_ON_PROJECT_REPOS, so no project repository.
+        # The plugin portal stays after the mirror: declaring a repository drops the implicit portal, which
+        # alone serves Gradle's own plugin markers (kotlin-dsl).
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/central-mirror.gradle <<'GRADLE'
+          def mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+          beforeSettings { settings ->
+            settings.pluginManagement.repositories { maven { url = mirror }; gradlePluginPortal() }
+            settings.dependencyResolutionManagement.repositories { maven { url = mirror } }
+          }
+          GRADLE
+
       - name: Build debug APK (citizen)
         run: flutter build apk --debug --flavor citizen
 

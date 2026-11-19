@@ -153,7 +153,7 @@ function ScheduleForm({ visit, onDone }: { visit: StaffVisit; onDone: (v: StaffV
     onSuccess: onDone,
   });
   return (
-    <form
+    <form data-feature="prevention.edit"
       className="card visit-form"
       aria-labelledby={`${ids}-t`}
       onSubmit={(e) => {
@@ -459,7 +459,7 @@ function CancelForm({ visit, onDone }: { visit: StaffVisit; onDone: (v: StaffVis
   const [checked, setChecked] = useState(false);
   const mutation = useMutation({ mutationFn: () => api.cancelVisit(visit.id, reason.trim()), onSuccess: onDone });
   return (
-    <form
+    <form data-feature="prevention.delete"
       className="visit-form visit-form--inline"
       noValidate
       onSubmit={(e) => {

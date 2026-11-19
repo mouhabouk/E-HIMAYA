@@ -975,7 +975,7 @@ export function SqlConsolePage() {
               </button>
             ))}
           </div>
-          <input
+          <input data-feature="sql_console.search"
             type="search"
             className="sql-search"
             aria-label={t("sqlConsole.history.search")}

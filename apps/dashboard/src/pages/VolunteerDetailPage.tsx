@@ -63,7 +63,7 @@ function ReviewForm({ volunteer }: { volunteer: StaffVolunteerDetail }) {
     mutation.mutate({ decision, reason: reason.trim() });
   };
   return (
-    <form className="review" onSubmit={submit} noValidate>
+    <form data-feature="volunteers.review" className="review" onSubmit={submit} noValidate>
       <div className="actions" role="group" aria-label={t("volunteers.review.choose")}>
         {decisions.map((d) => (
           <button
