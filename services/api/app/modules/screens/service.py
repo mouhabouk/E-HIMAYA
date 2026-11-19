@@ -492,6 +492,22 @@ async def _regions(session: AsyncSession) -> list[dict[str, Any]]:
     return out
 
 
+async def _life(session: AsyncSession, incidents: list[dict[str, Any]]) -> None:
+    """OS25: the report's line under each intervention, unless the administrator stopped it on the screens."""
+    if not incidents or await features.off("incidents.life_screen"):
+        return
+    from app.modules.life import service as life
+
+    found = list(
+        await session.scalars(select(Incident).where(Incident.id.in_([uuid.UUID(i["id"]) for i in incidents])))
+    )
+    by_id = {str(line.incident_id): line for line in await life.lines(session, found)}
+    for i in incidents:
+        line = by_id.get(i["id"])
+        if line is not None:
+            i["life"] = [s.model_dump(mode="json", exclude_none=True) for s in line.steps]
+
+
 async def board(session: AsyncSession, screen: DisplayScreen, now: datetime | None = None) -> dict[str, Any]:
     """Everything one screen shows, in the scope of its centre or gouvernorat (the caller set the system scope)."""
     now = now or datetime.now(UTC)
@@ -500,6 +516,7 @@ async def board(session: AsyncSession, screen: DisplayScreen, now: datetime | No
     unit_ids = [u.id for u in units]
     vehicles, by_incident = await _vehicles(session, unit_ids, settings.names, now)
     incidents = await _incidents(session, screen, by_incident)
+    await _life(session, incidents)
     own = [uuid.UUID(v["id"]) for v in vehicles if not v["guest"] or screen.content == "centre"]
     gov = await session.get(Gouvernorat, screen.gouvernorat_code) if screen.gouvernorat_code is not None else None
     centre = units[0] if screen.content == "centre" and units else None

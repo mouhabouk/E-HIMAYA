@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -13,6 +13,9 @@ import { INCIDENT_STATUSES } from "../lib/types";
 import { PageTitle } from "../components/PageTitle";
 import { MapLayerLink } from "../components/MapLayerLink";
 import { ListSearch, matches } from "../components/ListSearch";
+import { LifeLineTrack } from "../components/ReportLifePanel";
+import { useCan } from "../lib/features";
+import { lifeKeys, type LifeLine } from "../lib/life";
 
 const STATUS_FILTERS: readonly IncidentStatusFilter[] = [...INCIDENT_STATUSES, "all"];
 
@@ -38,6 +41,10 @@ function StatusFilter({
   );
 }
 
+function LifeCell({ line }: { line: LifeLine | undefined }) {
+  return line ? <LifeLineTrack line={line} /> : <span className="muted">—</span>;
+}
+
 /** FR-C-02 (incidents): groups of reports in the user's scope, newest activity first, updated live. */
 export function IncidentsPage() {
   const { t } = useTranslation();
@@ -56,6 +63,16 @@ export function IncidentsPage() {
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
   const [listQ, setListQ] = useState("");
   const itemsShown = items.filter((x) => matches(listQ, x.title, t(`category.${x.category}`), gouvernorats.nameOf(x.gouvernorat_code), x.id));
+  // OS25: the life of each report in the list, at the stage it reached (hidden with its tab).
+  const lifeOpen = useCan("incidents.life", true);
+  const ids = items.map((i) => i.id).slice(0, 100);
+  const lines = useQuery({
+    queryKey: lifeKeys.lines(ids),
+    queryFn: ({ signal }) => api.lifeLines(ids, signal),
+    enabled: lifeOpen && ids.length > 0,
+    refetchInterval: 30_000,
+  });
+  const lineOf = new Map((lines.data ?? []).map((l) => [l.incident_id, l]));
 
   return (
     <div className="page">
@@ -87,6 +104,7 @@ export function IncidentsPage() {
                   {t("incidents.columns.reporters")}
                 </th>
                 <th scope="col">{t("ops.list.operations")}</th>
+                {lifeOpen && <th scope="col">{t("life.column")}</th>}
                 <th scope="col">{t("incidents.columns.updatedAt")}</th>
               </tr>
             </thead>
@@ -129,6 +147,11 @@ export function IncidentsPage() {
                       </span>
                     )}
                   </td>
+                  {lifeOpen && (
+                    <td className="incidents-life">
+                      <LifeCell line={lineOf.get(i.id)} />
+                    </td>
+                  )}
                   <td>
                     <time dateTime={i.updated_at}>{fmt.dateTime(i.updated_at)}</time>
                   </td>

@@ -1260,6 +1260,84 @@
       "merged": "Fusion effectuée."
     }
   },
+  "life": {
+    "title": "Vie du signalement",
+    "intro": "Lue dans les heures déjà enregistrées : l'appel, les ordres, les étapes des moyens, le point de l'équipe et la clôture. Une heure se corrige dans la fiche de mission.",
+    "closedIntro": "Signalement clos : sa vie est conservée en lecture seule.",
+    "readOnly": "Lecture seule",
+    "export": "Journal des étapes",
+    "units": "Moyens engagés",
+    "partners": "Organismes informés",
+    "noUnits": "Aucun ordre donné pour l'instant.",
+    "cancelled": "Annulé",
+    "minutes": "{{count}} min",
+    "waitingFor": "Attendu · {{minutes}} min",
+    "lateFor": "Délai dépassé · {{minutes}} min",
+    "next": "Étape suivante",
+    "column": "Vie du signalement",
+    "step": {
+      "received": "Reçu",
+      "dispatched": "Moyens envoyés",
+      "en_route": "En route",
+      "on_scene": "Sur place",
+      "controlled": "Maîtrisé",
+      "closed": "Clos",
+      "ordered": "Ordre",
+      "acknowledged": "Vu par l'équipe",
+      "left_scene": "Quitte les lieux",
+      "at_hospital": "À l'hôpital",
+      "available": "Disponible",
+      "back_at_unit": "Au centre",
+      "cancelled": "Annulé",
+      "informed": "Informé",
+      "called": "Appel",
+      "committed": "Engagement"
+    },
+    "stage": {
+      "received": "En attente d'envoi",
+      "dispatched": "Moyens envoyés",
+      "en_route": "En route",
+      "on_scene": "Sur place",
+      "controlled": "Maîtrisé",
+      "closed": "Clos"
+    },
+    "origin": {
+      "received": "Premier appel",
+      "dispatched": "Premier ordre",
+      "en_route": "Premier moyen",
+      "on_scene": "Premier moyen",
+      "controlled": "Point de l'équipe"
+    },
+    "source": {
+      "app": "Appli agents",
+      "sms": "SMS",
+      "room": "Salle"
+    },
+    "note": {
+      "no_transport": "Pas d'évacuation",
+      "other_transport": "Autre moyen d'évacuation",
+      "refused_transport": "Évacuation refusée",
+      "not_needed": "Inutile",
+      "other": "Autre raison",
+      "no_answer": "Pas de réponse",
+      "busy": "Occupé",
+      "wrong_number": "Mauvais numéro",
+      "false_alarm": "Fausse alerte",
+      "put_out_before": "Éteint avant l'arrivée",
+      "other_agency": "Pris en charge par un autre service",
+      "place_not_found": "Lieu introuvable"
+    },
+    "kpi": {
+      "toDispatch": "De l'appel à l'envoi",
+      "response": "Délai d'intervention (appel → sur place)",
+      "toControl": "Sur place → maîtrisé",
+      "total": "Durée totale"
+    },
+    "kind": {
+      "resource": "Moyen",
+      "volunteer": "Volontaire"
+    }
+  },
   "aiSettings": {
     "title": "Réglages de l’IA",
     "intro": "Pondérations de la priorité (BR-20) et seuils de regroupement (BR-10). Les nouvelles valeurs s’appliquent aux signalements évalués après l’enregistrement.",
@@ -14125,6 +14203,14 @@
       "xlsx": "Classeur Excel",
       "pdf": "PDF à imprimer"
     }
+  },
+  "stageTrack": {
+    "done": "fait",
+    "current": "en cours",
+    "todo": "à venir",
+    "skipped": "sauté",
+    "failed": "échoué",
+    "late": "en retard"
   },
   "upkeep": {
     "hidden": "Cet onglet est masqué par l'administrateur.",

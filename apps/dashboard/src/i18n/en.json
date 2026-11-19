@@ -1260,6 +1260,84 @@
       "merged": "Merge done."
     }
   },
+  "life": {
+    "title": "Life of a report",
+    "intro": "Read from the times already recorded: the call, the orders, the units' steps, the team's report and the closing. A time is corrected in the mission record.",
+    "closedIntro": "The report is closed: its life is kept read only.",
+    "readOnly": "Read only",
+    "export": "Stages log",
+    "units": "Units sent",
+    "partners": "Bodies informed",
+    "noUnits": "No order given yet.",
+    "cancelled": "Cancelled",
+    "minutes": "{{count}} min",
+    "waitingFor": "Awaited · {{minutes}} min",
+    "lateFor": "Past its limit · {{minutes}} min",
+    "next": "Next stage",
+    "column": "Life of the report",
+    "step": {
+      "received": "Received",
+      "dispatched": "Means sent",
+      "en_route": "En route",
+      "on_scene": "On scene",
+      "controlled": "Under control",
+      "closed": "Closed",
+      "ordered": "Order",
+      "acknowledged": "Seen by the team",
+      "left_scene": "Left the scene",
+      "at_hospital": "At hospital",
+      "available": "Available",
+      "back_at_unit": "Back at unit",
+      "cancelled": "Cancelled",
+      "informed": "Informed",
+      "called": "Called",
+      "committed": "Commitment"
+    },
+    "stage": {
+      "received": "Awaiting dispatch",
+      "dispatched": "Means sent",
+      "en_route": "En route",
+      "on_scene": "On scene",
+      "controlled": "Under control",
+      "closed": "Closed"
+    },
+    "origin": {
+      "received": "First call",
+      "dispatched": "First order",
+      "en_route": "First unit",
+      "on_scene": "First unit",
+      "controlled": "Team's report"
+    },
+    "source": {
+      "app": "Staff app",
+      "sms": "SMS",
+      "room": "Room"
+    },
+    "note": {
+      "no_transport": "No transport",
+      "other_transport": "Other transport",
+      "refused_transport": "Transport refused",
+      "not_needed": "Not needed",
+      "other": "Other reason",
+      "no_answer": "No answer",
+      "busy": "Busy",
+      "wrong_number": "Wrong number",
+      "false_alarm": "False alarm",
+      "put_out_before": "Out before arrival",
+      "other_agency": "Another service took it",
+      "place_not_found": "Place not found"
+    },
+    "kpi": {
+      "toDispatch": "Call to dispatch",
+      "response": "Response time (call → on scene)",
+      "toControl": "On scene → under control",
+      "total": "Total time"
+    },
+    "kind": {
+      "resource": "Resource",
+      "volunteer": "Volunteer"
+    }
+  },
   "aiSettings": {
     "title": "AI settings",
     "intro": "Priority weights (BR-20) and grouping thresholds (BR-10). New values apply to reports assessed after saving.",
@@ -14125,6 +14203,14 @@
       "xlsx": "Excel workbook",
       "pdf": "Printable PDF"
     }
+  },
+  "stageTrack": {
+    "done": "done",
+    "current": "in progress",
+    "todo": "to do",
+    "skipped": "skipped",
+    "failed": "failed",
+    "late": "late"
   },
   "upkeep": {
     "hidden": "This tab is hidden by the system administrator.",
