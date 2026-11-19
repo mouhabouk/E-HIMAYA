@@ -14,6 +14,7 @@ import { CostEditor, CostFields, costBody, costLine, costValid, EMPTY_COST, Flee
 import { ConsumablesView, KitPill, VehicleKitPanel } from "../components/Consumables";
 import { CrewLogPanel } from "../components/ShiftExchange";
 import { ScreensView } from "../components/ScreenManager";
+import { CostsView, FuelView, OdometerView, OilView, VouchersView } from "../components/FleetUpkeep";
 import { TrackingView, VehicleCardView } from "../components/TrackingPanel";
 import { categoryName, DeleteEntry, VehicleForm } from "../components/InventoryForms";
 import { PageTitle } from "../components/PageTitle";
@@ -25,7 +26,7 @@ import { useCan } from "../lib/features";
 import { fleetKeys, vehiclesByState, type RoomState, type VehicleEvent } from "../lib/fleet";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { inventoryKeys, STATE_TONE, VEHICLE_STATES, type Vehicle, type VehicleState } from "../lib/inventory";
-import { canReadFleet, canReadScreens, canReadTracking, hasReadAccess } from "../lib/roles";
+import { canReadFleet, canReadScreens, canReadTracking, canReadUpkeep, hasReadAccess } from "../lib/roles";
 
 export type FleetView =
   | "dashboard"
@@ -37,7 +38,11 @@ export type FleetView =
   | "consumables"
   | "screens"
   | "tracking"
-  | "trackingCard";
+  | "trackingCard"
+  | UpkeepView;
+// OS11 package B: the odometer, the oil, the fuel vouchers, the consumption and the costs, each a key of the catalogue.
+type UpkeepView = "odometer" | "oil" | "vouchers" | "fuel" | "costs";
+const UPKEEP: readonly UpkeepView[] = ["odometer", "oil", "vouchers", "fuel", "costs"];
 const TABS: readonly [FleetView, string][] = [
   ["dashboard", "/fleet"],
   ["vehicles", "/fleet/vehicles"],
@@ -48,9 +53,14 @@ const TABS: readonly [FleetView, string][] = [
   ["consumables", "/fleet/consumables"],
   ["screens", "/fleet/screens"],
   ["tracking", "/fleet/tracking"],
+  ["odometer", "/fleet/tracking/odometer"],
+  ["oil", "/fleet/tracking/oil"],
+  ["vouchers", "/fleet/tracking/vouchers"],
+  ["fuel", "/fleet/tracking/fuel"],
+  ["costs", "/fleet/tracking/costs"],
 ];
 // The views that read the vehicle list of the page (the others fetch their own).
-const OWN_DATA: ReadonlySet<FleetView> = new Set(["report", "consumables", "screens", "tracking", "trackingCard"]);
+const OWN_DATA: ReadonlySet<FleetView> = new Set(["report", "consumables", "screens", "tracking", "trackingCard", ...UPKEEP]);
 const MIN_REASON = 5;
 type Action =
   | { vehicle: Vehicle; kind: "edit" | "state" | "workshop" | "back" | "retire" }
@@ -98,6 +108,15 @@ export function FleetPage({ view, vehicleId }: { view: FleetView; vehicleId?: st
   const crewLog = useCan("schedule_exchange.crew_log", hasReadAccess(user?.identity.roles ?? []));
   // OS11: the Traccar devices and the vehicle card, revealed or withdrawn by the system administrator («tracking»).
   const tracking = useCan("tracking", canReadTracking(user?.identity.roles ?? []));
+  const upkeepBase = canReadUpkeep(user?.identity.roles ?? []);
+  const upkeep: Record<UpkeepView, boolean> = {
+    odometer: useCan("tracking.odometer", upkeepBase),
+    oil: useCan("tracking.oil", upkeepBase),
+    vouchers: useCan("tracking.vouchers", upkeepBase),
+    fuel: useCan("tracking.fuel", upkeepBase),
+    costs: useCan("tracking.costs", upkeepBase),
+  };
+  const isUpkeep = (key: FleetView): key is UpkeepView => (UPKEEP as readonly string[]).includes(key);
   return (
     <div className="page fleet-page">
       <div className="page__head">
@@ -108,7 +127,11 @@ export function FleetPage({ view, vehicleId }: { view: FleetView; vehicleId?: st
       <p className="muted">{t(data?.can_edit ? "fleet.introMaintenance" : "fleet.introRoom")}</p>
       <nav className="tabs" aria-label={t("fleet.tabs.label")}>
         {TABS.filter(
-          ([key]) => (key !== "consumables" || kit) && (key !== "screens" || screens) && (key !== "tracking" || tracking),
+          ([key]) =>
+            (key !== "consumables" || kit) &&
+            (key !== "screens" || screens) &&
+            (key !== "tracking" || tracking) &&
+            (!isUpkeep(key) || upkeep[key]),
         ).map(([key, to]) => (
           <NavLink key={key} to={to} end className={({ isActive }) => `tabs__tab${isActive ? " tabs__tab--active" : ""}`}>
             {t(`fleet.tabs.${key}`)}
@@ -165,6 +188,12 @@ export function FleetPage({ view, vehicleId }: { view: FleetView; vehicleId?: st
       {view === "consumables" && (kit ? <ConsumablesView gouvernorat={gouvernorat} /> : <p className="card ops-empty">{t("consumables.hidden")}</p>)}
       {view === "tracking" && (tracking ? <TrackingView gouvernorat={gouvernorat} /> : <p className="card ops-empty">{t("tracking.hidden")}</p>)}
       {view === "trackingCard" && vehicleId && <VehicleCardView id={vehicleId} />}
+      {isUpkeep(view) && !upkeep[view] && <p className="card ops-empty">{t("upkeep.hidden")}</p>}
+      {view === "odometer" && upkeep.odometer && <OdometerView gouvernorat={gouvernorat} />}
+      {view === "oil" && upkeep.oil && <OilView gouvernorat={gouvernorat} />}
+      {view === "vouchers" && upkeep.vouchers && <VouchersView gouvernorat={gouvernorat} />}
+      {view === "fuel" && upkeep.fuel && <FuelView gouvernorat={gouvernorat} />}
+      {view === "costs" && upkeep.costs && <CostsView gouvernorat={gouvernorat} />}
     </div>
   );
 }

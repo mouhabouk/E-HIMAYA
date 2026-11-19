@@ -16669,3 +16669,18 @@ body::after {
   font-size: 0.85em;
   margin: 0;
 }
+
+/* OS11 package B: the odometer, the oil, the fuel vouchers and the costs of the vehicles. */
+.stepper--wide > input.stepper__value[type="number"] {
+  inline-size: 9ch;
+}
+.upkeep-view {
+  display: grid;
+  gap: 16px;
+}
+.upkeep-anomalies {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}

@@ -74,6 +74,7 @@ import {
   canReadCoverage,
   canReadFleet,
   canReadTracking,
+  canReadUpkeep,
   canOpenVehicleCard,
   canReviewDoctors,
   canReviewWeatherSuggestions,
@@ -823,6 +824,11 @@ export function AppRoutes() {
         <Route path="fleet/screens" element={gated(canReadFleet, <FleetPage view="screens" />)} />
         <Route path="fleet/tracking" element={gated(canReadTracking, <FleetPage view="tracking" />)} />
         <Route path="fleet/tracking/vehicles/:vehicleId" element={gated(canOpenVehicleCard, <FleetTrackingCard />)} />
+        <Route path="fleet/tracking/odometer" element={gated(canReadUpkeep, <FleetPage view="odometer" />)} />
+        <Route path="fleet/tracking/oil" element={gated(canReadUpkeep, <FleetPage view="oil" />)} />
+        <Route path="fleet/tracking/vouchers" element={gated(canReadUpkeep, <FleetPage view="vouchers" />)} />
+        <Route path="fleet/tracking/fuel" element={gated(canReadUpkeep, <FleetPage view="fuel" />)} />
+        <Route path="fleet/tracking/costs" element={gated(canReadUpkeep, <FleetPage view="costs" />)} />
         <Route path="coverage" element={gated(canReadCoverage, <CoveragePage />)} />
         <Route
           path="disasters"

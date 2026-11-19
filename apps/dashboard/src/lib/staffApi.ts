@@ -58,6 +58,7 @@ import { shiftExchangeApi } from "./shiftExchange";
 import { fleetApi } from "./fleet";
 import { fieldMapApi } from "./fieldMap";
 import { trackingApi } from "./tracking";
+import { upkeepApi } from "./fleetUpkeep";
 import { unitLogApi } from "./unitLog";
 import { incidentSitesApi } from "./incidentSites";
 import { auditorApi } from "./auditor";
@@ -356,6 +357,7 @@ export function staffApi(api: ApiClient) {
     ...boardsApi(api),
     ...fieldMapApi(api),
     ...trackingApi(api),
+    ...upkeepApi(api),
     ...unitLogApi(api),
     ...incidentSitesApi(api),
     ...auditorApi(api),

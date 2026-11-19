@@ -7,6 +7,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ExportButtons } from "./ExportButtons";
+import { UpkeepLine } from "./FleetUpkeep";
 import { ErrorBox, Loading } from "./Feedback";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
@@ -408,6 +409,7 @@ export function VehicleCardView({ id }: { id: string }) {
           <dt>{t("tracking.card.at")}</dt>
           <dd>{c.location_at ? fmt.dateTime(c.location_at) : "—"}</dd>
         </dl>
+        <UpkeepLine upkeep={c.upkeep} />
       </section>
       {tr && (
         <section className="card" aria-labelledby="vehicle-tracker">

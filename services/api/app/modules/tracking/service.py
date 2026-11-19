@@ -23,11 +23,12 @@ from app.core.events import emit
 from app.core.security import Principal
 from app.modules.decision import routing
 from app.modules.decision.domain import TRUCK_KINDS
+from app.modules.features import service as features
 from app.modules.geo.models import Gouvernorat
 from app.modules.ops import hospitals as near_hospitals
 from app.modules.ops import resources
 from app.modules.ops.models import Assignment, CrewPosition, Incident, Resource, Unit
-from app.modules.tracking import domain
+from app.modules.tracking import domain, fleet
 from app.modules.tracking.client import TraccarClient, TraccarError
 from app.modules.tracking.models import Device, Fix, Group, Link
 
@@ -195,9 +196,8 @@ async def take(session: AsyncSession, r: domain.Reading, dev: Device | None, at:
             await session.flush()
             await resources.announce(session, resource.id)
     if r.odometer_km is not None:
-        km = int(r.odometer_km)
-        if resource.odometer_km is None or km > resource.odometer_km:
-            resource.odometer_km = km
+        # Package B: the reading plus the gap of the last correction, kept for the day (fleet.py).
+        km = await fleet.tracker_reading(session, resource, int(gov), r.odometer_km, r.at)
         await _mission_odometer(session, resource.id, km, r.at)
     return True
 
@@ -274,6 +274,7 @@ async def run_once(session: AsyncSession, at: datetime, *, devices_every: timede
     """One turn of the loop: the devices once a day (or when never read), then the positions in pull mode; in push mode
     the positions arrive by themselves and the link is down when none came for ``down_after_s``. Returns what happened
     for the log: ``off``, ``ok`` or the error code."""
+    await keep_daily(session, at)
     row = await link(session)
     client = client_of(row) if row.enabled else None
     if client is None:
@@ -296,6 +297,16 @@ async def run_once(session: AsyncSession, at: datetime, *, devices_every: timede
         await emit(session, "tracking.link", {"state": "recovered", "down_since": row.down_since.isoformat()})
     row.last_ok_at, row.down_since, row.last_error = at, None, None
     return "ok"
+
+
+async def keep_daily(session: AsyncSession, at: datetime) -> None:
+    """Package B: once a day, the odometer of every vehicle (with or without a tracker) is kept for the board."""
+    day = fleet.day_of(at)
+    s = await fleet.settings(session)
+    if s.odo_kept_on == day:
+        return
+    await fleet.keep_all(session, day)
+    s.odo_kept_on = day
 
 
 async def _failed(session: AsyncSession, row: Link, code: str, at: datetime) -> None:
@@ -429,7 +440,20 @@ async def card(session: AsyncSession, principal: Principal, resource_id: uuid.UU
         "tracker": tracker,
         "mission": mission,
         "divergence_m": divergence_m,
+        "upkeep": await _upkeep(session, principal, resource.id),
     }
+
+
+async def _upkeep(session: AsyncSession, principal: Principal, resource_id: uuid.UUID) -> dict[str, Any] | None:
+    """Package B on the card: its odometer corrected or not, and its oil (what is left before the change), unless the
+    system administrator stopped the oil tab."""
+    if await features.off("tracking.oil"):
+        return None
+    rows = await fleet.oil(session, principal, resource_id=resource_id)
+    if not rows:
+        return None
+    r = rows[0]
+    return {"corrected": r["corrected"], "oil_state": r["state"], "oil_left_km": r["left_km"], "plan_km": r["plan_km"]}
 
 
 async def path(

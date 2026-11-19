@@ -193,7 +193,13 @@ from app.modules.towers.models import CameraTower, TowerEvent
 from app.modules.tracking.models import Device as TrackingDevice
 from app.modules.tracking.models import Fix as TrackingFix
 from app.modules.tracking.models import Group as TrackingGroup
+from app.modules.tracking.models import KindRule as TrackingKindRule
 from app.modules.tracking.models import Link as TrackingLink
+from app.modules.tracking.models import OdoDay as TrackingOdoDay
+from app.modules.tracking.models import OdoFix as TrackingOdoFix
+from app.modules.tracking.models import OilChange as TrackingOilChange
+from app.modules.tracking.models import Settings as TrackingSettings
+from app.modules.tracking.models import Voucher as TrackingVoucher
 from app.modules.training.models import Assignment as TrainingAssignment
 from app.modules.training.models import Attempt as TrainingAttempt
 from app.modules.training.models import Campaign as TrainingCampaign
@@ -459,7 +465,13 @@ __all__ = [
     "TrackingDevice",
     "TrackingFix",
     "TrackingGroup",
+    "TrackingKindRule",
     "TrackingLink",
+    "TrackingOdoDay",
+    "TrackingOdoFix",
+    "TrackingOilChange",
+    "TrackingSettings",
+    "TrackingVoucher",
     "TrainingAssignment",
     "TrainingAttempt",
     "TrainingCampaign",

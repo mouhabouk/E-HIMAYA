@@ -943,6 +943,11 @@ export const TRACKING_READ_ROLES = ["sysadmin", "maintenance_officer", "ops_mana
 export function canReadTracking(roles: readonly string[]): boolean {
   return TRACKING_READ_ROLES.some((r) => roles.includes(r));
 }
+/** OS11 package B: the odometer, the oil, the fuel vouchers and the costs (each directorate its own vehicles). */
+export const UPKEEP_READ_ROLES = ["sysadmin", "maintenance_officer", "ops_manager", "operator", "inspector_general"] as const;
+export function canReadUpkeep(roles: readonly string[]): boolean {
+  return UPKEEP_READ_ROLES.some((r) => roles.includes(r));
+}
 /** OS11: the vehicle card opened from the vehicles layer (the roles of the layer, and the rooms and maintenance). */
 export const VEHICLE_CARD_ROLES = ["inspector_general", "ops_manager", "field_commander", "operator", "maintenance_officer"] as const;
 export function canOpenVehicleCard(roles: readonly string[]): boolean {

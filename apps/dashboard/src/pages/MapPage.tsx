@@ -61,12 +61,14 @@ import {
   canReadPar,
   canReadResources,
   canOpenVehicleCard,
+  canReadUpkeep,
   canSeeFieldUnits,
   canSeeInspectionSites,
   canUseTelephony,
   hasReadAccess,
 } from "../lib/roles";
 import { useCan } from "../lib/features";
+import { useOilLayer } from "../lib/fleetUpkeep";
 import { droneKeys, isFresh, TRACK_MINUTES, type DroneTrack } from "../lib/drones";
 import { sensorKeys, type SensorState } from "../lib/sensors";
 import { compassOf, recentEvent, towerKeys } from "../lib/towers";
@@ -103,6 +105,7 @@ const CRISIS_LAYER_KEY = "ehimaya.mapCrisisLayer";
 const STREAMS_LAYER_KEY = "ehimaya.mapStreamsLayer";
 const INSPECTIONS_LAYER_KEY = "ehimaya.mapInspectionsLayer";
 const VEHICLES_LAYER_KEY = "ehimaya.mapVehiclesLayer";
+const OIL_LAYER_KEY = "ehimaya.mapOilLayer";
 const PAR_LAYER_KEY = "ehimaya.mapParLayer";
 const ORG_CAMERAS_LAYER_KEY = "ehimaya.mapOrgCamerasLayer";
 const GLOFAS_LAYER_KEY = "ehimaya.mapGlofasLayer";
@@ -295,6 +298,10 @@ export function MapPage() {
     card: vehicleCard,
     resources: canReadResources(roles),
   });
+  // OS11 package B: the vehicles whose oil change is due or overdue (a vehicle drawn by the vehicles layer stays there).
+  const oilAllowed = useCan("tracking.oil", canReadUpkeep(roles));
+  const [oilLayer, setOilLayer] = useLayer(OIL_LAYER_KEY, wants("oil"));
+  const oilMarks = useOilLayer(oilAllowed && oilLayer, vehicles.ids);
   const parAllowed = useCan("map.par", canSeeFieldUnits(roles));
   const [parLayer, setParLayer] = useLayer(PAR_LAYER_KEY, wants("par"));
   const parTeams = useParLayer(parAllowed && parLayer, canReadPar(roles));
@@ -741,6 +748,9 @@ export function MapPage() {
         ),
       );
     }
+    if (oilAllowed) {
+      civil.push(extra("oil", t("upkeep.oil.layer"), oilLayer, setOilLayer, src("/fleet/tracking/oil", "mapLayers.screen.oil")));
+    }
     if (parAllowed) {
       civil.push(
         extra(
@@ -925,6 +935,8 @@ export function MapPage() {
     vehiclesAllowed,
     vehiclesLayer,
     vehicles,
+    oilAllowed,
+    oilLayer,
     parAllowed,
     parLayer,
     parTeams,
@@ -1009,6 +1021,7 @@ export function MapPage() {
       ...fleetLayers.pois,
       ...inspectionSites.pois,
       ...vehicles.pois,
+      ...oilMarks.pois,
       ...parTeams.pois,
     ],
     [
@@ -1031,6 +1044,7 @@ export function MapPage() {
       fleetLayers.pois,
       inspectionSites.pois,
       vehicles.pois,
+      oilMarks.pois,
       parTeams.pois,
     ],
   );

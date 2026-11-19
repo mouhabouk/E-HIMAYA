@@ -39,6 +39,7 @@ from app.modules.ops import crew
 from app.modules.ops.models import Resource, Shift, Unit
 from app.modules.register import service as register_service
 from app.modules.reports.staff_router import READ_ROLES
+from app.modules.tracking import fleet
 
 router = APIRouter(prefix="/api/v1/staff/consumables", tags=["staff", "inventory"])
 crew_router = APIRouter(prefix="/api/v1/crew/kit", tags=["crew"])
@@ -658,7 +659,15 @@ async def accounting_export(
     label, start, end = _month(month)
     inv = await kit_accounting.gather(session, code, start, end)
     names = {k: i.name.get("ar", k) for k, i in (await svc.items(session)).items()}
-    content = kit_accounting.render_xlsx(inv, names, await register_service.gouvernorat_names(session), label)
+    # OS11 package B: the fuel and the costs of the vehicles join the workbook, unless the system administrator stopped
+    # them; the mission consumables stay out of the vehicle costs.
+    extra: list[tuple[str, list[str], list[list[object]]]] = []
+    if not await features.off("tracking.costs"):
+        first = date.fromisoformat(f"{label}-01")
+        last = (first.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+        extra = await fleet.accounting_sheets(session, principal, first, last, code)
+    gnames = await register_service.gouvernorat_names(session)
+    content = kit_accounting.render_xlsx(inv, names, gnames, label, extra)
     scope_ = f"{code:02d}" if code is not None else "all"
     return table_export.convert(content, format, f"consumables-{scope_}-{label}", f"الجرد العام للاستهلاك · {label}")
 

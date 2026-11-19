@@ -69,6 +69,9 @@ EXCLUDED: frozenset[str] = frozenset(
         # link holds the Traccar token (encrypted) and the push secret's hash, and every change of it is audited.
         "tracking.fix",
         "tracking.link",
+        # OS11 package B: the odometer of every vehicle once a day is a measurement (the card's odometer reaches every
+        # surface through ops.resource).
+        "tracking.odo_day",
         # OS6: the movements of a vehicle's kit are themselves the log of its lots (who, when, why, which mission).
         "inv.kit_event",
         # OS17: a television's pairing code lives ten minutes and holds only hashes; the pairing itself is audited.
