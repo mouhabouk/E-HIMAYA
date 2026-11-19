@@ -20,7 +20,8 @@ SURFACES = {
     "dashboard": ("لوحة القيادة", ROOT / "apps/dashboard/src", (".ts", ".tsx")),
     "field": ("تطبيق الأعوان", ROOT / "apps/mobile/lib", (".dart",)),
     "citizen": ("تطبيق المواطن", ROOT / "apps/mobile/lib", (".dart",)),
-    "portal": ("بوابة المؤسسات", ROOT / "apps/portal/src", (".ts", ".tsx")),
+    # The institution's space is the portal and the institution's part of the app (one account, Yamen 2026-11-14).
+    "portal": ("بوابة المؤسسات", (ROOT / "apps/portal/src", ROOT / "apps/mobile/lib"), (".ts", ".tsx", ".dart")),
     "base": ("خدمات مشتركة", None, ()),
 }
 SLOT_NAMES = {"search": "بحث", "edit": "تحيين", "add": "إضافة", "delete": "حذف / أرشفة"}
@@ -56,7 +57,8 @@ def source(kind: str) -> str:
             if folder is None
             else "\n".join(
                 p.read_text(errors="ignore")
-                for p in folder.rglob("*")
+                for f in (folder if isinstance(folder, tuple) else (folder,))
+                for p in f.rglob("*")
                 if p.suffix in exts and ".test." not in p.name and "_test" not in p.name
             )
         )

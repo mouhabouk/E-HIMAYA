@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { MaintenanceBadge } from "../../components/Badges";
 import { Dialog } from "../../components/Dialog";
 import { ErrorBox, Loading } from "../../components/Feedback";
+import { ListSearch, matches } from "../../components/ListSearch";
 import { useFormat } from "../../lib/hooks";
 import { EQUIPMENT_KINDS, type Equipment, type EquipmentInput, type EquipmentKind } from "../../lib/types";
 import { isIntInRange, parseNumber } from "../../lib/validators";
@@ -116,10 +117,12 @@ export function EquipmentTab() {
   const fmt = useFormat();
   const { list, save, remove } = useRegister(org.id, "equipment");
   const [editing, setEditing] = useState<Equipment | "new" | null>(null);
+  const [q, setQ] = useState("");
   const editable = can("editRegisters");
 
   if (list.isPending) return <Loading />;
   if (list.isError) return <ErrorBox error={list.error} onRetry={() => void list.refetch()} />;
+  const rows = list.data.filter((eq) => matches(q, t(`equipmentKinds.${eq.kind}`), eq.location));
 
   return (
     <section className="card" aria-labelledby="equipment-title">
@@ -133,8 +136,11 @@ export function EquipmentTab() {
       </div>
       <p className="muted">{t("equipment.help")}</p>
       <BlockedNote action="editRegisters" />
+      <ListSearch feature="portal_equipment.search" value={q} onChange={setQ} />
       {list.data.length === 0 ? (
         <p className="empty">{t("equipment.empty")}</p>
+      ) : rows.length === 0 ? (
+        <p className="empty">{t("common.noMatch")}</p>
       ) : (
         <div className="table-wrap">
           <table className="table">
@@ -152,7 +158,7 @@ export function EquipmentTab() {
               </tr>
             </thead>
             <tbody>
-              {list.data.map((eq) => {
+              {rows.map((eq) => {
                 const name = t(`equipmentKinds.${eq.kind}`);
                 return (
                   <tr key={eq.id}>

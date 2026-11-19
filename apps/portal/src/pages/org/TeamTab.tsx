@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { TrainingBadge } from "../../components/Badges";
 import { Dialog } from "../../components/Dialog";
 import { ErrorBox, Loading } from "../../components/Feedback";
+import { ListSearch, matches } from "../../components/ListSearch";
 import { useFormat } from "../../lib/hooks";
 import { TEAM_ROLES, type TeamMember, type TeamMemberInput, type TeamRole } from "../../lib/types";
 import { isIntInRange, isValidEmail, isValidPhone, normalizePhone, parseNumber } from "../../lib/validators";
@@ -142,11 +143,13 @@ export function TeamTab() {
   const fmt = useFormat();
   const { list, save, remove } = useRegister(org.id, "team");
   const [editing, setEditing] = useState<TeamMember | "new" | null>(null);
+  const [q, setQ] = useState("");
   const editable = can("editRegisters");
 
   if (list.isPending) return <Loading />;
   if (list.isError) return <ErrorBox error={list.error} onRetry={() => void list.refetch()} />;
   const team = list.data;
+  const rows = team.filter((m) => matches(q, m.full_name, t(`teamRoles.${m.team_role}`), m.position, m.phone, m.email));
   const representative = team.find((m) => m.team_role === "representative");
   const current = editing === "new" ? null : editing;
 
@@ -163,8 +166,11 @@ export function TeamTab() {
       <p className="muted">{t("team.help")}</p>
       <BlockedNote action="editRegisters" />
       {!representative && <p className="alert alert--warn">{t("team.noRepresentative")}</p>}
+      <ListSearch feature="portal_team.search" value={q} onChange={setQ} />
       {team.length === 0 ? (
         <p className="empty">{t("team.empty")}</p>
+      ) : rows.length === 0 ? (
+        <p className="empty">{t("common.noMatch")}</p>
       ) : (
         <div className="table-wrap">
           <table className="table">
@@ -180,7 +186,7 @@ export function TeamTab() {
               </tr>
             </thead>
             <tbody>
-              {team.map((m) => (
+              {rows.map((m) => (
                 <tr key={m.id}>
                   <th scope="row">{m.full_name}</th>
                   <td>{t(`teamRoles.${m.team_role}`)}</td>

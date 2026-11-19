@@ -61,7 +61,9 @@
     "copy": "Copier",
     "copied": "Copié dans le presse-papiers.",
     "copyFailed": "Copie impossible : sélectionnez le texte et copiez-le manuellement.",
-    "loadMore": "Charger plus"
+    "loadMore": "Charger plus",
+    "search": "Rechercher",
+    "noMatch": "Aucun résultat pour cette recherche."
   },
   "notFound": {
     "title": "Page introuvable",

@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router";
 import { Badge } from "../../components/Badges";
 import { Dialog } from "../../components/Dialog";
 import { ErrorBox, Loading, Notice } from "../../components/Feedback";
+import { ListSearch, matches } from "../../components/ListSearch";
 import { MapPanel } from "../../components/LazyMap";
 import { useServices } from "../../context/services";
 import { useFormat, useLanguage } from "../../lib/hooks";
@@ -51,6 +52,7 @@ export function HospitalsTab() {
   const list = useQuery({ queryKey: queryKeys.hospitals(org.id), queryFn: ({ signal }) => api.hospitals(org.id, signal) });
   const [picking, setPicking] = useState(false);
   const [proposing, setProposing] = useState(false);
+  const [q, setQ] = useState("");
 
   if (org.kind !== "health") {
     return (
@@ -62,6 +64,7 @@ export function HospitalsTab() {
   if (list.isPending) return <Loading />;
   if (list.isError) return <ErrorBox error={list.error} onRetry={() => void list.refetch()} />;
   const refresh = () => void client.invalidateQueries({ queryKey: queryKeys.hospitals(org.id) });
+  const rows = list.data.filter((h) => matches(q, h.name, t(`hospitals.category.${h.category}`)));
 
   return (
     <div className="stack">
@@ -78,11 +81,14 @@ export function HospitalsTab() {
           </div>
         </div>
         <p className="muted">{t("hospitals.help")}</p>
+        <ListSearch feature="portal_hospitals.search" value={q} onChange={setQ} />
         {list.data.length === 0 ? (
           <p>{t("hospitals.empty")}</p>
+        ) : rows.length === 0 ? (
+          <p className="empty">{t("common.noMatch")}</p>
         ) : (
           <ul className="hospital-list">
-            {list.data.map((h) => (
+            {rows.map((h) => (
               <li key={h.id} className="hospital-item">
                 <div className="hospital-item__main">
                   <h3>
