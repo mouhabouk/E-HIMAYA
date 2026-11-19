@@ -234,6 +234,38 @@ async def test_points_and_key_belong_to_the_administrator(
     assert await sources_service.open_meteo_key(get_system_sessionmaker()) == "sim-om-key-0001"
 
 
+async def test_a_river_point_added_then_archived(
+    client: httpx.AsyncClient, staff: Staff, sources_env: datetime
+) -> None:
+    room = staff(["ops_manager"], gouvernorat=JENDOUBA)
+    admin = staff(["sysadmin"], gouvernorat=None)
+    body = {
+        "key": "sim_test_point",
+        "name": {"ar": "نقطة تجربة", "fr": "Point d'essai", "en": "Test point"},
+        "river": {"ar": "وادي تجربة", "fr": "Oued d'essai", "en": "Test river"},
+        "lat": 36.5,
+        "lon": 8.8,
+    }
+    try:
+        assert (await client.post(f"{URL}/rivers", json=body, headers=room)).status_code == 403
+        r = await client.post(f"{URL}/rivers", json=body, headers=admin)
+        assert r.status_code == 201, r.text
+        pid = r.json()["id"]
+        assert (await client.post(f"{URL}/rivers/{pid}/archive", headers=room)).status_code == 403
+        r = await client.post(f"{URL}/rivers/{pid}/archive", headers=admin)
+        assert r.status_code == 200 and r.json()["enabled"] is False and r.json()["archived_at"]
+        listed = (await client.get(f"{URL}/rivers", headers=admin)).json()["items"]
+        assert pid not in {p["id"] for p in listed} and len(listed) == 14
+        archived = (await client.get(f"{URL}/rivers", params={"archived": True}, headers=admin)).json()["items"]
+        assert [p["id"] for p in archived] == [pid]
+        # Closed: it cannot be followed again.
+        r = await client.patch(f"{URL}/rivers/{pid}", json={"enabled": True}, headers=admin)
+        assert r.status_code == 409 and r.json()["detail"] == "closed_record"
+    finally:
+        async with get_system_sessionmaker()() as s, s.begin():
+            await s.execute(text("DELETE FROM weather.river_point WHERE key = 'sim_test_point'"))
+
+
 async def test_the_administrator_hides_and_reveals_the_idea(
     client: httpx.AsyncClient, staff: Staff, sources_env: datetime
 ) -> None:

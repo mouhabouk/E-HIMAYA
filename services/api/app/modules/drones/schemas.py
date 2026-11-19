@@ -10,6 +10,12 @@ Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max
 Ring = Annotated[list[Annotated[list[float], Field(min_length=2, max_length=2)]], Field(min_length=3, max_length=101)]
 
 
+class DroneUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    label: Name
+
+
 class DroneIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -39,6 +45,9 @@ class DroneOut(BaseModel):
     # The camera's view on the map (a closed ring of [lon, lat]) when the source gives its direction and opening.
     camera_view: list[list[float]] | None
     open_alerts: int
+    # Archived (قاعدة الأزرار): out of the default list and the map, kept with its history, read-only.
+    archived_at: datetime | None = None
+    archived_by_name: str | None = None
 
 
 class DronePage(BaseModel):

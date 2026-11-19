@@ -29,8 +29,9 @@ from app.modules.drones.models import DroneAlert, DroneTelemetry, DroneZone
 from app.modules.notify.service import _check_polygon, _polygon_wkt
 from app.modules.reports.staff_router import READ_ROLES, WRITE_ROLES
 from app.modules.sensors.gateway import Gateway
+from app.modules.streams import mediamtx
 from app.modules.streams import service as streams
-from app.modules.streams.domain import Source, StreamStatus
+from app.modules.streams.domain import EndReason, Source, StreamStatus
 from app.modules.streams.models import LiveStream
 
 router = APIRouter(prefix="/api/v1/staff/drones", tags=["drones"])
@@ -103,6 +104,8 @@ def _out(stream: LiveStream, last: DroneTelemetry | None, open_alerts: int) -> s
         last=_telemetry(last) if last else None,
         camera_view=_view(last),
         open_alerts=open_alerts,
+        archived_at=stream.archived_at,
+        archived_by_name=stream.archived_by_name,
     )
 
 
@@ -139,11 +142,15 @@ async def _open_alerts(session: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid
 
 
 @router.get("", response_model=schemas.DronePage)
-async def list_drones(principal: Reader, session: Session) -> schemas.DronePage:
+async def list_drones(principal: Reader, session: Session, archived: bool = False) -> schemas.DronePage:
+    """The drones in service, or (``archived``) the archived ones with their telemetry and alerts."""
     rows = (
         await session.scalars(
             select(LiveStream)
-            .where(LiveStream.source == Source.DRONE.value)
+            .where(
+                LiveStream.source == Source.DRONE.value,
+                LiveStream.archived_at.is_not(None) if archived else LiveStream.archived_at.is_(None),
+            )
             .order_by(LiveStream.gouvernorat_code, LiveStream.label)
             .limit(MAX_DRONES)
         )
@@ -178,6 +185,65 @@ async def register_drone(principal: Manager, session: Session, body: schemas.Dro
         publish_url_rtmp=streams.rtmp_publish_url(stream),
     )
     await session.commit()
+    return out
+
+
+async def _managed(principal: Principal, session: AsyncSession, drone_id: uuid.UUID) -> LiveStream:
+    stream = await _drone(session, drone_id)
+    if not _can_manage(principal, stream.gouvernorat_code):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "out_of_scope")
+    if stream.archived_at is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "closed_record")
+    return stream
+
+
+async def _drone_out(session: AsyncSession, stream: LiveStream) -> schemas.DroneOut:
+    last, alerts = await _last(session, [stream.id]), await _open_alerts(session, [stream.id])
+    return _out(stream, last.get(stream.id), alerts.get(stream.id, 0))
+
+
+@router.put("/{drone_id}", response_model=schemas.DroneOut)
+async def update_drone(
+    principal: Manager, session: Session, drone_id: uuid.UUID, body: schemas.DroneUpdate
+) -> schemas.DroneOut:
+    """Rename a drone (its name on the lists, the map and the alerts)."""
+    stream = await _managed(principal, session, drone_id)
+    before = stream.label
+    stream.label = body.label
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="drone.update",
+        target=f"stream:{stream.id}",
+        details={"before": before, "after": body.label},
+        gouvernorats=[stream.gouvernorat_code] if stream.gouvernorat_code else None,
+    )
+    out = await _drone_out(session, stream)
+    await session.commit()
+    return out
+
+
+@router.post("/{drone_id}/archive", response_model=schemas.DroneOut)
+async def archive_drone(principal: Manager, session: Session, drone_id: uuid.UUID) -> schemas.DroneOut:
+    """Take a drone out of service for good: its stream is stopped and may not publish again, its telemetry is
+    refused, its history (positions, alerts) is kept."""
+    stream = await _managed(principal, session, drone_id)
+    now = _now()
+    kick = await streams.end(session, stream, EndReason.STAFF_STOPPED, now)
+    stream.publish_token_hash = None
+    stream.archived_at, stream.archived_by_name = now, audit.name_of(principal)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="drone.archive",
+        target=f"stream:{stream.id}",
+        details={"label": stream.label},
+        gouvernorats=[stream.gouvernorat_code] if stream.gouvernorat_code else None,
+    )
+    out = await _drone_out(session, stream)
+    await session.commit()
+    if kick:
+        await mediamtx.kick(stream.path)
     return out
 
 
@@ -354,7 +420,7 @@ async def live(_: Gateway, session: SystemSession) -> schemas.LiveDrones:
 @internal_router.post("/internal/drones/telemetry", response_model=schemas.TelemetryResult)
 async def telemetry(_: Gateway, session: SystemSession, body: schemas.TelemetryIn) -> schemas.TelemetryResult:
     stream = await session.get(LiveStream, body.stream_id)
-    if stream is None or stream.source != Source.DRONE.value:
+    if stream is None or stream.source != Source.DRONE.value or stream.archived_at is not None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "unknown_drone")
     out = await service.ingest(session, stream, body.points)
     await session.commit()

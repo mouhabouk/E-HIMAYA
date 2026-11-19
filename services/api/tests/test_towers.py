@@ -226,3 +226,27 @@ async def test_events_checked_kept_and_suggested(
     page = await client.get("/api/v1/staff/weather/suggestions", headers=editor)
     assert page.status_code == 200, page.text
     assert {s["metric"] for s in page.json()["items"]} >= {"tower_fire", "tower_smoke"}
+
+
+async def test_an_archived_tower_is_closed_and_its_camera_retired(
+    client: httpx.AsyncClient, staff: Staff, session: AsyncSession
+) -> None:
+    created = await _create(client, staff)
+    tower, key = created["tower"], created["edge_key"]
+    manager, room = staff(["ops_manager"], gouvernorat=JENDOUBA), staff(["operator"], gouvernorat=JENDOUBA)
+    url = f"{URL}/{tower['id']}"
+    assert (await client.post(f"{url}/archive", headers=room)).status_code == 403
+    r = await client.post(f"{url}/archive", headers=manager)
+    assert r.status_code == 200, r.text
+    assert r.json()["archived_at"] and r.json()["stream_status"] == "ended"
+    assert tower["id"] not in {t["id"] for t in (await client.get(URL, headers=room)).json()["items"]}
+    archived = (await client.get(URL, params={"archived": True}, headers=room)).json()["items"]
+    assert tower["id"] in {t["id"] for t in archived}
+    session.expire_all()
+    stream = await session.get(LiveStream, tower["id"])
+    assert stream is not None and stream.publish_token_hash is None and stream.end_reason == "staff_stopped"
+    r = await client.post(INGEST, json=_event(tower["code"], key), headers=GATEWAY)
+    assert r.json() == {"accepted": False, "reason": "unknown_tower", "suggestion": False}
+    edit = {"label": "x [SIM]", "lat": 36.78, "lon": 8.69, "bearing_deg": 0, "fov_deg": 60, "range_m": 8000}
+    r = await client.put(url, json=edit, headers=manager)
+    assert r.status_code == 409 and r.json()["detail"] == "closed_record"

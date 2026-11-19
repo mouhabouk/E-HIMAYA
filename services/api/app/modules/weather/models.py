@@ -188,6 +188,10 @@ class RiverPoint(Base):
     attempts: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     updated_by: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Archived (migration 0139): out of the lists and the map, history kept, the row closed (closed/rules.py).
+    state: Mapped[str] = mapped_column(Text, server_default="active")
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    archived_by_name: Mapped[str | None] = mapped_column(Text)
 
     def thresholds(self) -> dict[int, float] | None:
         if self.rp2 is None or self.rp5 is None or self.rp20 is None:

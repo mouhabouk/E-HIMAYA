@@ -30,6 +30,7 @@ import {
   type SensorState,
 } from "../lib/sensors";
 import { ListSearch, matches } from "../components/ListSearch";
+import { ArchiveButton, ArchivedNote, ArchivedSwitch } from "../components/Archive";
 
 const STATE_TONE: Record<SensorState, string> = {
   alarm: "tone-red",
@@ -469,10 +470,15 @@ export function SensorsPage() {
   const adder = useCan("sensors.add", roleManager);
   const manager = useCan("sensors.edit", roleManager);
   const rotator = useCan("sensors.key", canManageSensors(user?.identity.roles ?? []));
+  const archiver = useCan("sensors.delete", roleManager);
+  const [archived, setArchived] = useState(false);
   const [editing, setEditing] = useState<Sensor | "new" | null>(null);
   const [shown, setShown] = useState<SensorKey | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const list = useQuery({ queryKey: sensorKeys.all, queryFn: ({ signal }) => api.sensors(signal) });
+  const list = useQuery({
+    queryKey: archived ? sensorKeys.archived : sensorKeys.all,
+    queryFn: ({ signal }) => api.sensors(signal, archived),
+  });
   useLiveEvents((e) => {
     if (e.type === "sensor.reading") void qc.invalidateQueries({ queryKey: sensorKeys.all });
   });
@@ -482,6 +488,10 @@ export function SensorsPage() {
       setShown(k);
       void qc.invalidateQueries({ queryKey: sensorKeys.all });
     },
+  });
+  const archive = useMutation({
+    mutationFn: (s: Sensor) => api.archiveSensor(s.id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: sensorKeys.all }),
   });
   const items = [...(list.data?.items ?? [])].sort(
     (a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state] || a.name.localeCompare(b.name, "ar"),
@@ -507,10 +517,11 @@ export function SensorsPage() {
         {t("sensors.intro")} <Link to="/weather/suggestions">{t("sensors.toSuggestions")}</Link>
       </p>
       <ListSearch feature="sensors.search" value={listQ} onChange={setListQ} />
+      <ArchivedSwitch value={archived} onChange={setArchived} />
       {shown && <KeyPanel shown={shown} onClose={() => setShown(null)} />}
-      {rotate.isError && (
+      {(rotate.error ?? archive.error) && (
         <p className="alert alert--error" role="alert">
-          {t(errorMessageKey(rotate.error))}
+          {t(errorMessageKey(rotate.error ?? archive.error))}
         </p>
       )}
       {editing !== null && (
@@ -582,12 +593,13 @@ export function SensorsPage() {
                       >
                         {t("sensors.readings.show")}
                       </button>
-                      {manager && list.data?.can_manage && (
+                      <ArchivedNote at={s.archived_at} by={s.archived_by_name} />
+                      {manager && list.data?.can_manage && !s.archived_at && (
                         <button type="button" className="btn btn--small" onClick={() => setEditing(s)}>
                           {t("sensors.edit")}
                         </button>
                       )}
-                      {rotator && list.data?.can_manage && (
+                      {rotator && list.data?.can_manage && !s.archived_at && (
                         <button
                           type="button"
                           className="btn btn--small"
@@ -598,6 +610,14 @@ export function SensorsPage() {
                         >
                           {t("sensors.key.rotate")}
                         </button>
+                      )}
+                      {archiver && list.data?.can_manage && !s.archived_at && (
+                        <ArchiveButton
+                          feature="sensors.delete"
+                          name={s.name}
+                          pending={archive.isPending}
+                          onArchive={() => archive.mutate(s)}
+                        />
                       )}
                     </td>
                   </tr>

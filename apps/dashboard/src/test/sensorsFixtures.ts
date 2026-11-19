@@ -52,5 +52,6 @@ export function fakeSensorsApi(): ReturnType<typeof sensorsApi> {
     updateSensor: vi.fn(() => Promise.resolve(SENSOR)),
     rotateSensorKey: vi.fn(() => Promise.resolve({ ...SENSOR_KEY, key: "cd".repeat(32) })),
     sensorReadings: vi.fn(() => Promise.resolve(READINGS)),
+    archiveSensor: vi.fn(() => Promise.resolve(SENSOR)),
   };
 }

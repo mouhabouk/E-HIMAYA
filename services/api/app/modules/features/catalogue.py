@@ -644,6 +644,12 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
             flags="safety",
         ),
+        button(
+            "sensors.delete",
+            ("أرشفة", "Archiver", "Archive"),
+            "POST /sensors/{sensor_id}/archive",
+            act_as=R.OPS_MANAGER,
+        ),
         button("sensors.search", ("البحث", "Recherche", "Search")),
     ),
     # Phase L5b (design-l5 §3.2): the watch towers, their field of view on the map and the fire or smoke their edge
@@ -673,6 +679,12 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
             flags="safety",
         ),
+        button(
+            "towers.delete",
+            ("أرشفة", "Archiver", "Archive"),
+            "POST /towers/{tower_id}/archive",
+            act_as=R.OPS_MANAGER,
+        ),
         button("towers.search", ("البحث", "Recherche", "Search")),
     ),
     # Phase L5b (design-l5 §3.3): the drones as read-only sources, their position and camera cone on the map, the
@@ -701,6 +713,18 @@ CATALOGUE: tuple[Spec, ...] = (
             ("الإقرار بتنبيه الدرون", "Accuser réception d'une alerte", "Acknowledge an alert"),
             "POST /drones/alerts/{alert_id}/ack",
             act_as=R.OPERATOR,
+        ),
+        button(
+            "drones.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PUT /drones/{drone_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "drones.delete",
+            ("أرشفة", "Archiver", "Archive"),
+            "POST /drones/{drone_id}/archive",
+            act_as=R.OPS_MANAGER,
         ),
         button("drones.search", ("البحث", "Recherche", "Search")),
     ),
@@ -2092,6 +2116,12 @@ CATALOGUE: tuple[Spec, ...] = (
             "forecast_sources.edit",
             ("تحيين", "Modifier", "Edit"),
             "PATCH /forecast-sources/rivers/{point_id}",
+            flags="fixed",
+        ),
+        button(
+            "forecast_sources.delete",
+            ("أرشفة", "Archiver", "Archive"),
+            "POST /forecast-sources/rivers/{point_id}/archive",
             flags="fixed",
         ),
         button(

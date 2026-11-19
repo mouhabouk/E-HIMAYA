@@ -579,6 +579,10 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     ),
     river: vi.fn(),
     setRiverEnabled: vi.fn(),
+    addRiver: vi.fn(),
+    archiveRiver: vi.fn(),
+    weatherRules: vi.fn(() => Promise.resolve([])),
+    setWeatherRules: vi.fn(() => Promise.resolve([])),
     spi: vi.fn((scale: number) =>
       Promise.resolve({
         scale,

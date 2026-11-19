@@ -69,6 +69,9 @@ class RiverOut(BaseModel):
     outlook: Outlook | None
     # The median of each of the next 10 days (the sparkline of the list).
     medians: list[float] = []
+    # Archived (قاعدة الأزرار): out of the default list and the map, kept with its history, read-only.
+    archived_at: datetime | None = None
+    archived_by_name: str | None = None
 
 
 class RiversOut(BaseModel):
@@ -166,14 +169,21 @@ def _river(p: RiverPoint, f: RiverForecast | None) -> dict[str, Any]:
             simulated=f.simulated,
         ),
         "medians": [d["median"] for d in f.days[:10]] if f else [],
+        "archived_at": p.archived_at,
+        "archived_by_name": p.archived_by_name,
     }
 
 
 @router.get("/rivers", response_model=RiversOut)
-async def rivers(principal: Reader, session: Session) -> RiversOut:
+async def rivers(principal: Reader, session: Session, archived: bool = False) -> RiversOut:
+    """The river points followed, or (``archived``) the archived ones."""
     await _visible(principal)
     cfg = await svc.load_settings(session)
-    points = list(await session.scalars(select(RiverPoint).order_by(RiverPoint.id)))
+    points = list(
+        await session.scalars(
+            select(RiverPoint).where(RiverPoint.state == ("archived" if archived else "active")).order_by(RiverPoint.id)
+        )
+    )
     latest = await svc.latest_forecasts(session, datetime.now(UTC).date())
     items = [RiverOut(**_river(p, latest.get(p.id))) for p in points]
     return RiversOut(
@@ -255,6 +265,28 @@ async def edit_river(point_id: int, body: RiverPatch, principal: Admin, session:
     )
     await session.commit()
     latest = await svc.latest_forecasts(session, datetime.now(UTC).date())
+    return RiverOut(**_river(p, latest.get(p.id)))
+
+
+@router.post("/rivers/{point_id}/archive", response_model=RiverOut)
+async def archive_river(point_id: int, principal: Admin, session: Session) -> RiverOut:
+    """Stop following a river point for good: no more forecasts fetched, the old ones kept, the row closed."""
+    await _visible(principal, "forecast_sources.delete")
+    p = await session.get(RiverPoint, point_id)
+    if p is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "river_point_not_found")
+    now = datetime.now(UTC)
+    p.enabled, p.state, p.updated_by, p.updated_at = False, "archived", audit.actor_of(principal), now
+    p.archived_at, p.archived_by_name = now, audit.name_of(principal)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="forecast_sources.river_archive",
+        target=f"river_point:{p.id}",
+        details={"key": p.key},
+    )
+    await session.commit()
+    latest = await svc.latest_forecasts(session, now.date())
     return RiverOut(**_river(p, latest.get(p.id)))
 
 

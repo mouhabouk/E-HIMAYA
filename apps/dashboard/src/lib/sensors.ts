@@ -38,6 +38,8 @@ export interface Sensor {
   level_since: string | null;
   created_by_name: string | null;
   updated_at: string;
+  archived_at?: string | null;
+  archived_by_name?: string | null;
 }
 
 export interface SensorPage {
@@ -89,6 +91,7 @@ const enc = encodeURIComponent;
 
 export const sensorKeys = {
   all: ["sensors"] as const,
+  archived: ["sensors", "archived"] as const,
   readings: (id: string, hours: number) => ["sensors", id, "readings", hours] as const,
 };
 
@@ -97,7 +100,9 @@ export const STATE_ORDER: Record<SensorState, number> = { alarm: 0, watch: 1, si
 
 export function sensorsApi(api: ApiClient) {
   return {
-    sensors: (signal?: AbortSignal) => api.request<SensorPage>(S, { signal }),
+    sensors: (signal?: AbortSignal, archived = false) =>
+      api.request<SensorPage>(S, { query: archived ? { archived: true } : undefined, signal }),
+    archiveSensor: (id: string) => api.request<Sensor>(`${S}/${enc(id)}/archive`, { method: "POST" }),
     createSensor: (body: SensorIn) => api.request<SensorKey>(S, { method: "POST", body }),
     updateSensor: (id: string, body: SensorUpdate) =>
       api.request<Sensor>(`${S}/${enc(id)}`, { method: "PUT", body }),

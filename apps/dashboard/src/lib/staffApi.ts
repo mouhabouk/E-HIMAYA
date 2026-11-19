@@ -29,6 +29,7 @@ import { strategiesApi } from "./strategies";
 import { sensorsApi } from "./sensors";
 import { towersApi } from "./towers";
 import { dronesApi } from "./drones";
+import { weatherRulesApi } from "./weatherRules";
 import { registerApi } from "./register";
 import { contactApi } from "./contact";
 import { opsApi } from "./opsApi";
@@ -334,6 +335,7 @@ export function staffApi(api: ApiClient) {
     ...sensorsApi(api),
     ...towersApi(api),
     ...dronesApi(api),
+    ...weatherRulesApi(api),
     ...checklistApi(api),
     ...modelCardsApi(api),
     ...learningApi(api),

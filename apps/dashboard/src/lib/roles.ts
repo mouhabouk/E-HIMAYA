@@ -378,6 +378,12 @@ export function canEditTips(roles: readonly string[]): boolean {
   return any(TIPS_ROLES, roles);
 }
 
+/** The weather alert thresholds: the national ones by the central committee or an ops manager of the central room,
+ * a gouvernorat's own by its room (the API checks the scope). */
+export function canEditWeatherRules(roles: readonly string[]): boolean {
+  return any(["ops_manager", "local_committee", "central_committee"], roles);
+}
+
 /**
  * Map data layers page (phase B1): the system administrator creates layers; content editors import into the layers
  * opened to them (the API decides per layer). Every staff member sees the layers on the live map.

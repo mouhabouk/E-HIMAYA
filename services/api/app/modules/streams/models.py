@@ -43,6 +43,9 @@ class LiveStream(Base):
     # Last stream.location event sent to the dashboards (throttle).
     location_event_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     segment_seq: Mapped[int] = mapped_column(Integer, server_default="0")
+    # A drone archived by its room (migration 0139): out of the lists, never published again, history kept.
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    archived_by_name: Mapped[str | None] = mapped_column(Text)
     # idle → requested (live, vision asked to watch) → watching → stopping (ended) → idle; disabled = no service.
     vision_state: Mapped[str] = mapped_column(Text, server_default="idle")
     vision_attempts: Mapped[int] = mapped_column(SmallInteger, server_default="0")
