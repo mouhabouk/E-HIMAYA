@@ -5,14 +5,14 @@ description = "ء-حماية / e-Himaya — computer vision service (fire, smoke
 requires-python = ">=3.12"
 # Every dependency and every model is under a permissive licence (README.md, "Licences"): no Ultralytics/AGPL code.
 dependencies = [
-  "fastapi==0.162.2",
+  "fastapi==0.163.1",
   "uvicorn[standard]==0.54.0",
-  "pydantic-settings==2.16.2",
-  "python-multipart==0.0.33",
+  "pydantic-settings==2.16.3",
+  "python-multipart==0.0.34",
   "httpx==0.28.1",
   "structlog==26.1.0",
-  "numpy==2.5.4",
-  "onnxruntime==1.31.1",
+  "numpy==2.5.5",
+  "onnxruntime==1.32.0",
   "pillow==13.0.0",
   "av==19.0.2",
   "prometheus-client==0.26.0",
@@ -21,8 +21,8 @@ dependencies = [
 [dependency-groups]
 dev = [
   "pytest==9.2.0",
-  "pytest-asyncio==1.4.1",
-  "ruff==0.17.4",
+  "pytest-asyncio==1.5.0",
+  "ruff==0.17.5",
   "mypy==2.4.1",
 ]
 
