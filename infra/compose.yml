@@ -75,7 +75,7 @@ services:
 
   nats:
     <<: *restart
-    image: nats:2.15-alpine@sha256:2ae57dfba3063d5e25fecb75256118c0882a1a2d2cf7d0fba17a7c701df956f6
+    image: nats:2.15-alpine@sha256:558394a23dd3c36f2d3a64b51865fd09908010e80a542cea5e75c2af543ed62a
     command: ["-c", "/etc/nats/nats.conf"]
     environment:
       NATS_APP_USER: ${NATS_APP_USER:-ehimaya}
@@ -95,7 +95,7 @@ services:
   # S3-compatible object storage for media and evidence (Apache-2.0)
   seaweedfs:
     <<: *restart
-    image: chrislusf/seaweedfs:4.53@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0
+    image: chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
     entrypoint: ["/bin/sh", "-c"]
     command:
       - >
@@ -116,7 +116,7 @@ services:
   # SeaweedFS answers "bucket <name> already exists" (weed/shell/command_s3_bucket_create.go), which is success too;
   # the bucket and its data are never touched. Any other answer is retried, then printed and the start fails.
   seaweedfs-init:
-    image: chrislusf/seaweedfs:4.53@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0
+    image: chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
     restart: "no"
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -481,7 +481,7 @@ services:
   # In production point SMTP_HOST at the real relay instead.
   mailpit:
     <<: *restart
-    image: axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
+    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
     environment:
       MP_MAX_MESSAGES: 5000
     ports:
@@ -544,7 +544,7 @@ services:
 
   # One-shot: the recordings volume belongs to uid 10001 (MediaMTX writes, the API worker reads and deletes).
   recordings-init:
-    image: bluenviron/mediamtx:1.21.3-ffmpeg@sha256:208e9f1740a09a5ee63b6308e77ce0d54fce0456462f640e6bd9acfc62ebb5a2
+    image: bluenviron/mediamtx:1.21.4-ffmpeg@sha256:1fa0abbefb6f181bf0da075c65a75505ee43bb9996e4a4b5fd30a4ab7dea01e6
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-c", "chown 10001:10001 /recordings && chmod 0770 /recordings"]
@@ -555,7 +555,7 @@ services:
   # recording. Every publish/read is authorized by the API (infra/mediamtx/mediamtx.yml).
   mediamtx:
     <<: *restart
-    image: bluenviron/mediamtx:1.21.3-ffmpeg@sha256:208e9f1740a09a5ee63b6308e77ce0d54fce0456462f640e6bd9acfc62ebb5a2
+    image: bluenviron/mediamtx:1.21.4-ffmpeg@sha256:1fa0abbefb6f181bf0da075c65a75505ee43bb9996e4a4b5fd30a4ab7dea01e6
     user: "10001:10001"
     read_only: true
     tmpfs: [/tmp]
@@ -596,7 +596,7 @@ services:
   stream-sim:
     <<: *restart
     profiles: ["sim"]
-    image: bluenviron/mediamtx:1.21.3-ffmpeg@sha256:208e9f1740a09a5ee63b6308e77ce0d54fce0456462f640e6bd9acfc62ebb5a2
+    image: bluenviron/mediamtx:1.21.4-ffmpeg@sha256:1fa0abbefb6f181bf0da075c65a75505ee43bb9996e4a4b5fd30a4ab7dea01e6
     entrypoint: ["/bin/sh", "/sim/stream-sim.sh"]
     init: true
     environment:
@@ -622,7 +622,7 @@ services:
   camera-relay:
     <<: *restart
     profiles: ["camera"]
-    image: bluenviron/mediamtx:1.21.2-ffmpeg@sha256:c0feb4acc548d5f410d57d9046f62dfa355e2abc4098f5243de9e86430c77a95
+    image: bluenviron/mediamtx:1.21.4-ffmpeg@sha256:1fa0abbefb6f181bf0da075c65a75505ee43bb9996e4a4b5fd30a4ab7dea01e6
     entrypoint: ["/bin/sh", "/relay/camera-relay.sh"]
     init: true
     environment:
@@ -791,7 +791,7 @@ services:
   # (the API reads ca.pem from it).
   opensearch-init:
     profiles: ["search"]
-    image: opensearchproject/opensearch:3.9.0@sha256:3b55f6b6249cfdb92b52ee59adc8a266203ba9ef9f5d82544fad6f1af2f3609e
+    image: opensearchproject/opensearch:3.9.0@sha256:3bf4fe26aeb9f7b03c0ebcb1302bb24e855ee6b89fd926d26a71a83ef6f7e076
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-c", "chown 1000:1000 /certs /ca && chmod 0700 /certs && chmod 0755 /ca"]
@@ -806,7 +806,7 @@ services:
   opensearch:
     <<: *restart
     profiles: ["search"]
-    image: opensearchproject/opensearch:3.9.0@sha256:3b55f6b6249cfdb92b52ee59adc8a266203ba9ef9f5d82544fad6f1af2f3609e
+    image: opensearchproject/opensearch:3.9.0@sha256:3bf4fe26aeb9f7b03c0ebcb1302bb24e855ee6b89fd926d26a71a83ef6f7e076
     entrypoint: ["/bin/bash", "/usr/local/bin/ehimaya-entrypoint.sh"]
     environment:
       OPENSEARCH_ADMIN_PASSWORD: ${OPENSEARCH_ADMIN_PASSWORD:-}
@@ -894,7 +894,7 @@ services:
   # One-shot: the graph volume belongs to uid 10002 (prepare writes, the engine reads).
   routing-init:
     profiles: ["routing"]
-    image: ghcr.io/valhalla/valhalla:3.9.2@sha256:1c68a8c0f870a018b3b04dddee4b21ef2f41d24bbda68fa7b48e2bee053d5eef
+    image: ghcr.io/valhalla/valhalla:3.9.3@sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-c", "chown 10002:10002 /data && chmod 0750 /data"]
@@ -905,7 +905,7 @@ services:
   # Skips everything when the graph of that checksum is already built.
   routing-prepare:
     profiles: ["routing"]
-    image: ghcr.io/valhalla/valhalla:3.9.2@sha256:1c68a8c0f870a018b3b04dddee4b21ef2f41d24bbda68fa7b48e2bee053d5eef
+    image: ghcr.io/valhalla/valhalla:3.9.3@sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d
     restart: "no"
     user: "10002:10002"
     entrypoint: ["/bin/sh", "/routing/prepare.sh"]
@@ -926,7 +926,7 @@ services:
   routing:
     <<: *restart
     profiles: ["routing"]
-    image: ghcr.io/valhalla/valhalla:3.9.2@sha256:1c68a8c0f870a018b3b04dddee4b21ef2f41d24bbda68fa7b48e2bee053d5eef
+    image: ghcr.io/valhalla/valhalla:3.9.3@sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d
     user: "10002:10002"
     read_only: true
     cap_drop: [ALL]
