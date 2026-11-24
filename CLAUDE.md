@@ -47,6 +47,9 @@
   or removal of a page, tab or button, starts from the buttons review: check the page's row and its four buttons, keep
   them consistent with the other pages, run `scripts/buttons_audit.py`, and say in the pull request what changed in
   the table. `GAPS` never goes up.
+- Secrets never reach GitHub (Yamen, 2026-11-24, standing rule): no `.env` file of any kind (`.env`, `.env.demo`,
+  `.env.local`...), key or password is committed or pushed; only the `*.env.example` templates with empty values.
+  `.gitignore` holds them back; check `git status` before every commit.
 - Never merge pull requests; the owner merges.
 - GitHub visibility (Yamen, 2026-10-25): the repository stays public while work and CI run, to shorten CI time.
   At the end of every step, tell Yamen in so many words "اجعل الجيت هيب عام" (before pushing or while CI must
