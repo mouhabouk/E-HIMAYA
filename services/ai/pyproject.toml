@@ -10,7 +10,7 @@ dependencies = [
   "httpx==0.28.1",
   "structlog==26.1.0",
   "faster-whisper==1.2.1",
-  "av==17.0.0",  # PyAV 19 dropped the metadata_errors argument that faster-whisper 1.2.1 passes
+  "av==17.1.0",  # PyAV 19 dropped the metadata_errors argument that faster-whisper 1.2.1 passes
   "ctranslate2==4.9.0",
   "sentencepiece==0.2.3",
   "tokenizers==0.23.3",
