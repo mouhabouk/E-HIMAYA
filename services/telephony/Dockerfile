@@ -6,7 +6,7 @@
 # Targets: "runtime" (the telephony service) and "call-sim" (SIMULATION: scripted caller for development).
 # Base images pinned by digest (tag kept for readability); Dependabot proposes the updates (.github/dependabot.yml).
 
-FROM ubuntu:26.04@sha256:c098726dd9b9733f3e885f8de0ef375206a311b0a317eadc40d347b1115fb944 AS build
+FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db AS build
 ARG ASTERISK_VERSION=22.11.0
 ARG ASTERISK_SHA256=3bd5ee040509a3d3cd9b1ba9520c18e6ec0a7e7981ca68c457dcd36ba3c54d94
 ARG PJPROJECT_VERSION=2.17
@@ -89,7 +89,7 @@ RUN rm -rf /out/var/run /out/etc/asterisk
 # - prompt.wav: ┏━━ SIMULATION ━━ what the simulated caller says (call-sim target only).
 #               ┃ PRODUCTION: the runtime image never contains it.
 #               ┗━━━━━━━━━━━━━━━━
-FROM ubuntu:26.04@sha256:c098726dd9b9733f3e885f8de0ef375206a311b0a317eadc40d347b1115fb944 AS prompts
+FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db AS prompts
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends espeak-ng sox \
@@ -105,7 +105,7 @@ RUN mkdir /prompts \
  && espeak-ng -v fr -s 130 -w /tmp/fr.wav "Ceci est un appel simulé. Un incendie est signalé près de la route." \
  && sox /tmp/ar.wav /tmp/fr.wav -r 8000 -c 1 -b 16 /prompts/prompt.wav
 
-FROM ubuntu:26.04@sha256:c098726dd9b9733f3e885f8de0ef375206a311b0a317eadc40d347b1115fb944 AS runtime
+FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db AS runtime
 ENV DEBIAN_FRONTEND=noninteractive
 # Shared libraries of the modules built above only (ca-certificates: TLS to a SIP trunk). User ehimaya has the same
 # uid as the API image (10001): the API worker reads and deletes the recordings on the shared volume.

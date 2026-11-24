@@ -2,7 +2,7 @@
 # with a Content-Security-Policy computed from the build configuration (infra/web/csp.mjs).
 #   docker build --build-context web=infra/web --build-arg VITE_API_BASE_URL=https://api.example.tn ... apps/dashboard
 # infra/compose.prod.yml passes every argument. Base images pinned by digest; Dependabot proposes the updates.
-FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS build
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -20,7 +20,7 @@ RUN npm run build && find dist -name '*.map' -delete
 COPY --from=web csp.mjs /tmp/csp.mjs
 RUN node /tmp/csp.mjs dist /tmp/csp.caddy
 
-FROM caddy:2.11-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f
+FROM caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 # Alpine fixes that land before the next Caddy image (Trivy fails CI on a fixed CRITICAL, e.g. brotli-libs).
 RUN apk upgrade --no-cache
 COPY --from=web Caddyfile /etc/caddy/Caddyfile
