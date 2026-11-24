@@ -30,6 +30,11 @@ updates:
       python-major:
         patterns: ["*"]
         update-types: [major]
+    ignore:
+      # PyAV 19 dropped the metadata_errors argument that faster-whisper passes (services/ai/pyproject.toml):
+      # held until faster-whisper supports it (#320 closed, 2026-11-24).
+      - dependency-name: av
+        update-types: [version-update:semver-major]
 
   # Model download and conversion tools (Docker target "models", CI job ai-models).
   - package-ecosystem: pip
@@ -65,6 +70,11 @@ updates:
       web-major:
         patterns: ["*"]
         update-types: [major]
+    ignore:
+      # TypeScript 7 (the native compiler) is planned work, not a routine bump: typescript-eslint 8 and the
+      # Vite/Vitest toolchain still build on the 5.x compiler API (#316 closed, 2026-11-24).
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: pub
     directory: /apps/mobile
