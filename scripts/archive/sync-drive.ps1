@@ -120,6 +120,10 @@ try {
   $short = $head.Substring(0, 8)
   Log "main moved to ${short}: rebuilding the archive"
 
+  # Windows PowerShell 5.1 turns a native command's stderr into an error record, and under "Stop" the first
+  # stderr line ends the run (15/11: "ERROR: node:internal/modules/cjs/loader" when Playwright is missing).
+  # Node and Python report through their exit codes, checked below.
+  $ErrorActionPreference = "Continue"
   $build = @((Join-Path $Clone "scripts\archive\build.py"), $Archive)
   $node = Get-Command node -ErrorAction SilentlyContinue
   if ($node) {
@@ -128,6 +132,7 @@ try {
   }
   & $py.Source @pyArgs @build 2>&1 | ForEach-Object { Log "  $_" }
   if ($LASTEXITCODE) { throw "build.py failed ($LASTEXITCODE)" }
+  $ErrorActionPreference = "Stop"
   Set-Content -Path $stamp -Value $head -Encoding ASCII
   Write-DayLog $last $head
   Log "Done: archive at $short, Google Drive uploads the changes"
