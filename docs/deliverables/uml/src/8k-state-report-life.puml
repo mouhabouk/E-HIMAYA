@@ -1,0 +1,13 @@
+@startuml
+!include style.iuml
+title Diagramme d'états : vie du signalement (OS25)
+[*] --> Reçu : premier appel
+Reçu --> MoyensEnvoyés : premier ordre d'affectation\n(orange après 3 min)
+MoyensEnvoyés --> EnRoute : départ\n(orange après 2 min)
+EnRoute --> SurPlace : première unité\n(orange après 15 min)
+SurPlace --> Maîtrisé : appel nominal «maîtrisé»
+Maîtrisé --> Clôturé
+SurPlace --> Clôturé
+Clôturé --> [*]
+note right of Reçu : lu des heures déjà enregistrées,\nsans table nouvelle ; une ligne par unité\net par organisme informé ; gelé à la clôture
+@enduml

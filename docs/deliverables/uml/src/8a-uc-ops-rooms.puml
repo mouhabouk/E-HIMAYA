@@ -1,0 +1,42 @@
+@startuml
+!include style.iuml
+title Cas d'utilisation : exploitation des salles et axes du système (OS, AX, AU1)
+left to right direction
+actor "Chef de salle régionale" as CS
+actor "Salle centrale" as SC
+actor "Chef d'équipe (application)" as CE
+actor "Administrateur système" as AD
+actor "Auditeur" as AU
+actor "Organisme partenaire" as PA
+actor "Téléviseur du centre" as TV
+rectangle "e-Himaya" {
+  usecase "Informer les organismes\n(téléphone ou échange automatique)" as U1
+  usecase "Carte d'intervention partagée\n(symboles, mesure, rejeu)" as U2
+  usecase "Vie du signalement\n(étapes et délais)" as U3
+  usecase "Couvertures (sécurisations)\net rapport de clôture" as U4
+  usecase "Grand écran du centre\n(appairage, bandeau)" as U5
+  usecase "Appel nominal en zone de danger" as U6
+  usecase "Échanges de gardes et présence" as U7
+  usecase "Révéler, masquer ou arrêter un axe\npour tous, un rôle, un groupe, un compte" as U8
+  usecase "Lire et annoter (lecture seule)" as U9
+  usecase "Exporter CSV · Excel · PDF" as U10
+}
+CS --> U1
+CS --> U2
+CS --> U3
+CS --> U4
+CS --> U5
+SC --> U5
+SC --> U3
+CE --> U2
+CE --> U6
+CE --> U7
+CE --> U4
+PA --> U1
+TV --> U5
+AD --> U8
+AU --> U9
+CS --> U10
+AU --> U10
+U2 ..> U6 : <<include>>\nalerte zone chaude
+@enduml

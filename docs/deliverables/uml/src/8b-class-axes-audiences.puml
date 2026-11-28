@@ -1,0 +1,38 @@
+@startuml
+!include style.iuml
+title Diagramme de classes : axes, catalogue, publics et boutons (AX, VA, règle des boutons)
+class Idea <<features/ideas.py>> {
+  key : idea.<nom>
+  pages[] ; onglets[] ; boutons[]
+  boucles[] ; couches de carte[]
+}
+class CatalogueEntry <<features/catalogue.py>> {
+  key ; surface ; parent
+  kind : page | onglet | bouton | carte | élément fin
+}
+class FeatureRule {
+  feature_key
+  effect : hide | grant (lecture ou écriture)
+  target_kind : everyone | role | centre | team | list | user
+  gouvernorat (option)
+  message (suspension d'un système)
+}
+class Audience <<access.audience (list)>> {
+  name ; gouvernorat
+}
+class AudienceMember <<access.audience_member>> {
+  account
+}
+class ButtonsRow <<features/buttons.py>> {
+  page
+  search ; update ; add ; delete_or_archive
+  na: raison
+}
+Idea "1" o-- "*" CatalogueEntry
+CatalogueEntry "1" -- "*" FeatureRule
+FeatureRule "*" --> "0..1" Audience
+Audience "1" *-- "*" AudienceMember
+ButtonsRow "1" --> "4" CatalogueEntry : clés
+note bottom of FeatureRule : ordre de priorité : compte, groupe, équipe, centre,\nrôle dans le gouvernorat, rôle, tous dans le gouvernorat, tous ;\nmasquer l'emporte au même niveau ; «arrêté pour tous» est absolu
+note right of Idea : arrêter un axe arrête ses boucles, ses couches\net ses lignes de la fenêtre de décision ;\nses données restent intactes
+@enduml

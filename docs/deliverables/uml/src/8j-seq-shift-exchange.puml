@@ -1,0 +1,21 @@
+@startuml
+!include style.iuml
+title Séquence : échange de garde et présence (OS4)
+actor "Agent A" as A
+actor "Agent B" as B
+participant "Application des agents" as M
+participant "API" as API
+actor "Chef de centre" as C
+A -> M : «Mes gardes» → céder une garde
+M -> API : exchange asked (motif)
+API -> API : règles du gouvernorat\n(repos 24 h, 2 échanges par mois, délai 12 h)
+API --> B : demande
+B -> API : accepted
+API --> C : à approuver
+C -> API : approved (ou refused avec motif)
+API --> A : confirmé
+... jour de la garde ...
+B -> M : scanne le QR du centre
+M -> API : attendance
+API --> C : équipage nommé sur l'activité et le véhicule
+@enduml
