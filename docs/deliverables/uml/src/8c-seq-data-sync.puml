@@ -1,0 +1,21 @@
+@startuml
+!include style.iuml
+title Séquence : une donnée mise à jour atteint toutes les surfaces (synchronisation)
+actor "Agent de salle" as A
+participant "Tableau de bord" as D
+participant "API" as API
+database "PostgreSQL\n(journal des changements)" as DB
+participant "Flux sync\n(JOURNAL_KINDS)" as F
+participant "Portail · Application · Grand écran" as S
+A -> D : modifie (ex. effectif 2 → 3)
+D -> API : PATCH
+API -> DB : UPDATE
+DB -> DB : déclencheur : ligne du journal\n(table, id, kind)
+API --> D : 200
+D -> D : invalide ses requêtes (STALE)
+S -> F : GET /sync/feed?since=curseur
+F -> DB : lignes après le curseur
+F --> S : kinds modifiés
+S -> API : recharge les cartes concernées
+note over S : canal en direct d'abord ;\nscrutation seulement si le canal est coupé
+@enduml

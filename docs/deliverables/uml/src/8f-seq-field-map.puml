@@ -1,0 +1,21 @@
+@startuml
+!include style.iuml
+title Séquence : carte d'intervention partagée hors réseau (OS26)
+actor "Chef d'équipe" as CE
+participant "Application des agents\n(file scellée)" as M
+participant "API" as API
+database "ops.field_drawing" as DB
+participant "Dossier de l'incident\n(tableau de bord)" as D
+CE -> M : dessine un symbole (sans réseau)
+M -> M : id unique + heure du téléphone, chiffré
+... retour du réseau ...
+M -> API : POST dessin (une seule fois)
+API -> DB : insert (+ historique)
+alt intervention déjà clôturée
+  API -> DB : gardé, marqué «en retard»
+end
+API --> D : couche mise à jour (sync)
+D -> D : zone chaude dessinée
+D -> API : équipes dans la zone sans appel nominal ?
+API --> CE : alerte «inscrire mon équipe à l'appel nominal» (OS7)
+@enduml

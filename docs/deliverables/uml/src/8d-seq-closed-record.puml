@@ -1,0 +1,17 @@
+@startuml
+!include style.iuml
+title Séquence : un enregistrement clôturé l'est pour toutes les surfaces
+actor "Utilisateur" as U
+participant "Écran (lecture seule)" as E
+participant "API" as API
+database "PostgreSQL\n(closed/rules.py)" as DB
+U -> E : ouvre une couverture clôturée
+E -> API : GET
+API --> E : statut closed
+E -> E : champs et boutons en lecture seule
+U -> API : PATCH (autre client)
+API -> DB : UPDATE
+DB --> API : refus du déclencheur (enregistrement clos)
+API --> U : 409 closed_record
+note right of DB : 23 tables et leurs parties ;\nle déclencheur est posé par migrations/env.py\naprès chaque migration
+@enduml

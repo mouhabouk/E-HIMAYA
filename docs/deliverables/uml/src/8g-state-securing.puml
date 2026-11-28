@@ -1,0 +1,20 @@
+@startuml
+!include style.iuml
+title Diagramme d'états : couverture (sécurisation) et son rapport (OS21)
+state Couverture {
+  [*] --> Planifiée
+  Planifiée --> EnCours : à l'heure prévue (boucle securings-watch)
+  Planifiée --> Annulée : motif
+  EnCours --> Clôturée : agent de salle\n(nom et matricule ; motif si recommandations ouvertes)
+  Clôturée --> [*]
+  Annulée --> [*]
+}
+state Rapport {
+  [*] --> Brouillon
+  Brouillon --> Signé : chef sur le terrain (hors réseau possible)
+  Signé --> Renvoyé : salle
+  Renvoyé --> Signé
+  Signé --> Approuvé
+}
+note right of Couverture : clôturée = copie figée avec empreinte,\nPDF avec code QR ; la base refuse toute modification
+@enduml
