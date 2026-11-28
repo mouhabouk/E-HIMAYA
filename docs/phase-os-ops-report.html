@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ء-حماية | تقرير نهاية مرحلة تشغيل القاعات</title>
+<style>
+:root{--bg:#f7f8fa;--paper:#fff;--ink:#1b2430;--muted:#5b6675;--line:#dfe3e8;--accent:#b3261e;--accent2:#0b5cad;--ok:#1e7d3a;--warn:#a15c00;--chip:#eef1f5;--head:#f1f3f6;--navy:#1f3d99;--orange:#e07b00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--paper:#161b22;--ink:#e6eaef;--muted:#9aa5b1;--line:#2a313b;--accent:#ff6b5e;--accent2:#5aa9ff;--ok:#5cc97a;--warn:#e0a24a;--chip:#1f2630;--head:#1c222b;--navy:#8fa8ff;--orange:#ffb35c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+header.cover{background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:10px;padding:28px 24px;margin-bottom:20px}
+header.cover h1{margin:0 0 6px;font-size:30px}
+header.cover .sub{color:var(--muted);margin:0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:16px}
+.meta div{background:var(--chip);border-radius:6px;padding:8px 12px;font-size:14px}
+.meta b{display:block;color:var(--muted);font-weight:600;font-size:12px}
+a{color:var(--accent2);text-decoration:none}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:20px}
+h2{margin-top:0;font-size:23px;border-bottom:2px solid var(--line);padding-bottom:8px}
+h3{font-size:18px;margin:18px 0 8px}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:start;vertical-align:top}
+th{background:var(--head);font-weight:700;white-space:nowrap}
+code{direction:ltr;unicode-bidi:isolate;background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{direction:ltr;text-align:left;background:var(--chip);padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:13px;margin:6px 0}
+.note{border-inline-start:4px solid var(--accent2);background:var(--chip);padding:10px 14px;border-radius:6px;margin:12px 0}
+.warn{border-inline-start:4px solid var(--warn)}
+.sim{display:inline-block;background:#ffb300;color:#1f1300;font-weight:700;font-size:12px;padding:1px 8px;border-radius:999px;margin-inline-end:6px}
+.simbox{border:2px dashed #ffb300;background:rgba(255,179,0,.10);border-radius:8px;padding:12px 16px;margin:12px 0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+ul,ol{padding-inline-start:22px}
+.bar{height:10px;background:var(--chip);border-radius:6px;overflow:hidden;min-width:90px}
+.bar span{display:block;height:100%;background:var(--ok)}
+.pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.pipeline div{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);font-weight:600}
+.pipeline div.now{border-color:var(--accent);background:rgba(179,38,30,.08)}
+.pipeline i{color:var(--muted);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .v{color:var(--muted);font-size:13px;margin:0 0 6px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0;font-size:14px}
+.card dt{color:var(--muted);font-weight:600}
+.card dd{margin:0}
+.prio{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}
+.p1{background:#b3261e}.p2{background:#a15c00}.p3{background:#0b5cad}.p4{background:#5b6675}
+footer{color:var(--muted);text-align:center;font-size:13px}
+@media print{body{background:#fff}section,header.cover,.card{border:none;break-inside:avoid-page}}
+</style>
+<style>.shot{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="cover">
+  <h1>ء-حماية <span class="ltr">e-Himaya</span></h1>
+  <p class="sub">تقرير نهاية مرحلة تشغيل القاعات والمحاور بيد مدير النظام (من 2026-11-12 إلى 2026-11-28): تحديث مرجع التصميم ومخططات UML والوصف والمواصفات V37 والعرض للمسؤولين، وإعادة بناء المراجع الحيّة (الأطلس الانسيابي وكتابه، الخرائط الذهنية، سجل الطلبات، النموذج العلائقي، الشبكة، جدول عناصر الواجهات).</p>
+  <div class="meta">
+    <div><b>المرجع</b>الفرع main بعد #318 (e171d27)</div>
+    <div><b>طلبات الدمج المغطاة</b>#226 إلى #324</div>
+    <div><b>الترحيلات</b>0106 إلى 0141 (142 ملفا)</div>
+    <div><b>الواجهة البرمجية</b>1151 مسارا، 1351 عملية</div>
+    <div><b>قاعدة البيانات</b>362 جدولا، 46 مخططا، 637 علاقة</div>
+    <div><b>محاور مدير النظام</b>61 محورا، 126 مدخلا في الكتالوج</div>
+  </div>
+</header>
+
+<section>
+<h2>1. ما أُنجز منذ V36</h2>
+<p>ثمانٍ وعشرون مرحلة وقاعدة دائمة، كلها مدموجة في main. كل فكرة محور في <code>features/ideas.py</code> يكشفه مدير النظام أو يحجبه، وجداولها في المزامنة، وسجلاتها المغلقة مقفلة، وجداولها تُصدَّر بالصيغ الثلاث، وصفحاتها في جدول الأزرار.</p>
+<div class="tbl"><table><tr><th>المرحلة</th><th>المحتوى</th><th>الترحيل</th><th>المتطلب في V37</th></tr>
+<tr><td>OS20</td><td>إبلاغ الجهات بالهاتف ونظام الاتصال</td><td class="ltr">0106</td><td>F-DSH-142</td></tr>
+<tr><td>OS7</td><td>نداء الحضور في منطقة الخطر (كان PAR)</td><td class="ltr">0107</td><td>F-DSH-140، F-STF-19</td></tr>
+<tr><td>القائمة</td><td>4 كتل و20 نظاما من مصدر واحد، وصفحة الأنظمة الفرعية</td><td class="ltr">0108</td><td>F-DSH-143</td></tr>
+<tr><td>OS2b</td><td>إحصاء بطاقات الاستقبال ومراجعتها</td><td class="ltr">0109</td><td>F-DSH-141</td></tr>
+<tr><td>OS8+</td><td>متابعات تحذيرات العناوين</td><td class="ltr">0110</td><td>F-DSH-144</td></tr>
+<tr><td>OS3+</td><td>أوامر إعادة التمركز وكلفة الورشة</td><td class="ltr">0111</td><td>F-DSH-146</td></tr>
+<tr><td>OS14</td><td>السكان والمنشآت المعرّضون للخطر</td><td class="ltr">—</td><td>F-DSH-145</td></tr>
+<tr><td>ML</td><td>كل معطى على خريطة طبقة في الخريطة التفاعلية</td><td class="ltr">—</td><td>F-DSH-147</td></tr>
+<tr><td>كاميرات</td><td>كاميرات الإنذار المبكر للمؤسسات والدفع الإلكتروني <span class="sim">SIM</span></td><td class="ltr">0112، 0113</td><td>F-DSH-148، F-APP-152</td></tr>
+<tr><td>OS1</td><td>تصدير التنبيهات بصيغة CAP 1.2</td><td class="ltr">0115</td><td>F-DSH-149</td></tr>
+<tr><td>OS13</td><td>مستوى التأهب اليومي للحرائق</td><td class="ltr">0116</td><td>F-DSH-150</td></tr>
+<tr><td>OS6</td><td>المستهلكات والعداد والجرد</td><td class="ltr">0117</td><td>F-DSH-151، F-STF-20</td></tr>
+<tr><td>AX</td><td>61 محورا بيد مدير النظام</td><td class="ltr">0118</td><td>F-DSH-152</td></tr>
+<tr><td>OS4</td><td>تبادل المناوبات والحضور</td><td class="ltr">0120</td><td>F-DSH-153، F-STF-20</td></tr>
+<tr><td>OS15</td><td>التقييم السريع لأضرار المباني</td><td class="ltr">0121</td><td>F-DSH-154، F-STF-21</td></tr>
+<tr><td>FS1</td><td>المسح الميداني لطبقات الخريطة</td><td class="ltr">0122</td><td>F-DSH-155، F-STF-21</td></tr>
+<tr><td>OS12</td><td>سجل نشاط الوحدة ICS-214</td><td class="ltr">0123</td><td>F-DSH-156، F-STF-22</td></tr>
+<tr><td>OS5</td><td>طاقة المستشفيات والإيواء</td><td class="ltr">0124</td><td>F-DSH-157، F-POR-16</td></tr>
+<tr><td>VA</td><td>من يرى ماذا: المجموعات وسلّم الأسبقية</td><td class="ltr">0125</td><td>F-DSH-158</td></tr>
+<tr><td>IL1</td><td>المواقع الفعلية للحوادث والتعداد</td><td class="ltr">0126</td><td>F-DSH-159</td></tr>
+<tr><td>OS23</td><td>تصريف الأودية GloFAS ومؤشر الجفاف SPI</td><td class="ltr">0127</td><td>F-DSH-160</td></tr>
+<tr><td>SY</td><td>مزامنة المعطيات في كل الواجهات</td><td class="ltr">0128، 0130</td><td>F-SRV-67</td></tr>
+<tr><td>AU1</td><td>نافذة المدقق</td><td class="ltr">0129</td><td>F-DSH-162</td></tr>
+<tr><td>MC1</td><td>أدوات موحّدة في كل الخرائط</td><td class="ltr">—</td><td>F-DSH-161</td></tr>
+<tr><td>OS17</td><td>شاشة المركز الكبيرة</td><td class="ltr">0131</td><td>F-DSH-163</td></tr>
+<tr><td>OS21</td><td>التأمينات وغلقها</td><td class="ltr">0132</td><td>F-DSH-164، F-STF-22</td></tr>
+<tr><td>SY</td><td>السجل المغلق مغلق لكل الواجهات</td><td class="ltr">0133</td><td>F-SRV-68</td></tr>
+<tr><td>OS16</td><td>التكوين المستمر للأعوان</td><td class="ltr">0134</td><td>F-DSH-165، F-STF-23</td></tr>
+<tr><td>EX</td><td>قاعدة التصدير CSV وExcel وPDF</td><td class="ltr">0135</td><td>F-DSH-170</td></tr>
+<tr><td>BT</td><td>قاعدة الأزرار الأربعة</td><td class="ltr">0136، 0140</td><td>F-DSH-171</td></tr>
+<tr><td>OS11</td><td>Traccar والعداد والزيوت والوقود والتكاليف</td><td class="ltr">0136، 0137، 0138</td><td>F-DSH-166</td></tr>
+<tr><td>OS25</td><td>حياة البلاغ</td><td class="ltr">—</td><td>F-DSH-167، F-STF-24</td></tr>
+<tr><td>OS20-1</td><td>الربط الآلي مع الجهات (EDXL وCAP)</td><td class="ltr">0139</td><td>F-DSH-168</td></tr>
+<tr><td>OS26</td><td>خريطة التدخل المشتركة</td><td class="ltr">0141</td><td>F-DSH-169، F-STF-24</td></tr>
+<tr><td>SC</td><td>قاعدة الأسرار وDependabot</td><td class="ltr">—</td><td>F-SRV-69</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>2. التسليمات المحدّثة</h2>
+<div class="tbl"><table><tr><th>التسليم</th><th>ما تغيّر</th><th>الملف في ملفات المشروع</th></tr>
+<tr><td>وصف المشروع والمواصفات</td><td>V37: المتطلبات F-DSH-142 إلى 171 وF-STF-20 إلى 24 وF-APP-152 وF-POR-16 وF-SRV-67 إلى 69؛ دورا المدقق وحساب المستشفى؛ الأعداد؛ خارطة الطريق OS (2) وAX-VA وML-FS وSY؛ أربعة مصطلحات</td><td><code>spec/e-Himaya_Description_V37.docx</code> و<code>.pdf</code> (V36 محفوظة)</td></tr>
+<tr><td>مخططات UML</td><td>12 مخططا جديدا: حالات استعمال تشغيل القاعات؛ أصناف المحاور والمجموعات والأزرار، وتتبع Traccar؛ تسلسل المزامنة والسجل المغلق والربط الآلي وخريطة التدخل دون شبكة والشاشة الكبيرة وتبادل المناوبة والتصدير؛ حالات التأمين وحياة البلاغ</td><td><code>diagrams/e-Himaya_Diagrammes_UML.docx</code> و<code>.pdf</code> و<code>e-Himaya_UML_sources.zip</code></td></tr>
+<tr><td>العرض للمسؤولين</td><td>87 مرحلة مكتملة، المحاور الخمسة، أعداد الاختبارات، ما يحتاجه المشروع من الديوان (اتفاقيات الربط وخادم Traccar)</td><td><code>presentation/e-Himaya_Presentation.pptx</code> و<code>.pdf</code></td></tr>
+<tr><td>مرجع التصميم</td><td>83 أيقونة في اللوحة والبوابة (كانت 81)، 351 أيقونة في التطبيق (كانت 322)</td><td><code>docs/design-reference.html</code></td></tr>
+<tr><td>المخططات الانسيابية (الأطلس) وكتابه</td><td>كل شاشة وتبويب ونافذة في اللوحة والبوابة والتطبيقين، بفصوله الستة وبطاقات «الترابط»</td><td><code>atlas/</code> و<code>atlas/atlas.pdf</code> و<code>tracking/atlas.pptx</code></td></tr>
+<tr><td>الخرائط الذهنية وسجل الطلبات</td><td>17 طلبا من «قيد المراجعة» أو «معتمد» إلى «منجز»، والبنود 102 إلى 109 من سجل الإصدارات</td><td><code>tracking/mindmaps.html</code> و<code>mindmaps.pptx</code> و<code>requests-tracker.html</code></td></tr>
+<tr><td>النموذج العلائقي والشبكة وجدول الواجهات</td><td>362 جدولا و637 علاقة حتى الترحيل 0141</td><td><code>database/model/</code> و<code>tracking/web.html</code> و<code>guides/ehimaya-ui-reference.xlsx</code></td></tr>
+<tr><td>دليل المعطيات التجريبية</td><td>أربعة بنود جديدة: S36 التأهب للحرائق، S37 المحتوى المعياري للوسائل، S38 GloFAS وSPI، S39 الدفعة التجريبية لأرشيف الديوان</td><td><code>docs/sql/sim-guide.md</code></td></tr>
+<tr><td>خريطة المنظومة</td><td>أعيد توليدها من المستودع</td><td><code>services/api/app/modules/devtools/repo_map.json</code></td></tr>
+</table></div>
+<div class="note">إصلاح صغير: <code>scripts/atlas/run.sh</code> صار قابلا للتنفيذ في المستودع، فلا تتوقف <code>scripts/refresh-all.sh</code> عند خطوة الأطلس على نسخة جديدة.</div>
+</section>
+
+<section>
+<h2>3. الاختبارات الآلية</h2>
+<div class="tbl"><table><tr><th>المكوّن</th><th>V36</th><th>V37</th></tr>
+<tr><td>الخلفية (pytest)</td><td>1295</td><td>1543</td></tr>
+<tr><td>لوحة القيادة (vitest)</td><td>717</td><td>854</td></tr>
+<tr><td>البوابة (vitest)</td><td>109</td><td>123</td></tr>
+<tr><td>تطبيق الهاتف (flutter test)</td><td>620</td><td>666</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>4. المعطيات التجريبية <span class="sim">SIM</span></h2>
+<div class="simbox">ما زالت [SIM] في هذه المرحلة: المحتوى المعياري للوسائل حتى تصادق عليه إدارة التجهيز، وقواعد المناوبات (راحة 24 ساعة، تبادلان، أجل 12 ساعة)، وشبكة معايير أضرار المباني، ونمط الإصابات الجماعية في التأمينات، والقناة التجريبية للجهات حتى توقيع الاتفاقيات، والدفع الإلكتروني للكاميرات، وتاريخ الطقس والأودية والجفاف على الطقس المحاكى. كل بند في <code>docs/sql/sim-guide.md</code> بطريقة تحويله.</div>
+</section>
+
+<section>
+<h2>5. ما ينتظره المشروع من الديوان</h2>
+<ul>
+<li>اتفاقيات الربط مع الجهات التي تملك منظومة: عنوانها ومفتاحها وشهادتها (OS20-1).</li>
+<li>عنوان خادم Traccar للديوان ورمزه (OS11).</li>
+<li>القائمة المعيارية لمحتوى كل صنف وسيلة (OS6) وقواعد المناوبات الرسمية (OS4).</li>
+<li>مفتاح كوبرنيكوس لـ GloFAS (OS23) ومصادقة الديوان على نشر CAP العام (OS1).</li>
+</ul>
+</section>
+
+<footer>e-Himaya · تقرير نهاية المرحلة · 2026-11-28</footer>
+</div>
+</body>
+</html>
