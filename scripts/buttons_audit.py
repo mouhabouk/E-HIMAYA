@@ -18,7 +18,7 @@ from app.modules.features.catalogue import CATALOGUE, Spec
 ROOT = Path(__file__).resolve().parents[1]
 SURFACES = {
     "dashboard": ("لوحة القيادة", ROOT / "apps/dashboard/src", (".ts", ".tsx")),
-    "field": ("تطبيق الأعوان", ROOT / "apps/mobile/lib", (".dart",)),
+    "field": ("تطبيق التدخل الميداني", ROOT / "apps/mobile/lib", (".dart",)),
     "citizen": ("تطبيق المواطن", ROOT / "apps/mobile/lib", (".dart",)),
     # The institution's space is the portal and the institution's part of the app (one account, Yamen 2026-11-14).
     "portal": ("بوابة المؤسسات", (ROOT / "apps/portal/src", ROOT / "apps/mobile/lib"), (".ts", ".tsx", ".dart")),

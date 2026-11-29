@@ -63,7 +63,7 @@ describe("ReportLifePanel", () => {
     expect(within(panel).getAllByText("على المكان").length).toBeGreaterThan(0);
     expect(within(panel).getByText("تحت السيطرة").closest("li")).toHaveAttribute("aria-current", "step");
     expect(within(panel).getByText("VSAV 1")).toBeInTheDocument();
-    expect(within(panel).getByText("تطبيق الأعوان")).toBeInTheDocument();
+    expect(within(panel).getByText("تطبيق التدخل الميداني")).toBeInTheDocument();
     expect(within(panel).getByText("إقليم الحرس الوطني بصفاقس")).toBeInTheDocument();
     expect(within(panel).getByText("لا رد")).toBeInTheDocument();
     // Received → on scene: eleven minutes.

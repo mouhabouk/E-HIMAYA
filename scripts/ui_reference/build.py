@@ -1558,7 +1558,7 @@ def main() -> None:
     def mscreen(p: Path) -> str:
         return dart_screen(p.resolve(), mobile.resolve())
 
-    for title, pick in (("تطبيق المواطن", lambda p: not is_staff(p)), ("تطبيق الأعوان", is_staff)):
+    for title, pick in (("تطبيق المواطن", lambda p: not is_staff(p)), ("تطبيق التدخل الميداني", is_staff)):
         chosen = [p for p in dart if pick(p)]
         usages = dart_usages(chosen, set(strings["ar"]))
         s = text_sheet(wb, title, sha, strings, files, usages, mscreen, dart_endpoints, backend)

@@ -64,7 +64,7 @@ def _sheet_html(s: Sheet) -> str:
             else ""
         )
         confirmed = (
-            f"{e(s.leader or s.confirmation.by_name or '—')}<br>أُكِّدت {_d(s.confirmation.at)} من تطبيق الأعوان"
+            f"{e(s.leader or s.confirmation.by_name or '—')}<br>أُكِّدت {_d(s.confirmation.at)} من تطبيق التدخل الميداني"
             f'{sig}<div class="digest">SHA-256 {s.confirmation.digest}</div>'
         )
     else:

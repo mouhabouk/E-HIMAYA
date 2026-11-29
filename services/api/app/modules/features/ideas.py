@@ -263,7 +263,7 @@ IDEAS: tuple[Idea, ...] = (
         also=(
             _n("تبويب المؤسسة «العمليات البيضاء والتأمينات»", "Onglet de l'établissement", "The institution's tab"),
             _n("طبقة التأمينات في الخريطة", "Couche de la carte", "The map layer"),
-            _n("سجل القائد وتقرير المهمة في تطبيق الأعوان", "Journal et rapport du chef", "Commander's log and report"),
+            _n("سجل القائد وتقرير المهمة في تطبيق التدخل الميداني", "Journal et rapport du chef", "Commander's log and report"),
             _n(
                 "إنذار العتبة ونمط الإصابات الجماعية",
                 "Alertes de seuil et d'afflux",
@@ -315,7 +315,7 @@ IDEAS: tuple[Idea, ...] = (
         layers=("oil",),
         also=(
             _n(
-                "مواقع GPS في طبقة الآليات (يبقى موقع تطبيق الأعوان)",
+                "مواقع GPS في طبقة الآليات (يبقى موقع تطبيق التدخل الميداني)",
                 "Positions GPS sur la couche des engins (le téléphone reste)",
                 "GPS positions on the vehicles layer (the phone stays)",
             ),
@@ -651,7 +651,7 @@ IDEAS: tuple[Idea, ...] = (
     # ---------------------------------------------------------------- field (field)
     Idea(
         "field_app",
-        _n("تطبيق الأعوان: المهام والنوبة", "Application des agents", "Field app: missions and shift"),
+        _n("تطبيق التدخل الميداني: المهام والنوبة", "Application des agents", "Field app: missions and shift"),
         ("P4a", "P4b", "P4d", "F", "S2", "V45", "إ15"),
         "field",
         ("field_missions", "field_shift", "field_agents"),

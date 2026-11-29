@@ -1480,7 +1480,7 @@
   "emailChange": "تغيير البريد",
   "emailCodeInvalid": "الرمز غير صحيح.",
   "emailCodeExpired": "انتهت صلاحية الرمز. اطلب رمزا جديدا.",
-  "staffAppTitle": "ء-حماية الأعوان",
+  "staffAppTitle": "ء-حماية التدخل الميداني",
   "staffSignInTitle": "دخول قائد الفريق",
   "staffSignInBody": "تدخل من متصفح هذا الهاتف بحسابك المهني والعامل الثاني. لا تكتب أي كلمة سر في هذا التطبيق.",
   "staffSignIn": "دخول",

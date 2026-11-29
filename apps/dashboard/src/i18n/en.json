@@ -4276,7 +4276,7 @@
         "rooms": "Room and field thresholds",
         "partners": "Doctor and institution thresholds",
         "snacr": "Risk analysis and coverage thresholds (SNACR)",
-        "field": "Staff app",
+        "field": "Field response app",
         "fleet": "Fleet thresholds"
       },
       "help": "The numbers of daily work: changing them needs no new release, and they stay within their bounds. What is not changed keeps its default.",
@@ -5412,7 +5412,7 @@
   },
   "crew": {
     "pageTitle": "Crews on duty",
-    "intro": "Team leaders on the staff app: vehicles on shift and their phones.",
+    "intro": "Team leaders on the field response app: vehicles on shift and their phones.",
     "onDuty": "On duty now",
     "noShift": "No vehicle on shift on the app.",
     "vehicle": "Vehicle",

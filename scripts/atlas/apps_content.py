@@ -14,7 +14,7 @@ SURFACES = {
     "dashboard": "لوحة القيادة",
     "portal": "بوابة المؤسسات",
     "citizen": "تطبيق المواطن",
-    "staff": "تطبيق الأعوان",
+    "staff": "تطبيق التدخل الميداني",
 }
 
 # Groups of each surface, in order (the sections of the app as the user meets them).

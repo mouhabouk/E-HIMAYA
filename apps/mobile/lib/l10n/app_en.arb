@@ -2626,7 +2626,7 @@
   "emailChange": "Change e-mail",
   "emailCodeInvalid": "Wrong code.",
   "emailCodeExpired": "The code expired. Ask for a new one.",
-  "staffAppTitle": "e-Himaya Crew",
+  "staffAppTitle": "e-Himaya Field Response",
   "staffSignInTitle": "Team leader sign-in",
   "staffSignInBody": "You sign in on this phone's browser with your staff account and your second factor. No password is typed in this app.",
   "staffSignIn": "Sign in",
