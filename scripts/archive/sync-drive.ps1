@@ -4,7 +4,7 @@
 ما يفعله في كل تشغيل:
   1. يجلب آخر main إلى نسخة خاصة به (D:\E-HIMAYA-sync افتراضيا)، لا يلمس مجلد العمل D:\E-HIMAYA.
   2. إن لم يتغير main منذ آخر مزامنة يتوقف دون شيء.
-  3. وإلا يعيد بناء الأرشيف بـ scripts/archive/build.py داخل مجلد Drive المتزامن، فيرفعه Google Drive وحده:
+  3. وإلا يعيد بناء الأرشيف بـ scripts/archive/build.py على القرص المحلي ثم ينسخ ما تغيّر إلى مجلد Drive (robocopy)، فيرفعه Google Drive وحده:
      00 الفهرس، 01-11 المراحل، 90 الوثائق والدليل، 99 الشيفرة والسجل. يبقى «80 - مكتبة المشروع» و«95» كما هما.
   4. يكتب بصمة main المزامَنة في .last-sync وسجلا تقنيا في sync.log داخل الأرشيف، ويضيف إلى Log.txt
      (G:\My Drive\MOUHABOUK\Log.txt افتراضيا، -DayLog لتغييره) مدخلا لكل تحيين: اليوم والتاريخ والساعة، طلبات
@@ -144,7 +144,11 @@ try {
   # stderr line ends the run (15/11: "ERROR: node:internal/modules/cjs/loader" when Playwright is missing).
   # Node and Python report through their exit codes, checked below.
   $ErrorActionPreference = "Continue"
-  $build = @((Join-Path $Clone "scripts\archive\build.py"), $Archive)
+  # Build on the local disk, then mirror into Drive: Google Drive's G: refuses files in a folder deleted and recreated
+  # a moment earlier (29/11: WinError 3 on "90 - .../README.md"), and only the changed files get uploaded.
+  $stage = "$Clone-build"
+  if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+  $build = @((Join-Path $Clone "scripts\archive\build.py"), $stage)
   $node = Get-Command node -ErrorAction SilentlyContinue
   if ($node) {
     Push-Location $env:TEMP; node -e "require('playwright')" 2>$null; $hasPw = ($LASTEXITCODE -eq 0); Pop-Location
@@ -152,6 +156,10 @@ try {
   }
   & $py.Source @pyArgs @build 2>&1 | ForEach-Object { Log "  $_" }
   if ($LASTEXITCODE) { throw "build.py failed ($LASTEXITCODE)" }
+  # Mirror; "80 - مكتبة المشروع", "95 - الخيوط والمتابعة" and the sync's own files stay as they are in Drive.
+  robocopy $stage $Archive /MIR /R:3 /W:5 /NP /NFL /NDL /NJH /XD "80 - مكتبة المشروع" "95 - الخيوط والمتابعة" /XF ".last-sync" "sync.log" "desktop.ini" 2>&1 |
+    Where-Object { "$_".Trim() } | ForEach-Object { Log "  $_" }
+  if ($LASTEXITCODE -ge 8) { throw "robocopy to Drive failed ($LASTEXITCODE): is Google Drive for desktop running and signed in?" }
   $ErrorActionPreference = "Stop"
   Set-Content -Path $stamp -Value $head -Encoding ASCII
   Write-DayLog $last $head
