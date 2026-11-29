@@ -87,17 +87,37 @@ function Write-DayLog($from, $to) {
 }
 
 try {
-  # Python: needed by build.py; installed once if missing.
-  $py = Get-Command py -ErrorAction SilentlyContinue
-  if (-not $py) { $py = Get-Command python -ErrorAction SilentlyContinue }
-  if (-not $py -or ($py.Source -like "*WindowsApps*")) {
-    Log "Python missing: installing Python 3.12 with winget"
-    winget install -e --id Python.Python.3.12 --silent --accept-package-agreements --accept-source-agreements | Out-Null
-    $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
-    $py = Get-Command py -ErrorAction SilentlyContinue
-    if (-not $py) { $py = Get-Command python -ErrorAction Stop }
+  # Python: needed by build.py; installed once if missing. A command that exists is not enough: the py launcher can
+  # be present with no Python behind it (29/11: "No installed Python found!", exit 112), and the WindowsApps alias
+  # only opens the Store. Each candidate must answer --version before it is used.
+  function Find-Python {
+    $ErrorActionPreference = "Continue"
+    $cands = @()
+    foreach ($n in @("py", "python", "python3")) {
+      foreach ($c in @(Get-Command $n -All -ErrorAction SilentlyContinue)) { $cands += $c.Source }
+    }
+    $cands += @(Get-ChildItem -ErrorAction SilentlyContinue -Path @(
+        (Join-Path $env:LOCALAPPDATA "Programs\Python\Python3*\python.exe"),
+        (Join-Path $env:ProgramFiles "Python3*\python.exe")) | Sort-Object FullName -Descending | ForEach-Object FullName)
+    foreach ($src in ($cands | Where-Object { $_ -and ($_ -notlike "*WindowsApps*") } | Select-Object -Unique)) {
+      $a = if ((Split-Path $src -Leaf) -like "py.exe") { @("-3") } else { @() }
+      $null = & $src @a --version 2>&1
+      if ($LASTEXITCODE -eq 0) { return @{ Source = $src; Args = $a } }
+    }
+    return $null
   }
-  $pyArgs = @(); if ($py.Name -like "py*.exe" -and $py.Name -notlike "python*") { $pyArgs = @("-3") }
+  $py = Find-Python
+  if (-not $py) {
+    Log "Python missing: installing Python 3.12 with winget"
+    $ErrorActionPreference = "Continue"
+    winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-Null
+    $ErrorActionPreference = "Stop"
+    $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+    $py = Find-Python
+    if (-not $py) { throw "Python 3.12 is not usable after winget: install it from python.org, then run the task again" }
+  }
+  Log "Python: $($py.Source) $($py.Args -join ' ')"
+  $pyArgs = $py.Args
 
   # The sync's own clone of main: never the working folder.
   if (-not (Test-Path (Join-Path $Clone ".git"))) {
