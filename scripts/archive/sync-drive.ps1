@@ -4,10 +4,10 @@
 ما يفعله في كل تشغيل:
   1. يجلب آخر main إلى نسخة خاصة به (D:\E-HIMAYA-sync افتراضيا)، لا يلمس مجلد العمل D:\E-HIMAYA.
   2. إن لم يتغير main منذ آخر مزامنة يتوقف دون شيء.
-  3. وإلا يعيد بناء الأرشيف بـ scripts/archive/build.py داخل مجلد Drive المتزامن، فيرفعه Google Drive وحده:
+  3. وإلا يعيد بناء الأرشيف بـ scripts/archive/build.py على القرص المحلي ثم ينسخ ما تغيّر إلى مجلد Drive (robocopy)، فيرفعه Google Drive وحده:
      00 الفهرس، 01-11 المراحل، 90 الوثائق والدليل، 99 الشيفرة والسجل. يبقى «80 - مكتبة المشروع» و«95» كما هما.
   4. يكتب بصمة main المزامَنة في .last-sync وسجلا تقنيا في sync.log داخل الأرشيف، ويضيف إلى Log.txt
-     (G:\My Drive\MOUHABOUK\Log.txt افتراضيا، -DayLog لتغييره) مدخلا لكل تحيين: اليوم والتاريخ والساعة، طلبات
+     (E:\My Drive\MOUHABOUK\Log.txt افتراضيا، -DayLog لتغييره) مدخلا لكل تحيين: اليوم والتاريخ والساعة، طلبات
      الدمج التي دخلت بعناوينها، وعدد الملفات والأسطر المتغيرة والمجالات (apps، services، docs ...).
 
 التثبيت مرة واحدة (PowerShell عادي، دون صلاحيات المدير):
@@ -19,10 +19,10 @@
 لنسخ PDF (دونهما يُبنى الأرشيف بصيغة HTML فقط). إن كان المستودع خاصا، يستعمل Git بيانات الدخول المحفوظة في Windows.
 #>
 param(
-  [string]$Archive = "G:\My Drive\MOUHABOUK\E-HIMAYA-Archive",
+  [string]$Archive = "E:\My Drive\MOUHABOUK\E-HIMAYA-Archive",
   [string]$Clone = "D:\E-HIMAYA-sync",
   [string]$Repo = "https://github.com/mouhabouk/E-HIMAYA.git",
-  [string]$DayLog = "G:\My Drive\MOUHABOUK\Log.txt",
+  [string]$DayLog = "E:\My Drive\MOUHABOUK\Log.txt",
   [int]$EveryMinutes = 15,
   [switch]$Install,
   [switch]$Uninstall,
@@ -87,17 +87,37 @@ function Write-DayLog($from, $to) {
 }
 
 try {
-  # Python: needed by build.py; installed once if missing.
-  $py = Get-Command py -ErrorAction SilentlyContinue
-  if (-not $py) { $py = Get-Command python -ErrorAction SilentlyContinue }
-  if (-not $py -or ($py.Source -like "*WindowsApps*")) {
-    Log "Python missing: installing Python 3.12 with winget"
-    winget install -e --id Python.Python.3.12 --silent --accept-package-agreements --accept-source-agreements | Out-Null
-    $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
-    $py = Get-Command py -ErrorAction SilentlyContinue
-    if (-not $py) { $py = Get-Command python -ErrorAction Stop }
+  # Python: needed by build.py; installed once if missing. A command that exists is not enough: the py launcher can
+  # be present with no Python behind it (29/11: "No installed Python found!", exit 112), and the WindowsApps alias
+  # only opens the Store. Each candidate must answer --version before it is used.
+  function Find-Python {
+    $ErrorActionPreference = "Continue"
+    $cands = @()
+    foreach ($n in @("py", "python", "python3")) {
+      foreach ($c in @(Get-Command $n -All -ErrorAction SilentlyContinue)) { $cands += $c.Source }
+    }
+    $cands += @(Get-ChildItem -ErrorAction SilentlyContinue -Path @(
+        (Join-Path $env:LOCALAPPDATA "Programs\Python\Python3*\python.exe"),
+        (Join-Path $env:ProgramFiles "Python3*\python.exe")) | Sort-Object FullName -Descending | ForEach-Object FullName)
+    foreach ($src in ($cands | Where-Object { $_ -and ($_ -notlike "*WindowsApps*") } | Select-Object -Unique)) {
+      $a = if ((Split-Path $src -Leaf) -like "py.exe") { @("-3") } else { @() }
+      $null = & $src @a --version 2>&1
+      if ($LASTEXITCODE -eq 0) { return @{ Source = $src; Args = $a } }
+    }
+    return $null
   }
-  $pyArgs = @(); if ($py.Name -like "py*.exe" -and $py.Name -notlike "python*") { $pyArgs = @("-3") }
+  $py = Find-Python
+  if (-not $py) {
+    Log "Python missing: installing Python 3.12 with winget"
+    $ErrorActionPreference = "Continue"
+    winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-Null
+    $ErrorActionPreference = "Stop"
+    $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+    $py = Find-Python
+    if (-not $py) { throw "Python 3.12 is not usable after winget: install it from python.org, then run the task again" }
+  }
+  Log "Python: $($py.Source) $($py.Args -join ' ')"
+  $pyArgs = $py.Args
 
   # The sync's own clone of main: never the working folder.
   if (-not (Test-Path (Join-Path $Clone ".git"))) {
@@ -124,7 +144,11 @@ try {
   # stderr line ends the run (15/11: "ERROR: node:internal/modules/cjs/loader" when Playwright is missing).
   # Node and Python report through their exit codes, checked below.
   $ErrorActionPreference = "Continue"
-  $build = @((Join-Path $Clone "scripts\archive\build.py"), $Archive)
+  # Build on the local disk, then mirror into Drive: Google Drive's G: refuses files in a folder deleted and recreated
+  # a moment earlier (29/11: WinError 3 on "90 - .../README.md"), and only the changed files get uploaded.
+  $stage = "$Clone-build"
+  if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+  $build = @((Join-Path $Clone "scripts\archive\build.py"), $stage)
   $node = Get-Command node -ErrorAction SilentlyContinue
   if ($node) {
     Push-Location $env:TEMP; node -e "require('playwright')" 2>$null; $hasPw = ($LASTEXITCODE -eq 0); Pop-Location
@@ -132,6 +156,10 @@ try {
   }
   & $py.Source @pyArgs @build 2>&1 | ForEach-Object { Log "  $_" }
   if ($LASTEXITCODE) { throw "build.py failed ($LASTEXITCODE)" }
+  # Mirror; "80 - مكتبة المشروع", "95 - الخيوط والمتابعة" and the sync's own files stay as they are in Drive.
+  robocopy $stage $Archive /MIR /R:3 /W:5 /NP /NFL /NDL /NJH /XD "80 - مكتبة المشروع" "95 - الخيوط والمتابعة" /XF ".last-sync" "sync.log" "desktop.ini" 2>&1 |
+    Where-Object { "$_".Trim() } | ForEach-Object { Log "  $_" }
+  if ($LASTEXITCODE -ge 8) { throw "robocopy to Drive failed ($LASTEXITCODE): is Google Drive for desktop running and signed in?" }
   $ErrorActionPreference = "Stop"
   Set-Content -Path $stamp -Value $head -Encoding ASCII
   Write-DayLog $last $head
