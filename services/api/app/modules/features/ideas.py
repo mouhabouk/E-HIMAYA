@@ -263,7 +263,11 @@ IDEAS: tuple[Idea, ...] = (
         also=(
             _n("تبويب المؤسسة «العمليات البيضاء والتأمينات»", "Onglet de l'établissement", "The institution's tab"),
             _n("طبقة التأمينات في الخريطة", "Couche de la carte", "The map layer"),
-            _n("سجل القائد وتقرير المهمة في تطبيق التدخل الميداني", "Journal et rapport du chef", "Commander's log and report"),
+            _n(
+                "سجل القائد وتقرير المهمة في تطبيق التدخل الميداني",
+                "Journal et rapport du chef",
+                "Commander's log and report",
+            ),
             _n(
                 "إنذار العتبة ونمط الإصابات الجماعية",
                 "Alertes de seuil et d'afflux",
