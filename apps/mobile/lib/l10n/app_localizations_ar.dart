@@ -5055,7 +5055,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emailCodeExpired => 'انتهت صلاحية الرمز. اطلب رمزا جديدا.';
 
   @override
-  String get staffAppTitle => 'ء-حماية الأعوان';
+  String get staffAppTitle => 'ء-حماية التدخل الميداني';
 
   @override
   String get staffSignInTitle => 'دخول قائد الفريق';

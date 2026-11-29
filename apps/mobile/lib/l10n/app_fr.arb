@@ -1480,7 +1480,7 @@
   "emailChange": "Changer d'e-mail",
   "emailCodeInvalid": "Code incorrect.",
   "emailCodeExpired": "Le code a expiré. Demandez-en un nouveau.",
-  "staffAppTitle": "e-Himaya Équipes",
+  "staffAppTitle": "e-Himaya Intervention terrain",
   "staffSignInTitle": "Connexion du chef d'agrès",
   "staffSignInBody": "Vous vous connectez dans le navigateur du téléphone avec votre compte professionnel et votre second facteur. Aucun mot de passe n'est saisi dans cette application.",
   "staffSignIn": "Se connecter",

@@ -43,7 +43,7 @@ The operations commander and the room (operator, ops manager, field commander) a
 
 ## 2. Where it lives
 
-* **Team leader:** inside the existing staff app (ء-حماية الأعوان), a card on the mission screen that opens the check
+* **Team leader:** inside the existing staff app (ء-حماية التدخل الميداني), a card on the mission screen that opens the check
   screen. Not a new app and not the inspector app.
 * **Commander and rooms:** the dashboard page `/par` (menu «العمليات اليومية» › «تفقّد الأعوان»), for the read roles
   of operations.

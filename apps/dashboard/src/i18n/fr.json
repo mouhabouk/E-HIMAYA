@@ -4276,7 +4276,7 @@
         "rooms": "Seuils des salles et du terrain",
         "partners": "Seuils des médecins et des établissements",
         "snacr": "Seuils de l'analyse et de la couverture des risques (SNACR)",
-        "field": "Application des agents",
+        "field": "Application d'intervention terrain",
         "fleet": "Seuils du parc"
       },
       "help": "Les nombres du travail quotidien : les changer ne demande pas de nouvelle version, et ils restent dans leurs bornes. Ce qui n’est pas changé garde sa valeur par défaut.",
@@ -5412,7 +5412,7 @@
   },
   "crew": {
     "pageTitle": "Équipes de garde",
-    "intro": "Les chefs d'agrès sur l'application des équipes : engins en garde et téléphones.",
+    "intro": "Les chefs d'agrès sur l'application d'intervention terrain : engins en garde et téléphones.",
     "onDuty": "En garde maintenant",
     "noShift": "Aucun engin en garde sur l'application.",
     "vehicle": "Engin",
@@ -11953,7 +11953,7 @@
     "keeps": "Le SOS, l'envoi d'un signalement et la demande de renfort ne sont jamais touchés ; les données restent.",
     "surface": {
       "dashboard": "Tableau de bord",
-      "field": "Application des agents",
+      "field": "Application d'intervention terrain",
       "citizen": "Application citoyenne",
       "portal": "Portail des établissements"
     },

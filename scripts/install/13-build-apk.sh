@@ -13,7 +13,7 @@
 #      في KEYSTORE (~/ehimaya-release.jks افتراضيًا) ويكتب key.properties. المفتاح وkey.properties لا يُحفظان في المستودع.
 #      ضياع المفتاح يمنع تحديث التطبيق المثبت عند المواطنين: احفظ نسخة منه وكلمة مروره في الخزنة؛
 #   3. يقرأ عناوين الخادم من .env (API_HOST و AUTH_HOST) أو من المتغيرين API_BASE_URL و AUTH_BASE_URL؛
-#   4. يبني تطبيق المواطن (النكهة citizen) وتطبيق الأعوان (النكهة staff، نقطة الدخول lib/main_staff.dart) بالعناوين نفسها؛
+#   4. يبني تطبيق المواطن (النكهة citizen) وتطبيق التدخل الميداني (النكهة staff، نقطة الدخول lib/main_staff.dart) بالعناوين نفسها؛
 #   5. يضع الملفين في dist/ مع بصمة SHA-256 لكل ملف للتحقق عند التوزيع.
 # مفاتيح Firebase (الإشعارات) تُقرأ من FIREBASE_API_KEY و FIREBASE_APP_ID و FIREBASE_STAFF_APP_ID و
 # FIREBASE_MESSAGING_SENDER_ID و FIREBASE_PROJECT_ID إن وُجدت؛ دونها يعمل التطبيق دون إشعارات دفع.

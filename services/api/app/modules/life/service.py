@@ -247,7 +247,7 @@ AR: dict[str, str] = {
     "called": "اتصال",
     "committed": "التزام",
 }
-SOURCES_AR = {"app": "تطبيق الأعوان", "sms": "رسالة قصيرة", "room": "القاعة"}
+SOURCES_AR = {"app": "تطبيق التدخل الميداني", "sms": "رسالة قصيرة", "room": "القاعة"}
 
 
 def log_rows(data: IncidentLife) -> list[list[Any]]:
