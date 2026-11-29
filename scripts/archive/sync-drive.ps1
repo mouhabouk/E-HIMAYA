@@ -7,7 +7,7 @@
   3. وإلا يعيد بناء الأرشيف بـ scripts/archive/build.py على القرص المحلي ثم ينسخ ما تغيّر إلى مجلد Drive (robocopy)، فيرفعه Google Drive وحده:
      00 الفهرس، 01-11 المراحل، 90 الوثائق والدليل، 99 الشيفرة والسجل. يبقى «80 - مكتبة المشروع» و«95» كما هما.
   4. يكتب بصمة main المزامَنة في .last-sync وسجلا تقنيا في sync.log داخل الأرشيف، ويضيف إلى Log.txt
-     (G:\My Drive\MOUHABOUK\Log.txt افتراضيا، -DayLog لتغييره) مدخلا لكل تحيين: اليوم والتاريخ والساعة، طلبات
+     (E:\My Drive\MOUHABOUK\Log.txt افتراضيا، -DayLog لتغييره) مدخلا لكل تحيين: اليوم والتاريخ والساعة، طلبات
      الدمج التي دخلت بعناوينها، وعدد الملفات والأسطر المتغيرة والمجالات (apps، services، docs ...).
 
 التثبيت مرة واحدة (PowerShell عادي، دون صلاحيات المدير):
@@ -19,10 +19,10 @@
 لنسخ PDF (دونهما يُبنى الأرشيف بصيغة HTML فقط). إن كان المستودع خاصا، يستعمل Git بيانات الدخول المحفوظة في Windows.
 #>
 param(
-  [string]$Archive = "G:\My Drive\MOUHABOUK\E-HIMAYA-Archive",
+  [string]$Archive = "E:\My Drive\MOUHABOUK\E-HIMAYA-Archive",
   [string]$Clone = "D:\E-HIMAYA-sync",
   [string]$Repo = "https://github.com/mouhabouk/E-HIMAYA.git",
-  [string]$DayLog = "G:\My Drive\MOUHABOUK\Log.txt",
+  [string]$DayLog = "E:\My Drive\MOUHABOUK\Log.txt",
   [int]$EveryMinutes = 15,
   [switch]$Install,
   [switch]$Uninstall,
