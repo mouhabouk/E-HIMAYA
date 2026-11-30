@@ -75,12 +75,12 @@ const GAINS = [['العمليات', 'استقبال البلاغات والمك�
   ['الخدمات الوقائية', 'ملفات المؤسسات، المعاينات، الشهادة الرقمية، التنبيهات الموجّهة', 'teal'],
   ['الدراسات والأزمات', 'المخططات، سجل المخاطر SNACR، الكارثة واللجان، الجاهزية للحرائق', 'purple'],
   ['التكوين', 'المتطوعون ورزنامتهم، التمرين الرقمي، التكوين الذاتي والمستمر', 'green'],
-  ['الصيانة والإسناد', 'الوسائل حسب الولاية، الأسطول والصيانة، التغطية الحية', 'amber'],
+  ['الصيانة والإسناد', 'الأسطول والصيانة، التغطية الحية، شهر الوقود والكلفة التقديرية لكل تدخل', 'amber'],
   ['الموارد البشرية', 'فضاء الأعوان، الاختصاصات، المناوبات والحضور', 'navy'],
   ['اللجنة الطبية', 'الملف الطبي المشفّر، الإحالة والرأي، طاقة المستشفيات', 'pink']];
 const VALUES = [['المواطن', 'شريك لا متصل: يرى أثر بلاغه', 'red'], ['قاعة العمليات', 'تقرّر بمعطى دقيق لا بالتقدير وحده', 'navy'],
   ['الفريق الميداني', 'يصل وهو يعرف، والقاعة تعرف أين هو', 'orange'], ['المؤسسات', 'العون يعرف المكان قبل أن يصله', 'teal'],
-  ['المتطوعون والأطباء', 'شبكة معروفة تُستنفر في دقائق', 'green'], ['الموارد والأسطول', 'تسخير بقدر الحاجة', 'amber'],
+  ['المتطوعون والأطباء', 'شبكة معروفة تُستنفر في دقائق', 'green'], ['الموارد والأسطول', 'تسخير بقدر الحاجة، وكلفة معروفة لكل تدخل', 'amber'],
   ['القيادة', 'قرار مبني على صورة واحدة محيّنة', 'purple'], ['الثقة', 'المعطى محمي وكل اطلاع مسجَّل', 'sky']];
 const TRUST = [['الإنسان يقرّر', 'كل اقتراح آلي يصادق عليه إنسان، والنماذج تعمل في الظل قبل اعتمادها.'],
   ['ذكاء محلي سيادي', 'التفريغ والترجمة والتصنيف وكشف النار داخل خوادم الديوان، ببطاقة لكل نموذج.'],
@@ -123,6 +123,9 @@ const SHOTS = [
     band: 'التدخل المغلق يعود إلى الوقاية: حلقة واحدة لا جزر منفصلة.',
     items: [['field-mission', 720 / 1600, 'شاشة المهمة للعون الميداني'], ['field-inspection', 738 / 1600, 'شبكة المعاينة الوقائية'],
       ['map-hospitals', 1389 / 1600, 'خريطة المستشفيات ومراكز الإيواء'], ['risk-matrix', 1280 / 1172, 'مصفوفة المخاطر (SNACR)']]},
+  {title: 'المنظومة في صور: الوقود وكلفة التدخل', lead: 'المكتوب يُقابَل بـGPS، ويُعتمد ما يُحتسب، فتُعرف كلفة كل تدخل تمهيدا للمحاسبة التحليلية.',
+    band: 'الكلفة التقديرية = المواد × سعر الوحدة + لترات الوقود × سعر اللتر. [SIM] معطيات توضيحية.',
+    items: [['fuel-month', 1800 / 1062, 'شهر الوقود: المقابلة والاعتماد'], ['fuel-consumption', 1800 / 1014, 'الاستهلاك حسب الوحدة والتدخل']]},
 ];
 
 const K = await createKit({title: 'ء-حماية: مناقشة مشروع ختم الدروس', footer: 'ء-حماية · من التبليغ إلى أخذ القرار · مناقشة مشروع ختم الدروس', motion: true});
@@ -130,7 +133,7 @@ const P = {cover: K.add('cover'), agenda: K.add('agenda'), act: []};
 P.act.push(K.add('act')); P.context = K.add('big'); P.problem = K.add('problem'); P.method = K.add('method');
 P.act.push(K.add('act')); P.history = K.add('history'); P.theory = K.add('theory');
 P.act.push(K.add('act')); P.today = K.add('journey'); P.outings = K.add('big'); P.islands = K.add('islands'); P.caps = K.add('caps'); P.swot = K.add('swot');
-P.act.push(K.add('act')); P.layer = K.add('layer'); P.archi = K.add('archi'); P.flow = K.add('journey'); P.gains = K.add('gains'); P.shots = [K.add('shots'), K.add('shots'), K.add('shots')]; P.values = K.add('values'); P.trust = K.add('trust');
+P.act.push(K.add('act')); P.layer = K.add('layer'); P.archi = K.add('archi'); P.flow = K.add('journey'); P.gains = K.add('gains'); P.shots = [K.add('shots'), K.add('shots'), K.add('shots'), K.add('shots')]; P.values = K.add('values'); P.trust = K.add('trust');
 P.act.push(K.add('act')); P.perf = K.add('perf'); P.hyps = K.add('hyps'); P.rollout = K.add('rollout'); P.limits = K.add('limits'); P.end = K.add('end'); P.thanks = K.add('thanks');
 K.home = P.agenda;
 const actOf = n => P.act.filter(a => a <= n).length - 1;
