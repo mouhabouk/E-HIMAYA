@@ -202,6 +202,8 @@ from app.modules.tracking.models import OdoDay as TrackingOdoDay
 from app.modules.tracking.models import OdoFix as TrackingOdoFix
 from app.modules.tracking.models import OilChange as TrackingOilChange
 from app.modules.tracking.models import Settings as TrackingSettings
+from app.modules.tracking.models import Stop as TrackingStop
+from app.modules.tracking.models import StopSite as TrackingStopSite
 from app.modules.tracking.models import Voucher as TrackingVoucher
 from app.modules.training.models import Assignment as TrainingAssignment
 from app.modules.training.models import Attempt as TrainingAttempt
@@ -477,6 +479,8 @@ __all__ = [
     "TrackingOdoFix",
     "TrackingOilChange",
     "TrackingSettings",
+    "TrackingStop",
+    "TrackingStopSite",
     "TrackingVoucher",
     "TrainingAssignment",
     "TrainingAttempt",

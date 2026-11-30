@@ -218,7 +218,8 @@ from app.modules.tracking.fleet_router import router as tracking_fleet_router
 from app.modules.tracking.fuel_month_router import router as tracking_fuel_month_router
 from app.modules.tracking.router import push_router as tracking_push_router
 from app.modules.tracking.router import router as tracking_router
-from app.modules.tracking.worker import traccar_forever
+from app.modules.tracking.stops_router import router as tracking_stops_router
+from app.modules.tracking.worker import stops_forever, traccar_forever
 from app.modules.training.router import crew_router as training_crew_router
 from app.modules.training.router import router as training_router
 from app.modules.training.service import training_forever
@@ -285,6 +286,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("data-sync", sync_forever),
     ("training-watch", training_forever),
     ("tracking-traccar", traccar_forever),
+    ("tracking-stops", stops_forever),
     ("liaison-exchange", liaison_exchange_forever),
 ]
 # Paths a worker-role process still serves: probes and the metrics scrape, never SOS traffic.
@@ -592,6 +594,7 @@ def create_app() -> FastAPI:
     app.include_router(tracking_push_router)
     app.include_router(tracking_fleet_router)
     app.include_router(tracking_fuel_month_router)
+    app.include_router(tracking_stops_router)
     features_registry.install(app.routes)
     return app
 

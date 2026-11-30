@@ -30,6 +30,9 @@ CLOSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "tracking.voucher": ("state", ("used", "cancelled")),
     # The fuel month (Yamen 2026-11-30): closing freezes its budget and the figures kept on its lines.
     "tracking.fuel_month": ("state", ("closed",)),
+    # A stop the room reviewed (an intervention recorded afterwards, or not an intervention), and an archived site.
+    "tracking.stop": ("state", ("intervention", "not_intervention")),
+    "tracking.stop_site": ("state", ("archived",)),
     # قاعدة الأزرار: a sensor, a watch tower or a river point archived keeps its history and changes no more (0140).
     "sensor.device": ("state", ("archived",)),
     "reports.camera_tower": ("state", ("archived",)),

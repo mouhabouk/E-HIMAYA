@@ -5645,6 +5645,52 @@ erDiagram
         smallint gap_pct
         smallint coverage_pct
         date odo_kept_on
+        smallint stop_min_minutes
+        smallint stop_radius_m
+        smallint stop_site_m
+        smallint stop_long_hours
+        smallint stop_alert_minutes
+        date stops_scanned_on
+        text updated_by_name
+        datetime updated_at
+    }
+    tracking__stop {
+        uuid id PK
+        uuid resource_id FK
+        smallint gouvernorat_code FK
+        integer device_id
+        datetime started_at
+        datetime ended_at
+        integer minutes
+        geography_point_4326 location
+        float lat
+        float lon
+        integer site_m
+        text class
+        text state
+        uuid assignment_id FK
+        uuid incident_id FK
+        uuid nearby_incident_id FK
+        text reason
+        text note
+        text reviewed_by
+        text reviewed_by_name
+        datetime reviewed_at
+        datetime found_at
+        datetime updated_at
+    }
+    tracking__stop_site {
+        uuid id PK
+        smallint gouvernorat_code FK
+        text name
+        text kind
+        geography_point_4326 location
+        smallint radius_m
+        text note
+        text state
+        text created_by
+        text created_by_name
+        datetime created_at
         text updated_by_name
         datetime updated_at
     }
@@ -5680,13 +5726,19 @@ erDiagram
     geo__gouvernorat ||--o{ tracking__odo_day : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__odo_fix : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__oil_change : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__stop : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__stop_site : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__voucher : "gouvernorat_code"
+    ops__assignment ||--o{ tracking__stop : "assignment_id"
+    ops__incident ||--o{ tracking__stop : "incident_id"
+    ops__incident ||--o{ tracking__stop : "nearby_incident_id"
     ops__resource ||--o{ tracking__device : "resource_id"
     ops__resource ||--o{ tracking__fix : "resource_id"
     ops__resource ||--o{ tracking__fuel_line : "resource_id"
     ops__resource ||--o{ tracking__odo_day : "resource_id"
     ops__resource ||--o{ tracking__odo_fix : "resource_id"
     ops__resource ||--o{ tracking__oil_change : "resource_id"
+    ops__resource ||--o{ tracking__stop : "resource_id"
     ops__resource ||--o{ tracking__voucher : "resource_id"
     tracking__fuel_month ||--o{ tracking__fuel_line : "month_id"
 ```

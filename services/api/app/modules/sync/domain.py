@@ -216,6 +216,10 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("tracking", "fuel_month"): "upkeep",
     ("tracking", "fuel_line"): "upkeep",
     ("inv", "record_price"): "kit",
+    # Stops outside the stations: the stops and their review, the excluded sites (the tab, the «stops» layer of the
+    # interactive map and the decision window reload on them).
+    ("tracking", "stop"): "stops",
+    ("tracking", "stop_site"): "stops",
     # OS26: the shared intervention field map (the incident file, the mission on the field app, the big screen and the
     # interactive map's layer reload on it), and the list of symbols.
     ("ops", "field_drawing"): "field_drawing",

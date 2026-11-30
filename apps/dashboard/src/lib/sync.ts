@@ -225,6 +225,8 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   tracker: [["tracking"], ["field-map"]],
   // OS11 package B: the odometer, the oil (and its map layer), the vouchers, the fuel, the costs and their settings.
   upkeep: [["tracking"], ["consumables", "accounting"]],
+  // Stops outside the stations: the tab, the «stops» layer of the map and the alert of the decision window.
+  stops: [["tracking"], ["window"]],
   // OS16: the training page (library, held updates, campaigns, board, results) and the agent file reload together.
   training_library: [["training"]],
   training_topic: [["training"]],

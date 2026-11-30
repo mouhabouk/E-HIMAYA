@@ -339,6 +339,24 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     cancelVoucher: vi.fn(),
     voucherPdf: vi.fn(),
     fuelBoard: vi.fn(() => Promise.resolve({ rows: [], anomalies: [], litres: 0, cost: 0, price: 2.205 })),
+    // Stops outside the stations: no stop, no site, the default thresholds.
+    stops: vi.fn(() => Promise.resolve([])),
+    exportStops: vi.fn(),
+    stopSummary: vi.fn(() => Promise.resolve({ rows: [], tracked: 0, vehicles: 0, stops: 0, hours: 0, open: 0, interventions: 0, ratio: null })),
+    exportStopSummary: vi.fn(),
+    stopCandidates: vi.fn(() => Promise.resolve([])),
+    reviewStop: vi.fn(),
+    scanStops: vi.fn(),
+    stopSettings: vi.fn(() =>
+      Promise.resolve({ stop_min_minutes: 5, stop_radius_m: 150, stop_site_m: 500, stop_long_hours: 4, stop_alert_minutes: 15, stops_scanned_on: null, updated_by_name: null }),
+    ),
+    saveStopSettings: vi.fn(),
+    stopSites: vi.fn(() => Promise.resolve([])),
+    exportStopSites: vi.fn(),
+    addStopSite: vi.fn(),
+    editStopSite: vi.fn(),
+    archiveStopSite: vi.fn(),
+    stopLayer: vi.fn(() => Promise.resolve({ stops: [], sites: [] })),
     exportFuel: vi.fn(),
     costBoard: vi.fn(() =>
       Promise.resolve({

@@ -348,6 +348,31 @@ IDEAS: tuple[Idea, ...] = (
         ),
     ),
     Idea(
+        "stops",
+        _n("التوقفات خارج الثكنات", "Arrêts hors casernes", "Stops outside the stations"),
+        ("OS11-S",),
+        "os",
+        (
+            "tracking.stops",
+            "tracking.stops_review",
+            "tracking.stop_sites_add",
+            "tracking.stop_sites_edit",
+            "tracking.stop_sites_archive",
+            "tracking.stops_settings",
+            "tracking.stops_window",
+        ),
+        loops=("tracking-stops",),
+        layers=("stops",),
+        also=(
+            _n(
+                "تنبيه «تدخل غير مسجّل محتمل» في نافذة القرار",
+                "Alerte d'intervention non enregistrée possible",
+                "Possible unrecorded intervention alert",
+            ),
+            _n("القراءة اليومية لمسارات Traccar", "Lecture quotidienne des trajets", "Daily reading of the paths"),
+        ),
+    ),
+    Idea(
         "field_drawing",
         _n("خريطة التدخل الميدانية المشتركة", "Carte d'intervention partagée", "Shared intervention field map"),
         ("OS26",),

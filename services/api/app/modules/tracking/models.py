@@ -1,5 +1,5 @@
 """The link with the Office's Traccar server, its devices, the last fix of each vehicle, the odometer, the oil, the fuel
-vouchers and the settings of the fleet, OS11 (migrations 0136 and 0138)."""
+vouchers and the settings of the fleet, OS11 (migrations 0136 and 0138), and the stops outside the stations (0142)."""
 
 import uuid
 from datetime import date, datetime
@@ -136,12 +136,19 @@ class Settings(Base):
     voucher_late_days: Mapped[int] = mapped_column(SmallInteger, server_default="7")
     reading_days: Mapped[int] = mapped_column(SmallInteger, server_default="30")
     central_over_days: Mapped[int] = mapped_column(SmallInteger, server_default="7")
-    # The fuel month (0142): above this gap between the km written and the GPS, a decision; under this coverage of the
+    # The fuel month (0143): above this gap between the km written and the GPS, a decision; under this coverage of the
     # month by the tracker, the GPS does not count.
     gap_pct: Mapped[int] = mapped_column(SmallInteger, server_default="20")
     coverage_pct: Mapped[int] = mapped_column(SmallInteger, server_default="90")
     # The day the loop last kept every vehicle's odometer (tracking.odo_day).
     odo_kept_on: Mapped[date | None] = mapped_column(Date)
+    # Stops outside the stations (migration 0142): the thresholds and the last day read from Traccar.
+    stop_min_minutes: Mapped[int] = mapped_column(SmallInteger, server_default="5")
+    stop_radius_m: Mapped[int] = mapped_column(SmallInteger, server_default="150")
+    stop_site_m: Mapped[int] = mapped_column(SmallInteger, server_default="500")
+    stop_long_hours: Mapped[int] = mapped_column(SmallInteger, server_default="4")
+    stop_alert_minutes: Mapped[int] = mapped_column(SmallInteger, server_default="15")
+    stops_scanned_on: Mapped[date | None] = mapped_column(Date)
     updated_by_name: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -155,7 +162,7 @@ class KindRule(Base):
     kind: Mapped[str] = mapped_column(Text, primary_key=True)
     oil_km: Mapped[int | None] = mapped_column(Integer)
     fuel_l100: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
-    # Litres per hour of its engine or pump (0142).
+    # Litres per hour of its engine or pump (0143).
     fuel_lh: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
     tank_l: Mapped[int | None] = mapped_column(Integer)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -253,7 +260,70 @@ class Voucher(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
-# ---------------------------------------------------------------- the fuel month (migration 0142)
+# ---------------------------------------------------------------- stops outside the stations (migration 0142)
+
+
+class StopSite(Base):
+    """A place the administrator excludes besides the units (workshop, lodging, advanced post...)."""
+
+    __tablename__ = "stop_site"
+    __table_args__ = {"schema": "tracking"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    name: Mapped[str] = mapped_column(Text)
+    kind: Mapped[str] = mapped_column(Text)
+    location: Mapped[object] = mapped_column(Geography("POINT", srid=4326))
+    radius_m: Mapped[int | None] = mapped_column(SmallInteger)
+    note: Mapped[str | None] = mapped_column(Text)
+    state: Mapped[str] = mapped_column(Text, server_default="active")
+    created_by: Mapped[str] = mapped_column(Text)
+    created_by_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_by_name: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Stop(Base):
+    """A stop of a tracked vehicle far from any unit or excluded site, and what the room made of it."""
+
+    __tablename__ = "stop"
+    __table_args__ = {"schema": "tracking"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    resource_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.resource.id", ondelete="CASCADE")
+    )
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    device_id: Mapped[int] = mapped_column(Integer)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ended_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    minutes: Mapped[int] = mapped_column(Integer)
+    location: Mapped[object] = mapped_column(Geography("POINT", srid=4326))
+    lat: Mapped[float] = mapped_column(Float)
+    lon: Mapped[float] = mapped_column(Float)
+    site_m: Mapped[int | None] = mapped_column(Integer)
+    klass: Mapped[str] = mapped_column("class", Text)
+    state: Mapped[str] = mapped_column(Text, server_default="open")
+    assignment_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.assignment.id", ondelete="SET NULL")
+    )
+    incident_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.incident.id", ondelete="SET NULL")
+    )
+    nearby_incident_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.incident.id", ondelete="SET NULL")
+    )
+    reason: Mapped[str | None] = mapped_column(Text)
+    note: Mapped[str | None] = mapped_column(Text)
+    reviewed_by: Mapped[str | None] = mapped_column(Text)
+    reviewed_by_name: Mapped[str | None] = mapped_column(Text)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    found_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# ---------------------------------------------------------------- the fuel month (migration 0143)
 
 
 class FuelMonth(Base):

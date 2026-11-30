@@ -28,3 +28,26 @@ async def traccar_forever(sessionmaker: async_sessionmaker[AsyncSession]) -> Non
         except Exception:
             log.exception("tracking.poll_crashed")
         await asyncio.sleep(wait)
+
+
+#: The stops loop looks every quarter of an hour whether a day is due (once a day, after the morning).
+STOPS_CHECK_S = 900.0
+
+
+async def stops_forever(sessionmaker: async_sessionmaker[AsyncSession]) -> None:
+    """Loop «tracking-stops»: once a day, the stops outside the stations of the day before (its axis «idea.stops»
+    stopped for everyone stops it)."""
+    from app.modules.tracking import stops
+
+    while True:
+        try:
+            async with sessionmaker() as session:
+                result = await stops.run_once(session, service.now())
+                await session.commit()
+            if result == "errors":
+                log.warning("tracking.stops_scan_failed")
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            log.exception("tracking.stops_crashed")
+        await asyncio.sleep(STOPS_CHECK_S)

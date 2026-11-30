@@ -1334,6 +1334,73 @@ CATALOGUE: tuple[Spec, ...] = (
             flags="national",
             act_as=R.MAINTENANCE_OFFICER,
         ),
+        # Stops outside the stations (Yamen 2026-11-30, additions/gasoil-app): the stops of the tracked vehicles far
+        # from any unit or excluded site, set against the interventions recorded, for verification only (never counted
+        # as an intervention). The room reviews them; the administrator sets the thresholds and the excluded sites.
+        tab(
+            "tracking.stops",
+            ("التوقفات خارج الثكنات", "Arrêts hors casernes", "Stops outside the stations"),
+            "GET /tracking/stops",
+            "GET /tracking/stops/export",
+            "GET /tracking/stops/summary",
+            "GET /tracking/stops/summary/export",
+            "GET /tracking/stops/layer",
+            "GET /tracking/stops/settings",
+            "GET /tracking/stops/{stop_id}/candidates",
+            "GET /tracking/stop-sites",
+            "GET /tracking/stop-sites/export",
+            nav="/fleet/tracking/stops",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.stops_review",
+            (
+                "التحقق من توقف: تدخل سُجّل أو ليس تدخلًا وسببه",
+                "Vérifier un arrêt : intervention enregistrée ou non",
+                "Review a stop: a recorded intervention or not",
+            ),
+            "POST /tracking/stops/{stop_id}/review",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.stop_sites_add",
+            ("إضافة موقع مستثنى", "Ajouter un site exclu", "Add an excluded site"),
+            "POST /tracking/stop-sites",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.stop_sites_edit",
+            ("تحيين موقع مستثنى", "Modifier un site exclu", "Edit an excluded site"),
+            "PATCH /tracking/stop-sites/{site_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.stop_sites_archive",
+            ("أرشفة موقع مستثنى", "Archiver un site exclu", "Archive an excluded site"),
+            "POST /tracking/stop-sites/{site_id}/archive",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.stops_settings",
+            (
+                "عتبات التوقفات (المدة والشعاع والبعد عن الثكنة) وإعادة قراءة فترة",
+                "Seuils des arrêts et relecture d'une période",
+                "Stop thresholds and reading a period again",
+            ),
+            "PUT /tracking/stops/settings",
+            "POST /tracking/stops/scan",
+            flags="national",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        button(
+            "tracking.stops_window",
+            (
+                "تنبيه «تدخل غير مسجّل محتمل» في نافذة القرار",
+                "Alerte « intervention non enregistrée possible » (fenêtre de décision)",
+                "«Possible unrecorded intervention» in the decision window",
+            ),
+            act_as=R.OPS_MANAGER,
+        ),
         button("tracking.search", ("البحث", "Recherche", "Search")),
     ),
     # OS6 (Yamen 2026-11-16): the consumables on the vehicles and their expiry, a tab of the fleet and of the vehicle

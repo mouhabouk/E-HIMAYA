@@ -70,6 +70,7 @@ import {
 } from "../lib/roles";
 import { useCan } from "../lib/features";
 import { useOilLayer } from "../lib/fleetUpkeep";
+import { useStopsLayer } from "../lib/stops";
 import { droneKeys, isFresh, TRACK_MINUTES, type DroneTrack } from "../lib/drones";
 import { sensorKeys, type SensorState } from "../lib/sensors";
 import { compassOf, recentEvent, towerKeys } from "../lib/towers";
@@ -108,6 +109,7 @@ const STREAMS_LAYER_KEY = "ehimaya.mapStreamsLayer";
 const INSPECTIONS_LAYER_KEY = "ehimaya.mapInspectionsLayer";
 const VEHICLES_LAYER_KEY = "ehimaya.mapVehiclesLayer";
 const OIL_LAYER_KEY = "ehimaya.mapOilLayer";
+const STOPS_LAYER_KEY = "ehimaya.mapStopsLayer";
 const PAR_LAYER_KEY = "ehimaya.mapParLayer";
 const ORG_CAMERAS_LAYER_KEY = "ehimaya.mapOrgCamerasLayer";
 const GLOFAS_LAYER_KEY = "ehimaya.mapGlofasLayer";
@@ -308,6 +310,10 @@ export function MapPage() {
   const oilAllowed = useCan("tracking.oil", canReadUpkeep(roles));
   const [oilLayer, setOilLayer] = useLayer(OIL_LAYER_KEY, wants("oil"));
   const oilMarks = useOilLayer(oilAllowed && oilLayer, vehicles.ids);
+  // Stops outside the stations: the stops of the last week still to verify and the excluded sites (its source: the tab).
+  const stopsAllowed = useCan("tracking.stops", canReadUpkeep(roles));
+  const [stopsLayer, setStopsLayer] = useLayer(STOPS_LAYER_KEY, wants("stops"));
+  const stopMarks = useStopsLayer(stopsAllowed && stopsLayer);
   const parAllowed = useCan("map.par", canSeeFieldUnits(roles));
   const [parLayer, setParLayer] = useLayer(PAR_LAYER_KEY, wants("par"));
   const parTeams = useParLayer(parAllowed && parLayer, canReadPar(roles));
@@ -768,6 +774,9 @@ export function MapPage() {
     if (oilAllowed) {
       civil.push(extra("oil", t("upkeep.oil.layer"), oilLayer, setOilLayer, src("/fleet/tracking/oil", "mapLayers.screen.oil")));
     }
+    if (stopsAllowed) {
+      civil.push(extra("stops", t("stops.layer"), stopsLayer, setStopsLayer, src("/fleet/tracking/stops", "mapLayers.screen.stops")));
+    }
     if (parAllowed) {
       civil.push(
         extra(
@@ -954,6 +963,8 @@ export function MapPage() {
     vehicles,
     oilAllowed,
     oilLayer,
+    stopsAllowed,
+    stopsLayer,
     parAllowed,
     parLayer,
     parTeams,
@@ -1042,6 +1053,7 @@ export function MapPage() {
       ...inspectionSites.pois,
       ...vehicles.pois,
       ...oilMarks.pois,
+      ...stopMarks.pois,
       ...parTeams.pois,
     ],
     [
@@ -1066,6 +1078,7 @@ export function MapPage() {
       inspectionSites.pois,
       vehicles.pois,
       oilMarks.pois,
+      stopMarks.pois,
       parTeams.pois,
     ],
   );

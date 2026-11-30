@@ -10475,7 +10475,8 @@
       "fuel": "Fuel",
       "costs": "Vehicle costs",
       "month": "Fuel month",
-      "consumption": "Fuel by unit"
+      "consumption": "Fuel by unit",
+      "stops": "Stops outside the stations"
     },
     "kpi": {
       "active": "Vehicles in service"
@@ -11713,7 +11714,8 @@
       "glofas": "River flow",
       "spi": "Drought index",
       "securings": "Securings",
-      "oil": "Oil changes"
+      "oil": "Oil changes",
+      "stops": "Stops outside the stations"
     },
     "unplaced": "{{n}} with no known position yet",
     "inspections": {
@@ -14621,6 +14623,128 @@
       "gap_pct": "Accepted gap written/GPS (%)",
       "coverage_pct": "Minimum GPS coverage (%)",
       "normLh": "Engine or pump norm (L/h)"
+    }
+  },
+  "stops": {
+    "layer": "Stops outside the stations",
+    "layerSubtitle": "{{klass}} · {{minutes}} min",
+    "intro": "Stops of the tracked vehicles longer than the threshold within a small circle, far from any station or excluded site, set against the interventions recorded for each vehicle. A stop during a recorded mission of the vehicle is «recorded»; the others are to verify.",
+    "notCounted": "For verification only: no stop is ever counted as an intervention. The accounting (missions, distances, fuel) reads only the recorded interventions; if one proves to be an intervention, record it the usual way, then link it here.",
+    "allVehicles": "All vehicles",
+    "kpi": {
+      "stops": "Stops",
+      "hours": "Hours on site",
+      "interventions": "Recorded interventions",
+      "open": "To verify",
+      "tracked": "Tracked vehicles",
+      "trackedOf": "{{n}} of {{of}}"
+    },
+    "summaryTitle": "Stops and recorded interventions per vehicle ({{n}})",
+    "summaryHelp": "Ratio = stops ÷ recorded interventions of the vehicle over the period. «To verify» while stops are left unverified, red when they outnumber the recorded interventions.",
+    "noTracked": "No vehicle with a tracker in this scope.",
+    "col": {
+      "stops": "Stops",
+      "hours": "Hours on site",
+      "open": "To verify",
+      "recorded": "In a recorded mission",
+      "interventions": "Recorded interventions",
+      "ratio": "Ratio",
+      "when": "When",
+      "minutes": "Duration (min)",
+      "klass": "Class",
+      "place": "Place",
+      "what": "Intervention or reason"
+    },
+    "tone": {
+      "match": "Consistent",
+      "verify": "To verify",
+      "verifyMore": "To verify (more than recorded)"
+    },
+    "listTitle": "Stops ({{n}})",
+    "allStates": "All states",
+    "state": {
+      "open": "To verify",
+      "recorded": "Recorded intervention",
+      "intervention": "Intervention recorded after review",
+      "not_intervention": "Not an intervention"
+    },
+    "klass": {
+      "probable": "Probable intervention",
+      "long": "Long stop to check"
+    },
+    "reason": {
+      "refuel": "Refuelling",
+      "workshop": "Workshop or maintenance",
+      "meal": "Break or meal",
+      "admin": "Administrative errand",
+      "training": "Drill or training",
+      "traffic": "Traffic",
+      "other": "Other reason"
+    },
+    "siteKind": {
+      "workshop": "Workshop",
+      "lodging": "Lodging",
+      "advanced_post": "Advanced post",
+      "fuel_station": "Fuel station",
+      "admin": "Administrative office",
+      "other": "Other site"
+    },
+    "empty": "No stops in this period.",
+    "onMap": "On the interactive map",
+    "siteFar": "{{km}} km from the nearest station or site",
+    "nearby": "An intervention recorded nearby at that time",
+    "nearbyLink": "Intervention recorded nearby (vehicle not on it)",
+    "noneHere": "No intervention recorded for this vehicle at this place",
+    "forCheck": "For verification only",
+    "siteExcluded": "Station or excluded site",
+    "reviewedBy": "Reviewed by {{name}} on {{at}}",
+    "review": "Review",
+    "reviewTitle": "Review a stop of {{vehicle}} ({{at}}, {{minutes}} min)",
+    "reviewHelp": "If it was an intervention, record it first in the interventions, then choose it here; otherwise give the reason.",
+    "outcome": "Outcome",
+    "outcomeIntervention": "An intervention recorded in the system",
+    "outcomeNot": "Not an intervention",
+    "whichIntervention": "The recorded intervention",
+    "noCandidate": "No intervention recorded near this place at that time: record it first from the interventions page.",
+    "pickReason": "Choose the reason",
+    "metres": "{{m}} m",
+    "closedAfter": "Once saved, the stop is closed and cannot be changed (closed-record rule).",
+    "mUnit": "m",
+    "minUnit": "min",
+    "hUnit": "h",
+    "sites": {
+      "title": "Excluded sites ({{n}})",
+      "help": "Stations and units are excluded by themselves; add the workshops, lodgings, advanced posts and others here so stops there are not counted.",
+      "add": "Add an excluded site",
+      "addTitle": "Add an excluded site",
+      "editTitle": "Edit an excluded site",
+      "empty": "No excluded site yet.",
+      "name": "Site",
+      "kind": "Kind",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "radius": "Radius",
+      "defaultRadius": "Default radius"
+    },
+    "settings": {
+      "title": "Stop thresholds (national)",
+      "stop_min_minutes": "Shortest stop",
+      "stop_radius_m": "Stop radius",
+      "stop_site_m": "Least distance from a station or site",
+      "stop_long_hours": "Longest probable intervention",
+      "stop_alert_minutes": "Shortest stop for the decision window",
+      "scannedOn": "Last day read from Traccar: {{day}}",
+      "neverScanned": "No day read yet.",
+      "rescan": "Read a period again",
+      "rescanHelp": "The period is read again with the current thresholds and sites (31 days at most, within 90 days); reviewed stops stay as they are.",
+      "rescanGo": "Read again",
+      "rescanDone": "{{vehicles}} vehicles read: {{kept}} new stops ({{errors}} errors)."
+    },
+    "window": {
+      "title": "Possible unrecorded intervention ({{n}})",
+      "check": "To verify",
+      "help": "Vehicles that stopped more than {{minutes}} min in the last {{days}} days at a place where nothing is recorded for them. Never counted as interventions.",
+      "minutes": "{{n}} min"
     }
   },
   "fieldDrawing": {

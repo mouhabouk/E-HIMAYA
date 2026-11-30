@@ -18,8 +18,8 @@ the Sfax «Gazoil» application joined to the platform; additions/42-gasoil).
 * ``inv.kit_item.unit_price`` and ``inv.record_price``: the price of one unit of each consumable, set by the
   maintenance department (a record field that no kit item answers to has its own price, water for instance).
 
-Revision ID: 0142_fuel_months
-Revises: 0141_field_drawing
+Revision ID: 0143_fuel_months
+Revises: 0142_tracking_stops
 Create Date: 2026-11-30
 """
 
@@ -27,8 +27,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0142_fuel_months"
-down_revision: str | None = "0141_field_drawing"
+revision: str = "0143_fuel_months"
+down_revision: str | None = "0142_tracking_stops"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

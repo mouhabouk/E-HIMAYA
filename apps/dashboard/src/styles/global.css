@@ -16899,6 +16899,29 @@ body::after {
   display: grid;
   gap: 16px;
 }
+/* Stops outside the stations: the legend of the classes (mockup 42-gasoil/05). */
+.stops-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+}
+.stops-dot {
+  display: inline-block;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+}
+.stops-place {
+  white-space: nowrap;
+}
+.win-stops__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
 .upkeep-anomalies {
   display: grid;
   gap: 8px;

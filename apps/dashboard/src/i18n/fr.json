@@ -10475,7 +10475,8 @@
       "fuel": "Carburant",
       "costs": "Coûts des véhicules",
       "month": "Mois carburant",
-      "consumption": "Consommation"
+      "consumption": "Consommation",
+      "stops": "Arrêts hors casernes"
     },
     "kpi": {
       "active": "Véhicules en service"
@@ -11713,7 +11714,8 @@
       "glofas": "Débit des oueds",
       "spi": "Indice de sécheresse",
       "securings": "Sécurisations",
-      "oil": "Vidanges"
+      "oil": "Vidanges",
+      "stops": "Arrêts hors casernes"
     },
     "unplaced": "{{n}} sans position connue",
     "inspections": {
@@ -14621,6 +14623,128 @@
       "gap_pct": "Écart accepté compteur/GPS (%)",
       "coverage_pct": "Couverture GPS minimale (%)",
       "normLh": "Norme moteur ou pompe (L/h)"
+    }
+  },
+  "stops": {
+    "layer": "Arrêts hors casernes",
+    "layerSubtitle": "{{klass}} · {{minutes}} min",
+    "intro": "Arrêts des véhicules équipés d'un traceur, plus longs que le seuil dans un petit rayon, loin de toute caserne ou site exclu, confrontés aux interventions enregistrées pour chaque véhicule. Un arrêt pendant une mission enregistrée du véhicule est « enregistré » ; les autres sont à vérifier.",
+    "notCounted": "Pour vérification seulement : aucun arrêt n'est compté comme intervention. La comptabilité (missions, distances, carburant) ne lit que les interventions enregistrées ; s'il s'avère qu'il s'agit d'une intervention, l'enregistrer normalement puis la lier ici.",
+    "allVehicles": "Tous les véhicules",
+    "kpi": {
+      "stops": "Arrêts",
+      "hours": "Heures sur place",
+      "interventions": "Interventions enregistrées",
+      "open": "À vérifier",
+      "tracked": "Véhicules suivis",
+      "trackedOf": "{{n}} sur {{of}}"
+    },
+    "summaryTitle": "Arrêts et interventions enregistrées par véhicule ({{n}})",
+    "summaryHelp": "Ratio = arrêts ÷ interventions enregistrées du véhicule sur la période. « À vérifier » tant qu'il reste des arrêts non vérifiés, en rouge quand ils dépassent les interventions enregistrées.",
+    "noTracked": "Aucun véhicule équipé d'un traceur dans ce périmètre.",
+    "col": {
+      "stops": "Arrêts",
+      "hours": "Heures sur place",
+      "open": "À vérifier",
+      "recorded": "En mission enregistrée",
+      "interventions": "Interventions enregistrées",
+      "ratio": "Ratio",
+      "when": "Quand",
+      "minutes": "Durée (min)",
+      "klass": "Classe",
+      "place": "Lieu",
+      "what": "Intervention ou motif"
+    },
+    "tone": {
+      "match": "Cohérent",
+      "verify": "À vérifier",
+      "verifyMore": "À vérifier (plus que l'enregistré)"
+    },
+    "listTitle": "Arrêts ({{n}})",
+    "allStates": "Tous les états",
+    "state": {
+      "open": "À vérifier",
+      "recorded": "Intervention enregistrée",
+      "intervention": "Intervention enregistrée après vérification",
+      "not_intervention": "Pas une intervention"
+    },
+    "klass": {
+      "probable": "Intervention probable",
+      "long": "Arrêt long à vérifier"
+    },
+    "reason": {
+      "refuel": "Plein de carburant",
+      "workshop": "Atelier ou entretien",
+      "meal": "Pause ou repas",
+      "admin": "Course administrative",
+      "training": "Exercice ou formation",
+      "traffic": "Circulation",
+      "other": "Autre motif"
+    },
+    "siteKind": {
+      "workshop": "Atelier",
+      "lodging": "Hébergement",
+      "advanced_post": "Poste avancé",
+      "fuel_station": "Station-service",
+      "admin": "Siège administratif",
+      "other": "Autre site"
+    },
+    "empty": "Aucun arrêt sur cette période.",
+    "onMap": "Sur la carte interactive",
+    "siteFar": "{{km}} km de la caserne ou du site le plus proche",
+    "nearby": "Une intervention enregistrée à proximité au même moment",
+    "nearbyLink": "Intervention enregistrée à proximité (véhicule non engagé)",
+    "noneHere": "Aucune intervention enregistrée pour ce véhicule à cet endroit",
+    "forCheck": "Pour vérification seulement",
+    "siteExcluded": "Caserne ou site exclu",
+    "reviewedBy": "Vérifié par {{name}} le {{at}}",
+    "review": "Vérifier",
+    "reviewTitle": "Vérifier un arrêt de {{vehicle}} ({{at}}, {{minutes}} min)",
+    "reviewHelp": "S'il s'agissait d'une intervention, l'enregistrer d'abord dans les interventions puis la choisir ici ; sinon indiquer le motif.",
+    "outcome": "Résultat",
+    "outcomeIntervention": "Une intervention enregistrée dans le système",
+    "outcomeNot": "Pas une intervention",
+    "whichIntervention": "L'intervention enregistrée",
+    "noCandidate": "Aucune intervention enregistrée près de ce lieu à ce moment : l'enregistrer d'abord depuis la page des interventions.",
+    "pickReason": "Choisir le motif",
+    "metres": "{{m}} m",
+    "closedAfter": "Une fois enregistré, l'arrêt est clos et ne peut plus être modifié (règle de clôture).",
+    "mUnit": "m",
+    "minUnit": "min",
+    "hUnit": "h",
+    "sites": {
+      "title": "Sites exclus ({{n}})",
+      "help": "Les casernes et unités sont exclues d'office ; ajouter ici les ateliers, hébergements, postes avancés et autres pour que leurs arrêts ne comptent pas.",
+      "add": "Ajouter un site exclu",
+      "addTitle": "Ajouter un site exclu",
+      "editTitle": "Modifier un site exclu",
+      "empty": "Aucun site exclu pour l'instant.",
+      "name": "Site",
+      "kind": "Type",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "radius": "Rayon",
+      "defaultRadius": "Rayon général"
+    },
+    "settings": {
+      "title": "Seuils des arrêts (national)",
+      "stop_min_minutes": "Durée minimale d'un arrêt",
+      "stop_radius_m": "Rayon de l'arrêt",
+      "stop_site_m": "Distance minimale d'une caserne ou d'un site",
+      "stop_long_hours": "Durée maximale d'une intervention probable",
+      "stop_alert_minutes": "Durée minimale pour la fenêtre de décision",
+      "scannedOn": "Dernier jour lu dans Traccar : {{day}}",
+      "neverScanned": "Aucun jour lu pour l'instant.",
+      "rescan": "Relire une période",
+      "rescanHelp": "La période est relue avec les seuils et sites actuels (31 jours au plus, dans les 90 jours) ; les arrêts vérifiés restent tels quels.",
+      "rescanGo": "Relire",
+      "rescanDone": "{{vehicles}} véhicules lus : {{kept}} nouveaux arrêts ({{errors}} erreurs)."
+    },
+    "window": {
+      "title": "Intervention non enregistrée possible ({{n}})",
+      "check": "À vérifier",
+      "help": "Véhicules arrêtés plus de {{minutes}} min ces {{days}} derniers jours à un endroit où rien n'est enregistré pour eux. Jamais comptés comme interventions.",
+      "minutes": "{{n}} min"
     }
   },
   "fieldDrawing": {
