@@ -972,6 +972,53 @@
             "title": "Distance Km",
             "type": "integer"
           },
+          "fuel_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Cost"
+          },
+          "fuel_l": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel L"
+          },
+          "fuel_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Price"
+          },
+          "incidents": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/IncidentFuelOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incidents"
+          },
           "missions": {
             "title": "Missions",
             "type": "integer"
@@ -986,6 +1033,17 @@
             },
             "title": "Units",
             "type": "array"
+          },
+          "without_fuel": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Without Fuel"
           },
           "without_odometer": {
             "title": "Without Odometer",
@@ -32041,6 +32099,75 @@
           "timeline"
         ],
         "title": "IncidentDetail",
+        "type": "object"
+      },
+      "IncidentFuelOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "distance_km": {
+            "title": "Distance Km",
+            "type": "integer"
+          },
+          "fuel_cost": {
+            "title": "Fuel Cost",
+            "type": "number"
+          },
+          "fuel_l": {
+            "title": "Fuel L",
+            "type": "number"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "vehicles": {
+            "title": "Vehicles",
+            "type": "integer"
+          },
+          "without_fuel": {
+            "title": "Without Fuel",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "incident_id",
+          "title",
+          "category",
+          "at",
+          "vehicles",
+          "distance_km",
+          "fuel_l",
+          "fuel_cost",
+          "without_fuel"
+        ],
+        "title": "IncidentFuelOut",
         "type": "object"
       },
       "IncidentLiaison": {
@@ -69452,6 +69579,39 @@
             "title": "Distance Km",
             "type": "integer"
           },
+          "fuel_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Cost"
+          },
+          "fuel_l": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel L"
+          },
+          "fuel_norm_l": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Norm L"
+          },
           "gouvernorat_code": {
             "title": "Gouvernorat Code",
             "type": "integer"
@@ -69500,6 +69660,17 @@
           "vehicles": {
             "title": "Vehicles",
             "type": "integer"
+          },
+          "without_fuel": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Without Fuel"
           },
           "without_odometer": {
             "title": "Without Odometer",
@@ -121466,7 +121637,7 @@
             "description": "Not Found"
           },
           "422": {
-            "description": "Unprocessable Entity"
+            "description": "Unprocessable Content"
           },
           "503": {
             "description": "Service Unavailable"
