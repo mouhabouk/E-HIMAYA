@@ -8,17 +8,19 @@ regional account reads its own gouvernorat, a national one names the gouvernorat
 """
 
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import table_export
 from app.core.db import get_session
 from app.core.security import Principal, require_roles
 from app.modules.audit import service as audit
+from app.modules.geo.models import Gouvernorat
 from app.modules.tracking import cards, domain, fleet
 from app.modules.tracking.models import CardTopup
 
@@ -30,6 +32,7 @@ Gov = Annotated[int | None, Query(ge=1, le=99)]
 Year = Annotated[int | None, Query(ge=2020, le=2100)]
 Month = Annotated[int | None, Query(ge=1, le=12)]
 Fmt = Annotated[table_export.Format, Query()]
+Chosen = Annotated[list[Annotated[int, Field(ge=1, le=99)]] | None, Query(max_length=30)]
 Amount = Annotated[float, Field(gt=0, le=10_000_000)]
 _FILES: dict[int | str, dict[str, Any]] = {
     200: {"content": {m.split(";")[0]: {} for m in table_export.MEDIA_TYPES.values()}}
@@ -41,12 +44,39 @@ STATE_AR = {"negative": "رصيد سالب", "low": "رصيد ضعيف", "ok": "
 MONTH_AR = ("جانفي", "فيفري", "مارس", "أفريل", "ماي", "جوان", "جويلية", "أوت", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
 
 
-def _period(year: int | None, month: int | None) -> cards.Period:
+def _period(
+    year: Year = None, month: Month = None, start: Annotated[date | None, Query()] = None,
+    end: Annotated[date | None, Query()] = None,
+) -> cards.Period:  # fmt: skip
+    """A month, a year, or the days between two dates (``start`` and ``end`` included)."""
+    if start is not None or end is not None:
+        if start is None or end is None:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "period_incomplete")
+        return cards.between(start, end)
     return cards.period(year or fleet.today().year, month)
 
 
+PeriodQ = Annotated[cards.Period, Depends(_period)]
+
+
+def _when(p: cards.Period) -> str:
+    if p.kind == "month":
+        return f"{MONTH_AR[p.start.month - 1]} {p.start.year}"
+    if p.kind == "year":
+        return f"سنة {p.start.year}"
+    return f"من {p.start:%d/%m/%Y} إلى {p.end - timedelta(days=1):%d/%m/%Y}"
+
+
+def _stem(what: str, p: cards.Period) -> str:
+    if p.kind == "month":
+        return f"{what}-{p.start:%Y-%m}"
+    if p.kind == "year":
+        return f"{what}-{p.start:%Y}"
+    return f"{what}-{p.start:%Y%m%d}-{p.end - timedelta(days=1):%Y%m%d}"
+
+
 def _title(gov: int, p: cards.Period, what: str) -> str:
-    when = f"{MONTH_AR[p.start.month - 1]} {p.start.year}" if p.kind == "month" else f"سنة {p.start.year}"
+    when = _when(p)
     return f"{what} · الولاية {gov} · {when}"
 
 
@@ -54,6 +84,7 @@ def _title(gov: int, p: cards.Period, what: str) -> str:
 
 
 class MainOut(BaseModel):
+    card_no: str | None = None
     opening: float
     loads: float
     topups: float
@@ -63,6 +94,7 @@ class MainOut(BaseModel):
 
 class CardRow(BaseModel):
     id: uuid.UUID
+    card_no: str | None
     code: str | None
     label: str
     kind: str
@@ -96,7 +128,7 @@ class BoardOut(BaseModel):
     gouvernorat_code: int
     start: date
     end: date
-    kind: Literal["month", "year"]
+    kind: Literal["month", "year", "range"]
     main: MainOut
     rows: list[CardRow]
     spent: float
@@ -107,6 +139,94 @@ class BoardOut(BaseModel):
     km_written: int
     months: list[MonthLine]
     low_dt: float = cards.LOW_DT
+
+
+class Totals(BaseModel):
+    vehicles: int
+    followed: int
+    low: int
+    negative: int
+    topups: float
+    spent: float
+    litres: float
+    refuels: int
+    cards_balance: float
+    interventions: int
+    km_gps: int
+    km_written: int
+    km: int
+    stops: int
+    stop_hours: float
+    stops_open: int
+    repairs: int
+    oil_changes: int
+    oil_cost: float
+    maintenance_cost: float
+    total_cost: float
+    per_intervention: float | None
+    per_100km: float | None
+
+
+class OverviewTotal(Totals):
+    main: MainOut
+
+
+class DirectorateOut(OverviewTotal):
+    gouvernorat_code: int
+
+
+class UnitOut(Totals):
+    unit_id: uuid.UUID
+    unit_name: str
+    gouvernorat_code: int
+
+
+class RankedVehicle(BaseModel):
+    id: uuid.UUID
+    card_no: str | None
+    unit_id: uuid.UUID
+    topups: float
+    code: str | None
+    label: str
+    kind: str
+    unit_name: str
+    gouvernorat_code: int
+    fuel_type: str
+    spent: float
+    litres: float
+    refuels: int
+    closing: float
+    interventions: int
+    state: Literal["negative", "low", "ok"]
+    km: int | None
+    stops: int
+    repairs: int = 0
+    oil_changes: int = 0
+    oil_cost: float = 0
+    maintenance_cost: float = 0
+    per_intervention: float | None
+    per_100km: float | None
+
+
+class StatsOut(BaseModel):
+    units_most: list[UnitOut]
+    units_least: list[UnitOut]
+    vehicles_most: list[RankedVehicle]
+    vehicles_least: list[RankedVehicle]
+    idle_vehicles: int
+
+
+class OverviewOut(BaseModel):
+    start: date
+    end: date
+    kind: Literal["month", "year", "range"]
+    total: OverviewTotal
+    directorates: list[DirectorateOut]
+    units: list[UnitOut]
+    stats: StatsOut
+    vehicles: list[RankedVehicle]
+    months: list[MonthLine]
+    low_dt: float
 
 
 class MoveOut(BaseModel):
@@ -128,33 +248,31 @@ class MoveOut(BaseModel):
 
 
 @router.get("", response_model=BoardOut)
-async def get_board(
-    principal: Reader, session: Session, year: Year = None, month: Month = None, gouvernorat: Gov = None
-) -> dict[str, Any]:
+async def get_board(principal: Reader, session: Session, p: PeriodQ, gouvernorat: Gov = None) -> dict[str, Any]:
     """The cards of a month (``month`` given) or of a year: the main card's balance, each vehicle's card with its
     top-ups, its refuels, its balance, its interventions and its km (the tracker's and the written), and the months."""
-    return await cards.board(session, principal, gouvernorat, _period(year, month))
+    return await cards.board(session, principal, gouvernorat, p)
 
 
 @router.get("/export", response_class=Response, responses=_FILES)
 async def export_board(
-    principal: Reader, session: Session, year: Year = None, month: Month = None, format: Fmt = "xlsx",
+    principal: Reader, session: Session, p: PeriodQ, format: Fmt = "xlsx",
     gouvernorat: Gov = None,
 ) -> Response:  # fmt: skip
-    p = _period(year, month)
     b = await cards.board(session, principal, gouvernorat, p)
     names = await fleet.fuel_names(session)
-    head = ["الوسيلة", "الوحدة", "الوقود", "الرصيد في البداية (د)", "التغذية (د)", "الإرجاع (د)", "الاستهلاك (د)",
-            "اللترات", "عدد التزوّدات", "الرصيد المتبقي (د)", "التدخلات", "كم Traccar", "كم المكتوب",
+    head = ["الوسيلة", "رقم البطاقة", "الوحدة", "الوقود", "الرصيد في البداية (د)", "التغذية (د)", "الإرجاع (د)",
+            "الاستهلاك (د)", "اللترات", "عدد التزوّدات", "الرصيد المتبقي (د)", "التدخلات", "كم Traccar", "كم المكتوب",
             "الحالة"]  # fmt: skip
     body: list[list[Any]] = [
-        [" · ".join(s for s in (r["code"], r["label"]) if s), r["unit_name"], names.get(r["fuel_type"], r["fuel_type"]),
+        [" · ".join(s for s in (r["code"], r["label"]) if s), r["card_no"], r["unit_name"],
+         names.get(r["fuel_type"], r["fuel_type"]),
          r["opening"], r["topups"], r["returns"], r["spent"], r["litres"], r["refuels"], r["closing"],
          r["interventions"], r["km_gps"], r["km_written"], STATE_AR[r["state"]]]
         for r in b["rows"]
     ]  # fmt: skip
     main = b["main"]
-    body.append(["المجموع", "", "", None, main["topups"], main["returns"], b["spent"], b["litres"], None,
+    body.append(["المجموع", "", "", "", None, main["topups"], main["returns"], b["spent"], b["litres"], None,
                  b["cards_balance"], b["interventions"], b["km_gps"], b["km_written"], ""])  # fmt: skip
     title = _title(b["gouvernorat_code"], p, "بطاقات Agilis")
     sub = (
@@ -188,24 +306,113 @@ async def export_board(
                 ],
             )
         )
-    stem = f"agilis-cards-{p.start:%Y-%m}" if p.kind == "month" else f"agilis-cards-{p.start:%Y}"
+    stem = _stem("agilis-cards", p)
+    return table_export.respond(book, format, stem)
+
+
+@router.get("/overview", response_model=OverviewOut)
+async def get_overview(principal: Reader, session: Session, p: PeriodQ, gouvernorats: Chosen = None) -> dict[str, Any]:
+    """Every directorate at once, for the official who allots the budgets (Yamen 2026-11-30): each main card's balance
+    at the start and remaining, the consumption, the vehicle cards, the interventions, the repairs and oil changes,
+    the km and the stops outside the stations, by directorate and by unit; the units and vehicles that consumed the
+    most and the least; the months. ``gouvernorats`` keeps the directorates chosen (all when absent); a regional
+    account sees its own directorate."""
+    return await cards.overview(session, principal, p, gouvernorats)
+
+
+@router.get("/overview/export", response_class=Response, responses=_FILES)
+async def export_overview(
+    principal: Reader, session: Session, p: PeriodQ, format: Fmt = "xlsx", gouvernorats: Chosen = None
+) -> Response:
+    o = await cards.overview(session, principal, p, gouvernorats)
+    names = {g.code: g.name_ar for g in await session.scalars(select(Gouvernorat))}
+    common = ["عدد الوسائل", "الاستهلاك (د)", "اللترات", "أرصدة بطاقات الوسائل (د)", "التدخلات", "الإصلاحات",
+              "تغيير الزيت", "كلفة الزيت (د)", "كلفة الصيانة والقطع (د)", "الكلفة الجملية (د)", "كم Traccar",
+              "كم المكتوب", "د لكل تدخل", "د لكل 100 كم", "التوقفات خارج الثكنات", "ساعات التوقف",
+              "توقفات تنتظر التحقق"]  # fmt: skip
+
+    def figures(x: dict[str, Any]) -> list[Any]:
+        return [x["vehicles"], x["spent"], x["litres"], x["cards_balance"], x["interventions"], x["repairs"],
+                x["oil_changes"], x["oil_cost"], x["maintenance_cost"], x["total_cost"], x["km_gps"], x["km_written"],
+                x["per_intervention"], x["per_100km"], x["stops"], x["stop_hours"], x["stops_open"]]  # fmt: skip
+
+    def main(x: dict[str, Any]) -> list[Any]:
+        m = x["main"]
+        return [m["opening"], m["loads"], m["topups"], m["returns"], m["closing"]]
+
+    head = ["الإدارة الجهوية", "رصيد البطاقة الأساسية في البداية (د)", "التزويد (د)", "تغذية البطاقات (د)",
+            "الإرجاع (د)", "الرصيد المتبقي (د)", *common]  # fmt: skip
+    body = [[names.get(d["gouvernorat_code"], d["gouvernorat_code"]), *main(d), *figures(d)] for d in o["directorates"]]
+    body.append(["المجموع", *main(o["total"]), *figures(o["total"])])
+    when = _when(p)
+    book = table_export.Book(
+        f"المتابعة العامة لبطاقات Agilis · {when}",
+        [
+            table_export.Sheet("الإدارات الجهوية", head, body),
+            table_export.Sheet(
+                "الوحدات",
+                ["الوحدة", "الإدارة الجهوية", *common],
+                [
+                    [u["unit_name"], names.get(u["gouvernorat_code"], u["gouvernorat_code"]), *figures(u)]
+                    for u in o["units"]
+                ],
+            ),
+        ],
+    )
+    book.sheets.append(
+        table_export.Sheet(
+            "الوسائل",
+            ["الوسيلة", "رقم البطاقة", "الوحدة", "الإدارة الجهوية", "التغذية (د)", "الاستهلاك (د)", "اللترات",
+             "الرصيد المتبقي (د)", "التدخلات", "الإصلاحات", "تغيير الزيت", "كم", "د لكل 100 كم",
+             "التوقفات خارج الثكنات"],
+            [[" · ".join(s for s in (v["code"], v["label"]) if s), v["card_no"], v["unit_name"],
+              names.get(v["gouvernorat_code"], v["gouvernorat_code"]), v["topups"], v["spent"], v["litres"],
+              v["closing"], v["interventions"], v["repairs"], v["oil_changes"], v["km"], v["per_100km"], v["stops"]]
+             for v in o["vehicles"]],
+        )
+    )  # fmt: skip
+    if o["months"]:
+        book.sheets.append(
+            table_export.Sheet(
+                "حسب الشهر",
+                [
+                    "الشهر",
+                    "تزويد البطاقات الأساسية (د)",
+                    "تغذية البطاقات (د)",
+                    "الإرجاع (د)",
+                    "الاستهلاك (د)",
+                    "اللترات",
+                ],
+                [
+                    [
+                        f"{MONTH_AR[m['month'].month - 1]} {m['month'].year}",
+                        m["loads"],
+                        m["topups"],
+                        m["returns"],
+                        m["spent"],
+                        m["litres"],
+                    ]
+                    for m in o["months"]
+                ],
+            )
+        )
+    stem = _stem("agilis-overview", p)
     return table_export.respond(book, format, stem)
 
 
 @router.get("/movements", response_model=list[MoveOut])
 async def get_movements(
-    principal: Reader, session: Session, year: Year = None, month: Month = None, gouvernorat: Gov = None
+    principal: Reader, session: Session, p: PeriodQ, gouvernorat: Gov = None
 ) -> list[dict[str, Any]]:
     """Every movement of the period, the main card's loads and the vehicles' top-ups and returns, newest first."""
-    return await cards.movements(session, principal, gouvernorat, _period(year, month))
+    return await cards.movements(session, principal, gouvernorat, p)
 
 
 @router.get("/movements/export", response_class=Response, responses=_FILES)
 async def export_movements(
-    principal: Reader, session: Session, year: Year = None, month: Month = None, format: Fmt = "xlsx",
+    principal: Reader, session: Session, p: PeriodQ, format: Fmt = "xlsx",
     gouvernorat: Gov = None,
 ) -> Response:  # fmt: skip
-    p = _period(year, month)
     rows = await cards.movements(session, principal, gouvernorat, p)
     head = ["التاريخ", "الحركة", "الوسيلة", "الوحدة", "المبلغ (د)", "ملاحظة", "الحالة", "سبب الإلغاء", "سجّلها"]
     body = [
@@ -215,7 +422,7 @@ async def export_movements(
     ]  # fmt: skip
     gov = cards.gov_of(principal, gouvernorat)
     book = table_export.single("حركات بطاقات Agilis", head, body, _title(gov, p, "حركات بطاقات Agilis"))
-    stem = f"agilis-movements-{p.start:%Y-%m}" if p.kind == "month" else f"agilis-movements-{p.start:%Y}"
+    stem = _stem("agilis-movements", p)
     return table_export.respond(book, format, stem)
 
 
@@ -294,3 +501,33 @@ async def cancel_movement(principal: Typist, session: Session, move_id: uuid.UUI
         v = await fleet.vehicles(session, principal, resource_id=row.resource_id)
         return cards._move(row, row.kind, v[0] if v else None)
     return cards._move(row, "load", None)
+
+
+class NumberIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    gouvernorat: int | None = Field(default=None, ge=1, le=99)
+    resource_id: uuid.UUID | None = None
+    card_no: str | None = Field(default=None, pattern=r"^[0-9A-Za-z][0-9A-Za-z -]{2,28}[0-9A-Za-z]$")
+
+
+class NumberOut(BaseModel):
+    gouvernorat_code: int
+    resource_id: uuid.UUID | None
+    card_no: str | None
+
+
+@router.put("/numbers", response_model=NumberOut)
+async def put_number(principal: Typist, session: Session, body: NumberIn) -> dict[str, Any]:
+    """The number printed on the main card (no ``resource_id``) or on a vehicle's card, to find it by its number; a
+    replaced card takes its new number, an empty one takes it off. Never a PIN or any secret."""
+    gov, old, new = await cards.set_number(
+        session, principal, body.gouvernorat, body.resource_id, body.card_no, audit.actor_of(principal),
+        audit.name_of(principal),
+    )  # fmt: skip
+    await audit.record(
+        session, actor=audit.actor_of(principal), action="tracking.card_number",
+        target=str(body.resource_id) if body.resource_id else f"main:{gov}", details={"old": old, "new": new},
+        gouvernorats=[gov],
+    )  # fmt: skip
+    await session.commit()
+    return {"gouvernorat_code": gov, "resource_id": body.resource_id, "card_no": new}

@@ -5488,6 +5488,15 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
+    tracking__card_number {
+        uuid id PK
+        smallint gouvernorat_code FK
+        uuid resource_id FK
+        text card_no
+        text updated_by
+        text updated_by_name
+        datetime updated_at
+    }
     tracking__card_topup {
         uuid id PK
         smallint gouvernorat_code FK
@@ -5764,6 +5773,7 @@ erDiagram
         datetime updated_at
     }
     geo__gouvernorat ||--o{ tracking__card_load : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__card_number : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__card_topup : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__device : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__fix : "gouvernorat_code"
@@ -5779,6 +5789,7 @@ erDiagram
     ops__assignment ||--o{ tracking__stop : "assignment_id"
     ops__incident ||--o{ tracking__stop : "incident_id"
     ops__incident ||--o{ tracking__stop : "nearby_incident_id"
+    ops__resource ||--o{ tracking__card_number : "resource_id"
     ops__resource ||--o{ tracking__card_topup : "resource_id"
     ops__resource ||--o{ tracking__device : "resource_id"
     ops__resource ||--o{ tracking__fix : "resource_id"

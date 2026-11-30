@@ -15004,7 +15004,6 @@
     }
   },
   "fuelCards": {
-    "pickGouvernorat": "Pick a gouvernorat: the main card belongs to one regional directorate.",
     "intro": "The directorate's main card is loaded at the start of the year; each vehicle's card is topped up from it as needed, whatever its fuel. Each used voucher is taken from the vehicle's card; the interventions come from the missions and the km from Traccar, beside the written km.",
     "year": "Year",
     "month": "Month",
@@ -15030,7 +15029,8 @@
     },
     "months": {
       "title": "By month: {{year}}",
-      "chart": "Top-ups and consumption by month (TND)"
+      "chart": "Top-ups and consumption by month (TND)",
+      "titleRange": "By month: {{start}} to {{end}}"
     },
     "cards": {
       "title": "Vehicle cards ({{n}})",
@@ -15084,6 +15084,56 @@
       "cancelTitle": "Cancel a card movement",
       "cancelHelp": "A movement is never deleted: it stays cancelled with its reason and no longer counts.",
       "reason": "Reason for cancelling"
+    },
+    "overview": {
+      "intro": "The general board of every directorate: the main cards' initial and remaining balances, the consumption, the vehicle card balances, the interventions, repairs and oil changes, the km and the stops outside the stations, by directorate and by unit, to prepare the analytic accounting. Pick a gouvernorat to open its cards.",
+      "title": "Agilis cards: general board",
+      "initial": "Initial balance (start + loads)",
+      "mainLeft": "Left on the main cards",
+      "totalCost": "Total cost (fuel + oil + maintenance)",
+      "repairs": "Repairs",
+      "oil": "Oil changes",
+      "km": "Distance (km)",
+      "stops": "Stops outside the stations",
+      "lowCards": "Cards with a low or negative balance",
+      "rule": "The distance from Traccar, else the written one for vehicles without a tracker. Total cost = fuel from the vouchers + oil + maintenance and parts from the maintenance card.",
+      "statsTitle": "Statistics",
+      "unitsMost": "Units that consumed the most",
+      "unitsLeast": "Units that consumed the least",
+      "vehiclesMost": "Vehicles that consumed the most",
+      "vehiclesLeast": "Vehicles that consumed the least",
+      "idle": "{{n}} vehicle(s) without any refuel in the period.",
+      "perIntervention": "{{n}} per intervention",
+      "per100": "{{n}} per 100 km",
+      "stopHours": "{{h}} h · {{open}} to review",
+      "directorates": "Regional directorates ({{n}})",
+      "directorate": "Regional directorate",
+      "vehicles": "{{n}} vehicle(s) · {{followed}} followed",
+      "repairsOil": "Repairs · oil",
+      "lowN": "{{n}} low",
+      "units": "Units ({{n}})",
+      "unit": "Unit",
+      "unitsHelp": "Units from the most to the least consuming, each with its stops outside the stations as in the stops tab.",
+      "upkeepCost": "Oil and maintenance",
+      "choose": "Gouvernorats:",
+      "allGovs": "All gouvernorats",
+      "unitVehicles": "Vehicles of {{unit}}",
+      "found": "Vehicles found ({{n}})"
+    },
+    "period": {
+      "label": "Period",
+      "month": "Month",
+      "year": "Whole year",
+      "range": "Between two dates",
+      "from": "From",
+      "to": "To"
+    },
+    "number": {
+      "shown": "Card no. {{no}}",
+      "edit": "Card number",
+      "title": "Card number: {{card}}",
+      "label": "Number printed on the card",
+      "help": "Only the number printed on the card, to find it. Never the PIN. A replaced card takes its new number."
     }
   }
 }

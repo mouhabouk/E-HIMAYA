@@ -17213,6 +17213,26 @@ body::after {
   color: var(--muted, inherit);
   overflow-wrap: anywhere;
 }
+/* The Agilis cards overview: the units and vehicles that consumed the most and the least. */
+.cards-ranks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+.cards-govs__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+  gap: 4px 12px;
+  border: 0;
+  padding: 8px 0;
+  margin: 0;
+}
+.rank-list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: 8px;
+}
 .stops-charts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));

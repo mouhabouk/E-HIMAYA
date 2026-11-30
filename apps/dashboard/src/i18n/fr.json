@@ -15004,7 +15004,6 @@
     }
   },
   "fuelCards": {
-    "pickGouvernorat": "Choisissez un gouvernorat : la carte principale appartient à une direction régionale.",
     "intro": "La carte principale de la direction est chargée en début d'année ; la carte de chaque véhicule est rechargée depuis elle selon les besoins, quel que soit son carburant. Chaque bon utilisé est débité de la carte du véhicule ; les interventions viennent des missions et les km de Traccar, à côté des km saisis.",
     "year": "Année",
     "month": "Mois",
@@ -15030,7 +15029,8 @@
     },
     "months": {
       "title": "Par mois : {{year}}",
-      "chart": "Recharges et consommation par mois (DT)"
+      "chart": "Recharges et consommation par mois (DT)",
+      "titleRange": "Par mois : du {{start}} au {{end}}"
     },
     "cards": {
       "title": "Cartes des véhicules ({{n}})",
@@ -15084,6 +15084,56 @@
       "cancelTitle": "Annuler un mouvement de carte",
       "cancelHelp": "Un mouvement n'est jamais supprimé : il reste annulé avec son motif et ne compte plus.",
       "reason": "Motif de l'annulation"
+    },
+    "overview": {
+      "intro": "Le suivi général de toutes les directions : soldes initiaux et restants des cartes principales, consommations, soldes des cartes des véhicules, interventions, réparations et vidanges, km et arrêts hors casernes, par direction et par unité, pour préparer la comptabilité analytique. Choisissez un gouvernorat pour ouvrir ses cartes.",
+      "title": "Suivi général des cartes Agilis",
+      "initial": "Solde initial (début + chargements)",
+      "mainLeft": "Reste sur les cartes principales",
+      "totalCost": "Coût total (carburant + huile + entretien)",
+      "repairs": "Réparations",
+      "oil": "Vidanges",
+      "km": "Distance (km)",
+      "stops": "Arrêts hors casernes",
+      "lowCards": "Cartes à solde faible ou négatif",
+      "rule": "La distance de Traccar, sinon la saisie pour les véhicules sans traceur. Coût total = carburant des bons + huile + entretien et pièces de la fiche d'entretien.",
+      "statsTitle": "Statistiques",
+      "unitsMost": "Unités les plus consommatrices",
+      "unitsLeast": "Unités les moins consommatrices",
+      "vehiclesMost": "Véhicules les plus consommateurs",
+      "vehiclesLeast": "Véhicules les moins consommateurs",
+      "idle": "{{n}} véhicule(s) sans aucun plein sur la période.",
+      "perIntervention": "{{n}} par intervention",
+      "per100": "{{n}} aux 100 km",
+      "stopHours": "{{h}} h · {{open}} à vérifier",
+      "directorates": "Directions régionales ({{n}})",
+      "directorate": "Direction régionale",
+      "vehicles": "{{n}} véhicule(s) · {{followed}} suivi(s)",
+      "repairsOil": "Réparations · vidanges",
+      "lowN": "{{n}} faible(s)",
+      "units": "Unités ({{n}})",
+      "unit": "Unité",
+      "unitsHelp": "Les unités de la plus à la moins consommatrice, avec leurs arrêts hors casernes comme dans l'onglet des arrêts.",
+      "upkeepCost": "Huile et entretien",
+      "choose": "Gouvernorats :",
+      "allGovs": "Tous les gouvernorats",
+      "unitVehicles": "Véhicules de {{unit}}",
+      "found": "Véhicules trouvés ({{n}})"
+    },
+    "period": {
+      "label": "Période",
+      "month": "Mois",
+      "year": "Année entière",
+      "range": "Entre deux dates",
+      "from": "Du",
+      "to": "Au"
+    },
+    "number": {
+      "shown": "Carte n° {{no}}",
+      "edit": "N° de carte",
+      "title": "Numéro de carte : {{card}}",
+      "label": "Numéro imprimé sur la carte",
+      "help": "Seulement le numéro imprimé, pour retrouver la carte. Jamais le code secret. Une carte remplacée prend son nouveau numéro."
     }
   }
 }

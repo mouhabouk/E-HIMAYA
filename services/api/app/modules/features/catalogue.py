@@ -1325,6 +1325,8 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /tracking/cards/export",
             "GET /tracking/cards/movements",
             "GET /tracking/cards/movements/export",
+            "GET /tracking/cards/overview",
+            "GET /tracking/cards/overview/export",
             nav="/fleet/tracking/cards",
             act_as=R.OPS_MANAGER,
         ),
@@ -1338,6 +1340,12 @@ CATALOGUE: tuple[Spec, ...] = (
             "tracking.card_topup",
             ("تغذية بطاقة وسيلة أو إرجاع رصيد", "Recharger la carte d'un véhicule", "Top up a vehicle's card"),
             "POST /tracking/cards/topups",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.card_number",
+            ("رقم البطاقة الأساسية وبطاقات الوسائل", "Numéros des cartes", "Card numbers"),
+            "PUT /tracking/cards/numbers",
             act_as=R.OPS_MANAGER,
         ),
         button(

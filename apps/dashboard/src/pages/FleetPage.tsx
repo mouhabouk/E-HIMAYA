@@ -208,7 +208,7 @@ export function FleetPage({ view, vehicleId }: { view: FleetView; vehicleId?: st
       {view === "vouchers" && upkeep.vouchers && <VouchersView gouvernorat={gouvernorat} />}
       {view === "fuel" && upkeep.fuel && <FuelView gouvernorat={gouvernorat} />}
       {view === "month" && upkeep.month && <FuelMonthView gouvernorat={gouvernorat} />}
-      {view === "cards" && upkeep.cards && <FuelCardsView gouvernorat={gouvernorat} />}
+      {view === "cards" && upkeep.cards && <FuelCardsView gouvernorat={gouvernorat} onPick={setGouvernorat} />}
       {view === "consumption" && upkeep.consumption && <FuelConsumptionView gouvernorat={gouvernorat} />}
       {view === "costs" && upkeep.costs && <CostsView gouvernorat={gouvernorat} />}
       {view === "stops" && upkeep.stops && <StopsView gouvernorat={gouvernorat} />}
