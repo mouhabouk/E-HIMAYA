@@ -40,7 +40,16 @@ if ($Install) {
   New-Item -ItemType Directory -Force -Path (Split-Path $Installed) | Out-Null
   Copy-Item -Force $MyInvocation.MyCommand.Path $Installed
   $arg = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Installed`" -Archive `"$Archive`" -Clone `"$Clone`" -Repo `"$Repo`" -DayLog `"$DayLog`""
-  $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $arg
+  # Through conhost --headless: where Windows Terminal is the default console (Windows 11), -WindowStyle Hidden
+  # does not hide anything and each run left an empty PowerShell window (30/11, after #333). conhost --headless
+  # opens no window at all; Windows 10 before 21H2 lacks the flag and falls back to the hidden PowerShell.
+  $conhost = Join-Path $env:SystemRoot "System32\conhost.exe"
+  $headless = (Test-Path $conhost) -and ([Environment]::OSVersion.Version.Build -ge 19044)
+  $action = if ($headless) {
+    New-ScheduledTaskAction -Execute $conhost -Argument "--headless powershell.exe $arg"
+  } else {
+    New-ScheduledTaskAction -Execute "powershell.exe" -Argument $arg
+  }
   $every = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $EveryMinutes)
   $logon = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
   $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
