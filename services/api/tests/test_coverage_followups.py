@@ -229,7 +229,13 @@ async def test_maintenance_cost_and_monthly_report(client: httpx.AsyncClient, st
     ).status_code == 422
     r = await client.post(
         f"{URL}/vehicle-events/{stay['id']}/cost",
-        json={"parts": [{"name": "فلتر", "qty": 3}], "cost_parts": "1240.500"},
+        json={
+            "parts": [{"name": "فلتر", "qty": 3}],
+            "cost_parts": "1240.500",
+            "maint_kind": "repair",
+            "cost_labour": 380,
+            "cost_external": "900",
+        },
         headers=workshop,
     )
     assert Decimal(r.json()["cost_parts"]) == Decimal("1240.5") and r.json()["parts"][0]["amount"] is None

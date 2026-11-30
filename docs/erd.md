@@ -1969,6 +1969,7 @@ erDiagram
         boolean expires
         text record_key
         float per_unit
+        numeric_10__3 unit_price
         integer position
         boolean active
         boolean simulated
@@ -1997,6 +1998,12 @@ erDiagram
         boolean simulated
         datetime updated_at
         text updated_by
+    }
+    inv__record_price {
+        text key PK
+        numeric_10__3 unit_price
+        text updated_by
+        datetime updated_at
     }
     inv__restock_request {
         uuid id PK
@@ -2620,6 +2627,8 @@ erDiagram
         jsonb kit_used
         integer odo_start_km
         integer odo_end_km
+        numeric_8__1 hours_start
+        numeric_8__1 hours_end
     }
     ops__callout {
         uuid id PK
@@ -3169,6 +3178,7 @@ erDiagram
         numeric_12__3 cost_parts
         numeric_12__3 cost_labour
         numeric_12__3 cost_external
+        jsonb parts
         text invoice_ref
         text cost_by_name
         datetime cost_at
@@ -5501,6 +5511,51 @@ erDiagram
         float hdop
         datetime received_at
     }
+    tracking__fuel_line {
+        uuid id PK
+        uuid month_id FK
+        uuid resource_id FK
+        smallint gouvernorat_code FK
+        numeric_7__1 tank_start_l
+        numeric_7__1 tank_end_l
+        text out_reason
+        integer decided_km
+        text decided_reason
+        text decided_by
+        text decided_by_name
+        datetime decided_at
+        integer km_declared
+        integer km_gps
+        smallint coverage
+        integer km_kept
+        numeric_8__1 hours_kept
+        numeric_8__1 refuel_l
+        numeric_8__1 litres_kept
+        numeric_12__3 cost
+        text status
+        datetime updated_at
+    }
+    tracking__fuel_month {
+        uuid id PK
+        smallint gouvernorat_code FK
+        date month
+        numeric_12__3 carry_in
+        numeric_12__3 allocation
+        numeric_12__3 extra
+        numeric_12__3 agilis_balance
+        text gap_reason
+        numeric_8__3 price
+        numeric_12__3 consumed
+        numeric_10__1 litres
+        text state
+        datetime closed_at
+        text closed_by
+        text closed_by_name
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
     tracking__grp {
         integer traccar_id PK
         text name
@@ -5512,6 +5567,7 @@ erDiagram
         text kind PK
         integer oil_km
         numeric_5__1 fuel_l100
+        numeric_5__1 fuel_lh
         integer tank_l
         datetime updated_at
     }
@@ -5586,6 +5642,8 @@ erDiagram
         smallint voucher_late_days
         smallint reading_days
         smallint central_over_days
+        smallint gap_pct
+        smallint coverage_pct
         date odo_kept_on
         text updated_by_name
         datetime updated_at
@@ -5616,6 +5674,8 @@ erDiagram
     }
     geo__gouvernorat ||--o{ tracking__device : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__fix : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__fuel_line : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__fuel_month : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__grp : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__odo_day : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__odo_fix : "gouvernorat_code"
@@ -5623,10 +5683,12 @@ erDiagram
     geo__gouvernorat ||--o{ tracking__voucher : "gouvernorat_code"
     ops__resource ||--o{ tracking__device : "resource_id"
     ops__resource ||--o{ tracking__fix : "resource_id"
+    ops__resource ||--o{ tracking__fuel_line : "resource_id"
     ops__resource ||--o{ tracking__odo_day : "resource_id"
     ops__resource ||--o{ tracking__odo_fix : "resource_id"
     ops__resource ||--o{ tracking__oil_change : "resource_id"
     ops__resource ||--o{ tracking__voucher : "resource_id"
+    tracking__fuel_month ||--o{ tracking__fuel_line : "month_id"
 ```
 
 ## training

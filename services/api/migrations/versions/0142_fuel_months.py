@@ -33,9 +33,7 @@ branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 _OWN = "ehimaya.sees_all() OR (ehimaya.regional() AND gouvernorat_code = ehimaya.gouvernorat())"
-_RECORD_KEYS = (
-    "'water_m3', 'foam_l', 'powder_kg', 'co2_kg', 'extinguishers', 'oxygen_l', 'sandbags', 'absorbent_kg'"
-)
+_RECORD_KEYS = "'water_m3', 'foam_l', 'powder_kg', 'co2_kg', 'extinguishers', 'oxygen_l', 'sandbags', 'absorbent_kg'"
 
 UPGRADE = f"""
 ALTER TABLE tracking.settings

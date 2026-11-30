@@ -968,6 +968,28 @@
       },
       "AccountingOut": {
         "properties": {
+          "consumables_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumables Cost"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          },
           "distance_km": {
             "title": "Distance Km",
             "type": "integer"
@@ -1033,6 +1055,17 @@
             },
             "title": "Units",
             "type": "array"
+          },
+          "unpriced": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unpriced"
           },
           "without_fuel": {
             "anyOf": [
@@ -7696,6 +7729,98 @@
         "title": "BookingOut",
         "type": "object"
       },
+      "BudgetIn": {
+        "additionalProperties": false,
+        "properties": {
+          "agilis_balance": {
+            "anyOf": [
+              {
+                "maximum": 100000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agilis Balance"
+          },
+          "allocation": {
+            "anyOf": [
+              {
+                "maximum": 100000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocation"
+          },
+          "carry_in": {
+            "anyOf": [
+              {
+                "maximum": 100000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carry In"
+          },
+          "extra": {
+            "anyOf": [
+              {
+                "maximum": 100000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra"
+          },
+          "gap_reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gap Reason"
+          },
+          "gouvernorat": {
+            "anyOf": [
+              {
+                "maximum": 99.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat"
+          },
+          "month": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month"
+        ],
+        "title": "BudgetIn",
+        "type": "object"
+      },
       "BuildAverage": {
         "properties": {
           "average": {
@@ -13785,6 +13910,61 @@
         "title": "ConsentOut",
         "type": "object"
       },
+      "ConsumptionOut": {
+        "description": "The month's litres by unit and by intervention; what no mission explains is the rest of the month.",
+        "properties": {
+          "consumed": {
+            "title": "Consumed",
+            "type": "number"
+          },
+          "interventions": {
+            "items": {
+              "$ref": "#/components/schemas/IncidentFuel"
+            },
+            "title": "Interventions",
+            "type": "array"
+          },
+          "litres": {
+            "title": "Litres",
+            "type": "number"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "outside_missions_l": {
+            "title": "Outside Missions L",
+            "type": "number"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitFuel"
+            },
+            "title": "Units",
+            "type": "array"
+          }
+        },
+        "required": [
+          "month",
+          "state",
+          "litres",
+          "consumed",
+          "units",
+          "interventions",
+          "outside_missions_l"
+        ],
+        "title": "ConsumptionOut",
+        "type": "object"
+      },
       "Contact": {
         "properties": {
           "first_name": {
@@ -14124,7 +14304,7 @@
         "type": "object"
       },
       "CostIn": {
-        "description": "OS3-3: what a stay in the workshop cost, in dinars (three decimals): at the exit or later.",
+        "description": "OS3-3: what a stay in the workshop cost, in dinars (three decimals): at the exit or later. With its spare\nparts (Yamen 2026-11-30): when every part has its unit price, their sum is the cost of the parts, and a different\namount typed beside them is refused (one figure, one source).",
         "properties": {
           "cost_external": {
             "anyOf": [
@@ -14201,6 +14381,21 @@
               }
             ],
             "title": "Maint Kind"
+          },
+          "parts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PartIn"
+                },
+                "maxItems": 60,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parts"
           }
         },
         "title": "CostIn",
@@ -14230,6 +14425,14 @@
             ],
             "title": "Code"
           },
+          "consumables": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "default": {},
+            "title": "Consumables",
+            "type": "object"
+          },
           "fuel": {
             "title": "Fuel",
             "type": "number"
@@ -14242,6 +14445,11 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "interventions": {
+            "default": 0,
+            "title": "Interventions",
+            "type": "integer"
           },
           "kind": {
             "title": "Kind",
@@ -14266,6 +14474,11 @@
             "title": "Maintenance",
             "type": "number"
           },
+          "missions": {
+            "default": 0,
+            "title": "Missions",
+            "type": "integer"
+          },
           "oil": {
             "title": "Oil",
             "type": "number"
@@ -14288,6 +14501,19 @@
           "previous": {
             "title": "Previous",
             "type": "number"
+          },
+          "repairs": {
+            "default": 0,
+            "title": "Repairs",
+            "type": "integer"
+          },
+          "spare_parts": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SparePart"
+            },
+            "title": "Spare Parts",
+            "type": "array"
           },
           "total": {
             "title": "Total",
@@ -14324,6 +14550,11 @@
             "title": "Fuel",
             "type": "number"
           },
+          "interventions": {
+            "default": 0,
+            "title": "Interventions",
+            "type": "integer"
+          },
           "km": {
             "title": "Km",
             "type": "integer"
@@ -14331,6 +14562,11 @@
           "maintenance": {
             "title": "Maintenance",
             "type": "number"
+          },
+          "missions": {
+            "default": 0,
+            "title": "Missions",
+            "type": "integer"
           },
           "oil": {
             "title": "Oil",
@@ -14354,6 +14590,11 @@
           "previous": {
             "title": "Previous",
             "type": "number"
+          },
+          "repairs": {
+            "default": 0,
+            "title": "Repairs",
+            "type": "integer"
           },
           "total": {
             "title": "Total",
@@ -32101,6 +32342,77 @@
         "title": "IncidentDetail",
         "type": "object"
       },
+      "IncidentFuel": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "cost": {
+            "title": "Cost",
+            "type": "number"
+          },
+          "estimated": {
+            "title": "Estimated",
+            "type": "boolean"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "litres": {
+            "title": "Litres",
+            "type": "number"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "vehicles": {
+            "title": "Vehicles",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "incident_id",
+          "title",
+          "category",
+          "at",
+          "vehicles",
+          "litres",
+          "cost",
+          "estimated"
+        ],
+        "title": "IncidentFuel",
+        "type": "object"
+      },
       "IncidentFuelOut": {
         "properties": {
           "at": {
@@ -32118,6 +32430,28 @@
               }
             ],
             "title": "Category"
+          },
+          "consumables_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumables Cost"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
           },
           "distance_km": {
             "title": "Distance Km",
@@ -34818,6 +35152,19 @@
             ],
             "title": "Fuel L100"
           },
+          "fuel_lh": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 200.0,
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Lh"
+          },
           "kind": {
             "pattern": "^[a-z_]{2,30}$",
             "title": "Kind",
@@ -36175,32 +36522,6 @@
         "title": "Line",
         "type": "object"
       },
-      "LineOut": {
-        "properties": {
-          "count": {
-            "title": "Count",
-            "type": "integer"
-          },
-          "months": {
-            "title": "Months",
-            "type": "integer"
-          },
-          "serials": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Serials",
-            "type": "array"
-          }
-        },
-        "required": [
-          "count",
-          "serials",
-          "months"
-        ],
-        "title": "LineOut",
-        "type": "object"
-      },
       "LinkList": {
         "properties": {
           "items": {
@@ -37256,6 +37577,21 @@
               }
             ],
             "title": "Odometer Km"
+          },
+          "parts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PartIn"
+                },
+                "maxItems": 60,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parts"
           },
           "version": {
             "anyOf": [
@@ -39434,6 +39770,180 @@
           "today"
         ],
         "title": "MonitorOut",
+        "type": "object"
+      },
+      "MonthOut": {
+        "properties": {
+          "agilis_balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agilis Balance"
+          },
+          "agilis_gap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agilis Gap"
+          },
+          "allocation": {
+            "title": "Allocation",
+            "type": "number"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blockers",
+            "type": "array"
+          },
+          "carry_in": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carry In"
+          },
+          "carry_in_typed": {
+            "title": "Carry In Typed",
+            "type": "boolean"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By Name"
+          },
+          "consumed": {
+            "title": "Consumed",
+            "type": "number"
+          },
+          "coverage_pct": {
+            "title": "Coverage Pct",
+            "type": "integer"
+          },
+          "extra": {
+            "title": "Extra",
+            "type": "number"
+          },
+          "gap_pct": {
+            "title": "Gap Pct",
+            "type": "integer"
+          },
+          "gap_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gap Reason"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__tracking__fuel_month_router__LineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "litres": {
+            "title": "Litres",
+            "type": "number"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "previous_open": {
+            "title": "Previous Open",
+            "type": "boolean"
+          },
+          "price": {
+            "title": "Price",
+            "type": "number"
+          },
+          "remaining": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gouvernorat_code",
+          "month",
+          "state",
+          "price",
+          "carry_in",
+          "carry_in_typed",
+          "allocation",
+          "extra",
+          "agilis_balance",
+          "gap_reason",
+          "litres",
+          "consumed",
+          "remaining",
+          "agilis_gap",
+          "blockers",
+          "previous_open",
+          "closed_at",
+          "closed_by_name",
+          "gap_pct",
+          "coverage_pct",
+          "lines"
+        ],
+        "title": "MonthOut",
         "type": "object"
       },
       "MoveIn": {
@@ -44313,6 +44823,138 @@
         "title": "Paragraph",
         "type": "object"
       },
+      "PartIn": {
+        "description": "One spare part of a stay in the workshop (Yamen 2026-11-30): its name, reference, quantity and unit price.",
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "qty": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Qty"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          }
+        },
+        "required": [
+          "name",
+          "qty"
+        ],
+        "title": "PartIn",
+        "type": "object"
+      },
+      "PartOut": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "string"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          }
+        },
+        "required": [
+          "name",
+          "qty"
+        ],
+        "title": "PartOut",
+        "type": "object"
+      },
       "ParticipantIn": {
         "properties": {
           "gouvernorat_code": {
@@ -47019,6 +47661,135 @@
           "after"
         ],
         "title": "PriceChangeOut",
+        "type": "object"
+      },
+      "PriceRow": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "item",
+              "record"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Name",
+            "type": "object"
+          },
+          "unit": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Unit",
+            "type": "object"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "name",
+          "unit",
+          "unit_price"
+        ],
+        "title": "PriceRow",
+        "type": "object"
+      },
+      "PricesIn": {
+        "properties": {
+          "items": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "maximum": 1000000.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxProperties": 200,
+            "title": "Items",
+            "type": "object"
+          },
+          "records": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "maximum": 1000000.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxProperties": 20,
+            "title": "Records",
+            "type": "object"
+          }
+        },
+        "title": "PricesIn",
+        "type": "object"
+      },
+      "PricesOut": {
+        "description": "The price of one unit of each consumable: the kit items, and the record fields no kit item answers to.",
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "fuel_price": {
+            "title": "Fuel Price",
+            "type": "number"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PriceRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows",
+          "fuel_price",
+          "can_edit"
+        ],
+        "title": "PricesOut",
         "type": "object"
       },
       "PriorityOut": {
@@ -49938,6 +50709,32 @@
               }
             ],
             "title": "Damages"
+          },
+          "hours_end": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours End"
+          },
+          "hours_start": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Start"
           },
           "kit_used": {
             "anyOf": [
@@ -59759,6 +60556,46 @@
         "title": "SourceRef",
         "type": "object"
       },
+      "SparePart": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "number"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "name",
+          "qty"
+        ],
+        "title": "SparePart",
+        "type": "object"
+      },
       "SpecDef": {
         "properties": {
           "key": {
@@ -66150,6 +66987,59 @@
         "title": "Tally",
         "type": "object"
       },
+      "TankIn": {
+        "additionalProperties": false,
+        "properties": {
+          "month": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Month",
+            "type": "string"
+          },
+          "out_reason": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Out Reason"
+          },
+          "tank_end_l": {
+            "anyOf": [
+              {
+                "maximum": 2000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tank End L"
+          },
+          "tank_start_l": {
+            "anyOf": [
+              {
+                "maximum": 2000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tank Start L"
+          }
+        },
+        "required": [
+          "month"
+        ],
+        "title": "TankIn",
+        "type": "object"
+      },
       "TargetIn": {
         "description": "The point the room picks on the map for a team (phase F).",
         "properties": {
@@ -66873,6 +67763,32 @@
               }
             ],
             "title": "Device At"
+          },
+          "hours_end": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours End"
+          },
+          "hours_start": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Start"
           },
           "kit_used": {
             "anyOf": [
@@ -69575,6 +70491,28 @@
       },
       "UnitAccountOut": {
         "properties": {
+          "consumables_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumables Cost"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          },
           "distance_km": {
             "title": "Distance Km",
             "type": "integer"
@@ -69657,6 +70595,17 @@
             "title": "Unit Name",
             "type": "string"
           },
+          "unpriced": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unpriced"
+          },
           "vehicles": {
             "title": "Vehicles",
             "type": "integer"
@@ -69691,6 +70640,50 @@
           "kit_gap"
         ],
         "title": "UnitAccountOut",
+        "type": "object"
+      },
+      "UnitFuel": {
+        "properties": {
+          "cost": {
+            "title": "Cost",
+            "type": "number"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "number"
+          },
+          "km": {
+            "title": "Km",
+            "type": "integer"
+          },
+          "litres": {
+            "title": "Litres",
+            "type": "number"
+          },
+          "unit_id": {
+            "format": "uuid",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          },
+          "vehicles": {
+            "title": "Vehicles",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unit_id",
+          "unit_name",
+          "vehicles",
+          "km",
+          "hours",
+          "litres",
+          "cost"
+        ],
+        "title": "UnitFuel",
         "type": "object"
       },
       "UnitIn": {
@@ -70565,6 +71558,14 @@
               }
             ],
             "title": "Maint Kind"
+          },
+          "parts": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PartOut"
+            },
+            "title": "Parts",
+            "type": "array"
           },
           "plate": {
             "anyOf": [
@@ -85436,6 +86437,39 @@
             "title": "Field Initiated",
             "type": "boolean"
           },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "hours_end": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours End"
+          },
+          "hours_start": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Start"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -86388,6 +87422,39 @@
                 "type": "null"
               }
             ]
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "hours_end": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours End"
+          },
+          "hours_start": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Start"
           },
           "id": {
             "format": "uuid",
@@ -87857,6 +88924,32 @@
         "title": "LineIn",
         "type": "object"
       },
+      "app__modules__orgs__cameras_router__LineOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          },
+          "serials": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Serials",
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "serials",
+          "months"
+        ],
+        "title": "LineOut",
+        "type": "object"
+      },
       "app__modules__orgs__cameras_router__OverviewOut": {
         "properties": {
           "bridge_paid": {
@@ -88064,7 +89157,7 @@
           },
           "lines": {
             "items": {
-              "$ref": "#/components/schemas/LineOut"
+              "$ref": "#/components/schemas/app__modules__orgs__cameras_router__LineOut"
             },
             "title": "Lines",
             "type": "array"
@@ -98483,6 +99576,19 @@
             ],
             "title": "Central Over Days"
           },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 10.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
           "fuel_price": {
             "anyOf": [
               {
@@ -98495,6 +99601,19 @@
               }
             ],
             "title": "Fuel Price"
+          },
+          "gap_pct": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gap Pct"
           },
           "oil_car_l": {
             "anyOf": [
@@ -98612,9 +99731,17 @@
             "title": "Central Over Days",
             "type": "integer"
           },
+          "coverage_pct": {
+            "title": "Coverage Pct",
+            "type": "integer"
+          },
           "fuel_price": {
             "title": "Fuel Price",
             "type": "number"
+          },
+          "gap_pct": {
+            "title": "Gap Pct",
+            "type": "integer"
           },
           "oil_car_l": {
             "title": "Oil Car L",
@@ -98673,10 +99800,358 @@
           "voucher_late_days",
           "reading_days",
           "central_over_days",
+          "gap_pct",
+          "coverage_pct",
           "updated_by_name",
           "rules"
         ],
         "title": "SettingsOut",
+        "type": "object"
+      },
+      "app__modules__tracking__fuel_month_router__CloseIn": {
+        "additionalProperties": false,
+        "properties": {
+          "gouvernorat": {
+            "anyOf": [
+              {
+                "maximum": 99.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat"
+          },
+          "month": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month"
+        ],
+        "title": "CloseIn",
+        "type": "object"
+      },
+      "app__modules__tracking__fuel_month_router__DecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "decided_km": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Decided Km",
+            "type": "integer"
+          },
+          "month": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Month",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "decided_km",
+          "reason"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
+      "app__modules__tracking__fuel_month_router__LineOut": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "decided_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided Km"
+          },
+          "decided_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided Reason"
+          },
+          "gap_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gap Pct"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "km_declared": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Km Declared"
+          },
+          "km_gps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Km Gps"
+          },
+          "km_kept": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Km Kept"
+          },
+          "l100": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "L100"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "litres": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Litres"
+          },
+          "missions": {
+            "title": "Missions",
+            "type": "integer"
+          },
+          "norm_l100": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Norm L100"
+          },
+          "norm_lh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Norm Lh"
+          },
+          "out_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Out Reason"
+          },
+          "refuel_l": {
+            "title": "Refuel L",
+            "type": "number"
+          },
+          "resource_id": {
+            "format": "uuid",
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tank_end_l": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tank End L"
+          },
+          "tank_start_l": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tank Start L"
+          },
+          "tank_start_typed": {
+            "title": "Tank Start Typed",
+            "type": "boolean"
+          },
+          "tracked": {
+            "title": "Tracked",
+            "type": "boolean"
+          },
+          "unit_id": {
+            "format": "uuid",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "label",
+          "code",
+          "kind",
+          "unit_id",
+          "unit_name",
+          "tracked",
+          "km_declared",
+          "km_gps",
+          "coverage",
+          "gap_pct",
+          "km_kept",
+          "hours",
+          "refuel_l",
+          "tank_start_l",
+          "tank_start_typed",
+          "tank_end_l",
+          "litres",
+          "cost",
+          "status",
+          "out_reason",
+          "decided_km",
+          "decided_reason",
+          "decided_by_name",
+          "missions",
+          "l100",
+          "norm_l100",
+          "norm_lh",
+          "issues",
+          "complete"
+        ],
+        "title": "LineOut",
         "type": "object"
       },
       "app__modules__tracking__router__CardOut": {
@@ -132257,6 +133732,127 @@
           }
         ],
         "summary": "Overview",
+        "tags": [
+          "staff",
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/staff/consumables/prices": {
+      "get": {
+        "description": "The unit prices, read by everyone who sees the consumables (Yamen 2026-11-30).",
+        "operationId": "get_prices_api_v1_staff_consumables_prices_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Prices",
+        "tags": [
+          "staff",
+          "inventory"
+        ]
+      },
+      "put": {
+        "description": "Set the unit prices: the maintenance department (national) and the system administrator only.",
+        "operationId": "put_prices_api_v1_staff_consumables_prices_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PricesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Prices",
+        "tags": [
+          "staff",
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/staff/consumables/prices/export": {
+      "get": {
+        "operationId": "export_prices_api_v1_staff_consumables_prices_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Prices",
         "tags": [
           "staff",
           "inventory"
@@ -176043,6 +177639,532 @@
           }
         ],
         "summary": "Fuel Board",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/fuel-month": {
+      "get": {
+        "description": "The reconciliation of the month: each vehicle's km written, read by the GPS and kept, its litres and cost.",
+        "operationId": "get_month_api_v1_staff_tracking_fuel_month_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Month",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/fuel-month/budget": {
+      "put": {
+        "description": "The month's budget: the carry-over of the first month (later ones come from the month before), the\nallocation, the extra, the Agilis balance typed at the end of the month and the reason of a gap.",
+        "operationId": "put_budget_api_v1_staff_tracking_fuel_month_budget_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BudgetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Budget",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/fuel-month/close": {
+      "post": {
+        "description": "Freeze the month and its lines: refused while it is not over or incomplete (409 with the blockers).",
+        "operationId": "close_month_api_v1_staff_tracking_fuel_month_close_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__tracking__fuel_month_router__CloseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Month",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/fuel-month/consumption": {
+      "get": {
+        "description": "The same litres by unit and by intervention (closed month: the kept litres shared over the missions).",
+        "operationId": "get_consumption_api_v1_staff_tracking_fuel_month_consumption_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsumptionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Consumption",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/fuel-month/consumption/export": {
+      "get": {
+        "operationId": "export_consumption_api_v1_staff_tracking_fuel_month_consumption_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "by",
+            "required": false,
+            "schema": {
+              "default": "unit",
+              "enum": [
+                "unit",
+                "intervention"
+              ],
+              "title": "By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Consumption",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/fuel-month/export": {
+      "get": {
+        "operationId": "export_month_api_v1_staff_tracking_fuel_month_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Month",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/fuel-month/vehicles/{resource_id}": {
+      "put": {
+        "description": "The tank at the start of the first month and at the end of each month, or the vehicle out of service.",
+        "operationId": "put_tank_api_v1_staff_tracking_fuel_month_vehicles__resource_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resource Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TankIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Tank",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/fuel-month/vehicles/{resource_id}/decision": {
+      "post": {
+        "description": "The maintenance department's decision on a disagreement between the km written and the GPS: the km kept and\nits reason. Only a line in disagreement (or already decided) takes one.",
+        "operationId": "decide_api_v1_staff_tracking_fuel_month_vehicles__resource_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resource Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__tracking__fuel_month_router__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide",
         "tags": [
           "staff",
           "tracking"

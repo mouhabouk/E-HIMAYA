@@ -1,0 +1,224 @@
+"""The fuel month (Yamen 2026-11-30, the ideas of the Sfax «Gazoil» application): which km are kept, the litres from
+the refuels and the tanks, the budget against the Agilis card, the closing that freezes the month, the share of each
+mission, the engine and pump hours, and the unit prices set by the maintenance department only."""
+
+import uuid
+from datetime import UTC, date, datetime
+from typing import Any
+
+import httpx
+
+from app.modules.inventory import kit_accounting
+from app.modules.tracking import fuel_month as fm
+from tests.test_crew import Leader, Staff, new_incident, write
+from tests.test_fleet import SFAX, _unit, _vehicle
+from tests.test_operations import random_place
+
+URL = "/api/v1/staff/tracking/fuel-month"
+TOZEUR = 72
+
+
+def _line(**kw: Any) -> fm.Line:
+    base: dict[str, Any] = {
+        "resource_id": uuid.uuid4(), "label": "FPT", "code": None, "kind": "fire_engine", "unit_id": uuid.uuid4(),
+        "unit_name": "وحدة", "gouvernorat_code": SFAX, "tracked": True,
+    }  # fmt: skip
+    return fm.Line(**(base | kw))
+
+
+def test_which_km_are_kept() -> None:
+    # The GPS covers the month and agrees with what was written: the GPS.
+    a = _line(km_declared=1050, km_gps=1000, coverage=95, refuel_l=200, tank_start_l=60, tank_end_l=40)
+    fm.judge(a, 20, 90, 2.0)
+    assert (a.status, a.km_kept, a.gap_pct, a.litres, a.cost, a.issues) == ("match", 1000, 5, 220, 440, [])
+    # A larger gap waits for the maintenance department; its decision is kept.
+    b = _line(km_declared=1500, km_gps=1000, coverage=95, refuel_l=100, tank_start_l=50, tank_end_l=50)
+    fm.judge(b, 20, 90, 2.0)
+    assert (b.status, b.km_kept, b.issues) == ("dispute", None, ["dispute"])
+    b.decided_km, b.decided_reason = 1200, "عداد معطّل"
+    fm.judge(b, 20, 90, 2.0)
+    assert (b.status, b.km_kept, b.issues) == ("decided", 1200, [])
+    # A tracker that did not cover the month, or no tracker: what was written.
+    c = _line(km_declared=800, km_gps=300, coverage=40, refuel_l=50, tank_start_l=20, tank_end_l=10)
+    fm.judge(c, 20, 90, 2.0)
+    assert (c.status, c.km_kept) == ("no_gps", 800)
+    d = _line(tracked=False, km_declared=300, refuel_l=0, tank_start_l=None, tank_end_l=None, missions=1)
+    fm.judge(d, 20, 90, 2.0)
+    assert d.status == "no_gps" and d.issues == ["tank_start", "tank_end"] and d.litres is None
+    # A tank that rises more than the refuels: refused until corrected.
+    e = _line(tracked=False, km_declared=100, refuel_l=10, tank_start_l=10, tank_end_l=50)
+    fm.judge(e, 20, 90, 2.0)
+    assert "tank_negative" in e.issues and not e.complete
+    # A vehicle that did nothing keeps its tank; a vehicle out of service too.
+    idle = _line(tracked=False)
+    fm.judge(idle, 20, 90, 2.0)
+    assert (idle.status, idle.litres, idle.issues) == ("idle", 0.0, [])
+    out = _line(tracked=False, out_reason="في الورشة")
+    fm.judge(out, 20, 90, 2.0)
+    assert out.status == "out" and out.complete
+
+
+def test_the_missions_share_the_litres_kept() -> None:
+    t = datetime(2026, 10, 3, tzinfo=UTC)
+    rid, inc = uuid.uuid4(), uuid.uuid4()
+    m1 = fm.MissionUse(uuid.uuid4(), inc, rid, t, 100, None, None)
+    m2 = fm.MissionUse(uuid.uuid4(), inc, rid, t, 50, 2.0, None)
+    # 300 km and 2 h at 40 l/100 km and 12 l/h: 144 l expected; 180 l kept, every mission scaled by 1.25.
+    out = fm.share(180, 300, 2.0, 40, 12, [m1, m2])
+    assert out == {m1.assignment_id: 50.0, m2.assignment_id: 55.0}
+    # Without norms, by the share of the month's km; never more than the vehicle's litres.
+    assert fm.share(90, 150, None, None, None, [m1, m2]) == {m1.assignment_id: 60.0, m2.assignment_id: 30.0}
+    assert sum(fm.share(10, 50, None, None, None, [m1, m2]).values()) <= 10
+
+
+def test_the_price_of_what_a_mission_used() -> None:
+    prices = kit_accounting.Prices({"foam": 30.0, "first_aid_bag": 45.0}, {"water_m3": 1.5}, frozenset({"foam_l"}))
+    # Foam counts once, through its jerrycans; water by the m³; the fuel apart; sandbags without a price.
+    cost, unpriced = prices.of(
+        {"foam_l": 50, "water_m3": 6, "fuel_l": 12, "sandbags": 4}, {"foam": 3, "first_aid_bag": 1}
+    )
+    assert cost == 3 * 30 + 45 + 6 * 1.5 and unpriced == ["sandbags"]
+
+
+async def _mission(client: httpx.AsyncClient, staff: Staff, engine: dict[str, Any]) -> tuple[Leader, str]:
+    leader = Leader(client, staff)
+    await leader.register()
+    assert (await leader.post("/shifts", write(resource_id=engine["id"], crew_size=4))).status_code == 201
+    incident_id, _ = await new_incident(client, staff, random_place())
+    r = await client.post(
+        f"/api/v1/staff/incidents/{incident_id}/assignments",
+        json={"resource_id": engine["id"]},
+        headers=staff(["operator"]),
+    )
+    assert r.status_code in (200, 201), r.text
+    path = f"/missions/{r.json()['id']}"
+    for step in (f"{path}/ack",):
+        await leader.post(step, write())
+    await leader.post(f"{path}/status", write(status="en_route"))
+    await leader.post(f"{path}/status", write(status="on_scene"))
+    return leader, path
+
+
+async def test_the_month_of_a_vehicle(client: httpx.AsyncClient, staff: Staff) -> None:
+    unit = await _unit(client, staff, SFAX, 34.74, 10.76)
+    engine = await _vehicle(client, staff, unit)
+    leader, path = await _mission(client, staff, engine)
+    # The engine or pump hour meter before and after the mission: in order, its hours beside the km.
+    r = await leader.post(f"{path}/record", write(hours_start=120, hours_end=118))
+    assert r.json()["detail"] == "hours_order"
+    r = await leader.post(
+        f"{path}/record", write(odo_start_km=12_000, odo_end_km=12_100, hours_start=120, hours_end=122.5)
+    )
+    assert r.status_code == 200, r.text
+    assert (r.json()["hours_start"], r.json()["hours_end"], r.json()["hours"]) == (120, 122.5, 2.5)
+
+    month = date.today().strftime("%Y-%m")
+    room = staff(["ops_manager"], gouvernorat=SFAX)
+    m = (await client.get(URL, params={"month": month}, headers=room)).json()
+    line = next(x for x in m["lines"] if x["resource_id"] == engine["id"])
+    assert line["status"] == "no_gps" and line["hours"] == 2.5 and line["missions"] == 1
+    assert {"tank_start", "tank_end"} <= set(line["issues"]) and not line["complete"]
+    assert "agilis" in m["blockers"]
+    # A national account names the gouvernorat it reads.
+    assert (await client.get(URL, params={"month": month}, headers=staff(["ops_manager"], gouvernorat=None))).json()[
+        "detail"
+    ] == "gouvernorat_required"
+    # The operator reads, the directorate types the tanks; only a disagreement takes a decision.
+    operator = staff(["operator"], gouvernorat=SFAX)
+    body = {"month": month, "tank_start_l": 50, "tank_end_l": 40}
+    assert (await client.put(f"{URL}/vehicles/{engine['id']}", json=body, headers=operator)).status_code == 403
+    r = await client.put(f"{URL}/vehicles/{engine['id']}", json=body, headers=room)
+    assert r.status_code == 200, r.text
+    line = next(x for x in r.json()["lines"] if x["resource_id"] == engine["id"])
+    assert (line["tank_start_l"], line["tank_end_l"], line["litres"]) == (50, 40, 10)
+    assert line["cost"] == round(10 * r.json()["price"], 3)
+    workshop = staff(["maintenance_officer"], gouvernorat=SFAX)
+    decision = {"month": month, "decided_km": 100, "reason": "قرار للاختبار"}
+    r = await client.post(f"{URL}/vehicles/{engine['id']}/decision", json=decision, headers=workshop)
+    assert r.json()["detail"] == "no_dispute"
+    assert (
+        await client.post(f"{URL}/vehicles/{engine['id']}/decision", json=decision, headers=room)
+    ).status_code == 403
+    # The month is not over: it does not close.
+    r = await client.post(f"{URL}/close", json={"month": month}, headers=workshop)
+    assert r.json()["detail"] == "month_not_over"
+    # Exports in the three formats, and the consumption by unit and by intervention.
+    for fmt in ("csv", "xlsx", "pdf"):
+        assert (
+            await client.get(f"{URL}/export", params={"month": month, "format": fmt}, headers=room)
+        ).status_code == 200
+    c = (await client.get(f"{URL}/consumption", params={"month": month}, headers=room)).json()
+    assert any(u["unit_id"] == unit["id"] for u in c["units"])
+    for by in ("unit", "intervention"):
+        r = await client.get(f"{URL}/consumption/export", params={"month": month, "by": by}, headers=room)
+        assert r.status_code == 200, r.text
+    # One fuel number: an open month gives the mission its km and hours at the norms, in the general inventory too.
+    acc = (await client.get("/api/v1/staff/consumables/accounting", headers=room)).json()
+    mine = next(u for u in acc["units"] if u["unit_id"] == unit["id"])
+    assert mine["fuel_norm_l"] == mine["fuel_l"] and mine["fuel_l"] > 0
+
+
+async def test_closing_freezes_the_month(client: httpx.AsyncClient, staff: Staff) -> None:
+    unit = await _unit(client, staff, TOZEUR, 33.92, 8.13)
+    await _vehicle(client, staff, unit)
+    today = date.today()
+    last = fm.previous_month(today.replace(day=1)).strftime("%Y-%m")
+    room = staff(["ops_manager"], gouvernorat=TOZEUR)
+    workshop = staff(["maintenance_officer"], gouvernorat=TOZEUR)
+    m = (await client.get(URL, params={"month": last}, headers=room)).json()
+    if m["state"] == "closed":  # a database kept from an earlier run
+        return
+    r = await client.post(f"{URL}/close", json={"month": last}, headers=room)
+    assert r.status_code == 403
+    r = await client.post(f"{URL}/close", json={"month": last}, headers=workshop)
+    assert r.json()["detail"]["code"] == "month_incomplete" and "agilis" in r.json()["detail"]["blockers"]
+    # The budget: the first month's carry-over, the allocation, then the Agilis balance with the reason of a gap.
+    r = await client.put(f"{URL}/budget", json={"month": last, "carry_in": 1000, "allocation": 500}, headers=room)
+    assert r.status_code == 200, r.text
+    remaining = r.json()["remaining"]
+    r = await client.put(f"{URL}/budget", json={"month": last, "agilis_balance": remaining - 20}, headers=room)
+    assert r.json()["agilis_gap"] == 20 and "gap_reason" in r.json()["blockers"]
+    for x in r.json()["lines"]:
+        if not x["complete"]:
+            await client.put(
+                f"{URL}/vehicles/{x['resource_id']}", json={"month": last, "out_reason": "للاختبار"}, headers=room
+            )
+    r = await client.put(f"{URL}/budget", json={"month": last, "gap_reason": "عمولة البطاقة"}, headers=room)
+    assert r.json()["blockers"] == [], r.json()["blockers"]
+    r = await client.post(f"{URL}/close", json={"month": last}, headers=workshop)
+    assert r.status_code == 200, r.text
+    assert r.json()["state"] == "closed" and r.json()["closed_at"]
+    # Closed for every surface: the API refuses any change.
+    r = await client.put(f"{URL}/budget", json={"month": last, "extra": 5}, headers=room)
+    assert (r.status_code, r.json()["detail"]) == (409, "closed_record")
+    # The next month starts from its remainder, never typed again.
+    this = today.strftime("%Y-%m")
+    nxt = (await client.get(URL, params={"month": this}, headers=room)).json()
+    assert nxt["carry_in"] == remaining and not nxt["carry_in_typed"]
+    r = await client.put(f"{URL}/budget", json={"month": this, "carry_in": 1}, headers=room)
+    assert r.json()["detail"] == "carry_in_from_previous"
+
+
+async def test_the_unit_prices_are_the_maintenance_departments(client: httpx.AsyncClient, staff: Staff) -> None:
+    prices = "/api/v1/staff/consumables/prices"
+    agent = staff(["operator"], gouvernorat=SFAX)
+    r = await client.get(prices, headers=agent)
+    assert r.status_code == 200, r.text
+    assert r.json()["can_edit"] is False and any(x["key"] == "foam" for x in r.json()["rows"])
+    # Water has no kit item: it carries its own price; foam is priced through its jerrycans.
+    keys = {(x["kind"], x["key"]) for x in r.json()["rows"]}
+    assert ("record", "water_m3") in keys and ("record", "foam_l") not in keys
+    body = {"items": {"foam": 32.5}, "records": {"water_m3": 1.2}}
+    assert (await client.put(prices, json=body, headers=agent)).status_code == 403
+    regional = staff(["maintenance_officer"], gouvernorat=SFAX)
+    assert (await client.put(prices, json=body, headers=regional)).status_code == 403
+    national = staff(["maintenance_officer"], gouvernorat=None)
+    r = await client.put(prices, json=body, headers=national)
+    assert r.status_code == 200, r.text
+    got = {x["key"]: x["unit_price"] for x in r.json()["rows"]}
+    assert (got["foam"], got["water_m3"], r.json()["can_edit"]) == (32.5, 1.2, True)
+    assert (await client.put(prices, json={"items": {"nothing": 1}}, headers=national)).status_code == 422
+    for fmt in ("csv", "xlsx", "pdf"):
+        assert (await client.get(f"{prices}/export", params={"format": fmt}, headers=agent)).status_code == 200
+    acc = (await client.get("/api/v1/staff/consumables/accounting", headers=agent)).json()
+    assert acc["cost"] is not None and acc["consumables_cost"] is not None

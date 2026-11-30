@@ -156,9 +156,7 @@ class Month:
 # ---------------------------------------------------------------- the sources
 
 
-async def _declared(
-    session: AsyncSession, ids: list[uuid.UUID], m: date
-) -> dict[uuid.UUID, int | None]:
+async def _declared(session: AsyncSession, ids: list[uuid.UUID], m: date) -> dict[uuid.UUID, int | None]:
     """The km written in the month: the highest reading people typed in it, minus the last one before it (or the lowest
     one inside it when none came before)."""
     _start, end = bounds_utc(m)
@@ -210,9 +208,7 @@ async def _declared(
     return out
 
 
-async def _gps(
-    session: AsyncSession, ids: list[uuid.UUID], m: date
-) -> dict[uuid.UUID, tuple[int | None, int]]:
+async def _gps(session: AsyncSession, ids: list[uuid.UUID], m: date) -> dict[uuid.UUID, tuple[int | None, int]]:
     """The km of the tracker in the month and the share of the month's days (to today) it read."""
     if not ids:
         return {}
@@ -278,9 +274,7 @@ async def _missions(session: AsyncSession, ids: list[uuid.UUID], m: date) -> lis
         )
     ):  # fmt: skip
         km = a.odo_end_km - a.odo_start_km if a.odo_end_km is not None and a.odo_start_km is not None else None
-        hours = (
-            float(a.hours_end - a.hours_start) if a.hours_end is not None and a.hours_start is not None else None
-        )
+        hours = float(a.hours_end - a.hours_start) if a.hours_end is not None and a.hours_start is not None else None
         typed = (a.consumables or {}).get("fuel_l")
         assert a.resource_id is not None
         out.append(
@@ -407,7 +401,9 @@ async def load(session: AsyncSession, principal: Principal, gouvernorat: int | N
         if kept is not None:
             line.tank_end_l, line.out_reason = _f(kept.tank_end_l), kept.out_reason
             line.decided_km, line.decided_reason, line.decided_by_name = (
-                kept.decided_km, kept.decided_reason, kept.decided_by_name
+                kept.decided_km,
+                kept.decided_reason,
+                kept.decided_by_name,
             )
         if v.id in prev_tanks:
             line.tank_start_l = prev_tanks[v.id]
@@ -507,9 +503,7 @@ async def own_row(session: AsyncSession, principal: Principal, gov: int, m: date
 
 async def own_line(session: AsyncSession, row: FuelMonth, resource_id: uuid.UUID) -> FuelLine:
     x = (
-        await session.scalars(
-            select(FuelLine).where(FuelLine.month_id == row.id, FuelLine.resource_id == resource_id)
-        )
+        await session.scalars(select(FuelLine).where(FuelLine.month_id == row.id, FuelLine.resource_id == resource_id))
     ).first()
     if x is None:
         x = FuelLine(month_id=row.id, resource_id=resource_id, gouvernorat_code=row.gouvernorat_code)
@@ -545,7 +539,9 @@ async def close(session: AsyncSession, principal: Principal, gouvernorat: int | 
         x.updated_at = datetime.now(UTC)
     row.carry_in = Decimal(str(month.carry_in)) if month.carry_in is not None else None
     row.price, row.consumed, row.litres = (
-        Decimal(str(month.price)), Decimal(str(month.consumed)), Decimal(str(month.litres))
+        Decimal(str(month.price)),
+        Decimal(str(month.consumed)),
+        Decimal(str(month.litres)),
     )
     row.state, row.closed_at = "closed", datetime.now(UTC)
     row.closed_by, row.closed_by_name = audit.actor_of(principal), audit.name_of(principal)
@@ -565,7 +561,11 @@ class MissionFuel:
 
 
 def share(
-    litres: float, km: int | None, hours: float | None, norm_l100: float | None, norm_lh: float | None,
+    litres: float,
+    km: int | None,
+    hours: float | None,
+    norm_l100: float | None,
+    norm_lh: float | None,
     missions: Iterable[MissionUse],
 ) -> dict[uuid.UUID, float]:
     """The vehicle's kept litres over its missions: by their km and hours at the norms, scaled by how much the vehicle
@@ -729,4 +729,3 @@ __all__ = [
     "own_row",
     "share",
 ]  # fmt: skip
-
