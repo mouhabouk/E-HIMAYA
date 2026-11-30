@@ -10,6 +10,7 @@
 import {createKit, DISP, DISPM, MONO, SYSTEM, ind} from './deck-kit.mjs';
 import {fileURLToPath} from 'node:url';
 
+const SHOT = name => fileURLToPath(new URL(`./assets/defence/${name}.jpg`, import.meta.url));
 const BG = (kind, mode) => fileURLToPath(new URL(`./assets/trust-${kind}-${mode}.gif`, import.meta.url));
 const [out] = process.argv.slice(2);
 if (!out) { console.error('usage: defence-pptx.mjs <out.pptx>'); process.exit(2); }
@@ -109,12 +110,27 @@ const HORIZONS = [['القريب', ['التراخيص وتدقيق الوكال�
   ['البعيد', ['التعميم على كل الولايات', 'مرصد وطني للمخاطر', 'التبادل الإقليمي بمعيار CAP']]];
 
 // ---------------------------------------------------------------- 2. the plan
+// the system in pictures: real screenshots of the report's «المنظومة في صور» (name, width / height, caption)
+const SHOTS = [
+  {title: 'المنظومة في صور: تطبيق المواطن', lead: 'البلاغ بصورة وموقع آلي، والتنبيه حسب المكان، ووضع مبسّط لكبار السن.',
+    band: 'المواطن يرى أثر بلاغه: رقم تتبع وحالة تتحيّن.',
+    items: [['citizen-home', 540 / 1170, 'الواجهة الرئيسية وزر «نجدة»'], ['citizen-alert', 540 / 1170, 'تنبيه موجّه حسب الموقع'],
+      ['citizen-simple', 540 / 1170, 'الوضع المبسّط لكبار السن'], ['citizen-report', 2, 'تقديم بلاغ مرفق بالصورة والبث']]},
+  {title: 'المنظومة في صور: قاعة العمليات', lead: 'البلاغ يصل مع موقعه وبثّه المباشر، والقيادة ترى الصورة الموحّدة على الشاشة الكبيرة.',
+    band: 'معطى دقيق في الوقت الحقيقي، والقرار يبقى للإنسان.',
+    items: [['ops-live', 1.6, 'البث المباشر من موقع التدخل'], ['ops-bigscreen', 16 / 9, 'عرض الشاشة الكبيرة للقيادة']]},
+  {title: 'المنظومة في صور: الميدان والوقاية', lead: 'العون يتلقى مهمته على هاتفه، والوقاية تتغذّى من المعاينة ومن خريطة المخاطر.',
+    band: 'التدخل المغلق يعود إلى الوقاية: حلقة واحدة لا جزر منفصلة.',
+    items: [['field-mission', 720 / 1600, 'شاشة المهمة للعون الميداني'], ['field-inspection', 738 / 1600, 'شبكة المعاينة الوقائية'],
+      ['map-hospitals', 1389 / 1600, 'خريطة المستشفيات ومراكز الإيواء'], ['risk-matrix', 1280 / 1172, 'مصفوفة المخاطر (SNACR)']]},
+];
+
 const K = await createKit({title: 'ء-حماية: مناقشة مشروع ختم الدروس', footer: 'ء-حماية · من التبليغ إلى أخذ القرار · مناقشة مشروع ختم الدروس', motion: true});
 const P = {cover: K.add('cover'), agenda: K.add('agenda'), act: []};
 P.act.push(K.add('act')); P.context = K.add('big'); P.problem = K.add('problem'); P.method = K.add('method');
 P.act.push(K.add('act')); P.history = K.add('history'); P.theory = K.add('theory');
 P.act.push(K.add('act')); P.today = K.add('journey'); P.outings = K.add('big'); P.islands = K.add('islands'); P.caps = K.add('caps'); P.swot = K.add('swot');
-P.act.push(K.add('act')); P.layer = K.add('layer'); P.archi = K.add('archi'); P.flow = K.add('journey'); P.gains = K.add('gains'); P.values = K.add('values'); P.trust = K.add('trust');
+P.act.push(K.add('act')); P.layer = K.add('layer'); P.archi = K.add('archi'); P.flow = K.add('journey'); P.gains = K.add('gains'); P.shots = [K.add('shots'), K.add('shots'), K.add('shots')]; P.values = K.add('values'); P.trust = K.add('trust');
 P.act.push(K.add('act')); P.perf = K.add('perf'); P.hyps = K.add('hyps'); P.rollout = K.add('rollout'); P.limits = K.add('limits'); P.end = K.add('end'); P.thanks = K.add('thanks');
 K.home = P.agenda;
 const actOf = n => P.act.filter(a => a <= n).length - 1;
@@ -401,6 +417,23 @@ for (const mode of K.MODES) {
     A(K.text(s, 'المؤسسة التي تعاينها الوقاية تظهر للقاعة عند حريق فيها، والتقرير يحيّن شهادتها.', {x: x + 0.22, y: 4.1, w: w - 0.44, h: 1.75, fontSize: 13, bold: true, color: onRoot, valign: 'middle'}), 'fade', 1400, 500);
     nav(s, P.gains);
   }
+
+  // the system in pictures: each screenshot in a frame with its caption, laid right to left at one height
+  SHOTS.forEach((d, k) => {
+    const n = P.shots[k], s = head(n, d.title, d.lead), top = 1.95, H = 3.75, gap = 0.28;
+    const ws = d.items.map(([, r]) => H * r), total = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1);
+    const scale = Math.min(1, 12.33 / total), h = H * scale;
+    let x = 0.5 + 12.33 - (12.33 - total * scale) / 2;
+    d.items.forEach(([name, r, cap], i) => {
+      const w = h * r, dl = 250 + i * 220, y = top + (H - h) / 2; x -= w;
+      A(K.shape(s, pres.shapes.ROUNDED_RECTANGLE, {x: x - 0.06, y: y - 0.06, w: w + 0.12, h: h + 0.12, rectRadius: 0.08, fill: {color: C.white}, line: {color: C.edge, width: 1}}), 'fade', dl, 500);
+      A(K.image(s, {path: SHOT(name), x, y, w, h, altText: cap}), 'fade', dl, 500);
+      A(K.text(s, cap, {x: x - 0.2, y: y + h + 0.14, w: w + 0.4, h: 0.4, fontSize: 11.5, bold: true, color: C.mute, align: 'center', fit: 'shrink'}), 'fade', dl + 100, 500);
+      x -= gap * scale;
+    });
+    band(s, d.band, 250 + d.items.length * 220 + 300); nav(s, n);
+  });
+
   {
     const s = head(P.values, 'القيمة المضافة لكل متدخّل', 'لكل متدخّل ما يتغيّر في عمله.');
     VALUES.forEach(([t, b, tone], k) => {
@@ -503,4 +536,4 @@ for (const mode of K.MODES) {
 
 const T = '<p:fade/>';
 await K.write(out, {cover: T, agenda: T, act: '<p:push dir="l"/>', big: T, problem: T, method: T, history: T, theory: T, journey: T, islands: T, caps: T, swot: T,
-  layer: T, archi: T, gains: T, values: T, trust: T, perf: T, hyps: T, rollout: T, limits: T, end: T, thanks: T});
+  layer: T, archi: T, gains: T, shots: T, values: T, trust: T, perf: T, hyps: T, rollout: T, limits: T, end: T, thanks: T});
