@@ -75,11 +75,11 @@ const COSTS = {
   cmp_start: "2026-09-21",
   cmp_end: "2026-10-20",
   rows: [
-    { ...base(V2), fuel: 776.16, oil: 0, maintenance: 640, parts: 1180, total: 2596.16, km: 820, per_km: 3.166, previous: 1210.4, change_pct: 114 },
-    { ...base(V1), fuel: 1345.05, oil: 180, maintenance: 0, parts: 0, total: 1525.05, km: 1950, per_km: 0.782, previous: 1490.2, change_pct: 2 },
-    { ...base(V4), fuel: 264.6, oil: 95, maintenance: 120, parts: 60, total: 539.6, km: 610, per_km: 0.885, previous: 610.3, change_pct: -12 },
+    { ...base(V2), fuel: 776.16, oil: 0, maintenance: 640, parts: 1180, total: 2596.16, km: 820, per_km: 3.166, previous: 1210.4, change_pct: 114, interventions: 4, missions: 5, consumables: {}, repairs: 1, spare_parts: [] },
+    { ...base(V1), fuel: 1345.05, oil: 180, maintenance: 0, parts: 0, total: 1525.05, km: 1950, per_km: 0.782, previous: 1490.2, change_pct: 2, interventions: 9, missions: 11, consumables: {}, repairs: 0, spare_parts: [] },
+    { ...base(V4), fuel: 264.6, oil: 95, maintenance: 120, parts: 60, total: 539.6, km: 610, per_km: 0.885, previous: 610.3, change_pct: -12, interventions: 3, missions: 3, consumables: {}, repairs: 1, spare_parts: [] },
   ],
-  totals: { fuel: 2385.81, oil: 275, maintenance: 760, parts: 1240, total: 4660.81, previous: 3310.9, km: 3380, per_km: 1.379 },
+  totals: { fuel: 2385.81, oil: 275, maintenance: 760, parts: 1240, total: 4660.81, previous: 3310.9, km: 3380, per_km: 1.379, interventions: 15, missions: 19, repairs: 2 },
 };
 const SETTINGS = {
   oil_default_km: 10_000, oil_first_km: 500, oil_step_km: 100, oil_car_l: 7, oil_truck_l: 22, fuel_price: 2.205,
