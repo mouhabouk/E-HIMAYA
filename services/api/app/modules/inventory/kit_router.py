@@ -18,6 +18,7 @@ Hidden, a route answers 403 ``feature_hidden``.
 import uuid
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -33,7 +34,7 @@ from app.modules.decision.coverage import FAMILY_KINDS
 from app.modules.features import service as features
 from app.modules.inventory import domain, kit, kit_accounting
 from app.modules.inventory import kit_service as svc
-from app.modules.inventory.models import KitEvent, KitItem, KitLot, KitStandard, RestockRequest
+from app.modules.inventory.models import KitEvent, KitItem, KitLot, KitStandard, RecordPrice, RestockRequest
 from app.modules.inventory.router import can_edit_fleet
 from app.modules.ops import crew
 from app.modules.ops.models import Resource, Shift, Unit
@@ -604,6 +605,10 @@ class UnitAccountOut(BaseModel):
     fuel_norm_l: float | None = None
     fuel_cost: float | None = None
     without_fuel: int | None = None
+    # The consumables at their unit prices (None when the system administrator withholds «consumables.prices»).
+    consumables_cost: float | None = None
+    cost: float | None = None
+    unpriced: int | None = None
 
 
 class IncidentFuelOut(BaseModel):
@@ -616,6 +621,8 @@ class IncidentFuelOut(BaseModel):
     fuel_l: float
     fuel_cost: float
     without_fuel: int
+    consumables_cost: float | None = None
+    cost: float | None = None
 
 
 class AccountingOut(BaseModel):
@@ -630,6 +637,10 @@ class AccountingOut(BaseModel):
     fuel_cost: float | None = None
     without_fuel: int | None = None
     incidents: list[IncidentFuelOut] | None = None
+    # Yamen 2026-11-30: the estimated cost of the consumables and of everything (consumables and fuel), in dinars.
+    consumables_cost: float | None = None
+    cost: float | None = None
+    unpriced: int | None = None
 
 
 def _month(month: str | None) -> tuple[str, datetime, datetime]:
@@ -653,6 +664,17 @@ async def accounting(
     label, start, end = _month(month)
     inv = await kit_accounting.gather(session, code, start, end)
     fuel = await features.as_for(principal, "consumables.fuel") is not None
+    costs = await features.as_for(principal, "consumables.prices") is not None
+
+    def money(u: kit_accounting.UnitLine) -> dict[str, Any]:
+        if not costs:
+            return {}
+        return {
+            "consumables_cost": u.consumables_cost,
+            "cost": round(u.consumables_cost + (u.fuel_cost if fuel else 0), 3),
+            "unpriced": u.unpriced,
+        }
+
     units = [
         UnitAccountOut(
             unit_id=u.unit_id, unit_name=u.unit_name, gouvernorat_code=u.gouvernorat_code, vehicles=len(u.vehicles),
@@ -660,6 +682,7 @@ async def accounting(
             kit_used=u.kit_used, kit_restocked=u.kit_restocked, kit_gap=u.kit_gap,
             **({"fuel_l": u.fuel_l, "fuel_norm_l": u.fuel_norm_l, "fuel_cost": u.fuel_cost,
                 "without_fuel": u.without_fuel} if fuel else {}),
+            **money(u),
         )
         for u in inv.units
     ]  # fmt: skip
@@ -676,9 +699,14 @@ async def accounting(
             IncidentFuelOut(
                 incident_id=i.incident_id, title=i.title, category=i.category, at=i.at, vehicles=i.vehicles,
                 distance_km=i.distance_km, fuel_l=i.fuel_l, fuel_cost=i.fuel_cost, without_fuel=i.without_fuel,
+                **({"consumables_cost": i.consumables_cost, "cost": i.cost} if costs else {}),
             )
             for i in inv.incidents()
         ]  # fmt: skip
+    if costs:
+        out.consumables_cost = round(sum(u.consumables_cost for u in inv.units), 3)
+        out.cost = round(sum(u.cost or 0 for u in units), 3)
+        out.unpriced = sum(u.unpriced for u in inv.units)
     return out
 
 
@@ -707,9 +735,140 @@ async def accounting_export(
         extra = await fleet.accounting_sheets(session, principal, first, last, code)
     gnames = await register_service.gouvernorat_names(session)
     fuel = await features.as_for(principal, "consumables.fuel") is not None
-    content = kit_accounting.render_xlsx(inv, names, gnames, label, extra, fuel=fuel)
+    costs = await features.as_for(principal, "consumables.prices") is not None
+    content = kit_accounting.render_xlsx(inv, names, gnames, label, extra, fuel=fuel, costs=costs)
     scope_ = f"{code:02d}" if code is not None else "all"
     return table_export.convert(content, format, f"consumables-{scope_}-{label}", f"الجرد العام للاستهلاك · {label}")
+
+
+# ---------------------------------------------------------------- the unit prices
+
+
+class PriceRow(BaseModel):
+    key: str
+    kind: Literal["item", "record"]
+    name: dict[str, str]
+    unit: dict[str, str]
+    unit_price: float | None
+    updated_at: datetime | None = None
+
+
+class PricesOut(BaseModel):
+    """The price of one unit of each consumable: the kit items, and the record fields no kit item answers to."""
+
+    rows: list[PriceRow]
+    fuel_price: float
+    can_edit: bool
+
+
+class PricesIn(BaseModel):
+    #: key → price of one unit in dinars (three decimals); null clears it.
+    items: dict[str, Annotated[float, Field(ge=0, le=1_000_000)] | None] = Field(default_factory=dict, max_length=200)
+    records: dict[str, Annotated[float, Field(ge=0, le=1_000_000)] | None] = Field(default_factory=dict, max_length=20)
+
+
+#: The units of the record fields, for the rows no kit item answers to.
+_RECORD_UNITS: dict[str, dict[str, str]] = {
+    "water_m3": {"ar": "م³", "fr": "m³", "en": "m³"},
+    "foam_l": {"ar": "ل", "fr": "L", "en": "L"},
+    "powder_kg": {"ar": "كغ", "fr": "kg", "en": "kg"},
+    "co2_kg": {"ar": "كغ", "fr": "kg", "en": "kg"},
+    "extinguishers": {"ar": "وحدة", "fr": "unité", "en": "unit"},
+    "oxygen_l": {"ar": "ل", "fr": "L", "en": "L"},
+    "sandbags": {"ar": "كيس", "fr": "sac", "en": "bag"},
+    "absorbent_kg": {"ar": "كغ", "fr": "kg", "en": "kg"},
+}
+
+
+async def _can_price(principal: Principal) -> bool:
+    """Only the maintenance department (national) and the system administrator set the prices; everyone else, the
+    agents included, reads them."""
+    if await features.as_for(principal, "consumables.prices_edit") is None:
+        return False
+    roles = set(principal.roles)
+    return Role.SYSADMIN in roles or (Role.MAINTENANCE_OFFICER in roles and principal.is_national)
+
+
+async def _prices_out(session: AsyncSession, principal: Principal) -> PricesOut:
+    items = [i for i in (await svc.items(session)).values() if i.active]
+    mapped = {i.record_key for i in items if i.record_key}
+    records = {r.key: r for r in await session.scalars(select(RecordPrice))}
+    rows = [
+        PriceRow(key=i.key, kind="item", name=i.name, unit=i.unit,
+                 unit_price=float(i.unit_price) if i.unit_price is not None else None)
+        for i in items
+    ]  # fmt: skip
+    for key, unit in _RECORD_UNITS.items():
+        if key in mapped:
+            continue
+        r = records.get(key)
+        rows.append(
+            PriceRow(key=key, kind="record", name={}, unit=unit,
+                     unit_price=float(r.unit_price) if r is not None else None,
+                     updated_at=r.updated_at if r is not None else None)
+        )  # fmt: skip
+    s = await fleet.settings(session)
+    return PricesOut(rows=rows, fuel_price=float(s.fuel_price), can_edit=await _can_price(principal))
+
+
+@router.get("/prices", response_model=PricesOut)
+async def get_prices(principal: Viewer, session: Session) -> PricesOut:
+    """The unit prices, read by everyone who sees the consumables (Yamen 2026-11-30)."""
+    await _open(principal, "consumables.prices")
+    return await _prices_out(session, principal)
+
+
+@router.put("/prices", response_model=PricesOut)
+async def put_prices(principal: Viewer, session: Session, body: PricesIn) -> PricesOut:
+    """Set the unit prices: the maintenance department (national) and the system administrator only."""
+    await _open(principal, "consumables.prices")
+    if not await _can_price(principal):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "maintenance_only")
+    known = {i.key: i for i in (await svc.items(session)).values() if i.active}
+    mapped = {i.record_key for i in known.values() if i.record_key}
+    if set(body.items) - set(known):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_item")
+    if set(body.records) - (set(_RECORD_UNITS) - mapped):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_record_key")
+    who = audit.actor_of(principal)
+    now = datetime.now(UTC)
+    for key, price in body.items.items():
+        item = await session.get(KitItem, key)
+        assert item is not None
+        item.unit_price = Decimal(str(round(price, 3))) if price is not None else None
+        item.updated_at, item.updated_by = now, who
+    for key, price in body.records.items():
+        row = await session.get(RecordPrice, key)
+        if price is None:
+            if row is not None:
+                await session.delete(row)
+            continue
+        if row is None:
+            row = RecordPrice(key=key, unit_price=Decimal("0"))
+            session.add(row)
+        row.unit_price, row.updated_by, row.updated_at = Decimal(str(round(price, 3))), who, now
+    await audit.record(
+        session, actor=who, action="consumables.prices",
+        details={"items": sorted(body.items), "records": sorted(body.records)},
+    )  # fmt: skip
+    await session.commit()
+    return await _prices_out(session, principal)
+
+
+@router.get("/prices/export", response_class=Response)
+async def export_prices(principal: Viewer, session: Session, format: table_export.Format = "xlsx") -> Response:
+    await _open(principal, "consumables.prices")
+    out = await _prices_out(session, principal)
+    from app.modules.inventory.kit_accounting import RECORD_AR
+
+    body = [
+        [r.name.get("ar") or RECORD_AR.get(r.key, r.key), r.unit.get("ar", ""), r.unit_price,
+         "بند محتوى" if r.kind == "item" else "خانة تقرير المهمة"]
+        for r in out.rows
+    ]  # fmt: skip
+    body.append(["الوقود", "ل", out.fuel_price, "إعدادات الأسطول"])
+    book = table_export.single("أسعار الوحدات", ["المادة", "الوحدة", "سعر الوحدة (د)", "المصدر"], body, "أسعار الوحدات")
+    return table_export.respond(book, format, "unit-prices")
 
 
 # ---------------------------------------------------------------- the field app

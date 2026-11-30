@@ -117,6 +117,10 @@ CREATE TABLE tracking.fuel_line (
 );
 CREATE INDEX ix_tracking_fuel_line_resource ON tracking.fuel_line (resource_id);
 
+ALTER TABLE inv.record_price ENABLE ROW LEVEL SECURITY;
+CREATE POLICY record_price_select ON inv.record_price FOR SELECT USING (true);
+CREATE POLICY record_price_write ON inv.record_price FOR ALL USING (ehimaya.sees_all()) WITH CHECK (ehimaya.sees_all());
+
 ALTER TABLE tracking.fuel_month ENABLE ROW LEVEL SECURITY;
 CREATE POLICY fuel_month_all ON tracking.fuel_month USING ({_OWN}) WITH CHECK ({_OWN});
 ALTER TABLE tracking.fuel_line ENABLE ROW LEVEL SECURITY;

@@ -1382,6 +1382,29 @@ CATALOGUE: tuple[Spec, ...] = (
             "consumables.odometer",
             ("عداد الوسيلة في تقرير المهمة", "Compteur dans le compte rendu", "Odometer in the mission record"),
         ),
+        # Yamen 2026-11-30: the price of one unit of each consumable, set by the maintenance department and read by
+        # everyone else (the agents included); the estimated cost of each mission, unit and intervention follows.
+        tab(
+            "consumables.prices",
+            (
+                "أسعار الوحدات والكلفة التقديرية للتدخلات",
+                "Prix unitaires et coût estimé des interventions",
+                "Unit prices and the estimated cost of interventions",
+            ),
+            "GET /consumables/prices",
+            "GET /consumables/prices/export",
+        ),
+        button(
+            "consumables.prices_edit",
+            (
+                "تحيين أسعار الوحدات (قسم الصيانة)",
+                "Mettre à jour les prix (maintenance)",
+                "Update the unit prices (maintenance)",
+            ),
+            "PUT /consumables/prices",
+            flags="national",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
         # Yamen 2026-11-30 (the «Gazoil» application): the engine or pump hour meter, for a vehicle that works standing.
         button(
             "consumables.hours",

@@ -561,6 +561,7 @@ async def close(session: AsyncSession, principal: Principal, gouvernorat: int | 
 class MissionFuel:
     litres: float
     source: str  # "kept" (the closed month), "record" (typed in the record), "norm" (estimated at the norm)
+    price: float | None = None  # the closed month's price of a litre (None: the price in force)
 
 
 def share(
@@ -610,12 +611,14 @@ async def mission_fuel(
     months = {first_day(fleet.day_of(a.created_at)) for a, _k, _g in rows}
     govs = {int(g) for _a, _k, g in rows}
     closed: dict[tuple[uuid.UUID, date], FuelLine] = {}
-    for line, mo in await session.execute(
-        select(FuelLine, FuelMonth.month)
+    prices: dict[tuple[uuid.UUID, date], float | None] = {}
+    for line, mo, mprice in await session.execute(
+        select(FuelLine, FuelMonth.month, FuelMonth.price)
         .join(FuelMonth, FuelMonth.id == FuelLine.month_id)
         .where(FuelMonth.state == "closed", FuelMonth.month.in_(months), FuelMonth.gouvernorat_code.in_(govs))
     ):
         closed[(line.resource_id, mo)] = line
+        prices[(line.resource_id, mo)] = _f(mprice)
     out: dict[uuid.UUID, MissionFuel] = {}
     groups: dict[tuple[uuid.UUID, date], list[MissionUse]] = {}
     kinds: dict[uuid.UUID, str] = {}
@@ -661,7 +664,7 @@ async def mission_fuel(
             _f(rule.fuel_l100) if rule else None, _f(rule.fuel_lh) if rule else None, every,
         )  # fmt: skip
         for mu in ms:
-            out[mu.assignment_id] = MissionFuel(shares.get(mu.assignment_id, 0.0), "kept")
+            out[mu.assignment_id] = MissionFuel(shares.get(mu.assignment_id, 0.0), "kept", prices[(rid, mo)])
     return out
 
 

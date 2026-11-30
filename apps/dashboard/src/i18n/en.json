@@ -10473,7 +10473,9 @@
       "oil": "Oil changes",
       "vouchers": "Fuel vouchers",
       "fuel": "Fuel",
-      "costs": "Vehicle costs"
+      "costs": "Vehicle costs",
+      "month": "Fuel month",
+      "consumption": "Fuel by unit"
     },
     "kpi": {
       "active": "Vehicles in service"
@@ -12112,7 +12114,22 @@
       "date": "Date",
       "incident": "Intervention",
       "vehicles": "Vehicles",
-      "withoutFuel": "{{n}} vehicle(s) without fuel"
+      "withoutFuel": "{{n}} vehicle(s) without fuel",
+      "consumablesCost": "Consumables cost (TND)",
+      "cost": "Estimated cost (TND)",
+      "incidentCost": "Estimated cost of the intervention (TND)",
+      "unpriced": "{{n}} mission(s) used a consumable without a price: their cost is incomplete."
+    },
+    "prices": {
+      "title": "Unit prices",
+      "introEdit": "The maintenance department sets the price of one unit of each consumable; it gives the cost of each mission, unit and intervention.",
+      "introRead": "The unit prices are set by the maintenance department; read-only here.",
+      "item": "Consumable",
+      "unit": "Unit",
+      "price": "Unit price (TND)",
+      "litre": "litre",
+      "fuelFrom": "from the fleet settings",
+      "save": "Save the prices"
     }
   },
   "archive": {
@@ -14600,7 +14617,10 @@
       "oilKm": "Oil threshold (km)",
       "norm": "Norm (l/100 km)",
       "tank": "Tank (l)",
-      "simNote": "The norms and tank sizes are estimates until the maintenance department sets them."
+      "simNote": "The norms and tank sizes are estimates until the maintenance department sets them.",
+      "gap_pct": "Accepted gap written/GPS (%)",
+      "coverage_pct": "Minimum GPS coverage (%)",
+      "normLh": "Engine or pump norm (L/h)"
     }
   },
   "fieldDrawing": {
@@ -14699,5 +14719,110 @@
     "confirm": "Archive “{{name}}”? It leaves the list and the map, its history is kept and it can no longer be changed.",
     "show": "Archived",
     "note": "Archived on {{at}} by {{by}}"
+  },
+  "fuelMonth": {
+    "month": "Month",
+    "pickGouvernorat": "Pick a gouvernorat: the budget and the reconciliation belong to one gouvernorat.",
+    "intro": "For each vehicle: the km written (mission, voucher and card odometers), the km the GPS read and the km kept. Litres = voucher refuels + tank at the start − tank at the end. Closing freezes the figures kept.",
+    "actions": "Actions",
+    "close": "Close the month",
+    "closeHint": "Once closed, the month is read-only and its litres are shared over the missions.",
+    "simNote": "The norms (L/100 km, L/h) are set by the maintenance department; the current values are simulated.",
+    "budget": {
+      "title": "Fuel budget and Agilis card",
+      "open": "Open",
+      "closed": "Closed by {{name}} on {{at}}",
+      "carryIn": "Left from last month",
+      "carryInTyped": "Left from last month (first month only, TND)",
+      "allocated": "Allocation and extra",
+      "allocation": "Month's allocation (TND)",
+      "extra": "Extra (TND)",
+      "consumed": "Consumed ({{litres}} L)",
+      "remaining": "Left per the platform",
+      "agilis": "Agilis balance",
+      "agilisTyped": "Agilis balance at month end (TND)",
+      "agilisGap": "Gap with Agilis",
+      "gapReason": "Reason of the gap"
+    },
+    "blockers": {
+      "title": "The month cannot close before:",
+      "dispute": "the maintenance decision on every gap",
+      "tank_start": "the tank at the start (first month)",
+      "tank_end": "the tank at the end of the month",
+      "tank_negative": "fixing a tank that gives negative litres",
+      "carry_in": "what was left last month (first month)",
+      "agilis": "the Agilis balance",
+      "gap_reason": "the reason of the gap with Agilis",
+      "previous_open": "closing last month",
+      "month_not_over": "the end of the month"
+    },
+    "reconcile": {
+      "title": "Reconciliation ({{n}})",
+      "rule": "The GPS is kept when it covers {{coverage}} % of the days and the gap is {{gap}} % or less; beyond, the maintenance department decides; without a tracker or with a low coverage, the km written are kept.",
+      "declared": "Km written",
+      "gps": "GPS km",
+      "coverage": "coverage {{n}} %",
+      "gap": "Gap",
+      "kept": "Km kept",
+      "decidedBy": "{{reason}} ({{name}})",
+      "hours": "Hours",
+      "refuel": "Refuels (L)",
+      "tanks": "Tank (L)",
+      "litres": "Litres kept",
+      "l100": "L/100 km",
+      "norm": "norm {{n}}",
+      "cost": "Cost",
+      "status": "Status"
+    },
+    "status": {
+      "match": "Match (GPS)",
+      "dispute": "Gap to decide",
+      "decided": "Decided",
+      "no_gps": "Written (no GPS)",
+      "idle": "Idle",
+      "out": "Out of service"
+    },
+    "issue": {
+      "dispute": "Gap above the limit",
+      "tank_start": "Start tank missing",
+      "tank_end": "End tank missing",
+      "tank_negative": "Negative litres",
+      "over_norm": "Above the norm",
+      "low_coverage": "Low GPS coverage"
+    },
+    "tank": {
+      "edit": "Tank",
+      "title": "Tank: {{vehicle}}",
+      "start": "Tank at the start (L)",
+      "end": "Tank at the end (L)",
+      "fromPrevious": "From last month's end",
+      "out": "Out of service: reason (optional)"
+    },
+    "decide": {
+      "open": "Decide",
+      "title": "Maintenance decision: {{vehicle}}",
+      "facts": "Written {{declared}} km, GPS {{gps}} km (coverage {{coverage}} %).",
+      "km": "Km kept",
+      "reason": "Reason",
+      "save": "Keep"
+    },
+    "consumption": {
+      "introOpen": "Open month: each mission's litres are an estimate (typed, else the norm) until the month closes.",
+      "introClosed": "Closed month: each vehicle's litres kept are shared over its missions; the rest is outside the missions.",
+      "litres": "Litres kept",
+      "cost": "Fuel cost",
+      "interventions": "Interventions",
+      "outside": "Litres outside missions",
+      "byUnit": "By unit",
+      "byIntervention": "By intervention",
+      "unit": "Unit",
+      "vehicles": "Vehicles",
+      "date": "Date",
+      "intervention": "Intervention",
+      "estimated": "Estimate",
+      "outsideRow": "Outside missions (trips, drills...)",
+      "costLink": "The full cost of each intervention (consumables and fuel) is in",
+      "costLinkText": "the general inventory"
+    }
   }
 }

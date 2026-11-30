@@ -10473,7 +10473,9 @@
       "oil": "Vidanges",
       "vouchers": "Bons de carburant",
       "fuel": "Carburant",
-      "costs": "Coûts des véhicules"
+      "costs": "Coûts des véhicules",
+      "month": "Mois carburant",
+      "consumption": "Consommation"
     },
     "kpi": {
       "active": "Véhicules en service"
@@ -12112,7 +12114,22 @@
       "date": "Date",
       "incident": "Intervention",
       "vehicles": "Véhicules",
-      "withoutFuel": "{{n}} véhicule(s) sans carburant"
+      "withoutFuel": "{{n}} véhicule(s) sans carburant",
+      "consumablesCost": "Coût des consommables (DT)",
+      "cost": "Coût estimé (DT)",
+      "incidentCost": "Coût estimé de l'intervention (DT)",
+      "unpriced": "{{n}} mission(s) ont utilisé un consommable sans prix : leur coût est incomplet."
+    },
+    "prices": {
+      "title": "Prix unitaires",
+      "introEdit": "Le prix unitaire de chaque consommable est fixé par la maintenance ; il donne le coût de chaque mission, unité et intervention.",
+      "introRead": "Les prix unitaires sont fixés par la maintenance ; ici en lecture seule.",
+      "item": "Consommable",
+      "unit": "Unité",
+      "price": "Prix unitaire (DT)",
+      "litre": "litre",
+      "fuelFrom": "des réglages de la flotte",
+      "save": "Enregistrer les prix"
     }
   },
   "archive": {
@@ -14600,7 +14617,10 @@
       "oilKm": "Seuil (km)",
       "norm": "Norme (l/100 km)",
       "tank": "Réservoir (l)",
-      "simNote": "Normes et réservoirs estimés en attendant la direction de la maintenance."
+      "simNote": "Normes et réservoirs estimés en attendant la direction de la maintenance.",
+      "gap_pct": "Écart accepté compteur/GPS (%)",
+      "coverage_pct": "Couverture GPS minimale (%)",
+      "normLh": "Norme moteur ou pompe (L/h)"
     }
   },
   "fieldDrawing": {
@@ -14699,5 +14719,110 @@
     "confirm": "Archiver « {{name}} » ? Il quitte la liste et la carte, son historique est gardé et il ne se modifie plus.",
     "show": "Archivés",
     "note": "Archivé le {{at}} par {{by}}"
+  },
+  "fuelMonth": {
+    "month": "Mois",
+    "pickGouvernorat": "Choisissez un gouvernorat : le budget et le rapprochement portent sur un gouvernorat.",
+    "intro": "Pour chaque véhicule : les km écrits (compteurs des missions, des bons et de la fiche), ceux lus par le GPS et ceux retenus. Litres = pleins sur bons + réservoir au début − réservoir à la fin. La clôture fige les chiffres retenus.",
+    "actions": "Actions",
+    "close": "Clôturer le mois",
+    "closeHint": "Après la clôture le mois est en lecture seule et ses litres sont répartis sur les missions.",
+    "simNote": "Les normes (L/100 km, L/h) sont fixées par la maintenance ; les valeurs actuelles sont simulées.",
+    "budget": {
+      "title": "Budget carburant et carte Agilis",
+      "open": "Ouvert",
+      "closed": "Clôturé par {{name}} le {{at}}",
+      "carryIn": "Reste du mois précédent",
+      "carryInTyped": "Reste du mois précédent (premier mois, DT)",
+      "allocated": "Dotation et supplément",
+      "allocation": "Dotation du mois (DT)",
+      "extra": "Supplément (DT)",
+      "consumed": "Consommé ({{litres}} L)",
+      "remaining": "Reste selon la plateforme",
+      "agilis": "Solde Agilis",
+      "agilisTyped": "Solde Agilis en fin de mois (DT)",
+      "agilisGap": "Écart avec Agilis",
+      "gapReason": "Raison de l'écart"
+    },
+    "blockers": {
+      "title": "Le mois ne se clôture pas avant :",
+      "dispute": "la décision de la maintenance sur chaque écart",
+      "tank_start": "le réservoir au début (premier mois)",
+      "tank_end": "le réservoir en fin de mois",
+      "tank_negative": "la correction d'un réservoir donnant des litres négatifs",
+      "carry_in": "le reste du mois précédent (premier mois)",
+      "agilis": "le solde Agilis",
+      "gap_reason": "la raison de l'écart avec Agilis",
+      "previous_open": "la clôture du mois précédent",
+      "month_not_over": "la fin du mois"
+    },
+    "reconcile": {
+      "title": "Rapprochement ({{n}})",
+      "rule": "Le GPS est retenu s'il couvre {{coverage}} % des jours et que l'écart est de {{gap}} % au plus ; au-delà, la maintenance décide ; sans traceur ou mal couvert, le compteur écrit est retenu.",
+      "declared": "Km écrits",
+      "gps": "Km GPS",
+      "coverage": "couverture {{n}} %",
+      "gap": "Écart",
+      "kept": "Km retenus",
+      "decidedBy": "{{reason}} ({{name}})",
+      "hours": "Heures",
+      "refuel": "Pleins (L)",
+      "tanks": "Réservoir (L)",
+      "litres": "Litres retenus",
+      "l100": "L/100 km",
+      "norm": "norme {{n}}",
+      "cost": "Coût",
+      "status": "État"
+    },
+    "status": {
+      "match": "Conforme (GPS)",
+      "dispute": "Écart à décider",
+      "decided": "Décidé",
+      "no_gps": "Écrit (sans GPS)",
+      "idle": "Sans activité",
+      "out": "Hors service"
+    },
+    "issue": {
+      "dispute": "Écart au-delà du seuil",
+      "tank_start": "Réservoir au début manquant",
+      "tank_end": "Réservoir en fin manquant",
+      "tank_negative": "Litres négatifs",
+      "over_norm": "Au-dessus de la norme",
+      "low_coverage": "Couverture GPS faible"
+    },
+    "tank": {
+      "edit": "Réservoir",
+      "title": "Réservoir : {{vehicle}}",
+      "start": "Réservoir au début (L)",
+      "end": "Réservoir en fin (L)",
+      "fromPrevious": "Repris de la fin du mois précédent",
+      "out": "Hors service : raison (facultatif)"
+    },
+    "decide": {
+      "open": "Décider",
+      "title": "Décision de la maintenance : {{vehicle}}",
+      "facts": "Écrit {{declared}} km, GPS {{gps}} km (couverture {{coverage}} %).",
+      "km": "Km retenus",
+      "reason": "Raison",
+      "save": "Retenir"
+    },
+    "consumption": {
+      "introOpen": "Mois ouvert : les litres des missions sont estimés (saisis, sinon la norme) jusqu'à la clôture.",
+      "introClosed": "Mois clôturé : les litres retenus de chaque véhicule sont répartis sur ses missions ; le reste est hors missions.",
+      "litres": "Litres retenus",
+      "cost": "Coût du carburant",
+      "interventions": "Interventions",
+      "outside": "Litres hors missions",
+      "byUnit": "Par unité",
+      "byIntervention": "Par intervention",
+      "unit": "Unité",
+      "vehicles": "Véhicules",
+      "date": "Date",
+      "intervention": "Intervention",
+      "estimated": "Estimé",
+      "outsideRow": "Hors missions (trajets, exercices...)",
+      "costLink": "Le coût complet de chaque intervention (consommables et carburant) est dans",
+      "costLinkText": "l'inventaire général"
+    }
   }
 }

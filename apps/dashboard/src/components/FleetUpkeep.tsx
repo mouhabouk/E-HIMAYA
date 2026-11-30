@@ -1138,6 +1138,8 @@ const SETTING_STEPS: [NumberKey, number, number, number][] = [
   ["voucher_late_days", 1, 90, 1],
   ["reading_days", 1, 365, 1],
   ["central_over_days", 1, 90, 1],
+  ["gap_pct", 1, 100, 1],
+  ["coverage_pct", 10, 100, 5],
 ];
 
 function SettingsCard() {
@@ -1190,6 +1192,7 @@ function SettingsCard() {
                   <th scope="col">{t("upkeep.settings.kind")}</th>
                   <th scope="col">{t("upkeep.settings.oilKm")}</th>
                   <th scope="col">{t("upkeep.settings.norm")}</th>
+                  <th scope="col">{t("upkeep.settings.normLh")}</th>
                   <th scope="col">{t("upkeep.settings.tank")}</th>
                 </tr>
               </thead>
@@ -1202,6 +1205,9 @@ function SettingsCard() {
                     </td>
                     <td>
                       <Stepper value={r.fuel_l100} onChange={(v) => setRule(r.kind, { fuel_l100: v })} onClear={() => setRule(r.kind, { fuel_l100: null })} min={1} max={199} step={1} label={t("upkeep.settings.norm")} />
+                    </td>
+                    <td>
+                      <Stepper value={r.fuel_lh ?? null} onChange={(v) => setRule(r.kind, { fuel_lh: v })} onClear={() => setRule(r.kind, { fuel_lh: null })} min={1} max={199} step={0.5} label={t("upkeep.settings.normLh")} />
                     </td>
                     <td>
                       <Stepper value={r.tank_l} onChange={(v) => setRule(r.kind, { tank_l: v })} onClear={() => setRule(r.kind, { tank_l: null })} min={10} max={2000} step={10} label={t("upkeep.settings.tank")} />

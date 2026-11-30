@@ -15,6 +15,7 @@ import { ConsumablesView, KitPill, VehicleKitPanel } from "../components/Consuma
 import { CrewLogPanel } from "../components/ShiftExchange";
 import { ScreensView } from "../components/ScreenManager";
 import { CostsView, FuelView, OdometerView, OilView, VouchersView } from "../components/FleetUpkeep";
+import { FuelConsumptionView, FuelMonthView } from "../components/FuelMonth";
 import { TrackingView, VehicleCardView } from "../components/TrackingPanel";
 import { categoryName, DeleteEntry, VehicleForm } from "../components/InventoryForms";
 import { PageTitle } from "../components/PageTitle";
@@ -41,8 +42,9 @@ export type FleetView =
   | "trackingCard"
   | UpkeepView;
 // OS11 package B: the odometer, the oil, the fuel vouchers, the consumption and the costs, each a key of the catalogue.
-type UpkeepView = "odometer" | "oil" | "vouchers" | "fuel" | "costs";
-const UPKEEP: readonly UpkeepView[] = ["odometer", "oil", "vouchers", "fuel", "costs"];
+// The fuel month (Yamen 2026-11-30): its budget and reconciliation, and the same litres by unit and intervention.
+type UpkeepView = "odometer" | "oil" | "vouchers" | "fuel" | "month" | "consumption" | "costs";
+const UPKEEP: readonly UpkeepView[] = ["odometer", "oil", "vouchers", "fuel", "month", "consumption", "costs"];
 const TABS: readonly [FleetView, string][] = [
   ["dashboard", "/fleet"],
   ["vehicles", "/fleet/vehicles"],
@@ -57,6 +59,8 @@ const TABS: readonly [FleetView, string][] = [
   ["oil", "/fleet/tracking/oil"],
   ["vouchers", "/fleet/tracking/vouchers"],
   ["fuel", "/fleet/tracking/fuel"],
+  ["month", "/fleet/tracking/month"],
+  ["consumption", "/fleet/tracking/consumption"],
   ["costs", "/fleet/tracking/costs"],
 ];
 // The views that read the vehicle list of the page (the others fetch their own).
@@ -114,6 +118,8 @@ export function FleetPage({ view, vehicleId }: { view: FleetView; vehicleId?: st
     oil: useCan("tracking.oil", upkeepBase),
     vouchers: useCan("tracking.vouchers", upkeepBase),
     fuel: useCan("tracking.fuel", upkeepBase),
+    month: useCan("tracking.fuel_month", upkeepBase),
+    consumption: useCan("tracking.fuel_consumption", upkeepBase),
     costs: useCan("tracking.costs", upkeepBase),
   };
   const isUpkeep = (key: FleetView): key is UpkeepView => (UPKEEP as readonly string[]).includes(key);
@@ -193,6 +199,8 @@ export function FleetPage({ view, vehicleId }: { view: FleetView; vehicleId?: st
       {view === "oil" && upkeep.oil && <OilView gouvernorat={gouvernorat} />}
       {view === "vouchers" && upkeep.vouchers && <VouchersView gouvernorat={gouvernorat} />}
       {view === "fuel" && upkeep.fuel && <FuelView gouvernorat={gouvernorat} />}
+      {view === "month" && upkeep.month && <FuelMonthView gouvernorat={gouvernorat} />}
+      {view === "consumption" && upkeep.consumption && <FuelConsumptionView gouvernorat={gouvernorat} />}
       {view === "costs" && upkeep.costs && <CostsView gouvernorat={gouvernorat} />}
     </div>
   );
