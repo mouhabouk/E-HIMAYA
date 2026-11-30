@@ -451,7 +451,7 @@ function PricesSection() {
     mutationFn: () => {
       const items: Record<string, number | null> = {};
       const records: Record<string, number | null> = {};
-      for (const r of q.data?.rows ?? []) if (r.key in draft) (r.kind === "item" ? items : records)[r.key] = draft[r.key];
+      for (const r of q.data?.rows ?? []) if (r.key in draft) (r.kind === "item" ? items : records)[r.key] = draft[r.key] ?? null;
       return api.saveKitPrices({ items, records });
     },
     onSuccess: (out) => {
