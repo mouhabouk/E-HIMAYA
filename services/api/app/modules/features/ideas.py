@@ -216,6 +216,13 @@ IDEAS: tuple[Idea, ...] = (
         ("OS6",),
         "os",
         ("consumables", "field_kit"),
+        also=(
+            _n(
+                "احتساب استهلاك المحروقات وكلفته لكل تدخل ووحدة",
+                "Carburant et coût par intervention et par unité",
+                "Fuel and its cost by intervention and unit",
+            ),
+        ),
     ),
     Idea(
         "par",

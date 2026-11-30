@@ -599,6 +599,23 @@ class UnitAccountOut(BaseModel):
     kit_used: dict[str, int]
     kit_restocked: dict[str, int]
     kit_gap: dict[str, int]
+    # The fuel of its missions (None when the system administrator withholds «consumables.fuel»).
+    fuel_l: float | None = None
+    fuel_norm_l: float | None = None
+    fuel_cost: float | None = None
+    without_fuel: int | None = None
+
+
+class IncidentFuelOut(BaseModel):
+    incident_id: uuid.UUID
+    title: str | None
+    category: str | None
+    at: datetime
+    vehicles: int
+    distance_km: int
+    fuel_l: float
+    fuel_cost: float
+    without_fuel: int
 
 
 class AccountingOut(BaseModel):
@@ -607,6 +624,12 @@ class AccountingOut(BaseModel):
     missions: int
     distance_km: int
     without_odometer: int
+    # Yamen 2026-11-30: the fuel of the missions and its cost, by unit and by intervention (None when withheld).
+    fuel_price: float | None = None
+    fuel_l: float | None = None
+    fuel_cost: float | None = None
+    without_fuel: int | None = None
+    incidents: list[IncidentFuelOut] | None = None
 
 
 def _month(month: str | None) -> tuple[str, datetime, datetime]:
@@ -629,18 +652,34 @@ async def accounting(
     code = _scope(principal, gouvernorat)
     label, start, end = _month(month)
     inv = await kit_accounting.gather(session, code, start, end)
+    fuel = await features.as_for(principal, "consumables.fuel") is not None
     units = [
         UnitAccountOut(
             unit_id=u.unit_id, unit_name=u.unit_name, gouvernorat_code=u.gouvernorat_code, vehicles=len(u.vehicles),
             missions=u.missions, distance_km=u.distance_km, without_odometer=u.without_odometer, record=u.record,
             kit_used=u.kit_used, kit_restocked=u.kit_restocked, kit_gap=u.kit_gap,
+            **({"fuel_l": u.fuel_l, "fuel_norm_l": u.fuel_norm_l, "fuel_cost": u.fuel_cost,
+                "without_fuel": u.without_fuel} if fuel else {}),
         )
         for u in inv.units
     ]  # fmt: skip
-    return AccountingOut(
+    out = AccountingOut(
         month=label, units=units, missions=sum(u.missions for u in units),
         distance_km=sum(u.distance_km for u in units), without_odometer=sum(u.without_odometer for u in units),
     )  # fmt: skip
+    if fuel:
+        out.fuel_price = inv.price
+        out.fuel_l = round(sum(u.fuel_l for u in inv.units), 1)
+        out.fuel_cost = round(sum(u.fuel_cost for u in inv.units), 3)
+        out.without_fuel = sum(u.without_fuel for u in inv.units)
+        out.incidents = [
+            IncidentFuelOut(
+                incident_id=i.incident_id, title=i.title, category=i.category, at=i.at, vehicles=i.vehicles,
+                distance_km=i.distance_km, fuel_l=i.fuel_l, fuel_cost=i.fuel_cost, without_fuel=i.without_fuel,
+            )
+            for i in inv.incidents()
+        ]  # fmt: skip
+    return out
 
 
 @router.get("/accounting/export")
@@ -667,7 +706,8 @@ async def accounting_export(
         last = (first.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
         extra = await fleet.accounting_sheets(session, principal, first, last, code)
     gnames = await register_service.gouvernorat_names(session)
-    content = kit_accounting.render_xlsx(inv, names, gnames, label, extra)
+    fuel = await features.as_for(principal, "consumables.fuel") is not None
+    content = kit_accounting.render_xlsx(inv, names, gnames, label, extra, fuel=fuel)
     scope_ = f"{code:02d}" if code is not None else "all"
     return table_export.convert(content, format, f"consumables-{scope_}-{label}", f"الجرد العام للاستهلاك · {label}")
 

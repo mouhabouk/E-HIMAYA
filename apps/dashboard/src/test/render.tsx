@@ -646,7 +646,7 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
         can_manage: false,
       }),
     ),
-    kitAccounting: vi.fn(() => Promise.resolve({ month: "2026-07", units: [], missions: 0, distance_km: 0, without_odometer: 0 })),
+    kitAccounting: vi.fn(() => Promise.resolve({ month: "2026-07", units: [], missions: 0, distance_km: 0, without_odometer: 0, fuel_price: 2.205, fuel_l: 0, fuel_cost: 0, without_fuel: 0, incidents: [] })),
     kitAccountingExport: vi.fn(),
     exportTable: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "e-himaya-table.csv" })),
     // OS4: no duty, no request; the rules are the [SIM] defaults.

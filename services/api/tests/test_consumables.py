@@ -185,7 +185,18 @@ async def test_the_mission_takes_from_the_vehicle(client: httpx.AsyncClient, sta
 
     wb = load_workbook(io.BytesIO(r.content))
     # OS11 package B: the fuel and the costs of the vehicles follow the three sheets of the consumables.
-    assert wb.sheetnames == ["حسب الوحدة", "حسب المهمة", "المحتوى حسب الوحدة", "الوقود", "تكاليف الوسائل"]
+    assert wb.sheetnames == [
+        "حسب الوحدة", "حسب المهمة", "المحتوى حسب الوحدة", "الوقود حسب التدخل", "الوقود", "تكاليف الوسائل"
+    ]  # fmt: skip
+    # The fuel of the mission (Yamen 2026-11-30): the litres the crew typed, at the price of fuel, by unit and by
+    # intervention.
+    await leader.post(f"{path}/record", write(consumables={"foam_l": 200, "powder_kg": 9, "water_m3": 6, "fuel_l": 12}))
+    acc = (await client.get(f"{URL}/accounting", headers=room)).json()
+    mine = next(u for u in acc["units"] if u["unit_id"] == engine["unit_id"])
+    assert mine["fuel_l"] == 12 and mine["fuel_norm_l"] == 0 and mine["without_fuel"] == 0
+    assert mine["fuel_cost"] == round(12 * acc["fuel_price"], 3)
+    one = next(i for i in acc["incidents"] if i["incident_id"] == incident_id)
+    assert (one["vehicles"], one["distance_km"], one["fuel_l"]) == (1, 34, 12)
 
     # The store restocks: the request closes when every item is back over its minimum.
     store = staff(["maintenance_officer"], gouvernorat=SFAX)
@@ -295,6 +306,19 @@ async def test_the_administrator_reveals_and_withdraws(client: httpx.AsyncClient
     finally:
         await revoke(hide)
     assert (await client.get(f"{URL}/accounting", headers=room)).status_code == 200
+    # The fuel of the missions is withheld on its own: its fields and its sheet go, the inventory stays.
+    hide = await rule("consumables.fuel", "hide", "everyone", "*")
+    try:
+        acc = (await client.get(f"{URL}/accounting", headers=room)).json()
+        assert acc["fuel_l"] is None and acc["incidents"] is None
+        r = await client.get(f"{URL}/accounting.xlsx", headers=room)
+        from openpyxl import load_workbook
+
+        assert "الوقود حسب التدخل" not in load_workbook(io.BytesIO(r.content)).sheetnames
+    finally:
+        await revoke(hide)
+    acc = (await client.get(f"{URL}/accounting", headers=room)).json()
+    assert acc["fuel_price"] is not None and acc["incidents"] is not None
     incident_id, _ = await new_incident(client, staff, random_place())
     r = await client.post(
         f"/api/v1/staff/incidents/{incident_id}/assignments", json={"resource_id": engine["id"]}, headers=room
@@ -329,3 +353,15 @@ async def test_the_administrator_reveals_and_withdraws(client: httpx.AsyncClient
         headers=room,
     )
     assert r.status_code == 403
+
+
+def test_the_fuel_of_a_mission() -> None:
+    """Typed litres win; else the distance at the norm of the vehicle's type; else no fuel, never guessed."""
+    from app.modules.inventory.kit_accounting import FuelRates
+
+    rates = FuelRates({"fpt": 40.0}, 2.205)
+    assert rates.of("fpt", 34, 12.0) == (12.0, "record")
+    assert rates.of("fpt", 50, None) == (20.0, "norm")
+    assert rates.of("vsav", 50, None) == (None, None)
+    assert rates.of("fpt", None, None) == (None, None)
+    assert rates.of("fpt", 0, None) == (None, None)
