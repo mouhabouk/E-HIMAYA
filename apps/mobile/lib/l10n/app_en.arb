@@ -4458,6 +4458,19 @@
       }
     }
   },
+  "staffHoursTitle": "Engine or pump hour meter",
+  "staffHoursStart": "Meter before the mission (h)",
+  "staffHoursEnd": "Meter after the mission (h)",
+  "staffHoursMissing": "The hours are counted once both readings are in",
+  "staffHoursOrder": "The reading after is below the reading before",
+  "staffHoursWorked": "Hours worked: {n} h",
+  "@staffHoursWorked": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "staffRosterTitle": "My shifts",
   "staffRosterSub": "Swaps, open shifts and check-in",
   "staffRosterNotInRegister": "Your account is not linked to the staff register; ask the room.",

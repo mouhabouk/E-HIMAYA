@@ -8289,6 +8289,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get staffHoursTitle => 'Engine or pump hour meter';
+
+  @override
+  String get staffHoursStart => 'Meter before the mission (h)';
+
+  @override
+  String get staffHoursEnd => 'Meter after the mission (h)';
+
+  @override
+  String get staffHoursMissing =>
+      'The hours are counted once both readings are in';
+
+  @override
+  String get staffHoursOrder => 'The reading after is below the reading before';
+
+  @override
+  String staffHoursWorked(String n) {
+    return 'Hours worked: $n h';
+  }
+
+  @override
   String get staffRosterTitle => 'My shifts';
 
   @override

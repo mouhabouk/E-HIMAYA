@@ -215,6 +215,7 @@ from app.modules.telephony.worker import ari_events_forever, endpoints_forever, 
 from app.modules.towers.router import internal_router as towers_internal_router
 from app.modules.towers.router import router as towers_router
 from app.modules.tracking.fleet_router import router as tracking_fleet_router
+from app.modules.tracking.fuel_month_router import router as tracking_fuel_month_router
 from app.modules.tracking.router import push_router as tracking_push_router
 from app.modules.tracking.router import router as tracking_router
 from app.modules.tracking.worker import traccar_forever
@@ -590,6 +591,7 @@ def create_app() -> FastAPI:
     app.include_router(tracking_router)
     app.include_router(tracking_push_router)
     app.include_router(tracking_fleet_router)
+    app.include_router(tracking_fuel_month_router)
     features_registry.install(app.routes)
     return app
 

@@ -110,12 +110,21 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
   /// OS6: the odometer before and after the mission (km).
   final _odoStart = TextEditingController();
   final _odoEnd = TextEditingController();
+  final _hoursStart = TextEditingController();
+  final _hoursEnd = TextEditingController();
   bool _filled = false;
 
   @override
   void dispose() {
     _crew.dispose();
-    for (final c in [..._used.values, ..._kit.values, _odoStart, _odoEnd]) {
+    for (final c in [
+      ..._used.values,
+      ..._kit.values,
+      _odoStart,
+      _odoEnd,
+      _hoursStart,
+      _hoursEnd,
+    ]) {
       c.dispose();
     }
     for (final d in _damages) {
@@ -136,6 +145,8 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
     _damages.addAll(m.damages.map(_DamageRow.of));
     _odoStart.text = m.odoStartKm == null ? '' : '${m.odoStartKm}';
     _odoEnd.text = m.odoEndKm == null ? '' : '${m.odoEndKm}';
+    _hoursStart.text = m.hoursStart == null ? '' : '${m.hoursStart}';
+    _hoursEnd.text = m.hoursEnd == null ? '' : '${m.hoursEnd}';
     for (final e in m.kitUsed.entries) {
       _kit[e.key] = TextEditingController(text: '${e.value}');
     }
@@ -266,12 +277,22 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
     final distance = odoStart != null && odoEnd != null
         ? odoEnd - odoStart
         : null;
+    // The engine or pump hour meter (`field_kit.hours`, Yamen 2026-11-30).
+    final showHours = s.me?.shows('field_kit.hours') ?? true;
+    double? hoursOf(TextEditingController c) =>
+        double.tryParse(c.text.trim().replaceAll(',', '.'));
+    final hoursStart = hoursOf(_hoursStart);
+    final hoursEnd = hoursOf(_hoursEnd);
+    final worked = hoursStart != null && hoursEnd != null
+        ? ((hoursEnd - hoursStart) * 10).round() / 10
+        : null;
     final ready =
         m.status != MissionStatus.cancelled &&
         crew != null &&
         crew >= 1 &&
         _damages.every((d) => d.complete) &&
         (distance == null || distance >= 0) &&
+        (worked == null || worked >= 0) &&
         !s.busy;
     return Scaffold(
       appBar: StaffAppBar(
@@ -374,6 +395,42 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
                     ),
                   ),
                 ],
+                if (showHours) ...[
+                  const SizedBox(height: 16),
+                  SectionTitle(l10n.staffHoursTitle),
+                  for (final (key, ctrl, label) in [
+                    ('record-hours-start', _hoursStart, l10n.staffHoursStart),
+                    ('record-hours-end', _hoursEnd, l10n.staffHoursEnd),
+                  ]) ...[
+                    TextField(
+                      key: Key(key),
+                      controller: ctrl,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      maxLength: 9,
+                      decoration: InputDecoration(
+                        labelText: label,
+                        counterText: '',
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Text(
+                    worked == null
+                        ? l10n.staffHoursMissing
+                        : worked < 0
+                        ? l10n.staffHoursOrder
+                        : l10n.staffHoursWorked('$worked'),
+                    key: const Key('record-hours-worked'),
+                    style: TextStyle(
+                      color: worked != null && worked < 0
+                          ? Theme.of(context).colorScheme.error
+                          : null,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -399,6 +456,8 @@ class _MissionRecordScreenState extends ConsumerState<MissionRecordScreen> {
                           },
                           odoStartKm: showOdo ? odoStart : null,
                           odoEndKm: showOdo ? odoEnd : null,
+                          hoursStart: showHours ? hoursStart : null,
+                          hoursEnd: showHours ? hoursEnd : null,
                           kitUsed: _kit.isEmpty && m.kitUsed.isEmpty
                               ? null
                               : {

@@ -259,6 +259,34 @@ async def odometer(session: AsyncSession, assignment: Assignment, start: int | N
     return True
 
 
+def hour_meter(assignment: Assignment, start: float | None, end: float | None) -> bool:
+    """The engine or pump hour meter before and after the mission (Yamen 2026-11-30, the «Gazoil» application): the
+    hours worked are their difference, kept beside the litres per hour of the vehicle's type. Returns whether anything
+    changed."""
+    from decimal import Decimal
+
+    def dec(v: float | None) -> Decimal | None:
+        return Decimal(str(round(v, 1))) if v is not None else None
+
+    new_start = dec(start) if start is not None else assignment.hours_start
+    new_end = dec(end) if end is not None else assignment.hours_end
+    if new_start is not None and new_end is not None and new_end < new_start:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "hours_order")
+    if (new_start, new_end) == (assignment.hours_start, assignment.hours_end):
+        return False
+    assignment.hours_start, assignment.hours_end = new_start, new_end
+    return True
+
+
+def hours(assignment: Assignment) -> float | None:
+    a, b = assignment.hours_start, assignment.hours_end
+    return round(float(b - a), 1) if a is not None and b is not None else None
+
+
+def _f(v: object) -> float | None:
+    return float(v) if v is not None else None  # type: ignore[arg-type]
+
+
 def distance(assignment: Assignment) -> int | None:
     a, b = assignment.odo_start_km, assignment.odo_end_km
     return b - a if a is not None and b is not None else None
@@ -332,6 +360,11 @@ async def save(
     ) is None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
     odo_changed = await odometer(session, assignment, body.odo_start_km, body.odo_end_km)
+    if (body.hours_start is not None or body.hours_end is not None) and await features.as_for(
+        principal, "consumables.hours"
+    ) is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
+    odo_changed = hour_meter(assignment, body.hours_start, body.hours_end) or odo_changed
     if used_before != assignment.consumables or kit_before != dict(assignment.kit_used or {}):
         # OS6: what the vehicle gave to the mission follows the corrected record, by difference.
         await kit_service.sync_mission(session, assignment, kit_service.Actor(audit.actor_of(principal), actor))
@@ -355,6 +388,8 @@ async def save(
         kit_used=assignment.kit_used,
         odo_start_km=assignment.odo_start_km,
         odo_end_km=assignment.odo_end_km,
+        hours_start=_f(assignment.hours_start),
+        hours_end=_f(assignment.hours_end),
         damages=assignment.damages,
         reason=(body.reason or "").strip() or None,
     )

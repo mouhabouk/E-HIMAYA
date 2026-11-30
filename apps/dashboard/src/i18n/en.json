@@ -9133,6 +9133,14 @@
       "distance": "Distance travelled: {{n}} km",
       "missing": "The distance is computed once both readings are in",
       "order": "The reading after is below the reading before"
+    },
+    "hours": {
+      "title": "Engine or pump hour meter",
+      "start": "Meter before (h)",
+      "end": "Meter after (h)",
+      "worked": "Hours worked: {{n}} h",
+      "missing": "The hours are counted once both readings are in",
+      "order": "The reading after is below the reading before"
     }
   },
   "fieldAgents": {

@@ -178,6 +178,10 @@ class MissionRecord(BaseModel):
     odo_start_km: int | None = None
     odo_end_km: int | None = None
     distance_km: int | None = None
+    #: The engine or pump hour meter before and after the mission, and the hours worked (Yamen 2026-11-30).
+    hours_start: float | None = None
+    hours_end: float | None = None
+    hours: float | None = None
     damages: list[DamageEntry] = Field(default_factory=list)
     time_sources: dict[str, TimeSource] = Field(default_factory=dict)
     #: Times that hold but are not credible, for the room to check (``record_checks.WARNINGS``).
@@ -299,6 +303,8 @@ class RecordIn(BaseModel):
     kit_used: KitUsed | None = Field(default=None, max_length=30)
     odo_start_km: int | None = Field(default=None, ge=0, le=5_000_000)
     odo_end_km: int | None = Field(default=None, ge=0, le=5_000_000)
+    hours_start: float | None = Field(default=None, ge=0, le=1_000_000)
+    hours_end: float | None = Field(default=None, ge=0, le=1_000_000)
     damages: list[DamageEntry] | None = Field(default=None, max_length=20)
     #: Required when a time the team gave changes.
     reason: Annotated[Text, StringConstraints(max_length=300)] | None = None
@@ -896,6 +902,8 @@ class TeamRecordIn(CrewWrite):
     kit_used: KitUsed | None = Field(default=None, max_length=30)
     odo_start_km: int | None = Field(default=None, ge=0, le=5_000_000)
     odo_end_km: int | None = Field(default=None, ge=0, le=5_000_000)
+    hours_start: float | None = Field(default=None, ge=0, le=1_000_000)
+    hours_end: float | None = Field(default=None, ge=0, le=1_000_000)
     damages: list[DamageEntry] | None = Field(default=None, max_length=20)
 
 

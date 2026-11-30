@@ -8361,6 +8361,28 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get staffHoursTitle => 'Compteur horaire du moteur ou de la pompe';
+
+  @override
+  String get staffHoursStart => 'Compteur avant l\'intervention (h)';
+
+  @override
+  String get staffHoursEnd => 'Compteur après l\'intervention (h)';
+
+  @override
+  String get staffHoursMissing =>
+      'Les heures se calculent avec les deux compteurs';
+
+  @override
+  String get staffHoursOrder =>
+      'Le compteur après est inférieur au compteur avant';
+
+  @override
+  String staffHoursWorked(String n) {
+    return 'Heures de marche : $n h';
+  }
+
+  @override
   String get staffRosterTitle => 'Mes gardes';
 
   @override

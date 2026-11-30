@@ -28,6 +28,8 @@ CLOSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "training.campaign": ("state", ("closed",)),
     # OS11 package B: a fuel voucher used at its refuel, or cancelled, is closed.
     "tracking.voucher": ("state", ("used", "cancelled")),
+    # The fuel month (Yamen 2026-11-30): closing freezes its budget and the figures kept on its lines.
+    "tracking.fuel_month": ("state", ("closed",)),
     # قاعدة الأزرار: a sensor, a watch tower or a river point archived keeps its history and changes no more (0140).
     "sensor.device": ("state", ("archived",)),
     "reports.camera_tower": ("state", ("archived",)),
@@ -49,6 +51,7 @@ CHILDREN: dict[str, tuple[str, str, str]] = {
     "drill.booking": ("drill.exercise", "exercise_id", "uuid"),
     "register.reply": ("register.dispatch", "dispatch_id", "uuid"),
     "register.attachment": ("register.dispatch", "dispatch_id", "uuid"),
+    "tracking.fuel_line": ("tracking.fuel_month", "month_id", "uuid"),
 }
 
 # Locked by a trigger of their own, as strict (no bypass): (schema.table) → where. They count as locked.

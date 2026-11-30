@@ -9133,6 +9133,14 @@
       "distance": "Distance parcourue : {{n}} km",
       "missing": "La distance se calcule une fois les deux relevés saisis",
       "order": "Le compteur après est inférieur au compteur avant"
+    },
+    "hours": {
+      "title": "Compteur horaire du moteur ou de la pompe",
+      "start": "Compteur avant (h)",
+      "end": "Compteur après (h)",
+      "worked": "Heures de marche : {{n}} h",
+      "missing": "Les heures se calculent avec les deux compteurs",
+      "order": "Le compteur après est inférieur au compteur avant"
     }
   },
   "fieldAgents": {

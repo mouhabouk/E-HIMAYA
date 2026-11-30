@@ -213,6 +213,9 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("tracking", "voucher"): "upkeep",
     ("tracking", "settings"): "upkeep",
     ("tracking", "kind_rule"): "upkeep",
+    ("tracking", "fuel_month"): "upkeep",
+    ("tracking", "fuel_line"): "upkeep",
+    ("inv", "record_price"): "kit",
     # OS26: the shared intervention field map (the incident file, the mission on the field app, the big screen and the
     # interactive map's layer reload on it), and the list of symbols.
     ("ops", "field_drawing"): "field_drawing",
