@@ -19,6 +19,9 @@ from app.modules.analytics import documents
 from app.modules.analytics import service as analytics
 from app.modules.anomaly import router as anomalies
 from app.modules.audit import service as audit
+from app.modules.features import service as features
+from app.modules.tracking import domain as tracking_domain
+from app.modules.tracking import stops as tracking_stops
 from app.modules.window import access, exports, schemas, service, summary
 from app.modules.window.access import Viewer
 from app.modules.window.models import SavedSearch, Synonym, WindowDelegation, WindowEvent
@@ -129,7 +132,19 @@ async def now(principal: AnyStaff, session: Session, lang: Annotated[schemas.Lan
     if viewer.full:
         found = await anomalies.for_scope(session, viewer.codes, lang)
         out.anomalies = found.items if found.enabled else None
+        if await _sees_stops(principal):
+            out.stops = schemas.StopsNow.model_validate(await tracking_stops.to_verify(session, viewer.codes))
     return out
+
+
+async def _sees_stops(principal: Principal) -> bool:
+    """The alert of the stops follows its tab and its own button on the permissions page, and the readers of the GPS
+    data only (never the field agents)."""
+    for key in ("tracking.stops", "tracking.stops_window"):
+        seen = await features.as_for(principal, key)
+        if seen is None or not seen.roles & set(tracking_domain.STOP_READ_ROLES):
+            return False
+    return True
 
 
 @router.get("/search", response_model=schemas.SearchOut)

@@ -4167,7 +4167,7 @@
           },
           "sites": {
             "items": {
-              "$ref": "#/components/schemas/SiteOut"
+              "$ref": "#/components/schemas/app__modules__inspections__schemas__SiteOut"
             },
             "title": "Sites",
             "type": "array"
@@ -9494,6 +9494,41 @@
           "conflicts"
         ],
         "title": "Candidate",
+        "type": "object"
+      },
+      "CandidateOut": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "distance_m": {
+            "title": "Distance M",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "status",
+          "opened_at",
+          "distance_m"
+        ],
+        "title": "CandidateOut",
         "type": "object"
       },
       "CapOut": {
@@ -39196,7 +39231,7 @@
           },
           "sites": {
             "items": {
-              "$ref": "#/components/schemas/SiteIn"
+              "$ref": "#/components/schemas/app__modules__inspections__schemas__SiteIn"
             },
             "maxItems": 10,
             "minItems": 1,
@@ -41104,6 +41139,16 @@
               }
             ],
             "title": "Resources"
+          },
+          "stops": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StopsNow"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -54938,6 +54983,73 @@
         "title": "SavedOut",
         "type": "object"
       },
+      "ScanIn": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "gouvernorat": {
+            "anyOf": [
+              {
+                "maximum": 99.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "ScanIn",
+        "type": "object"
+      },
+      "ScanOut": {
+        "properties": {
+          "errors": {
+            "title": "Errors",
+            "type": "integer"
+          },
+          "found": {
+            "title": "Found",
+            "type": "integer"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "integer"
+          },
+          "removed": {
+            "title": "Removed",
+            "type": "integer"
+          },
+          "vehicles": {
+            "title": "Vehicles",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "removed",
+          "vehicles",
+          "found",
+          "kept",
+          "errors"
+        ],
+        "title": "ScanOut",
+        "type": "object"
+      },
       "ScenarioIn": {
         "properties": {
           "category": {
@@ -59043,77 +59155,18 @@
         "title": "SimOfferIn",
         "type": "object"
       },
-      "SiteIn": {
-        "description": "A unit: its gouvernorat, its kind and its name (the register's id is optional); or an operations room.",
+      "SitePatch": {
+        "additionalProperties": false,
         "properties": {
-          "gouvernorat_code": {
-            "anyOf": [
-              {
-                "maximum": 99.0,
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gouvernorat Code"
-          },
-          "room": {
+          "kind": {
             "anyOf": [
               {
                 "enum": [
-                  "central",
-                  "regional"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Room"
-          },
-          "sections": {
-            "items": {
-              "maxLength": 60,
-              "minLength": 2,
-              "type": "string"
-            },
-            "maxItems": 20,
-            "title": "Sections",
-            "type": "array"
-          },
-          "target": {
-            "enum": [
-              "unit",
-              "room"
-            ],
-            "title": "Target",
-            "type": "string"
-          },
-          "unit_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Unit Id"
-          },
-          "unit_kind": {
-            "anyOf": [
-              {
-                "enum": [
-                  "regional_directorate",
-                  "brigade",
-                  "centre",
-                  "advanced_centre",
-                  "guard_post",
-                  "beach",
+                  "workshop",
+                  "lodging",
+                  "advanced_post",
+                  "fuel_station",
+                  "admin",
                   "other"
                 ],
                 "type": "string"
@@ -59122,12 +59175,38 @@
                 "type": "null"
               }
             ],
-            "title": "Unit Kind"
+            "title": "Kind"
           },
-          "unit_name": {
+          "lat": {
             "anyOf": [
               {
-                "maxLength": 160,
+                "maximum": 38.0,
+                "minimum": 30.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 7.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
                 "minLength": 2,
                 "type": "string"
               },
@@ -59135,191 +59214,35 @@
                 "type": "null"
               }
             ],
-            "title": "Unit Name"
-          }
-        },
-        "required": [
-          "target"
-        ],
-        "title": "SiteIn",
-        "type": "object"
-      },
-      "SiteOut": {
-        "properties": {
-          "arrived_at": {
+            "title": "Name"
+          },
+          "note": {
             "anyOf": [
               {
-                "format": "date-time",
+                "maxLength": 300,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Arrived At"
+            "title": "Note"
           },
-          "arrived_offline": {
-            "default": false,
-            "title": "Arrived Offline",
-            "type": "boolean"
-          },
-          "gouvernorat_code": {
+          "radius_m": {
             "anyOf": [
               {
+                "maximum": 10000.0,
+                "minimum": 20.0,
                 "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Gouvernorat Code"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "inspection_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Inspection Id"
-          },
-          "inspection_status": {
-            "anyOf": [
-              {
-                "enum": [
-                  "in_progress",
-                  "submitted"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Inspection Status"
-          },
-          "left_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Left At"
-          },
-          "left_offline": {
-            "default": false,
-            "title": "Left Offline",
-            "type": "boolean"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "position": {
-            "title": "Position",
-            "type": "integer"
-          },
-          "room": {
-            "anyOf": [
-              {
-                "enum": [
-                  "central",
-                  "regional"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Room"
-          },
-          "sections": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Sections",
-            "type": "array"
-          },
-          "target": {
-            "enum": [
-              "unit",
-              "room"
-            ],
-            "title": "Target",
-            "type": "string"
-          },
-          "unit_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Unit Id"
-          },
-          "unit_kind": {
-            "anyOf": [
-              {
-                "enum": [
-                  "regional_directorate",
-                  "brigade",
-                  "centre",
-                  "advanced_centre",
-                  "guard_post",
-                  "beach",
-                  "other"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Unit Kind"
-          },
-          "unit_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Unit Name"
+            "title": "Radius M"
           }
         },
-        "required": [
-          "id",
-          "position",
-          "target",
-          "unit_kind",
-          "unit_name",
-          "unit_id",
-          "room",
-          "name",
-          "gouvernorat_code",
-          "sections",
-          "inspection_id",
-          "inspection_status"
-        ],
-        "title": "SiteOut",
+        "title": "SitePatch",
         "type": "object"
       },
       "SitrepIn": {
@@ -64507,6 +64430,453 @@
         "title": "StopIn",
         "type": "object"
       },
+      "StopNow": {
+        "description": "A probable intervention not recorded (a stop outside the stations, for verification only).",
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "ended_at": {
+            "format": "date-time",
+            "title": "Ended At",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "nearby": {
+            "title": "Nearby",
+            "type": "boolean"
+          },
+          "resource_id": {
+            "format": "uuid",
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "resource_id",
+          "code",
+          "label",
+          "gouvernorat_code",
+          "started_at",
+          "ended_at",
+          "minutes",
+          "lat",
+          "lon",
+          "nearby"
+        ],
+        "title": "StopNow",
+        "type": "object"
+      },
+      "StopOut": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "ended_at": {
+            "format": "date-time",
+            "title": "Ended At",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Category"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "incident_opened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Opened At"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "klass": {
+            "enum": [
+              "probable",
+              "long"
+            ],
+            "title": "Klass",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "nearby_incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nearby Incident Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "resource_id": {
+            "format": "uuid",
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By Name"
+          },
+          "site_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site M"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "recorded",
+              "intervention",
+              "not_intervention"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "resource_id",
+          "code",
+          "label",
+          "kind",
+          "unit_name",
+          "gouvernorat_code",
+          "started_at",
+          "ended_at",
+          "minutes",
+          "lat",
+          "lon",
+          "site_m",
+          "klass",
+          "state",
+          "incident_id",
+          "nearby_incident_id",
+          "incident_category",
+          "incident_opened_at",
+          "reason",
+          "note",
+          "reviewed_by_name",
+          "reviewed_at"
+        ],
+        "title": "StopOut",
+        "type": "object"
+      },
+      "StopSettings": {
+        "properties": {
+          "stop_alert_minutes": {
+            "title": "Stop Alert Minutes",
+            "type": "integer"
+          },
+          "stop_long_hours": {
+            "title": "Stop Long Hours",
+            "type": "integer"
+          },
+          "stop_min_minutes": {
+            "title": "Stop Min Minutes",
+            "type": "integer"
+          },
+          "stop_radius_m": {
+            "title": "Stop Radius M",
+            "type": "integer"
+          },
+          "stop_site_m": {
+            "title": "Stop Site M",
+            "type": "integer"
+          },
+          "stops_scanned_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stops Scanned On"
+          },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
+          }
+        },
+        "required": [
+          "stop_min_minutes",
+          "stop_radius_m",
+          "stop_site_m",
+          "stop_long_hours",
+          "stop_alert_minutes",
+          "stops_scanned_on",
+          "updated_by_name"
+        ],
+        "title": "StopSettings",
+        "type": "object"
+      },
+      "StopSettingsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "stop_alert_minutes": {
+            "anyOf": [
+              {
+                "maximum": 600.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Alert Minutes"
+          },
+          "stop_long_hours": {
+            "anyOf": [
+              {
+                "maximum": 48.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Long Hours"
+          },
+          "stop_min_minutes": {
+            "anyOf": [
+              {
+                "maximum": 120.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Min Minutes"
+          },
+          "stop_radius_m": {
+            "anyOf": [
+              {
+                "maximum": 2000.0,
+                "minimum": 20.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Radius M"
+          },
+          "stop_site_m": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 50.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Site M"
+          }
+        },
+        "title": "StopSettingsIn",
+        "type": "object"
+      },
+      "StopsNow": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StopNow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "min_minutes": {
+            "title": "Min Minutes",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "min_minutes",
+          "days",
+          "items"
+        ],
+        "title": "StopsNow",
+        "type": "object"
+      },
       "StreamCreated": {
         "properties": {
           "expires_at": {
@@ -65364,6 +65734,104 @@
           "kind"
         ],
         "title": "SummaryIn",
+        "type": "object"
+      },
+      "SummaryRow": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "interventions": {
+            "title": "Interventions",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratio"
+          },
+          "recorded": {
+            "title": "Recorded",
+            "type": "integer"
+          },
+          "reviewed": {
+            "title": "Reviewed",
+            "type": "integer"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          },
+          "tone": {
+            "enum": [
+              "green",
+              "amber",
+              "red"
+            ],
+            "title": "Tone",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "label",
+          "kind",
+          "unit_name",
+          "gouvernorat_code",
+          "stops",
+          "hours",
+          "open",
+          "recorded",
+          "reviewed",
+          "interventions",
+          "ratio",
+          "tone"
+        ],
+        "title": "SummaryRow",
         "type": "object"
       },
       "SummaryTeamMember": {
@@ -79727,7 +80195,7 @@
           },
           "sites": {
             "items": {
-              "$ref": "#/components/schemas/SiteOut"
+              "$ref": "#/components/schemas/app__modules__inspections__schemas__SiteOut"
             },
             "title": "Sites",
             "type": "array"
@@ -80034,6 +80502,285 @@
           "audience"
         ],
         "title": "RecommendationOut",
+        "type": "object"
+      },
+      "app__modules__inspections__schemas__SiteIn": {
+        "description": "A unit: its gouvernorat, its kind and its name (the register's id is optional); or an operations room.",
+        "properties": {
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "maximum": 99.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "enum": [
+                  "central",
+                  "regional"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          },
+          "sections": {
+            "items": {
+              "maxLength": 60,
+              "minLength": 2,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Sections",
+            "type": "array"
+          },
+          "target": {
+            "enum": [
+              "unit",
+              "room"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "unit_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "regional_directorate",
+                  "brigade",
+                  "centre",
+                  "advanced_centre",
+                  "guard_post",
+                  "beach",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Kind"
+          },
+          "unit_name": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Name"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "title": "SiteIn",
+        "type": "object"
+      },
+      "app__modules__inspections__schemas__SiteOut": {
+        "properties": {
+          "arrived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrived At"
+          },
+          "arrived_offline": {
+            "default": false,
+            "title": "Arrived Offline",
+            "type": "boolean"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "inspection_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inspection Id"
+          },
+          "inspection_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "in_progress",
+                  "submitted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inspection Status"
+          },
+          "left_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left At"
+          },
+          "left_offline": {
+            "default": false,
+            "title": "Left Offline",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "enum": [
+                  "central",
+                  "regional"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          },
+          "sections": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "target": {
+            "enum": [
+              "unit",
+              "room"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "unit_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "regional_directorate",
+                  "brigade",
+                  "centre",
+                  "advanced_centre",
+                  "guard_post",
+                  "beach",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Kind"
+          },
+          "unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Name"
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "target",
+          "unit_kind",
+          "unit_name",
+          "unit_id",
+          "room",
+          "name",
+          "gouvernorat_code",
+          "sections",
+          "inspection_id",
+          "inspection_status"
+        ],
+        "title": "SiteOut",
         "type": "object"
       },
       "app__modules__inspections__schemas__ValuesIn": {
@@ -99544,6 +100291,341 @@
           "ok"
         ],
         "title": "TestOut",
+        "type": "object"
+      },
+      "app__modules__tracking__stops_router__LayerOut": {
+        "properties": {
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__tracking__stops_router__SiteOut"
+            },
+            "title": "Sites",
+            "type": "array"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/StopOut"
+            },
+            "title": "Stops",
+            "type": "array"
+          }
+        },
+        "required": [
+          "stops",
+          "sites"
+        ],
+        "title": "LayerOut",
+        "type": "object"
+      },
+      "app__modules__tracking__stops_router__ReviewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "outcome": {
+            "enum": [
+              "intervention",
+              "not_intervention"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "refuel",
+                  "workshop",
+                  "meal",
+                  "admin",
+                  "training",
+                  "traffic",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "ReviewIn",
+        "type": "object"
+      },
+      "app__modules__tracking__stops_router__SiteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "maximum": 99.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "kind": {
+            "enum": [
+              "workshop",
+              "lodging",
+              "advanced_post",
+              "fuel_station",
+              "admin",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lat": {
+            "maximum": 38.0,
+            "minimum": 30.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 12.0,
+            "minimum": 7.0,
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "radius_m": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 20.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radius M"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "lat",
+          "lon"
+        ],
+        "title": "SiteIn",
+        "type": "object"
+      },
+      "app__modules__tracking__stops_router__SiteOut": {
+        "properties": {
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "workshop",
+              "lodging",
+              "advanced_post",
+              "fuel_station",
+              "admin",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "radius_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radius M"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
+          }
+        },
+        "required": [
+          "id",
+          "gouvernorat_code",
+          "name",
+          "kind",
+          "lat",
+          "lon",
+          "radius_m",
+          "note",
+          "state",
+          "created_by_name",
+          "updated_by_name",
+          "updated_at"
+        ],
+        "title": "SiteOut",
+        "type": "object"
+      },
+      "app__modules__tracking__stops_router__SummaryOut": {
+        "properties": {
+          "hours": {
+            "title": "Hours",
+            "type": "number"
+          },
+          "interventions": {
+            "title": "Interventions",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratio"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          },
+          "tracked": {
+            "title": "Tracked",
+            "type": "integer"
+          },
+          "vehicles": {
+            "title": "Vehicles",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows",
+          "tracked",
+          "vehicles",
+          "stops",
+          "hours",
+          "open",
+          "interventions",
+          "ratio"
+        ],
+        "title": "SummaryOut",
         "type": "object"
       },
       "app__modules__training__schemas__AssignmentOut": {
@@ -177119,6 +178201,1043 @@
           }
         ],
         "summary": "Put Settings",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/stop-sites": {
+      "get": {
+        "operationId": "site_list_api_v1_staff_tracking_stop_sites_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/app__modules__tracking__stops_router__SiteOut"
+                  },
+                  "title": "Response Site List Api V1 Staff Tracking Stop Sites Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Site List",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      },
+      "post": {
+        "operationId": "site_add_api_v1_staff_tracking_stop_sites_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__tracking__stops_router__SiteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__tracking__stops_router__SiteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Site Add",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/stop-sites/export": {
+      "get": {
+        "operationId": "site_export_api_v1_staff_tracking_stop_sites_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Site Export",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/stop-sites/{site_id}": {
+      "patch": {
+        "operationId": "site_edit_api_v1_staff_tracking_stop_sites__site_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SitePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__tracking__stops_router__SiteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Site Edit",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/stop-sites/{site_id}/archive": {
+      "post": {
+        "description": "An excluded site is archived, never deleted: the stops found while it stood keep their meaning.",
+        "operationId": "site_archive_api_v1_staff_tracking_stop_sites__site_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__tracking__stops_router__SiteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Site Archive",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/stops": {
+      "get": {
+        "operationId": "stop_list_api_v1_staff_tracking_stops_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "recorded",
+                    "intervention",
+                    "not_intervention"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "in": "query",
+            "name": "resource_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StopOut"
+                  },
+                  "title": "Response Stop List Api V1 Staff Tracking Stops Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop List",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/stops/export": {
+      "get": {
+        "operationId": "stop_export_api_v1_staff_tracking_stops_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "recorded",
+                    "intervention",
+                    "not_intervention"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop Export",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/stops/layer": {
+      "get": {
+        "description": "The optional layer «التوقفات خارج الثكنات» of the interactive map: the stops of the last days still to verify or\nlong, and the excluded sites; its source stays the tab.",
+        "operationId": "stop_layer_api_v1_staff_tracking_stops_layer_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 31,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__tracking__stops_router__LayerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop Layer",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/stops/scan": {
+      "post": {
+        "description": "Read a period again from Traccar (new thresholds, a site added); the reviewed stops stay as they are.",
+        "operationId": "stop_scan_api_v1_staff_tracking_stops_scan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop Scan",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/stops/settings": {
+      "get": {
+        "operationId": "stop_settings_api_v1_staff_tracking_stops_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop Settings",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      },
+      "put": {
+        "description": "The thresholds of the stops (national); the days already read keep their stops until read again.",
+        "operationId": "put_stop_settings_api_v1_staff_tracking_stops_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Stop Settings",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/stops/summary": {
+      "get": {
+        "operationId": "stop_summary_api_v1_staff_tracking_stops_summary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__tracking__stops_router__SummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop Summary",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/stops/summary/export": {
+      "get": {
+        "operationId": "stop_summary_export_api_v1_staff_tracking_stops_summary_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop Summary Export",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/stops/{stop_id}/candidates": {
+      "get": {
+        "description": "The interventions recorded near the stop at that time, to name one at its review.",
+        "operationId": "stop_candidates_api_v1_staff_tracking_stops__stop_id__candidates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stop_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stop Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CandidateOut"
+                  },
+                  "title": "Response Stop Candidates Api V1 Staff Tracking Stops  Stop Id  Candidates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop Candidates",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/stops/{stop_id}/review": {
+      "post": {
+        "description": "The room's verdict on a stop to verify; the stop is closed afterwards (قاعدة الغلق).",
+        "operationId": "stop_review_api_v1_staff_tracking_stops__stop_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stop_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stop Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__tracking__stops_router__ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop Review",
         "tags": [
           "staff",
           "tracking"

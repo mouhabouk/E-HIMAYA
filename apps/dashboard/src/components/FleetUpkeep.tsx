@@ -42,7 +42,7 @@ function useRoles() {
   return { roles: user?.identity.roles ?? [], national: user?.identity.national ?? false };
 }
 
-function vehicleName(r: { code: string | null; label: string }): string {
+export function vehicleName(r: { code: string | null; label: string }): string {
   return r.code ? `${r.code} · ${r.label}` : r.label;
 }
 
@@ -56,7 +56,7 @@ function Corrected() {
 }
 
 /** The period of a tab (from, to), the same two fields on every tab. */
-function PeriodFields({ period, onChange }: { period: Required<Pick<Period, "start" | "end">>; onChange: (p: { start: string; end: string }) => void }) {
+export function PeriodFields({ period, onChange }: { period: Required<Pick<Period, "start" | "end">>; onChange: (p: { start: string; end: string }) => void }) {
   const { t } = useTranslation();
   const from = useId();
   const to = useId();
@@ -75,7 +75,7 @@ function PeriodFields({ period, onChange }: { period: Required<Pick<Period, "sta
 }
 
 /** The search of a tab (the button «البحث» of the page, catalogue key «tracking.search»): the vehicle or its unit. */
-function SearchField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function SearchField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const { t } = useTranslation();
   const id = useId();
   const allowed = useCan("tracking.search", true);
@@ -88,7 +88,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (v: string)
   );
 }
 
-function matches(r: { code: string | null; label: string; unit_name?: string }, text: string): boolean {
+export function matches(r: { code: string | null; label: string; unit_name?: string }, text: string): boolean {
   const s = text.trim().toLowerCase();
   if (!s) return true;
   return [r.code ?? "", r.label, r.unit_name ?? ""].some((x) => x.toLowerCase().includes(s));
@@ -100,7 +100,7 @@ function usePeriod(days = 30) {
   return [period, setPeriod] as const;
 }
 
-function MutationError({ error }: { error: unknown }) {
+export function MutationError({ error }: { error: unknown }) {
   const { t } = useTranslation();
   if (!error) return null;
   return (
@@ -110,7 +110,7 @@ function MutationError({ error }: { error: unknown }) {
   );
 }
 
-function Kpi({ value, label, tone }: { value: ReactNode; label: string; tone?: string }) {
+export function Kpi({ value, label, tone }: { value: ReactNode; label: string; tone?: string }) {
   return (
     <div className={`kpi card${tone ? ` tone-${tone}` : ""}`}>
       <span className="kpi__value">{value}</span>

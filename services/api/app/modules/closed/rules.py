@@ -28,6 +28,9 @@ CLOSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "training.campaign": ("state", ("closed",)),
     # OS11 package B: a fuel voucher used at its refuel, or cancelled, is closed.
     "tracking.voucher": ("state", ("used", "cancelled")),
+    # A stop the room reviewed (an intervention recorded afterwards, or not an intervention), and an archived site.
+    "tracking.stop": ("state", ("intervention", "not_intervention")),
+    "tracking.stop_site": ("state", ("archived",)),
     # قاعدة الأزرار: a sensor, a watch tower or a river point archived keeps its history and changes no more (0140).
     "sensor.device": ("state", ("archived",)),
     "reports.camera_tower": ("state", ("archived",)),
