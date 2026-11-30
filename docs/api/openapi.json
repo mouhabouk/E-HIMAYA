@@ -13952,6 +13952,13 @@
             "title": "Consumed",
             "type": "number"
           },
+          "fuels": {
+            "items": {
+              "$ref": "#/components/schemas/FuelTotal"
+            },
+            "title": "Fuels",
+            "type": "array"
+          },
           "interventions": {
             "items": {
               "$ref": "#/components/schemas/IncidentFuel"
@@ -13995,7 +14002,8 @@
           "consumed",
           "units",
           "interventions",
-          "outside_missions_l"
+          "outside_missions_l",
+          "fuels"
         ],
         "title": "ConsumptionOut",
         "type": "object"
@@ -28576,6 +28584,46 @@
         "title": "FreeResource",
         "type": "object"
       },
+      "FuelName": {
+        "additionalProperties": false,
+        "properties": {
+          "ar": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Ar",
+            "type": "string"
+          },
+          "en": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "En"
+          },
+          "fr": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fr"
+          }
+        },
+        "required": [
+          "ar"
+        ],
+        "title": "FuelName",
+        "type": "object"
+      },
       "FuelOut": {
         "properties": {
           "anomalies": {
@@ -28588,6 +28636,13 @@
           "cost": {
             "title": "Cost",
             "type": "number"
+          },
+          "fuels": {
+            "items": {
+              "$ref": "#/components/schemas/FuelTotal"
+            },
+            "title": "Fuels",
+            "type": "array"
           },
           "litres": {
             "title": "Litres",
@@ -28610,9 +28665,41 @@
           "anomalies",
           "litres",
           "cost",
-          "price"
+          "price",
+          "fuels"
         ],
         "title": "FuelOut",
+        "type": "object"
+      },
+      "FuelPrice": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Name",
+            "type": "object"
+          },
+          "price": {
+            "title": "Price",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "price",
+          "active"
+        ],
+        "title": "FuelPrice",
         "type": "object"
       },
       "FuelRow": {
@@ -28646,6 +28733,10 @@
               }
             ],
             "title": "Deviation Pct"
+          },
+          "fuel_type": {
+            "title": "Fuel Type",
+            "type": "string"
           },
           "gouvernorat_code": {
             "title": "Gouvernorat Code",
@@ -28729,9 +28820,82 @@
           "l100",
           "norm",
           "deviation_pct",
-          "cost"
+          "cost",
+          "fuel_type"
         ],
         "title": "FuelRow",
+        "type": "object"
+      },
+      "FuelTotal": {
+        "properties": {
+          "cost": {
+            "title": "Cost",
+            "type": "number"
+          },
+          "fuel_type": {
+            "title": "Fuel Type",
+            "type": "string"
+          },
+          "litres": {
+            "title": "Litres",
+            "type": "number"
+          },
+          "price": {
+            "title": "Price",
+            "type": "number"
+          }
+        },
+        "required": [
+          "fuel_type",
+          "price",
+          "litres",
+          "cost"
+        ],
+        "title": "FuelTotal",
+        "type": "object"
+      },
+      "FuelTypeIO": {
+        "additionalProperties": false,
+        "description": "A kind of fuel and the price of its litre (Yamen 2026-11-30: gasoil, gasoil 50, petrol and others).",
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "builtin": {
+            "default": false,
+            "title": "Builtin",
+            "type": "boolean"
+          },
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{1,29}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/FuelName"
+          },
+          "price": {
+            "exclusiveMaximum": 100.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Price",
+            "type": "number"
+          },
+          "sort": {
+            "default": 100,
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Sort",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "price"
+        ],
+        "title": "FuelTypeIO",
         "type": "object"
       },
       "Gallery": {
@@ -35200,6 +35364,18 @@
             ],
             "title": "Fuel Lh"
           },
+          "fuel_type": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{1,29}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Type"
+          },
           "kind": {
             "pattern": "^[a-z_]{2,30}$",
             "title": "Kind",
@@ -39892,6 +40068,13 @@
             "title": "Extra",
             "type": "number"
           },
+          "fuels": {
+            "items": {
+              "$ref": "#/components/schemas/FuelTotal"
+            },
+            "title": "Fuels",
+            "type": "array"
+          },
           "gap_pct": {
             "title": "Gap Pct",
             "type": "integer"
@@ -39976,7 +40159,8 @@
           "closed_by_name",
           "gap_pct",
           "coverage_pct",
-          "lines"
+          "lines",
+          "fuels"
         ],
         "title": "MonthOut",
         "type": "object"
@@ -47821,6 +48005,13 @@
             "title": "Fuel Price",
             "type": "number"
           },
+          "fuels": {
+            "items": {
+              "$ref": "#/components/schemas/FuelPrice"
+            },
+            "title": "Fuels",
+            "type": "array"
+          },
           "rows": {
             "items": {
               "$ref": "#/components/schemas/PriceRow"
@@ -47832,6 +48023,7 @@
         "required": [
           "rows",
           "fuel_price",
+          "fuels",
           "can_edit"
         ],
         "title": "PricesOut",
@@ -72124,6 +72316,18 @@
             ],
             "title": "Code"
           },
+          "fuel_type": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{1,29}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Type"
+          },
           "label": {
             "maxLength": 60,
             "minLength": 1,
@@ -73736,6 +73940,10 @@
             ],
             "title": "Cost"
           },
+          "fuel_type": {
+            "title": "Fuel Type",
+            "type": "string"
+          },
           "gouvernorat_code": {
             "title": "Gouvernorat Code",
             "type": "integer"
@@ -73857,6 +74065,7 @@
           "kind",
           "unit_name",
           "litres",
+          "fuel_type",
           "issued_on",
           "issued_by_name",
           "state",
@@ -83145,6 +83354,17 @@
               }
             ],
             "title": "Fault"
+          },
+          "fuel_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Type"
           },
           "gouvernorat_code": {
             "title": "Gouvernorat Code",
@@ -100349,6 +100569,21 @@
             ],
             "title": "Fuel Price"
           },
+          "fuel_types": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FuelTypeIO"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Types"
+          },
           "gap_pct": {
             "anyOf": [
               {
@@ -100486,6 +100721,13 @@
             "title": "Fuel Price",
             "type": "number"
           },
+          "fuel_types": {
+            "items": {
+              "$ref": "#/components/schemas/FuelTypeIO"
+            },
+            "title": "Fuel Types",
+            "type": "array"
+          },
           "gap_pct": {
             "title": "Gap Pct",
             "type": "integer"
@@ -100550,7 +100792,8 @@
           "gap_pct",
           "coverage_pct",
           "updated_by_name",
-          "rules"
+          "rules",
+          "fuel_types"
         ],
         "title": "SettingsOut",
         "type": "object"
@@ -100684,6 +100927,10 @@
             ],
             "title": "Decided Reason"
           },
+          "fuel_type": {
+            "title": "Fuel Type",
+            "type": "string"
+          },
           "gap_pct": {
             "anyOf": [
               {
@@ -100813,6 +101060,10 @@
             ],
             "title": "Out Reason"
           },
+          "price": {
+            "title": "Price",
+            "type": "number"
+          },
           "refuel_l": {
             "title": "Refuel L",
             "type": "number"
@@ -100896,7 +101147,9 @@
           "norm_l100",
           "norm_lh",
           "issues",
-          "complete"
+          "complete",
+          "fuel_type",
+          "price"
         ],
         "title": "LineOut",
         "type": "object"

@@ -10,8 +10,9 @@ the kit's movements.
 The fuel of each mission (Yamen 2026-11-30: «احتساب استهلاك المحروقات» in the analytical accounting): the litres the
 mission record holds when the crew typed them (measured), else the distance of its odometers at the norm of the
 vehicle's type (``tracking.kind_rule.fuel_l100``, L/100 km, set by the maintenance department); its cost is those
-litres at the price of fuel the maintenance department set (``tracking.settings.fuel_price``). A mission with neither
-stays without fuel and is counted, never guessed. The same litres and cost add up by intervention and by unit.
+litres at the price of its vehicle's fuel, set by the maintenance department (``tracking.fuel_type``). A mission
+with neither stays without fuel and is counted, never guessed. The same litres and cost add up by intervention and by
+unit.
 """
 
 import io
@@ -27,7 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.inventory.models import KitEvent, KitItem, RecordPrice
 from app.modules.ops.models import Assignment, Incident, Resource, Unit
 from app.modules.ops.record import CONSUMABLES
-from app.modules.tracking.models import KindRule, Settings
+from app.modules.tracking.models import KindRule
 
 #: The record's fields, in the order of the mission record, with their Arabic heading for the workbook.
 RECORD_AR: dict[str, str] = {
@@ -69,9 +70,11 @@ class FuelRates:
 
 
 async def fuel_rates(session: AsyncSession) -> FuelRates:
+    """The norms, and the price of a litre of gasoil (each mission is costed at its vehicle's fuel, 0144)."""
+    from app.modules.tracking import fleet
+
     norms = {k: float(v) for k, v in await session.execute(select(KindRule.kind, KindRule.fuel_l100)) if v is not None}
-    s = await session.get(Settings, 1)
-    return FuelRates(norms, float(s.fuel_price) if s is not None else 0.0)
+    return FuelRates(norms, float(fleet.price_of(fleet.DEFAULT_FUEL, await fleet.fuel_prices(session))))
 
 
 @dataclass(slots=True, frozen=True)
@@ -255,7 +258,7 @@ async def gather(session: AsyncSession, code: int | None, start: datetime, end: 
         f = fuels.get(a.id)
         if f is not None:
             m.fuel_l, m.fuel_source = f.litres, f.source
-            m.fuel_cost = round(f.litres * (f.price if f.price is not None else rates.price), 3)
+            m.fuel_cost = round(f.litres * f.price, 3)
         missions.append(m)
         by_assignment[a.id] = m
         line = unit_of(u)
@@ -355,7 +358,7 @@ def render_xlsx(
     wb = Workbook()
     gname = gouvernorat_names.get
     # The fuel columns, unless the system administrator withholds the fuel of the missions (``consumables.fuel``).
-    price = f"بسعر {inv.price:.3f} د/ل"
+    price = "بسعر وقود كل وسيلة"
     u_head = ["وقود التدخلات (ل)", "منه مقدَّر بالمعيار (ل)", f"كلفة الوقود (د، {price})", "مهمات دون وقود"]
     m_head = ["وقود المهمة (ل)", "مصدر الوقود", "كلفة الوقود (د)"]
 

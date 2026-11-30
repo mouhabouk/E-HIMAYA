@@ -216,6 +216,8 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("tracking", "fuel_month"): "upkeep",
     ("tracking", "fuel_line"): "upkeep",
     ("inv", "record_price"): "kit",
+    # The kinds of fuel and their prices (0144): the fleet settings, the vouchers, the fuel month and the consumables.
+    ("tracking", "fuel_type"): "upkeep",
     # Stops outside the stations: the stops and their review, the excluded sites (the tab, the «stops» layer of the
     # interactive map and the decision window reload on them).
     ("tracking", "stop"): "stops",

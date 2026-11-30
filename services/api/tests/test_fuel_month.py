@@ -222,3 +222,62 @@ async def test_the_unit_prices_are_the_maintenance_departments(client: httpx.Asy
         assert (await client.get(f"{prices}/export", params={"format": fmt}, headers=agent)).status_code == 200
     acc = (await client.get("/api/v1/staff/consumables/accounting", headers=agent)).json()
     assert acc["cost"] is not None and acc["consumables_cost"] is not None
+
+
+async def test_each_vehicle_takes_its_fuel(client: httpx.AsyncClient, staff: Staff) -> None:
+    """Gasoil, gasoil 50, petrol and others (Yamen 2026-11-30): each with its price, set by the maintenance
+    department; a vehicle takes its type's fuel unless its card names another, and is costed at that fuel's price."""
+    fleet_url = "/api/v1/staff/tracking"
+    national = staff(["maintenance_officer"], gouvernorat=None)
+    s = (await client.get(f"{fleet_url}/settings", headers=national)).json()
+    fuels = {f["key"]: f for f in s["fuel_types"]}
+    assert {"gasoil", "gasoil_50", "unleaded"} <= set(fuels) and fuels["gasoil"]["builtin"]
+    assert s["fuel_price"] == fuels["gasoil"]["price"]
+    # A new fuel, and the price of petrol; gasoil is never retired; an unknown fuel is refused on a type.
+    petrol = {**fuels["unleaded"], "price": 2.6}
+    lpg = {"key": "lpg", "name": {"ar": "غاز البترول المسيل", "fr": "GPL"}, "price": 1.2, "sort": 40}
+    r = await client.put(f"{fleet_url}/settings", json={"fuel_types": [petrol, lpg]}, headers=national)
+    assert r.status_code == 200, r.text
+    got = {f["key"]: f["price"] for f in r.json()["fuel_types"]}
+    assert (got["unleaded"], got["lpg"]) == (2.6, 1.2)
+    retire = {**fuels["gasoil"], "active": False}
+    r = await client.put(f"{fleet_url}/settings", json={"fuel_types": [retire]}, headers=national)
+    assert r.json()["detail"] == "builtin_fuel"
+    regional = staff(["maintenance_officer"], gouvernorat=SFAX)
+    assert (
+        await client.put(f"{fleet_url}/settings", json={"fuel_types": [petrol]}, headers=regional)
+    ).status_code == 403
+
+    unit = await _unit(client, staff, SFAX, 34.74, 10.76)
+    car = await _vehicle(client, staff, unit, "ambulance", fuel_type="unleaded")
+    assert car["fuel_type"] == "unleaded"
+    r = await client.post(
+        "/api/v1/staff/inventory/vehicles",
+        json={"unit_id": unit["id"], "category_key": "ambulance", "label": "x-fuel", "fuel_type": "kerosene"},
+        headers=regional,
+    )
+    assert r.json()["detail"] == "unknown_fuel"
+    # Its voucher gives petrol; the refuel is costed at petrol's price.
+    head = staff(["ops_manager"], gouvernorat=SFAX)
+    v = (await client.post(f"{fleet_url}/vouchers", json={"resource_id": car["id"], "litres": 40}, headers=head)).json()
+    assert v["fuel_type"] == "unleaded"
+    r = await client.post(
+        f"{fleet_url}/vouchers/{v['id']}/refuel", json={"resource_id": car["id"], "litres_given": 10}, headers=head
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["cost"] == 26.0
+    board = (await client.get(f"{fleet_url}/fuel", headers=head)).json()
+    row = next(x for x in board["rows"] if x["id"] == car["id"])
+    assert row["fuel_type"] == "unleaded" and any(f["fuel_type"] == "unleaded" for f in board["fuels"])
+    # The fuel month: the line carries its fuel and price, the totals are by fuel.
+    month = date.today().strftime("%Y-%m")
+    m = (await client.get(URL, params={"month": month}, headers=head)).json()
+    line = next(x for x in m["lines"] if x["resource_id"] == car["id"])
+    assert (line["fuel_type"], line["price"]) == ("unleaded", 2.6)
+    assert any(f["fuel_type"] == "unleaded" for f in m["fuels"])
+    # The consumables page reads every fuel's price.
+    prices = (await client.get("/api/v1/staff/consumables/prices", headers=head)).json()
+    assert {f["key"]: f["price"] for f in prices["fuels"]}["unleaded"] == 2.6
+    # Back to the prices before the test.
+    r = await client.put(f"{fleet_url}/settings", json={"fuel_types": [fuels["unleaded"]]}, headers=national)
+    assert r.status_code == 200

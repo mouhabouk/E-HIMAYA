@@ -215,6 +215,8 @@ export interface Accounting {
 export interface UnitPrices {
   rows: { key: string; kind: "item" | "record"; name: Record<string, string>; unit: Record<string, string>; unit_price: number | null; updated_at?: string | null }[];
   fuel_price: number;
+  /** Each kind of fuel and its price, set in the fleet settings; `fuel_price` is gasoil's. */
+  fuels: { key: string; name: Record<string, string>; price: number; active: boolean }[];
   can_edit: boolean;
 }
 

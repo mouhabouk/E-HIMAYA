@@ -100,6 +100,9 @@ class Line:
     norm_l100: float | None = None
     norm_lh: float | None = None
     issues: list[str] = field(default_factory=list)
+    # Its fuel and the price of a litre (0144): frozen at closing.
+    fuel_type: str = fleet.DEFAULT_FUEL
+    price: float = 0.0
 
     @property
     def complete(self) -> bool:
@@ -128,6 +131,15 @@ class Month:
     @property
     def consumed(self) -> float:
         return round(sum(x.cost or 0 for x in self.lines), 3)
+
+    def fuels(self) -> list[dict[str, Any]]:
+        """The litres and their cost by kind of fuel."""
+        out: dict[str, dict[str, Any]] = {}
+        for x in self.lines:
+            f = out.setdefault(x.fuel_type, {"fuel_type": x.fuel_type, "price": x.price, "litres": 0.0, "cost": 0.0})
+            f["litres"] = round(f["litres"] + (x.litres or 0), 1)
+            f["cost"] = round(f["cost"] + (x.cost or 0), 3)
+        return sorted(out.values(), key=lambda f: (f["fuel_type"] != fleet.DEFAULT_FUEL, f["fuel_type"]))
 
     @property
     def remaining(self) -> float | None:
@@ -319,6 +331,7 @@ async def load(session: AsyncSession, principal: Principal, gouvernorat: int | N
     row = await _row(session, gov, m)
     s = await fleet.settings(session)
     rs = await fleet.rules(session)
+    prices = await fleet.fuel_prices(session)
     vs = await fleet.vehicles(session, principal, gov)
     stored = (
         {x.resource_id: x for x in await session.scalars(select(FuelLine).where(FuelLine.month_id == row.id))}
@@ -340,7 +353,7 @@ async def load(session: AsyncSession, principal: Principal, gouvernorat: int | N
         else {}
     )
     if row is not None and row.state == "closed":
-        price = float(row.price or s.fuel_price)
+        price = float(row.price or fleet.price_of(fleet.DEFAULT_FUEL, prices))
         by_id = {v.id: v for v in vs}
         lines: list[Line] = []
         for rid, x in stored.items():
@@ -353,7 +366,7 @@ async def load(session: AsyncSession, principal: Principal, gouvernorat: int | N
                 v = fleet.Vehicle(
                     id=r.id, label=r.label, code=r.code, kind=r.kind, unit_id=u.id, unit_name=u.name_ar,
                     gouvernorat_code=u.gouvernorat_code, positioning=r.positioning, odometer_km=r.odometer_km,
-                    location_at=None, location_source=None,
+                    location_at=None, location_source=None, fuel_type=fleet.fuel_of(r.fuel_type, r.kind, rs),
                 )  # fmt: skip
             rule = rs.get(v.kind)
             line = Line(
@@ -365,6 +378,7 @@ async def load(session: AsyncSession, principal: Principal, gouvernorat: int | N
                 decided_by_name=x.decided_by_name,
                 norm_l100=_f(rule.fuel_l100) if rule is not None else None,
                 norm_lh=_f(rule.fuel_lh) if rule is not None else None,
+                fuel_type=x.fuel_type or v.fuel_type, price=float(x.price) if x.price is not None else price,
             )  # fmt: skip
             _ratio(line)
             lines.append(line)
@@ -384,7 +398,7 @@ async def load(session: AsyncSession, principal: Principal, gouvernorat: int | N
         count[mu.resource_id] = count.get(mu.resource_id, 0) + 1
         if mu.hours:
             hours[mu.resource_id] = hours.get(mu.resource_id, 0.0) + mu.hours
-    price = float(s.fuel_price)
+    price = float(fleet.price_of(fleet.DEFAULT_FUEL, prices))
     lines = []
     for v in vs:
         kept = stored.get(v.id)
@@ -395,6 +409,7 @@ async def load(session: AsyncSession, principal: Principal, gouvernorat: int | N
             hours=round(hours[v.id], 1) if v.id in hours else None, missions=count.get(v.id, 0),
             norm_l100=_f(rule.fuel_l100) if rule is not None else None,
             norm_lh=_f(rule.fuel_lh) if rule is not None else None,
+            fuel_type=v.fuel_type, price=float(fleet.price_of(v.fuel_type, prices)),
         )  # fmt: skip
         km_gps, cover = gps.get(v.id, (None, 0))
         line.km_gps, line.coverage = (km_gps, cover) if v.tracked else (None, None)
@@ -409,7 +424,7 @@ async def load(session: AsyncSession, principal: Principal, gouvernorat: int | N
             line.tank_start_l = prev_tanks[v.id]
         elif kept is not None and kept.tank_start_l is not None:
             line.tank_start_l, line.tank_start_typed = float(kept.tank_start_l), True
-        judge(line, s.gap_pct, s.coverage_pct, price)
+        judge(line, s.gap_pct, s.coverage_pct, line.price)
         lines.append(line)
     lines.sort(key=lambda x: (x.unit_name, x.code or "", x.label))
     carry = await _carry_in(session, gov, m, row)
@@ -536,6 +551,7 @@ async def close(session: AsyncSession, principal: Principal, gouvernorat: int | 
         x.litres_kept = Decimal(str(line.litres or 0))
         x.cost = Decimal(str(line.cost or 0))
         x.status = line.status
+        x.fuel_type, x.price = line.fuel_type, Decimal(str(line.price))
         x.updated_at = datetime.now(UTC)
     row.carry_in = Decimal(str(month.carry_in)) if month.carry_in is not None else None
     row.price, row.consumed, row.litres = (
@@ -557,7 +573,7 @@ async def close(session: AsyncSession, principal: Principal, gouvernorat: int | 
 class MissionFuel:
     litres: float
     source: str  # "kept" (the closed month), "record" (typed in the record), "norm" (estimated at the norm)
-    price: float | None = None  # the closed month's price of a litre (None: the price in force)
+    price: float = 0.0  # the price of a litre of its vehicle's fuel: the closed month's, else the one in force
 
 
 def share(
@@ -597,8 +613,9 @@ async def mission_fuel(
     """The fuel of every mission created in ``[start, end)``: its share of the vehicle's kept litres when its month is
     closed; else the litres typed in its record, else its km and hours at the norms (an estimate until closing)."""
     rs = await fleet.rules(session)
+    fprices = await fleet.fuel_prices(session)
     q = (
-        select(Assignment, Resource.kind, Unit.gouvernorat_code)
+        select(Assignment, Resource.kind, Unit.gouvernorat_code, Resource.fuel_type)
         .join(Resource, Resource.id == Assignment.resource_id)
         .join(Unit, Unit.id == Resource.unit_id)
         .where(Assignment.created_at >= start, Assignment.created_at < end, Assignment.status != "cancelled")
@@ -608,23 +625,25 @@ async def mission_fuel(
     rows = (await session.execute(q)).all()
     if not rows:
         return {}
-    months = {first_day(fleet.day_of(a.created_at)) for a, _k, _g in rows}
-    govs = {int(g) for _a, _k, g in rows}
+    months = {first_day(fleet.day_of(a.created_at)) for a, _k, _g, _f in rows}
+    govs = {int(g) for _a, _k, g, _f in rows}
     closed: dict[tuple[uuid.UUID, date], FuelLine] = {}
-    prices: dict[tuple[uuid.UUID, date], float | None] = {}
+    prices: dict[tuple[uuid.UUID, date], float] = {}
     for line, mo, mprice in await session.execute(
         select(FuelLine, FuelMonth.month, FuelMonth.price)
         .join(FuelMonth, FuelMonth.id == FuelLine.month_id)
         .where(FuelMonth.state == "closed", FuelMonth.month.in_(months), FuelMonth.gouvernorat_code.in_(govs))
     ):
         closed[(line.resource_id, mo)] = line
-        prices[(line.resource_id, mo)] = _f(mprice)
+        kept = line.price if line.price is not None else mprice
+        prices[(line.resource_id, mo)] = float(kept) if kept is not None else 0.0
     out: dict[uuid.UUID, MissionFuel] = {}
     groups: dict[tuple[uuid.UUID, date], list[MissionUse]] = {}
     kinds: dict[uuid.UUID, str] = {}
-    for a, kind, _g in rows:
+    for a, kind, _g, own in rows:
         assert a.resource_id is not None
         kinds[a.resource_id] = kind
+        now_price = float(fleet.price_of(fleet.fuel_of(own, kind, rs), fprices))
         mo = first_day(fleet.day_of(a.created_at))
         km = a.odo_end_km - a.odo_start_km if a.odo_end_km is not None and a.odo_start_km is not None else None
         hrs = float(a.hours_end - a.hours_start) if a.hours_end is not None and a.hours_start is not None else None
@@ -635,11 +654,11 @@ async def mission_fuel(
             continue
         rule = rs.get(kind)
         if mu.typed_l:
-            out[a.id] = MissionFuel(round(mu.typed_l, 1), "record")
+            out[a.id] = MissionFuel(round(mu.typed_l, 1), "record", now_price)
             continue
         est = (km or 0) * float(rule.fuel_l100 or 0) / 100 + (hrs or 0) * float(rule.fuel_lh or 0) if rule else 0.0
         if est > 0:
-            out[a.id] = MissionFuel(round(est, 1), "norm")
+            out[a.id] = MissionFuel(round(est, 1), "norm", now_price)
     for (rid, mo), ms in groups.items():
         line = closed[(rid, mo)]
         rule = rs.get(kinds[rid])
@@ -688,13 +707,12 @@ async def by_intervention(session: AsyncSession, month: Month) -> list[dict[str,
         d = by.setdefault(
             iid,
             {"incident_id": iid, "title": title, "category": category, "at": opened, "vehicles": 0, "litres": 0.0,
-             "estimated": False},
+             "estimated": False, "cost": 0.0},
         )  # fmt: skip
         d["vehicles"] += 1
         d["litres"] = round(d["litres"] + f.litres, 1)
+        d["cost"] = round(d["cost"] + f.litres * f.price, 3)
         d["estimated"] = d["estimated"] or f.source != "kept"
-    for d in by.values():
-        d["cost"] = round(d["litres"] * month.price, 3)
     return sorted(by.values(), key=lambda d: d["at"])
 
 

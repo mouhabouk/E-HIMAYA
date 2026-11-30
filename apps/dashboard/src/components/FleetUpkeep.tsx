@@ -22,10 +22,12 @@ import {
   isoDay,
   OIL_TONE,
   upkeepKeys,
+  useFuelTypes,
   VOUCHER_STATES,
   VOUCHER_TONE,
   type BoardRow,
   type FleetSettings,
+  type FuelType,
   type KindRule,
   type OilChange,
   type OilRow,
@@ -610,6 +612,7 @@ export function VouchersView({ gouvernorat }: { gouvernorat: number | null }) {
   const [state, setState] = useState<VoucherState | null>(null);
   const [search, setSearch] = useState("");
   const [refuelling, setRefuelling] = useState<Voucher | null>(null);
+  const { nameOf: fuelName } = useFuelTypes();
   const [cancelling, setCancelling] = useState<Voucher | null>(null);
   const [issuing, setIssuing] = useState(false);
   const stateName = useId();
@@ -659,6 +662,7 @@ export function VouchersView({ gouvernorat }: { gouvernorat: number | null }) {
                   <th scope="col">{t("upkeep.vouchers.number")}</th>
                   <th scope="col">{t("upkeep.vehicle")}</th>
                   <th scope="col">{t("upkeep.vouchers.litres")}</th>
+                  <th scope="col">{t("upkeep.fuelType")}</th>
                   <th scope="col">{t("upkeep.vouchers.issuedOn")}</th>
                   <th scope="col">{t("upkeep.vouchers.refuel")}</th>
                   <th scope="col">{t("upkeep.state")}</th>
@@ -678,6 +682,7 @@ export function VouchersView({ gouvernorat }: { gouvernorat: number | null }) {
                         <span className="muted inventory-sub">{v.unit_name}</span>
                       </td>
                       <td>{fmt.number(v.litres)}</td>
+                      <td dir="auto">{fuelName(v.fuel_type)}</td>
                       <td>
                         {fmt.date(v.issued_on)}
                         <span className="muted inventory-sub">{v.issued_by_name ?? ""}</span>
@@ -912,6 +917,7 @@ export function FuelView({ gouvernorat }: { gouvernorat: number | null }) {
   const [search, setSearch] = useState("");
   const p: Period = { ...period, gouvernorat };
   const q = useQuery({ queryKey: upkeepKeys.fuel(p), queryFn: ({ signal }) => api.fuelBoard(p, signal) });
+  const { nameOf: fuelName } = useFuelTypes();
   const rows = (q.data?.rows ?? []).filter((r) => matches(r, search));
   return (
     <div className="upkeep-view">
@@ -927,7 +933,13 @@ export function FuelView({ gouvernorat }: { gouvernorat: number | null }) {
           <div className="kpis">
             <Kpi value={fmt.decimal(q.data.litres)} label={t("upkeep.fuel.litres")} />
             <Kpi value={fmt.dinars(Math.round(q.data.cost * 1000))} label={t("upkeep.fuel.cost")} />
-            <Kpi value={fmt.dinars(Math.round(q.data.price * 1000))} label={t("upkeep.fuel.price")} />
+            {q.data.fuels.map((f) => (
+              <Kpi
+                key={f.fuel_type}
+                value={`${fmt.decimal(f.litres)} ${t("upkeep.litreUnit")}`}
+                label={t("upkeep.fuel.byFuel", { fuel: fuelName(f.fuel_type), price: fmt.dinars(Math.round(f.price * 1000)) })}
+              />
+            ))}
             <Kpi value={fmt.number(q.data.anomalies.length)} label={t("upkeep.fuel.anomalies")} tone={q.data.anomalies.length ? "amber" : "green"} />
           </div>
           {q.data.anomalies.length > 0 && (
@@ -967,6 +979,7 @@ export function FuelView({ gouvernorat }: { gouvernorat: number | null }) {
                   <thead>
                     <tr>
                       <th scope="col">{t("upkeep.vehicle")}</th>
+                      <th scope="col">{t("upkeep.fuelType")}</th>
                       <th scope="col">{t("upkeep.fuel.vouchers")}</th>
                       <th scope="col">{t("upkeep.fuel.litres")}</th>
                       <th scope="col">{t("upkeep.odometer.km")}</th>
@@ -983,6 +996,7 @@ export function FuelView({ gouvernorat }: { gouvernorat: number | null }) {
                           {vehicleName(r)} {r.corrected && <Corrected />}
                           <span className="muted inventory-sub">{r.unit_name}</span>
                         </th>
+                        <td dir="auto">{fuelName(r.fuel_type)}</td>
                         <td>{fmt.number(r.vouchers)}</td>
                         <td>{fmt.decimal(r.litres)}</td>
                         <td>{r.km !== null ? fmt.number(r.km) : "—"}</td>
@@ -1127,14 +1141,13 @@ export function CostsView({ gouvernorat }: { gouvernorat: number | null }) {
 
 // ---------------------------------------------------------------- settings (national, maintenance department)
 
-type NumberKey = Exclude<keyof FleetSettings, "updated_by_name" | "rules">;
+type NumberKey = Exclude<keyof FleetSettings, "updated_by_name" | "rules" | "fuel_types" | "fuel_price">;
 const SETTING_STEPS: [NumberKey, number, number, number][] = [
   ["oil_default_km", 1000, 100_000, 500],
   ["oil_first_km", 50, 5000, 50],
   ["oil_step_km", 10, 1000, 10],
   ["oil_car_l", 1, 100, 1],
   ["oil_truck_l", 1, 100, 1],
-  ["fuel_price", 0.1, 99, 0.005],
   ["voucher_late_days", 1, 90, 1],
   ["reading_days", 1, 365, 1],
   ["central_over_days", 1, 90, 1],
@@ -1143,7 +1156,7 @@ const SETTING_STEPS: [NumberKey, number, number, number][] = [
 ];
 
 function SettingsCard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { api } = useServices();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: upkeepKeys.settings, queryFn: ({ signal }) => api.fleetSettings(signal) });
@@ -1162,6 +1175,19 @@ function SettingsCard() {
   });
   const setRule = (kind: string, patch: Partial<KindRule>) =>
     shown && setDraft({ ...shown, rules: shown.rules.map((r) => (r.kind === kind ? { ...r, ...patch } : r)) });
+  const setFuel = (key: string, patch: Partial<FuelType>) =>
+    shown && setDraft({ ...shown, fuel_types: shown.fuel_types.map((f) => (f.key === key ? { ...f, ...patch } : f)) });
+  const addFuel = () =>
+    shown &&
+    setDraft({
+      ...shown,
+      fuel_types: [
+        ...shown.fuel_types,
+        { key: `fuel_${Date.now().toString(36)}`, name: { ar: "" }, price: 2, sort: (shown.fuel_types.length + 1) * 10, active: true, builtin: false },
+      ],
+    });
+  const lang = i18n.language as "ar" | "fr" | "en";
+  const fuelLabel = (f: FuelType) => f.name[lang] ?? f.name.ar;
   return (
     <section className="card" aria-labelledby="upkeep-settings">
       <div className="card__head">
@@ -1185,11 +1211,65 @@ function SettingsCard() {
               </div>
             ))}
           </div>
+          <section aria-labelledby="upkeep-fuels">
+            <div className="card__head">
+              <h3 id="upkeep-fuels">{t("upkeep.settings.fuels")}</h3>
+              <button type="button" className="btn btn--secondary" onClick={addFuel}>
+                {t("upkeep.settings.addFuel")}
+              </button>
+            </div>
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t("upkeep.settings.fuelName")}</th>
+                    <th scope="col">{t("upkeep.settings.fuelPrice")}</th>
+                    <th scope="col">{t("upkeep.settings.fuelActive")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shown.fuel_types.map((f) => (
+                    <tr key={f.key}>
+                      <th scope="row">
+                        {f.builtin ? (
+                          <span dir="auto">{fuelLabel(f)}</span>
+                        ) : (
+                          <input
+                            type="text"
+                            dir="auto"
+                            aria-label={t("upkeep.settings.fuelName")}
+                            value={f.name.ar}
+                            maxLength={60}
+                            required
+                            minLength={2}
+                            onChange={(e) => setFuel(f.key, { name: { ...f.name, ar: e.target.value } })}
+                          />
+                        )}
+                      </th>
+                      <td>
+                        <Stepper value={f.price} onChange={(v) => setFuel(f.key, { price: v })} min={0.1} max={99} step={0.005} label={t("upkeep.settings.fuelPrice")} className="stepper--wide" />
+                      </td>
+                      <td>
+                        <input
+                          type="checkbox"
+                          aria-label={t("upkeep.settings.fuelActive")}
+                          checked={f.active}
+                          disabled={f.builtin}
+                          onChange={(e) => setFuel(f.key, { active: e.target.checked })}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
                   <th scope="col">{t("upkeep.settings.kind")}</th>
+                  <th scope="col">{t("upkeep.fuelType")}</th>
                   <th scope="col">{t("upkeep.settings.oilKm")}</th>
                   <th scope="col">{t("upkeep.settings.norm")}</th>
                   <th scope="col">{t("upkeep.settings.normLh")}</th>
@@ -1200,6 +1280,18 @@ function SettingsCard() {
                 {shown.rules.map((r) => (
                   <tr key={r.kind}>
                     <th scope="row">{t(`resources.kind.${r.kind}`, { defaultValue: r.kind })}</th>
+                    <td>
+                      <select aria-label={t("upkeep.fuelType")} value={r.fuel_type ?? ""} onChange={(e) => setRule(r.kind, { fuel_type: e.target.value || null })}>
+                        <option value="">{t("upkeep.settings.defaultFuel")}</option>
+                        {shown.fuel_types
+                          .filter((f) => f.active || f.key === r.fuel_type)
+                          .map((f) => (
+                            <option key={f.key} value={f.key}>
+                              {fuelLabel(f)}
+                            </option>
+                          ))}
+                      </select>
+                    </td>
                     <td>
                       <Stepper value={r.oil_km} onChange={(v) => setRule(r.kind, { oil_km: v })} onClear={() => setRule(r.kind, { oil_km: null })} min={1000} max={100_000} step={500} label={t("upkeep.settings.oilKm")} className="stepper--wide" />
                     </td>

@@ -516,14 +516,20 @@ function PricesSection() {
                     </tr>
                   );
                 })}
-                <tr>
-                  <th scope="row">{t("record.consumable.fuel_l")}</th>
-                  <td>{t("consumables.prices.litre")}</td>
-                  <td className="num">
-                    {fmt.dinars(Math.round(q.data.fuel_price * 1000))}
-                    <span className="muted inventory-sub">{t("consumables.prices.fuelFrom")}</span>
-                  </td>
-                </tr>
+                {q.data.fuels
+                  .filter((f) => f.active)
+                  .map((f) => (
+                    <tr key={`fuel-${f.key}`}>
+                      <th scope="row" dir="auto">
+                        {f.name[lang] ?? f.name.ar}
+                      </th>
+                      <td>{t("consumables.prices.litre")}</td>
+                      <td className="num">
+                        {fmt.dinars(Math.round(f.price * 1000))}
+                        <span className="muted inventory-sub">{t("consumables.prices.fuelFrom")}</span>
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>

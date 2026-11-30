@@ -753,11 +753,20 @@ class PriceRow(BaseModel):
     updated_at: datetime | None = None
 
 
+class FuelPrice(BaseModel):
+    key: str
+    name: dict[str, str]
+    price: float
+    active: bool
+
+
 class PricesOut(BaseModel):
     """The price of one unit of each consumable: the kit items, and the record fields no kit item answers to."""
 
     rows: list[PriceRow]
     fuel_price: float
+    # Each kind of fuel and its price, set in the fleet settings (0144); ``fuel_price`` is gasoil's.
+    fuels: list[FuelPrice]
     can_edit: bool
 
 
@@ -807,8 +816,13 @@ async def _prices_out(session: AsyncSession, principal: Principal) -> PricesOut:
                      unit_price=float(r.unit_price) if r is not None else None,
                      updated_at=r.updated_at if r is not None else None)
         )  # fmt: skip
-    s = await fleet.settings(session)
-    return PricesOut(rows=rows, fuel_price=float(s.fuel_price), can_edit=await _can_price(principal))
+    fts = await fleet.fuel_types(session)
+    return PricesOut(
+        rows=rows,
+        fuel_price=float(next((f.price for f in fts if f.key == fleet.DEFAULT_FUEL), 0)),
+        fuels=[FuelPrice(key=f.key, name=f.name, price=float(f.price), active=f.active) for f in fts],
+        can_edit=await _can_price(principal),
+    )
 
 
 @router.get("/prices", response_model=PricesOut)
@@ -866,7 +880,9 @@ async def export_prices(principal: Viewer, session: Session, format: table_expor
          "بند محتوى" if r.kind == "item" else "خانة تقرير المهمة"]
         for r in out.rows
     ]  # fmt: skip
-    body.append(["الوقود", "ل", out.fuel_price, "إعدادات الأسطول"])
+    for f in out.fuels:
+        if f.active:
+            body.append([f.name.get("ar", f.key), "ل", f.price, "إعدادات الأسطول"])
     book = table_export.single("أسعار الوحدات", ["المادة", "الوحدة", "سعر الوحدة (د)", "المصدر"], body, "أسعار الوحدات")
     return table_export.respond(book, format, "unit-prices")
 

@@ -45,6 +45,7 @@ const SUMMARY = [
 ];
 const voucher = (n: number, v: typeof V1, state: string, extra: Record<string, unknown> = {}) => ({
   ...base(v), id: `vo-${n}`, number: `J-2026-${String(n).padStart(4, "0")}`, resource_id: v.id, litres: v.kind === "ambulance" ? 40 : 120,
+  fuel_type: v.kind === "ambulance" ? "unleaded" : "gasoil",
   issued_on: "2026-11-15", issued_by_name: "رئيس القاعة الجهوية", state, used_on: null, litres_given: null, odometer_km: null,
   cost: null, station: null, used_by_name: null, cancel_reason: null, ...extra,
 });
@@ -56,9 +57,9 @@ const VOUCHERS = [
 ];
 const FUEL = {
   rows: [
-    { ...base(V2), vouchers: 3, litres: 352, km: 820, l100: 42.9, norm: 38, deviation_pct: 13, cost: 776.16 },
-    { ...base(V1), vouchers: 4, litres: 610, km: 1950, l100: 31.3, norm: 38, deviation_pct: -18, cost: 1345.05 },
-    { ...base(V4), vouchers: 2, litres: 120, km: 610, l100: 19.7, norm: 14, deviation_pct: 41, cost: 264.6 },
+    { ...base(V2), vouchers: 3, litres: 352, km: 820, l100: 42.9, norm: 38, deviation_pct: 13, cost: 776.16, fuel_type: "gasoil" },
+    { ...base(V1), vouchers: 4, litres: 610, km: 1950, l100: 31.3, norm: 38, deviation_pct: -18, cost: 1345.05, fuel_type: "gasoil" },
+    { ...base(V4), vouchers: 2, litres: 120, km: 610, l100: 19.7, norm: 14, deviation_pct: 41, cost: 264.6, fuel_type: "unleaded" },
   ],
   anomalies: [
     { level: "red", kind: "over_norm", resource_id: "4", label: "إسعاف 2", code: "61-309", l100: 19.7, norm: 14, deviation_pct: 41 },
@@ -68,6 +69,10 @@ const FUEL = {
   litres: 1082,
   cost: 2385.81,
   price: 2.205,
+  fuels: [
+    { fuel_type: "gasoil", price: 2.205, litres: 962, cost: 2121.21 },
+    { fuel_type: "unleaded", price: 2.525, litres: 120, cost: 264.6 },
+  ],
 };
 const COSTS = {
   start: "2026-10-21",
@@ -83,9 +88,14 @@ const COSTS = {
 };
 const SETTINGS = {
   oil_default_km: 10_000, oil_first_km: 500, oil_step_km: 100, oil_car_l: 7, oil_truck_l: 22, fuel_price: 2.205,
-  voucher_late_days: 7, reading_days: 30, central_over_days: 7, updated_by_name: null,
+  voucher_late_days: 7, reading_days: 30, central_over_days: 7, gap_pct: 20, coverage_pct: 90, updated_by_name: null,
+  fuel_types: [
+    { key: "gasoil", name: { ar: "غازوال", fr: "Gasoil", en: "Diesel" }, price: 2.205, sort: 10, active: true, builtin: true },
+    { key: "gasoil_50", name: { ar: "غازوال 50", fr: "Gasoil 50", en: "Diesel 50 ppm" }, price: 2.565, sort: 20, active: true, builtin: false },
+    { key: "unleaded", name: { ar: "بنزين خالٍ من الرصاص", fr: "Essence sans plomb", en: "Unleaded petrol" }, price: 2.525, sort: 30, active: true, builtin: false },
+  ],
   rules: [
-    { kind: "ambulance", oil_km: 8000, fuel_l100: 14, tank_l: 80 },
+    { kind: "ambulance", oil_km: 8000, fuel_l100: 14, tank_l: 80, fuel_type: "unleaded" },
     { kind: "command_vehicle", oil_km: 10_000, fuel_l100: 10, tank_l: 70 },
     { kind: "fire_engine", oil_km: 10_000, fuel_l100: 38, tank_l: 150 },
     { kind: "rescue_vehicle", oil_km: 10_000, fuel_l100: 30, tank_l: 150 },
@@ -158,6 +168,8 @@ test.describe("OS11 package B: odometer, oil, fuel vouchers and costs", () => {
 
     await page.goto("/fleet/tracking/fuel");
     await expect(page.getByText("تجاوز المعيار")).toBeVisible();
+    // Each fuel with its price (Yamen 2026-11-30): gasoil, petrol for the ambulances.
+    await expect(page.getByRole("row", { name: /61-309/ })).toContainText("بنزين خالٍ من الرصاص");
     await page.screenshot({ path: `${SHOTS}/os11b-6-fuel.png` });
 
     await page.goto("/fleet/tracking/costs");
@@ -181,6 +193,9 @@ test.describe("OS11 package B: odometer, oil, fuel vouchers and costs", () => {
     await expect(page.getByText("متابعة الزيوت حسب الإدارة")).toBeVisible();
     await expect(page.getByText("إعدادات الأسطول: عتبات الزيت ومعايير الوقود وسعره والآجال")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/os11b-9-oil-national.png` });
+    const fuels = page.getByRole("region", { name: "أنواع الوقود وسعر اللتر" });
+    await expect(fuels.getByRole("row", { name: /غازوال 50/ })).toBeVisible();
+    await expect(fuels.getByRole("checkbox").first()).toBeDisabled();
     await page.getByRole("region", { name: /إعدادات الأسطول/ }).screenshot({ path: `${SHOTS}/os11b-10-settings.png` });
   });
 });

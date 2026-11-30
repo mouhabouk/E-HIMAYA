@@ -15,7 +15,7 @@ import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { useCan } from "../lib/features";
-import { upkeepKeys, type FuelBudgetBody, type FuelLine, type FuelLineStatus, type FuelMonth } from "../lib/fleetUpkeep";
+import { upkeepKeys, useFuelTypes, type FuelBudgetBody, type FuelLine, type FuelLineStatus, type FuelMonth } from "../lib/fleetUpkeep";
 import { useFormat } from "../lib/hooks";
 
 const ALL = ["tracking"] as const;
@@ -105,6 +105,7 @@ export function FuelMonthView({ gouvernorat }: { gouvernorat: number | null }) {
   });
   const fmt = useFormat();
   const d = useDinars();
+  const { nameOf: fuelName } = useFuelTypes();
   if (needsGov) return <p className="card ops-empty">{t("fuelMonth.pickGouvernorat")}</p>;
   const m = q.data;
   const open = m?.state === "open";
@@ -133,6 +134,16 @@ export function FuelMonthView({ gouvernorat }: { gouvernorat: number | null }) {
               <ExportButtons label={t("upkeep.export")} file={(format) => api.exportFuelMonth(month, gouvernorat, format)} />
             </div>
             <p className="muted">{t("fuelMonth.reconcile.rule", { gap: m.gap_pct, coverage: m.coverage_pct })}</p>
+            {m.fuels.length > 0 && (
+              <ul className="fuel-totals" aria-label={t("fuelMonth.byFuel")}>
+                {m.fuels.map((f) => (
+                  <li key={f.fuel_type}>
+                    <strong dir="auto">{fuelName(f.fuel_type)}</strong> {fmt.number(f.litres)} {t("upkeep.litreUnit")} · {d(f.cost)}{" "}
+                    <span className="muted">{t("fuelMonth.atPrice", { price: d(f.price) })}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             {lines.length === 0 && <p className="muted">{t("upkeep.empty")}</p>}
             {lines.length > 0 && (
               <div className="table-wrap">
@@ -199,7 +210,12 @@ export function FuelMonthView({ gouvernorat }: { gouvernorat: number | null }) {
                           {x.l100 !== null ? fmt.number(x.l100) : "—"}
                           {x.norm_l100 !== null && <span className="muted inventory-sub">{t("fuelMonth.reconcile.norm", { n: fmt.number(x.norm_l100) })}</span>}
                         </td>
-                        <td>{d(x.cost)}</td>
+                        <td>
+                          {d(x.cost)}
+                          <span className="muted inventory-sub" dir="auto">
+                            {fuelName(x.fuel_type)} · {t("fuelMonth.atPrice", { price: d(x.price) })}
+                          </span>
+                        </td>
                         <td>
                           <span className={`pill tone-${STATUS_TONE[x.status]}`}>{t(`fuelMonth.status.${x.status}`)}</span>
                           {x.issues.map((i) => (
@@ -288,7 +304,7 @@ function Budget({ month: m, gouvernorat, canEdit, canClose }: { month: FuelMonth
             : t("fuelMonth.budget.open")}
         </span>
       </div>
-      <div className="kpis">
+      <div className="kpis kpis--money">
         <Kpi value={d(m.carry_in)} label={t("fuelMonth.budget.carryIn")} />
         <Kpi value={d(m.allocation + m.extra)} label={t("fuelMonth.budget.allocated")} />
         <Kpi value={d(m.consumed)} label={t("fuelMonth.budget.consumed", { litres: fmt.number(m.litres) })} />
@@ -478,6 +494,7 @@ export function FuelConsumptionView({ gouvernorat }: { gouvernorat: number | nul
     enabled: !needsGov,
     queryFn: ({ signal }) => api.fuelConsumption(month, gouvernorat, signal),
   });
+  const { nameOf: fuelName } = useFuelTypes();
   if (needsGov) return <p className="card ops-empty">{t("fuelMonth.pickGouvernorat")}</p>;
   const c = q.data;
   return (
@@ -490,12 +507,22 @@ export function FuelConsumptionView({ gouvernorat }: { gouvernorat: number | nul
       {q.isError && <ErrorBox error={q.error} onRetry={() => void q.refetch()} />}
       {c && (
         <>
-          <div className="kpis">
+          <div className="kpis kpis--money">
             <Kpi value={fmt.number(c.litres)} label={t("fuelMonth.consumption.litres")} />
             <Kpi value={d(c.consumed)} label={t("fuelMonth.consumption.cost")} />
             <Kpi value={fmt.number(c.interventions.length)} label={t("fuelMonth.consumption.interventions")} />
             <Kpi value={fmt.number(c.outside_missions_l)} label={t("fuelMonth.consumption.outside")} />
           </div>
+          {c.fuels.length > 0 && (
+            <ul className="fuel-totals" aria-label={t("fuelMonth.byFuel")}>
+              {c.fuels.map((f) => (
+                <li key={f.fuel_type}>
+                  <strong dir="auto">{fuelName(f.fuel_type)}</strong> {fmt.number(f.litres)} {t("upkeep.litreUnit")} · {d(f.cost)}{" "}
+                  <span className="muted">{t("fuelMonth.atPrice", { price: d(f.price) })}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           <section className="card" aria-labelledby="fuel-units">
             <div className="card__head">
               <h2 id="fuel-units">{t("fuelMonth.consumption.byUnit")}</h2>

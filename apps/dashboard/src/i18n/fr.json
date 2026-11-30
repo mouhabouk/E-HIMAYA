@@ -10540,7 +10540,8 @@
       "change": "Changement",
       "what": "Détails",
       "by": "Par",
-      "positioning": "Positionnement"
+      "positioning": "Positionnement",
+      "fuelHelp": "Laisser le carburant du type, sauf si ce véhicule en prend un autre."
     },
     "workshopEmpty": "Aucun véhicule en panne ou en atelier.",
     "introRoom": "Les véhicules de votre gouvernorat et ceux qui y attendent en renfort. La salle fixe l’état : à l’unité, en renfort, en panne. L’atelier et la réforme relèvent de la maintenance.",
@@ -14584,7 +14585,8 @@
         "over_norm": "{{l100}} l/100 km pour une norme de {{norm}} (+{{pct}} %)",
         "old_reading": "Dernière lecture : {{on}}",
         "late_voucher": "Bon {{number}} émis il y a {{days}} jours, non utilisé"
-      }
+      },
+      "byFuel": "{{fuel}} ({{price}} le litre)"
     },
     "costs": {
       "intro": "Ce que chaque véhicule a fait sur la période et son coût : interventions, distance et consommables des comptes rendus de mission, réparations et pièces de l'atelier, carburant et huile saisis ici. Les consommables de mission n'entrent pas dans le coût du véhicule.",
@@ -14622,8 +14624,15 @@
       "simNote": "Normes et réservoirs estimés en attendant la direction de la maintenance.",
       "gap_pct": "Écart accepté compteur/GPS (%)",
       "coverage_pct": "Couverture GPS minimale (%)",
-      "normLh": "Norme moteur ou pompe (L/h)"
-    }
+      "normLh": "Norme moteur ou pompe (L/h)",
+      "fuels": "Carburants et prix du litre",
+      "addFuel": "Ajouter un carburant",
+      "fuelName": "Carburant",
+      "fuelPrice": "Prix du litre (DT)",
+      "fuelActive": "En usage",
+      "defaultFuel": "Carburant du type (gasoil par défaut)"
+    },
+    "fuelType": "Carburant"
   },
   "stops": {
     "layer": "Arrêts hors casernes",
@@ -14947,6 +14956,8 @@
       "outsideRow": "Hors missions (trajets, exercices...)",
       "costLink": "Le coût complet de chaque intervention (consommables et carburant) est dans",
       "costLinkText": "l'inventaire général"
-    }
+    },
+    "byFuel": "Consommation par carburant",
+    "atPrice": "à {{price}} le litre"
   }
 }

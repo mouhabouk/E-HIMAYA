@@ -3027,6 +3027,7 @@ erDiagram
         text updated_by
         text plate
         integer odometer_km
+        text fuel_type
         date acquired_on
         uuid stationed_unit_id FK
         datetime stationed_since
@@ -5533,6 +5534,8 @@ erDiagram
         numeric_8__1 litres_kept
         numeric_12__3 cost
         text status
+        text fuel_type
+        numeric_8__3 price
         datetime updated_at
     }
     tracking__fuel_month {
@@ -5556,6 +5559,16 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
+    tracking__fuel_type {
+        text key PK
+        jsonb name
+        numeric_8__3 price
+        smallint sort
+        boolean active
+        boolean builtin
+        text updated_by_name
+        datetime updated_at
+    }
     tracking__grp {
         integer traccar_id PK
         text name
@@ -5569,6 +5582,7 @@ erDiagram
         numeric_5__1 fuel_l100
         numeric_5__1 fuel_lh
         integer tank_l
+        text fuel_type
         datetime updated_at
     }
     tracking__link {
@@ -5638,7 +5652,6 @@ erDiagram
         integer oil_step_km
         numeric_5__1 oil_car_l
         numeric_5__1 oil_truck_l
-        numeric_8__3 fuel_price
         smallint voucher_late_days
         smallint reading_days
         smallint central_over_days
@@ -5702,6 +5715,7 @@ erDiagram
         text number
         uuid resource_id FK
         integer litres
+        text fuel_type
         date issued_on
         text issued_by
         text issued_by_name

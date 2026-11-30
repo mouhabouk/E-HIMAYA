@@ -157,6 +157,8 @@ export interface Vehicle {
   acquired_on?: string | null;
   /** OS11: how the vehicle is placed (its Traccar device, the staff app, or none: off the map). */
   positioning?: Positioning;
+  /** Its own fuel when it differs from its type's (null: its type's, else gasoil). */
+  fuel_type?: string | null;
   stationed_unit_id?: string | null;
   stationed_unit_name?: string | null;
   stationed_gouvernorat_code?: number | null;
@@ -186,6 +188,8 @@ export interface VehicleBody {
   odometer_km?: number | null;
   acquired_on?: string | null;
   positioning?: Positioning;
+  /** Left out: unchanged; null: its type's fuel. */
+  fuel_type?: string | null;
   reason: string;
   version?: number;
 }

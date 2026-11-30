@@ -18,7 +18,7 @@ from app.core.security import Principal, require_roles
 from app.modules.audit import service as audit
 from app.modules.ops.domain import ResourceKind
 from app.modules.tracking import domain, fleet
-from app.modules.tracking.models import KindRule, OilChange
+from app.modules.tracking.models import FuelType, KindRule, OilChange
 
 router = APIRouter(prefix="/api/v1/staff/tracking", tags=["staff", "tracking"])
 Session = Annotated[AsyncSession, Depends(get_session)]
@@ -369,6 +369,7 @@ class VoucherOut(BaseModel):
     kind: str
     unit_name: str
     litres: int
+    fuel_type: str
     issued_on: date
     issued_by_name: str | None
     state: str
@@ -412,11 +413,13 @@ async def vouchers_export(
 ) -> Response:
     s, e = _period(start, end)
     rows = await fleet.voucher_list(session, principal, s, e, gouvernorat, state)
-    head = ["رقم الجذاذة", "الوسيلة", "الوحدة", "مرخّص (ل)", "مزوَّد (ل)", "تاريخ الإصدار", "أصدرها", "تاريخ التزويد",
-            "العدّاد", "الكلفة (د)", "الحالة"]  # fmt: skip
+    names = await fleet.fuel_names(session)
+    head = ["رقم الجذاذة", "الوسيلة", "الوحدة", "الوقود", "مرخّص (ل)", "مزوَّد (ل)", "تاريخ الإصدار", "أصدرها",
+            "تاريخ التزويد", "العدّاد", "الكلفة (د)", "الحالة"]  # fmt: skip
     body = [
-        [r["number"], _vehicle(r), r["unit_name"], r["litres"], r["litres_given"], r["issued_on"], r["issued_by_name"],
-         r["used_on"], r["odometer_km"], r["cost"], _VSTATE[r["state"]]]
+        [r["number"], _vehicle(r), r["unit_name"], names.get(r["fuel_type"], r["fuel_type"]), r["litres"],
+         r["litres_given"], r["issued_on"], r["issued_by_name"], r["used_on"], r["odometer_km"], r["cost"],
+         _VSTATE[r["state"]]]
         for r in rows
     ]  # fmt: skip
     book = table_export.single("جذاذات الوقود", head, body, f"{_scope(principal, gouvernorat)} · {s} ← {e}")
@@ -538,6 +541,14 @@ class FuelRow(BaseModel):
     norm: float | None
     deviation_pct: int | None
     cost: float
+    fuel_type: str
+
+
+class FuelTotal(BaseModel):
+    fuel_type: str
+    price: float
+    litres: float
+    cost: float
 
 
 class Anomaly(BaseModel):
@@ -563,6 +574,8 @@ class FuelOut(BaseModel):
     litres: float
     cost: float
     price: float
+    # By kind of fuel (0144); ``price`` above is gasoil's.
+    fuels: list[FuelTotal]
 
 
 @router.get("/fuel", response_model=FuelOut)
@@ -584,10 +597,12 @@ async def fuel_export(
 ) -> Response:
     s, e = _period(start, end)
     out = await fleet.fuel(session, principal, s, e, gouvernorat)
-    head = ["الوسيلة", "الوحدة", "جذاذات", "لترات", "كم في الفترة", "ل/100 كم", "المعيار", "الفارق (%)", "الكلفة (د)"]
+    names = await fleet.fuel_names(session)
+    head = ["الوسيلة", "الوحدة", "الوقود", "جذاذات", "لترات", "كم في الفترة", "ل/100 كم", "المعيار", "الفارق (%)",
+            "الكلفة (د)"]  # fmt: skip
     body = [
-        [_vehicle(r), r["unit_name"], r["vouchers"], r["litres"], r["km"], r["l100"], r["norm"], r["deviation_pct"],
-         r["cost"]]
+        [_vehicle(r), r["unit_name"], names.get(r["fuel_type"], r["fuel_type"]), r["vouchers"], r["litres"], r["km"],
+         r["l100"], r["norm"], r["deviation_pct"], r["cost"]]
         for r in out["rows"]
     ]  # fmt: skip
     book = table_export.single("الوقود", head, body, f"{_scope(principal, gouvernorat)} · {s} ← {e}")
@@ -714,6 +729,27 @@ class KindRuleIO(BaseModel):
     fuel_l100: float | None = Field(default=None, gt=0, lt=200)
     fuel_lh: float | None = Field(default=None, gt=0, lt=200)
     tank_l: int | None = Field(default=None, ge=10, le=2000)
+    # Its fuel (a key of ``fuel_types``); none: gasoil.
+    fuel_type: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{1,29}$")
+
+
+class FuelName(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    ar: str = Field(min_length=2, max_length=60)
+    fr: str | None = Field(default=None, max_length=60)
+    en: str | None = Field(default=None, max_length=60)
+
+
+class FuelTypeIO(BaseModel):
+    """A kind of fuel and the price of its litre (Yamen 2026-11-30: gasoil, gasoil 50, petrol and others)."""
+
+    model_config = ConfigDict(extra="forbid")
+    key: str = Field(pattern=r"^[a-z][a-z0-9_]{1,29}$")
+    name: FuelName
+    price: float = Field(gt=0, lt=100)
+    sort: int = Field(default=100, ge=0, le=1000)
+    active: bool = True
+    builtin: bool = False
 
 
 class SettingsOut(BaseModel):
@@ -730,6 +766,8 @@ class SettingsOut(BaseModel):
     coverage_pct: int
     updated_by_name: str | None
     rules: list[KindRuleIO]
+    # The kinds of fuel and their prices (0144); ``fuel_price`` above is gasoil's.
+    fuel_types: list[FuelTypeIO]
 
 
 class SettingsIn(BaseModel):
@@ -746,18 +784,22 @@ class SettingsIn(BaseModel):
     gap_pct: int | None = Field(default=None, ge=1, le=100)
     coverage_pct: int | None = Field(default=None, ge=10, le=100)
     rules: list[KindRuleIO] | None = Field(default=None, max_length=20)
+    # Added or changed kinds of fuel, by key (a fuel is retired, never removed: its vouchers keep it).
+    fuel_types: list[FuelTypeIO] | None = Field(default=None, max_length=20)
 
 
 async def _settings_out(session: AsyncSession) -> SettingsOut:
     s = await fleet.settings(session)
     rs = await fleet.rules(session)
+    fts = await fleet.fuel_types(session)
+    gasoil = next((f.price for f in fts if f.key == fleet.DEFAULT_FUEL), None)
     return SettingsOut(
         oil_default_km=s.oil_default_km,
         oil_first_km=s.oil_first_km,
         oil_step_km=s.oil_step_km,
         oil_car_l=float(s.oil_car_l),
         oil_truck_l=float(s.oil_truck_l),
-        fuel_price=float(s.fuel_price),
+        fuel_price=float(gasoil) if gasoil is not None else 0.0,
         voucher_late_days=s.voucher_late_days,
         reading_days=s.reading_days,
         central_over_days=s.central_over_days,
@@ -771,8 +813,20 @@ async def _settings_out(session: AsyncSession) -> SettingsOut:
                 fuel_l100=float(r.fuel_l100) if r.fuel_l100 is not None else None,
                 fuel_lh=float(r.fuel_lh) if r.fuel_lh is not None else None,
                 tank_l=r.tank_l,
+                fuel_type=r.fuel_type,
             )
             for r in sorted(rs.values(), key=lambda r: r.kind)
+        ],
+        fuel_types=[
+            FuelTypeIO(
+                key=f.key,
+                name=FuelName(**f.name),
+                price=float(f.price),
+                sort=f.sort,
+                active=f.active,
+                builtin=f.builtin,
+            )
+            for f in fts
         ],
     )
 
@@ -789,10 +843,29 @@ async def put_settings(principal: SettingsWriter, session: Session, body: Settin
         raise HTTPException(status.HTTP_403_FORBIDDEN, "national_scope_required")
 
     s = await fleet.settings(session)
-    values = body.model_dump(exclude_unset=True, exclude={"rules"})
+    values = body.model_dump(exclude_unset=True, exclude={"rules", "fuel_types"})
+    gasoil_price = values.pop("fuel_price", None)
     for key, value in values.items():
         if value is not None:
             setattr(s, key, Decimal(str(value)) if isinstance(value, float) else value)
+    fts = {f.key: f for f in await fleet.fuel_types(session)}
+    now, who = datetime.now(UTC), audit.name_of(principal)
+    if gasoil_price is not None and fleet.DEFAULT_FUEL in fts:
+        g = fts[fleet.DEFAULT_FUEL]
+        g.price, g.updated_by_name, g.updated_at = Decimal(str(gasoil_price)), who, now
+    for f in body.fuel_types or []:
+        ft = fts.get(f.key)
+        if ft is None:
+            ft = FuelType(key=f.key, builtin=False)
+            session.add(ft)
+            fts[f.key] = ft
+        if ft.builtin and not f.active:
+            raise HTTPException(status.HTTP_409_CONFLICT, "builtin_fuel")
+        ft.name = f.name.model_dump(exclude_none=True)
+        ft.price, ft.sort, ft.active = Decimal(str(f.price)), f.sort, f.active
+        ft.updated_by_name, ft.updated_at = who, now
+    if body.fuel_types:
+        await session.flush()
     if body.rules is not None:
         kinds = set(get_args(ResourceKind))
         rs = await fleet.rules(session)
@@ -806,11 +879,19 @@ async def put_settings(principal: SettingsWriter, session: Session, body: Settin
             row.oil_km, row.tank_l = r.oil_km, r.tank_l
             row.fuel_l100 = Decimal(str(r.fuel_l100)) if r.fuel_l100 is not None else None
             row.fuel_lh = Decimal(str(r.fuel_lh)) if r.fuel_lh is not None else None
+            if r.fuel_type is not None and r.fuel_type not in fts:
+                raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_fuel")
+            row.fuel_type = r.fuel_type
             row.updated_at = datetime.now(UTC)
     s.updated_by_name, s.updated_at = audit.name_of(principal), datetime.now(UTC)
     await audit.record(
         session, actor=audit.actor_of(principal), action="tracking.fleet_settings",
-        details={"changed": sorted(values) + (["rules"] if body.rules is not None else [])},
+        details={
+            "changed": sorted(values)
+            + (["fuel_price"] if gasoil_price is not None else [])
+            + (["fuel_types"] if body.fuel_types else [])
+            + (["rules"] if body.rules is not None else [])
+        },
     )  # fmt: skip
     await session.commit()
     return await _settings_out(session)

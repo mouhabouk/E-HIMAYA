@@ -848,6 +848,27 @@ legend {
   font-weight: 700;
 }
 
+/* Amounts in dinars (the fuel month): a size that keeps «TND 14.584,000» whole in the card, wrapping if it must. */
+.fuel-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.kpis--money .kpi {
+  min-width: 0;
+}
+
+.kpis--money .kpi__value {
+  display: block;
+  font-size: clamp(1.1rem, 1.4vw, 1.5rem);
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
 .charts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));

@@ -600,6 +600,7 @@ def _vehicle_out(r: Resource, unit: Unit, host: Unit | None = None) -> schemas.V
         odometer_km=r.odometer_km,
         acquired_on=r.acquired_on,
         positioning=r.positioning or "phone",
+        fuel_type=r.fuel_type,
         stationed_unit_id=r.stationed_unit_id,
         stationed_unit_name=host.name_ar if host is not None else None,
         stationed_gouvernorat_code=host.gouvernorat_code if host is not None else None,
@@ -719,6 +720,17 @@ def _card(r: Resource, values: dict[str, Any]) -> None:
         r.acquired_on = acquired
 
 
+async def _fuel_known(session: AsyncSession, body: schemas.VehicleIn, values: dict[str, Any]) -> None:
+    """Its own fuel when it differs from its type's (0144): left out, unchanged; null, its type's again."""
+    if "fuel_type" not in body.model_fields_set:
+        values.pop("fuel_type", None)
+        return
+    from app.modules.tracking.models import FuelType
+
+    if body.fuel_type is not None and await session.get(FuelType, body.fuel_type) is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_fuel")
+
+
 def _apply_vehicle(r: Resource, values: dict[str, Any], category: Category, *, with_state: bool = True) -> None:
     r.category_key = category.key
     r.kind = category.key if category.key in OLD_KINDS else "other"
@@ -732,6 +744,8 @@ def _apply_vehicle(r: Resource, values: dict[str, Any], category: Category, *, w
     _card(r, values)
     if values.get("positioning") is not None:
         r.positioning = values["positioning"]
+    if "fuel_type" in values:
+        r.fuel_type = values["fuel_type"]
     if not with_state or r.status == "assigned" or r.out_reason == "retired" or r.stationed_unit_id is not None:
         # An engaged vehicle changes state through its assignment only; afterwards the rooms and the maintenance
         # department set the state through their own actions (OS3).
@@ -750,6 +764,7 @@ async def create_vehicle(principal: Reader, session: Session, body: schemas.Vehi
     category = await _category(session, body.category_key, "vehicle")
     values = body.model_dump()
     values["specs"] = _specs(body.specs, category)
+    await _fuel_known(session, body, values)
     await _label_free(session, unit.id, body.label, None)
     vehicle = Resource(unit_id=unit.id, status="available", updated_by=audit.actor_of(principal))
     _apply_vehicle(vehicle, values, category)
@@ -797,6 +812,7 @@ async def update_vehicle(
     category = await _category(session, body.category_key, "vehicle")
     values = body.model_dump()
     values["specs"] = _specs(body.specs, category)
+    await _fuel_known(session, body, values)
     await _label_free(session, unit.id, body.label, vehicle.id)
     _apply_vehicle(vehicle, values, category, with_state=False)
     await _card_free(session, vehicle, vehicle.code, vehicle.plate)
