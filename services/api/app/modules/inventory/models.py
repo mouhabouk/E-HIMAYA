@@ -5,9 +5,10 @@ The vehicles are the ``ops.resource`` rows of phase 4, with their catalogue type
 
 import uuid
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, SmallInteger, Text, func
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, Numeric, SmallInteger, Text, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -184,11 +185,25 @@ class KitItem(Base):
     # The field of the mission record it answers to, and how many record units one item holds.
     record_key: Mapped[str | None] = mapped_column(Text)
     per_unit: Mapped[float] = mapped_column(Float, server_default="1")
+    # The price of one unit, set by the maintenance department (0142).
+    unit_price: Mapped[Decimal | None] = mapped_column(Numeric(10, 3))
     position: Mapped[int] = mapped_column(Integer, server_default="0")
     active: Mapped[bool] = mapped_column(Boolean, server_default="true")
     simulated: Mapped[bool] = mapped_column(Boolean, server_default="true")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_by: Mapped[str | None] = mapped_column(Text)
+
+
+class RecordPrice(Base):
+    """The price of one unit of a mission record field that no kit item answers to (water, for instance)."""
+
+    __tablename__ = "record_price"
+    __table_args__ = {"schema": "inv"}
+
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 3))
+    updated_by: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class KitStandard(Base):

@@ -681,6 +681,7 @@ class KindRuleIO(BaseModel):
     kind: str = Field(pattern=r"^[a-z_]{2,30}$")
     oil_km: int | None = Field(default=None, ge=1000, le=100_000)
     fuel_l100: float | None = Field(default=None, gt=0, lt=200)
+    fuel_lh: float | None = Field(default=None, gt=0, lt=200)
     tank_l: int | None = Field(default=None, ge=10, le=2000)
 
 
@@ -694,6 +695,8 @@ class SettingsOut(BaseModel):
     voucher_late_days: int
     reading_days: int
     central_over_days: int
+    gap_pct: int
+    coverage_pct: int
     updated_by_name: str | None
     rules: list[KindRuleIO]
 
@@ -709,6 +712,8 @@ class SettingsIn(BaseModel):
     voucher_late_days: int | None = Field(default=None, ge=1, le=90)
     reading_days: int | None = Field(default=None, ge=1, le=365)
     central_over_days: int | None = Field(default=None, ge=1, le=90)
+    gap_pct: int | None = Field(default=None, ge=1, le=100)
+    coverage_pct: int | None = Field(default=None, ge=10, le=100)
     rules: list[KindRuleIO] | None = Field(default=None, max_length=20)
 
 
@@ -725,12 +730,15 @@ async def _settings_out(session: AsyncSession) -> SettingsOut:
         voucher_late_days=s.voucher_late_days,
         reading_days=s.reading_days,
         central_over_days=s.central_over_days,
+        gap_pct=s.gap_pct,
+        coverage_pct=s.coverage_pct,
         updated_by_name=s.updated_by_name,
         rules=[
             KindRuleIO(
                 kind=r.kind,
                 oil_km=r.oil_km,
                 fuel_l100=float(r.fuel_l100) if r.fuel_l100 is not None else None,
+                fuel_lh=float(r.fuel_lh) if r.fuel_lh is not None else None,
                 tank_l=r.tank_l,
             )
             for r in sorted(rs.values(), key=lambda r: r.kind)
@@ -766,6 +774,7 @@ async def put_settings(principal: SettingsWriter, session: Session, body: Settin
                 session.add(row)
             row.oil_km, row.tank_l = r.oil_km, r.tank_l
             row.fuel_l100 = Decimal(str(r.fuel_l100)) if r.fuel_l100 is not None else None
+            row.fuel_lh = Decimal(str(r.fuel_lh)) if r.fuel_lh is not None else None
             row.updated_at = datetime.now(UTC)
     s.updated_by_name, s.updated_at = audit.name_of(principal), datetime.now(UTC)
     await audit.record(

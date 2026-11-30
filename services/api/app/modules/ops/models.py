@@ -349,6 +349,9 @@ class Assignment(Base):
     # OS6 (Yamen 2026-11-16): the odometer before and after the mission, for the distance travelled.
     odo_start_km: Mapped[int | None] = mapped_column(Integer)
     odo_end_km: Mapped[int | None] = mapped_column(Integer)
+    # The engine or pump hour meter before and after the mission (0142).
+    hours_start: Mapped[Decimal | None] = mapped_column(Numeric(8, 1))
+    hours_end: Mapped[Decimal | None] = mapped_column(Numeric(8, 1))
 
 
 class CalloutTarget(Base):
