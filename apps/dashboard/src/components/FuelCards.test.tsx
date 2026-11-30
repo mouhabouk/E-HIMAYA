@@ -58,22 +58,61 @@ describe("FuelCardsView", () => {
       fuelCards: vi.fn(() => Promise.resolve(board())),
       cardMoves: vi.fn(() => Promise.resolve([])),
       fleetSettings: vi.fn(() => Promise.reject(new Error("offline"))),
-      topupCard: vi.fn(() => Promise.resolve({})),
+      topupCard: vi.fn(() =>
+        Promise.resolve({
+          id: "m1",
+          kind: "topup" as const,
+          resource_id: "v1",
+          vehicle: "FPT-12",
+          unit_name: "وحدة صفاقس",
+          on_date: "2026-11-30",
+          amount: 300,
+          note: null,
+          state: "active" as const,
+          cancel_reason: null,
+          created_by_name: null,
+          created_at: "2026-11-30T10:00:00Z",
+        }),
+      ),
     });
-    renderApp(<FuelCardsView gouvernorat={61} />, { api, auth: fakeAuth({ ...HEAD, scope_level: "regional", gouvernorat_code: 61 }), lang: "en" });
+    renderApp(<FuelCardsView gouvernorat={61} />, {
+      api,
+      auth: fakeAuth({
+        ...HEAD,
+        scope_level: "regional",
+        gouvernorat_code: 61,
+      }),
+      lang: "en",
+    });
     expect(await screen.findByText("Main card")).toBeInTheDocument();
-    expect(screen.getByText("Remaining balance", { selector: ".kpi__label" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Remaining balance", { selector: ".kpi__label" }),
+    ).toBeInTheDocument();
     const table = screen.getByRole("table");
     expect(within(table).getByText("Low balance")).toBeInTheDocument();
     expect(within(table).getByText("1,240")).toBeInTheDocument();
     fireEvent.click(within(table).getByRole("button", { name: "Top up" }));
-    fireEvent.change(screen.getByLabelText("Amount (TND)"), { target: { value: "300" } });
+    fireEvent.change(screen.getByLabelText("Amount (TND)"), {
+      target: { value: "300" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(api.topupCard).toHaveBeenCalledWith(expect.objectContaining({ resource_id: "v1", kind: "topup", amount: 300 })));
+    await waitFor(() =>
+      expect(api.topupCard).toHaveBeenCalledWith(
+        expect.objectContaining({
+          resource_id: "v1",
+          kind: "topup",
+          amount: 300,
+        }),
+      ),
+    );
   });
 
   it("asks a national account for its gouvernorat", async () => {
-    renderApp(<FuelCardsView gouvernorat={null} />, { api: fakeApi({}), auth: fakeAuth({ ...HEAD, scope_level: "national" }), lang: "en" });
+    renderApp(<FuelCardsView gouvernorat={null} />, {
+      api: fakeApi({}),
+      auth: fakeAuth({ ...HEAD, scope_level: "national" }),
+      lang: "en",
+    });
     expect(await screen.findByText(/Pick a gouvernorat/)).toBeInTheDocument();
   });
 });
