@@ -7173,6 +7173,95 @@
         "title": "BinRow",
         "type": "object"
       },
+      "BoardOut": {
+        "properties": {
+          "cards_balance": {
+            "title": "Cards Balance",
+            "type": "number"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "interventions": {
+            "title": "Interventions",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "month",
+              "year"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "km_gps": {
+            "title": "Km Gps",
+            "type": "integer"
+          },
+          "km_written": {
+            "title": "Km Written",
+            "type": "integer"
+          },
+          "litres": {
+            "title": "Litres",
+            "type": "number"
+          },
+          "low_dt": {
+            "default": 50.0,
+            "title": "Low Dt",
+            "type": "number"
+          },
+          "main": {
+            "$ref": "#/components/schemas/MainOut"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthLine"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__tracking__cards_router__CardRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "spent": {
+            "title": "Spent",
+            "type": "number"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gouvernorat_code",
+          "start",
+          "end",
+          "kind",
+          "main",
+          "rows",
+          "spent",
+          "litres",
+          "cards_balance",
+          "interventions",
+          "km_gps",
+          "km_written",
+          "months"
+        ],
+        "title": "BoardOut",
+        "type": "object"
+      },
       "BoardRow": {
         "properties": {
           "code": {
@@ -7916,7 +8005,7 @@
           },
           "history": {
             "items": {
-              "$ref": "#/components/schemas/CardRow"
+              "$ref": "#/components/schemas/app__modules__crisis__building_schemas__CardRow"
             },
             "title": "History",
             "type": "array"
@@ -10498,178 +10587,6 @@
           "instruction_titles"
         ],
         "title": "CardFigures",
-        "type": "object"
-      },
-      "CardRow": {
-        "properties": {
-          "accuracy_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Accuracy M"
-          },
-          "because": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Because",
-            "type": "array"
-          },
-          "client_id": {
-            "format": "uuid",
-            "title": "Client Id",
-            "type": "string"
-          },
-          "colour": {
-            "enum": [
-              "green",
-              "yellow",
-              "red"
-            ],
-            "title": "Colour",
-            "type": "string"
-          },
-          "device_at": {
-            "format": "date-time",
-            "title": "Device At",
-            "type": "string"
-          },
-          "dwellings": {
-            "title": "Dwellings",
-            "type": "integer"
-          },
-          "habitable": {
-            "title": "Habitable",
-            "type": "boolean"
-          },
-          "leader_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Leader Name"
-          },
-          "note": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          },
-          "photos": {
-            "items": {
-              "$ref": "#/components/schemas/PhotoOut"
-            },
-            "title": "Photos",
-            "type": "array"
-          },
-          "pinned": {
-            "title": "Pinned",
-            "type": "boolean"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          },
-          "received_at": {
-            "format": "date-time",
-            "title": "Received At",
-            "type": "string"
-          },
-          "restriction": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Restriction"
-          },
-          "seen": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Seen",
-            "type": "array"
-          },
-          "spoken": {
-            "title": "Spoken",
-            "type": "boolean"
-          },
-          "storeys": {
-            "title": "Storeys",
-            "type": "integer"
-          },
-          "suggested": {
-            "enum": [
-              "green",
-              "yellow",
-              "red"
-            ],
-            "title": "Suggested",
-            "type": "string"
-          },
-          "team": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Team"
-          },
-          "trapped": {
-            "title": "Trapped",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "client_id",
-          "team",
-          "leader_name",
-          "device_at",
-          "received_at",
-          "colour",
-          "suggested",
-          "because",
-          "seen",
-          "reason",
-          "habitable",
-          "restriction",
-          "note",
-          "storeys",
-          "dwellings",
-          "accuracy_m",
-          "pinned",
-          "trapped",
-          "spoken",
-          "photos"
-        ],
-        "title": "CardRow",
         "type": "object"
       },
       "CaseIn": {
@@ -37082,6 +36999,53 @@
         "title": "LiveViewIn",
         "type": "object"
       },
+      "LoadIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "gouvernorat": {
+            "anyOf": [
+              {
+                "maximum": 99.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "on_date": {
+            "format": "date",
+            "title": "On Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "on_date",
+          "amount"
+        ],
+        "title": "LoadIn",
+        "type": "object"
+      },
       "Localized": {
         "properties": {
           "ar": {
@@ -37795,6 +37759,39 @@
           "reason"
         ],
         "title": "LotPatch",
+        "type": "object"
+      },
+      "MainOut": {
+        "properties": {
+          "closing": {
+            "title": "Closing",
+            "type": "number"
+          },
+          "loads": {
+            "title": "Loads",
+            "type": "number"
+          },
+          "opening": {
+            "title": "Opening",
+            "type": "number"
+          },
+          "returns": {
+            "title": "Returns",
+            "type": "number"
+          },
+          "topups": {
+            "title": "Topups",
+            "type": "number"
+          }
+        },
+        "required": [
+          "opening",
+          "loads",
+          "topups",
+          "returns",
+          "closing"
+        ],
+        "title": "MainOut",
         "type": "object"
       },
       "MaintenanceEndIn": {
@@ -40094,6 +40091,45 @@
         "title": "MonitorOut",
         "type": "object"
       },
+      "MonthLine": {
+        "properties": {
+          "litres": {
+            "title": "Litres",
+            "type": "number"
+          },
+          "loads": {
+            "title": "Loads",
+            "type": "number"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "returns": {
+            "title": "Returns",
+            "type": "number"
+          },
+          "spent": {
+            "title": "Spent",
+            "type": "number"
+          },
+          "topups": {
+            "title": "Topups",
+            "type": "number"
+          }
+        },
+        "required": [
+          "month",
+          "loads",
+          "topups",
+          "returns",
+          "spent",
+          "litres"
+        ],
+        "title": "MonthLine",
+        "type": "object"
+      },
       "MonthOut": {
         "properties": {
           "agilis_balance": {
@@ -40526,6 +40562,130 @@
           "direction"
         ],
         "title": "MoveIn",
+        "type": "object"
+      },
+      "MoveOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "load",
+              "topup",
+              "return",
+              "opening"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "on_date": {
+            "format": "date",
+            "title": "On Date",
+            "type": "string"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "cancelled"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Name"
+          },
+          "vehicle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "resource_id",
+          "vehicle",
+          "unit_name",
+          "on_date",
+          "amount",
+          "note",
+          "state",
+          "cancel_reason",
+          "created_by_name",
+          "created_at"
+        ],
+        "title": "MoveOut",
         "type": "object"
       },
       "MyCallout": {
@@ -69934,6 +70094,56 @@
         "title": "TopicWrite",
         "type": "object"
       },
+      "TopupIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "kind": {
+            "default": "topup",
+            "enum": [
+              "topup",
+              "return",
+              "opening"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "on_date": {
+            "format": "date",
+            "title": "On Date",
+            "type": "string"
+          },
+          "resource_id": {
+            "format": "uuid",
+            "title": "Resource Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "on_date",
+          "amount"
+        ],
+        "title": "TopupIn",
+        "type": "object"
+      },
       "TowerCreated": {
         "description": "The new tower, the key of its edge computer and the camera's publish token, shown this once.",
         "properties": {
@@ -78464,6 +78674,178 @@
           "reassessed"
         ],
         "title": "CardOut",
+        "type": "object"
+      },
+      "app__modules__crisis__building_schemas__CardRow": {
+        "properties": {
+          "accuracy_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy M"
+          },
+          "because": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Because",
+            "type": "array"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "colour": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Colour",
+            "type": "string"
+          },
+          "device_at": {
+            "format": "date-time",
+            "title": "Device At",
+            "type": "string"
+          },
+          "dwellings": {
+            "title": "Dwellings",
+            "type": "integer"
+          },
+          "habitable": {
+            "title": "Habitable",
+            "type": "boolean"
+          },
+          "leader_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader Name"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoOut"
+            },
+            "title": "Photos",
+            "type": "array"
+          },
+          "pinned": {
+            "title": "Pinned",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "restriction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restriction"
+          },
+          "seen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Seen",
+            "type": "array"
+          },
+          "spoken": {
+            "title": "Spoken",
+            "type": "boolean"
+          },
+          "storeys": {
+            "title": "Storeys",
+            "type": "integer"
+          },
+          "suggested": {
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Suggested",
+            "type": "string"
+          },
+          "team": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team"
+          },
+          "trapped": {
+            "title": "Trapped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "client_id",
+          "team",
+          "leader_name",
+          "device_at",
+          "received_at",
+          "colour",
+          "suggested",
+          "because",
+          "seen",
+          "reason",
+          "habitable",
+          "restriction",
+          "note",
+          "storeys",
+          "dwellings",
+          "accuracy_m",
+          "pinned",
+          "trapped",
+          "spoken",
+          "photos"
+        ],
+        "title": "CardRow",
         "type": "object"
       },
       "app__modules__crisis__building_schemas__Counts": {
@@ -100875,6 +101257,152 @@
           }
         },
         "title": "LinkIn",
+        "type": "object"
+      },
+      "app__modules__tracking__cards_router__CancelIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "CancelIn",
+        "type": "object"
+      },
+      "app__modules__tracking__cards_router__CardRow": {
+        "properties": {
+          "closing": {
+            "title": "Closing",
+            "type": "number"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "followed": {
+            "title": "Followed",
+            "type": "boolean"
+          },
+          "fuel_type": {
+            "title": "Fuel Type",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "interventions": {
+            "title": "Interventions",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "km_gps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Km Gps"
+          },
+          "km_written": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Km Written"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "litres": {
+            "title": "Litres",
+            "type": "number"
+          },
+          "opening": {
+            "title": "Opening",
+            "type": "number"
+          },
+          "refuels": {
+            "title": "Refuels",
+            "type": "integer"
+          },
+          "returns": {
+            "title": "Returns",
+            "type": "number"
+          },
+          "spent": {
+            "title": "Spent",
+            "type": "number"
+          },
+          "state": {
+            "enum": [
+              "negative",
+              "low",
+              "ok"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "topups": {
+            "title": "Topups",
+            "type": "number"
+          },
+          "tracked": {
+            "title": "Tracked",
+            "type": "boolean"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "label",
+          "kind",
+          "unit_name",
+          "fuel_type",
+          "tracked",
+          "followed",
+          "opening",
+          "topups",
+          "returns",
+          "spent",
+          "litres",
+          "refuels",
+          "closing",
+          "interventions",
+          "km_gps",
+          "km_written",
+          "state"
+        ],
+        "title": "CardRow",
         "type": "object"
       },
       "app__modules__tracking__fleet_router__CancelIn": {
@@ -178864,6 +179392,566 @@
         "summary": "Rotate Key",
         "tags": [
           "towers"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/cards": {
+      "get": {
+        "description": "The cards of a month (``month`` given) or of a year: the main card's balance, each vehicle's card with its\ntop-ups, its refuels, its balance, its interventions and its km (the tracker's and the written), and the months.",
+        "operationId": "get_board_api_v1_staff_tracking_cards_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2020,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 12,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Board",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/cards/export": {
+      "get": {
+        "operationId": "export_board_api_v1_staff_tracking_cards_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2020,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 12,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Board",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/cards/loads": {
+      "post": {
+        "description": "A load of the directorate's main card: the year's amount at its start, or any extra during the year.",
+        "operationId": "post_load_api_v1_staff_tracking_cards_loads_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Load",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/cards/movements": {
+      "get": {
+        "description": "Every movement of the period, the main card's loads and the vehicles' top-ups and returns, newest first.",
+        "operationId": "get_movements_api_v1_staff_tracking_cards_movements_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2020,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 12,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MoveOut"
+                  },
+                  "title": "Response Get Movements Api V1 Staff Tracking Cards Movements Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Movements",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/cards/movements/export": {
+      "get": {
+        "operationId": "export_movements_api_v1_staff_tracking_cards_movements_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2020,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 12,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Movements",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/cards/movements/{move_id}/cancel": {
+      "post": {
+        "description": "A movement typed by mistake, cancelled with its reason (never deleted); a cancelled one changes no more.",
+        "operationId": "cancel_movement_api_v1_staff_tracking_cards_movements__move_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "move_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Move Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__tracking__cards_router__CancelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Movement",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/cards/topups": {
+      "post": {
+        "description": "A vehicle's card fed from the main card (``topup``), money sent back to it (``return``), or what the card held\nwhen the platform started following it (``opening``, not drawn from the main card).",
+        "operationId": "post_topup_api_v1_staff_tracking_cards_topups_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Topup",
+        "tags": [
+          "staff",
+          "tracking"
         ]
       }
     },

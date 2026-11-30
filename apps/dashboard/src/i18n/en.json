@@ -10475,6 +10475,7 @@
       "fuel": "Fuel",
       "costs": "Vehicle costs",
       "month": "Fuel month",
+      "cards": "Agilis cards",
       "consumption": "Fuel by unit",
       "stops": "Stops outside the stations"
     },
@@ -15000,6 +15001,89 @@
       "signTitle": "Title",
       "signName": "Name",
       "addSign": "Add a signature"
+    }
+  },
+  "fuelCards": {
+    "pickGouvernorat": "Pick a gouvernorat: the main card belongs to one regional directorate.",
+    "intro": "The directorate's main card is loaded at the start of the year; each vehicle's card is topped up from it as needed, whatever its fuel. Each used voucher is taken from the vehicle's card; the interventions come from the missions and the km from Traccar, beside the written km.",
+    "year": "Year",
+    "month": "Month",
+    "wholeYear": "Whole year",
+    "actions": "Actions",
+    "main": {
+      "title": "Main card",
+      "load": "Load the main card",
+      "loadHelp": "The amount loaded on the directorate's main card: the year's amount at its start, or any extra.",
+      "opening": "Balance at the start",
+      "loads": "Loads",
+      "topups": "Vehicle card top-ups",
+      "returns": "Returned to the main card",
+      "closing": "Remaining balance",
+      "rule": "Remaining = balance at the start + loads − top-ups + returns."
+    },
+    "total": {
+      "spent": "Consumption ({{litres}} l)",
+      "cards": "Total of the vehicle card balances",
+      "interventions": "Interventions",
+      "kmGps": "km (Traccar)",
+      "kmWritten": "km written"
+    },
+    "months": {
+      "title": "By month: {{year}}",
+      "chart": "Top-ups and consumption by month (TND)"
+    },
+    "cards": {
+      "title": "Vehicle cards ({{n}})",
+      "rule": "A card's balance = balance at the start + top-ups − returns − used vouchers. Low under {{low}}."
+    },
+    "col": {
+      "opening": "Balance at the start",
+      "topups": "Top-ups",
+      "returned": "Returned {{n}}",
+      "spent": "Consumption",
+      "litres": "Litres",
+      "refuels": "{{litres}} l · {{n}} refuel(s)",
+      "closing": "Remaining balance",
+      "notFollowed": "Not followed yet",
+      "interventions": "Interventions",
+      "kmGps": "km Traccar",
+      "kmWritten": "km written",
+      "noTracker": "No tracker"
+    },
+    "state": {
+      "negative": "Negative balance",
+      "low": "Low balance",
+      "ok": "Normal"
+    },
+    "kind": {
+      "load": "Main card load",
+      "topup": "Vehicle card top-up",
+      "return": "Returned to the main card",
+      "opening": "Card balance when first followed"
+    },
+    "topup": {
+      "open": "Top up",
+      "title": "Card of {{vehicle}}",
+      "balance": "Remaining balance now: {{n}}",
+      "help": {
+        "topup": "The amount leaves the main card and goes on the vehicle's card.",
+        "return": "The amount leaves the vehicle's card and goes back to the main card.",
+        "opening": "What the card held when the platform started following it, not drawn from the main card."
+      }
+    },
+    "moves": {
+      "title": "Card movements ({{n}})",
+      "date": "Date",
+      "kind": "Movement",
+      "amount": "Amount",
+      "amountDt": "Amount (TND)",
+      "note": "Note",
+      "by": "Typed by",
+      "cancelled": "Cancelled",
+      "cancel": "Cancel the movement",
+      "cancelTitle": "Cancel a card movement",
+      "cancelHelp": "A movement is never deleted: it stays cancelled with its reason and no longer counts.",
+      "reason": "Reason for cancelling"
     }
   }
 }

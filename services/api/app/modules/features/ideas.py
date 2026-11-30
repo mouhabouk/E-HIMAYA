@@ -344,6 +344,11 @@ IDEAS: tuple[Idea, ...] = (
                 "Fuel month: budget, Agilis card, odometer and GPS reconciliation",
             ),
             _n("الوقود حسب الوحدة والتدخل", "Carburant par unité et intervention", "Fuel by unit and intervention"),
+            _n(
+                "بطاقات Agilis: رصيد البطاقة الأساسية وبطاقة كل وسيلة شهريًا وسنويًا",
+                "Cartes Agilis : soldes de la carte principale et des véhicules",
+                "Agilis cards: main and vehicle card balances by month and year",
+            ),
             _n("قطع الغيار بأسمائها عند كل إصلاح", "Pièces de rechange par réparation", "Spare parts of each repair"),
         ),
     ),

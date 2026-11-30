@@ -324,7 +324,92 @@ export const upkeepKeys = {
   settings: ["tracking", "fleet-settings"] as const,
   fuelMonth: (month: string, g: number | null) => ["tracking", "fuel-month", month, g] as const,
   fuelConsumption: (month: string, g: number | null) => ["tracking", "fuel-consumption", month, g] as const,
+  cards: (p: CardPeriod, g: number | null) => ["tracking", "cards", p, g] as const,
+  cardMoves: (p: CardPeriod, g: number | null) => ["tracking", "card-moves", p, g] as const,
 };
+
+// ---------------------------------------------------------------- the Agilis cards (Yamen 2026-11-30)
+
+/** A month of a year, or the whole year (month null). */
+export interface CardPeriod {
+  year: number;
+  month: number | null;
+}
+export type CardState = "negative" | "low" | "ok";
+export const CARD_TONE: Record<CardState, string> = { negative: "red", low: "amber", ok: "green" };
+export interface CardRow {
+  id: string;
+  code: string | null;
+  label: string;
+  kind: string;
+  unit_name: string;
+  fuel_type: string;
+  tracked: boolean;
+  followed: boolean;
+  opening: number;
+  topups: number;
+  returns: number;
+  spent: number;
+  litres: number;
+  refuels: number;
+  closing: number;
+  interventions: number;
+  km_gps: number | null;
+  km_written: number | null;
+  state: CardState;
+}
+export interface CardMonth {
+  month: string;
+  loads: number;
+  topups: number;
+  returns: number;
+  spent: number;
+  litres: number;
+}
+export interface CardsBoard {
+  gouvernorat_code: number;
+  start: string;
+  end: string;
+  kind: "month" | "year";
+  main: { opening: number; loads: number; topups: number; returns: number; closing: number };
+  rows: CardRow[];
+  spent: number;
+  litres: number;
+  cards_balance: number;
+  interventions: number;
+  km_gps: number;
+  km_written: number;
+  months: CardMonth[];
+  low_dt: number;
+}
+export type CardMoveKind = "load" | "topup" | "return" | "opening";
+export interface CardMove {
+  id: string;
+  kind: CardMoveKind;
+  resource_id: string | null;
+  vehicle: string | null;
+  unit_name: string | null;
+  on_date: string;
+  amount: number;
+  note: string | null;
+  state: "active" | "cancelled";
+  cancel_reason: string | null;
+  created_by_name: string | null;
+  created_at: string;
+}
+export interface CardLoadBody {
+  gouvernorat?: number | null;
+  on_date: string;
+  amount: number;
+  note?: string | null;
+}
+export interface CardTopupBody {
+  resource_id: string;
+  kind: "topup" | "return" | "opening";
+  on_date: string;
+  amount: number;
+  note?: string | null;
+}
 
 // ---------------------------------------------------------------- the fuel month (Yamen 2026-11-30)
 
@@ -504,9 +589,27 @@ export function upkeepApi(api: ApiClient) {
       api.request<FuelMonth>(`${T}/fuel-month/vehicles/${encodeURIComponent(resourceId)}/decision`, { method: "POST", body }),
     closeFuelMonth: (month: string, gouvernorat: number | null) =>
       api.request<FuelMonth>(`${T}/fuel-month/close`, { method: "POST", body: { month, gouvernorat } }),
+    fuelCards: (p: CardPeriod, gouvernorat: number | null, signal?: AbortSignal) =>
+      api.request<CardsBoard>(`${T}/cards`, { query: q({ year: p.year, month: p.month, gouvernorat }), signal }),
+    exportFuelCards: (p: CardPeriod, gouvernorat: number | null, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/cards/export`, format, `agilis-cards-${cardStem(p)}`, { query: q({ year: p.year, month: p.month, gouvernorat }) }),
+    cardMoves: (p: CardPeriod, gouvernorat: number | null, signal?: AbortSignal) =>
+      api.request<CardMove[]>(`${T}/cards/movements`, { query: q({ year: p.year, month: p.month, gouvernorat }), signal }),
+    exportCardMoves: (p: CardPeriod, gouvernorat: number | null, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/cards/movements/export`, format, `agilis-movements-${cardStem(p)}`, {
+        query: q({ year: p.year, month: p.month, gouvernorat }),
+      }),
+    loadMainCard: (body: CardLoadBody) => api.request<CardMove>(`${T}/cards/loads`, { method: "POST", body }),
+    topupCard: (body: CardTopupBody) => api.request<CardMove>(`${T}/cards/topups`, { method: "POST", body }),
+    cancelCardMove: (id: string, reason: string) =>
+      api.request<CardMove>(`${T}/cards/movements/${encodeURIComponent(id)}/cancel`, { method: "POST", body: { reason } }),
     fleetSettings: (signal?: AbortSignal) => api.request<FleetSettings>(`${T}/settings`, { signal }),
     saveFleetSettings: (body: FleetSettingsBody) => api.request<FleetSettings>(`${T}/settings`, { method: "PUT", body }),
   };
+}
+
+function cardStem(p: CardPeriod): string {
+  return p.month ? `${p.year}-${String(p.month).padStart(2, "0")}` : String(p.year);
 }
 
 /** Today in the browser's calendar, as YYYY-MM-DD. */

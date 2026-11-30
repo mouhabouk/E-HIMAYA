@@ -5475,6 +5475,34 @@ erDiagram
 
 ```mermaid
 erDiagram
+    tracking__card_load {
+        uuid id PK
+        smallint gouvernorat_code FK
+        date on_date
+        numeric_12__3 amount
+        text note
+        text state
+        text cancel_reason
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    tracking__card_topup {
+        uuid id PK
+        smallint gouvernorat_code FK
+        uuid resource_id FK
+        text kind
+        date on_date
+        numeric_12__3 amount
+        text note
+        text state
+        text cancel_reason
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
     tracking__device {
         integer traccar_id PK
         text unique_id
@@ -5735,6 +5763,8 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
+    geo__gouvernorat ||--o{ tracking__card_load : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__card_topup : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__device : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__fix : "gouvernorat_code"
     geo__gouvernorat ||--o{ tracking__fuel_line : "gouvernorat_code"
@@ -5749,6 +5779,7 @@ erDiagram
     ops__assignment ||--o{ tracking__stop : "assignment_id"
     ops__incident ||--o{ tracking__stop : "incident_id"
     ops__incident ||--o{ tracking__stop : "nearby_incident_id"
+    ops__resource ||--o{ tracking__card_topup : "resource_id"
     ops__resource ||--o{ tracking__device : "resource_id"
     ops__resource ||--o{ tracking__fix : "resource_id"
     ops__resource ||--o{ tracking__fuel_line : "resource_id"

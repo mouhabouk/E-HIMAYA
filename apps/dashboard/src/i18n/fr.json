@@ -10475,6 +10475,7 @@
       "fuel": "Carburant",
       "costs": "Coûts des véhicules",
       "month": "Mois carburant",
+      "cards": "Cartes Agilis",
       "consumption": "Consommation",
       "stops": "Arrêts hors casernes"
     },
@@ -15000,6 +15001,89 @@
       "signTitle": "Qualité",
       "signName": "Nom",
       "addSign": "Ajouter une signature"
+    }
+  },
+  "fuelCards": {
+    "pickGouvernorat": "Choisissez un gouvernorat : la carte principale appartient à une direction régionale.",
+    "intro": "La carte principale de la direction est chargée en début d'année ; la carte de chaque véhicule est rechargée depuis elle selon les besoins, quel que soit son carburant. Chaque bon utilisé est débité de la carte du véhicule ; les interventions viennent des missions et les km de Traccar, à côté des km saisis.",
+    "year": "Année",
+    "month": "Mois",
+    "wholeYear": "Toute l'année",
+    "actions": "Actions",
+    "main": {
+      "title": "Carte principale",
+      "load": "Charger la carte principale",
+      "loadHelp": "Le montant chargé sur la carte principale : celui de l'année au début, ou un complément.",
+      "opening": "Solde au début",
+      "loads": "Chargements",
+      "topups": "Recharges des véhicules",
+      "returns": "Retours vers la carte principale",
+      "closing": "Solde restant",
+      "rule": "Solde restant = solde au début + chargements − recharges + retours."
+    },
+    "total": {
+      "spent": "Consommation ({{litres}} l)",
+      "cards": "Total des soldes des véhicules",
+      "interventions": "Interventions",
+      "kmGps": "km Traccar",
+      "kmWritten": "km saisis"
+    },
+    "months": {
+      "title": "Par mois : {{year}}",
+      "chart": "Recharges et consommation par mois (DT)"
+    },
+    "cards": {
+      "title": "Cartes des véhicules ({{n}})",
+      "rule": "Solde d'une carte = solde au début + recharges − retours − bons utilisés. Faible sous {{low}}."
+    },
+    "col": {
+      "opening": "Solde au début",
+      "topups": "Recharges",
+      "returned": "Retour {{n}}",
+      "spent": "Consommation",
+      "litres": "Litres",
+      "refuels": "{{litres}} l · {{n}} plein(s)",
+      "closing": "Solde restant",
+      "notFollowed": "Pas encore suivie",
+      "interventions": "Interventions",
+      "kmGps": "km Traccar",
+      "kmWritten": "km saisis",
+      "noTracker": "Sans traceur"
+    },
+    "state": {
+      "negative": "Solde négatif",
+      "low": "Solde faible",
+      "ok": "Normal"
+    },
+    "kind": {
+      "load": "Chargement de la carte principale",
+      "topup": "Recharge de la carte du véhicule",
+      "return": "Retour vers la carte principale",
+      "opening": "Solde au début du suivi"
+    },
+    "topup": {
+      "open": "Recharger",
+      "title": "Carte de {{vehicle}}",
+      "balance": "Solde restant : {{n}}",
+      "help": {
+        "topup": "Le montant est débité de la carte principale et crédité au véhicule.",
+        "return": "Le montant est débité du véhicule et revient à la carte principale.",
+        "opening": "Ce que la carte portait au début du suivi, sans débit de la carte principale."
+      }
+    },
+    "moves": {
+      "title": "Mouvements des cartes ({{n}})",
+      "date": "Date",
+      "kind": "Mouvement",
+      "amount": "Montant",
+      "amountDt": "Montant (DT)",
+      "note": "Note",
+      "by": "Saisi par",
+      "cancelled": "Annulé",
+      "cancel": "Annuler le mouvement",
+      "cancelTitle": "Annuler un mouvement de carte",
+      "cancelHelp": "Un mouvement n'est jamais supprimé : il reste annulé avec son motif et ne compte plus.",
+      "reason": "Motif de l'annulation"
     }
   }
 }

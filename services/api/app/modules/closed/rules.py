@@ -33,6 +33,9 @@ CLOSED: dict[str, tuple[str, tuple[str, ...]]] = {
     # A stop the room reviewed (an intervention recorded afterwards, or not an intervention), and an archived site.
     "tracking.stop": ("state", ("intervention", "not_intervention")),
     "tracking.stop_site": ("state", ("archived",)),
+    # An Agilis card movement cancelled with its reason (it is never deleted).
+    "tracking.card_load": ("state", ("cancelled",)),
+    "tracking.card_topup": ("state", ("cancelled",)),
     # قاعدة الأزرار: a sensor, a watch tower or a river point archived keeps its history and changes no more (0140).
     "sensor.device": ("state", ("archived",)),
     "reports.camera_tower": ("state", ("archived",)),
