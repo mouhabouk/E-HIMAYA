@@ -43,7 +43,7 @@ if ($Install) {
   $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $arg
   $every = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $EveryMinutes)
   $logon = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-  $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+  $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
   Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger @($every, $logon) -Settings $settings -Force | Out-Null
   Write-Host "Installed: '$TaskName' every $EveryMinutes min and at logon -> $Archive"
   exit 0
@@ -54,8 +54,16 @@ if ($Uninstall) {
   exit 0
 }
 
+# Git never asks anything: with the repository private and no saved sign-in, git and its credential manager waited
+# for an answer in a window nobody sees; each run stayed open until the 2-hour limit and the windows piled up
+# (30/11: about ten PowerShell windows). Now the fetch fails at once, the log says why, and the next run tries again.
+$env:GIT_TERMINAL_PROMPT = "0"
+$env:GCM_INTERACTIVE = "never"
+$env:GIT_ASKPASS = ""
+$env:SSH_ASKPASS = ""
+
 New-Item -ItemType Directory -Force -Path $Archive | Out-Null
-$log = Join-Path $Archive "sync.log"
+$log =Join-Path $Archive "sync.log"
 function Log($m) { $line = "{0}  {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $m; Add-Content -Path $log -Value $line -Encoding UTF8; Write-Host $line }
 
 # One entry per update in the owner's Log.txt: the day and date, the merges it brings and what changed.
@@ -126,7 +134,7 @@ try {
     if ($LASTEXITCODE) { throw "git clone failed ($LASTEXITCODE)" }
   }
   git -C $Clone fetch --quiet --prune origin "+refs/heads/*:refs/remotes/origin/*"
-  if ($LASTEXITCODE) { throw "git fetch failed ($LASTEXITCODE): is the repository reachable (public, or signed in)?" }
+  if ($LASTEXITCODE) { throw "git fetch failed ($LASTEXITCODE): the repository is private and this computer has no saved GitHub sign-in (run 'git -C `"$Clone`" fetch' once by hand and sign in), or there is no network" }
   $head = (git -C $Clone rev-parse origin/main).Trim()
   $stamp = Join-Path $Archive ".last-sync"
   $last = if (Test-Path $stamp) { (Get-Content $stamp -Raw).Trim() } else { "" }
