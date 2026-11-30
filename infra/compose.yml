@@ -59,7 +59,7 @@ services:
 
   valkey:
     <<: *restart
-    image: valkey/valkey:9.1-alpine@sha256:bf09d58e96d6b4524a15396b65b242bbe18beebbcc15a04d8ee75ddac62fae0b
+    image: valkey/valkey:9.1-alpine@sha256:56729e68bdda139cbd3f6a2538683dc3523325fc5711ea1a379938f1b37893f0
     command: ["valkey-server", "--requirepass", "${VALKEY_PASSWORD:?set VALKEY_PASSWORD}", "--appendonly", "yes"]
     volumes:
       - valkeydata:/data
@@ -95,7 +95,7 @@ services:
   # S3-compatible object storage for media and evidence (Apache-2.0)
   seaweedfs:
     <<: *restart
-    image: chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
+    image: chrislusf/seaweedfs:4.55@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
     entrypoint: ["/bin/sh", "-c"]
     command:
       - >
@@ -116,7 +116,7 @@ services:
   # SeaweedFS answers "bucket <name> already exists" (weed/shell/command_s3_bucket_create.go), which is success too;
   # the bucket and its data are never touched. Any other answer is retried, then printed and the start fails.
   seaweedfs-init:
-    image: chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
+    image: chrislusf/seaweedfs:4.55@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
     restart: "no"
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -135,7 +135,7 @@ services:
   # Resumable uploads (tus 1.0) straight to S3; every upload is authorized by the API through hooks.
   tusd:
     <<: *restart
-    image: tusproject/tusd:v2.10.1@sha256:7b1c552a8b42f4b36cb01f2a3bd49f82ab078b2eefd191459e716141dd50376c
+    image: tusproject/tusd:v2.10.2@sha256:7acbe6a865f9c48169b63f73e5ce34b33d436c1f68ad0f3722848cb6f6b9ea8d
     command:
       - -host=0.0.0.0
       - -port=1080
@@ -791,7 +791,7 @@ services:
   # (the API reads ca.pem from it).
   opensearch-init:
     profiles: ["search"]
-    image: opensearchproject/opensearch:3.9.0@sha256:3bf4fe26aeb9f7b03c0ebcb1302bb24e855ee6b89fd926d26a71a83ef6f7e076
+    image: opensearchproject/opensearch:3.10.0@sha256:02d6d6e40c820ae08233b60540aa5d3d9364d64e2dc724e38d6c8c794879b2a0
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-c", "chown 1000:1000 /certs /ca && chmod 0700 /certs && chmod 0755 /ca"]
@@ -806,7 +806,7 @@ services:
   opensearch:
     <<: *restart
     profiles: ["search"]
-    image: opensearchproject/opensearch:3.9.0@sha256:3bf4fe26aeb9f7b03c0ebcb1302bb24e855ee6b89fd926d26a71a83ef6f7e076
+    image: opensearchproject/opensearch:3.10.0@sha256:02d6d6e40c820ae08233b60540aa5d3d9364d64e2dc724e38d6c8c794879b2a0
     entrypoint: ["/bin/bash", "/usr/local/bin/ehimaya-entrypoint.sh"]
     environment:
       OPENSEARCH_ADMIN_PASSWORD: ${OPENSEARCH_ADMIN_PASSWORD:-}
@@ -841,7 +841,7 @@ services:
   ollama:
     <<: *restart
     profiles: ["ai"]
-    image: ollama/ollama:0.40.16@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592
+    image: ollama/ollama:0.40.17@sha256:ccc42bcd3d5fcf7ab0d532b300382154e1a4da56fc666bdb313b78ebdd912754
     environment:
       OLLAMA_KEEP_ALIVE: 30m
     volumes:
