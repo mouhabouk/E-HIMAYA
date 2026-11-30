@@ -2,7 +2,7 @@
 #   docker build --target runtime -t ehimaya/vision .          the service (no model inside; models are mounted on /models)
 #   docker build --target models  -t ehimaya/vision-models .   one-shot job that installs the pinned models (SHA-256)
 # Base images pinned by digest (tag kept for readability); Dependabot proposes the updates.
-FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d AS uv
+FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
 
 # Dependencies exactly as locked in uv.lock (hashes checked), without the dev group, into /opt/venv.
 # Every runtime dependency ships manylinux wheels (ONNX Runtime, PyAV with its FFmpeg, Pillow): no compiler needed.
