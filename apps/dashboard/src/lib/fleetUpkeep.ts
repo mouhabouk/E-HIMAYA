@@ -389,6 +389,15 @@ export interface FuelMonth {
   coverage_pct: number;
   lines: FuelLine[];
   fuels: FuelTotal[];
+  /** The official report (0145): its number, notes and signatures (the month before's when none typed yet). */
+  report_no: string | null;
+  notes: string | null;
+  signatories: Signatory[];
+}
+
+export interface Signatory {
+  title: string;
+  name: string;
 }
 
 export interface FuelConsumption {
@@ -419,6 +428,9 @@ export interface FuelBudgetBody {
   extra?: number | null;
   agilis_balance?: number | null;
   gap_reason?: string | null;
+  report_no?: string | null;
+  notes?: string | null;
+  signatories?: Signatory[] | null;
 }
 
 export interface FuelTankBody {
@@ -483,6 +495,8 @@ export function upkeepApi(api: ApiClient) {
       fetchExport(api, `${T}/fuel-month/consumption/export`, format, `fuel-consumption-${by}-${month}`, {
         query: q({ month, gouvernorat, by }),
       }),
+    fuelReport: (month: string, gouvernorat: number | null, fuel: string, format: "pdf" | "xlsx"): Promise<Download> =>
+      fetchExport(api, `${T}/fuel-month/report`, format, `fuel-report-${fuel}-${month}`, { query: q({ month, gouvernorat, fuel }) }),
     saveFuelBudget: (body: FuelBudgetBody) => api.request<FuelMonth>(`${T}/fuel-month/budget`, { method: "PUT", body }),
     saveFuelTank: (resourceId: string, body: FuelTankBody) =>
       api.request<FuelMonth>(`${T}/fuel-month/vehicles/${encodeURIComponent(resourceId)}`, { method: "PUT", body }),

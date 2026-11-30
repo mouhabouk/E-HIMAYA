@@ -14987,6 +14987,19 @@
       "costLinkText": "the general inventory"
     },
     "byFuel": "Consumption by fuel",
-    "atPrice": "at {{price}} a litre"
+    "atPrice": "at {{price}} a litre",
+    "report": {
+      "title": "Official report: fuel consumption table",
+      "help": "The monthly report the regional directorate signs for each fuel, as the table kept by hand: the budget, then each vehicle by unit with its odometer, tank, refuels and ratio (50 km added per working hour), then the vouchers day by day, the notes and the signatures.",
+      "pdf": "Print (PDF)",
+      "xlsx": "Excel file",
+      "number": "Report number",
+      "notes": "Report notes",
+      "notesHint": "Missions outside the gouvernorat, outside vehicles refuelled with the card… one note per line",
+      "signatories": "Signatures",
+      "signTitle": "Title",
+      "signName": "Name",
+      "addSign": "Add a signature"
+    }
   }
 }

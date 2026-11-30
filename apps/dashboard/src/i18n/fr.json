@@ -14987,6 +14987,19 @@
       "costLinkText": "l'inventaire général"
     },
     "byFuel": "Consommation par carburant",
-    "atPrice": "à {{price}} le litre"
+    "atPrice": "à {{price}} le litre",
+    "report": {
+      "title": "Rapport officiel : tableau de consommation du carburant",
+      "help": "Le rapport mensuel que la direction régionale signe pour chaque carburant, comme le tableau tenu à la main : le budget, puis chaque véhicule par unité avec son compteur, son réservoir, ses pleins et son ratio (50 km ajoutés par heure de travail), puis les bons jour par jour, les notes et les signatures.",
+      "pdf": "Imprimer (PDF)",
+      "xlsx": "Fichier Excel",
+      "number": "Numéro du rapport",
+      "notes": "Notes du rapport",
+      "notesHint": "Missions hors gouvernorat, véhicules extérieurs ravitaillés avec la carte… une note par ligne",
+      "signatories": "Signatures",
+      "signTitle": "Qualité",
+      "signName": "Nom",
+      "addSign": "Ajouter une signature"
+    }
   }
 }

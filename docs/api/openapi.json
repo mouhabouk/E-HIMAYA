@@ -7813,6 +7813,45 @@
             "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
             "title": "Month",
             "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "report_no": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report No"
+          },
+          "signatories": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Signatory"
+                },
+                "maxItems": 6,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signatories"
           }
         },
         "required": [
@@ -40182,6 +40221,17 @@
             "title": "Month",
             "type": "string"
           },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
           "previous_open": {
             "title": "Previous Open",
             "type": "boolean"
@@ -40200,6 +40250,24 @@
               }
             ],
             "title": "Remaining"
+          },
+          "report_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report No"
+          },
+          "signatories": {
+            "items": {
+              "$ref": "#/components/schemas/Signatory"
+            },
+            "title": "Signatories",
+            "type": "array"
           },
           "state": {
             "enum": [
@@ -40232,7 +40300,10 @@
           "gap_pct",
           "coverage_pct",
           "lines",
-          "fuels"
+          "fuels",
+          "report_no",
+          "notes",
+          "signatories"
         ],
         "title": "MonthOut",
         "type": "object"
@@ -60250,6 +60321,27 @@
           "tab"
         ],
         "title": "Signal",
+        "type": "object"
+      },
+      "Signatory": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Name",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "Signatory",
         "type": "object"
       },
       "SigningKeyOut": {
@@ -179671,6 +179763,97 @@
           }
         ],
         "summary": "Export Month",
+        "tags": [
+          "staff",
+          "tracking"
+        ]
+      }
+    },
+    "/api/v1/staff/tracking/fuel-month/report": {
+      "get": {
+        "description": "The official report of the month for one fuel («جدول استهلاك المحروقات»), as the directorate signs it: the\nbudget, each vehicle by its unit with its odometer, tank, refuels and ratio, the vouchers day by day, the notes and\nthe signatures. A printed document: PDF or Excel.",
+        "operationId": "official_report_api_v1_staff_tracking_fuel_month_report_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fuel",
+            "required": false,
+            "schema": {
+              "default": "gasoil",
+              "pattern": "^[a-z][a-z0-9_]{1,29}$",
+              "title": "Fuel",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "pdf",
+              "enum": [
+                "pdf",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gouvernorat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gouvernorat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Official Report",
         "tags": [
           "staff",
           "tracking"

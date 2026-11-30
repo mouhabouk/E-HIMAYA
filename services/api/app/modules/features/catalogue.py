@@ -1271,6 +1271,7 @@ CATALOGUE: tuple[Spec, ...] = (
             ),
             "GET /tracking/fuel-month",
             "GET /tracking/fuel-month/export",
+            "GET /tracking/fuel-month/report",
             nav="/fleet/tracking/month",
             act_as=R.OPS_MANAGER,
         ),

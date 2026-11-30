@@ -5547,6 +5547,9 @@ erDiagram
         numeric_12__3 extra
         numeric_12__3 agilis_balance
         text gap_reason
+        text report_no
+        text notes
+        jsonb signatories
         numeric_8__3 price
         numeric_12__3 consumed
         numeric_10__1 litres

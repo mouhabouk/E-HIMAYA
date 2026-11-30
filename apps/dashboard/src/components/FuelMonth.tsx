@@ -15,8 +15,9 @@ import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { useCan } from "../lib/features";
-import { upkeepKeys, useFuelTypes, type FuelBudgetBody, type FuelLine, type FuelLineStatus, type FuelMonth } from "../lib/fleetUpkeep";
+import { upkeepKeys, useFuelTypes, type FuelBudgetBody, type FuelLine, type FuelLineStatus, type FuelMonth, type Signatory } from "../lib/fleetUpkeep";
 import { useFormat } from "../lib/hooks";
+import { saveDownload } from "../lib/layersApi";
 
 const ALL = ["tracking"] as const;
 const WRITERS = ["sysadmin", "maintenance_officer", "ops_manager"];
@@ -128,6 +129,7 @@ export function FuelMonthView({ gouvernorat }: { gouvernorat: number | null }) {
       {m && (
         <>
           <Budget month={m} gouvernorat={gouvernorat} canEdit={open && canBudget} canClose={open && canClose} />
+          <OfficialReport month={m} gouvernorat={gouvernorat} canEdit={open && canBudget} />
           <section className="card" aria-labelledby="fuel-reconcile">
             <div className="card__head">
               <h2 id="fuel-reconcile">{t("fuelMonth.reconcile.title", { n: lines.length })}</h2>
@@ -369,6 +371,135 @@ function Budget({ month: m, gouvernorat, canEdit, canClose }: { month: FuelMonth
         </div>
       )}
       <MutationError error={close.error} />
+    </section>
+  );
+}
+
+/**
+ * The official report of the month for one fuel (Yamen 2026-11-30, «تقرير استهلاك غازوال 50 مارس.xlsx»): the paper
+ * the directorate signs, printed from the month (PDF) or opened as its workbook (Excel). Its number, notes and
+ * signatures are typed here and kept with the month; the signatures carry to the next one.
+ */
+function OfficialReport({ month: m, gouvernorat, canEdit }: { month: FuelMonth; gouvernorat: number | null; canEdit: boolean }) {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const qc = useQueryClient();
+  const ids = useId();
+  const label = m.month.slice(0, 7);
+  const { types, nameOf } = useFuelTypes();
+  const used = new Set(m.lines.map((x) => x.fuel_type));
+  const offered = types.filter((f) => f.active || used.has(f.key));
+  const [fuel, setFuel] = useState<string | null>(null);
+  const chosen = fuel ?? (m.fuels[0]?.fuel_type || "gasoil");
+  const [draft, setDraft] = useState<{ report_no: string; notes: string; signatories: Signatory[] } | null>(null);
+  const shown = draft ?? { report_no: m.report_no ?? "", notes: m.notes ?? "", signatories: m.signatories };
+  const [busy, setBusy] = useState<"pdf" | "xlsx" | null>(null);
+  const [failed, setFailed] = useState<unknown>(null);
+  const save = useMutation({
+    mutationFn: () =>
+      api.saveFuelBudget({
+        month: label,
+        gouvernorat,
+        report_no: shown.report_no.trim() || null,
+        notes: shown.notes.trim() || null,
+        signatories: shown.signatories.filter((s) => s.title.trim()).map((s) => ({ title: s.title.trim(), name: s.name.trim() })),
+      }),
+    onSuccess: (out) => {
+      setDraft(null);
+      qc.setQueryData(upkeepKeys.fuelMonth(label, gouvernorat), out);
+      void qc.invalidateQueries({ queryKey: ALL });
+    },
+  });
+  const get = (format: "pdf" | "xlsx") => {
+    setBusy(format);
+    setFailed(null);
+    api
+      .fuelReport(label, gouvernorat, chosen, format)
+      .then(saveDownload)
+      .catch(setFailed)
+      .finally(() => setBusy(null));
+  };
+  const sign = (i: number, k: keyof Signatory, v: string) =>
+    setDraft({ ...shown, signatories: shown.signatories.map((s, j) => (j === i ? { ...s, [k]: v } : s)) });
+  return (
+    <section className="card" aria-labelledby="fuel-report">
+      <div className="card__head">
+        <h2 id="fuel-report">{t("fuelMonth.report.title")}</h2>
+      </div>
+      <p className="muted">{t("fuelMonth.report.help")}</p>
+      <div className="filters__row">
+        <div className="field">
+          <label htmlFor={`${ids}-fuel`}>{t("upkeep.fuelType")}</label>
+          <select id={`${ids}-fuel`} value={chosen} onChange={(e) => setFuel(e.target.value)}>
+            {offered.length === 0 && <option value={chosen}>{nameOf(chosen)}</option>}
+            {offered.map((f) => (
+              <option key={f.key} value={f.key}>
+                {nameOf(f.key)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="actions">
+          <button type="button" className="btn btn--primary" disabled={busy !== null} onClick={() => get("pdf")}>
+            {t("fuelMonth.report.pdf")}
+          </button>
+          <button type="button" className="btn btn--ghost" disabled={busy !== null} onClick={() => get("xlsx")}>
+            {t("fuelMonth.report.xlsx")}
+          </button>
+        </div>
+      </div>
+      <MutationError error={failed} />
+      {canEdit ? (
+        <form
+          className="form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save.mutate();
+          }}
+        >
+          <div className="form__grid">
+            <div className="field">
+              <label htmlFor={`${ids}-no`}>{t("fuelMonth.report.number")}</label>
+              <input id={`${ids}-no`} dir="auto" maxLength={30} value={shown.report_no} onChange={(e) => setDraft({ ...shown, report_no: e.target.value })} />
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor={`${ids}-notes`}>{t("fuelMonth.report.notes")}</label>
+            <textarea id={`${ids}-notes`} dir="auto" rows={3} maxLength={2000} placeholder={t("fuelMonth.report.notesHint")} value={shown.notes} onChange={(e) => setDraft({ ...shown, notes: e.target.value })} />
+          </div>
+          <fieldset className="field">
+            <legend>{t("fuelMonth.report.signatories")}</legend>
+            {shown.signatories.map((s, i) => (
+              <div className="form__grid" key={i}>
+                <div className="field">
+                  <label htmlFor={`${ids}-st-${i}`}>{t("fuelMonth.report.signTitle")}</label>
+                  <input id={`${ids}-st-${i}`} dir="auto" maxLength={120} value={s.title} onChange={(e) => sign(i, "title", e.target.value)} />
+                </div>
+                <div className="field">
+                  <label htmlFor={`${ids}-sn-${i}`}>{t("fuelMonth.report.signName")}</label>
+                  <input id={`${ids}-sn-${i}`} dir="auto" maxLength={120} value={s.name} onChange={(e) => sign(i, "name", e.target.value)} />
+                </div>
+              </div>
+            ))}
+            {shown.signatories.length < 6 && (
+              <button type="button" className="btn btn--ghost btn--small" onClick={() => setDraft({ ...shown, signatories: [...shown.signatories, { title: "", name: "" }] })}>
+                {t("fuelMonth.report.addSign")}
+              </button>
+            )}
+          </fieldset>
+          <MutationError error={save.error} />
+          <button type="submit" className="btn btn--primary" data-feature="tracking.fuel_budget" disabled={!draft || save.isPending}>
+            {t("upkeep.save")}
+          </button>
+        </form>
+      ) : (
+        (m.notes || m.report_no) && (
+          <p className="muted" dir="auto">
+            {m.report_no ? `${t("fuelMonth.report.number")}: ${m.report_no}. ` : ""}
+            {m.notes}
+          </p>
+        )
+      )}
     </section>
   );
 }

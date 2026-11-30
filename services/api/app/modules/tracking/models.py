@@ -360,6 +360,10 @@ class FuelMonth(Base):
     extra: Mapped[Decimal] = mapped_column(Numeric(12, 3), server_default="0")
     agilis_balance: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     gap_reason: Mapped[str | None] = mapped_column(Text)
+    # The official report (0145): its number, its notes and its signatures [{title, name}].
+    report_no: Mapped[str | None] = mapped_column(Text)
+    notes: Mapped[str | None] = mapped_column(Text)
+    signatories: Mapped[list[dict[str, str]] | None] = mapped_column(JSONB)
     price: Mapped[Decimal | None] = mapped_column(Numeric(8, 3))
     consumed: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     litres: Mapped[Decimal | None] = mapped_column(Numeric(10, 1))
@@ -406,3 +410,4 @@ class FuelLine(Base):
     fuel_type: Mapped[str | None] = mapped_column(Text)
     price: Mapped[Decimal | None] = mapped_column(Numeric(8, 3))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+

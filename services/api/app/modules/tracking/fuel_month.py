@@ -171,6 +171,12 @@ class Month:
 async def _declared(session: AsyncSession, ids: list[uuid.UUID], m: date) -> dict[uuid.UUID, int | None]:
     """The km written in the month: the highest reading people typed in it, minus the last one before it (or the lowest
     one inside it when none came before)."""
+    return {rid: (None if c is None else max(0, c[1] - c[0])) for rid, c in (await counters(session, ids, m)).items()}
+
+
+async def counters(session: AsyncSession, ids: list[uuid.UUID], m: date) -> dict[uuid.UUID, tuple[int, int] | None]:
+    """The odometer at the start and at the end of the month as people wrote it (the official report's «رقم العداد»):
+    the last reading before the month (or the lowest inside it), and the highest inside it."""
     _start, end = bounds_utc(m)
     readings: dict[uuid.UUID, list[tuple[date, int]]] = {}
 
@@ -207,7 +213,7 @@ async def _declared(session: AsyncSession, ids: list[uuid.UUID], m: date) -> dic
         )
     ):
         add(rid, d, km)
-    out: dict[uuid.UUID, int | None] = {}
+    out: dict[uuid.UUID, tuple[int, int] | None] = {}
     for rid in ids:
         rs = readings.get(rid, [])
         before = [km for d, km in rs if d < m]
@@ -216,7 +222,7 @@ async def _declared(session: AsyncSession, ids: list[uuid.UUID], m: date) -> dic
             out[rid] = None
             continue
         base = max(before) if before else min(inside)
-        out[rid] = max(0, max(inside) - base)
+        out[rid] = (base, max(inside))
     return out
 
 

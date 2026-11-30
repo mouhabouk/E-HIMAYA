@@ -390,6 +390,7 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     fuelConsumption: vi.fn(),
     exportFuelConsumption: vi.fn(),
     saveFuelBudget: vi.fn(),
+    fuelReport: vi.fn(),
     saveFuelTank: vi.fn(),
     decideFuel: vi.fn(),
     closeFuelMonth: vi.fn(),
