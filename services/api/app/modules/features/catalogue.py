@@ -1318,6 +1318,12 @@ CATALOGUE: tuple[Spec, ...] = (
             "consumables.odometer",
             ("عداد الوسيلة في تقرير المهمة", "Compteur dans le compte rendu", "Odometer in the mission record"),
         ),
+        # Yamen 2026-11-30: the fuel of each mission and its cost (litres typed, else the distance at the norm of the
+        # vehicle's type), by intervention and by unit, in the general inventory and its export.
+        button(
+            "consumables.fuel",
+            ("احتساب استهلاك المحروقات وكلفته", "Consommation de carburant et coût", "Fuel consumption and its cost"),
+        ),
         button("consumables.search", ("البحث", "Recherche", "Search")),
     ),
     page(

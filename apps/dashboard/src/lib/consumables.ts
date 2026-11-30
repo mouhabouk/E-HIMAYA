@@ -168,6 +168,24 @@ export interface UnitAccount {
   kit_used: Record<string, number>;
   kit_restocked: Record<string, number>;
   kit_gap: Record<string, number>;
+  /** The fuel of its missions (Yamen 2026-11-30); null when the administrator withholds «consumables.fuel». */
+  fuel_l: number | null;
+  fuel_norm_l: number | null;
+  fuel_cost: number | null;
+  without_fuel: number | null;
+}
+
+/** The fuel of one intervention: the sum of its vehicles' missions. */
+export interface IncidentFuel {
+  incident_id: string;
+  title: string | null;
+  category: string | null;
+  at: string;
+  vehicles: number;
+  distance_km: number;
+  fuel_l: number;
+  fuel_cost: number;
+  without_fuel: number;
 }
 
 export interface Accounting {
@@ -176,6 +194,11 @@ export interface Accounting {
   missions: number;
   distance_km: number;
   without_odometer: number;
+  fuel_price: number | null;
+  fuel_l: number | null;
+  fuel_cost: number | null;
+  without_fuel: number | null;
+  incidents: IncidentFuel[] | null;
 }
 
 export interface LotBody {

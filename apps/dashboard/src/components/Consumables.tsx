@@ -219,6 +219,9 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
     queryFn: ({ signal }) => api.kitAccounting({ gouvernorat, month }, signal),
   });
   const data = q.data;
+  // Yamen 2026-11-30: the fuel of the missions and its cost; the server leaves it out when it is withheld.
+  const fuel = useCan("consumables.fuel", true) && data?.fuel_l != null;
+  const dinars = (v: number | null) => (v === null ? "—" : fmt.dinars(Math.round(v * 1000)));
   const several = data ? new Set(data.units.map((u) => u.gouvernorat_code)).size > 1 : false;
   const used = data ? RECORD_KEYS.filter((k) => data.units.some((u) => (u.record[k] ?? 0) > 0)) : [];
   return (
@@ -249,7 +252,27 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
               <dt className="kpi__label">{t("consumables.accounting.withoutOdometer")}</dt>
               <dd className="kpi__value">{fmt.number(data.without_odometer)}</dd>
             </div>
+            {fuel && (
+              <>
+                <div className="kpi card">
+                  <dt className="kpi__label">{t("consumables.accounting.fuel")}</dt>
+                  <dd className="kpi__value">{fmt.number(data.fuel_l ?? 0)}</dd>
+                </div>
+                <div className="kpi card">
+                  <dt className="kpi__label">{t("consumables.accounting.fuelCost")}</dt>
+                  <dd className="kpi__value">{dinars(data.fuel_cost)}</dd>
+                </div>
+              </>
+            )}
           </dl>
+          {fuel && (
+            <p className="muted">
+              {t("consumables.accounting.fuelRule", {
+                price: dinars(data.fuel_price),
+                n: fmt.number(data.without_fuel ?? 0),
+              })}
+            </p>
+          )}
           <div className="table-wrap">
             <table className="table">
               <thead>
@@ -262,6 +285,12 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
                       {t(`record.consumable.${k}`)}
                     </th>
                   ))}
+                  {fuel && (
+                    <>
+                      <th scope="col">{t("consumables.accounting.fuel")}</th>
+                      <th scope="col">{t("consumables.accounting.fuelCost")}</th>
+                    </>
+                  )}
                   <th scope="col">{t("consumables.accounting.kit")}</th>
                 </tr>
               </thead>
@@ -288,6 +317,19 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
                         {fmt.number(u.record[k] ?? 0)}
                       </td>
                     ))}
+                    {fuel && (
+                      <>
+                        <td className="num">
+                          {fmt.number(u.fuel_l ?? 0)}
+                          {(u.fuel_norm_l ?? 0) > 0 && (
+                            <span className="muted inventory-sub">
+                              {t("consumables.accounting.fuelNorm", { n: fmt.number(u.fuel_norm_l ?? 0) })}
+                            </span>
+                          )}
+                        </td>
+                        <td className="num">{dinars(u.fuel_cost)}</td>
+                      </>
+                    )}
                     <td dir="auto">
                       {Object.entries(u.kit_used)
                         .map(([k, n]) => `${itemName(all, k, lang)} ${fmt.number(n)}`)
@@ -298,6 +340,46 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
               </tbody>
             </table>
           </div>
+          {fuel && data.incidents && data.incidents.length > 0 && (
+            <>
+              <h3>{t("consumables.accounting.byIncident")}</h3>
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{t("consumables.accounting.date")}</th>
+                      <th scope="col">{t("consumables.accounting.incident")}</th>
+                      <th scope="col">{t("consumables.accounting.vehicles")}</th>
+                      <th scope="col">{t("consumables.accounting.distance")}</th>
+                      <th scope="col">{t("consumables.accounting.fuel")}</th>
+                      <th scope="col">{t("consumables.accounting.fuelCost")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.incidents.map((i) => (
+                      <tr key={i.incident_id}>
+                        <td>{fmt.dateTime(i.at)}</td>
+                        <th scope="row" dir="auto">
+                          {i.title ?? (i.category ? t(`category.${i.category}`, { defaultValue: i.category }) : "—")}
+                        </th>
+                        <td className="num">{fmt.number(i.vehicles)}</td>
+                        <td className="num">{fmt.number(i.distance_km)}</td>
+                        <td className="num">
+                          {fmt.number(i.fuel_l)}
+                          {i.without_fuel > 0 && (
+                            <span className="muted inventory-sub">
+                              {t("consumables.accounting.withoutFuel", { n: fmt.number(i.without_fuel) })}
+                            </span>
+                          )}
+                        </td>
+                        <td className="num">{dinars(i.fuel_cost)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </>
       )}
     </section>

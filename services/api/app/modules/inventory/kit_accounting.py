@@ -6,6 +6,12 @@ after each mission), what the mission records used (water, foam, fuel ...), the 
 those the store put back. The same figures by mission, and an xlsx workbook with three sheets that the accounting
 office takes as it is. Nothing is computed twice: the distance comes from the missions' odometers, the kit from
 the kit's movements.
+
+The fuel of each mission (Yamen 2026-11-30: «احتساب استهلاك المحروقات» in the analytical accounting): the litres the
+mission record holds when the crew typed them (measured), else the distance of its odometers at the norm of the
+vehicle's type (``tracking.kind_rule.fuel_l100``, L/100 km, set by the maintenance department); its cost is those
+litres at the price of fuel the maintenance department set (``tracking.settings.fuel_price``). A mission with neither
+stays without fuel and is counted, never guessed. The same litres and cost add up by intervention and by unit.
 """
 
 import io
@@ -21,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.inventory.models import KitEvent
 from app.modules.ops.models import Assignment, Incident, Resource, Unit
 from app.modules.ops.record import CONSUMABLES
+from app.modules.tracking.models import KindRule, Settings
 
 #: The record's fields, in the order of the mission record, with their Arabic heading for the workbook.
 RECORD_AR: dict[str, str] = {
@@ -36,6 +43,32 @@ RECORD_AR: dict[str, str] = {
 }
 assert set(RECORD_AR) == set(CONSUMABLES)
 
+#: Where the litres of a mission come from: typed in its record, or its distance at the norm of the vehicle's type.
+FUEL_SOURCE_AR: dict[str, str] = {"record": "مسجّل في التقرير", "norm": "مقدَّر بالمعيار"}
+
+
+@dataclass(slots=True, frozen=True)
+class FuelRates:
+    """The norms by vehicle type (L/100 km) and the price of a litre (dinars), set by the maintenance department."""
+
+    norms: dict[str, float]
+    price: float
+
+    def of(self, kind: str, distance_km: int | None, typed_l: float | None) -> tuple[float | None, str | None]:
+        """The litres of one mission and where they come from."""
+        if typed_l:
+            return round(typed_l, 1), "record"
+        norm = self.norms.get(kind)
+        if distance_km and distance_km > 0 and norm:
+            return round(distance_km * norm / 100, 1), "norm"
+        return None, None
+
+
+async def fuel_rates(session: AsyncSession) -> FuelRates:
+    norms = {k: float(v) for k, v in await session.execute(select(KindRule.kind, KindRule.fuel_l100)) if v is not None}
+    s = await session.get(Settings, 1)
+    return FuelRates(norms, float(s.fuel_price) if s is not None else 0.0)
+
 
 @dataclass(slots=True)
 class MissionLine:
@@ -44,6 +77,9 @@ class MissionLine:
     incident_category: str | None
     vehicle_id: uuid.UUID
     vehicle_label: str
+    vehicle_kind: str
+    incident_id: uuid.UUID
+    incident_title: str | None
     unit_id: uuid.UUID
     unit_name: str
     gouvernorat_code: int
@@ -52,6 +88,9 @@ class MissionLine:
     crew_count: int | None
     record: dict[str, float]
     kit: dict[str, int] = field(default_factory=dict)
+    fuel_l: float | None = None
+    fuel_source: str | None = None
+    fuel_cost: float | None = None
 
     @property
     def distance_km(self) -> int | None:
@@ -72,6 +111,25 @@ class UnitLine:
     kit_used: dict[str, int] = field(default_factory=dict)
     kit_restocked: dict[str, int] = field(default_factory=dict)
     kit_gap: dict[str, int] = field(default_factory=dict)
+    fuel_l: float = 0.0
+    fuel_norm_l: float = 0.0
+    fuel_cost: float = 0.0
+    without_fuel: int = 0
+
+
+@dataclass(slots=True)
+class IncidentFuel:
+    """The fuel of one intervention: the sum of its vehicles' missions."""
+
+    incident_id: uuid.UUID
+    title: str | None
+    category: str | None
+    at: datetime
+    vehicles: int = 0
+    distance_km: int = 0
+    fuel_l: float = 0.0
+    fuel_cost: float = 0.0
+    without_fuel: int = 0
 
 
 @dataclass(slots=True)
@@ -80,6 +138,21 @@ class Inventory:
     end: datetime
     units: list[UnitLine]
     missions: list[MissionLine]
+    price: float = 0.0
+
+    def incidents(self) -> list[IncidentFuel]:
+        out: dict[uuid.UUID, IncidentFuel] = {}
+        for m in self.missions:
+            i = out.setdefault(m.incident_id, IncidentFuel(m.incident_id, m.incident_title, m.incident_category, m.at))
+            i.at = min(i.at, m.at)
+            i.vehicles += 1
+            i.distance_km += m.distance_km or 0
+            if m.fuel_l is None:
+                i.without_fuel += 1
+            else:
+                i.fuel_l = round(i.fuel_l + m.fuel_l, 1)
+                i.fuel_cost = round(i.fuel_cost + (m.fuel_cost or 0), 3)
+        return sorted(out.values(), key=lambda i: i.at)
 
 
 def _add(into: dict[str, Any], key: str, n: float) -> None:
@@ -88,8 +161,9 @@ def _add(into: dict[str, Any], key: str, n: float) -> None:
 
 async def gather(session: AsyncSession, code: int | None, start: datetime, end: datetime) -> Inventory:
     """The missions created in ``[start, end)`` and the kit movements of the same period, in ``code`` (None: all)."""
+    rates = await fuel_rates(session)
     q = (
-        select(Assignment, Resource, Unit, Incident.category)
+        select(Assignment, Resource, Unit, Incident.category, Incident.title)
         .join(Resource, Resource.id == Assignment.resource_id)
         .join(Unit, Unit.id == Resource.unit_id)
         .join(Incident, Incident.id == Assignment.incident_id)
@@ -105,11 +179,15 @@ async def gather(session: AsyncSession, code: int | None, start: datetime, end: 
         return units.setdefault(u.id, UnitLine(u.id, u.name_ar, u.gouvernorat_code))
 
     by_assignment: dict[uuid.UUID, MissionLine] = {}
-    for a, r, u, category in (await session.execute(q)).all():
+    for a, r, u, category, title in (await session.execute(q)).all():
         m = MissionLine(
-            a.id, a.created_at, category, r.id, r.label, u.id, u.name_ar, u.gouvernorat_code, a.odo_start_km,
-            a.odo_end_km, a.crew_count, {k: float(v) for k, v in (a.consumables or {}).items() if v},
+            a.id, a.created_at, category, r.id, r.label, r.kind, a.incident_id, title, u.id, u.name_ar,
+            u.gouvernorat_code, a.odo_start_km, a.odo_end_km, a.crew_count,
+            {k: float(v) for k, v in (a.consumables or {}).items() if v},
         )  # fmt: skip
+        m.fuel_l, m.fuel_source = rates.of(r.kind, m.distance_km, m.record.get("fuel_l"))
+        if m.fuel_l is not None:
+            m.fuel_cost = round(m.fuel_l * rates.price, 3)
         missions.append(m)
         by_assignment[a.id] = m
         line = unit_of(u)
@@ -121,6 +199,13 @@ async def gather(session: AsyncSession, code: int | None, start: datetime, end: 
             line.distance_km += m.distance_km
         for k, v in m.record.items():
             _add(line.record, k, v)
+        if m.fuel_l is None:
+            line.without_fuel += 1
+        else:
+            line.fuel_l = round(line.fuel_l + m.fuel_l, 1)
+            line.fuel_cost = round(line.fuel_cost + (m.fuel_cost or 0), 3)
+            if m.fuel_source == "norm":
+                line.fuel_norm_l = round(line.fuel_norm_l + m.fuel_l, 1)
     eq = (
         select(KitEvent, Resource, Unit)
         .join(Resource, Resource.id == KitEvent.vehicle_id)
@@ -154,7 +239,7 @@ async def gather(session: AsyncSession, code: int | None, start: datetime, end: 
         line.kit_used = {k: v for k, v in line.kit_used.items() if v}
         line.kit_gap = {k: v for k, v in line.kit_gap.items() if v}
     ordered = sorted(units.values(), key=lambda x: (x.gouvernorat_code, x.unit_name))
-    return Inventory(start, end, ordered, missions)
+    return Inventory(start, end, ordered, missions, rates.price)
 
 
 def render_xlsx(
@@ -163,9 +248,11 @@ def render_xlsx(
     gouvernorat_names: dict[int, str],
     period: str,
     extra: Sequence[tuple[str, list[str], list[list[object]]]] = (),
+    fuel: bool = True,
 ) -> bytes:
-    """Three sheets, right to left, numbers as numbers: by unit, by mission, and the kit items by unit; then the
-    ``extra`` sheets (OS11 package B: the fuel by refuel and the costs by vehicle)."""
+    """Three sheets, right to left, numbers as numbers: by unit, by mission, and the kit items by unit; the fuel by
+    intervention (unless ``fuel`` is withheld); then the ``extra`` sheets (OS11 package B: the fuel by refuel and the
+    costs by vehicle)."""
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill
 
@@ -193,14 +280,25 @@ def render_xlsx(
 
     wb = Workbook()
     gname = gouvernorat_names.get
+    # The fuel columns, unless the system administrator withholds the fuel of the missions (``consumables.fuel``).
+    price = f"بسعر {inv.price:.3f} د/ل"
+    u_head = ["وقود التدخلات (ل)", "منه مقدَّر بالمعيار (ل)", f"كلفة الوقود (د، {price})", "مهمات دون وقود"]
+    m_head = ["وقود المهمة (ل)", "مصدر الوقود", "كلفة الوقود (د)"]
+
+    def u_fuel(u: UnitLine) -> list[object]:
+        return [u.fuel_l, u.fuel_norm_l, u.fuel_cost, u.without_fuel] if fuel else []
+
+    def m_fuel(m: MissionLine) -> list[object]:
+        return [m.fuel_l, FUEL_SOURCE_AR.get(m.fuel_source or "", ""), m.fuel_cost] if fuel else []
+
     sheet(
         "حسب الوحدة",
         ["الولاية", "الوحدة", "الوسائل", "المهمات", "المسافة المقطوعة (كم)", "مهمات دون عداد",
-         *RECORD_AR.values(), *(f"{item_names.get(k, k)} (مستهلك)" for k in kit_keys),
+         *RECORD_AR.values(), *(u_head if fuel else []), *(f"{item_names.get(k, k)} (مستهلك)" for k in kit_keys),
          *(f"{item_names.get(k, k)} (مزوّد)" for k in kit_keys)],
         [
             [gname(u.gouvernorat_code, str(u.gouvernorat_code)), u.unit_name, len(u.vehicles), u.missions,
-             u.distance_km, u.without_odometer, *(u.record.get(k, 0) for k in RECORD_AR),
+             u.distance_km, u.without_odometer, *(u.record.get(k, 0) for k in RECORD_AR), *u_fuel(u),
              *(u.kit_used.get(k, 0) for k in kit_keys), *(u.kit_restocked.get(k, 0) for k in kit_keys)]
             for u in inv.units
         ],
@@ -209,10 +307,10 @@ def render_xlsx(
     sheet(
         "حسب المهمة",
         ["التاريخ (UTC)", "نوع التدخل", "الوسيلة", "الوحدة", "العداد قبل", "العداد بعد", "المسافة (كم)", "الطاقم",
-         *RECORD_AR.values(), "مستهلكات المحتوى", "معرّف المهمة"],
+         *RECORD_AR.values(), *(m_head if fuel else []), "مستهلكات المحتوى", "معرّف المهمة"],
         [
             [m.at.strftime("%Y-%m-%d %H:%M"), m.incident_category or "", m.vehicle_label, m.unit_name, m.odo_start_km,
-             m.odo_end_km, m.distance_km, m.crew_count, *(m.record.get(k, 0) for k in RECORD_AR),
+             m.odo_end_km, m.distance_km, m.crew_count, *(m.record.get(k, 0) for k in RECORD_AR), *m_fuel(m),
              "، ".join(f"{item_names.get(k, k)} {v}" for k, v in sorted(m.kit.items())), str(m.assignment_id)]
             for m in inv.missions
         ],
@@ -226,6 +324,17 @@ def render_xlsx(
             for u in inv.units for k in sorted({*u.kit_used, *u.kit_restocked}, key=lambda k: item_names.get(k, k))
         ],
     )  # fmt: skip
+    if fuel:
+        sheet(
+            "الوقود حسب التدخل",
+            ["التاريخ (UTC)", "التدخل", "نوع التدخل", "الوسائل", "المسافة (كم)", "الوقود (ل)",
+             f"كلفة الوقود (د، {price})", "وسائل دون وقود", "معرّف التدخل"],
+            [
+                [i.at.strftime("%Y-%m-%d %H:%M"), i.title or "", i.category or "", i.vehicles, i.distance_km,
+                 i.fuel_l, i.fuel_cost, i.without_fuel, str(i.incident_id)]
+                for i in inv.incidents()
+            ],
+        )  # fmt: skip
     for title, head, rows in extra:
         sheet(title, head, rows)
     out = io.BytesIO()

@@ -12086,7 +12086,16 @@
       "distance": "Distance travelled (km)",
       "withoutOdometer": "Missions without odometer",
       "kit": "Items taken from the kits",
-      "missing": "{{n}} mission(s) without odometer"
+      "missing": "{{n}} mission(s) without odometer",
+      "fuel": "Fuel (L)",
+      "fuelCost": "Fuel cost",
+      "fuelNorm": "of which {{n}} L estimated from the norm",
+      "fuelRule": "Fuel of each mission: the litres typed in its record, else the odometer distance at the L/100 km norm of the vehicle type; cost at {{price}} a litre. {{n}} mission(s) without fuel (no litres, no distance or norm).",
+      "byIncident": "Fuel and its cost by intervention",
+      "date": "Date",
+      "incident": "Intervention",
+      "vehicles": "Vehicles",
+      "withoutFuel": "{{n}} vehicle(s) without fuel"
     }
   },
   "archive": {

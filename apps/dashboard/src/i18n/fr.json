@@ -12086,7 +12086,16 @@
       "distance": "Distance parcourue (km)",
       "withoutOdometer": "Missions sans compteur",
       "kit": "Articles pris dans la dotation",
-      "missing": "{{n}} mission(s) sans compteur"
+      "missing": "{{n}} mission(s) sans compteur",
+      "fuel": "Carburant (L)",
+      "fuelCost": "Coût du carburant",
+      "fuelNorm": "dont {{n}} L estimés selon la norme",
+      "fuelRule": "Carburant de chaque mission : les litres saisis dans son compte rendu, sinon la distance du compteur à la norme L/100 km du type de véhicule ; coût au prix de {{price}} le litre. {{n}} mission(s) sans carburant (ni litres, ni distance ou norme).",
+      "byIncident": "Carburant et coût par intervention",
+      "date": "Date",
+      "incident": "Intervention",
+      "vehicles": "Véhicules",
+      "withoutFuel": "{{n}} véhicule(s) sans carburant"
     }
   },
   "archive": {
