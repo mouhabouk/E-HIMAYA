@@ -87,6 +87,55 @@ export interface StopSummary {
   open: number;
   interventions: number;
   ratio: number | null;
+  median_minutes: number | null;
+  sites: number;
+}
+
+/** One month of a vehicle or of the scope: probable interventions from the tracker against those recorded. */
+export interface StopMonthCell {
+  stops: number;
+  hours: number;
+  avg_minutes: number | null;
+  long: number;
+  long_hours: number;
+  interventions: number;
+  gap: number;
+  ratio: number | null;
+}
+
+export interface StopMonthRow extends StopMonthCell {
+  id: string;
+  code: string | null;
+  label: string;
+  kind: string;
+  unit_name: string;
+  month: string;
+}
+
+export interface StopMonthly {
+  months: string[];
+  rows: StopMonthRow[];
+  totals: (StopMonthCell & { month: string })[];
+}
+
+/** A place where the vehicles keep stopping without an intervention, offered as an excluded site. */
+export interface StopHotspot {
+  lat: number;
+  lon: number;
+  stops: number;
+  vehicles: number;
+  hours: number;
+  open: number;
+  first_at: string;
+  last_at: string;
+  gouvernorat_code: number;
+  reason: StopReason | null;
+  radius_m: number;
+}
+
+export interface StopFilters {
+  klass?: StopClass | null;
+  min_minutes?: number | null;
 }
 
 export interface StopSite {
@@ -157,8 +206,10 @@ function q(p: { [key: string]: QueryValue }): Record<string, QueryValue> {
 
 /** Every query starts with ["tracking"], so the sync kinds «stops» and «upkeep» reload them with the fleet's tabs. */
 export const stopKeys = {
-  list: (p: StopsPeriod, state: StopState | null) => ["tracking", "stops", p, state] as const,
+  list: (p: StopsPeriod, state: StopState | null, f: StopFilters = {}) => ["tracking", "stops", p, state, f] as const,
   summary: (p: StopsPeriod) => ["tracking", "stops-summary", p] as const,
+  monthly: (p: StopsPeriod) => ["tracking", "stops-monthly", p] as const,
+  hotspots: (p: StopsPeriod) => ["tracking", "stops-hotspots", p] as const,
   sites: (g: number | null) => ["tracking", "stop-sites", g] as const,
   settings: ["tracking", "stop-settings"] as const,
   layer: ["tracking", "stops-layer"] as const,
@@ -167,10 +218,16 @@ export const stopKeys = {
 
 export function stopsApi(api: ApiClient) {
   return {
-    stops: (p: StopsPeriod, state: StopState | null, signal?: AbortSignal) =>
-      api.request<Stop[]>(`${T}/stops`, { query: q({ ...p, state }), signal }),
-    exportStops: (p: StopsPeriod, state: StopState | null, format: ExportFormat): Promise<Download> =>
-      fetchExport(api, `${T}/stops/export`, format, "stops", { query: q({ ...p, state }) }),
+    stops: (p: StopsPeriod, state: StopState | null, signal?: AbortSignal, f: StopFilters = {}) =>
+      api.request<Stop[]>(`${T}/stops`, { query: q({ ...p, state, ...f }), signal }),
+    exportStops: (p: StopsPeriod, state: StopState | null, format: ExportFormat, f: StopFilters = {}): Promise<Download> =>
+      fetchExport(api, `${T}/stops/export`, format, "stops", { query: q({ ...p, state, ...f }) }),
+    stopMonthly: (p: StopsPeriod, signal?: AbortSignal) => api.request<StopMonthly>(`${T}/stops/monthly`, { query: q({ ...p }), signal }),
+    exportStopMonthly: (p: StopsPeriod, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/stops/monthly/export`, format, "stops-monthly", { query: q({ ...p }) }),
+    stopHotspots: (p: StopsPeriod, signal?: AbortSignal) => api.request<StopHotspot[]>(`${T}/stops/hotspots`, { query: q({ ...p }), signal }),
+    exportStopHotspots: (p: StopsPeriod, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/stops/hotspots/export`, format, "stop-hotspots", { query: q({ ...p }) }),
     stopSummary: (p: StopsPeriod, signal?: AbortSignal) => api.request<StopSummary>(`${T}/stops/summary`, { query: q({ ...p }), signal }),
     exportStopSummary: (p: StopsPeriod, format: ExportFormat): Promise<Download> =>
       fetchExport(api, `${T}/stops/summary/export`, format, "stops-summary", { query: q({ ...p }) }),

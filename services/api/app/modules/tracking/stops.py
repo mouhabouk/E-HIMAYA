@@ -295,6 +295,8 @@ async def stops(
     *,
     state: str | None = None,
     resource_id: uuid.UUID | None = None,
+    klass: str | None = None,
+    min_minutes: int | None = None,
     limit: int = 2000,
 ) -> list[dict[str, Any]]:
     fleet.check_period(start, end)
@@ -309,6 +311,12 @@ async def stops(
     if resource_id is not None:
         clauses.append("s.resource_id = :rid")
         params["rid"] = resource_id
+    if klass is not None:
+        clauses.append("s.class = :klass")
+        params["klass"] = klass
+    if min_minutes:
+        clauses.append("s.minutes >= :min_minutes")
+        params["min_minutes"] = min_minutes
     rows = await session.execute(
         text(
             "SELECT s.id, s.resource_id, r.code, r.label, r.kind, u.name_ar, s.gouvernorat_code, s.started_at, "  # noqa: S608 (constant SQL fragments, values are bound)
@@ -392,6 +400,15 @@ async def summary(
             {"ids": ids, "lo": lo, "hi": hi},
         ):
             missions[rid] = int(n)
+        median = await session.scalar(
+            text(
+                "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY minutes) FROM tracking.stop "
+                "WHERE resource_id = ANY(:ids) AND started_at >= :lo AND started_at < :hi"
+            ),
+            {"ids": ids, "lo": lo, "hi": hi},
+        )
+    else:
+        median = None
     rows: list[dict[str, Any]] = []
     for v in vs:
         n, hours, open_n, recorded_n, reviewed_n = agg.get(v.id, (0, 0.0, 0, 0, 0))
@@ -427,7 +444,149 @@ async def summary(
         "open": sum(int(r["open"]) for r in rows),
         "interventions": interventions,
         "ratio": round(stops_n / interventions, 1) if interventions else None,
+        "median_minutes": round(float(median)) if median is not None else None,
+        "sites": len(await site_list(session, principal, gouvernorat)),
     }
+
+
+def _months(start: date, end: date) -> list[date]:
+    out, m = [], start.replace(day=1)
+    while m <= end:
+        out.append(m)
+        m = (m + timedelta(days=32)).replace(day=1)
+    return out
+
+
+def _cell(stops_n: int, minutes: float, long_n: int, long_minutes: float, interventions: int) -> dict[str, Any]:
+    """One month of a vehicle (or of the scope): the probable interventions read from the tracker (their count, hours
+    and mean length), the long stops, the interventions recorded, their gap and ratio."""
+    return {
+        "stops": stops_n,
+        "hours": round(minutes / 60, 1),
+        "avg_minutes": round(minutes / stops_n) if stops_n else None,
+        "long": long_n,
+        "long_hours": round(long_minutes / 60, 1),
+        "interventions": interventions,
+        "gap": stops_n - interventions,
+        "ratio": round(stops_n / interventions, 1) if interventions else None,
+    }
+
+
+async def monthly(
+    session: AsyncSession, principal: Principal, start: date, end: date, gouvernorat: int | None = None
+) -> dict[str, Any]:
+    """Per tracked vehicle and per month (the Sfax app's «synthèse par engin et par mois» and «arrêts GPS vs
+    interventions déclarées»): the probable interventions read from the tracker against the interventions recorded for
+    the vehicle, with the totals of every month for the scope. Still for verification only."""
+    fleet.check_period(start, end)
+    lo, _ = bounds(start)
+    _, hi = bounds(end)
+    vs = [v for v in await fleet.vehicles(session, principal, gouvernorat) if v.tracked]
+    ids = [v.id for v in vs]
+    months = _months(start, end)
+    cells: dict[tuple[uuid.UUID, date], list[float]] = {}
+    if ids:
+        for rid, m, n, minutes, long_n, long_minutes in await session.execute(
+            text(
+                "SELECT resource_id, CAST(date_trunc('month', started_at AT TIME ZONE 'Africa/Tunis') AS date), "
+                "count(*) FILTER (WHERE class = 'probable'), "
+                "COALESCE(sum(minutes) FILTER (WHERE class = 'probable'), 0), "
+                "count(*) FILTER (WHERE class = 'long'), COALESCE(sum(minutes) FILTER (WHERE class = 'long'), 0) "
+                "FROM tracking.stop WHERE resource_id = ANY(:ids) AND started_at >= :lo AND started_at < :hi "
+                "GROUP BY 1, 2"
+            ),
+            {"ids": ids, "lo": lo, "hi": hi},
+        ):
+            cells[(rid, m)] = [int(n), float(minutes), int(long_n), float(long_minutes), 0]
+        for rid, m, n in await session.execute(
+            text(
+                "SELECT resource_id, CAST(date_trunc('month', created_at AT TIME ZONE 'Africa/Tunis') AS date), "
+                "count(DISTINCT incident_id) FROM ops.assignment WHERE resource_id = ANY(:ids) "
+                "AND status <> 'cancelled' AND created_at >= :lo AND created_at < :hi GROUP BY 1, 2"
+            ),
+            {"ids": ids, "lo": lo, "hi": hi},
+        ):
+            cells.setdefault((rid, m), [0, 0.0, 0, 0.0, 0])[4] = int(n)
+    rows: list[dict[str, Any]] = []
+    totals = {m: [0, 0.0, 0, 0.0, 0] for m in months}
+    for v in sorted(vs, key=lambda v: (v.code or "", v.label)):
+        for m in months:
+            c = cells.get((v.id, m))
+            if c is None:
+                continue
+            for i, x in enumerate(c):
+                totals[m][i] += x
+            rows.append(
+                {
+                    "id": v.id,
+                    "code": v.code,
+                    "label": v.label,
+                    "kind": v.kind,
+                    "unit_name": v.unit_name,
+                    "month": m,
+                    **_cell(int(c[0]), c[1], int(c[2]), c[3], int(c[4])),
+                }
+            )
+    return {
+        "months": months,
+        "rows": rows,
+        "totals": [{"month": m, **_cell(int(t[0]), t[1], int(t[2]), t[3], int(t[4]))} for m, t in totals.items()],
+    }
+
+
+#: A detected site: at least this many stops not tied to an intervention within the stop radius of one another.
+HOTSPOT_MIN_STOPS = 3
+HOTSPOT_LIMIT = 50
+
+
+async def hotspots(
+    session: AsyncSession, principal: Principal, start: date, end: date, gouvernorat: int | None = None
+) -> list[dict[str, Any]]:
+    """The Sfax app's «sites détectés»: places where the vehicles keep stopping without an intervention (stops still
+    to verify, or reviewed as not an intervention), grouped within the stop radius. Each is offered to the room as an
+    excluded site to add (a workshop, a fuel station, a lodging...), with the radius that covers its stops."""
+    fleet.check_period(start, end)
+    lo, _ = bounds(start)
+    _, hi = bounds(end)
+    s = await fleet.settings(session)
+    where, params = _scope_where(principal, gouvernorat)
+    params |= {"lo": lo, "hi": hi, "eps": int(s.stop_radius_m), "minp": HOTSPOT_MIN_STOPS, "limit": HOTSPOT_LIMIT}
+    rows = await session.execute(
+        text(
+            "WITH pts AS (SELECT s.resource_id, s.gouvernorat_code, s.minutes, s.reason, s.state, s.started_at, "  # noqa: S608 (constant SQL fragments, values are bound)
+            "  s.location, ST_ClusterDBSCAN(ST_Transform(CAST(s.location AS geometry), 32632), eps := :eps, "
+            "  minpoints := :minp) OVER () AS c FROM tracking.stop s "
+            f"  WHERE {where} AND s.started_at >= :lo AND s.started_at < :hi "
+            "  AND s.state IN ('open', 'not_intervention')), "
+            "g AS (SELECT c, count(*) AS n, count(DISTINCT resource_id) AS v, sum(minutes) AS mins, "
+            "  count(*) FILTER (WHERE state = 'open') AS open_n, min(started_at) AS first_at, "
+            "  max(started_at) AS last_at, mode() WITHIN GROUP (ORDER BY gouvernorat_code) AS gov, "
+            "  mode() WITHIN GROUP (ORDER BY reason) AS reason, "
+            "  CAST(ST_Centroid(ST_Collect(CAST(location AS geometry))) AS geography) AS centre "
+            "  FROM pts WHERE c IS NOT NULL GROUP BY c) "
+            "SELECT g.n, g.v, g.mins, g.open_n, g.first_at, g.last_at, g.gov, g.reason, "
+            "  ST_Y(CAST(g.centre AS geometry)), ST_X(CAST(g.centre AS geometry)), "
+            "  (SELECT max(ST_Distance(p.location, g.centre)) FROM pts p WHERE p.c = g.c) "
+            "FROM g ORDER BY g.n DESC, g.mins DESC LIMIT :limit"
+        ),
+        params,
+    )
+    return [
+        {
+            "lat": round(float(r[8]), 6),
+            "lon": round(float(r[9]), 6),
+            "stops": int(r[0]),
+            "vehicles": int(r[1]),
+            "hours": round(float(r[2] or 0) / 60, 1),
+            "open": int(r[3]),
+            "first_at": r[4],
+            "last_at": r[5],
+            "gouvernorat_code": int(r[6]),
+            "reason": r[7],
+            "radius_m": min(10_000, max(int(s.stop_radius_m), int(-(-float(r[10] or 0) // 10) * 10) + 20)),
+        }
+        for r in rows
+    ]
 
 
 async def stop_in_scope(session: AsyncSession, principal: Principal, stop_id: uuid.UUID) -> Stop:

@@ -360,6 +360,10 @@ class FuelMonth(Base):
     extra: Mapped[Decimal] = mapped_column(Numeric(12, 3), server_default="0")
     agilis_balance: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     gap_reason: Mapped[str | None] = mapped_column(Text)
+    # The official report (0145): its number, its notes and its signatures [{title, name}].
+    report_no: Mapped[str | None] = mapped_column(Text)
+    notes: Mapped[str | None] = mapped_column(Text)
+    signatories: Mapped[list[dict[str, str]] | None] = mapped_column(JSONB)
     price: Mapped[Decimal | None] = mapped_column(Numeric(8, 3))
     consumed: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     litres: Mapped[Decimal | None] = mapped_column(Numeric(10, 1))
@@ -405,4 +409,63 @@ class FuelLine(Base):
     # Its fuel and the price of a litre, frozen at closing (0144).
     fuel_type: Mapped[str | None] = mapped_column(Text)
     price: Mapped[Decimal | None] = mapped_column(Numeric(8, 3))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CardLoad(Base):
+    """What is loaded on a directorate's main Agilis card (0146)."""
+
+    __tablename__ = "card_load"
+    __table_args__ = {"schema": "tracking"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    on_date: Mapped[date] = mapped_column(Date)
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 3))
+    note: Mapped[str | None] = mapped_column(Text)
+    state: Mapped[str] = mapped_column(Text, server_default="active")
+    cancel_reason: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[str] = mapped_column(Text)
+    created_by_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CardTopup(Base):
+    """A vehicle's Agilis card fed from the main card, money sent back, or its balance when followed first (0146)."""
+
+    __tablename__ = "card_topup"
+    __table_args__ = {"schema": "tracking"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    resource_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.resource.id", ondelete="CASCADE")
+    )
+    kind: Mapped[str] = mapped_column(Text, server_default="topup")
+    on_date: Mapped[date] = mapped_column(Date)
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 3))
+    note: Mapped[str | None] = mapped_column(Text)
+    state: Mapped[str] = mapped_column(Text, server_default="active")
+    cancel_reason: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[str] = mapped_column(Text)
+    created_by_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CardNumber(Base):
+    """The number printed on a directorate's main card (no vehicle) or on a vehicle's card (0146), to find it."""
+
+    __tablename__ = "card_number"
+    __table_args__ = {"schema": "tracking"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    resource_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.resource.id", ondelete="CASCADE")
+    )
+    card_no: Mapped[str] = mapped_column(Text)
+    updated_by: Mapped[str] = mapped_column(Text)
+    updated_by_name: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

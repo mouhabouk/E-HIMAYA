@@ -324,7 +324,182 @@ export const upkeepKeys = {
   settings: ["tracking", "fleet-settings"] as const,
   fuelMonth: (month: string, g: number | null) => ["tracking", "fuel-month", month, g] as const,
   fuelConsumption: (month: string, g: number | null) => ["tracking", "fuel-consumption", month, g] as const,
+  cards: (p: CardPeriod, g: number | null) => ["tracking", "cards", p, g] as const,
+  cardMoves: (p: CardPeriod, g: number | null) => ["tracking", "card-moves", p, g] as const,
+  cardsOverview: (p: CardPeriod, govs: number[]) => ["tracking", "cards-overview", p, govs] as const,
 };
+
+// ---------------------------------------------------------------- the Agilis cards (Yamen 2026-11-30)
+
+/** A month of a year, the whole year (month null), or the days between two dates (start and end, both included). */
+export interface CardPeriod {
+  year: number;
+  month: number | null;
+  start?: string;
+  end?: string;
+}
+export type CardState = "negative" | "low" | "ok";
+export const CARD_TONE: Record<CardState, string> = { negative: "red", low: "amber", ok: "green" };
+export interface CardRow {
+  id: string;
+  card_no: string | null;
+  code: string | null;
+  label: string;
+  kind: string;
+  unit_name: string;
+  fuel_type: string;
+  tracked: boolean;
+  followed: boolean;
+  opening: number;
+  topups: number;
+  returns: number;
+  spent: number;
+  litres: number;
+  refuels: number;
+  closing: number;
+  interventions: number;
+  km_gps: number | null;
+  km_written: number | null;
+  state: CardState;
+}
+export interface CardMonth {
+  month: string;
+  loads: number;
+  topups: number;
+  returns: number;
+  spent: number;
+  litres: number;
+}
+export interface CardsBoard {
+  gouvernorat_code: number;
+  start: string;
+  end: string;
+  kind: "month" | "year" | "range";
+  main: CardMain;
+  rows: CardRow[];
+  spent: number;
+  litres: number;
+  cards_balance: number;
+  interventions: number;
+  km_gps: number;
+  km_written: number;
+  months: CardMonth[];
+  low_dt: number;
+}
+/** What the overview adds up for a directorate, a unit or every directorate (Yamen 2026-11-30). */
+export interface CardTotals {
+  vehicles: number;
+  followed: number;
+  low: number;
+  negative: number;
+  topups: number;
+  spent: number;
+  litres: number;
+  refuels: number;
+  cards_balance: number;
+  interventions: number;
+  km_gps: number;
+  km_written: number;
+  km: number;
+  stops: number;
+  stop_hours: number;
+  stops_open: number;
+  repairs: number;
+  oil_changes: number;
+  oil_cost: number;
+  maintenance_cost: number;
+  total_cost: number;
+  per_intervention: number | null;
+  per_100km: number | null;
+}
+export interface CardMain {
+  card_no?: string | null;
+  opening: number;
+  loads: number;
+  topups: number;
+  returns: number;
+  closing: number;
+}
+export interface CardDirectorate extends CardTotals {
+  gouvernorat_code: number;
+  main: CardMain;
+}
+export interface CardUnit extends CardTotals {
+  unit_id: string;
+  unit_name: string;
+  gouvernorat_code: number;
+}
+export interface RankedVehicle {
+  id: string;
+  card_no: string | null;
+  unit_id: string;
+  topups: number;
+  code: string | null;
+  label: string;
+  kind: string;
+  unit_name: string;
+  gouvernorat_code: number;
+  fuel_type: string;
+  spent: number;
+  litres: number;
+  refuels: number;
+  closing: number;
+  interventions: number;
+  state: CardState;
+  km: number | null;
+  stops: number;
+  repairs: number;
+  oil_changes: number;
+  oil_cost: number;
+  maintenance_cost: number;
+  per_intervention: number | null;
+  per_100km: number | null;
+}
+export interface CardsOverview {
+  start: string;
+  end: string;
+  kind: "month" | "year" | "range";
+  total: CardTotals & { main: CardMain };
+  directorates: CardDirectorate[];
+  units: CardUnit[];
+  stats: { units_most: CardUnit[]; units_least: CardUnit[]; vehicles_most: RankedVehicle[]; vehicles_least: RankedVehicle[]; idle_vehicles: number };
+  vehicles: RankedVehicle[];
+  months: CardMonth[];
+  low_dt: number;
+}
+export interface CardNumberBody {
+  gouvernorat?: number | null;
+  resource_id?: string | null;
+  card_no: string | null;
+}
+export type CardMoveKind = "load" | "topup" | "return" | "opening";
+export interface CardMove {
+  id: string;
+  kind: CardMoveKind;
+  resource_id: string | null;
+  vehicle: string | null;
+  unit_name: string | null;
+  on_date: string;
+  amount: number;
+  note: string | null;
+  state: "active" | "cancelled";
+  cancel_reason: string | null;
+  created_by_name: string | null;
+  created_at: string;
+}
+export interface CardLoadBody {
+  gouvernorat?: number | null;
+  on_date: string;
+  amount: number;
+  note?: string | null;
+}
+export interface CardTopupBody {
+  resource_id: string;
+  kind: "topup" | "return" | "opening";
+  on_date: string;
+  amount: number;
+  note?: string | null;
+}
 
 // ---------------------------------------------------------------- the fuel month (Yamen 2026-11-30)
 
@@ -389,6 +564,15 @@ export interface FuelMonth {
   coverage_pct: number;
   lines: FuelLine[];
   fuels: FuelTotal[];
+  /** The official report (0145): its number, notes and signatures (the month before's when none typed yet). */
+  report_no: string | null;
+  notes: string | null;
+  signatories: Signatory[];
+}
+
+export interface Signatory {
+  title: string;
+  name: string;
 }
 
 export interface FuelConsumption {
@@ -419,6 +603,9 @@ export interface FuelBudgetBody {
   extra?: number | null;
   agilis_balance?: number | null;
   gap_reason?: string | null;
+  report_no?: string | null;
+  notes?: string | null;
+  signatories?: Signatory[] | null;
 }
 
 export interface FuelTankBody {
@@ -483,6 +670,8 @@ export function upkeepApi(api: ApiClient) {
       fetchExport(api, `${T}/fuel-month/consumption/export`, format, `fuel-consumption-${by}-${month}`, {
         query: q({ month, gouvernorat, by }),
       }),
+    fuelReport: (month: string, gouvernorat: number | null, fuel: string, format: "pdf" | "xlsx"): Promise<Download> =>
+      fetchExport(api, `${T}/fuel-month/report`, format, `fuel-report-${fuel}-${month}`, { query: q({ month, gouvernorat, fuel }) }),
     saveFuelBudget: (body: FuelBudgetBody) => api.request<FuelMonth>(`${T}/fuel-month/budget`, { method: "PUT", body }),
     saveFuelTank: (resourceId: string, body: FuelTankBody) =>
       api.request<FuelMonth>(`${T}/fuel-month/vehicles/${encodeURIComponent(resourceId)}`, { method: "PUT", body }),
@@ -490,9 +679,41 @@ export function upkeepApi(api: ApiClient) {
       api.request<FuelMonth>(`${T}/fuel-month/vehicles/${encodeURIComponent(resourceId)}/decision`, { method: "POST", body }),
     closeFuelMonth: (month: string, gouvernorat: number | null) =>
       api.request<FuelMonth>(`${T}/fuel-month/close`, { method: "POST", body: { month, gouvernorat } }),
+    fuelCards: (p: CardPeriod, gouvernorat: number | null, signal?: AbortSignal) =>
+      api.request<CardsBoard>(`${T}/cards`, { query: q({ ...cardQuery(p), gouvernorat }), signal }),
+    exportFuelCards: (p: CardPeriod, gouvernorat: number | null, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/cards/export`, format, `agilis-cards-${cardStem(p)}`, { query: q({ ...cardQuery(p), gouvernorat }) }),
+    cardsOverview: (p: CardPeriod, gouvernorats: number[], signal?: AbortSignal) =>
+      api.request<CardsOverview>(`${T}/cards/overview`, { query: q({ ...cardQuery(p), gouvernorats: gouvernorats.length ? gouvernorats : undefined }), signal }),
+    exportCardsOverview: (p: CardPeriod, gouvernorats: number[], format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/cards/overview/export`, format, `agilis-overview-${cardStem(p)}`, {
+        query: q({ ...cardQuery(p), gouvernorats: gouvernorats.length ? gouvernorats : undefined }),
+      }),
+    setCardNumber: (body: CardNumberBody) =>
+      api.request<{ gouvernorat_code: number; resource_id: string | null; card_no: string | null }>(`${T}/cards/numbers`, { method: "PUT", body }),
+    cardMoves: (p: CardPeriod, gouvernorat: number | null, signal?: AbortSignal) =>
+      api.request<CardMove[]>(`${T}/cards/movements`, { query: q({ ...cardQuery(p), gouvernorat }), signal }),
+    exportCardMoves: (p: CardPeriod, gouvernorat: number | null, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/cards/movements/export`, format, `agilis-movements-${cardStem(p)}`, {
+        query: q({ ...cardQuery(p), gouvernorat }),
+      }),
+    loadMainCard: (body: CardLoadBody) => api.request<CardMove>(`${T}/cards/loads`, { method: "POST", body }),
+    topupCard: (body: CardTopupBody) => api.request<CardMove>(`${T}/cards/topups`, { method: "POST", body }),
+    cancelCardMove: (id: string, reason: string) =>
+      api.request<CardMove>(`${T}/cards/movements/${encodeURIComponent(id)}/cancel`, { method: "POST", body: { reason } }),
     fleetSettings: (signal?: AbortSignal) => api.request<FleetSettings>(`${T}/settings`, { signal }),
     saveFleetSettings: (body: FleetSettingsBody) => api.request<FleetSettings>(`${T}/settings`, { method: "PUT", body }),
   };
+}
+
+function cardStem(p: CardPeriod): string {
+  if (p.start && p.end) return `${p.start.replaceAll("-", "")}-${p.end.replaceAll("-", "")}`;
+  return p.month ? `${p.year}-${String(p.month).padStart(2, "0")}` : String(p.year);
+}
+
+/** The query of a period: the two dates when given, else the month or the year. */
+function cardQuery(p: CardPeriod): { [key: string]: QueryValue } {
+  return p.start && p.end ? { start: p.start, end: p.end } : { year: p.year, month: p.month };
 }
 
 /** Today in the browser's calendar, as YYYY-MM-DD. */

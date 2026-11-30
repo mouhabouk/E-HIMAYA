@@ -22,7 +22,7 @@ from app.core import table_export
 from app.core.db import get_session
 from app.core.security import Principal, require_roles
 from app.modules.audit import service as audit
-from app.modules.tracking import domain, fleet
+from app.modules.tracking import domain, fleet, fuel_report
 from app.modules.tracking import fuel_month as fm
 
 router = APIRouter(prefix="/api/v1/staff/tracking/fuel-month", tags=["staff", "tracking"])
@@ -105,6 +105,12 @@ class FuelTotal(BaseModel):
     cost: float
 
 
+class Signatory(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str = Field(max_length=120)
+    name: str = Field(default="", max_length=120)
+
+
 class MonthOut(BaseModel):
     gouvernorat_code: int
     month: date
@@ -129,6 +135,10 @@ class MonthOut(BaseModel):
     lines: list[LineOut]
     # By kind of fuel (0144); ``price`` above is gasoil's.
     fuels: list[FuelTotal]
+    # The official report (0145): its number, notes and signatures (the month before's when none typed yet).
+    report_no: str | None
+    notes: str | None
+    signatories: list[Signatory]
 
 
 class UnitFuel(BaseModel):
@@ -191,6 +201,14 @@ async def _out(session: AsyncSession, m: fm.Month) -> MonthOut:
         coverage_pct=s.coverage_pct,
         lines=[LineOut(**dataclasses.asdict(x), complete=x.complete) for x in m.lines],
         fuels=[FuelTotal(**f) for f in m.fuels()],
+        report_no=row.report_no if row is not None else None,
+        notes=row.notes if row is not None else None,
+        signatories=[
+            Signatory(**x)
+            for x in fuel_report._signatories(
+                row, await fm._row(session, m.gouvernorat_code, fm.previous_month(m.month))
+            )
+        ],
     )
 
 
@@ -243,6 +261,25 @@ async def export_month(
     return table_export.respond(book, format, f"fuel-reconciliation-{month}")
 
 
+@router.get("/report", response_class=Response, responses=_FILES)
+async def official_report(
+    principal: Reader,
+    session: Session,
+    month: MonthQ,
+    fuel: Annotated[str, Query(pattern=r"^[a-z][a-z0-9_]{1,29}$")] = fleet.DEFAULT_FUEL,
+    format: Annotated[Literal["pdf", "xlsx"], Query()] = "pdf",
+    gouvernorat: Gov = None,
+) -> Response:
+    """The official report of the month for one fuel («جدول استهلاك المحروقات»), as the directorate signs it: the
+    budget, each vehicle by its unit with its odometer, tank, refuels and ratio, the vouchers day by day, the notes and
+    the signatures. A printed document: PDF or Excel."""
+    if fuel not in await fleet.fuel_prices(session):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_fuel")
+    report = await fuel_report.build(session, principal, gouvernorat, _month(month), fuel, datetime.now(UTC))
+    content = fuel_report.render_pdf(report) if format == "pdf" else fuel_report.render_xlsx(report)
+    return table_export.response(content, format, f"fuel-report-{fuel}-{month}")
+
+
 @router.get("/consumption", response_model=ConsumptionOut)
 async def get_consumption(
     principal: Reader, session: Session, month: MonthQ, gouvernorat: Gov = None
@@ -292,6 +329,9 @@ class BudgetIn(BaseModel):
     extra: Money | None = None
     agilis_balance: Signed | None = None
     gap_reason: str | None = Field(default=None, max_length=500)
+    report_no: str | None = Field(default=None, max_length=30)
+    notes: str | None = Field(default=None, max_length=2000)
+    signatories: list[Signatory] | None = Field(default=None, max_length=6)
 
 
 @router.put("/budget", response_model=MonthOut)
@@ -317,6 +357,11 @@ async def put_budget(principal: Typist, session: Session, body: BudgetIn) -> Mon
         if reason and len(reason) < 3:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "reason_too_short")
         row.gap_reason = reason or None
+    for key in ("report_no", "notes"):
+        if key in given:
+            setattr(row, key, (given[key] or "").strip() or None)
+    if "signatories" in given:
+        row.signatories = [s.model_dump() for s in body.signatories] if body.signatories else None
     row.updated_at = datetime.now(UTC)
     await audit.record(
         session, actor=audit.actor_of(principal), action="tracking.fuel_budget", target=str(row.id),

@@ -281,3 +281,71 @@ async def test_each_vehicle_takes_its_fuel(client: httpx.AsyncClient, staff: Sta
     # Back to the prices before the test.
     r = await client.put(f"{fleet_url}/settings", json={"fuel_types": [fuels["unleaded"]]}, headers=national)
     assert r.status_code == 200
+
+
+async def test_the_official_report(client: httpx.AsyncClient, staff: Staff) -> None:
+    """The official report of a fuel (Yamen 2026-11-30, «تقرير استهلاك غازوال 50 مارس.xlsx»): each vehicle of that fuel
+    by its unit, its refuels in litres and dinars, its tanks, odometers, km, hours and ratio (50 km an hour of work),
+    the vouchers day by day, the notes and the signatures carried to the next month."""
+    import io
+
+    from openpyxl import load_workbook
+
+    unit = await _unit(client, staff, SFAX, 34.74, 10.76)
+    engine = await _vehicle(client, staff, unit, fuel_type="gasoil_50")
+    leader, path = await _mission(client, staff, engine)
+    r = await leader.post(
+        f"{path}/record", write(odo_start_km=12_000, odo_end_km=12_100, hours_start=120, hours_end=122.5)
+    )
+    assert r.status_code == 200, r.text
+    room = staff(["ops_manager"], gouvernorat=SFAX)
+    fleet_url = "/api/v1/staff/tracking"
+    v = (
+        await client.post(f"{fleet_url}/vouchers", json={"resource_id": engine["id"], "litres": 40}, headers=room)
+    ).json()
+    r = await client.post(
+        f"{fleet_url}/vouchers/{v['id']}/refuel",
+        json={"resource_id": engine["id"], "litres_given": 40, "odometer_km": 12_050},
+        headers=room,
+    )
+    assert r.status_code == 200, r.text
+    cost = r.json()["cost"]
+    month = date.today().strftime("%Y-%m")
+    r = await client.put(
+        f"{URL}/vehicles/{engine['id']}", json={"month": month, "tank_start_l": 50, "tank_end_l": 40}, headers=room
+    )
+    assert r.status_code == 200, r.text
+    # The four signatures of the workbook by default; the directorate types the number, the notes and the names.
+    m = r.json()
+    assert [s["title"] for s in m["signatories"]][-1] == "المدير الجهوي"
+    signs = [{"title": "رئيس مكتب المحروقات", "name": "الوكيل أول [SIM]"}, {"title": "المدير الجهوي", "name": "[SIM]"}]
+    body = {"month": month, "report_no": "33", "notes": "مهمة لتونس [SIM]", "signatories": signs}
+    r = await client.put(f"{URL}/budget", json=body, headers=room)
+    assert r.status_code == 200, r.text
+    assert (r.json()["report_no"], r.json()["signatories"]) == ("33", signs)
+
+    r = await client.get(f"{URL}/report", params={"month": month, "fuel": "gasoil_50", "format": "xlsx"}, headers=room)
+    assert r.status_code == 200, r.text
+    book = load_workbook(io.BytesIO(r.content))
+    sheet, days = book.worksheets
+    cells = [[c.value for c in row] for row in sheet.iter_rows()]
+    mine = next(row for row in cells if row[2] == engine["code"])
+    # refuel l, dinars, tank start, end, litres, odometer start, end, km, hours, ratio, interventions
+    assert mine[3:14] == [40, cost, 50, 40, 50, 12_000, 12_100, 100, 2.5, round(50 / (100 + 50 * 2.5), 4), 1]
+    flat = [str(v) for row in cells for v in row if v is not None]
+    assert "عدد/33" in flat and "مهمة لتونس [SIM]" in flat and "الوكيل أول [SIM]" in flat
+    assert any("50 كيلومترًا" in x for x in flat)
+    day_cells = [[c.value for c in row] for row in days.iter_rows()]
+    column = day_cells[2].index(engine["code"])
+    assert day_cells[3 + date.today().day - 1][column] == cost
+    # A gasoil vehicle is not on the gasoil 50 paper; the PDF prints; an unknown fuel is refused.
+    pdf = await client.get(f"{URL}/report", params={"month": month, "fuel": "gasoil_50"}, headers=room)
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+    gasoil = await client.get(f"{URL}/report", params={"month": month, "format": "xlsx"}, headers=room)
+    rows = [[c.value for c in row] for row in load_workbook(io.BytesIO(gasoil.content)).worksheets[0].iter_rows()]
+    assert not any(row[2] == engine["code"] for row in rows)
+    r = await client.get(f"{URL}/report", params={"month": month, "fuel": "kerosene"}, headers=room)
+    assert r.json()["detail"] == "unknown_fuel"
+    assert (
+        await client.get(f"{URL}/report", params={"month": month}, headers=staff(["field_agent"]))
+    ).status_code == 403

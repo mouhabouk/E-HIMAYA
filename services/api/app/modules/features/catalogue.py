@@ -1271,6 +1271,7 @@ CATALOGUE: tuple[Spec, ...] = (
             ),
             "GET /tracking/fuel-month",
             "GET /tracking/fuel-month/export",
+            "GET /tracking/fuel-month/report",
             nav="/fleet/tracking/month",
             act_as=R.OPS_MANAGER,
         ),
@@ -1310,6 +1311,49 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /tracking/fuel-month/close",
             act_as=R.MAINTENANCE_OFFICER,
         ),
+        # The Agilis cards (Yamen 2026-11-30): the main card of the directorate loaded at the start of the year, the
+        # card of each vehicle fed from it as needed; each card's balance, the vehicles' interventions and km (the
+        # tracker's beside the written), by month and by year.
+        tab(
+            "tracking.fuel_cards",
+            (
+                "بطاقات Agilis: الرصيد والتغذية",
+                "Cartes Agilis : soldes et recharges",
+                "Agilis cards: balances and top-ups",
+            ),
+            "GET /tracking/cards",
+            "GET /tracking/cards/export",
+            "GET /tracking/cards/movements",
+            "GET /tracking/cards/movements/export",
+            "GET /tracking/cards/overview",
+            "GET /tracking/cards/overview/export",
+            nav="/fleet/tracking/cards",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.card_load",
+            ("تزويد البطاقة الأساسية", "Charger la carte principale", "Load the main card"),
+            "POST /tracking/cards/loads",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.card_topup",
+            ("تغذية بطاقة وسيلة أو إرجاع رصيد", "Recharger la carte d'un véhicule", "Top up a vehicle's card"),
+            "POST /tracking/cards/topups",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.card_number",
+            ("رقم البطاقة الأساسية وبطاقات الوسائل", "Numéros des cartes", "Card numbers"),
+            "PUT /tracking/cards/numbers",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.card_cancel",
+            ("إلغاء حركة بطاقة مع سببها", "Annuler un mouvement de carte", "Cancel a card movement"),
+            "POST /tracking/cards/movements/{move_id}/cancel",
+            act_as=R.OPS_MANAGER,
+        ),
         tab(
             "tracking.fuel_consumption",
             (
@@ -1344,6 +1388,10 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /tracking/stops/export",
             "GET /tracking/stops/summary",
             "GET /tracking/stops/summary/export",
+            "GET /tracking/stops/monthly",
+            "GET /tracking/stops/monthly/export",
+            "GET /tracking/stops/hotspots",
+            "GET /tracking/stops/hotspots/export",
             "GET /tracking/stops/layer",
             "GET /tracking/stops/settings",
             "GET /tracking/stops/{stop_id}/candidates",

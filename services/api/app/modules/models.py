@@ -193,6 +193,9 @@ from app.modules.survey.models import TeamMember as SurveyTeamMember
 from app.modules.sync.models import Client as SyncClient
 from app.modules.telephony.models import Call, Conference, OperatorEndpoint, SmsInbound
 from app.modules.towers.models import CameraTower, TowerEvent
+from app.modules.tracking.models import CardLoad as TrackingCardLoad
+from app.modules.tracking.models import CardNumber as TrackingCardNumber
+from app.modules.tracking.models import CardTopup as TrackingCardTopup
 from app.modules.tracking.models import Device as TrackingDevice
 from app.modules.tracking.models import Fix as TrackingFix
 from app.modules.tracking.models import Group as TrackingGroup
@@ -470,6 +473,9 @@ __all__ = [
     "TeamMember",
     "TimelineEvent",
     "TowerEvent",
+    "TrackingCardLoad",
+    "TrackingCardNumber",
+    "TrackingCardTopup",
     "TrackingDevice",
     "TrackingFix",
     "TrackingGroup",

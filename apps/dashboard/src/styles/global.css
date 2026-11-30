@@ -16918,6 +16918,8 @@ body::after {
 }
 .upkeep-view {
   display: grid;
+  /* A wide table scrolls inside its card instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 /* Stops outside the stations: the legend of the classes (mockup 42-gasoil/05). */
@@ -17143,4 +17145,98 @@ body::after {
 /* A closed intervention: its frozen map is shown greyed. */
 .map--frozen {
   filter: grayscale(1);
+}
+/* Monthly columns (the Sfax app's charts of the stops tab): one or two series per month, values on top. */
+.month-cols {
+  margin: 0 0 1rem;
+}
+.month-cols__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  font-weight: 700;
+  margin-block-end: 0.5rem;
+}
+.month-cols__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-weight: 400;
+}
+.month-cols__swatch {
+  display: inline-block;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+.month-cols__plot {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(36px, 1fr);
+  gap: 8px;
+  overflow-x: auto;
+  padding-block-end: 4px;
+}
+.month-cols__group {
+  display: grid;
+  grid-template-rows: 160px auto;
+  gap: 4px;
+  min-inline-size: 0;
+}
+.month-cols__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+.month-cols__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  block-size: 100%;
+  min-inline-size: 0;
+}
+.month-cols__bar {
+  display: block;
+  min-block-size: 2px;
+  border-radius: 3px 3px 0 0;
+}
+.month-cols__value {
+  font-size: 0.75rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.month-cols__label {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--muted, inherit);
+  overflow-wrap: anywhere;
+}
+/* The Agilis cards overview: the units and vehicles that consumed the most and the least. */
+.cards-ranks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+.cards-govs__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+  gap: 4px 12px;
+  border: 0;
+  padding: 8px 0;
+  margin: 0;
+}
+.rank-list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: 8px;
+}
+.stops-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
 }

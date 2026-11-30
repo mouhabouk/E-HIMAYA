@@ -50,7 +50,31 @@ const SUMMARY = {
   open: 41,
   interventions: 74,
   ratio: 1.9,
+  median_minutes: 16,
+  sites: 13,
 };
+// The Sfax app's monthly synthesis of 50678 (El Mahres), from the video of 2026-11-30: GPS stops / declared interventions.
+const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"].map((m) => `2026-${m}-01`);
+const PAIRS: [number, number, number][] = [[6, 5, 2.5], [6, 3, 2.2], [3, 3, 1.6], [3, 3, 1.6], [9, 4, 7], [29, 9, 12], [24, 8, 19], [22, 7, 9], [12, 2, 3], [10, 3, 8], [8, 3, 7]];
+const cell = ([stops, interventions, hours]: [number, number, number]) => ({
+  stops,
+  hours,
+  avg_minutes: Math.round((hours * 60) / stops),
+  long: 0,
+  long_hours: 0,
+  interventions,
+  gap: stops - interventions,
+  ratio: Math.round((stops / interventions) * 10) / 10,
+});
+const MONTHLY = {
+  months: MONTHS,
+  rows: MONTHS.map((month, k) => ({ ...V[2], month, ...cell(PAIRS[k] as [number, number, number]) })),
+  totals: MONTHS.map((month, k) => ({ month, ...cell(PAIRS[k] as [number, number, number]) })),
+};
+const HOTSPOTS = [
+  { lat: 34.7472, lon: 10.7395, stops: 14, vehicles: 3, hours: 4.2, open: 9, first_at: "2026-11-02T07:10:00Z", last_at: "2026-11-27T15:40:00Z", gouvernorat_code: 61, reason: "refuel", radius_m: 180 },
+  { lat: 34.5251, lon: 10.4993, stops: 6, vehicles: 1, hours: 2.9, open: 6, first_at: "2026-11-05T09:00:00Z", last_at: "2026-11-25T11:20:00Z", gouvernorat_code: 61, reason: null, radius_m: 150 },
+];
 const stop = (id: string, i: number, start: string, end: string, minutes: number, extra: Record<string, unknown> = {}) => ({
   ...V[i],
   id,
@@ -113,6 +137,8 @@ async function mockApi(page: Page) {
     if (pathname === "/api/v1/staff/settings") return json(route, { items: makeSettings(false), thresholds: [] });
     if (pathname === "/api/v1/staff/inventory/vehicles") return json(route, { items: [], can_edit: false, can_set_state: true, can_maintain: false });
     if (pathname === `${T}/stops/summary`) return json(route, SUMMARY);
+    if (pathname === `${T}/stops/monthly`) return json(route, MONTHLY);
+    if (pathname === `${T}/stops/hotspots`) return json(route, HOTSPOTS);
     if (pathname === `${T}/stops`) {
       const state = new URL(request.url()).searchParams.get("state");
       return json(route, state ? STOPS.filter((s) => s.state === state) : STOPS);
@@ -152,6 +178,21 @@ test.describe("Stops outside the stations", () => {
     const dialog = page.getByRole("dialog", { name: /التحقق من توقف/ });
     await expect(dialog).toContainText("120 م");
     await dialog.screenshot({ path: `${SHOTS}/stops-2-review.png` });
+  });
+
+  test("the months of a vehicle, its GPS stops against the recorded interventions, and a detected site", async ({ page }) => {
+    await signIn(page, ["ops_manager"], "رئيس القاعة الجهوية", ROOM);
+    await arabic(page);
+    await page.goto("/fleet/tracking/stops");
+    const monthly = page.getByRole("region", { name: "التوقفات والتدخلات المسجّلة حسب الشهر" });
+    await expect(monthly.getByRole("figure", { name: "توقفات GPS مقابل التدخلات المسجّلة" })).toBeVisible();
+    await expect(monthly).toContainText("132 توقف GPS مقابل 50 تدخلًا مسجّلًا");
+    await expect(page.locator(".kpi").filter({ hasText: "المدة الوسيطة للتوقف" })).toBeVisible();
+    await monthly.screenshot({ path: `${SHOTS}/stops-7-monthly.png` });
+    const spots = page.getByRole("region", { name: /المواقع المكتشفة/ });
+    await spots.getByRole("row", { name: /34\.7472/ }).getByRole("button", { name: "استثناء هذا الموقع" }).click();
+    await expect(page.getByRole("dialog", { name: "إضافة موقع مستثنى" })).toBeVisible();
+    await spots.screenshot({ path: `${SHOTS}/stops-8-hotspots.png` });
   });
 
   test("the system administrator sets the thresholds and the excluded sites", async ({ page }) => {
