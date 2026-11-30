@@ -17,10 +17,11 @@ and which position the map shows.
 
 import hashlib
 import hmac
+import math
 import re
 import unicodedata
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from app.core.security import Role
@@ -165,3 +166,87 @@ def match_gouvernorat(group_name: str, names: dict[int, tuple[str, ...]]) -> int
     g = norm(group_name)
     found = {code for code, ns in names.items() if any(n and norm(n) in g for n in ns)}
     return found.pop() if len(found) == 1 else None
+
+
+# ---------------------------------------------------------------- stops outside the stations (Yamen 2026-11-30)
+
+#: Who reads the stops, their summary, the map layer and the excluded sites (never the field agents: GPS data stays
+#: with the room, the maintenance department and the inspector general).
+STOP_READ_ROLES = FLEET_READ_ROLES
+#: Who reviews a stop (an intervention recorded afterwards, or not an intervention and why).
+STOP_REVIEW_ROLES = (Role.SYSADMIN, Role.OPS_MANAGER, Role.OPERATOR, Role.MAINTENANCE_OFFICER)
+#: Who adds, corrects and archives an excluded site of the gouvernorat.
+STOP_SITE_ROLES = (Role.SYSADMIN, Role.OPS_MANAGER, Role.MAINTENANCE_OFFICER)
+#: Who sets the thresholds and reads a period again from Traccar (national).
+STOP_SETTINGS_ROLES = (Role.SYSADMIN, Role.MAINTENANCE_OFFICER)
+
+STOP_CLASSES = ("probable", "long")
+STOP_STATES = ("open", "recorded", "intervention", "not_intervention")
+#: A reviewed stop is closed for every surface (قاعدة الغلق).
+STOP_REVIEWED = ("intervention", "not_intervention")
+STOP_REASONS = ("refuel", "workshop", "meal", "admin", "training", "traffic", "other")
+SITE_KINDS = ("workshop", "lodging", "advanced_post", "fuel_station", "admin", "other")
+#: A gap longer than this between two fixes ends a stop at the last fix inside it (the tracker was off or silent).
+STOP_GAP_MINUTES = 30
+#: The decision window looks this far back for stops still to verify.
+STOP_WINDOW_DAYS = 7
+#: How far back a scan may go (Traccar keeps 90 days) and how long a period one scan reads.
+STOP_SCAN_MAX_DAYS = 31
+
+
+@dataclass(frozen=True)
+class StopFound:
+    started_at: datetime
+    ended_at: datetime
+    lat: float
+    lon: float
+    site_m: int | None
+    klass: str
+
+    @property
+    def minutes(self) -> int:
+        return round((self.ended_at - self.started_at).total_seconds() / 60)
+
+
+def dist_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r = 6_371_000.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def find_stops(
+    points: list[tuple[datetime, float, float]],
+    sites: list[tuple[float, float, int]],
+    *,
+    min_minutes: int,
+    radius_m: int,
+    long_hours: int,
+) -> list[StopFound]:
+    """The stops of a path (the method of the Sfax fuel workbook, additions/gasoil-app): from each fix, the fixes that
+    follow within ``radius_m`` of it make one stay; it ends at the next fix when that one comes soon after (the vehicle
+    left in between), else at the last fix inside. A stay of ``min_minutes`` or more is a stop when it is farther than
+    its radius from every site (``sites``: lat, lon, radius in metres: the units and the excluded sites). Up to
+    ``long_hours`` it is a probable intervention, beyond a long stop to check."""
+    pts = sorted(points)
+    out: list[StopFound] = []
+    gap = timedelta(minutes=STOP_GAP_MINUTES)
+    i = 0
+    while i < len(pts):
+        t0, la0, lo0 = pts[i]
+        j = i
+        while j + 1 < len(pts) and dist_m(la0, lo0, pts[j + 1][1], pts[j + 1][2]) <= radius_m:
+            j += 1
+        t1 = pts[j][0]
+        if j + 1 < len(pts) and pts[j + 1][0] - pts[j][0] < gap:
+            t1 = pts[j + 1][0]
+        if t1 - t0 >= timedelta(minutes=min_minutes):
+            near = min((dist_m(la0, lo0, s[0], s[1]) - s[2] for s in sites), default=None)
+            if near is None or near > 0:
+                nearest = min((dist_m(la0, lo0, s[0], s[1]) for s in sites), default=None)
+                klass = "probable" if t1 - t0 <= timedelta(hours=long_hours) else "long"
+                site_m = round(nearest) if nearest is not None else None
+                out.append(StopFound(t0, t1, round(la0, 6), round(lo0, 6), site_m, klass))
+        i = j + 1
+    return out

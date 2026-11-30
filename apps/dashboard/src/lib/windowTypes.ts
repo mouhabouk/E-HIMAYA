@@ -188,6 +188,28 @@ export interface DecisionNow {
   status: string;
 }
 
+/** The decision window's alert «possible unrecorded intervention» (for verification). */
+export interface StopNow {
+  id: string;
+  resource_id: string;
+  code: string | null;
+  label: string;
+  gouvernorat_code: number;
+  started_at: string;
+  ended_at: string;
+  minutes: number;
+  lat: number;
+  lon: number;
+  nearby: boolean;
+}
+
+export interface StopsNow {
+  total: number;
+  min_minutes: number;
+  days: number;
+  items: StopNow[];
+}
+
 export interface WindowNow {
   at: string;
   delegated: boolean;
@@ -199,6 +221,8 @@ export interface WindowNow {
   decisions: DecisionNow[];
   /** The indicators out of their habit today (AI4); full view only, null when switched off. */
   anomalies?: Anomaly[] | null;
+  /** «Possible unrecorded interventions»: stops outside the stations to verify; null when hidden for the reader. */
+  stops?: StopsNow | null;
 }
 
 export interface EventRef {

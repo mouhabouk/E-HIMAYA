@@ -62,6 +62,7 @@ import { fieldDrawingApi } from "./fieldDrawing";
 import { fieldMapApi } from "./fieldMap";
 import { trackingApi } from "./tracking";
 import { upkeepApi } from "./fleetUpkeep";
+import { stopsApi } from "./stops";
 import { unitLogApi } from "./unitLog";
 import { incidentSitesApi } from "./incidentSites";
 import { auditorApi } from "./auditor";
@@ -364,6 +365,7 @@ export function staffApi(api: ApiClient) {
     ...fieldDrawingApi(api),
     ...trackingApi(api),
     ...upkeepApi(api),
+    ...stopsApi(api),
     ...unitLogApi(api),
     ...incidentSitesApi(api),
     ...auditorApi(api),

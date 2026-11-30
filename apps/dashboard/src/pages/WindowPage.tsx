@@ -274,6 +274,32 @@ function NowTab() {
         </section>
       )}
       {now.anomalies && now.anomalies.length > 0 && <AnomalyList items={now.anomalies} headingId="win-anomalies" />}
+      {now.stops && now.stops.total > 0 && (
+        <section className="card win-stops" aria-labelledby="win-stops">
+          <h2 id="win-stops">
+            {t("stops.window.title", { n: now.stops.total })} <span className="pill tone-amber">{t("stops.window.check")}</span>
+          </h2>
+          <p className="muted">{t("stops.window.help", { minutes: now.stops.min_minutes, days: now.stops.days })}</p>
+          <ul className="win-stops__list">
+            {now.stops.items.map((s) => (
+              <li key={s.id}>
+                <Link to={`/fleet/tracking/stops?vehicle=${encodeURIComponent(s.resource_id)}`} dir="auto">
+                  {[s.code, s.label].filter(Boolean).join(" · ")}
+                </Link>{" "}
+                <span className="muted">
+                  {gouvernorats.nameOf(s.gouvernorat_code)} · {fmt.dateTime(s.started_at)} · {t("stops.window.minutes", { n: s.minutes })}
+                  {s.nearby ? ` · ${t("stops.nearby")}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p>
+            <Link className="btn btn--small btn--ghost" to="/map?layers=stops">
+              {t("stops.onMap")}
+            </Link>
+          </p>
+        </section>
+      )}
       {now.progress && (
         <section className="card" aria-labelledby="win-prog">
           <h2 id="win-prog">{t("window.now.progress")}</h2>
