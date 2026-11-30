@@ -129,7 +129,8 @@ const SHOTS = [
       ['fuel-cards', 1300 / 1160, 'بطاقات Agilis: البطاقة الأساسية وبطاقات الوسائل']]},
 ];
 
-const K = await createKit({title: 'ء-حماية: مناقشة مشروع ختم الدروس', footer: 'ء-حماية · من التبليغ إلى أخذ القرار · مناقشة مشروع ختم الدروس', motion: true});
+const K = await createKit({title: 'ء-حماية: مناقشة مشروع ختم الدروس', footer: 'ء-حماية · من التبليغ إلى أخذ القرار · مناقشة مشروع ختم الدروس', motion: true,
+  dict: fileURLToPath(new URL(`./assets/defence/${process.env.DECK_LANG || 'ar'}.json`, import.meta.url))});
 const P = {cover: K.add('cover'), agenda: K.add('agenda'), act: []};
 P.act.push(K.add('act')); P.context = K.add('big'); P.problem = K.add('problem'); P.method = K.add('method');
 P.act.push(K.add('act')); P.history = K.add('history'); P.theory = K.add('theory');
@@ -177,7 +178,7 @@ for (const mode of K.MODES) {
     A(K.text(s, 'الديوان الوطني للحماية المدنية', {x: 6.6, y: 0.78, w: 5.2, h: 0.36, fontSize: 15, bold: true, color: C.ink}), 'fade', 150, 600);
     K.wordmark(s, 9.63, 1.32, 3.2);
     A(K.text(s, 'مناقشة مشروع ختم الدروس', {x: 6.3, y: 3.05, w: 6.53, h: 0.4, fontSize: 15, bold: true, color: C.gold}), 'fade', 400, 700);
-    A(K.text(s, [{text: 'من التبليغ إلى ', options: {color: C.ink}}, {text: 'أخذ القرار', options: {color: C.gold}}], {x: 6.3, y: 3.45, w: 6.53, h: 0.8, fontSize: 34, fontFace: DISP, bold: true}), 'fade', 450, 800);
+    A(K.text(s, [{text: 'من التبليغ إلى ', options: {color: C.ink}}, {text: 'أخذ القرار', options: {color: C.gold}}], {x: 6.3, y: 3.45, w: 6.53, h: 0.8, fontSize: K.LTR ? 28 : 34, fontFace: DISP, bold: true}), 'fade', 450, 800);
     A(K.text(s, SYSTEM, {x: 6.3, y: 4.3, w: 6.53, h: 0.8, fontSize: 13.5, lineSpacingMultiple: 1.05, bold: true, color: C.ink, valign: 'top'}), 'fade', 600, 800);
     A(K.shape(s, pres.shapes.LINE, {x: 6.3, y: 5.2, w: 6.53, h: 0, line: {color: C.edge, width: 1}}), 'fade', 700, 600);
     A(K.text(s, [{text: 'إعداد: ', options: {color: C.mute}}, {text: 'محمد', options: {color: C.ink, bold: true}}], {x: 9.6, y: 5.3, w: 3.23, h: 0.36, fontSize: 13}), 'fade', 800, 600);
@@ -205,7 +206,7 @@ for (const mode of K.MODES) {
     const n = P.act[k], s = K.newSlide(n);
     A(K.text(s, ind(k + 1), {x: 9.0, y: 1.3, w: 3.83, h: 3.0, fontSize: 200, fontFace: DISP, color: C.gold, align: 'right'}), 'zoom', 0, 700);
     A(K.text(s, `الجزء ${ind(k + 1)} · ${ACTS[k].name}`, {x: 0.5, y: 2.0, w: 8.3, h: 0.4, fontSize: 14, bold: true, color: C.gold}), 'fade', 200, 500);
-    A(K.text(s, ACTS[k].title, {x: 0.5, y: 2.45, w: 8.3, h: 1.0, fontSize: 40, fontFace: DISP, bold: true, color: C.ink}), 'fade', 300, 600);
+    A(K.text(s, ACTS[k].title, {x: 0.5, y: 2.45, w: 8.3, h: 1.0, fontSize: K.LTR ? 32 : 40, fontFace: DISP, bold: true, color: C.ink}), 'fade', 300, 600);
     A(K.text(s, ACTS[k].lead, {x: 0.5, y: 3.55, w: 8.3, h: 0.9, fontSize: 16, color: C.mute, valign: 'top'}), 'fade', 450, 600);
     const w = 12.33 / 5;
     ACTS.forEach((a, j) => {
@@ -284,7 +285,7 @@ for (const mode of K.MODES) {
     const y = 3.2, w = 12.33 / HISTORY.length;
     A(K.shape(s, pres.shapes.LINE, {x: 0.5 + w / 2, y, w: 12.33 - w, h: 0, line: {color: C.gold, width: 2.5}}), 'wipe', 200, 1200, 'l');
     HISTORY.forEach(([yr, t], k) => {
-      const x = 0.5 + k * w, cx = x + w / 2, dl = 300 + k * 220;
+      const x = 0.5 + (K.LTR ? HISTORY.length - 1 - k : k) * w, cx = x + w / 2, dl = 300 + k * 220;
       A(K.shape(s, pres.shapes.OVAL, {x: cx - 0.2, y: y - 0.2, w: 0.4, h: 0.4, fill: {color: C.gold}, line: {color: C.bg, width: 3}}), 'zoom', dl, 400);
       A(K.text(s, yr, {x: x + 0.1, y: y - 1.05, w: w - 0.2, h: 0.7, align: 'center', fontSize: 30, fontFace: MONO, bold: true, color: C.ink, rtlMode: false, lang: 'en-US'}), 'fade', dl + 80, 400);
       A(K.text(s, t, {x: x + 0.1, y: y + 0.4, w: w - 0.2, h: 1.0, align: 'center', fontSize: 12.5, color: C.mute, valign: 'top'}), 'fade', dl + 120, 400);
@@ -381,7 +382,7 @@ for (const mode of K.MODES) {
     const s = head(P.layer, 'رافد وسند للمنظومة الحالية', 'ء-حماية لا تعوّض المنظومة الحالية، بل تدعمها بطبقات ذكية تنقل القاعة من التسجيل إلى القرار.');
     const cols = [['المنظومة الحالية', 'تبقى أساس العمل', 'navy', ['تسجيل البلاغات', 'متابعة الأحداث', 'خبرة الأعوان وإجراءات القاعة']],
       ['سجل مشترك وطبقات ذكية', 'تُضاف إليها', 'green', ['الإدارات السبع تتغذّى من سجل واحد', 'الموقع والصورة والبث مع البلاغ', 'ربط الفرق والمؤسسات والمتطوعين', 'ذكاء محلي يقترح ويعلّل']],
-      ['أخذ القرار', 'ما يتغيّر', 'purple', ['صورة واحدة محيّنة للحدث', 'مؤشرات حية لكل ولاية وللوطن', 'وسائل بقدر الحاجة', 'ذاكرة للدروس والقرارات']]];
+      [K.LTR ? K.tr('القرار') : 'أخذ القرار', 'ما يتغيّر', 'purple', ['صورة واحدة محيّنة للحدث', 'مؤشرات حية لكل ولاية وللوطن', 'وسائل بقدر الحاجة', 'ذاكرة للدروس والقرارات']]];
     const w = 3.75, g = 0.54, y = 1.85, h = 3.9;
     cols.forEach(([t, sub, tone, items], k) => {
       const x = 12.83 - (k + 1) * w - k * g, col = K.tone(tone), dl = 300 + k * 450;

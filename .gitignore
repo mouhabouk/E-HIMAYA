@@ -30,3 +30,4 @@ infra/maps/data/
 .env.demo
 .demo-owner-id
 demo-ca.crt
+scripts/tracking/assets/defence/*.missing.json
