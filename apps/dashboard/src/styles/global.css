@@ -12608,6 +12608,18 @@ body::after {
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: 0.5rem 1rem;
 }
+/* The spare parts of a stay (Yamen 2026-11-30): a full-width table under the amounts, scrolled on a phone. */
+.fleet-parts {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+.fleet-parts table { inline-size: 100%; }
+.fleet-parts caption { text-align: start; font-weight: 600; }
+.fleet-parts input { inline-size: 100%; min-inline-size: 5rem; }
 
 /* Phase I2: the periodic inspections (docs/phase-i/design-i.md); tones follow docs/design-system.md. */
 .chip--insp-green { color: var(--tone-green-ink); background: var(--tone-green-tint); }

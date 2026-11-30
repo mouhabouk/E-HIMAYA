@@ -13,6 +13,8 @@ the Sfax «Gazoil» application joined to the platform; additions/42-gasoil).
   for a decision; under this coverage of the month by the tracker, the GPS does not count.
 * ``tracking.kind_rule.fuel_lh``: the norm in litres per hour of a vehicle type's engine or pump, beside L/100 km.
 * ``ops.assignment.hours_start`` / ``hours_end``: the engine or pump hour meter before and after the mission.
+* ``ops.vehicle_event.parts``: the spare parts of a stay in the workshop, by name, reference, quantity and unit price
+  (Yamen 2026-11-30); when every part has its price, their sum is the cost of the parts.
 * ``inv.kit_item.unit_price`` and ``inv.record_price``: the price of one unit of each consumable, set by the
   maintenance department (a record field that no kit item answers to has its own price, water for instance).
 
@@ -49,6 +51,9 @@ ALTER TABLE ops.assignment
     ADD COLUMN hours_start numeric(8, 1) CHECK (hours_start BETWEEN 0 AND 1000000),
     ADD COLUMN hours_end numeric(8, 1) CHECK (hours_end BETWEEN 0 AND 1000000),
     ADD CONSTRAINT ck_assignment_hours CHECK (hours_end IS NULL OR hours_start IS NULL OR hours_end >= hours_start);
+
+ALTER TABLE ops.vehicle_event
+    ADD COLUMN parts jsonb CHECK (parts IS NULL OR (jsonb_typeof(parts) = 'array' AND jsonb_array_length(parts) <= 60));
 
 ALTER TABLE inv.kit_item ADD COLUMN unit_price numeric(10, 3) CHECK (unit_price >= 0);
 CREATE TABLE inv.record_price (
@@ -121,6 +126,7 @@ CREATE POLICY fuel_line_all ON tracking.fuel_line USING ({_OWN}) WITH CHECK ({_O
 DOWNGRADE = """
 DROP TABLE tracking.fuel_line, tracking.fuel_month, inv.record_price;
 ALTER TABLE inv.kit_item DROP COLUMN unit_price;
+ALTER TABLE ops.vehicle_event DROP COLUMN parts;
 ALTER TABLE ops.assignment DROP CONSTRAINT ck_assignment_hours, DROP COLUMN hours_end, DROP COLUMN hours_start;
 ALTER TABLE tracking.kind_rule DROP COLUMN fuel_lh;
 ALTER TABLE tracking.settings DROP COLUMN coverage_pct, DROP COLUMN gap_pct;

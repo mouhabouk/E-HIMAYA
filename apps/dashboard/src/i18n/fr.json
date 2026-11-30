@@ -10551,7 +10551,16 @@
       "edit": "Modifier le coût",
       "line": "Coût {{total}} DT ({{kind}})",
       "saved": "Coût enregistré.",
-      "invalid": "Montant positif, trois décimales au plus."
+      "invalid": "Montant positif, trois décimales au plus.",
+      "partsList": "Pièces de rechange utilisées",
+      "partName": "Pièce",
+      "partRef": "Référence",
+      "partQty": "Quantité",
+      "partPrice": "Prix unitaire (DT)",
+      "partAmount": "Montant (DT)",
+      "partAdd": "Ajouter une pièce",
+      "partRemove": "Supprimer",
+      "partsLine": "{{count}} pièce(s) : {{names}}"
     },
     "report": {
       "month": "Mois",
@@ -14551,7 +14560,7 @@
       }
     },
     "costs": {
-      "intro": "Coût de chaque véhicule : carburant et huile saisis ici, entretien et pièces de l'atelier. Les consommables de mission n'y entrent pas.",
+      "intro": "Ce que chaque véhicule a fait sur la période et son coût : interventions, distance et consommables des comptes rendus de mission, réparations et pièces de l'atelier, carburant et huile saisis ici. Les consommables de mission n'entrent pas dans le coût du véhicule.",
       "title": "Véhicules ({{n}})",
       "fuel": "Carburant",
       "oil": "Huiles",
@@ -14561,7 +14570,11 @@
       "total": "Total",
       "perKm": "Coût par km",
       "previous": "Période précédente",
-      "compare": "Comparaison avec du {{start}} au {{end}} : {{total}}"
+      "compare": "Comparaison avec du {{start}} au {{end}} : {{total}}",
+      "interventions": "Interventions",
+      "missions": "{{n}} mission(s)",
+      "consumables": "Consommables",
+      "repairs": "Réparations et pièces"
     },
     "settings": {
       "title": "Réglages de la flotte : vidanges, normes, prix, délais",

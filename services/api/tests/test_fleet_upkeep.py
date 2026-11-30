@@ -15,7 +15,7 @@ from sqlalchemy import text
 from app.core.db import get_system_sessionmaker
 from app.modules.inventory import kit_accounting
 from app.modules.ops.models import VehicleEvent
-from app.modules.tracking import fleet, service
+from app.modules.tracking import fleet, fleet_router, service
 from tests.test_fleet import _unit, _vehicle
 from tests.test_tracking import FakeTraccar, Staff, _link, _position, traccar  # noqa: F401
 
@@ -258,6 +258,7 @@ async def test_costs_count_fuel_oil_and_the_workshop(client: httpx.AsyncClient, 
                 resource_id=truck["id"], gouvernorat_code=JENDOUBA, kind="maintenance_end", from_state="maintenance",
                 to_state="available", details={}, created_by="test", cost_parts=Decimal("400"),
                 cost_labour=Decimal("150"), cost_external=Decimal("50"), cost_at=datetime.now(UTC),
+                parts=[{"name": "مضخة ماء", "ref": "P-220", "qty": "1", "unit_price": "400"}],
             )
         )  # fmt: skip
         await s.commit()
@@ -266,6 +267,13 @@ async def test_costs_count_fuel_oil_and_the_workshop(client: httpx.AsyncClient, 
     assert row["fuel"] == pytest.approx(220.5) and row["oil"] == 180
     assert (row["maintenance"], row["parts"]) == (200, 400) and row["total"] == pytest.approx(1000.5)
     assert row["previous"] == 0 and row["change_pct"] is None
+    # What the vehicle did (Yamen 2026-11-30): its repair of the period and the parts it took, by name.
+    assert row["repairs"] == 1 and row["interventions"] == row["missions"] == 0 and row["consumables"] == {}
+    assert row["spare_parts"] == [{"name": "مضخة ماء", "ref": "P-220", "unit": None, "qty": 1}]
+    assert out["totals"]["repairs"] >= 1
+    assert fleet_router.spare_parts_text(row["spare_parts"] + [{"name": "خرطوم", "qty": 2.5, "unit": "م"}]) == (
+        "مضخة ماء (P-220) × 1، خرطوم × 2.5 م"
+    )
     # The other directorates do not see it.
     sfax = staff(["ops_manager"], gouvernorat=SFAX)
     assert truck["id"] not in {r["id"] for r in (await client.get(f"{URL}/costs", headers=sfax)).json()["rows"]}

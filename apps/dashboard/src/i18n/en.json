@@ -10551,7 +10551,16 @@
       "edit": "Edit the cost",
       "line": "Cost {{total}} TND ({{kind}})",
       "saved": "Cost saved.",
-      "invalid": "A positive amount, three decimals at most."
+      "invalid": "A positive amount, three decimals at most.",
+      "partsList": "Spare parts used",
+      "partName": "Part",
+      "partRef": "Reference",
+      "partQty": "Quantity",
+      "partPrice": "Unit price (TND)",
+      "partAmount": "Amount (TND)",
+      "partAdd": "Add a part",
+      "partRemove": "Remove",
+      "partsLine": "{{count}} part(s): {{names}}"
     },
     "report": {
       "month": "Month",
@@ -14551,7 +14560,7 @@
       }
     },
     "costs": {
-      "intro": "The cost of each vehicle: fuel and oil entered here, maintenance and parts from the workshop. Mission consumables are not counted.",
+      "intro": "What each vehicle did over the period and what it cost: interventions, distance and consumables from the mission records, repairs and spare parts from the workshop log, fuel and oil entered here. Mission consumables are not part of the vehicle's cost.",
       "title": "Vehicles ({{n}})",
       "fuel": "Fuel",
       "oil": "Oil",
@@ -14561,7 +14570,11 @@
       "total": "Total",
       "perKm": "Cost per km",
       "previous": "Previous period",
-      "compare": "Compared with {{start}} to {{end}}: {{total}}"
+      "compare": "Compared with {{start}} to {{end}}: {{total}}",
+      "interventions": "Interventions",
+      "missions": "{{n}} mission(s)",
+      "consumables": "Consumables",
+      "repairs": "Repairs and spare parts"
     },
     "settings": {
       "title": "Fleet settings: oil plans, fuel norms and price, delays",

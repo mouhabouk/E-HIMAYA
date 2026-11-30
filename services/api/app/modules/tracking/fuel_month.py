@@ -183,13 +183,14 @@ async def _declared(
             add(rid, d, a)
         if sources.get("odo_end_km") != "tracker":
             add(rid, d, b)
-    for rid, d, km in await session.execute(
+    for rid, used_on, km in await session.execute(
         select(Voucher.resource_id, Voucher.used_on, Voucher.odometer_km).where(
             Voucher.resource_id.in_(ids), Voucher.state == "used", Voucher.used_on < next_month(m),
             Voucher.odometer_km.is_not(None),
         )
     ):  # fmt: skip
-        add(rid, d, km)
+        if used_on is not None:
+            add(rid, used_on, km)
     for rid, d, km in await session.execute(
         select(OdoDay.resource_id, OdoDay.day, OdoDay.km).where(
             OdoDay.resource_id.in_(ids), OdoDay.source == "card", OdoDay.day < next_month(m)
@@ -339,6 +340,7 @@ async def load(session: AsyncSession, principal: Principal, gouvernorat: int | N
                     FuelLine.month_id == prev.id, FuelLine.tank_end_l.is_not(None)
                 )
             )
+            if t is not None
         }
         if prev is not None
         else {}
@@ -391,7 +393,7 @@ async def load(session: AsyncSession, principal: Principal, gouvernorat: int | N
     price = float(s.fuel_price)
     lines = []
     for v in vs:
-        x = stored.get(v.id)
+        kept = stored.get(v.id)
         rule = rs.get(v.kind)
         line = Line(
             v.id, v.label, v.code, v.kind, v.unit_id, v.unit_name, v.gouvernorat_code, v.tracked,
@@ -402,15 +404,15 @@ async def load(session: AsyncSession, principal: Principal, gouvernorat: int | N
         )  # fmt: skip
         km_gps, cover = gps.get(v.id, (None, 0))
         line.km_gps, line.coverage = (km_gps, cover) if v.tracked else (None, None)
-        if x is not None:
-            line.tank_end_l, line.out_reason = _f(x.tank_end_l), x.out_reason
+        if kept is not None:
+            line.tank_end_l, line.out_reason = _f(kept.tank_end_l), kept.out_reason
             line.decided_km, line.decided_reason, line.decided_by_name = (
-                x.decided_km, x.decided_reason, x.decided_by_name
+                kept.decided_km, kept.decided_reason, kept.decided_by_name
             )
         if v.id in prev_tanks:
             line.tank_start_l = prev_tanks[v.id]
-        elif x is not None and x.tank_start_l is not None:
-            line.tank_start_l, line.tank_start_typed = float(x.tank_start_l), True
+        elif kept is not None and kept.tank_start_l is not None:
+            line.tank_start_l, line.tank_start_typed = float(kept.tank_start_l), True
         judge(line, s.gap_pct, s.coverage_pct, price)
         lines.append(line)
     lines.sort(key=lambda x: (x.unit_name, x.code or "", x.label))

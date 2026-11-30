@@ -207,6 +207,32 @@ async def test_maintenance_cost_and_monthly_report(client: httpx.AsyncClient, st
     )
     assert r.status_code == 200, r.text
     assert Decimal(r.json()["cost_external"]) == 900 and r.json()["invoice_ref"] == "ف-2026-1187"
+    # The spare parts by name (Yamen 2026-11-30): priced, their sum is the cost of the parts; a different amount typed
+    # beside them is refused (one figure, one source); unpriced, the amount typed stays.
+    parts = [
+        {"name": "مضخة ماء", "ref": "P-220", "qty": "1", "unit_price": "900"},
+        {"name": "خرطوم", "qty": "2.5", "unit": "م", "unit_price": "40.200"},
+    ]
+    r = await client.post(
+        f"{URL}/vehicle-events/{stay['id']}/cost", json={"maint_kind": "repair", "parts": parts}, headers=workshop
+    )
+    assert r.status_code == 200, r.text
+    assert Decimal(r.json()["cost_parts"]) == Decimal("1000.5")
+    assert [(p["name"], Decimal(p["amount"])) for p in r.json()["parts"]] == [
+        ("مضخة ماء", 900),
+        ("خرطوم", Decimal("100.5")),
+    ]
+    assert (
+        await client.post(
+            f"{URL}/vehicle-events/{stay['id']}/cost", json={"parts": parts, "cost_parts": "5"}, headers=workshop
+        )
+    ).status_code == 422
+    r = await client.post(
+        f"{URL}/vehicle-events/{stay['id']}/cost",
+        json={"parts": [{"name": "فلتر", "qty": 3}], "cost_parts": "1240.500"},
+        headers=workshop,
+    )
+    assert Decimal(r.json()["cost_parts"]) == Decimal("1240.5") and r.json()["parts"][0]["amount"] is None
     start = next(e for e in log["items"] if e["kind"] == "maintenance_start")
     assert (
         await client.post(f"{URL}/vehicle-events/{start['id']}/cost", json={"cost_parts": 1}, headers=workshop)

@@ -227,6 +227,12 @@ export interface CostRow {
   per_km: number | null;
   previous: number;
   change_pct: number | null;
+  /** What the vehicle did in the period (Yamen 2026-11-30). */
+  interventions: number;
+  missions: number;
+  consumables: Record<string, number>;
+  repairs: number;
+  spare_parts: { name: string; ref: string | null; unit: string | null; qty: number }[];
 }
 
 export interface CostsOut {
@@ -244,6 +250,9 @@ export interface CostsOut {
     previous: number;
     km: number;
     per_km: number | null;
+    interventions: number;
+    missions: number;
+    repairs: number;
   };
 }
 

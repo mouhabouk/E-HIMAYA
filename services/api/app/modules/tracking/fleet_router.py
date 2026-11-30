@@ -597,6 +597,13 @@ async def fuel_export(
 # ---------------------------------------------------------------- costs
 
 
+class SparePart(BaseModel):
+    name: str
+    ref: str | None = None
+    unit: str | None = None
+    qty: float
+
+
 class CostRow(BaseModel):
     id: uuid.UUID
     label: str
@@ -613,6 +620,12 @@ class CostRow(BaseModel):
     per_km: float | None
     previous: float
     change_pct: int | None
+    # What the vehicle did in the period (Yamen 2026-11-30): interventions, missions, consumables, repairs and parts.
+    interventions: int = 0
+    missions: int = 0
+    consumables: dict[str, float] = {}
+    repairs: int = 0
+    spare_parts: list[SparePart] = []
 
 
 class CostTotals(BaseModel):
@@ -624,6 +637,9 @@ class CostTotals(BaseModel):
     previous: float
     km: int
     per_km: float | None
+    interventions: int = 0
+    missions: int = 0
+    repairs: int = 0
 
 
 class CostsOut(BaseModel):
@@ -633,6 +649,17 @@ class CostsOut(BaseModel):
     cmp_end: date
     rows: list[CostRow]
     totals: CostTotals
+
+
+def spare_parts_text(parts: list[dict[str, Any]]) -> str:
+    """«مضخة ماء (P-220) × 1، خرطوم × 2.5 م» for the cell of a table."""
+
+    def one(p: dict[str, Any]) -> str:
+        ref = f" ({p['ref']})" if p.get("ref") else ""
+        unit = f" {p['unit']}" if p.get("unit") else ""
+        return f"{p['name']}{ref} × {p['qty']:g}{unit}"
+
+    return "، ".join(one(p) for p in parts)
 
 
 @router.get("/costs", response_model=CostsOut)
@@ -662,11 +689,15 @@ async def cost_export(
 ) -> Response:
     s, e = _period(start, end)
     out = await fleet.costs(session, principal, s, e, cmp_start, cmp_end, gouvernorat)
-    head = ["الوسيلة", "الوحدة", "الوقود (د)", "الزيوت (د)", "الصيانة (د)", "تغيير القطع (د)", "المجموع (د)", "كم",
-            "د/كم", f"الفترة السابقة {out['cmp_start']} ← {out['cmp_end']} (د)", "الفارق (%)"]  # fmt: skip
+    from app.modules.inventory.kit_accounting import RECORD_AR
+
+    head = ["الوسيلة", "الوحدة", "التدخلات", "المهمات", "كم", *RECORD_AR.values(), "الإصلاحات", "قطع الغيار",
+            "الوقود (د)", "الزيوت (د)", "الصيانة (د)", "تغيير القطع (د)", "المجموع (د)", "د/كم",
+            f"الفترة السابقة {out['cmp_start']} ← {out['cmp_end']} (د)", "الفارق (%)"]  # fmt: skip
     body = [
-        [_vehicle(r), r["unit_name"], r["fuel"], r["oil"], r["maintenance"], r["parts"], r["total"], r["km"],
-         r["per_km"], r["previous"], r["change_pct"]]
+        [_vehicle(r), r["unit_name"], r["interventions"], r["missions"], r["km"],
+         *(r["consumables"].get(k, 0) for k in RECORD_AR), r["repairs"], spare_parts_text(r["spare_parts"]),
+         r["fuel"], r["oil"], r["maintenance"], r["parts"], r["total"], r["per_km"], r["previous"], r["change_pct"]]
         for r in out["rows"]
     ]  # fmt: skip
     book = table_export.single("تكاليف الوسائل", head, body, f"{_scope(principal, gouvernorat)} · {s} ← {e}")

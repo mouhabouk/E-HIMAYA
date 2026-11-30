@@ -236,6 +236,8 @@ class VehicleEvent(Base):
     cost_parts: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     cost_labour: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     cost_external: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
+    # The spare parts of the stay: [{name, ref, qty, unit, unit_price}], numbers as strings (Yamen 2026-11-30).
+    parts: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
     invoice_ref: Mapped[str | None] = mapped_column(Text)
     cost_by_name: Mapped[str | None] = mapped_column(Text)
     cost_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

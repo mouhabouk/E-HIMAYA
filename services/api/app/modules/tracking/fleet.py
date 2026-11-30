@@ -29,7 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import Principal
 from app.modules.decision.domain import TRUCK_KINDS
-from app.modules.ops.models import Resource, Unit, VehicleEvent
+from app.modules.ops.models import Assignment, Resource, Unit, VehicleEvent
 from app.modules.tracking.models import Device, Fix, KindRule, OdoDay, OdoFix, OilChange, Settings, Voucher
 
 TUNIS = ZoneInfo("Africa/Tunis")
@@ -965,6 +965,60 @@ async def _sums(
     return out
 
 
+@dataclass(slots=True)
+class Activity:
+    """What a vehicle did over a period (Yamen 2026-11-30: «عدد التدخلات لكل وسيلة خلال فترة معينة، المسافة المقطوعة،
+    المواد المستهلكة، قطع الغيار إذا تعرضت للإصلاح»): its interventions and missions, the consumables its mission
+    records hold, its stays in the workshop that ended in the period and their spare parts. Read from their sources,
+    never typed again."""
+
+    incident_ids: set[uuid.UUID] = field(default_factory=set)
+    missions: int = 0
+    consumables: dict[str, float] = field(default_factory=dict)
+    repairs: int = 0
+    spare_parts: list[dict[str, Any]] = field(default_factory=list)
+
+
+async def activity(session: AsyncSession, ids: list[uuid.UUID], start: date, end: date) -> dict[uuid.UUID, Activity]:
+    out: dict[uuid.UUID, Activity] = {}
+    if not ids:
+        return out
+    lo = datetime.combine(start, datetime.min.time(), TUNIS).astimezone(UTC)
+    hi = datetime.combine(end + timedelta(days=1), datetime.min.time(), TUNIS).astimezone(UTC)
+    for rid, incident_id, used in await session.execute(
+        select(Assignment.resource_id, Assignment.incident_id, Assignment.consumables).where(
+            Assignment.resource_id.in_(ids),
+            Assignment.created_at >= lo,
+            Assignment.created_at < hi,
+            Assignment.status != "cancelled",
+        )
+    ):
+        a = out.setdefault(rid, Activity())
+        a.missions += 1
+        a.incident_ids.add(incident_id)
+        for k, v in (used or {}).items():
+            if v:
+                a.consumables[k] = round(a.consumables.get(k, 0) + float(v), 3)
+    parts: dict[uuid.UUID, dict[tuple[str, str | None, str | None], float]] = {}
+    for rid, stay_parts in await session.execute(
+        select(VehicleEvent.resource_id, VehicleEvent.parts).where(
+            VehicleEvent.resource_id.in_(ids),
+            VehicleEvent.kind == "maintenance_end",
+            VehicleEvent.created_at >= lo,
+            VehicleEvent.created_at < hi,
+        )
+    ):
+        out.setdefault(rid, Activity()).repairs += 1
+        for p in stay_parts or []:
+            key = (p["name"], p.get("ref"), p.get("unit"))
+            parts.setdefault(rid, {})[key] = parts.get(rid, {}).get(key, 0) + float(p["qty"])
+    for rid, by in parts.items():
+        out[rid].spare_parts = [
+            {"name": name, "ref": ref, "unit": unit, "qty": round(qty, 2)} for (name, ref, unit), qty in by.items()
+        ]
+    return out
+
+
 async def costs(
     session: AsyncSession,
     principal: Principal,
@@ -987,12 +1041,15 @@ async def costs(
     now_sums = await _sums(session, ids, start, end)
     before = await _sums(session, ids, cmp_start, cmp_end)
     dist = await distances(session, vs, start, end)
+    did = await activity(session, ids, start, end)
     rows: list[dict[str, Any]] = []
     for v in vs:
         c = now_sums.get(v.id)
         p = before.get(v.id)
-        if c is None and p is None:
+        act = did.get(v.id)
+        if c is None and p is None and act is None:
             continue
+        act = act or Activity()
         c = c or {"fuel": 0.0, "oil": 0.0, "maintenance": 0.0, "parts": 0.0}
         total = round(sum(c.values()), 3)
         prev = round(sum(p.values()), 3) if p else 0.0
@@ -1002,11 +1059,16 @@ async def costs(
             {"id": v.id, "label": v.label, "code": v.code, "kind": v.kind, "unit_name": v.unit_name,
              "gouvernorat_code": v.gouvernorat_code, **{k: round(x, 3) for k, x in c.items()}, "total": total,
              "km": km, "per_km": round(total / km, 3) if km else None, "previous": prev,
-             "change_pct": round((total / prev - 1) * 100) if prev else None}
+             "change_pct": round((total / prev - 1) * 100) if prev else None,
+             "interventions": len(act.incident_ids), "missions": act.missions, "consumables": act.consumables,
+             "repairs": act.repairs, "spare_parts": act.spare_parts}
         )  # fmt: skip
     rows.sort(key=lambda r: -r["total"])
     keys = ("fuel", "oil", "maintenance", "parts", "total", "previous")
-    totals = {k: round(sum(r[k] for r in rows), 3) for k in keys}
+    totals: dict[str, Any] = {k: round(sum(r[k] for r in rows), 3) for k in keys}
+    totals |= {k: sum(r[k] for r in rows) for k in ("missions", "repairs")}
+    # An intervention several vehicles went to counts once in the total.
+    totals["interventions"] = len(set().union(*(a.incident_ids for a in did.values())))
     km_all = sum(r["km"] or 0 for r in rows)
     return {
         "start": start,
