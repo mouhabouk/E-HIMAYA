@@ -261,9 +261,7 @@ export function FuelCardsView({
               <h2 id={`${ids}-main`}>
                 {t("fuelCards.main.title")}
                 {b.main.card_no && (
-                  <span className="muted inventory-sub" dir="ltr">
-                    {t("fuelCards.number.shown", { no: b.main.card_no })}
-                  </span>
+                  <span className="muted inventory-sub">{t("fuelCards.number.shown")} <bdi dir="ltr">{b.main.card_no}</bdi></span>
                 )}
               </h2>
               {canNumber && (
@@ -452,9 +450,7 @@ export function FuelCardsView({
                             {r.unit_name} · {fuelName(r.fuel_type)}
                           </span>
                           {r.card_no && (
-                            <span className="muted inventory-sub" dir="ltr">
-                              {t("fuelCards.number.shown", { no: r.card_no })}
-                            </span>
+                            <span className="muted inventory-sub">{t("fuelCards.number.shown")} <bdi dir="ltr">{r.card_no}</bdi></span>
                           )}
                         </th>
                         <td>{r.followed ? d(r.opening) : "—"}</td>
@@ -1481,9 +1477,7 @@ function VehicleTable({
                       {v.unit_name} · {gov(v.gouvernorat_code)}
                     </span>
                     {v.card_no && (
-                      <span className="muted inventory-sub" dir="ltr">
-                        {t("fuelCards.number.shown", { no: v.card_no })}
-                      </span>
+                      <span className="muted inventory-sub">{t("fuelCards.number.shown")} <bdi dir="ltr">{v.card_no}</bdi></span>
                     )}
                   </th>
                   <td>{d(v.topups)}</td>

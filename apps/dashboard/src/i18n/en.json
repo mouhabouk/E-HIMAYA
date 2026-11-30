@@ -15129,7 +15129,7 @@
       "to": "To"
     },
     "number": {
-      "shown": "Card no. {{no}}",
+      "shown": "Card no.",
       "edit": "Card number",
       "title": "Card number: {{card}}",
       "label": "Number printed on the card",

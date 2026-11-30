@@ -16918,6 +16918,8 @@ body::after {
 }
 .upkeep-view {
   display: grid;
+  /* A wide table scrolls inside its card instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 /* Stops outside the stations: the legend of the classes (mockup 42-gasoil/05). */

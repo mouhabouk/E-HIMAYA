@@ -15129,7 +15129,7 @@
       "to": "Au"
     },
     "number": {
-      "shown": "Carte n° {{no}}",
+      "shown": "Carte n°",
       "edit": "N° de carte",
       "title": "Numéro de carte : {{card}}",
       "label": "Numéro imprimé sur la carte",
