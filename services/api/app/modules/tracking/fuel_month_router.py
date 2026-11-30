@@ -94,6 +94,15 @@ class LineOut(BaseModel):
     norm_lh: float | None
     issues: list[str]
     complete: bool
+    fuel_type: str
+    price: float
+
+
+class FuelTotal(BaseModel):
+    fuel_type: str
+    price: float
+    litres: float
+    cost: float
 
 
 class MonthOut(BaseModel):
@@ -118,6 +127,8 @@ class MonthOut(BaseModel):
     gap_pct: int
     coverage_pct: int
     lines: list[LineOut]
+    # By kind of fuel (0144); ``price`` above is gasoil's.
+    fuels: list[FuelTotal]
 
 
 class UnitFuel(BaseModel):
@@ -151,6 +162,7 @@ class ConsumptionOut(BaseModel):
     units: list[UnitFuel]
     interventions: list[IncidentFuel]
     outside_missions_l: float
+    fuels: list[FuelTotal]
 
 
 async def _out(session: AsyncSession, m: fm.Month) -> MonthOut:
@@ -178,6 +190,7 @@ async def _out(session: AsyncSession, m: fm.Month) -> MonthOut:
         gap_pct=s.gap_pct,
         coverage_pct=s.coverage_pct,
         lines=[LineOut(**dataclasses.asdict(x), complete=x.complete) for x in m.lines],
+        fuels=[FuelTotal(**f) for f in m.fuels()],
     )
 
 
@@ -192,6 +205,7 @@ async def _consumption(session: AsyncSession, m: fm.Month) -> ConsumptionOut:
         units=[UnitFuel(**u) for u in fm.by_unit(m)],
         interventions=[IncidentFuel(**i) for i in incidents],
         outside_missions_l=max(round(m.litres - explained, 1), 0.0),
+        fuels=[FuelTotal(**f) for f in m.fuels()],
     )
 
 
@@ -213,11 +227,14 @@ async def export_month(
     principal: Reader, session: Session, month: MonthQ, format: Fmt = "xlsx", gouvernorat: Gov = None
 ) -> Response:
     m = await fm.load(session, principal, gouvernorat, _month(month))
-    head = ["الوسيلة", "الوحدة", "كم المكتوب", "كم GPS", "تغطية GPS (%)", "الفارق (%)", "كم المعتمد", "الساعات",
-            "التزوّد (ل)", "الخزان أول الشهر (ل)", "الخزان آخر الشهر (ل)", "اللترات المعتمدة", "ل/100 كم",
+    names = await fleet.fuel_names(session)
+    head = ["الوسيلة", "الوحدة", "الوقود", "سعر اللتر (د)", "كم المكتوب", "كم GPS", "تغطية GPS (%)", "الفارق (%)",
+            "كم المعتمد", "الساعات", "التزوّد (ل)", "الخزان أول الشهر (ل)", "الخزان آخر الشهر (ل)",
+            "اللترات المعتمدة", "ل/100 كم",
             "المعيار ل/100", "الكلفة (د)", "الحالة", "سبب القرار", "صاحب القرار"]  # fmt: skip
     body = [
-        [" · ".join(v for v in (x.code, x.label) if v), x.unit_name, x.km_declared, x.km_gps, x.coverage, x.gap_pct,
+        [" · ".join(v for v in (x.code, x.label) if v), x.unit_name, names.get(x.fuel_type, x.fuel_type), x.price,
+         x.km_declared, x.km_gps, x.coverage, x.gap_pct,
          x.km_kept, x.hours, x.refuel_l, x.tank_start_l, x.tank_end_l, x.litres, x.l100, x.norm_l100, x.cost,
          STATUS_AR.get(x.status, x.status), x.decided_reason or x.out_reason, x.decided_by_name]
         for x in m.lines
@@ -255,7 +272,9 @@ async def export_consumption(
             [i.at, i.title, i.category, i.vehicles, i.litres, i.cost, "نعم" if i.estimated else "لا"]
             for i in c.interventions
         ]
-        body.append(["", "خارج المهمات", "", "", c.outside_missions_l, round(c.outside_missions_l * m.price, 3), ""])
+        # The litres no mission explains, at the month's average price (its fuels mixed).
+        avg = m.consumed / m.litres if m.litres else m.price
+        body.append(["", "خارج المهمات", "", "", c.outside_missions_l, round(c.outside_missions_l * avg, 3), ""])
         sheet = "الاستهلاك حسب التدخل"
     book = table_export.single(sheet, head, body, _title(m, sheet))
     return table_export.respond(book, format, f"fuel-consumption-{by}-{month}")

@@ -196,6 +196,8 @@ class Resource(Base):
     # room, the maintenance in progress and the decommissioning decision.
     plate: Mapped[str | None] = mapped_column(Text)
     odometer_km: Mapped[int | None] = mapped_column(Integer)
+    # The fuel it takes when it differs from its type's (tracking.fuel_type, migration 0144).
+    fuel_type: Mapped[str | None] = mapped_column(Text)
     acquired_on: Mapped[date | None] = mapped_column(Date)
     stationed_unit_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.unit.id"))
     stationed_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -8,6 +8,7 @@ import { Stepper } from "./Stepper";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { PLATE } from "../lib/fleet";
+import { useFuelTypes } from "../lib/fleetUpkeep";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import {
   AVAILABILITY,
@@ -253,6 +254,8 @@ export function VehicleForm({
   const [odometer, setOdometer] = useState(vehicle?.odometer_km != null ? String(vehicle.odometer_km) : "");
   const [acquired, setAcquired] = useState(vehicle?.acquired_on ?? "");
   const [positioning, setPositioning] = useState<Positioning>(vehicle?.positioning ?? "phone");
+  const [fuel, setFuel] = useState(vehicle?.fuel_type ?? "");
+  const fuels = useFuelTypes();
   const [year, setYear] = useState(vehicle?.year ? String(vehicle.year) : "");
   const [notes, setNotes] = useState(vehicle?.notes ?? "");
   const [reason, setReason] = useState("");
@@ -284,6 +287,8 @@ export function VehicleForm({
         odometer_km: odometer ? Number(odometer) : null,
         acquired_on: acquired || null,
         positioning,
+        // Its own fuel only when the kinds of fuel could be read (else unchanged).
+        ...(fuels.types.length > 0 ? { fuel_type: fuel || null } : {}),
         reason: reason.trim(),
         version: vehicle?.version,
       }),
@@ -349,6 +354,20 @@ export function VehicleForm({
             ))}
           </select>
         </Field>
+        {fuels.types.length > 0 && (
+          <Field id={`${id}-fuel`} label={t("upkeep.fuelType")} help={t("fleet.field.fuelHelp")}>
+            <select id={`${id}-fuel`} value={fuel} onChange={(e) => setFuel(e.target.value)}>
+              <option value="">{t("upkeep.settings.defaultFuel")}</option>
+              {fuels.types
+                .filter((f) => f.active || f.key === fuel)
+                .map((f) => (
+                  <option key={f.key} value={f.key}>
+                    {fuels.nameOf(f.key)}
+                  </option>
+                ))}
+            </select>
+          </Field>
+        )}
         <Field id={`${id}-state`} label={t("inventory.field.state")}>
           {vehicle ? (
             // OS3: after the first card, the rooms set the state and the maintenance department the workshop.

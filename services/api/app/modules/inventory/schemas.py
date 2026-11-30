@@ -163,6 +163,8 @@ class VehicleIn(BaseModel):
     # OS11: how the vehicle is placed (its Traccar device, the staff app, or none: it stays a resource of its unit
     # without appearing on the map). Left out: unchanged («phone» for a new card).
     positioning: Literal["gps", "phone", "none"] | None = None
+    # Its own fuel when it differs from its type's (tracking.fuel_type, 0144). Left out: unchanged; null: its type's.
+    fuel_type: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{1,29}$")
     reason: str = Field(default="", max_length=500)
     version: int | None = None
 
@@ -184,6 +186,8 @@ class VehicleOut(BaseModel):
     odometer_km: int | None = None
     acquired_on: date | None = None
     positioning: str = "phone"
+    # Its own fuel, when it differs from its type's (null: its type's, else gasoil).
+    fuel_type: str | None = None
     # Reinforcement: the unit where it waits and since when.
     stationed_unit_id: uuid.UUID | None = None
     stationed_unit_name: str | None = None

@@ -30,7 +30,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.security import Principal
 from app.modules.decision.domain import TRUCK_KINDS
 from app.modules.ops.models import Assignment, Resource, Unit, VehicleEvent
-from app.modules.tracking.models import Device, Fix, KindRule, OdoDay, OdoFix, OilChange, Settings, Voucher
+from app.modules.tracking.models import (
+    Device,
+    Fix,
+    FuelType,
+    KindRule,
+    OdoDay,
+    OdoFix,
+    OilChange,
+    Settings,
+    Voucher,
+)
 
 TUNIS = ZoneInfo("Africa/Tunis")
 MAX_PERIOD_DAYS = 400
@@ -64,6 +74,41 @@ async def rules(session: AsyncSession) -> dict[str, KindRule]:
     return {r.kind: r for r in await session.scalars(select(KindRule))}
 
 
+# ---------------------------------------------------------------- the kinds of fuel (migration 0144)
+
+# A vehicle whose type names no fuel takes gasoil (Yamen 2026-11-30: gasoil, gasoil 50, petrol and others).
+DEFAULT_FUEL = "gasoil"
+
+
+async def fuel_types(session: AsyncSession) -> list[FuelType]:
+    return list(await session.scalars(select(FuelType).order_by(FuelType.sort, FuelType.key)))
+
+
+async def fuel_prices(session: AsyncSession) -> dict[str, Decimal]:
+    """The price of a litre of each fuel, retired ones included (an old voucher keeps its fuel)."""
+    return {f.key: f.price for f in await fuel_types(session)}
+
+
+async def fuel_names(session: AsyncSession) -> dict[str, str]:
+    """The Arabic name of each kind of fuel, for the exported files."""
+    return {f.key: f.name.get("ar", f.key) for f in await fuel_types(session)}
+
+
+def fuel_of(own: str | None, kind: str, rs: dict[str, KindRule]) -> str:
+    """The fuel a vehicle takes: its own when it differs from its type, else its type's, else gasoil."""
+    if own:
+        return own
+    rule = rs.get(kind)
+    return rule.fuel_type if rule is not None and rule.fuel_type else DEFAULT_FUEL
+
+
+def price_of(fuel: str | None, prices: dict[str, Decimal]) -> Decimal:
+    p = prices.get(fuel or DEFAULT_FUEL)
+    if p is None:
+        p = prices.get(DEFAULT_FUEL, Decimal("0"))
+    return p
+
+
 def check_period(start: date, end: date) -> None:
     if end < start:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "period_order")
@@ -94,6 +139,9 @@ class Vehicle:
     tracked: bool = False
     corrected: bool = False
     extra: dict[str, Any] = field(default_factory=dict)
+    # The fuel it takes (its own, else its type's, else gasoil) and whether it is its own (0144).
+    fuel_type: str = DEFAULT_FUEL
+    fuel_own: str | None = None
 
 
 async def vehicles(
@@ -117,6 +165,7 @@ async def vehicles(
             Resource.odometer_km,
             Resource.location_at,
             Resource.location_source,
+            Resource.fuel_type,
             func.ST_Y(rg),
             func.ST_X(rg),
             func.ST_Y(ug),
@@ -145,13 +194,17 @@ async def vehicles(
             odometer_km=row[8],
             location_at=row[9],
             location_source=row[10],
-            lat=float(row[11]) if row[11] is not None else None,
-            lon=float(row[12]) if row[12] is not None else None,
-            unit_lat=float(row[13]) if row[13] is not None else None,
-            unit_lon=float(row[14]) if row[14] is not None else None,
+            fuel_own=row[11],
+            lat=float(row[12]) if row[12] is not None else None,
+            lon=float(row[13]) if row[13] is not None else None,
+            unit_lat=float(row[14]) if row[14] is not None else None,
+            unit_lon=float(row[15]) if row[15] is not None else None,
         )
         for row in await session.execute(q)
     ]
+    rs = await rules(session) if out else {}
+    for v in out:
+        v.fuel_type = fuel_of(v.fuel_own, v.kind, rs)
     ids = [v.id for v in out]
     if ids:
         tracked = set(
@@ -668,6 +721,7 @@ async def issue(
         number=number,
         resource_id=resource_id,
         litres=litres,
+        fuel_type=v.fuel_type,
         issued_on=issued_on,
         issued_by=actor,
         issued_by_name=actor_name,
@@ -719,13 +773,15 @@ async def refuel(
         assert resource is not None
         resource.odometer_km = km
         await keep_day(session, resource_id, v.gouvernorat_code, used_on, km, "card")
-    s = await settings(session)
+    if row.fuel_type is None:
+        row.fuel_type = v.fuel_type
+    price = price_of(row.fuel_type, await fuel_prices(session))
     row.state = "used"
     row.used_on = used_on
     row.litres_given = litres_given
     row.odometer_km = km
-    row.price = s.fuel_price
-    row.cost = (litres_given * s.fuel_price).quantize(Decimal("0.001"))
+    row.price = price
+    row.cost = (litres_given * price).quantize(Decimal("0.001"))
     row.station = station
     row.used_by_name = actor_name
     row.closed_at = datetime.now(UTC)
@@ -787,6 +843,7 @@ def voucher_out(row: Voucher, label: str, code: str | None, kind: str, unit: str
         "kind": kind,
         "unit_name": unit,
         "litres": row.litres,
+        "fuel_type": row.fuel_type or DEFAULT_FUEL,
         "issued_on": row.issued_on,
         "issued_by_name": row.issued_by_name,
         "state": shown,
@@ -825,6 +882,7 @@ async def fuel(
     check_period(start, end)
     s = await settings(session)
     rs = await rules(session)
+    prices = await fuel_prices(session)
     vs = await vehicles(session, principal, gouvernorat)
     by_id = {v.id: v for v in vs}
     dist = await distances(session, vs, start, end)
@@ -884,7 +942,7 @@ async def fuel(
             {"id": v.id, "label": v.label, "code": v.code, "kind": v.kind, "unit_name": v.unit_name,
              "gouvernorat_code": v.gouvernorat_code, "tracked": v.tracked, "corrected": v.corrected,
              "vouchers": pv["vouchers"] if pv else 0, "litres": round(litres, 1), "km": km, "l100": real, "norm": norm,
-             "deviation_pct": dev, "cost": round(pv["cost"], 3) if pv else 0.0}
+             "deviation_pct": dev, "cost": round(pv["cost"], 3) if pv else 0.0, "fuel_type": v.fuel_type}
         )  # fmt: skip
         if dev is not None and dev >= 20:
             anomalies.append(
@@ -917,8 +975,23 @@ async def fuel(
         "anomalies": anomalies,
         "litres": round(sum(r["litres"] for r in rows), 1),
         "cost": round(sum(r["cost"] for r in rows), 3),
-        "price": float(s.fuel_price),
+        "price": float(price_of(DEFAULT_FUEL, prices)),
+        "fuels": by_fuel(rows, prices),
     }
+
+
+def by_fuel(rows: list[dict[str, Any]], prices: dict[str, Decimal]) -> list[dict[str, Any]]:
+    """The litres and their cost by kind of fuel (the rows carry ``fuel_type``, ``litres`` and ``cost``)."""
+    out: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        f = out.setdefault(
+            r["fuel_type"],
+            {"fuel_type": r["fuel_type"], "price": float(price_of(r["fuel_type"], prices)), "litres": 0.0, "cost": 0.0},
+        )
+        f["litres"] = round(f["litres"] + (r.get("litres") or 0), 1)
+        f["cost"] = round(f["cost"] + (r.get("cost") or 0), 3)
+    order = list(prices)
+    return sorted(out.values(), key=lambda f: order.index(f["fuel_type"]) if f["fuel_type"] in order else 99)
 
 
 # ---------------------------------------------------------------- costs

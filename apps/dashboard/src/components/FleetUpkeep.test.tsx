@@ -48,6 +48,7 @@ function voucher(over: Partial<Voucher> = {}): Voucher {
     kind: "ambulance",
     unit_name: "Unité Sfax Ville",
     litres: 40,
+    fuel_type: "gasoil",
     issued_on: "2026-11-18",
     issued_by_name: "Chef de salle",
     state: "issued",

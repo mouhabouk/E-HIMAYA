@@ -7,7 +7,7 @@ from decimal import Decimal
 
 from geoalchemy2 import Geography
 from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, Numeric, SmallInteger, Text, func
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.crypto import EncryptedText
@@ -121,7 +121,8 @@ class Fix(Base):
 
 
 class Settings(Base):
-    """One row: the oil reminders, the price of fuel and the delays, set by the maintenance department."""
+    """One row: the oil reminders and the delays, set by the maintenance department (the price of each fuel is in
+    ``fuel_type``, migration 0144)."""
 
     __tablename__ = "settings"
     __table_args__ = {"schema": "tracking"}
@@ -132,7 +133,6 @@ class Settings(Base):
     oil_step_km: Mapped[int] = mapped_column(Integer, server_default="100")
     oil_car_l: Mapped[Decimal] = mapped_column(Numeric(5, 1), server_default="7")
     oil_truck_l: Mapped[Decimal] = mapped_column(Numeric(5, 1), server_default="22")
-    fuel_price: Mapped[Decimal] = mapped_column(Numeric(8, 3), server_default="2.205")
     voucher_late_days: Mapped[int] = mapped_column(SmallInteger, server_default="7")
     reading_days: Mapped[int] = mapped_column(SmallInteger, server_default="30")
     central_over_days: Mapped[int] = mapped_column(SmallInteger, server_default="7")
@@ -165,6 +165,24 @@ class KindRule(Base):
     # Litres per hour of its engine or pump (0143).
     fuel_lh: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
     tank_l: Mapped[int | None] = mapped_column(Integer)
+    # The fuel of this type of vehicle (0144); none: gasoil.
+    fuel_type: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class FuelType(Base):
+    """A kind of fuel and the price of its litre, set by the maintenance department (migration 0144)."""
+
+    __tablename__ = "fuel_type"
+    __table_args__ = {"schema": "tracking"}
+
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    name: Mapped[dict[str, str]] = mapped_column(JSONB)
+    price: Mapped[Decimal] = mapped_column(Numeric(8, 3))
+    sort: Mapped[int] = mapped_column(SmallInteger, server_default="100")
+    active: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    builtin: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    updated_by_name: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -243,6 +261,8 @@ class Voucher(Base):
     number: Mapped[str] = mapped_column(Text)
     resource_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.resource.id"))
     litres: Mapped[int] = mapped_column(Integer)
+    # The fuel it gives, the vehicle's when it was issued (0144).
+    fuel_type: Mapped[str | None] = mapped_column(Text)
     issued_on: Mapped[date] = mapped_column(Date)
     issued_by: Mapped[str] = mapped_column(Text)
     issued_by_name: Mapped[str | None] = mapped_column(Text)
@@ -382,4 +402,7 @@ class FuelLine(Base):
     litres_kept: Mapped[Decimal | None] = mapped_column(Numeric(8, 1))
     cost: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     status: Mapped[str | None] = mapped_column(Text)
+    # Its fuel and the price of a litre, frozen at closing (0144).
+    fuel_type: Mapped[str | None] = mapped_column(Text)
+    price: Mapped[Decimal | None] = mapped_column(Numeric(8, 3))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

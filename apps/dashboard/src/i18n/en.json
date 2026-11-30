@@ -10540,7 +10540,8 @@
       "change": "Change",
       "what": "Details",
       "by": "By",
-      "positioning": "Positioning"
+      "positioning": "Positioning",
+      "fuelHelp": "Keep its type's fuel unless this vehicle takes another one."
     },
     "workshopEmpty": "No vehicle broken down or in the workshop.",
     "introRoom": "Your gouvernorat’s vehicles and those waiting there as reinforcement. The room sets the state: at the unit, on reinforcement, broken down. The workshop and retirement belong to maintenance.",
@@ -14584,7 +14585,8 @@
         "over_norm": "{{l100}} l/100 km against a norm of {{norm}} (+{{pct}} %)",
         "old_reading": "Last reading: {{on}}",
         "late_voucher": "Voucher {{number}} issued {{days}} days ago, unused"
-      }
+      },
+      "byFuel": "{{fuel}} ({{price}} a litre)"
     },
     "costs": {
       "intro": "What each vehicle did over the period and what it cost: interventions, distance and consumables from the mission records, repairs and spare parts from the workshop log, fuel and oil entered here. Mission consumables are not part of the vehicle's cost.",
@@ -14622,8 +14624,15 @@
       "simNote": "The norms and tank sizes are estimates until the maintenance department sets them.",
       "gap_pct": "Accepted gap written/GPS (%)",
       "coverage_pct": "Minimum GPS coverage (%)",
-      "normLh": "Engine or pump norm (L/h)"
-    }
+      "normLh": "Engine or pump norm (L/h)",
+      "fuels": "Kinds of fuel and price of a litre",
+      "addFuel": "Add a fuel",
+      "fuelName": "Fuel",
+      "fuelPrice": "Price of a litre (TND)",
+      "fuelActive": "In use",
+      "defaultFuel": "Its type's fuel (diesel if none)"
+    },
+    "fuelType": "Fuel"
   },
   "stops": {
     "layer": "Stops outside the stations",
@@ -14947,6 +14956,8 @@
       "outsideRow": "Outside missions (trips, drills...)",
       "costLink": "The full cost of each intervention (consumables and fuel) is in",
       "costLinkText": "the general inventory"
-    }
+    },
+    "byFuel": "Consumption by fuel",
+    "atPrice": "at {{price}} a litre"
   }
 }

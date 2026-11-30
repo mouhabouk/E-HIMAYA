@@ -147,6 +147,7 @@ export interface Voucher {
   kind: string;
   unit_name: string;
   litres: number;
+  fuel_type: string;
   issued_on: string;
   issued_by_name: string | null;
   state: VoucherState;
@@ -183,6 +184,7 @@ export interface FuelRow {
   norm: number | null;
   deviation_pct: number | null;
   cost: number;
+  fuel_type: string;
 }
 
 export type AnomalyKind = "over_tank" | "no_move" | "over_norm" | "old_reading" | "late_voucher";
@@ -209,6 +211,7 @@ export interface FuelOut {
   litres: number;
   cost: number;
   price: number;
+  fuels: FuelTotal[];
 }
 
 export interface CostRow {
@@ -263,6 +266,26 @@ export interface KindRule {
   /** The norm of an engine or pump in litres per hour (Yamen 2026-11-30). */
   fuel_lh?: number | null;
   tank_l: number | null;
+  /** The fuel of this type of vehicle (a key of `fuel_types`); null: gasoil. */
+  fuel_type?: string | null;
+}
+
+/** A kind of fuel and the price of its litre (Yamen 2026-11-30: gasoil, gasoil 50, petrol and others). */
+export interface FuelType {
+  key: string;
+  name: { ar: string; fr?: string | null; en?: string | null };
+  price: number;
+  sort: number;
+  active: boolean;
+  builtin: boolean;
+}
+
+/** The litres and their cost of one kind of fuel. */
+export interface FuelTotal {
+  fuel_type: string;
+  price: number;
+  litres: number;
+  cost: number;
 }
 
 export interface FleetSettings {
@@ -281,6 +304,8 @@ export interface FleetSettings {
   coverage_pct: number;
   updated_by_name: string | null;
   rules: KindRule[];
+  /** The kinds of fuel and their prices; `fuel_price` above is gasoil's. */
+  fuel_types: FuelType[];
 }
 
 export type FleetSettingsBody = Partial<Omit<FleetSettings, "updated_by_name">>;
@@ -336,6 +361,9 @@ export interface FuelLine {
   norm_lh: number | null;
   issues: string[];
   complete: boolean;
+  /** Its fuel and the price of a litre, frozen when the month closes. */
+  fuel_type: string;
+  price: number;
 }
 
 export interface FuelMonth {
@@ -360,6 +388,7 @@ export interface FuelMonth {
   gap_pct: number;
   coverage_pct: number;
   lines: FuelLine[];
+  fuels: FuelTotal[];
 }
 
 export interface FuelConsumption {
@@ -379,6 +408,7 @@ export interface FuelConsumption {
     estimated: boolean;
   }[];
   outside_missions_l: number;
+  fuels: FuelTotal[];
 }
 
 export interface FuelBudgetBody {
@@ -519,4 +549,23 @@ export function useOilLayer(enabled: boolean, drawnElsewhere: ReadonlySet<string
     }
     return { pois, isError: query.isError };
   }, [enabled, query.data, query.isError, drawnElsewhere, t]);
+}
+
+/** The kinds of fuel (from the fleet settings) and the name of one in the reader's language; a key unknown to the
+ * reader shows as it is. */
+export function useFuelTypes(enabled = true): { types: FuelType[]; nameOf: (key: string | null | undefined) => string } {
+  const { api } = useServices();
+  const { i18n } = useTranslation();
+  const q = useQuery({ queryKey: upkeepKeys.settings, queryFn: ({ signal }) => api.fleetSettings(signal), enabled, staleTime: 60_000 });
+  return useMemo(() => {
+    const types = q.data?.fuel_types ?? [];
+    const lang = i18n.language as "ar" | "fr" | "en";
+    const byKey = new Map(types.map((f) => [f.key, f]));
+    const nameOf = (key: string | null | undefined) => {
+      if (!key) return "";
+      const f = byKey.get(key);
+      return f ? (f.name[lang] ?? f.name.ar) : key;
+    };
+    return { types, nameOf };
+  }, [q.data, i18n.language]);
 }
