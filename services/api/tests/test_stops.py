@@ -296,6 +296,74 @@ async def test_excluded_sites_and_thresholds(client: httpx.AsyncClient, staff: S
     assert sid not in {x["id"] for x in layer["sites"]}
 
 
+async def _stop(vid: str, did: int, at: datetime, place: tuple[float, float], minutes: int, klass: str) -> None:
+    async with get_system_sessionmaker()() as s:
+        await s.execute(
+            text(
+                "INSERT INTO tracking.stop (resource_id, gouvernorat_code, device_id, started_at, ended_at, minutes, "
+                "location, lat, lon, site_m, class) VALUES (:r, :g, :d, :a, :b, :m, ST_GeogFromText(:p), :la, :lo, "
+                "9000, :k)"
+            ),
+            {"r": vid, "g": JENDOUBA, "d": did, "a": at, "b": at + timedelta(minutes=minutes), "m": minutes,
+             "p": f"SRID=4326;POINT({place[1]} {place[0]})", "la": place[0], "lo": place[1], "k": klass},
+        )  # fmt: skip
+        await s.commit()
+
+
+async def test_the_months_and_the_detected_sites(client: httpx.AsyncClient, staff: Staff) -> None:
+    """The Sfax app's monthly synthesis, its GPS stops against the interventions recorded, the median length, the
+    filters of the list and the sites detected where the vehicles keep stopping (Yamen 2026-11-30, the video)."""
+    _, vehicle, did = await _tracked(client, staff)
+    vid = vehicle["id"]
+    day = _day()
+    month = day.replace(day=1)
+    spot = _away((36.80, 9.30))
+    # Three stops of 10, 20 and 30 min at the same place (a few metres apart), a long stop elsewhere, one mission.
+    for k, minutes in enumerate((10, 20, 30)):
+        await _stop(vid, did, _at(day, 8 + k * 2), (spot[0] + k * 0.0002, spot[1]), minutes, "probable")
+    await _stop(vid, did, _at(day, 16), _away(FAR_B), 300, "long")
+    await _mission(vid, await _incident(_at(day, 7), _away(FAR_A)), _at(day, 7), _at(day, 7, 30))
+    room = staff(["ops_manager"], gouvernorat=JENDOUBA)
+    period = {"start": str(month), "end": str(day), "gouvernorat": JENDOUBA}
+
+    r = await client.get(f"{URL}/stops/monthly", params=period, headers=room)
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["months"] == [str(month)]
+    row = next(x for x in out["rows"] if x["id"] == vid)
+    assert (row["month"], row["stops"], row["hours"], row["avg_minutes"]) == (str(month), 3, 1.0, 20)
+    assert (row["long"], row["long_hours"], row["interventions"], row["gap"], row["ratio"]) == (1, 5.0, 1, 2, 3.0)
+    total = out["totals"][0]
+    assert total["stops"] >= 3 and total["interventions"] >= 1
+    # By default the current year; the other directorates do not see the vehicle.
+    assert (await client.get(f"{URL}/stops/monthly", headers=room)).json()["months"][0].endswith("-01-01")
+    other = staff(["ops_manager"], gouvernorat=SFAX)
+    assert vid not in {x["id"] for x in (await client.get(f"{URL}/stops/monthly", headers=other)).json()["rows"]}
+
+    summary = (await client.get(f"{URL}/stops/summary", params=period, headers=room)).json()
+    assert summary["median_minutes"] is not None and summary["sites"] >= 0
+    # The list filtered by class and by minimal length.
+    mine = {"start": str(day), "end": str(day), "resource_id": vid}
+    found = (await client.get(f"{URL}/stops", params=mine | {"klass": "probable"}, headers=room)).json()
+    assert sorted(x["minutes"] for x in found) == [10, 20, 30]
+    found = (await client.get(f"{URL}/stops", params=mine | {"min_minutes": 25}, headers=room)).json()
+    assert sorted(x["minutes"] for x in found) == [30, 300]
+
+    # The three stops at the same place make a detected site, offered as an excluded site with its radius.
+    spots = (await client.get(f"{URL}/stops/hotspots", params=period, headers=room)).json()
+    near = [h for h in spots if abs(h["lat"] - spot[0]) < 0.002 and abs(h["lon"] - spot[1]) < 0.002]
+    assert len(near) == 1, spots
+    h = near[0]
+    assert (h["stops"], h["vehicles"], h["open"], h["hours"], h["gouvernorat_code"]) == (3, 1, 3, 1.0, JENDOUBA)
+    assert 150 <= h["radius_m"] <= 200
+    assert (await client.get(f"{URL}/stops/hotspots", headers=staff(["field_agent"]))).status_code == 403
+
+    for fmt, media in FORMATS.items():
+        for path in ("stops/monthly/export", "stops/hotspots/export"):
+            r = await client.get(f"{URL}/{path}", params=period | {"format": fmt}, headers=room)
+            assert r.status_code == 200 and media in r.headers["content-type"], (path, fmt, r.text[:200])
+
+
 async def test_the_loop_reads_the_days_not_read_yet(gps: PathTraccar, client: httpx.AsyncClient, staff: Staff) -> None:
     async with get_system_sessionmaker()() as s:
         await s.execute(text("UPDATE tracking.link SET enabled = false"))

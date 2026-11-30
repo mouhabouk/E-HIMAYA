@@ -17144,3 +17144,77 @@ body::after {
 .map--frozen {
   filter: grayscale(1);
 }
+/* Monthly columns (the Sfax app's charts of the stops tab): one or two series per month, values on top. */
+.month-cols {
+  margin: 0 0 1rem;
+}
+.month-cols__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  font-weight: 700;
+  margin-block-end: 0.5rem;
+}
+.month-cols__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-weight: 400;
+}
+.month-cols__swatch {
+  display: inline-block;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+.month-cols__plot {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(36px, 1fr);
+  gap: 8px;
+  overflow-x: auto;
+  padding-block-end: 4px;
+}
+.month-cols__group {
+  display: grid;
+  grid-template-rows: 160px auto;
+  gap: 4px;
+  min-inline-size: 0;
+}
+.month-cols__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+.month-cols__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  block-size: 100%;
+  min-inline-size: 0;
+}
+.month-cols__bar {
+  display: block;
+  min-block-size: 2px;
+  border-radius: 3px 3px 0 0;
+}
+.month-cols__value {
+  font-size: 0.75rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.month-cols__label {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--muted, inherit);
+  overflow-wrap: anywhere;
+}
+.stops-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+}

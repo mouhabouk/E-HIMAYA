@@ -342,8 +342,12 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     // Stops outside the stations: no stop, no site, the default thresholds.
     stops: vi.fn(() => Promise.resolve([])),
     exportStops: vi.fn(),
-    stopSummary: vi.fn(() => Promise.resolve({ rows: [], tracked: 0, vehicles: 0, stops: 0, hours: 0, open: 0, interventions: 0, ratio: null })),
+    stopSummary: vi.fn(() => Promise.resolve({ rows: [], tracked: 0, vehicles: 0, stops: 0, hours: 0, open: 0, interventions: 0, ratio: null, median_minutes: null, sites: 0 })),
     exportStopSummary: vi.fn(),
+    stopMonthly: vi.fn(() => Promise.resolve({ months: [], rows: [], totals: [] })),
+    exportStopMonthly: vi.fn(),
+    stopHotspots: vi.fn(() => Promise.resolve([])),
+    exportStopHotspots: vi.fn(),
     stopCandidates: vi.fn(() => Promise.resolve([])),
     reviewStop: vi.fn(),
     scanStops: vi.fn(),

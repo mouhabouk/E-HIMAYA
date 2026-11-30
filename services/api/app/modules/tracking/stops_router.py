@@ -25,6 +25,7 @@ SiteWriter = Annotated[Principal, Depends(require_roles(*domain.STOP_SITE_ROLES)
 SettingsWriter = Annotated[Principal, Depends(require_roles(*domain.STOP_SETTINGS_ROLES))]
 Fmt = Annotated[table_export.Format, Query()]
 Gov = Annotated[int | None, Query(ge=1, le=99)]
+MinMinutes = Annotated[int | None, Query(ge=0, le=1440)]
 _FILES: dict[int | str, dict[str, Any]] = {
     200: {"content": {m.split(";")[0]: {} for m in table_export.MEDIA_TYPES.values()}}
 }
@@ -120,9 +121,14 @@ async def stop_list(
     gouvernorat: Gov = None,
     state: StopState | None = None,
     resource_id: uuid.UUID | None = None,
+    klass: StopClass | None = None,
+    min_minutes: MinMinutes = None,
 ) -> list[dict[str, Any]]:
     s, e = _month(start, end)
-    return await stops.stops(session, principal, s, e, gouvernorat, state=state, resource_id=resource_id)
+    return await stops.stops(
+        session, principal, s, e, gouvernorat,
+        state=state, resource_id=resource_id, klass=klass, min_minutes=min_minutes,
+    )  # fmt: skip
 
 
 @router.get("/stops/export", response_class=Response, responses=_FILES)
@@ -134,9 +140,11 @@ async def stop_export(
     end: date | None = None,
     gouvernorat: Gov = None,
     state: StopState | None = None,
+    klass: StopClass | None = None,
+    min_minutes: MinMinutes = None,
 ) -> Response:
     s, e = _month(start, end)
-    rows = await stops.stops(session, principal, s, e, gouvernorat, state=state)
+    rows = await stops.stops(session, principal, s, e, gouvernorat, state=state, klass=klass, min_minutes=min_minutes)
     head = ["الوسيلة", "الوحدة", "البداية", "النهاية", "المدة (دق)", "الصنف", "الحالة", "البعد عن أقرب موقع (م)",
             "خط العرض", "خط الطول", "التدخل", "السبب", "ملاحظة", "تحقق منه"]  # fmt: skip
     body = [
@@ -178,6 +186,8 @@ class SummaryOut(BaseModel):
     open: int
     interventions: int
     ratio: float | None
+    median_minutes: int | None
+    sites: int
 
 
 @router.get("/stops/summary", response_model=SummaryOut)
@@ -215,6 +225,137 @@ async def stop_summary_export(
         "التوقفات والتدخلات المسجّلة", head, body, f"{_scope(principal, gouvernorat)} · {s} ← {e} · للتحقق فقط"
     )
     return table_export.respond(book, format, f"stops-summary-{s}-{e}")
+
+
+class MonthCell(BaseModel):
+    stops: int
+    hours: float
+    avg_minutes: int | None
+    long: int
+    long_hours: float
+    interventions: int
+    gap: int
+    ratio: float | None
+
+
+class MonthRow(MonthCell):
+    id: uuid.UUID
+    code: str | None
+    label: str
+    kind: str
+    unit_name: str
+    month: date
+
+
+class MonthTotal(MonthCell):
+    month: date
+
+
+class MonthlyOut(BaseModel):
+    months: list[date]
+    rows: list[MonthRow]
+    totals: list[MonthTotal]
+
+
+MONTH_AR = ["جانفي", "فيفري", "مارس", "أفريل", "ماي", "جوان", "جويلية", "أوت", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+
+
+def _year(start: date | None, end: date | None) -> tuple[date, date]:
+    """The period of the monthly view: the current year up to today by default."""
+    end = end or fleet.today()
+    start = start or end.replace(month=1, day=1)
+    fleet.check_period(start, end)
+    return start, end
+
+
+def _month_name(m: date) -> str:
+    return f"{MONTH_AR[m.month - 1]} {m.year}"
+
+
+@router.get("/stops/monthly", response_model=MonthlyOut)
+async def stop_monthly(
+    principal: Reader, session: Session, start: date | None = None, end: date | None = None, gouvernorat: Gov = None
+) -> dict[str, Any]:
+    """Per vehicle and per month: the probable interventions read from the tracker against those recorded."""
+    s, e = _year(start, end)
+    return await stops.monthly(session, principal, s, e, gouvernorat)
+
+
+@router.get("/stops/monthly/export", response_class=Response, responses=_FILES)
+async def stop_monthly_export(
+    principal: Reader,
+    session: Session,
+    format: Fmt = "xlsx",
+    start: date | None = None,
+    end: date | None = None,
+    gouvernorat: Gov = None,
+) -> Response:
+    s, e = _year(start, end)
+    out = await stops.monthly(session, principal, s, e, gouvernorat)
+    head = ["الوسيلة", "الوحدة", "الشهر", "تدخلات محتملة", "ساعات على المكان", "متوسط المدة (دق)", "توقفات طويلة",
+            "ساعات التوقفات الطويلة", "التدخلات المسجّلة", "الفارق", "النسبة"]  # fmt: skip
+    body = [
+        [_vehicle(r), r["unit_name"], _month_name(r["month"]), r["stops"], r["hours"], r["avg_minutes"], r["long"],
+         r["long_hours"], r["interventions"], r["gap"], r["ratio"]]
+        for r in out["rows"]
+    ]  # fmt: skip
+    body += [
+        ["المجموع", "", _month_name(t["month"]), t["stops"], t["hours"], t["avg_minutes"], t["long"], t["long_hours"],
+         t["interventions"], t["gap"], t["ratio"]]
+        for t in out["totals"]
+    ]  # fmt: skip
+    book = table_export.single(
+        "التوقفات والتدخلات المسجّلة حسب الشهر", head, body,
+        f"{_scope(principal, gouvernorat)} · {s} ← {e} · للتحقق فقط",
+    )  # fmt: skip
+    return table_export.respond(book, format, f"stops-monthly-{s}-{e}")
+
+
+class HotspotOut(BaseModel):
+    lat: float
+    lon: float
+    stops: int
+    vehicles: int
+    hours: float
+    open: int
+    first_at: datetime
+    last_at: datetime
+    gouvernorat_code: int
+    reason: str | None
+    radius_m: int
+
+
+@router.get("/stops/hotspots", response_model=list[HotspotOut])
+async def stop_hotspots(
+    principal: Reader, session: Session, start: date | None = None, end: date | None = None, gouvernorat: Gov = None
+) -> list[dict[str, Any]]:
+    """Places where the vehicles keep stopping without an intervention, offered as excluded sites."""
+    s, e = _month(start, end)
+    return await stops.hotspots(session, principal, s, e, gouvernorat)
+
+
+@router.get("/stops/hotspots/export", response_class=Response, responses=_FILES)
+async def stop_hotspots_export(
+    principal: Reader,
+    session: Session,
+    format: Fmt = "xlsx",
+    start: date | None = None,
+    end: date | None = None,
+    gouvernorat: Gov = None,
+) -> Response:
+    s, e = _month(start, end)
+    rows = await stops.hotspots(session, principal, s, e, gouvernorat)
+    head = ["خط العرض", "خط الطول", "الولاية", "التوقفات", "للتحقق", "الوسائل", "الساعات", "السبب الغالب",
+            "الشعاع المقترح (م)", "أول توقف", "آخر توقف"]  # fmt: skip
+    body = [
+        [r["lat"], r["lon"], r["gouvernorat_code"], r["stops"], r["open"], r["vehicles"], r["hours"],
+         REASON_AR.get(r["reason"] or "", ""), r["radius_m"], _local(r["first_at"]), _local(r["last_at"])]
+        for r in rows
+    ]  # fmt: skip
+    book = table_export.single(
+        "المواقع المكتشفة", head, body, f"{_scope(principal, gouvernorat)} · {s} ← {e} · مقترحة للاستثناء"
+    )
+    return table_export.respond(book, format, f"stop-hotspots-{s}-{e}")
 
 
 class CandidateOut(BaseModel):

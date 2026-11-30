@@ -14646,7 +14646,10 @@
       "interventions": "Interventions enregistrées",
       "open": "À vérifier",
       "tracked": "Véhicules suivis",
-      "trackedOf": "{{n}} sur {{of}}"
+      "trackedOf": "{{n}} sur {{of}}",
+      "minutes": "{{n}} min",
+      "median": "Durée médiane d'un arrêt",
+      "sites": "Sites exclus"
     },
     "summaryTitle": "Arrêts et interventions enregistrées par véhicule ({{n}})",
     "summaryHelp": "Ratio = arrêts ÷ interventions enregistrées du véhicule sur la période. « À vérifier » tant qu'il reste des arrêts non vérifiés, en rouge quand ils dépassent les interventions enregistrées.",
@@ -14754,6 +14757,32 @@
       "check": "À vérifier",
       "help": "Véhicules arrêtés plus de {{minutes}} min ces {{days}} derniers jours à un endroit où rien n'est enregistré pour eux. Jamais comptés comme interventions.",
       "minutes": "{{n}} min"
+    },
+    "allClasses": "Toutes les classes",
+    "minMinutes": "Durée minimale",
+    "monthly": {
+      "title": "Arrêts et interventions enregistrées par mois",
+      "help": "Pour chaque véhicule suivi et chaque mois : les interventions probables lues par le traceur (nombre, heures, durée moyenne) et les arrêts longs, face aux interventions enregistrées du véhicule. Pour vérification seulement.",
+      "year": "Année",
+      "hoursChart": "Heures sur place par mois (interventions probables)",
+      "versusChart": "Arrêts GPS face aux interventions enregistrées",
+      "gpsStops": "Arrêts GPS hors caserne",
+      "overall": "Sur l'année : {{stops}} arrêts GPS pour {{recorded}} interventions enregistrées, ratio {{ratio}}.",
+      "ratioHelp": "Un ratio proche de 1 signifie que chaque arrêt correspond à une intervention enregistrée ; au-dessus, le véhicule s'arrête plus souvent qu'il n'enregistre d'interventions (plusieurs points d'arrêt par intervention, ravitaillement en eau, trajets de service, ou interventions non enregistrées).",
+      "month": "Mois",
+      "probable": "Interventions probables",
+      "avg": "Durée moy. (min)",
+      "long": "Arrêts longs",
+      "longHours": "Heures arrêts longs",
+      "gap": "Écart"
+    },
+    "hotspots": {
+      "title": "Sites détectés ({{n}})",
+      "help": "Lieux où les véhicules s'arrêtent souvent sans intervention (à vérifier ou pas une intervention) sur la période, regroupés dans le rayon de l'arrêt. S'il s'agit d'un atelier, d'une station-service ou d'un hébergement, l'ajouter aux sites exclus pour que ses arrêts ne comptent plus.",
+      "empty": "Aucun lieu récurrent sur cette période.",
+      "vehicles": "Véhicules",
+      "reason": "Motif dominant",
+      "exclude": "Exclure ce site"
     }
   },
   "fieldDrawing": {

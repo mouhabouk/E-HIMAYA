@@ -11,6 +11,7 @@ import { Link, useSearchParams } from "react-router";
 import { ArchiveButton } from "./Archive";
 import { ExportButtons } from "./ExportButtons";
 import { ErrorBox, Loading } from "./Feedback";
+import { MonthColumns } from "./MonthColumns";
 import { InlineDialog } from "./Phase9Bits";
 import { Stepper } from "./Stepper";
 import { Kpi, matches, MutationError, PeriodFields, SearchField, vehicleName } from "./FleetUpkeep";
@@ -28,6 +29,9 @@ import {
   stopKeys,
   type SiteKind,
   type Stop,
+  type StopClass,
+  type StopFilters,
+  type StopHotspot,
   type StopReason,
   type StopSettings,
   type StopSite,
@@ -55,11 +59,16 @@ export function StopsView({ gouvernorat }: { gouvernorat: number | null }) {
   const [period, setPeriod] = useState({ start: firstOfMonth(today) === today ? daysBefore(today, 29) : firstOfMonth(today), end: today });
   const [search, setSearch] = useState("");
   const [state, setState] = useState<StopState | null>(vehicle ? null : "open");
+  const [klass, setKlass] = useState<StopClass | null>(null);
+  const [minMinutes, setMinMinutes] = useState<number | null>(null);
   const [reviewing, setReviewing] = useState<Stop | null>(null);
   const stateId = useId();
+  const klassId = useId();
+  const minId = useId();
   const p: StopsPeriod = { ...period, gouvernorat };
+  const f: StopFilters = { klass, min_minutes: minMinutes };
   const summary = useQuery({ queryKey: stopKeys.summary(p), queryFn: ({ signal }) => api.stopSummary(p, signal) });
-  const list = useQuery({ queryKey: stopKeys.list(p, state), queryFn: ({ signal }) => api.stops(p, state, signal) });
+  const list = useQuery({ queryKey: stopKeys.list(p, state, f), queryFn: ({ signal }) => api.stops(p, state, signal, f) });
   const canReview = useCan("tracking.stops_review", ["sysadmin", "ops_manager", "operator", "maintenance_officer"].some((r) => roles.includes(r)));
   const canSettings = useCan("tracking.stops_settings", national && ["sysadmin", "maintenance_officer"].some((r) => roles.includes(r)));
   const rows = (summary.data?.rows ?? []).filter((r) => matches(r, search) && (!vehicle || r.id === vehicle));
@@ -89,6 +98,8 @@ export function StopsView({ gouvernorat }: { gouvernorat: number | null }) {
             <Kpi value={fmt.number(summary.data.interventions)} label={t("stops.kpi.interventions")} />
             <Kpi value={fmt.number(summary.data.open)} label={t("stops.kpi.open")} tone={summary.data.open ? "amber" : "green"} />
             <Kpi value={t("stops.kpi.trackedOf", { n: summary.data.tracked, of: summary.data.vehicles })} label={t("stops.kpi.tracked")} />
+            <Kpi value={summary.data.median_minutes !== null ? t("stops.kpi.minutes", { n: summary.data.median_minutes }) : "—"} label={t("stops.kpi.median")} />
+            <Kpi value={fmt.number(summary.data.sites)} label={t("stops.kpi.sites")} />
           </div>
           <section className="card" aria-labelledby="stops-summary">
             <div className="card__head">
@@ -149,10 +160,11 @@ export function StopsView({ gouvernorat }: { gouvernorat: number | null }) {
           </section>
         </>
       )}
+      <MonthlyCard gouvernorat={gouvernorat} vehicle={vehicle} search={search} />
       <section className="card" aria-labelledby="stops-list">
         <div className="card__head">
           <h2 id="stops-list">{t("stops.listTitle", { n: stops.length })}</h2>
-          <ExportButtons label={t("upkeep.export")} file={(format) => api.exportStops(p, state, format)} />
+          <ExportButtons label={t("upkeep.export")} file={(format) => api.exportStops(p, state, format, f)} />
         </div>
         <div className="filters__row">
           <div className="field">
@@ -165,6 +177,21 @@ export function StopsView({ gouvernorat }: { gouvernorat: number | null }) {
                 </option>
               ))}
             </select>
+          </div>
+          <div className="field">
+            <label htmlFor={klassId}>{t("stops.col.klass")}</label>
+            <select id={klassId} value={klass ?? ""} onChange={(e) => setKlass((e.target.value || null) as StopClass | null)}>
+              <option value="">{t("stops.allClasses")}</option>
+              {(["probable", "long"] as const).map((k) => (
+                <option key={k} value={k}>
+                  {t(`stops.klass.${k}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor={minId}>{t("stops.minMinutes")}</label>
+            <Stepper id={minId} value={minMinutes} onChange={setMinMinutes} onClear={() => setMinMinutes(null)} min={0} max={1440} step={5} unit={t("stops.minUnit")} />
           </div>
           <p className="muted stops-legend">
             <span className="stops-dot" style={{ background: STOP_COLOUR.probable }} aria-hidden="true" /> {t("stops.klass.probable")}{" "}
@@ -247,6 +274,7 @@ export function StopsView({ gouvernorat }: { gouvernorat: number | null }) {
         )}
       </section>
       {reviewing && <ReviewDialog stop={reviewing} onClose={() => setReviewing(null)} />}
+      <HotspotsCard period={p} />
       <SitesCard gouvernorat={gouvernorat} />
       {canSettings && <SettingsCard gouvernorat={gouvernorat} />}
     </div>
@@ -409,7 +437,10 @@ function SitesCard({ gouvernorat }: { gouvernorat: number | null }) {
   );
 }
 
-function SiteDialog({ site, gouvernorat, onClose }: { site: StopSite | null; gouvernorat: number | null; onClose: () => void }) {
+/** The kind of site a detected place most likely is, from the reason most given for its stops. */
+const REASON_KIND: Partial<Record<StopReason, SiteKind>> = { refuel: "fuel_station", workshop: "workshop", admin: "admin", meal: "lodging" };
+
+function SiteDialog({ site, gouvernorat, preset, onClose }: { site: StopSite | null; gouvernorat: number | null; preset?: StopHotspot; onClose: () => void }) {
   const { t } = useTranslation();
   const { api } = useServices();
   const { user } = useAuth();
@@ -424,11 +455,11 @@ function SiteDialog({ site, gouvernorat, onClose }: { site: StopSite | null; gou
   const govId = useId();
   const noteId = useId();
   const [name, setName] = useState(site?.name ?? "");
-  const [kind, setKind] = useState<SiteKind>(site?.kind ?? "workshop");
-  const [lat, setLat] = useState(site ? String(site.lat) : "");
-  const [lon, setLon] = useState(site ? String(site.lon) : "");
-  const [radius, setRadius] = useState<number | null>(site?.radius_m ?? null);
-  const [gov, setGov] = useState<number | null>(site?.gouvernorat_code ?? gouvernorat);
+  const [kind, setKind] = useState<SiteKind>(site?.kind ?? (preset?.reason ? (REASON_KIND[preset.reason] ?? "workshop") : "workshop"));
+  const [lat, setLat] = useState(site ? String(site.lat) : preset ? String(preset.lat) : "");
+  const [lon, setLon] = useState(site ? String(site.lon) : preset ? String(preset.lon) : "");
+  const [radius, setRadius] = useState<number | null>(site?.radius_m ?? preset?.radius_m ?? null);
+  const [gov, setGov] = useState<number | null>(site?.gouvernorat_code ?? preset?.gouvernorat_code ?? gouvernorat);
   const [note, setNote] = useState(site?.note ?? "");
   const save = useMutation({
     mutationFn: () => {
@@ -509,6 +540,208 @@ function SiteDialog({ site, gouvernorat, onClose }: { site: StopSite | null; gou
         </button>
       </form>
     </InlineDialog>
+  );
+}
+
+/** The year of the monthly view: this one and the two before. */
+function years(): number[] {
+  const y = Number(isoDay().slice(0, 4));
+  return [y, y - 1, y - 2];
+}
+
+function MonthlyCard({ gouvernorat, vehicle, search }: { gouvernorat: number | null; vehicle: string | null; search: string }) {
+  const { t, i18n } = useTranslation();
+  const { api } = useServices();
+  const fmt = useFormat();
+  const yearId = useId();
+  const vehicleId = useId();
+  const [year, setYear] = useState(years()[0]);
+  const [picked, setPicked] = useState<string | null>(vehicle);
+  const today = isoDay();
+  const end = String(year) === today.slice(0, 4) ? today : `${year}-12-31`;
+  const p: StopsPeriod = { start: `${year}-01-01`, end, gouvernorat };
+  const q = useQuery({ queryKey: stopKeys.monthly(p), queryFn: ({ signal }) => api.stopMonthly(p, signal) });
+  const monthName = new Intl.DateTimeFormat(i18n.language, { month: "short", timeZone: "UTC" });
+  const label = (m: string) => monthName.format(new Date(`${m}T00:00:00Z`));
+  const choice = picked ?? vehicle;
+  const vehicles = new Map<string, string>();
+  for (const r of q.data?.rows ?? []) vehicles.set(r.id, `${vehicleName(r)} · ${r.unit_name}`);
+  const rows = (q.data?.rows ?? []).filter((r) => (choice ? r.id === choice : matches(r, search)));
+  const series = (q.data?.months ?? []).map((m) => {
+    const cells = choice ? rows.filter((r) => r.month === m) : (q.data?.totals ?? []).filter((x) => x.month === m);
+    return {
+      month: m,
+      hours: cells.reduce((a, c) => a + c.hours, 0),
+      stops: cells.reduce((a, c) => a + c.stops, 0),
+      interventions: cells.reduce((a, c) => a + c.interventions, 0),
+    };
+  });
+  const stops = series.reduce((a, x) => a + x.stops, 0);
+  const recorded = series.reduce((a, x) => a + x.interventions, 0);
+  return (
+    <section className="card" aria-labelledby="stops-monthly">
+      <div className="card__head">
+        <h2 id="stops-monthly">{t("stops.monthly.title")}</h2>
+        <ExportButtons label={t("upkeep.export")} file={(format) => api.exportStopMonthly(p, format)} />
+      </div>
+      <p className="muted">{t("stops.monthly.help")}</p>
+      <div className="filters__row">
+        <div className="field">
+          <label htmlFor={yearId}>{t("stops.monthly.year")}</label>
+          <select id={yearId} value={year} onChange={(e) => setYear(Number(e.target.value))}>
+            {years().map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor={vehicleId}>{t("upkeep.vehicle")}</label>
+          <select id={vehicleId} value={choice ?? ""} onChange={(e) => setPicked(e.target.value || null)}>
+            <option value="">{t("stops.allVehicles")}</option>
+            {[...vehicles].map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {q.isPending && <Loading />}
+      {q.isError && <ErrorBox error={q.error} onRetry={() => void q.refetch()} />}
+      {q.data && (
+        <>
+          <div className="stops-charts">
+            <MonthColumns
+              caption={t("stops.monthly.hoursChart")}
+              series={[{ key: "hours", label: t("stops.col.hours"), tone: "red" }]}
+              groups={series.map((x) => ({ key: x.month, label: label(x.month), values: [x.hours] }))}
+              emptyText={t("stops.empty")}
+            />
+            <MonthColumns
+              caption={t("stops.monthly.versusChart")}
+              series={[
+                { key: "stops", label: t("stops.monthly.gpsStops"), tone: "red" },
+                { key: "recorded", label: t("stops.col.interventions"), tone: "sky" },
+              ]}
+              groups={series.map((x) => ({ key: x.month, label: `${label(x.month)} ${x.stops}/${x.interventions}`, values: [x.stops, x.interventions] }))}
+              emptyText={t("stops.empty")}
+            />
+          </div>
+          <p className="muted">
+            {t("stops.monthly.overall", { stops: fmt.number(stops), recorded: fmt.number(recorded), ratio: recorded ? fmt.decimal(stops / recorded) : "—" })} {t("stops.monthly.ratioHelp")}
+          </p>
+          {rows.length === 0 && <p className="muted">{t("stops.empty")}</p>}
+          {rows.length > 0 && (
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t("upkeep.vehicle")}</th>
+                    <th scope="col">{t("stops.monthly.month")}</th>
+                    <th scope="col">{t("stops.monthly.probable")}</th>
+                    <th scope="col">{t("stops.col.hours")}</th>
+                    <th scope="col">{t("stops.monthly.avg")}</th>
+                    <th scope="col">{t("stops.monthly.long")}</th>
+                    <th scope="col">{t("stops.monthly.longHours")}</th>
+                    <th scope="col">{t("stops.col.interventions")}</th>
+                    <th scope="col">{t("stops.monthly.gap")}</th>
+                    <th scope="col">{t("stops.col.ratio")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={`${r.id}-${r.month}`}>
+                      <th scope="row" dir="auto">
+                        {vehicleName(r)}
+                        <span className="muted inventory-sub">{r.unit_name}</span>
+                      </th>
+                      <td>{label(r.month)}</td>
+                      <td>{fmt.number(r.stops)}</td>
+                      <td>{fmt.decimal(r.hours)}</td>
+                      <td>{r.avg_minutes !== null ? fmt.number(r.avg_minutes) : "—"}</td>
+                      <td>{fmt.number(r.long)}</td>
+                      <td>{fmt.decimal(r.long_hours)}</td>
+                      <td>{fmt.number(r.interventions)}</td>
+                      <td>{fmt.signed(r.gap)}</td>
+                      <td>{r.ratio !== null ? fmt.decimal(r.ratio) : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function HotspotsCard({ period }: { period: StopsPeriod }) {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const fmt = useFormat();
+  const gouvernorats = useGouvernorats();
+  const q = useQuery({ queryKey: stopKeys.hotspots(period), queryFn: ({ signal }) => api.stopHotspots(period, signal) });
+  const [adding, setAdding] = useState<StopHotspot | null>(null);
+  return (
+    <section className="card" aria-labelledby="stops-hotspots">
+      <div className="card__head">
+        <h2 id="stops-hotspots">{t("stops.hotspots.title", { n: q.data?.length ?? 0 })}</h2>
+        <ExportButtons label={t("upkeep.export")} file={(format) => api.exportStopHotspots(period, format)} />
+      </div>
+      <p className="muted">{t("stops.hotspots.help")}</p>
+      {q.isPending && <Loading />}
+      {q.isError && <ErrorBox error={q.error} onRetry={() => void q.refetch()} />}
+      {q.data && q.data.length === 0 && <p className="muted">{t("stops.hotspots.empty")}</p>}
+      {q.data && q.data.length > 0 && (
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th scope="col">{t("stops.col.place")}</th>
+                <th scope="col">{t("filters.gouvernorat")}</th>
+                <th scope="col">{t("stops.col.stops")}</th>
+                <th scope="col">{t("stops.col.open")}</th>
+                <th scope="col">{t("stops.hotspots.vehicles")}</th>
+                <th scope="col">{t("stops.col.hours")}</th>
+                <th scope="col">{t("stops.hotspots.reason")}</th>
+                <th scope="col">{t("stops.sites.radius")}</th>
+                <th scope="col">{t("upkeep.actions")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {q.data.map((h) => (
+                <tr key={`${h.lat},${h.lon}`}>
+                  <th scope="row">
+                    <a className="stops-place" dir="ltr" href={`https://www.google.com/maps?q=${h.lat},${h.lon}`} target="_blank" rel="noreferrer">
+                      {h.lat.toFixed(4)}, {h.lon.toFixed(4)}
+                    </a>
+                    <span className="muted inventory-sub">
+                      {fmt.date(h.first_at)} → {fmt.date(h.last_at)}
+                    </span>
+                  </th>
+                  <td>{gouvernorats.nameOf(h.gouvernorat_code)}</td>
+                  <td>{fmt.number(h.stops)}</td>
+                  <td>{fmt.number(h.open)}</td>
+                  <td>{fmt.number(h.vehicles)}</td>
+                  <td>{fmt.decimal(h.hours)}</td>
+                  <td>{h.reason ? t(`stops.reason.${h.reason}`) : "—"}</td>
+                  <td>{t("stops.metres", { m: h.radius_m })}</td>
+                  <td>
+                    <button type="button" className="btn btn--small btn--primary" data-feature="tracking.stop_sites_add" onClick={() => setAdding(h)}>
+                      {t("stops.hotspots.exclude")}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {adding && <SiteDialog site={null} gouvernorat={adding.gouvernorat_code} preset={adding} onClose={() => setAdding(null)} />}
+    </section>
   );
 }
 

@@ -14646,7 +14646,10 @@
       "interventions": "Recorded interventions",
       "open": "To verify",
       "tracked": "Tracked vehicles",
-      "trackedOf": "{{n}} of {{of}}"
+      "trackedOf": "{{n}} of {{of}}",
+      "minutes": "{{n}} min",
+      "median": "Median stop length",
+      "sites": "Excluded sites"
     },
     "summaryTitle": "Stops and recorded interventions per vehicle ({{n}})",
     "summaryHelp": "Ratio = stops ÷ recorded interventions of the vehicle over the period. «To verify» while stops are left unverified, red when they outnumber the recorded interventions.",
@@ -14754,6 +14757,32 @@
       "check": "To verify",
       "help": "Vehicles that stopped more than {{minutes}} min in the last {{days}} days at a place where nothing is recorded for them. Never counted as interventions.",
       "minutes": "{{n}} min"
+    },
+    "allClasses": "All classes",
+    "minMinutes": "Minimum length",
+    "monthly": {
+      "title": "Stops and recorded interventions by month",
+      "help": "For each tracked vehicle and month: the probable interventions read by the tracker (count, hours, mean length) and the long stops, against the interventions recorded for the vehicle. For verification only.",
+      "year": "Year",
+      "hoursChart": "Hours on site by month (probable interventions)",
+      "versusChart": "GPS stops against recorded interventions",
+      "gpsStops": "GPS stops outside the station",
+      "overall": "Over the year: {{stops}} GPS stops for {{recorded}} recorded interventions, ratio {{ratio}}.",
+      "ratioHelp": "A ratio close to 1 means each stop matches a recorded intervention; above it the vehicle stops more often than it records interventions (several stop points per intervention, water refills, service trips, or unrecorded interventions).",
+      "month": "Month",
+      "probable": "Probable interventions",
+      "avg": "Mean length (min)",
+      "long": "Long stops",
+      "longHours": "Long stop hours",
+      "gap": "Gap"
+    },
+    "hotspots": {
+      "title": "Detected sites ({{n}})",
+      "help": "Places where the vehicles keep stopping without an intervention (to verify, or not an intervention) over the period, grouped within the stop radius. If it is a workshop, a fuel station or a lodging, add it to the excluded sites so its stops no longer count.",
+      "empty": "No recurring place over this period.",
+      "vehicles": "Vehicles",
+      "reason": "Main reason",
+      "exclude": "Exclude this site"
     }
   },
   "fieldDrawing": {
