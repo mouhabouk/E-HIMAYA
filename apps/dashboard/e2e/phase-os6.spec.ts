@@ -171,6 +171,7 @@ async function mockApi(page: Page) {
     if (pathname === `${C}/vehicles/1`) return json(route, KIT);
     if (pathname === `${C}/overview`) return json(route, OVERVIEW);
     if (pathname === `${C}/accounting`) return json(route, ACCOUNTING);
+    if (pathname === `${C}/prices`) return json(route, { rows: [], fuel_price: 2.205, can_edit: false });
     const common = commonAnswer(method, pathname, route);
     if (common) return common;
     return json(route, method === "GET" ? { items: [], next_cursor: null } : { detail: "not_found" }, method === "GET" ? 200 : 404);

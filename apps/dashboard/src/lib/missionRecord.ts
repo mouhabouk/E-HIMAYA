@@ -218,6 +218,9 @@ export interface RecordBody {
   /** OS6: the vehicle's odometer before and after the mission (km). */
   odo_start_km?: number;
   odo_end_km?: number;
+  /** The engine or pump hour meter before and after the mission (Yamen 2026-11-30). */
+  hours_start?: number;
+  hours_end?: number;
   reason?: string | null;
 }
 
@@ -233,6 +236,7 @@ export function recordBody(
   reason: string,
   damages?: { before: readonly DamageEntry[]; after: readonly DamageEntry[] },
   odometer?: { before: [number | null, number | null]; after: [number | null, number | null] },
+  hourMeter?: { before: [number | null, number | null]; after: [number | null, number | null] },
 ): RecordBody {
   const body: RecordBody = {};
   const changed: Partial<Record<EditableStep, string | null>> = {};
@@ -261,6 +265,12 @@ export function recordBody(
     const [a1, b1] = odometer.after;
     if (a1 !== null && a1 !== a0) body.odo_start_km = a1;
     if (b1 !== null && b1 !== b0) body.odo_end_km = b1;
+  }
+  if (hourMeter) {
+    const [a0, b0] = hourMeter.before;
+    const [a1, b1] = hourMeter.after;
+    if (a1 !== null && a1 !== a0) body.hours_start = a1;
+    if (b1 !== null && b1 !== b0) body.hours_end = b1;
   }
   if (reason.trim()) body.reason = reason.trim();
   return body;

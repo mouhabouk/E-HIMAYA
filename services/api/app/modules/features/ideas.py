@@ -338,6 +338,13 @@ IDEAS: tuple[Idea, ...] = (
             _n("تذكيرات تغيير الزيوت", "Rappels de vidange", "Oil change reminders"),
             _n("جذاذات الوقود والتزوّد", "Bons de carburant et pleins", "Fuel vouchers and refuels"),
             _n("تكاليف الوسائل وورقتا المحاسبة", "Coûts des véhicules", "Vehicle costs and the accounting sheets"),
+            _n(
+                "شهر الوقود: الميزانية وبطاقة Agilis والمقابلة بين المكتوب وGPS والاعتماد",
+                "Mois carburant : budget, Agilis, rapprochement compteur et GPS",
+                "Fuel month: budget, Agilis card, odometer and GPS reconciliation",
+            ),
+            _n("الوقود حسب الوحدة والتدخل", "Carburant par unité et intervention", "Fuel by unit and intervention"),
+            _n("قطع الغيار بأسمائها عند كل إصلاح", "Pièces de rechange par réparation", "Spare parts of each repair"),
         ),
     ),
     Idea(

@@ -236,6 +236,8 @@ class VehicleEvent(Base):
     cost_parts: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     cost_labour: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     cost_external: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
+    # The spare parts of the stay: [{name, ref, qty, unit, unit_price}], numbers as strings (Yamen 2026-11-30).
+    parts: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
     invoice_ref: Mapped[str | None] = mapped_column(Text)
     cost_by_name: Mapped[str | None] = mapped_column(Text)
     cost_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -349,6 +351,9 @@ class Assignment(Base):
     # OS6 (Yamen 2026-11-16): the odometer before and after the mission, for the distance travelled.
     odo_start_km: Mapped[int | None] = mapped_column(Integer)
     odo_end_km: Mapped[int | None] = mapped_column(Integer)
+    # The engine or pump hour meter before and after the mission (0142).
+    hours_start: Mapped[Decimal | None] = mapped_column(Numeric(8, 1))
+    hours_end: Mapped[Decimal | None] = mapped_column(Numeric(8, 1))
 
 
 class CalloutTarget(Base):

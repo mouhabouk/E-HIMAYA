@@ -845,6 +845,8 @@ class Mission {
     this.kitUsed = const {},
     this.odoStartKm,
     this.odoEndKm,
+    this.hoursStart,
+    this.hoursEnd,
     this.damages = const [],
     this.category,
     this.classification,
@@ -906,6 +908,8 @@ class Mission {
       },
       odoStartKm: (j['odo_start_km'] as num?)?.toInt(),
       odoEndKm: (j['odo_end_km'] as num?)?.toInt(),
+      hoursStart: (j['hours_start'] as num?)?.toDouble(),
+      hoursEnd: (j['hours_end'] as num?)?.toDouble(),
       damages: [for (final d in list('damages')) DamageEntry.fromJson(d)],
       incidentId: inc['id'] as String,
       category: ReportCategory.fromWire(inc['category'] as String?),
@@ -990,6 +994,10 @@ class Mission {
 
   int? get distanceKm =>
       odoStartKm != null && odoEndKm != null ? odoEndKm! - odoStartKm! : null;
+
+  /// The engine or pump hour meter before and after the mission (Yamen 2026-11-30).
+  final double? hoursStart;
+  final double? hoursEnd;
 
   /// Phase 2: the burnt areas and the farm losses.
   final List<DamageEntry> damages;

@@ -8196,6 +8196,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get staffHoursTitle => 'عدّاد ساعات المحرك أو المضخة';
+
+  @override
+  String get staffHoursStart => 'العدّاد قبل التدخل (ساعة)';
+
+  @override
+  String get staffHoursEnd => 'العدّاد بعد التدخل (ساعة)';
+
+  @override
+  String get staffHoursMissing => 'تُحسب ساعات التشغيل عند إدخال العدّادين';
+
+  @override
+  String get staffHoursOrder => 'العدّاد بعد التدخل أقل من العدّاد قبله';
+
+  @override
+  String staffHoursWorked(String n) {
+    return 'ساعات التشغيل: $n ساعة';
+  }
+
+  @override
   String get staffRosterTitle => 'مناوباتي';
 
   @override

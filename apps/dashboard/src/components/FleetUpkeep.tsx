@@ -3,6 +3,7 @@
 // vehicle (fuel and oil entered here, maintenance and parts counted from the workshop records of OS3). Each directorate
 // sees its own vehicles; the central room and the inspector general see all; the system administrator holds every tab
 // and button (catalogue keys «tracking.*»). Every table exports as CSV, Excel and PDF; a voucher prints as a PDF.
+import type { TFunction } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -1010,6 +1011,14 @@ export function FuelView({ gouvernorat }: { gouvernorat: number | null }) {
 
 // ---------------------------------------------------------------- costs
 
+/** «الماء (م³) 12 · المادة الرغوية (لتر) 40», in the order of the mission record. */
+function consumablesText(used: Record<string, number>, t: TFunction, num: (n: number) => string): string {
+  return Object.entries(used)
+    .filter(([, v]) => v)
+    .map(([k, v]) => `${t(`record.consumable.${k}`)} ${num(v)}`)
+    .join(" · ");
+}
+
 export function CostsView({ gouvernorat }: { gouvernorat: number | null }) {
   const { t } = useTranslation();
   const { api } = useServices();
@@ -1032,6 +1041,8 @@ export function CostsView({ gouvernorat }: { gouvernorat: number | null }) {
       {q.data && (
         <>
           <div className="kpis">
+            <Kpi value={fmt.number(q.data.totals.interventions)} label={t("upkeep.costs.interventions")} />
+            <Kpi value={fmt.number(q.data.totals.repairs)} label={t("upkeep.costs.repairs")} />
             <Kpi value={d(q.data.totals.total)} label={t("upkeep.costs.total")} />
             <Kpi value={d(q.data.totals.fuel)} label={t("upkeep.costs.fuel")} />
             <Kpi value={d(q.data.totals.oil)} label={t("upkeep.costs.oil")} />
@@ -1051,12 +1062,15 @@ export function CostsView({ gouvernorat }: { gouvernorat: number | null }) {
                   <thead>
                     <tr>
                       <th scope="col">{t("upkeep.vehicle")}</th>
+                      <th scope="col">{t("upkeep.costs.interventions")}</th>
+                      <th scope="col">{t("upkeep.odometer.km")}</th>
+                      <th scope="col">{t("upkeep.costs.consumables")}</th>
+                      <th scope="col">{t("upkeep.costs.repairs")}</th>
                       <th scope="col">{t("upkeep.costs.fuel")}</th>
                       <th scope="col">{t("upkeep.costs.oil")}</th>
                       <th scope="col">{t("upkeep.costs.maintenance")}</th>
                       <th scope="col">{t("upkeep.costs.parts")}</th>
                       <th scope="col">{t("upkeep.costs.total")}</th>
-                      <th scope="col">{t("upkeep.odometer.km")}</th>
                       <th scope="col">{t("upkeep.costs.perKm")}</th>
                       <th scope="col">{t("upkeep.costs.previous")}</th>
                     </tr>
@@ -1068,6 +1082,20 @@ export function CostsView({ gouvernorat }: { gouvernorat: number | null }) {
                           {vehicleName(r)}
                           <span className="muted inventory-sub">{r.unit_name}</span>
                         </th>
+                        <td>
+                          {fmt.number(r.interventions)}
+                          {r.missions !== r.interventions && <span className="muted inventory-sub">{t("upkeep.costs.missions", { n: r.missions })}</span>}
+                        </td>
+                        <td>{r.km !== null ? fmt.number(r.km) : "—"}</td>
+                        <td dir="auto">{consumablesText(r.consumables, t, (n) => fmt.number(n)) || "—"}</td>
+                        <td dir="auto">
+                          {fmt.number(r.repairs)}
+                          {r.spare_parts.length > 0 && (
+                            <span className="muted inventory-sub">
+                              {r.spare_parts.map((s) => `${s.name}${s.ref ? ` (${s.ref})` : ""} × ${fmt.number(s.qty)}${s.unit ? ` ${s.unit}` : ""}`).join("، ")}
+                            </span>
+                          )}
+                        </td>
                         <td>{d(r.fuel)}</td>
                         <td>{d(r.oil)}</td>
                         <td>{d(r.maintenance)}</td>
@@ -1075,7 +1103,6 @@ export function CostsView({ gouvernorat }: { gouvernorat: number | null }) {
                         <td>
                           <strong>{d(r.total)}</strong>
                         </td>
-                        <td>{r.km !== null ? fmt.number(r.km) : "—"}</td>
                         <td>{r.per_km !== null ? d(r.per_km) : "—"}</td>
                         <td>
                           {d(r.previous)}{" "}
@@ -1111,6 +1138,8 @@ const SETTING_STEPS: [NumberKey, number, number, number][] = [
   ["voucher_late_days", 1, 90, 1],
   ["reading_days", 1, 365, 1],
   ["central_over_days", 1, 90, 1],
+  ["gap_pct", 1, 100, 1],
+  ["coverage_pct", 10, 100, 5],
 ];
 
 function SettingsCard() {
@@ -1163,6 +1192,7 @@ function SettingsCard() {
                   <th scope="col">{t("upkeep.settings.kind")}</th>
                   <th scope="col">{t("upkeep.settings.oilKm")}</th>
                   <th scope="col">{t("upkeep.settings.norm")}</th>
+                  <th scope="col">{t("upkeep.settings.normLh")}</th>
                   <th scope="col">{t("upkeep.settings.tank")}</th>
                 </tr>
               </thead>
@@ -1175,6 +1205,9 @@ function SettingsCard() {
                     </td>
                     <td>
                       <Stepper value={r.fuel_l100} onChange={(v) => setRule(r.kind, { fuel_l100: v })} onClear={() => setRule(r.kind, { fuel_l100: null })} min={1} max={199} step={1} label={t("upkeep.settings.norm")} />
+                    </td>
+                    <td>
+                      <Stepper value={r.fuel_lh ?? null} onChange={(v) => setRule(r.kind, { fuel_lh: v })} onClear={() => setRule(r.kind, { fuel_lh: null })} min={1} max={199} step={0.5} label={t("upkeep.settings.normLh")} />
                     </td>
                     <td>
                       <Stepper value={r.tank_l} onChange={(v) => setRule(r.kind, { tank_l: v })} onClear={() => setRule(r.kind, { tank_l: null })} min={10} max={2000} step={10} label={t("upkeep.settings.tank")} />

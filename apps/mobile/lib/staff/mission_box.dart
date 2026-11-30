@@ -229,6 +229,8 @@ Map<String, dynamic> applyLocally(
       if (b['kit_used'] != null) m['kit_used'] = b['kit_used'];
       if (b['odo_start_km'] != null) m['odo_start_km'] = b['odo_start_km'];
       if (b['odo_end_km'] != null) m['odo_end_km'] = b['odo_end_km'];
+      if (b['hours_start'] != null) m['hours_start'] = b['hours_start'];
+      if (b['hours_end'] != null) m['hours_end'] = b['hours_end'];
       if (b['damages'] != null) m['damages'] = b['damages'];
     case 'casualties':
       final c = Map<String, dynamic>.of(

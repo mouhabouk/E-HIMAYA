@@ -14590,6 +14590,42 @@ abstract class AppLocalizations {
   /// **'Distance travelled: {n} km'**
   String staffOdoDistance(int n);
 
+  /// No description provided for @staffHoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine or pump hour meter'**
+  String get staffHoursTitle;
+
+  /// No description provided for @staffHoursStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter before the mission (h)'**
+  String get staffHoursStart;
+
+  /// No description provided for @staffHoursEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter after the mission (h)'**
+  String get staffHoursEnd;
+
+  /// No description provided for @staffHoursMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The hours are counted once both readings are in'**
+  String get staffHoursMissing;
+
+  /// No description provided for @staffHoursOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'The reading after is below the reading before'**
+  String get staffHoursOrder;
+
+  /// No description provided for @staffHoursWorked.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours worked: {n} h'**
+  String staffHoursWorked(String n);
+
   /// No description provided for @staffRosterTitle.
   ///
   /// In en, this message translates to:

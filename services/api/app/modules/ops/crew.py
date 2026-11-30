@@ -461,6 +461,9 @@ async def mission_out(session: AsyncSession, assignment: Assignment) -> schemas.
         odo_start_km=assignment.odo_start_km,
         odo_end_km=assignment.odo_end_km,
         distance_km=record.distance(assignment),
+        hours_start=record._f(assignment.hours_start),
+        hours_end=record._f(assignment.hours_end),
+        hours=record.hours(assignment),
         damages=assignment.damages or [],
         time_sources=assignment.time_sources or {},
         incident=schemas.MissionIncident(
@@ -706,6 +709,13 @@ async def team_record(
         ):
             raise HTTPException(status.HTTP_403_FORBIDDEN, features_service.FEATURE_HIDDEN)
         await record.odometer(session, assignment, body.odo_start_km, body.odo_end_km)
+    if body.hours_start is not None or body.hours_end is not None:
+        if (
+            await features_service.as_for(principal, "consumables") is None
+            or await features_service.as_for(principal, "field_kit.hours") is None
+        ):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, features_service.FEATURE_HIDDEN)
+        record.hour_meter(assignment, body.hours_start, body.hours_end)
     if used_before != assignment.consumables or kit_before != dict(assignment.kit_used or {}):
         # OS6: what the mission used leaves the vehicle's kit (by difference, never twice).
         await kit_service.sync_mission(
@@ -723,6 +733,8 @@ async def team_record(
             "kit_used": assignment.kit_used,
             "odo_start_km": assignment.odo_start_km,
             "odo_end_km": assignment.odo_end_km,
+            "hours_start": record._f(assignment.hours_start),
+            "hours_end": record._f(assignment.hours_end),
             "damages": assignment.damages,
         },
     )

@@ -88,6 +88,11 @@ def _costs(body: schemas.CostIn, principal: Principal) -> dict[str, Any]:
     values = body.model_dump(include={"maint_kind", "cost_parts", "cost_labour", "cost_external", "invoice_ref"})
     if body.invoice_ref is not None:
         values["invoice_ref"] = body.invoice_ref.strip() or None
+    if body.parts is not None:
+        values["parts"] = [
+            {k: (str(v) if k in ("qty", "unit_price") and v is not None else v) for k, v in p.model_dump().items()}
+            for p in body.parts
+        ] or None
     if any(v is not None for v in values.values()):
         values |= {"cost_by_name": audit.name_of(principal) or audit.actor_of(principal), "cost_at": _now()}
     return values
@@ -344,6 +349,7 @@ async def vehicle_events(
                 invoice_ref=e.invoice_ref,
                 cost_by_name=e.cost_by_name,
                 cost_at=e.cost_at,
+                parts=schemas.parts_out(e.parts),
             )
             for e, r, u in rows
         ]
@@ -374,7 +380,9 @@ async def set_cost(
         actor=audit.actor_of(principal),
         action="vehicle.cost",
         target=f"vehicle_event:{event.id}",
-        details={k: str(v) for k, v in values.items() if v is not None and k != "cost_at"},
+        details={
+            k: (len(v) if k == "parts" else str(v)) for k, v in values.items() if v is not None and k != "cost_at"
+        },
         gouvernorats=[event.gouvernorat_code],
     )
     r = await session.get(Resource, event.resource_id)
@@ -400,6 +408,7 @@ async def set_cost(
         invoice_ref=event.invoice_ref,
         cost_by_name=event.cost_by_name,
         cost_at=event.cost_at,
+        parts=schemas.parts_out(event.parts),
     )
     await session.commit()
     return out

@@ -213,6 +213,9 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("tracking", "voucher"): "upkeep",
     ("tracking", "settings"): "upkeep",
     ("tracking", "kind_rule"): "upkeep",
+    ("tracking", "fuel_month"): "upkeep",
+    ("tracking", "fuel_line"): "upkeep",
+    ("inv", "record_price"): "kit",
     # Stops outside the stations: the stops and their review, the excluded sites (the tab, the «stops» layer of the
     # interactive map and the decision window reload on them).
     ("tracking", "stop"): "stops",

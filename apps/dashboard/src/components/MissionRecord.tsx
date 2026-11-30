@@ -371,6 +371,11 @@ export function MissionRecordEditor({
   const distance = odometerDistance(odo[0], odo[1]);
   // OS6: the system administrator reveals or withholds the odometer (feature «consumables.odometer»).
   const showOdo = useCan("consumables.odometer", true);
+  // The engine or pump hour meter (Yamen 2026-11-30), held by «consumables.hours».
+  const hoursBefore: [number | null, number | null] = [assignment.hours_start ?? null, assignment.hours_end ?? null];
+  const [hourMeter, setHourMeter] = useState<[number | null, number | null]>(hoursBefore);
+  const worked = hourMeter[0] !== null && hourMeter[1] !== null ? Math.round((hourMeter[1] - hourMeter[0]) * 10) / 10 : null;
+  const showHours = useCan("consumables.hours", true);
   const [reason, setReason] = useState<Reason | null>(null);
   const [other, setOther] = useState("");
   const sources = assignment.time_sources ?? {};
@@ -387,6 +392,7 @@ export function MissionRecordEditor({
     corrected.length > 0 ? reasonText : "",
     { before: damagesBefore, after: damages },
     { before: odoBefore, after: odo },
+    { before: hoursBefore, after: hourMeter },
   );
   const nothing =
     !body.times &&
@@ -394,9 +400,12 @@ export function MissionRecordEditor({
     !body.consumables &&
     !body.damages &&
     body.odo_start_km === undefined &&
-    body.odo_end_km === undefined;
+    body.odo_end_km === undefined &&
+    body.hours_start === undefined &&
+    body.hours_end === undefined;
   const odoInvalid = distance !== null && distance < 0;
-  const invalid = Object.keys(errors).length > 0 || odoInvalid;
+  const hoursInvalid = worked !== null && worked < 0;
+  const invalid = Object.keys(errors).length > 0 || odoInvalid || hoursInvalid;
   const mutation = useMutation({
     mutationFn: () => api.saveMissionRecord(assignment.id, body),
     onSuccess: (a) => onSaved(a),
@@ -513,6 +522,40 @@ export function MissionRecordEditor({
           </p>
         </div>
       </fieldset>
+      )}
+      {showHours && (
+        <fieldset className="record-odometer">
+          <legend>{t("record.hours.title")}</legend>
+          <div className="record-grid">
+            {(["start", "end"] as const).map((k, i) => (
+              <div className="field" key={k}>
+                <label htmlFor={`${ids.crew}-hours-${k}`}>{t(`record.hours.${k}`)}</label>
+                <input
+                  id={`${ids.crew}-hours-${k}`}
+                  type="number"
+                  dir="ltr"
+                  min={0}
+                  max={1_000_000}
+                  step={0.1}
+                  value={hourMeter[i] ?? ""}
+                  disabled={locked}
+                  aria-invalid={hoursInvalid || undefined}
+                  onChange={(e) => {
+                    const v = e.target.value === "" ? null : Math.max(0, Math.round(Number(e.target.value) * 10) / 10);
+                    setHourMeter((cur) => (i === 0 ? [v, cur[1]] : [cur[0], v]));
+                  }}
+                />
+              </div>
+            ))}
+            <p className="record-odometer__distance" aria-live="polite">
+              {hoursInvalid
+                ? t("record.hours.order")
+                : worked !== null
+                  ? t("record.hours.worked", { n: fmt.number(worked) })
+                  : t("record.hours.missing")}
+            </p>
+          </div>
+        </fieldset>
       )}
       <fieldset className="record-consumables">
         <legend>{t("record.consumables")}</legend>

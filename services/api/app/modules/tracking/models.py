@@ -136,6 +136,10 @@ class Settings(Base):
     voucher_late_days: Mapped[int] = mapped_column(SmallInteger, server_default="7")
     reading_days: Mapped[int] = mapped_column(SmallInteger, server_default="30")
     central_over_days: Mapped[int] = mapped_column(SmallInteger, server_default="7")
+    # The fuel month (0143): above this gap between the km written and the GPS, a decision; under this coverage of the
+    # month by the tracker, the GPS does not count.
+    gap_pct: Mapped[int] = mapped_column(SmallInteger, server_default="20")
+    coverage_pct: Mapped[int] = mapped_column(SmallInteger, server_default="90")
     # The day the loop last kept every vehicle's odometer (tracking.odo_day).
     odo_kept_on: Mapped[date | None] = mapped_column(Date)
     # Stops outside the stations (migration 0142): the thresholds and the last day read from Traccar.
@@ -158,6 +162,8 @@ class KindRule(Base):
     kind: Mapped[str] = mapped_column(Text, primary_key=True)
     oil_km: Mapped[int | None] = mapped_column(Integer)
     fuel_l100: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
+    # Litres per hour of its engine or pump (0143).
+    fuel_lh: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
     tank_l: Mapped[int | None] = mapped_column(Integer)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -314,4 +320,66 @@ class Stop(Base):
     reviewed_by_name: Mapped[str | None] = mapped_column(Text)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     found_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# ---------------------------------------------------------------- the fuel month (migration 0143)
+
+
+class FuelMonth(Base):
+    """One month of a gouvernorat's fuel budget, open then closed (closing freezes it and its lines)."""
+
+    __tablename__ = "fuel_month"
+    __table_args__ = {"schema": "tracking"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    month: Mapped[date] = mapped_column(Date)
+    carry_in: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
+    allocation: Mapped[Decimal] = mapped_column(Numeric(12, 3), server_default="0")
+    extra: Mapped[Decimal] = mapped_column(Numeric(12, 3), server_default="0")
+    agilis_balance: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
+    gap_reason: Mapped[str | None] = mapped_column(Text)
+    price: Mapped[Decimal | None] = mapped_column(Numeric(8, 3))
+    consumed: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
+    litres: Mapped[Decimal | None] = mapped_column(Numeric(10, 1))
+    state: Mapped[str] = mapped_column(Text, server_default="open")
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_by: Mapped[str | None] = mapped_column(Text)
+    closed_by_name: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[str] = mapped_column(Text)
+    created_by_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class FuelLine(Base):
+    """One vehicle in a fuel month: what is typed while it is open, the figures kept once it is closed."""
+
+    __tablename__ = "fuel_line"
+    __table_args__ = {"schema": "tracking"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    month_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("tracking.fuel_month.id", ondelete="CASCADE")
+    )
+    resource_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.resource.id"))
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    tank_start_l: Mapped[Decimal | None] = mapped_column(Numeric(7, 1))
+    tank_end_l: Mapped[Decimal | None] = mapped_column(Numeric(7, 1))
+    out_reason: Mapped[str | None] = mapped_column(Text)
+    decided_km: Mapped[int | None] = mapped_column(Integer)
+    decided_reason: Mapped[str | None] = mapped_column(Text)
+    decided_by: Mapped[str | None] = mapped_column(Text)
+    decided_by_name: Mapped[str | None] = mapped_column(Text)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    km_declared: Mapped[int | None] = mapped_column(Integer)
+    km_gps: Mapped[int | None] = mapped_column(Integer)
+    coverage: Mapped[int | None] = mapped_column(SmallInteger)
+    km_kept: Mapped[int | None] = mapped_column(Integer)
+    hours_kept: Mapped[Decimal | None] = mapped_column(Numeric(8, 1))
+    refuel_l: Mapped[Decimal | None] = mapped_column(Numeric(8, 1))
+    litres_kept: Mapped[Decimal | None] = mapped_column(Numeric(8, 1))
+    cost: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
+    status: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

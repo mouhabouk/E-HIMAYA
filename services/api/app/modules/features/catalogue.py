@@ -1258,6 +1258,70 @@ CATALOGUE: tuple[Spec, ...] = (
             nav="/fleet/tracking/costs",
             act_as=R.OPS_MANAGER,
         ),
+        # The fuel month (Yamen 2026-11-30, the ideas of the Sfax «Gazoil» application): the month's budget against the
+        # Agilis card, and the reconciliation of each vehicle (km written, read by the GPS, kept); then the same litres
+        # by unit and by intervention. The directorate types the budget and the tanks; the maintenance department
+        # decides a disagreement and closes the month.
+        tab(
+            "tracking.fuel_month",
+            (
+                "شهر الوقود: الميزانية والمقابلة والاعتماد",
+                "Mois carburant : budget et rapprochement",
+                "Fuel month: budget and reconciliation",
+            ),
+            "GET /tracking/fuel-month",
+            "GET /tracking/fuel-month/export",
+            nav="/fleet/tracking/month",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.fuel_budget",
+            (
+                "إدخال ميزانية الشهر ورصيد بطاقة Agilis",
+                "Saisir le budget du mois et le solde Agilis",
+                "Enter the month's budget and the Agilis balance",
+            ),
+            "PUT /tracking/fuel-month/budget",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.fuel_tank",
+            (
+                "إدخال مستوى الخزان أو خروج الوسيلة من الخدمة",
+                "Saisir le niveau du réservoir ou la mise hors service",
+                "Enter the tank level or the vehicle out of service",
+            ),
+            "PUT /tracking/fuel-month/vehicles/{resource_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.fuel_decide",
+            (
+                "قرار قسم الصيانة في خلاف بين المكتوب وGPS",
+                "Décision de la maintenance sur un écart compteur et GPS",
+                "Maintenance decision on a gap between the odometer and the GPS",
+            ),
+            "POST /tracking/fuel-month/vehicles/{resource_id}/decision",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        button(
+            "tracking.fuel_close",
+            ("إغلاق شهر الوقود واعتماده", "Clôturer le mois carburant", "Close the fuel month"),
+            "POST /tracking/fuel-month/close",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        tab(
+            "tracking.fuel_consumption",
+            (
+                "استهلاك الوقود حسب الوحدة والتدخل",
+                "Consommation par unité et par intervention",
+                "Fuel by unit and by intervention",
+            ),
+            "GET /tracking/fuel-month/consumption",
+            "GET /tracking/fuel-month/consumption/export",
+            nav="/fleet/tracking/consumption",
+            act_as=R.OPS_MANAGER,
+        ),
         button(
             "tracking.fleet_settings",
             (
@@ -1384,6 +1448,38 @@ CATALOGUE: tuple[Spec, ...] = (
         button(
             "consumables.odometer",
             ("عداد الوسيلة في تقرير المهمة", "Compteur dans le compte rendu", "Odometer in the mission record"),
+        ),
+        # Yamen 2026-11-30: the price of one unit of each consumable, set by the maintenance department and read by
+        # everyone else (the agents included); the estimated cost of each mission, unit and intervention follows.
+        tab(
+            "consumables.prices",
+            (
+                "أسعار الوحدات والكلفة التقديرية للتدخلات",
+                "Prix unitaires et coût estimé des interventions",
+                "Unit prices and the estimated cost of interventions",
+            ),
+            "GET /consumables/prices",
+            "GET /consumables/prices/export",
+        ),
+        button(
+            "consumables.prices_edit",
+            (
+                "تحيين أسعار الوحدات (قسم الصيانة)",
+                "Mettre à jour les prix (maintenance)",
+                "Update the unit prices (maintenance)",
+            ),
+            "PUT /consumables/prices",
+            flags="national",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        # Yamen 2026-11-30 (the «Gazoil» application): the engine or pump hour meter, for a vehicle that works standing.
+        button(
+            "consumables.hours",
+            (
+                "عدّاد ساعات المحرك أو المضخة في تقرير المهمة",
+                "Compteur horaire du moteur ou de la pompe",
+                "Engine or pump hour meter in the mission record",
+            ),
         ),
         # Yamen 2026-11-30: the fuel of each mission and its cost (litres typed, else the distance at the norm of the
         # vehicle's type), by intervention and by unit, in the general inventory and its export.
@@ -3813,6 +3909,15 @@ CATALOGUE: tuple[Spec, ...] = (
         button(
             "field_kit.odometer",
             ("عداد الوسيلة قبل التدخل وبعده", "Compteur avant et après", "Odometer before and after"),
+            act_as=R.TEAM_LEADER,
+        ),
+        button(
+            "field_kit.hours",
+            (
+                "عدّاد ساعات المحرك أو المضخة قبل التدخل وبعده",
+                "Compteur horaire avant et après",
+                "Hour meter before and after",
+            ),
             act_as=R.TEAM_LEADER,
         ),
     ),

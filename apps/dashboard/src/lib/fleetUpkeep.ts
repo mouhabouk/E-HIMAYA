@@ -227,6 +227,12 @@ export interface CostRow {
   per_km: number | null;
   previous: number;
   change_pct: number | null;
+  /** What the vehicle did in the period (Yamen 2026-11-30). */
+  interventions: number;
+  missions: number;
+  consumables: Record<string, number>;
+  repairs: number;
+  spare_parts: { name: string; ref: string | null; unit: string | null; qty: number }[];
 }
 
 export interface CostsOut {
@@ -244,6 +250,9 @@ export interface CostsOut {
     previous: number;
     km: number;
     per_km: number | null;
+    interventions: number;
+    missions: number;
+    repairs: number;
   };
 }
 
@@ -251,6 +260,8 @@ export interface KindRule {
   kind: string;
   oil_km: number | null;
   fuel_l100: number | null;
+  /** The norm of an engine or pump in litres per hour (Yamen 2026-11-30). */
+  fuel_lh?: number | null;
   tank_l: number | null;
 }
 
@@ -264,6 +275,10 @@ export interface FleetSettings {
   voucher_late_days: number;
   reading_days: number;
   central_over_days: number;
+  /** The fuel month: above this gap between the km written and the GPS a line waits for a decision; under this
+   * coverage of the month by the tracker the GPS does not count. */
+  gap_pct: number;
+  coverage_pct: number;
   updated_by_name: string | null;
   rules: KindRule[];
 }
@@ -282,7 +297,106 @@ export const upkeepKeys = {
   fuel: (p: Period) => ["tracking", "fuel", p] as const,
   costs: (p: Period) => ["tracking", "costs", p] as const,
   settings: ["tracking", "fleet-settings"] as const,
+  fuelMonth: (month: string, g: number | null) => ["tracking", "fuel-month", month, g] as const,
+  fuelConsumption: (month: string, g: number | null) => ["tracking", "fuel-consumption", month, g] as const,
 };
+
+// ---------------------------------------------------------------- the fuel month (Yamen 2026-11-30)
+
+export type FuelLineStatus = "match" | "dispute" | "decided" | "no_gps" | "idle" | "out";
+
+export interface FuelLine {
+  resource_id: string;
+  label: string;
+  code: string | null;
+  kind: string;
+  unit_id: string;
+  unit_name: string;
+  tracked: boolean;
+  km_declared: number | null;
+  km_gps: number | null;
+  coverage: number | null;
+  gap_pct: number | null;
+  km_kept: number | null;
+  hours: number | null;
+  refuel_l: number;
+  tank_start_l: number | null;
+  tank_start_typed: boolean;
+  tank_end_l: number | null;
+  litres: number | null;
+  cost: number | null;
+  status: FuelLineStatus;
+  out_reason: string | null;
+  decided_km: number | null;
+  decided_reason: string | null;
+  decided_by_name: string | null;
+  missions: number;
+  l100: number | null;
+  norm_l100: number | null;
+  norm_lh: number | null;
+  issues: string[];
+  complete: boolean;
+}
+
+export interface FuelMonth {
+  gouvernorat_code: number;
+  month: string;
+  state: "open" | "closed";
+  price: number;
+  carry_in: number | null;
+  carry_in_typed: boolean;
+  allocation: number;
+  extra: number;
+  agilis_balance: number | null;
+  gap_reason: string | null;
+  litres: number;
+  consumed: number;
+  remaining: number | null;
+  agilis_gap: number | null;
+  blockers: string[];
+  previous_open: boolean;
+  closed_at: string | null;
+  closed_by_name: string | null;
+  gap_pct: number;
+  coverage_pct: number;
+  lines: FuelLine[];
+}
+
+export interface FuelConsumption {
+  month: string;
+  state: "open" | "closed";
+  litres: number;
+  consumed: number;
+  units: { unit_id: string; unit_name: string; vehicles: number; km: number; hours: number; litres: number; cost: number }[];
+  interventions: {
+    incident_id: string;
+    title: string | null;
+    category: string | null;
+    at: string | null;
+    vehicles: number;
+    litres: number;
+    cost: number;
+    estimated: boolean;
+  }[];
+  outside_missions_l: number;
+}
+
+export interface FuelBudgetBody {
+  month: string;
+  gouvernorat?: number | null;
+  carry_in?: number | null;
+  allocation?: number | null;
+  extra?: number | null;
+  agilis_balance?: number | null;
+  gap_reason?: string | null;
+}
+
+export interface FuelTankBody {
+  month: string;
+  tank_start_l?: number | null;
+  tank_end_l?: number | null;
+  out_reason?: string | null;
+}
 
 export function upkeepApi(api: ApiClient) {
   return {
@@ -329,6 +443,23 @@ export function upkeepApi(api: ApiClient) {
     costBoard: (p: Period, signal?: AbortSignal) => api.request<CostsOut>(`${T}/costs`, { query: q({ ...p }), signal }),
     exportCosts: (p: Period, format: ExportFormat): Promise<Download> =>
       fetchExport(api, `${T}/costs/export`, format, "vehicle-costs", { query: q({ ...p }) }),
+    fuelMonth: (month: string, gouvernorat: number | null, signal?: AbortSignal) =>
+      api.request<FuelMonth>(`${T}/fuel-month`, { query: q({ month, gouvernorat }), signal }),
+    exportFuelMonth: (month: string, gouvernorat: number | null, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/fuel-month/export`, format, `fuel-reconciliation-${month}`, { query: q({ month, gouvernorat }) }),
+    fuelConsumption: (month: string, gouvernorat: number | null, signal?: AbortSignal) =>
+      api.request<FuelConsumption>(`${T}/fuel-month/consumption`, { query: q({ month, gouvernorat }), signal }),
+    exportFuelConsumption: (month: string, gouvernorat: number | null, by: "unit" | "intervention", format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${T}/fuel-month/consumption/export`, format, `fuel-consumption-${by}-${month}`, {
+        query: q({ month, gouvernorat, by }),
+      }),
+    saveFuelBudget: (body: FuelBudgetBody) => api.request<FuelMonth>(`${T}/fuel-month/budget`, { method: "PUT", body }),
+    saveFuelTank: (resourceId: string, body: FuelTankBody) =>
+      api.request<FuelMonth>(`${T}/fuel-month/vehicles/${encodeURIComponent(resourceId)}`, { method: "PUT", body }),
+    decideFuel: (resourceId: string, body: { month: string; decided_km: number; reason: string }) =>
+      api.request<FuelMonth>(`${T}/fuel-month/vehicles/${encodeURIComponent(resourceId)}/decision`, { method: "POST", body }),
+    closeFuelMonth: (month: string, gouvernorat: number | null) =>
+      api.request<FuelMonth>(`${T}/fuel-month/close`, { method: "POST", body: { month, gouvernorat } }),
     fleetSettings: (signal?: AbortSignal) => api.request<FleetSettings>(`${T}/settings`, { signal }),
     saveFleetSettings: (body: FleetSettingsBody) => api.request<FleetSettings>(`${T}/settings`, { method: "PUT", body }),
   };
