@@ -111,6 +111,11 @@ class Integrity(unittest.TestCase):
                         parent = make_record(P, c, f.comodel)
                         child = make_record(P, c, model, **{f.name: parent})
                     pt, ct = P.tables[f.comodel], P.tables[model]
+                    if f.ondelete == "RESTRICT":  # a reference record in use cannot be deleted
+                        with self.assertRaises(sa.exc.IntegrityError):
+                            with P.engine.begin() as c:
+                                c.execute(sa.delete(pt).where(pt.c.id == parent))
+                        continue
                     with P.engine.begin() as c:
                         c.execute(sa.delete(pt).where(pt.c.id == parent))
                     with P.engine.connect() as c:

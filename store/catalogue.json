@@ -3,16 +3,16 @@
  "publisher": "e-Himaya development team",
  "channel": "stable",
  "sequence": 1,
- "issued": "2026-12-01T21:03:36+00:00",
- "expires": "2026-12-31T21:03:36+00:00",
+ "issued": "2026-12-01T21:10:41+00:00",
+ "expires": "2026-12-31T21:10:41+00:00",
  "addons": [
   {
    "versions": [
     {
      "version": "1.0.0",
      "file": "packages/base-1.0.0.zip",
-     "sha256": "f2ed33406f27d2ca6fefc1171b5355bbdd39a3be4734857d799c6e31c6fded7c",
-     "size": 2871,
+     "sha256": "9f32dfb51964f84764a54430a1aa33cf41af159d46b743c559f88a9762189bf8",
+     "size": 2956050,
      "depends": [],
      "notes": {}
     }
@@ -42,8 +42,8 @@
     {
      "version": "1.0.0",
      "file": "packages/reports-1.0.0.zip",
-     "sha256": "6eb465eddc8d1d0f4c7f6c12d665c18d7a7067571f96ee80a74148e20fcfa152",
-     "size": 2160,
+     "sha256": "4941f996abef18fc2cd6d8a36ecb2f0b3d7ddbddd5b241bff6bd6211e61da40d",
+     "size": 2349,
      "depends": [
       "base"
      ],
@@ -149,8 +149,8 @@
     {
      "version": "1.0.0",
      "file": "packages/gis-1.0.0.zip",
-     "sha256": "5f22c37484dd6538f8f41c95cda503c529eba5eda6cb93d9b99d6ccae934eed0",
-     "size": 2232,
+     "sha256": "d4a6db2476e5da4e039b191fc955948284f3a795fb620dc779dc321954b9e470",
+     "size": 2270,
      "depends": [
       "base"
      ],
@@ -709,8 +709,8 @@
     {
      "version": "1.0.0",
      "file": "packages/settings-1.0.0.zip",
-     "sha256": "1873869c7b3def84148c784c280ad7f20f92df93a36ff5aee1b11ac7339a2cb6",
-     "size": 2053,
+     "sha256": "de0857c2b9647aea0b43df57320678af3379857e9954c5ea311835d049583839",
+     "size": 2065,
      "depends": [
       "base"
      ],

@@ -23,4 +23,10 @@ model = "settings.parameter"
 model = "base.governorate"
 
 [[menu]]
+model = "base.delegation"
+
+[[menu]]
+model = "base.sector"
+
+[[menu]]
 model = "base.unit"

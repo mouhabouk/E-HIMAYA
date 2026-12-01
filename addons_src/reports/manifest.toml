@@ -22,3 +22,8 @@ model = "reports.report"
 
 [[menu]]
 model = "reports.intervention"
+[[measure]]
+model = "reports.intervention"
+via = "report_id"
+col = "kind"
+name = { ar = "التدخلات", fr = "Interventions", en = "Interventions" }

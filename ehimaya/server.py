@@ -17,7 +17,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from ehimaya import auth
+from ehimaya import auth, geo
 from ehimaya.orm import Many2one
 from ehimaya.platform import FIXED, PlatformError, from_env
 from ehimaya.store import StoreError
@@ -134,6 +134,7 @@ def apps(u=Depends(user)):
             if bm.get("menu_parent") == key and (u.is_admin or b in (auth.user_apps(u) or []) or key in (auth.user_apps(u) or [])):
                 menus += bm.get("menu", [])
         out.append({"key": key, "name": man.get("name", {}), "summary": man.get("summary", {}), "tone": man.get("tone", "navy"),
+                    "measures": [m for m in man.get("measure", []) if m["model"] in P.models],
                     "version": man["version"], "block": man.get("block"), "sequence": man.get("sequence", 99),
                     "menus": [{"model": m["model"], "name": m.get("name") or {"ar": P.models[m["model"]]._description}}
                               for m in menus if m["model"] in P.models]})
@@ -246,10 +247,97 @@ def writable(model: str, u):
     return cls
 
 
+def place(cls, vals: dict) -> dict:
+    """A record with a position gets its governorate, delegation and sector (imada) from the boundaries."""
+    if {"lat", "lon", "sector_id"} <= set(cls._fields) and vals.get("lat") is not None and vals.get("lon") is not None:
+        where = geo.locate(P, vals["lat"], vals["lon"])
+        for k in ("governorate_id", "delegation_id", "sector_id"):
+            if k in cls._fields:
+                vals[k] = where[k][0] if where else None
+    return vals
+
+
+@app.get("/api/geo/locate")
+def locate(lat: float, lon: float, _=Depends(user)):
+    return geo.locate(P, lat, lon)
+
+
+@app.get("/api/geo/shapes")
+def shapes(level: str = "governorate", parent: str | None = None, _=Depends(user)):
+    if level not in ("governorate", "delegation", "sector"):
+        raise HTTPException(400, "level: governorate, delegation or sector")
+    return geo.shapes(P, level, parent)
+
+
+@app.get("/api/map/{model}")
+def map_view(model: str, level: str = "governorate", parent: str | None = None, u=Depends(user)):
+    """Counts per area at one level (inside ``parent``), and the points of the records with a position."""
+    cls = model_or_404(model, u)
+    if not {"lat", "lon", "sector_id"} <= set(cls._fields):
+        raise HTTPException(400, "this model has no position")
+    t = P.tables[model]
+    gov, dele, sec = P.tables["base.governorate"], P.tables["base.delegation"], P.tables["base.sector"]
+    key = {"governorate": gov.c.code, "delegation": dele.c.ins_code, "sector": sec.c.ins_code}[level]
+    j = t.outerjoin(sec, sec.c.id == t.c.sector_id).outerjoin(dele, dele.c.id == t.c.delegation_id).outerjoin(gov, gov.c.id == t.c.governorate_id)
+    cond = sa.true()
+    if parent and level == "delegation":
+        cond = gov.c.code == parent
+    elif parent and level == "sector":
+        cond = dele.c.ins_code == parent
+    rec = cls.describe()["rec_name"]
+    with P.engine.connect() as c:
+        counts = {r[0]: r[1] for r in c.execute(sa.select(key, sa.func.count()).select_from(j).where(cond).group_by(key)) if r[0]}
+        pts = [{"id": r.id, "lat": r.lat, "lon": r.lon, "label": str(r[3])} for r in
+               c.execute(sa.select(t.c.id, t.c.lat, t.c.lon, t.c[rec]).select_from(j)
+                         .where(cond & t.c.lat.isnot(None) & t.c.lon.isnot(None)).limit(3000))]
+    return {"counts": counts, "points": pts}
+
+
+@app.get("/api/pivot/{model}")
+def pivot(model: str, level: str = "governorate", parent: str | None = None, col: str = "kind", via: str | None = None,
+          u=Depends(user)):
+    """Count the records of ``model`` per area (rows) and per value of a selection field (columns), like Odoo's pivot.
+    ``via`` follows one reference to the record that holds the position and the field: interventions via report_id."""
+    cls = model_or_404(model, u)
+    t = P.tables[model]
+    pos_cls, pos = cls, t
+    j = t
+    if via:
+        f = cls._fields.get(via)
+        if not isinstance(f, Many2one):
+            raise HTTPException(400, f"{via} is not a reference of {model}")
+        pos_cls = model_or_404(f.comodel, u)
+        pos = P.tables[f.comodel]
+        j = t.join(pos, pos.c.id == t.c[via])
+    if not {"sector_id", col} <= set(pos_cls._fields) or level not in ("governorate", "delegation", "sector"):
+        raise HTTPException(400, "no position or no such column")
+    gov, dele, sec = P.tables["base.governorate"], P.tables["base.delegation"], P.tables["base.sector"]
+    area = {"governorate": gov, "delegation": dele, "sector": sec}[level]
+    code = gov.c.code if level == "governorate" else area.c.ins_code
+    j = j.join(area, area.c.id == pos.c[f"{level}_id"])
+    cond = sa.true()
+    if parent and level == "delegation":
+        cond = dele.c.governorate_id == sa.select(gov.c.id).where(gov.c.code == parent).scalar_subquery()
+    elif parent and level == "sector":
+        cond = sec.c.delegation_id == sa.select(dele.c.id).where(dele.c.ins_code == parent).scalar_subquery()
+    with P.engine.connect() as c:
+        rows = c.execute(sa.select(code, area.c.name, pos.c[col], sa.func.count()).select_from(j).where(cond)
+                         .group_by(code, area.c.name, pos.c[col]))
+        table = {}
+        for k, name, v, n in rows:
+            r = table.setdefault(k, {"code": k, "name": name, "cells": {}, "total": 0})
+            r["cells"][v or ""] = n
+            r["total"] += n
+    fcol = pos_cls._fields[col]
+    cols = [list(o) for o in getattr(fcol, "options", [])]
+    return {"rows": sorted(table.values(), key=lambda r: -r["total"]), "cols": cols, "col_label": fcol.string,
+            "total": sum(r["total"] for r in table.values())}
+
+
 @app.post("/api/m/{model}")
 async def create(model: str, request: Request, u=Depends(user)):
     cls = writable(model, u)
-    vals = values(cls, await request.json())
+    vals = place(cls, values(cls, await request.json()))
     missing = [f.string for f in cls._fields.values() if f.required and vals.get(f.name) in (None, "")]
     if missing:
         raise HTTPException(400, "مطلوب: " + "، ".join(missing))
@@ -262,7 +350,7 @@ async def create(model: str, request: Request, u=Depends(user)):
 @app.put("/api/m/{model}/{rid}")
 async def write(model: str, rid: int, request: Request, u=Depends(user)):
     cls = writable(model, u)
-    vals = values(cls, await request.json())
+    vals = place(cls, values(cls, await request.json()))
     t = P.tables[model]
     with P.engine.begin() as c:
         n = c.execute(sa.update(t).where(t.c.id == rid).values(**vals, write_date=dt.datetime.now(dt.timezone.utc).replace(tzinfo=None, microsecond=0))).rowcount
@@ -335,7 +423,8 @@ async def uninstall(request: Request, u=Depends(admin)):
 
 @app.get("/api/admin/state")
 def state(_=Depends(admin)):
-    return {"installed": P.installed(), "revealed": P.setting("platform.revealed", False), "history": P.history(50)}
+    return {"installed": P.installed(), "revealed": P.setting("platform.revealed", False), "history": P.history(50),
+            "names": {k: m.get("name", {}) for k, m in P.manifests.items()}}
 
 
 @app.post("/api/admin/reveal")

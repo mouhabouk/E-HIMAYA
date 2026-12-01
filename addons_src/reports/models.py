@@ -1,6 +1,6 @@
 """البلاغات والإنذارات وعمليات النجدة: استقبال البلاغات وتتبع التدخلات من النداء إلى الإغلاق."""
 
-from ehimaya.orm import Model, Char, Datetime, Integer, Many2one, Selection, Text
+from ehimaya.orm import Char, Datetime, Float, Integer, Many2one, Model, Selection, Text
 
 
 class Report(Model):
@@ -10,7 +10,11 @@ class Report(Model):
     ref = Char("المرجع", required=True)
     kind = Selection([("fire", "حريق"), ("road", "حادث مرور"), ("drowning", "غرق"), ("flood", "فيضان"), ("medical", "إسعاف"), ("other", "أخرى")], "الصنف", required=True)
     priority = Selection([("p1", "قصوى"), ("p2", "عالية"), ("p3", "عادية")], "الأولوية")
-    governorate_id = Many2one("base.governorate", "الولاية")
+    lat = Float("خط العرض", list=False, help="من هاتف المبلّغ أو بنقرة على الخريطة")
+    lon = Float("خط الطول", list=False)
+    governorate_id = Many2one("base.governorate", "الولاية", help="يُحدَّد آليا من الموقع")
+    delegation_id = Many2one("base.delegation", "المعتمدية", help="يُحدَّد آليا من الموقع")
+    sector_id = Many2one("base.sector", "العمادة", help="يُحدَّد آليا من الموقع")
     address = Char("العنوان")
     caller_phone = Char("هاتف المبلّغ")
     reported_at = Datetime("وقت البلاغ")

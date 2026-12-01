@@ -23,6 +23,8 @@ class Place(Model):
     lat = Float("خط العرض")
     lon = Float("خط الطول")
     governorate_id = Many2one("base.governorate", "الولاية")
+    delegation_id = Many2one("base.delegation", "المعتمدية")
+    sector_id = Many2one("base.sector", "العمادة")
 
 
 class SurveyCampaign(Model):
@@ -45,4 +47,6 @@ class SurveyPoint(Model):
     lat = Float("خط العرض")
     lon = Float("خط الطول")
     governorate_id = Many2one("base.governorate", "الولاية")
+    delegation_id = Many2one("base.delegation", "المعتمدية")
+    sector_id = Many2one("base.sector", "العمادة")
     notes = Text("ملاحظات")

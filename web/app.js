@@ -20,7 +20,7 @@
       adminBanner: 'اللوحة الأم لم تُكشف بعد: المستعملون لا يرون شيئا حتى تكشفها.', users: 'الحسابات', addUser: 'حساب جديد', apps: 'الأنظمة المسموحة',
       admin: 'مدير', history: 'السجل', version: 'الإصدار', saved: 'حُفظ', loading: 'جارٍ التحميل…', plan: 'سيُثبَّت بهذا الترتيب:', planBridges: 'وتلحق بها الجسور المناسبة تلقائيا.',
       removeQ: 'تُؤرشف جداول هذا النظام ولا تُحذف. هل تتابع؟', approveQ: 'تسجيل موافقتك على التحديث باسمك. لا يُجلب شيء قبلها.', rollbackQ: 'إرجاع الإصدار السابق. البيانات تبقى كما هي.',
-      updated: 'تم التحديث، ونُسخت القاعدة قبله', notes: 'ما الجديد', empty: '—' },
+      updated: 'تم التحديث، ونُسخت القاعدة قبله', listV: 'قائمة', mapV: 'خريطة وتحليل', country: 'كل الجمهورية', lv_governorate: 'الولاية', lv_delegation: 'المعتمدية', lv_sector: 'العمادة', total: 'المجموع', credit: 'Map data © OpenStreetMap contributors · Map Tunisia by Alaa Taieb (ODbL)', notes: 'ما الجديد', empty: '—' },
     fr: { welcome: 'Bienvenue sur e-Himaya', office: "Office national de la protection civile", signin: 'Connexion', email: 'E-mail', password: 'Mot de passe',
       next: 'Continuer', code: "Code d'accès", codeSent: 'Un code à 6 chiffres a été envoyé à', confirm: "Confirmer l'accès", back: 'Retour', store: 'Magasin des systèmes', home: 'Accueil',
       theme: 'Mode nuit ou jour', logout: 'Déconnexion', install: 'Installer', remove: 'Retirer', update: 'Mettre à jour', approve: "Accord de l'administrateur", rollback: 'Revenir',
@@ -32,7 +32,7 @@
       adminBanner: "Le tableau mère n'est pas encore révélé : les utilisateurs ne voient rien.", users: 'Comptes', addUser: 'Nouveau compte', apps: 'Systèmes accordés',
       admin: 'Admin', history: 'Historique', version: 'Version', saved: 'Enregistré', loading: 'Chargement…', plan: 'Installation dans cet ordre :', planBridges: 'Les ponts utiles suivent automatiquement.',
       removeQ: 'Les tables de ce système sont archivées, jamais supprimées. Continuer ?', approveQ: 'Votre accord est enregistré à votre nom. Rien n’est téléchargé avant.', rollbackQ: 'Retour à la version précédente. Les données restent.',
-      updated: 'Mis à jour, base copiée avant', notes: 'Nouveautés', empty: '—' },
+      updated: 'Mis à jour, base copiée avant', listV: 'Liste', mapV: 'Carte et analyse', country: 'Tout le pays', lv_governorate: 'Gouvernorat', lv_delegation: 'Délégation', lv_sector: 'Secteur (imada)', total: 'Total', credit: 'Map data © OpenStreetMap contributors · Map Tunisia by Alaa Taieb (ODbL)', notes: 'Nouveautés', empty: '—' },
     en: { welcome: 'Welcome to e-Himaya', office: 'National Office of Civil Protection', signin: 'Sign in', email: 'E-mail', password: 'Password',
       next: 'Continue', code: 'Access code', codeSent: 'A 6-digit code was sent to', confirm: 'Confirm access', back: 'Back', store: 'Systems store', home: 'Home',
       theme: 'Night or day mode', logout: 'Sign out', install: 'Install', remove: 'Remove', update: 'Update', approve: 'Administrator approval', rollback: 'Roll back',
@@ -44,7 +44,7 @@
       adminBanner: 'The mother panel is not revealed yet: users see nothing until you reveal it.', users: 'Accounts', addUser: 'New account', apps: 'Granted systems',
       admin: 'Admin', history: 'History', version: 'Version', saved: 'Saved', loading: 'Loading…', plan: 'Will be installed in this order:', planBridges: 'The matching bridges follow automatically.',
       removeQ: "This system's tables are archived, never dropped. Continue?", approveQ: 'Your approval is recorded with your name. Nothing is fetched before.', rollbackQ: 'Back to the previous version. The data stays.',
-      updated: 'Updated, database copied first', notes: "What's new", empty: '—' },
+      updated: 'Updated, database copied first', listV: 'List', mapV: 'Map and analysis', country: 'Whole country', lv_governorate: 'Governorate', lv_delegation: 'Delegation', lv_sector: 'Sector (imada)', total: 'Total', credit: 'Map data © OpenStreetMap contributors · Map Tunisia by Alaa Taieb (ODbL)', notes: "What's new", empty: '—' },
   };
   const t = (k) => (W[S.lang] || W.ar)[k] || W.ar[k] || k;
   const nm = (o) => (o && (o[S.lang] || o.ar)) || '';
@@ -147,8 +147,8 @@
   function viewCode(ch) {
     const f = $('#f');
     f.innerHTML = `<div class="steps"><span class="on"></span><span class="on"></span></div><h1>${t('confirm')}</h1>
-      <p class="sub">${t('codeSent')} <b dir="ltr">${esc(ch.to)}</b></p>
-      ${ch.dev_code ? `<p><span class="sim">[SIM]</span> ${t('code')}: <b dir="ltr">${esc(ch.dev_code)}</b></p>` : ''}
+      <p class="sub">${t('codeSent')} <bdi dir="ltr"><b>${esc(ch.to)}</b></bdi></p>
+      ${ch.dev_code ? `<p><span class="sim">[SIM]</span> ${t('code')}: <bdi dir="ltr"><b>${esc(ch.dev_code)}</b></bdi></p>` : ''}
       <div class="otp">${Array.from({ length: 6 }, (_, i) => `<input inputmode="numeric" maxlength="1" aria-label="${t('code')} ${i + 1}" ${i ? '' : 'autocomplete="one-time-code"'}>`).join('')}</div>
       <p class="err" id="e" role="alert"></p><button class="btn primary">${t('confirm')}</button><button type="button" class="btn" id="bk">${t('back')}</button>`;
     const boxes = [...f.querySelectorAll('.otp input')];
@@ -195,12 +195,12 @@
     const shown = data.systems.filter((s) => storeFilter === 'all' || s.category === storeFilter || (storeFilter === '_inst' && s.installed) || (storeFilter === '_up' && s.update));
     const ups = data.systems.filter((s) => s.update).length;
     $('main').innerHTML = `<div class="store-head"><div><h1>${t('store')}</h1><p class="sub">${data.systems.filter((s) => s.installed).length} ${t('installed')} · ${data.systems.length}</p></div>
-      <button class="btn gold" id="full">${t('fullSuite')}</button></div>
+      ${data.systems.some((s) => !s.installed) ? `<button class="btn gold" id="full">${t('fullSuite')}</button>` : ''}</div>
       <div class="chips" style="margin-bottom:14px">${[['all', t('all')], ['_inst', t('installed')], ['_up', `${t('update')} (${ups})`], ...cats.map((c) => [c, c])]
         .map(([k, l]) => `<button class="chip ${storeFilter === k ? 'on' : ''}" data-f="${esc(k)}">${esc(l)}</button>`).join('')}</div>
       <div class="apps">${shown.map(card).join('')}</div>`;
     $('main').querySelectorAll('[data-f]').forEach((b) => (b.onclick = () => { storeFilter = b.dataset.f; viewStore(); }));
-    $('#full').onclick = (e) => busy(e.currentTarget, async () => {
+    if ($('#full')) $('#full').onclick = (e) => busy(e.currentTarget, async () => {
       if (!(await ask(t('fullSuite'), `<p>${t('plan')}</p><p>${data.systems.filter((s) => !s.installed).map((s) => esc(nm(s.name))).join('، ')}</p>`))) return;
       const r = await api('/api/store/install', { method: 'POST', body: { full_suite: true } }); toast(`${t('installed')}: ${r.installed.length}`); viewStore();
     });
@@ -274,8 +274,12 @@
       $('#pg').textContent = `${res.records.length} / ${res.total}`;
       $('#lst').querySelectorAll('tr[data-id]').forEach((tr) => (tr.onclick = () => (location.hash = `#/app/${key}/${model}/${tr.dataset.id}`)));
     };
+    const hasMap = ['lat', 'lon', 'sector_id'].every((n) => meta.fields.some((f) => f.name === n));
+    if (hasMap && S.view === 'map') return viewMap(main, app, meta);
     main.innerHTML = `<div class="cp"><div class="crumbs">${esc(meta.string)}</div><div class="search">
+      ${hasMap ? `<div class="seg"><button class="on">${t('listV')}</button><button id="toMap">${t('mapV')}</button></div>` : ''}
       <a class="btn primary" href="#/app/${key}/${model}/new">${t('newRec')}</a><input type="search" id="q" placeholder="${t('search')}" aria-label="${t('search')}"><span class="pager" id="pg"></span></div></div><div id="lst"></div>`;
+    $('#toMap')?.addEventListener('click', () => { S.view = 'map'; route(); });
     let tm; $('#q').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { q = e.target.value; draw(); }, 250); };
     draw();
   }
@@ -321,10 +325,53 @@
     });
   }
 
+  // ------------------------------------------------------------------ map and pivot: governorate › delegation › sector
+  const NEXT = { governorate: 'delegation', delegation: 'sector' };
+  async function viewMap(main, app, meta) {
+    if (S.mapModel !== meta.model) { S.mapPath = []; S.mapModel = meta.model; }  // [{level, code, name}] of the areas opened
+    const cur = S.mapPath[S.mapPath.length - 1];
+    const level = cur ? NEXT[cur.level] : 'governorate', parent = cur?.code || '';
+    const measures = [{ model: meta.model, via: '', col: 'kind', name: { ar: meta.string, fr: meta.string, en: meta.string } }, ...(app.measures || [])];
+    const mi = Math.min(S.measure || 0, measures.length - 1), ms = measures[mi];
+    const qs = (o) => new URLSearchParams(Object.fromEntries(Object.entries(o).filter(([, v]) => v))).toString();
+    const [shp, mp, pv] = await Promise.all([api(`/api/geo/shapes?${qs({ level, parent })}`), api(`/api/map/${meta.model}?${qs({ level, parent })}`),
+      api(`/api/pivot/${ms.model}?${qs({ level, parent, via: ms.via, col: ms.col })}`)]);
+    const counts = Object.fromEntries(pv.rows.map((r) => [r.code, r.total]));
+    const max = Math.max(1, ...Object.values(counts));
+    // projection: equirectangular at 34°N, fitted to the box
+    const k = Math.cos((34 * Math.PI) / 180);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    shp.forEach((s) => s.rings.forEach((r) => r.forEach(([x, y]) => { x0 = Math.min(x0, x * k); x1 = Math.max(x1, x * k); y0 = Math.min(y0, -y); y1 = Math.max(y1, -y); })));
+    const W = 600, H = Math.max(300, Math.min(760, (W * (y1 - y0)) / Math.max(1e-6, x1 - x0))), sc = Math.min(W / (x1 - x0), H / (y1 - y0)) * 0.96;
+    const px = (x, y) => [((x * k - x0) * sc + (W - (x1 - x0) * sc) / 2).toFixed(1), ((-y - y0) * sc + (H - (y1 - y0) * sc) / 2).toFixed(1)];
+    const fill = (n) => (n ? `color-mix(in srgb, var(--red) ${Math.round(18 + 72 * (n / max))}%, var(--card))` : 'var(--tint)');
+    const paths = shp.map((s) => `<path class="area" data-code="${esc(s.code)}" data-name="${esc(s.name)}" d="${s.rings.map((r) => 'M' + r.map(([x, y]) => px(x, y).join(',')).join('L') + 'Z').join('')}"
+      fill="${fill(counts[s.code])}"><title>${esc(s.name)}: ${counts[s.code] || 0}</title></path>`).join('');
+    const dots = mp.points.map((p) => { const [x, y] = px(p.lon, p.lat); return `<a href="#/app/${app.key}/${meta.model}/${p.id}"><circle cx="${x}" cy="${y}" r="4.5" class="dot"><title>${esc(p.label)}</title></circle></a>`; }).join('');
+    const crumbs = [`<a href="#" data-up="0">${t('country')}</a>`, ...S.mapPath.map((p, i) => i === S.mapPath.length - 1 ? `<b>${esc(p.name)}</b>` : `<a href="#" data-up="${i + 1}">${esc(p.name)}</a>`)].join(' › ');
+    const cols = pv.cols.filter(([kk]) => pv.rows.some((r) => r.cells[kk]));
+    const colTot = (kk) => pv.rows.reduce((a, r) => a + (r.cells[kk] || 0), 0);
+    main.innerHTML = `<div class="cp"><div class="crumbs">${esc(meta.string)}</div><div class="search">
+        <div class="seg"><button id="toList">${t('listV')}</button><button class="on">${t('mapV')}</button></div>
+        ${measures.length > 1 ? `<div class="seg">${measures.map((m, i) => `<button data-m="${i}" class="${i === mi ? 'on' : ''}">${esc(nm(m.name))}</button>`).join('')}</div>` : ''}</div></div>
+      <p class="sub" style="margin:0 0 10px">${crumbs} · ${t('lv_' + level)}</p>
+      <div class="mapgrid"><div class="card pad"><svg class="tnmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(meta.string)}">${paths}${dots}</svg>
+        <p class="credit">${t('credit')}</p></div>
+      <div class="card scroll"><table class="tbl pivot"><thead><tr><th>${t('lv_' + level)}</th>${cols.map(([, l]) => `<th>${esc(l)}</th>`).join('')}<th>${t('total')}</th></tr></thead>
+        <tbody>${pv.rows.map((r) => `<tr data-code="${esc(r.code)}" data-name="${esc(r.name)}"><td>${esc(r.name)}</td>${cols.map(([kk]) => `<td>${r.cells[kk] || ''}</td>`).join('')}<td><b>${r.total}</b></td></tr>`).join('') || `<tr><td colspan="9" class="empty">${t('none')}</td></tr>`}</tbody>
+        <tfoot><tr><th>${t('total')}</th>${cols.map(([kk]) => `<th>${colTot(kk)}</th>`).join('')}<th>${pv.total}</th></tr></tfoot></table></div></div>`;
+    const open = (code, name) => { if (NEXT[level]) { S.mapPath.push({ level, code, name }); route(); } };
+    main.querySelectorAll('.area').forEach((a) => (a.onclick = () => open(a.dataset.code, a.dataset.name)));
+    main.querySelectorAll('.pivot tbody tr[data-code]').forEach((r) => (r.onclick = () => open(r.dataset.code, r.dataset.name)));
+    main.querySelectorAll('[data-up]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); S.mapPath = S.mapPath.slice(0, +a.dataset.up); route(); }));
+    main.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => { S.measure = +b.dataset.m; route(); }));
+    $('#toList').onclick = () => { S.view = 'list'; route(); };
+  }
+
   // ------------------------------------------------------------------ the mother panel
   async function viewMother(main, app) {
     const st = await api('/api/admin/state');
-    const names = Object.fromEntries(S.apps.map((a) => [a.key, nm(a.name)]));
+    const names = Object.fromEntries(Object.entries(st.names).map(([k, n]) => [k, nm(n)]));
     main.innerHTML = `<h1>${esc(nm(app.name))}</h1><p class="sub">${esc(nm(app.summary))}</p>
       <div class="card pad" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px">
         <div><b>${st.revealed ? t('revealedOk') : t('notRevealed')}</b><div class="sub" style="margin:0">${Object.keys(st.installed).length} ${t('installed')}</div></div>

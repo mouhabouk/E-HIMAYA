@@ -3,19 +3,19 @@
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
 - الأنظمة المثبتة: **24** (21 نظاما و3 جسور)
-- الجداول: **44** جدولا للأنظمة، و8 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **42**، منها 13 داخل النظام نفسه و29 عابرة نحو نظام آخر
-- العابرة نحو النواة: 22، ونحو نظام آخر غير النواة: 7 (كلها مصرّح بها في `depends`)
+- الجداول: **46** جدولا للأنظمة، و8 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **51**، منها 16 داخل النظام نفسه و35 عابرة نحو نظام آخر
+- العابرة نحو النواة: 28، ونحو نظام آخر غير النواة: 7 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
 | النظام | يشير إلى | عدد المفاتيح | مصرّح به |
 |---|---|---|---|
-| البلاغات والإنذارات وعمليات النجدة (`reports`) | النواة (`base`) | 2 | نعم |
+| البلاغات والإنذارات وعمليات النجدة (`reports`) | النواة (`base`) | 4 | نعم |
 | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | النواة (`base`) | 1 | نعم |
 | تفقد الأعوان عند الخطر (`par`) | النواة (`base`) | 1 | نعم |
 | تفقد الأعوان عند الخطر (`par`) | إدارة الموارد البشرية (`hr`) | 1 | نعم |
-| نظم المعلومات الجغرافية ومناطق الخطر (`gis`) | النواة (`base`) | 4 | نعم |
+| نظم المعلومات الجغرافية ومناطق الخطر (`gis`) | النواة (`base`) | 8 | نعم |
 | التنبؤ بالحرائق والفيضانات والكوارث (`forecast`) | النواة (`base`) | 2 | نعم |
 | إدارة الشواطئ والإنقاذ البحري (`coastal`) | النواة (`base`) | 1 | نعم |
 | تحليل الصور والفيديو بالذكاء الاصطناعي (`vision`) | النواة (`base`) | 1 | نعم |
@@ -38,7 +38,7 @@
 
 | النظام | يعتمد على | الجداول |
 |---|---|---|
-| النواة (`base`) | — | `base_governorate`, `base_unit` |
+| النواة (`base`) | — | `base_governorate`, `base_delegation`, `base_sector`, `base_unit` |
 | البلاغات والإنذارات وعمليات النجدة (`reports`) | base | `reports_report`, `reports_intervention` |
 | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | base | `opscentres_centre`, `opscentres_shift` |
 | تفقد الأعوان عند الخطر (`par`) | base, hr | `par_roll_call`, `par_roll_line` |
@@ -67,20 +67,29 @@
 
 | النظام | الجدول.العمود | يشير إلى | عند حذف الأصل |
 |---|---|---|---|
+| `base` | `base_delegation.governorate_id` | `base_governorate.id` (داخلي) | يصبح فارغا |
+| `base` | `base_sector.delegation_id` | `base_delegation.id` (داخلي) | يصبح فارغا |
+| `base` | `base_sector.governorate_id` | `base_governorate.id` (داخلي) | يصبح فارغا |
 | `base` | `base_unit.governorate_id` | `base_governorate.id` (داخلي) | يصبح فارغا |
 | `reports` | `reports_intervention.report_id` | `reports_report.id` (داخلي) | حذف تبعي |
 | `reports` | `reports_intervention.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `reports` | `reports_report.delegation_id` | `base_delegation.id` (base) | يصبح فارغا |
 | `reports` | `reports_report.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `reports` | `reports_report.sector_id` | `base_sector.id` (base) | يصبح فارغا |
 | `opscentres` | `opscentres_centre.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `opscentres` | `opscentres_shift.centre_id` | `opscentres_centre.id` (داخلي) | حذف تبعي |
 | `par` | `par_roll_call.unit_id` | `base_unit.id` (base) | يصبح فارغا |
 | `par` | `par_roll_line.agent_id` | `hr_agent.id` (hr) | حذف تبعي |
 | `par` | `par_roll_line.roll_call_id` | `par_roll_call.id` (داخلي) | حذف تبعي |
 | `gis` | `gis_hazard_zone.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `gis` | `gis_place.delegation_id` | `base_delegation.id` (base) | يصبح فارغا |
 | `gis` | `gis_place.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `gis` | `gis_place.sector_id` | `base_sector.id` (base) | يصبح فارغا |
 | `gis` | `gis_survey_campaign.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `gis` | `gis_survey_point.campaign_id` | `gis_survey_campaign.id` (داخلي) | حذف تبعي |
+| `gis` | `gis_survey_point.delegation_id` | `base_delegation.id` (base) | يصبح فارغا |
 | `gis` | `gis_survey_point.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `gis` | `gis_survey_point.sector_id` | `base_sector.id` (base) | يصبح فارغا |
 | `forecast` | `forecast_bulletin.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `forecast` | `forecast_station.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `coastal` | `coastal_beach.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |

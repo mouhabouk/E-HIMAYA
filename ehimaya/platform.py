@@ -249,6 +249,7 @@ class Platform:
                 raise PlatformError(f"{k} breaks the independence contract: " + "; ".join(errors))
             self._create_tables(k)
             self._load_data(k)
+            self._hook(k, "post_install")
             with self.engine.begin() as c:
                 c.execute(sa.delete(self.ir_module).where(self.ir_module.c.key == k))
                 c.execute(sa.insert(self.ir_module).values(key=k, version=man["version"], state="installed",
@@ -305,6 +306,18 @@ class Platform:
                     if ref:
                         c.execute(sa.insert(self.ir_ref).values(name=ref, addon=key, model=model, res_id=rid))
 
+    def _hook(self, key: str, name: str):
+        """Run ``hooks.py:<name>(platform, connection)`` of a system, when it has one (like Odoo's init hooks)."""
+        f = self.addons_dir / key / "hooks.py"
+        if not f.exists():
+            return
+        spec = importlib.util.spec_from_file_location(f"ehimaya_hooks_{key}", f)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        if hasattr(mod, name):
+            with self.engine.begin() as c:
+                getattr(mod, name)(self, c)
+
     # ------------------------------------------------------------------ updates
     def approve(self, key: str, version: str, by: str):
         with self.engine.begin() as c:
@@ -357,6 +370,7 @@ class Platform:
         added = self._create_tables(key)
         self._migrate(key, inst[key], target)
         self._load_data(key)
+        self._hook(key, "post_install")  # hooks are idempotent: they add what a new version brings
         with self.engine.begin() as c:
             c.execute(sa.update(self.ir_module).where(self.ir_module.c.key == key).values(
                 version=target, manifest=json.dumps(man, ensure_ascii=False)))
