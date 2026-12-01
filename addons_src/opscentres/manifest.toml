@@ -1,0 +1,24 @@
+key = "opscentres"
+version = "1.0.0"
+sequence = 2
+block = "operational"
+category = "الأنظمة العملياتية"
+tone = "navy"
+icon = "monitoring"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "إدارة مراكز العمليات وتوزيع الوحدات"
+fr = "Centres opérationnels et engagement des unités"
+en = "Operations centres and unit dispatch"
+
+[summary]
+ar = "مراكز العمليات والمناوبات وجاهزية الوحدات"
+
+[[menu]]
+model = "opscentres.centre"
+
+[[menu]]
+model = "opscentres.shift"

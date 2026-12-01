@@ -1,0 +1,6 @@
+.venv/
+var/
+keys/store-signing.key
+__pycache__/
+*.pyc
+.pytest_cache/

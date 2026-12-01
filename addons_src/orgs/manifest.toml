@@ -1,0 +1,21 @@
+key = "orgs"
+version = "1.0.0"
+sequence = 16
+block = "partnerSpaces"
+category = "فضاءات الشركاء"
+tone = "navy"
+icon = "apartment"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "إدارة المؤسسات"
+fr = "Établissements"
+en = "Organisations"
+
+[summary]
+ar = "المؤسسات وطاقة الاستيعاب"
+
+[[menu]]
+model = "orgs.org"

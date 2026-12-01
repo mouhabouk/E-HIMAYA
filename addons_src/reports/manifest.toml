@@ -1,0 +1,24 @@
+key = "reports"
+version = "1.0.0"
+sequence = 1
+block = "operational"
+category = "الأنظمة العملياتية"
+tone = "red"
+icon = "description"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "البلاغات والإنذارات وعمليات النجدة"
+fr = "Signalements, alertes et secours"
+en = "Reports, alerts and rescue"
+
+[summary]
+ar = "استقبال البلاغات وتتبع التدخلات من النداء إلى الإغلاق"
+
+[[menu]]
+model = "reports.report"
+
+[[menu]]
+model = "reports.intervention"

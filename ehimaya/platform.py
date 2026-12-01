@@ -1,0 +1,447 @@
+"""The platform: the installed systems, their tables, and the rules every caller follows (web, CLI, scripts).
+
+Rules kept here:
+* ``base`` (the core), ``admin`` (the mother panel) and ``settings`` come with the platform and are never removed;
+* a system is installed with every system it depends on, in order, and its models may only point to models of
+  itself or of those systems (the independence contract), or the install is refused;
+* an update needs the administrator's approval, recorded with his name, before anything is fetched; the database
+  is copied first; new tables and columns are added, nothing is dropped or emptied;
+* a rollback puts the previous code back; the columns the update added stay, unused, so no data is lost;
+* a removal archives the system's tables (renamed ``_archived_<table>_<date>``), it never drops them;
+* the mother panel is revealed to the users only by the administrator, once every chosen system is installed.
+"""
+
+import datetime as dt
+import importlib.util
+import io
+import json
+import shutil
+import sys
+import tomllib
+import zipfile
+from pathlib import Path
+
+import sqlalchemy as sa
+
+from ehimaya.orm import Many2one, Model
+from ehimaya.store import Store, StoreError
+
+FIXED = ("base", "admin", "settings")
+
+
+class PlatformError(Exception):
+    pass
+
+
+def _ver(v: str) -> tuple:
+    return tuple(int(x) for x in v.split("."))
+
+
+def utcnow() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None, microsecond=0)
+
+
+class Platform:
+    def __init__(self, home: Path, db_url: str | None = None, store: Store | None = None):
+        self.home = Path(home)
+        self.var = self.home / "var"
+        self.addons_dir = self.var / "addons"
+        for d in (self.var, self.addons_dir, self.var / "addons_prev", self.var / "addons_removed", self.var / "backups"):
+            d.mkdir(parents=True, exist_ok=True)
+        self.db_url = db_url or f"sqlite:///{self.var / 'ehimaya.db'}"
+        self.engine = sa.create_engine(self.db_url, future=True)
+        if self.engine.dialect.name == "sqlite":
+            @sa.event.listens_for(self.engine, "connect")
+            def _fk_on(dbapi_conn, _rec):  # SQLite checks foreign keys only when asked, on every connection
+                dbapi_conn.execute("PRAGMA foreign_keys=ON")
+        self.store = store
+        self.meta = sa.MetaData()
+        self.models: dict[str, type[Model]] = {}  # "fleet.vehicle" -> class
+        self.model_addon: dict[str, str] = {}  # "fleet.vehicle" -> "fleet"
+        self.tables: dict[str, sa.Table] = {}
+        self.manifests: dict[str, dict] = {}  # installed systems
+        self._define_ir()
+        self.meta.create_all(self.engine)
+        for row in self.q(sa.select(self.ir_module).where(self.ir_module.c.state == "installed")):
+            if (self.addons_dir / row.key).exists():
+                self._load(row.key)
+
+    # ------------------------------------------------------------------ kernel tables
+    def _define_ir(self):
+        m = self.meta
+        self.ir_module = sa.Table("ir_module", m, sa.Column("key", sa.String(64), primary_key=True),
+                                  sa.Column("version", sa.String(32)), sa.Column("state", sa.String(16)),
+                                  sa.Column("installed_at", sa.DateTime()), sa.Column("manifest", sa.Text()))
+        self.ir_history = sa.Table("ir_history", m, sa.Column("id", sa.Integer, primary_key=True),
+                                   sa.Column("at", sa.DateTime()), sa.Column("action", sa.String(32)),
+                                   sa.Column("addon", sa.String(64)), sa.Column("from_version", sa.String(32)),
+                                   sa.Column("to_version", sa.String(32)), sa.Column("by", sa.String(128)),
+                                   sa.Column("detail", sa.Text()))
+        self.ir_setting = sa.Table("ir_setting", m, sa.Column("key", sa.String(64), primary_key=True),
+                                   sa.Column("value", sa.Text()))
+        self.ir_approval = sa.Table("ir_approval", m, sa.Column("addon", sa.String(64), primary_key=True),
+                                    sa.Column("version", sa.String(32), primary_key=True),
+                                    sa.Column("by", sa.String(128)), sa.Column("at", sa.DateTime()))
+        self.ir_ref = sa.Table("ir_ref", m, sa.Column("name", sa.String(128), primary_key=True),
+                               sa.Column("addon", sa.String(64)), sa.Column("model", sa.String(64)),
+                               sa.Column("res_id", sa.Integer))
+        from ehimaya import auth
+        auth.define(self)
+
+    def q(self, stmt):
+        with self.engine.connect() as c:
+            return list(c.execute(stmt))
+
+    def setting(self, key: str, default=None):
+        r = self.q(sa.select(self.ir_setting.c.value).where(self.ir_setting.c.key == key))
+        return json.loads(r[0].value) if r else default
+
+    def set_setting(self, key: str, value) -> None:
+        with self.engine.begin() as c:
+            c.execute(sa.delete(self.ir_setting).where(self.ir_setting.c.key == key))
+            c.execute(sa.insert(self.ir_setting).values(key=key, value=json.dumps(value, ensure_ascii=False)))
+
+    def log(self, c, action, addon, frm=None, to=None, by=None, detail=None):
+        c.execute(sa.insert(self.ir_history).values(at=utcnow(), action=action, addon=addon, from_version=frm,
+                                                    to_version=to, by=by, detail=detail))
+
+    def installed(self) -> dict[str, str]:
+        return {r.key: r.version for r in self.q(sa.select(self.ir_module).where(self.ir_module.c.state == "installed"))}
+
+    # ------------------------------------------------------------------ loading the code of a system
+    def _load(self, key: str) -> dict:
+        path = self.addons_dir / key
+        man = tomllib.loads((path / "manifest.toml").read_text())
+        if man.get("key") != key:
+            raise PlatformError(f"the folder {key} holds the manifest of {man.get('key')}")
+        for name in [n for n, a in self.model_addon.items() if a == key]:
+            self._unregister(name)
+        found = []
+        if (path / "models.py").exists():
+            modname = f"ehimaya_addons.{key}"
+            spec = importlib.util.spec_from_file_location(modname, path / "models.py")
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules[modname] = mod
+            spec.loader.exec_module(mod)
+            found = [v for v in vars(mod).values() if isinstance(v, type) and issubclass(v, Model) and v._name]
+        for cls in found:
+            self.models[cls._name] = cls
+            self.model_addon[cls._name] = key
+            self.tables[cls._name] = sa.Table(cls.table_name(), self.meta, *cls.columns(), extend_existing=True)
+        self.manifests[key] = man
+        return man
+
+    def _unregister(self, name: str):
+        t = self.tables.pop(name, None)
+        if t is not None:
+            self.meta.remove(t)
+        self.models.pop(name, None)
+        self.model_addon.pop(name, None)
+
+    def closure(self, key: str) -> set[str]:
+        """The system and every system it depends on, among the loaded ones."""
+        out, todo = set(), [key]
+        while todo:
+            k = todo.pop()
+            if k not in out:
+                out.add(k)
+                todo += self.manifests.get(k, {}).get("depends", [])
+        return out
+
+    def contract_errors(self, key: str) -> list[str]:
+        allowed = self.closure(key)
+        errors = []
+        for name, addon in self.model_addon.items():
+            if addon != key:
+                continue
+            for f in self.models[name]._fields.values():
+                if isinstance(f, Many2one):
+                    target = self.model_addon.get(f.comodel)
+                    if target is None:
+                        errors.append(f"{name}.{f.name} points to {f.comodel}, which no installed system provides")
+                    elif target not in allowed:
+                        errors.append(f"{name}.{f.name} points to {f.comodel} of {target}, "
+                                      f"which is not in the depends of {key}")
+        return errors
+
+    # ------------------------------------------------------------------ the store
+    def catalogue(self) -> dict:
+        if not self.store:
+            raise PlatformError("no store is connected (EH_STORE)")
+        cat = self.store.catalogue(self.setting("store.last_sequence", 0))
+        self.set_setting("store.last_sequence", cat["sequence"])
+        return cat
+
+    def store_view(self) -> list[dict]:
+        """Every system of the store, with what is installed and what can be updated."""
+        cat, inst = self.catalogue(), self.installed()
+        approvals = {(r.addon, r.version): r.by for r in self.q(sa.select(self.ir_approval))}
+        out = []
+        for a in sorted(cat["addons"], key=lambda a: a.get("sequence", 99)):
+            cur = inst.get(a["key"])
+            prev = [v["version"] for v in a["versions"] if cur and _ver(v["version"]) < _ver(cur)]
+            out.append({**{k: v for k, v in a.items() if k != "versions"}, "installed": cur,
+                        "update": bool(cur and _ver(a["version"]) > _ver(cur)), "fixed": a["key"] in FIXED,
+                        "approved_by": approvals.get((a["key"], a["version"])),
+                        "rollback_to": max(prev, key=_ver) if prev else None,
+                        "notes": next((v.get("notes", {}) for v in a["versions"] if v["version"] == a["version"]), {})})
+        return out
+
+    def plan(self, keys: list[str], cat: dict | None = None) -> list[str]:
+        """The order to install ``keys`` with their dependencies (those not installed yet)."""
+        cat = cat or self.catalogue()
+        by = {a["key"]: a for a in cat["addons"]}
+        inst, order, seen = self.installed(), [], set()
+
+        def visit(k, path=()):
+            if k in path:
+                raise PlatformError(f"circular dependency: {' -> '.join(path + (k,))}")
+            if k in seen:
+                return
+            if k not in by:
+                raise PlatformError(f"{k} is not in the store")
+            for d in by[k].get("depends", []):
+                visit(d, path + (k,))
+            seen.add(k)
+            if k not in inst:
+                order.append(k)
+
+        for k in ["base", *keys]:
+            visit(k)
+        return order
+
+    def _extract(self, key: str, data: bytes):
+        dest = self.addons_dir / key
+        if dest.exists():
+            shutil.rmtree(dest)
+        dest.mkdir(parents=True)
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            for n in z.namelist():
+                if n.startswith("/") or ".." in Path(n).parts:
+                    raise PlatformError(f"unsafe path in the package of {key}: {n}")
+            z.extractall(dest)
+
+    def install(self, keys: list[str], by: str = "system") -> list[str]:
+        cat = self.catalogue()
+        order = self.plan(keys, cat)
+        for k in order:
+            _, data = self.store.package(cat, k)
+            self._extract(k, data)
+            man = self._load(k)
+            errors = self.contract_errors(k)
+            if errors:
+                for name in [n for n, a in self.model_addon.items() if a == k]:
+                    self._unregister(name)
+                self.manifests.pop(k, None)
+                shutil.rmtree(self.addons_dir / k)
+                raise PlatformError(f"{k} breaks the independence contract: " + "; ".join(errors))
+            self._create_tables(k)
+            self._load_data(k)
+            with self.engine.begin() as c:
+                c.execute(sa.delete(self.ir_module).where(self.ir_module.c.key == k))
+                c.execute(sa.insert(self.ir_module).values(key=k, version=man["version"], state="installed",
+                                                           installed_at=utcnow(), manifest=json.dumps(man, ensure_ascii=False)))
+                self.log(c, "install", k, None, man["version"], by)
+        return order
+
+    def _create_tables(self, key: str) -> list[str]:
+        """Create the missing tables of a system and add its missing columns (never drop anything)."""
+        added = []
+        insp = sa.inspect(self.engine)
+        existing = set(insp.get_table_names())
+        with self.engine.begin() as c:
+            for name, addon in list(self.model_addon.items()):
+                if addon != key:
+                    continue
+                t = self.tables[name]
+                if t.name not in existing:
+                    t.create(c)
+                    added.append(t.name)
+                    continue
+                have = {col["name"] for col in insp.get_columns(t.name)}
+                for col in t.columns:
+                    if col.name not in have:
+                        ctype = col.type.compile(dialect=self.engine.dialect)
+                        c.execute(sa.text(f'ALTER TABLE "{t.name}" ADD COLUMN "{col.name}" {ctype}'))
+                        added.append(f"{t.name}.{col.name}")
+        return added
+
+    def _load_data(self, key: str):
+        f = self.addons_dir / key / "data.json"
+        if not f.exists():
+            return
+        data = json.loads(f.read_text())
+        with self.engine.begin() as c:
+            for model, records in data.items():
+                t = self.tables[model]
+                for rec in records:
+                    ref = rec.get("_ref")
+                    if ref and c.execute(sa.select(self.ir_ref).where(self.ir_ref.c.name == ref)).first():
+                        continue  # data already there: never overwritten by an update
+                    vals = {}
+                    for k, v in rec.items():
+                        if k == "_ref":
+                            continue
+                        if isinstance(v, str) and v.startswith("@"):
+                            r = c.execute(sa.select(self.ir_ref.c.res_id).where(self.ir_ref.c.name == v[1:])).first()
+                            v = r.res_id if r else None
+                        else:
+                            fld = self.models[model]._fields.get(k)
+                            v = fld.parse(v) if fld else v
+                        vals[k] = v
+                    vals.setdefault("create_date", utcnow())
+                    rid = c.execute(sa.insert(t).values(**vals)).inserted_primary_key[0]
+                    if ref:
+                        c.execute(sa.insert(self.ir_ref).values(name=ref, addon=key, model=model, res_id=rid))
+
+    # ------------------------------------------------------------------ updates
+    def approve(self, key: str, version: str, by: str):
+        with self.engine.begin() as c:
+            c.execute(sa.delete(self.ir_approval).where((self.ir_approval.c.addon == key) & (self.ir_approval.c.version == version)))
+            c.execute(sa.insert(self.ir_approval).values(addon=key, version=version, by=by, at=utcnow()))
+            self.log(c, "approve", key, None, version, by)
+
+    def backup(self, label: str) -> str:
+        stamp = utcnow().strftime("%Y%m%d-%H%M%S")
+        if self.engine.dialect.name == "sqlite":
+            dest = self.var / "backups" / f"{stamp}-{label}.db"
+            with self.engine.connect() as c:  # a consistent copy, even while the platform runs
+                c.exec_driver_sql(f"VACUUM INTO '{dest}'")
+            return str(dest)
+        return f"(PostgreSQL: run 'ehimaya backup' / pg_dump before the update, label {label}, stamp {stamp})"
+
+    def update(self, key: str, by: str, version: str | None = None) -> dict:
+        cat = self.catalogue()
+        inst = self.installed()
+        if key not in inst:
+            raise PlatformError(f"{key} is not installed")
+        entry = next(a for a in cat["addons"] if a["key"] == key)
+        target = version or entry["version"]
+        if _ver(target) <= _ver(inst[key]):
+            raise PlatformError(f"{key} is already at {inst[key]}")
+        appr = self.q(sa.select(self.ir_approval).where((self.ir_approval.c.addon == key) & (self.ir_approval.c.version == target)))
+        if not appr:
+            raise PlatformError(f"the update of {key} to {target} has not been approved by the administrator")
+        _, data = self.store.package(cat, key, target)  # fetched only after approval, checked against its SHA-256
+        backup = self.backup(f"before-{key}-{target}")
+        prev = self.var / "addons_prev" / f"{key}-{inst[key]}"
+        if prev.exists():
+            shutil.rmtree(prev)
+        shutil.copytree(self.addons_dir / key, prev)
+        self._extract(key, data)
+        man = self._load(key)
+        errors = self.contract_errors(key)
+        if errors:
+            self._restore_code(key, prev)
+            raise PlatformError(f"{key} {target} breaks the independence contract: " + "; ".join(errors))
+        added = self._create_tables(key)
+        self._migrate(key, inst[key], target)
+        self._load_data(key)
+        with self.engine.begin() as c:
+            c.execute(sa.update(self.ir_module).where(self.ir_module.c.key == key).values(
+                version=target, manifest=json.dumps(man, ensure_ascii=False)))
+            self.log(c, "update", key, inst[key], target, by, json.dumps({"added": added, "backup": backup}))
+        return {"system": key, "from": inst[key], "to": target, "added": added, "backup": backup}
+
+    def _migrate(self, key: str, frm: str, to: str):
+        mdir = self.addons_dir / key / "migrations"
+        if not mdir.exists():
+            return
+        steps = sorted((p for p in mdir.glob("*.py")), key=lambda p: _ver(p.stem))
+        for p in steps:
+            if _ver(frm) < _ver(p.stem) <= _ver(to):
+                spec = importlib.util.spec_from_file_location(f"ehimaya_mig_{key}_{p.stem.replace('.', '_')}", p)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                with self.engine.begin() as c:
+                    mod.migrate(c)
+
+    def _restore_code(self, key: str, prev: Path):
+        shutil.rmtree(self.addons_dir / key)
+        shutil.copytree(prev, self.addons_dir / key)
+        self._load(key)
+
+    def rollback(self, key: str, by: str) -> dict:
+        inst = self.installed()
+        prevs = sorted(self.var.glob(f"addons_prev/{key}-*"), key=lambda p: _ver(p.name.rsplit("-", 1)[1]))
+        if key not in inst or not prevs:
+            raise PlatformError(f"no previous version of {key} is kept on this platform")
+        prev = prevs[-1]
+        version = prev.name.rsplit("-", 1)[1]
+        self._restore_code(key, prev)
+        shutil.rmtree(prev)
+        man = self.manifests[key]
+        with self.engine.begin() as c:
+            c.execute(sa.update(self.ir_module).where(self.ir_module.c.key == key).values(
+                version=version, manifest=json.dumps(man, ensure_ascii=False)))
+            self.log(c, "rollback", key, inst[key], version, by, "the columns added by the update are kept, unused")
+        return {"system": key, "from": inst[key], "to": version}
+
+    # ------------------------------------------------------------------ removal
+    def dependents(self, key: str) -> list[str]:
+        return sorted(k for k in self.installed() if k != key and key in self.closure(k))
+
+    def uninstall(self, key: str, by: str) -> dict:
+        if key in FIXED:
+            raise PlatformError(f"{key} is part of the platform and is never removed")
+        inst = self.installed()
+        if key not in inst:
+            raise PlatformError(f"{key} is not installed")
+        deps = self.dependents(key)
+        if deps:
+            raise PlatformError(f"remove first the systems that depend on {key}: {', '.join(deps)}")
+        stamp = utcnow().strftime("%Y%m%d%H%M%S")
+        archived = []
+        names = [n for n, a in self.model_addon.items() if a == key]
+        insp = sa.inspect(self.engine)
+        existing = set(insp.get_table_names())
+        with self.engine.begin() as c:
+            for n in names:
+                t = self.tables[n].name
+                if t in existing:
+                    new = f"_archived_{t}_{stamp}"
+                    for i, ix in enumerate(insp.get_indexes(t)):  # free the index names for a later install
+                        if self.engine.dialect.name == "sqlite":
+                            c.execute(sa.text(f'DROP INDEX "{ix["name"]}"'))  # an index holds no data
+                        else:
+                            c.execute(sa.text(f'ALTER INDEX "{ix["name"]}" RENAME TO "{new[:50]}_ix{i}"'))
+                    c.execute(sa.text(f'ALTER TABLE "{t}" RENAME TO "{new}"'))
+                    archived.append(new)
+            c.execute(sa.delete(self.ir_ref).where(self.ir_ref.c.addon == key))
+            c.execute(sa.update(self.ir_module).where(self.ir_module.c.key == key).values(state="removed"))
+            self.log(c, "remove", key, inst[key], None, by, json.dumps({"archived": archived}))
+        for n in names:
+            self._unregister(n)
+        self.manifests.pop(key, None)
+        dest = self.var / "addons_removed" / f"{key}-{inst[key]}-{stamp}"
+        shutil.move(str(self.addons_dir / key), dest)
+        return {"system": key, "archived": archived}
+
+    # ------------------------------------------------------------------ the mother panel
+    def reveal(self, chosen: list[str], by: str) -> dict:
+        inst = self.installed()
+        missing = [k for k in chosen if k not in inst]
+        if missing:
+            return {"ok": False, "errors": [f"not installed yet: {', '.join(missing)}"]}
+        self.set_setting("platform.revealed", True)
+        with self.engine.begin() as c:
+            self.log(c, "reveal", "admin", None, None, by, json.dumps(sorted(inst)))
+        return {"ok": True, "revealed": True}
+
+    def history(self, limit: int = 100) -> list[dict]:
+        return [dict(r._mapping) for r in self.q(sa.select(self.ir_history).order_by(self.ir_history.c.id.desc()).limit(limit))]
+
+
+def from_env(home: Path | None = None) -> Platform:
+    import os
+
+    home = Path(home or os.environ.get("EH_HOME", Path(__file__).resolve().parents[1]))
+    store = None
+    src = os.environ.get("EH_STORE", str(home / "store"))
+    pub = Path(os.environ.get("EH_STORE_PUBKEY", home / "keys" / "store.pub"))
+    if pub.exists():
+        store = Store(src, pub, os.environ.get("EH_CHANNEL", "stable"))
+    return Platform(home, os.environ.get("EH_DATABASE_URL"), store)
+
+
+__all__ = ["Platform", "PlatformError", "StoreError", "FIXED", "from_env"]

@@ -1,0 +1,26 @@
+key = "settings"
+version = "1.0.0"
+sequence = 20
+block = "mother"
+category = "اللوحتان الأم"
+tone = "slate"
+icon = "adminPanelSettings"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "إعدادات النظام والحسابات"
+fr = "Paramètres du système et comptes"
+en = "System settings and accounts"
+
+[summary]
+ar = "الحسابات والصلاحيات ومعايير النظام"
+
+[[menu]]
+model = "settings.parameter"
+[[menu]]
+model = "base.governorate"
+
+[[menu]]
+model = "base.unit"

@@ -1,0 +1,701 @@
+{
+ "schema": 1,
+ "publisher": "e-Himaya development team",
+ "channel": "stable",
+ "sequence": 1,
+ "issued": "2026-12-01T20:56:48+00:00",
+ "expires": "2026-12-31T20:56:48+00:00",
+ "addons": [
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/base-1.0.0.zip",
+     "sha256": "f2ed33406f27d2ca6fefc1171b5355bbdd39a3be4734857d799c6e31c6fded7c",
+     "size": 2871,
+     "depends": [],
+     "notes": {}
+    }
+   ],
+   "key": "base",
+   "name": {
+    "ar": "النواة",
+    "fr": "Noyau",
+    "en": "Core"
+   },
+   "summary": {
+    "ar": "الحسابات والولايات والوحدات: المراجع المشتركة لكل الأنظمة"
+   },
+   "category": "النواة",
+   "block": "core",
+   "tone": "gold",
+   "icon": "hub",
+   "sequence": 0,
+   "application": false,
+   "version": "1.0.0",
+   "depends": []
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/reports-1.0.0.zip",
+     "sha256": "6eb465eddc8d1d0f4c7f6c12d665c18d7a7067571f96ee80a74148e20fcfa152",
+     "size": 2160,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "reports",
+   "name": {
+    "ar": "البلاغات والإنذارات وعمليات النجدة",
+    "fr": "Signalements, alertes et secours",
+    "en": "Reports, alerts and rescue"
+   },
+   "summary": {
+    "ar": "استقبال البلاغات وتتبع التدخلات من النداء إلى الإغلاق"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "red",
+   "icon": "description",
+   "sequence": 1,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/opscentres-1.0.0.zip",
+     "sha256": "5afb059625961cf03ee4d01869799e5b08352b3b69ddf7fe06d480194f25a713",
+     "size": 1974,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "opscentres",
+   "name": {
+    "ar": "إدارة مراكز العمليات وتوزيع الوحدات",
+    "fr": "Centres opérationnels et engagement des unités",
+    "en": "Operations centres and unit dispatch"
+   },
+   "summary": {
+    "ar": "مراكز العمليات والمناوبات وجاهزية الوحدات"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "navy",
+   "icon": "monitoring",
+   "sequence": 2,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/par-1.0.0.zip",
+     "sha256": "ed1922fae4305b8a9bce006600ceded1385d16561e6100114646fe7bff4c5b6b",
+     "size": 2045,
+     "depends": [
+      "base",
+      "hr"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "par",
+   "name": {
+    "ar": "تفقد الأعوان عند الخطر",
+    "fr": "Contrôle des agents en zone de danger",
+    "en": "Crew accountability in danger"
+   },
+   "summary": {
+    "ar": "نداء الحضور: التأكد من سلامة كل عون في منطقة الخطر"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "red",
+   "icon": "groups",
+   "sequence": 3,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base",
+    "hr"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/gis-1.0.0.zip",
+     "sha256": "9c23e7e49d282369a5740c1193dcc3f183cb4cc68f3179a107070084d78d9a08",
+     "size": 1952,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "gis",
+   "name": {
+    "ar": "نظم المعلومات الجغرافية ومناطق الخطر",
+    "fr": "Information géographique et zones à risque",
+    "en": "GIS and hazard zones"
+   },
+   "summary": {
+    "ar": "مناطق الخطر والأماكن الحساسة على الخريطة"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "teal",
+   "icon": "map",
+   "sequence": 4,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/forecast-1.0.0.zip",
+     "sha256": "c63c2c5b4ddce0483a712edfbdf6fc92af944110e1682b1a1c6a966aa73fc3ea",
+     "size": 1948,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "forecast",
+   "name": {
+    "ar": "التنبؤ بالحرائق والفيضانات والكوارث",
+    "fr": "Prévision des feux, crues et catastrophes",
+    "en": "Fire, flood and disaster forecasting"
+   },
+   "summary": {
+    "ar": "نشرات التنبؤ ومحطات القيس"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "sky",
+   "icon": "thunderstorm",
+   "sequence": 5,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/coastal-1.0.0.zip",
+     "sha256": "74369985c479fbfd0d43485bb85d80c9346e0e2412cfdf780af97e928a6b757b",
+     "size": 1901,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "coastal",
+   "name": {
+    "ar": "إدارة الشواطئ والإنقاذ البحري",
+    "fr": "Plages et sauvetage en mer",
+    "en": "Beaches and sea rescue"
+   },
+   "summary": {
+    "ar": "الشواطئ المحروسة وعمليات الإنقاذ البحري"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "sky",
+   "icon": "healthAndSafety",
+   "sequence": 6,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/vision-1.0.0.zip",
+     "sha256": "c3a2172c182f1b9dbe88b7cee9440d159b90116070b3603dc3c5481d596568a6",
+     "size": 2132,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "vision",
+   "name": {
+    "ar": "تحليل الصور والفيديو بالذكاء الاصطناعي",
+    "fr": "Analyse d'images et de vidéos par l'IA",
+    "en": "AI image and video analysis"
+   },
+   "summary": {
+    "ar": "الكاميرات والطائرات المسيّرة وما يكتشفه الذكاء الاصطناعي"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "purple",
+   "icon": "visibility",
+   "sequence": 7,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/decision-1.0.0.zip",
+     "sha256": "a55b2a4fd8437580779389b476e57877d34e2bb41de6c094b80ad5d48e0cad0a",
+     "size": 1850,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "decision",
+   "name": {
+    "ar": "لوحات القيادة والإحصائيات ودعم القرار",
+    "fr": "Tableaux de bord, statistiques et aide à la décision",
+    "en": "Dashboards, statistics and decision support"
+   },
+   "summary": {
+    "ar": "المؤشرات ولوحات القيادة لدعم القرار"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "navy",
+   "icon": "insights",
+   "sequence": 8,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/strategies-1.0.0.zip",
+     "sha256": "da460938b6e854262f8237ddf22bb6838e3d78538f811fcb0b1dd6b7b38d6f26",
+     "size": 1876,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "strategies",
+   "name": {
+    "ar": "الاستراتيجيات",
+    "fr": "Stratégies",
+    "en": "Strategies"
+   },
+   "summary": {
+    "ar": "البرامج الاستراتيجية ومتابعة إنجاز إجراءاتها"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "purple",
+   "icon": "insights",
+   "sequence": 9,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/disasters-1.0.0.zip",
+     "sha256": "c65722b71ddb30ce284553fbc6e690294d12d3bf653178a590c8936c7629b531",
+     "size": 2270,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "disasters",
+   "name": {
+    "ar": "إدارة الكوارث والتصرف في الأزمات",
+    "fr": "Gestion des catastrophes et des crises",
+    "en": "Disaster and crisis management"
+   },
+   "summary": {
+    "ar": "الأزمات الجارية والتمارين وخطط التدخل"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "red",
+   "icon": "crisisAlert",
+   "sequence": 10,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/partners-1.0.0.zip",
+     "sha256": "5b588a7a4557a3f1b3caa10490786ade539abef7e0b1cb2e849229cfc401078b",
+     "size": 1799,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "partners",
+   "name": {
+    "ar": "الجهات المشاركة والمتداخلة",
+    "fr": "Partenaires et intervenants",
+    "en": "Partner agencies"
+   },
+   "summary": {
+    "ar": "الجهات المتداخلة واتفاقيات التعاون"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "teal",
+   "icon": "call",
+   "sequence": 11,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/hr-1.0.0.zip",
+     "sha256": "24dde7a8297f97a3638130331924306cd99541050b6eb8ed997a2c8794787cb3",
+     "size": 2129,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "hr",
+   "name": {
+    "ar": "إدارة الموارد البشرية",
+    "fr": "Ressources humaines",
+    "en": "Human resources"
+   },
+   "summary": {
+    "ar": "الأعوان والرتب والتكوين"
+   },
+   "category": "أنظمة الدعم",
+   "block": "support",
+   "tone": "navy",
+   "icon": "manageAccounts",
+   "sequence": 12,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/fleet-1.0.0.zip",
+     "sha256": "6203a3b2354c940158afc36679f9941393a657abecce42144c598f199c65b92b",
+     "size": 2068,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "fleet",
+   "name": {
+    "ar": "الأسطول والوسائل والصيانة",
+    "fr": "Flotte, moyens et maintenance",
+    "en": "Fleet, means and maintenance"
+   },
+   "summary": {
+    "ar": "المركبات والصيانة والوقود"
+   },
+   "category": "أنظمة الدعم",
+   "block": "support",
+   "tone": "amber",
+   "icon": "localShipping",
+   "sequence": 13,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/inspections-1.0.0.zip",
+     "sha256": "257005bcb843a4d34fc76db9d0abe583c6a5222e680943cb2dd32e2e6eee7a61",
+     "size": 1891,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "inspections",
+   "name": {
+    "ar": "التصرف في التفقدات",
+    "fr": "Gestion des inspections",
+    "en": "Inspections"
+   },
+   "summary": {
+    "ar": "المؤسسات الخاضعة للتفقد وزيارات الوقاية"
+   },
+   "category": "أنظمة الدعم",
+   "block": "support",
+   "tone": "teal",
+   "icon": "verified",
+   "sequence": 14,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/knowledge-1.0.0.zip",
+     "sha256": "f2fa32d26251d685f97036f488e36c315b9785fe9e7afa90abf3968b18122ca6",
+     "size": 1848,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "knowledge",
+   "name": {
+    "ar": "التحليل والمعرفة",
+    "fr": "Analyse et connaissance",
+    "en": "Analysis and knowledge"
+   },
+   "summary": {
+    "ar": "الدروس المستخلصة وقاعدة المعرفة"
+   },
+   "category": "أنظمة الدعم",
+   "block": "support",
+   "tone": "purple",
+   "icon": "historyEdu",
+   "sequence": 15,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/orgs-1.0.0.zip",
+     "sha256": "095d481f84e066d77e1965d0975ac71a5997ae9eba7ec129d709d2b6fb5abe11",
+     "size": 1621,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "orgs",
+   "name": {
+    "ar": "إدارة المؤسسات",
+    "fr": "Établissements",
+    "en": "Organisations"
+   },
+   "summary": {
+    "ar": "المؤسسات وطاقة الاستيعاب"
+   },
+   "category": "فضاءات الشركاء",
+   "block": "partnerSpaces",
+   "tone": "navy",
+   "icon": "apartment",
+   "sequence": 16,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/citizens-1.0.0.zip",
+     "sha256": "d007ad481abc0ebbb016b37b040c701a82bdf30bfbf8f5d438e151175d3ba412",
+     "size": 1860,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "citizens",
+   "name": {
+    "ar": "المواطنون والمتطوعون والأطباء",
+    "fr": "Citoyens, bénévoles et médecins",
+    "en": "Citizens, volunteers and doctors"
+   },
+   "summary": {
+    "ar": "المتطوعون والأطباء المسجلون"
+   },
+   "category": "فضاءات الشركاء",
+   "block": "partnerSpaces",
+   "tone": "green",
+   "icon": "volunteerActivism",
+   "sequence": 17,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/alerts-1.0.0.zip",
+     "sha256": "483450b0260fa7eed6055d5dbde7570878fee9f6145131e4b81902014539a3e0",
+     "size": 1882,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "alerts",
+   "name": {
+    "ar": "إدارة التنبيهات والتواصل",
+    "fr": "Alertes et communication",
+    "en": "Alerts and communication"
+   },
+   "summary": {
+    "ar": "حملات التنبيه والتواصل مع المواطنين"
+   },
+   "category": "فضاءات الشركاء",
+   "block": "partnerSpaces",
+   "tone": "sky",
+   "icon": "campaign",
+   "sequence": 18,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/admin-1.0.0.zip",
+     "sha256": "10c02f97ef62b5639db47fcf46984b0796e1c7e06258425a17f2c59424999c0f",
+     "size": 1615,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "admin",
+   "name": {
+    "ar": "اللوحة الأم لمدير النظام",
+    "fr": "Tableau mère de l'administrateur",
+    "en": "Administrator's mother panel"
+   },
+   "summary": {
+    "ar": "اللوحة الأم: المتجر، الكشف عن المنصة، السجل"
+   },
+   "category": "اللوحتان الأم",
+   "block": "mother",
+   "tone": "slate",
+   "icon": "dashboard",
+   "sequence": 19,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/settings-1.0.0.zip",
+     "sha256": "1873869c7b3def84148c784c280ad7f20f92df93a36ff5aee1b11ac7339a2cb6",
+     "size": 2053,
+     "depends": [
+      "base"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "settings",
+   "name": {
+    "ar": "إعدادات النظام والحسابات",
+    "fr": "Paramètres du système et comptes",
+    "en": "System settings and accounts"
+   },
+   "summary": {
+    "ar": "الحسابات والصلاحيات ومعايير النظام"
+   },
+   "category": "اللوحتان الأم",
+   "block": "mother",
+   "tone": "slate",
+   "icon": "adminPanelSettings",
+   "sequence": 20,
+   "application": true,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  }
+ ]
+}

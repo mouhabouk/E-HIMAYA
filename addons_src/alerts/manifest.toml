@@ -1,0 +1,21 @@
+key = "alerts"
+version = "1.0.0"
+sequence = 18
+block = "partnerSpaces"
+category = "فضاءات الشركاء"
+tone = "sky"
+icon = "campaign"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "إدارة التنبيهات والتواصل"
+fr = "Alertes et communication"
+en = "Alerts and communication"
+
+[summary]
+ar = "حملات التنبيه والتواصل مع المواطنين"
+
+[[menu]]
+model = "alerts.campaign"
