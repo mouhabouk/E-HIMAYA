@@ -18,7 +18,8 @@ val releaseKey = Properties().apply {
 
 android {
     namespace = "tn.ehimaya.app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 and androidx.core 1.19 compile against Android API 37 (targetSdk unchanged).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
