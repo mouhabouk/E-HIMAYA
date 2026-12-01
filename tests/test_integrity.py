@@ -12,6 +12,7 @@ For SQLite and, with EH_TEST_PG set, PostgreSQL:
 """
 
 import datetime as dt
+import re
 import unittest
 
 import sqlalchemy as sa
@@ -146,7 +147,7 @@ class Integrity(unittest.TestCase):
             for name, n in counts.items():
                 if name.startswith(("base_", "admin_", "settings_")):
                     continue
-                arch = [t for t in tables if t.startswith(f"_archived_{name}_")]
+                arch = [t for t in tables if re.fullmatch(rf"_archived_{name}_\d{{14}}", t)]
                 self.assertEqual(len(arch), 1, name)
                 self.assertEqual(c.execute(sa.text(f'SELECT count(*) FROM "{arch[0]}"')).scalar(), n, name)
         P.install([a["key"] for a in P.catalogue()["addons"]])

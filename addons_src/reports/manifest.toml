@@ -1,5 +1,6 @@
 key = "reports"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.1.0"
 sequence = 1
 block = "operational"
 category = "الأنظمة العملياتية"
@@ -22,6 +23,30 @@ model = "reports.report"
 
 [[menu]]
 model = "reports.intervention"
+
+[[menu]]
+model = "reports.escalation"
+
+[[menu]]
+model = "reports.call_card"
+
+[[cron]]
+name = "sla"
+string = "مراقبة آجال التكفل"
+every = 30
+function = "sla_tick"
+
+[[setting]]
+key = "sla_bands"
+string = "عتبات درجة الأولوية لكل مستوى (حرج، عالٍ، عادي)"
+kind = "json"
+default = { critical = 85, high = 70, normal = 40 }
+
+[[setting]]
+key = "claim_delay_s"
+string = "أجل التكفل بالثواني لكل مستوى"
+kind = "json"
+default = { critical = 60, high = 90, normal = 120, low = 180 }
 [[measure]]
 model = "reports.intervention"
 via = "report_id"

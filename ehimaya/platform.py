@@ -56,6 +56,9 @@ class Platform:
             def _fk_on(dbapi_conn, _rec):  # SQLite checks foreign keys only when asked, on every connection
                 dbapi_conn.execute("PRAGMA foreign_keys=ON")
         self.store = store
+        from ehimaya import crypto
+        crypto.configure(self.var)  # the data key of the encrypted fields and files
+        self.modules: dict[str, object] = {}  # "reports" -> its models.py module (periodic jobs)
         self.meta = sa.MetaData()
         self.models: dict[str, type[Model]] = {}  # "fleet.vehicle" -> class
         self.model_addon: dict[str, str] = {}  # "fleet.vehicle" -> "fleet"
@@ -63,6 +66,7 @@ class Platform:
         self.manifests: dict[str, dict] = {}  # installed systems
         self._define_ir()
         self.meta.create_all(self.engine)
+        self._upgrade_ir()
         for row in self.q(sa.select(self.ir_module).where(self.ir_module.c.state == "installed")):
             if (self.addons_dir / row.key).exists():
                 self._load(row.key)
@@ -86,8 +90,42 @@ class Platform:
         self.ir_ref = sa.Table("ir_ref", m, sa.Column("name", sa.String(128), primary_key=True),
                                sa.Column("addon", sa.String(64)), sa.Column("model", sa.String(64)),
                                sa.Column("res_id", sa.Integer))
+        # the timeline of every record (Odoo's chatter): states, buttons, notes, files
+        self.ir_message = sa.Table("ir_message", m, sa.Column("id", sa.Integer, primary_key=True),
+                                   sa.Column("res_model", sa.String(64), index=True), sa.Column("res_id", sa.Integer, index=True),
+                                   sa.Column("at", sa.DateTime()), sa.Column("kind", sa.String(32)),
+                                   sa.Column("body", sa.Text()), sa.Column("data", sa.Text()),
+                                   sa.Column("author_id", sa.Integer), sa.Column("author", sa.String(128)))
+        # files attached to records: checked by their bytes, stored encrypted in var/filestore
+        self.ir_attachment = sa.Table("ir_attachment", m, sa.Column("id", sa.Integer, primary_key=True),
+                                      sa.Column("res_model", sa.String(64), index=True), sa.Column("res_id", sa.Integer, index=True),
+                                      sa.Column("name", sa.String(255)), sa.Column("declared_type", sa.String(128)),
+                                      sa.Column("verified_type", sa.String(128)), sa.Column("format", sa.String(32)),
+                                      sa.Column("sha256", sa.String(64)), sa.Column("size", sa.Integer),
+                                      sa.Column("stored", sa.String(255)), sa.Column("status", sa.String(16)),
+                                      sa.Column("reason", sa.String(64)), sa.Column("at", sa.DateTime()),
+                                      sa.Column("author_id", sa.Integer), sa.Column("author", sa.String(128)))
+        self.ir_cron = sa.Table("ir_cron", m, sa.Column("name", sa.String(128), primary_key=True),
+                                sa.Column("last_run", sa.DateTime()), sa.Column("last_result", sa.Text()))
         from ehimaya import auth
         auth.define(self)
+
+    def _upgrade_ir(self):
+        """Add the kernel columns a newer platform brings to an existing database (never drop anything)."""
+        insp = sa.inspect(self.engine)
+        with self.engine.begin() as c:
+            for t in self.meta.sorted_tables:
+                if not (t.name.startswith("ir_")) or t.name not in insp.get_table_names():
+                    continue
+                have = {col["name"] for col in insp.get_columns(t.name)}
+                for col in t.columns:
+                    if col.name not in have:
+                        ctype = col.type.compile(dialect=self.engine.dialect)
+                        default = ""
+                        if col.default is not None and getattr(col.default, "is_scalar", False):
+                            v = col.default.arg
+                            default = f" DEFAULT {int(v) if isinstance(v, bool) else repr(v)}"
+                        c.execute(sa.text(f'ALTER TABLE "{t.name}" ADD COLUMN "{col.name}" {ctype}{default}'))
 
     def q(self, stmt):
         with self.engine.connect() as c:
@@ -125,6 +163,7 @@ class Platform:
             sys.modules[modname] = mod
             spec.loader.exec_module(mod)
             found = [v for v in vars(mod).values() if isinstance(v, type) and issubclass(v, Model) and v._name]
+            self.modules[key] = mod
         for cls in found:
             self.models[cls._name] = cls
             self.model_addon[cls._name] = key
@@ -613,6 +652,44 @@ class Platform:
         with self.engine.begin() as c:
             self.log(c, "reveal", "admin", None, None, by, json.dumps(sorted(inst)))
         return {"ok": True, "revealed": True}
+
+    # ------------------------------------------------------------------ periodic jobs
+    def crons(self) -> list[dict]:
+        """The periodic jobs of the installed systems: ``[[cron]] name, every (seconds), function`` in a manifest,
+        the function in the system's models.py: ``def sla_tick(env)``."""
+        out = []
+        for key, man in self.manifests.items():
+            for cr in man.get("cron", []):
+                out.append({"addon": key, "name": f"{key}.{cr['name']}", "every": int(cr.get("every", 60)),
+                            "function": cr["function"], "string": cr.get("string", cr["name"])})
+        return out
+
+    def run_crons(self, now=None, force: bool = False) -> dict:
+        """Run the jobs that are due (or all with ``force``), each in its own transaction, as the system."""
+        from ehimaya.env import Env, utcnow
+        now = now or utcnow()
+        done = {}
+        for cr in self.crons():
+            if self.setting(f"cron.{cr['name']}.stopped", False):
+                continue
+            last = self.q(sa.select(self.ir_cron.c.last_run).where(self.ir_cron.c.name == cr["name"]))
+            last = last[0].last_run if last else None
+            if not force and last and (now - last).total_seconds() < cr["every"]:
+                continue
+            fn = getattr(self.modules.get(cr["addon"]), cr["function"], None)
+            if fn is None:
+                continue
+            try:
+                with self.engine.begin() as c:
+                    result = fn(Env(self, c, now=now))
+                res = json.dumps(result, ensure_ascii=False, default=str)
+            except Exception as e:  # one failing job never stops the others
+                res = json.dumps({"error": str(e)}, ensure_ascii=False)
+            with self.engine.begin() as c:
+                c.execute(sa.delete(self.ir_cron).where(self.ir_cron.c.name == cr["name"]))
+                c.execute(sa.insert(self.ir_cron).values(name=cr["name"], last_run=now, last_result=res))
+            done[cr["name"]] = json.loads(res)
+        return done
 
     def history(self, limit: int = 100) -> list[dict]:
         return [dict(r._mapping) for r in self.q(sa.select(self.ir_history).order_by(self.ir_history.c.id.desc()).limit(limit))]

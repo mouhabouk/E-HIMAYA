@@ -17,8 +17,9 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from ehimaya import auth, geo
-from ehimaya.orm import Many2one
+from ehimaya import auth, crypto, geo, sniff
+from ehimaya.env import Env, UserError
+from ehimaya.orm import Many2one, applies
 from ehimaya.platform import FIXED, PlatformError, from_env
 from ehimaya.store import StoreError
 
@@ -33,6 +34,11 @@ COOKIE = "eh_sid"
 @app.exception_handler(auth.AuthError)
 async def _known(_req, exc):
     return JSONResponse({"error": str(exc)}, status_code=400)
+
+
+@app.exception_handler(UserError)
+async def _refused(_req, exc):
+    return JSONResponse({"error": str(exc)}, status_code=exc.status)
 
 
 @app.middleware("http")
@@ -85,7 +91,8 @@ def session(request: Request):
     u = auth.session_user(P, request.cookies.get(COOKIE))
     return {"setup": auth.needs_setup(P), "revealed": P.setting("platform.revealed", False),
             "dev": os.environ.get("EH_DEV") == "1", "store": bool(P.store),
-            "user": u and {"id": u.id, "name": u.name, "login": u.login, "is_admin": u.is_admin, "lang": u.lang}}
+            "user": u and {"id": u.id, "name": u.name, "login": u.login, "is_admin": u.is_admin, "lang": u.lang,
+                           "room": u.room or "central"}}
 
 
 @app.post("/api/setup")
@@ -173,7 +180,7 @@ def display(c, model: str, ids: set) -> dict:
 
 
 def serialise(c, cls, rows):
-    rows = [dict(r._mapping) for r in rows]
+    rows = [{k: v for k, v in dict(r._mapping).items() if not k.endswith("__bi")} for r in rows]
     for f in cls._fields.values():
         if isinstance(f, Many2one):
             names = display(c, f.comodel, {r[f.name] for r in rows if r.get(f.name)})
@@ -183,25 +190,80 @@ def serialise(c, cls, rows):
     return [{k: jsonable(v) for k, v in r.items()} for r in rows]
 
 
+def scoped(env, model, stmt):
+    cond = P.models[model].scope(env)
+    return stmt if cond is None else stmt.where(cond)
+
+
+def query(cls, t, q: str, filters: dict):
+    """The search box (plain words, or whole words of an encrypted field through its blind index) and the filters."""
+    conds = []
+    if q:
+        ors = []
+        for f in cls._fields.values():
+            if not f.search:
+                continue
+            if f.encrypted:
+                words = crypto.normalise(q)
+                if words:
+                    ors.append(sa.and_(*[t.c[f"{f.name}__bi"].like(f"%{crypto.token(w, f.context)}%") for w in words]))
+            else:
+                ors.append(t.c[f.name].ilike(f"%{q}%"))
+        conds.append(sa.or_(*ors) if ors else sa.false())
+    for k, v in filters.items():
+        f = cls._fields.get(k)
+        if f is None or f.encrypted:
+            raise HTTPException(400, f"no filter on {k}")
+        vals = [f.parse(x) for x in str(v).split(",")]
+        conds.append(t.c[k].in_(vals) if len(vals) > 1 else (t.c[k].is_(None) if vals[0] is None else t.c[k] == vals[0]))
+    return conds
+
+
+def filters_of(request: Request) -> dict:
+    return {k[2:]: v for k, v in request.query_params.items() if k.startswith("f_")}
+
+
 @app.get("/api/m/{model}/fields")
 def fields(model: str, u=Depends(user)):
     return model_or_404(model, u).describe()
 
 
 @app.get("/api/m/{model}")
-def search(model: str, q: str = "", offset: int = 0, limit: int = 80, u=Depends(user)):
+def search(model: str, request: Request, q: str = "", offset: int = 0, limit: int = 80, u=Depends(user)):
     cls = model_or_404(model, u)
     t = P.tables[model]
     stmt = sa.select(t)
-    if q:
-        likes = [t.c[f.name].ilike(f"%{q}%") for f in cls._fields.values() if f.kind in ("char", "text", "selection")]
-        if likes:
-            stmt = stmt.where(sa.or_(*likes))
+    for cond in query(cls, t, q, filters_of(request)):
+        stmt = stmt.where(cond)
     order = [t.c[o.split()[0]].desc() if o.endswith("desc") else t.c[o.split()[0]] for o in cls._order.split(",")]
     with P.engine.connect() as c:
+        stmt = scoped(Env(P, c, u), model, stmt)
         total = c.execute(sa.select(sa.func.count()).select_from(stmt.subquery())).scalar()
         rows = c.execute(stmt.order_by(*order).offset(offset).limit(min(limit, 500)))
         return {"total": total, "records": serialise(c, cls, rows)}
+
+
+@app.get("/api/kanban/{model}")
+def kanban(model: str, request: Request, q: str = "", limit: int = 40, u=Depends(user)):
+    """Odoo's board: the records in one column per value of the workflow field (or ``_kanban``)."""
+    cls = model_or_404(model, u)
+    by = cls._kanban or cls._workflow
+    if not by:
+        raise HTTPException(400, "this model has no board")
+    t = P.tables[model]
+    base = sa.select(t)
+    for cond in query(cls, t, q, filters_of(request)):
+        base = base.where(cond)
+    order = [t.c[o.split()[0]].desc() if o.endswith("desc") else t.c[o.split()[0]] for o in cls._order.split(",")]
+    cols = []
+    with P.engine.connect() as c:
+        base = scoped(Env(P, c, u), model, base)
+        for key, label in cls._fields[by].options:
+            st = base.where(t.c[by] == key)
+            n = c.execute(sa.select(sa.func.count()).select_from(st.subquery())).scalar()
+            cols.append({"key": key, "label": label, "count": n,
+                         "records": serialise(c, cls, c.execute(st.order_by(*order).limit(min(limit, 200))))})
+    return {"by": by, "columns": cols}
 
 
 @app.get("/api/m/{model}/names")
@@ -209,9 +271,18 @@ def names(model: str, q: str = "", u=Depends(user)):
     cls = model_or_404(model, u)
     t, rec = P.tables[model], cls.describe()["rec_name"]
     stmt = sa.select(t.c.id, t.c[rec]).order_by(t.c[rec]).limit(200)
-    if q:
+    if q and not (rec in cls._fields and cls._fields[rec].encrypted):
         stmt = stmt.where(t.c[rec].ilike(f"%{q}%"))
-    return [[r[0], str(r[1])] for r in P.q(stmt)]
+    with P.engine.connect() as c:
+        return [[r[0], str(r[1])] for r in c.execute(scoped(Env(P, c, u), model, stmt))]
+
+
+def one(c, u, model, rid):
+    env = Env(P, c, u)
+    rec = env.get(model, rid, scoped=True)
+    if rec is None:
+        raise HTTPException(404)
+    return env, rec
 
 
 @app.get("/api/m/{model}/{rid}")
@@ -219,7 +290,7 @@ def read(model: str, rid: int, u=Depends(user)):
     cls = model_or_404(model, u)
     t = P.tables[model]
     with P.engine.connect() as c:
-        rows = list(c.execute(sa.select(t).where(t.c.id == rid)))
+        rows = list(c.execute(scoped(Env(P, c, u), model, sa.select(t).where(t.c.id == rid))))
         if not rows:
             raise HTTPException(404)
         return serialise(c, cls, rows)[0]
@@ -245,16 +316,6 @@ def writable(model: str, u):
     if P.model_addon[model] == "base" and not u.is_admin:
         raise HTTPException(403, "the shared references are kept by the administrator")
     return cls
-
-
-def place(cls, vals: dict) -> dict:
-    """A record with a position gets its governorate, delegation and sector (imada) from the boundaries."""
-    if {"lat", "lon", "sector_id"} <= set(cls._fields) and vals.get("lat") is not None and vals.get("lon") is not None:
-        where = geo.locate(P, vals["lat"], vals["lon"])
-        for k in ("governorate_id", "delegation_id", "sector_id"):
-            if k in cls._fields:
-                vals[k] = where[k][0] if where else None
-    return vals
 
 
 @app.get("/api/geo/locate")
@@ -337,35 +398,172 @@ def pivot(model: str, level: str = "governorate", parent: str | None = None, col
 @app.post("/api/m/{model}")
 async def create(model: str, request: Request, u=Depends(user)):
     cls = writable(model, u)
-    vals = place(cls, values(cls, await request.json()))
-    missing = [f.string for f in cls._fields.values() if f.required and vals.get(f.name) in (None, "")]
-    if missing:
-        raise HTTPException(400, "مطلوب: " + "، ".join(missing))
-    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None, microsecond=0)
+    vals = values(cls, await request.json())
     with P.engine.begin() as c:
-        rid = c.execute(sa.insert(P.tables[model]).values(**vals, create_date=now, write_date=now)).inserted_primary_key[0]
-    return {"id": rid}
+        env = Env(P, c, u)
+        rec = env.create(model, vals)
+        t = P.tables[model]
+        if not c.execute(scoped(env, model, sa.select(t.c.id).where(t.c.id == rec["id"]))).first():
+            raise UserError("this record would be outside what you may see", 403)
+    return {"id": rec["id"]}
 
 
 @app.put("/api/m/{model}/{rid}")
 async def write(model: str, rid: int, request: Request, u=Depends(user)):
     cls = writable(model, u)
-    vals = place(cls, values(cls, await request.json()))
-    t = P.tables[model]
+    vals = values(cls, await request.json())
     with P.engine.begin() as c:
-        n = c.execute(sa.update(t).where(t.c.id == rid).values(**vals, write_date=dt.datetime.now(dt.timezone.utc).replace(tzinfo=None, microsecond=0))).rowcount
-    if not n:
-        raise HTTPException(404)
+        env, _ = one(c, u, model, rid)
+        env.write(model, rid, vals)
     return {"ok": True}
 
 
 @app.delete("/api/m/{model}/{rid}")
 def unlink(model: str, rid: int, u=Depends(user)):
-    writable(model, u)
+    cls = writable(model, u)
+    if cls._delete == "nobody" or (cls._delete == "admin" and not u.is_admin):
+        raise HTTPException(403, "these records are kept: they are not deleted" if cls._delete == "nobody" else "for the system administrator only")
     t = P.tables[model]
     with P.engine.begin() as c:
+        one(c, u, model, rid)
         c.execute(sa.delete(t).where(t.c.id == rid))
     return {"ok": True}
+
+
+@app.post("/api/m/{model}/{rid}/state")
+async def move(model: str, rid: int, request: Request, u=Depends(user)):
+    """Move the workflow field (checked against its transitions, recorded on the timeline)."""
+    cls = writable(model, u)
+    if not cls._workflow:
+        raise HTTPException(400, "this model has no workflow")
+    b = await request.json()
+    with P.engine.begin() as c:
+        env, _ = one(c, u, model, rid)
+        env.set_state(model, rid, b["state"], (b.get("note") or "").strip() or None)
+    return {"ok": True}
+
+
+@app.post("/api/m/{model}/{rid}/do/{name}")
+async def do(model: str, rid: int, name: str, request: Request, u=Depends(user)):
+    """Run a button of the form (``@action`` in the system's models.py)."""
+    cls = writable(model, u)
+    fn = cls._actions.get(name)
+    if fn is None:
+        raise HTTPException(404, f"no button {name}")
+    meta = fn._action
+    if meta["admin"] and not u.is_admin:
+        raise HTTPException(403, "for the system administrator only")
+    b = await request.json() if (await request.body()) else {}
+    params = {}
+    for prm in meta["params"]:
+        v = b.get(prm["name"])
+        if prm.get("required") and v in (None, ""):
+            raise HTTPException(400, f"{prm['string']}: مطلوب")
+        params[prm["name"]] = v
+    with P.engine.begin() as c:
+        env, rec = one(c, u, model, rid)
+        if (meta["states"] and rec.get(cls._workflow) not in meta["states"]) or not applies(meta["when"], rec):
+            raise HTTPException(409, "this button does not apply in this state")
+        result = fn(cls, env, rec, **params)
+        env.post(model, rid, "action", None, {"action": name, "string": meta["string"],
+                                               **{k: v for k, v in params.items() if v not in (None, "")}})
+    return {"ok": True, "result": result}
+
+
+@app.get("/api/m/{model}/{rid}/timeline")
+def timeline(model: str, rid: int, u=Depends(user)):
+    model_or_404(model, u)
+    m = P.ir_message
+    with P.engine.connect() as c:
+        one(c, u, model, rid)
+        rows = c.execute(sa.select(m).where((m.c.res_model == model) & (m.c.res_id == rid)).order_by(m.c.id.desc()).limit(300))
+        return [{"id": r.id, "at": jsonable(r.at), "kind": r.kind, "body": r.body, "data": json.loads(r.data or "{}"),
+                 "author": r.author} for r in rows]
+
+
+@app.post("/api/m/{model}/{rid}/timeline")
+async def note(model: str, rid: int, request: Request, u=Depends(user)):
+    model_or_404(model, u)
+    body = ((await request.json()).get("body") or "").strip()
+    if not body:
+        raise HTTPException(400, "empty note")
+    with P.engine.begin() as c:
+        env, _ = one(c, u, model, rid)
+        env.post(model, rid, "note", body[:4000])
+    return {"ok": True}
+
+
+MAX_FILE = 25 * 1024 * 1024
+MAX_FILES = 20
+
+
+@app.get("/api/m/{model}/{rid}/attachments")
+def attachments(model: str, rid: int, u=Depends(user)):
+    model_or_404(model, u)
+    a = P.ir_attachment
+    with P.engine.connect() as c:
+        one(c, u, model, rid)
+        rows = c.execute(sa.select(a).where((a.c.res_model == model) & (a.c.res_id == rid)).order_by(a.c.id))
+        return [{"id": r.id, "name": r.name, "type": r.verified_type or r.declared_type, "size": r.size,
+                 "sha256": r.sha256, "status": r.status, "reason": r.reason, "at": jsonable(r.at), "author": r.author}
+                for r in rows]
+
+
+@app.post("/api/m/{model}/{rid}/attachments")
+async def attach(model: str, rid: int, request: Request, u=Depends(user)):
+    """A file in the body (``Content-Type`` its declared type, ``X-Filename`` its name, URL-encoded). It is checked by
+    its first bytes: a file whose bytes do not confirm an allowed type is kept apart (quarantined) and never served.
+    It is stored encrypted in var/filestore, named by its SHA-256."""
+    import hashlib
+    from urllib.parse import unquote
+
+    cls = writable(model, u)
+    if not cls._attachments:
+        raise HTTPException(400, "no files on this model")
+    data = await request.body()
+    if not data or len(data) > MAX_FILE:
+        raise HTTPException(413, f"a file of 1 byte to {MAX_FILE // 1024 // 1024} MB")
+    declared = (request.headers.get("content-type") or "").split(";")[0].strip() or None
+    name = unquote(request.headers.get("x-filename") or "file")[:200].replace("/", "_").replace("\\", "_")
+    check = sniff.verify(declared, data[: sniff.HEAD_BYTES])
+    sha = hashlib.sha256(data).hexdigest()
+    a = P.ir_attachment
+    with P.engine.begin() as c:
+        env, _ = one(c, u, model, rid)
+        n = c.execute(sa.select(sa.func.count()).where((a.c.res_model == model) & (a.c.res_id == rid))).scalar()
+        if n >= MAX_FILES:
+            raise HTTPException(409, f"at most {MAX_FILES} files per record")
+        rel = f"{sha[:2]}/{sha}"
+        dest = P.var / "filestore" / rel
+        if not dest.exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(crypto.encrypt(data, f"file:{sha}"))
+        status = "ok" if check.reason is None else "quarantined"
+        aid = c.execute(sa.insert(a).values(res_model=model, res_id=rid, name=name, declared_type=declared,
+                                            verified_type=check.verified_type, format=check.detected, sha256=sha,
+                                            size=len(data), stored=rel, status=status, reason=check.reason,
+                                            at=env.now, author_id=u.id, author=u.name)).inserted_primary_key[0]
+        env.post(model, rid, "file", None, {"name": name, "status": status, "reason": check.reason, "attachment": aid})
+    return {"id": aid, "status": status, "reason": check.reason, "sha256": sha}
+
+
+@app.get("/api/attachments/{aid}")
+def download(aid: int, u=Depends(user)):
+    a = P.ir_attachment
+    r = P.q(sa.select(a).where(a.c.id == aid))
+    if not r:
+        raise HTTPException(404)
+    r = r[0]
+    model_or_404(r.res_model, u)
+    with P.engine.connect() as c:
+        one(c, u, r.res_model, r.res_id)
+    if r.status != "ok":
+        raise HTTPException(409, "this file was not confirmed by its bytes: it is never served")
+    data = crypto.decrypt((P.var / "filestore" / r.stored).read_bytes(), f"file:{r.sha256}")
+    from urllib.parse import quote
+    return Response(data, media_type=r.verified_type, headers={
+        "Content-Disposition": f"attachment; filename*=UTF-8''{quote(r.name)}",
+        "Content-Security-Policy": "default-src 'none'; sandbox", "Cache-Control": "private, no-store"})
 
 
 @app.get("/api/apps/{key}/overview")
@@ -460,26 +658,92 @@ async def reveal(request: Request, u=Depends(admin)):
 @app.get("/api/users")
 def users(_=Depends(admin)):
     return [{"id": r.id, "name": r.name, "login": r.login, "phone": r.phone, "is_admin": r.is_admin,
-             "channel": r.channel, "apps": json.loads(r.apps or "[]"), "active": r.active}
+             "channel": r.channel, "apps": json.loads(r.apps or "[]"), "active": r.active, "room": r.room or "central"}
             for r in P.q(sa.select(P.ir_user).order_by(P.ir_user.c.id))]
 
 
 @app.post("/api/users")
 async def add_user(request: Request, _=Depends(admin)):
     b = await request.json()
-    return {"id": auth.create_user(P, b["name"], b["login"], b.get("phone", ""), b["password"], bool(b.get("is_admin")),
-                                   b.get("channel", "email"), b.get("apps", []))}
+    uid = auth.create_user(P, b["name"], b["login"], b.get("phone", ""), b["password"], bool(b.get("is_admin")),
+                           b.get("channel", "email"), b.get("apps", []))
+    with P.engine.begin() as c:
+        c.execute(sa.update(P.ir_user).where(P.ir_user.c.id == uid).values(room=room_of(b.get("room"))))
+    return {"id": uid}
+
+
+def room_of(v) -> str:
+    """"central", or the code of a governorate ("TN-11"): the room of a user."""
+    v = str(v or "central").strip()
+    if v != "central" and not P.q(sa.select(P.tables["base.governorate"].c.id).where(P.tables["base.governorate"].c.code == v)):
+        raise HTTPException(400, f"no governorate {v}")
+    return v
 
 
 @app.put("/api/users/{uid}")
 async def edit_user(uid: int, request: Request, _=Depends(admin)):
     b = await request.json()
     vals = {k: b[k] for k in ("name", "phone", "channel", "active", "is_admin") if k in b}
+    if "room" in b:
+        vals["room"] = room_of(b["room"])
     if "apps" in b:
         vals["apps"] = json.dumps(b["apps"])
     with P.engine.begin() as c:
         c.execute(sa.update(P.ir_user).where(P.ir_user.c.id == uid).values(**vals))
     return {"ok": True}
+
+
+# ------------------------------------------------------------------ settings of the systems, periodic jobs
+@app.get("/api/settings/{key}")
+def system_settings(key: str, u=Depends(user)):
+    """The settings a system declares (``[[setting]] key, string, kind, default``), with their current values."""
+    if key not in P.manifests or not can_open(u, key):
+        raise HTTPException(403)
+    return [{**st, "value": P.setting(f"{key}.{st['key']}", st.get("default"))} for st in P.manifests[key].get("setting", [])]
+
+
+@app.put("/api/settings/{key}")
+async def set_system_settings(key: str, request: Request, u=Depends(admin)):
+    known = {st["key"]: st for st in P.manifests.get(key, {}).get("setting", [])}
+    b = await request.json()
+    for k, v in b.items():
+        if k not in known:
+            raise HTTPException(400, f"no setting {k}")
+        P.set_setting(f"{key}.{k}", v)
+    with P.engine.begin() as c:
+        P.log(c, "setting", key, None, None, u.login, json.dumps(b, ensure_ascii=False))
+    return {"ok": True}
+
+
+@app.get("/api/admin/crons")
+def crons(_=Depends(admin)):
+    last = {r.name: r for r in P.q(sa.select(P.ir_cron))}
+    return [{**cr, "last_run": jsonable(last[cr["name"]].last_run) if cr["name"] in last else None,
+             "last_result": json.loads(last[cr["name"]].last_result) if cr["name"] in last else None,
+             "stopped": P.setting(f"cron.{cr['name']}.stopped", False)} for cr in P.crons()]
+
+
+@app.post("/api/admin/crons/run")
+def run_crons(_=Depends(admin)):
+    return P.run_crons(force=True)
+
+
+def _cron_loop():
+    import threading
+    import time
+
+    def loop():
+        while True:
+            time.sleep(int(os.environ.get("EH_CRON_EVERY", "30")))
+            try:
+                P.run_crons()
+            except Exception:  # noqa: BLE001 (the loop must outlive one bad run)
+                pass
+    threading.Thread(target=loop, name="ehimaya-cron", daemon=True).start()
+
+
+if os.environ.get("EH_CRON", "1") == "1" and not os.environ.get("PYTEST_CURRENT_TEST"):
+    _cron_loop()
 
 
 # ------------------------------------------------------------------ the web client

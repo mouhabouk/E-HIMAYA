@@ -34,7 +34,10 @@ def define(p):
                          sa.Column("phone", sa.String(32)), sa.Column("password", sa.String(255)),
                          sa.Column("is_admin", sa.Boolean, default=False), sa.Column("channel", sa.String(8)),
                          sa.Column("apps", sa.Text, default="[]"), sa.Column("active", sa.Boolean, default=True),
-                         sa.Column("lang", sa.String(4), default="ar"), sa.Column("create_date", sa.DateTime))
+                         sa.Column("lang", sa.String(4), default="ar"), sa.Column("create_date", sa.DateTime),
+                         # the operations room of the user: "central" (the national room) or a governorate code
+                         # ("TN-11" for Tunis): the regional rooms see the records of their governorate only
+                         sa.Column("room", sa.String(16), default="central"))
     p.ir_challenge = sa.Table("ir_challenge", m, sa.Column("token", sa.String(64), primary_key=True),
                               sa.Column("user_id", sa.Integer), sa.Column("code", sa.String(128)),
                               sa.Column("channel", sa.String(8)), sa.Column("expires", sa.DateTime),

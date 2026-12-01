@@ -46,6 +46,18 @@
       removeQ: "This system's tables are archived, never dropped. Continue?", approveQ: 'Your approval is recorded with your name. Nothing is fetched before.', rollbackQ: 'Back to the previous version. The data stays.', versions: 'Versions', keptHere: 'Kept here for rollback', inStore: 'In the store', current: 'Installed', rollbackTo: 'Roll back to version', forceL: 'I know data migrations were crossed and roll back without restoring the database copy', purge: 'Delete old copies', purgeQ: 'Old copies kept for rollback are deleted (the newest stays), and database copies older than 30 days. The installed version is not touched.', none: 'None', removed: 'Removed', dataQ: 'What to do with the data of this system?', keepD: 'Keep and preserve the data', keepDs: 'Every record stays; only the new fields are added.', delD: 'Delete the data and start again', delDs: 'Every record of the system is deleted and its initial data comes back. A copy of the database is taken first, restorable.', records: 'records', linkedD: 'And linked records of other systems:', confirmDel: 'I confirm deleting the data of this system', mustConfirm: 'Confirm the deletion first', 
       updated: 'Updated, database copied first', listV: 'List', mapV: 'Map and analysis', country: 'Whole country', lv_governorate: 'Governorate', lv_delegation: 'Delegation', lv_sector: 'Sector (imada)', total: 'Total', credit: 'Map data © OpenStreetMap contributors · Map Tunisia by Alaa Taieb (ODbL)', notes: "What's new", empty: '—' },
   };
+  Object.assign(W.ar, { board: 'لوحة', timeline: 'الخط الزمني', files: 'المرفقات', addNote: 'اكتب ملاحظة على السجل', send: 'إرسال', upload: 'إرفاق ملف',
+    quarantined: 'محجوز: لم تؤكد بايتاته نوعه، لا يُفتح', note: 'ملاحظة (اختيارية)', room: 'غرفة العمليات', central: 'الغرفة المركزية', encrypted: 'مشفّر في القاعدة',
+    outcome: 'نتيجة بطاقة النداء', means: 'الوسائل المقترحة', flags: 'علامات', instr: 'تعليمات تُقرأ على المتصل', yesA: 'نعم', noA: 'لا', unknownA: 'لا يعرف',
+    created: 'أُنشئ السجل', late: 'متأخر', moveTo: 'نقل إلى', noCard: 'لا بطاقة معتمدة لهذا الصنف', listV2: 'قائمة', level: 'المستوى', settingsT: 'إعدادات النظام', jobs: 'المهام الدورية', runNow: 'تشغيل الآن', lastRun: 'آخر تشغيل' });
+  Object.assign(W.fr, { board: 'Tableau', timeline: 'Historique', files: 'Pièces jointes', addNote: 'Écrire une note', send: 'Envoyer', upload: 'Joindre un fichier',
+    quarantined: 'En quarantaine : type non confirmé', note: 'Note (facultative)', room: 'Salle des opérations', central: 'Salle centrale', encrypted: 'Chiffré en base',
+    outcome: "Résultat de la fiche d'appel", means: 'Moyens suggérés', flags: 'Signaux', instr: "Consignes lues à l'appelant", yesA: 'Oui', noA: 'Non', unknownA: 'Ne sait pas',
+    created: 'Créé', late: 'En retard', moveTo: 'Passer à', noCard: 'Aucune fiche approuvée', level: 'Niveau', settingsT: 'Paramètres du système', jobs: 'Tâches périodiques', runNow: 'Lancer', lastRun: 'Dernière exécution' });
+  Object.assign(W.en, { board: 'Board', timeline: 'Timeline', files: 'Attachments', addNote: 'Write a note', send: 'Send', upload: 'Attach a file',
+    quarantined: 'Quarantined: type not confirmed', note: 'Note (optional)', room: 'Operations room', central: 'Central room', encrypted: 'Encrypted at rest',
+    outcome: 'Call card outcome', means: 'Suggested means', flags: 'Flags', instr: 'Instructions read to the caller', yesA: 'Yes', noA: 'No', unknownA: "Doesn't know",
+    created: 'Created', late: 'Late', moveTo: 'Move to', noCard: 'No approved card', level: 'Level', settingsT: 'System settings', jobs: 'Periodic jobs', runNow: 'Run now', lastRun: 'Last run' });
   const t = (k) => (W[S.lang] || W.ar)[k] || W.ar[k] || k;
   const nm = (o) => (o && (o[S.lang] || o.ar)) || '';
 
@@ -119,6 +131,7 @@
       <label class="f">${t('name')}<input name="name" required></label>
       <label class="f">${t('email')}<input name="login" type="email" required autocomplete="username"></label>
       <label class="f">${t('phone')}<input name="phone" type="tel" placeholder="+216 …" dir="ltr"></label>
+      <label class="f">${t('room')}<select name="room"><option value="central">${t('central')}</option>${S.govs.map((g) => `<option value="${esc(g.code)}" ${u.room === g.code ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
       <label class="f">${t('channel')}<select name="channel"><option value="email">${t('byEmail')}</option><option value="phone">${t('byPhone')}</option></select></label>
       <label class="f">${t('password')}<input name="password" type="password" required minlength="10" autocomplete="new-password"><small>10+ · a-z · 0-9</small></label>
       <p class="err" id="e"></p><button class="btn primary">${t('create')}</button></form></div></div>`;
@@ -309,12 +322,14 @@
     };
     const hasMap = ['lat', 'lon', 'sector_id'].every((n) => meta.fields.some((f) => f.name === n));
     if (hasMap && S.view === 'map') return viewMap(main, app, meta);
+    const view = meta.kanban && S.view !== 'list' ? 'board' : 'list';
     main.innerHTML = `<div class="cp"><div class="crumbs">${esc(meta.string)}</div><div class="search">
-      ${hasMap ? `<div class="seg"><button class="on">${t('listV')}</button><button id="toMap">${t('mapV')}</button></div>` : ''}
+      ${hasMap || meta.kanban ? `<div class="seg">${meta.kanban ? `<button data-v="board" class="${view === 'board' ? 'on' : ''}">${t('board')}</button>` : ''}<button data-v="list" class="${view === 'list' ? 'on' : ''}">${t('listV')}</button>${hasMap ? `<button data-v="map">${t('mapV')}</button>` : ''}</div>` : ''}
       <a class="btn primary" href="#/app/${key}/${model}/new">${t('newRec')}</a><input type="search" id="q" placeholder="${t('search')}" aria-label="${t('search')}"><span class="pager" id="pg"></span></div></div><div id="lst"></div>`;
-    $('#toMap')?.addEventListener('click', () => { S.view = 'map'; route(); });
-    let tm; $('#q').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { q = e.target.value; draw(); }, 250); };
-    draw();
+    main.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { S.view = b.dataset.v; route(); }));
+    const paint = view === 'board' ? () => drawBoard($('#lst'), app, meta, q, $('#pg')) : draw;
+    let tm; $('#q').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { q = e.target.value; paint(); }, 250); };
+    paint();
   }
   function cell(f, v) {
     if (v == null || v === '') return `<span class="sub">${t('empty')}</span>`;
@@ -324,13 +339,103 @@
     if (f.kind === 'datetime') return esc(String(v).replace('T', ' ').slice(0, 16));
     return esc(v);
   }
+  async function drawBoard(el, app, meta, q, pg) {
+    const res = await api(`/api/kanban/${meta.model}?q=${encodeURIComponent(q)}`);
+    const byf = meta.fields.find((f) => f.name === res.by);
+    const show = meta.fields.filter((f) => f.list && f.name !== res.by && f.name !== meta.rec_name).slice(0, 4);
+    pg.textContent = res.columns.reduce((a, c) => a + c.count, 0);
+    el.innerHTML = `<div class="board">${res.columns.map((c) => `<section class="col"><h3>${esc(c.label)} <span class="pill">${c.count}</span></h3>
+      ${c.records.map((r) => `<a class="card kcard" href="#/app/${app.key}/${meta.model}/${r.id}"><b>${esc(Array.isArray(r[meta.rec_name]) ? r[meta.rec_name][1] : r[meta.rec_name] ?? '#' + r.id)}</b>
+        ${show.map((f) => (r[f.name] == null || r[f.name] === '' ? '' : `<span class="kf ${f.name === 'sla_band' ? 'band-' + r[f.name] : ''} ${f.name === 'escalation_state' && r[f.name] !== 'none' ? 'warn' : ''}">${cell(f, r[f.name])}</span>`)).join('')}</a>`).join('')}
+      ${c.count > c.records.length ? `<p class="sub">+${c.count - c.records.length}</p>` : ''}</section>`).join('')}</div>`;
+    void byf;
+  }
+  const xhr = async (path, body, headers) => {
+    const r = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'X-EH': '1', ...headers }, body });
+    const data = await r.json().catch(() => null);
+    if (!r.ok) throw new Error((data && (data.error || data.detail)) || r.statusText);
+    return data;
+  };
+  async function paramsForm(p, rec) {
+    if (p.kind === 'text') return `<label class="f">${esc(p.string)}<textarea name="${p.name}" ${p.required ? 'required' : ''}></textarea></label>`;
+    if (p.kind === 'many2one') {
+      const opts = await api(`/api/m/${p.comodel}/names`);
+      return `<label class="f">${esc(p.string)}<select name="${p.name}"><option value=""></option>${opts.map(([id, l]) => `<option value="${id}">${esc(l)}</option>`).join('')}</select></label>`;
+    }
+    if (p.kind === 'card') {
+      const r = await api(`/api/m/${p.model}?f_${p.match}=${encodeURIComponent(rec[p.match])}&f_status=approved&limit=1`);
+      const card = r.records[0];
+      if (!card) return `<p class="err">${t('noCard')}</p>`;
+      const qs = card.content.questions;
+      return `<div class="callcard" data-card='${esc(JSON.stringify(qs.map((x) => ({ id: x.id, when: x.when }))))}'><p class="sub">${esc(card.title)} · ${t('version')} ${card.version}${card.sim ? ' <span class="sim">[SIM]</span>' : ''}</p>
+        ${qs.map((x) => `<fieldset class="qq" data-q="${esc(x.id)}" ${x.when ? 'hidden' : ''}><legend>${esc(x.text)}${x.key ? ' <b class="req"></b>' : ''}</legend>
+          ${['yes', 'no', 'unknown'].map((a) => `<label><input type="radio" name="q_${esc(x.id)}" value="${a}"> ${t(a + 'A')}</label>`).join('')}</fieldset>`).join('')}</div>`;
+    }
+    return `<label class="f">${esc(p.string)}<input name="${p.name}" ${p.required ? 'required' : ''}></label>`;
+  }
+  function wireCard(m) {
+    const box = $('.callcard', m); if (!box) return;
+    const qs = JSON.parse(box.dataset.card);
+    const sync = () => {
+      const ans = {}; box.querySelectorAll('input:checked').forEach((i) => (ans[i.name.slice(2)] = i.value));
+      qs.forEach((x) => { if (x.when) $(`[data-q="${x.id}"]`, box).hidden = ans[x.when.question] !== x.when.answer; });
+    };
+    box.onchange = sync;
+  }
+  function readParams(m, params) {
+    const out = {};
+    for (const p of params) {
+      if (p.kind === 'card') { const a = {}; m.querySelectorAll('.qq:not([hidden]) input:checked').forEach((i) => (a[i.name.slice(2)] = i.value)); out[p.name] = a; }
+      else { const el = $(`[name="${p.name}"]`, m); out[p.name] = el ? el.value : null; }
+    }
+    return out;
+  }
+  const BANDL = { critical: 'حرج', high: 'عالٍ', normal: 'عادي', low: 'منخفض' };
+  function showOutcome(o) {
+    const m = $('#modal');
+    m.innerHTML = `<div class="card" role="dialog" aria-modal="true"><h2>${t('outcome')}: <span class="kf band-${esc(o.band)}">${esc(BANDL[o.band] || o.band)}</span></h2>
+      ${o.flags.length ? `<p><b>${t('flags')}:</b> ${o.flags.map((x) => `<span class="pill warnp">${esc(x)}</span>`).join(' ')}</p>` : ''}
+      ${o.means.length ? `<p><b>${t('means')}:</b> ${o.means.map(esc).join('، ')}</p>` : ''}
+      <ul class="list-plain sub">${o.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+      ${Object.values(o.instructions || {}).map((ins) => `<div class="notes"><b>${t('instr')}: ${esc(ins.title)}</b><ol>${ins.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>`).join('')}
+      <div class="row"><button class="btn primary" data-a="1">${t('yes')}</button></div></div>`;
+    m.hidden = false; m.onclick = (e) => { if (e.target.closest('[data-a]') || e.target === m) m.hidden = true; };
+  }
+  function lineOf(x) {
+    const d = x.data || {};
+    if (x.kind === 'state') return `<b>${esc(d.from_label || '—')} ← ${esc(d.to_label)}</b>${x.body ? `<br>${esc(x.body)}` : ''}`;
+    if (x.kind === 'action') return `<b>${esc(d.string)}</b>${Object.entries(d).filter(([k]) => !['action', 'string', 'answers'].includes(k)).map(([, v]) => `<br>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}`).join('')}`;
+    if (x.kind === 'file') return `📎 ${esc(d.name)} ${d.status === 'ok' ? '' : `<span class="pill warnp">${t('quarantined')}</span>`}`;
+    if (x.kind === 'create') return `<b>${t('created')}</b>`;
+    if (x.kind === 'late') return `<b class="warn">⏱ ${esc(x.body)}</b>`;
+    return esc(x.body);
+  }
+  async function side(el, meta, rid) {
+    const [tl, files] = await Promise.all([api(`/api/m/${meta.model}/${rid}/timeline`), meta.attachments ? api(`/api/m/${meta.model}/${rid}/attachments`) : []]);
+    el.innerHTML = `${meta.attachments ? `<section class="card pad"><h3>${t('files')} (${files.length})</h3><ul class="files">${files.map((f) => `<li>${f.status === 'ok'
+        ? `<a href="/api/attachments/${f.id}">📎 ${esc(f.name)}</a>` : `<span>⚠ ${esc(f.name)}</span> <span class="pill warnp">${t('quarantined')}</span>`} <small class="sub">${Math.ceil(f.size / 1024)} KB · ${esc(f.author)}</small></li>`).join('')}</ul>
+      <label class="btn" style="margin-top:8px">${t('upload')}<input type="file" id="up" hidden></label></section>` : ''}
+      <section class="card pad"><h3>${t('timeline')}</h3><form id="nt" class="nt"><textarea name="body" placeholder="${t('addNote')}" required></textarea><button class="btn">${t('send')}</button></form>
+      <ol class="tl">${tl.map((x) => `<li class="k-${esc(x.kind)}"><div>${lineOf(x)}</div><small class="sub">${esc(x.author || '')} · ${esc(String(x.at).replace('T', ' ').slice(0, 16))}</small></li>`).join('')}</ol></section>`;
+    $('#nt', el).onsubmit = (e) => { e.preventDefault(); busy(e.submitter, async () => { await api(`/api/m/${meta.model}/${rid}/timeline`, { method: 'POST', body: { body: e.target.body.value } }); side(el, meta, rid); }); };
+    const up = $('#up', el);
+    if (up) up.onchange = () => busy(up.parentElement, async () => {
+      const f = up.files[0]; if (!f) return;
+      const r = await xhr(`/api/m/${meta.model}/${rid}/attachments`, f, { 'Content-Type': f.type || 'application/octet-stream', 'X-Filename': encodeURIComponent(f.name) });
+      toast(r.status === 'ok' ? t('saved') : t('quarantined'), r.status !== 'ok'); side(el, meta, rid);
+    });
+  }
   async function viewForm(main, app, meta, rid) {
     const isNew = rid === 'new';
     const rec = isNew ? {} : await api(`/api/m/${meta.model}/${rid}`);
     const opts = {};
-    for (const f of meta.fields.filter((f) => f.kind === 'many2one')) opts[f.name] = await api(`/api/m/${f.comodel}/names`).catch(() => []);
+    for (const f of meta.fields.filter((f) => f.kind === 'many2one' && !f.readonly)) opts[f.name] = await api(`/api/m/${f.comodel}/names`).catch(() => []);
+    const wf = meta.workflow && meta.fields.find((f) => f.name === meta.workflow);
+    const st = rec[meta.workflow];
     const input = (f) => {
       const v = rec[f.name], req = f.required ? 'required' : '';
+      if (f.readonly) return `<div class="ro">${f.kind === 'json' ? `<pre>${esc(JSON.stringify(v, null, 1))}</pre>` : cell(f, v)}</div>`;
+      if (f.kind === 'json') return `<textarea name="${f.name}" data-json class="mono" ${req}>${esc(v == null ? '' : JSON.stringify(v, null, 1))}</textarea>`;
       if (f.kind === 'text') return `<textarea name="${f.name}" ${req}>${esc(v)}</textarea>`;
       if (f.kind === 'boolean') return `<select name="${f.name}"><option value="false">—</option><option value="true" ${v ? 'selected' : ''}>✓</option></select>`;
       if (f.kind === 'selection') return `<select name="${f.name}" ${req}><option value=""></option>${f.options.map(([k, l]) => `<option value="${esc(k)}" ${v === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
@@ -339,19 +444,49 @@
       const val = f.kind === 'datetime' && v ? String(v).slice(0, 16) : v;
       return `<input name="${f.name}" type="${type}" ${f.kind === 'float' ? 'step="any"' : ''} value="${esc(val)}" ${req}>`;
     };
+    const shown = meta.fields.filter((f) => !(isNew && f.readonly) && f.name !== meta.workflow);
+    shown.sort((a, b) => (a.readonly ? 1 : 0) - (b.readonly ? 1 : 0));  // what the user fills first, then what the system keeps
+    const nexts = wf && !isNew ? (wf.transitions[st] || []) : [];
+    const applies = (w) => Object.entries(w || {}).every(([k, v]) => { const x = Array.isArray(rec[k]) ? rec[k][0] : rec[k]; const empty = x == null || x === '';
+      return v === 'set' ? !empty : v === 'unset' ? empty : v.includes(x); });
+    const acts = isNew ? [] : (meta.actions || []).filter((a) => (!a.states || a.states.includes(st)) && (!a.admin || S.session.user.is_admin) && applies(a.when));
     main.innerHTML = `<div class="cp"><div class="crumbs"><a href="#/app/${app.key}/${meta.model}">${esc(meta.string)}</a> / ${isNew ? t('newRec') : esc(cell({ kind: 'char' }, Array.isArray(rec[meta.rec_name]) ? rec[meta.rec_name][1] : rec[meta.rec_name]))}</div></div>
-      <form class="card pad sheet" id="frm"><div class="fields">${meta.fields.map((f) => `<label class="f ${f.kind === 'text' ? 'wide' : ''}"><span class="${f.required ? 'req' : ''}">${esc(f.string)}</span>${input(f)}</label>`).join('')}</div>
+      ${wf && !isNew ? `<div class="card pad wfbar"><div class="acts">${nexts.map((k) => `<button class="btn ${k === 'rejected' ? 'danger' : 'primary'}" data-move="${esc(k)}">${esc((wf.options.find((o) => o[0] === k) || [k, k])[1])}</button>`).join('')}
+          ${acts.map((a) => `<button class="btn ${a.danger ? 'danger' : ''}" data-act="${esc(a.name)}">${esc(a.string)}</button>`).join('')}</div>
+        <ol class="statusbar">${wf.options.filter(([k]) => k === st || !['rejected'].includes(k)).map(([k, l]) => `<li class="${k === st ? 'on' : ''}">${esc(l)}</li>`).join('')}</ol></div>` : ''}
+      ${!wf && acts.length ? `<div class="card pad wfbar"><div class="acts">${acts.map((a) => `<button class="btn ${a.danger ? 'danger' : ''}" data-act="${esc(a.name)}">${esc(a.string)}</button>`).join('')}</div></div>` : ''}
+      <div class="formgrid"><form class="card pad sheet" id="frm"><div class="fields">${shown.map((f) => `<label class="f ${['text', 'json'].includes(f.kind) ? 'wide' : ''}"><span class="${f.required ? 'req' : ''}">${esc(f.string)}${f.encrypted ? ` <span class="lock" title="${t('encrypted')}">🔒</span>` : ''}</span>${input(f)}</label>`).join('')}</div>
       <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary">${t('save')}</button><a class="btn" href="#/app/${app.key}/${meta.model}">${t('discard')}</a>
-      ${isNew ? '' : `<button type="button" class="btn danger" id="del" style="margin-inline-start:auto">${t('del')}</button>`}</div></form>`;
+      ${isNew || meta.delete === 'nobody' || (meta.delete === 'admin' && !S.session.user.is_admin) ? '' : `<button type="button" class="btn danger" id="del" style="margin-inline-start:auto">${t('del')}</button>`}</div></form>
+      ${isNew ? '' : '<aside id="side" class="side"></aside>'}</div>`;
+    if (!isNew) side($('#side'), meta, rid);
     $('#frm').onsubmit = (ev) => {
       ev.preventDefault();
       busy(ev.submitter, async () => {
         const body = Object.fromEntries(new FormData(ev.target));
+        ev.target.querySelectorAll('[data-json]').forEach((el) => { try { body[el.name] = el.value.trim() ? JSON.parse(el.value) : null; } catch (e) { throw new Error(`JSON: ${e.message}`); } });
         if (isNew) { const r = await api(`/api/m/${meta.model}`, { method: 'POST', body }); location.hash = `#/app/${app.key}/${meta.model}/${r.id}`; }
-        else { await api(`/api/m/${meta.model}/${rid}`, { method: 'PUT', body }); }
+        else { await api(`/api/m/${meta.model}/${rid}`, { method: 'PUT', body }); route(); }
         toast(t('saved'));
       });
     };
+    main.querySelectorAll('[data-move]').forEach((b) => (b.onclick = () => busy(b, async () => {
+      const label = b.textContent;
+      if (!(await ask(`${t('moveTo')}: ${label}`, `<label class="f">${t('note')}<textarea id="mvn"></textarea></label>`, label, b.classList.contains('danger')))) return;
+      await api(`/api/m/${meta.model}/${rid}/state`, { method: 'POST', body: { state: b.dataset.move, note: $('#mvn', $('#modal')).value } });
+      toast(t('saved')); route();
+    })));
+    main.querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => busy(b, async () => {
+      const a = meta.actions.find((x) => x.name === b.dataset.act);
+      const body = (await Promise.all(a.params.map((p) => paramsForm(p, rec)))).join('');
+      const p = ask(a.string, body || `<p>${esc(a.confirm || '')}</p>`, a.string, a.danger);
+      wireCard($('#modal'));
+      if (!(await p)) return;
+      const r = await api(`/api/m/${meta.model}/${rid}/do/${a.name}`, { method: 'POST', body: readParams($('#modal'), a.params) });
+      if (r.result && r.result.band) showOutcome(r.result); else toast(t('saved'));
+      if (r.result && r.result.id) { location.hash = `#/app/${app.key}/${meta.model}/${r.result.id}`; return; }
+      viewForm(main, app, meta, rid);
+    })));
     $('#del')?.addEventListener('click', async (e) => {
       if (!(await ask(t('del'), '', t('del'), true))) return;
       busy(e.currentTarget, async () => { await api(`/api/m/${meta.model}/${rid}`, { method: 'DELETE' }); location.hash = `#/app/${app.key}/${meta.model}`; });
@@ -424,11 +559,12 @@
     const app = S.apps.find((a) => a.key === 'settings');
     root.innerHTML = topbar({ app, menus: appMenus(app, '_users') }) + '<main></main>'; wireTop();
     const users = await api('/api/users');
+    S.govs = S.govs || (await api('/api/m/base.governorate?limit=40').catch(() => ({ records: [] }))).records;
     const grantable = S.apps.filter((a) => !['admin', 'settings'].includes(a.key));
     const main = $('main');
     main.innerHTML = `<div class="cp"><div class="crumbs">${t('users')}</div><button class="btn primary" id="add">${t('addUser')}</button></div>
-      <div class="card scroll"><table class="tbl"><thead><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('channel')}</th><th>${t('apps')}</th></tr></thead><tbody>
-      ${users.map((u) => `<tr data-id="${u.id}"><td>${esc(u.name)} ${u.is_admin ? `<span class="pill fix">${t('admin')}</span>` : ''}</td><td dir="ltr">${esc(u.login)}</td><td>${u.channel === 'phone' ? t('byPhone') : t('byEmail')}</td>
+      <div class="card scroll"><table class="tbl"><thead><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('room')}</th><th>${t('channel')}</th><th>${t('apps')}</th></tr></thead><tbody>
+      ${users.map((u) => `<tr data-id="${u.id}"><td>${esc(u.name)} ${u.is_admin ? `<span class="pill fix">${t('admin')}</span>` : ''}</td><td dir="ltr">${esc(u.login)}</td><td>${u.room === 'central' ? t('central') : esc((S.govs.find((g) => g.code === u.room) || {}).name || u.room)}</td><td>${u.channel === 'phone' ? t('byPhone') : t('byEmail')}</td>
       <td>${u.is_admin ? t('all') : u.apps.map((k) => `<img src="/api/addons/${k}/icon.svg" alt="${esc(k)}" title="${esc(k)}" width="24" height="24">`).join(' ') || '—'}</td></tr>`).join('')}</tbody></table></div>`;
     const form = (u = {}) => `<label class="f">${t('name')}<input name="name" value="${esc(u.name)}" required></label>
       ${u.id ? '' : `<label class="f">${t('email')}<input name="login" type="email" required dir="ltr"></label><label class="f">${t('password')}<input name="password" type="password" minlength="10" required></label>`}

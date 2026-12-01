@@ -3,15 +3,15 @@
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
 - الأنظمة المثبتة: **24** (21 نظاما و3 جسور)
-- الجداول: **46** جدولا للأنظمة، و8 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **51**، منها 16 داخل النظام نفسه و35 عابرة نحو نظام آخر
-- العابرة نحو النواة: 28، ونحو نظام آخر غير النواة: 7 (كلها مصرّح بها في `depends`)
+- الجداول: **50** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **56**، منها 20 داخل النظام نفسه و36 عابرة نحو نظام آخر
+- العابرة نحو النواة: 29، ونحو نظام آخر غير النواة: 7 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
 | النظام | يشير إلى | عدد المفاتيح | مصرّح به |
 |---|---|---|---|
-| البلاغات والإنذارات وعمليات النجدة (`reports`) | النواة (`base`) | 4 | نعم |
+| البلاغات والإنذارات وعمليات النجدة (`reports`) | النواة (`base`) | 5 | نعم |
 | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | النواة (`base`) | 1 | نعم |
 | تفقد الأعوان عند الخطر (`par`) | النواة (`base`) | 1 | نعم |
 | تفقد الأعوان عند الخطر (`par`) | إدارة الموارد البشرية (`hr`) | 1 | نعم |
@@ -39,7 +39,7 @@
 | النظام | يعتمد على | الجداول |
 |---|---|---|
 | النواة (`base`) | — | `base_governorate`, `base_delegation`, `base_sector`, `base_unit` |
-| البلاغات والإنذارات وعمليات النجدة (`reports`) | base | `reports_report`, `reports_intervention` |
+| البلاغات والإنذارات وعمليات النجدة (`reports`) | base | `reports_report`, `reports_call_card`, `reports_call_card_answer`, `reports_escalation`, `reports_intervention`, `reports_medical` |
 | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | base | `opscentres_centre`, `opscentres_shift` |
 | تفقد الأعوان عند الخطر (`par`) | base, hr | `par_roll_call`, `par_roll_line` |
 | نظم المعلومات الجغرافية ومناطق الخطر (`gis`) | base | `gis_hazard_zone`, `gis_place`, `gis_survey_campaign`, `gis_survey_point` |
@@ -71,10 +71,15 @@
 | `base` | `base_sector.delegation_id` | `base_delegation.id` (داخلي) | يصبح فارغا |
 | `base` | `base_sector.governorate_id` | `base_governorate.id` (داخلي) | يصبح فارغا |
 | `base` | `base_unit.governorate_id` | `base_governorate.id` (داخلي) | يصبح فارغا |
+| `reports` | `reports_call_card_answer.card_id` | `reports_call_card.id` (داخلي) | يصبح فارغا |
+| `reports` | `reports_call_card_answer.report_id` | `reports_report.id` (داخلي) | حذف تبعي |
+| `reports` | `reports_escalation.report_id` | `reports_report.id` (داخلي) | حذف تبعي |
 | `reports` | `reports_intervention.report_id` | `reports_report.id` (داخلي) | حذف تبعي |
 | `reports` | `reports_intervention.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `reports` | `reports_medical.report_id` | `reports_report.id` (داخلي) | حذف تبعي |
 | `reports` | `reports_report.delegation_id` | `base_delegation.id` (base) | يصبح فارغا |
 | `reports` | `reports_report.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `reports` | `reports_report.referred_to` | `base_governorate.id` (base) | يصبح فارغا |
 | `reports` | `reports_report.sector_id` | `base_sector.id` (base) | يصبح فارغا |
 | `opscentres` | `opscentres_centre.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `opscentres` | `opscentres_shift.centre_id` | `opscentres_centre.id` (داخلي) | حذف تبعي |

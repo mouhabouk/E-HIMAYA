@@ -1,0 +1,159 @@
+"""The environment a system's code works in (hooks, buttons, periodic jobs): one transaction, one user, the time.
+
+    def claim(cls, env, rec):
+        env.write("reports.report", rec["id"], {"claimed_room": env.user.room})
+        env.post("reports.report", rec["id"], "claim", "تكفلت الغرفة بالبلاغ")
+
+Every change made through ``env`` runs the model's hooks, keeps the blind indexes of encrypted fields and the
+automatic position (governorate, delegation, sector), and is part of the same transaction: an error undoes all of it.
+"""
+
+import datetime as dt
+import json
+from types import SimpleNamespace
+
+import sqlalchemy as sa
+
+from ehimaya import crypto
+from ehimaya.orm import Many2one
+
+
+class UserError(Exception):
+    """A refusal to show to the user as it is (HTTP 400/409), never a crash."""
+
+    def __init__(self, message: str, status: int = 400):
+        super().__init__(message)
+        self.status = status
+
+
+SYSTEM = SimpleNamespace(id=None, login="system", name="المنظومة", is_admin=True, room="central", apps="[]")
+
+
+def utcnow():
+    return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None, microsecond=0)
+
+
+class Env:
+    def __init__(self, P, c, user=None, now=None):
+        self.P, self.c, self.user = P, c, user or SYSTEM
+        self.now = now or utcnow()
+
+    # ------------------------------------------------------------------ reading
+    def table(self, model: str) -> sa.Table:
+        return self.P.tables[model]
+
+    def model(self, model: str):
+        return self.P.models[model]
+
+    def scoped(self, model: str, stmt):
+        cond = self.model(model).scope(self)
+        return stmt if cond is None else stmt.where(cond)
+
+    def get(self, model: str, rid: int, scoped: bool = False) -> dict | None:
+        t = self.table(model)
+        stmt = sa.select(t).where(t.c.id == rid)
+        if scoped:
+            stmt = self.scoped(model, stmt)
+        r = self.c.execute(stmt).first()
+        return dict(r._mapping) if r else None
+
+    def search(self, model: str, where=None, order=None, limit=None) -> list[dict]:
+        t = self.table(model)
+        stmt = sa.select(t)
+        if where is not None:
+            stmt = stmt.where(where)
+        if order is not None:
+            stmt = stmt.order_by(order)
+        if limit:
+            stmt = stmt.limit(limit)
+        return [dict(r._mapping) for r in self.c.execute(stmt)]
+
+    def setting(self, key: str, default=None):
+        r = self.c.execute(sa.select(self.P.ir_setting.c.value).where(self.P.ir_setting.c.key == key)).first()
+        return json.loads(r.value) if r else default
+
+    def ref(self, name: str) -> int | None:
+        r = self.c.execute(sa.select(self.P.ir_ref.c.res_id).where(self.P.ir_ref.c.name == name)).first()
+        return r.res_id if r else None
+
+    # ------------------------------------------------------------------ writing
+    def _complete(self, cls, vals: dict) -> dict:
+        from ehimaya import geo
+        if {"lat", "lon", "sector_id"} <= set(cls._fields) and vals.get("lat") is not None and vals.get("lon") is not None:
+            where = geo.locate(self.P, vals["lat"], vals["lon"])
+            for k in ("governorate_id", "delegation_id", "sector_id"):
+                if k in cls._fields:
+                    vals[k] = where[k][0] if where else None
+        for name, f in cls._fields.items():
+            if f.encrypted and f.search and name in vals:
+                vals[f"{name}__bi"] = crypto.tokens(vals[name], f.context)
+        return vals
+
+    def create(self, model: str, vals: dict) -> dict:
+        cls = self.model(model)
+        vals = dict(vals)
+        for f in cls._fields.values():
+            if f.default is not None and vals.get(f.name) is None:
+                vals[f.name] = f.default(self) if callable(f.default) else f.default
+        vals = cls.on_create(self, vals) or vals
+        missing = [f.string for f in cls._fields.values() if f.required and vals.get(f.name) in (None, "")]
+        if missing:
+            raise UserError("مطلوب: " + "، ".join(missing))
+        vals = self._complete(cls, vals)
+        rid = self.c.execute(sa.insert(self.table(model)).values(**vals, create_date=self.now, write_date=self.now)
+                             ).inserted_primary_key[0]
+        rec = self.get(model, rid)
+        if cls._workflow:
+            self.post(model, rid, "create", None, {"state": rec.get(cls._workflow)})
+        cls.after_create(self, rec)
+        return rec
+
+    def write(self, model: str, rid: int, vals: dict, hooks: bool = True) -> dict:
+        cls = self.model(model)
+        rec = self.get(model, rid)
+        if rec is None:
+            raise UserError("السجل غير موجود", 404)
+        if hooks:
+            vals = cls.on_write(self, rec, dict(vals)) or vals
+        vals = self._complete(cls, dict(vals))
+        if vals:
+            t = self.table(model)
+            self.c.execute(sa.update(t).where(t.c.id == rid).values(**vals, write_date=self.now))
+        return {**rec, **vals}
+
+    def set_state(self, model: str, rid: int, new: str, note: str | None = None, check: bool = True) -> dict:
+        """Move the workflow field, checked against its transitions, recorded on the record's timeline."""
+        cls = self.model(model)
+        fname = cls._workflow
+        f = cls._fields[fname]
+        rec = self.get(model, rid)
+        old = rec[fname]
+        if new not in [k for k, _ in f.options]:
+            raise UserError(f"{f.string}: {new} غير معروفة")
+        if check and old is not None and new not in (f.transitions or {}).get(old, []):
+            labels = dict(f.options)
+            raise UserError(f"لا يمكن الانتقال من «{labels.get(old, old)}» إلى «{labels.get(new, new)}»", 409)
+        extra = cls.on_state(self, rec, old, new, note) or {}
+        rec = self.write(model, rid, {fname: new, **extra}, hooks=False)
+        labels = dict(f.options)
+        self.post(model, rid, "state", note, {"from": old, "to": new, "from_label": labels.get(old), "to_label": labels.get(new)})
+        return rec
+
+    def post(self, model: str, rid: int, kind: str, body: str | None = None, data: dict | None = None) -> None:
+        """One line on the record's timeline (Odoo's chatter): who, when, what."""
+        self.c.execute(sa.insert(self.P.ir_message).values(
+            res_model=model, res_id=rid, at=self.now, kind=kind, body=body,
+            data=json.dumps(data or {}, ensure_ascii=False), author_id=self.user.id, author=self.user.name))
+
+    def display(self, model: str, rid: int | None) -> str | None:
+        if rid is None:
+            return None
+        cls = self.model(model)
+        rec = cls.describe()["rec_name"]
+        t = self.table(model)
+        r = self.c.execute(sa.select(t.c[rec]).where(t.c.id == rid)).first()
+        return str(r[0]) if r else None
+
+
+def references(cls) -> list[str]:
+    return [f.name for f in cls._fields.values() if isinstance(f, Many2one)]

@@ -91,16 +91,16 @@ class PivotTest(unittest.TestCase):
         r = c.post("/api/auth/login", json={"login": "a@pc.tn", "password": "Himaya-2026-ok"}).json()
         c.post("/api/auth/verify", json={"challenge": r["challenge"], "code": r["dev_code"]})
         c.post("/api/store/install", json={"keys": ["reports"]})
-        pts = [(36.7992, 10.1706, "fire", 2), (36.8001, 10.1712, "road", 1), (34.7389, 10.7603, "fire", 3)]
+        pts = [(36.7992, 10.1706, "fire", 2), (36.8001, 10.1712, "traffic_accident", 1), (34.7389, 10.7603, "fire", 3)]
         for i, (lat, lon, kind, n) in enumerate(pts):
-            rid = c.post("/api/m/reports.report", json={"ref": f"R{i}", "kind": kind, "lat": lat, "lon": lon}).json()["id"]
+            rid = c.post("/api/m/reports.report", json={"kind": kind, "lat": lat, "lon": lon}).json()["id"]
             rec = c.get(f"/api/m/reports.report/{rid}").json()
             self.assertTrue(rec["sector_id"] and rec["delegation_id"] and rec["governorate_id"])
             for _ in range(n):
                 c.post("/api/m/reports.intervention", json={"report_id": rid})
         g = c.get("/api/pivot/reports.intervention", params={"via": "report_id", "col": "kind"}).json()
         by = {r["code"]: r for r in g["rows"]}
-        self.assertEqual(by["TN-11"]["cells"], {"fire": 2, "road": 1})
+        self.assertEqual(by["TN-11"]["cells"], {"fire": 2, "traffic_accident": 1})
         self.assertEqual(by["TN-61"]["cells"], {"fire": 3})
         self.assertEqual(g["total"], 6)
         d = c.get("/api/pivot/reports.intervention", params={"via": "report_id", "level": "delegation", "parent": "TN-11"}).json()

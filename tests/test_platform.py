@@ -289,7 +289,7 @@ class KernelTest(unittest.TestCase):
         order = self.P.install(["fleet"])
         self.assertEqual(order[-1], "reports_fleet")
         with self.P.engine.begin() as c:
-            rid = c.execute(sa.insert(self.P.tables["reports.report"]).values(ref="B-1", kind="fire")).inserted_primary_key[0]
+            rid = c.execute(sa.insert(self.P.tables["reports.report"]).values(tracking_code="B-1", kind="fire")).inserted_primary_key[0]
             iid = c.execute(sa.insert(self.P.tables["reports.intervention"]).values(report_id=rid)).inserted_primary_key[0]
             vid = c.execute(sa.insert(self.P.tables["fleet.vehicle"]).values(plate="1 تونس 1")).inserted_primary_key[0]
             c.execute(sa.insert(self.P.tables["reports_fleet.engagement"]).values(intervention_id=iid, vehicle_id=vid))

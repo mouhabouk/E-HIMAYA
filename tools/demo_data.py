@@ -17,14 +17,17 @@ sys.path.insert(0, str(ROOT))
 import sqlalchemy as sa  # noqa: E402
 
 from ehimaya import geo  # noqa: E402
+from ehimaya.env import Env
 from ehimaya.platform import from_env  # noqa: E402
 
-KINDS = [("fire", 30), ("road", 28), ("medical", 22), ("drowning", 6), ("flood", 6), ("other", 8)]
+KINDS = [("fire", 30), ("traffic_accident", 28), ("medical", 22), ("drowning", 6), ("flood", 6), ("sos", 3), ("other", 8)]
+TEXTS = {"fire": "دخان كثيف من منزل [SIM]", "traffic_accident": "اصطدام سيارتين على الطريق [SIM]", "medical": "شخص فاقد للوعي [SIM]",
+         "drowning": "سباح في خطر قرب الشاطئ [SIM]", "flood": "مياه تغمر الطريق [SIM]", "sos": "نداء استغاثة [SIM]", "other": "بلاغ [SIM]"}
 
 
 def main(n=300, seed=7):
     rnd = random.Random(seed)
-    P = from_env(ROOT)
+    P = from_env()  # EH_HOME, or this folder
     if "reports" not in P.installed():
         sys.exit("install the reports system first")
     with gzip.open(geo.geo_folder(P) / "delegations.geojson.gz") as f:
@@ -41,13 +44,19 @@ def main(n=300, seed=7):
         kind = rnd.choices([k for k, _ in KINDS], [w for _, w in KINDS])[0]
         at = dt.datetime(2026, 11, 1) + dt.timedelta(minutes=rnd.randrange(0, 30 * 24 * 60))
         with P.engine.begin() as c:
-            rid = c.execute(sa.insert(rep).values(ref=f"SIM-{made + 1:04d}", kind=kind, lat=lat, lon=lon, reported_at=at,
-                                                  state=rnd.choice(["closed", "closed", "on_scene", "dispatched"]),
-                                                  priority=rnd.choice(["p1", "p2", "p3", "p3"]),
-                                                  **{k: v[0] for k, v in where.items()})).inserted_primary_key[0]
-            for _ in range(rnd.choice([1, 1, 1, 2, 3])):
-                c.execute(sa.insert(itv).values(report_id=rid, started_at=at + dt.timedelta(minutes=4),
-                                                injured=rnd.choice([0, 0, 0, 1, 2]), notes="[SIM]"))
+            env = Env(P, c, now=at)  # the same path as the screens: hooks, encryption, tracking code, deadline
+            rec = env.create("reports.report", {"kind": kind, "lat": lat, "lon": lon, "received_at": at,
+                                                "text_original": TEXTS[kind], "priority_score": rnd.randrange(20, 95),
+                                                "source": rnd.choice(["app", "room", "room"])})
+            target = rnd.choice(["closed", "closed", "intervened", "in_progress", "received"])
+            path = {"received": [], "in_progress": ["in_progress"], "intervened": ["in_progress", "intervened"],
+                    "closed": ["in_progress", "intervened", "closed"]}[target]
+            for st in path:
+                env.set_state("reports.report", rec["id"], st, "[SIM]")
+            if target != "received":
+                for _ in range(rnd.choice([1, 1, 1, 2, 3])):
+                    env.create("reports.intervention", {"report_id": rec["id"], "started_at": at + dt.timedelta(minutes=4),
+                                                        "injured": rnd.choice([0, 0, 0, 1, 2]), "notes": "[SIM]"})
         made += 1
     print(f"[SIM] {made} reports with their interventions")
 
