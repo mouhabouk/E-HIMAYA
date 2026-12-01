@@ -256,6 +256,11 @@ class Model:
         return vals
 
     @classmethod
+    def after_write(cls, env, rec: dict, old: dict) -> None:
+        """After a record was changed (not by a workflow move), in the same transaction: ``rec`` as it is now,
+        ``old`` as it was."""
+
+    @classmethod
     def on_state(cls, env, rec: dict, old: str | None, new: str, note: str | None) -> dict:
         """A move of the workflow field (already checked against the transitions): extra values to write."""
         return {}

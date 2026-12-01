@@ -119,6 +119,8 @@ class Env:
         if vals:
             t = self.table(model)
             self.c.execute(sa.update(t).where(t.c.id == rid).values(**vals, write_date=self.now))
+        if hooks and vals:
+            cls.after_write(self, self.get(model, rid), rec)
         return {**rec, **vals}
 
     def set_state(self, model: str, rid: int, new: str, note: str | None = None, check: bool = True) -> dict:

@@ -358,6 +358,7 @@
   };
   async function paramsForm(p, rec) {
     if (p.kind === 'text') return `<label class="f">${esc(p.string)}<textarea name="${p.name}" ${p.required ? 'required' : ''}></textarea></label>`;
+    if (p.kind === 'selection') return `<label class="f">${esc(p.string)}<select name="${p.name}" ${p.required ? 'required' : ''}><option value=""></option>${(p.options || []).map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('')}</select></label>`;
     if (p.kind === 'many2one') {
       const opts = await api(`/api/m/${p.comodel}/names`);
       return `<label class="f">${esc(p.string)}<select name="${p.name}"><option value=""></option>${opts.map(([id, l]) => `<option value="${id}">${esc(l)}</option>`).join('')}</select></label>`;

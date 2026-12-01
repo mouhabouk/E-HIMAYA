@@ -1,5 +1,6 @@
 key = "opscentres"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.2.0"
 sequence = 2
 block = "operational"
 category = "الأنظمة العملياتية"
@@ -15,10 +16,31 @@ fr = "Centres opérationnels et engagement des unités"
 en = "Operations centres and unit dispatch"
 
 [summary]
-ar = "مراكز العمليات والمناوبات وجاهزية الوحدات"
+ar = "الحوادث وتكليف الوسائل، الدعم بين الولايات، التعليمات، المستويات العملياتية والمناوبات"
+
+[[menu]]
+model = "opscentres.incident"
+
+[[menu]]
+model = "opscentres.assignment"
+
+[[menu]]
+model = "opscentres.request"
+
+[[menu]]
+model = "opscentres.directive"
+
+[[menu]]
+model = "opscentres.level"
 
 [[menu]]
 model = "opscentres.centre"
 
 [[menu]]
 model = "opscentres.shift"
+
+[[setting]]
+key = "critical_severity"
+string = "الخطورة التي تصير عندها قيادة الحادث مركزية (1 إلى 5)"
+kind = "int"
+default = 4

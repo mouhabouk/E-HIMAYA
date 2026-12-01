@@ -2,17 +2,23 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 7,
- "issued": "2026-12-01T23:11:55+00:00",
- "expires": "2026-12-31T23:11:55+00:00",
+ "sequence": 8,
+ "issued": "2026-12-01T23:39:22+00:00",
+ "expires": "2026-12-31T23:39:22+00:00",
  "platform": {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "releases": [
    {
     "version": "1.1.0",
     "file": "platform/ehimaya-platform-1.1.0.tar.gz",
     "sha256": "a55f12e0302c395eddbfc8720feb78702641083509c4a18beb982922c291631b",
     "size": 8487413
+   },
+   {
+    "version": "1.2.0",
+    "file": "platform/ehimaya-platform-1.2.0.tar.gz",
+    "sha256": "f9358809c9e279a5146a454c1362fa913135aae07966dedb6797a745c07c0155",
+    "size": 10241710
    }
   ]
  },
@@ -112,6 +118,21 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/opscentres-2.0.0.zip",
+     "sha256": "97f152f5f39bea2d5847011c74c08cf968ac392bd39412fcc4d4f994c93c44e7",
+     "size": 12832,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "عمق غرف العمليات: المستوى العملياتي لكل ولاية (عادي، أزمة، كارثة) وصلاحيات تغييره، الحوادث وتصنيفها وخطورتها والولايات المشاركة فيها، مستوى القيادة الآلي أو اليدوي، الدمج، تكليف الوحدات ومراحله، طلبات الدعم بين الولايات، التعليمات المركزية وإقرار الولايات بها، مناوبة جارية واحدة لكل مركز ومحضر تسليمها. البيانات القائمة تُنقل كما هي.",
+      "fr": "Profondeur des salles opérationnelles : niveau opérationnel par gouvernorat (normal, crise, catastrophe) et droits de changement, incidents classés avec gravité et gouvernorats participants, niveau de commandement automatique ou manuel, fusion, engagement des unités et ses étapes, demandes de renfort entre gouvernorats, directives centrales et accusés de réception, une garde ouverte par centre et sa passation. Les données existantes sont reprises.",
+      "en": "Depth of operations rooms: operational level per governorate (normal, crisis, disaster) and who may change it, classified incidents with severity and participating governorates, automatic or manual command level, merging, unit assignments and their steps, support requests between governorates, central directives and their acknowledgements, one open shift per centre with its handover. Existing data is carried over."
+     },
+     "min_platform": "1.2.0"
     }
    ],
    "key": "opscentres",
@@ -121,7 +142,7 @@
     "en": "Operations centres and unit dispatch"
    },
    "summary": {
-    "ar": "مراكز العمليات والمناوبات وجاهزية الوحدات"
+    "ar": "الحوادث وتكليف الوسائل، الدعم بين الولايات، التعليمات، المستويات العملياتية والمناوبات"
    },
    "category": "الأنظمة العملياتية",
    "block": "operational",
@@ -131,7 +152,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "2.0.0",
    "depends": [
     "base"
    ]
