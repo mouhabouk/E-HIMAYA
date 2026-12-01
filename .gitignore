@@ -31,3 +31,6 @@ infra/maps/data/
 .demo-owner-id
 demo-ca.crt
 scripts/tracking/assets/defence/*.missing.json
+
+# The [SIM] badge tool (scripts/install/17-sim-badge.sh): journals and the database dump taken before a removal.
+/backups/

@@ -11,6 +11,7 @@
 | المرجع الأعلى للإصدارات | [`docs/versions.md`](versions.md): إذا اختلف رقم هنا عن رقم هناك فالمعتمد ما في `versions.md` |
 
 > للعمل على حاسوب Windows عبر WSL2 انظر [`docs/install-guide-wsl.md`](install-guide-wsl.md).
+> الصورة الكاملة (المنظومة المتكاملة والمنظومة المستقلة والمتجر، ورفع وسم [SIM]): [`docs/operations-guide.md`](operations-guide.md).
 >
 > الأوامر مكتوبة لـ Ubuntu Server 24.04 LTS. ما يحمل الشارة **[SIM]** محاكاة للتجربة فقط، ولا يُشغَّل في الإنتاج
 > (الواجهة البرمجية ترفض الإقلاع إذا وجدت محاكيا مفعّلا مع `APP_ENV=production`).
