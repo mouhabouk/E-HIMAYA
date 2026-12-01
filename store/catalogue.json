@@ -2,9 +2,9 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 1,
- "issued": "2026-12-01T21:10:41+00:00",
- "expires": "2026-12-31T21:10:41+00:00",
+ "sequence": 2,
+ "issued": "2026-12-01T21:16:43+00:00",
+ "expires": "2026-12-31T21:16:43+00:00",
  "addons": [
   {
    "versions": [
@@ -470,6 +470,20 @@
       "base"
      ],
      "notes": {}
+    },
+    {
+     "version": "1.1.0",
+     "file": "packages/fleet-1.1.0.zip",
+     "sha256": "42a5c1afcc9cb5e3facd449c42a609a5ca3f47d822d0dd6ac9674bc65c95a2f5",
+     "size": 2427,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "حقل جهاز التتبع (GPS) لكل مركبة، دون المساس بالمركبات المسجلة",
+      "fr": "Champ du traceur GPS de chaque véhicule, sans toucher aux véhicules enregistrés",
+      "en": "GPS tracker field for each vehicle, existing vehicles untouched"
+     }
     }
    ],
    "key": "fleet",
@@ -489,7 +503,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "1.1.0",
    "depends": [
     "base"
    ]

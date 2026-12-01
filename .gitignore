@@ -4,3 +4,4 @@ keys/store-signing.key
 __pycache__/
 *.pyc
 .pytest_cache/
+_seed.json

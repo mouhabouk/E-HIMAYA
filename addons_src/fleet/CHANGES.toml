@@ -1,0 +1,4 @@
+["1.1.0"]
+ar = "حقل جهاز التتبع (GPS) لكل مركبة، دون المساس بالمركبات المسجلة"
+fr = "Champ du traceur GPS de chaque véhicule, sans toucher aux véhicules enregistrés"
+en = "GPS tracker field for each vehicle, existing vehicles untouched"

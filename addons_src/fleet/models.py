@@ -11,6 +11,7 @@ class Vehicle(Model):
     kind = Selection([("fpt", "شاحنة إطفاء"), ("vsav", "سيارة إسعاف"), ("ladder", "سلّم آلي"), ("tanker", "صهريج"), ("light", "سيارة خفيفة")], "الصنف")
     unit_id = Many2one("base.unit", "الوحدة")
     km = Integer("العداد كم")
+    gps = Char("جهاز التتبع", help="رقم جهاز GPS المركّب في المركبة")
     state = Selection([("ready", "جاهزة"), ("mission", "في مهمة"), ("repair", "في الصيانة")], "الحالة")
 
 

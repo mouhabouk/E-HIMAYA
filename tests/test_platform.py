@@ -41,6 +41,12 @@ def new_database(kind: str):
     return str(sa.engine.make_url(PG_ADMIN).set(database=name).render_as_string(hide_password=False)), drop
 
 
+def bump(addon_dir, version):
+    import re
+    m = addon_dir / "manifest.toml"
+    m.write_text(re.sub(r'^version = ".*"$', f'version = "{version}"', m.read_text(), count=1, flags=re.M))
+
+
 class World:
     """A publishing machine and a platform, in a temporary folder, on SQLite or PostgreSQL."""
 
@@ -111,7 +117,7 @@ class KernelTest(unittest.TestCase):
         bad = self.w.dev / "addons_src" / "fleet"
         (bad / "models.py").write_text((bad / "models.py").read_text() + '\n\nclass Driver(Model):\n'
                                        '    _name = "fleet.driver"\n    agent_id = Many2one("hr.agent", "العون")\n')
-        (bad / "manifest.toml").write_text((bad / "manifest.toml").read_text().replace('version = "1.0.0"', 'version = "1.0.1"'))
+        bump(bad, "8.0.1")
         publish(self.w.dev)
         self.P.install(["hr"])
         with self.assertRaisesRegex(PlatformError, "not in the depends of fleet"):
@@ -120,31 +126,32 @@ class KernelTest(unittest.TestCase):
 
     def test_update_needs_approval_keeps_data_and_rolls_back(self):
         self.P.install(["fleet"])
+        self.installed_first = self.P.installed()["fleet"]
         with self.P.engine.begin() as c:
             c.execute(sa.insert(self.P.tables["fleet.vehicle"]).values(plate="123 تونس 4567", km=1000))
         src = self.w.dev / "addons_src" / "fleet"
-        (src / "manifest.toml").write_text((src / "manifest.toml").read_text().replace('version = "1.0.0"', 'version = "1.1.0"'))
+        bump(src, "9.0.0")
         (src / "models.py").write_text((src / "models.py").read_text().replace(
-            '    km = Integer("العداد كم")', '    km = Integer("العداد كم")\n    gps = Char("جهاز التتبع")'))
-        (src / "CHANGES.toml").write_text('["1.1.0"]\nar = "حقل جهاز التتبع لكل مركبة"\n')
+            '    km = Integer("العداد كم")', '    km = Integer("العداد كم")\n    seats = Integer("المقاعد")'))
+        (src / "CHANGES.toml").write_text('["9.0.0"]\nar = "حقل عدد المقاعد"\n')
         publish(self.w.dev)
         view = {s["key"]: s for s in self.P.store_view()}
         self.assertTrue(view["fleet"]["update"])
-        self.assertEqual(view["fleet"]["notes"]["ar"], "حقل جهاز التتبع لكل مركبة")
+        self.assertEqual(view["fleet"]["notes"]["ar"], "حقل عدد المقاعد")
         with self.assertRaisesRegex(PlatformError, "approved"):
             self.P.update("fleet", "t")
-        self.P.approve("fleet", "1.1.0", "Yamen")
+        self.P.approve("fleet", "9.0.0", "Yamen")
         res = self.P.update("fleet", "t")
-        self.assertIn("fleet_vehicle.gps", res["added"])
+        self.assertIn("fleet_vehicle.seats", res["added"])
         self.assertTrue(Path(res["backup"]).exists())
         with self.P.engine.connect() as c:
             row = c.execute(sa.select(self.P.tables["fleet.vehicle"])).one()
-        self.assertEqual((row.plate, row.km, row.gps), ("123 تونس 4567", 1000, None))
+        self.assertEqual((row.plate, row.km, row.seats), ("123 تونس 4567", 1000, None))
         self.P.rollback("fleet", "t")
-        self.assertEqual(self.P.installed()["fleet"], "1.0.0")
+        self.assertEqual(self.P.installed()["fleet"], self.installed_first)
         self.assertEqual(self.count("fleet.vehicle"), 1)
         P2 = self.w.platform()  # a restart loads the installed code again
-        self.assertEqual(P2.installed()["fleet"], "1.0.0")
+        self.assertEqual(P2.installed()["fleet"], self.installed_first)
         P2.engine.dispose()
 
     def test_tampered_store_is_refused(self):
@@ -156,7 +163,7 @@ class KernelTest(unittest.TestCase):
             self.P.catalogue()
 
     def test_tampered_package_is_refused(self):
-        pkg = self.w.dev / "store" / "packages" / "fleet-1.0.0.zip"
+        pkg = sorted((self.w.dev / "store" / "packages").glob("fleet-*.zip"))[-1]
         pkg.write_bytes(pkg.read_bytes() + b"x")
         with self.assertRaisesRegex(StoreError, "SHA-256"):
             self.P.install(["fleet"])
