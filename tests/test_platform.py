@@ -154,6 +154,82 @@ class KernelTest(unittest.TestCase):
         self.assertEqual(P2.installed()["fleet"], self.installed_first)
         P2.engine.dispose()
 
+    def older_fleet(self):
+        """Publish an older fleet 0.9.0 next to 1.1.0, as a store that has served several versions."""
+        src = self.w.dev / "addons_src" / "fleet"
+        bump(src, "0.9.0"); publish(self.w.dev); bump(src, "1.1.0"); publish(self.w.dev)
+
+    def test_versions_rollback_to_a_store_version_and_forward_again(self):
+        self.older_fleet()
+        self.P.install(["fleet"])
+        with self.assertRaisesRegex(PlatformError, "no earlier version"):
+            self.P.rollback("fleet", "t")  # nothing kept yet, and no version named
+        v = self.P.versions("fleet")
+        self.assertEqual((v["installed"], v["kept"]), ("1.1.0", []))
+        self.assertEqual(v["store"], ["0.9.0", "1.1.0"])
+        res = self.P.rollback("fleet", "t", to="0.9.0")  # not kept here: fetched again from the store, checked
+        self.assertEqual((res["from"], res["to"]), ("1.1.0", "0.9.0"))
+        self.assertEqual(self.P.versions("fleet")["kept"], ["1.1.0"])  # the newer one stays at hand
+        self.assertEqual(self.P.manifests["fleet"]["version"], "0.9.0")
+        with self.assertRaisesRegex(PlatformError, "not earlier"):
+            self.P.rollback("fleet", "t", to="1.1.0")
+        self.P.approve("fleet", "1.1.0", "Yamen")
+        self.P.update("fleet", "t")
+        self.assertEqual(self.P.installed()["fleet"], "1.1.0")
+        self.assertEqual(self.P.kept("fleet"), ["0.9.0"])  # the installed one is not listed as a rollback copy
+        self.assertEqual([h["action"] for h in self.P.history(3)], ["update", "approve", "rollback"])
+
+    def test_rollback_across_a_migration_needs_force(self):
+        self.P.install(["fleet"])
+        src = self.w.dev / "addons_src" / "fleet"
+        bump(src, "9.0.0")
+        (src / "migrations").mkdir(exist_ok=True)
+        (src / "migrations" / "9.0.0.py").write_text(
+            "def migrate(conn):\n    conn.exec_driver_sql(\"UPDATE fleet_vehicle SET km = km\")\n")
+        publish(self.w.dev)
+        self.P.approve("fleet", "9.0.0", "Yamen")
+        self.P.update("fleet", "t")
+        with self.assertRaisesRegex(PlatformError, "migrations 9.0.0"):
+            self.P.rollback("fleet", "t")
+        self.assertEqual(self.P.rollback("fleet", "t", force=True)["to"], "1.1.0")
+
+    def test_purge_keeps_the_installed_version(self):
+        self.older_fleet()
+        self.P.install(["fleet"])
+        self.P.rollback("fleet", "t", to="0.9.0")
+        self.assertEqual(self.P.kept("fleet"), ["1.1.0"])
+        res = self.P.purge("t", keep=0, backups_days=0)
+        self.assertEqual(res["removed_versions"], ["fleet-1.1.0"])
+        self.assertEqual(self.P.kept("fleet"), [])
+        self.assertEqual(self.P.installed()["fleet"], "0.9.0")
+        self.assertEqual(self.P.history(1)[0]["action"], "purge")
+
+    def test_a_system_needing_a_newer_platform_is_refused(self):
+        self.P.install(["fleet"])
+        src = self.w.dev / "addons_src" / "fleet"
+        bump(src, "9.0.0")
+        m = src / "manifest.toml"
+        m.write_text(m.read_text().replace('version = "9.0.0"', 'version = "9.0.0"\nmin_platform = "99.0.0"', 1))
+        publish(self.w.dev)
+        self.P.approve("fleet", "9.0.0", "Yamen")
+        with self.assertRaisesRegex(PlatformError, "needs the platform 99.0.0"):
+            self.P.update("fleet", "t")
+        self.assertEqual(self.P.installed()["fleet"], "1.1.0")
+
+    def test_platform_release_is_signed_in_the_catalogue(self):
+        self.assertIsNone(self.P.platform_check()["offered"])  # a store of systems only
+        (self.w.dev / "ehimaya").mkdir()
+        (self.w.dev / "ehimaya" / "__init__.py").write_text('__version__ = "9.0.0"\n')
+        publish(self.w.dev)
+        res = self.P.platform_check(download=True)
+        self.assertTrue(res["update"])
+        self.assertEqual(res["offered"], "9.0.0")
+        self.assertTrue(Path(res["file"]).exists())
+        first = Path(res["file"]).read_bytes()
+        (self.w.dev / "ehimaya" / "__init__.py").write_text('__version__ = "9.0.0"\n# changed\n')
+        publish(self.w.dev)  # a published release keeps its bytes
+        self.assertEqual(self.P.platform_check(download=True)["sha256"], __import__("hashlib").sha256(first).hexdigest())
+
     def test_tampered_store_is_refused(self):
         cat = self.w.dev / "store" / "catalogue.json"
         doc = json.loads(cat.read_text())

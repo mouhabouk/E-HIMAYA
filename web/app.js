@@ -19,7 +19,7 @@
       notRevealedSub: 'يكشف مدير النظام اللوحة الأم بعد تثبيت الأنظمة المختارة.', reveal: 'كشف اللوحة الأم', revealedOk: 'اللوحة الأم مكشوفة للمستعملين',
       adminBanner: 'اللوحة الأم لم تُكشف بعد: المستعملون لا يرون شيئا حتى تكشفها.', users: 'الحسابات', addUser: 'حساب جديد', apps: 'الأنظمة المسموحة',
       admin: 'مدير', history: 'السجل', version: 'الإصدار', saved: 'حُفظ', loading: 'جارٍ التحميل…', plan: 'سيُثبَّت بهذا الترتيب:', planBridges: 'وتلحق بها الجسور المناسبة تلقائيا.',
-      removeQ: 'تُؤرشف جداول هذا النظام ولا تُحذف. هل تتابع؟', approveQ: 'تسجيل موافقتك على التحديث باسمك. لا يُجلب شيء قبلها.', rollbackQ: 'إرجاع الإصدار السابق. البيانات تبقى كما هي.',
+      removeQ: 'تُؤرشف جداول هذا النظام ولا تُحذف. هل تتابع؟', approveQ: 'تسجيل موافقتك على التحديث باسمك. لا يُجلب شيء قبلها.', rollbackQ: 'إرجاع الإصدار السابق. البيانات تبقى كما هي.', versions: 'الإصدارات', keptHere: 'محفوظة هنا للرجوع', inStore: 'في المتجر', current: 'المثبت', rollbackTo: 'الرجوع إلى الإصدار', forceL: 'أعرف أن ترحيلات البيانات عُبرت، وأتحمل الرجوع دون استرجاع نسخة القاعدة', purge: 'حذف النسخ القديمة', purgeQ: 'تُحذف النسخ القديمة المحفوظة للرجوع (يبقى أحدثها) ونسخ القاعدة الأقدم من 30 يوما. الإصدار المثبت لا يُمس.', none: 'لا شيء', removed: 'حُذف',
       updated: 'تم التحديث، ونُسخت القاعدة قبله', listV: 'قائمة', mapV: 'خريطة وتحليل', country: 'كل الجمهورية', lv_governorate: 'الولاية', lv_delegation: 'المعتمدية', lv_sector: 'العمادة', total: 'المجموع', credit: 'Map data © OpenStreetMap contributors · Map Tunisia by Alaa Taieb (ODbL)', notes: 'ما الجديد', empty: '—' },
     fr: { welcome: 'Bienvenue sur e-Himaya', office: "Office national de la protection civile", signin: 'Connexion', email: 'E-mail', password: 'Mot de passe',
       next: 'Continuer', code: "Code d'accès", codeSent: 'Un code à 6 chiffres a été envoyé à', confirm: "Confirmer l'accès", back: 'Retour', store: 'Magasin des systèmes', home: 'Accueil',
@@ -31,7 +31,7 @@
       notRevealedSub: "L'administrateur révèle le tableau mère une fois les systèmes installés.", reveal: 'Révéler le tableau mère', revealedOk: 'Tableau mère révélé aux utilisateurs',
       adminBanner: "Le tableau mère n'est pas encore révélé : les utilisateurs ne voient rien.", users: 'Comptes', addUser: 'Nouveau compte', apps: 'Systèmes accordés',
       admin: 'Admin', history: 'Historique', version: 'Version', saved: 'Enregistré', loading: 'Chargement…', plan: 'Installation dans cet ordre :', planBridges: 'Les ponts utiles suivent automatiquement.',
-      removeQ: 'Les tables de ce système sont archivées, jamais supprimées. Continuer ?', approveQ: 'Votre accord est enregistré à votre nom. Rien n’est téléchargé avant.', rollbackQ: 'Retour à la version précédente. Les données restent.',
+      removeQ: 'Les tables de ce système sont archivées, jamais supprimées. Continuer ?', approveQ: 'Votre accord est enregistré à votre nom. Rien n’est téléchargé avant.', rollbackQ: 'Retour à la version précédente. Les données restent.', versions: 'Versions', keptHere: 'Gardées ici pour revenir', inStore: 'Dans la boutique', current: 'Installée', rollbackTo: 'Revenir à la version', forceL: 'Je sais que des migrations de données ont été franchies et je reviens sans restaurer la copie de la base', purge: 'Supprimer les anciennes copies', purgeQ: 'Les anciennes copies gardées pour revenir sont supprimées (la plus récente reste), ainsi que les copies de la base de plus de 30 jours. La version installée n’est pas touchée.', none: 'Aucune', removed: 'Supprimé',
       updated: 'Mis à jour, base copiée avant', listV: 'Liste', mapV: 'Carte et analyse', country: 'Tout le pays', lv_governorate: 'Gouvernorat', lv_delegation: 'Délégation', lv_sector: 'Secteur (imada)', total: 'Total', credit: 'Map data © OpenStreetMap contributors · Map Tunisia by Alaa Taieb (ODbL)', notes: 'Nouveautés', empty: '—' },
     en: { welcome: 'Welcome to e-Himaya', office: 'National Office of Civil Protection', signin: 'Sign in', email: 'E-mail', password: 'Password',
       next: 'Continue', code: 'Access code', codeSent: 'A 6-digit code was sent to', confirm: 'Confirm access', back: 'Back', store: 'Systems store', home: 'Home',
@@ -43,7 +43,7 @@
       notRevealedSub: 'The administrator reveals the mother panel once the chosen systems are installed.', reveal: 'Reveal the mother panel', revealedOk: 'Mother panel revealed to users',
       adminBanner: 'The mother panel is not revealed yet: users see nothing until you reveal it.', users: 'Accounts', addUser: 'New account', apps: 'Granted systems',
       admin: 'Admin', history: 'History', version: 'Version', saved: 'Saved', loading: 'Loading…', plan: 'Will be installed in this order:', planBridges: 'The matching bridges follow automatically.',
-      removeQ: "This system's tables are archived, never dropped. Continue?", approveQ: 'Your approval is recorded with your name. Nothing is fetched before.', rollbackQ: 'Back to the previous version. The data stays.',
+      removeQ: "This system's tables are archived, never dropped. Continue?", approveQ: 'Your approval is recorded with your name. Nothing is fetched before.', rollbackQ: 'Back to the previous version. The data stays.', versions: 'Versions', keptHere: 'Kept here for rollback', inStore: 'In the store', current: 'Installed', rollbackTo: 'Roll back to version', forceL: 'I know data migrations were crossed and roll back without restoring the database copy', purge: 'Delete old copies', purgeQ: 'Old copies kept for rollback are deleted (the newest stays), and database copies older than 30 days. The installed version is not touched.', none: 'None', removed: 'Removed',
       updated: 'Updated, database copied first', listV: 'List', mapV: 'Map and analysis', country: 'Whole country', lv_governorate: 'Governorate', lv_delegation: 'Delegation', lv_sector: 'Sector (imada)', total: 'Total', credit: 'Map data © OpenStreetMap contributors · Map Tunisia by Alaa Taieb (ODbL)', notes: "What's new", empty: '—' },
   };
   const t = (k) => (W[S.lang] || W.ar)[k] || W.ar[k] || k;
@@ -195,7 +195,7 @@
     const shown = data.systems.filter((s) => storeFilter === 'all' || s.category === storeFilter || (storeFilter === '_inst' && s.installed) || (storeFilter === '_up' && s.update));
     const ups = data.systems.filter((s) => s.update).length;
     $('main').innerHTML = `<div class="store-head"><div><h1>${t('store')}</h1><p class="sub">${data.systems.filter((s) => s.installed).length} ${t('installed')} · ${data.systems.length}</p></div>
-      ${data.systems.some((s) => !s.installed) ? `<button class="btn gold" id="full">${t('fullSuite')}</button>` : ''}</div>
+      <div class="row"><button class="btn" id="purge">${t('purge')}</button>${data.systems.some((s) => !s.installed) ? `<button class="btn gold" id="full">${t('fullSuite')}</button>` : ''}</div></div>
       <div class="chips" style="margin-bottom:14px">${[['all', t('all')], ['_inst', t('installed')], ['_up', `${t('update')} (${ups})`], ...cats.map((c) => [c, c])]
         .map(([k, l]) => `<button class="chip ${storeFilter === k ? 'on' : ''}" data-f="${esc(k)}">${esc(l)}</button>`).join('')}</div>
       <div class="apps">${shown.map(card).join('')}</div>`;
@@ -204,7 +204,25 @@
       if (!(await ask(t('fullSuite'), `<p>${t('plan')}</p><p>${data.systems.filter((s) => !s.installed).map((s) => esc(nm(s.name))).join('، ')}</p>`))) return;
       const r = await api('/api/store/install', { method: 'POST', body: { full_suite: true } }); toast(`${t('installed')}: ${r.installed.length}`); viewStore();
     });
+    $('#purge').onclick = (e) => busy(e.currentTarget, async () => {
+      if (!(await ask(t('purge'), `<p>${t('purgeQ')}</p>`, t('purge'), true))) return;
+      const r = await api('/api/store/purge', { method: 'POST', body: { keep: 1, backups_days: 30 } });
+      toast(`${t('removed')}: ${r.removed_versions.length + r.removed_backups.length}`);
+    });
     $('main').querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => busy(b, () => act(b.dataset.act, data.systems.find((s) => s.key === b.dataset.key)))));
+  }
+  const vcmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+  async function versionsOf(s) {
+    const v = await api(`/api/store/versions/${s.key}`);
+    const older = [...new Set([...v.kept, ...v.store])].filter((x) => vcmp(x, v.installed) < 0).sort(vcmp).reverse();
+    const li = (xs) => (xs.length ? xs.map((x) => `<bdi dir="ltr">${esc(x)}</bdi>`).join('، ') : t('none'));
+    const body = `<dl class="kv"><dt>${t('current')}</dt><dd><bdi dir="ltr">${esc(v.installed)}</bdi></dd><dt>${t('keptHere')}</dt><dd>${li(v.kept)}</dd><dt>${t('inStore')}</dt><dd>${li(v.store)}</dd></dl>
+      ${older.length ? `<label class="fld">${t('rollbackTo')}<select id="rbTo">${older.map((x) => `<option value="${esc(x)}">${esc(x)}${v.kept.includes(x) ? ' ✓' : ''}</option>`).join('')}</select></label>
+      <label class="check"><input type="checkbox" id="rbForce"> ${t('forceL')}</label><p class="sub">${t('rollbackQ')}</p>` : ''}`;
+    if (!(await ask(`${t('versions')} · ${nm(s.name)}`, body, older.length ? t('rollback') : t('yes'))) || !older.length) return false;
+    const m = $('#modal');
+    await api('/api/store/rollback', { method: 'POST', body: { key: s.key, to: $('#rbTo', m).value, force: $('#rbForce', m).checked } });
+    toast(t('saved')); return true;
   }
   function card(s) {
     const tag = s.fixed ? `<span class="pill fix">${t('fixed')}</span>` : s.installed ? `<span class="pill ok">${t('installed')}</span>` : `<span class="pill">${t('available')}</span>`;
@@ -213,6 +231,7 @@
     if (s.update && !s.approved_by) acts.push(`<button class="btn gold" data-act="approve" data-key="${s.key}">${t('approve')} ${esc(s.version)}</button>`);
     if (s.update && s.approved_by) acts.push(`<button class="btn primary" data-act="update" data-key="${s.key}">${t('update')} ${esc(s.installed)} ← ${esc(s.version)}</button>`);
     if (s.installed && s.rollback_to) acts.push(`<button class="btn" data-act="rollback" data-key="${s.key}">${t('rollback')} ${esc(s.rollback_to)}</button>`);
+    if (s.installed) acts.push(`<button class="btn" data-act="versions" data-key="${s.key}">${t('versions')}</button>`);
     if (s.installed && !s.fixed) acts.push(`<button class="btn danger" data-act="remove" data-key="${s.key}">${t('remove')}</button>`);
     return `<article class="card app"><img src="/api/addons/${s.key}/icon.svg" alt=""><div><h3>${esc(nm(s.name))}</h3><p>${esc(nm(s.summary))}</p>
       <div class="meta">${tag}${s.update ? `<span class="pill up">${t('update')} ${esc(s.version)}</span>` : ''}${s.bridge ? `<span class="pill">${t('bridge')}</span>` : ''}
@@ -233,6 +252,8 @@
       await api('/api/store/approve', { method: 'POST', body: { key: s.key, version: s.version } }); toast(t('saved'));
     } else if (kind === 'update') {
       const r = await api('/api/store/update', { method: 'POST', body: { key: s.key } }); toast(`${t('updated')} (${r.added.length})`);
+    } else if (kind === 'versions') {
+      if (!(await versionsOf(s))) return;
     } else if (kind === 'rollback') {
       if (!(await ask(`${t('rollback')} · ${nm(s.name)}`, `<p>${t('rollbackQ')}</p>`))) return;
       await api('/api/store/rollback', { method: 'POST', body: { key: s.key } }); toast(t('saved'));

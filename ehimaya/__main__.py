@@ -3,6 +3,7 @@
 Development team (publishing machine):
   keygen                         create the store signing key (keys/store-signing.key, keys/store.pub)
   publish [--channel stable]     package addons_src/ into store/ and sign the catalogue
+  prune [--keep 3]               delete the store packages older than the 3 newest versions (then publish again)
   scaffold <key> "<name>"        create a new independent system in addons_src/<key>
   check                          check every system of addons_src/ against the independence contract
 
@@ -14,8 +15,13 @@ Platform (server):
   install <key>...               install systems with their dependencies
   full-suite                     install every system of the store (the full e-Himaya suite)
   approve <key> <version> <name> record the administrator's approval of an update
-  update <key>                   apply an approved update (database copied first, nothing dropped)
-  rollback <key>                 return to the previous version of a system
+  versions <key>                 installed version, versions kept here for a rollback, versions in the store
+  update <key> [--version X]     apply an approved update (database copied first, old code kept, nothing dropped)
+  rollback <key> [--to X] [--force]
+                                 return to the previous version (kept here) or to X (kept, or fetched from the store)
+  purge [<key>] [--keep 1] [--backups-days 30]
+                                 delete the old versions kept for rollback and the old database copies
+  platform-check [--download]    the platform release offered by the store; --download fetches it into var/platform/
   remove <key>                   remove a system (its tables are archived, never dropped)
   reveal                         reveal the mother panel to the users
   backup                         copy the database to var/backups/
@@ -51,8 +57,14 @@ def main(argv=None):
         p = sub.add_parser(c); p.add_argument("keys", nargs="+")
     sub.add_parser("full-suite")
     p = sub.add_parser("approve"); p.add_argument("key"); p.add_argument("version"); p.add_argument("by")
-    for c in ("update", "rollback", "remove"):
-        p = sub.add_parser(c); p.add_argument("key"); p.add_argument("--by", default=os.environ.get("USER", "cli"))
+    by = os.environ.get("USER", "cli")
+    p = sub.add_parser("update"); p.add_argument("key"); p.add_argument("--version"); p.add_argument("--by", default=by)
+    p = sub.add_parser("rollback"); p.add_argument("key"); p.add_argument("--to"); p.add_argument("--force", action="store_true"); p.add_argument("--by", default=by)
+    p = sub.add_parser("remove"); p.add_argument("key"); p.add_argument("--by", default=by)
+    p = sub.add_parser("versions"); p.add_argument("key")
+    p = sub.add_parser("purge"); p.add_argument("key", nargs="?"); p.add_argument("--keep", type=int, default=1); p.add_argument("--backups-days", type=int, default=30); p.add_argument("--by", default=by)
+    p = sub.add_parser("prune"); p.add_argument("--keep", type=int, default=3)
+    p = sub.add_parser("platform-check"); p.add_argument("--download", action="store_true")
     sub.add_parser("reveal"); sub.add_parser("backup"); sub.add_parser("status")
     a = ap.parse_args(argv)
 
@@ -64,6 +76,9 @@ def main(argv=None):
     if a.cmd == "publish":
         from ehimaya.publish import publish
         return out(publish(ROOT, a.channel, a.days))
+    if a.cmd == "prune":
+        from ehimaya.publish import prune
+        return out(prune(ROOT, a.keep))
     if a.cmd == "scaffold":
         return out(scaffold(a.key, a.name, a.tone, [d for d in a.depends.split(",") if d]))
     if a.cmd == "check":
@@ -80,7 +95,7 @@ def main(argv=None):
         ch = input("قناة التأكيد (email/phone) [email]: ") or "email"
         pw = getpass.getpass("كلمة المرور: ")
         auth.create_user(P, name, login, phone, pw, True, ch)
-        if "base" not in P.installed() and P.store:
+        if P.store and not {"admin", "settings"} <= set(P.installed()):
             P.install(["admin", "settings"], by=login)
         return out({"ok": True, "installed": P.installed()})
     if a.cmd == "store":
@@ -95,9 +110,15 @@ def main(argv=None):
     if a.cmd == "approve":
         P.approve(a.key, a.version, a.by); return out({"approved": f"{a.key}@{a.version}", "by": a.by})
     if a.cmd == "update":
-        return out(P.update(a.key, by=a.by))
+        return out(P.update(a.key, by=a.by, version=a.version))
     if a.cmd == "rollback":
-        return out(P.rollback(a.key, by=a.by))
+        return out(P.rollback(a.key, by=a.by, to=a.to, force=a.force))
+    if a.cmd == "versions":
+        return out(P.versions(a.key))
+    if a.cmd == "purge":
+        return out(P.purge(a.by, a.key, a.keep, a.backups_days))
+    if a.cmd == "platform-check":
+        return out(P.platform_check(download=a.download))
     if a.cmd == "remove":
         return out(P.uninstall(a.key, by=a.by))
     if a.cmd == "reveal":
@@ -184,4 +205,9 @@ def check_sources() -> dict:
 
 
 if __name__ == "__main__":
-    main()
+    from ehimaya.platform import PlatformError
+    from ehimaya.store import StoreError
+    try:
+        main()
+    except (PlatformError, StoreError) as e:
+        sys.exit(f"ehimaya: {e}")

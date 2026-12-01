@@ -94,7 +94,7 @@ async def setup(request: Request):
         raise HTTPException(400, "the platform already has its administrator")
     b = await request.json()
     auth.create_user(P, b["name"], b["login"], b.get("phone", ""), b["password"], True, b.get("channel", "email"))
-    if P.store and "base" not in P.installed():
+    if P.store and not {"admin", "settings"} <= set(P.installed()):
         P.install(["admin", "settings"], by=b["login"])  # the core and the two mother panels come with the platform
     return {"ok": True}
 
@@ -408,12 +408,30 @@ async def approve(request: Request, u=Depends(admin)):
 
 @app.post("/api/store/update")
 async def update(request: Request, u=Depends(admin)):
-    return P.update((await request.json())["key"], by=u.login)
+    b = await request.json()
+    return P.update(b["key"], by=u.login, version=b.get("version"))
+
+
+@app.get("/api/store/versions/{key}")
+def versions(key: str, _=Depends(admin)):
+    return P.versions(key)
 
 
 @app.post("/api/store/rollback")
 async def rollback(request: Request, u=Depends(admin)):
-    return P.rollback((await request.json())["key"], by=u.login)
+    b = await request.json()
+    return P.rollback(b["key"], by=u.login, to=b.get("to"), force=bool(b.get("force")))
+
+
+@app.post("/api/store/purge")
+async def purge(request: Request, u=Depends(admin)):
+    b = await request.json()
+    return P.purge(u.login, b.get("key"), int(b.get("keep", 1)), int(b.get("backups_days", 30)))
+
+
+@app.get("/api/store/platform")
+def platform_release(_=Depends(admin)):
+    return P.platform_check()
 
 
 @app.post("/api/store/uninstall")

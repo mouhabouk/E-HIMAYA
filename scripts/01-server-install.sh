@@ -19,7 +19,7 @@ rsync -a --delete --exclude .venv --exclude var --exclude keys/store-signing.key
 ln -sfn "$VAR/var" "$DEST/var"
 echo "== Python environment"
 python3 -m venv "$DEST/.venv"
-"$DEST/.venv/bin/pip" install -q -r "$DEST/requirements.txt"
+"$DEST/.venv/bin/python" -m pip install -q -r "$DEST/requirements.txt"
 echo "== database"
 if [ ! -f "$ETC/ehimaya.env" ]; then
   PW=$(openssl rand -hex 24)

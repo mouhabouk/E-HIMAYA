@@ -161,3 +161,10 @@ label.f { display: grid; gap: 4px; font-weight: 600; font-size: 13.5px; } label.
 .credit { font-size: 11px; color: var(--muted); margin: 6px 0 0; direction: ltr; text-align: end; }
 .pivot td, .pivot th { text-align: center; } .pivot td:first-child, .pivot th:first-child { text-align: start; }
 .pivot tfoot th { border-top: 2px solid var(--line); }
+/* versions of a system (store) */
+.store-head .row { display: flex; gap: 8px; flex-wrap: wrap; }
+dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 14px; }
+dl.kv dt { color: var(--muted); } dl.kv dd { margin: 0; font-weight: 600; }
+label.fld { display: grid; gap: 6px; margin-bottom: 10px; }
+label.check { display: flex; gap: 8px; align-items: flex-start; font-size: .92em; }
+label.check input { width: auto; min-height: 0; margin-top: 3px; }

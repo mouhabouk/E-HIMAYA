@@ -138,7 +138,11 @@ blockquote{border-right:4px solid #c9a24a;margin:1em 0;padding:4px 12px;backgrou
 <li><a href="#مكان-المتجر" id="toc-مكان-المتجر">8.3 مكان المتجر</a></li>
 </ul></li>
 <li><a href="#دورة-حياة-النظام" id="toc-دورة-حياة-النظام">9. دورة حياة
-النظام</a></li>
+النظام</a>
+<ul>
+<li><a href="#تحيين-الإصدارات-تنزيل-الجديد-الرجوع-إلى-السابق-حذف-القديم" id="toc-تحيين-الإصدارات-تنزيل-الجديد-الرجوع-إلى-السابق-حذف-القديم">9.1
+تحيين الإصدارات: تنزيل الجديد، الرجوع إلى السابق، حذف القديم</a></li>
+</ul></li>
 <li><a href="#الأدوات-والإصدارات" id="toc-الأدوات-والإصدارات">10.
 الأدوات والإصدارات</a></li>
 <li><a href="#التنصيب-خطوة-بخطوة" id="toc-التنصيب-خطوة-بخطوة">11.
@@ -813,16 +817,16 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <tr class="even">
 <td>تحديث</td>
 <td>المتجر › «تحديث»</td>
-<td><code>./eh update fleet</code></td>
+<td><code>./eh update fleet [--version 1.1.0]</code></td>
 <td>نسخة من القاعدة أولا، حفظ الإصدار السابق، الجداول والأعمدة الجديدة
 تُضاف، الترحيلات، <strong>لا يُحذف شيء</strong></td>
 </tr>
 <tr class="odd">
 <td>رجوع</td>
-<td>المتجر › «الرجوع»</td>
-<td><code>./eh rollback fleet</code></td>
-<td>يعود الكود السابق. الأعمدة التي أضافها التحديث تبقى غير مستعملة،
-<strong>والبيانات كما هي</strong></td>
+<td>المتجر › «الرجوع» أو «الإصدارات»</td>
+<td><code>./eh rollback fleet [--to 1.0.0]</code></td>
+<td>يعود الكود السابق أو الإصدار المختار. الأعمدة التي أضافها التحديث
+تبقى غير مستعملة، <strong>والبيانات كما هي</strong></td>
 </tr>
 <tr class="even">
 <td>إزالة</td>
@@ -842,6 +846,196 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 </table>
 <p>كل عملية تُسجَّل في <code>ir_history</code> وتظهر في سجل اللوحة
 الأم.</p>
+<h2 id="تحيين-الإصدارات-تنزيل-الجديد-الرجوع-إلى-السابق-حذف-القديم">9.1
+تحيين الإصدارات: تنزيل الجديد، الرجوع إلى السابق، حذف القديم</h2>
+<p>في المنصة شيئان لهما إصدارات: <strong>كل نظام وحده</strong> (الأسطول
+1.1.0، البلاغات 1.0.0…) و<strong>المنصة نفسها</strong> (النواة والواجهة
+والسكريبتات، الإصدار في <code>ehimaya/__init__.py</code>). يتحدّث كل
+منهما من المتجر الموقَّع نفسه، ولكل منهما طريق رجوع وطريق حذف للقديم.</p>
+<h3 id="أين-تحفظ-الإصدارات">أين تُحفظ الإصدارات</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>المكان</th>
+<th>ما فيه</th>
+<th>من يملؤه</th>
+<th>من يحذفه</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>store/packages/&lt;نظام&gt;-&lt;إصدار&gt;.zip</code>
+(المتجر)</td>
+<td>كل إصدار نُشر لكل نظام، لا يُعاد كتابته أبدا</td>
+<td><code>./eh publish</code></td>
+<td><code>./eh prune --keep 3</code> ثم <code>./eh publish</code></td>
+</tr>
+<tr class="even">
+<td><code>store/platform/ehimaya-platform-&lt;إصدار&gt;.tar.gz</code>
+(المتجر)</td>
+<td>إصدارات المنصة نفسها</td>
+<td><code>./eh publish</code></td>
+<td>يدويا على جهاز النشر</td>
+</tr>
+<tr class="odd">
+<td><code>var/addons/&lt;نظام&gt;/</code> (الخادم)</td>
+<td>الإصدار <strong>المثبت</strong> والمشغَّل</td>
+<td>التثبيت والتحديث والرجوع</td>
+<td>الإزالة (تنقله إلى <code>addons_removed</code>)</td>
+</tr>
+<tr class="even">
+<td><code>var/addons_prev/&lt;نظام&gt;-&lt;إصدار&gt;/</code>
+(الخادم)</td>
+<td>الإصدارات <strong>السابقة المحفوظة للرجوع</strong></td>
+<td>كل تحديث وكل رجوع</td>
+<td><code>./eh purge</code> أو زر «حذف النسخ القديمة»</td>
+</tr>
+<tr class="odd">
+<td><code>var/backups/</code> (الخادم)</td>
+<td>نسخة القاعدة قبل كل تحديث</td>
+<td>التحديث و<code>./eh backup</code></td>
+<td><code>./eh purge --backups-days 30</code></td>
+</tr>
+<tr class="even">
+<td><code>/opt/ehimaya-prev/&lt;إصدار&gt;/</code> (الخادم)</td>
+<td>نسخ المنصة السابقة</td>
+<td><code>06-platform-update.sh</code></td>
+<td>يبقى آخر نسختين، أو
+<code>07-platform-rollback.sh --purge</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="أ.-تنزيل-إصدار-جديد-لنظام-وتعويض-القديم">أ. تنزيل إصدار جديد
+لنظام وتعويض القديم</h3>
+<ol type="1">
+<li>فريق التطوير يرفع الإصدار في <code>manifest.toml</code> ويكتب
+ملاحظاته في <code>CHANGES.toml</code> (وترحيلا في
+<code>migrations/&lt;إصدار&gt;.py</code> إن غيّر البيانات)، ثم
+<code>./eh publish</code>. إن احتاج النظام نواة أحدث يكتب
+<code>min_platform = &quot;1.1.0&quot;</code>.</li>
+<li>يظهر في المتجر شريط «تحديث 1.1.0» مع ملاحظاته. المدير يضغط «موافقة
+المدير» (أو <code>./eh approve fleet 1.1.0 &quot;الاسم&quot;</code>). <strong>لا
+يُنزَّل شيء قبل الموافقة.</strong></li>
+<li>«تحديث» (أو <code>./eh update fleet</code>، أو
+<code>./eh update fleet --version 1.1.0</code> لإصدار بعينه). ما يحدث
+بالترتيب:
+<ul>
+<li>جلب الحزمة ومطابقة بصمتها SHA-256 مع الفهرس الموقَّع؛ رفضها إن احتاجت
+نواة أحدث من المشغَّلة؛</li>
+<li><strong>نسخة من القاعدة</strong> في
+<code>var/backups/before-fleet-1.1.0...</code>؛</li>
+<li><strong>الإصدار القديم يُنقل</strong> إلى
+<code>var/addons_prev/fleet-1.0.0/</code> (لا يُحذف)، والجديد يأخذ مكانه
+في <code>var/addons/fleet/</code>؛</li>
+<li>فحص عقد الاستقلالية (إن فشل يعود القديم فورا)، ثم إضافة الجداول
+والأعمدة الجديدة، ثم الترحيلات؛</li>
+<li><strong>لا يُحذف أي جدول ولا عمود ولا سجل.</strong></li>
+</ul></li>
+</ol>
+<h3 id="ب.-تعويض-الجديد-بسابقه-الرجوع">ب. تعويض الجديد بسابقه
+(الرجوع)</h3>
+<ul>
+<li><strong>إلى السابق مباشرة:</strong> زر «الرجوع 1.0.0» في بطاقة
+النظام، أو <code>./eh rollback fleet</code>.</li>
+<li><strong>إلى إصدار بعينه:</strong> زر «الإصدارات» يعرض المثبت،
+والمحفوظ هنا (✓)، وما في المتجر، مع قائمة لاختيار الإصدار؛ أو
+<code>./eh rollback fleet --to 1.0.0</code>. إن لم يكن محفوظا على الخادم
+تجلبه المنصة من المتجر وتتحقق من بصمته من جديد.</li>
+<li><strong>الإصدار الذي تركته يُحفظ بدوره</strong> في
+<code>addons_prev</code>، فتعود إليه بالتحديث متى شئت.</li>
+<li><strong>البيانات تبقى:</strong> الأعمدة التي أضافها الإصدار الأحدث
+تبقى في الجداول دون استعمال.</li>
+<li><strong>إن كان بين الإصدارين ترحيل غيّر البيانات</strong> ترفض المنصة
+الرجوع وتقول ذلك؛ الحل الأسلم استرجاع نسخة القاعدة التي أُخذت قبل التحديث
+(<code>scripts/05-restore.sh</code>)، أو التأكيد الصريح بخانة «أعرف أن
+ترحيلات البيانات عُبرت» (أو <code>--force</code>).</li>
+</ul>
+<h3 id="ج.-حذف-القديم-ليبقى-الجديد-وحده">ج. حذف القديم ليبقى الجديد
+وحده</h3>
+<ul>
+<li><strong>على الخادم:</strong> زر «حذف النسخ القديمة» في المتجر،
+أو:</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> versions fleet                  <span class="co"># المثبت، المحفوظ هنا، ما في المتجر</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> purge                           <span class="co"># يُبقي أحدث نسخة محفوظة لكل نظام، ويحذف نسخ القاعدة الأقدم من 30 يوما</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> purge fleet <span class="at">--keep</span> 0            <span class="co"># لا يُبقي أي نسخة سابقة للأسطول (لا رجوع بعدها إلا بالجلب من المتجر)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> purge <span class="at">--keep</span> 2 <span class="at">--backups-days</span> 90</span></code></pre></div>
+<p>الإصدار المثبت لا يُمس أبدا، وكل حذف يُسجَّل في السجل («purge»). *
+<strong>في المتجر (فريق التطوير):</strong>
+<code>./eh prune --keep 3</code> ثم <code>./eh publish</code>: لا يبقى
+في الفهرس إلا آخر ثلاثة إصدارات لكل نظام. الخادم الذي يشغّل إصدارا أقدم
+يبقى يعمل به، ونسخته المحفوظة عنده تكفيه للرجوع.</p>
+<h3 id="د.-تحديث-المنصة-نفسها-النواة">د. تحديث المنصة نفسها
+(النواة)</h3>
+<p>يحمل الفهرس الموقَّع إصدار المنصة (<code>platform</code>) وبصمته. على
+الخادم:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> platform-check                          <span class="co"># المشغَّل والمعروض في المتجر</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/06-platform-update.sh</span></code></pre></div>
+<p>ما يفعله السكريبت: يتحقق من الإصدار في الفهرس الموقَّع ويجلبه إلى
+<code>var/platform/</code> ويطابق بصمته؛ ينسخ القاعدة والأنظمة
+(<code>04-backup.sh</code>)؛ يفك الإصدار الجديد في مجلد مؤقت (يرفض أي
+مسار خارج المجلد) ويحضّر مكتباته؛ يوقف الخدمة؛ <strong>ينقل المنصة
+القديمة كما هي إلى
+<code>/opt/ehimaya-prev/&lt;إصدارها&gt;/</code></strong> ويضع الجديدة
+مكانها؛ يشغّل ويختبر <code>/api/session</code> مدة 60 ثانية. <strong>إن
+لم تُجب الجديدة تعود القديمة آليا</strong> وتُحفظ الفاشلة في
+<code>/opt/ehimaya-failed-&lt;إصدار&gt;/</code> للفريق. يُبقي آخر نسختين
+(<code>EH_KEEP_PLATFORM=2</code>).</p>
+<p>الرجوع اليدوي وحذف النسخ القديمة:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh <span class="at">--list</span>       <span class="co"># المشغَّل والمحفوظ</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh              <span class="co"># إلى أحدث نسخة محفوظة</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh 1.0.0        <span class="co"># إلى نسخة بعينها</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh <span class="at">--purge</span> 1    <span class="co"># حذف كل النسخ القديمة إلا الأحدث</span></span></code></pre></div>
+<p>الأنظمة المثبتة والقاعدة مشتركة بين النسختين؛ النواة لا تضيف إلا
+جداول وأعمدة، فتعمل النسخة القديمة عليها كما هي.</p>
+<h3 id="هـ.-القاعدة-العامة">هـ. القاعدة العامة</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>تريد</th>
+<th>النظام</th>
+<th>المنصة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>تنزيل الجديد وتعويض القديم</td>
+<td>موافقة ثم «تحديث» / <code>./eh update</code></td>
+<td><code>06-platform-update.sh</code></td>
+</tr>
+<tr class="even">
+<td>الرجوع إلى السابق</td>
+<td>«الرجوع» / <code>./eh rollback</code></td>
+<td><code>07-platform-rollback.sh</code></td>
+</tr>
+<tr class="odd">
+<td>الرجوع إلى إصدار بعينه</td>
+<td>«الإصدارات» / <code>./eh rollback --to</code></td>
+<td><code>07-platform-rollback.sh &lt;إصدار&gt;</code></td>
+</tr>
+<tr class="even">
+<td>حذف القديم ليبقى الجديد وحده</td>
+<td>«حذف النسخ القديمة» / <code>./eh purge</code></td>
+<td><code>07-platform-rollback.sh --purge</code></td>
+</tr>
+<tr class="odd">
+<td>تنظيف المتجر</td>
+<td><code>./eh prune --keep 3</code> ثم <code>./eh publish</code></td>
+<td>يدويا في <code>store/platform/</code></td>
+</tr>
+</tbody>
+</table>
 <h1 id="الأدوات-والإصدارات">10. الأدوات والإصدارات</h1>
 <table>
 <colgroup>
@@ -936,9 +1130,9 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 </table>
 <h1 id="التنصيب-خطوة-بخطوة">11. التنصيب خطوة بخطوة</h1>
 <h2 id="أ-جهاز-تجربة-خمس-دقائق">11.أ جهاز تجربة (خمس دقائق)</h2>
-<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">&quot;بناء منظومة ء-حماية المستقلة&quot;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/00-dev-setup.sh</span>        <span class="co"># بيئة Python، مفتاح المتجر، الفحص، النشر، الاختبارات</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="va">EH_DEV</span><span class="op">=</span>1 <span class="ex">./eh</span> serve              <span class="co"># ثم افتح http://localhost:8069</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">&quot;بناء منظومة ء-حماية المستقلة&quot;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/00-dev-setup.sh</span>        <span class="co"># بيئة Python، مفتاح المتجر، الفحص، النشر، الاختبارات</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="va">EH_DEV</span><span class="op">=</span>1 <span class="ex">./eh</span> serve              <span class="co"># ثم افتح http://localhost:8069</span></span></code></pre></div>
 <p>ما ستراه: <code>ok: true</code> من الفحص، ثم
 <code>&quot;systems&quot;: 24</code> من النشر، ثم
 <code>23 passed, 16 skipped</code> من الاختبارات (اختبارات PostgreSQL
@@ -1044,9 +1238,9 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 بـ HTTPS (شهادة مؤقتة ذاتية التوقيع إن لم توجد شهادة). إعادة تشغيله لا
 تغيّر ما هو صحيح.</p>
 <h2 id="ج-بالحاويات-docker">11.ج بالحاويات (Docker)</h2>
-<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">EH_DB_PASSWORD</span><span class="op">=</span><span class="va">$(</span><span class="ex">openssl</span> rand <span class="at">-hex</span> 24<span class="va">)</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> deploy/compose.yml up <span class="at">-d</span> <span class="at">--build</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ثم nginx أو أي وكيل HTTPS أمام 127.0.0.1:8069</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">EH_DB_PASSWORD</span><span class="op">=</span><span class="va">$(</span><span class="ex">openssl</span> rand <span class="at">-hex</span> 24<span class="va">)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> deploy/compose.yml up <span class="at">-d</span> <span class="at">--build</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ثم nginx أو أي وكيل HTTPS أمام 127.0.0.1:8069</span></span></code></pre></div>
 <h2 id="د-منصة-دون-إنترنت">11.د منصة دون إنترنت</h2>
 <p>على جهاز النشر:
 <code>./scripts/03-store-mirror.sh /media/usb/ehimaya-store</code>، ثم
@@ -1055,7 +1249,7 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 التوقيع والبصمات هو نفسه.</p>
 <h2 id="هـ-إنشاء-المدير-من-سطر-الأوامر-بدل-الشاشة-الأولى">11.هـ إنشاء
 المدير من سطر الأوامر (بدل الشاشة الأولى)</h2>
-<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> <span class="at">-u</span> ehimaya bash <span class="at">-c</span> <span class="st">&#39;set -a; . /etc/ehimaya/ehimaya.env; cd /opt/ehimaya; ./eh create-admin&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> <span class="at">-u</span> ehimaya bash <span class="at">-c</span> <span class="st">&#39;set -a; . /etc/ehimaya/ehimaya.env; cd /opt/ehimaya; ./eh create-admin&#39;</span></span></code></pre></div>
 <h1 id="مرجع-الأوامر">12. مرجع الأوامر</h1>
 <h2 id="سطر-الأوامر-.eh">12.1 سطر الأوامر <code>./eh</code></h2>
 <table>
@@ -1128,14 +1322,34 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td>موافقة المدير على تحديث</td>
 </tr>
 <tr class="even">
-<td><code>./eh update &lt;مفتاح&gt;</code></td>
+<td><code>./eh versions &lt;مفتاح&gt;</code></td>
 <td>الخادم</td>
-<td>تطبيق تحديث موافق عليه</td>
+<td>المثبت، المحفوظ للرجوع، ما في المتجر</td>
 </tr>
 <tr class="odd">
-<td><code>./eh rollback &lt;مفتاح&gt;</code></td>
+<td><code>./eh update &lt;مفتاح&gt; [--version X]</code></td>
 <td>الخادم</td>
-<td>الرجوع إلى الإصدار السابق</td>
+<td>تطبيق تحديث موافق عليه (الأحدث أو إصدار بعينه)</td>
+</tr>
+<tr class="even">
+<td><code>./eh rollback &lt;مفتاح&gt; [--to X] [--force]</code></td>
+<td>الخادم</td>
+<td>الرجوع إلى السابق أو إلى إصدار بعينه (القسم 9.1)</td>
+</tr>
+<tr class="odd">
+<td><code>./eh purge [&lt;مفتاح&gt;] [--keep 1] [--backups-days 30]</code></td>
+<td>الخادم</td>
+<td>حذف النسخ السابقة ونسخ القاعدة القديمة</td>
+</tr>
+<tr class="even">
+<td><code>./eh platform-check [--download]</code></td>
+<td>الخادم</td>
+<td>إصدار المنصة المعروض في المتجر</td>
+</tr>
+<tr class="odd">
+<td><code>./eh prune [--keep 3]</code></td>
+<td>فريق التطوير</td>
+<td>حذف الحزم القديمة من المتجر (ثم <code>publish</code>)</td>
 </tr>
 <tr class="even">
 <td><code>./eh remove &lt;مفتاح&gt;</code></td>
@@ -1203,6 +1417,16 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td><code>scripts/05-restore.sh &lt;ملف&gt;</code></td>
 <td>الخادم</td>
 <td>الاسترجاع</td>
+</tr>
+<tr class="odd">
+<td><code>scripts/06-platform-update.sh</code></td>
+<td>الخادم</td>
+<td>تحديث المنصة نفسها، مع رجوع آلي إن لم تُجب</td>
+</tr>
+<tr class="even">
+<td><code>scripts/07-platform-rollback.sh [--list\|&lt;إصدار&gt;\|--purge N]</code></td>
+<td>الخادم</td>
+<td>الرجوع إلى نسخة سابقة من المنصة، أو حذف القديم</td>
 </tr>
 <tr class="odd">
 <td><code>tools/db_report.py</code></td>
@@ -1336,15 +1560,21 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 </tr>
 <tr class="even">
 <td><code>GET /api/store</code>،
-<code>POST /api/store/{plan,install,approve,update,rollback,uninstall}</code></td>
-<td>المتجر (المدير)</td>
+<code>POST /api/store/{plan,install,approve,update,rollback,uninstall,purge}</code></td>
+<td>المتجر (المدير)؛ <code>update</code> يقبل <code>version</code>،
+و<code>rollback</code> يقبل <code>to</code> و<code>force</code></td>
 </tr>
 <tr class="odd">
+<td><code>GET /api/store/versions/&lt;نظام&gt;</code>،
+<code>GET /api/store/platform</code></td>
+<td>إصدارات نظام، وإصدار المنصة المعروض</td>
+</tr>
+<tr class="even">
 <td><code>GET /api/admin/state</code>،
 <code>POST /api/admin/reveal</code></td>
 <td>اللوحة الأم (المدير)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET/POST /api/users</code>،
 <code>PUT /api/users/&lt;id&gt;</code></td>
 <td>الحسابات والأنظمة الممنوحة (المدير)</td>
@@ -1360,12 +1590,12 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <code>./eh scaffold tunnels &quot;الأنفاق والمنشآت تحت الأرض&quot;</code> ينشئ
 <code>addons_src/tunnels/</code> بمثال جاهز.</p></li>
 <li><p><strong>النماذج:</strong> في <code>models.py</code>:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Tunnel(Model):</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    _name <span class="op">=</span> <span class="st">&quot;tunnels.tunnel&quot;</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    _description <span class="op">=</span> <span class="st">&quot;نفق&quot;</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> Char(<span class="st">&quot;النفق&quot;</span>, required<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    length_m <span class="op">=</span> Float(<span class="st">&quot;الطول (م)&quot;</span>)</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    governorate_id <span class="op">=</span> Many2one(<span class="st">&quot;base.governorate&quot;</span>, <span class="st">&quot;الولاية&quot;</span>)</span></code></pre></div></li>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Tunnel(Model):</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    _name <span class="op">=</span> <span class="st">&quot;tunnels.tunnel&quot;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    _description <span class="op">=</span> <span class="st">&quot;نفق&quot;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> Char(<span class="st">&quot;النفق&quot;</span>, required<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    length_m <span class="op">=</span> Float(<span class="st">&quot;الطول (م)&quot;</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    governorate_id <span class="op">=</span> Many2one(<span class="st">&quot;base.governorate&quot;</span>, <span class="st">&quot;الولاية&quot;</span>)</span></code></pre></div></li>
 <li><p><strong>البيان:</strong> في <code>manifest.toml</code> الاسم
 بالعربية والفرنسية والإنجليزية، <code>depends</code>، اللون
 (<code>tone</code>: red, navy, teal, sky, purple, amber, green, slate)،
@@ -1379,9 +1609,9 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 حقلا أو نموذجا)، <strong>ارفع <code>version</code></strong> في
 <code>manifest.toml</code> (مثلا 1.0.0 إلى 1.1.0)، واكتب ما الجديد في
 <code>CHANGES.toml</code>:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[&quot;</span><span class="dt">1.1.0&quot;</span><span class="kw">]</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">ar</span> <span class="op">=</span> <span class="st">&quot;حقل جهاز التتبع لكل مركبة&quot;</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">fr</span> <span class="op">=</span> <span class="st">&quot;Champ du traceur GPS de chaque véhicule&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[&quot;</span><span class="dt">1.1.0&quot;</span><span class="kw">]</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="dt">ar</span> <span class="op">=</span> <span class="st">&quot;حقل جهاز التتبع لكل مركبة&quot;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="dt">fr</span> <span class="op">=</span> <span class="st">&quot;Champ du traceur GPS de chaque véhicule&quot;</span></span></code></pre></div>
 <p>ولتحويل بيانات قديمة، أضف <code>migrations/1.1.0.py</code> فيه دالة
 <code>migrate(connection)</code>. ثم انشر. على المنصة يظهر التحديث في
 المتجر بملاحظاته، ولا يُطبَّق قبل موافقة المدير.</p></li>
@@ -1391,9 +1621,9 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <code>addons_src/reports_fleet/</code>.</p></li>
 </ol>
 <h1 id="الاختبارات">14. الاختبارات</h1>
-<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
-<p>النتيجة في 2026-12-02: <strong>39 اختبارا و353 حالة فرعية، ناجحة على
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
+<p>النتيجة في 2026-12-02: <strong>49 اختبارا و353 حالة فرعية، ناجحة على
 SQLite وعلى PostgreSQL 16.</strong></p>
 <table>
 <colgroup>
@@ -1411,9 +1641,12 @@ SQLite وعلى PostgreSQL 16.</strong></p>
 <td><code>tests/test_platform.py</code></td>
 <td>النواة واللوحتان الأم لا تُزالان؛ ترتيب الاعتماديات؛ حماية الإزالة؛
 الأرشفة؛ المفاتيح الأجنبية؛ عقد الاستقلالية؛ التحديث يحتاج الموافقة
-ويحفظ البيانات ويضيف العمود؛ الرجوع؛ رفض الفهرس المعدّل والحزمة المعدّلة
-والفهرس الأقدم؛ المنظومة الشاملة؛ الجسور؛ الكشف؛ مسار الدخول كاملا
-بالرمز؛ الصلاحيات قبل الكشف وبعده</td>
+ويحفظ البيانات ويضيف العمود؛ الرجوع؛ الرجوع إلى إصدار من المتجر غير
+محفوظ ثم التحديث من جديد؛ رفض الرجوع عبر ترحيل دون تأكيد؛ حذف النسخ
+القديمة دون مس المثبت؛ رفض نظام يحتاج نواة أحدث؛ إصدار المنصة الموقَّع في
+الفهرس وثباته؛ رفض الفهرس المعدّل والحزمة المعدّلة والفهرس الأقدم؛
+المنظومة الشاملة؛ الجسور؛ الكشف؛ مسار الدخول كاملا بالرمز؛ الصلاحيات قبل
+الكشف وبعده</td>
 </tr>
 <tr class="even">
 <td><code>tests/test_integrity.py</code></td>
@@ -1514,11 +1747,28 @@ SQLite وعلى PostgreSQL 16.</strong></p>
 <td>اللوحة الأم › «كشف»، والإعدادات › الحسابات</td>
 </tr>
 <tr class="even">
+<td><code>no earlier version of … is kept here</code></td>
+<td>حُذفت النسخ السابقة بـ purge</td>
+<td><code>./eh rollback &lt;نظام&gt; --to &lt;إصدار&gt;</code> من
+المتجر</td>
+</tr>
+<tr class="odd">
+<td><code>the migrations … changed the data</code></td>
+<td>بين الإصدارين ترحيل بيانات</td>
+<td>استرجع نسخة القاعدة السابقة للتحديث، أو <code>--force</code> عن
+علم</td>
+</tr>
+<tr class="even">
+<td><code>needs the platform … or newer</code></td>
+<td>النظام يحتاج نواة أحدث</td>
+<td><code>06-platform-update.sh</code> ثم التحديث</td>
+</tr>
+<tr class="odd">
 <td><code>pg_dump is missing</code> عند التحديث</td>
 <td>عميل PostgreSQL غير مثبت</td>
 <td><code>sudo apt install postgresql-client</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>الخدمة لا تقوم</td>
 <td>ملف الإعدادات أو القاعدة</td>
 <td><code>systemctl status ehimaya</code>
@@ -1533,9 +1783,11 @@ SQLite وعلى PostgreSQL 16.</strong></p>
 وقائمة، الخريطة والتحليل والنزول حتى العمادة، اللوحة الأم والكشف،
 الحسابات والمنح، الوضع الليلي، الفرنسية، شاشة الهاتف) دون أي خطأ في
 المتصفح.</p>
-<p><strong>لم يُجرَّب بعد:</strong> <code>01-server-install.sh</code> على
-خادم Ubuntu حقيقي (نُصّ وفُحصت صياغته فقط)؛ الحاويات؛ إرسال حقيقي عبر SMTP
-وبوابة الرسائل؛ الحمل الكبير.</p>
+<p><strong>لم يُجرَّب بعد:</strong> <code>06-platform-update.sh</code>
+و<code>07-platform-rollback.sh</code> على خادم حقيقي بـ systemd (فُحصت
+صياغتهما وجُرّب فك الإصدار الموقَّع وتشغيله فقط)؛
+<code>01-server-install.sh</code> على خادم Ubuntu حقيقي (نُصّ وفُحصت صياغته
+فقط)؛ الحاويات؛ إرسال حقيقي عبر SMTP وبوابة الرسائل؛ الحمل الكبير.</p>
 <p><strong>ما بقي للتطوير:</strong> نقل عمق كل نظام من المنظومة الحالية
 (القسم 4)؛ تأكيد ثالث بتطبيق TOTP؛ صلاحيات على مستوى السجل (وحدة لا ترى
 إلا بلاغات ولايتها)؛ ترجمة تسميات الحقول إلى الفرنسية والإنجليزية؛ تطبيق
@@ -1614,6 +1866,13 @@ SQLite وعلى PostgreSQL 16.</strong></p>
 <td>بلاغ بولايته ومعتمديته وعمادته المحددة آليا</td>
 </tr>
 <tr class="even">
+<td><code>26-store-versions.png</code>،
+<code>27-versions-dialog.png</code>،
+<code>28-purge-dialog.png</code></td>
+<td>زر «الإصدارات» لكل نظام، نافذة الرجوع إلى إصدار بعينه، حذف النسخ
+القديمة</td>
+</tr>
+<tr class="odd">
 <td><code>22</code> إلى <code>25</code></td>
 <td>تحديث الأسطول من 1.0.0 إلى 1.1.0: التحديث متاح بملاحظاته، الموافقة،
 التحديث، المركبة بحقلها الجديد وبياناتها كما هي</td>

@@ -12,6 +12,7 @@ Rules kept here:
 """
 
 import datetime as dt
+import hashlib
 import importlib.util
 import io
 import json
@@ -210,6 +211,13 @@ class Platform:
             visit(k)
         return order
 
+    def _platform_ok(self, entry: dict):
+        from ehimaya import __version__
+        need = entry.get("min_platform")
+        if need and _ver(__version__) < _ver(need):
+            raise PlatformError(f"{entry['key']} {entry.get('version')} needs the platform {need} or newer "
+                                f"(this one is {__version__}): update the platform first (scripts/06-platform-update.sh)")
+
     def _extract(self, key: str, data: bytes):
         dest = self.addons_dir / key
         if dest.exists():
@@ -237,7 +245,8 @@ class Platform:
 
     def _install_order(self, cat: dict, order: list[str], by: str):
         for k in order:
-            _, data = self.store.package(cat, k)
+            ver, data = self.store.package(cat, k)
+            self._platform_ok({"key": k, **ver})
             self._extract(k, data)
             man = self._load(k)
             errors = self.contract_errors(k)
@@ -355,13 +364,17 @@ class Platform:
         appr = self.q(sa.select(self.ir_approval).where((self.ir_approval.c.addon == key) & (self.ir_approval.c.version == target)))
         if not appr:
             raise PlatformError(f"the update of {key} to {target} has not been approved by the administrator")
-        _, data = self.store.package(cat, key, target)  # fetched only after approval, checked against its SHA-256
+        ver, data = self.store.package(cat, key, target)  # fetched only after approval, checked against its SHA-256
+        self._platform_ok({"key": key, **ver})
         backup = self.backup(f"before-{key}-{target}")
         prev = self.var / "addons_prev" / f"{key}-{inst[key]}"
         if prev.exists():
             shutil.rmtree(prev)
         shutil.copytree(self.addons_dir / key, prev)
         self._extract(key, data)
+        stale = self.var / "addons_prev" / f"{key}-{target}"
+        if stale.exists():
+            shutil.rmtree(stale)  # the version now installed is no longer a rollback copy
         man = self._load(key)
         errors = self.contract_errors(key)
         if errors:
@@ -395,21 +408,97 @@ class Platform:
         shutil.copytree(prev, self.addons_dir / key)
         self._load(key)
 
-    def rollback(self, key: str, by: str) -> dict:
+    def kept(self, key: str) -> list[str]:
+        """Versions of a system kept on this platform for a rollback (var/addons_prev/<key>-<version>/)."""
+        return sorted((p.name.rsplit("-", 1)[1] for p in self.var.glob(f"addons_prev/{key}-*") if p.is_dir()), key=_ver)
+
+    def versions(self, key: str) -> dict:
+        """The installed version, the versions kept here, and the versions the store offers."""
+        out = {"system": key, "installed": self.installed().get(key), "kept": self.kept(key), "store": []}
+        if self.store:
+            entry = next((a for a in self.catalogue()["addons"] if a["key"] == key), None)
+            out["store"] = [v["version"] for v in entry["versions"]] if entry else []
+        return out
+
+    def rollback(self, key: str, by: str, to: str | None = None, force: bool = False) -> dict:
+        """Put back an earlier version: the newest kept one, or ``to`` (kept here, or fetched again from the store).
+        The version replaced is kept in turn, so the update can be applied again without fetching it.
+        The data stays: columns added by the newer version stay, unused. A version whose migrations changed data
+        is refused unless ``force``: restore the database copy taken before that update instead."""
         inst = self.installed()
-        prevs = sorted(self.var.glob(f"addons_prev/{key}-*"), key=lambda p: _ver(p.name.rsplit("-", 1)[1]))
-        if key not in inst or not prevs:
-            raise PlatformError(f"no previous version of {key} is kept on this platform")
-        prev = prevs[-1]
-        version = prev.name.rsplit("-", 1)[1]
-        self._restore_code(key, prev)
-        shutil.rmtree(prev)
+        if key not in inst:
+            raise PlatformError(f"{key} is not installed")
+        cur = inst[key]
+        kept = [v for v in self.kept(key) if _ver(v) < _ver(cur)]
+        target = to or (kept[-1] if kept else None)
+        if not target:
+            raise PlatformError(f"no earlier version of {key} is kept here: name one from the store with --to")
+        if _ver(target) >= _ver(cur):
+            raise PlatformError(f"{target} is not earlier than the installed {cur}: use update")
+        mig = self.addons_dir / key / "migrations"
+        crossed = [p.stem for p in mig.glob("*.py") if _ver(target) < _ver(p.stem) <= _ver(cur)] if mig.exists() else []
+        if crossed and not force:
+            raise PlatformError(f"the migrations {', '.join(crossed)} changed the data of {key}: restore the database "
+                                f"copy taken before that update (var/backups/) or confirm with force")
+        here = self.var / "addons_prev" / f"{key}-{cur}"
+        if here.exists():
+            shutil.rmtree(here)
+        shutil.copytree(self.addons_dir / key, here)  # the newer version stays at hand
+        src = self.var / "addons_prev" / f"{key}-{target}"
+        if src.exists():
+            self._restore_code(key, src)
+            shutil.rmtree(src)
+        else:
+            _, data = self.store.package(self.catalogue(), key, target)  # an older version, fetched and checked again
+            self._extract(key, data)
+            self._load(key)
+        errors = self.contract_errors(key)
+        if errors:
+            self._restore_code(key, here)
+            raise PlatformError(f"{key} {target} breaks the independence contract: " + "; ".join(errors))
+        self._create_tables(key)
         man = self.manifests[key]
         with self.engine.begin() as c:
             c.execute(sa.update(self.ir_module).where(self.ir_module.c.key == key).values(
-                version=version, manifest=json.dumps(man, ensure_ascii=False)))
-            self.log(c, "rollback", key, inst[key], version, by, "the columns added by the update are kept, unused")
-        return {"system": key, "from": inst[key], "to": version}
+                version=target, manifest=json.dumps(man, ensure_ascii=False)))
+            self.log(c, "rollback", key, cur, target, by, "the columns added by the newer version are kept, unused")
+        return {"system": key, "from": cur, "to": target, "kept": self.kept(key)}
+
+    def purge(self, by: str, key: str | None = None, keep: int = 1, backups_days: int = 30) -> dict:
+        """Delete the old versions kept for rollback, keeping the ``keep`` newest of each system (0: none), and the
+        database copies older than ``backups_days``. The installed version is never touched."""
+        removed = []
+        keys = [key] if key else sorted({p.name.rsplit("-", 1)[0] for p in self.var.glob("addons_prev/*-*")})
+        for k in keys:
+            vs = self.kept(k)
+            for v in vs[: max(0, len(vs) - keep)]:
+                shutil.rmtree(self.var / "addons_prev" / f"{k}-{v}")
+                removed.append(f"{k}-{v}")
+        limit = utcnow().timestamp() - backups_days * 86400
+        old = [f for f in (self.var / "backups").glob("*") if f.is_file() and f.stat().st_mtime < limit]
+        for f in old:
+            f.unlink()
+        with self.engine.begin() as c:
+            self.log(c, "purge", key or "*", None, None, by, json.dumps({"versions": removed, "backups": [f.name for f in old]}))
+        return {"removed_versions": removed, "removed_backups": [f.name for f in old]}
+
+    def platform_check(self, download: bool = False) -> dict:
+        """The platform release the signed catalogue offers, against the one running here. With ``download``, the
+        release is fetched into var/platform/, checked against its SHA-256, for scripts/06-platform-update.sh."""
+        from ehimaya import __version__
+        rel = (self.catalogue().get("platform") or {})
+        out = {"running": __version__, "offered": rel.get("version"), "releases": [r["version"] for r in rel.get("releases", [])]}
+        out["update"] = bool(rel.get("version")) and _ver(rel["version"]) > _ver(__version__)
+        if download and out["update"]:
+            r = next(x for x in rel["releases"] if x["version"] == rel["version"])
+            data = self.store._get(r["file"])
+            if hashlib.sha256(data).hexdigest() != r["sha256"]:
+                raise PlatformError(f"{r['file']} does not match its SHA-256 in the signed catalogue")
+            dest = self.var / "platform" / Path(r["file"]).name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+            out["file"], out["sha256"] = str(dest), r["sha256"]
+        return out
 
     # ------------------------------------------------------------------ removal
     def dependents(self, key: str) -> list[str]:

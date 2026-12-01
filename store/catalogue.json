@@ -2,9 +2,20 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 2,
- "issued": "2026-12-01T21:16:43+00:00",
- "expires": "2026-12-31T21:16:43+00:00",
+ "sequence": 4,
+ "issued": "2026-12-01T21:37:13+00:00",
+ "expires": "2026-12-31T21:37:13+00:00",
+ "platform": {
+  "version": "1.0.0",
+  "releases": [
+   {
+    "version": "1.0.0",
+    "file": "platform/ehimaya-platform-1.0.0.tar.gz",
+    "sha256": "bfb56a8bd1e8b42936be4a4fdf94551d59c4c969ee40c4e0b1ef81e6d488c53b",
+    "size": 5852299
+   }
+  ]
+ },
  "addons": [
   {
    "versions": [
@@ -14,7 +25,8 @@
      "sha256": "9f32dfb51964f84764a54430a1aa33cf41af159d46b743c559f88a9762189bf8",
      "size": 2956050,
      "depends": [],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "base",
@@ -47,7 +59,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "reports",
@@ -82,7 +95,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "opscentres",
@@ -118,7 +132,8 @@
       "base",
       "hr"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "par",
@@ -154,7 +169,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "gis",
@@ -189,7 +205,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "forecast",
@@ -224,7 +241,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "coastal",
@@ -259,7 +277,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "vision",
@@ -294,7 +313,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "decision",
@@ -329,7 +349,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "strategies",
@@ -364,7 +385,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "disasters",
@@ -399,7 +421,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "partners",
@@ -434,7 +457,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "hr",
@@ -469,7 +493,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     },
     {
      "version": "1.1.0",
@@ -483,7 +508,8 @@
       "ar": "حقل جهاز التتبع (GPS) لكل مركبة، دون المساس بالمركبات المسجلة",
       "fr": "Champ du traceur GPS de chaque véhicule, sans toucher aux véhicules enregistrés",
       "en": "GPS tracker field for each vehicle, existing vehicles untouched"
-     }
+     },
+     "min_platform": null
     }
    ],
    "key": "fleet",
@@ -518,7 +544,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "inspections",
@@ -553,7 +580,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "knowledge",
@@ -588,7 +616,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "orgs",
@@ -623,7 +652,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "citizens",
@@ -658,7 +688,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "alerts",
@@ -693,7 +724,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "admin",
@@ -728,7 +760,8 @@
      "depends": [
       "base"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "settings",
@@ -764,7 +797,8 @@
       "fleet",
       "hr"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "fleet_hr",
@@ -801,7 +835,8 @@
       "reports",
       "fleet"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "reports_fleet",
@@ -838,7 +873,8 @@
       "reports",
       "hr"
      ],
-     "notes": {}
+     "notes": {},
+     "min_platform": null
     }
    ],
    "key": "reports_hr",
