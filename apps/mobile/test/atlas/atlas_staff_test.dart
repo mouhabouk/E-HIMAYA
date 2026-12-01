@@ -467,7 +467,7 @@ void main() {
           tester,
           server,
           store: store,
-          locale: 'ar',
+          locale: atlasLang,
           publisher: FakeLivePublisher(),
         );
         sizePhone(tester);

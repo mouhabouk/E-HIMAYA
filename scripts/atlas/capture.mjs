@@ -20,6 +20,9 @@ const BASE = process.env.ATLAS_DASHBOARD_URL ?? "http://localhost:4174";
 const ISSUER = process.env.ATLAS_ISSUER ?? "http://localhost:8099/realms/ehimaya-staff";
 const PY = process.env.ATLAS_PYTHON ?? "python3";
 const MAX_H = 2200;
+// ATLAS_LANG=fr|en takes the screens in that language for the French and English report (Arabic by default).
+const LANG = ["ar", "fr", "en"].includes(process.env.ATLAS_LANG) ? process.env.ATLAS_LANG : "ar";
+const LOCALE = { ar: "ar-TN", fr: "fr-TN", en: "en-GB" }[LANG];
 
 // ┏━━ SIMULATION ━━ personas: tokens signed by a local key that only this script's API instance trusts
 // ┗━━ PRODUCTION: never run against a production API; the atlas is built on a local copy.
@@ -48,15 +51,15 @@ function token(p) {
 }
 
 async function context(browser, persona) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: "ar-TN" });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: LOCALE });
   const now = Math.floor(Date.now() / 1000);
   const user = JSON.stringify({ access_token: token(persona), token_type: "Bearer", scope: "openid profile",
     profile: { sub: "atlas", iss: ISSUER, aud: "ehimaya-dashboard", exp: 0, iat: 0 }, expires_at: now + 3 * 3600 });
-  await ctx.addInitScript(([k, v]) => {
+  await ctx.addInitScript(([k, v, lang]) => {
     sessionStorage.setItem(k, v);
-    localStorage.setItem("ehimaya.lang", "ar");
+    localStorage.setItem("ehimaya.lang", lang);
     localStorage.setItem("ehimaya.theme", "light");
-  }, [`oidc.user:${ISSUER}:ehimaya-dashboard`, user]);
+  }, [`oidc.user:${ISSUER}:ehimaya-dashboard`, user, LANG]);
   return ctx;
 }
 
@@ -83,7 +86,7 @@ async function resolve(page, route) {
 // atlas on the next run. Deleting buttons are never pressed; a dialog is closed with Escape before the next one.
 // A button opens a window when, after the click, a dialog shows or the page gains fields (the dashboard opens its
 // forms as inline panels). Buttons that write or leave are never pressed.
-const NEVER = /(حذف|إلغاء|تأكيد|أكّد|أكد|إرسال|أرسل|حفظ|احفظ|موافقة|رفض|اعتماد|اعتمد|إغلاق|أغلق|خروج|تنفيذ|نفّذ|إطلاق|أطلق|تشغيل|إيقاف|تحديث|السابق|التالي|طباعة|تنزيل|نسخ|Delete|Save|Send)/;
+const NEVER = /(حذف|إلغاء|تأكيد|أكّد|أكد|إرسال|أرسل|حفظ|احفظ|موافقة|رفض|اعتماد|اعتمد|إغلاق|أغلق|خروج|تنفيذ|نفّذ|إطلاق|أطلق|تشغيل|إيقاف|تحديث|السابق|التالي|طباعة|تنزيل|نسخ|Delete|Save|Send|Cancel|Confirm|Approve|Reject|Close|Run|Start|Stop|Refresh|Print|Download|Copy|Submit|Supprimer|Enregistrer|Envoyer|Annuler|Confirmer|Valider|Approuver|Rejeter|Refuser|Fermer|Exécuter|Lancer|Arrêter|Actualiser|Imprimer|Télécharger|Copier)/i;
 const MAX_TABS = 8, MAX_DIALOGS = 4;
 
 async function panelInfo(page, before) {

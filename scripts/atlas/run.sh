@@ -3,6 +3,7 @@
 # the public portal, and the citizen and staff apps (their widget tests, when Flutter is installed), in chapters.
 # Standing rule (Yamen, 2026-11-13): the atlas follows development automatically; scripts/refresh-all.sh runs this.
 # ATLAS_PREVIOUS=<published index.html> keeps the cards of detail screens an empty local database cannot open.
+# ATLAS_LANG=fr|en (exported) takes every screen in that language, for the French and English report; Arabic by default.
 #
 #   scripts/atlas/run.sh <out-dir>
 #
