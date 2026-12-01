@@ -8,7 +8,7 @@
 // to slides that pptxgenjs leaves out. Two front doors share it: createKit() for the AI tools and pitch decks, and
 // deck() with finish() for the decks generated from the mind maps (mindmap-pptx.mjs) and the atlas (atlas-pptx.mjs).
 import {createRequire} from 'node:module';
-import {readFileSync, writeFileSync, mkdtempSync, rmSync, mkdirSync, readdirSync, copyFileSync} from 'node:fs';
+import {readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync, mkdirSync, readdirSync, copyFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -43,7 +43,12 @@ export const hex = c => {
   if (c.length === 3) c = c.split('').map(x => x + x).join('');
   return c.slice(0, 6).toUpperCase();
 };
-export const ind = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+// DECK_LANG=fr builds a deck in French, read left to right: every text goes through its translation (createKit's
+// `dict`, Arabic → French) and every object is mirrored across the slide (createKit's French mode).
+// DECK_LANG=fr|en builds a left-to-right deck: every Arabic string goes through the translation dictionary.
+export const LANG = process.env.DECK_LANG || 'ar';
+export const LTR = LANG !== 'ar';
+export const ind = n => LTR ? String(n) : String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 export const W = 13.333, H = 7.5;
 export const AR = {rtlMode: true, lang: 'ar-SA', fontFace: FONT};
 const ARABIC = /[\u0600-\u06FF]/;
@@ -56,7 +61,23 @@ const ground = async c => 'image/png;base64,' + (await sharp(Buffer.from(`<svg x
 
 // createKit({title}) → the kit; plan the slides with add(), then for each mode: begin(mode) and draw, then write(out)
 // motion: true lays the living grid (assets/grid-{night,day}.gif, from trust-backgrounds.py) under every slide
-export async function createKit({title, footer = '', motion = false}) {
+export async function createKit({title, footer = '', motion = false, dict = null}) {
+  // the French mode: the translations, the strings still missing one (written beside the dictionary), the mirror
+  const TR = LTR && dict && existsSync(dict) ? JSON.parse(readFileSync(dict, 'utf8')) : {}, MISSING = new Set();
+  const tr = t => {
+    if (!LTR || typeof t !== 'string' || !ARABIC.test(t)) return t;
+    if (TR[t] != null) return TR[t];
+    MISSING.add(t); return t;
+  };
+  const trRuns = t => Array.isArray(t) ? t.map(r => typeof r === 'string' ? tr(r) : {...r, text: tr(r.text)}) : tr(t);
+  const mirror = o => {
+    if (!LTR) return o;
+    const m = {...o};
+    if (m.x != null && m.w != null) m.x = W - m.x - m.w;
+    if (m.align === 'right') m.align = 'left'; else if (m.align === 'left') m.align = 'right';
+    return m;
+  };
+  title = tr(title); footer = tr(footer);
   const MODES = (process.env.DECK_SETS || 'night,day').split(',').filter(m => ['night', 'day'].includes(m));
   const EMBLEM = 'image/png;base64,' + readFileSync(join(HERE, 'assets/civil-protection-logo.png')).toString('base64');
   const WORD = 'image/png;base64,' + (await sharp(join(ROOT, 'infra/keycloak/themes/ehimaya/login/resources/img/logo-horizontal.png'))
@@ -67,7 +88,7 @@ export async function createKit({title, footer = '', motion = false}) {
   pres.layout = 'LAYOUT_WIDE';
   pres.title = title;
   pres.author = 'e-Himaya';
-  pres.rtlMode = true;
+  pres.rtlMode = !LTR;
   pres.theme = {headFontFace: DISP, bodyFontFace: FONT};
 
   const plan = [], anim = [], shapeLinks = [];
@@ -81,21 +102,28 @@ export async function createKit({title, footer = '', motion = false}) {
     tone: t => (TONES[t] || {})[MODE] || t,
     add(t, o = {}) { plan.push({t, ...o}); return plan.length; },
     begin(mode) { MODE = mode; C = PALETTES[mode]; GRID = GROUNDS[mode]; OFF = MODES.indexOf(mode) * plan.length; },
-    A(o, fx, delay, dur = 500, dir) { (anim[cur] ||= []).push({name: o.objectName, fx, delay, dur, dir}); return o; },
+    A(o, fx, delay, dur = 500, dir) { if (LTR && dir) dir = {l: 'r', r: 'l'}[dir] || dir; (anim[cur] ||= []).push({name: o.objectName, fx, delay, dur, dir}); return o; },
+    LTR, LANG, tr, MISSING,
     link: n => n ? {hyperlink: {slide: n + OFF, tooltip: ''}} : {},
     text(s, t, o) {
-      const opt = {...AR, isTextBox: true, margin: 0, color: C.ink, fontSize: 14, align: 'right', valign: 'middle', objectName: nm(), ...o};
+      let opt = {...AR, isTextBox: true, margin: 0, color: C.ink, fontSize: 14, align: 'right', valign: 'middle', objectName: nm(), ...o};
+      if (LTR) opt = {...mirror(opt), rtlMode: false, lang: 'fr-LTR'};
       if (opt.hyperlink?.slide) (shapeLinks[cur] ||= {})[opt.objectName] = opt.hyperlink.slide;
-      s.addText(t, opt); return opt;
+      s.addText(trRuns(t), opt); return opt;
     },
     shape(s, kind, o) {
-      const opt = {objectName: nm(), ...o};
+      let opt = {objectName: nm(), ...o};
+      if (LTR) {
+        opt = mirror(opt);
+        if (kind === pres.shapes.LINE) opt.flipH = !opt.flipH;
+        if (kind === pres.shapes.LEFT_ARROW) kind = pres.shapes.RIGHT_ARROW;
+      }
       if (opt.hyperlink?.slide) (shapeLinks[cur] ||= {})[opt.objectName] = opt.hyperlink.slide;
       s.addShape(kind, opt); return opt;
     },
-    image(s, o) { const opt = {objectName: nm(), ...o}; s.addImage(opt); return opt; },
+    image(s, o) { const opt = mirror({objectName: nm(), ...o}); if (opt.altText) opt.altText = tr(opt.altText); s.addImage(opt); return opt; },
     emblem(s, x = 12.23, y = 0.28, w = 0.6) {
-      const o = {data: EMBLEM, x, y, w, h: w, objectName: nm(), altText: 'شعار الديوان الوطني للحماية المدنية', ...K.link(K.home)};
+      const o = mirror({data: EMBLEM, x, y, w, h: w, objectName: nm(), altText: tr('شعار الديوان الوطني للحماية المدنية'), ...K.link(K.home)});
       s.addImage(o); return o;
     },
     // under: an image laid over the whole slide beneath everything else, such as an animated GIF background
@@ -242,6 +270,10 @@ export async function createKit({title, footer = '', motion = false}) {
     for (const f of readdirSync(src).filter(f => /^IBMPlexSansArabic-.*\.ttf$|^OFL\.txt$/.test(f))) copyFileSync(join(src, f), join(dst, f));
     for (const f of readdirSync(join(HERE, 'assets/fonts'))) copyFileSync(join(HERE, 'assets/fonts', f), join(dst, f));
     console.log(`${MODES.length * N} slides (${MODES.join(' and ')}), ${nAnim} animations → ${out}`);
+    if (LTR && dict) {
+      writeFileSync(dict.replace(/\.json$/, '.missing.json'), JSON.stringify([...MISSING], null, 1));
+      if (MISSING.size) console.log(`${MISSING.size} strings without a translation (${dict.replace(/\.json$/, '.missing.json')})`);
+    }
   };
   return K;
 }

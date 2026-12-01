@@ -3,8 +3,9 @@ the refuels and the tanks, the budget against the Agilis card, the closing that 
 mission, the engine and pump hours, and the unit prices set by the maintenance department only."""
 
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import httpx
 
@@ -13,6 +14,9 @@ from app.modules.tracking import fuel_month as fm
 from tests.test_crew import Leader, Staff, new_incident, write
 from tests.test_fleet import SFAX, _unit, _vehicle
 from tests.test_operations import random_place
+
+# The days and months of the platform are those of Tunis, not of the machine that runs the tests.
+TUNIS = ZoneInfo("Africa/Tunis")
 
 URL = "/api/v1/staff/tracking/fuel-month"
 TOZEUR = 72
@@ -112,7 +116,7 @@ async def test_the_month_of_a_vehicle(client: httpx.AsyncClient, staff: Staff) -
     assert r.status_code == 200, r.text
     assert (r.json()["hours_start"], r.json()["hours_end"], r.json()["hours"]) == (120, 122.5, 2.5)
 
-    month = date.today().strftime("%Y-%m")
+    month = datetime.now(TUNIS).date().strftime("%Y-%m")
     room = staff(["ops_manager"], gouvernorat=SFAX)
     m = (await client.get(URL, params={"month": month}, headers=room)).json()
     line = next(x for x in m["lines"] if x["resource_id"] == engine["id"])
@@ -161,7 +165,7 @@ async def test_the_month_of_a_vehicle(client: httpx.AsyncClient, staff: Staff) -
 async def test_closing_freezes_the_month(client: httpx.AsyncClient, staff: Staff) -> None:
     unit = await _unit(client, staff, TOZEUR, 33.92, 8.13)
     await _vehicle(client, staff, unit)
-    today = date.today()
+    today = datetime.now(TUNIS).date()
     last = fm.previous_month(today.replace(day=1)).strftime("%Y-%m")
     room = staff(["ops_manager"], gouvernorat=TOZEUR)
     workshop = staff(["maintenance_officer"], gouvernorat=TOZEUR)
@@ -270,7 +274,7 @@ async def test_each_vehicle_takes_its_fuel(client: httpx.AsyncClient, staff: Sta
     row = next(x for x in board["rows"] if x["id"] == car["id"])
     assert row["fuel_type"] == "unleaded" and any(f["fuel_type"] == "unleaded" for f in board["fuels"])
     # The fuel month: the line carries its fuel and price, the totals are by fuel.
-    month = date.today().strftime("%Y-%m")
+    month = datetime.now(TUNIS).date().strftime("%Y-%m")
     m = (await client.get(URL, params={"month": month}, headers=head)).json()
     line = next(x for x in m["lines"] if x["resource_id"] == car["id"])
     assert (line["fuel_type"], line["price"]) == ("unleaded", 2.6)
@@ -310,7 +314,7 @@ async def test_the_official_report(client: httpx.AsyncClient, staff: Staff) -> N
     )
     assert r.status_code == 200, r.text
     cost = r.json()["cost"]
-    month = date.today().strftime("%Y-%m")
+    month = datetime.now(TUNIS).date().strftime("%Y-%m")
     r = await client.put(
         f"{URL}/vehicles/{engine['id']}", json={"month": month, "tank_start_l": 50, "tank_end_l": 40}, headers=room
     )
@@ -337,7 +341,7 @@ async def test_the_official_report(client: httpx.AsyncClient, staff: Staff) -> N
     assert any("50 كيلومترًا" in x for x in flat)
     day_cells = [[c.value for c in row] for row in days.iter_rows()]
     column = day_cells[2].index(engine["code"])
-    assert day_cells[3 + date.today().day - 1][column] == cost
+    assert day_cells[3 + datetime.now(TUNIS).date().day - 1][column] == cost
     # A gasoil vehicle is not on the gasoil 50 paper; the PDF prints; an unknown fuel is refused.
     pdf = await client.get(f"{URL}/report", params={"month": month, "fuel": "gasoil_50"}, headers=room)
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")

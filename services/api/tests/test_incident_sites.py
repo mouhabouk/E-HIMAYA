@@ -4,8 +4,9 @@ compared between periods, exported, and in the administrator's hands."""
 
 import random
 import uuid
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
@@ -18,6 +19,9 @@ from tests.test_buildings import SFAX
 from tests.test_crew import Leader, _on_shift, write
 from tests.test_features import revoke, rule
 from tests.test_operations import new_report
+
+# The days and months of the platform are those of Tunis, not of the machine that runs the tests.
+TUNIS = ZoneInfo("Africa/Tunis")
 
 Staff = Any
 URL = "/api/v1/staff"
@@ -188,7 +192,7 @@ async def test_from_the_arrival_to_the_recurring_place(client: httpx.AsyncClient
 
 async def test_the_count_of_two_or_three_periods(client: httpx.AsyncClient, staff: Staff) -> None:
     await _incident(client, staff, {"lat": 34.75, "lon": 10.72}, "traffic_accident")
-    today = date.today()
+    today = datetime.now(TUNIS).date()
     periods = [
         f"{today - timedelta(days=400)}..{today - timedelta(days=300)}",
         f"{today - timedelta(days=30)}..{today}",

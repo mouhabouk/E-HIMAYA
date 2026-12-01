@@ -4,7 +4,7 @@ vouchers and refuels, the costs of the vehicles and their settings, every table 
 Each test makes its own unit and vehicles (random internal numbers), so the tests stay independent of each other."""
 
 import secrets
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -120,11 +120,11 @@ async def test_oil_changes_start_the_count_and_remind(client: httpx.AsyncClient,
     assert rows[amb["id"]]["state"] == "unregistered" and rows[amb["id"]]["plan_km"] == 8000
     assert rows[truck["id"]]["plan_km"] == 10000
 
-    today = date.today().isoformat()
+    today = datetime.now(fleet.TUNIS).date().isoformat()
     path = f"{URL}/vehicles/{amb['id']}/oil"
     ahead = {"done_on": today, "odometer_km": 13_000}
     assert (await client.post(path, json=ahead, headers=room)).json()["detail"] == "odometer_ahead"
-    future = {"done_on": (date.today() + timedelta(days=2)).isoformat(), "odometer_km": 4500}
+    future = {"done_on": (datetime.now(fleet.TUNIS).date() + timedelta(days=2)).isoformat(), "odometer_km": 4500}
     assert (await client.post(path, json=future, headers=room)).json()["detail"] == "date_in_future"
     sfax = staff(["operator"], gouvernorat=SFAX)
     assert (await client.post(path, json={"done_on": today, "odometer_km": 4500}, headers=sfax)).status_code == 404
@@ -184,7 +184,7 @@ async def test_a_refuel_needs_its_voucher(client: httpx.AsyncClient, staff: Staf
     r = await client.post(f"{URL}/vouchers", json={"resource_id": amb["id"], "litres": 40}, headers=head)
     assert r.status_code == 201, r.text
     v = r.json()
-    year = date.today().year
+    year = datetime.now(fleet.TUNIS).date().year
     assert v["number"].startswith(f"J-{year}-") and v["state"] == "issued" and v["litres"] == 40
     pdf = await client.get(f"{URL}/vouchers/{v['id']}/pdf", headers=head)
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
@@ -218,7 +218,7 @@ async def test_a_refuel_needs_its_voucher(client: httpx.AsyncClient, staff: Staf
             await s.execute(text("UPDATE tracking.voucher SET litres_given = 1 WHERE id = :i"), {"i": v["id"]})
 
     # An old voucher not used is late; a cancelled one keeps its reason.
-    old = (date.today() - timedelta(days=10)).isoformat()
+    old = (datetime.now(fleet.TUNIS).date() - timedelta(days=10)).isoformat()
     r = await client.post(
         f"{URL}/vouchers", json={"resource_id": other["id"], "litres": 30, "issued_on": old}, headers=head
     )
@@ -247,7 +247,7 @@ async def test_costs_count_fuel_oil_and_the_workshop(client: httpx.AsyncClient, 
         f"{URL}/vouchers/{v['id']}/refuel", json={"resource_id": truck["id"], "litres_given": 100}, headers=head
     )
     assert r.status_code == 200
-    today = date.today().isoformat()
+    today = datetime.now(fleet.TUNIS).date().isoformat()
     r = await client.post(
         f"{URL}/vehicles/{truck['id']}/oil", json={"done_on": today, "odometer_km": 12_000, "cost": 180}, headers=head
     )
@@ -282,7 +282,7 @@ async def test_costs_count_fuel_oil_and_the_workshop(client: httpx.AsyncClient, 
         assert r.status_code == 200 and media in r.headers["content-type"], fmt
 
     # The accounting workbook (OS6) gains the fuel and the costs of the vehicles.
-    month = date.today().strftime("%Y-%m")
+    month = datetime.now(fleet.TUNIS).date().strftime("%Y-%m")
     r = await client.get(
         "/api/v1/staff/consumables/accounting/export", params={"month": month, "format": "xlsx"}, headers=head
     )

@@ -3,13 +3,17 @@ card fed from it as needed whatever its fuel, each refuel paid with the vehicle'
 vehicles' interventions and km, by month and by year; a movement cancelled with its reason, never deleted."""
 
 import uuid
-from datetime import date, timedelta
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import httpx
 
 from tests.test_crew import Staff, write
 from tests.test_fleet import SFAX, _unit, _vehicle
 from tests.test_fuel_month import _mission
+
+# The days and months of the platform are those of Tunis, not of the machine that runs the tests.
+TUNIS = ZoneInfo("Africa/Tunis")
 
 URL = "/api/v1/staff/tracking/cards"
 
@@ -22,7 +26,7 @@ async def test_the_cards_of_a_directorate(client: httpx.AsyncClient, staff: Staf
     assert r.status_code == 200, r.text
     room = staff(["ops_manager"], gouvernorat=SFAX)
     operator = staff(["operator"], gouvernorat=SFAX)
-    today = date.today()
+    today = datetime.now(TUNIS).date()
     month = {"year": today.year, "month": today.month}
     before = (await client.get(URL, params=month, headers=room)).json()
     assert next(x for x in before["rows"] if x["id"] == engine["id"])["followed"] is False
@@ -151,7 +155,7 @@ async def test_card_numbers_and_two_dates(client: httpx.AsyncClient, staff: Staf
     main_no = f"9{uuid.uuid4().int % 10**9:09d}"
     assert (await client.put(f"{URL}/numbers", json={"card_no": main_no}, headers=room)).status_code == 200
 
-    today = date.today()
+    today = datetime.now(TUNIS).date()
     start = today.replace(day=1) - timedelta(days=40)
     b = (await client.get(URL, params={"start": str(start), "end": str(today)}, headers=room)).json()
     assert (b["kind"], b["start"], b["end"]) == ("range", str(start), str(today))
