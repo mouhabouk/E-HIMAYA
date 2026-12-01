@@ -129,7 +129,10 @@ def apps(u=Depends(user)):
     for key, man in sorted(P.manifests.items(), key=lambda kv: kv[1].get("sequence", 99)):
         if key == "base" or not man.get("application", True) or not can_open(u, key):
             continue
-        menus = man.get("menu") or [{"model": n} for n, a in P.model_addon.items() if a == key]
+        menus = list(man.get("menu") or [{"model": n} for n, a in P.model_addon.items() if a == key])
+        for b, bm in P.manifests.items():  # the menus of the bridges join the system they extend
+            if bm.get("menu_parent") == key and (u.is_admin or b in (auth.user_apps(u) or []) or key in (auth.user_apps(u) or [])):
+                menus += bm.get("menu", [])
         out.append({"key": key, "name": man.get("name", {}), "summary": man.get("summary", {}), "tone": man.get("tone", "navy"),
                     "version": man["version"], "block": man.get("block"), "sequence": man.get("sequence", 99),
                     "menus": [{"model": m["model"], "name": m.get("name") or {"ar": P.models[m["model"]]._description}}
@@ -151,6 +154,7 @@ def model_or_404(name: str, u):
     if name not in P.models:
         raise HTTPException(404, f"unknown model {name}")
     addon = P.model_addon[name]
+    addon = P.manifests.get(addon, {}).get("menu_parent") or addon
     if addon == "base":
         return P.models[name]  # shared references: every signed-in user may read them
     if not can_open(u, addon):

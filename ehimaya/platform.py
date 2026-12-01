@@ -182,7 +182,7 @@ class Platform:
             prev = [v["version"] for v in a["versions"] if cur and _ver(v["version"]) < _ver(cur)]
             out.append({**{k: v for k, v in a.items() if k != "versions"}, "installed": cur,
                         "update": bool(cur and _ver(a["version"]) > _ver(cur)), "fixed": a["key"] in FIXED,
-                        "approved_by": approvals.get((a["key"], a["version"])),
+                        "bridge": bool(a.get("auto_install")), "approved_by": approvals.get((a["key"], a["version"])),
                         "rollback_to": max(prev, key=_ver) if prev else None,
                         "notes": next((v.get("notes", {}) for v in a["versions"] if v["version"] == a["version"]), {})})
         return out
@@ -221,9 +221,21 @@ class Platform:
                     raise PlatformError(f"unsafe path in the package of {key}: {n}")
             z.extractall(dest)
 
+    def bridges(self, cat: dict, installed: set) -> list[str]:
+        """Bridge systems (``auto_install``) whose every dependency is installed and that are not yet installed."""
+        return [a["key"] for a in cat["addons"] if a.get("auto_install") and a["key"] not in installed
+                and all(d in installed for d in a.get("depends", []))]
+
     def install(self, keys: list[str], by: str = "system") -> list[str]:
         cat = self.catalogue()
         order = self.plan(keys, cat)
+        self._install_order(cat, order, by)
+        while more := self.bridges(cat, set(self.installed())):  # the bridges between the systems now present
+            self._install_order(cat, more, by)
+            order += more
+        return order
+
+    def _install_order(self, cat: dict, order: list[str], by: str):
         for k in order:
             _, data = self.store.package(cat, k)
             self._extract(k, data)
@@ -242,7 +254,6 @@ class Platform:
                 c.execute(sa.insert(self.ir_module).values(key=k, version=man["version"], state="installed",
                                                            installed_at=utcnow(), manifest=json.dumps(man, ensure_ascii=False)))
                 self.log(c, "install", k, None, man["version"], by)
-        return order
 
     def _create_tables(self, key: str) -> list[str]:
         """Create the missing tables of a system and add its missing columns (never drop anything)."""
@@ -308,7 +319,16 @@ class Platform:
             with self.engine.connect() as c:  # a consistent copy, even while the platform runs
                 c.exec_driver_sql(f"VACUUM INTO '{dest}'")
             return str(dest)
-        return f"(PostgreSQL: run 'ehimaya backup' / pg_dump before the update, label {label}, stamp {stamp})"
+        dump = shutil.which("pg_dump")
+        if not dump:
+            raise PlatformError("pg_dump is missing: install postgresql-client, the update needs a copy of the database first")
+        dest = self.var / "backups" / f"{stamp}-{label}.dump"
+        url = self.engine.url.set(drivername="postgresql")
+        import subprocess
+        env = {**__import__("os").environ, "PGPASSWORD": url.password or ""}
+        subprocess.run([dump, "-Fc", "-f", str(dest), "-h", url.host or "localhost", "-p", str(url.port or 5432),
+                        "-U", url.username or "postgres", url.database], check=True, env=env)
+        return str(dest)
 
     def update(self, key: str, by: str, version: str | None = None) -> dict:
         cat = self.catalogue()
@@ -388,6 +408,10 @@ class Platform:
         if key not in inst:
             raise PlatformError(f"{key} is not installed")
         deps = self.dependents(key)
+        for b in [d for d in deps if self.manifests.get(d, {}).get("auto_install")]:
+            if not [x for x in self.dependents(b)]:
+                self.uninstall(b, by)  # a bridge goes first, by itself
+        deps = self.dependents(key)
         if deps:
             raise PlatformError(f"remove first the systems that depend on {key}: {', '.join(deps)}")
         stamp = utcnow().strftime("%Y%m%d%H%M%S")
@@ -406,6 +430,13 @@ class Platform:
                         else:
                             c.execute(sa.text(f'ALTER INDEX "{ix["name"]}" RENAME TO "{new[:50]}_ix{i}"'))
                     c.execute(sa.text(f'ALTER TABLE "{t}" RENAME TO "{new}"'))
+                    if self.engine.dialect.name == "postgresql":  # names that PostgreSQL keeps per schema
+                        pk = insp.get_pk_constraint(t).get("name")
+                        if pk:
+                            c.execute(sa.text(f'ALTER TABLE "{new}" RENAME CONSTRAINT "{pk}" TO "{new[:55]}_pk"'))
+                        seq = c.execute(sa.text("SELECT pg_get_serial_sequence(:t, 'id')"), {"t": f'"{new}"'}).scalar()
+                        if seq:
+                            c.execute(sa.text(f'ALTER SEQUENCE {seq} RENAME TO "{new[:55]}_seq"'))
                     archived.append(new)
             c.execute(sa.delete(self.ir_ref).where(self.ir_ref.c.addon == key))
             c.execute(sa.update(self.ir_module).where(self.ir_module.c.key == key).values(state="removed"))

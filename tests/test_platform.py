@@ -21,10 +21,31 @@ from ehimaya.store import Store, StoreError, keygen
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class World:
-    """A publishing machine and a platform, in a temporary folder."""
+PG_ADMIN = os.environ.get("EH_TEST_PG")  # e.g. postgresql+psycopg://ehtest:...@127.0.0.1/postgres
 
-    def __init__(self):
+
+def new_database(kind: str):
+    """None for SQLite (a file in the platform folder), or the URL of a new empty PostgreSQL database."""
+    if kind == "sqlite":
+        return None, lambda: None
+    import uuid
+    name = f"eh_{uuid.uuid4().hex[:10]}"
+    admin = sa.create_engine(PG_ADMIN, isolation_level="AUTOCOMMIT")
+    with admin.connect() as c:
+        c.execute(sa.text(f'CREATE DATABASE "{name}"'))
+
+    def drop():
+        with admin.connect() as c:
+            c.execute(sa.text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
+        admin.dispose()
+    return str(sa.engine.make_url(PG_ADMIN).set(database=name).render_as_string(hide_password=False)), drop
+
+
+class World:
+    """A publishing machine and a platform, in a temporary folder, on SQLite or PostgreSQL."""
+
+    def __init__(self, kind: str = "sqlite"):
+        self.db_url, self._drop = new_database(kind)
         self.tmp = Path(tempfile.mkdtemp())
         self.dev = self.tmp / "dev"
         shutil.copytree(ROOT / "addons_src", self.dev / "addons_src")
@@ -34,16 +55,19 @@ class World:
         self.P = self.platform()
 
     def platform(self):
-        return Platform(self.home, store=Store(str(self.dev / "store"), self.dev / "keys" / "store.pub"))
+        return Platform(self.home, self.db_url, store=Store(str(self.dev / "store"), self.dev / "keys" / "store.pub"))
 
     def close(self):
         self.P.engine.dispose()
+        self._drop()
         shutil.rmtree(self.tmp, ignore_errors=True)
 
 
 class KernelTest(unittest.TestCase):
+    KIND = "sqlite"
+
     def setUp(self):
-        self.w = World()
+        self.w = World(self.KIND)
         self.P = self.w.P
 
     def tearDown(self):
@@ -149,13 +173,36 @@ class KernelTest(unittest.TestCase):
     def test_full_suite(self):
         keys = [a["key"] for a in self.P.catalogue()["addons"]]
         self.P.install(keys)
-        self.assertEqual(len(self.P.installed()), 21)
+        self.assertEqual(len(self.P.installed()), 24)  # 21 systems and the 3 bridges between them
+
+    def test_bridges_come_and_go_with_their_two_systems(self):
+        self.P.install(["reports"])
+        self.assertNotIn("reports_fleet", self.P.installed())
+        order = self.P.install(["fleet"])
+        self.assertEqual(order[-1], "reports_fleet")
+        with self.P.engine.begin() as c:
+            rid = c.execute(sa.insert(self.P.tables["reports.report"]).values(ref="B-1", kind="fire")).inserted_primary_key[0]
+            iid = c.execute(sa.insert(self.P.tables["reports.intervention"]).values(report_id=rid)).inserted_primary_key[0]
+            vid = c.execute(sa.insert(self.P.tables["fleet.vehicle"]).values(plate="1 تونس 1")).inserted_primary_key[0]
+            c.execute(sa.insert(self.P.tables["reports_fleet.engagement"]).values(intervention_id=iid, vehicle_id=vid))
+        self.P.uninstall("fleet", "t")  # the bridge is archived first, then the fleet
+        inst = self.P.installed()
+        self.assertNotIn("reports_fleet", inst)
+        self.assertIn("reports", inst)
+        tables = sa.inspect(self.P.engine).get_table_names()
+        self.assertTrue(any(t.startswith("_archived_reports_fleet_engagement_") for t in tables))
+        self.assertEqual(self.count("reports.report"), 1)
 
     def test_reveal_needs_the_chosen_systems(self):
         self.P.install(["admin", "settings"])
         self.assertFalse(self.P.reveal(["fleet"], "t")["ok"])
         self.P.install(["fleet"])
         self.assertTrue(self.P.reveal(["fleet"], "t")["ok"])
+
+
+@unittest.skipUnless(PG_ADMIN, "set EH_TEST_PG to run the same tests on PostgreSQL")
+class KernelTestPostgres(KernelTest):
+    KIND = "pg"
 
 
 class AccessTest(unittest.TestCase):

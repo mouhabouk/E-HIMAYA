@@ -1,0 +1,148 @@
+/* e-Himaya web client. Tokens from docs/design-system.md of the suite: white base, royal blue frame with a gold
+   hairline, coloured icon tiles, rounded white cards, pill badges, IBM Plex Sans Arabic. */
+@font-face { font-family: "Plex"; src: url(fonts/IBMPlexSansArabic-Regular.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex"; src: url(fonts/IBMPlexSansArabic-Medium.ttf); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Plex"; src: url(fonts/IBMPlexSansArabic-SemiBold.ttf); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Plex"; src: url(fonts/IBMPlexSansArabic-Bold.ttf); font-weight: 700; font-display: swap; }
+
+:root {
+  --brand: #8FA8FF; --brand-deep: #152D78; --brand-night: #0B1A3F; --gold: #C9A24A; --onbrand: #0E1426;
+  --ink: #E8ECF7; --muted: #A7B0C6; --page: #0E1426; --card: #161E36; --line: #27304C; --tint: #1E2A52;
+  --red: #FF6B6F; --green: #4CC47A; --amber: #F6B93B; --sim: #F6B93B; --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 25%);
+}
+:root.light {
+  --brand: #1F3FA0; --brand-deep: #152D78; --brand-night: #0B1A3F; --onbrand: #FFFFFF;
+  --ink: #182038; --muted: #5B6478; --page: #FFFFFF; --card: #FFFFFF; --line: #E3E7EF; --tint: #E8EDFA;
+  --red: #D7141A; --green: #188038; --amber: #C25E00; --sim: #F08C00; --shadow: 0 1px 2px rgb(24 32 56 / 8%), 0 8px 24px rgb(24 32 56 / 7%);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 15px/1.6 "Plex", "Segoe UI", Tahoma, sans-serif; color: var(--ink); background: var(--page); }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--brand); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+#tnbg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .55; pointer-events: none; }
+.frame { position: relative; z-index: 1; min-height: 100vh; border: 10px solid var(--brand-deep); box-shadow: inset 0 0 0 1px var(--gold); }
+:root:not(.light) .frame { border-color: var(--brand-night); }
+@media (max-width: 720px) { .frame { border-width: 5px; } }
+
+/* ------------------------------------------------------------- top bar */
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 8px 16px;
+  background: var(--brand-deep); color: #fff; border-bottom: 1px solid var(--gold); min-height: 56px; }
+:root:not(.light) .top { background: #101935; }
+.top .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; }
+.top .brand img { width: 36px; height: 36px; border-radius: 50%; }
+.top .app-ico { width: 30px; height: 30px; }
+.top nav { display: flex; gap: 2px; overflow-x: auto; flex: 1; }
+.top nav a { color: #DCE3FA; text-decoration: none; padding: 6px 12px; border-radius: 999px; white-space: nowrap; font-weight: 500; }
+.top nav a.on, .top nav a:hover { background: rgb(255 255 255 / 14%); color: #fff; }
+.top .tools { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+.ib { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgb(255 255 255 / 25%);
+  background: rgb(255 255 255 / 8%); color: #fff; cursor: pointer; text-decoration: none; }
+.ib:hover { background: rgb(255 255 255 / 18%); }
+.ib svg { width: 20px; height: 20px; fill: currentColor; }
+.ib.gold { border-color: var(--gold); }
+.lang { font-weight: 700; font-size: 13px; }
+.who { font-size: 13px; opacity: .9; padding-inline: 6px; }
+@media (max-width: 720px) { .who { display: none; } }
+
+main { padding: 20px 24px 40px; max-width: 1320px; margin: 0 auto; }
+@media (max-width: 720px) { main { padding: 14px 12px 30px; } }
+h1 { font-size: 24px; margin: 4px 0 4px; } h2 { font-size: 18px; margin: 18px 0 8px; }
+.sub { color: var(--muted); margin: 0 0 16px; }
+
+/* ------------------------------------------------------------- home: the icons (Odoo home menu) */
+.hello { text-align: center; margin: 28px 0 22px; }
+.hello h1 { font-size: 28px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 22px 12px; max-width: 980px; margin: 0 auto; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: var(--ink);
+  padding: 10px 4px; border-radius: 18px; text-align: center; font-weight: 600; font-size: 13.5px; line-height: 1.35; }
+.tile img { width: 84px; height: 84px; filter: drop-shadow(0 6px 10px rgb(24 32 56 / 22%)); transition: transform .15s; }
+.tile:hover img { transform: translateY(-3px) scale(1.04); }
+.tile:hover { background: color-mix(in srgb, var(--card) 70%, transparent); }
+.banner { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--gold);
+  background: color-mix(in srgb, var(--gold) 12%, var(--card)); border-radius: 16px; padding: 12px 16px; margin: 0 auto 18px; max-width: 980px; }
+
+/* ------------------------------------------------------------- cards, buttons, pills */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+.pad { padding: 16px 18px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer; font-weight: 600; text-decoration: none; min-height: 40px; }
+.btn:hover { border-color: var(--brand); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: var(--onbrand); }
+.btn.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 40%, var(--line)); }
+.btn.gold { background: linear-gradient(145deg, #E7CF94, #A8822C); color: #2B1F05; border-color: #A8822C; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--tint); color: var(--brand); }
+.pill.ok { background: color-mix(in srgb, var(--green) 14%, var(--card)); color: var(--green); }
+.pill.up { background: color-mix(in srgb, var(--amber) 16%, var(--card)); color: var(--amber); }
+.pill.fix { background: color-mix(in srgb, var(--gold) 18%, var(--card)); color: #8A6A1F; }
+:root:not(.light) .pill.fix { color: var(--gold); }
+.sim { display: inline-block; background: var(--sim); color: #1d1300; font-weight: 700; font-size: 11px; padding: 1px 8px; border-radius: 6px; letter-spacing: .5px; }
+
+/* ------------------------------------------------------------- store */
+.store-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 14px; cursor: pointer; font-weight: 500; }
+.chip.on { background: var(--brand); color: var(--onbrand); border-color: var(--brand); }
+.apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.app { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 14px; }
+.app img { width: 64px; height: 64px; }
+.app h3 { margin: 0; font-size: 15.5px; line-height: 1.4; }
+.app p { margin: 4px 0 8px; color: var(--muted); font-size: 13px; }
+.app .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+.app .acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px; }
+.notes { grid-column: 1 / -1; font-size: 13px; background: color-mix(in srgb, var(--amber) 9%, var(--card)); border-radius: 10px; padding: 6px 10px; }
+
+/* ------------------------------------------------------------- control panel, list and form (Odoo views) */
+.cp { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 4px 0 14px; }
+.crumbs { font-size: 20px; font-weight: 700; } .crumbs a { text-decoration: none; color: var(--muted); font-weight: 600; }
+.search { display: flex; gap: 8px; align-items: center; }
+.search input { width: min(320px, 60vw); }
+input, select, textarea { width: 100%; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 10px; min-height: 40px; }
+textarea { min-height: 90px; }
+.tbl { width: 100%; border-collapse: separate; border-spacing: 0; }
+.tbl th { text-align: start; font-size: 13px; color: var(--muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--tint) 45%, var(--card)); }
+.tbl td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.tbl tbody tr { cursor: pointer; } .tbl tbody tr:hover td { background: color-mix(in srgb, var(--tint) 50%, transparent); }
+.tbl th:first-child { border-start-start-radius: 18px; } .tbl th:last-child { border-start-end-radius: 18px; }
+.scroll { overflow-x: auto; }
+.empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+.sheet { max-width: 980px; margin: 0 auto; }
+.sheet .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 22px; }
+.sheet .fields .wide { grid-column: 1 / -1; }
+@media (max-width: 720px) { .sheet .fields { grid-template-columns: minmax(0, 1fr); } }
+label.f { display: grid; gap: 4px; font-weight: 600; font-size: 13.5px; } label.f small { color: var(--muted); font-weight: 400; }
+.req::after { content: " *"; color: var(--red); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.kpi { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--ink); }
+.kpi b { font-size: 26px; display: block; line-height: 1.1; }
+.kpi img { width: 44px; height: 44px; }
+.pager { color: var(--muted); font-size: 13px; }
+
+/* ------------------------------------------------------------- sign-in */
+.auth { min-height: calc(100vh - 20px); display: grid; place-items: center; padding: 20px; }
+.auth .box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); width: min(900px, 100%); overflow: hidden; }
+.auth .brandP { background: linear-gradient(160deg, var(--brand-deep), var(--brand-night)); color: #fff; padding: 34px 26px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; gap: 12px; border-inline-end: 1px solid var(--gold); }
+.auth .brandP img { width: 150px; height: 150px; }
+.auth .brandP h2 { margin: 0; font-size: 22px; } .auth .brandP p { margin: 0; opacity: .85; }
+.auth form { padding: 30px 28px; display: grid; gap: 14px; align-content: center; }
+.auth form h1 { margin: 0; }
+.otp { display: flex; gap: 8px; direction: ltr; justify-content: center; }
+.otp input { width: 46px; text-align: center; font-size: 22px; font-weight: 700; padding: 6px 0; }
+.err { color: var(--red); font-weight: 600; min-height: 1.4em; margin: 0; }
+.steps { display: flex; gap: 6px; } .steps span { flex: 1; height: 5px; border-radius: 4px; background: var(--line); } .steps span.on { background: var(--gold); }
+@media (max-width: 720px) { .auth .box { grid-template-columns: minmax(0, 1fr); } .auth .brandP { padding: 20px; border-inline-end: 0; border-bottom: 1px solid var(--gold); } .auth .brandP img { width: 96px; height: 96px; } }
+
+/* ------------------------------------------------------------- toast and modal */
+#toast { position: fixed; inset-inline: 0; bottom: 22px; display: flex; justify-content: center; pointer-events: none; z-index: 20; }
+#toast div { background: var(--ink); color: var(--page); padding: 10px 18px; border-radius: 12px; box-shadow: var(--shadow); font-weight: 600; max-width: 90vw; }
+#toast div.bad { background: var(--red); color: #fff; }
+#modal { position: fixed; inset: 0; background: rgb(8 12 28 / 55%); display: grid; place-items: center; z-index: 30; padding: 16px; }
+#modal[hidden] { display: none; }
+#modal .card { width: min(520px, 100%); padding: 20px; } #modal h2 { margin-top: 0; }
+#modal .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+.list-plain { margin: 8px 0; padding-inline-start: 20px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.checks label { display: flex; gap: 8px; align-items: center; font-size: 13.5px; } .checks input { width: auto; min-height: 0; }

@@ -48,7 +48,7 @@ def publish(root: Path, channel: str = "stable", days: int = 30) -> dict:
         a["versions"].append(entry)
         if _ver(version) >= _ver(a.get("version", "0.0.0")):
             a.update({k: man.get(k) for k in ("key", "name", "summary", "category", "block", "tone", "icon", "sequence",
-                                               "application")}, version=version, depends=man.get("depends", []))
+                                               "application", "auto_install", "menu_parent")}, version=version, depends=man.get("depends", []))
     for a in addons.values():
         a["versions"].sort(key=lambda v: _ver(v["version"]))
     prev = json.loads((out / "catalogue.json").read_text()).get("sequence", 0) if (out / "catalogue.json").exists() else 0

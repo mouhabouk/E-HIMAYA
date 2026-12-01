@@ -15,10 +15,15 @@ fr = "Information géographique et zones à risque"
 en = "GIS and hazard zones"
 
 [summary]
-ar = "مناطق الخطر والأماكن الحساسة على الخريطة"
+ar = "مناطق الخطر والأماكن الحساسة والمسح الميداني"
 
 [[menu]]
 model = "gis.hazard_zone"
 
 [[menu]]
 model = "gis.place"
+[[menu]]
+model = "gis.survey_campaign"
+
+[[menu]]
+model = "gis.survey_point"

@@ -3,8 +3,8 @@
  "publisher": "e-Himaya development team",
  "channel": "stable",
  "sequence": 1,
- "issued": "2026-12-01T20:56:48+00:00",
- "expires": "2026-12-31T20:56:48+00:00",
+ "issued": "2026-12-01T21:03:36+00:00",
+ "expires": "2026-12-31T21:03:36+00:00",
  "addons": [
   {
    "versions": [
@@ -32,6 +32,8 @@
    "icon": "hub",
    "sequence": 0,
    "application": false,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": []
   },
@@ -63,6 +65,8 @@
    "icon": "description",
    "sequence": 1,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -96,6 +100,8 @@
    "icon": "monitoring",
    "sequence": 2,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -130,6 +136,8 @@
    "icon": "groups",
    "sequence": 3,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base",
@@ -141,8 +149,8 @@
     {
      "version": "1.0.0",
      "file": "packages/gis-1.0.0.zip",
-     "sha256": "9c23e7e49d282369a5740c1193dcc3f183cb4cc68f3179a107070084d78d9a08",
-     "size": 1952,
+     "sha256": "5f22c37484dd6538f8f41c95cda503c529eba5eda6cb93d9b99d6ccae934eed0",
+     "size": 2232,
      "depends": [
       "base"
      ],
@@ -156,7 +164,7 @@
     "en": "GIS and hazard zones"
    },
    "summary": {
-    "ar": "مناطق الخطر والأماكن الحساسة على الخريطة"
+    "ar": "مناطق الخطر والأماكن الحساسة والمسح الميداني"
    },
    "category": "الأنظمة العملياتية",
    "block": "operational",
@@ -164,6 +172,8 @@
    "icon": "map",
    "sequence": 4,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -197,6 +207,8 @@
    "icon": "thunderstorm",
    "sequence": 5,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -230,6 +242,8 @@
    "icon": "healthAndSafety",
    "sequence": 6,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -263,6 +277,8 @@
    "icon": "visibility",
    "sequence": 7,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -296,6 +312,8 @@
    "icon": "insights",
    "sequence": 8,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -329,6 +347,8 @@
    "icon": "insights",
    "sequence": 9,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -362,6 +382,8 @@
    "icon": "crisisAlert",
    "sequence": 10,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -395,6 +417,8 @@
    "icon": "call",
    "sequence": 11,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -428,6 +452,8 @@
    "icon": "manageAccounts",
    "sequence": 12,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -461,6 +487,8 @@
    "icon": "localShipping",
    "sequence": 13,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -494,6 +522,8 @@
    "icon": "verified",
    "sequence": 14,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -527,6 +557,8 @@
    "icon": "historyEdu",
    "sequence": 15,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -560,6 +592,8 @@
    "icon": "apartment",
    "sequence": 16,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -593,6 +627,8 @@
    "icon": "volunteerActivism",
    "sequence": 17,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -626,6 +662,8 @@
    "icon": "campaign",
    "sequence": 18,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -659,6 +697,8 @@
    "icon": "dashboard",
    "sequence": 19,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
@@ -692,9 +732,122 @@
    "icon": "adminPanelSettings",
    "sequence": 20,
    "application": true,
+   "auto_install": null,
+   "menu_parent": null,
    "version": "1.0.0",
    "depends": [
     "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/fleet_hr-1.0.0.zip",
+     "sha256": "ec6fd55e5970cfdba37e04589cfa71371c95776d452d5e7a8b57e4c7952d9e75",
+     "size": 1798,
+     "depends": [
+      "fleet",
+      "hr"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "fleet_hr",
+   "name": {
+    "ar": "سائقو المركبات من قائمة الأعوان",
+    "fr": "Conducteurs des véhicules",
+    "en": "Vehicle drivers"
+   },
+   "summary": {
+    "ar": "وحدة جسر: تُثبَّت تلقائيا متى وُجد fleet وhr معا، وتُزال قبل إزالة أحدهما"
+   },
+   "category": "الجسور",
+   "block": "bridge",
+   "tone": "slate",
+   "icon": "hub",
+   "sequence": 90,
+   "application": false,
+   "auto_install": true,
+   "menu_parent": "fleet",
+   "version": "1.0.0",
+   "depends": [
+    "fleet",
+    "hr"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/reports_fleet-1.0.0.zip",
+     "sha256": "2b72e34d37996592a3c8d5b6e3ffdd4007ef639d6ca06bb18cfd58ae461fb2f2",
+     "size": 1882,
+     "depends": [
+      "reports",
+      "fleet"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "reports_fleet",
+   "name": {
+    "ar": "ربط التدخلات بالمركبات المشاركة",
+    "fr": "Interventions ↔ véhicules",
+    "en": "Interventions ↔ vehicles"
+   },
+   "summary": {
+    "ar": "وحدة جسر: تُثبَّت تلقائيا متى وُجد reports وfleet معا، وتُزال قبل إزالة أحدهما"
+   },
+   "category": "الجسور",
+   "block": "bridge",
+   "tone": "slate",
+   "icon": "hub",
+   "sequence": 90,
+   "application": false,
+   "auto_install": true,
+   "menu_parent": "reports",
+   "version": "1.0.0",
+   "depends": [
+    "reports",
+    "fleet"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/reports_hr-1.0.0.zip",
+     "sha256": "f43bd9c82395789f9c205b28fc737c316e493bedd4022ccbf50f01832015b0ee",
+     "size": 1801,
+     "depends": [
+      "reports",
+      "hr"
+     ],
+     "notes": {}
+    }
+   ],
+   "key": "reports_hr",
+   "name": {
+    "ar": "ربط التدخلات بالأعوان المشاركين",
+    "fr": "Interventions ↔ agents",
+    "en": "Interventions ↔ agents"
+   },
+   "summary": {
+    "ar": "وحدة جسر: تُثبَّت تلقائيا متى وُجد reports وhr معا، وتُزال قبل إزالة أحدهما"
+   },
+   "category": "الجسور",
+   "block": "bridge",
+   "tone": "slate",
+   "icon": "hub",
+   "sequence": 90,
+   "application": false,
+   "auto_install": true,
+   "menu_parent": "reports",
+   "version": "1.0.0",
+   "depends": [
+    "reports",
+    "hr"
    ]
   }
  ]
