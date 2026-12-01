@@ -938,6 +938,55 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <li><strong>لا يُحذف أي جدول ولا عمود ولا سجل.</strong></li>
 </ul></li>
 </ol>
+<h3 id="أ-2.-البيانات-عند-التحديث-الإبقاء-أو-الحذف-بيد-مدير-النظام">أ-2.
+البيانات عند التحديث: الإبقاء أو الحذف، بيد مدير النظام</h3>
+<p>عند الضغط على «تحديث» تسأل المنصة المدير: <strong>ماذا تفعل ببيانات
+هذا النظام؟</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الخيار</th>
+<th>ما يحدث</th>
+<th>من سطر الأوامر</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>الإبقاء على البيانات والمحافظة عليها</strong>
+(الافتراضي)</td>
+<td>كل السجلات تبقى كما هي، وتُضاف الحقول والجداول الجديدة فقط</td>
+<td><code>./eh update fleet</code> أو <code>--data keep</code></td>
+</tr>
+<tr class="even">
+<td><strong>حذف البيانات والبدء من جديد</strong></td>
+<td>تُحذف كل سجلات النظام (تبقى جداوله فارغة) وتعود بياناته الأولية، ثم
+يُثبَّت الإصدار الجديد</td>
+<td><code>./eh update fleet --data delete</code></td>
+</tr>
+</tbody>
+</table>
+<p>ضمانات الحذف:</p>
+<ul>
+<li>تُعرض قبله <strong>عدد السجلات</strong> التي ستُحذف، و<strong>سجلات
+الأنظمة الأخرى المرتبطة بها</strong> وما سيحدث لها حسب قاعدة الربط
+(<code>./eh impact fleet</code> يعرض الشيء نفسه).</li>
+<li>لا يتم إلا بعد <strong>تأكيد صريح</strong> بخانة «أؤكد حذف بيانات
+هذا النظام».</li>
+<li><strong>نسخة من القاعدة تُؤخذ قبله دائما</strong>
+(<code>var/backups/</code>)، فيمكن استرجاع البيانات القديمة بـ
+<code>scripts/05-restore.sh</code>.</li>
+<li>الحذف كله أو لا شيء: إن منع ربطٌ في نظام آخر حذف سجل، لا يُحذف شيء ولا
+يتغير الإصدار.</li>
+<li>بيانات النواة والإعدادات واللوحة الأم (الولايات، المعتمديات،
+العمادات، الوحدات) <strong>لا تُحذف أبدا</strong>، لأن كل الأنظمة تعتمد
+عليها.</li>
+<li>يُسجَّل الاختيار وعدد المحذوف باسم المدير في السجل.</li>
+</ul>
 <h3 id="ب.-تعويض-الجديد-بسابقه-الرجوع">ب. تعويض الجديد بسابقه
 (الرجوع)</h3>
 <ul>
@@ -1010,26 +1059,32 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 </thead>
 <tbody>
 <tr class="odd">
-<td>تنزيل الجديد وتعويض القديم</td>
-<td>موافقة ثم «تحديث» / <code>./eh update</code></td>
+<td>تنزيل الجديد وتعويض القديم مع الإبقاء على البيانات</td>
+<td>موافقة ثم «تحديث» › «الإبقاء» / <code>./eh update</code></td>
 <td><code>06-platform-update.sh</code></td>
 </tr>
 <tr class="even">
+<td>تنزيل الجديد وحذف البيانات القديمة</td>
+<td>«تحديث» › «حذف البيانات» /
+<code>./eh update --data delete</code></td>
+<td>(لا ينطبق)</td>
+</tr>
+<tr class="odd">
 <td>الرجوع إلى السابق</td>
 <td>«الرجوع» / <code>./eh rollback</code></td>
 <td><code>07-platform-rollback.sh</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>الرجوع إلى إصدار بعينه</td>
 <td>«الإصدارات» / <code>./eh rollback --to</code></td>
 <td><code>07-platform-rollback.sh &lt;إصدار&gt;</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>حذف القديم ليبقى الجديد وحده</td>
 <td>«حذف النسخ القديمة» / <code>./eh purge</code></td>
 <td><code>07-platform-rollback.sh --purge</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>تنظيف المتجر</td>
 <td><code>./eh prune --keep 3</code> ثم <code>./eh publish</code></td>
 <td>يدويا في <code>store/platform/</code></td>
@@ -1327,46 +1382,52 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td>المثبت، المحفوظ للرجوع، ما في المتجر</td>
 </tr>
 <tr class="odd">
-<td><code>./eh update &lt;مفتاح&gt; [--version X]</code></td>
+<td><code>./eh update &lt;مفتاح&gt; [--version X] [--data keep\|delete]</code></td>
 <td>الخادم</td>
-<td>تطبيق تحديث موافق عليه (الأحدث أو إصدار بعينه)</td>
+<td>تطبيق تحديث موافق عليه، مع الإبقاء على البيانات أو حذفها</td>
 </tr>
 <tr class="even">
+<td><code>./eh impact &lt;مفتاح&gt;</code></td>
+<td>الخادم</td>
+<td>ما سيحذفه <code>--data delete</code> في النظام وفي الأنظمة
+المرتبطة</td>
+</tr>
+<tr class="odd">
 <td><code>./eh rollback &lt;مفتاح&gt; [--to X] [--force]</code></td>
 <td>الخادم</td>
 <td>الرجوع إلى السابق أو إلى إصدار بعينه (القسم 9.1)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>./eh purge [&lt;مفتاح&gt;] [--keep 1] [--backups-days 30]</code></td>
 <td>الخادم</td>
 <td>حذف النسخ السابقة ونسخ القاعدة القديمة</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>./eh platform-check [--download]</code></td>
 <td>الخادم</td>
 <td>إصدار المنصة المعروض في المتجر</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>./eh prune [--keep 3]</code></td>
 <td>فريق التطوير</td>
 <td>حذف الحزم القديمة من المتجر (ثم <code>publish</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>./eh remove &lt;مفتاح&gt;</code></td>
 <td>الخادم</td>
 <td>الإزالة بالأرشفة</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>./eh reveal</code></td>
 <td>الخادم</td>
 <td>كشف اللوحة الأم</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>./eh backup</code></td>
 <td>الخادم</td>
 <td>نسخة من القاعدة في <code>var/backups/</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>./eh status</code></td>
 <td>الخادم</td>
 <td>المثبت، الكشف، آخر العمليات</td>
@@ -1565,16 +1626,21 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 و<code>rollback</code> يقبل <code>to</code> و<code>force</code></td>
 </tr>
 <tr class="odd">
+<td><code>GET /api/store/impact/&lt;نظام&gt;</code></td>
+<td>السجلات التي يحذفها خيار الحذف؛ و<code>update</code> يقبل
+<code>data</code>: <code>keep</code> أو <code>delete</code></td>
+</tr>
+<tr class="even">
 <td><code>GET /api/store/versions/&lt;نظام&gt;</code>،
 <code>GET /api/store/platform</code></td>
 <td>إصدارات نظام، وإصدار المنصة المعروض</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/admin/state</code>،
 <code>POST /api/admin/reveal</code></td>
 <td>اللوحة الأم (المدير)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET/POST /api/users</code>،
 <code>PUT /api/users/&lt;id&gt;</code></td>
 <td>الحسابات والأنظمة الممنوحة (المدير)</td>
@@ -1623,7 +1689,7 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <h1 id="الاختبارات">14. الاختبارات</h1>
 <div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
-<p>النتيجة في 2026-12-02: <strong>49 اختبارا و353 حالة فرعية، ناجحة على
+<p>النتيجة في 2026-12-02: <strong>51 اختبارا و353 حالة فرعية، ناجحة على
 SQLite وعلى PostgreSQL 16.</strong></p>
 <table>
 <colgroup>
@@ -1643,10 +1709,11 @@ SQLite وعلى PostgreSQL 16.</strong></p>
 الأرشفة؛ المفاتيح الأجنبية؛ عقد الاستقلالية؛ التحديث يحتاج الموافقة
 ويحفظ البيانات ويضيف العمود؛ الرجوع؛ الرجوع إلى إصدار من المتجر غير
 محفوظ ثم التحديث من جديد؛ رفض الرجوع عبر ترحيل دون تأكيد؛ حذف النسخ
-القديمة دون مس المثبت؛ رفض نظام يحتاج نواة أحدث؛ إصدار المنصة الموقَّع في
-الفهرس وثباته؛ رفض الفهرس المعدّل والحزمة المعدّلة والفهرس الأقدم؛
-المنظومة الشاملة؛ الجسور؛ الكشف؛ مسار الدخول كاملا بالرمز؛ الصلاحيات قبل
-الكشف وبعده</td>
+القديمة دون مس المثبت؛ التحديث مع الإبقاء على البيانات أو حذفها بخيار
+المدير، والنسخة قبل الحذف، ورفض حذف بيانات النواة؛ رفض نظام يحتاج نواة
+أحدث؛ إصدار المنصة الموقَّع في الفهرس وثباته؛ رفض الفهرس المعدّل والحزمة
+المعدّلة والفهرس الأقدم؛ المنظومة الشاملة؛ الجسور؛ الكشف؛ مسار الدخول
+كاملا بالرمز؛ الصلاحيات قبل الكشف وبعده</td>
 </tr>
 <tr class="even">
 <td><code>tests/test_integrity.py</code></td>
@@ -1873,6 +1940,12 @@ SQLite وعلى PostgreSQL 16.</strong></p>
 القديمة</td>
 </tr>
 <tr class="odd">
+<td><code>29-update-data-choice.png</code>،
+<code>30-update-delete-data.png</code></td>
+<td>نافذة التحديث: الإبقاء على البيانات أو حذفها، مع عدد السجلات
+والتأكيد</td>
+</tr>
+<tr class="even">
 <td><code>22</code> إلى <code>25</code></td>
 <td>تحديث الأسطول من 1.0.0 إلى 1.1.0: التحديث متاح بملاحظاته، الموافقة،
 التحديث، المركبة بحقلها الجديد وبياناتها كما هي</td>

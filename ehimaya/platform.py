@@ -336,6 +336,10 @@ class Platform:
 
     def backup(self, label: str) -> str:
         stamp = utcnow().strftime("%Y%m%d-%H%M%S")
+        n = 1
+        while list((self.var / "backups").glob(f"{stamp}-{label}.*")):  # two copies in the same second keep both
+            n += 1
+            stamp = utcnow().strftime("%Y%m%d-%H%M%S") + f"-{n}"
         if self.engine.dialect.name == "sqlite":
             dest = self.var / "backups" / f"{stamp}-{label}.db"
             with self.engine.connect() as c:  # a consistent copy, even while the platform runs
@@ -352,7 +356,45 @@ class Platform:
                         "-U", url.username or "postgres", url.database], check=True, env=env)
         return str(dest)
 
-    def update(self, key: str, by: str, version: str | None = None) -> dict:
+    def data_impact(self, key: str) -> dict:
+        """What choosing ``data="delete"`` on an update would empty: the records of the system, and the records of
+        other installed systems that point to them (deleted with them, or emptied, by their foreign key's rule)."""
+        own = [n for n, a in self.model_addon.items() if a == key]
+        names = {self.tables[n].name for n in own}
+        out = {"system": key, "records": {}, "linked": {}}
+        with self.engine.connect() as c:
+            for n in own:
+                out["records"][n] = c.execute(sa.select(sa.func.count()).select_from(self.tables[n])).scalar()
+            for n, a in self.model_addon.items():
+                if a == key:
+                    continue
+                for col in self.tables[n].columns:
+                    for fk in col.foreign_keys:
+                        if fk.column.table.name in names:
+                            cnt = c.execute(sa.select(sa.func.count()).select_from(self.tables[n]).where(col.isnot(None))).scalar()
+                            if cnt:
+                                out["linked"][f"{n}.{col.name}"] = {"records": cnt, "rule": fk.ondelete or "NO ACTION"}
+        return out
+
+    def _wipe(self, key: str, c) -> dict:
+        """Delete every record of a system (its tables stay, empty), children first; foreign keys of other systems
+        apply their own rule. Its initial data is loaded again after."""
+        names = {self.tables[n].name for n, a in self.model_addon.items() if a == key}
+        deleted = {}
+        for t in reversed(self.meta.sorted_tables):
+            if t.name in names:
+                deleted[t.name] = c.execute(sa.delete(t)).rowcount
+        c.execute(sa.delete(self.ir_ref).where(self.ir_ref.c.addon == key))
+        return deleted
+
+    def update(self, key: str, by: str, version: str | None = None, data: str = "keep") -> dict:
+        """Apply an approved update. ``data``, the administrator's choice: ``keep`` (the records stay, nothing is
+        dropped) or ``delete`` (the system starts again empty with its initial data; the database copy taken first
+        keeps the old records)."""
+        if data not in ("keep", "delete"):
+            raise PlatformError("data is keep or delete")
+        if data == "delete" and key in FIXED:
+            raise PlatformError(f"the data of {key} is shared by every system: it is never deleted")
         cat = self.catalogue()
         inst = self.installed()
         if key not in inst:
@@ -364,14 +406,22 @@ class Platform:
         appr = self.q(sa.select(self.ir_approval).where((self.ir_approval.c.addon == key) & (self.ir_approval.c.version == target)))
         if not appr:
             raise PlatformError(f"the update of {key} to {target} has not been approved by the administrator")
-        ver, data = self.store.package(cat, key, target)  # fetched only after approval, checked against its SHA-256
+        ver, pkg = self.store.package(cat, key, target)  # fetched only after approval, checked against its SHA-256
         self._platform_ok({"key": key, **ver})
         backup = self.backup(f"before-{key}-{target}")
+        deleted = {}
+        if data == "delete":
+            try:
+                with self.engine.begin() as c:  # all or nothing, before the code changes
+                    deleted = self._wipe(key, c)
+            except sa.exc.IntegrityError as e:
+                raise PlatformError(f"the records of {key} are still used by another system whose link forbids "
+                                    f"their deletion: nothing was changed ({e.orig})") from e
         prev = self.var / "addons_prev" / f"{key}-{inst[key]}"
         if prev.exists():
             shutil.rmtree(prev)
         shutil.copytree(self.addons_dir / key, prev)
-        self._extract(key, data)
+        self._extract(key, pkg)
         stale = self.var / "addons_prev" / f"{key}-{target}"
         if stale.exists():
             shutil.rmtree(stale)  # the version now installed is no longer a rollback copy
@@ -387,8 +437,10 @@ class Platform:
         with self.engine.begin() as c:
             c.execute(sa.update(self.ir_module).where(self.ir_module.c.key == key).values(
                 version=target, manifest=json.dumps(man, ensure_ascii=False)))
-            self.log(c, "update", key, inst[key], target, by, json.dumps({"added": added, "backup": backup}))
-        return {"system": key, "from": inst[key], "to": target, "added": added, "backup": backup}
+            self.log(c, "update", key, inst[key], target, by,
+                     json.dumps({"added": added, "backup": backup, "data": data, "deleted": deleted}, ensure_ascii=False))
+        return {"system": key, "from": inst[key], "to": target, "added": added, "backup": backup, "data": data,
+                "deleted": deleted}
 
     def _migrate(self, key: str, frm: str, to: str):
         mdir = self.addons_dir / key / "migrations"

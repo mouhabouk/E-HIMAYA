@@ -16,7 +16,10 @@ Platform (server):
   full-suite                     install every system of the store (the full e-Himaya suite)
   approve <key> <version> <name> record the administrator's approval of an update
   versions <key>                 installed version, versions kept here for a rollback, versions in the store
-  update <key> [--version X]     apply an approved update (database copied first, old code kept, nothing dropped)
+  update <key> [--version X] [--data keep|delete]
+                                 apply an approved update (database copied first, old code kept); the administrator
+                                 keeps the records (default) or deletes them to start again with the initial data
+  impact <key>                   the records that --data delete would remove, in this system and in the others
   rollback <key> [--to X] [--force]
                                  return to the previous version (kept here) or to X (kept, or fetched from the store)
   purge [<key>] [--keep 1] [--backups-days 30]
@@ -58,10 +61,11 @@ def main(argv=None):
     sub.add_parser("full-suite")
     p = sub.add_parser("approve"); p.add_argument("key"); p.add_argument("version"); p.add_argument("by")
     by = os.environ.get("USER", "cli")
-    p = sub.add_parser("update"); p.add_argument("key"); p.add_argument("--version"); p.add_argument("--by", default=by)
+    p = sub.add_parser("update"); p.add_argument("key"); p.add_argument("--version"); p.add_argument("--data", choices=["keep", "delete"], default="keep"); p.add_argument("--by", default=by)
     p = sub.add_parser("rollback"); p.add_argument("key"); p.add_argument("--to"); p.add_argument("--force", action="store_true"); p.add_argument("--by", default=by)
     p = sub.add_parser("remove"); p.add_argument("key"); p.add_argument("--by", default=by)
     p = sub.add_parser("versions"); p.add_argument("key")
+    p = sub.add_parser("impact"); p.add_argument("key")
     p = sub.add_parser("purge"); p.add_argument("key", nargs="?"); p.add_argument("--keep", type=int, default=1); p.add_argument("--backups-days", type=int, default=30); p.add_argument("--by", default=by)
     p = sub.add_parser("prune"); p.add_argument("--keep", type=int, default=3)
     p = sub.add_parser("platform-check"); p.add_argument("--download", action="store_true")
@@ -110,7 +114,9 @@ def main(argv=None):
     if a.cmd == "approve":
         P.approve(a.key, a.version, a.by); return out({"approved": f"{a.key}@{a.version}", "by": a.by})
     if a.cmd == "update":
-        return out(P.update(a.key, by=a.by, version=a.version))
+        return out(P.update(a.key, by=a.by, version=a.version, data=a.data))
+    if a.cmd == "impact":
+        return out(P.data_impact(a.key))
     if a.cmd == "rollback":
         return out(P.rollback(a.key, by=a.by, to=a.to, force=a.force))
     if a.cmd == "versions":

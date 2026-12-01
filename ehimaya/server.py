@@ -409,7 +409,12 @@ async def approve(request: Request, u=Depends(admin)):
 @app.post("/api/store/update")
 async def update(request: Request, u=Depends(admin)):
     b = await request.json()
-    return P.update(b["key"], by=u.login, version=b.get("version"))
+    return P.update(b["key"], by=u.login, version=b.get("version"), data=b.get("data", "keep"))
+
+
+@app.get("/api/store/impact/{key}")
+def impact(key: str, _=Depends(admin)):
+    return P.data_impact(key)
 
 
 @app.get("/api/store/versions/{key}")

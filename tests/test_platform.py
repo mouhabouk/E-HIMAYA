@@ -230,6 +230,31 @@ class KernelTest(unittest.TestCase):
         publish(self.w.dev)  # a published release keeps its bytes
         self.assertEqual(self.P.platform_check(download=True)["sha256"], __import__("hashlib").sha256(first).hexdigest())
 
+    def test_update_keeps_or_deletes_the_data_at_the_administrators_choice(self):
+        self.older_fleet()
+        self.P.install(["reports", "fleet"])
+        self.P.rollback("fleet", "t", to="0.9.0")
+        with self.P.engine.begin() as c:
+            c.execute(sa.insert(self.P.tables["fleet.vehicle"]).values(plate="1 تونس 1", km=5))
+        self.P.approve("fleet", "1.1.0", "Yamen")
+        imp = self.P.data_impact("fleet")
+        self.assertEqual(imp["records"]["fleet.vehicle"], 1)
+        with self.assertRaisesRegex(PlatformError, "keep or delete"):
+            self.P.update("fleet", "t", data="drop")
+        res = self.P.update("fleet", "t", data="delete")
+        self.assertEqual(res["deleted"]["fleet_vehicle"], 1)
+        self.assertEqual(self.count("fleet.vehicle"), 0)
+        self.assertTrue(Path(res["backup"]).exists())  # the old records are in the copy taken first
+        self.assertEqual(self.P.history(1)[0]["action"], "update")
+        # keep (the default): the records stay
+        with self.P.engine.begin() as c:
+            c.execute(sa.insert(self.P.tables["fleet.vehicle"]).values(plate="2 تونس 2", km=7))
+        self.P.rollback("fleet", "t")
+        self.P.update("fleet", "t")
+        self.assertEqual(self.count("fleet.vehicle"), 1)
+        with self.assertRaisesRegex(PlatformError, "never deleted"):
+            self.P.update("base", "t", data="delete")
+
     def test_tampered_store_is_refused(self):
         cat = self.w.dev / "store" / "catalogue.json"
         doc = json.loads(cat.read_text())
