@@ -59,7 +59,7 @@ services:
 
   valkey:
     <<: *restart
-    image: valkey/valkey:9.1-alpine@sha256:bf09d58e96d6b4524a15396b65b242bbe18beebbcc15a04d8ee75ddac62fae0b
+    image: valkey/valkey:9.1-alpine@sha256:56729e68bdda139cbd3f6a2538683dc3523325fc5711ea1a379938f1b37893f0
     command: ["valkey-server", "--requirepass", "${VALKEY_PASSWORD:?set VALKEY_PASSWORD}", "--appendonly", "yes"]
     volumes:
       - valkeydata:/data
@@ -95,7 +95,7 @@ services:
   # S3-compatible object storage for media and evidence (Apache-2.0)
   seaweedfs:
     <<: *restart
-    image: chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
+    image: chrislusf/seaweedfs:4.55@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
     entrypoint: ["/bin/sh", "-c"]
     command:
       - >
@@ -116,7 +116,7 @@ services:
   # SeaweedFS answers "bucket <name> already exists" (weed/shell/command_s3_bucket_create.go), which is success too;
   # the bucket and its data are never touched. Any other answer is retried, then printed and the start fails.
   seaweedfs-init:
-    image: chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
+    image: chrislusf/seaweedfs:4.55@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
     restart: "no"
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -135,7 +135,7 @@ services:
   # Resumable uploads (tus 1.0) straight to S3; every upload is authorized by the API through hooks.
   tusd:
     <<: *restart
-    image: tusproject/tusd:v2.10.1@sha256:7b1c552a8b42f4b36cb01f2a3bd49f82ab078b2eefd191459e716141dd50376c
+    image: tusproject/tusd:v2.10.3@sha256:96c48f09e37eb61d9d9afb538e172aadd77c9feb0a29f11c43c521b7dc332286
     command:
       - -host=0.0.0.0
       - -port=1080
@@ -791,7 +791,7 @@ services:
   # (the API reads ca.pem from it).
   opensearch-init:
     profiles: ["search"]
-    image: opensearchproject/opensearch:3.9.0@sha256:3bf4fe26aeb9f7b03c0ebcb1302bb24e855ee6b89fd926d26a71a83ef6f7e076
+    image: opensearchproject/opensearch:3.10.0@sha256:02d6d6e40c820ae08233b60540aa5d3d9364d64e2dc724e38d6c8c794879b2a0
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-c", "chown 1000:1000 /certs /ca && chmod 0700 /certs && chmod 0755 /ca"]
@@ -806,7 +806,7 @@ services:
   opensearch:
     <<: *restart
     profiles: ["search"]
-    image: opensearchproject/opensearch:3.9.0@sha256:3bf4fe26aeb9f7b03c0ebcb1302bb24e855ee6b89fd926d26a71a83ef6f7e076
+    image: opensearchproject/opensearch:3.10.0@sha256:02d6d6e40c820ae08233b60540aa5d3d9364d64e2dc724e38d6c8c794879b2a0
     entrypoint: ["/bin/bash", "/usr/local/bin/ehimaya-entrypoint.sh"]
     environment:
       OPENSEARCH_ADMIN_PASSWORD: ${OPENSEARCH_ADMIN_PASSWORD:-}
@@ -841,7 +841,7 @@ services:
   ollama:
     <<: *restart
     profiles: ["ai"]
-    image: ollama/ollama:0.40.16@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592
+    image: ollama/ollama:0.40.18@sha256:1cabd20e1762a7a8444bf4a7110b346d923cd77ab6c97c984434140638c913ec
     environment:
       OLLAMA_KEEP_ALIVE: 30m
     volumes:
@@ -952,7 +952,7 @@ services:
   #   2. docker compose --env-file .env -f infra/compose.yml --profile maps up -d   → http://localhost:8091
   maps-tiles:
     profiles: ["maps-prepare"]
-    image: ghcr.io/onthegomap/planetiler:0.10.2@sha256:cf32202dbc001a9ab4bc11534b642b13de3798179817da8558e567a3d13dd403
+    image: ghcr.io/onthegomap/planetiler:0.11.0@sha256:57f93beac84399b21de7faab8b543e97bc45402f9016e76e7edfbd22c0ed232a
     restart: "no"
     # OpenMapTiles schema with the Arabic, French and English names; the extract and the sea/lake sources are kept
     # in data/sources (the routing engine reads the same extract, profile "routing").
