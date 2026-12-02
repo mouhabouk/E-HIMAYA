@@ -818,7 +818,12 @@
     "wrong_vehicle": "Le bon est émis pour un autre véhicule.",
     "over_authorised": "Quantité servie supérieure à l'autorisée.",
     "used_on_out_of_range": "Date du plein avant l'émission ou future.",
-    "period_order": "Le début est après la fin."
+    "period_order": "Le début est après la fin.",
+    "crisis_already_active": "La gestion de crise est déjà activée sur cette intervention.",
+    "crisis_not_active": "La gestion de crise n'est pas activée sur cette intervention.",
+    "crisis_inactive": "Les comités n'écrivent pas avant l'activation de la gestion de crise : la salle note vos instructions.",
+    "head_of_central_room_only": "Seul le chef de la salle centrale active la gestion de crise.",
+    "received_in_future": "L'heure de réception ne peut pas être dans le futur."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -1968,11 +1973,11 @@
   "levels": {
     "name": {
       "normal": "Normal",
-      "crisis": "Crise",
+      "crisis": "Importance maximale",
       "disaster": "Catastrophe"
     },
     "banner": {
-      "crisis": "Niveau de crise actif : {{places}}.",
+      "crisis": "Niveau « importance maximale » actif à : {{places}}.",
       "disaster": "Niveau catastrophe actif : {{places}}. Regroupement automatique des signalements activé, notifications d’information suspendues.",
       "link": "Détail des niveaux"
     }
@@ -4479,6 +4484,11 @@
         "revoke": "Révoquer la clé",
         "add": "Ajouter un partenaire"
       }
+    },
+    "committeeGate": {
+      "title": "Comités après l'activation seulement",
+      "help": "Activé, un compte de comité n'écrit rien (niveaux, directives) avant que le chef de la salle centrale active la gestion de crise sur une intervention ; la salle note d'ici là ses instructions. Ses droits restent sur le compte et prennent effet à l'activation.",
+      "label": "Appliquer « comités après l'activation seulement »"
     }
   },
   "accounts": {
@@ -15134,6 +15144,57 @@
       "title": "Numéro de carte : {{card}}",
       "label": "Numéro imprimé sur la carte",
       "help": "Seulement le numéro imprimé, pour retrouver la carte. Jamais le code secret. Une carte remplacée prend son nouveau numéro."
+    }
+  },
+  "crisisCommand": {
+    "title": "Gestion de crise et instructions reçues",
+    "national": "Crise nationale",
+    "activeSince": "Gestion de crise activée sur cette intervention le {{at}} (référence : {{reference}}, {{who}}).",
+    "notActive": "La gestion de crise n'est pas activée sur cette intervention. La salle note ci-dessous les instructions des comités et des partenaires.",
+    "activate": "Activer la gestion de crise",
+    "activateConfirm": "Activer : cette intervention devient une crise nationale",
+    "activateHelp": "Seul le chef de la salle centrale l'active, après les instructions du commandement. Les droits des comités prennent effet ; la crise prend fin quand il la termine ou à la clôture de l'intervention.",
+    "end": "Terminer la crise nationale",
+    "endReason": "Motif de fin",
+    "reference": "Référence des instructions du commandement",
+    "referenceDate": "Date des instructions",
+    "note": "Note",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "source": {
+      "local_committee": "Comité local",
+      "regional_committee": "Comité régional",
+      "central_committee": "Comité national",
+      "governor": "Gouverneur",
+      "minister": "Ministre",
+      "body": "Partenaire",
+      "other": "Autre"
+    },
+    "channel": {
+      "phone": "Téléphone",
+      "radio": "Radio",
+      "fax": "Fax",
+      "message": "Courrier",
+      "in_person": "En personne"
+    },
+    "instructions": {
+      "title": "Instructions reçues",
+      "intro": "Chaque instruction qu'un comité ou un partenaire donne à la salle est notée ici : source, auteur, moyen, heure et texte, relue à son auteur.",
+      "add": "Noter une instruction",
+      "source": "Source",
+      "sourceName": "Nom du comité ou du partenaire",
+      "givenBy": "Donnée par (nom et qualité)",
+      "channel": "Moyen",
+      "receivedAt": "Heure de réception",
+      "body": "Texte de l'instruction",
+      "readBack": "Relue à son auteur et confirmée",
+      "readBackYes": "Relue",
+      "readBackNo": "Non relue",
+      "line": "De {{by}} · {{channel}} · notée par {{recorder}}",
+      "archived": "Archivée",
+      "archiveReason": "Motif de l'archivage (deux caractères au moins)",
+      "showArchived": "Afficher les archivées",
+      "empty": "Aucune instruction notée."
     }
   }
 }

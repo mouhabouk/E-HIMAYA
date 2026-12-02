@@ -27,7 +27,7 @@ describe("CommitteePage", () => {
     const { api } = setup(CENTRAL, { setLevels });
     const table = await screen.findByRole("table", { name: "Niveaux opérationnels des gouvernorats" });
     const tunis = within(table).getByRole("row", { name: /Tunis/ });
-    expect(within(tunis).getByText("Crise")).toHaveClass("level-tag--crisis");
+    expect(within(tunis).getByText("Importance maximale")).toHaveClass("level-tag--crisis");
     expect(within(tunis).getByText("Hela Central")).toBeInTheDocument();
 
     const form = screen.getByRole("form", { name: "Changer le niveau" });
@@ -57,7 +57,7 @@ describe("CommitteePage", () => {
     expect(within(form).getByLabelText("Sfax")).toBeChecked();
     expect(within(form).queryByLabelText("Tunis")).not.toBeInTheDocument();
     expect(within(form).queryByLabelText("Catastrophe")).not.toBeInTheDocument();
-    fireEvent.click(within(form).getByLabelText("Crise"));
+    fireEvent.click(within(form).getByLabelText("Importance maximale"));
     fireEvent.change(within(form).getByLabelText(/Motif/), { target: { value: "abc" } });
     fireEvent.click(within(form).getByRole("button", { name: "Appliquer" }));
     expect(within(form).getByText("Le motif compte entre 5 et 500 caractères.")).toBeInTheDocument();

@@ -918,5 +918,9 @@ async def close(session: AsyncSession, principal: Principal, incident: Incident,
     )
     _timeline(session, incident.id, "evaluated", who, outcome=body.outcome, casualties=body.casualties.model_dump())
     await advance_reports(session, incident.id, Status.CLOSED, audit.actor_of(principal))
+    # A national crisis ends with its intervention (crisis management, Yamen 2026-12-02).
+    from app.modules.crisis_command.service import end_with_incident
+
+    await end_with_incident(session, incident.id, audit.actor_of(principal))
     await incidents.refresh(session, incident, who)
     await announce_incident(session, incident)

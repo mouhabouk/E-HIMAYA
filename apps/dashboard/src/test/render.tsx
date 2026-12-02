@@ -889,6 +889,17 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     ),
     lifeLines: vi.fn(() => Promise.resolve([])),
     exportLife: vi.fn(),
+    // Crisis management (Yamen 2026-12-02): the national crisis of an intervention and the incoming instructions.
+    nationalCrisis: vi.fn((incidentId: string) =>
+      Promise.resolve({ active: null, history: [], committee_gate: false, can_activate: false, incident_id: incidentId }),
+    ),
+    activateNationalCrisis: vi.fn(),
+    endNationalCrisis: vi.fn(),
+    incomingInstructions: vi.fn(() => Promise.resolve([])),
+    addInstruction: vi.fn(),
+    updateInstruction: vi.fn(),
+    archiveInstruction: vi.fn(),
+    exportInstructions: vi.fn(),
     // OS7: crew accountability in danger zones.
     parIncidents: vi.fn(() => Promise.resolve([])),
     parBoard: vi.fn(),

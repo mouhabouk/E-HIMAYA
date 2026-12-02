@@ -53,10 +53,11 @@ async def levels_of(session: AsyncSession, codes: list[int] | None = None) -> di
 
 
 def _check_allowed(principal: Principal, codes: list[int], target: OpLevel, current: dict[int, OpLevel]) -> None:
-    if Role.CENTRAL_COMMITTEE in principal.roles and principal.is_national:
+    if (Role.CENTRAL_COMMITTEE in principal.roles or Role.OPS_MANAGER in principal.roles) and principal.is_national:
         return
-    # A local committee (or a central committee member with a regional scope) acts on its gouvernorat only,
-    # between normal and crisis; a disaster is declared and lifted centrally.
+    # A local committee (or a central committee member with a regional scope), and the room of a gouvernorat (Yamen
+    # 2026-12-02: «عون القاعة يرقّي»), act on their gouvernorat only, between normal and utmost importance (``crisis``);
+    # a disaster is declared and lifted centrally (the central committee, or the head of the central room).
     allowed = (
         principal.gouvernorat_code is not None
         and set(codes) == {principal.gouvernorat_code}

@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_session
 from app.core.security import REALM_ROLES, Principal, Realm, Role, require_roles
 from app.modules.audit import service as audit
+from app.modules.crisis_command import service as crisis_command
 from app.modules.ops import committee, levels, resources, schemas
 from app.modules.reports.staff_router import READ_ROLES, _bbox
 
@@ -21,6 +22,12 @@ Reader = Annotated[Principal, Depends(require_roles(*READ_ROLES))]
 Committee = Annotated[Principal, Depends(require_roles(Role.LOCAL_COMMITTEE, Role.CENTRAL_COMMITTEE))]
 Monitor = Annotated[Principal, Depends(require_roles(Role.LOCAL_COMMITTEE, Role.CENTRAL_COMMITTEE, Role.OPS_MANAGER))]
 LocalCommittee = Annotated[Principal, Depends(require_roles(Role.LOCAL_COMMITTEE))]
+# The level of a gouvernorat: the committees, and the room that raises it (Yamen 2026-12-02); a committee only while a
+# national crisis is active when the system administrator turned the committees' gate on (crisis_command).
+LevelSetter = Annotated[
+    Principal,
+    Depends(require_roles(Role.LOCAL_COMMITTEE, Role.CENTRAL_COMMITTEE, Role.OPS_MANAGER, Role.OPERATOR)),
+]
 # Units and resources are operational: written by the ops manager of their gouvernorat (national: all), read by the
 # readers of reports. Technical roles (sysadmin) have no operational rights from phase 9 (§1.2).
 Logistics = Annotated[Principal, Depends(require_roles(Role.OPS_MANAGER))]
@@ -45,7 +52,8 @@ async def get_levels(principal: AnyStaff, session: Session) -> list[schemas.Leve
 
 
 @router.post("/levels", response_model=list[schemas.LevelOut])
-async def set_levels(principal: Committee, session: Session, body: schemas.LevelIn) -> list[schemas.LevelOut]:
+async def set_levels(principal: LevelSetter, session: Session, body: schemas.LevelIn) -> list[schemas.LevelOut]:
+    await crisis_command.check_committee(session, principal)
     rows = await levels.set_levels(session, principal, sorted(set(body.gouvernorat_codes)), body.level, body.reason)
     out = [levels.level_out(r) for r in rows]
     await session.commit()
@@ -69,6 +77,7 @@ async def list_directives(
 
 @router.post("/directives", response_model=schemas.DirectiveOut, status_code=status.HTTP_201_CREATED)
 async def issue_directive(principal: Committee, session: Session, body: schemas.DirectiveIn) -> schemas.DirectiveOut:
+    await crisis_command.check_committee(session, principal)
     out = await committee.issue(session, principal, body)
     await session.commit()
     return out

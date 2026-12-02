@@ -67,6 +67,7 @@ from app.modules.crisis.buildings_router import crew_router as buildings_crew_ro
 from app.modules.crisis.buildings_router import router as buildings_router
 from app.modules.crisis.router import router as crisis_router
 from app.modules.crisis.worker import crisis_forever
+from app.modules.crisis_command.router import router as crisis_command_router
 from app.modules.decision.coverage import router as coverage_router
 from app.modules.decision.procedures import procedures_forever
 from app.modules.decision.router import router as decision_router
@@ -597,6 +598,7 @@ def create_app() -> FastAPI:
     app.include_router(tracking_fuel_month_router)
     app.include_router(tracking_cards_router)
     app.include_router(tracking_stops_router)
+    app.include_router(crisis_command_router)
     features_registry.install(app.routes)
     return app
 

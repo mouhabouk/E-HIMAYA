@@ -602,6 +602,12 @@ export const ERROR_CODES = [
   "over_authorised",
   "used_on_out_of_range",
   "period_order",
+  // Crisis management (Yamen 2026-12-02).
+  "crisis_already_active",
+  "crisis_not_active",
+  "crisis_inactive",
+  "head_of_central_room_only",
+  "received_in_future",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

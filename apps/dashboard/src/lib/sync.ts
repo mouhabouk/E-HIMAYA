@@ -166,6 +166,8 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   reposition: [["resources"], ["resources-map"], ["field-map"]],
   report_template: [["crew"]],
   unit_log: [["unit-log"]],
+  crisis_command: [["crisis-command"]],
+  incoming_instruction: [["crisis-command"]],
   display: [["screens"]],
   shelter: [["crisis"]],
   building: [["crisis"]],

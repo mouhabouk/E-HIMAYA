@@ -348,6 +348,10 @@ async function mockApi(page: Page, creds: SipCredentials) {
     if (verb === "GET" && pathname === "/api/v1/staff/incidents/i-1/volunteer-suggestions") return json(route, []);
     if (verb === "GET" && pathname === "/api/v1/staff/incidents/i-1/conference") return json(route, []);
     if (verb === "GET" && pathname === "/api/v1/staff/incidents/i-1/hospitals") return json(route, []);
+    if (verb === "GET" && pathname === "/api/v1/staff/incidents/i-1/crisis-command") {
+      return json(route, { active: null, history: [], committee_gate: false, can_activate: false });
+    }
+    if (verb === "GET" && pathname === "/api/v1/staff/incidents/i-1/instructions") return json(route, []);
     // OS8: the address warnings of the incident (none here).
     // OS26: the shared field map of the incident (nothing drawn).
     if (verb === "GET" && pathname === "/api/v1/staff/field-drawings/incidents/i-1") {
