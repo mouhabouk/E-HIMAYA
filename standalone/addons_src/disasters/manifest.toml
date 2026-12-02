@@ -1,11 +1,12 @@
 key = "disasters"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.3.0"
 sequence = 10
 block = "operational"
 category = "الأنظمة العملياتية"
 tone = "red"
 icon = "crisisAlert"
-depends = ["base"]
+depends = ["base", "opscentres"]
 application = true
 license = "e-Himaya, Office national de la protection civile"
 
@@ -15,10 +16,43 @@ fr = "Gestion des catastrophes et des crises"
 en = "Disaster and crisis management"
 
 [summary]
-ar = "الأزمات الجارية والتمارين وخطط التدخل"
+ar = "محور الأزمة: حوادثه ومراكز الإيواء والإجلاء والحاجيات، قرارات موقّعة بآجالها، تقارير الوضع، الإغلاق بمحضره، والتمارين بأحداثها وتقييمها"
 
 [[menu]]
 model = "disasters.crisis"
 
 [[menu]]
+model = "disasters.request"
+
+[[menu]]
+model = "disasters.axis_incident"
+
+[[menu]]
+model = "disasters.directive"
+
+[[menu]]
+model = "disasters.sitrep"
+
+[[menu]]
+model = "disasters.shelter"
+
+[[menu]]
+model = "disasters.evacuation"
+
+[[menu]]
+model = "disasters.need"
+
+[[menu]]
 model = "disasters.drill"
+
+[[menu]]
+model = "disasters.inject"
+
+[[menu]]
+model = "disasters.response"
+
+[[cron]]
+name = "tick"
+string = "آجال القرارات وتقارير الوضع"
+every = 300
+function = "tick"

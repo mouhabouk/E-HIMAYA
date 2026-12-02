@@ -2,9 +2,9 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 14,
- "issued": "2026-12-02T03:22:11+00:00",
- "expires": "2027-01-01T03:22:11+00:00",
+ "sequence": 15,
+ "issued": "2026-12-02T03:39:03+00:00",
+ "expires": "2027-01-01T03:39:03+00:00",
  "platform": {
   "version": "1.3.0",
   "releases": [
@@ -477,6 +477,22 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/disasters-2.0.0.zip",
+     "sha256": "b58fc0d6c1194036efba9d96a506369caf8c1ff7611733e4662e5813ece55760",
+     "size": 16194,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "عمق محور الأزمة: رقم AX-السنة-الرقم، الصنف والمستوى من 1 إلى 4 (3 و4 للغرفة المركزية)، نطاق وطني أو جهوي ومحاور فرعية لمحور وطني؛ الغرفة الجهوية تطلب فتح المحور والمركزية تقبل أو ترفض؛ حوادث غرف العمليات تُلحق بالمحور وتُفصل بسبب، وما خرج عن أصناف المحور يُلحق ويُعلَّم؛ مراكز الإيواء (المؤوَون لا يتجاوزون الطاقة) والإجلاء والحاجيات؛ الأرقام تُحسب ولا تُكتب؛ القرارات مرقّمة وموقّعة من الخادم فلا يطابق توقيعُ قرار غُيّر، تنفّذها الغرفة المعنية (استُلم، قيد التنفيذ، نُفّذ، تعذّر) ويعوّض القرار المركزي قرارا سابقا؛ مهمة كل خمس دقائق تذكّر قبل الأجل بساعة وتعلّم المتأخر وتقرير الوضع المتأخر، مرة واحدة؛ تقارير الوضع بأرقامها والتالي حسب المستوى (24، 12، 6، ساعتان)؛ إغلاق المحور مع فروعه بمحضر؛ التمارين: مسودة، جاهز، جارٍ، انتهى أو أُوقف، أحداث السيناريو بدقائقها، استجابات الغرف وتأخيرها، التقييم والتقرير. أزمات الإصدار الأول وتمارينه تبقى محاور وتمارين بأصنافها ومستوياتها الجديدة.",
+      "fr": "Profondeur de l'axe de crise : numéro AX-année-n, nature et niveau de 1 à 4 (3 et 4 à la salle centrale), portée nationale ou régionale et sous-axes d'un axe national ; la salle régionale demande l'ouverture, la centrale accepte ou refuse ; les incidents des salles d'opérations sont rattachés à l'axe et détachés avec un motif, ceux hors des catégories de l'axe rattachés et signalés ; centres d'hébergement (occupants jamais au-delà de la capacité), évacuations et besoins ; les chiffres sont calculés, jamais saisis ; directives numérotées et signées par le serveur, une directive modifiée ne se vérifie plus, exécutées par la salle concernée (reçue, en cours, exécutée, impossible) et une directive centrale peut en remplacer une autre ; une tâche toutes les cinq minutes rappelle une heure avant l'échéance, signale les retards et le point de situation en retard, une fois ; points de situation avec leurs chiffres et le suivant selon le niveau (24, 12, 6, 2 heures) ; clôture de l'axe avec ses sous-axes et son procès-verbal ; exercices : brouillon, prêt, en cours, terminé ou arrêté, injects à leurs minutes, réponses des salles et leur délai, évaluation et rapport. Les crises et exercices de la première version restent, avec leurs nouvelles natures et niveaux.",
+      "en": "Depth of the crisis axis: number AX-year-n, kind and level 1 to 4 (3 and 4 for the central room), national or regional scope and sub-axes of a national axis; the regional room asks for an axis and the central room approves or refuses; incidents of the operations rooms are attached to the axis and detached with a reason, those outside the axis's categories attached and flagged; shelters (occupants never beyond capacity), evacuations and needs; figures computed, never typed; directives numbered and signed by the server so a changed directive no longer verifies, moved by the executing room (received, in progress, done, failed) and a central directive may override another; a job every five minutes reminds an hour before the deadline, marks the late directives and the late situation report, once; situation reports with their figures and the next one by level (24, 12, 6, 2 hours); closing an axis with its sub-axes and its record; exercises: draft, ready, running, ended or stopped, injects at their minutes, the rooms' responses and their delay, evaluation and report. Crises and exercises of the first version stay, with their new kinds and levels."
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "disasters",
@@ -486,7 +502,7 @@
     "en": "Disaster and crisis management"
    },
    "summary": {
-    "ar": "الأزمات الجارية والتمارين وخطط التدخل"
+    "ar": "محور الأزمة: حوادثه ومراكز الإيواء والإجلاء والحاجيات، قرارات موقّعة بآجالها، تقارير الوضع، الإغلاق بمحضره، والتمارين بأحداثها وتقييمها"
    },
    "category": "الأنظمة العملياتية",
    "block": "operational",
@@ -496,9 +512,10 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "2.0.0",
    "depends": [
-    "base"
+    "base",
+    "opscentres"
    ]
   },
   {

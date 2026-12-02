@@ -3,9 +3,9 @@
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
 - الأنظمة المثبتة: **26** (21 نظاما و5 جسور)
-- الجداول: **69** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **112**، منها 36 داخل النظام نفسه و76 عابرة نحو نظام آخر
-- العابرة نحو النواة: 58، ونحو نظام آخر غير النواة: 18 (كلها مصرّح بها في `depends`)
+- الجداول: **78** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **126**، منها 47 داخل النظام نفسه و79 عابرة نحو نظام آخر
+- العابرة نحو النواة: 60، ونحو نظام آخر غير النواة: 19 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
@@ -21,7 +21,8 @@
 | إدارة الشواطئ والإنقاذ البحري (`coastal`) | النواة (`base`) | 1 | نعم |
 | تحليل الصور والفيديو بالذكاء الاصطناعي (`vision`) | النواة (`base`) | 1 | نعم |
 | لوحات القيادة والإحصائيات ودعم القرار (`decision`) | النواة (`base`) | 1 | نعم |
-| إدارة الكوارث والتصرف في الأزمات (`disasters`) | النواة (`base`) | 2 | نعم |
+| إدارة الكوارث والتصرف في الأزمات (`disasters`) | النواة (`base`) | 4 | نعم |
+| إدارة الكوارث والتصرف في الأزمات (`disasters`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
 | إدارة الموارد البشرية (`hr`) | النواة (`base`) | 8 | نعم |
 | الأسطول والوسائل والصيانة (`fleet`) | النواة (`base`) | 4 | نعم |
 | التصرف في التفقدات (`inspections`) | النواة (`base`) | 1 | نعم |
@@ -53,7 +54,7 @@
 | تحليل الصور والفيديو بالذكاء الاصطناعي (`vision`) | base | `vision_camera`, `vision_detection` |
 | لوحات القيادة والإحصائيات ودعم القرار (`decision`) | base | `decision_indicator`, `decision_board` |
 | الاستراتيجيات (`strategies`) | base | `strategies_programme`, `strategies_action` |
-| إدارة الكوارث والتصرف في الأزمات (`disasters`) | base | `disasters_crisis`, `disasters_drill` |
+| إدارة الكوارث والتصرف في الأزمات (`disasters`) | base, opscentres | `disasters_crisis`, `disasters_request`, `disasters_axis_incident`, `disasters_shelter`, `disasters_evacuation`, `disasters_need`, `disasters_directive`, `disasters_sitrep`, `disasters_drill`, `disasters_inject`, `disasters_response` |
 | الجهات المشاركة والمتداخلة (`partners`) | base | `partners_agency`, `partners_agreement` |
 | إدارة الموارد البشرية (`hr`) | base | `hr_agent`, `hr_event`, `hr_absence`, `hr_strength`, `hr_skill`, `hr_training` |
 | الأسطول والوسائل والصيانة (`fleet`) | base | `fleet_vehicle`, `fleet_maintenance`, `fleet_fuel` |
@@ -149,8 +150,22 @@
 | `vision` | `vision_detection.camera_id` | `vision_camera.id` (داخلي) | حذف تبعي |
 | `decision` | `decision_indicator.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `strategies` | `strategies_action.programme_id` | `strategies_programme.id` (داخلي) | حذف تبعي |
+| `disasters` | `disasters_axis_incident.axis_id` | `disasters_crisis.id` (داخلي) | حذف تبعي |
+| `disasters` | `disasters_axis_incident.incident_id` | `opscentres_incident.id` (opscentres) | حذف تبعي |
 | `disasters` | `disasters_crisis.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `disasters` | `disasters_crisis.parent_id` | `disasters_crisis.id` (داخلي) | يصبح فارغا |
+| `disasters` | `disasters_directive.axis_id` | `disasters_crisis.id` (داخلي) | حذف تبعي |
+| `disasters` | `disasters_directive.overrides_id` | `disasters_directive.id` (داخلي) | يصبح فارغا |
 | `disasters` | `disasters_drill.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `disasters` | `disasters_evacuation.axis_id` | `disasters_crisis.id` (داخلي) | حذف تبعي |
+| `disasters` | `disasters_inject.drill_id` | `disasters_drill.id` (داخلي) | حذف تبعي |
+| `disasters` | `disasters_inject.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `disasters` | `disasters_need.axis_id` | `disasters_crisis.id` (داخلي) | حذف تبعي |
+| `disasters` | `disasters_request.axis_id` | `disasters_crisis.id` (داخلي) | يصبح فارغا |
+| `disasters` | `disasters_request.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `disasters` | `disasters_response.inject_id` | `disasters_inject.id` (داخلي) | حذف تبعي |
+| `disasters` | `disasters_shelter.axis_id` | `disasters_crisis.id` (داخلي) | حذف تبعي |
+| `disasters` | `disasters_sitrep.axis_id` | `disasters_crisis.id` (داخلي) | حذف تبعي |
 | `partners` | `partners_agreement.agency_id` | `partners_agency.id` (داخلي) | حذف تبعي |
 | `hr` | `hr_absence.agent_id` | `hr_agent.id` (داخلي) | حذف تبعي |
 | `hr` | `hr_absence.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
