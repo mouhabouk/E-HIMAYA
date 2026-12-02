@@ -21,6 +21,24 @@ const API = process.env.ATLAS_API_URL ?? "http://localhost:8000";
 const ISSUER = process.env.ATLAS_PUBLIC_ISSUER ?? "http://localhost:8099/realms/ehimaya-public";
 const TOKEN = readFileSync(process.env.ATLAS_CITIZEN_TOKEN, "utf8").trim();
 
+// The buttons a window opens by are named in Arabic in the screens list; in French or English the same key of the
+// portal's own dictionary names them (the first key whose Arabic text matches), so one list serves the three languages.
+const I18N = new URL("../../apps/portal/src/i18n/", import.meta.url);
+const dict = (lang) => JSON.parse(readFileSync(new URL(`${lang}.json`, I18N), "utf8"));
+function* entries(d, path = []) {
+  for (const [k, v] of Object.entries(d)) {
+    if (v && typeof v === "object") yield* entries(v, [...path, k]);
+    else yield [[...path, k], v];
+  }
+}
+const AR = LANG === "ar" ? [] : [...entries(dict("ar"))];
+const TARGET = LANG === "ar" ? null : dict(LANG);
+function buttonText(name) {
+  const hit = AR.find(([, v]) => v === name);
+  const text = hit && hit[0].reduce((d, k) => (d && typeof d === "object" ? d[k] : undefined), TARGET);
+  return typeof text === "string" ? text : name;
+}
+
 async function api(path, init = {}) {
   const r = await fetch(API + path, { ...init, headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json", ...(init.headers ?? {}) } });
   if (!r.ok) throw new Error(`${init.method ?? "GET"} ${path}: ${r.status} ${await r.text()}`);
@@ -76,7 +94,7 @@ async function main() {
         await settle(page);
         // A window: the buttons that open it, clicked in order (their visible text).
         for (const name of s.click || []) {
-          await page.getByRole("button", { name, exact: false }).first().click({ timeout: 5000 });
+          await page.getByRole("button", { name: buttonText(name), exact: false }).first().click({ timeout: 5000 });
           await settle(page, 700);
         }
         let info = await page.evaluate(regions);

@@ -321,11 +321,17 @@ FakeResponse _answer(SeenRequest r) {
       200,
       json: {'limit': 3, 'used': 1, 'remaining': 2, 'window_hours': 24},
     ),
-    '/api/v1/alerts/active' => FakeResponse(200, json: [alertJson()]),
+    '/api/v1/alerts/active' => FakeResponse(
+      200,
+      json: [_inEnglish(alertJson())],
+    ),
     '/api/v1/notifications' => FakeResponse(
       200,
       json: {
-        'items': [inboxItemJson('n-1', kind: 'alert'), inboxItemJson('n-2')],
+        'items': [
+          _inEnglish(inboxItemJson('n-1', kind: 'alert')),
+          _inEnglish(inboxItemJson('n-2')),
+        ],
         'next_cursor': null,
       },
     ),
@@ -570,3 +576,18 @@ FakeResponse _answer(SeenRequest r) {
     _ => const FakeResponse(404, json: {'detail': 'not_found'}),
   };
 }
+
+/// The shared fixtures leave English out; the atlas shows every screen in its language (the English report).
+const _english = {
+  'تنبيه أمطار غزيرة': 'Heavy rain alert',
+  'تجنبوا الأودية': 'Keep away from the wadis',
+  'يوم تحسيسي': 'Awareness day',
+  'يوم مفتوح': 'Open day',
+};
+
+Map<String, Object?> _inEnglish(Map<String, Object?> j) => {
+  ...j,
+  for (final k in const ['title', 'body'])
+    if (j[k] case final Map<String, Object?> m)
+      k: {...m, 'en': _english[m['ar']] ?? m['en'] ?? ''},
+};
