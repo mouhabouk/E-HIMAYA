@@ -1,5 +1,6 @@
 key = "admin"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.3.1"
 sequence = 19
 block = "mother"
 category = "اللوحتان الأم"
@@ -15,7 +16,22 @@ fr = "Tableau mère de l'administrateur"
 en = "Administrator's mother panel"
 
 [summary]
-ar = "اللوحة الأم: المتجر، الكشف عن المنصة، السجل"
+ar = "إعلانات المدير بإقرار قراءتها، ومراجعة الحسابات الدورية؛ والمتجر والكشف عن المنصة والسجل في المنصة نفسها"
 
 [[menu]]
 model = "admin.notice"
+
+[[menu]]
+model = "admin.ack"
+
+[[menu]]
+model = "admin.review"
+
+[[menu]]
+model = "admin.review_line"
+
+[[cron]]
+name = "tick"
+string = "أرشفة الإعلانات المنتهية"
+every = 86400
+function = "tick"
