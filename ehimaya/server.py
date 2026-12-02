@@ -144,7 +144,7 @@ def apps(u=Depends(user)):
                     "measures": [m for m in man.get("measure", []) if m["model"] in P.models],
                     "version": man["version"], "block": man.get("block"), "sequence": man.get("sequence", 99),
                     "menus": [{"model": m["model"], "name": m.get("name") or {"ar": P.models[m["model"]]._description}}
-                              for m in menus if m["model"] in P.models]})
+                              for m in menus if m["model"] in P.models and (u.is_admin or not m.get("admin"))]})
     return out
 
 

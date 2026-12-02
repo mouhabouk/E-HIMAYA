@@ -2,11 +2,11 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 17,
- "issued": "2026-12-02T04:08:08+00:00",
- "expires": "2027-01-01T04:08:08+00:00",
+ "sequence": 18,
+ "issued": "2026-12-02T04:27:53+00:00",
+ "expires": "2027-01-01T04:27:53+00:00",
  "platform": {
-  "version": "1.3.0",
+  "version": "1.3.1",
   "releases": [
    {
     "version": "1.1.0",
@@ -25,6 +25,12 @@
     "file": "platform/ehimaya-platform-1.3.0.tar.gz",
     "sha256": "a63cbff37dd1f31b6f7c5795928d14be9f512d5041a40134145f693cafd885ec",
     "size": 11471440
+   },
+   {
+    "version": "1.3.1",
+    "file": "platform/ehimaya-platform-1.3.1.tar.gz",
+    "sha256": "abe68222ef31435881b0b2b98ce6d12e3ff45116c42cb940efaee37ca6cc0b1b",
+    "size": 22281827
    }
   ]
  },
@@ -401,6 +407,21 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/vision-2.0.0.zip",
+     "sha256": "881f38502f05e92df36abbf386182865898c9a0389572498da52a0114938efd7",
+     "size": 11574,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "عمق تحليل الصور: الكاميرا (ثابتة، برج مراقبة، طائرة مسيّرة، هاتف) برمزها وموقعها واتجاه نظرها وزاوية رؤيتها ومداها، ومفتاح حاسوبها مشفّرا في جدول مستقل لا يقرؤه ولا يجدّده إلا مدير النظام. الإطار المحلَّل بمكتشفه (لهب، دخان، شخص، شخص ملقى، شخص في الماء، جزء من جسم) وثقته؛ ما دون الحد الأدنى لا يُحفظ؛ حدث البرج يوقّعه حاسوبه بـ HMAC-SHA256 ويحمل تأكيده (3 من 5 إطارات على الأقل)، والتوقيع الخاطئ أو الغائب أو الوقت البعيد عن ساعة الخادم يُرفض؛ الإطار العادي يؤكده الخادم إذا ظهر المكتشف بثقة الإنذار في 3 من آخر 5 إطارات للكاميرا. الإطار المؤكد يصير اكتشافا للغرفة، واحدا مفتوحا لكل كاميرا: الدخان ثم اللهب يرفعه، واللهب الثاني لا يكرّره؛ الشخص اقتراح للمشغّل لا إنذار. الغرفة تؤكده أو تعلّمه إنذارا خاطئا بسبب، ولا ترسل الكاميرا شيئا للعموم؛ مهمة دورية تُنهي ما لم يُقرَّر في ست ساعات. الكاميرات والاكتشافات القديمة تبقى.",
+      "fr": "Profondeur de l'analyse d'images : la caméra (fixe, tour de guet, drone, téléphone) avec son code, son emplacement, sa direction, son angle de vue et sa portée, et la clé de son ordinateur chiffrée à part, lue et renouvelée par l'administrateur seul. La trame analysée avec son étiquette (flamme, fumée, personne, personne couchée, personne dans l'eau, partie de corps) et sa confiance ; sous le minimum elle n'est pas gardée ; l'événement d'une tour est signé HMAC-SHA256 par son ordinateur et porte sa confirmation (au moins 3 trames sur 5), une signature fausse ou absente ou une heure loin de l'horloge du serveur est refusée ; une trame simple est confirmée par le serveur quand l'étiquette apparaît à la confiance d'alerte dans 3 des 5 dernières trames de la caméra. La trame confirmée devient une détection pour la salle, une ouverte par caméra : fumée puis flamme la relève, une seconde flamme ne la répète pas ; une personne est une suggestion pour l'opérateur, jamais une alerte. La salle la confirme ou la marque fausse alerte avec un motif, aucune caméra n'envoie rien au public ; une tâche expire ce qui n'est pas décidé en six heures. Caméras et détections anciennes conservées.",
+      "en": "Depth of image analysis: the camera (fixed, watch tower, drone, phone) with its code, place, bearing, field of view and range, and the key of its edge computer stored encrypted apart, read and renewed by the system administrator only. The analysed frame with its label (flame, smoke, person, person lying, person in water, body part) and confidence; under the minimum it is not kept; a tower's event is signed HMAC-SHA256 by its computer and carries its confirmation (at least 3 of 5 frames), a wrong or missing signature or a time far from the server's clock is refused; a plain frame is confirmed by the server when the label shows at alert confidence in 3 of the camera's last 5 frames. A confirmed frame becomes a detection for the room, one open per camera: smoke then flame raises it, a second flame does not repeat it; a person is a suggestion for the operator, never an alert. The room confirms it or marks a false alarm with a reason, no camera sends anything to the public; a job expires what is not decided in six hours. Old cameras and detections kept."
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "vision",
@@ -410,7 +431,7 @@
     "en": "AI image and video analysis"
    },
    "summary": {
-    "ar": "الكاميرات والطائرات المسيّرة وما يكتشفه الذكاء الاصطناعي"
+    "ar": "الكاميرات وأبراج المراقبة والطائرات المسيّرة، الإطارات المحلَّلة والأحداث الموقّعة، والاكتشافات المؤكدة بثلاثة من خمسة يقرّرها إنسان"
    },
    "category": "الأنظمة العملياتية",
    "block": "operational",
@@ -420,7 +441,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "2.0.0",
    "depends": [
     "base"
    ]

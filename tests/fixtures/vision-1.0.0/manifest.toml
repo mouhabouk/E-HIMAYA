@@ -1,0 +1,24 @@
+key = "vision"
+version = "1.0.0"
+sequence = 7
+block = "operational"
+category = "الأنظمة العملياتية"
+tone = "purple"
+icon = "visibility"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "تحليل الصور والفيديو بالذكاء الاصطناعي"
+fr = "Analyse d'images et de vidéos par l'IA"
+en = "AI image and video analysis"
+
+[summary]
+ar = "الكاميرات والطائرات المسيّرة وما يكتشفه الذكاء الاصطناعي"
+
+[[menu]]
+model = "vision.camera"
+
+[[menu]]
+model = "vision.detection"
