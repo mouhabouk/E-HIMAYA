@@ -73,7 +73,14 @@ def issuer_role(p: Principal) -> str | None:
         return "minister"
     if is_governor(p):
         return "governor"
+    if is_crisis_committee(p):
+        return "committee"
     return None
+
+
+def is_crisis_committee(p: Principal) -> bool:
+    """The national crisis committee (0148): it issues only while a national crisis is active (checked by the API)."""
+    return Role.CENTRAL_COMMITTEE in p.roles and p.is_national
 
 
 def is_committee(p: Principal) -> bool:
@@ -95,9 +102,17 @@ def can_manage_axis(p: Principal, gouvernorat: int | None) -> bool:
 
 def can_issue(p: Principal, gouvernorat: int | None) -> bool:
     """A minister on any axis; a governor on the axes (or sub-axes) of their gouvernorat."""
-    if is_minister(p):
+    if is_minister(p) or is_crisis_committee(p):
         return True
     return is_governor(p) and gouvernorat is not None and p.gouvernorat_code == gouvernorat
+
+
+def can_record_bodies(p: Principal, gouvernorat: int | None) -> bool:
+    """The room records a contacted body's receipt and execution after its call: the central room for every axis,
+    a regional room for the axes of its gouvernorat. It never changes the directive itself."""
+    if not is_room(p):
+        return False
+    return p.is_national or (gouvernorat is not None and p.gouvernorat_code == gouvernorat)
 
 
 def can_update_directive(p: Principal, executor: str, gouvernorat: int | None) -> bool:

@@ -165,7 +165,7 @@ export interface Directive {
   due_at: string | null;
   status: DirectiveStatus;
   status_reason: string | null;
-  issuer_role: "governor" | "minister";
+  issuer_role: "governor" | "minister" | "committee";
   issued_by_name: string | null;
   issued_at: string;
   signature: string | null;
@@ -173,8 +173,29 @@ export interface Directive {
   overridden_by: string | null;
   overdue: boolean;
   done_at: string | null;
-  events: { status: string; reason: string | null; by_name: string | null; at: string }[];
+  events: { status: string; reason: string | null; by_name: string | null; at: string; body_name?: string | null }[];
   can_update: boolean;
+  /** 0148: the partner bodies it reaches: none (the rooms only), all, or the listed ones. */
+  bodies_audience?: BodiesAudience;
+  targets?: DirectiveTarget[];
+  can_record_bodies?: boolean;
+}
+
+export type BodiesAudience = "none" | "all" | "listed";
+export const BODIES_AUDIENCES: readonly BodiesAudience[] = ["none", "all", "listed"];
+
+/** A body a directive reaches, with its own receipt (recorded by the room after the call, or by the body). */
+export interface DirectiveTarget {
+  body_id: string;
+  body_name: string;
+  body_mode: "contacted" | "inside";
+  sub_unit: string | null;
+  listed: boolean;
+  status: DirectiveStatus;
+  status_reason: string | null;
+  channel: "phone" | "system" | null;
+  updated_by_name: string | null;
+  updated_at: string;
 }
 
 export interface Sitrep {
@@ -290,6 +311,8 @@ export interface DirectiveBody {
   executor_name?: string | null;
   due_at?: string | null;
   area?: Area | null;
+  bodies_audience?: BodiesAudience;
+  targets?: { body_id: string; sub_unit?: string | null }[];
 }
 
 // ---------------------------------------------------------------- OS14: people and places exposed on the axis area
@@ -378,6 +401,7 @@ export const crisisKeys = {
   disasterMap: (ids: readonly string[]) => ["crisis", "disasterMap", ...ids] as const,
   exposure: (id: string) => ["crisis", "exposure", id] as const,
   exposureMap: ["crisis", "exposureMap"] as const,
+  bodyDirectives: (bodyId: string, axisId: string | null) => ["crisis", "body-directives", bodyId, axisId ?? ""] as const,
   buildings: (id: string) => ["crisis", "buildings", id] as const,
   building: (id: string, n: number) => ["crisis", "buildings", id, n] as const,
   buildingGrid: (kind: string) => ["crisis", "buildingGrid", kind] as const,
@@ -435,6 +459,16 @@ export function crisisApi(api: ApiClient) {
       api.request<Need>(`${axis(id)}/needs/${enc(needId)}/met`, { method: "POST", body: {} }),
     issueAxisDirective: (id: string, body: DirectiveBody) =>
       api.request<Directive>(`${axis(id)}/directives`, { method: "POST", body }),
+    directiveBodyStatus: (directiveId: string, bodyId: string, status: DirectiveStatus, reason: string) =>
+      api.request<Directive>(`${C}/directives/${enc(directiveId)}/bodies/${enc(bodyId)}/status`, {
+        method: "POST",
+        body: { status, reason, channel: "phone" },
+      }),
+    bodyDirectives: (bodyId: string, axisId: string | null, signal?: AbortSignal) =>
+      api.request<{ items: Directive[] }>(`${C}/bodies/${enc(bodyId)}/directives`, {
+        query: { axis_id: axisId ?? undefined },
+        signal,
+      }),
     axisDirectiveStatus: (directiveId: string, status: DirectiveStatus, reason: string) =>
       api.request<Directive>(`${C}/directives/${enc(directiveId)}/status`, { method: "POST", body: { status, reason } }),
     draftSitrep: (id: string) => api.request<Sitrep>(`${axis(id)}/sitreps`, { method: "POST", body: {} }),

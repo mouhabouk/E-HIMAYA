@@ -11,6 +11,7 @@ import { ExposurePanel } from "../components/crisis/ExposurePanel";
 import { CapacityPanel } from "../components/crisis/CapacityPanel";
 import { buildingPoints } from "../lib/buildings";
 import { Bars, Clock, DirectiveItem, FigureTiles, LevelPill, Panel, SimBadge } from "../components/crisis/CrisisBits";
+import { BodyDirectivesView } from "../components/crisis/DirectiveBodies";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { areaBounds, AXIS_LEVELS, crisisKeys, hoursUntil, type Axis, type AxisDetail } from "../lib/crisis";
@@ -381,6 +382,7 @@ export function AxisPage() {
   // axis on the permissions page, and not for a health crisis.
   // OS12: the activity sheets of every unit sent to the axis' interventions; hidden with its idea.
   const unitLogsOpen = useCan("axes.unit_logs", true);
+  const bodyView = useCan("axes.body_view", true);
   // OS5: «الطاقة والإيواء», the hospitals' live capacity and the shelters; hidden with its idea.
   const capacityOpen = useCan("axes.capacity", true);
   const canRemindLeaders = useCan("incidents.unit_log_remind", true);
@@ -565,6 +567,9 @@ export function AxisPage() {
                 ))}
               </ul>
             ))}
+          {tab === "decisions" && bodyView && (
+            <BodyDirectivesView axisId={a.id} render={(x) => <DirectiveItem key={x.id} d={x} />} />
+          )}
           {tab === "documents" &&
             ((d.documents ?? []).length === 0 ? (
               <p className="ops-empty">{t("register.axis.noDocuments")}</p>

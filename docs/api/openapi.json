@@ -7535,6 +7535,30 @@
         "title": "BodyIn",
         "type": "object"
       },
+      "BodyModeIn": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "contacted",
+              "inside"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "reason"
+        ],
+        "title": "BodyModeIn",
+        "type": "object"
+      },
       "BodyOut": {
         "properties": {
           "address": {
@@ -7630,6 +7654,38 @@
                 "type": "null"
               }
             ]
+          },
+          "mode": {
+            "default": "contacted",
+            "enum": [
+              "contacted",
+              "inside"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "mode_changed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode Changed At"
+          },
+          "mode_changed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode Changed By Name"
           },
           "name": {
             "title": "Name",
@@ -18570,6 +18626,17 @@
             "title": "At",
             "type": "string"
           },
+          "body_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Name"
+          },
           "by_name": {
             "anyOf": [
               {
@@ -18604,6 +18671,22 @@
           "at"
         ],
         "title": "DirectiveEventOut",
+        "type": "object"
+      },
+      "DirectiveList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__crisis__schemas__DirectiveOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "DirectiveList",
         "type": "object"
       },
       "DirectivePage": {
@@ -19187,7 +19270,7 @@
           },
           "targets": {
             "items": {
-              "$ref": "#/components/schemas/TargetOut"
+              "$ref": "#/components/schemas/app__modules__register__schemas__TargetOut"
             },
             "title": "Targets",
             "type": "array"
@@ -69208,112 +69291,39 @@
         "title": "TankIn",
         "type": "object"
       },
-      "TargetIn": {
-        "description": "The point the room picks on the map for a team (phase F).",
+      "TargetStatusIn": {
         "properties": {
-          "lat": {
-            "maximum": 90.0,
-            "minimum": -90.0,
-            "title": "Lat",
-            "type": "number"
-          },
-          "lon": {
-            "maximum": 180.0,
-            "minimum": -180.0,
-            "title": "Lon",
-            "type": "number"
-          },
-          "note": {
-            "anyOf": [
-              {
-                "maxLength": 500,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+          "channel": {
+            "default": "phone",
+            "enum": [
+              "phone",
+              "system"
             ],
-            "title": "Note"
+            "title": "Channel",
+            "type": "string"
+          },
+          "reason": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "issued",
+              "received",
+              "in_progress",
+              "done",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
           }
         },
         "required": [
-          "lat",
-          "lon"
+          "status"
         ],
-        "title": "TargetIn",
-        "type": "object"
-      },
-      "TargetOut": {
-        "properties": {
-          "gouvernorat_code": {
-            "title": "Gouvernorat Code",
-            "type": "integer"
-          },
-          "gouvernorat_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gouvernorat Name"
-          },
-          "overdue": {
-            "title": "Overdue",
-            "type": "boolean"
-          },
-          "replied_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Replied At"
-          },
-          "replies": {
-            "title": "Replies",
-            "type": "integer"
-          },
-          "seen_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Seen At"
-          },
-          "seen_by_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Seen By Name"
-          }
-        },
-        "required": [
-          "gouvernorat_code",
-          "gouvernorat_name",
-          "seen_at",
-          "seen_by_name",
-          "replied_at",
-          "replies",
-          "overdue"
-        ],
-        "title": "TargetOut",
+        "title": "TargetStatusIn",
         "type": "object"
       },
       "TaskIn": {
@@ -80025,6 +80035,16 @@
               }
             ]
           },
+          "bodies_audience": {
+            "default": "none",
+            "enum": [
+              "none",
+              "all",
+              "listed"
+            ],
+            "title": "Bodies Audience",
+            "type": "string"
+          },
           "body": {
             "maxLength": 4000,
             "minLength": 5,
@@ -80086,6 +80106,14 @@
             ],
             "title": "Kind",
             "type": "string"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__crisis__schemas__TargetIn"
+            },
+            "maxItems": 50,
+            "title": "Targets",
+            "type": "array"
           }
         },
         "required": [
@@ -80119,9 +80147,24 @@
             "title": "Axis Number",
             "type": "string"
           },
+          "bodies_audience": {
+            "default": "none",
+            "enum": [
+              "none",
+              "all",
+              "listed"
+            ],
+            "title": "Bodies Audience",
+            "type": "string"
+          },
           "body": {
             "title": "Body",
             "type": "string"
+          },
+          "can_record_bodies": {
+            "default": false,
+            "title": "Can Record Bodies",
+            "type": "boolean"
           },
           "can_update": {
             "default": false,
@@ -80216,7 +80259,8 @@
           "issuer_role": {
             "enum": [
               "governor",
-              "minister"
+              "minister",
+              "committee"
             ],
             "title": "Issuer Role",
             "type": "string"
@@ -80291,6 +80335,13 @@
               }
             ],
             "title": "Status Reason"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__crisis__schemas__TargetOut"
+            },
+            "title": "Targets",
+            "type": "array"
           }
         },
         "required": [
@@ -80811,6 +80862,135 @@
           "sent_at"
         ],
         "title": "SitrepOut",
+        "type": "object"
+      },
+      "app__modules__crisis__schemas__TargetIn": {
+        "properties": {
+          "body_id": {
+            "format": "uuid",
+            "title": "Body Id",
+            "type": "string"
+          },
+          "sub_unit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Unit"
+          }
+        },
+        "required": [
+          "body_id"
+        ],
+        "title": "TargetIn",
+        "type": "object"
+      },
+      "app__modules__crisis__schemas__TargetOut": {
+        "properties": {
+          "body_id": {
+            "title": "Body Id",
+            "type": "string"
+          },
+          "body_mode": {
+            "enum": [
+              "contacted",
+              "inside"
+            ],
+            "title": "Body Mode",
+            "type": "string"
+          },
+          "body_name": {
+            "title": "Body Name",
+            "type": "string"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "enum": [
+                  "phone",
+                  "system"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "listed": {
+            "title": "Listed",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "issued",
+              "received",
+              "in_progress",
+              "done",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "status_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Reason"
+          },
+          "sub_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Unit"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
+          }
+        },
+        "required": [
+          "body_id",
+          "body_name",
+          "body_mode",
+          "sub_unit",
+          "listed",
+          "status",
+          "status_reason",
+          "channel",
+          "updated_by_name",
+          "updated_at"
+        ],
+        "title": "TargetOut",
         "type": "object"
       },
       "app__modules__decision__coverage__AlertOut": {
@@ -90671,6 +90851,41 @@
         "title": "SuggestIn",
         "type": "object"
       },
+      "app__modules__ops__schemas__TargetIn": {
+        "description": "The point the room picks on the map for a team (phase F).",
+        "properties": {
+          "lat": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "type": "number"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "title": "TargetIn",
+        "type": "object"
+      },
       "app__modules__ops__schemas__TemplateIn": {
         "description": "A draft: a new one for a category (and classification), or the next version of the approved one.",
         "properties": {
@@ -96473,6 +96688,79 @@
           "can_create_central"
         ],
         "title": "SearchOut",
+        "type": "object"
+      },
+      "app__modules__register__schemas__TargetOut": {
+        "properties": {
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "gouvernorat_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Name"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "replied_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replied At"
+          },
+          "replies": {
+            "title": "Replies",
+            "type": "integer"
+          },
+          "seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen At"
+          },
+          "seen_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen By Name"
+          }
+        },
+        "required": [
+          "gouvernorat_code",
+          "gouvernorat_name",
+          "seen_at",
+          "seen_by_name",
+          "replied_at",
+          "replies",
+          "overdue"
+        ],
+        "title": "TargetOut",
         "type": "object"
       },
       "app__modules__reports__callcard_stats__Figures": {
@@ -132044,7 +132332,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TargetIn"
+                "$ref": "#/components/schemas/app__modules__ops__schemas__TargetIn"
               }
             }
           },
@@ -140189,6 +140477,73 @@
         ]
       }
     },
+    "/api/v1/staff/crisis/bodies/{body_id}/directives": {
+      "get": {
+        "description": "What one body is given, filtered by the server: the directives for all the bodies and those that list it, with\nits own receipt only. The room reads it to the body on the phone.",
+        "operationId": "body_directives_api_v1_staff_crisis_bodies__body_id__directives_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "body_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Body Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "axis_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Axis Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectiveList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Body Directives",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
     "/api/v1/staff/crisis/boundaries": {
       "get": {
         "description": "Gouvernorat outlines for the command maps (simplified; reference data).",
@@ -140318,6 +140673,76 @@
           }
         ],
         "summary": "Command",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/directives/{directive_id}/bodies/{body_id}/status": {
+      "post": {
+        "description": "The room records a contacted body's receipt or execution after its call; the directive itself never changes.",
+        "operationId": "directive_body_status_api_v1_staff_crisis_directives__directive_id__bodies__body_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "directive_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Directive Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "body_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Body Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__crisis__schemas__DirectiveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Directive Body Status",
         "tags": [
           "staff",
           "crisis"
@@ -156867,6 +157292,66 @@
           }
         ],
         "summary": "Archive Body",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/bodies/{body_id}/mode": {
+      "put": {
+        "description": "Crisis management (0148): only the system administrator makes a body work inside the platform, or not.",
+        "operationId": "set_body_mode_api_v1_staff_liaison_bodies__body_id__mode_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "body_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Body Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyModeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Body Mode",
         "tags": [
           "staff",
           "liaison"

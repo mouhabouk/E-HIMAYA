@@ -279,6 +279,11 @@ class NeedOut(BaseModel):
 # --- Recommendations and decisions ----------------------------------------------------------------------------------
 
 
+class TargetIn(BaseModel):
+    body_id: uuid.UUID
+    sub_unit: Annotated[Text, StringConstraints(min_length=2, max_length=200)] | None = None
+
+
 class DirectiveIn(BaseModel):
     kind: Literal["recommendation", "decision"]
     category: Category
@@ -287,6 +292,29 @@ class DirectiveIn(BaseModel):
     executor: Executor
     executor_name: Annotated[Text, StringConstraints(min_length=2, max_length=200)] | None = None
     due_at: datetime | None = None
+    # 0148: the partner bodies that receive it (none: the rooms only, as before).
+    bodies_audience: Literal["none", "all", "listed"] = "none"
+    targets: Annotated[list[TargetIn], Field(max_length=50)] = Field(default_factory=list)
+
+
+class TargetStatusIn(BaseModel):
+    status: DirectiveStatus
+    reason: Annotated[Text, StringConstraints(max_length=1000)] = ""
+    # Recorded by the room after a call (a contacted body), or by the body itself (inside the platform).
+    channel: Literal["phone", "system"] = "phone"
+
+
+class TargetOut(BaseModel):
+    body_id: str
+    body_name: str
+    body_mode: Literal["contacted", "inside"]
+    sub_unit: str | None
+    listed: bool
+    status: DirectiveStatus
+    status_reason: str | None
+    channel: Literal["phone", "system"] | None
+    updated_by_name: str | None
+    updated_at: datetime
 
 
 class DirectiveStatusIn(BaseModel):
@@ -297,6 +325,7 @@ class DirectiveStatusIn(BaseModel):
 class DirectiveEventOut(BaseModel):
     status: str
     reason: str | None
+    body_name: str | None = None
     by_name: str | None
     at: datetime
 
@@ -315,7 +344,7 @@ class DirectiveOut(BaseModel):
     due_at: datetime | None
     status: DirectiveStatus
     status_reason: str | None
-    issuer_role: Literal["governor", "minister"]
+    issuer_role: Literal["governor", "minister", "committee"]
     issued_by_name: str | None
     issued_at: datetime
     signature: str | None
@@ -325,6 +354,9 @@ class DirectiveOut(BaseModel):
     done_at: datetime | None
     events: list[DirectiveEventOut] = Field(default_factory=list)
     can_update: bool = False
+    bodies_audience: Literal["none", "all", "listed"] = "none"
+    targets: list[TargetOut] = Field(default_factory=list)
+    can_record_bodies: bool = False
 
 
 class DirectiveList(BaseModel):

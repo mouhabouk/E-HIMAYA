@@ -10,12 +10,14 @@ import {
   LEVEL_TONE,
   NEXT_STATUS,
   type Axis,
+  type BodiesAudience,
   type Directive,
   type DirectiveBody,
   type DirectiveStatus,
   type Figures,
 } from "../../lib/crisis";
 import { useFormat } from "../../lib/hooks";
+import { AudienceFields, DirectiveTargets, type TargetDraft } from "./DirectiveBodies";
 
 /** The level of an axis: its colour and its name, never the colour alone. */
 export function LevelPill({ level }: { level: number }) {
@@ -213,6 +215,7 @@ export function DirectiveItem({ d, axisName }: { d: Directive; axisName?: string
         <p className="directive__sig muted">{t("crisis.directive.unsigned")}</p>
       )}
       {d.status_reason && <p className="muted">{t("crisis.directive.reason", { reason: d.status_reason })}</p>}
+      <DirectiveTargets d={d} />
       {d.can_update && (
         <div className="directive__actions">
           <label htmlFor={`${id}-r`} className="visually-hidden">
@@ -253,6 +256,8 @@ export function DirectiveForm({ axes, onDone }: { axes: Axis[]; onDone: () => vo
   const [form, setForm] = useState<DirectiveBody>({ kind: "decision", category: "evacuation", body: "", executor: "regional" });
   const [due, setDue] = useState("");
   const [tried, setTried] = useState(false);
+  const [audience, setAudience] = useState<BodiesAudience>("none");
+  const [targets, setTargets] = useState<TargetDraft[]>([]);
   const issue = useMutation({
     mutationFn: () =>
       api.issueAxisDirective(axisId, {
@@ -260,13 +265,20 @@ export function DirectiveForm({ axes, onDone }: { axes: Axis[]; onDone: () => vo
         body: form.body.trim(),
         executor_name: form.executor === "partner" ? (form.executor_name ?? "").trim() : null,
         due_at: due ? new Date(due).toISOString() : null,
+        bodies_audience: audience,
+        targets:
+          audience === "listed" ? targets.map((x) => ({ body_id: x.body_id, sub_unit: x.sub_unit.trim() || null })) : [],
       }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: crisisKeys.all });
       onDone();
     },
   });
-  const ok = axisId && form.body.trim().length >= 5 && (form.executor !== "partner" || (form.executor_name ?? "").trim().length >= 2);
+  const ok =
+    axisId &&
+    form.body.trim().length >= 5 &&
+    (form.executor !== "partner" || (form.executor_name ?? "").trim().length >= 2) &&
+    (audience !== "listed" || targets.length > 0);
   const submit = (e: SyntheticEvent) => {
     e.preventDefault();
     setTried(true);
@@ -337,6 +349,7 @@ export function DirectiveForm({ axes, onDone }: { axes: Axis[]; onDone: () => vo
           onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
         />
       </div>
+      <AudienceFields audience={audience} targets={targets} onAudience={setAudience} onTargets={setTargets} />
       <p className="muted">{t("crisis.directive.signNote")}</p>
       {issue.isError && <p role="alert" className="field__error">{t(errorMessageKey(issue.error))}</p>}
       <div className="form-actions">

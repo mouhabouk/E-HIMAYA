@@ -28,6 +28,7 @@ from app.modules.crisis.models import (
     DeclarationRequest,
     Directive,
     DirectiveEvent,
+    DirectiveTarget,
     Dismissal,
     Evacuation,
     Need,
@@ -36,6 +37,7 @@ from app.modules.crisis.models import (
 )
 from app.modules.evidence.service import signing_key
 from app.modules.geo.models import Gouvernorat
+from app.modules.liaison.models import Body as LiaisonBody
 from app.modules.ops.models import Assignment, CasualtyCount, Incident, Resource
 from app.modules.orgs.certificate import key_id_of
 from app.modules.register import service as register
@@ -778,6 +780,9 @@ async def issue(session: AsyncSession, principal: Principal, axis: Axis, body: s
     if body.due_at is not None and body.due_at <= now():
         raise error(status.HTTP_422_UNPROCESSABLE_CONTENT, "due_in_past")
     await check_area(session, body.area)
+    from app.modules.crisis.targets import check_targets
+
+    targets = await check_targets(session, body)
     number = (
         int(
             await session.scalar(
@@ -824,8 +829,21 @@ async def issue(session: AsyncSession, principal: Principal, axis: Axis, body: s
         signature=signature,
         key_id=key_id,
         updated_at=issued,
+        bodies_audience=body.bodies_audience,
     )
     session.add(directive)
+    await session.flush()
+    for t in targets:
+        session.add(
+            DirectiveTarget(
+                directive_id=directive.id,
+                body_id=t.body_id,
+                axis_id=axis.id,
+                sub_unit=t.sub_unit,
+                listed=True,
+                updated_at=issued,
+            )
+        )
     await session.flush()
     session.add(
         DirectiveEvent(
@@ -963,19 +981,44 @@ async def set_directive_status(
 
 
 async def directives_out(
-    session: AsyncSession, directives: list[Directive], principal: Principal, axes: dict[uuid.UUID, Axis]
+    session: AsyncSession,
+    directives: list[Directive],
+    principal: Principal,
+    axes: dict[uuid.UUID, Axis],
+    only_body: uuid.UUID | None = None,
 ) -> list[schemas.DirectiveOut]:
+    """only_body: the view of one body, which sees its own receipt and never another body's (0148)."""
     if not directives:
         return []
-    areas = await geojson(session, Directive, [d.id for d in directives])
+    ids = [d.id for d in directives]
+    areas = await geojson(session, Directive, ids)
+    names: dict[uuid.UUID, tuple[str, str]] = {}
+    targets: dict[uuid.UUID, list[DirectiveTarget]] = {}
+    target_query = select(DirectiveTarget).where(DirectiveTarget.directive_id.in_(ids))
+    if only_body is not None:
+        target_query = target_query.where(DirectiveTarget.body_id == only_body)
+    for t in await session.scalars(target_query.order_by(DirectiveTarget.updated_at)):
+        targets.setdefault(t.directive_id, []).append(t)
+    event_query = select(DirectiveEvent).where(DirectiveEvent.directive_id.in_(ids))
+    if only_body is not None:
+        event_query = event_query.where(or_(DirectiveEvent.body_id.is_(None), DirectiveEvent.body_id == only_body))
+    events = list(await session.scalars(event_query.order_by(DirectiveEvent.at, DirectiveEvent.id)))
+    body_ids = {t.body_id for ts in targets.values() for t in ts} | {e.body_id for e in events if e.body_id}
+    if body_ids:
+        for row in await session.execute(
+            select(LiaisonBody.id, LiaisonBody.name, LiaisonBody.mode).where(LiaisonBody.id.in_(body_ids))
+        ):
+            names[row.id] = (row.name, row.mode)
     history: dict[uuid.UUID, list[schemas.DirectiveEventOut]] = {}
-    for e in await session.scalars(
-        select(DirectiveEvent)
-        .where(DirectiveEvent.directive_id.in_([d.id for d in directives]))
-        .order_by(DirectiveEvent.at, DirectiveEvent.id)
-    ):
+    for e in events:
         history.setdefault(e.directive_id, []).append(
-            schemas.DirectiveEventOut(status=e.status, reason=e.reason, by_name=e.by_name, at=e.at)
+            schemas.DirectiveEventOut(
+                status=e.status,
+                reason=e.reason,
+                by_name=e.by_name,
+                at=e.at,
+                body_name=names.get(e.body_id, ("", ""))[0] if e.body_id else None,
+            )
         )
     at = now()
     out = []
@@ -1012,6 +1055,29 @@ async def directives_out(
                     and axis is not None
                     and axis.status == "open"
                     and domain.can_update_directive(principal, d.executor, gouvernorat)
+                ),
+                bodies_audience=d.bodies_audience,
+                targets=[
+                    schemas.TargetOut(
+                        body_id=str(t.body_id),
+                        body_name=names.get(t.body_id, ("", "contacted"))[0],
+                        body_mode=names.get(t.body_id, ("", "contacted"))[1],
+                        sub_unit=t.sub_unit,
+                        listed=t.listed,
+                        status=t.status,
+                        status_reason=t.status_reason,
+                        channel=t.channel,
+                        updated_by_name=t.updated_by_name,
+                        updated_at=t.updated_at,
+                    )
+                    for t in targets.get(d.id, [])
+                ],
+                can_record_bodies=(
+                    d.bodies_audience != "none"
+                    and d.overridden_by is None
+                    and axis is not None
+                    and axis.status == "open"
+                    and domain.can_record_bodies(principal, gouvernorat)
                 ),
             )
         )

@@ -823,7 +823,14 @@
     "crisis_not_active": "Crisis management is not active on this intervention.",
     "crisis_inactive": "Committees write nothing before crisis management is activated: the room writes down your instructions.",
     "head_of_central_room_only": "Only the head of the central room activates crisis management.",
-    "received_in_future": "The time received cannot be in the future."
+    "received_in_future": "The time received cannot be in the future.",
+    "targets_required": "Choose at least one body.",
+    "targets_need_listed_audience": "Bodies are chosen with \"chosen bodies\" only.",
+    "duplicate_target": "Duplicate body.",
+    "unknown_body": "Unknown or archived body.",
+    "not_for_bodies": "This directive is for the rooms only.",
+    "target_not_found": "This body is not addressed.",
+    "mode_unchanged": "The body is already in this mode."
   },
   "kpi": {
     "title": "Key indicators",
@@ -6061,7 +6068,8 @@
     },
     "role": {
       "governor": "Regional committee",
-      "minister": "National committee"
+      "minister": "National committee",
+      "committee": "Crisis committee"
     },
     "fig": {
       "incidentsOpen": "Open interventions",
@@ -6447,6 +6455,31 @@
     "shelterKind": {
       "shelter": "Shelter",
       "isolation": "Isolation centre"
+    },
+    "bodies": {
+      "audience": "Bodies concerned",
+      "aud": {
+        "none": "Rooms only",
+        "all": "All the bodies",
+        "listed": "Chosen bodies"
+      },
+      "pick": "Choose the bodies",
+      "subUnit": "Sub-unit of {{name}}",
+      "subUnitHint": "Sub-unit (optional)",
+      "body": "Body",
+      "status": "Status",
+      "record": "Record the receipt",
+      "view": "What each body receives",
+      "nothing": "Nothing is addressed to this body on this axis.",
+      "mode": {
+        "contacted": "Contacted by phone",
+        "inside": "Inside the platform"
+      },
+      "switchTo": {
+        "inside": "Activate inside the platform",
+        "contacted": "Back to the phone"
+      },
+      "modeReason": "Reason"
     }
   },
   "register": {

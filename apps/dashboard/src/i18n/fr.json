@@ -823,7 +823,14 @@
     "crisis_not_active": "La gestion de crise n'est pas activée sur cette intervention.",
     "crisis_inactive": "Les comités n'écrivent pas avant l'activation de la gestion de crise : la salle note vos instructions.",
     "head_of_central_room_only": "Seul le chef de la salle centrale active la gestion de crise.",
-    "received_in_future": "L'heure de réception ne peut pas être dans le futur."
+    "received_in_future": "L'heure de réception ne peut pas être dans le futur.",
+    "targets_required": "Choisissez au moins un organisme.",
+    "targets_need_listed_audience": "Les organismes se choisissent avec « organismes choisis ».",
+    "duplicate_target": "Organisme en double.",
+    "unknown_body": "Organisme inconnu ou archivé.",
+    "not_for_bodies": "Cette directive est pour les salles seulement.",
+    "target_not_found": "Cet organisme n'est pas visé.",
+    "mode_unchanged": "L'organisme est déjà dans ce mode."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -6061,7 +6068,8 @@
     },
     "role": {
       "governor": "Comité régional",
-      "minister": "Comité national"
+      "minister": "Comité national",
+      "committee": "Comité de crise"
     },
     "fig": {
       "incidentsOpen": "Interventions ouvertes",
@@ -6447,6 +6455,31 @@
     "shelterKind": {
       "shelter": "Abri",
       "isolation": "Centre d'isolement"
+    },
+    "bodies": {
+      "audience": "Organismes concernés",
+      "aud": {
+        "none": "Salles seulement",
+        "all": "Tous les organismes",
+        "listed": "Organismes choisis"
+      },
+      "pick": "Choisir les organismes",
+      "subUnit": "Sous-unité de {{name}}",
+      "subUnitHint": "Sous-unité (facultatif)",
+      "body": "Organisme",
+      "status": "Statut",
+      "record": "Enregistrer la réception",
+      "view": "Ce que reçoit chaque organisme",
+      "nothing": "Rien n'est adressé à cet organisme sur cet axe.",
+      "mode": {
+        "contacted": "Contacté par téléphone",
+        "inside": "Dans la plateforme"
+      },
+      "switchTo": {
+        "inside": "Activer dans la plateforme",
+        "contacted": "Revenir au téléphone"
+      },
+      "modeReason": "Motif"
     }
   },
   "register": {

@@ -35,6 +35,8 @@ export function fakeCrisisApi(): CrisisApi {
     needMet: vi.fn(() => Promise.resolve(first(NABEUL_DETAIL.needs))),
     issueAxisDirective: vi.fn(() => Promise.resolve(first(DIRECTIVES))),
     axisDirectiveStatus: vi.fn(() => Promise.resolve(first(DIRECTIVES))),
+    directiveBodyStatus: vi.fn(() => Promise.resolve(first(DIRECTIVES))),
+    bodyDirectives: vi.fn(() => Promise.resolve({ items: [] })),
     draftSitrep: vi.fn(() => Promise.resolve(first(SITREPS))),
     sendSitrep: vi.fn(() => Promise.resolve(first(SITREPS))),
     declarationRequests: vi.fn(() => Promise.resolve([REQUEST])),

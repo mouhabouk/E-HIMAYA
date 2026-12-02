@@ -843,6 +843,7 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     liaisonCreateBody: vi.fn(),
     liaisonPatchBody: vi.fn(),
     liaisonArchiveBody: vi.fn(),
+    liaisonBodyMode: vi.fn(),
     liaisonAddOfficial: vi.fn(),
     liaisonArchiveOfficial: vi.fn(),
     liaisonPatchOfficial: vi.fn(),

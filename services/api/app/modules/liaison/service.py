@@ -123,6 +123,9 @@ def _body_out(
         updated_by_name=b.updated_by_name,
         version=b.version,
         channel=b.channel or "phone",
+        mode="inside" if b.mode == "inside" else "contacted",
+        mode_changed_by_name=b.mode_changed_by_name,
+        mode_changed_at=b.mode_changed_at,
         editable=editable(principal, b.gouvernorat_code),
         officials=[_official_out(o) for o in officials],
     )
@@ -313,6 +316,27 @@ async def archive_body(session: AsyncSession, principal: Principal, body_id: uui
     await _record(session, principal, "body_archive", f"liaison_body:{body.id}", body.gouvernorat_code)
     await session.refresh(body)
     return await get_body(session, principal, body.id)
+
+
+async def switch_body_mode(
+    session: AsyncSession, principal: Principal, body_id: uuid.UUID, body: schemas.BodyModeIn
+) -> schemas.BodyOut:
+    """The system administrator alone makes a body work inside the platform, or brings it back to "contacted".
+    Nothing is deleted either way; no other part of the platform depends on it (the room keeps the phone)."""
+    row = await session.get(Body, body_id, with_for_update=True)
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
+    if row.status != "active":
+        raise HTTPException(status.HTTP_409_CONFLICT, "closed_record")
+    if row.mode == body.mode:
+        raise HTTPException(status.HTTP_409_CONFLICT, "mode_unchanged")
+    row.mode, row.mode_reason = body.mode, body.reason
+    row.mode_changed_by_name, row.mode_changed_at = _name(principal), _now()
+    row.version += 1
+    await session.flush()
+    await _record(session, principal, "body_mode", f"liaison_body:{row.id}", row.gouvernorat_code, mode=body.mode)
+    await session.refresh(row)
+    return await get_body(session, principal, row.id)
 
 
 async def restore_body(session: AsyncSession, principal: Principal, body_id: uuid.UUID) -> schemas.BodyOut:

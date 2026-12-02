@@ -105,11 +105,20 @@ class BodyOut(BaseModel):
     version: int
     #: OS20-1: the body's channel (``phone`` when the automatic link is hidden from the caller).
     channel: str = "phone"
+    #: Crisis management (0148): "contacted" (by phone, the default) or "inside" the platform; set by the sysadmin.
+    mode: Literal["contacted", "inside"] = "contacted"
+    mode_changed_by_name: str | None = None
+    mode_changed_at: datetime | None = None
     #: The caller's room keeps this body (regional: its gouvernorat; central: the national bodies).
     editable: bool
     officials: list[OfficialOut]
     #: The officials archived from this body, kept with their history and restored from the contact system.
     archived_officials: list[OfficialOut] = Field(default_factory=list)
+
+
+class BodyModeIn(BaseModel):
+    mode: Literal["contacted", "inside"]
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=500)]
 
 
 # ---------------------------------------------------------------- a report

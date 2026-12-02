@@ -71,7 +71,13 @@ export interface ContactBody {
   archived_officials?: Official[];
   /** OS20-1: how the body is reached (phone by default). */
   channel?: Channel;
+  /** Crisis management (0148): contacted by phone (the default) or working inside the platform; the sysadmin sets it. */
+  mode?: BodyMode;
+  mode_changed_by_name?: string | null;
+  mode_changed_at?: string | null;
 }
+
+export type BodyMode = "contacted" | "inside";
 
 export interface OfficialBody {
   name: string;
@@ -568,6 +574,8 @@ export function liaisonApi(api: ApiClient) {
         },
         signal,
       }),
+    liaisonBodyMode: (id: string, mode: BodyMode, reason: string) =>
+      api.request<ContactBody>(`${L}/bodies/${enc(id)}/mode`, { method: "PUT", body: { mode, reason } }),
     liaisonBody: (id: string, signal?: AbortSignal) =>
       api.request<ContactBody>(`${L}/bodies/${enc(id)}`, { signal }),
     liaisonCreateBody: (body: ContactBodyIn) =>

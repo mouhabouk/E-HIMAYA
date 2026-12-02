@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { BodyModeSwitch } from "../components/BodyModeSwitch";
 import { ExportButtons } from "../components/ExportButtons";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon, IconTile, Pill } from "../components/Icon";
@@ -291,6 +292,7 @@ function BodyCard({
             <Icon name="inventory2" size={14} /> {t("liaison.archive.badge")}
           </Pill>
         )}
+        <BodyModeSwitch body={body} />
       </header>
       {editing ? (
         <BodyEditForm body={body} onDone={() => setEditing(false)} />

@@ -199,6 +199,30 @@ class Directive(Base):
     overdue_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # 0148: the partner bodies that receive it: none (the rooms only), all, or the listed targets.
+    bodies_audience: Mapped[str] = mapped_column(Text, server_default="none")
+
+
+class DirectiveTarget(Base):
+    """A body a directive is addressed to (0148), with that body's own receipt and execution status."""
+
+    __tablename__ = "directive_target"
+    __table_args__ = _S
+
+    directive_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("crisis.directive.id", ondelete="CASCADE"), primary_key=True
+    )
+    body_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("liaison.body.id"), primary_key=True)
+    axis_id: Mapped[uuid.UUID] = _axis_fk()
+    sub_unit: Mapped[str | None] = mapped_column(Text)
+    # False: a body of a directive "for all" that recorded its receipt (it was not listed by name).
+    listed: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    status: Mapped[str] = mapped_column(Text, server_default="issued")
+    status_reason: Mapped[str | None] = mapped_column(Text)
+    channel: Mapped[str | None] = mapped_column(Text)
+    updated_by: Mapped[str | None] = mapped_column(Text)
+    updated_by_name: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class DirectiveEvent(Base):
@@ -215,6 +239,8 @@ class DirectiveEvent(Base):
     by_actor: Mapped[str] = mapped_column(Text)
     by_name: Mapped[str | None] = mapped_column(Text)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # 0148: the body whose receipt or execution this event records (None: the room's own status).
+    body_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("liaison.body.id"))
 
 
 class Sitrep(Base):
