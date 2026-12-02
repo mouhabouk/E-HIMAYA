@@ -2,9 +2,9 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 26,
- "issued": "2026-12-02T06:39:31+00:00",
- "expires": "2027-01-01T06:39:31+00:00",
+ "sequence": 27,
+ "issued": "2026-12-02T06:55:26+00:00",
+ "expires": "2027-01-01T06:55:26+00:00",
  "platform": {
   "version": "1.3.1",
   "releases": [
@@ -1063,6 +1063,21 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/admin-2.0.0.zip",
+     "sha256": "e596a93b9d477001621c66bf9ac329aea07ef4500c2f8bb27007e717ada4baf1",
+     "size": 7985,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "عمق اللوحة الأم: إعلان مدير النظام إلى الجميع أو الغرفة المركزية أو غرفة جهوية أو مستخدمي منظومة، بين بدايته ونهايته، مسودة ثم منشور ثم مؤرشف (بنفسه بعد نهايته)، وإقرار القراءة مرة لكل مستخدم مع عدد من أقرّوا. مراجعة الحسابات الدورية: صورة كل حساب (غرفته، منظوماته، إدارته)، كل سطر يبقى أو يُعطَّل بسبب، والتعطيل يوقف الحساب وجلساته في المنصة فورا ويُكتب في سجلها، لا حساب المدير نفسه ولا آخر مدير نشط، وتُغلق المراجعة حين يُقرَّر كل سطر. إعلانات الإصدار الأول تبقى منشورة للجميع.",
+      "fr": "Profondeur du tableau mère : annonces de l'administrateur à tous, à la salle centrale, à une salle régionale ou aux utilisateurs d'un système, dans leur fenêtre, brouillon, publiée, archivée (automatiquement à la fin), accusé de lecture unique par utilisateur. Revue périodique des comptes : photo de chaque compte, chaque ligne conservée ou désactivée avec motif ; la désactivation coupe le compte et ses sessions et est journalisée ; jamais le propre compte de l'administrateur ni le dernier administrateur actif ; clôture quand tout est décidé. Annonces de la 1.0.0 conservées.",
+      "en": "Depth of the mother panel: administrator announcements to everyone, the central room, a regional room or one system's users, within their window, draft, published, archived (automatically after the end), one read acknowledgement per user. Periodic account review: a picture of every account, each line kept or disabled with a reason; disabling stops the account and its sessions and is journaled; never the administrator's own account nor the last active administrator; closed when every line is decided. First-version announcements kept."
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "admin",
@@ -1072,7 +1087,7 @@
     "en": "Administrator's mother panel"
    },
    "summary": {
-    "ar": "اللوحة الأم: المتجر، الكشف عن المنصة، السجل"
+    "ar": "إعلانات المدير بإقرار قراءتها، ومراجعة الحسابات الدورية؛ والمتجر والكشف عن المنصة والسجل في المنصة نفسها"
    },
    "category": "اللوحتان الأم",
    "block": "mother",
@@ -1082,7 +1097,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "2.0.0",
    "depends": [
     "base"
    ]
@@ -1099,6 +1114,21 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/settings-2.0.0.zip",
+     "sha256": "69b3d346e88b38b69afecf9483d5455fa268174ec305e926c512af98414bbafc",
+     "size": 7843,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "عمق الإعدادات: العتبات الوطنية التي يضبطها مدير النظام دون إصدار جديد، لكل منها منظومتها ووحدتها وقيمتها الافتراضية وحداها اللذان ترفض المنصة تجاوزهما؛ الفهرس يُبنى من الإعدادات العددية للمنظومات المنصبة ويُحدَّث بعد كل تنصيب وتحديث. التغيير لمدير النظام وحده، بسبب، داخل الحدود، والرجوع إلى الافتراضي بسبب؛ كل تغيير في سجله (قبل، بعد، من، متى، لماذا) ويصل إلى منظومته فورا. القيمة التي تتغير من خارج الإعدادات تُلاحظ كل عشر دقائق: تُعتمد داخل حدودها أو تُعاد. معايير الإصدار الأول تبقى عتبات لا تطبقها منظومة.",
+      "fr": "Profondeur des paramètres : les seuils nationaux réglés par l'administrateur sans nouvelle version, chacun avec son système, son unité, sa valeur par défaut et ses bornes ; catalogue construit à partir des paramètres entiers des systèmes installés et tenu à jour. Modification par l'administrateur seul, motivée, dans les bornes ; retour au défaut motivé ; historique complet ; application immédiate au système. Une valeur changée ailleurs est détectée toutes les dix minutes : adoptée dans les bornes, sinon rétablie. Les paramètres de la 1.0.0 restent, non appliqués.",
+      "en": "Depth of settings: the national thresholds the administrator tunes without a release, each with its system, unit, default and bounds; the catalogue is built from the installed systems' integer settings and kept up to date. Changed by the administrator only, with a reason, within bounds; reset with a reason; full history; applied to its system at once. A value changed elsewhere is noticed every ten minutes: adopted within bounds, else restored. First-version parameters stay, not applied."
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "settings",
@@ -1108,7 +1138,7 @@
     "en": "System settings and accounts"
    },
    "summary": {
-    "ar": "الحسابات والصلاحيات ومعايير النظام"
+    "ar": "العتبات الوطنية بحدودها وسجل تغييرها، والمراجع الجغرافية"
    },
    "category": "اللوحتان الأم",
    "block": "mother",
@@ -1118,7 +1148,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "2.0.0",
    "depends": [
     "base"
    ]

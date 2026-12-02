@@ -1,0 +1,9 @@
+["2.0.0"]
+ar = "عمق الإعدادات: العتبات الوطنية التي يضبطها مدير النظام دون إصدار جديد، لكل منها منظومتها ووحدتها وقيمتها الافتراضية وحداها اللذان ترفض المنصة تجاوزهما؛ الفهرس يُبنى من الإعدادات العددية للمنظومات المنصبة ويُحدَّث بعد كل تنصيب وتحديث. التغيير لمدير النظام وحده، بسبب، داخل الحدود، والرجوع إلى الافتراضي بسبب؛ كل تغيير في سجله (قبل، بعد، من، متى، لماذا) ويصل إلى منظومته فورا. القيمة التي تتغير من خارج الإعدادات تُلاحظ كل عشر دقائق: تُعتمد داخل حدودها أو تُعاد. معايير الإصدار الأول تبقى عتبات لا تطبقها منظومة."
+fr = "Profondeur des paramètres : les seuils nationaux réglés par l'administrateur sans nouvelle version, chacun avec son système, son unité, sa valeur par défaut et ses bornes ; catalogue construit à partir des paramètres entiers des systèmes installés et tenu à jour. Modification par l'administrateur seul, motivée, dans les bornes ; retour au défaut motivé ; historique complet ; application immédiate au système. Une valeur changée ailleurs est détectée toutes les dix minutes : adoptée dans les bornes, sinon rétablie. Les paramètres de la 1.0.0 restent, non appliqués."
+en = "Depth of settings: the national thresholds the administrator tunes without a release, each with its system, unit, default and bounds; the catalogue is built from the installed systems' integer settings and kept up to date. Changed by the administrator only, with a reason, within bounds; reset with a reason; full history; applied to its system at once. A value changed elsewhere is noticed every ten minutes: adopted within bounds, else restored. First-version parameters stay, not applied."
+
+["1.0.0"]
+ar = "الحسابات والصلاحيات ومعايير النظام"
+fr = "Comptes, droits et paramètres"
+en = "Accounts, rights and parameters"
