@@ -3,9 +3,9 @@
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
 - الأنظمة المثبتة: **26** (21 نظاما و5 جسور)
-- الجداول: **99** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **159**، منها 64 داخل النظام نفسه و95 عابرة نحو نظام آخر
-- العابرة نحو النواة: 73، ونحو نظام آخر غير النواة: 22 (كلها مصرّح بها في `depends`)
+- الجداول: **109** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **177**، منها 76 داخل النظام نفسه و101 عابرة نحو نظام آخر
+- العابرة نحو النواة: 79، ونحو نظام آخر غير النواة: 22 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
@@ -30,7 +30,7 @@
 | الجهات المشاركة والمتداخلة (`partners`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
 | إدارة الموارد البشرية (`hr`) | النواة (`base`) | 8 | نعم |
 | الأسطول والوسائل والصيانة (`fleet`) | النواة (`base`) | 4 | نعم |
-| التصرف في التفقدات (`inspections`) | النواة (`base`) | 1 | نعم |
+| التصرف في التفقدات (`inspections`) | النواة (`base`) | 7 | نعم |
 | إدارة المؤسسات (`orgs`) | النواة (`base`) | 1 | نعم |
 | المواطنون والمتطوعون والأطباء (`citizens`) | النواة (`base`) | 2 | نعم |
 | إدارة التنبيهات والتواصل (`alerts`) | النواة (`base`) | 1 | نعم |
@@ -63,7 +63,7 @@
 | الجهات المشاركة والمتداخلة (`partners`) | base, opscentres | `partners_agency`, `partners_official`, `partners_agreement`, `partners_party`, `partners_call`, `partners_exchange` |
 | إدارة الموارد البشرية (`hr`) | base | `hr_agent`, `hr_event`, `hr_absence`, `hr_strength`, `hr_skill`, `hr_training` |
 | الأسطول والوسائل والصيانة (`fleet`) | base | `fleet_vehicle`, `fleet_maintenance`, `fleet_fuel` |
-| التصرف في التفقدات (`inspections`) | base | `inspections_site`, `inspections_visit` |
+| التصرف في التفقدات (`inspections`) | base | `inspections_profile`, `inspections_order_note`, `inspections_policy`, `inspections_inspector`, `inspections_mission`, `inspections_mission_site`, `inspections_inspection`, `inspections_answer`, `inspections_recommendation`, `inspections_room_result`, `inspections_site`, `inspections_visit` |
 | التحليل والمعرفة (`knowledge`) | base | `knowledge_article`, `knowledge_lesson` |
 | إدارة المؤسسات (`orgs`) | base | `orgs_org` |
 | المواطنون والمتطوعون والأطباء (`citizens`) | base | `citizens_volunteer`, `citizens_doctor` |
@@ -223,6 +223,24 @@
 | `fleet` | `fleet_vehicle.host_governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `fleet` | `fleet_vehicle.host_unit_id` | `base_unit.id` (base) | يصبح فارغا |
 | `fleet` | `fleet_vehicle.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `inspections` | `inspections_answer.inspection_id` | `inspections_inspection.id` (داخلي) | يصبح فارغا |
+| `inspections` | `inspections_answer.inspector_id` | `inspections_inspector.id` (داخلي) | يصبح فارغا |
+| `inspections` | `inspections_inspection.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `inspections` | `inspections_inspection.inspector_id` | `inspections_inspector.id` (داخلي) | يصبح فارغا |
+| `inspections` | `inspections_inspection.mission_id` | `inspections_mission.id` (داخلي) | يصبح فارغا |
+| `inspections` | `inspections_inspection.profile_id` | `inspections_profile.id` (داخلي) | يصبح فارغا |
+| `inspections` | `inspections_inspection.site_id` | `inspections_mission_site.id` (داخلي) | يصبح فارغا |
+| `inspections` | `inspections_inspection.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `inspections` | `inspections_mission.inspector_id` | `inspections_inspector.id` (داخلي) | حذف تبعي |
+| `inspections` | `inspections_mission_site.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `inspections` | `inspections_mission_site.inspector_id` | `inspections_inspector.id` (داخلي) | يصبح فارغا |
+| `inspections` | `inspections_mission_site.mission_id` | `inspections_mission.id` (داخلي) | حذف تبعي |
+| `inspections` | `inspections_mission_site.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `inspections` | `inspections_recommendation.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `inspections` | `inspections_recommendation.inspection_id` | `inspections_inspection.id` (داخلي) | حذف تبعي |
+| `inspections` | `inspections_recommendation.inspector_id` | `inspections_inspector.id` (داخلي) | يصبح فارغا |
+| `inspections` | `inspections_room_result.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `inspections` | `inspections_room_result.inspection_id` | `inspections_inspection.id` (داخلي) | يصبح فارغا |
 | `inspections` | `inspections_site.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `inspections` | `inspections_visit.site_id` | `inspections_site.id` (داخلي) | حذف تبعي |
 | `orgs` | `orgs_org.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
