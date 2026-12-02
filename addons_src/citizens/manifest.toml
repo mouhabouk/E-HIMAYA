@@ -1,11 +1,12 @@
 key = "citizens"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.3.1"
 sequence = 17
 block = "partnerSpaces"
 category = "فضاءات الشركاء"
 tone = "green"
 icon = "volunteerActivism"
-depends = ["base"]
+depends = ["base", "opscentres"]
 application = true
 license = "e-Himaya, Office national de la protection civile"
 
@@ -15,10 +16,37 @@ fr = "Citoyens, bénévoles et médecins"
 en = "Citizens, volunteers and doctors"
 
 [summary]
-ar = "المتطوعون والأطباء المسجلون"
+ar = "شبكة المتطوعين وجاهزيتهم ونداؤهم حول الحادث، والأطباء المسجلون واللجنة الطبية"
 
 [[menu]]
 model = "citizens.volunteer"
 
 [[menu]]
+model = "citizens.callout"
+
+[[menu]]
+model = "citizens.target"
+
+[[menu]]
 model = "citizens.doctor"
+
+[[menu]]
+model = "citizens.review"
+
+[[setting]]
+key = "ready_max_hours"
+string = "أطول مدة استعداد يعلنها المتطوع (ساعات)"
+kind = "int"
+default = 12
+
+[[setting]]
+key = "committee_max"
+string = "عدد مقاعد اللجنة الطبية الوطنية"
+kind = "int"
+default = 7
+
+[[cron]]
+name = "tick"
+string = "نهاية الاستعداد والإتاحة وعضوية اللجنة الطبية"
+every = 900
+function = "tick"
