@@ -17,10 +17,11 @@ from sqlalchemy import cast, func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import get_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
-from app.modules.crisis import domain, exposure, schemas, service, targets
+from app.modules.crisis import domain, exposure, lessons, schemas, service, targets
 from app.modules.crisis.models import (
     Axis,
     AxisEvent,
@@ -1001,3 +1002,79 @@ async def body_directives(
     axes = {a.id: a for a in await session.scalars(select(Axis).where(Axis.id.in_({d.axis_id for d in directives})))}
     items = await service.directives_out(session, directives, principal, axes, only_body=body_id)
     return schemas.DirectiveList(items=items)
+
+
+# --- After the crisis (0149): lessons learned and recommendations ---------------------------------------------------
+
+
+def _can_follow_lessons(principal: Principal, axis: Axis) -> bool:
+    return domain.can_manage_axis(principal, axis.gouvernorat_code) or domain.is_crisis_committee(principal)
+
+
+@router.get("/axes/{axis_id}/lessons", response_model=list[lessons.LessonOut])
+async def axis_lessons(
+    principal: Reader,
+    session: Session,
+    axis_id: uuid.UUID,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    dropped: bool = False,
+) -> list[lessons.LessonOut]:
+    axis = await service.get_axis(session, axis_id)
+    return [lessons.out(r) for r in await lessons.listing(session, axis, q, dropped)]
+
+
+@router.get("/axes/{axis_id}/lessons/export")
+async def export_axis_lessons(
+    principal: Reader,
+    session: Session,
+    axis_id: uuid.UUID,
+    format: table_export.Format = "xlsx",
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    dropped: bool = False,
+) -> Response:
+    axis = await service.get_axis(session, axis_id)
+    rows = await lessons.listing(session, axis, q, dropped)
+    return table_export.respond(lessons.book(rows), format, "crisis-lessons")
+
+
+@router.post("/axes/{axis_id}/lessons", response_model=lessons.LessonOut, status_code=status.HTTP_201_CREATED)
+async def add_axis_lesson(
+    principal: Reader, session: Session, axis_id: uuid.UUID, body: lessons.LessonIn
+) -> lessons.LessonOut:
+    axis = await service.get_axis(session, axis_id)
+    _require(_can_follow_lessons(principal, axis))
+    out = lessons.out(await lessons.add(session, principal, axis, body))
+    await session.commit()
+    return out
+
+
+@router.patch("/lessons/{lesson_id}", response_model=lessons.LessonOut)
+async def edit_axis_lesson(
+    principal: Reader, session: Session, lesson_id: uuid.UUID, body: lessons.LessonPatch
+) -> lessons.LessonOut:
+    row = await lessons.get(session, lesson_id)
+    _require(_can_follow_lessons(principal, await service.get_axis(session, row.axis_id)))
+    out = lessons.out(await lessons.edit(session, principal, row, body))
+    await session.commit()
+    return out
+
+
+@router.post("/lessons/{lesson_id}/drop", response_model=lessons.LessonOut)
+async def drop_axis_lesson(
+    principal: Reader, session: Session, lesson_id: uuid.UUID, body: lessons.LessonDropIn
+) -> lessons.LessonOut:
+    row = await lessons.get(session, lesson_id)
+    _require(_can_follow_lessons(principal, await service.get_axis(session, row.axis_id)))
+    out = lessons.out(await lessons.drop(session, principal, row, body.reason))
+    await session.commit()
+    return out
+
+
+@router.post("/axes/{axis_id}/lessons/deposit", response_model=lessons.DepositOut)
+async def deposit_axis_lessons(principal: Reader, session: Session, axis_id: uuid.UUID) -> lessons.DepositOut:
+    """The lessons into the national memory draft of the closed axis (its review follows as usual)."""
+    axis = await service.get_axis(session, axis_id)
+    _require(_can_follow_lessons(principal, axis))
+    out = await lessons.deposit(session, principal, axis)
+    await session.commit()
+    return out

@@ -1927,6 +1927,38 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /crisis/directives/{directive_id}/bodies/{body_id}/status",
             act_as=R.OPERATOR,
         ),
+        # After the crisis (0149): lessons learned and recommendations, followed after the axis closes and deposited
+        # into its national memory draft.
+        tab(
+            "axes.lessons",
+            ("الدروس المستفادة", "Enseignements", "Lessons learned"),
+            "GET /crisis/axes/{axis_id}/lessons",
+            "GET /crisis/axes/{axis_id}/lessons/export",
+        ),
+        button(
+            "axes.lessons_add",
+            ("إضافة درس أو توصية", "Ajouter un enseignement", "Add a lesson"),
+            "POST /crisis/axes/{axis_id}/lessons",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "axes.lessons_edit",
+            ("تحيين الدرس ومتابعته", "Modifier, suivre", "Edit, follow up"),
+            "PATCH /crisis/lessons/{lesson_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "axes.lessons_drop",
+            ("ترك الدرس مع السبب", "Abandonner avec motif", "Drop with a reason"),
+            "POST /crisis/lessons/{lesson_id}/drop",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "axes.lessons_deposit",
+            ("الإيداع في الذاكرة الوطنية", "Verser à la mémoire nationale", "Deposit into the national memory"),
+            "POST /crisis/axes/{axis_id}/lessons/deposit",
+            act_as=R.OPS_MANAGER,
+        ),
         tab(
             "axes.body_view",
             ("ما تستلمه كل جهة", "Ce que reçoit chaque organisme", "What each body receives"),

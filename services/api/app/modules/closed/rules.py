@@ -91,6 +91,8 @@ OPEN_ON_PURPOSE: dict[str, str] = {
     "programme.point": _REOPEN,
     # OS21: the lessons and recommendations of a securing are followed after its closure (owner, deadline, proof).
     "programme.securing_lesson": "followed after the securing closes: owner, deadline, status and proof",
+    # After the crisis (0149): followed after the axis closes, like the lessons of a securing.
+    "crisis.axis_lesson": "followed after the axis closes: owner, deadline, status and proof",
     "ops.reposition_order": _DECIDED,
     "survey.layer": _REOPEN,
     "survey.point": _FIELD,
