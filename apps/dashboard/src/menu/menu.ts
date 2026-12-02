@@ -7,6 +7,7 @@ import type { Language } from "../i18n";
 import { canReadSystemTrail } from "../lib/systemApi";
 import { canUseSqlConsole } from "../lib/sqlApi";
 import { canUseDevTools } from "../lib/repoMap";
+import { canOpenAuditor } from "../lib/auditor";
 import {
   canEditAiSettings,
   canReadModelCards,
@@ -46,6 +47,7 @@ import {
   canReviewDoctors,
   canReviewWeatherSuggestions,
   canReadFireReadiness,
+  canReadForecastSources,
   canSeeNationalQueues,
   canUseNotifications,
   hasReadAccess,
@@ -131,6 +133,7 @@ export const GATES = {
   survey: r(canOpenLayers),
   weatherSuggestions: r(canReviewWeatherSuggestions),
   fireReadiness: r(canReadFireReadiness),
+  forecastSources: r(canReadForecastSources),
   coastal: r(canOpenCoastal),
   modelCards: (who) => canReadModelCards(who),
   window: (who, ctx) => ctx.windowOpen ?? canOpenWindowFull(who),
@@ -172,6 +175,8 @@ export const GATES = {
   breakGlass: (who) => canOpenBreakGlass(who),
   audit: (who) => canReadScopedAudit(who),
   systemTrail: (who) => canReadSystemTrail(who),
+  // AU1: the auditor's window (dormant: the administrator's grant opens it, to the role or to any account).
+  auditor: r(canOpenAuditor),
   sql: (who) => canUseSqlConsole(who),
   devTools: (who) => canUseDevTools(who),
 } satisfies Record<string, Gate>;

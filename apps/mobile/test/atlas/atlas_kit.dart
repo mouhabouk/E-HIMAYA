@@ -19,6 +19,11 @@ import '../helpers/fake_http.dart';
 final String? atlasOut = Platform.environment['ATLAS_OUT'];
 final bool atlasSkip = atlasOut == null || atlasOut!.isEmpty;
 
+/// ATLAS_LANG=fr|en takes the screens in that language for the French and English report (Arabic by default).
+final String atlasLang = _lang(Platform.environment['ATLAS_LANG']);
+
+String _lang(String? v) => const ['ar', 'fr', 'en'].contains(v) ? v! : 'ar';
+
 /// ATLAS_ONLY=id,id retakes only those screens.
 Set<String>? atlasOnly() {
   final v = Platform.environment['ATLAS_ONLY'];

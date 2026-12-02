@@ -141,7 +141,7 @@ EscalationKind = Literal[
 ]
 
 
-IntakeChannel = Literal["phone", "radio", "in_person", "other"]
+IntakeChannel = Literal["phone", "radio", "in_person", "other", "partner"]
 
 
 class RoomReportIn(BaseModel):
@@ -373,12 +373,13 @@ class Kpis(BaseModel):
     by_category: dict[str, int]
     by_gouvernorat: list[GouvernoratCount]
     avg_first_response_s: float | None
-    # Reports with priority >= 70, and reports still waiting for their AI analysis.
-    high_priority: int = 0
-    analysis_pending: int = 0
+    # Reports with priority >= 70, and reports still waiting for their AI analysis. A figure is null when the
+    # administrator withholds its card from the caller (2026-11-17).
+    high_priority: int | None = 0
+    analysis_pending: int | None = 0
     # Institutions hub (phase 4): registrations and certificates waiting for the auditor, in scope.
-    orgs_pending_review: int = 0
-    certificates_submitted: int = 0
+    orgs_pending_review: int | None = 0
+    certificates_submitted: int | None = 0
 
 
 class QuotaOut(BaseModel):

@@ -1,12 +1,25 @@
 import type { FeatureCollection } from "geojson";
 import type { GeoJSONSource, Map as MlMap, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { mapStyle } from "../lib/mapStyle";
 import { maplibregl } from "../lib/maplibre";
 import type { GeoPoint } from "../lib/types";
+import { MapControls } from "./MapControls";
 
-export type MarkerKind = "org" | "point" | "evacuation_point" | "water_point" | "alarm";
+export type MarkerKind =
+  | "org"
+  | "point"
+  | "evacuation_point"
+  | "water_point"
+  | "alarm"
+  | "hospital"
+  | "hospital_saturated"
+  | "hospital_closed"
+  | "hospital_stale";
+
+// Cross (hospital): one shape, coloured by the emergency room's status.
+const CROSS = "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z";
 
 export interface MapMarker {
   id: string;
@@ -51,6 +64,10 @@ const ICONS: Record<MarkerKind, string> = {
   water_point: "M12 2s7 7.6 7 12.5A7 7 0 0 1 5 14.5C5 9.6 12 2 12 2z",
   // Bell (alarm)
   alarm: "M12 3a6 6 0 0 1 6 6v5l2 3H4l2-3V9a6 6 0 0 1 6-6zm-2.5 15h5a2.5 2.5 0 0 1-5 0z",
+  hospital: CROSS,
+  hospital_saturated: CROSS,
+  hospital_closed: CROSS,
+  hospital_stale: CROSS,
 };
 
 function markerElement(m: MapMarker): HTMLElement {
@@ -106,7 +123,6 @@ export function MapView({
   markers,
   ariaLabel,
   styleUrl,
-  dir,
   className,
   followCenter = false,
   circle,
@@ -117,6 +133,8 @@ export function MapView({
 }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
+  // The same map as state, for the shared control drawn into it (+ and −, the return, the background).
+  const [mapObj, setMapObj] = useState<MlMap | null>(null);
   const registry = useRef(new Map<string, { marker: Marker; el: HTMLElement; data: MapMarker }>());
   const callbacks = useRef({ onMapClick, onMarkerClick, onMarkerDragEnd });
   const circleRef = useRef(circle);
@@ -134,7 +152,6 @@ export function MapView({
       zoom,
       attributionControl: { compact: true },
     });
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), dir === "rtl" ? "top-left" : "top-right");
     map.on("click", (e) => callbacks.current.onMapClick?.({ lat: e.lngLat.lat, lon: e.lngLat.lng }));
     map.on("load", () => {
       map.addSource("radius", { type: "geojson", data: circleData(circleRef.current) });
@@ -147,12 +164,14 @@ export function MapView({
       });
     });
     mapRef.current = map;
+    setMapObj(map);
     const markersNow = registry.current;
     return () => {
       for (const { marker } of markersNow.values()) marker.remove();
       markersNow.clear();
       map.remove();
       mapRef.current = null;
+      setMapObj(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the map is created once per mount
   }, []);
@@ -203,5 +222,9 @@ export function MapView({
     }
   }, [markers, resetToken]);
 
-  return <div ref={container} className={className ?? "map"} role="region" aria-label={ariaLabel} />;
+  return (
+    <div ref={container} className={className ?? "map"} role="region" aria-label={ariaLabel}>
+      <MapControls map={mapObj} onHome={() => mapObj?.easeTo({ center: [lon, lat], zoom })} />
+    </div>
+  );
 }

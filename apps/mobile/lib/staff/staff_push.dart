@@ -10,6 +10,7 @@ import '../core/logging/log.dart';
 import '../core/push/push_messaging.dart' show firebaseOptionsFromEnvironment;
 import '../core/push/push_notifications.dart'
     show alertSoundAndroid, alertVibrationPattern, alertLightColor;
+import 'training.dart' show trainingPushes;
 
 final _log = logger('staff.push');
 
@@ -22,6 +23,11 @@ const _missionNotificationId = 4401;
 
 /// OS3-1: the repositioning order, on the same channel; it does not replace a mission.
 const _repositionNotificationId = 4402;
+
+/// OS12: the room's reminder to review and sign the unit's activity sheet (an ordinary
+/// notification, never the mission's alarm).
+const _reminderNotificationId = 4403;
+const _reminders = {'unit_log'};
 
 /// The pushes the staff app shows and that refresh the missions (and the orders) at once.
 const _ringing = {'mission', 'reposition'};
@@ -97,7 +103,11 @@ Future<void> _showMission(
 /// A data-only mission push while the app is in the background or killed (Android).
 @pragma('vm:entry-point')
 Future<void> staffBackgroundMessage(RemoteMessage m) async {
-  if (m.notification != null || !_ringing.contains(m.data['type'])) return;
+  final type = m.data['type'];
+  if (m.notification != null ||
+      !(_ringing.contains(type) || _reminders.contains(type))) {
+    return;
+  }
   final local = FlutterLocalNotificationsPlugin();
   await local.initialize(
     settings: const InitializationSettings(
@@ -109,8 +119,32 @@ Future<void> staffBackgroundMessage(RemoteMessage m) async {
       ),
     ),
   );
+  if (_reminders.contains(type)) return _showReminder(local, m.data);
   // The channel was created by the app; its name is the system's copy.
   await _showMission(local, m.data, 'e-Himaya');
+}
+
+Future<void> _showReminder(
+  FlutterLocalNotificationsPlugin local,
+  Map<String, dynamic> data,
+) async {
+  final title = data['title'];
+  final body = data['body'];
+  await local.show(
+    id: _reminderNotificationId,
+    title: title is String ? title : null,
+    body: body is String ? body : null,
+    notificationDetails: const NotificationDetails(
+      android: AndroidNotificationDetails(
+        'ehimaya_staff_reminders_v1',
+        'e-Himaya',
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+      iOS: DarwinNotificationDetails(presentAlert: true, presentSound: true),
+    ),
+    payload: data['type'] is String ? data['type'] as String : null,
+  );
 }
 
 class FirebaseStaffPush implements StaffPush {
@@ -162,6 +196,11 @@ class FirebaseStaffPush implements StaffPush {
         await messaging.requestPermission();
         FirebaseMessaging.onMessage.listen((m) {
           if (_ringing.contains(m.data['type'])) _missions.add(null);
+          // OS16: the library changed (silent): «تكويني» refreshes.
+          if (m.data['type'] == 'training') trainingPushes.add(null);
+          if (_reminders.contains(m.data['type'])) {
+            unawaited(_showReminder(_local, m.data));
+          }
         });
         _messaging = messaging;
       }

@@ -55,6 +55,9 @@ class TowerOut(BaseModel):
     field_of_view: list[list[float]]
     created_by_name: str | None
     updated_at: datetime
+    # Archived (قاعدة الأزرار): out of the default list and the map, kept with its history, read-only.
+    archived_at: datetime | None = None
+    archived_by_name: str | None = None
 
 
 class TowerPage(BaseModel):

@@ -451,19 +451,14 @@ def wisard(src: Path, args: argparse.Namespace) -> Iterator[Item]:
     sensors. Check the full archive with ``inventory`` first and pass ``--names`` if its label ids differ."""
     names: list[str | None] = [None if n in ("", "-") else n for n in args.names.split(",")]
     count = 0
-    nobody: dict[Path, bool] = {}
     for image in images_under(src):
         label = yolo_label_for(image)
         if label is None:
-            # Sequences without anybody ship one count.txt ("number of humans: 0") and no per-image labels: they are
-            # true negatives. Other unlabelled images stay unknown and are left out.
-            folder = image.parent
-            if folder not in nobody:
-                counted = folder / "count.txt"
-                text = counted.read_text(encoding="utf-8", errors="replace") if counted.exists() else ""
-                nobody[folder] = bool(re.search(r"number of humans:\s*0\b", text))
-            if not nobody[folder]:
-                continue
+            # Unknown, left out. That includes the sequences that ship one count.txt ("number of humans: 0") and no
+            # per-image labels: the count is not reliable. 210529_Carnation_Enterprise_IR_0026 and both sensors of
+            # 210812_Hannegan_Enterprise say 0 and show people walking (checked by eye, 2026-11-19), so using them
+            # as negatives teaches a model to ignore people and inflates the false boxes "on empty images".
+            continue
         count += 1
         sensor = wisard_sensor(image)
         yield Item(
@@ -572,9 +567,10 @@ def convert(key: str, src: Path, out: Path, args: argparse.Namespace) -> dict[st
     for split in ("train", "test"):
         (root / split / "images").mkdir(parents=True, exist_ok=True)
         (root / split / "labels").mkdir(parents=True, exist_ok=True)
+    pinned = {slug(g) for g in (getattr(args, "test_groups", "") or "").split(",") if g.strip()}
     for item in CONVERTERS[key](src, args):
         group = slug(item.group)
-        split = item.split or split_of(name, group)
+        split = "test" if group in pinned else item.split or split_of(name, group)
         stem = f"{slug(name)}-{group}_{indexes[group]:06d}"
         indexes[group] += 1
         write_image(item.source, root / split / "images" / f"{stem}.jpg")
@@ -638,6 +634,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--names", default="person", help="yolo/wisard: SAR class of each source class id")
     parser.add_argument("--modality", choices=("rgb", "thermal"), default="rgb", help="yolo: image modality")
     parser.add_argument("--accept-licence", action="store_true", help="do not print the licence reminder")
+    parser.add_argument(
+        "--test-groups",
+        default="",
+        help="groups always put in the test split, comma-separated (e.g. a NOMAD water actor: Actor038)",
+    )
     args = parser.parse_args(argv)
     for name in (n for n in args.names.split(",") if n not in ("", "-")):
         if name not in SAR_CLASSES:

@@ -2,6 +2,7 @@
 // of a regional room to the centre about an event, and the threads of replies (one per gouvernorat: it reads its own,
 // the centre reads them all), written in a text box or as attached Office, PDF or other files.
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AuditorInbox } from "../components/AuditorInbox";
 import { useId, useRef, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
@@ -313,12 +314,12 @@ export function DispatchesPage() {
         </PageTitle>
         <div className="page-head__actions">
           {data?.can_direct && (
-            <button type="button" className="btn btn--primary" onClick={() => setCompose("directive")}>
+            <button data-feature="dispatches.send" type="button" className="btn btn--primary" onClick={() => setCompose("directive")}>
               {t("dispatch.newDirective")}
             </button>
           )}
           {data?.can_notify && (
-            <button type="button" className="btn btn--danger" onClick={() => setCompose("notice")}>
+            <button data-feature="dispatches.send" type="button" className="btn btn--danger" onClick={() => setCompose("notice")}>
               {t("dispatch.newNotice")}
             </button>
           )}
@@ -329,6 +330,7 @@ export function DispatchesPage() {
       </div>
       <p className="muted">{t("dispatch.intro")}</p>
       {compose !== "none" && <Compose mode={compose} onClose={() => setCompose("none")} />}
+      <AuditorInbox />
       <div className="segmented" role="radiogroup" aria-label={t("dispatch.box")}>
         {(["inbox", "sent", "all"] as const).map((b) => (
           <label key={b} className="segmented__item">
@@ -340,7 +342,7 @@ export function DispatchesPage() {
           </label>
         ))}
       </div>
-      <form role="search" className="filters" onSubmit={(e) => e.preventDefault()}>
+      <form data-feature="dispatches.search" role="search" className="filters" onSubmit={(e) => e.preventDefault()}>
         <div className="filters__row">
           <div className="field field--search">
             <label htmlFor={`${id}-q`}>{t("dispatch.search")}</label>

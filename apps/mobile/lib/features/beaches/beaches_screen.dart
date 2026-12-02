@@ -4,16 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../core/config/app_config.dart';
-import '../../core/config/providers.dart';
 import '../../core/http/error_messages.dart';
 import '../../core/http/models.dart';
 import '../../core/routing/app_router.dart' show Routes;
 import '../../core/ui/components.dart';
 import '../../core/ui/language_bar.dart';
+import '../../core/ui/list_search.dart';
+import '../../core/ui/map_controls.dart';
 import '../../core/ui/sim_banner.dart';
 import '../../core/ui/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../admin/app_features.dart';
 import '../places/nearest_screen.dart' show myPositionProvider;
 import '../places/places_models.dart' show formatDistance;
 import 'beach_models.dart';
@@ -103,7 +104,6 @@ class BeachesScreen extends ConsumerWidget {
     final danger = warn
         ? dangerNear(report.items, here, report.warnRadiusM)
         : null;
-    final near = byDistance(report.items, here).take(_shown).toList();
     return [
       // ┏━━ SIMULATION ━━ simulated marine weather (WEATHER_PROVIDER=sim)
       // ┃ PRODUCTION: Open-Meteo Marine (or INM) feeds the same colours; the banner disappears.
@@ -137,7 +137,7 @@ class BeachesScreen extends ConsumerWidget {
         ),
       if (report.items.isEmpty)
         Text(l10n.beachesEmpty, key: const Key('beaches-empty')),
-      for (final n in near) _BeachTile(near: n),
+      _BeachList(near: byDistance(report.items, here)),
       if (report.attribution.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -191,7 +191,6 @@ class _BeachMap extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final config = ref.watch(appConfigProvider);
     final centre = here == null
         ? const LatLng(35.9, 10.2)
         : LatLng(here!.lat, here!.lon);
@@ -210,10 +209,7 @@ class _BeachMap extends ConsumerWidget {
               ),
             ),
             children: [
-              TileLayer(
-                urlTemplate: config.mapTileUrl,
-                userAgentPackageName: AppConfig.applicationId,
-              ),
+              const MapBase(),
               MarkerLayer(
                 markers: [
                   for (final b in beaches)
@@ -245,10 +241,50 @@ class _BeachMap extends ConsumerWidget {
                     ),
                 ],
               ),
+              MapControls(home: centre, homeZoom: here == null ? 6 : 10),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The beaches by distance, with the search box of the page (قاعدة الأزرار): a name finds a beach
+/// beyond the nearest ones.
+class _BeachList extends ConsumerStatefulWidget {
+  const _BeachList({required this.near});
+
+  final List<NearBeach> near;
+
+  @override
+  ConsumerState<_BeachList> createState() => _BeachListState();
+}
+
+class _BeachListState extends ConsumerState<_BeachList> {
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final searches = ref
+        .watch(shownFeaturesProvider)
+        .shows('citizen_beaches.search');
+    final q = searches ? _q : '';
+    final shown = q.trim().isEmpty
+        ? widget.near.take(_shown).toList()
+        : [
+            for (final n in widget.near)
+              if (matchesQuery(q, [n.beach.name])) n,
+          ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (searches && widget.near.isNotEmpty)
+          ListSearchField(onChanged: (v) => setState(() => _q = v)),
+        if (shown.isEmpty && widget.near.isNotEmpty)
+          Text(AppLocalizations.of(context).listNoMatch),
+        for (final n in shown) _BeachTile(near: n),
+      ],
     );
   }
 }
@@ -373,6 +409,10 @@ class _BeachBodyState extends ConsumerState<_BeachBody> {
     final d = widget.detail;
     final b = d.beach;
     final consent = ref.watch(beachPresenceProvider);
+    // قاعدة الأزرار: saying «I am here» (citizen_beaches.add) is the administrator's to hide.
+    final presence = ref
+        .watch(shownFeaturesProvider)
+        .shows('citizen_beaches.add');
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -431,30 +471,31 @@ class _BeachBodyState extends ConsumerState<_BeachBody> {
             ),
         ],
         const SizedBox(height: 12),
-        Card(
-          child: Column(
-            children: [
-              SwitchListTile(
-                key: const Key('beach-presence-consent'),
-                value: consent,
-                title: Text(l10n.beachPresenceToggle),
-                subtitle: Text(l10n.beachPresenceHint),
-                onChanged: (v) =>
-                    ref.read(beachPresenceProvider.notifier).set(v),
-              ),
-              if (consent)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: FilledButton.icon(
-                    key: const Key('beach-presence'),
-                    icon: const Icon(Icons.beach_access_rounded),
-                    label: Text(l10n.beachPresenceButton),
-                    onPressed: _sending ? null : _present,
-                  ),
+        if (presence)
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  key: const Key('beach-presence-consent'),
+                  value: consent,
+                  title: Text(l10n.beachPresenceToggle),
+                  subtitle: Text(l10n.beachPresenceHint),
+                  onChanged: (v) =>
+                      ref.read(beachPresenceProvider.notifier).set(v),
                 ),
-            ],
+                if (consent)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: FilledButton.icon(
+                      key: const Key('beach-presence'),
+                      icon: const Icon(Icons.beach_access_rounded),
+                      label: Text(l10n.beachPresenceButton),
+                      onPressed: _sending ? null : _present,
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
         if (d.attribution.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),

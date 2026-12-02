@@ -11,8 +11,8 @@ import '../helpers/weather_fixtures.dart';
 import '../widgets/institution_flow_test.dart' as institution show api;
 
 const atlasGouvernorats = [
-  {'code': 61, 'name': 'Sfax', 'name_ar': 'صفاقس', 'name_fr': 'Sfax'},
-  {'code': 11, 'name': 'Tunis', 'name_ar': 'تونس', 'name_fr': 'Tunis'},
+  {'code': 61, 'name': 'صفاقس', 'name_ar': 'صفاقس', 'name_fr': 'Sfax'},
+  {'code': 11, 'name': 'تونس', 'name_ar': 'تونس', 'name_fr': 'Tunis'},
 ];
 
 Map<String, Object?> atlasReport(
@@ -407,8 +407,20 @@ FakeResponse _answer(SeenRequest r) {
     '/api/v1/geo/gouvernorats/61/delegations' => const FakeResponse(
       200,
       json: [
-        {'id': 6101, 'name_ar': 'صفاقس المدينة', 'name_fr': 'Sfax Ville'},
-        {'id': 6102, 'name_ar': 'صفاقس الغربية', 'name_fr': 'Sfax Ouest'},
+        {
+          'id': 6101,
+          'gouvernorat_code': 61,
+          'name': 'صفاقس المدينة',
+          'name_ar': 'صفاقس المدينة',
+          'name_fr': 'Sfax Ville',
+        },
+        {
+          'id': 6102,
+          'gouvernorat_code': 61,
+          'name': 'صفاقس الغربية',
+          'name_ar': 'صفاقس الغربية',
+          'name_fr': 'Sfax Ouest',
+        },
       ],
     ),
     '/api/v1/me/medical/openings' => const FakeResponse(

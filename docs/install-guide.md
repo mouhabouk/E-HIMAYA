@@ -11,6 +11,7 @@
 | المرجع الأعلى للإصدارات | [`docs/versions.md`](versions.md): إذا اختلف رقم هنا عن رقم هناك فالمعتمد ما في `versions.md` |
 
 > للعمل على حاسوب Windows عبر WSL2 انظر [`docs/install-guide-wsl.md`](install-guide-wsl.md).
+> الصورة الكاملة (المنظومة المتكاملة والمنظومة المستقلة والمتجر، ورفع وسم [SIM]): [`docs/operations-guide.md`](operations-guide.md).
 >
 > الأوامر مكتوبة لـ Ubuntu Server 24.04 LTS. ما يحمل الشارة **[SIM]** محاكاة للتجربة فقط، ولا يُشغَّل في الإنتاج
 > (الواجهة البرمجية ترفض الإقلاع إذا وجدت محاكيا مفعّلا مع `APP_ENV=production`).
@@ -378,6 +379,12 @@ docker compose --env-file .env -f infra/compose.yml run --rm -v "$PWD/data/osm:/
 «حساسة» فلا يراهما إلا اللجنة الوطنية. الطبقة أو المكان المحذوف يبقى `RETENTION_LAYER_DELETED_DAYS` يومًا (30 افتراضيًا)
 قابلا للاسترجاع، ثم تمحوه مهمة الاحتفاظ. قبل وصول القوائم الرسمية يمكن استيراد ملفات
 `data/sim-layers` في طبقات معلَّمة «بيانات تقريبية **[SIM]**».
+
+### تصريف الأودية ومؤشر الجفاف (المرحلة OS23)
+
+بعد `alembic upgrade head` (0127) يجلب الخادم توقّع تصريف الأودية (GloFAS) وأرشيف المطر لمؤشر الجفاف SPI. المفاتيح
+(Open-Meteo التجاري اختياريا، و Copernicus EWDS) يُدخلها مدير النظام من لوحة القيادة. التنصيب والإعدادات والأوامر
+(`python -m app.modules.forecast.sources_cli status | refresh | test`) في `docs/guides/forecast-sources.md`.
 
 ### السلامة الساحلية (المرحلة L1b)
 
@@ -829,8 +836,8 @@ flutter build appbundle --release --flavor citizen ...   # للنشر في Googl
 لا تمرّر `PUSH_SIMULATOR_URL` في بناء التوزيع (هو محاكي **[SIM]**). للتجربة الميدانية يوزَّع ملف APK على هواتف المشاركين،
 أو عبر مسار الاختبار الداخلي في Google Play.
 
-**تطبيق الأعوان (P4a)** يُبنى من نفس المشروع بنقطة دخوله، ويوزَّع على قادة الفرق ومفقّدي الوقاية (منذ P4c). منذ P4d هو
-تطبيق مستقل على أندرويد (النكهة `staff`، المعرّف `tn.ehimaya.staff`، الاسم «ء-حماية الأعوان») يُثبَّت بجانب تطبيق المواطن:
+**تطبيق التدخل الميداني (P4a)** يُبنى من نفس المشروع بنقطة دخوله، ويوزَّع على قادة الفرق ومفقّدي الوقاية (منذ P4c). منذ P4d هو
+تطبيق مستقل على أندرويد (النكهة `staff`، المعرّف `tn.ehimaya.staff`، الاسم «ء-حماية التدخل الميداني») يُثبَّت بجانب تطبيق المواطن:
 
 ```bash
 flutter build apk --release --flavor staff -t lib/main_staff.dart \
@@ -838,13 +845,13 @@ flutter build apk --release --flavor staff -t lib/main_staff.dart \
   --dart-define=STAFF_OIDC_ISSUER=https://auth.ehimaya.tn/realms/ehimaya-staff \
   --dart-define=STAFF_ROOM_PHONE=198 \
   --dart-define=STAFF_SMS_NUMBER=<رقم بوابة الرسائل> \
-  --dart-define=FIREBASE_API_KEY=... --dart-define=FIREBASE_APP_ID=<معرّف تطبيق الأعوان في Firebase> \
+  --dart-define=FIREBASE_API_KEY=... --dart-define=FIREBASE_APP_ID=<معرّف تطبيق التدخل الميداني في Firebase> \
   --dart-define=FIREBASE_MESSAGING_SENDER_ID=... --dart-define=FIREBASE_PROJECT_ID=...
 # الملف: build/app/outputs/flutter-apk/app-staff-release.apk
 ```
 
 منذ P4d: `STAFF_SMS_NUMBER` رقم بوابة الرسائل نفسها (إن تُرك فارغًا يُستعمل `SMS_REPORT_NUMBER`، وإن غاب الاثنان يختفي زر
-«أرسل برسالة قصيرة»). يُسجَّل تطبيق الأعوان في مشروع Firebase نفسه كتطبيق أندرويد ثانٍ بالمعرّف `tn.ehimaya.staff`، ويُمرَّر
+«أرسل برسالة قصيرة»). يُسجَّل تطبيق التدخل الميداني في مشروع Firebase نفسه كتطبيق أندرويد ثانٍ بالمعرّف `tn.ehimaya.staff`، ويُمرَّر
 `FIREBASE_APP_ID` الخاص به. يطلب التطبيق إذن «الإشعارات بملء الشاشة» لتظهر المهمة على شاشة القفل، ويتابع موقع المركبة أثناء
 المهمة فقط بخدمة أمامية ظاهرة. تحتفظ قاعدة البيانات بمواقع المركبات `RETENTION_CREW_POSITION_DAYS` يومًا (30 افتراضيًا).
 
@@ -958,11 +965,11 @@ JDK 21 و Maven 3.9، ثم `mvn -f infra/keycloak/providers/phone-otp/pom.xml ve
 | `ops_manager` | مسؤول العمليات: التوجيه والمتابعة والقرار |
 | `field_commander` | قائد ميداني |
 | `local_committee` / `central_committee` | اللجنة الجهوية / الوطنية؛ الوطنية (ومسؤول العمليات الوطني) تحرر قوالب التقارير المفصّلة وتعتمدها (P4b) |
-| `org_auditor` | مراجعة المؤسسات وملفاتها، وزيارات الوقاية من اللوحة ومن تطبيق الأعوان (منذ P4c: الشبكة في الموقع والصور والتوقيعان والقرار) |
+| `org_auditor` | مراجعة المؤسسات وملفاتها، وزيارات الوقاية من اللوحة ومن تطبيق التدخل الميداني (منذ P4c: الشبكة في الموقع والصور والتوقيعان والقرار) |
 | `content_editor` | دليل الطوارئ والمحتوى التوعوي |
 | `medical_coordinator` | المنسّق الطبي الجهوي (محور الأطباء) |
 | `personnel_officer` | قسم التصرف في الأفراد، جهوي (بولاية) أو مركزي (دون ولاية): الأعوان وملفهم الإداري (الرتب، التعيينات، النقل، العقوبات، المكافآت) والغيابات والموجود العام. لا يرى البلاغات ولا الحوادث. منذ H1 |
-| `team_leader` | قائد فريق التدخل: تطبيق الأعوان فقط (المناوبة، المهام، تقارير الوضع، النجدة والخطر، الصور والصوت، الإصابات والنقل، التقرير المفصّل)، لا يفتح اللوحة |
+| `team_leader` | قائد فريق التدخل: تطبيق التدخل الميداني فقط (المناوبة، المهام، تقارير الوضع، النجدة والخطر، الصور والصوت، الإصابات والنقل، التقرير المفصّل)، لا يفتح اللوحة |
 | `regional_account_admin` | مسؤول الحسابات الجهوية |
 | `sysadmin` / `security_admin` / `ai_admin` | إدارة النظام / الأمن / نماذج الذكاء الاصطناعي |
 

@@ -67,6 +67,10 @@ export interface ContactBody {
   version: number;
   editable: boolean;
   officials: Official[];
+  /** Officials archived from this body: kept with their history, restored from the contact system. */
+  archived_officials?: Official[];
+  /** OS20-1: how the body is reached (phone by default). */
+  channel?: Channel;
 }
 
 export interface OfficialBody {
@@ -89,6 +93,16 @@ export interface ContactBodyIn {
   public_phone?: string | null;
   officials?: OfficialBody[];
   origin_incident_id?: string | null;
+}
+
+/** An official's edit: `updated_at` is the last update the screen read (another edit since answers 409). */
+export interface OfficialPatch {
+  name?: string;
+  role?: string | null;
+  phones?: string[];
+  email?: string | null;
+  duty?: string | null;
+  updated_at: string;
 }
 
 export interface ContactBodyPatch {
@@ -143,6 +157,9 @@ export interface Party {
   removed_at: string | null;
   last_result: CallResult | null;
   calls: LiaisonCall[];
+  /** OS20-1: the body's channel ("phone" when the automatic link is hidden for this user or stopped). */
+  channel?: Channel;
+  share?: Share | null;
 }
 
 export interface Suggestion {
@@ -230,6 +247,8 @@ export interface BodyFilter {
   gouvernorat?: number | null;
   category?: LiaisonCategory | "";
   q?: string;
+  /** The archive: bodies archived from the contact system, to restore. */
+  archived?: boolean;
 }
 
 const CATEGORY_LOOK: Record<LiaisonCategory, { icon: IconName; tone: Tone }> = {
@@ -289,6 +308,232 @@ export function rankBodies(
     .map(({ b }) => b);
 }
 
+// ---------------------------------------------------------------- OS20-1: the automatic link
+
+/** How a body is reached: its system both ways, notification only, the simulated partner, or the phone. */
+export type Channel = "two_way" | "notify" | "trial" | "phone";
+export const CHANNELS: readonly Channel[] = [
+  "two_way",
+  "notify",
+  "trial",
+  "phone",
+];
+export const CHANNEL_TONE: Record<Channel, Tone> = {
+  two_way: "green",
+  notify: "teal",
+  trial: "amber",
+  phone: "slate",
+};
+export type ShareField =
+  | "kind"
+  | "location"
+  | "time"
+  | "casualties"
+  | "means"
+  | "description"
+  | "warnings"
+  | "photos"
+  | "reporter";
+export const SHARE_FIELDS: readonly ShareField[] = [
+  "kind",
+  "location",
+  "time",
+  "casualties",
+  "means",
+  "description",
+  "warnings",
+  "photos",
+  "reporter",
+];
+/** Always sent: what any body needs to act. */
+export const ALWAYS_FIELDS: readonly ShareField[] = [
+  "kind",
+  "location",
+  "time",
+];
+/** Personal data: sent only with a written reason, when the agreement allows it. */
+export const PERSONAL_FIELDS: readonly ShareField[] = ["photos", "reporter"];
+export type Rule = "send" | "reason" | "never";
+export type ShareState =
+  | "pending"
+  | "received"
+  | "accepted"
+  | "en_route"
+  | "on_scene"
+  | "declined";
+export const SHARE_STAGES: readonly ShareState[] = [
+  "pending",
+  "received",
+  "accepted",
+  "en_route",
+  "on_scene",
+];
+
+export interface ShareMessage {
+  id: string;
+  direction: "out" | "in";
+  text: string;
+  by_name: string | null;
+  at: string;
+  received_at: string | null;
+}
+
+export interface Share {
+  id: string;
+  channel: Channel;
+  fields: ShareField[];
+  reason: string | null;
+  note: string | null;
+  state: ShareState;
+  sent_at: string;
+  received_at: string | null;
+  accepted_at: string | null;
+  means: string | null;
+  eta_at: string | null;
+  en_route_at: string | null;
+  on_scene_at: string | null;
+  declined_at: string | null;
+  declined_reason: string | null;
+  attempts: number;
+  /** No receipt after the agreement's attempts or window: call the body now. */
+  call_now: boolean;
+  simulated: boolean;
+  by_name: string | null;
+  messages: ShareMessage[];
+}
+
+export interface ShareOffer {
+  channel: Channel;
+  profile: Partial<Record<ShareField, Rule>>;
+  preview: Record<string, unknown>;
+}
+
+export interface ShareIn {
+  fields: ShareField[];
+  reason?: string | null;
+  note?: string | null;
+}
+
+export interface Agreement {
+  body_id: string;
+  channel: Channel;
+  reference: string | null;
+  signed_on: string | null;
+  endpoint: string | null;
+  key_id: string | null;
+  key_expires_on: string | null;
+  key_expiring: boolean;
+  profile: Partial<Record<ShareField, Rule>>;
+  receipt_window_s: number;
+  attempts: number;
+  tested_at: string | null;
+  test_ok: boolean | null;
+  test_detail: string | null;
+  updated_at: string | null;
+  updated_by_name: string | null;
+  version: number;
+  sent_30d: number;
+  received_30d: number;
+  receipt_s: number | null;
+}
+
+export interface AgreementIn {
+  channel: Channel;
+  reference: string | null;
+  signed_on: string | null;
+  endpoint: string | null;
+  key_expires_on: string | null;
+  profile: Partial<Record<ShareField, Rule>>;
+  receipt_window_s: number;
+  attempts: number;
+  version: number;
+}
+
+export interface AgreementKey {
+  key_id: string;
+  secret: string;
+  agreement: Agreement;
+}
+
+export type InboundState = "new" | "created" | "linked" | "declined";
+
+export interface Inbound {
+  id: string;
+  body_id: string;
+  body_name: string;
+  channel: Channel;
+  kind: "incident" | "support";
+  category: string | null;
+  title: string;
+  description: string | null;
+  address: string | null;
+  location: LiaisonPoint | null;
+  their_ref: string | null;
+  received_at: string;
+  state: InboundState;
+  decided_at: string | null;
+  decided_by_name: string | null;
+  report_id: string | null;
+  incident_id: string | null;
+  decline_reason: string | null;
+  simulated: boolean;
+  nearby_incident_id: string | null;
+  nearby_title: string | null;
+  nearby_distance_m: number | null;
+}
+
+export interface SimOffer {
+  body_id: string;
+  kind: "incident" | "support";
+  title: string;
+  description?: string | null;
+  location?: { lat: number; lon: number } | null;
+}
+
+export type Delivery =
+  | "pending"
+  | "received"
+  | "refused"
+  | "accepted"
+  | "stale";
+export const DELIVERY_TONE: Record<Delivery, Tone> = {
+  pending: "amber",
+  received: "green",
+  accepted: "green",
+  refused: "red",
+  stale: "slate",
+};
+
+export interface ExchangeRow {
+  id: string;
+  at: string;
+  direction: "out" | "in";
+  body_id: string | null;
+  body_name: string | null;
+  channel: Channel | null;
+  event: string;
+  incident_id: string | null;
+  incident_title: string | null;
+  delivery: Delivery;
+  signature_ok: boolean | null;
+  attempts: number;
+  simulated: boolean;
+  error: string | null;
+  by_name: string | null;
+}
+
+export interface ExchangeDetail extends ExchangeRow {
+  idempotency_key: string;
+  payload: Record<string, unknown>;
+  received_at: string | null;
+}
+
+export interface ExchangeFilter {
+  direction: "out" | "in" | "";
+  delivery: Delivery | "";
+  days: number;
+}
+
 export const liaisonKeys = {
   all: ["liaison"] as const,
   bodies: (filter: BodyFilter) => ["liaison", "bodies", filter] as const,
@@ -299,6 +544,13 @@ export const liaisonKeys = {
     ["liaison", "follow-ups", incidentId ?? ""] as const,
   calls: (result: CallResult | "") => ["liaison", "calls", result] as const,
   history: (level: number | "") => ["liaison", "history", level] as const,
+  agreement: (bodyId: string) => ["liaison", "agreement", bodyId] as const,
+  offer: (partyId: string) => ["liaison", "offer", partyId] as const,
+  inbox: (state: InboundState | "", q: string) =>
+    ["liaison", "inbox", state, q] as const,
+  exchange: (filter: ExchangeFilter) =>
+    ["liaison", "exchange", filter] as const,
+  exchangeDetail: (id: string) => ["liaison", "exchange-detail", id] as const,
 };
 
 const L = "/api/v1/staff/liaison";
@@ -312,6 +564,7 @@ export function liaisonApi(api: ApiClient) {
           gouvernorat: filter.gouvernorat ?? undefined,
           category: filter.category || undefined,
           q: filter.q?.trim() || undefined,
+          archived: filter.archived || undefined,
         },
         signal,
       }),
@@ -328,13 +581,26 @@ export function liaisonApi(api: ApiClient) {
       api.request<ContactBody>(`${L}/bodies/${enc(id)}/archive`, {
         method: "POST",
       }),
+    liaisonRestoreBody: (id: string) =>
+      api.request<ContactBody>(`${L}/bodies/${enc(id)}/restore`, {
+        method: "POST",
+      }),
     liaisonAddOfficial: (bodyId: string, body: OfficialBody) =>
       api.request<Official>(`${L}/bodies/${enc(bodyId)}/officials`, {
         method: "POST",
         body,
       }),
+    liaisonPatchOfficial: (id: string, body: OfficialPatch) =>
+      api.request<Official>(`${L}/officials/${enc(id)}`, {
+        method: "PATCH",
+        body,
+      }),
     liaisonArchiveOfficial: (id: string) =>
       api.request<undefined>(`${L}/officials/${enc(id)}`, { method: "DELETE" }),
+    liaisonRestoreOfficial: (id: string) =>
+      api.request<Official>(`${L}/officials/${enc(id)}/restore`, {
+        method: "POST",
+      }),
     liaisonIncident: (incidentId: string, signal?: AbortSignal) =>
       api.request<IncidentLiaison>(`${L}/incidents/${enc(incidentId)}`, {
         signal,
@@ -390,5 +656,79 @@ export function liaisonApi(api: ApiClient) {
         query: { level: level || undefined },
         signal,
       }),
+    liaisonAgreement: (bodyId: string, signal?: AbortSignal) =>
+      api.request<Agreement>(`${L}/bodies/${enc(bodyId)}/agreement`, {
+        signal,
+      }),
+    liaisonPutAgreement: (bodyId: string, body: AgreementIn) =>
+      api.request<Agreement>(`${L}/bodies/${enc(bodyId)}/agreement`, {
+        method: "PUT",
+        body,
+      }),
+    liaisonNewKey: (bodyId: string) =>
+      api.request<AgreementKey>(`${L}/bodies/${enc(bodyId)}/agreement/key`, {
+        method: "POST",
+      }),
+    liaisonTestLink: (bodyId: string) =>
+      api.request<Agreement>(`${L}/bodies/${enc(bodyId)}/agreement/test`, {
+        method: "POST",
+      }),
+    liaisonShareOffer: (
+      incidentId: string,
+      partyId: string,
+      signal?: AbortSignal,
+    ) =>
+      api.request<ShareOffer>(
+        `${L}/incidents/${enc(incidentId)}/parties/${enc(partyId)}/share`,
+        { signal },
+      ),
+    liaisonShare: (incidentId: string, partyId: string, body: ShareIn) =>
+      api.request<Share>(
+        `${L}/incidents/${enc(incidentId)}/parties/${enc(partyId)}/share`,
+        { method: "POST", body },
+      ),
+    liaisonShareUpdate: (incidentId: string, partyId: string) =>
+      api.request<Share>(
+        `${L}/incidents/${enc(incidentId)}/parties/${enc(partyId)}/share/update`,
+        { method: "POST" },
+      ),
+    liaisonMessage: (incidentId: string, partyId: string, text: string) =>
+      api.request<Share>(
+        `${L}/incidents/${enc(incidentId)}/parties/${enc(partyId)}/messages`,
+        { method: "POST", body: { text } },
+      ),
+    liaisonInbox: (state: InboundState | "", q: string, signal?: AbortSignal) =>
+      api.request<Inbound[]>(`${L}/inbox`, {
+        query: { state: state || undefined, q: q.trim() || undefined },
+        signal,
+      }),
+    liaisonInboxCreate: (id: string, category: string | null) =>
+      api.request<Inbound>(`${L}/inbox/${enc(id)}/create`, {
+        method: "POST",
+        body: { category },
+      }),
+    liaisonInboxLink: (id: string, incidentId: string) =>
+      api.request<Inbound>(`${L}/inbox/${enc(id)}/link`, {
+        method: "POST",
+        body: { incident_id: incidentId },
+      }),
+    liaisonInboxDecline: (id: string, reason: string) =>
+      api.request<Inbound>(`${L}/inbox/${enc(id)}/decline`, {
+        method: "POST",
+        body: { reason },
+      }),
+    liaisonInboxSim: (body: SimOffer) =>
+      api.request<Inbound>(`${L}/inbox/sim`, { method: "POST", body }),
+    liaisonExchange: (filter: ExchangeFilter, signal?: AbortSignal) =>
+      api.request<ExchangeRow[]>(`${L}/exchange`, {
+        query: {
+          direction: filter.direction || undefined,
+          delivery: filter.delivery || undefined,
+          days: filter.days,
+        },
+        signal,
+      }),
+    liaisonExchangeDetail: (id: string, signal?: AbortSignal) =>
+      api.request<ExchangeDetail>(`${L}/exchange/${enc(id)}`, { signal }),
   };
 }

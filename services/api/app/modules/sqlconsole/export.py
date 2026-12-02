@@ -1,4 +1,5 @@
-"""The SQL window's result as a file: CSV, Excel, JSON, SQL INSERT statements, HTML or Markdown."""
+"""The SQL window's result as a file: the three formats of the platform (CSV, Excel, PDF), and JSON, SQL INSERT
+statements, HTML or Markdown for the administrator."""
 
 import csv
 import html
@@ -11,11 +12,12 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-ExportFormat = Literal["csv", "xlsx", "json", "sql", "html", "md"]
+ExportFormat = Literal["csv", "xlsx", "pdf", "json", "sql", "html", "md"]
 
 MEDIA_TYPES: dict[str, str] = {
     "csv": "text/csv; charset=utf-8",
     "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "pdf": "application/pdf",
     "json": "application/json",
     "sql": "application/sql; charset=utf-8",
     "html": "text/html; charset=utf-8",
@@ -62,6 +64,11 @@ def _ident(name: str) -> str:
 
 def render(fmt: ExportFormat, columns: list[dict[str, str]], rows: list[list[Any]], *, sql: str, title: str) -> bytes:
     names = [c["name"] for c in columns]
+    if fmt == "pdf":
+        from app.core import table_export
+
+        book = table_export.single(title, names, [[_text(v) for v in row] for row in rows], subtitle=sql[:300])
+        return table_export.to_pdf(book)
     if fmt == "csv":
         buf = io.StringIO()
         writer = csv.writer(buf)

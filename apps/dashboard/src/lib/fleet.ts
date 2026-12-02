@@ -31,7 +31,18 @@ export interface MaintenanceBody {
 export type MaintKind = "repair" | "periodic" | "accident";
 export const MAINT_KINDS: readonly MaintKind[] = ["repair", "periodic", "accident"];
 
+/** One spare part of a stay in the workshop (Yamen 2026-11-30). Numbers travel as strings. */
+export interface Part {
+  name: string;
+  ref?: string | null;
+  qty: string;
+  unit?: string | null;
+  unit_price?: string | null;
+  amount?: string | null;
+}
+
 export interface CostBody {
+  parts?: Part[] | null;
   maint_kind?: MaintKind | null;
   cost_parts?: string | null;
   cost_labour?: string | null;
@@ -80,6 +91,7 @@ export interface VehicleEvent {
   invoice_ref?: string | null;
   cost_by_name?: string | null;
   cost_at?: string | null;
+  parts?: Part[];
 }
 
 export interface FamilyCell {

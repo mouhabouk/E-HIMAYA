@@ -1,0 +1,21 @@
+// covers: قاعدة الأزرار (Yamen 2026-11-19): the accounts page shows its add, update and delete (disable) buttons, each
+// held by its own catalogue key so the system administrator reveals or withholds it (data-feature).
+import { screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { ACCOUNT_ADMIN_CLAIMS, makeAccount } from "../test/phase9Fixtures";
+import { fakeApi, fakeAuth, renderApp } from "../test/render";
+import { AccountsPage } from "./AccountsPage";
+
+describe("AccountsPage buttons", () => {
+  it("gives each of the page's buttons its own key", async () => {
+    const api = fakeApi({
+      accounts: vi.fn(() => Promise.resolve({ items: [makeAccount()], next_cursor: null })),
+    });
+    renderApp(<AccountsPage />, { api, auth: fakeAuth(ACCOUNT_ADMIN_CLAIMS), lang: "ar" });
+    await screen.findByText("sami.op");
+    const keys = [...document.querySelectorAll("[data-feature]")].map((e) => e.getAttribute("data-feature"));
+    expect(keys).toEqual(expect.arrayContaining(["accounts.search", "accounts.add", "accounts.edit", "accounts.delete"]));
+    const disable = document.querySelector('[data-feature="accounts.delete"]');
+    expect(disable).toHaveClass("btn--danger");
+  });
+});

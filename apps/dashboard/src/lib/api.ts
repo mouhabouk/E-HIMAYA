@@ -5,6 +5,8 @@
 
 /** Machine codes the dashboard knows how to translate (`errors.<code>` in the i18n files). */
 export const ERROR_CODES = [
+  // A closed record is closed for every surface (the database refuses the change, Yamen 2026-11-18).
+  "closed_record",
   "authentication_required",
   // Phase 10 §1: the token does not prove a second factor, or its session was revoked.
   "mfa_required",
@@ -323,6 +325,12 @@ export const ERROR_CODES = [
   "unknown_feature",
   "unknown_role",
   "user_rule_has_no_gouvernorat",
+  // Who sees what (2026-11-17): the groups of agents.
+  "unknown_audience",
+  "team_label_needs_team",
+  "unit_needs_centre",
+  "duplicate_member",
+  "audience_kind_fixed",
   // Phase L4 §3 and §5: the decision window and its delegations.
   "window_delegation_required",
   "delegate_not_allowed",
@@ -513,6 +521,9 @@ export const ERROR_CODES = [
   "party_called",
   "official_not_of_body",
   "body_archived",
+  "body_active",
+  "official_archived",
+  "official_active",
   "internal_body",
   "telephony_call_not_found",
   "party_removed",
@@ -536,6 +547,61 @@ export const ERROR_CODES = [
   "checkin_closed",
   "slot_empty",
   "agent_twice",
+  // OS12: the unit activity log.
+  "unit_log_not_found",
+  "unit_log_confirmed",
+  "unit_log_reminded_recently",
+  "unit_log_no_leader",
+  // IL1: the actual incident locations and the general count.
+  "place_not_found",
+  "place_not_recurring",
+  "place_already_marked",
+  // OS17: the large screen of a centre.
+  "screen_code_invalid",
+  "screen_code_unknown",
+  "screen_code_used",
+  "screen_unpaired",
+  "screen_stopped",
+  "screen_kind_unknown",
+  "screen_kind_central",
+  "screen_kind_builtin",
+  "screen_kind_not_builtin",
+  "screen_targets_central",
+  "screen_regional",
+  "agent_not_in_unit",
+  "already_assigned",
+  "assignment_closed",
+  "assistant_invalid_answer",
+  "invalid_key",
+  "invalid_kind",
+  "invalid_topic",
+  "invalid_workbook",
+  "lesson_empty",
+  "lesson_not_published",
+  "media_not_ready",
+  "no_known_question",
+  "not_an_agent",
+  "nothing_to_publish",
+  "starts_in_past",
+  "suggestion_closed",
+  "too_few_questions",
+  "topic_not_empty",
+  "topic_out_of_scope",
+  "topic_too_deep",
+  "video_too_long",
+  // OS11 package B: the odometer, the oil and the fuel vouchers.
+  "no_tracker_odometer",
+  "read_in_future",
+  "date_in_future",
+  "odometer_required",
+  "odometer_ahead",
+  "over_tank",
+  "voucher_used",
+  "voucher_cancelled",
+  "wrong_vehicle",
+  "over_authorised",
+  "used_on_out_of_range",
+  "period_order",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

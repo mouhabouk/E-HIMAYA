@@ -22,6 +22,13 @@ class BasemapOut(BaseModel):
     open: TileSource
 
 
+class PublicBasemapOut(BaseModel):
+    """The satellite background of the citizen app and of the portal: the open source and the place names."""
+
+    satellite: TileSource
+    labels: TileSource
+
+
 class SettingsOut(BaseModel):
     configured: bool
     provider: Provider | None

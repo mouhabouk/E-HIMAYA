@@ -15,7 +15,8 @@ import {
   type OrgFilters,
 } from "../lib/orgs";
 import { queryKeys } from "../lib/staffApi";
-import { ORG_CERTIFICATE_STATES, ORG_KINDS, ORG_STATUSES, type StaffOrg } from "../lib/types";
+import { useVisibleItems } from "../lib/features";
+import { ORG_CERTIFICATE_STATES, ORG_KINDS, ORG_STATUSES, type OrgKind, type StaffOrg } from "../lib/types";
 import { PageTitle } from "../components/PageTitle";
 import { MapLayerLink } from "../components/MapLayerLink";
 
@@ -52,19 +53,23 @@ function OrgFiltersBar({
   onChange,
   onReset,
   showGouvernorat,
+  kindLocked = false,
 }: {
   filters: OrgFilters;
   onChange: (patch: Partial<OrgFilters>) => void;
   onReset: () => void;
   showGouvernorat: boolean;
+  /** A kind singled out in the main menu: its list keeps the kind (OS5). */
+  kindLocked?: boolean;
 }) {
   const { t } = useTranslation();
+  const kinds = useVisibleItems("org_kind", ORG_KINDS, filters.kind);
   const gouvernorats = useGouvernorats();
   const ids = { status: useId(), kind: useId(), gouv: useId(), cert: useId(), hazmat: useId() };
   const [resetCount, setResetCount] = useState(0);
   return (
     <section className="filters card" aria-label={t("orgs.filters.title")}>
-      <OrgSearch key={resetCount} value={filters.q} onChange={(q) => onChange({ q })} />
+      <span className="feature-slot" data-feature="orgs.search"><OrgSearch key={resetCount} value={filters.q} onChange={(q) => onChange({ q })} /></span>
       <div className="filters__row">
         <div className="field">
           <label htmlFor={ids.status}>{t("orgs.filters.status")}</label>
@@ -86,10 +91,11 @@ function OrgFiltersBar({
           <select
             id={ids.kind}
             value={filters.kind ?? ""}
+            disabled={kindLocked}
             onChange={(e) => onChange({ kind: (e.target.value || null) as OrgFilters["kind"] })}
           >
             <option value="">{t("orgs.filters.any")}</option>
-            {ORG_KINDS.map((k) => (
+            {kinds.map((k) => (
               <option key={k} value={k}>
                 {t(`orgs.kind.${k}`)}
               </option>
@@ -210,8 +216,9 @@ export function UpcomingOrgEvents() {
   );
 }
 
-/** FR-C-05: institutions of the user's scope, sorted by name, with filters kept in the URL. */
-export function OrgsPage() {
+/** FR-C-05: institutions of the user's scope, sorted by name, with filters kept in the URL. With `lockedKind` (OS5,
+ * a kind the administrator singled out in the main menu) the same list, kept on that kind, inside its own page. */
+export function OrgsPage({ lockedKind = null }: { lockedKind?: OrgKind | null } = {}) {
   const { t } = useTranslation();
   const { api } = useServices();
   const { user } = useAuth();
@@ -221,10 +228,11 @@ export function OrgsPage() {
   const [params, setParams] = useSearchParams();
 
   const filters = useMemo(() => {
-    const f = orgFiltersFromSearch(params);
+    const read = orgFiltersFromSearch(params);
+    const f = lockedKind ? { ...read, kind: lockedKind } : read;
     // Outside national scope the token's gouvernorat applies: never send another one.
     return national ? f : { ...f, gouvernorat: null };
-  }, [params, national]);
+  }, [params, national, lockedKind]);
 
   const update = (patch: Partial<OrgFilters>) => setParams(orgFiltersToSearch({ ...filters, ...patch }), { replace: true });
 
@@ -238,21 +246,26 @@ export function OrgsPage() {
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <div className="page">
-      <div className="page__head">
-        <PageTitle icon="apartment" tone="navy">{t("orgs.title")}</PageTitle>
-        <MapLayerLink layer="orgs" />
-        <Link to="/orgs/certificates" className="btn">
-          {t("orgs.queueLink")}
-        </Link>
-      </div>
-      <p className="muted">{t("orgs.intro")}</p>
-      <UpcomingOrgEvents />
+    <div className={lockedKind ? "kind-orgs" : "page"}>
+      {!lockedKind && (
+        <>
+          <div className="page__head">
+            <PageTitle icon="apartment" tone="navy">{t("orgs.title")}</PageTitle>
+            <MapLayerLink layer="orgs" />
+            <Link to="/orgs/certificates" className="btn">
+              {t("orgs.queueLink")}
+            </Link>
+          </div>
+          <p className="muted">{t("orgs.intro")}</p>
+          <UpcomingOrgEvents />
+        </>
+      )}
       <OrgFiltersBar
         filters={filters}
         onChange={update}
         onReset={() => setParams(orgFiltersToSearch(DEFAULT_ORG_FILTERS), { replace: true })}
         showGouvernorat={national}
+        kindLocked={lockedKind !== null}
       />
 
       {query.isPending && <Loading />}

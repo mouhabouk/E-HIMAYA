@@ -16,7 +16,8 @@ from geoalchemy2 import Geometry
 from sqlalchemy import cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.forecast import flood, rothermel, schemas
+from app.modules.forecast import flood, glofas, rothermel, schemas, sources
+from app.modules.forecast import sources_service as extra_sources
 from app.modules.forecast.models import ForecastRun
 from app.modules.forecast.terrain import get_terrain, slope_at
 from app.modules.forecast.terrain_fetch import ATTRIBUTION as TERRAIN_ATTRIBUTION
@@ -135,6 +136,14 @@ ASSUMPTIONS: dict[str, dict[str, str]] = {
         "ar": "لا يحسب التدفق في الأودية ولا قدرة التصريف ولا تشبّع التربة.",
         "fr": "Ne calcule ni débit des oueds, ni capacité d'évacuation, ni saturation des sols.",
         "en": "Computes neither wadi flow, nor drainage capacity, nor soil saturation.",
+    },
+    # OS23: the river discharge forecast of GloFAS entered the level.
+    "flood_glofas": {
+        "ar": "تصريف الوادي تقدير GloFAS (خدمة Copernicus) على شبكة 5 كم، لا قياس محطة؛ يرفع المستوى ولا يخفضه.",
+        "fr": "Débit de l'oued estimé par GloFAS (Copernicus) sur une grille de 5 km, pas une mesure de station ; "
+        "il relève le niveau sans jamais l'abaisser.",
+        "en": "River flow estimated by GloFAS (Copernicus) on a 5 km grid, not a gauge reading; it raises the level, "
+        "never lowers it.",
     },
     "flood_dsm": {
         "ar": "نموذج التضاريس نموذج سطح (يشمل المباني والأشجار) بدقة 90 م.",
@@ -393,6 +402,15 @@ async def flood_advisory(session: AsyncSession, incident: Incident, actor: str) 
     risk_ring = risk_ring or area_ring
     level = flood.level(rain)
     simulated = point.simulated
+    # OS23: the river point near the incident (GloFAS) raises the level when it is higher; the drought of the place
+    # (SPI) is shown for information. Neither is read while the administrator hides the idea.
+    river = await extra_sources.river_near(session, lat, lon)
+    rain_level = level
+    level_from = "rain"
+    if river is not None:
+        level, level_from = sources.combined_flood_level(rain_level, river["level"])
+        assumptions.append(_assumption("flood_glofas"))
+        simulated = simulated or river["simulated"]
     inputs: dict[str, Any] = {
         "center": {"lat": round(lat, 5), "lon": round(lon, 5)},
         "radius_m": round(radius),
@@ -412,7 +430,16 @@ async def flood_advisory(session: AsyncSession, incident: Incident, actor: str) 
         },
         "heavy_rain": current.heavy_rain,
         "level_thresholds": [{"level": n, "total_mm": t, "max_1h_mm": h} for n, t, h in flood.LEVELS],
+        "rain_level": rain_level,
+        "level_from": level_from,
     }
+    if river is not None:
+        inputs["river"] = river
+    cfg = await extra_sources.load_settings(session)
+    if cfg.flood_note:
+        drought = await extra_sources.nearest_spi(session, lat, lon)
+        if drought is not None:
+            inputs["drought"] = drought
     if analysis is not None:
         inputs["terrain"] = {
             "center_elevation_m": analysis.center_elevation_m,
@@ -436,7 +463,8 @@ async def flood_advisory(session: AsyncSession, incident: Incident, actor: str) 
         "drainage_direction_deg": analysis.drainage_direction_deg if analysis else None,
         "assumptions": assumptions,
         "disclaimer": FLOOD_DISCLAIMER,
-        "attribution": _attribution(simulated, analysis is not None),
+        "attribution": _attribution(point.simulated, analysis is not None)
+        + ([glofas.ATTRIBUTION] if river is not None else []),
         "generated_at": datetime.now(UTC).isoformat(),
         "created_by": actor,
         "simulated": simulated,

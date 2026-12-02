@@ -180,6 +180,11 @@ class Resource(Base):
     location: Mapped[object | None] = mapped_column(Geography("POINT", srid=4326))
     # Phase P4d: when the team's phone last gave the position.
     location_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # OS11 (migration 0135): who gave that position, "tracker" (its Traccar device) or "phone" (the staff app).
+    location_source: Mapped[str | None] = mapped_column(Text)
+    # OS11: how the vehicle is placed, chosen on its fleet card: "gps", "phone" (the staff app) or "none" (it stays a
+    # resource of its unit without appearing on the map).
+    positioning: Mapped[str] = mapped_column(Text, server_default="phone")
     # Phase R1: the catalogue type and its specifications (2000 L), internal number, year, why out of service.
     category_key: Mapped[str | None] = mapped_column(Text, ForeignKey("inv.category.key", onupdate="CASCADE"))
     specs: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
@@ -191,6 +196,8 @@ class Resource(Base):
     # room, the maintenance in progress and the decommissioning decision.
     plate: Mapped[str | None] = mapped_column(Text)
     odometer_km: Mapped[int | None] = mapped_column(Integer)
+    # The fuel it takes when it differs from its type's (tracking.fuel_type, migration 0144).
+    fuel_type: Mapped[str | None] = mapped_column(Text)
     acquired_on: Mapped[date | None] = mapped_column(Date)
     stationed_unit_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.unit.id"))
     stationed_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -231,6 +238,8 @@ class VehicleEvent(Base):
     cost_parts: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     cost_labour: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     cost_external: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
+    # The spare parts of the stay: [{name, ref, qty, unit, unit_price}], numbers as strings (Yamen 2026-11-30).
+    parts: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
     invoice_ref: Mapped[str | None] = mapped_column(Text)
     cost_by_name: Mapped[str | None] = mapped_column(Text)
     cost_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -344,6 +353,9 @@ class Assignment(Base):
     # OS6 (Yamen 2026-11-16): the odometer before and after the mission, for the distance travelled.
     odo_start_km: Mapped[int | None] = mapped_column(Integer)
     odo_end_km: Mapped[int | None] = mapped_column(Integer)
+    # The engine or pump hour meter before and after the mission (0142).
+    hours_start: Mapped[Decimal | None] = mapped_column(Numeric(8, 1))
+    hours_end: Mapped[Decimal | None] = mapped_column(Numeric(8, 1))
 
 
 class CalloutTarget(Base):
@@ -679,3 +691,80 @@ class CrewPosition(Base):
     location: Mapped[object] = mapped_column(Geography("POINT", srid=4326))
     accuracy_m: Mapped[float | None] = mapped_column(Float(precision=24))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class UnitLog(Base):
+    """OS12: the activity log of one unit on one intervention (ICS-214 style, additions/31-unit-log).
+
+    Nothing of the mission is copied here: the sheet reads the vehicles' steps, the mission's timeline, the situation
+    reports, the crew check and the record where they already are. This row keeps only what is new: the room's
+    reminder to the leader, and the leader's confirmation with the frozen sheet and its digest."""
+
+    __tablename__ = "unit_log"
+    __table_args__ = {"schema": "ops"}
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    incident_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.incident.id", ondelete="CASCADE")
+    )
+    unit_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.unit.id"))
+    reminded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reminded_by_name: Mapped[str | None] = mapped_column(Text)
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    confirmed_by: Mapped[str | None] = mapped_column(Text)
+    confirmed_by_name: Mapped[str | None] = mapped_column(Text)
+    device_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.staff_device.id"))
+    signature: Mapped[str | None] = mapped_column(Text)
+    digest: Mapped[str | None] = mapped_column(Text)
+    snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class UnitLogLine(Base):
+    """OS12: a line the unit's leader adds from the staff app (what the system could not know), or a correction under
+    an automatic line; after the confirmation, a dated addendum."""
+
+    __tablename__ = "unit_log_line"
+    __table_args__ = {"schema": "ops"}
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    log_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("ops.unit_log.id", ondelete="CASCADE"))
+    client_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), unique=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    kind: Mapped[str] = mapped_column(Text)
+    text: Mapped[str | None] = mapped_column(Text)
+    about: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
+    corrects: Mapped[str | None] = mapped_column(Text)
+    after_confirm: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    author: Mapped[str] = mapped_column(Text)
+    author_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class IncidentSite(Base):
+    """IL1: where an intervention really happened (additions/33-incident-locations): the phone of the first vehicle
+    that pressed «وصلت لمكان الحادث», or the report position marked approximate when its fix was too weak. The kind,
+    the places and their repeat counters are read from the administrator's setting ``incident_sites``."""
+
+    __tablename__ = "incident_site"
+    __table_args__ = {"schema": "ops"}
+
+    incident_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.incident.id", ondelete="CASCADE"), primary_key=True
+    )
+    assignment_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.assignment.id", ondelete="SET NULL")
+    )
+    resource_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.resource.id", ondelete="SET NULL")
+    )
+    unit_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.unit.id", ondelete="SET NULL")
+    )
+    gouvernorat_code: Mapped[int | None] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    location: Mapped[object] = mapped_column(Geography("POINT", srid=4326))
+    accuracy_m: Mapped[float | None] = mapped_column(Float(precision=24))
+    source: Mapped[str] = mapped_column(Text)
+    approximate: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

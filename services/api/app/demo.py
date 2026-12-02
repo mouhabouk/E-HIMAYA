@@ -7,7 +7,8 @@
 ``seed`` is idempotent: it adds, once, the [SIM] institution of the scenario (owned by the public-realm user
 ``demo-owner``), the team leader of the staff app with a fresh activation code, a unit with four members of
 staff for the personnel department (``demo-personnel``), the operations picture of ``app.demo_ops`` (every kind
-of intervention at a different stage, the fleet, four rotation teams), and links the simulated camera of
+of intervention at a different stage, the fleet, four rotation teams), the starter library of the continuous
+training (``app.modules.training.sim``), and links the simulated camera of
 ``stream-sim`` to the institution. ``prealert`` makes that camera «see» a fire, as the detector would, so the
 owner's phone rings and the 90 s countdown starts. Everything it writes carries [SIM].
 
@@ -36,6 +37,7 @@ from app.modules.orgs import prealert
 from app.modules.orgs.models import Member, Organization
 from app.modules.streams.domain import Source
 from app.modules.streams.models import LiveStream
+from app.modules.training.sim import seed_library
 
 ORG_NAME = "[SIM] مستودع الشركة التونسية للدهن"
 ORG_IDENTIFIER = "9990016Z"
@@ -142,6 +144,7 @@ async def seed(owner_sub: str, gouvernorat: int) -> dict[str, Any]:
                 )
         operations = await seed_operations(session, unit, gouvernorat, lat, lon)
         camera = await _link_camera(session, org)
+        training = await seed_library(session)
         await session.flush()
         return {
             "org_id": str(org.id),
@@ -151,6 +154,7 @@ async def seed(owner_sub: str, gouvernorat: int) -> dict[str, Any]:
             "unit_id": str(unit.id),
             "operations": operations,
             "camera": str(camera.id) if camera else None,
+            "training": training,
         }
 
 

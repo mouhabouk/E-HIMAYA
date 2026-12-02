@@ -11,6 +11,7 @@ import { coastalKeys } from "../lib/coastalApi";
 import { levelKey, RISK_COLOURS } from "../lib/coastal";
 import { crisisKeys, type Area } from "../lib/crisis";
 import { fieldMapKeys } from "../lib/fieldMap";
+import { kindName, presetPeriod, sitesKeys, sitesSearch, type SitesFilter } from "../lib/incidentSites";
 import { verdictTone } from "../lib/inspectionsApi";
 import { useFormat } from "../lib/hooks";
 import { LAYER_ICON_PATHS } from "../lib/layers";
@@ -33,12 +34,16 @@ const EMPTY: never[] = [];
 /** The layers of the interactive map that carry a link back from a source screen: `/map?layers=<id>`. */
 export const MAP_LAYER_IDS = [
   "hotspots",
+  "sites",
   "incidents",
   "alerts",
   "aw",
   "coastal",
   "crisis",
   "exposure",
+  "hospital-capacity",
+  "securings",
+  "field-drawings",
   "resources",
   "volunteers",
   "sensors",
@@ -50,8 +55,12 @@ export const MAP_LAYER_IDS = [
   "orgcameras",
   "inspections",
   "vehicles",
+  "oil",
+  "stops",
   "par",
   "readiness",
+  "glofas",
+  "spi",
 ] as const;
 export type MapLayerId = (typeof MAP_LAYER_IDS)[number];
 
@@ -109,6 +118,47 @@ export function useHotspotsLayer(enabled: boolean): SystemLayer {
       }));
   }, [enabled, q.data]);
   return { pois: EMPTY, polygons: EMPTY, hexes, error: enabled ? q.error : null, refetch: () => void q.refetch() };
+}
+
+/**
+ * IL1: the actual incident locations of the last month, one point per place coloured by its kind with its repeat
+ * counter; the request of the analytics tab «المواقع الفعلية» (same cache), each point opening its card there.
+ */
+export function useSitesLayer(enabled: boolean): SystemLayer {
+  const { t, i18n } = useTranslation();
+  const { api } = useServices();
+  const fmt = useFormat();
+  const [filter] = useState<SitesFilter>(() => ({ ...presetPeriod("month"), gouvernorat: null, kinds: [], unit: null }));
+  const q = useQuery({
+    queryKey: sitesKeys.board(filter),
+    queryFn: ({ signal }) => api.sitesBoard(filter, signal),
+    enabled,
+    staleTime: 5 * 60_000,
+  });
+  const pois = useMemo<MapPoi[]>(() => {
+    if (!enabled || !q.data) return [];
+    const kinds = new Map(q.data.kinds.map((k) => [k.key, k]));
+    return q.data.places.map((p) => {
+      const kind = kinds.get(p.kind);
+      const link = sitesSearch(filter);
+      link.set("place", p.key);
+      return {
+        id: `site-${p.key}`,
+        lon: p.lon,
+        lat: p.lat,
+        kind: "place" as const,
+        title: kindName(kind, i18n.language),
+        subtitle: [t("sites.times", { n: fmt.number(p.count) }), p.approximate ? t("sites.approximate") : null]
+          .filter(Boolean)
+          .join(" · "),
+        iconPath: LAYER_ICON_PATHS.pin,
+        colour: kind?.colour,
+        ...(p.count > 1 ? { count: p.count } : {}),
+        href: `/analytics/sites?${link.toString()}`,
+      };
+    });
+  }, [enabled, q.data, filter, t, i18n.language, fmt]);
+  return { pois, polygons: EMPTY, hexes: EMPTY, error: enabled ? q.error : null, refetch: () => void q.refetch() };
 }
 
 /** Open interventions at their centre, coloured by priority; the popup opens the intervention's file. */
@@ -424,7 +474,7 @@ export function useInspectionSitesLayer(enabled: boolean): FieldLayer {
  */
 export function useVehiclesLayer(
   enabled: boolean,
-  opens: { incidents: boolean; resources: boolean },
+  opens: { incidents: boolean; resources: boolean; card?: boolean },
 ): FieldLayer & { ids: ReadonlySet<string> } {
   const { t } = useTranslation();
   const { api } = useServices();
@@ -441,8 +491,11 @@ export function useVehiclesLayer(
     const now = q.dataUpdatedAt;
     return (q.data?.items ?? []).map((v) => {
       const stale = v.at === null || now - new Date(v.at).getTime() > VEHICLE_STALE_MS;
-      const href =
-        v.incident_id && opens.incidents
+      // OS11: the vehicle card (source, speed, odometer, road to the incident and to the hospital) opens first; it links
+      // to the intervention itself.
+      const href = opens.card
+        ? `/fleet/tracking/vehicles/${encodeURIComponent(v.id)}`
+        : v.incident_id && opens.incidents
           ? `/incidents/${encodeURIComponent(v.incident_id)}`
           : opens.resources
             ? "/resources"
@@ -457,13 +510,16 @@ export function useVehiclesLayer(
           t(`resources.status.${v.status}`, { defaultValue: v.status }),
           v.unit_name,
           v.at ? t("mapLayers.vehicles.at", { time: fmt.dateTime(v.at) }) : t("mapLayers.vehicles.noFix"),
-        ].join(" · "),
+          v.source ? t(`tracking.source.${v.source}`) : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
         iconPath: POI_ICON_PATHS[v.incident_id ? "resource_busy" : "resource"],
         colour: stale ? VEHICLE_COLOURS.stale : v.incident_id ? VEHICLE_COLOURS.engaged : VEHICLE_COLOURS.free,
         ...(href ? { href } : {}),
       };
     });
-  }, [enabled, q.data, q.dataUpdatedAt, opens.incidents, opens.resources, t, fmt]);
+  }, [enabled, q.data, q.dataUpdatedAt, opens.incidents, opens.resources, opens.card, t, fmt]);
   // The vehicles drawn here: the units and resources layer leaves them out (one vehicle, one mark on the map).
   const ids = useMemo(() => new Set(enabled ? (q.data?.items ?? []).map((v) => v.id) : []), [enabled, q.data]);
   return {

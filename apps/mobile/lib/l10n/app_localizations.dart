@@ -10186,6 +10186,42 @@ abstract class AppLocalizations {
   /// **'[SIM]'**
   String get staffSimHospital;
 
+  /// No description provided for @staffHospitalBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best fit'**
+  String get staffHospitalBest;
+
+  /// No description provided for @staffErNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'ER normal'**
+  String get staffErNormal;
+
+  /// No description provided for @staffErSaturated.
+  ///
+  /// In en, this message translates to:
+  /// **'ER saturated'**
+  String get staffErSaturated;
+
+  /// No description provided for @staffErClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'ER closed'**
+  String get staffErClosed;
+
+  /// No description provided for @staffErStale.
+  ///
+  /// In en, this message translates to:
+  /// **'not updated'**
+  String get staffErStale;
+
+  /// No description provided for @staffHospitalCrewDecides.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside the crisis axis: emergency room status and best fit. The crew decides.'**
+  String get staffHospitalCrewDecides;
+
   /// No description provided for @staffTriageGreenShort.
   ///
   /// In en, this message translates to:
@@ -12508,6 +12544,96 @@ abstract class AppLocalizations {
   /// **'Address warnings: {n}'**
   String awCardTitle(int n);
 
+  /// No description provided for @lifeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Life of the report'**
+  String get lifeTitle;
+
+  /// No description provided for @lifeReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed · read only'**
+  String get lifeReadOnly;
+
+  /// No description provided for @lifeReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get lifeReceived;
+
+  /// No description provided for @lifeDispatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Means sent'**
+  String get lifeDispatched;
+
+  /// No description provided for @lifeEnRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'En route'**
+  String get lifeEnRoute;
+
+  /// No description provided for @lifeOnScene.
+  ///
+  /// In en, this message translates to:
+  /// **'On scene'**
+  String get lifeOnScene;
+
+  /// No description provided for @lifeControlled.
+  ///
+  /// In en, this message translates to:
+  /// **'Under control'**
+  String get lifeControlled;
+
+  /// No description provided for @lifeClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get lifeClosed;
+
+  /// No description provided for @lifeStateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get lifeStateDone;
+
+  /// No description provided for @lifeStateCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'awaited'**
+  String get lifeStateCurrent;
+
+  /// No description provided for @lifeStateLate.
+  ///
+  /// In en, this message translates to:
+  /// **'late'**
+  String get lifeStateLate;
+
+  /// No description provided for @lifeStateSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'skipped'**
+  String get lifeStateSkipped;
+
+  /// No description provided for @lifeStateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get lifeStateFailed;
+
+  /// No description provided for @lifeStateTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'to come'**
+  String get lifeStateTodo;
+
+  /// OS25: how long the next stage of the report has been awaited.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String lifeWaiting(int minutes);
+
   /// No description provided for @awAllRead.
   ///
   /// In en, this message translates to:
@@ -13303,7 +13429,7 @@ abstract class AppLocalizations {
   /// No description provided for @parTitle.
   ///
   /// In en, this message translates to:
-  /// **'Danger-zone check'**
+  /// **'Danger-zone roll call'**
   String get parTitle;
 
   /// No description provided for @parEnterHint.
@@ -14464,6 +14590,42 @@ abstract class AppLocalizations {
   /// **'Distance travelled: {n} km'**
   String staffOdoDistance(int n);
 
+  /// No description provided for @staffHoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine or pump hour meter'**
+  String get staffHoursTitle;
+
+  /// No description provided for @staffHoursStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter before the mission (h)'**
+  String get staffHoursStart;
+
+  /// No description provided for @staffHoursEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter after the mission (h)'**
+  String get staffHoursEnd;
+
+  /// No description provided for @staffHoursMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The hours are counted once both readings are in'**
+  String get staffHoursMissing;
+
+  /// No description provided for @staffHoursOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'The reading after is below the reading before'**
+  String get staffHoursOrder;
+
+  /// No description provided for @staffHoursWorked.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours worked: {n} h'**
+  String staffHoursWorked(String n);
+
   /// No description provided for @staffRosterTitle.
   ///
   /// In en, this message translates to:
@@ -15328,6 +15490,18 @@ abstract class AppLocalizations {
   /// **'No capture yet.'**
   String get staffSurveyNoCapture;
 
+  /// No description provided for @staffSurveyApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved and up to date'**
+  String get staffSurveyApprovedTitle;
+
+  /// No description provided for @staffSurveyApprovedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This point is approved and up to date: no need to capture it again.'**
+  String get staffSurveyApprovedHere;
+
   /// No description provided for @staffSurveyPending.
   ///
   /// In en, this message translates to:
@@ -15387,6 +15561,1002 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next'**
   String get staffSurveyNext;
+
+  /// No description provided for @unitLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit activity log'**
+  String get unitLogTitle;
+
+  /// No description provided for @unitLogDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills itself during the mission'**
+  String get unitLogDraft;
+
+  /// No description provided for @unitLogReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review it, then confirm and sign'**
+  String get unitLogReview;
+
+  /// No description provided for @unitLogConfirmedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed and signed at {time}'**
+  String unitLogConfirmedAt(String time);
+
+  /// No description provided for @unitLogStateDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic draft'**
+  String get unitLogStateDraft;
+
+  /// No description provided for @unitLogStateReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get unitLogStateReview;
+
+  /// No description provided for @unitLogStateConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed and signed'**
+  String get unitLogStateConfirmed;
+
+  /// No description provided for @unitLogLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit leader'**
+  String get unitLogLeader;
+
+  /// No description provided for @unitLogPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Personnel'**
+  String get unitLogPeople;
+
+  /// No description provided for @unitLogVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles and equipment'**
+  String get unitLogVehicles;
+
+  /// No description provided for @unitLogLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity log'**
+  String get unitLogLines;
+
+  /// No description provided for @unitLogAddenda.
+  ///
+  /// In en, this message translates to:
+  /// **'Addenda after signing'**
+  String get unitLogAddenda;
+
+  /// No description provided for @unitLogAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a line'**
+  String get unitLogAdd;
+
+  /// No description provided for @unitLogAddendum.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an addendum'**
+  String get unitLogAddendum;
+
+  /// No description provided for @unitLogCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct this line'**
+  String get unitLogCorrect;
+
+  /// No description provided for @unitLogCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction'**
+  String get unitLogCorrection;
+
+  /// No description provided for @unitLogTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get unitLogTime;
+
+  /// No description provided for @unitLogKind.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened'**
+  String get unitLogKind;
+
+  /// No description provided for @unitLogAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About whom or what'**
+  String get unitLogAbout;
+
+  /// No description provided for @unitLogText.
+  ///
+  /// In en, this message translates to:
+  /// **'In words'**
+  String get unitLogText;
+
+  /// No description provided for @unitLogTextRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it in words'**
+  String get unitLogTextRequired;
+
+  /// No description provided for @unitLogSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the line'**
+  String get unitLogSend;
+
+  /// No description provided for @unitLogConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and sign'**
+  String get unitLogConfirm;
+
+  /// No description provided for @unitLogStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm this sheet is accurate and complete.'**
+  String get unitLogStatement;
+
+  /// No description provided for @unitLogPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'The sheet as a PDF'**
+  String get unitLogPrint;
+
+  /// No description provided for @unitLogFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved, try again'**
+  String get unitLogFailed;
+
+  /// No description provided for @unitLogOutOfPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'This time is outside the mission'**
+  String get unitLogOutOfPeriod;
+
+  /// No description provided for @unitLogMissionOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'You confirm it once the vehicle is released.'**
+  String get unitLogMissionOpen;
+
+  /// No description provided for @unitLogConfirmedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The sheet is confirmed: new lines are dated addenda.'**
+  String get unitLogConfirmedNote;
+
+  /// No description provided for @unitLogDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'Digest {digest}'**
+  String unitLogDigest(String digest);
+
+  /// No description provided for @unitLogSourceVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle status'**
+  String get unitLogSourceVehicle;
+
+  /// No description provided for @unitLogSourceMission.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission log'**
+  String get unitLogSourceMission;
+
+  /// No description provided for @unitLogSourceSitrep.
+  ///
+  /// In en, this message translates to:
+  /// **'Situation report'**
+  String get unitLogSourceSitrep;
+
+  /// No description provided for @unitLogSourcePar.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll call'**
+  String get unitLogSourcePar;
+
+  /// No description provided for @unitLogSourceLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by the leader'**
+  String get unitLogSourceLeader;
+
+  /// No description provided for @unitLogKindWaterFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Water or fuel'**
+  String get unitLogKindWaterFuel;
+
+  /// No description provided for @unitLogKindCrewChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Crew change'**
+  String get unitLogKindCrewChange;
+
+  /// No description provided for @unitLogKindInjury.
+  ///
+  /// In en, this message translates to:
+  /// **'Injured staff'**
+  String get unitLogKindInjury;
+
+  /// No description provided for @unitLogKindEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment fault'**
+  String get unitLogKindEquipment;
+
+  /// No description provided for @unitLogKindCoordination.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordination'**
+  String get unitLogKindCoordination;
+
+  /// No description provided for @unitLogKindRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Team rest'**
+  String get unitLogKindRest;
+
+  /// No description provided for @unitLogKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get unitLogKindOther;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get mapZoomIn;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get mapZoomOut;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the shown area'**
+  String get mapHome;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get mapToStreet;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Satellite'**
+  String get mapToSatellite;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Satellite imagery needs an internet connection'**
+  String get mapSatelliteOffline;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get mapNoInternet;
+
+  /// Shared map controls (additions/36-map-controls).
+  ///
+  /// In en, this message translates to:
+  /// **'Place names'**
+  String get mapPlaceNames;
+
+  /// OS21 securings on the commander's phone (additions/39-event-coverage).
+  ///
+  /// In en, this message translates to:
+  /// **'Securings'**
+  String get securingsTitle;
+
+  /// No description provided for @securingsMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My securings'**
+  String get securingsMine;
+
+  /// No description provided for @securingPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get securingPlanned;
+
+  /// No description provided for @securingRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get securingRunning;
+
+  /// No description provided for @securingMajor.
+  ///
+  /// In en, this message translates to:
+  /// **'Major event'**
+  String get securingMajor;
+
+  /// No description provided for @securingResources.
+  ///
+  /// In en, this message translates to:
+  /// **'Resources and posts'**
+  String get securingResources;
+
+  /// No description provided for @securingOnPost.
+  ///
+  /// In en, this message translates to:
+  /// **'On post'**
+  String get securingOnPost;
+
+  /// No description provided for @securingDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get securingDocuments;
+
+  /// No description provided for @securingCases.
+  ///
+  /// In en, this message translates to:
+  /// **'Cases'**
+  String get securingCases;
+
+  /// No description provided for @securingNoCase.
+  ///
+  /// In en, this message translates to:
+  /// **'No case yet'**
+  String get securingNoCase;
+
+  /// No description provided for @securingTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Commander\'s log'**
+  String get securingTimeline;
+
+  /// No description provided for @securingAddCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a case'**
+  String get securingAddCase;
+
+  /// No description provided for @securingAddLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the log'**
+  String get securingAddLine;
+
+  /// No description provided for @securingLogArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get securingLogArrival;
+
+  /// No description provided for @securingLogAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Left the post'**
+  String get securingLogAway;
+
+  /// No description provided for @securingLogBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back on post'**
+  String get securingLogBack;
+
+  /// No description provided for @securingLogAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Real attendance'**
+  String get securingLogAttendance;
+
+  /// No description provided for @securingLogIncident.
+  ///
+  /// In en, this message translates to:
+  /// **'Incident'**
+  String get securingLogIncident;
+
+  /// No description provided for @securingLogSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support request'**
+  String get securingLogSupport;
+
+  /// No description provided for @securingLogPar.
+  ///
+  /// In en, this message translates to:
+  /// **'Personnel check'**
+  String get securingLogPar;
+
+  /// No description provided for @securingLogNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get securingLogNote;
+
+  /// No description provided for @securingLogAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert'**
+  String get securingLogAlert;
+
+  /// No description provided for @securingLogLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get securingLogLevel;
+
+  /// No description provided for @securingLogStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get securingLogStatus;
+
+  /// No description provided for @securingCaseMalaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Malaise'**
+  String get securingCaseMalaise;
+
+  /// No description provided for @securingCaseInjury.
+  ///
+  /// In en, this message translates to:
+  /// **'Injury'**
+  String get securingCaseInjury;
+
+  /// No description provided for @securingCaseFall.
+  ///
+  /// In en, this message translates to:
+  /// **'Fall'**
+  String get securingCaseFall;
+
+  /// No description provided for @securingCaseBurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Burn'**
+  String get securingCaseBurn;
+
+  /// No description provided for @securingCaseCrush.
+  ///
+  /// In en, this message translates to:
+  /// **'Crowd crush'**
+  String get securingCaseCrush;
+
+  /// No description provided for @securingCaseLostChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost child'**
+  String get securingCaseLostChild;
+
+  /// No description provided for @securingCaseOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other case'**
+  String get securingCaseOther;
+
+  /// No description provided for @securingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get securingCount;
+
+  /// No description provided for @securingSeverity.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity'**
+  String get securingSeverity;
+
+  /// No description provided for @securingPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get securingPost;
+
+  /// No description provided for @securingOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome'**
+  String get securingOutcome;
+
+  /// No description provided for @securingOutcomeTreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Treated on site'**
+  String get securingOutcomeTreated;
+
+  /// No description provided for @securingOutcomeEvacuated.
+  ///
+  /// In en, this message translates to:
+  /// **'Evacuated'**
+  String get securingOutcomeEvacuated;
+
+  /// No description provided for @securingOutcomeRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused care'**
+  String get securingOutcomeRefused;
+
+  /// No description provided for @securingConverted.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervention'**
+  String get securingConverted;
+
+  /// No description provided for @securingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get securingNote;
+
+  /// No description provided for @securingSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get securingSend;
+
+  /// No description provided for @securingSendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to send now'**
+  String get securingSendNow;
+
+  /// No description provided for @securingReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission report'**
+  String get securingReport;
+
+  /// No description provided for @securingReportDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get securingReportDraft;
+
+  /// No description provided for @securingReportSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed, waiting for the room'**
+  String get securingReportSigned;
+
+  /// No description provided for @securingReportReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned by the room'**
+  String get securingReportReturned;
+
+  /// No description provided for @securingReportApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved by the room'**
+  String get securingReportApproved;
+
+  /// No description provided for @securingNarrative.
+  ///
+  /// In en, this message translates to:
+  /// **'How the mission went'**
+  String get securingNarrative;
+
+  /// No description provided for @securingDifficulties.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulties'**
+  String get securingDifficulties;
+
+  /// No description provided for @securingRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations'**
+  String get securingRecommendations;
+
+  /// No description provided for @securingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get securingPhoto;
+
+  /// No description provided for @securingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the draft'**
+  String get securingSave;
+
+  /// No description provided for @securingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get securingSaved;
+
+  /// No description provided for @securingSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign the report'**
+  String get securingSign;
+
+  /// No description provided for @securingStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'I certify this report is true and complete to my knowledge'**
+  String get securingStatement;
+
+  /// No description provided for @securingFrozen.
+  ///
+  /// In en, this message translates to:
+  /// **'The signed report can no longer be changed.'**
+  String get securingFrozen;
+
+  /// No description provided for @securingNarrativeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write at least 10 characters on how the mission went'**
+  String get securingNarrativeRequired;
+
+  /// No description provided for @securingGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This securing is closed'**
+  String get securingGone;
+
+  /// No description provided for @securingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send, try again'**
+  String get securingFailed;
+
+  /// No description provided for @securingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} waiting for the network'**
+  String securingWaiting(int n);
+
+  /// No description provided for @securingPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} photos'**
+  String securingPhotos(int n);
+
+  /// No description provided for @securingReturnedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The room returned it: {note}'**
+  String securingReturnedNote(String note);
+
+  /// No description provided for @staffTrainingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My training'**
+  String get staffTrainingTitle;
+
+  /// No description provided for @staffTrainingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons and quizzes offline'**
+  String get staffTrainingSub;
+
+  /// No description provided for @staffTrainingOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lessons to do'**
+  String staffTrainingOpen(int count);
+
+  /// No description provided for @staffTrainingOfflineCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy kept on the phone'**
+  String get staffTrainingOfflineCopy;
+
+  /// No description provided for @staffTrainingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} attempts waiting for the network'**
+  String staffTrainingWaiting(int count);
+
+  /// No description provided for @staffTrainingAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'My assigned lessons'**
+  String get staffTrainingAssigned;
+
+  /// No description provided for @staffTrainingNoAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons assigned for now.'**
+  String get staffTrainingNoAssigned;
+
+  /// No description provided for @staffTrainingCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'My certificates'**
+  String get staffTrainingCertificates;
+
+  /// No description provided for @staffTrainingLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String staffTrainingLevel(int level);
+
+  /// No description provided for @staffTrainingCertUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String staffTrainingCertUntil(String date);
+
+  /// No description provided for @staffTrainingLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library by axis'**
+  String get staffTrainingLibrary;
+
+  /// No description provided for @staffTrainingMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String staffTrainingMinutes(int minutes);
+
+  /// No description provided for @staffTrainingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String staffTrainingDue(String date);
+
+  /// No description provided for @staffTrainingBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best score {pct}%'**
+  String staffTrainingBest(int pct);
+
+  /// No description provided for @staffTrainingMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos and documents'**
+  String get staffTrainingMedia;
+
+  /// No description provided for @staffTrainingVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video (needs a network)'**
+  String get staffTrainingVideo;
+
+  /// No description provided for @staffTrainingPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF document (needs a network)'**
+  String get staffTrainingPdf;
+
+  /// No description provided for @staffTrainingStartQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the quiz (pass mark {pct}%)'**
+  String staffTrainingStartQuiz(int pct);
+
+  /// No description provided for @staffTrainingQuizPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz paused: some of its questions are being updated. The lesson still reads.'**
+  String get staffTrainingQuizPaused;
+
+  /// No description provided for @staffTrainingQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get staffTrainingQuiz;
+
+  /// No description provided for @staffTrainingQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {n} of {total}'**
+  String staffTrainingQuestion(int n, int total);
+
+  /// No description provided for @staffTrainingSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit answers'**
+  String get staffTrainingSubmit;
+
+  /// No description provided for @staffTrainingPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed: {pct}%'**
+  String staffTrainingPassed(int pct);
+
+  /// No description provided for @staffTrainingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}%, the pass mark is {pass}%. Review the paragraphs and try again.'**
+  String staffTrainingFailed(int pct, int pass);
+
+  /// No description provided for @staffTrainingWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation: {text}'**
+  String staffTrainingWhy(String text);
+
+  /// No description provided for @fieldMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervention field map'**
+  String get fieldMapTitle;
+
+  /// No description provided for @fieldMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The symbols the commander and the room draw on this intervention.'**
+  String get fieldMapHint;
+
+  /// No description provided for @fieldMapCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} elements on the map'**
+  String fieldMapCount(int count);
+
+  /// No description provided for @fieldMapAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'You are inside a hot zone and your team is not registered in the roll call.'**
+  String get fieldMapAlert;
+
+  /// No description provided for @fieldMapAlertOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{team} is inside a hot zone without the roll call.'**
+  String fieldMapAlertOther(String team);
+
+  /// No description provided for @fieldMapAlertAct.
+  ///
+  /// In en, this message translates to:
+  /// **'Register my team in the roll call'**
+  String get fieldMapAlertAct;
+
+  /// No description provided for @fieldMapFrozen.
+  ///
+  /// In en, this message translates to:
+  /// **'The intervention is closed: its map is frozen.'**
+  String get fieldMapFrozen;
+
+  /// No description provided for @fieldMapDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a symbol'**
+  String get fieldMapDraw;
+
+  /// No description provided for @fieldMapHintPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map to place it.'**
+  String get fieldMapHintPoint;
+
+  /// No description provided for @fieldMapHintLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap two points or more.'**
+  String get fieldMapHintLine;
+
+  /// No description provided for @fieldMapHintArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap three points or more.'**
+  String get fieldMapHintArea;
+
+  /// No description provided for @fieldMapText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get fieldMapText;
+
+  /// No description provided for @fieldMapNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get fieldMapNumber;
+
+  /// No description provided for @fieldMapSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save on the map'**
+  String get fieldMapSave;
+
+  /// No description provided for @fieldMapUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the last point'**
+  String get fieldMapUndo;
+
+  /// No description provided for @fieldMapCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get fieldMapCancel;
+
+  /// No description provided for @fieldMapWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the network'**
+  String get fieldMapWaiting;
+
+  /// No description provided for @fieldMapSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawn. It reaches the room as soon as the network allows.'**
+  String get fieldMapSaved;
+
+  /// No description provided for @fieldMapFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The map could not be updated.'**
+  String get fieldMapFailed;
+
+  /// No description provided for @fieldMapElements.
+  ///
+  /// In en, this message translates to:
+  /// **'Elements of the map'**
+  String get fieldMapElements;
+
+  /// No description provided for @fieldMapEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing drawn yet.'**
+  String get fieldMapEmpty;
+
+  /// No description provided for @fieldMapDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get fieldMapDelete;
+
+  /// No description provided for @fieldMapByRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get fieldMapByRoom;
+
+  /// No description provided for @fieldMapByField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get fieldMapByField;
+
+  /// No description provided for @fieldMapLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Received after the closing'**
+  String get fieldMapLate;
+
+  /// No description provided for @fieldMapWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dangerous addresses nearby'**
+  String fieldMapWarnings(int count);
+
+  /// No description provided for @fieldMapInsideZone.
+  ///
+  /// In en, this message translates to:
+  /// **'inside a drawn zone'**
+  String get fieldMapInsideZone;
+
+  /// The search box of a list (قاعدة الأزرار).
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get listSearch;
+
+  /// No description provided for @listNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No result for this search.'**
+  String get listNoMatch;
 }
 
 class _AppLocalizationsDelegate

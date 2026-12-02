@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { VersionStatusBadge } from "../../components/Badges";
 import { ConfirmDialog, Dialog } from "../../components/Dialog";
 import { ErrorBox, Loading } from "../../components/Feedback";
+import { ListSearch, matches } from "../../components/ListSearch";
 import { useServices } from "../../context/services";
 import { useFormat } from "../../lib/hooks";
 import { openPresigned } from "../../lib/openUrl";
@@ -243,7 +244,7 @@ function DocumentItem({ doc }: { doc: OrgDocument }) {
       )}
       <div className="actions">
         {can("uploadDocuments") && (
-          <button type="button" className="btn btn--small btn--primary" aria-expanded={panel === "upload"} onClick={() => setPanel(panel === "upload" ? "none" : "upload")}>
+          <button type="button" className="btn btn--small btn--primary" data-feature="portal_documents.edit" aria-expanded={panel === "upload"} onClick={() => setPanel(panel === "upload" ? "none" : "upload")}>
             {t("documents.newVersion")}
           </button>
         )}
@@ -252,12 +253,12 @@ function DocumentItem({ doc }: { doc: OrgDocument }) {
         </button>
         {v?.status === "stored" && <DownloadButton docId={doc.id} version={v.version} filename={v.filename} />}
         {can("uploadDocuments") && (
-          <button type="button" className="btn btn--small" onClick={() => setRenaming(true)}>
+          <button type="button" className="btn btn--small" data-feature="portal_documents.edit" onClick={() => setRenaming(true)}>
             {t("documents.rename")}
           </button>
         )}
         {can("deleteDocuments") && (
-          <button type="button" className="btn btn--small btn--danger-ghost" onClick={() => setDeleting(true)}>
+          <button type="button" className="btn btn--small btn--danger-ghost" data-feature="portal_documents.delete" onClick={() => setDeleting(true)}>
             {t("common.delete")}
           </button>
         )}
@@ -367,6 +368,7 @@ export function DocumentsTab() {
   const { org, can } = useOrg();
   const { api } = useServices();
   const [creating, setCreating] = useState(false);
+  const [q, setQ] = useState("");
   const query = useQuery({
     queryKey: queryKeys.documents(org.id),
     queryFn: ({ signal }) => api.documents(org.id, signal),
@@ -379,20 +381,21 @@ export function DocumentsTab() {
       <div className="section-head">
         <h2 id="documents-title">{t("documents.sectionTitle")}</h2>
         {can("uploadDocuments") && (
-          <button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>
+          <button type="button" className="btn btn--primary" data-feature="portal_documents.add" onClick={() => setCreating(true)}>
             {t("documents.new")}
           </button>
         )}
       </div>
       <p className="muted">{t("documents.help")}</p>
       <BlockedNote action="uploadDocuments" />
+      <ListSearch feature="portal_documents.search" value={q} onChange={setQ} />
       {DOCUMENT_KINDS.map((kind) => {
-        const docs = query.data.filter((d) => d.kind === kind);
+        const docs = query.data.filter((d) => d.kind === kind && matches(q, d.title, d.current_version?.filename));
         return (
           <section key={kind} className="doc-group" aria-labelledby={`dk-${kind}`}>
             <h3 id={`dk-${kind}`}>{t(`documentKinds.${kind}`)}</h3>
             {docs.length === 0 ? (
-              <p className="empty">{t("documents.noneOfKind")}</p>
+              <p className="empty">{t(q.trim() ? "common.noMatch" : "documents.noneOfKind")}</p>
             ) : (
               <ul className="docs">
                 {docs.map((d) => (

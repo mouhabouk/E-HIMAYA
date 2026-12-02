@@ -1,5 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type SyntheticEvent } from "react";
+import { ExportButtons } from "../components/ExportButtons";
+import type { ExportFormat } from "../lib/exports";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { AnomalyList } from "../components/AnomalyList";
@@ -11,7 +13,6 @@ import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
-import { saveDownload } from "../lib/layersApi";
 import { REASON_RANGE, reasonValid } from "../lib/phase9";
 import { CATEGORIES } from "../lib/types";
 import { canOpenAxes, canReadFireReadiness } from "../lib/roles";
@@ -58,27 +59,14 @@ function lastDays(n: number): { from: string; to: string } {
 
 /** A count of the window: under the floor the API answers null, shown "<5". */
 
-function ExportButtons({ build }: { build: (format: "pdf" | "xlsx") => Parameters<ReturnType<typeof useServices>["api"]["windowExport"]>[0] }) {
+/** The report of a search or a comparison in the three formats, in the reader's language (audited). */
+function WindowExport({ build }: { build: (format: ExportFormat) => Parameters<ReturnType<typeof useServices>["api"]["windowExport"]>[0] }) {
   const { t } = useTranslation();
   const { api } = useServices();
-  const run = useMutation({
-    mutationFn: (format: "pdf" | "xlsx") => api.windowExport(build(format)),
-    onSuccess: saveDownload,
-  });
   return (
-    <div className="win-export">
-      {(["pdf", "xlsx"] as const).map((format) => (
-        <button key={format} type="button" className="btn btn--small" disabled={run.isPending} onClick={() => run.mutate(format)}>
-          {t(`window.export.${format}`)}
-        </button>
-      ))}
+    <ExportButtons className="win-export" file={(format) => api.windowExport(build(format))}>
       <span className="muted">{t("window.export.audited")}</span>
-      {run.isError && (
-        <p className="alert alert--error" role="alert">
-          {t(errorMessageKey(run.error))}
-        </p>
-      )}
-    </div>
+    </ExportButtons>
   );
 }
 
@@ -286,6 +274,32 @@ function NowTab() {
         </section>
       )}
       {now.anomalies && now.anomalies.length > 0 && <AnomalyList items={now.anomalies} headingId="win-anomalies" />}
+      {now.stops && now.stops.total > 0 && (
+        <section className="card win-stops" aria-labelledby="win-stops">
+          <h2 id="win-stops">
+            {t("stops.window.title", { n: now.stops.total })} <span className="pill tone-amber">{t("stops.window.check")}</span>
+          </h2>
+          <p className="muted">{t("stops.window.help", { minutes: now.stops.min_minutes, days: now.stops.days })}</p>
+          <ul className="win-stops__list">
+            {now.stops.items.map((s) => (
+              <li key={s.id}>
+                <Link to={`/fleet/tracking/stops?vehicle=${encodeURIComponent(s.resource_id)}`} dir="auto">
+                  {[s.code, s.label].filter(Boolean).join(" · ")}
+                </Link>{" "}
+                <span className="muted">
+                  {gouvernorats.nameOf(s.gouvernorat_code)} · {fmt.dateTime(s.started_at)} · {t("stops.window.minutes", { n: s.minutes })}
+                  {s.nearby ? ` · ${t("stops.nearby")}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p>
+            <Link className="btn btn--small btn--ghost" to="/map?layers=stops">
+              {t("stops.onMap")}
+            </Link>
+          </p>
+        </section>
+      )}
       {now.progress && (
         <section className="card" aria-labelledby="win-prog">
           <h2 id="win-prog">{t("window.now.progress")}</h2>
@@ -541,7 +555,7 @@ function SearchTab({ access }: { access: WindowAccess }) {
   };
   return (
     <div className="win-search">
-      <form className="card" role="search" onSubmit={submit}>
+      <form data-feature="window.search" className="card" role="search" onSubmit={submit}>
         <div className="win-quick">
           <label htmlFor={`${id}-q`}>{t("window.quick")}</label>
           <input
@@ -578,7 +592,7 @@ function SearchTab({ access }: { access: WindowAccess }) {
             <h2 id={`${id}-r`}>
               {t("window.results", { from: fmt.date(q.data.from), to: fmt.date(q.data.to) })}
             </h2>
-            <ExportButtons build={(format) => ({ kind: "search", format, lang, filters })} />
+            <WindowExport build={(format) => ({ kind: "search", format, lang, filters })} />
           </div>
           {access.delegated && !access.full && <p className="alert alert--info">{t("window.delegatedScope")}</p>}
           <Understood result={q.data} />
@@ -798,7 +812,7 @@ function CompareTab() {
         <section className="card" aria-labelledby={`${id}-res`}>
           <div className="page__head">
             <h2 id={`${id}-res`}>{t("window.compare.title")}</h2>
-            <ExportButtons build={(format) => ({ kind: "compare", format, lang, filters: asked.f, compare: { ...asked.c, filters: asked.f } })} />
+            <WindowExport build={(format) => ({ kind: "compare", format, lang, filters: asked.f, compare: { ...asked.c, filters: asked.f } })} />
           </div>
           <SummaryPanel build={() => ({ kind: "compare", lang, filters: asked.f, compare: { ...asked.c, filters: asked.f } })} />
           <CompareTable result={q.data} />

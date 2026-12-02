@@ -193,3 +193,26 @@ async def test_checks(client: httpx.AsyncClient, staff: Staff) -> None:
         f"{URL}/topics/{topic['id']}/items", json={"content": empty, "reason": "no steps"}, headers=editor
     )
     assert r.status_code == 422
+
+
+async def test_hiding_is_held_by_its_own_key(client: httpx.AsyncClient, staff: Staff) -> None:
+    # قاعدة الأزرار (Yamen 2026-11-19): hiding a topic or an item is the page's delete (the record is kept), which
+    # the system administrator withholds apart from the edit.
+    from tests.test_features import revoke, rule
+
+    editor = _editor(staff)
+    topic = await _topic(client, staff)
+    r = await rule(
+        client, staff, feature_key="emergency_guide.delete", effect="hide", target_kind="role", target="content_editor"
+    )
+    assert r.status_code == 201, r.text
+    try:
+        hide = {"version": topic["version"], "hidden": True, "reason": "not ready yet"}
+        refused = await client.patch(f"{URL}/topics/{topic['id']}", json=hide, headers=editor)
+        assert refused.status_code == 403 and refused.json()["detail"] == "feature_hidden"
+        rename = {"version": topic["version"], "icon": "fire", "reason": "a clearer icon"}
+        assert (await client.patch(f"{URL}/topics/{topic['id']}", json=rename, headers=editor)).status_code == 200
+    finally:
+        await revoke(client, staff, r.json()["id"])
+    hide = {"version": topic["version"] + 1, "hidden": True, "reason": "not ready yet"}
+    assert (await client.patch(f"{URL}/topics/{topic['id']}", json=hide, headers=editor)).status_code == 200

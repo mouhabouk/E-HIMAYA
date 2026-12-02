@@ -15,6 +15,7 @@ import { errorMessageKey } from "../lib/api";
 import { drillKeys, type DrillIn } from "../lib/drill";
 import { useCan } from "../lib/features";
 import { useFormat, useGouvernorats } from "../lib/hooks";
+import { ListSearch, matches } from "../components/ListSearch";
 
 /** The next round hour, as a datetime-local value. */
 function nextHour(): string {
@@ -219,10 +220,12 @@ export function DrillsPage() {
   const { api } = useServices();
   const fmt = useFormat();
   const geo = useGouvernorats();
-  const canPlan = useCan("drill.plan", false);
+  const canPlan = useCan("drill.add", false);
   const [open, setOpen] = useState(false);
   const list = useQuery({ queryKey: drillKeys.list, queryFn: ({ signal }) => api.drills(signal) });
   const items = list.data ?? [];
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, x.title, x.gouvernorats.map((c) => geo.nameOf(c)).join(" ")));
   return (
     <div className="page drills-page">
       <PageTitle icon="militaryTech" tone="amber">
@@ -231,6 +234,7 @@ export function DrillsPage() {
       <p className="muted">
         <SimBadge /> {t("drill.intro")}
       </p>
+      <ListSearch feature="drill.search" value={listQ} onChange={setListQ} />
       <ul className="drill-measures" aria-label={t("drill.measures.label")}>
         {(["load", "resources", "room"] as const).map((k) => (
           <li key={k} className="card drill-measures__item">
@@ -271,7 +275,7 @@ export function DrillsPage() {
                   </td>
                 </tr>
               )}
-              {items.map((d) => (
+              {itemsShown.map((d) => (
                 <tr key={d.id}>
                   <th scope="row">
                     <Link to={`/drills/${d.id}`} dir="auto">

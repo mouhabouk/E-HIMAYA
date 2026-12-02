@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ء-حماية | تقرير المرحلة IL1</title>
+<style>
+:root{--bg:#f7f8fa;--paper:#fff;--ink:#1b2430;--muted:#5b6675;--line:#dfe3e8;--accent:#b3261e;--accent2:#0b5cad;--ok:#1e7d3a;--warn:#a15c00;--chip:#eef1f5;--head:#f1f3f6;--navy:#1f3d99;--orange:#e07b00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--paper:#161b22;--ink:#e6eaef;--muted:#9aa5b1;--line:#2a313b;--accent:#ff6b5e;--accent2:#5aa9ff;--ok:#5cc97a;--warn:#e0a24a;--chip:#1f2630;--head:#1c222b;--navy:#8fa8ff;--orange:#ffb35c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+header.cover{background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:10px;padding:28px 24px;margin-bottom:20px}
+header.cover h1{margin:0 0 6px;font-size:30px}
+header.cover .sub{color:var(--muted);margin:0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:16px}
+.meta div{background:var(--chip);border-radius:6px;padding:8px 12px;font-size:14px}
+.meta b{display:block;color:var(--muted);font-weight:600;font-size:12px}
+a{color:var(--accent2);text-decoration:none}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:20px}
+h2{margin-top:0;font-size:23px;border-bottom:2px solid var(--line);padding-bottom:8px}
+h3{font-size:18px;margin:18px 0 8px}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:start;vertical-align:top}
+th{background:var(--head);font-weight:700;white-space:nowrap}
+code{direction:ltr;unicode-bidi:isolate;background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{direction:ltr;text-align:left;background:var(--chip);padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:13px;margin:6px 0}
+.note{border-inline-start:4px solid var(--accent2);background:var(--chip);padding:10px 14px;border-radius:6px;margin:12px 0}
+.warn{border-inline-start:4px solid var(--warn)}
+.sim{display:inline-block;background:#ffb300;color:#1f1300;font-weight:700;font-size:12px;padding:1px 8px;border-radius:999px;margin-inline-end:6px}
+.simbox{border:2px dashed #ffb300;background:rgba(255,179,0,.10);border-radius:8px;padding:12px 16px;margin:12px 0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+ul,ol{padding-inline-start:22px}
+.bar{height:10px;background:var(--chip);border-radius:6px;overflow:hidden;min-width:90px}
+.bar span{display:block;height:100%;background:var(--ok)}
+.pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.pipeline div{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);font-weight:600}
+.pipeline div.now{border-color:var(--accent);background:rgba(179,38,30,.08)}
+.pipeline i{color:var(--muted);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .v{color:var(--muted);font-size:13px;margin:0 0 6px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0;font-size:14px}
+.card dt{color:var(--muted);font-weight:600}
+.card dd{margin:0}
+.prio{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}
+.p1{background:#b3261e}.p2{background:#a15c00}.p3{background:#0b5cad}.p4{background:#5b6675}
+footer{color:var(--muted);text-align:center;font-size:13px}
+@media print{body{background:#fff}section,header.cover,.card{border:none;break-inside:avoid-page}}
+</style>
+<style>.shot{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0}</style>
+<body>
+<div class="wrap">
+<header class="cover">
+  <h1>ء-حماية <span class="ltr">e-Himaya</span></h1>
+  <p class="sub">تقرير المرحلة IL1: المواقع الفعلية للحوادث والتعداد العام ومقارنة الفترات</p>
+  <div class="meta">
+    <div><b>التاريخ</b>2026-11-17</div>
+    <div><b>الموافقة</b>يامن، 2026-11-17 («موافق على التنفيذ مع إمكانية إضافة تعداد عام للحوادث مع مقارنة بين فترتين أو ثلاث»)</div>
+    <div><b>النموذج المعزول</b><code>additions/33-incident-locations</code></div>
+    <div><b>الترحيل</b><code>0126_incident_sites</code></div>
+  </div>
+</header>
+
+<section>
+<h2>1. الفكرة كما اتُّفق عليها</h2>
+<ul>
+<li>عند كل ضغط على «وصلت لمكان الحادث» في تطبيق الأعوان يُحفظ مكان التدخل الفعلي مع نوعه ووقته ومهمته، من أول آلية تصل فقط.</li>
+<li>إذا كانت دقة الهاتف أضعف من 30 م يُحفظ موقع البلاغ ويُعلَّم «تقريبي».</li>
+<li>التدخلات من النوع نفسه داخل دائرة 50 م (قابلة للتحيين في الإعدادات) مكان واحد بعدّاد للتكرار؛ ولمدير النظام أن يضيف أنواعا ويغيّر ألوانها ودوائرها.</li>
+<li>لوحة للقائد: خريطة نقاط ملوّنة حسب النوع، وتصفية بالفترة والولاية والمركز والنوع، والأماكن المتكررة، وتصدير PDF وExcel بالإحداثيات.</li>
+<li>إضافة يامن عند الموافقة: تعداد عام للتدخلات ومقارنة فترتين أو ثلاث (العدد والنسبة لكل نوع)، وتعداد خاص بكل ولاية.</li>
+</ul>
+</section>
+
+<section>
+<h2>2. التكامل وعدم التكرار</h2>
+<p>لا صفحة جديدة: تبويبان في منطقة التحليلات بجانب «نظرة عامة» (وفيها البؤر الساخنة السداسية)، وطبقة اختيارية في الخريطة التفاعلية، وبطاقة في الإعدادات الوطنية. النوع والوقت والولاية تُقرأ من التدخل، والمركز والآلية الأولى من التكليف، وموقع البلاغ من التدخل نفسه؛ ولا يُحفظ إلا موقع أول آلية ودقته (جدول <code>ops.incident_site</code>، صف واحد لكل تدخل، بأمن الصفوف حسب رؤية التدخل). الأماكن تُحسب عند القراءة بقاعدة الدمج نفسها للمسح الميداني (المتوسط الموزون بالدقة)، فتغيير الدائرة أو الأنواع يسري على الماضي دون ترحيل.</p>
+<div class="pipeline"><div>«وصلت لمكان الحادث»</div><i>←</i><div>دقة ≤ 30 م: GPS، وإلا موقع البلاغ «تقريبي»</div><i>←</i><div>نوع المدير</div><i>←</i><div class="now">الدمج في دائرة النوع</div><i>←</i><div>متكرر (3 فأكثر)</div><i>←</i><div>اقتراح للعناوين الخطرة</div></div>
+<p>الاقتراح يدخل العناوين الخطرة (OS8) بالصنف الجديد «حوادث متكررة» والمصدر «المواقع الفعلية للحوادث»، معلّقا إلى أن يُقبل هناك، ولا يُقترح المكان مرتين.</p>
+</section>
+
+<section>
+<h2>3. تبويب «المواقع الفعلية»</h2>
+<img class="shot" src="phase-il/il-1-board.png" alt="تبويب المواقع الفعلية">
+<p>الفترة باختيار سريع (اليوم، أسبوع، شهر، الموسم، سنة) أو بتاريخين، والولاية للمستوى الوطني، والمركز، وأنواع الحوادث بألوانها وعددها. ثم العدّادات، والخريطة (نقطة لكل مكان بلون نوعه وعدد تكراره، وتنطبق على الأماكن المعروضة)، والأماكن المتكررة. زر «اعرضها على الخريطة التفاعلية» يفتح الطبقة نفسها.</p>
+<img class="shot" src="phase-il/il-2-place-card.png" alt="بطاقة المكان">
+<p>بطاقة المكان: كل تدخل فيه بوقت الوصول والمركز والآلية الأولى ودقتها، ثم الاقتراح على العناوين الخطرة لأنواع يحددها مدير النظام (حادث مرور، حريق مسكن، تسرب غاز في البداية).</p>
+</section>
+
+<section>
+<h2>4. تبويب «التعداد والمقارنة»</h2>
+<img class="shot" src="phase-il/il-3-compare.png" alt="التعداد والمقارنة">
+<p>من فترة إلى ثلاث فترات بتاريخيهما (مثلا من 1/5/2024 إلى 3/5/2025 ثم إلى 3/5/2026). لكل نوع ولكل ولاية: العدد، ونسبته من مجموع فترته، والتغيّر مقارنة بالفترة الأولى؛ ومجموع كل فترة وعدد أيامها. التصدير PDF وExcel (ورقة حسب النوع، وورقة النسب والتغيّر، وورقة حسب الولاية). التعداد يقرأ كل التدخلات، بموقع وصول أو دونه.</p>
+</section>
+
+<section>
+<h2>5. في يد مدير النظام</h2>
+<img class="shot" src="phase-il/il-4-settings.png" alt="بطاقة الإعدادات">
+<p>بطاقة «المواقع الفعلية للحوادث» في الإعدادات الوطنية: دائرة الدمج، وأقصى دقة مقبولة، وعدد التكرار، ومدة احتسابه للاقتراح، والأنواع (اللون، والاسم باللغات الثلاث، والصنف والنوع الفرعي، والدائرة الخاصة، والاقتراح، والظهور). كل تعديل بسبب ويُسجّل.</p>
+<p>الفكرة كلها في صفحة الصلاحيات (المحور <code>idea.incident_sites</code>): التبويبان <code>analytics.sites</code> و<code>analytics.compare</code>، والأزرار <code>analytics.sites_export</code> و<code>analytics.sites_suggest</code> و<code>analytics.compare_export</code>، وطبقة الخريطة <code>sites</code>. إذا أوقفها للجميع لا يُسجَّل أي وصول وتخفيها كل الواجهات، والخادم يرفض ما هو مخفي.</p>
+</section>
+
+<section>
+<h2>6. تطبيق الأعوان</h2>
+<p>لا زر جديد: «وصلت لمكان الحادث» يرسل الآن دقة الموقع مع الإحداثيات (ومعها في «في الطريق»)، وشاشة العناوين الخطرة تعرض أيقونة الصنف الجديد.</p>
+</section>
+
+<section>
+<h2>7. المحاكاة</h2>
+<div class="simbox"><span class="sim">[SIM]</span> صور هذا التقرير من معطيات محاكاة حول صفاقس. الأماكن الحقيقية تظهر بعد أول تدخلات يُضغط فيها «وصلت لمكان الحادث» بالإصدار الجديد للتطبيق؛ التدخلات السابقة تدخل التعداد العام ولا تدخل لوحة المواقع لأنها بلا موقع أول آلية.</div>
+</section>
+
+<section>
+<h2>8. الاختبارات</h2>
+<ul>
+<li>الخادم: <code>tests/test_incident_sites.py</code> (القواعد، الكتالوج والمحور، من الوصول إلى المكان المتكرر واقتراحه وتصديره، المقارنة بأخطائها، إعدادات المدير وإيقاف المحور).</li>
+<li>لوحة القيادة: <code>src/pages/IncidentSites.test.tsx</code>، واختبار في المتصفح (<code>e2e/phase-il.spec.ts</code>) يلتقط صور هذا التقرير.</li>
+</ul>
+</section>
+
+<section>
+<h2>9. حدود</h2>
+<p>النوع يجمع أصنافا وأنواعا فرعية موجودة في مفردات البلاغ؛ وطبيعة جديدة تماما تحتاج أولا نوعا فرعيا جديدا في المفردات. بموافقة يامن («نعم واصل») أُضيف إلى بلاغات الغرق النوع الفرعي «عرض البحر» ونوع اللوحة «إنقاذ في البحر» (دائرة 300 م).</p>
+</section>
+<footer>ء-حماية · المرحلة IL1 · 2026-11-17</footer>
+</div>
+</body>
+</html>

@@ -3,10 +3,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../core/config/app_config.dart';
-import '../../core/config/providers.dart';
 import '../../core/http/models.dart';
 import '../../core/location/location_service.dart';
+import '../../core/ui/map_controls.dart';
 import '../../l10n/app_localizations.dart';
 
 enum _Fix { locating, ok, unavailable, denied }
@@ -79,7 +78,6 @@ class _LocationPickerState extends ConsumerState<LocationPicker> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final AppConfig config = ref.watch(appConfigProvider);
     final point = _point;
     final status = switch (_fix) {
       _Fix.locating => l10n.locationLocating,
@@ -148,12 +146,7 @@ class _LocationPickerState extends ConsumerState<LocationPicker> {
                       flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                     ),
                   ),
-                  children: [
-                    TileLayer(
-                      urlTemplate: config.mapTileUrl,
-                      userAgentPackageName: AppConfig.applicationId,
-                    ),
-                  ],
+                  children: [const MapBase(), const MapControls()],
                 ),
                 // Fixed centre pin: the map moves underneath it.
                 IgnorePointer(
@@ -181,7 +174,7 @@ class _LocationPickerState extends ConsumerState<LocationPicker> {
                       vertical: 2,
                     ),
                     child: Text(
-                      config.mapAttribution,
+                      ref.watch(mapAttributionProvider),
                       textDirection: TextDirection.ltr,
                       style: theme.textTheme.labelSmall,
                     ),

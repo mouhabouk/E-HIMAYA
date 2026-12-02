@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "../../components/Badges";
 import { ConfirmDialog, Dialog } from "../../components/Dialog";
 import { ErrorBox, Loading } from "../../components/Feedback";
+import { ListSearch, matches } from "../../components/ListSearch";
 import { useServices } from "../../context/services";
 import { useFormat } from "../../lib/hooks";
 import { queryKeys } from "../../lib/portalApi";
@@ -51,24 +52,29 @@ function toInput(d: Draft): ActivityInput {
   };
 }
 
-function ActivityDialog({ onClose }: { onClose: () => void }) {
+/** Adds an activity, or updates `activity` in place (قاعدة الأزرار: the page's update, Yamen 2026-11-19). */
+function ActivityDialog({ activity, onClose }: { activity?: OrgActivity; onClose: () => void }) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const { api } = useServices();
   const queryClient = useQueryClient();
-  const [draft, setDraft] = useState<Draft>(() => ({
-    kind: "drill",
-    title: "",
-    starts_on: today(),
-    ends_on: "",
-    participants: "",
-    notes: "",
-  }));
+  const [draft, setDraft] = useState<Draft>(() =>
+    activity
+      ? {
+          kind: activity.kind,
+          title: activity.title,
+          starts_on: activity.starts_on,
+          ends_on: activity.ends_on ?? "",
+          participants: activity.participants === null ? "" : String(activity.participants),
+          notes: activity.notes ?? "",
+        }
+      : { kind: "drill", title: "", starts_on: today(), ends_on: "", participants: "", notes: "" },
+  );
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string>>>({});
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
   const err = (k: keyof Draft) => (errors[k] ? t(errors[k]) : null);
   const save = useMutation({
-    mutationFn: (input: ActivityInput) => api.addActivity(org.id, input),
+    mutationFn: (input: ActivityInput) => (activity ? api.updateActivity(org.id, activity.id, input) : api.addActivity(org.id, input)),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.activities(org.id) });
       onClose();
@@ -84,7 +90,7 @@ function ActivityDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Dialog title={t("activities.addTitle")} onClose={onClose}>
+    <Dialog title={t(activity ? "activities.editTitle" : "activities.addTitle")} onClose={onClose}>
       <form className="form" onSubmit={submit} noValidate>
         <RequiredNote />
         <p className="muted">{t("activities.help")}</p>
@@ -167,6 +173,8 @@ export function ActivitiesTab() {
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState<OrgActivity | null>(null);
+  const [editing, setEditing] = useState<OrgActivity | null>(null);
+  const [q, setQ] = useState("");
   const editable = can("editActivities");
   const list = useQuery({ queryKey: queryKeys.activities(org.id), queryFn: ({ signal }) => api.activities(org.id, signal) });
   const remove = useMutation({
@@ -179,21 +187,25 @@ export function ActivitiesTab() {
 
   if (list.isPending) return <Loading />;
   if (list.isError) return <ErrorBox error={list.error} onRetry={() => void list.refetch()} />;
+  const rows = list.data.filter((a) => matches(q, a.title, a.notes, t(`activities.kinds.${a.kind}`), a.created_by));
 
   return (
     <section className="card" aria-labelledby="activities-title">
       <div className="section-head">
         <h2 id="activities-title">{t("activities.title")}</h2>
         {editable && (
-          <button type="button" className="btn btn--primary" onClick={() => setAdding(true)}>
+          <button type="button" className="btn btn--primary" data-feature="portal_activities.add" onClick={() => setAdding(true)}>
             {t("activities.add")}
           </button>
         )}
       </div>
       <p className="muted">{t("activities.help")}</p>
       <BlockedNote action="editActivities" />
+      <ListSearch feature="portal_activities.search" value={q} onChange={setQ} />
       {list.data.length === 0 ? (
         <p className="empty">{t("activities.empty")}</p>
+      ) : rows.length === 0 ? (
+        <p className="empty">{t("common.noMatch")}</p>
       ) : (
         <div className="table-wrap">
           <table className="table">
@@ -210,7 +222,7 @@ export function ActivitiesTab() {
               </tr>
             </thead>
             <tbody>
-              {list.data.map((a) => (
+              {rows.map((a) => (
                 <tr key={a.id}>
                   <th scope="row" dir="auto">
                     {a.title}
@@ -230,6 +242,16 @@ export function ActivitiesTab() {
                       <button
                         type="button"
                         className="btn btn--small"
+                        data-feature="portal_activities.edit"
+                        aria-label={t("common.editNamed", { name: a.title })}
+                        onClick={() => setEditing(a)}
+                      >
+                        {t("common.edit")}
+                      </button>{" "}
+                      <button
+                        type="button"
+                        className="btn btn--small"
+                        data-feature="portal_activities.delete"
                         aria-label={t("activities.deleteOne", { title: a.title })}
                         onClick={() => setDeleting(a)}
                       >
@@ -244,6 +266,7 @@ export function ActivitiesTab() {
         </div>
       )}
       {adding && <ActivityDialog onClose={() => setAdding(false)} />}
+      {editing && <ActivityDialog activity={editing} onClose={() => setEditing(null)} />}
       {deleting && (
         <ConfirmDialog
           title={t("activities.deleteTitle")}

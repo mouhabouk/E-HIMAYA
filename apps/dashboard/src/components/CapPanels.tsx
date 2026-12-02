@@ -439,7 +439,7 @@ export function CapPartnersCard({ editable }: { editable: boolean }) {
                     ) : (
                       <>
                         <span className="tag tag--level-ok">{t("settings.cap.partners.active")}</span>{" "}
-                        <button
+                        <button data-feature="settings.delete"
                           type="button"
                           className="btn btn--small"
                           disabled={revoke.isPending}
@@ -456,7 +456,7 @@ export function CapPartnersCard({ editable }: { editable: boolean }) {
           </table>
         </div>
       )}
-      <form
+      <form data-feature="settings.add"
         className="fields-row"
         onSubmit={(e) => {
           e.preventDefault();

@@ -4,10 +4,10 @@
 ما يفعله في كل تشغيل:
   1. يجلب آخر main إلى نسخة خاصة به (D:\E-HIMAYA-sync افتراضيا)، لا يلمس مجلد العمل D:\E-HIMAYA.
   2. إن لم يتغير main منذ آخر مزامنة يتوقف دون شيء.
-  3. وإلا يعيد بناء الأرشيف بـ scripts/archive/build.py داخل مجلد Drive المتزامن، فيرفعه Google Drive وحده:
+  3. وإلا يعيد بناء الأرشيف بـ scripts/archive/build.py على القرص المحلي ثم ينسخ ما تغيّر إلى مجلد Drive (robocopy)، فيرفعه Google Drive وحده:
      00 الفهرس، 01-11 المراحل، 90 الوثائق والدليل، 99 الشيفرة والسجل. يبقى «80 - مكتبة المشروع» و«95» كما هما.
   4. يكتب بصمة main المزامَنة في .last-sync وسجلا تقنيا في sync.log داخل الأرشيف، ويضيف إلى Log.txt
-     (G:\My Drive\MOUHABOUK\Log.txt افتراضيا، -DayLog لتغييره) مدخلا لكل تحيين: اليوم والتاريخ والساعة، طلبات
+     (E:\My Drive\MOUHABOUK\Log.txt افتراضيا، -DayLog لتغييره) مدخلا لكل تحيين: اليوم والتاريخ والساعة، طلبات
      الدمج التي دخلت بعناوينها، وعدد الملفات والأسطر المتغيرة والمجالات (apps، services، docs ...).
 
 التثبيت مرة واحدة (PowerShell عادي، دون صلاحيات المدير):
@@ -19,10 +19,10 @@
 لنسخ PDF (دونهما يُبنى الأرشيف بصيغة HTML فقط). إن كان المستودع خاصا، يستعمل Git بيانات الدخول المحفوظة في Windows.
 #>
 param(
-  [string]$Archive = "G:\My Drive\MOUHABOUK\E-HIMAYA-Archive",
+  [string]$Archive = "E:\My Drive\MOUHABOUK\E-HIMAYA-Archive",
   [string]$Clone = "D:\E-HIMAYA-sync",
   [string]$Repo = "https://github.com/mouhabouk/E-HIMAYA.git",
-  [string]$DayLog = "G:\My Drive\MOUHABOUK\Log.txt",
+  [string]$DayLog = "E:\My Drive\MOUHABOUK\Log.txt",
   [int]$EveryMinutes = 15,
   [switch]$Install,
   [switch]$Uninstall,
@@ -40,10 +40,19 @@ if ($Install) {
   New-Item -ItemType Directory -Force -Path (Split-Path $Installed) | Out-Null
   Copy-Item -Force $MyInvocation.MyCommand.Path $Installed
   $arg = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Installed`" -Archive `"$Archive`" -Clone `"$Clone`" -Repo `"$Repo`" -DayLog `"$DayLog`""
-  $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $arg
+  # Through conhost --headless: where Windows Terminal is the default console (Windows 11), -WindowStyle Hidden
+  # does not hide anything and each run left an empty PowerShell window (30/11, after #333). conhost --headless
+  # opens no window at all; Windows 10 before 21H2 lacks the flag and falls back to the hidden PowerShell.
+  $conhost = Join-Path $env:SystemRoot "System32\conhost.exe"
+  $headless = (Test-Path $conhost) -and ([Environment]::OSVersion.Version.Build -ge 19044)
+  $action = if ($headless) {
+    New-ScheduledTaskAction -Execute $conhost -Argument "--headless powershell.exe $arg"
+  } else {
+    New-ScheduledTaskAction -Execute "powershell.exe" -Argument $arg
+  }
   $every = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $EveryMinutes)
   $logon = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-  $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+  $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
   Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger @($every, $logon) -Settings $settings -Force | Out-Null
   Write-Host "Installed: '$TaskName' every $EveryMinutes min and at logon -> $Archive"
   exit 0
@@ -54,8 +63,16 @@ if ($Uninstall) {
   exit 0
 }
 
+# Git never asks anything: with the repository private and no saved sign-in, git and its credential manager waited
+# for an answer in a window nobody sees; each run stayed open until the 2-hour limit and the windows piled up
+# (30/11: about ten PowerShell windows). Now the fetch fails at once, the log says why, and the next run tries again.
+$env:GIT_TERMINAL_PROMPT = "0"
+$env:GCM_INTERACTIVE = "never"
+$env:GIT_ASKPASS = ""
+$env:SSH_ASKPASS = ""
+
 New-Item -ItemType Directory -Force -Path $Archive | Out-Null
-$log = Join-Path $Archive "sync.log"
+$log =Join-Path $Archive "sync.log"
 function Log($m) { $line = "{0}  {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $m; Add-Content -Path $log -Value $line -Encoding UTF8; Write-Host $line }
 
 # One entry per update in the owner's Log.txt: the day and date, the merges it brings and what changed.
@@ -87,17 +104,37 @@ function Write-DayLog($from, $to) {
 }
 
 try {
-  # Python: needed by build.py; installed once if missing.
-  $py = Get-Command py -ErrorAction SilentlyContinue
-  if (-not $py) { $py = Get-Command python -ErrorAction SilentlyContinue }
-  if (-not $py -or ($py.Source -like "*WindowsApps*")) {
-    Log "Python missing: installing Python 3.12 with winget"
-    winget install -e --id Python.Python.3.12 --silent --accept-package-agreements --accept-source-agreements | Out-Null
-    $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
-    $py = Get-Command py -ErrorAction SilentlyContinue
-    if (-not $py) { $py = Get-Command python -ErrorAction Stop }
+  # Python: needed by build.py; installed once if missing. A command that exists is not enough: the py launcher can
+  # be present with no Python behind it (29/11: "No installed Python found!", exit 112), and the WindowsApps alias
+  # only opens the Store. Each candidate must answer --version before it is used.
+  function Find-Python {
+    $ErrorActionPreference = "Continue"
+    $cands = @()
+    foreach ($n in @("py", "python", "python3")) {
+      foreach ($c in @(Get-Command $n -All -ErrorAction SilentlyContinue)) { $cands += $c.Source }
+    }
+    $cands += @(Get-ChildItem -ErrorAction SilentlyContinue -Path @(
+        (Join-Path $env:LOCALAPPDATA "Programs\Python\Python3*\python.exe"),
+        (Join-Path $env:ProgramFiles "Python3*\python.exe")) | Sort-Object FullName -Descending | ForEach-Object FullName)
+    foreach ($src in ($cands | Where-Object { $_ -and ($_ -notlike "*WindowsApps*") } | Select-Object -Unique)) {
+      $a = if ((Split-Path $src -Leaf) -like "py.exe") { @("-3") } else { @() }
+      $null = & $src @a --version 2>&1
+      if ($LASTEXITCODE -eq 0) { return @{ Source = $src; Args = $a } }
+    }
+    return $null
   }
-  $pyArgs = @(); if ($py.Name -like "py*.exe" -and $py.Name -notlike "python*") { $pyArgs = @("-3") }
+  $py = Find-Python
+  if (-not $py) {
+    Log "Python missing: installing Python 3.12 with winget"
+    $ErrorActionPreference = "Continue"
+    winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-Null
+    $ErrorActionPreference = "Stop"
+    $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+    $py = Find-Python
+    if (-not $py) { throw "Python 3.12 is not usable after winget: install it from python.org, then run the task again" }
+  }
+  Log "Python: $($py.Source) $($py.Args -join ' ')"
+  $pyArgs = $py.Args
 
   # The sync's own clone of main: never the working folder.
   if (-not (Test-Path (Join-Path $Clone ".git"))) {
@@ -106,7 +143,7 @@ try {
     if ($LASTEXITCODE) { throw "git clone failed ($LASTEXITCODE)" }
   }
   git -C $Clone fetch --quiet --prune origin "+refs/heads/*:refs/remotes/origin/*"
-  if ($LASTEXITCODE) { throw "git fetch failed ($LASTEXITCODE): is the repository reachable (public, or signed in)?" }
+  if ($LASTEXITCODE) { throw "git fetch failed ($LASTEXITCODE): the repository is private and this computer has no saved GitHub sign-in (run 'git -C `"$Clone`" fetch' once by hand and sign in), or there is no network" }
   $head = (git -C $Clone rev-parse origin/main).Trim()
   $stamp = Join-Path $Archive ".last-sync"
   $last = if (Test-Path $stamp) { (Get-Content $stamp -Raw).Trim() } else { "" }
@@ -120,7 +157,15 @@ try {
   $short = $head.Substring(0, 8)
   Log "main moved to ${short}: rebuilding the archive"
 
-  $build = @((Join-Path $Clone "scripts\archive\build.py"), $Archive)
+  # Windows PowerShell 5.1 turns a native command's stderr into an error record, and under "Stop" the first
+  # stderr line ends the run (15/11: "ERROR: node:internal/modules/cjs/loader" when Playwright is missing).
+  # Node and Python report through their exit codes, checked below.
+  $ErrorActionPreference = "Continue"
+  # Build on the local disk, then mirror into Drive: Google Drive's G: refuses files in a folder deleted and recreated
+  # a moment earlier (29/11: WinError 3 on "90 - .../README.md"), and only the changed files get uploaded.
+  $stage = "$Clone-build"
+  if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+  $build = @((Join-Path $Clone "scripts\archive\build.py"), $stage)
   $node = Get-Command node -ErrorAction SilentlyContinue
   if ($node) {
     Push-Location $env:TEMP; node -e "require('playwright')" 2>$null; $hasPw = ($LASTEXITCODE -eq 0); Pop-Location
@@ -128,6 +173,11 @@ try {
   }
   & $py.Source @pyArgs @build 2>&1 | ForEach-Object { Log "  $_" }
   if ($LASTEXITCODE) { throw "build.py failed ($LASTEXITCODE)" }
+  # Mirror; "80 - مكتبة المشروع", "95 - الخيوط والمتابعة" and the sync's own files stay as they are in Drive.
+  robocopy $stage $Archive /MIR /R:3 /W:5 /NP /NFL /NDL /NJH /XD "80 - مكتبة المشروع" "95 - الخيوط والمتابعة" /XF ".last-sync" "sync.log" "desktop.ini" 2>&1 |
+    Where-Object { "$_".Trim() } | ForEach-Object { Log "  $_" }
+  if ($LASTEXITCODE -ge 8) { throw "robocopy to Drive failed ($LASTEXITCODE): is Google Drive for desktop running and signed in?" }
+  $ErrorActionPreference = "Stop"
   Set-Content -Path $stamp -Value $head -Encoding ASCII
   Write-DayLog $last $head
   Log "Done: archive at $short, Google Drive uploads the changes"

@@ -3,6 +3,10 @@ import type { ApiClient } from "./api";
 import { useServices } from "../context/services";
 import { useAuth } from "../context/auth";
 import type {
+  Audience,
+  AudienceIn,
+  SeesRow,
+  WhoOut,
   Announcement,
   Feature,
   FeatureRule,
@@ -37,6 +41,25 @@ export function featuresApi(api: ApiClient) {
       api.request<FeatureRule>(`${F}/rules/${enc(id)}/revoke`, { method: "POST", body: { reason } }),
     featurePreview: (roles: string[], gouvernorat: number | null, subject: string | null, signal?: AbortSignal) =>
       api.request<PreviewRow[]>(`${F}/preview`, { signal, query: { roles, gouvernorat, subject } }),
+    // Who sees what (2026-11-17): the groups of agents, and the two questions.
+    featureAudiences: (signal?: AbortSignal) => api.request<Audience[]>(`${F}/audiences`, { signal }),
+    createAudience: (body: AudienceIn) => api.request<Audience>(`${F}/audiences`, { method: "POST", body }),
+    updateAudience: (id: string, body: AudienceIn) =>
+      api.request<Audience>(`${F}/audiences/${enc(id)}`, { method: "PUT", body }),
+    featureExplain: (key: string, signal?: AbortSignal) => api.request<WhoOut>(`${F}/explain`, { signal, query: { key } }),
+    featureSees: (
+      who: { account?: string | null; roles?: string[]; gouvernorat?: number | null; subject?: string | null },
+      signal?: AbortSignal,
+    ) =>
+      api.request<SeesRow[]>(`${F}/sees`, {
+        signal,
+        query: {
+          account: who.account ?? null,
+          roles: who.roles?.join(",") ?? null,
+          gouvernorat: who.gouvernorat ?? null,
+          subject: who.subject ?? null,
+        },
+      }),
     // The axes of the system (2026-11-16).
     featureIdeas: (signal?: AbortSignal) => api.request<Ideas>(`${F}/ideas`, { signal }),
     // The systems of the menu as a whole (2026-11-13).
@@ -76,6 +99,15 @@ export const PAGE_PATHS: readonly (readonly [string, string])[] = [
   ["/fleet/archive", "fleet.archive"],
   ["/fleet/log", "fleet.log"],
   ["/fleet/consumables", "consumables"],
+  ["/fleet/screens", "fleet.screens"],
+  ["/fleet/tracking/vehicles", "tracking.card"],
+  ["/fleet/tracking/odometer", "tracking.odometer"],
+  ["/fleet/tracking/oil", "tracking.oil"],
+  ["/fleet/tracking/vouchers", "tracking.vouchers"],
+  ["/fleet/tracking/fuel", "tracking.fuel"],
+  ["/fleet/tracking/costs", "tracking.costs"],
+  ["/fleet/tracking/stops", "tracking.stops"],
+  ["/fleet/tracking", "tracking"],
   ["/fleet", "fleet"],
   ["/crew/agents", "field_agents"],
   ["/crew", "crew"],
@@ -87,10 +119,14 @@ export const PAGE_PATHS: readonly (readonly [string, string])[] = [
   ["/register/dispatches", "dispatches"],
   ["/register", "register"],
   ["/committee", "committee"],
+  ["/programmes/securings/closed", "securings.closed"],
+  ["/programmes/securings", "securings"],
   ["/programmes", "programmes"],
   ["/coastal", "coastal"],
   ["/notifications", "notifications"],
   ["/weather/suggestions/readiness", "fire_readiness"],
+  ["/weather/suggestions/rivers/spi", "forecast_sources.spi"],
+  ["/weather/suggestions/rivers", "forecast_sources"],
   ["/weather/suggestions", "weather"],
   ["/safety-tips", "safety_tips"],
   ["/emergency-guide", "emergency_guide"],
@@ -101,6 +137,15 @@ export const PAGE_PATHS: readonly (readonly [string, string])[] = [
   ["/inspection-results", "inspection_results"],
   ["/inspection-admin", "inspection_admin"],
   ["/inspections", "inspections"],
+  ["/personnel/training/bank", "training.bank"],
+  ["/personnel/training/media", "training.media"],
+  ["/personnel/training/campaigns", "training.campaigns"],
+  ["/personnel/training/board", "training.board"],
+  ["/personnel/training/results", "training.results"],
+  ["/personnel/training/suggestions", "training.suggestions"],
+  ["/personnel/training/slots", "training.slots"],
+  ["/personnel/training/sync", "training.sync"],
+  ["/personnel/training", "training"],
   ["/personnel/absences", "personnel.absences"],
   ["/personnel/strength", "personnel.strength"],
   ["/personnel", "personnel"],
@@ -111,6 +156,8 @@ export const PAGE_PATHS: readonly (readonly [string, string])[] = [
   ["/orgs/certificates", "certificates"],
   ["/orgs/prevention", "prevention"],
   ["/orgs", "orgs"],
+  ["/analytics/sites", "analytics.sites"],
+  ["/analytics/compare", "analytics.compare"],
   ["/analytics", "analytics"],
   ["/reports-library", "reports_library"],
   ["/report-templates", "report_templates"],
@@ -121,6 +168,7 @@ export const PAGE_PATHS: readonly (readonly [string, string])[] = [
   ["/settings/ai/learning", "ai_learning"],
   ["/settings/ai", "ai_settings"],
   ["/settings/systems", "systems"],
+  ["/settings/sync", "data_sync"],
   ["/settings/menu", "menu_order"],
   ["/settings", "settings"],
   ["/references", "references"],
@@ -130,6 +178,7 @@ export const PAGE_PATHS: readonly (readonly [string, string])[] = [
   ["/sql", "sql_console"],
   ["/dev/map", "repo_map"],
   ["/changes", "changes"],
+  ["/auditor", "auditor"],
   ["/break-glass", "break_glass"],
   ["/permissions", "permissions"],
   ["/window", "window"],
@@ -203,6 +252,27 @@ export function lentRoles(access: FeatureAccess, page: string): string[] {
   return Object.entries(access.lent)
     .filter(([key]) => pageOf(key) === page)
     .map(([, role]) => role);
+}
+
+/**
+ * The finer elements of a page (Yamen 2026-11-17): the items of a list the administrator withholds from the caller
+ * (catalogue keys ``reports.cat_<category>`` and ``orgs.kind_<activity>``). ``keep`` stays listed (a value already
+ * saved on a record). The API refuses a hidden item anyway.
+ */
+export const ITEM_PREFIX = { report_category: "reports.cat_", org_kind: "orgs.kind_" } as const;
+
+export function visibleItems<T extends string>(
+  access: FeatureAccess,
+  list: keyof typeof ITEM_PREFIX,
+  values: readonly T[],
+  keep?: T | null,
+): T[] {
+  const prefix = ITEM_PREFIX[list];
+  return values.filter((v) => v === keep || !access.hidden.has(`${prefix}${v}`));
+}
+
+export function useVisibleItems<T extends string>(list: keyof typeof ITEM_PREFIX, values: readonly T[], keep?: T | null): T[] {
+  return visibleItems(useMyFeatures(), list, values, keep);
 }
 
 /** One feature for a button: shown when the roles allow it or it was granted, never when hidden. */

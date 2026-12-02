@@ -1,4 +1,5 @@
 import type { FeatureCollection } from "geojson";
+import { fetchExport, type ExportFormat } from "./exports";
 import type { ApiClient } from "./api";
 import type { Download } from "./layersApi";
 
@@ -133,6 +134,10 @@ export interface Overview {
   can_see_names: boolean;
 }
 
+/** OS11 (Yamen 2026-11-19): a vehicle is placed by its GPS tracker, by the staff app when connected, or not at all. */
+export const POSITIONINGS = ["gps", "phone", "none"] as const;
+export type Positioning = (typeof POSITIONINGS)[number];
+
 export interface Vehicle {
   id: string;
   unit_id: string;
@@ -150,6 +155,10 @@ export interface Vehicle {
   plate?: string | null;
   odometer_km?: number | null;
   acquired_on?: string | null;
+  /** OS11: how the vehicle is placed (its Traccar device, the staff app, or none: off the map). */
+  positioning?: Positioning;
+  /** Its own fuel when it differs from its type's (null: its type's, else gasoil). */
+  fuel_type?: string | null;
   stationed_unit_id?: string | null;
   stationed_unit_name?: string | null;
   stationed_gouvernorat_code?: number | null;
@@ -178,6 +187,9 @@ export interface VehicleBody {
   plate?: string | null;
   odometer_km?: number | null;
   acquired_on?: string | null;
+  positioning?: Positioning;
+  /** Left out: unchanged; null: its type's fuel. */
+  fuel_type?: string | null;
   reason: string;
   version?: number;
 }
@@ -603,13 +615,9 @@ export function inventoryApi(api: ApiClient) {
     searchInventory: (body: SearchQuery, signal?: AbortSignal) =>
       api.request<SearchResult>(`${I}/search`, { method: "POST", body, signal }),
     inventoryBoundaries: (signal?: AbortSignal) => api.request<FeatureCollection>(`${I}/boundaries`, { signal }),
-    exportSearch: async (body: SearchQuery): Promise<Download> => {
-      const response = await api.requestRaw(`${I}/search/export`, { method: "POST", body, accept: "*/*" });
-      return { blob: await response.blob(), filename: filenameOf(response, `inventory-search-${body.what}.csv`) };
-    },
-    exportInventory: async (entity: Entity, gouvernorat: number | null): Promise<Download> => {
-      const response = await api.requestRaw(`${I}/export`, { query: { entity, gouvernorat }, accept: "*/*" });
-      return { blob: await response.blob(), filename: filenameOf(response, `inventory-${entity}.csv`) };
-    },
+    exportSearch: (body: SearchQuery, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${I}/search/export`, format, `inventory-search-${body.what}`, { method: "POST", body }),
+    exportInventory: (entity: Entity, gouvernorat: number | null, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${I}/export`, format, `inventory-${entity}`, { query: { entity, gouvernorat } }),
   };
 }

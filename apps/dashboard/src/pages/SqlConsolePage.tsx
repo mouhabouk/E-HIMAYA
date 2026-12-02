@@ -29,8 +29,10 @@ import {
 
 const PAGE = 50;
 const EXPORTS: { format: SqlExportFormat; label: string; icon: IconName }[] = [
-  { format: "xlsx", label: "Excel", icon: "table" },
+  // The three formats of the platform first, in the order of every export (CSV, Excel, PDF), then the console's own.
   { format: "csv", label: "CSV", icon: "description" },
+  { format: "xlsx", label: "Excel", icon: "table" },
+  { format: "pdf", label: "PDF", icon: "print" },
   { format: "json", label: "JSON", icon: "description" },
   { format: "sql", label: "SQL", icon: "database" },
   { format: "html", label: "HTML", icon: "description" },
@@ -973,7 +975,7 @@ export function SqlConsolePage() {
               </button>
             ))}
           </div>
-          <input
+          <input data-feature="sql_console.search"
             type="search"
             className="sql-search"
             aria-label={t("sqlConsole.history.search")}
@@ -1087,6 +1089,7 @@ export function SqlConsolePage() {
                   <button
                     type="button"
                     className="btn btn--icon"
+                    data-feature="sql_console.edit"
                     title={t("sqlConsole.history.rename")}
                     aria-label={t("sqlConsole.history.rename")}
                     onClick={() =>
@@ -1098,6 +1101,7 @@ export function SqlConsolePage() {
                   <button
                     type="button"
                     className="btn btn--icon"
+                    data-feature="sql_console.edit"
                     aria-pressed={h.pinned}
                     title={
                       h.pinned
@@ -1119,6 +1123,7 @@ export function SqlConsolePage() {
                     <button
                       type="button"
                       className="btn btn--icon"
+                      data-feature="sql_console.edit"
                       title={t("sqlConsole.history.replace")}
                       aria-label={t("sqlConsole.history.replace")}
                       onClick={() =>
@@ -1134,6 +1139,7 @@ export function SqlConsolePage() {
                   <button
                     type="button"
                     className="btn btn--icon btn--danger"
+                    data-feature="sql_console.delete"
                     title={t("sqlConsole.history.delete")}
                     aria-label={t("sqlConsole.history.delete")}
                     onClick={() => {

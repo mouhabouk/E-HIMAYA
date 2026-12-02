@@ -63,7 +63,7 @@
       },
       {
         "name": "team_leader",
-        "description": "قائد فريق التدخل (تطبيق الأعوان)"
+        "description": "قائد فريق التدخل (تطبيق التدخل الميداني)"
       },
       {
         "name": "governor",
@@ -120,6 +120,10 @@
       {
         "name": "maintenance_officer",
         "description": "إدارة الصيانة والتصرف في الوسائل (جهوي أو مركزي)"
+      },
+      {
+        "name": "auditor",
+        "description": "المدقق: متابعة المنظومة للقراءة فقط عبر النافذة التي يمنحها مدير النظام"
       },
       {
         "name": "default-roles-ehimaya-staff",

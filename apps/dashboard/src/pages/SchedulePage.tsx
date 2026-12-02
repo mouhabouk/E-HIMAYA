@@ -607,14 +607,14 @@ function ItemPanel({
       )}
       {detail.can_edit && (
         <div className="form-actions">
-          <button type="button" className="btn" onClick={onEdit}>
+          <button data-feature="schedule.edit" type="button" className="btn" onClick={onEdit}>
             {t("schedule.item.edit")}
           </button>
-          <button type="button" className="btn btn--ghost" disabled={remove.isPending} onClick={() => remove.mutate(false)}>
+          <button data-feature="schedule.delete" type="button" className="btn btn--ghost" disabled={remove.isPending} onClick={() => remove.mutate(false)}>
             {t("schedule.item.remove")}
           </button>
           {item.series_id && (
-            <button type="button" className="btn btn--ghost" disabled={remove.isPending} onClick={() => remove.mutate(true)}>
+            <button data-feature="schedule.delete" type="button" className="btn btn--ghost" disabled={remove.isPending} onClick={() => remove.mutate(true)}>
               {t("schedule.item.removeSeries")}
             </button>
           )}
@@ -688,7 +688,7 @@ function PeriodBar({ detail }: { detail: PeriodDetail }) {
           </button>
         )}
         {detail.can_submit && detail.previous_id && (
-          <button type="button" className="btn" disabled={step.isPending} onClick={() => step.mutate("copy-previous")}>
+          <button data-feature="schedule.edit" type="button" className="btn" disabled={step.isPending} onClick={() => step.mutate("copy-previous")}>
             {t("schedule.period.copy")}
           </button>
         )}
@@ -697,7 +697,7 @@ function PeriodBar({ detail }: { detail: PeriodDetail }) {
           {t("schedule.period.print")}
         </button>
         {detail.can_delete && (
-          <button type="button" className="btn btn--ghost" disabled={remove.isPending} onClick={() => remove.mutate()}>
+          <button data-feature="schedule.delete" type="button" className="btn btn--ghost" disabled={remove.isPending} onClick={() => remove.mutate()}>
             {t("schedule.period.delete")}
           </button>
         )}
@@ -787,7 +787,7 @@ function TemplateBar({ detail }: { detail: PeriodDetail }) {
         {t("schedule.template.title")}
       </h2>
       {editable && (templates.data ?? []).length > 0 && (
-        <form
+        <form data-feature="schedule.edit"
           className="directive__actions"
           onSubmit={(e) => {
             e.preventDefault();
@@ -961,11 +961,11 @@ function StartPeriod({ span, on, gouvernorat }: { span: Span; on: string; gouver
   });
   return (
     <>
-      <button type="button" className="btn btn--primary" disabled={create.isPending} onClick={() => create.mutate(null)}>
+      <button data-feature="schedule.add" type="button" className="btn btn--primary" disabled={create.isPending} onClick={() => create.mutate(null)}>
         {t(`schedule.create.${span}`)}
       </button>
       {(templates.data ?? []).length > 0 && (
-        <form
+        <form data-feature="schedule.add"
           className="directive__actions sched-start"
           onSubmit={(e) => {
             e.preventDefault();
@@ -1110,7 +1110,7 @@ function Programme({ span, on, gouvernorat }: { span: Span; on: string; gouverno
       <SuggestionsBar detail={detail} />
       {detail.can_edit && form === null && (
         <p className="no-print">
-          <button type="button" className="btn" onClick={() => (setOpen(null), setForm("new"))}>
+          <button data-feature="schedule.add" type="button" className="btn" onClick={() => (setOpen(null), setForm("new"))}>
             {t("schedule.item.add")}
           </button>
         </p>

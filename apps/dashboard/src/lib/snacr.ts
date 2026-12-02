@@ -1,4 +1,5 @@
 import type { ApiClient } from "./api";
+import { fetchExport, type ExportFormat } from "./exports";
 import type { Download } from "./layersApi";
 
 /**
@@ -392,15 +393,12 @@ export function snacrApi(api: ApiClient) {
       api.request<SnacrStudySummary[]>(`${S}/studies`, { query: { gouvernorat }, signal }),
     snacrStudy: (id: string, signal?: AbortSignal) => api.request<SnacrStudy>(`${S}/studies/${enc(id)}`, { signal }),
     launchSnacrStudy: (body: StudyIn) => api.request<SnacrStudy>(`${S}/studies`, { method: "POST", body }),
-    snacrStudyExport: async (
+    snacrStudyExport: (
       study: Pick<SnacrStudySummary, "id" | "number" | "gouvernorat_code">,
-      format: "pdf" | "xlsx",
+      format: ExportFormat,
     ): Promise<Download> => {
-      const accept =
-        format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-      const response = await api.requestRaw(`${S}/studies/${enc(study.id)}/export`, { query: { format }, accept });
       const scope = study.gouvernorat_code === null ? "national" : `g${study.gouvernorat_code}`;
-      return { blob: await response.blob(), filename: `snacr-study-${scope}-${study.number}.${format}` };
+      return fetchExport(api, `${S}/studies/${enc(study.id)}/export`, format, `snacr-study-${scope}-${study.number}`);
     },
     snacrPlanPdf: async (plan: Pick<SnacrPlanSummary, "id" | "version" | "gouvernorat_code">): Promise<Download> => {
       const response = await api.requestRaw(`${S}/plans/${enc(plan.id)}/document`, {

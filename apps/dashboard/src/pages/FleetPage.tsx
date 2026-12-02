@@ -3,15 +3,22 @@
 // plate number, odometer, acquisition date), sends it to the workshop, takes it back and decommissions it after the
 // decision; the operations rooms read the fleet and set the operational state only (at its unit, reinforcement,
 // broken). Every vehicle is shown within the reader's scope (its gouvernorat; the central room all of them).
+import type { TFunction } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink } from "react-router";
+import { NavLink, useParams } from "react-router";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { IconTile } from "../components/Icon";
 import { CostEditor, CostFields, costBody, costLine, costValid, EMPTY_COST, FleetReportView, type CostState } from "../components/FleetReport";
 import { ConsumablesView, KitPill, VehicleKitPanel } from "../components/Consumables";
 import { CrewLogPanel } from "../components/ShiftExchange";
+import { ScreensView } from "../components/ScreenManager";
+import { CostsView, FuelView, OdometerView, OilView, VouchersView } from "../components/FleetUpkeep";
+import { FuelConsumptionView, FuelMonthView } from "../components/FuelMonth";
+import { FuelCardsView } from "../components/FuelCards";
+import { StopsView } from "../components/StopsView";
+import { TrackingView, VehicleCardView } from "../components/TrackingPanel";
 import { categoryName, DeleteEntry, VehicleForm } from "../components/InventoryForms";
 import { PageTitle } from "../components/PageTitle";
 import { useAuth } from "../context/auth";
@@ -22,9 +29,26 @@ import { useCan } from "../lib/features";
 import { fleetKeys, vehiclesByState, type RoomState, type VehicleEvent } from "../lib/fleet";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { inventoryKeys, STATE_TONE, VEHICLE_STATES, type Vehicle, type VehicleState } from "../lib/inventory";
-import { canReadFleet, hasReadAccess } from "../lib/roles";
+import { canReadFleet, canReadScreens, canReadTracking, canReadUpkeep, hasReadAccess } from "../lib/roles";
 
-export type FleetView = "dashboard" | "vehicles" | "maintenance" | "archive" | "log" | "report" | "consumables";
+export type FleetView =
+  | "dashboard"
+  | "vehicles"
+  | "maintenance"
+  | "archive"
+  | "log"
+  | "report"
+  | "consumables"
+  | "screens"
+  | "tracking"
+  | "trackingCard"
+  | UpkeepView;
+// OS11 package B: the odometer, the oil, the fuel vouchers, the consumption and the costs, each a key of the catalogue.
+// The fuel month (Yamen 2026-11-30): its budget and reconciliation, and the same litres by unit and intervention.
+// Stops outside the stations (2026-11-30): the tab «tracking.stops» of the same page.
+// The Agilis cards (2026-11-30): the tab «tracking.fuel_cards», beside the fuel month.
+type UpkeepView = "odometer" | "oil" | "vouchers" | "fuel" | "month" | "cards" | "consumption" | "costs" | "stops";
+const UPKEEP: readonly UpkeepView[] = ["odometer", "oil", "vouchers", "fuel", "month", "cards", "consumption", "costs", "stops"];
 const TABS: readonly [FleetView, string][] = [
   ["dashboard", "/fleet"],
   ["vehicles", "/fleet/vehicles"],
@@ -33,7 +57,20 @@ const TABS: readonly [FleetView, string][] = [
   ["log", "/fleet/log"],
   ["report", "/fleet/report"],
   ["consumables", "/fleet/consumables"],
+  ["screens", "/fleet/screens"],
+  ["tracking", "/fleet/tracking"],
+  ["odometer", "/fleet/tracking/odometer"],
+  ["oil", "/fleet/tracking/oil"],
+  ["vouchers", "/fleet/tracking/vouchers"],
+  ["fuel", "/fleet/tracking/fuel"],
+  ["month", "/fleet/tracking/month"],
+  ["cards", "/fleet/tracking/cards"],
+  ["consumption", "/fleet/tracking/consumption"],
+  ["costs", "/fleet/tracking/costs"],
+  ["stops", "/fleet/tracking/stops"],
 ];
+// The views that read the vehicle list of the page (the others fetch their own).
+const OWN_DATA: ReadonlySet<FleetView> = new Set(["report", "consumables", "screens", "tracking", "trackingCard", ...UPKEEP]);
 const MIN_REASON = 5;
 type Action =
   | { vehicle: Vehicle; kind: "edit" | "state" | "workshop" | "back" | "retire" }
@@ -60,7 +97,7 @@ function useCatalogue() {
   return useMemo(() => new Map((q.data?.items ?? []).map((c) => [c.key, c])), [q.data]);
 }
 
-export function FleetPage({ view }: { view: FleetView }) {
+export function FleetPage({ view, vehicleId }: { view: FleetView; vehicleId?: string }) {
   const { t } = useTranslation();
   const { api } = useServices();
   const { user } = useAuth();
@@ -76,7 +113,24 @@ export function FleetPage({ view }: { view: FleetView }) {
   // OS6: the consumables, revealed or withdrawn by the system administrator (feature «consumables»).
   const kit = useCan("consumables", canReadFleet(user?.identity.roles ?? []));
   // OS4: «who was on the vehicle», a look at personal data the system administrator grants or withholds.
+  // OS17: the large screens of the centres, revealed or withdrawn by the system administrator (feature «fleet.screens»).
+  const screens = useCan("fleet.screens", canReadScreens(user?.identity.roles ?? []));
   const crewLog = useCan("schedule_exchange.crew_log", hasReadAccess(user?.identity.roles ?? []));
+  // OS11: the Traccar devices and the vehicle card, revealed or withdrawn by the system administrator («tracking»).
+  const tracking = useCan("tracking", canReadTracking(user?.identity.roles ?? []));
+  const upkeepBase = canReadUpkeep(user?.identity.roles ?? []);
+  const upkeep: Record<UpkeepView, boolean> = {
+    odometer: useCan("tracking.odometer", upkeepBase),
+    oil: useCan("tracking.oil", upkeepBase),
+    vouchers: useCan("tracking.vouchers", upkeepBase),
+    fuel: useCan("tracking.fuel", upkeepBase),
+    month: useCan("tracking.fuel_month", upkeepBase),
+    cards: useCan("tracking.fuel_cards", upkeepBase),
+    consumption: useCan("tracking.fuel_consumption", upkeepBase),
+    costs: useCan("tracking.costs", upkeepBase),
+    stops: useCan("tracking.stops", upkeepBase),
+  };
+  const isUpkeep = (key: FleetView): key is UpkeepView => (UPKEEP as readonly string[]).includes(key);
   return (
     <div className="page fleet-page">
       <div className="page__head">
@@ -86,7 +140,13 @@ export function FleetPage({ view }: { view: FleetView }) {
       </div>
       <p className="muted">{t(data?.can_edit ? "fleet.introMaintenance" : "fleet.introRoom")}</p>
       <nav className="tabs" aria-label={t("fleet.tabs.label")}>
-        {TABS.filter(([key]) => key !== "consumables" || kit).map(([key, to]) => (
+        {TABS.filter(
+          ([key]) =>
+            (key !== "consumables" || kit) &&
+            (key !== "screens" || screens) &&
+            (key !== "tracking" || tracking) &&
+            (!isUpkeep(key) || upkeep[key]),
+        ).map(([key, to]) => (
           <NavLink key={key} to={to} end className={({ isActive }) => `tabs__tab${isActive ? " tabs__tab--active" : ""}`}>
             {t(`fleet.tabs.${key}`)}
           </NavLink>
@@ -111,8 +171,8 @@ export function FleetPage({ view }: { view: FleetView }) {
           </div>
         </div>
       )}
-      {view !== "report" && view !== "consumables" && list.isPending && <Loading />}
-      {view !== "report" && view !== "consumables" && list.isError && <ErrorBox error={list.error} onRetry={() => void list.refetch()} />}
+      {!OWN_DATA.has(view) && list.isPending && <Loading />}
+      {!OWN_DATA.has(view) && list.isError && <ErrorBox error={list.error} onRetry={() => void list.refetch()} />}
       {data && view === "dashboard" && <Dashboard items={data.items} gouvernorat={gouvernorat} kit={kit} />}
       {data && view === "vehicles" && (
         <Vehicles
@@ -138,9 +198,28 @@ export function FleetPage({ view }: { view: FleetView }) {
       {view === "log" && <Log gouvernorat={gouvernorat} canMaintain={data?.can_maintain ?? false} />}
       {view === "log" && crewLog && <CrewLogPanel vehicles={(data?.items ?? []).map((v) => ({ id: v.id, label: v.label }))} />}
       {view === "report" && <FleetReportView gouvernorat={gouvernorat} />}
+      {view === "screens" && (screens ? <ScreensView gouvernorat={gouvernorat} /> : <p className="card ops-empty">{t("screens.hidden")}</p>)}
       {view === "consumables" && (kit ? <ConsumablesView gouvernorat={gouvernorat} /> : <p className="card ops-empty">{t("consumables.hidden")}</p>)}
+      {view === "tracking" && (tracking ? <TrackingView gouvernorat={gouvernorat} /> : <p className="card ops-empty">{t("tracking.hidden")}</p>)}
+      {view === "trackingCard" && vehicleId && <VehicleCardView id={vehicleId} />}
+      {isUpkeep(view) && !upkeep[view] && <p className="card ops-empty">{t("upkeep.hidden")}</p>}
+      {view === "odometer" && upkeep.odometer && <OdometerView gouvernorat={gouvernorat} />}
+      {view === "oil" && upkeep.oil && <OilView gouvernorat={gouvernorat} />}
+      {view === "vouchers" && upkeep.vouchers && <VouchersView gouvernorat={gouvernorat} />}
+      {view === "fuel" && upkeep.fuel && <FuelView gouvernorat={gouvernorat} />}
+      {view === "month" && upkeep.month && <FuelMonthView gouvernorat={gouvernorat} />}
+      {view === "cards" && upkeep.cards && <FuelCardsView gouvernorat={gouvernorat} onPick={setGouvernorat} />}
+      {view === "consumption" && upkeep.consumption && <FuelConsumptionView gouvernorat={gouvernorat} />}
+      {view === "costs" && upkeep.costs && <CostsView gouvernorat={gouvernorat} />}
+      {view === "stops" && upkeep.stops && <StopsView gouvernorat={gouvernorat} />}
     </div>
   );
+}
+
+/** OS11: the vehicle card opened from the vehicles layer of the map (/fleet/tracking/vehicles/:vehicleId). */
+export function FleetTrackingCard() {
+  const { vehicleId } = useParams();
+  return <FleetPage view="trackingCard" {...(vehicleId ? { vehicleId } : {})} />;
 }
 
 // ---------------------------------------------------------------- dashboard
@@ -236,7 +315,7 @@ function Vehicles({
   return (
     <>
       <div className="filters__row">
-        <div className="field">
+        <div className="field" data-feature="fleet.search">
           <label htmlFor={searchId}>{t("fleet.search")}</label>
           <input id={searchId} type="search" dir="auto" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
@@ -254,7 +333,7 @@ function Vehicles({
           </div>
         )}
         {canEdit && !workshop && action === null && (
-          <button type="button" className="btn btn--primary" onClick={() => setAction({ kind: "new" })}>
+          <button data-feature="fleet.add" type="button" className="btn btn--primary" onClick={() => setAction({ kind: "new" })}>
             {t("fleet.add")}
           </button>
         )}
@@ -333,27 +412,27 @@ function Vehicles({
                         </button>
                       )}
                       {canSetState && v.state !== "assigned" && v.state !== "maintenance" && (
-                        <button type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "state" })}>
+                        <button data-feature="fleet.edit" type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "state" })}>
                           {t("fleet.action.state")}
                         </button>
                       )}
                       {canEdit && !workshop && (
-                        <button type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "edit" })}>
+                        <button data-feature="fleet.edit" type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "edit" })}>
                           {t("inventory.edit")}
                         </button>
                       )}
                       {canMaintain && v.state !== "assigned" && v.state !== "maintenance" && (
-                        <button type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "workshop" })}>
+                        <button data-feature="fleet.edit" type="button" className="btn btn--small" onClick={() => setAction({ vehicle: v, kind: "workshop" })}>
                           {t("fleet.action.workshop")}
                         </button>
                       )}
                       {canMaintain && v.state === "maintenance" && (
-                        <button type="button" className="btn btn--small btn--primary" onClick={() => setAction({ vehicle: v, kind: "back" })}>
+                        <button data-feature="fleet.edit" type="button" className="btn btn--small btn--primary" onClick={() => setAction({ vehicle: v, kind: "back" })}>
                           {t("fleet.action.back")}
                         </button>
                       )}
                       {canMaintain && !workshop && v.state !== "assigned" && (
-                        <button type="button" className="btn btn--small btn--ghost" onClick={() => setAction({ vehicle: v, kind: "retire" })}>
+                        <button data-feature="fleet.delete" type="button" className="btn btn--small btn--ghost" onClick={() => setAction({ vehicle: v, kind: "retire" })}>
                           {t("fleet.action.retire")}
                         </button>
                       )}
@@ -578,7 +657,7 @@ function Archive({ items }: { items: Vehicle[] }) {
   );
 }
 
-function eventText(e: VehicleEvent, t: (k: string, o?: Record<string, unknown>) => string, num: (n: number) => string): string {
+function eventText(e: VehicleEvent, t: TFunction, num: (n: number) => string): string {
   const d = e.details;
   const parts = [t(`fleet.event.${e.kind}`)];
   if (d.host_unit_name) parts.push(String(d.host_unit_name));

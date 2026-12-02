@@ -139,6 +139,14 @@ export function commonAnswer(
   pathname: string,
   route: Route,
 ): Promise<void> | null {
+  // Data sync (SY1): the fallback poll while the live channel is down; nothing changed.
+  if (method === "GET" && pathname === "/api/v1/staff/sync/changes")
+    return json(route, {
+      cursor: "0.0",
+      items: [],
+      rule: { surface: "dashboard", mode: "live", every_s: 20, on: true, pulse: true, resurvey_days: 30 },
+      reset: false,
+    });
   // Environment strip (backlog G3): production-like, no strip.
   if (method === "GET" && pathname === "/api/v1/app/environment") return json(route, { banner: null });
   // The «Strategies» menu group (phase S): no item added by the system administrator.
@@ -167,6 +175,30 @@ export function commonAnswer(
   // The guided call-taking cards (OS2): the nine simulated cards of migration 0100.
   if (method === "GET" && pathname === "/api/v1/staff/call-cards")
     return json(route, { cards: SIM_CALL_CARDS });
+  // The life of a report (OS25): every report just received, no unit sent yet, no body informed.
+  if (method === "GET" && pathname === "/api/v1/staff/life/incidents") return json(route, []);
+  const life = /^\/api\/v1\/staff\/life\/incidents\/([^/]+)$/.exec(pathname);
+  if (method === "GET" && life) {
+    const at = new Date(Date.now() - 60_000).toISOString();
+    return json(route, {
+      incident_id: life[1],
+      status: "open",
+      stage: "received",
+      closed: false,
+      steps: [
+        { key: "received", state: "done", at },
+        { key: "dispatched", state: "current", since: at, late_after_min: 3 },
+        ...["en_route", "on_scene", "controlled", "closed"].map((key) => ({ key, state: "todo" })),
+      ],
+      units: [],
+      partners: [],
+    });
+  }
+  // OS5: no kind singled out in the main menu, no hospital capacity layer, the kinds as shipped.
+  if (method === "GET" && pathname === "/api/v1/staff/org-kinds/menu") return json(route, []);
+  if (method === "GET" && pathname === "/api/v1/staff/hospital-capacity/map") return json(route, []);
+  if (method === "GET" && pathname === "/api/v1/staff/features/org-kinds")
+    return json(route, { shown: true, kinds: [] });
   // Saved places of the room (phase M): none.
   if (method === "GET" && pathname === "/api/v1/staff/places") return json(route, []);
   if (method === "GET" && pathname === "/api/v1/staff/levels")

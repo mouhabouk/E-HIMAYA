@@ -102,8 +102,58 @@ class StaffApi {
     return data is Map<String, dynamic> ? data : {'items': data};
   }
 
+  /// OS16: the library by axis (lessons, questions with their answers, media), asked again with
+  /// the revision it holds: null when unchanged (304), so the phone keeps its offline copy.
+  Future<Map<String, dynamic>?> trainingLibraryJson(String? etag) async {
+    final headers = {'Authorization': 'Bearer ${await _token()}'};
+    final device = await _vault.deviceId();
+    if (device != null) headers['X-Staff-Device'] = device;
+    if (etag != null) headers['If-None-Match'] = etag;
+    final r = await _dio.request<Object>(
+      '$_base/api/v1/crew/training/library',
+      options: Options(
+        method: 'GET',
+        headers: headers,
+        validateStatus: (_) => true,
+      ),
+    );
+    final status = r.statusCode ?? 0;
+    if (status == 304) return null;
+    if (status == 410) throw const DeviceRevoked();
+    if (status == 401) throw const StaffSignedOut();
+    final data = r.data;
+    if (status >= 400) {
+      final detail = data is Map ? data['detail'] : null;
+      throw CrewError(status, detail is String ? detail : 'http_$status');
+    }
+    final j = data is Map<String, dynamic> ? data : <String, dynamic>{};
+    final tag = r.headers.value('etag');
+    return {...j, '_etag': ?tag};
+  }
+
+  /// OS16: my lessons (assigned, suggested), my certificates.
+  Future<Map<String, dynamic>> trainingMineJson() =>
+      _call('GET', '/training/mine');
+
+  /// OS16: one attempt at a quiz, sent once (the server knows it again by its local id).
+  Future<Map<String, dynamic>> trainingAttemptJson(Map<String, dynamic> body) =>
+      _call('POST', '/training/attempts', body: body);
+
+  /// OS16: a short-lived address of a video or a PDF file of the library.
+  Future<Map<String, dynamic>> trainingMediaJson(String id) =>
+      _call('GET', '/training/media/$id');
+
   /// FS1: the survey layers given to the agent and the agent's own captures (see survey.dart).
   Future<Map<String, dynamic>> surveyJson() => _call('GET', '/survey');
+
+  /// Data sync (Yamen 2026-11-17): what changed since [since] (kind, row, who, when, never the
+  /// content), with the administrator's rule for this surface (period, on/off).
+  Future<Map<String, dynamic>> syncChangesJson(String? since, String surface) =>
+      _call(
+        'GET',
+        '/sync/changes',
+        query: {'surface': surface, 'since': ?since},
+      );
 
   /// FS1: the captures kept on the phone, sent together; each one is answered on its own.
   Future<Map<String, dynamic>> surveyCapturesJson(
@@ -162,9 +212,22 @@ class StaffApi {
     Map<String, dynamic> body = const {},
   ]) => _call('POST', path, body: body);
 
+  /// OS25: the life of the report of a mission: the report's line and the team's own.
+  Future<Map<String, dynamic>> missionLife(String missionId) =>
+      _call('GET', '/missions/$missionId/life');
+
   /// OS8: the address warnings of a mission the team sees, most dangerous first.
   Future<Map<String, dynamic>> addressWarnings(String missionId) =>
       _call('GET', '/missions/$missionId/address-warnings');
+
+  /// OS26: the shared field map of the mission's intervention (the symbols, the drawings, the
+  /// hot-zone alerts, the dangerous addresses nearby, whether the leader may draw).
+  Future<Map<String, dynamic>> fieldMap(String missionId) =>
+      _call('GET', '/missions/$missionId/field-map');
+
+  /// OS26: removes a drawing the leader made (another's answers 404).
+  Future<void> deleteFieldDrawing(String missionId, String drawingId) =>
+      _call('DELETE', '/missions/$missionId/field-map/drawings/$drawingId');
 
   /// OS15: the building damage cards of a mission (the axis, the grid, my cards, the buildings
   /// near [at]); `axis` is null when the intervention is not in a disaster or crisis axis.
@@ -198,6 +261,76 @@ class StaffApi {
     Map<String, dynamic> body = const {},
   ]) => _call('POST', '/missions/$missionId/par/$action', body: body);
 
+  /// OS12: the activity sheet of the leader's unit in this mission's intervention (ICS-214 style).
+  Future<Map<String, dynamic>> unitLog(String missionId) =>
+      _call('GET', '/missions/$missionId/unit-log');
+
+  /// OS12: a line the system could not know, or a correction under an automatic line.
+  Future<Map<String, dynamic>> unitLogLine(
+    String missionId,
+    Map<String, dynamic> line,
+  ) => _call('POST', '/missions/$missionId/unit-log/lines', body: _write(line));
+
+  /// OS12: the leader confirms and signs (an SVG path); the sheet is frozen with its digest.
+  Future<Map<String, dynamic>> unitLogConfirm(
+    String missionId,
+    String signature,
+  ) => _call(
+    'POST',
+    '/missions/$missionId/unit-log/confirm',
+    body: _write({'statement': true, 'signature': signature}),
+  );
+
+  /// OS21: the open securings this leader commands (planned or running).
+  Future<Map<String, dynamic>> securings() => _call('GET', '/securings');
+
+  /// OS21: one securing on the commander's phone, with the documents shared with the commander.
+  Future<Map<String, dynamic>> securing(String id) =>
+      _call('GET', '/securings/$id');
+
+  /// OS21: the signed link of a document shared with the commander.
+  Future<Map<String, dynamic>> securingDocument(String id, String docId) =>
+      _call('GET', '/securings/$id/documents/$docId');
+
+  /// OS21 «سجل القائد»: a line already carrying its `client_id` and `at` (kept once by the server).
+  Future<Map<String, dynamic>> securingLog(
+    String id,
+    Map<String, dynamic> line,
+  ) => _call('POST', '/securings/$id/log', body: line);
+
+  /// OS21: the cases recorded on site, several at once after a time without network.
+  Future<Map<String, dynamic>> securingCases(
+    String id,
+    List<Map<String, dynamic>> cases,
+  ) => _call('POST', '/securings/$id/cases', body: cases);
+
+  /// OS21: the draft of the mission report.
+  Future<Map<String, dynamic>> securingReport(
+    String id,
+    Map<String, dynamic> report,
+  ) => _call('PUT', '/securings/$id/report', body: report);
+
+  /// OS21: a photo joined to the mission report.
+  Future<Map<String, dynamic>> securingPhoto(String id, CapturedMedia media) =>
+      _call(
+        'POST',
+        '/securings/$id/report/photos',
+        body: media.bytes,
+        contentType: media.contentType,
+      );
+
+  /// OS21: the commander signs the report; the room approves it or returns it.
+  Future<Map<String, dynamic>> securingSign(String id, String signature) =>
+      _call(
+        'POST',
+        '/securings/$id/report/sign',
+        body: {
+          'client_id': _newId(),
+          'statement': true,
+          'signature': signature,
+        },
+      );
+
   /// OS8: «قرأت التحذيرات», every warning shown at once.
   Future<Map<String, dynamic>> ackAddressWarnings(String missionId) => _call(
     'POST',
@@ -224,7 +357,14 @@ class StaffApi {
 
   /// The mission sheet (أمر مهمة) as a PDF: the order, the incident, the place with its QR code, the team, and the
   /// page of the intervention report the leader fills in by hand (`GET /missions/{id}/sheet`).
-  Future<Uint8List> missionSheet(String missionId) async {
+  Future<Uint8List> missionSheet(String missionId) =>
+      _pdf('/missions/${Uri.encodeComponent(missionId)}/sheet');
+
+  /// OS12: the activity sheet of the leader's unit in the mission's intervention, as a PDF.
+  Future<Uint8List> unitLogPdf(String missionId) =>
+      _pdf('/missions/${Uri.encodeComponent(missionId)}/unit-log/print');
+
+  Future<Uint8List> _pdf(String path) async {
     final headers = {
       'Authorization': 'Bearer ${await _token()}',
       'Accept': 'application/pdf',
@@ -232,7 +372,7 @@ class StaffApi {
     final device = await _vault.deviceId();
     if (device != null) headers['X-Staff-Device'] = device;
     final r = await _dio.get<List<int>>(
-      '$_base/api/v1/crew/missions/${Uri.encodeComponent(missionId)}/sheet',
+      '$_base/api/v1/crew$path',
       options: Options(
         headers: headers,
         responseType: ResponseType.bytes,
@@ -394,6 +534,9 @@ class StaffApi {
 
   /// A write of a mission, stamped now: it keeps its id and time however late it is sent
   /// (phase P4d, design §9.1).
+  /// OS26: the write of a symbol drawn on the field map (`/missions/{id}/field-map/drawings`).
+  static const fieldDrawingAction = 'field-map/drawings';
+
   MissionWrite write(
     String missionId,
     String action,
@@ -416,6 +559,15 @@ class StaffApi {
     // OS15: a building card answers with the building, not the mission.
     if (w.action == 'buildings') {
       await _call('POST', path, body: w.body);
+      return null;
+    }
+    // OS26: a symbol drawn on the field map answers with the drawing; its unique id and the
+    // phone's time are the write's own, so a drawing sent twice is stored once.
+    if (w.action == fieldDrawingAction) {
+      final b = Map<String, dynamic>.of(w.body);
+      final id = b.remove('client_id');
+      final at = b.remove('device_at');
+      await _call('POST', path, body: {...b, 'client_uid': id, 'drawn_at': at});
       return null;
     }
     return Mission.fromJson(
@@ -480,13 +632,32 @@ class StaffApi {
         await _call('GET', '/streams/${Uri.encodeComponent(streamId)}'),
       );
 
+  /// The nearest hospitals, ranked inside an activated crisis axis (OS5); the plain list when the
+  /// administrator withheld the ranking.
   Future<List<Hospital>> hospitals(String id) async {
-    final j = await _call('GET', '/missions/$id/hospitals');
+    Map<String, dynamic> j;
+    try {
+      j = await _call('GET', '/missions/$id/hospitals/ranked');
+    } on CrewError catch (e) {
+      if (e.status != 403 && e.status != 404) rethrow;
+      j = await _call('GET', '/missions/$id/hospitals');
+    }
     return [
       for (final h in j['items'] as List)
         Hospital.fromJson(h as Map<String, dynamic>),
     ];
   }
+
+  /// The hospital the crew chose, with the order it saw (the axis counts the casualties from it).
+  Future<void> chooseHospital(
+    String id,
+    String featureId,
+    List<String> ranking,
+  ) => _call(
+    'POST',
+    '/missions/$id/hospitals/choice',
+    body: {'feature_id': featureId, 'ranking': ranking},
+  );
 
   // ---------------------------------------------------------------- prevention (phase P4c)
 

@@ -75,7 +75,7 @@ x-api-prod-deps: &api-prod-deps
 services:
   # ---------------- edge: the only published ports ----------------
   caddy:
-    image: caddy:2.11-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f
+    image: caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     restart: unless-stopped
     environment:
       API_HOST: ${API_HOST:?set API_HOST}
@@ -124,6 +124,7 @@ services:
         VITE_OIDC_ISSUER: https://${AUTH_HOST}/realms/ehimaya-staff
         VITE_OIDC_CLIENT_ID: ehimaya-dashboard
         VITE_MAP_STYLE_URL: ${MAP_STYLE_URL:-}
+        VITE_TUS_ENDPOINT: https://${API_HOST}/api/v1/uploads/
         CSP_MAP_SRC: ${CSP_MAP_SRC:-}
         CSP_MEDIA_SRC: https://${MEDIA_HOST}
         # WHEP/HLS playback of live streams, served by Caddy on the API host (infra/caddy/Caddyfile, /live/*).
@@ -315,7 +316,7 @@ services:
 
   # Monitoring (profile "monitoring", phase 10 §2.3): internal network only, nothing published.
   prometheus:
-    image: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
     profiles: ["monitoring"]
     restart: unless-stopped
     command:
@@ -329,7 +330,7 @@ services:
       - ./monitoring/secrets:/etc/prometheus/secrets:ro
       - prometheusdata:/prometheus
   alertmanager:
-    image: prom/alertmanager:v0.28.1@sha256:27c475db5fb156cab31d5c18a4251ac7ed567746a2483ff264516437a39b15ba
+    image: prom/alertmanager:v0.35.0@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c
     profiles: ["monitoring"]
     restart: unless-stopped
     # The configuration takes the SMTP settings from the environment (rendered at start, never written to the image).
@@ -348,7 +349,7 @@ services:
   # project and sends it to Loki (30 days); the API serves them to the system administrator (LOKI_URL). Internal
   # network only, nothing published. Alloy reads the Docker socket read-only to find the containers.
   loki:
-    image: grafana/loki:3.5.7@sha256:0eaee7bf39cc83aaef46914fb58f287d4f4c4be6ec96b86c2ed55719a75e49c8
+    image: grafana/loki:3.7.10@sha256:b43c257ccfc925d4a50b8717cac61a3b51df8c48d01847936057e5c4075a24a7
     profiles: ["logs"]
     restart: unless-stopped
     command: ["-config.file=/etc/loki/loki.yml"]
@@ -361,7 +362,7 @@ services:
       timeout: 5s
       retries: 20
   alloy:
-    image: grafana/alloy:v1.11.3@sha256:8c7256f412feb9f5f48f9f6f9394dc97ca887f63dea9304f347970ecc1787669
+    image: grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189
     profiles: ["logs"]
     restart: unless-stopped
     command: ["run", "--storage.path=/var/lib/alloy/data", "--disable-reporting", "/etc/alloy/config.alloy"]
@@ -376,7 +377,7 @@ services:
         condition: service_healthy
   # Exposes only the backup textfile metrics (archive lag, last base backup).
   backup-metrics:
-    image: prom/node-exporter:v1.9.1@sha256:d00a542e409ee618a4edc67da14dd48c5da66726bbd5537ab2af9c1dfc442c8a
+    image: prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe
     profiles: ["monitoring"]
     restart: unless-stopped
     command:

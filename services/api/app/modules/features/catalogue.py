@@ -14,18 +14,25 @@ Flags (the fixed ceiling, Yamen 2026-10-28: the security rules stay a ceiling no
 * ``fixed``: never granted at all (sensitive layers, the paid basemap key, accounts, the audit, break-glass, the
   permissions themselves). It can still be hidden.
 
+The finer elements of a page (Yamen 2026-11-17, additions/34-visibility-audiences): a table **column**, a dashboard
+**card** and an **item** of a list (a report category, an institution activity). They guard no route: the handlers
+that send them ask ``service.visible`` / ``service.hidden_values`` and leave out what is hidden, and the screens hide
+them too. «Grant» on one of them only shows it (it lends no role).
+
 ``act_as`` is the role a grantee acts as on the routes of the feature (and only there); left out, it is taken from
 the roles the routes require (``registry``).
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from app.core.security import Role
 
 # «system» (2026-11-13): one of the 20 systems of the menu (menu.json), a level above its pages.
 # «idea» (2026-11-16): an axis of the system (ideas.py), above the pages, tabs and buttons it holds.
-Kind = Literal["page", "tab", "button", "system", "idea"]
+# «column», «card», «item» (2026-11-17): the finer elements of a page (``FINE``).
+Kind = Literal["page", "tab", "button", "system", "idea", "column", "card", "item"]
+FINE_KINDS = frozenset({"column", "card", "item"})
 Names = tuple[str, str, str]  # ar, fr, en
 
 
@@ -41,6 +48,11 @@ class Spec:
     nav: str | None = None
     group: str | None = None
     children: tuple["Spec", ...] = field(default=())
+    # A finer element: the response field a column or a card shows, or the value of a list item; the list an item is
+    # part of; the tab a column sits in.
+    value: str | None = None
+    list_key: str | None = None
+    within: str | None = None
 
 
 def page(
@@ -65,6 +77,18 @@ def tab(
 
 def button(key: str, names: Names, *routes: str, flags: str = "", act_as: Role | None = None) -> Spec:
     return Spec(key, "button", names, routes, frozenset(flags.split()), act_as)
+
+
+def column(key: str, names: Names, field: str, *, within: str | None = None, flags: str = "") -> Spec:
+    return Spec(key, "column", names, flags=frozenset(flags.split()), value=field, within=within)
+
+
+def card(key: str, names: Names, field: str, *, flags: str = "") -> Spec:
+    return Spec(key, "card", names, flags=frozenset(flags.split()), value=field)
+
+
+def item(key: str, names: Names, list_key: str, value: str, *, flags: str = "") -> Spec:
+    return Spec(key, "item", names, flags=frozenset(flags.split()), value=value, list_key=list_key)
 
 
 R = Role
@@ -148,6 +172,7 @@ CATALOGUE: tuple[Spec, ...] = (
             flags="national",
             act_as=R.OPERATOR,
         ),
+        button("reports.search", ("البحث", "Recherche", "Search")),
         flags="personal",
     ),
     # OS2 (Yamen 2026-11-10): the guided call-taking cards the rooms answer at intake, and the room agent's guide.
@@ -164,14 +189,26 @@ CATALOGUE: tuple[Spec, ...] = (
         ("بطاقات الاستقبال", "Fiches d'appel", "Call-taking cards"),
         ("* /call-cards",),
         button(
-            "call_cards.edit",
-            ("تحرير نسخة جديدة", "Rédiger une version", "Write a version"),
+            "call_cards.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /call-cards/{category}/draft",
+            flags="national",
+            act_as=R.CONTENT_EDITOR,
+        ),
+        button(
+            "call_cards.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PUT /call-cards/{card_id}",
-            "DELETE /call-cards/{card_id}",
             "POST /call-cards/{category}/confirm",
             "POST /call-cards/{card_id}/submit",
             "PUT /call-cards/{category}/reviewers",
+            flags="national",
+            act_as=R.CONTENT_EDITOR,
+        ),
+        button(
+            "call_cards.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
+            "DELETE /call-cards/{card_id}",
             flags="national",
             act_as=R.CONTENT_EDITOR,
         ),
@@ -206,13 +243,24 @@ CATALOGUE: tuple[Spec, ...] = (
         ("تحذيرات العناوين", "Alertes d'adresse", "Address warnings"),
         ("* /address-warnings",),
         button(
-            "address_warnings.edit",
-            ("إضافة العلامات وتعديلها والبتّ فيها", "Ajouter, modifier et valider les marques", "Add, edit, decide"),
+            "address_warnings.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /address-warnings/markers",
+            "POST /address-warnings/import-orgs",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "address_warnings.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PATCH /address-warnings/markers/{marker_id}",
             "POST /address-warnings/markers/{marker_id}/{action}",
             "POST /address-warnings/markers/{marker_id}/check",
-            "POST /address-warnings/import-orgs",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "address_warnings.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
+            "POST /address-warnings/markers/{marker_id}/archive",
             act_as=R.OPERATOR,
         ),
         button(
@@ -235,6 +283,7 @@ CATALOGUE: tuple[Spec, ...] = (
             flags="national",
             act_as=R.OPS_MANAGER,
         ),
+        button("address_warnings.search", ("البحث", "Recherche", "Search")),
     ),
     # Informing the partner bodies by phone (OS20, Yamen 2026-11-12): the contact system, the level of a report, the
     # bodies informed and their calls.
@@ -246,13 +295,19 @@ CATALOGUE: tuple[Spec, ...] = (
         ("* /liaison",),
         button(
             "liaison.contacts",
-            ("إضافة الجهات والمسؤولين وتحيينهم", "Ajouter et mettre à jour les organismes", "Add and update bodies"),
+            (
+                "إضافة الجهات والمسؤولين وتعديلهم وأرشفتهم واسترجاعهم",
+                "Ajouter, modifier, archiver",
+                "Add, edit, archive",
+            ),
             "POST /liaison/bodies",
             "PATCH /liaison/bodies/{body_id}",
             "POST /liaison/bodies/{body_id}/archive",
+            "POST /liaison/bodies/{body_id}/restore",
             "POST /liaison/bodies/{body_id}/officials",
             "PATCH /liaison/officials/{official_id}",
             "DELETE /liaison/officials/{official_id}",
+            "POST /liaison/officials/{official_id}/restore",
             act_as=R.OPERATOR,
         ),
         button(
@@ -266,6 +321,51 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /liaison/calls/{call_id}/follow-up-done",
             act_as=R.OPERATOR,
         ),
+        # The automatic link with the bodies that have a system (OS20-1, Yamen 2026-11-19): one axis of its own
+        # (ideas.py «liaison_exchange»), hidden by the administrator until the agreements are signed.
+        button(
+            "liaison.share",
+            (
+                "مشاركة البلاغ آليا مع جهة ومتابعتها والرسائل",
+                "Partage automatique avec un organisme",
+                "Automatic share",
+            ),
+            "GET /liaison/incidents/{incident_id}/parties/{party_id}/share",
+            "POST /liaison/incidents/{incident_id}/parties/{party_id}/share",
+            "POST /liaison/incidents/{incident_id}/parties/{party_id}/share/update",
+            "POST /liaison/incidents/{incident_id}/parties/{party_id}/messages",
+            act_as=R.OPERATOR,
+        ),
+        tab(
+            "liaison.inbox",
+            ("الوارد من الجهات", "Reçu des organismes", "Inbox from the bodies"),
+            "GET /liaison/inbox",
+        ),
+        button(
+            "liaison.inbox_decide",
+            ("إنشاء بلاغ من الوارد أو ربطه أو الاعتذار", "Créer, lier ou décliner", "Create, link or decline"),
+            "POST /liaison/inbox/{inbound_id}/create",
+            "POST /liaison/inbox/{inbound_id}/link",
+            "POST /liaison/inbox/{inbound_id}/decline",
+            "POST /liaison/inbox/sim",
+            act_as=R.OPERATOR,
+        ),
+        tab(
+            "liaison.exchange_log",
+            ("سجل التبادل", "Journal des échanges", "Exchange log"),
+            "GET /liaison/exchange",
+            "GET /liaison/exchange/{exchange_id}",
+        ),
+        button(
+            "liaison.agreements",
+            ("قناة الجهة واتفاقها ومفتاحها واختبار الاتصال", "Canal et accord d'un organisme", "Channel and agreement"),
+            "GET /liaison/bodies/{body_id}/agreement",
+            "PUT /liaison/bodies/{body_id}/agreement",
+            "POST /liaison/bodies/{body_id}/agreement/key",
+            "POST /liaison/bodies/{body_id}/agreement/test",
+            flags="national",
+            act_as=R.OPS_MANAGER,
+        ),
     ),
     # Crew accountability in danger zones (OS7, Yamen 2026-11-12): the board of the teams inside, the timing of the
     # checks, the pause, the missing resources, the word from the scene and the end of the check.
@@ -273,17 +373,21 @@ CATALOGUE: tuple[Spec, ...] = (
         "par",
         "par",
         "/par",
-        ("تفقّد الأعوان في منطقة الخطر", "Contrôle des équipes en zone de danger", "Crew accountability"),
+        ("نداء الحضور في منطقة الخطر", "Appel nominal en zone de danger", "Roll call"),
         ("* /par",),
         button(
             "par.settings",
-            ("مدد التفقّد والتفقّد الآلي", "Intervalles et contrôles automatiques", "Intervals and automatic checks"),
+            (
+                "مدد نداء الحضور والنداء الآلي",
+                "Intervalles et appels automatiques",
+                "Intervals and automatic roll calls",
+            ),
             "PUT /par/settings",
             act_as=R.FIELD_COMMANDER,
         ),
         button(
             "par.timing",
-            ("توقيت التفقّد القادم وإيقافه واستئنافه", "Prochain contrôle, pause, reprise", "Next check, pause"),
+            ("توقيت نداء الحضور القادم وإيقافه واستئنافه", "Prochain appel, pause, reprise", "Next roll call, pause"),
             f"{_PAR_I}/next",
             f"{_PAR_I}/next/clear",
             f"{_PAR_I}/pause",
@@ -300,9 +404,60 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         button(
             "par.close",
-            ("إنهاء التفقّد وأرشفته", "Clore et archiver le contrôle", "End and archive the check"),
+            ("إنهاء نداء الحضور وأرشفته", "Clore et archiver l'appel", "End and archive the roll call"),
             f"{_PAR_I}/close",
             act_as=R.FIELD_COMMANDER,
+        ),
+    ),
+    # OS26 (Yamen 2026-11-19, additions/41-field-map): the shared intervention field map, a section of the incident
+    # file (and of the mission on the field app, field_missions.field_drawing). The field commander, the team leader
+    # and the head of the regional room draw; everyone who sees the intervention watches; the system administrator
+    # sets the list of symbols.
+    page(
+        "field_drawing",
+        "reports",
+        "/incidents/field-map",
+        ("خريطة التدخل الميدانية المشتركة", "Carte d'intervention partagée", "Shared intervention field map"),
+        ("* /field-drawings",),
+        button(
+            "field_drawing.add",
+            ("رسم رمز على خريطة التدخل", "Dessiner un symbole", "Draw a symbol"),
+            "POST /field-drawings/incidents/{incident_id}/drawings",
+            act_as=R.FIELD_COMMANDER,
+        ),
+        button(
+            "field_drawing.edit",
+            ("تعديل رمز على خريطة التدخل", "Modifier un symbole", "Edit a symbol"),
+            "PATCH /field-drawings/drawings/{drawing_id}",
+            act_as=R.FIELD_COMMANDER,
+        ),
+        button(
+            "field_drawing.delete",
+            ("حذف رمز من خريطة التدخل", "Retirer un symbole", "Remove a symbol"),
+            "DELETE /field-drawings/drawings/{drawing_id}",
+            act_as=R.FIELD_COMMANDER,
+        ),
+        button(
+            "field_drawing.propose",
+            (
+                "اقتراح منطقة خطر عنوانا خطرا",
+                "Proposer une zone comme adresse dangereuse",
+                "Propose a zone as a dangerous address",
+            ),
+            "POST /field-drawings/drawings/{drawing_id}/address-warning",
+            act_as=R.FIELD_COMMANDER,
+        ),
+        tab(
+            "field_drawing.history",
+            ("إعادة تشغيل تطوّر الخريطة", "Rejouer l'évolution de la carte", "Replay of the map"),
+            "GET /field-drawings/incidents/{incident_id}/history",
+        ),
+        button(
+            "field_drawing.symbols",
+            ("قائمة رموز الحماية المدنية", "Liste des symboles", "List of the symbols"),
+            "POST /field-drawings/symbols",
+            "PUT /field-drawings/symbols/{key}",
+            flags="national fixed",
         ),
     ),
     page(
@@ -332,6 +487,20 @@ CATALOGUE: tuple[Spec, ...] = (
             ("سجل تواقيت المهمة وأعوانها ومواردها", "Relevé de la mission", "Mission record"),
             "PUT /assignments/{assignment_id}/record",
             "POST /assignments/{assignment_id}/record/suggestions",
+            act_as=R.OPERATOR,
+        ),
+        # OS12 (Yamen 2026-11-17): the unit activity log in the mission (read and print), and the room's reminder.
+        tab(
+            "incidents.unit_log",
+            ("سجل نشاط الوحدة في المهمة", "Journal d'activité de l'unité", "Unit activity log"),
+            "GET /incidents/{incident_id}/unit-logs",
+            "GET /incidents/{incident_id}/unit-logs/{unit_id}",
+            "GET /incidents/{incident_id}/unit-logs/{unit_id}/print",
+        ),
+        button(
+            "incidents.unit_log_remind",
+            ("تذكير القائد بتأكيد سجل الوحدة", "Rappel au chef : confirmer le journal", "Remind the leader to confirm"),
+            "POST /incidents/{incident_id}/unit-logs/{unit_id}/remind",
             act_as=R.OPERATOR,
         ),
         button(
@@ -411,6 +580,38 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /safety/history/search",
             act_as=R.OPERATOR,
         ),
+        button("incidents.search", ("البحث", "Recherche", "Search")),
+        # The life of a report (OS25, Yamen 2026-11-19, «حياة البلاغ»): the stages of every intervention read from the
+        # times already kept, on this page, the incidents list, the large screen and the staff app. Read only.
+        tab(
+            "incidents.life",
+            ("حياة البلاغ", "Vie du signalement", "Life of a report"),
+            "GET /life/incidents",
+            "GET /life/incidents/{incident_id}",
+        ),
+        card(
+            "incidents.life_units",
+            ("خطوط الوحدات المسخّرة", "Lignes des moyens engagés", "Engaged units' lines"),
+            "units",
+        ),
+        card(
+            "incidents.life_partners",
+            ("خطوط الجهات المُبلَّغة", "Lignes des organismes informés", "Informed bodies' lines"),
+            "partners",
+        ),
+        tab(
+            "incidents.life_screen",
+            (
+                "حياة البلاغ على الشاشة الكبرى",
+                "Vie du signalement au grand écran",
+                "Life of a report on the large screen",
+            ),
+        ),
+        button(
+            "incidents.life_export",
+            ("تصدير سجل المراحل", "Exporter le journal des étapes", "Export the stages log"),
+            "GET /life/incidents/{incident_id}/export",
+        ),
         flags="personal",
     ),
     page(
@@ -418,15 +619,40 @@ CATALOGUE: tuple[Spec, ...] = (
         "gis",
         "/map",
         ("الخريطة", "Carte", "Map"),
-        ("GET /layers", "GET /route", "GET /weather", "GET /basemap", "GET /places"),
+        ("GET /layers", "GET /route", "GET /weather", "GET /places"),
+        # The satellite background of every map of the dashboard, the field app and the centre screen (phase R; one
+        # control on every map, Yamen 2026-11-17). Hidden, the background chip leaves every map and the API refuses
+        # the imagery; the street map, the + and − buttons and the hand stay (the base of every map).
+        tab(
+            "map.satellite",
+            ("الخريطة بالساتيليت", "Fond satellite", "Satellite background"),
+            "GET /basemap",
+        ),
         # Phase M (design-m §7): the room's saved places, with a name, a kind and a note.
         button(
-            "map.places",
-            ("تسجيل الأماكن الهامة", "Enregistrer les lieux importants", "Save key places"),
+            "map.add",
+            ("إضافة مكان محفوظ", "Ajouter un lieu", "Add a saved place"),
             "POST /places",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "map.edit",
+            ("تحيين مكان محفوظ", "Modifier un lieu", "Edit a saved place"),
             "PUT /places/{place_id}",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "map.delete",
+            ("حذف مكان محفوظ", "Supprimer un lieu", "Delete a saved place"),
             "DELETE /places/{place_id}",
             act_as=R.OPERATOR,
+        ),
+        # OS5 (Yamen 2026-11-17): the layer «طاقة المستشفيات» of the interactive map (the cards, and the live status
+        # inside an activated crisis axis).
+        tab(
+            "map.hospital_capacity",
+            ("طبقة طاقة المستشفيات", "Couche capacité hospitalière", "Hospital capacity layer"),
+            "GET /hospital-capacity/map",
         ),
         # The field layers (Yamen 2026-11-13): the places of the inspections for the general inspectorate, the vehicles'
         # last positions and the PAR teams for the inspector general, the head of the room and the field commander
@@ -445,10 +671,23 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         tab(
             "map.par",
-            ("طبقة فرق PAR", "Couche des équipes PAR", "PAR teams layer"),
+            ("طبقة فرق نداء الحضور", "Couche des équipes en appel nominal", "Roll-call teams layer"),
             "GET /field-map/par",
             act_as=R.OPS_MANAGER,
         ),
+        # OS26: the drawings of the running interventions' field maps (a closed intervention leaves the layer).
+        tab(
+            "map.field_drawings",
+            ("طبقة خرائط التدخلات الجارية", "Couche des cartes d'intervention", "Running interventions' field maps"),
+            "GET /field-drawings/map",
+        ),
+        # OS21: the running and planned securings with their vehicles; a closed one leaves the layer.
+        tab(
+            "map.securings",
+            ("طبقة التأمينات", "Couche des sécurisations", "Securings layer"),
+            "GET /securings/map",
+        ),
+        button("map.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "streams",
@@ -477,6 +716,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /streams/{stream_id}/stop",
             act_as=R.OPERATOR,
         ),
+        button("streams.search", ("البحث", "Recherche", "Search")),
         flags="personal",
     ),
     # Sensors of the local network (L5b): rain gauges, water levels and temperatures relayed by the gateway beside
@@ -488,9 +728,14 @@ CATALOGUE: tuple[Spec, ...] = (
         ("الحساسات", "Capteurs", "Sensors"),
         ("* /sensors",),
         button(
-            "sensors.manage",
-            ("تسجيل الحساسات وعتباتها", "Gérer les capteurs", "Manage sensors"),
+            "sensors.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /sensors",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "sensors.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PUT /sensors/{sensor_id}",
             act_as=R.OPS_MANAGER,
         ),
@@ -501,6 +746,13 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
             flags="safety",
         ),
+        button(
+            "sensors.delete",
+            ("أرشفة", "Archiver", "Archive"),
+            "POST /sensors/{sensor_id}/archive",
+            act_as=R.OPS_MANAGER,
+        ),
+        button("sensors.search", ("البحث", "Recherche", "Search")),
     ),
     # Phase L5b (design-l5 §3.2): the watch towers, their field of view on the map and the fire or smoke their edge
     # computers confirm; an event becomes a suggestion in the alert centre, never an automatic report.
@@ -511,9 +763,14 @@ CATALOGUE: tuple[Spec, ...] = (
         ("أبراج المراقبة", "Tours de guet", "Watch towers"),
         ("* /towers",),
         button(
-            "towers.manage",
-            ("تسجيل الأبراج واتجاهها", "Gérer les tours", "Manage towers"),
+            "towers.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /towers",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "towers.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PUT /towers/{tower_id}",
             act_as=R.OPS_MANAGER,
         ),
@@ -524,6 +781,13 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
             flags="safety",
         ),
+        button(
+            "towers.delete",
+            ("أرشفة", "Archiver", "Archive"),
+            "POST /towers/{tower_id}/archive",
+            act_as=R.OPS_MANAGER,
+        ),
+        button("towers.search", ("البحث", "Recherche", "Search")),
     ),
     # Phase L5b (design-l5 §3.3): the drones as read-only sources, their position and camera cone on the map, the
     # work areas and no-fly zones the room draws, and the alerts. Nothing is ever sent to a drone.
@@ -552,6 +816,19 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /drones/alerts/{alert_id}/ack",
             act_as=R.OPERATOR,
         ),
+        button(
+            "drones.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PUT /drones/{drone_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "drones.delete",
+            ("أرشفة", "Archiver", "Archive"),
+            "POST /drones/{drone_id}/archive",
+            act_as=R.OPS_MANAGER,
+        ),
+        button("drones.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "calls",
@@ -578,6 +855,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /calls/{call_id}/transfer-198",
             act_as=R.OPERATOR,
         ),
+        button("calls.search", ("البحث", "Recherche", "Search")),
         flags="personal",
     ),
     page(
@@ -599,6 +877,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /resource-requests/{request_id}/cancel",
             act_as=R.OPERATOR,
         ),
+        button("resource_requests.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "resources",
@@ -607,10 +886,20 @@ CATALOGUE: tuple[Spec, ...] = (
         ("الوحدات والموارد", "Unités et moyens", "Units and resources"),
         ("* /resources", "* /units"),
         button(
-            "resources.manage",
-            ("إدارة الوحدات", "Gérer les unités", "Manage units"),
+            "resources.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /units",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "resources.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PUT /units/{unit_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "resources.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "DELETE /units/{unit_id}",
             act_as=R.OPS_MANAGER,
         ),
@@ -622,6 +911,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "DELETE /resources/{resource_id}",
             act_as=R.MAINTENANCE_OFFICER,
         ),
+        button("resources.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "coverage",
@@ -640,14 +930,22 @@ CATALOGUE: tuple[Spec, ...] = (
         # OS3 (Yamen 2026-11-11): the staff belong to the personnel department, the vehicles and the equipment to the
         # maintenance department (page "fleet"); the rooms read them.
         button(
-            "inventory.agents_edit",
-            (
-                "تعديل الأعوان (التصرف في الأفراد)",
-                "Modifier les agents (personnel)",
-                "Edit personnel (personnel dept.)",
-            ),
+            "inventory.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /inventory/agents",
+            flags="personal",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "inventory.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PATCH /inventory/agents/{agent_id}",
+            flags="personal",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "inventory.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "DELETE /inventory/agents/{agent_id}",
             flags="personal",
             act_as=R.PERSONNEL_OFFICER,
@@ -719,13 +1017,23 @@ CATALOGUE: tuple[Spec, ...] = (
             nav="/fleet/log",
         ),
         button(
-            "fleet.edit",
-            ("إضافة وسيلة وتحيين بطاقتها وحذفها", "Ajouter, modifier, supprimer", "Add, update, delete a vehicle"),
+            "fleet.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /inventory/vehicles",
-            "PATCH /inventory/vehicles/{vehicle_id}",
-            "DELETE /inventory/vehicles/{vehicle_id}",
             "POST /inventory/stock",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        button(
+            "fleet.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PATCH /inventory/vehicles/{vehicle_id}",
             "PATCH /inventory/stock/{stock_id}",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        button(
+            "fleet.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
+            "DELETE /inventory/vehicles/{vehicle_id}",
             "DELETE /inventory/stock/{stock_id}",
             act_as=R.MAINTENANCE_OFFICER,
         ),
@@ -745,6 +1053,403 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /inventory/vehicles/{vehicle_id}/state",
             act_as=R.OPERATOR,
         ),
+        # OS17 (Yamen 2026-11-17): the large screen of a centre or of the operations room, bound to a device.
+        tab(
+            "fleet.screens",
+            ("شاشات العرض", "Écrans d'affichage", "Display screens"),
+            "GET /screens",
+            "GET /screens/items",
+            "GET /screens/kinds",
+            nav="/fleet/screens",
+        ),
+        button(
+            "fleet.screens_pair",
+            ("ربط شاشة وسحب ربطها", "Associer et retirer un écran", "Pair and revoke a screen"),
+            "POST /screens",
+            "DELETE /screens/{screen_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "fleet.screens_settings",
+            ("إعدادات الشاشة (الصفحات، الألوان، اللغة)", "Réglages de l'écran", "Screen settings"),
+            "PATCH /screens/{screen_id}",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "fleet.screens_items",
+            (
+                "معطيات مهمة وأخبار وتعليمات وتسليم المناوبة",
+                "Faits importants, nouvelles, consignes, relève",
+                "Key facts, news, instructions, handover",
+            ),
+            "POST /screens/items",
+            "PATCH /screens/items/{item_id}",
+            "DELETE /screens/items/{item_id}",
+            act_as=R.OPERATOR,
+        ),
+        # The kinds of those lines (alert, handover, a team leader's or the regional director's instruction ...): the
+        # managers add others, rename them, give them a tone and an icon, set them aside, remove an added one or hide a
+        # built-in one for their room (in cascade, after a warning).
+        button(
+            "fleet.screens_kinds",
+            ("أنواع الأخبار والمعطيات (المحاور)", "Types d'informations (axes)", "Kinds of lines (axes)"),
+            "POST /screens/kinds",
+            "PATCH /screens/kinds/{kind_key}",
+            "DELETE /screens/kinds/{kind_key}",
+            "POST /screens/kinds/{kind_key}/hide",
+            "DELETE /screens/kinds/{kind_key}/hide",
+            act_as=R.OPS_MANAGER,
+        ),
+        # What the bound devices read (their own route is outside the catalogue): hidden for everyone, nationally or in
+        # one gouvernorat, the televisions there show «الشاشة موقوفة»; the room's preview follows it.
+        button(
+            "fleet.screens_display",
+            ("عرض الشاشة على الأجهزة المربوطة", "Affichage sur les écrans associés", "Display on the paired screens"),
+            "GET /screens/{screen_id}/board",
+        ),
+        button("fleet.search", ("البحث", "Recherche", "Search")),
+    ),
+    # OS11 (Yamen 2026-11-17/19): the link with the Office's Traccar server, the tab «أجهزة التتبع» of the fleet and
+    # the vehicle card of the map. The system administrator holds the link (national); the maintenance department
+    # links the devices of its gouvernorat; the card is shown to whoever sees the vehicles layer.
+    page(
+        "tracking",
+        "fleet",
+        "/fleet/tracking",
+        ("أجهزة التتبع (Traccar)", "Traceurs (Traccar)", "Trackers (Traccar)"),
+        ("* /tracking",),
+        tab(
+            "tracking.devices",
+            ("الأجهزة والوسائل المرتبطة بها", "Traceurs et véhicules", "Devices and their vehicles"),
+            "GET /tracking/devices",
+            "GET /tracking/devices/export",
+            "GET /tracking/link",
+            nav="/fleet/tracking",
+        ),
+        button(
+            "tracking.link",
+            (
+                "إعدادات الربط: العنوان والرمز وطريقة النقل (سحب أو دفع)",
+                "Réglages du lien : adresse, jeton, mode (tirer ou pousser)",
+                "Link settings: address, token, transfer mode (pull or push)",
+            ),
+            "PUT /tracking/link",
+            "POST /tracking/link/test",
+            "POST /tracking/link/push-secret",
+            "POST /tracking/sync",
+            "GET /tracking/groups",
+            "PATCH /tracking/groups/{traccar_id}",
+            flags="national fixed",
+        ),
+        button(
+            "tracking.match",
+            ("ربط جهاز بوسيلة أو تجاهله", "Associer un traceur à un véhicule", "Link a device to a vehicle"),
+            "PATCH /tracking/devices/{traccar_id}",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        tab(
+            "tracking.card",
+            (
+                "بطاقة الوسيلة على الخريطة: السرعة والعدّاد والمسافة والزمن",
+                "Fiche du véhicule sur la carte",
+                "Vehicle card on the map",
+            ),
+            "GET /tracking/vehicles/{resource_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.path",
+            ("مسار الوسيلة (48 ساعة على الأكثر)", "Trajet du véhicule (48 h)", "Vehicle path (48 h at most)"),
+            "GET /tracking/vehicles/{resource_id}/path",
+            act_as=R.OPS_MANAGER,
+        ),
+        # OS11 package B (Yamen 2026-11-19): the odometer and its correction, the oil changes, the fuel vouchers and
+        # refuels, the consumption and the costs of the vehicles. Each directorate sees its own vehicles; the central
+        # room and the inspector general see all; the odometer correction is the system administrator's or a grantee's.
+        tab(
+            "tracking.odometer",
+            ("المواقع والعدّاد", "Positions et compteur", "Positions and odometer"),
+            "GET /tracking/odometer",
+            "GET /tracking/odometer/export",
+            "GET /tracking/odometer/fixes",
+            "GET /tracking/odometer/fixes/export",
+            nav="/fleet/tracking/odometer",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.odo_fix",
+            (
+                "تصحيح عدّاد جهاز التتبع (القراءة الصحيحة وسببها)",
+                "Corriger le compteur du traceur",
+                "Correct the tracker's odometer",
+            ),
+            "POST /tracking/vehicles/{resource_id}/odometer-fix",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        tab(
+            "tracking.oil",
+            ("تغيير الزيوت", "Vidanges", "Oil changes"),
+            "GET /tracking/oil",
+            "GET /tracking/oil/export",
+            "GET /tracking/oil/summary",
+            "GET /tracking/oil/summary/export",
+            "GET /tracking/vehicles/{resource_id}/oil",
+            nav="/fleet/tracking/oil",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.oil_add",
+            ("تسجيل تغيير زيت", "Enregistrer une vidange", "Record an oil change"),
+            "POST /tracking/vehicles/{resource_id}/oil",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "tracking.oil_edit",
+            ("تعديل تغيير زيت", "Modifier une vidange", "Edit an oil change"),
+            "PATCH /tracking/oil/{change_id}",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "tracking.oil_delete",
+            ("حذف تغيير زيت سُجّل خطأ", "Supprimer une vidange erronée", "Delete an oil change recorded by mistake"),
+            "DELETE /tracking/oil/{change_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        tab(
+            "tracking.vouchers",
+            ("جذاذات الوقود", "Bons de carburant", "Fuel vouchers"),
+            "GET /tracking/vouchers",
+            "GET /tracking/vouchers/export",
+            "GET /tracking/vouchers/{voucher_id}/pdf",
+            nav="/fleet/tracking/vouchers",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.voucher_issue",
+            ("إصدار جذاذة وقود", "Émettre un bon de carburant", "Issue a fuel voucher"),
+            "POST /tracking/vouchers",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.refuel",
+            ("تسجيل التزوّد بالجذاذة", "Enregistrer le plein sur bon", "Record the refuel on its voucher"),
+            "POST /tracking/vouchers/{voucher_id}/refuel",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.voucher_cancel",
+            ("إلغاء جذاذة لم تُستعمل", "Annuler un bon non utilisé", "Cancel an unused voucher"),
+            "POST /tracking/vouchers/{voucher_id}/cancel",
+            act_as=R.OPS_MANAGER,
+        ),
+        tab(
+            "tracking.fuel",
+            ("الوقود والاستهلاك", "Carburant et consommation", "Fuel and consumption"),
+            "GET /tracking/fuel",
+            "GET /tracking/fuel/export",
+            nav="/fleet/tracking/fuel",
+            act_as=R.OPS_MANAGER,
+        ),
+        tab(
+            "tracking.costs",
+            ("تكاليف الوسائل", "Coûts des véhicules", "Vehicle costs"),
+            "GET /tracking/costs",
+            "GET /tracking/costs/export",
+            nav="/fleet/tracking/costs",
+            act_as=R.OPS_MANAGER,
+        ),
+        # The fuel month (Yamen 2026-11-30, the ideas of the Sfax «Gazoil» application): the month's budget against the
+        # Agilis card, and the reconciliation of each vehicle (km written, read by the GPS, kept); then the same litres
+        # by unit and by intervention. The directorate types the budget and the tanks; the maintenance department
+        # decides a disagreement and closes the month.
+        tab(
+            "tracking.fuel_month",
+            (
+                "شهر الوقود: الميزانية والمقابلة والاعتماد",
+                "Mois carburant : budget et rapprochement",
+                "Fuel month: budget and reconciliation",
+            ),
+            "GET /tracking/fuel-month",
+            "GET /tracking/fuel-month/export",
+            "GET /tracking/fuel-month/report",
+            nav="/fleet/tracking/month",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.fuel_budget",
+            (
+                "إدخال ميزانية الشهر ورصيد بطاقة Agilis",
+                "Saisir le budget du mois et le solde Agilis",
+                "Enter the month's budget and the Agilis balance",
+            ),
+            "PUT /tracking/fuel-month/budget",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.fuel_tank",
+            (
+                "إدخال مستوى الخزان أو خروج الوسيلة من الخدمة",
+                "Saisir le niveau du réservoir ou la mise hors service",
+                "Enter the tank level or the vehicle out of service",
+            ),
+            "PUT /tracking/fuel-month/vehicles/{resource_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.fuel_decide",
+            (
+                "قرار قسم الصيانة في خلاف بين المكتوب وGPS",
+                "Décision de la maintenance sur un écart compteur et GPS",
+                "Maintenance decision on a gap between the odometer and the GPS",
+            ),
+            "POST /tracking/fuel-month/vehicles/{resource_id}/decision",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        button(
+            "tracking.fuel_close",
+            ("إغلاق شهر الوقود واعتماده", "Clôturer le mois carburant", "Close the fuel month"),
+            "POST /tracking/fuel-month/close",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        # The Agilis cards (Yamen 2026-11-30): the main card of the directorate loaded at the start of the year, the
+        # card of each vehicle fed from it as needed; each card's balance, the vehicles' interventions and km (the
+        # tracker's beside the written), by month and by year.
+        tab(
+            "tracking.fuel_cards",
+            (
+                "بطاقات Agilis: الرصيد والتغذية",
+                "Cartes Agilis : soldes et recharges",
+                "Agilis cards: balances and top-ups",
+            ),
+            "GET /tracking/cards",
+            "GET /tracking/cards/export",
+            "GET /tracking/cards/movements",
+            "GET /tracking/cards/movements/export",
+            "GET /tracking/cards/overview",
+            "GET /tracking/cards/overview/export",
+            nav="/fleet/tracking/cards",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.card_load",
+            ("تزويد البطاقة الأساسية", "Charger la carte principale", "Load the main card"),
+            "POST /tracking/cards/loads",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.card_topup",
+            ("تغذية بطاقة وسيلة أو إرجاع رصيد", "Recharger la carte d'un véhicule", "Top up a vehicle's card"),
+            "POST /tracking/cards/topups",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.card_number",
+            ("رقم البطاقة الأساسية وبطاقات الوسائل", "Numéros des cartes", "Card numbers"),
+            "PUT /tracking/cards/numbers",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.card_cancel",
+            ("إلغاء حركة بطاقة مع سببها", "Annuler un mouvement de carte", "Cancel a card movement"),
+            "POST /tracking/cards/movements/{move_id}/cancel",
+            act_as=R.OPS_MANAGER,
+        ),
+        tab(
+            "tracking.fuel_consumption",
+            (
+                "استهلاك الوقود حسب الوحدة والتدخل",
+                "Consommation par unité et par intervention",
+                "Fuel by unit and by intervention",
+            ),
+            "GET /tracking/fuel-month/consumption",
+            "GET /tracking/fuel-month/consumption/export",
+            nav="/fleet/tracking/consumption",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.fleet_settings",
+            (
+                "إعدادات الأسطول: عتبات الزيت ومعايير الوقود وسعره والآجال",
+                "Réglages de la flotte : vidanges, normes, prix, délais",
+                "Fleet settings: oil plans, fuel norms and price, delays",
+            ),
+            "GET /tracking/settings",
+            "PUT /tracking/settings",
+            flags="national",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        # Stops outside the stations (Yamen 2026-11-30, additions/gasoil-app): the stops of the tracked vehicles far
+        # from any unit or excluded site, set against the interventions recorded, for verification only (never counted
+        # as an intervention). The room reviews them; the administrator sets the thresholds and the excluded sites.
+        tab(
+            "tracking.stops",
+            ("التوقفات خارج الثكنات", "Arrêts hors casernes", "Stops outside the stations"),
+            "GET /tracking/stops",
+            "GET /tracking/stops/export",
+            "GET /tracking/stops/summary",
+            "GET /tracking/stops/summary/export",
+            "GET /tracking/stops/monthly",
+            "GET /tracking/stops/monthly/export",
+            "GET /tracking/stops/hotspots",
+            "GET /tracking/stops/hotspots/export",
+            "GET /tracking/stops/layer",
+            "GET /tracking/stops/settings",
+            "GET /tracking/stops/{stop_id}/candidates",
+            "GET /tracking/stop-sites",
+            "GET /tracking/stop-sites/export",
+            nav="/fleet/tracking/stops",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.stops_review",
+            (
+                "التحقق من توقف: تدخل سُجّل أو ليس تدخلًا وسببه",
+                "Vérifier un arrêt : intervention enregistrée ou non",
+                "Review a stop: a recorded intervention or not",
+            ),
+            "POST /tracking/stops/{stop_id}/review",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.stop_sites_add",
+            ("إضافة موقع مستثنى", "Ajouter un site exclu", "Add an excluded site"),
+            "POST /tracking/stop-sites",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.stop_sites_edit",
+            ("تحيين موقع مستثنى", "Modifier un site exclu", "Edit an excluded site"),
+            "PATCH /tracking/stop-sites/{site_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.stop_sites_archive",
+            ("أرشفة موقع مستثنى", "Archiver un site exclu", "Archive an excluded site"),
+            "POST /tracking/stop-sites/{site_id}/archive",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "tracking.stops_settings",
+            (
+                "عتبات التوقفات (المدة والشعاع والبعد عن الثكنة) وإعادة قراءة فترة",
+                "Seuils des arrêts et relecture d'une période",
+                "Stop thresholds and reading a period again",
+            ),
+            "PUT /tracking/stops/settings",
+            "POST /tracking/stops/scan",
+            flags="national",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        button(
+            "tracking.stops_window",
+            (
+                "تنبيه «تدخل غير مسجّل محتمل» في نافذة القرار",
+                "Alerte « intervention non enregistrée possible » (fenêtre de décision)",
+                "«Possible unrecorded intervention» in the decision window",
+            ),
+            act_as=R.OPS_MANAGER,
+        ),
+        button("tracking.search", ("البحث", "Recherche", "Search")),
     ),
     # OS6 (Yamen 2026-11-16): the consumables on the vehicles and their expiry, a tab of the fleet and of the vehicle
     # card. The system administrator reveals or withdraws the whole idea here (hidden for everyone, the mission
@@ -756,14 +1461,20 @@ CATALOGUE: tuple[Spec, ...] = (
         ("المستهلكات والصلاحية", "Consommables et péremption", "Consumables and expiry"),
         ("* /consumables",),
         button(
-            "consumables.manage",
-            (
-                "تسجيل المستهلكات وتعويضها وحذفها",
-                "Enregistrer, réapprovisionner, retirer",
-                "Record, restock and remove consumables",
-            ),
+            "consumables.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /consumables/vehicles/{vehicle_id}/lots",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        button(
+            "consumables.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PATCH /consumables/lots/{lot_id}",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        button(
+            "consumables.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "DELETE /consumables/lots/{lot_id}",
             act_as=R.MAINTENANCE_OFFICER,
         ),
@@ -780,11 +1491,51 @@ CATALOGUE: tuple[Spec, ...] = (
             ("الجرد العام للاستهلاك وتصديره", "Inventaire général et export", "General inventory and export"),
             "GET /consumables/accounting",
             "GET /consumables/accounting.xlsx",
+            "GET /consumables/accounting/export",
         ),
         button(
             "consumables.odometer",
             ("عداد الوسيلة في تقرير المهمة", "Compteur dans le compte rendu", "Odometer in the mission record"),
         ),
+        # Yamen 2026-11-30: the price of one unit of each consumable, set by the maintenance department and read by
+        # everyone else (the agents included); the estimated cost of each mission, unit and intervention follows.
+        tab(
+            "consumables.prices",
+            (
+                "أسعار الوحدات والكلفة التقديرية للتدخلات",
+                "Prix unitaires et coût estimé des interventions",
+                "Unit prices and the estimated cost of interventions",
+            ),
+            "GET /consumables/prices",
+            "GET /consumables/prices/export",
+        ),
+        button(
+            "consumables.prices_edit",
+            (
+                "تحيين أسعار الوحدات (قسم الصيانة)",
+                "Mettre à jour les prix (maintenance)",
+                "Update the unit prices (maintenance)",
+            ),
+            "PUT /consumables/prices",
+            flags="national",
+            act_as=R.MAINTENANCE_OFFICER,
+        ),
+        # Yamen 2026-11-30 (the «Gazoil» application): the engine or pump hour meter, for a vehicle that works standing.
+        button(
+            "consumables.hours",
+            (
+                "عدّاد ساعات المحرك أو المضخة في تقرير المهمة",
+                "Compteur horaire du moteur ou de la pompe",
+                "Engine or pump hour meter in the mission record",
+            ),
+        ),
+        # Yamen 2026-11-30: the fuel of each mission and its cost (litres typed, else the distance at the norm of the
+        # vehicle's type), by intervention and by unit, in the general inventory and its export.
+        button(
+            "consumables.fuel",
+            ("احتساب استهلاك المحروقات وكلفته", "Consommation de carburant et coût", "Fuel consumption and its cost"),
+        ),
+        button("consumables.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "crew",
@@ -813,9 +1564,14 @@ CATALOGUE: tuple[Spec, ...] = (
         ("فريق النوبة وأجهزة الأعوان", "Agents et appareils", "Agents and phones"),
         ("GET /field-agents",),
         button(
-            "field_agents.manage",
-            ("إضافة الأعوان ورموز التفعيل", "Ajouter des agents, codes", "Add agents, codes"),
+            "field_agents.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /field-agents",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "field_agents.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PATCH /field-agents/{agent_id}",
             "POST /field-agents/{agent_id}/code",
             act_as=R.OPS_MANAGER,
@@ -828,6 +1584,7 @@ CATALOGUE: tuple[Spec, ...] = (
             flags="fixed",
             act_as=R.OPS_MANAGER,
         ),
+        button("field_agents.search", ("البحث", "Recherche", "Search")),
         flags="personal",
     ),
     page(
@@ -838,16 +1595,26 @@ CATALOGUE: tuple[Spec, ...] = (
         ("* /schedule",),
         tab("schedule.progress", ("نسبة الإنجاز", "Taux de réalisation", "Completion"), "GET /schedule/progress"),
         button(
-            "schedule.edit",
-            ("إعداد البرمجة", "Préparer le programme", "Prepare the programme"),
+            "schedule.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /schedule/periods",
-            "PATCH /schedule/periods/{period_id}",
-            "DELETE /schedule/periods/{period_id}",
             "POST /schedule/periods/{period_id}/items",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "schedule.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PATCH /schedule/periods/{period_id}",
             "PUT /schedule/items/{item_id}",
-            "DELETE /schedule/items/{item_id}",
             "POST /schedule/periods/{period_id}/copy-previous",
             "POST /schedule/periods/{period_id}/apply-template",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "schedule.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
+            "DELETE /schedule/periods/{period_id}",
+            "DELETE /schedule/items/{item_id}",
             act_as=R.OPERATOR,
         ),
         button(
@@ -908,9 +1675,14 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
         ),
         button(
-            "schedule_exchange.post",
-            ("نشر مناوبة شاغرة وسحبها", "Publier ou retirer une garde ouverte", "Post or withdraw an open shift"),
+            "schedule_exchange.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /schedule/exchange/open",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "schedule_exchange.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "POST /schedule/exchange/requests/{exchange_id}/withdraw",
             act_as=R.OPS_MANAGER,
         ),
@@ -951,9 +1723,13 @@ CATALOGUE: tuple[Spec, ...] = (
         ("العملية البيضاء", "Exercice à blanc", "Dry run"),
         ("* /drills",),
         button(
-            "drill.plan",
-            ("تخطيط العملية البيضاء", "Planifier", "Plan"),
+            "drill.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /drills",
+        ),
+        button(
+            "drill.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PUT /drills/{exercise_id}",
             "POST /drills/{exercise_id}/submit",
             "POST /drills/{exercise_id}/close",
@@ -990,6 +1766,7 @@ CATALOGUE: tuple[Spec, ...] = (
             ("التقييم", "Évaluer", "Evaluate"),
             "PUT /drills/{exercise_id}/injects/{inject_id}/evaluation",
         ),
+        button("drill.search", ("البحث", "Recherche", "Search")),
         flags="dormant",
     ),
     # The decision window opens through delegations (L4 §5), never through a grant: it can only be hidden.
@@ -1074,9 +1851,14 @@ CATALOGUE: tuple[Spec, ...] = (
         ("محاور الأزمة", "Axes de crise", "Crisis axes"),
         ("* /crisis",),
         button(
-            "axes.manage",
-            ("فتح المحور ورفعه وإغلاقه", "Ouvrir, élever, clore", "Open, escalate, close"),
+            "axes.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /crisis/axes",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "axes.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PATCH /crisis/axes/{axis_id}",
             "POST /crisis/axes/{axis_id}/escalate",
             "POST /crisis/axes/{axis_id}/close",
@@ -1129,6 +1911,37 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /crisis/axes/{axis_id}/exposure",
             act_as=R.OPS_MANAGER,
         ),
+        # OS12 (2026-11-17): the sheets of every unit of the axis' interventions, and their file for the report.
+        tab(
+            "axes.unit_logs",
+            (
+                "سجلات نشاط الوحدات: التبويب والملف",
+                "Journaux des unités : onglet et dossier",
+                "Unit logs: tab and file",
+            ),
+            "GET /crisis/axes/{axis_id}/unit-logs",
+            "GET /crisis/axes/{axis_id}/unit-logs/print",
+        ),
+        # OS5 (Yamen 2026-11-17): «الطاقة والإيواء»: the hospitals' capacity activated in the axis, the shelters and
+        # isolation centres, the health crisis' figures and suggestions; the commander activates, the room answers.
+        tab(
+            "axes.capacity",
+            ("تبويب الطاقة والإيواء", "Onglet capacité et hébergement", "Capacity and shelter tab"),
+            "GET /crisis/axes/{axis_id}/capacity",
+        ),
+        button(
+            "axes.capacity_activate",
+            ("تفعيل طاقة المستشفيات وإيقافها", "Activer la capacité hospitalière", "Activate hospital capacity"),
+            "POST /crisis/axes/{axis_id}/capacity/activate",
+            "POST /crisis/axes/{axis_id}/capacity/stop",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "axes.capacity_transport",
+            ("الرد على طلبات المستشفيات للنقل", "Répondre aux demandes de transport", "Answer transport requests"),
+            "POST /crisis/axes/{axis_id}/capacity/transports/{transport_id}",
+            act_as=R.OPS_MANAGER,
+        ),
         # OS15 (2026-11-16): the building cards of the axis, read in its tab and on the disasters map only.
         tab(
             "axes.buildings_view",
@@ -1175,6 +1988,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /crisis/requests/{request_id}/decide",
             act_as=R.OPS_MANAGER,
         ),
+        button("axes.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "plans",
@@ -1188,6 +2002,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "PUT /register/hazards/{key}",
             act_as=R.OPS_MANAGER,
         ),
+        button("plans.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "register",
@@ -1196,13 +2011,23 @@ CATALOGUE: tuple[Spec, ...] = (
         ("السجل", "Registre", "Register"),
         ("* /register",),
         button(
-            "register.edit",
-            ("إضافة الوثائق وتعديلها", "Ajouter et modifier", "Add and edit documents"),
+            "register.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /register/documents",
-            "PATCH /register/documents/{document_id}",
-            "DELETE /register/documents/{document_id}",
-            "PUT /register/documents/{document_id}/file",
             "POST /register/documents/{document_id}/links",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "register.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PATCH /register/documents/{document_id}",
+            "PUT /register/documents/{document_id}/file",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "register.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
+            "DELETE /register/documents/{document_id}",
             "DELETE /register/documents/{document_id}/links/{other_id}",
             act_as=R.OPS_MANAGER,
         ),
@@ -1219,6 +2044,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /register/documents/{document_id}/repeal",
             act_as=R.OPS_MANAGER,
         ),
+        button("register.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "dispatches",
@@ -1245,6 +2071,16 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /register/dispatches/{dispatch_id}/close",
             act_as=R.OPS_MANAGER,
         ),
+        # AU1 (Yamen 2026-11-17): the auditor's notes and recommendations reach their recipients here; opening one is
+        # the receipt the auditor sees (date and time). Every staff member reads the notes sent to them.
+        tab(
+            "dispatches.auditor_notes",
+            ("ملاحظات المدقق وتوصياته", "Notes et recommandations de l'auditeur", "Auditor's notes"),
+            "GET /auditor-notes",
+            "POST /auditor-notes/{note_id}/open",
+            act_as=R.OPERATOR,
+        ),
+        button("dispatches.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "committee",
@@ -1266,17 +2102,27 @@ CATALOGUE: tuple[Spec, ...] = (
         ("البرامج الموسمية", "Programmes saisonniers", "Seasonal programmes"),
         ("* /programmes",),
         button(
-            "programmes.edit",
-            ("إعداد البرنامج", "Préparer", "Prepare"),
+            "programmes.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /programmes",
             "POST /programmes/imports",
-            "PATCH /programmes/{programme_id}",
-            "DELETE /programmes/{programme_id}",
-            "POST /programmes/{programme_id}/copy",
             "POST /programmes/{programme_id}/points",
+            "POST /programmes/{programme_id}/copy",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "programmes.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PATCH /programmes/{programme_id}",
             "PATCH /programmes/{programme_id}/points/{point_id}",
-            "DELETE /programmes/{programme_id}/points/{point_id}",
             "POST /programmes/{programme_id}/revisions/{number}/restore",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "programmes.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
+            "DELETE /programmes/{programme_id}",
+            "DELETE /programmes/{programme_id}/points/{point_id}",
             act_as=R.OPS_MANAGER,
         ),
         button(
@@ -1286,6 +2132,122 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /programmes/{programme_id}/cancel",
             act_as=R.OPS_MANAGER,
         ),
+        button("programmes.search", ("البحث", "Recherche", "Search")),
+    ),
+    # OS21 (Yamen 2026-11-18, additions/39-event-coverage): the room's securings, a tab «التأمينات» of the programmes
+    # in two halves (running, closed). Each type (base or special) is an item of the list ``securing_type`` the
+    # administrator hides alone; the central room's view is national; every button below is withheld on its own.
+    page(
+        "securings",
+        "strategies",
+        "/programmes/securings",
+        ("التأمينات", "Sécurisations", "Securings"),
+        ("* /securings",),
+        tab(
+            "securings.closed",
+            ("التأمينات المغلقة وتقارير الغلق", "Sécurisations clôturées et rapports", "Closed securings and reports"),
+            "GET /securings/closed",
+            "GET /securings/{securing_id}/closure",
+            nav="/programmes/securings/closed",
+        ),
+        tab(
+            "securings.national",
+            (
+                "القاعة المركزية: كل الولايات والتزام الأفراد",
+                "Salle centrale : gouvernorats et conformité",
+                "Central room: gouvernorats and compliance",
+            ),
+            "GET /securings/national",
+            "PUT /securings/scope",
+            "GET /securings/disclosures",
+            "POST /securings/disclosures/{disclosure_id}/revoke",
+            flags="national",
+        ),
+        button(
+            "securings.disclose",
+            ("كشف ولاية لقاعة أو حساب", "Ouvrir un gouvernorat à une salle", "Disclose a gouvernorat to a room"),
+            "POST /securings/disclosures",
+            flags="national",
+        ),
+        button(
+            "securings.add",
+            ("إضافة", "Ajouter", "Add"),
+            "POST /securings",
+            "POST /securings/{securing_id}/resources",
+            "POST /securings/{securing_id}/documents",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PATCH /securings/{securing_id}",
+            "POST /securings/{securing_id}/start",
+            "POST /securings/{securing_id}/notes",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
+            "POST /securings/{securing_id}/cancel",
+            "DELETE /securings/{securing_id}/resources/{link_id}",
+            "DELETE /securings/{securing_id}/documents/{doc_id}",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.from_declaration",
+            (
+                "تحويل تصريح مؤسسة إلى حضور وقائي",
+                "Déclaration → présence préventive",
+                "Declaration → preventive presence",
+            ),
+            "POST /securings/from-activity/{activity_id}",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.upgrade",
+            ("الترقية إلى تظاهرة كبرى والإرجاع", "Passer en grand événement", "Upgrade to a large event"),
+            "POST /securings/{securing_id}/level",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.convert",
+            ("تحويل حالة إلى تدخّل", "Convertir un cas en intervention", "Convert a case into an intervention"),
+            "POST /securings/{securing_id}/cases/{case_id}/convert",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.review",
+            ("اعتماد تقرير القائد أو إعادته", "Approuver ou renvoyer le rapport", "Approve or return the report"),
+            "POST /securings/{securing_id}/report/approve",
+            "POST /securings/{securing_id}/report/return",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.close",
+            ("غلق التأمين بتقرير PDF", "Clôturer avec un rapport PDF", "Close with a PDF report"),
+            "POST /securings/{securing_id}/close",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "securings.lessons",
+            ("الدروس المستفادة والتوصيات", "Leçons et recommandations", "Lessons and recommendations"),
+            "POST /securings/{securing_id}/lessons",
+            "PATCH /securings/{securing_id}/lessons/{lesson_id}",
+            act_as=R.OPERATOR,
+        ),
+        tab(
+            "securings.ai",
+            ("اقتراح الموارد (للاستئناس)", "Suggestion de ressources", "Resource suggestion"),
+            "GET /securings/{securing_id}/suggestion",
+        ),
+        button(
+            "securings.types",
+            ("إحداث الأنواع الخاصة", "Créer des types spéciaux", "Create special types"),
+            "POST /securings/types",
+            "PATCH /securings/types/{type_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button("securings.search", ("البحث", "Recherche", "Search")),
     ),
     # Phase S (docs/phase-s/design-s.md §2.2): the strategies menu; its own items are the system administrator's.
     page(
@@ -1295,12 +2257,18 @@ CATALOGUE: tuple[Spec, ...] = (
         ("الاستراتيجيات", "Stratégies", "Strategies"),
         ("* /strategies",),
         button(
-            "strategies.manage",
-            ("إحداث عنصر وتعديله", "Créer et modifier un élément", "Create and edit an item"),
+            "strategies.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PUT /strategies/{key}",
+            flags="fixed",
+        ),
+        button(
+            "strategies.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "DELETE /strategies/{key}",
             flags="fixed",
         ),
+        button("strategies.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "snacr",
@@ -1321,9 +2289,13 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.CENTRAL_COMMITTEE,
         ),
         button(
-            "snacr.special",
-            ("سجل المخاطر الخاصة", "Registre des risques particuliers", "Specific risks register"),
+            "snacr.edit",
+            ("تحيين", "Modifier", "Edit"),
             "POST /snacr/special-risks",
+        ),
+        button(
+            "snacr.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "DELETE /snacr/special-risks/{risk_id}",
         ),
         button(
@@ -1372,10 +2344,20 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /notifications/{message_id}/cap",
         ),
         button(
-            "notifications.draft",
-            ("تحرير إشعار", "Rédiger", "Draft"),
+            "notifications.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /notifications",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "notifications.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PUT /notifications/{message_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "notifications.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "DELETE /notifications/{message_id}",
             act_as=R.OPS_MANAGER,
         ),
@@ -1392,6 +2374,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /notifications/{message_id}/acknowledge",
             act_as=R.OPS_MANAGER,
         ),
+        button("notifications.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "weather",
@@ -1427,6 +2410,48 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
         ),
     ),
+    # OS23 (Yamen 2026-11-17): the extra forecasting sources, GloFAS river discharge and the SPI drought index; the
+    # administrator reveals or hides the whole idea here (its map layers, the river window, the river line of the
+    # flood advisory, the drought input of the fire readiness level, the river alert suggestions).
+    page(
+        "forecast_sources",
+        "forecast",
+        "/weather/suggestions/rivers",
+        ("مصادر التنبؤ الإضافية", "Sources de prévision supplémentaires", "Extra forecasting sources"),
+        ("GET /forecast-sources",),
+        tab(
+            "forecast_sources.spi",
+            ("مؤشر الجفاف SPI", "Indice de sécheresse SPI", "SPI drought index"),
+            "GET /forecast-sources/spi",
+            nav="/weather/suggestions/rivers/spi",
+        ),
+        button(
+            "forecast_sources.add",
+            ("إضافة", "Ajouter", "Add"),
+            "POST /forecast-sources/rivers",
+            flags="fixed",
+        ),
+        button(
+            "forecast_sources.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PATCH /forecast-sources/rivers/{point_id}",
+            flags="fixed",
+        ),
+        button(
+            "forecast_sources.delete",
+            ("أرشفة", "Archiver", "Archive"),
+            "POST /forecast-sources/rivers/{point_id}/archive",
+            flags="fixed",
+        ),
+        button(
+            "forecast_sources.key",
+            ("مفاتيح Copernicus و Open-Meteo", "Clés Copernicus et Open-Meteo", "Copernicus and Open-Meteo keys"),
+            "GET /forecast-sources/key/{source}",
+            "PUT /forecast-sources/key/{source}",
+            "POST /forecast-sources/key/{source}/test",
+            flags="fixed",
+        ),
+    ),
     page(
         "safety_tips",
         "alerts",
@@ -1434,10 +2459,20 @@ CATALOGUE: tuple[Spec, ...] = (
         ("نصائح السلامة", "Conseils de sécurité", "Safety tips"),
         ("* /safety-tips",),
         button(
-            "safety_tips.edit",
-            ("تحرير النصائح", "Rédiger", "Edit"),
+            "safety_tips.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /safety-tips",
+            act_as=R.CONTENT_EDITOR,
+        ),
+        button(
+            "safety_tips.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PUT /safety-tips/{tip_id}",
+            act_as=R.CONTENT_EDITOR,
+        ),
+        button(
+            "safety_tips.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "DELETE /safety-tips/{tip_id}",
             act_as=R.CONTENT_EDITOR,
         ),
@@ -1448,6 +2483,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /safety-tips/{tip_id}/unpublish",
             act_as=R.CONTENT_EDITOR,
         ),
+        button("safety_tips.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "emergency_guide",
@@ -1456,14 +2492,24 @@ CATALOGUE: tuple[Spec, ...] = (
         ("دليل الطوارئ", "Guide d'urgence", "Emergency guide"),
         ("* /emergency-guide",),
         button(
-            "emergency_guide.edit",
-            ("تحرير الدليل", "Rédiger", "Edit"),
+            "emergency_guide.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /emergency-guide/topics",
+            "POST /emergency-guide/topics/{topic_id}/items",
+            act_as=R.CONTENT_EDITOR,
+        ),
+        button(
+            "emergency_guide.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PATCH /emergency-guide/topics/{topic_id}",
             "POST /emergency-guide/topics/{topic_id}/move",
-            "POST /emergency-guide/topics/{topic_id}/items",
             "PATCH /emergency-guide/items/{item_id}",
             "POST /emergency-guide/items/{item_id}/move",
+            act_as=R.CONTENT_EDITOR,
+        ),
+        button(
+            "emergency_guide.delete",
+            ("إخفاء", "Masquer", "Hide"),
             act_as=R.CONTENT_EDITOR,
         ),
         button(
@@ -1485,6 +2531,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /contact/{request_id}/actions",
             act_as=R.OPS_MANAGER,
         ),
+        button("contact.search", ("البحث", "Recherche", "Search")),
         flags="personal",
     ),
     # ------------------------------------------------------------------ people
@@ -1500,6 +2547,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /volunteers/{volunteer_id}/review",
             act_as=R.OPS_MANAGER,
         ),
+        button("volunteers.search", ("البحث", "Recherche", "Search")),
         flags="personal",
     ),
     page(
@@ -1527,17 +2575,197 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.PERSONNEL_OFFICER,
         ),
         button(
-            "personnel.edit",
-            ("تحيين الأعوان والملفات والغيابات", "Mettre à jour le personnel", "Update staff, files and absences"),
+            "personnel.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /personnel/agents",
+            "POST /personnel/absences",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "personnel.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PATCH /personnel/agents/{agent_id}",
             "POST /personnel/agents/{agent_id}/events",
-            "POST /personnel/events/{event_id}/cancel",
-            "POST /personnel/absences",
             "PATCH /personnel/absences/{absence_id}",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "personnel.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
+            "POST /personnel/events/{event_id}/cancel",
             "POST /personnel/absences/{absence_id}/cancel",
             act_as=R.PERSONNEL_OFFICER,
         ),
+        button("personnel.search", ("البحث", "Recherche", "Search")),
+        flags="personal",
+    ),
+    # OS16 (Yamen 2026-11-18): the continuous training, a tab of the personnel management. The system administrator
+    # grants the whole page to the training team (a group) acting as the personnel department on these routes only.
+    page(
+        "training",
+        "hr",
+        "/personnel/training",
+        ("التكوين المستمر: المكتبة بالمحاور", "Formation continue : bibliothèque", "Continuous training: library"),
+        ("* /training",),
+        tab(
+            "training.bank",
+            ("قاعدة الأسئلة والإجابات", "Banque de questions", "Question bank"),
+            "GET /training/questions",
+            nav="/personnel/training/bank",
+        ),
+        tab(
+            "training.media",
+            ("الفيديوهات وملفات PDF", "Vidéos et PDF", "Videos and PDF files"),
+            "GET /training/media",
+            "GET /training/media/{media_id}/url",
+            nav="/personnel/training/media",
+        ),
+        tab(
+            "training.campaigns",
+            ("الحملات التحسيسية", "Campagnes", "Campaigns"),
+            "GET /training/campaigns",
+            "GET /training/campaigns/{campaign_id}",
+            nav="/personnel/training/campaigns",
+        ),
+        tab(
+            "training.board",
+            ("متابعة المراكز", "Suivi des centres", "Centres follow-up"),
+            "GET /training/board",
+            nav="/personnel/training/board",
+        ),
+        tab(
+            "training.results",
+            ("كشف النتائج للفترة", "Relevé des résultats", "Results sheet"),
+            "GET /training/results",
+            "GET /training/results.xlsx",
+            "GET /training/results/export",
+            nav="/personnel/training/results",
+        ),
+        tab(
+            "training.suggestions",
+            ("مقترحات الأدوات المحلية", "Propositions des outils locaux", "Local tools' proposals"),
+            "GET /training/suggestions",
+            nav="/personnel/training/suggestions",
+        ),
+        tab(
+            "training.slots",
+            ("أوقات التكوين في المناوبات", "Créneaux dans les gardes", "Training times in duties"),
+            "GET /training/slots",
+            nav="/personnel/training/slots",
+        ),
+        tab(
+            "training.sync",
+            ("المزامنة مع التطبيقات", "Synchronisation des applications", "Sync with the apps"),
+            "GET /training/sync",
+            nav="/personnel/training/sync",
+        ),
+        button(
+            "training.agent",
+            ("تكوين العون في ملفه", "Formation de l'agent", "The agent's training"),
+            "GET /training/agents/{agent_id}",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "training.add",
+            ("إضافة محور", "Ajouter un axe", "Add a topic"),
+            "POST /training/topics",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "training.topics",
+            ("إضافة المحاور وتحيينها", "Gérer les axes", "Manage the axes"),
+            "PATCH /training/topics/{topic_id}",
+            "POST /training/topics/{topic_id}/visibility",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "training.delete",
+            ("حذف محور", "Supprimer un axe", "Delete a topic"),
+            "DELETE /training/topics/{topic_id}",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "training.edit",
+            ("تحرير الدروس ونشر التحيين", "Rédiger et publier les leçons", "Write and publish lessons"),
+            "POST /training/lessons",
+            "PATCH /training/lessons/{lesson_id}",
+            "PUT /training/lessons/{lesson_id}/questions",
+            "POST /training/lessons/{lesson_id}/publish",
+            "POST /training/lessons/{lesson_id}/discard-update",
+            "POST /training/lessons/{lesson_id}/archive",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "training.bank_edit",
+            ("تحرير الأسئلة والإجابات واستيرادها", "Rédiger et importer les questions", "Write and import questions"),
+            "POST /training/questions",
+            "PATCH /training/questions/{question_id}",
+            "POST /training/questions/{question_id}/review",
+            "POST /training/questions/{question_id}/publish",
+            "POST /training/questions/{question_id}/discard-update",
+            "POST /training/questions/import",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "training.upload",
+            ("رفع فيديو أو PDF وربطه", "Téléverser une vidéo ou un PDF", "Upload a video or a PDF"),
+            "PATCH /training/media/{media_id}",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "training.visibility",
+            ("إظهار المحتوى أو حجبه أو سحبه", "Afficher, masquer ou retirer", "Show, hide or withdraw"),
+            "POST /training/lessons/{lesson_id}/visibility",
+            "POST /training/questions/{question_id}/visibility",
+            "POST /training/media/{media_id}/visibility",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "training.ai_questions",
+            ("صياغة أسئلة بالنموذج المحلي", "Questions proposées par le modèle local", "Local model drafts questions"),
+            "POST /training/lessons/{lesson_id}/draft-questions",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "training.campaign_launch",
+            ("إطلاق حملة تحسيسية وإغلاقها", "Lancer une campagne", "Launch a campaign"),
+            "POST /training/campaigns",
+            "POST /training/campaigns/{campaign_id}/close",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "training.assign",
+            ("إسناد درس لعون أو إلغاؤه", "Assigner une leçon", "Assign a lesson"),
+            "POST /training/agents/{agent_id}/assign",
+            "POST /training/assignments/{assignment_id}/cancel",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "training.suggest_decide",
+            ("قبول المقترحات أو رفضها", "Décider des propositions", "Decide the proposals"),
+            "POST /training/suggestions/{suggestion_id}/decide",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "training.slot_edit",
+            ("حجز وقت تكوين في مناوبة", "Réserver un créneau", "Book a training time"),
+            "POST /training/slots",
+            "POST /training/slots/{slot_id}/cancel",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button(
+            "training.settings",
+            (
+                "قواعد التكوين وأنواعه ورؤساء المراكز",
+                "Règles, types et chefs de centre",
+                "Rules, kinds and centre heads",
+            ),
+            "PUT /training/settings",
+            "PUT /training/kinds/{key}",
+            "PUT /training/units/{unit_id}/head",
+            act_as=R.PERSONNEL_OFFICER,
+        ),
+        button("training.search", ("البحث", "Recherche", "Search")),
         flags="personal",
     ),
     # The periodic inspections (phase I, Yamen 2026-11-11): the general inspectorate's page, national only.
@@ -1576,9 +2804,14 @@ CATALOGUE: tuple[Spec, ...] = (
             nav="/inspections/settings",
         ),
         button(
-            "inspections.plan",
-            ("برمجة مهمة وإلغاؤها", "Programmer, annuler une mission", "Plan and cancel a mission"),
+            "inspections.add",
+            ("برمجة مهمة تفقّد", "Programmer une mission", "Plan a mission"),
             "POST /inspections/missions",
+            act_as=R.INSPECTOR_GENERAL,
+        ),
+        button(
+            "inspections.delete",
+            ("إلغاء مهمة تفقّد", "Annuler une mission", "Cancel a mission"),
             "POST /inspections/missions/{mission_id}/cancel",
             act_as=R.INSPECTOR_GENERAL,
         ),
@@ -1608,6 +2841,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /inspections/policy/apply",
             act_as=R.INSPECTOR_GENERAL,
         ),
+        button("inspections.search", ("البحث", "Recherche", "Search")),
         flags="personal national",
     ),
     # What the operations rooms read of the inspections of the rooms; the live ones are dormant until granted.
@@ -1644,6 +2878,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /doctors/{doctor_id}/review",
             act_as=R.MEDICAL_COORDINATOR,
         ),
+        button("doctors.search", ("البحث", "Recherche", "Search")),
         flags="personal",
     ),
     page(
@@ -1653,11 +2888,16 @@ CATALOGUE: tuple[Spec, ...] = (
         ("اللجنة الطبية", "Comité médical", "Medical committee"),
         ("* /medical-committee",),
         button(
-            "medical_committee.manage",
-            ("تعيين وسحب", "Nommer ou retirer", "Appoint or remove"),
+            "medical_committee.edit",
+            ("تعيين عضو وتحيينه", "Nommer, modifier", "Appoint, edit"),
             "PUT /medical-committee/{doctor_id}",
+        ),
+        button(
+            "medical_committee.delete",
+            ("إنهاء العضوية", "Révoquer", "Revoke"),
             "POST /medical-committee/{doctor_id}/revoke",
         ),
+        button("medical_committee.search", ("البحث", "Recherche", "Search")),
         flags="personal fixed",
     ),
     page(
@@ -1700,10 +2940,22 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
         ),
         button(
-            "rewards.rules",
-            ("قواعد المكافآت", "Règles", "Rules"),
+            "rewards.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /rewards/rules",
+            flags="national",
+            act_as=R.CENTRAL_COMMITTEE,
+        ),
+        button(
+            "rewards.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PATCH /rewards/rules/{rule_id}",
+            flags="national",
+            act_as=R.CENTRAL_COMMITTEE,
+        ),
+        button(
+            "rewards.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "DELETE /rewards/rules/{rule_id}",
             flags="national",
             act_as=R.CENTRAL_COMMITTEE,
@@ -1716,7 +2968,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "orgs",
         "/orgs",
         ("المؤسسات", "Établissements", "Institutions"),
-        ("* /orgs", "* /org-events", "GET /prealerts", "GET /camera-licenses"),
+        ("* /orgs", "* /org-events", "GET /org-kinds/menu", "GET /prealerts", "GET /camera-licenses"),
         button(
             "orgs.review",
             ("دراسة التسجيل", "Examiner l'inscription", "Review the registration"),
@@ -1725,6 +2977,12 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         # Early-warning cameras (Yamen 2026-11-14): the written requests, the codes and their withdrawal; the
         # setting ``orgs.license_issuers`` (the system administrator) names the roles that hold them.
+        # OS21: the tab «العمليات البيضاء والتأمينات» of an institution's card.
+        tab(
+            "orgs.securings",
+            ("العمليات البيضاء والتأمينات", "Exercices et sécurisations", "Drills and securings"),
+            "GET /securings/by-org/{org_id}",
+        ),
         tab(
             "orgs.prealerts",
             ("التنبيهات المسبقة للمؤسسات", "Préalertes des établissements", "Institutions' pre-alerts"),
@@ -1763,6 +3021,41 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /camera-licenses/payments/{payment_id}/refunded",
             act_as=R.INSPECTOR_GENERAL,
         ),
+        # OS5 (Yamen 2026-11-17): the health institutions are institutions like the others, singled out in this list.
+        # Their accounts (one account for the app and the portal) are activated by the system administrator only, for
+        # the people of the nominative list; what the portal sends to the field survey and the shared lists sit here.
+        tab(
+            "orgs.hospitals",
+            ("المؤسسات الاستشفائية", "Établissements de santé", "Health institutions"),
+            "GET /hospital-accounts",
+            "GET /hospital-accounts/orgs",
+            "GET /hospital-accounts/orgs/{org_id}/list",
+            "GET /hospital-accounts/proposals",
+            "GET /hospital-accounts/specialties",
+            flags="fixed",
+        ),
+        button(
+            "orgs.hospitals_decide",
+            ("تفعيل الحسابات وإسنادها وتعليقها", "Activer, affecter, suspendre", "Activate, assign, suspend"),
+            "POST /hospital-accounts/{request_id}/activate",
+            "POST /hospital-accounts/{request_id}/refuse",
+            "POST /hospital-accounts/{request_id}/suspend",
+            flags="fixed",
+        ),
+        button(
+            "orgs.hospitals_lists",
+            ("تسجيل القائمة الاسمية", "Saisir la liste nominative", "Record the nominative list"),
+            "POST /hospital-accounts/orgs/{org_id}/list",
+            flags="fixed",
+        ),
+        button(
+            "orgs.hospitals_proposals",
+            ("البت في مقترحات المسح الميداني", "Décider les propositions", "Decide the survey proposals"),
+            "POST /hospital-accounts/proposals/{proposal_id}/decide",
+            "POST /hospital-accounts/specialties/{specialty_id}/merge",
+            flags="fixed",
+        ),
+        button("orgs.search", ("البحث", "Recherche", "Search")),
         flags="personal",
     ),
     page(
@@ -1775,6 +3068,11 @@ CATALOGUE: tuple[Spec, ...] = (
             "certificates.review",
             ("دراسة الشهادة وسحبها", "Examiner ou retirer", "Review or revoke"),
             "POST /certificates/{cert_id}/review",
+            act_as=R.ORG_AUDITOR,
+        ),
+        button(
+            "certificates.delete",
+            ("سحب الشهادة", "Retirer le certificat", "Revoke the certificate"),
             "POST /certificates/{cert_id}/revoke",
             act_as=R.ORG_AUDITOR,
         ),
@@ -1785,6 +3083,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "PUT /certificates/{cert_id}/stamps/{stamp_id}/photo",
             act_as=R.ORG_AUDITOR,
         ),
+        button("certificates.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "counter", "orgs", "/orgs/certificates/counter", ("الشباك", "Guichet", "Counter"), ("GET /certificates/lookup",)
@@ -1796,10 +3095,20 @@ CATALOGUE: tuple[Spec, ...] = (
         ("الوقاية", "Prévention", "Prevention"),
         ("* /prevention", "* /orgs/{org_id}/prevention"),
         button(
-            "prevention.visits",
-            ("برمجة الزيارات", "Programmer les visites", "Schedule visits"),
+            "prevention.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /orgs/{org_id}/prevention/visits",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "prevention.edit",
+            ("تحيين", "Modifier", "Edit"),
             "POST /prevention/visits/{visit_id}/schedule",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "prevention.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "POST /prevention/visits/{visit_id}/cancel",
             act_as=R.OPS_MANAGER,
         ),
@@ -1816,6 +3125,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /prevention/reservations/{reservation_id}/lift",
             act_as=R.OPS_MANAGER,
         ),
+        button("prevention.search", ("البحث", "Recherche", "Search")),
     ),
     # ------------------------------------------------------------------ knowledge
     page(
@@ -1835,6 +3145,37 @@ CATALOGUE: tuple[Spec, ...] = (
             ("وسم التنبيه مقروءا", "Marquer lu", "Mark read"),
             "POST /analytics/notifications/{notification_id}/read",
             act_as=R.OPERATOR,
+        ),
+        # IL1 (Yamen 2026-11-17): where the interventions really happened, from the first vehicle on scene; and the
+        # general count of the interventions compared between two or three periods, per kind and per gouvernorat.
+        tab(
+            "analytics.sites",
+            ("المواقع الفعلية للحوادث", "Lieux réels des interventions", "Actual incident locations"),
+            "GET /analytics/sites",
+            "GET /analytics/sites/places/{key}",
+            nav="/analytics/sites",
+        ),
+        button(
+            "analytics.sites_export",
+            ("تصدير المواقع بإحداثياتها", "Exporter les lieux et coordonnées", "Export the places and coordinates"),
+            "GET /analytics/sites/export",
+        ),
+        button(
+            "analytics.sites_suggest",
+            ("اقتراح مكان متكرر للعناوين الخطرة", "Proposer un lieu récurrent", "Propose a recurring place"),
+            "POST /analytics/sites/suggest",
+            act_as=R.OPS_MANAGER,
+        ),
+        tab(
+            "analytics.compare",
+            ("التعداد العام ومقارنة الفترات", "Décompte et comparaison des périodes", "Count and period comparison"),
+            "GET /analytics/sites/compare",
+            nav="/analytics/compare",
+        ),
+        button(
+            "analytics.compare_export",
+            ("تصدير المقارنة", "Exporter la comparaison", "Export the comparison"),
+            "GET /analytics/sites/compare/export",
         ),
     ),
     page(
@@ -1857,6 +3198,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "DELETE /report-schedules/{schedule_id}",
             act_as=R.OPS_MANAGER,
         ),
+        button("reports_library.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "report_templates",
@@ -1865,10 +3207,20 @@ CATALOGUE: tuple[Spec, ...] = (
         ("قوالب التقارير", "Modèles de rapport", "Report templates"),
         ("* /report-templates",),
         button(
-            "report_templates.edit",
-            ("تحرير القالب", "Rédiger", "Edit"),
+            "report_templates.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /report-templates",
+            act_as=R.CENTRAL_COMMITTEE,
+        ),
+        button(
+            "report_templates.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PATCH /report-templates/{template_id}",
+            act_as=R.CENTRAL_COMMITTEE,
+        ),
+        button(
+            "report_templates.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "DELETE /report-templates/{template_id}",
             act_as=R.CENTRAL_COMMITTEE,
         ),
@@ -1887,11 +3239,21 @@ CATALOGUE: tuple[Spec, ...] = (
         ("الذاكرة الوطنية", "Mémoire nationale", "National memory"),
         ("* /memory",),
         button(
-            "memory.author",
-            ("تحرير مدخل", "Rédiger", "Write an entry"),
+            "memory.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /memory",
             "POST /memory/from-incident/{incident_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "memory.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PATCH /memory/{entry_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "memory.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "DELETE /memory/{entry_id}",
             act_as=R.OPS_MANAGER,
         ),
@@ -1901,6 +3263,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /memory/{entry_id}/transition",
             act_as=R.OPS_MANAGER,
         ),
+        button("memory.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "library",
@@ -1908,6 +3271,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "/library",
         ("مكتبة الأحداث", "Bibliothèque des événements", "Events library"),
         ("* /library",),
+        button("library.search", ("البحث", "Recherche", "Search")),
     ),
     # ------------------------------------------------------------------ system
     page(
@@ -1923,6 +3287,38 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /layers/{key}/review",
             "GET /layers/{key}/revisions",
         ),
+        button("layers.search", ("البحث", "Recherche", "Search")),
+        # قاعدة الأزرار (Yamen 2026-11-19): a layer or a place is added, updated, deleted (restorable) by its own key.
+        button(
+            "layers.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PATCH /layers/{key}",
+            "PATCH /layers/groups/{gkey}",
+            "PATCH /layers/{key}/features/{feature_id}",
+            "POST /layers/{key}/revisions/{number}/restore",
+            "POST /layers/{key}/imports/{import_id}/apply",
+            "POST /layers/{key}/imports/{import_id}/discard",
+            "POST /layers/{key}/imports/{import_id}/undo",
+            "POST /layers/{key}/review",
+        ),
+        button(
+            "layers.add",
+            ("إضافة", "Ajouter", "Add"),
+            "POST /layers",
+            "POST /layers/groups",
+            "POST /layers/{key}/imports",
+            "POST /layers/{key}/features",
+        ),
+        button(
+            "layers.delete",
+            ("حذف", "Supprimer", "Delete"),
+            "DELETE /layers/{key}",
+            "POST /layers/{key}/restore",
+            "DELETE /layers/{key}/purge",
+            "DELETE /layers/groups/{gkey}",
+            "DELETE /layers/{key}/features/{feature_id}",
+            "POST /layers/{key}/features/{feature_id}/restore",
+        ),
         flags="fixed",
     ),
     # FS1 (Yamen 2026-11-16): the field survey, the system administrator's screen. Fixed: nobody is granted it here;
@@ -1935,15 +3331,15 @@ CATALOGUE: tuple[Spec, ...] = (
         ("المسح الميداني", "Relevé de terrain", "Field survey"),
         ("* /survey",),
         button(
-            "field_survey.layers",
-            (
-                "طبقات المسح وأنواعها وحقول البطاقة",
-                "Couches, types et champs de la fiche",
-                "Layers, kinds, card fields",
-            ),
+            "field_survey.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /survey/layers",
-            "PATCH /survey/layers/{layer_id}",
             "POST /survey/layers/from-existing",
+        ),
+        button(
+            "field_survey.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PATCH /survey/layers/{layer_id}",
             "PUT /survey/presets/{key}",
             "DELETE /survey/presets/{key}",
         ),
@@ -2044,13 +3440,20 @@ CATALOGUE: tuple[Spec, ...] = (
         ("القوائم المرجعية", "Listes de référence", "Reference lists"),
         ("* /references",),
         button(
-            "references.manage",
-            ("إضافة عنصر وتعديله وإيقافه", "Ajouter, modifier, retirer", "Add, edit, retire an item"),
+            "references.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /references/{key}/items",
+            flags="national",
+            act_as=R.CENTRAL_COMMITTEE,
+        ),
+        button(
+            "references.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PATCH /references/items/{item_id}",
             flags="national",
             act_as=R.CENTRAL_COMMITTEE,
         ),
+        button("references.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "settings",
@@ -2066,9 +3469,14 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.CENTRAL_COMMITTEE,
         ),
         button(
-            "settings.cap_partners",
-            ("مفاتيح شركاء تصدير CAP", "Clés des partenaires CAP", "CAP partner keys"),
+            "settings.add",
+            ("إضافة شريك CAP", "Ajouter un partenaire CAP", "Add a CAP partner"),
             "POST /settings/cap/partners",
+            flags="fixed",
+        ),
+        button(
+            "settings.delete",
+            ("سحب شريك CAP", "Retirer un partenaire CAP", "Revoke a CAP partner"),
             "POST /settings/cap/partners/{partner_id}/revoke",
             flags="fixed",
         ),
@@ -2166,9 +3574,28 @@ CATALOGUE: tuple[Spec, ...] = (
         "/accounts",
         ("الحسابات", "Comptes", "Accounts"),
         ("* /accounts",),
+        button("accounts.search", ("البحث", "Recherche", "Search")),
+        button(
+            "accounts.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PATCH /accounts/{account_id}",
+            "POST /accounts/{account_id}/reset-credentials",
+            "POST /accounts/{account_id}/sign-out",
+        ),
+        button("accounts.add", ("إضافة", "Ajouter", "Add"), "POST /accounts"),
+        # An account is kept for the audit trail: «delete» disables it (PATCH enabled, refused when this key is hidden).
+        button("accounts.delete", ("تعطيل", "Désactiver", "Disable")),
         flags="personal fixed",
     ),
-    page("audit", "settings", "/audit", ("التدقيق", "Audit", "Audit"), ("* /audit",), flags="personal fixed"),
+    page(
+        "audit",
+        "settings",
+        "/audit",
+        ("التدقيق", "Audit", "Audit"),
+        ("* /audit",),
+        button("audit.search", ("البحث", "Recherche", "Search")),
+        flags="personal fixed",
+    ),
     # The technical administrators' windows (Yamen, 2026-11-08): their routes are under /api/v1/admin, outside the
     # staff surface this catalogue guards; the pages are listed so that the administrator can hide them.
     page(
@@ -2176,6 +3603,8 @@ CATALOGUE: tuple[Spec, ...] = (
         "settings",
         "/system-logs",
         ("سجلات المنظومة", "Journaux système", "System logs"),
+        (),
+        button("system_logs.search", ("البحث", "Recherche", "Search")),
         flags="national fixed",
     ),
     # The «تطوير النظام» menu (Yamen, 2026-11-09): the SQL window and the repository map.
@@ -2184,6 +3613,11 @@ CATALOGUE: tuple[Spec, ...] = (
         "settings",
         "/sql",
         ("نافذة SQL", "Console SQL", "SQL console"),
+        (),
+        button("sql_console.search", ("البحث", "Recherche", "Search")),
+        # The saved queries (the routes are under /api/v1/admin/sql/history, which checks these keys itself).
+        button("sql_console.edit", ("تحيين", "Modifier", "Edit")),
+        button("sql_console.delete", ("حذف", "Supprimer", "Delete")),
         flags="national fixed",
     ),
     page(
@@ -2191,6 +3625,8 @@ CATALOGUE: tuple[Spec, ...] = (
         "settings",
         "/dev/map",
         ("خريطة المنظومة", "Carte du système", "System map"),
+        (),
+        button("repo_map.search", ("البحث", "Recherche", "Search")),
         flags="national fixed",
     ),
     page(
@@ -2198,7 +3634,73 @@ CATALOGUE: tuple[Spec, ...] = (
         "settings",
         "/changes",
         ("سجل التغييرات", "Journal des modifications", "Change journal"),
+        (),
+        button("changes.search", ("البحث", "Recherche", "Search")),
         flags="national fixed",
+    ),
+    # AU1 (Yamen 2026-11-17, additions/38-auditor): the auditor's window, read-only. Dormant: nobody holds it until the
+    # system administrator grants it (to an account, a group or the role «auditor»), tab by tab, for one gouvernorat or
+    # all, until a date. Its only write is a note or a recommendation whose opening is recorded per recipient.
+    page(
+        "auditor",
+        "settings",
+        "/auditor",
+        ("نافذة المدقق", "Fenêtre de l'auditeur", "Auditor's window"),
+        ("GET /auditor",),
+        tab(
+            "auditor.changes",
+            ("الحذف والتحيين", "Suppressions et mises à jour", "Deletions and updates"),
+            "GET /auditor/changes",
+            act_as=R.AUDITOR,
+        ),
+        tab(
+            "auditor.accounts",
+            ("الحسابات", "Comptes", "Accounts"),
+            "GET /auditor/accounts",
+            "GET /auditor/accounts/{account_id}/history",
+            flags="personal",
+            act_as=R.AUDITOR,
+        ),
+        tab(
+            "auditor.permissions",
+            ("الصلاحيات", "Autorisations", "Permissions"),
+            "GET /auditor/permissions",
+            act_as=R.AUDITOR,
+        ),
+        tab(
+            "auditor.readiness",
+            ("الفرق الجاهزة والموارد المتاحة", "Équipes prêtes et moyens disponibles", "Ready teams and resources"),
+            "GET /auditor/readiness",
+            act_as=R.AUDITOR,
+        ),
+        tab(
+            "auditor.log",
+            ("سجل العمليات", "Journal des opérations", "Action log"),
+            "GET /auditor/log",
+            act_as=R.AUDITOR,
+        ),
+        tab(
+            "auditor.notes",
+            ("الملاحظات والتوصيات", "Notes et recommandations", "Notes and recommendations"),
+            "GET /auditor/notes",
+            "GET /auditor/notes/{note_id}",
+            act_as=R.AUDITOR,
+        ),
+        button(
+            "auditor.notes_send",
+            ("إرسال ملاحظة أو توصية", "Envoyer une note", "Send a note"),
+            "POST /auditor/notes",
+            act_as=R.AUDITOR,
+        ),
+        button(
+            "auditor.export",
+            ("تصدير", "Exporter", "Export"),
+            "GET /auditor/export",
+            act_as=R.AUDITOR,
+        ),
+        button("auditor.search", ("البحث", "Recherche", "Search")),
+        flags="dormant",
+        act_as=R.AUDITOR,
     ),
     page(
         "break_glass",
@@ -2206,6 +3708,8 @@ CATALOGUE: tuple[Spec, ...] = (
         "/break-glass",
         ("الوصول الاستثنائي", "Accès d'urgence", "Break-glass"),
         ("* /break-glass",),
+        button("break_glass.add", ("طلب وصول استثنائي", "Demander l'accès", "Request access"), "POST /break-glass"),
+        button("break_glass.delete", ("إلغاء المنحة", "Révoquer", "Revoke"), "POST /break-glass/{grant_id}/revoke"),
         flags="personal fixed",
     ),
     page(
@@ -2221,6 +3725,48 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /features/ideas",
             "* /features/profiles",
             "* /features/profile-assignments",
+            # The kinds of the portal's drop-down (OS5, Yamen 2026-11-17: «القائمة وصبغ المؤسسات باللوحة الأم»).
+            "* /features/org-kinds",
+        ),
+        # Who sees what (Yamen 2026-11-17): the groups of agents a rule reaches, and the two questions of the page.
+        tab(
+            "permissions.audiences",
+            (
+                "المجموعات: مراكز وفرق وقوائم أعوان",
+                "Groupes : centres, équipes, listes",
+                "Groups: centres, teams, lists",
+            ),
+            "GET /features/audiences",
+            "POST /features/audiences",
+            "PUT /features/audiences/{audience_id}",
+        ),
+        tab(
+            "permissions.who",
+            ("من يرى ماذا", "Qui voit quoi", "Who sees what"),
+            "GET /features/explain",
+            "GET /features/sees",
+        ),
+        button("permissions.search", ("البحث", "Recherche", "Search")),
+        button(
+            "permissions.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PATCH /features/profiles/{profile_id}",
+            "PATCH /features/org-kinds/{kind}",
+            "PUT /features/org-kinds/menu",
+        ),
+        button(
+            "permissions.add",
+            ("إضافة", "Ajouter", "Add"),
+            "POST /features/rules",
+            "POST /features/profiles",
+            "POST /features/profiles/{profile_id}/assign",
+        ),
+        button(
+            "permissions.delete",
+            ("إلغاء", "Révoquer", "Revoke"),
+            "POST /features/rules/{rule_id}/revoke",
+            "DELETE /features/profiles/{profile_id}",
+            "POST /features/profile-assignments/{assignment_id}/revoke",
         ),
         flags="fixed",
     ),
@@ -2261,13 +3807,49 @@ CATALOGUE: tuple[Spec, ...] = (
         "/settings/systems",
         ("الأنظمة الفرعية", "Sous-systèmes", "Subsystems"),
         ("* /features/systems",),
+        # Close, grant or restyle a system (its look is saved in the menu order, PUT /settings/menu.order).
+        button("systems.edit", ("تحيين", "Modifier", "Edit"), "POST /features/systems/{key}/grant"),
         flags="fixed national",
+    ),
+    # Data sync (Yamen 2026-11-17): a point or a card updated anywhere reaches every map, layer, screen and app; the
+    # system administrator sets the period of each surface and follows the screens and phones. The changes feed is
+    # read by every staff screen (its own scope), the monitor by the national system administrator.
+    page(
+        "data_sync",
+        "settings",
+        "/settings/sync",
+        ("مزامنة البيانات", "Synchronisation des données", "Data sync"),
+        ("* /sync",),
+        tab(
+            "data_sync.monitor",
+            ("مراقبة المزامنة", "Suivi de la synchronisation", "Sync monitor"),
+            "GET /sync/monitor",
+        ),
+        tab(
+            "data_sync.history",
+            ("سجلّ «من حيّن ومتى» في البطاقة", "Historique de la fiche", "Who updated the card and when"),
+            "GET /sync/history",
+        ),
+        tab(
+            "data_sync.links",
+            ("ربط الأماكن بمعالم الخريطة", "Lier les lieux à la carte", "Link places to the map"),
+            "GET /sync/links",
+        ),
+        button(
+            "data_sync.links.decide",
+            ("ربط المكان أو فكّه أو تجاهل الاقتراح", "Lier, délier ou écarter", "Link, unlink or set aside"),
+            "PUT /sync/links/{kind}/{row_id}",
+            "POST /sync/links/{kind}/{row_id}/dismiss",
+        ),
     ),
     page(
         "menu_order",
         "settings",
         "/settings/menu",
         ("ترتيب القائمة", "Ordre du menu", "Menu order"),
+        (),
+        # PUT /settings/menu.order checks this key (or systems.edit, which saves the systems' look there).
+        button("menu_order.edit", ("تحيين", "Modifier", "Edit")),
         flags="fixed national",
     ),
     # ------------------------------------------------------------------ the field app (phase 5, Yamen 2026-11-01)
@@ -2282,12 +3864,20 @@ CATALOGUE: tuple[Spec, ...] = (
         ("مناوباتي والتبادل", "Mes gardes et échanges", "My shifts and swaps"),
         ("* /@crew/roster",),
         button(
-            "field_roster.swap",
-            ("طلب تبادل وقبوله", "Demander ou accepter un échange", "Ask for or accept a swap"),
-            "GET /@crew/roster/slots/{slot_id}/candidates",
+            "field_roster.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /@crew/roster/swaps",
+        ),
+        button(
+            "field_roster.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "GET /@crew/roster/slots/{slot_id}/candidates",
             "POST /@crew/roster/swaps/{exchange_id}/accept",
             "POST /@crew/roster/swaps/{exchange_id}/decline",
+        ),
+        button(
+            "field_roster.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "POST /@crew/roster/swaps/{exchange_id}/cancel",
         ),
         button(
@@ -2317,6 +3907,21 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         flags="personal",
     ),
+    # OS16 (Yamen 2026-11-18): «تكويني» in the staff app, the library by axis kept offline and the quizzes.
+    page(
+        "field_training",
+        "field_app",
+        "",
+        ("تكويني", "Ma formation", "My training"),
+        ("* /@crew/training",),
+        button("field_training.search", ("البحث", "Recherche", "Search")),
+        button(
+            "field_training.quiz",
+            ("اجتياز الاختبارات", "Passer les quiz", "Take the quizzes"),
+            "POST /@crew/training/attempts",
+        ),
+        flags="personal",
+    ),
     # OS6 (Yamen 2026-11-16): the vehicle's kit on the leader's phone: the check at the start of a shift, and what the
     # leader (or whoever is granted it) records or removes as found on board.
     page(
@@ -2332,10 +3937,20 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.TEAM_LEADER,
         ),
         button(
-            "field_kit.manage",
-            ("تسجيل المستهلكات وحذفها", "Enregistrer et retirer des consommables", "Record and remove consumables"),
+            "field_kit.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /@crew/kit/lots",
+            act_as=R.TEAM_LEADER,
+        ),
+        button(
+            "field_kit.edit",
+            ("تحيين", "Modifier", "Edit"),
             "PATCH /@crew/kit/lots/{lot_id}",
+            act_as=R.TEAM_LEADER,
+        ),
+        button(
+            "field_kit.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "DELETE /@crew/kit/lots/{lot_id}",
             act_as=R.TEAM_LEADER,
         ),
@@ -2344,8 +3959,25 @@ CATALOGUE: tuple[Spec, ...] = (
             ("عداد الوسيلة قبل التدخل وبعده", "Compteur avant et après", "Odometer before and after"),
             act_as=R.TEAM_LEADER,
         ),
+        button(
+            "field_kit.hours",
+            (
+                "عدّاد ساعات المحرك أو المضخة قبل التدخل وبعده",
+                "Compteur horaire avant et après",
+                "Hour meter before and after",
+            ),
+            act_as=R.TEAM_LEADER,
+        ),
     ),
     # FS1 (Yamen 2026-11-16): «مسح ميداني» in the staff app, for the agents assigned to a survey layer only.
+    # Data sync (Yamen 2026-11-17): the staff app and the survey phones follow what changed, on the period set.
+    page(
+        "data_sync_app",
+        "field_app",
+        "",
+        ("مزامنة تطبيق الفرق", "Synchronisation de l'app terrain", "Field app sync"),
+        ("* /@crew/sync",),
+    ),
     page(
         "field_survey_app",
         "field_app",
@@ -2353,9 +3985,13 @@ CATALOGUE: tuple[Spec, ...] = (
         ("مسح ميداني", "Relevé de terrain", "Field survey"),
         ("* /@crew/survey",),
         button(
-            "field_survey_app.capture",
-            ("«أضف موقعي» وحذف تسجيلي", "« Ajouter ma position » et retrait", "«Add my location» and withdrawal"),
+            "field_survey_app.add",
+            ("إضافة", "Ajouter", "Add"),
             "POST /@crew/survey/captures",
+        ),
+        button(
+            "field_survey_app.delete",
+            ("حذف أو أرشفة", "Supprimer ou archiver", "Delete or archive"),
             "POST /@crew/survey/captures/{client_id}/withdraw",
         ),
         flags="personal",
@@ -2366,6 +4002,18 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("المهام الميدانية", "Missions de terrain", "Field missions"),
         ("* /@crew/missions", "* /@crew/streams", "* /@crew/repositions"),
+        # OS5 (Yamen 2026-11-17): the transport screen's hospitals with their card, and «الأنسب» in an activated axis.
+        tab(
+            "field_missions.hospital_ranking",
+            ("المستشفى الأنسب في شاشة النقل", "Hôpital le plus adapté", "Best hospital on the transport screen"),
+            "GET /@crew/missions/{assignment_id}/hospitals/ranked",
+        ),
+        button(
+            "field_missions.hospital_choice",
+            ("تسجيل المستشفى الذي اختاره الطاقم", "Enregistrer l'hôpital choisi", "Record the chosen hospital"),
+            "POST /@crew/missions/{assignment_id}/hospitals/choice",
+            act_as=R.TEAM_LEADER,
+        ),
         button(
             "field_missions.steps",
             ("مراحل المهمة", "Étapes de la mission", "Mission steps"),
@@ -2413,12 +4061,30 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /@crew/missions/{assignment_id}/call-card",
             act_as=R.TEAM_LEADER,
         ),
+        # The life of the report in the mission card (Yamen 2026-11-19): the report's line and the team's own.
+        tab(
+            "field_missions.report_life",
+            ("حياة البلاغ في بطاقة المهمة", "Vie du signalement dans la mission", "Life of the report in the mission"),
+            "GET /@crew/missions/{assignment_id}/life",
+        ),
         button(
             "field_missions.address_warnings",
             ("تحذيرات العنوان واقتراح علامة", "Alertes d'adresse et proposition", "Address warnings and proposals"),
             "GET /@crew/missions/{assignment_id}/address-warnings",
             "POST /@crew/missions/{assignment_id}/address-warnings/ack",
             "POST /@crew/missions/{assignment_id}/address-warnings/propose",
+            act_as=R.TEAM_LEADER,
+        ),
+        # OS26: the mission's field map on the leader's phone (what they draw from the scene, the hot-zone alert); a
+        # button, as every write of the field app is.
+        button(
+            "field_missions.field_drawing",
+            ("خريطة التدخل في المهمة", "Carte d'intervention de la mission", "The mission's field map"),
+            "GET /@crew/missions/{assignment_id}/field-map",
+            "POST /@crew/missions/{assignment_id}/field-map/drawings",
+            "PATCH /@crew/missions/{assignment_id}/field-map/drawings/{drawing_id}",
+            "DELETE /@crew/missions/{assignment_id}/field-map/drawings/{drawing_id}",
+            "POST /@crew/missions/{assignment_id}/field-map/drawings/{drawing_id}/address-warning",
             act_as=R.TEAM_LEADER,
         ),
         button(
@@ -2482,7 +4148,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "field_par",
         "field_app",
         "",
-        ("التفقّد في منطقة الخطر", "Contrôle en zone de danger", "Danger-zone check"),
+        ("نداء الحضور في منطقة الخطر", "Appel nominal en zone de danger", "Danger-zone roll call"),
         ("* /@crew/missions/{assignment_id}/par",),
         button(
             "field_par.check",
@@ -2499,6 +4165,51 @@ CATALOGUE: tuple[Spec, ...] = (
             ("مورد مفقود وردّ الخبر", "Ressource manquante et compte rendu", "Missing resource and sitrep"),
             f"{_PAR_M}/missing",
             f"{_PAR_M}/sitrep",
+            act_as=R.TEAM_LEADER,
+        ),
+    ),
+    page(
+        "field_unit_log",
+        "field_app",
+        "",
+        ("سجل نشاط الوحدة", "Journal d'activité de l'unité", "Unit activity log"),
+        ("GET /@crew/missions/{assignment_id}/unit-log", "GET /@crew/missions/{assignment_id}/unit-log/print"),
+        button(
+            "field_unit_log.line",
+            ("إضافة سطر أو تصحيح", "Ajout d'une ligne ou correction", "Adding a line or a correction"),
+            "POST /@crew/missions/{assignment_id}/unit-log/lines",
+            act_as=R.TEAM_LEADER,
+        ),
+        button(
+            "field_unit_log.confirm",
+            ("تأكيد السجل وتوقيعه", "Confirmation et signature", "Confirm and sign"),
+            "POST /@crew/missions/{assignment_id}/unit-log/confirm",
+            act_as=R.TEAM_LEADER,
+        ),
+    ),
+    page(
+        "field_securings",
+        "field_app",
+        "",
+        ("التأمينات: القائد الميداني", "Sécurisations : chef sur le terrain", "Securings: field commander"),
+        (
+            "GET /@crew/securings",
+            "GET /@crew/securings/{securing_id}",
+            "GET /@crew/securings/{securing_id}/documents/{doc_id}",
+        ),
+        button(
+            "field_securings.log",
+            ("سجل القائد والحالات", "Journal du chef et cas", "Commander's log and cases"),
+            "POST /@crew/securings/{securing_id}/log",
+            "POST /@crew/securings/{securing_id}/cases",
+            act_as=R.TEAM_LEADER,
+        ),
+        button(
+            "field_securings.report",
+            ("تقرير المهمة وتوقيعه", "Rapport de mission et signature", "Mission report and signature"),
+            "PUT /@crew/securings/{securing_id}/report",
+            "POST /@crew/securings/{securing_id}/report/photos",
+            "POST /@crew/securings/{securing_id}/report/sign",
             act_as=R.TEAM_LEADER,
         ),
     ),
@@ -2544,6 +4255,15 @@ CATALOGUE: tuple[Spec, ...] = (
     # ------------------------------------------------------------------ the citizen app (phase 5)
     # A window closed for everyone, or for a public role (citizen, volunteer). Nothing is ever granted here; the
     # emergency report, the SOS and the person's own rights (export, deletion) are never hidden.
+    # Data sync (Yamen 2026-11-18): the citizen app, the institution's app and the portal follow what changed on the
+    # public map and on the institution's own card, on the period the administrator set.
+    page(
+        "data_sync_public",
+        "citizen_app",
+        "",
+        ("مزامنة التطبيقات العامة والبوابة", "Synchronisation des apps publiques", "Public apps sync"),
+        ("* /@public/sync",),
+    ),
     page(
         "citizen_reports",
         "citizen_app",
@@ -2587,6 +4307,13 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("التطوع", "Bénévolat", "Volunteering"),
         ("* /@public/me/volunteer", "* /@public/me/callouts", "* /@public/me/availability"),
+        # قاعدة الأزرار: signing up or updating is one route (PUT), withdrawing its own key.
+        button(
+            "citizen_volunteer.edit",
+            ("التسجيل أو التحيين", "S'inscrire ou modifier", "Sign up or update"),
+            "PUT /@public/me/volunteer",
+        ),
+        button("citizen_volunteer.delete", ("الانسحاب", "Se retirer", "Withdraw"), "DELETE /@public/me/volunteer"),
         flags="fixed",
     ),
     page(
@@ -2595,6 +4322,12 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("الأطباء المتطوعون", "Médecins bénévoles", "Volunteer doctors"),
         ("* /@public/me/doctor", "* /@public/me/medical", "* /@public/medical", "* /@public/doctors"),
+        button(
+            "citizen_doctor.edit",
+            ("الانضمام أو التحيين", "Rejoindre ou modifier", "Join or update"),
+            "PUT /@public/me/doctor",
+        ),
+        button("citizen_doctor.delete", ("الانسحاب", "Se retirer", "Withdraw"), "DELETE /@public/me/doctor"),
         flags="fixed",
     ),
     page(
@@ -2603,6 +4336,12 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("الشواطئ", "Plages", "Beaches"),
         ("* /@public/coastal",),
+        button("citizen_beaches.search", ("البحث", "Recherche", "Search")),
+        button(
+            "citizen_beaches.add",
+            ("أنا هنا", "Je suis ici", "I am here"),
+            "POST /@public/coastal/beaches/{feature_id}/presence",
+        ),
         flags="fixed",
     ),
     page(
@@ -2622,11 +4361,20 @@ CATALOGUE: tuple[Spec, ...] = (
         flags="fixed",
     ),
     page(
+        "app_map_satellite",
+        "citizen_app",
+        "",
+        ("الخريطة بالساتيليت", "Fond satellite", "Satellite background"),
+        ("GET /@public/map-background/app",),
+        flags="fixed",
+    ),
+    page(
         "citizen_contact",
         "citizen_app",
         "",
         ("اتصل بنا", "Nous contacter", "Contact us"),
         ("* /@public/contact",),
+        button("citizen_contact.add", ("إرسال الطلب", "Envoyer", "Send"), "POST /@public/contact"),
         flags="fixed",
     ),
     # ------------------------------------------------------------------ the portal of the organisations (phase 5)
@@ -2636,6 +4384,17 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("بطاقة المؤسسة", "Fiche de l'établissement", "Organisation card"),
         ("* /@public/orgs", "* /@public/invitations", "* /@public/public"),
+        button(
+            "portal_org.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PUT /@public/orgs/{org_id}",
+            "POST /@public/orgs/{org_id}/resubmit",
+        ),
+        button(
+            "portal_org.add",
+            ("تسجيل مؤسسة", "Inscrire un établissement", "Register an organisation"),
+            "POST /@public/orgs",
+        ),
         flags="fixed",
     ),
     page(
@@ -2644,6 +4403,10 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("فريق السلامة", "Équipe de sécurité", "Safety team"),
         ("* /@public/orgs/{org_id}/team",),
+        button("portal_team.search", ("البحث", "Recherche", "Search")),
+        button("portal_team.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/team/{item_id}"),
+        button("portal_team.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/team"),
+        button("portal_team.delete", ("حذف", "Supprimer", "Delete"), "DELETE /@public/orgs/{org_id}/team/{item_id}"),
         flags="fixed",
     ),
     page(
@@ -2652,6 +4415,12 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("المواد الخطرة", "Matières dangereuses", "Hazardous materials"),
         ("* /@public/orgs/{org_id}/hazmat",),
+        button("portal_hazmat.search", ("البحث", "Recherche", "Search")),
+        button("portal_hazmat.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/hazmat/{item_id}"),
+        button("portal_hazmat.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/hazmat"),
+        button(
+            "portal_hazmat.delete", ("حذف", "Supprimer", "Delete"), "DELETE /@public/orgs/{org_id}/hazmat/{item_id}"
+        ),
         flags="fixed",
     ),
     page(
@@ -2660,6 +4429,16 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("التجهيزات", "Équipements", "Equipment"),
         ("* /@public/orgs/{org_id}/equipment",),
+        button("portal_equipment.search", ("البحث", "Recherche", "Search")),
+        button(
+            "portal_equipment.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/equipment/{item_id}"
+        ),
+        button("portal_equipment.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/equipment"),
+        button(
+            "portal_equipment.delete",
+            ("حذف", "Supprimer", "Delete"),
+            "DELETE /@public/orgs/{org_id}/equipment/{item_id}",
+        ),
         flags="fixed",
     ),
     page(
@@ -2668,6 +4447,17 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("خريطة المؤسسة", "Carte de l'établissement", "Organisation map"),
         ("* /@public/orgs/{org_id}/features",),
+        button("portal_map.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/features/{item_id}"),
+        button("portal_map.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/features"),
+        button("portal_map.delete", ("حذف", "Supprimer", "Delete"), "DELETE /@public/orgs/{org_id}/features/{item_id}"),
+        flags="fixed",
+    ),
+    page(
+        "portal_map_satellite",
+        "portal",
+        "",
+        ("الخريطة بالساتيليت", "Fond satellite", "Satellite background"),
+        ("GET /@public/map-background/portal",),
         flags="fixed",
     ),
     page(
@@ -2676,6 +4466,14 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("الوثائق", "Documents", "Documents"),
         ("* /@public/orgs/{org_id}/documents",),
+        button("portal_documents.search", ("البحث", "Recherche", "Search")),
+        button("portal_documents.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/documents/{doc_id}"),
+        button("portal_documents.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/documents"),
+        button(
+            "portal_documents.delete",
+            ("حذف", "Supprimer", "Delete"),
+            "DELETE /@public/orgs/{org_id}/documents/{doc_id}",
+        ),
         flags="fixed",
     ),
     page(
@@ -2687,6 +4485,19 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /@public/orgs/{org_id}/members",
             "* /@public/orgs/{org_id}/invitations",
         ),
+        button("portal_members.search", ("البحث", "Recherche", "Search")),
+        button(
+            "portal_members.edit",
+            ("تحيين", "Modifier", "Edit"),
+            "PUT /@public/orgs/{org_id}/members/{user_id}",
+            "PUT /@public/orgs/{org_id}/members/{user_id}/safety-officer",
+        ),
+        button("portal_members.add", ("دعوة", "Inviter", "Invite"), "POST /@public/orgs/{org_id}/invitations"),
+        button(
+            "portal_members.delete",
+            ("سحب", "Retirer", "Remove"),
+            "DELETE /@public/orgs/{org_id}/invitations/{invitation_id}",
+        ),
         flags="fixed",
     ),
     page(
@@ -2695,6 +4506,16 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("الأنشطة", "Activités", "Activities"),
         ("* /@public/orgs/{org_id}/activities",),
+        button("portal_activities.search", ("البحث", "Recherche", "Search")),
+        button(
+            "portal_activities.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/activities/{item_id}"
+        ),
+        button("portal_activities.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/activities"),
+        button(
+            "portal_activities.delete",
+            ("حذف", "Supprimer", "Delete"),
+            "DELETE /@public/orgs/{org_id}/activities/{item_id}",
+        ),
         flags="fixed",
     ),
     page(
@@ -2706,6 +4527,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /@public/orgs/{org_id}/reports",
             "* /@public/orgs/{org_id}/messages",
         ),
+        button("portal_reports.search", ("البحث", "Recherche", "Search")),
         flags="fixed",
     ),
     # Own windows (2026-11-16) so the axes of the pre-alerts and of the early-warning cameras hide them.
@@ -2715,6 +4537,13 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("التنبيهات المسبقة", "Préalertes", "Pre-alerts"),
         ("* /@public/orgs/{org_id}/prealerts",),
+        # The decision on a pre-alert is a safety step (it escalates to the room on its own): never hidden.
+        button(
+            "portal_prealerts.edit",
+            ("القرار", "Décider", "Decide"),
+            "POST /@public/orgs/{org_id}/prealerts/{prealert_id}/decision",
+            flags="safety",
+        ),
         flags="fixed",
     ),
     page(
@@ -2728,6 +4557,18 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /@public/orgs/{org_id}/camera-requests",
             "* /@public/orgs/{org_id}/camera-licenses",
         ),
+        button(
+            "portal_cameras.add",
+            ("إضافة", "Ajouter", "Add"),
+            "POST /@public/orgs/{org_id}/cameras",
+            "POST /@public/orgs/{org_id}/camera-requests",
+            "POST /@public/orgs/{org_id}/camera-orders",
+        ),
+        button(
+            "portal_cameras.delete",
+            ("سحب الطلب", "Retirer la demande", "Withdraw the request"),
+            "POST /@public/orgs/{org_id}/camera-requests/{request_id}/withdraw",
+        ),
         flags="fixed",
     ),
     page(
@@ -2739,6 +4580,56 @@ CATALOGUE: tuple[Spec, ...] = (
             "* /@public/orgs/{org_id}/certificate",
             "* /@public/orgs/{org_id}/certificates",
         ),
+        button(
+            "portal_certificate.add",
+            ("طلب الشهادة", "Demander le certificat", "Request the certificate"),
+            "POST /@public/orgs/{org_id}/certificate",
+            "POST /@public/orgs/{org_id}/certificates/{cert_id}/submit",
+        ),
+        flags="fixed",
+    ),
+    # OS5 (Yamen 2026-11-17): the space of the health institutions (one account with the app): the hospitals picked
+    # from the field survey, their cards, the live capacity in an activated axis, the map, the nominative list.
+    page(
+        "portal_hospitals",
+        "portal",
+        "",
+        ("فضاء المؤسسات الاستشفائية", "Espace des établissements de santé", "Health institutions' space"),
+        (
+            "* /@public/orgs/{org_id}/hospitals",
+            "* /@public/orgs/{org_id}/hospital-proposals",
+            "* /@public/orgs/{org_id}/specialties",
+            "* /@public/orgs/{org_id}/bed-types",
+            "* /@public/orgs/{org_id}/nominal-list",
+            "* /@public/hospitals",
+            "* /@public/hospital-accounts",
+        ),
+        button("portal_hospitals.search", ("البحث", "Recherche", "Search")),
+        tab(
+            "portal_hospitals.capacity",
+            ("إدخال الطاقة الاستيعابية", "Saisie de la capacité", "Capacity entry"),
+            "GET /@public/orgs/{org_id}/hospitals/{hospital_id}/capacity",
+            "POST /@public/orgs/{org_id}/hospitals/{hospital_id}/capacity",
+        ),
+        button(
+            "portal_hospitals.transport",
+            ("طلب نقل من الحماية المدنية", "Demande de transport", "Transport request"),
+            "POST /@public/orgs/{org_id}/hospitals/{hospital_id}/transport",
+        ),
+        tab(
+            "portal_hospitals.map",
+            ("خريطة المستشفيات", "Carte des hôpitaux", "Hospitals map"),
+            "GET /@public/hospitals/map",
+        ),
+        button(
+            "portal_hospitals.edit", ("تحيين", "Modifier", "Edit"), "PUT /@public/orgs/{org_id}/hospitals/{hospital_id}"
+        ),
+        button("portal_hospitals.add", ("إضافة", "Ajouter", "Add"), "POST /@public/orgs/{org_id}/hospitals"),
+        button(
+            "portal_hospitals.delete",
+            ("أرشفة", "Archiver", "Archive"),
+            "POST /@public/orgs/{org_id}/hospitals/{hospital_id}/archive",
+        ),
         flags="fixed",
     ),
     page(
@@ -2747,6 +4638,118 @@ CATALOGUE: tuple[Spec, ...] = (
         "",
         ("الوقاية", "Prévention", "Prevention"),
         ("* /@public/orgs/{org_id}/prevention",),
+        button(
+            "portal_prevention.edit",
+            ("الرد على التحفظ", "Répondre à la réserve", "Answer the reservation"),
+            "POST /@public/orgs/{org_id}/prevention/reservations/{reservation_id}/response",
+        ),
+        button(
+            "portal_prevention.add",
+            ("طلب زيارة", "Demander une visite", "Ask for a visit"),
+            "POST /@public/orgs/{org_id}/prevention/visits",
+        ),
+        button(
+            "portal_prevention.delete",
+            ("إلغاء الزيارة", "Annuler la visite", "Cancel the visit"),
+            "POST /@public/orgs/{org_id}/prevention/visits/{visit_id}/cancel",
+        ),
         flags="fixed",
     ),
 )
+
+
+# ---------------------------------------------------------------------- the finer elements of the pages (2026-11-17)
+# Report categories the administrator can withhold from a list (SOS stays: the safety ceiling).
+_REPORT_CATEGORIES: tuple[tuple[str, Names], ...] = (
+    ("fire", ("حريق", "Incendie", "Fire")),
+    ("flood", ("فيضان", "Inondation", "Flood")),
+    ("traffic_accident", ("حادث مرور", "Accident de la route", "Traffic accident")),
+    ("drowning", ("غرق", "Noyade", "Drowning")),
+    ("landslide", ("انزلاق تربة", "Glissement de terrain", "Landslide")),
+    ("chemical_leak", ("تسرب كيميائي", "Fuite chimique", "Chemical leak")),
+    ("medical", ("حالة صحية", "Urgence médicale", "Medical emergency")),
+    ("other", ("غيرها", "Autre", "Other")),
+)
+_ORG_KINDS: tuple[tuple[str, Names], ...] = (
+    ("health", ("صحة", "Santé", "Health")),
+    ("industrial", ("صناعة", "Industrie", "Industrial")),
+    ("energy", ("طاقة", "Énergie", "Energy")),
+    ("tourism", ("سياحة", "Tourisme", "Tourism")),
+    ("education", ("تعليم", "Éducation", "Education")),
+    ("social_care", ("رعاية اجتماعية", "Action sociale", "Social care")),
+    ("public_admin", ("إدارة عمومية", "Administration publique", "Public administration")),
+    ("culture_sport", ("ثقافة ورياضة", "Culture et sport", "Culture and sport")),
+    ("commercial", ("تجارة", "Commerce", "Commercial")),
+    ("transport", ("نقل", "Transport", "Transport")),
+    ("religious", ("ديني", "Culte", "Religious")),
+    ("other", ("أخرى", "Autre", "Other")),
+)
+
+# OS21: every type of securing is hidden alone; the special types the managers build are one item together.
+_SECURING_TYPES: tuple[tuple[str, Names], ...] = (
+    ("presence", ("حضور وقائي", "Présence préventive", "Preventive presence")),
+    ("drill", ("عملية بيضاء", "Exercice", "Drill")),
+    ("seminar", ("ندوة تحسيسية", "Séance de sensibilisation", "Awareness seminar")),
+    ("special", ("تأمينات خاصة", "Sécurisations spéciales", "Special securings")),
+)
+
+FINE: dict[str, tuple[Spec, ...]] = {
+    "home": (
+        card(
+            "home.card_high_priority",
+            ("بطاقة «أولوية عالية»", "Carte « priorité haute »", "Card «high priority»"),
+            "high_priority",
+        ),
+        card(
+            "home.card_response_time",
+            ("بطاقة «زمن الاستجابة الأول»", "Carte « première réponse »", "Card «first response time»"),
+            "avg_first_response_s",
+        ),
+        card(
+            "home.card_analysis_pending",
+            ("بطاقة «في انتظار التحليل»", "Carte « analyse en attente »", "Card «analysis pending»"),
+            "analysis_pending",
+        ),
+        card(
+            "home.card_orgs_pending",
+            ("بطاقة «مؤسسات وشهادات في الانتظار»", "Carte « institutions en attente »", "Card «institutions waiting»"),
+            "orgs_pending_review",
+        ),
+    ),
+    "reports": (
+        column(
+            "reports.col_reporter_phone",
+            ("عمود «هاتف المبلّغ»", "Colonne « téléphone du signaleur »", "Column «reporter's phone»"),
+            "reporter.phone",
+        ),
+        column(
+            "reports.col_reporter_name",
+            ("عمود «اسم المبلّغ»", "Colonne « nom du signaleur »", "Column «reporter's name»"),
+            "reporter.name",
+        ),
+        *(
+            item(
+                f"reports.cat_{value}",
+                (f"بند «{n[0]}»", f"Élément « {n[1]} »", f"Item «{n[2]}»"),
+                "report_category",
+                value,
+            )
+            for value, n in _REPORT_CATEGORIES
+        ),
+    ),
+    "securings": tuple(
+        item(f"securings.type_{value}", (f"نوع «{n[0]}»", f"Type « {n[1]} »", f"Type «{n[2]}»"), "securing_type", value)
+        for value, n in _SECURING_TYPES
+    ),
+    "orgs": tuple(
+        item(f"orgs.kind_{value}", (f"بند «{n[0]}»", f"Élément « {n[1]} »", f"Item «{n[2]}»"), "org_kind", value)
+        for value, n in _ORG_KINDS
+    ),
+}
+
+
+def _with_fine(catalogue: tuple[Spec, ...]) -> tuple[Spec, ...]:
+    return tuple(replace(s, children=s.children + FINE.get(s.key, ())) for s in catalogue)
+
+
+CATALOGUE = _with_fine(CATALOGUE)

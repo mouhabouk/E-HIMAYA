@@ -61,7 +61,9 @@
     "copy": "Copy",
     "copied": "Copied to the clipboard.",
     "copyFailed": "Copy failed: select the text and copy it manually.",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "search": "Search",
+    "noMatch": "No result for this search."
   },
   "notFound": {
     "title": "Page not found",
@@ -83,7 +85,8 @@
     "n198": "Civil Protection",
     "n190": "SAMU (emergency medical service)",
     "n197": "Police emergency",
-    "n193": "National Guard"
+    "n193": "National Guard",
+    "point5": "Health institutions: one account for the app and the portal, activated by the administrator for the people on the nominative list."
   },
   "verify": {
     "title": "Certificate verification",
@@ -239,7 +242,8 @@
       "certificate": "Certificate",
       "activities": "Drills and events",
       "prevention": "Prevention and reports",
-      "changes": "Change journal"
+      "changes": "Change journal",
+      "hospitals": "Hospitals"
     }
   },
   "overview": {
@@ -817,7 +821,24 @@
     "invalid_dates": "The end date must follow the start date.",
     "visit_open": "The institution already has an open visit.",
     "reservation_lifted": "This reservation is lifted.",
-    "invalid_year": "Invalid year."
+    "invalid_year": "Invalid year.",
+    "kind_crossing": "No crossing between kinds: your account is tied to an institution of another kind.",
+    "kind_hidden": "This kind is not open at the moment.",
+    "request_pending": "You already have a request under review.",
+    "not_a_health_institution": "This institution is not a health institution.",
+    "org_required": "Choose the institution.",
+    "not_on_nominal_list": "This person is not on the institution's nominative list.",
+    "grant_required": "You do not have this right; the administrator grants it.",
+    "hospital_not_in_base": "This hospital is not in the survey base.",
+    "hospital_already_claimed": "Another institution already picked this hospital.",
+    "hospital_not_found": "Hospital not found.",
+    "hospital_archived": "This hospital is archived.",
+    "unknown_bed_type": "Unknown bed type.",
+    "unknown_specialty": "Unknown specialty.",
+    "bed_type_exists": "This bed type already exists.",
+    "capacity_closed": "Capacity entry is closed outside an activated crisis axis.",
+    "free_over_total": "Free beds exceed the total.",
+    "health_crisis_only": "Only available in a health crisis."
   },
   "live": {
     "title": "Live location",
@@ -912,6 +933,7 @@
     "help": "A drill is recorded once held; a public event is declared ahead so the Office can prepare.",
     "add": "Add",
     "addTitle": "Drill or event",
+    "editTitle": "Edit the drill or event",
     "empty": "No drill or event recorded yet.",
     "kind": "Type",
     "kinds": {
@@ -1124,5 +1146,202 @@
       "valid_until": "Valid until",
       "version": "Version"
     }
+  },
+  "kindMenu": {
+    "label": "Institution kind",
+    "choose": "Choose your institution's kind",
+    "hint": "You only enter the space of your institution's kind; the server checks it.",
+    "allowedHealth": "Your account is activated for a health institution: the hospitals space opens from your institution.",
+    "noHealth": "Your account does not belong to a {{kind}} institution yet. Ask for your health institution account.",
+    "noInstitution": "Your account does not belong to a {{kind}} institution yet. Register your institution first.",
+    "requestHealth": "Request a health institution account",
+    "denied": "Access refused",
+    "hidden": "The kind “{{kind}}” is not open at the moment.",
+    "crossing": "Your account is tied to a {{own}} institution and cannot enter the {{kind}} space. The attempt was logged.",
+    "enterAs": "Enter as a {{kind}} institution",
+    "kinds": {
+      "health": "Health",
+      "industrial": "Industrial",
+      "energy": "Energy and fuel",
+      "tourism": "Tourism",
+      "education": "Education",
+      "social_care": "Social care",
+      "public_admin": "Public administration",
+      "culture_sport": "Culture and sport",
+      "commercial": "Commercial",
+      "transport": "Transport",
+      "religious": "Religious",
+      "other": "Other"
+    }
+  },
+  "hospitalAccount": {
+    "title": "I represent a health institution",
+    "lead": "One account for the app and the portal, activated by the system administrator only.",
+    "rule1": "The general manager sends the nominative list of the institution's representatives.",
+    "rule2": "The administrator activates the account of the people on the list and sets the institution, role and rights.",
+    "rule3": "No crossing between kinds: a health institution account does not enter another kind's space.",
+    "formTitle": "Activation request",
+    "fullName": "Full name",
+    "phone": "Phone",
+    "jobTitle": "Job title",
+    "orgName": "Health institution",
+    "sameAccount": "The same account works in the mobile app.",
+    "send": "Send the request",
+    "mine": "My requests",
+    "active": "Your account is active for {{org}}.",
+    "openSpace": "Open the hospitals space",
+    "status": {
+      "pending": "Under review",
+      "active": "Active",
+      "refused": "Refused",
+      "suspended": "Suspended"
+    }
+  },
+  "hospitals": {
+    "title": "Hospitals",
+    "pick": "Pick a hospital from the base",
+    "propose": "Propose a new hospital",
+    "help": "Hospitals come from the field survey layer, never duplicated. The location is locked; changes go to the survey as proposals.",
+    "empty": "No hospital picked yet.",
+    "complete": "Card {{n}}% complete",
+    "archived": "Archived",
+    "awaitingEntry": "Awaiting entry",
+    "stale": "Not updated for 6 h",
+    "pickTitle": "Pick a hospital from the survey",
+    "pickHelp": "Search by name and pick your institution's hospital.",
+    "search": "Search",
+    "claimed": "Already picked",
+    "choose": "Pick",
+    "proposeTitle": "Propose a new hospital",
+    "proposeHelp": "The point goes to the field survey; the hospital is added once validated.",
+    "name": "Name",
+    "proposeMap": "Map: click to place the hospital",
+    "note": "Note",
+    "sendToSurvey": "Send to the survey",
+    "er": {
+      "normal": "Normal",
+      "saturated": "Saturated",
+      "closed": "Closed"
+    },
+    "erPhone": "Emergency room phone",
+    "proposals": "Sent to the survey",
+    "awaitingSurvey": "Awaiting the survey",
+    "proposalKind": {
+      "new": "New hospital",
+      "location": "Wrong location",
+      "delete": "Deletion",
+      "card": "Card update"
+    },
+    "notHealth": "This space belongs to health institutions.",
+    "locationLocked": "Location locked: you can only report a wrong location.",
+    "category": {
+      "university": "University hospital",
+      "regional": "Regional hospital",
+      "district": "District hospital",
+      "local": "Basic health centre",
+      "private": "Private clinic",
+      "military": "Military hospital",
+      "other": "Other"
+    },
+    "nominal": {
+      "title": "Nominative list",
+      "help": "Sent by the general manager: who represents the institution in the app and the portal.",
+      "sent": "Last list sent by {{director}} on {{date}}.",
+      "name": "Name",
+      "jobTitle": "Job title",
+      "phone": "Phone",
+      "account": "Account",
+      "state": {
+        "active": "Active",
+        "pending": "Request under review",
+        "none": "No request",
+        "suspended": "Suspended"
+      },
+      "director": "General manager",
+      "lines": "Names (one line per person: name; job title; phone)",
+      "example": "Sami Hammami; Head of emergencies; 98123456",
+      "send": "Send the list"
+    },
+    "capacity": {
+      "title": "Live capacity",
+      "titleHealth": "Live capacity (health crisis)",
+      "closed": "Capacity entry only opens inside an activated crisis axis. The card stays visible to crews at all times.",
+      "axis": "Axis {{number}} · {{name}}",
+      "next": "Next entry: {{at}}",
+      "er": "Emergency room status",
+      "note": "Note",
+      "send": "Send",
+      "history": "History",
+      "at": "Time",
+      "freeBeds": "Free beds",
+      "oxygenDays": "Days of oxygen",
+      "by": "By",
+      "health": {
+        "oxygen_stock_l": "Oxygen stock (L)",
+        "oxygen_daily_l": "Daily use (L)",
+        "admissions": "Admissions",
+        "discharges": "Discharges",
+        "transfers": "Transfers",
+        "staff_absent": "Staff absent"
+      }
+    },
+    "transport": {
+      "ask": "Ask the Civil Protection for transport",
+      "title": "Transport request",
+      "kind": "Kind",
+      "patients": "Patients",
+      "detail": "Details",
+      "send": "Send the request",
+      "kinds": {
+        "patient_transfer": "Patient transfer",
+        "oxygen_escort": "Oxygen escort",
+        "disinfection": "Disinfection",
+        "other": "Other"
+      }
+    },
+    "card": {
+      "title": "Hospital card",
+      "help": "A change of phone or beds goes to the survey as a proposal; the original stays until validated.",
+      "category": "Category",
+      "reception": "Reception phone",
+      "beds": "Beds",
+      "removeBed": "Remove {{name}}",
+      "addBed": "Add a bed type",
+      "newBed": "New bed type",
+      "addBedButton": "Add the type",
+      "specialties": "Specialties",
+      "newSpecialty": "New specialty",
+      "addSpecialty": "Add the specialty",
+      "entrance": "Emergency entrance",
+      "saved": "Card saved."
+    },
+    "location": {
+      "title": "Location",
+      "wrong": "What is wrong with the location?",
+      "send": "Report to the survey"
+    },
+    "archive": {
+      "reason": "Reason for deletion",
+      "button": "Delete (archive)"
+    },
+    "layer": "Hospitals layer (emergency room status inside an activated crisis axis)",
+    "legend": {
+      "hospital": "Hospital · normal",
+      "hospital_saturated": "Hospital · saturated",
+      "hospital_closed": "Hospital · closed",
+      "hospital_stale": "Hospital · not updated"
+    }
+  },
+  "mapControls": {
+    "label": "Map tools",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "home": "Back to the shown area",
+    "toMap": "Map",
+    "toSatellite": "Satellite",
+    "offline": "Satellite imagery needs an internet connection",
+    "noInternet": "Offline",
+    "placeNames": "Place names",
+    "lost": "Internet lost: the map is back to the street view"
   }
 }

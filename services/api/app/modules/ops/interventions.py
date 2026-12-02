@@ -274,6 +274,11 @@ def _assignment_out(
         odo_start_km=a.odo_start_km,
         odo_end_km=a.odo_end_km,
         distance_km=a.odo_end_km - a.odo_start_km if a.odo_end_km is not None and a.odo_start_km is not None else None,
+        hours_start=float(a.hours_start) if a.hours_start is not None else None,
+        hours_end=float(a.hours_end) if a.hours_end is not None else None,
+        hours=round(float(a.hours_end - a.hours_start), 1)
+        if a.hours_start is not None and a.hours_end is not None
+        else None,
         damages=a.damages or [],
         time_sources=a.time_sources or {},
         crew=(

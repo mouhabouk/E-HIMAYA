@@ -7,6 +7,7 @@
 import { expect, test, type Page, type Route, type WebSocketRoute } from "@playwright/test";
 import type { StaffStream, StaffStreamDetail, StreamDetection, ViewerGrant } from "../src/lib/streamTypes";
 import { E2E_ENV } from "../playwright.config";
+import { BASEMAP } from "../src/test/basemapData";
 
 const API = E2E_ENV.VITE_API_BASE_URL;
 // ┏━━ SIMULATION ━━ MediaMTX's WHEP endpoint, answered in the browser (see answerOffer)
@@ -161,6 +162,8 @@ async function mock(page: Page, streams: StaffStream[]): Promise<Mock> {
     if (method === "GET" && pathname === "/api/v1/staff/levels") return json(route, []);
     if (method === "GET" && pathname === "/api/v1/app/environment") return json(route, { banner: null });
     if (method === "GET" && pathname === "/api/v1/staff/strategies") return json(route, { items: [], can_manage: false });
+    // OS5: no kind singled out in the main menu.
+    if (method === "GET" && pathname === "/api/v1/staff/org-kinds/menu") return json(route, []);
     if (method === "GET" && pathname === "/api/v1/staff/break-glass") return json(route, { items: [], next_cursor: null });
     if (method === "GET" && pathname === "/api/v1/staff/streams") {
       const status = searchParams.get("status");
@@ -194,10 +197,17 @@ async function mock(page: Page, streams: StaffStream[]): Promise<Mock> {
         return json(route, { ...found });
       }
     }
+    // The satellite background of the map controls (MC1): where the imagery comes from.
+    if (method === "GET" && pathname === "/api/v1/staff/basemap") return json(route, BASEMAP);
     // What the system administrator grants and hides (phase L4 §8): nothing here.
     if (method === "GET" && pathname === "/api/v1/staff/features/mine") return json(route, { granted: [], hidden: [], lent: {} });
     // The menu order (phase D, review point 9): the built-in order.
     if (method === "GET" && pathname === "/api/v1/staff/settings") return json(route, { items: [] });
+    // Data sync (SY1): the fallback poll nothing changed.
+    if (method === "GET" && pathname === "/api/v1/staff/sync/changes") {
+      const rule = { surface: "dashboard", mode: "live", every_s: 20, on: true, pulse: true, resurvey_days: 30 };
+      return json(route, { cursor: "0.0", items: [], rule, reset: false });
+    }
     m.unexpected.push(`${method} ${pathname}`);
     return json(route, { detail: "not_found" }, 404);
   });

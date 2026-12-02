@@ -10,13 +10,15 @@ leader adds or removes as found on board (Yamen 2026-11-16: «تسجيل مست�
 الميداني أو من تسند له صلاحية التصرف في التجهيز»).
 
 The system administrator reveals or withdraws every part from the permissions page: the page ``consumables`` (the
-whole idea), its buttons ``consumables.manage`` and ``consumables.standard``, and the field app's ``field_kit`` with
-its button ``field_kit.manage``. Hidden, a route answers 403 ``feature_hidden``.
+whole idea), its buttons ``consumables.add``, ``.edit``, ``.delete`` and ``consumables.standard``, and the field app's
+``field_kit`` with its buttons ``field_kit.add``, ``.edit``, ``.delete``.
+Hidden, a route answers 403 ``feature_hidden``.
 """
 
 import uuid
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -24,6 +26,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import as_system, get_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
@@ -31,12 +34,13 @@ from app.modules.decision.coverage import FAMILY_KINDS
 from app.modules.features import service as features
 from app.modules.inventory import domain, kit, kit_accounting
 from app.modules.inventory import kit_service as svc
-from app.modules.inventory.models import KitEvent, KitItem, KitLot, KitStandard, RestockRequest
+from app.modules.inventory.models import KitEvent, KitItem, KitLot, KitStandard, RecordPrice, RestockRequest
 from app.modules.inventory.router import can_edit_fleet
 from app.modules.ops import crew
 from app.modules.ops.models import Resource, Shift, Unit
 from app.modules.register import service as register_service
 from app.modules.reports.staff_router import READ_ROLES
+from app.modules.tracking import fleet
 
 router = APIRouter(prefix="/api/v1/staff/consumables", tags=["staff", "inventory"])
 crew_router = APIRouter(prefix="/api/v1/crew/kit", tags=["crew"])
@@ -250,8 +254,9 @@ def _actor(principal: Principal) -> svc.Actor:
     return svc.Actor(audit.actor_of(principal), audit.name_of(principal))
 
 
-async def _can_manage(principal: Principal, gouvernorat: int | None) -> bool:
-    lent = await features.as_for(principal, "consumables.manage")
+async def _can_manage(principal: Principal, gouvernorat: int | None, key: str = "consumables.edit") -> bool:
+    # قاعدة الأزرار (2026-11-19): consumables.add, .edit and .delete, each in the administrator's hands.
+    lent = await features.as_for(principal, key)
     return lent is not None and can_edit_fleet(lent, gouvernorat)
 
 
@@ -457,8 +462,8 @@ async def vehicle_kit(principal: Viewer, session: Session, vehicle_id: uuid.UUID
     return await _vehicle_out(session, principal, r, u)
 
 
-async def _require_manage(principal: Principal, u: Unit) -> None:
-    if not await _can_manage(principal, u.gouvernorat_code):
+async def _require_manage(principal: Principal, u: Unit, key: str) -> None:
+    if not await _can_manage(principal, u.gouvernorat_code, key):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "insufficient_role")
 
 
@@ -480,7 +485,7 @@ async def add_lot(principal: Manager, session: Session, vehicle_id: uuid.UUID, b
     """The store delivers (a restock) or the department records what is on board."""
     await _open(principal)
     r, u = await _vehicle(session, principal, vehicle_id)
-    await _require_manage(principal, u)
+    await _require_manage(principal, u, "consumables.add")
     await _check_item(session, r, body)
     await svc.add_lot(session, r, _actor(principal), body.item_key, body.qty, body.batch, body.expires_on, body.note)
     return await _finish(session, principal, r, u, "consumables.restock", body.model_dump(mode="json"))
@@ -498,7 +503,7 @@ async def _lot(session: AsyncSession, principal: Principal, lot_id: uuid.UUID) -
 async def correct_lot(principal: Manager, session: Session, lot_id: uuid.UUID, body: LotPatch) -> VehicleKitOut:
     await _open(principal)
     lot, r, u = await _lot(session, principal, lot_id)
-    await _require_manage(principal, u)
+    await _require_manage(principal, u, "consumables.edit")
     await svc.correct_lot(session, r, lot, _actor(principal), body.qty, body.reason)
     return await _finish(session, principal, r, u, "consumables.correct", {"lot": str(lot_id), **body.model_dump()})
 
@@ -508,7 +513,7 @@ async def remove_lot(principal: Manager, session: Session, lot_id: uuid.UUID, bo
     """An expired or damaged lot leaves the vehicle (its movement stays in the vehicle's log)."""
     await _open(principal)
     lot, r, u = await _lot(session, principal, lot_id)
-    await _require_manage(principal, u)
+    await _require_manage(principal, u, "consumables.delete")
     await svc.remove_lot(session, r, lot, _actor(principal), body.reason)
     return await _finish(session, principal, r, u, "consumables.withdraw", {"lot": str(lot_id), **body.model_dump()})
 
@@ -595,6 +600,29 @@ class UnitAccountOut(BaseModel):
     kit_used: dict[str, int]
     kit_restocked: dict[str, int]
     kit_gap: dict[str, int]
+    # The fuel of its missions (None when the system administrator withholds «consumables.fuel»).
+    fuel_l: float | None = None
+    fuel_norm_l: float | None = None
+    fuel_cost: float | None = None
+    without_fuel: int | None = None
+    # The consumables at their unit prices (None when the system administrator withholds «consumables.prices»).
+    consumables_cost: float | None = None
+    cost: float | None = None
+    unpriced: int | None = None
+
+
+class IncidentFuelOut(BaseModel):
+    incident_id: uuid.UUID
+    title: str | None
+    category: str | None
+    at: datetime
+    vehicles: int
+    distance_km: int
+    fuel_l: float
+    fuel_cost: float
+    without_fuel: int
+    consumables_cost: float | None = None
+    cost: float | None = None
 
 
 class AccountingOut(BaseModel):
@@ -603,6 +631,16 @@ class AccountingOut(BaseModel):
     missions: int
     distance_km: int
     without_odometer: int
+    # Yamen 2026-11-30: the fuel of the missions and its cost, by unit and by intervention (None when withheld).
+    fuel_price: float | None = None
+    fuel_l: float | None = None
+    fuel_cost: float | None = None
+    without_fuel: int | None = None
+    incidents: list[IncidentFuelOut] | None = None
+    # Yamen 2026-11-30: the estimated cost of the consumables and of everything (consumables and fuel), in dinars.
+    consumables_cost: float | None = None
+    cost: float | None = None
+    unpriced: int | None = None
 
 
 def _month(month: str | None) -> tuple[str, datetime, datetime]:
@@ -625,40 +663,228 @@ async def accounting(
     code = _scope(principal, gouvernorat)
     label, start, end = _month(month)
     inv = await kit_accounting.gather(session, code, start, end)
+    fuel = await features.as_for(principal, "consumables.fuel") is not None
+    costs = await features.as_for(principal, "consumables.prices") is not None
+
+    def money(u: kit_accounting.UnitLine) -> dict[str, Any]:
+        if not costs:
+            return {}
+        return {
+            "consumables_cost": u.consumables_cost,
+            "cost": round(u.consumables_cost + (u.fuel_cost if fuel else 0), 3),
+            "unpriced": u.unpriced,
+        }
+
     units = [
         UnitAccountOut(
             unit_id=u.unit_id, unit_name=u.unit_name, gouvernorat_code=u.gouvernorat_code, vehicles=len(u.vehicles),
             missions=u.missions, distance_km=u.distance_km, without_odometer=u.without_odometer, record=u.record,
             kit_used=u.kit_used, kit_restocked=u.kit_restocked, kit_gap=u.kit_gap,
+            **({"fuel_l": u.fuel_l, "fuel_norm_l": u.fuel_norm_l, "fuel_cost": u.fuel_cost,
+                "without_fuel": u.without_fuel} if fuel else {}),
+            **money(u),
         )
         for u in inv.units
     ]  # fmt: skip
-    return AccountingOut(
+    out = AccountingOut(
         month=label, units=units, missions=sum(u.missions for u in units),
         distance_km=sum(u.distance_km for u in units), without_odometer=sum(u.without_odometer for u in units),
     )  # fmt: skip
+    if fuel:
+        out.fuel_price = inv.price
+        out.fuel_l = round(sum(u.fuel_l for u in inv.units), 1)
+        out.fuel_cost = round(sum(u.fuel_cost for u in inv.units), 3)
+        out.without_fuel = sum(u.without_fuel for u in inv.units)
+        out.incidents = [
+            IncidentFuelOut(
+                incident_id=i.incident_id, title=i.title, category=i.category, at=i.at, vehicles=i.vehicles,
+                distance_km=i.distance_km, fuel_l=i.fuel_l, fuel_cost=i.fuel_cost, without_fuel=i.without_fuel,
+                **({"consumables_cost": i.consumables_cost, "cost": i.cost} if costs else {}),
+            )
+            for i in inv.incidents()
+        ]  # fmt: skip
+    if costs:
+        out.consumables_cost = round(sum(u.consumables_cost for u in inv.units), 3)
+        out.cost = round(sum(u.cost or 0 for u in units), 3)
+        out.unpriced = sum(u.unpriced for u in inv.units)
+    return out
 
 
+@router.get("/accounting/export")
 @router.get("/accounting.xlsx")
-async def accounting_xlsx(
+async def accounting_export(
     principal: Viewer,
     session: Session,
     gouvernorat: Annotated[int | None, Query()] = None,
     month: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$")] = None,
+    format: table_export.Format = "xlsx",
 ) -> Response:
-    """The same inventory as a workbook for the accounting office: by unit, by mission, the kit items by unit."""
+    """The same inventory for the accounting office (by unit, by mission, the kit items by unit) as CSV, Excel or
+    PDF; ``/accounting.xlsx`` is the former address of the workbook."""
     await _open(principal)
     code = _scope(principal, gouvernorat)
     label, start, end = _month(month)
     inv = await kit_accounting.gather(session, code, start, end)
     names = {k: i.name.get("ar", k) for k, i in (await svc.items(session)).items()}
-    content = kit_accounting.render_xlsx(inv, names, await register_service.gouvernorat_names(session), label)
+    # OS11 package B: the fuel and the costs of the vehicles join the workbook, unless the system administrator stopped
+    # them; the mission consumables stay out of the vehicle costs.
+    extra: list[tuple[str, list[str], list[list[object]]]] = []
+    if not await features.off("tracking.costs"):
+        first = date.fromisoformat(f"{label}-01")
+        last = (first.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+        extra = await fleet.accounting_sheets(session, principal, first, last, code)
+    gnames = await register_service.gouvernorat_names(session)
+    fuel = await features.as_for(principal, "consumables.fuel") is not None
+    costs = await features.as_for(principal, "consumables.prices") is not None
+    content = kit_accounting.render_xlsx(inv, names, gnames, label, extra, fuel=fuel, costs=costs)
     scope_ = f"{code:02d}" if code is not None else "all"
-    return Response(
-        content,
-        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": f'attachment; filename="consumables-{scope_}-{label}.xlsx"'},
+    return table_export.convert(content, format, f"consumables-{scope_}-{label}", f"الجرد العام للاستهلاك · {label}")
+
+
+# ---------------------------------------------------------------- the unit prices
+
+
+class PriceRow(BaseModel):
+    key: str
+    kind: Literal["item", "record"]
+    name: dict[str, str]
+    unit: dict[str, str]
+    unit_price: float | None
+    updated_at: datetime | None = None
+
+
+class FuelPrice(BaseModel):
+    key: str
+    name: dict[str, str]
+    price: float
+    active: bool
+
+
+class PricesOut(BaseModel):
+    """The price of one unit of each consumable: the kit items, and the record fields no kit item answers to."""
+
+    rows: list[PriceRow]
+    fuel_price: float
+    # Each kind of fuel and its price, set in the fleet settings (0144); ``fuel_price`` is gasoil's.
+    fuels: list[FuelPrice]
+    can_edit: bool
+
+
+class PricesIn(BaseModel):
+    #: key → price of one unit in dinars (three decimals); null clears it.
+    items: dict[str, Annotated[float, Field(ge=0, le=1_000_000)] | None] = Field(default_factory=dict, max_length=200)
+    records: dict[str, Annotated[float, Field(ge=0, le=1_000_000)] | None] = Field(default_factory=dict, max_length=20)
+
+
+#: The units of the record fields, for the rows no kit item answers to.
+_RECORD_UNITS: dict[str, dict[str, str]] = {
+    "water_m3": {"ar": "م³", "fr": "m³", "en": "m³"},
+    "foam_l": {"ar": "ل", "fr": "L", "en": "L"},
+    "powder_kg": {"ar": "كغ", "fr": "kg", "en": "kg"},
+    "co2_kg": {"ar": "كغ", "fr": "kg", "en": "kg"},
+    "extinguishers": {"ar": "وحدة", "fr": "unité", "en": "unit"},
+    "oxygen_l": {"ar": "ل", "fr": "L", "en": "L"},
+    "sandbags": {"ar": "كيس", "fr": "sac", "en": "bag"},
+    "absorbent_kg": {"ar": "كغ", "fr": "kg", "en": "kg"},
+}
+
+
+async def _can_price(principal: Principal) -> bool:
+    """Only the maintenance department (national) and the system administrator set the prices; everyone else, the
+    agents included, reads them."""
+    if await features.as_for(principal, "consumables.prices_edit") is None:
+        return False
+    roles = set(principal.roles)
+    return Role.SYSADMIN in roles or (Role.MAINTENANCE_OFFICER in roles and principal.is_national)
+
+
+async def _prices_out(session: AsyncSession, principal: Principal) -> PricesOut:
+    items = [i for i in (await svc.items(session)).values() if i.active]
+    mapped = {i.record_key for i in items if i.record_key}
+    records = {r.key: r for r in await session.scalars(select(RecordPrice))}
+    rows = [
+        PriceRow(key=i.key, kind="item", name=i.name, unit=i.unit,
+                 unit_price=float(i.unit_price) if i.unit_price is not None else None)
+        for i in items
+    ]  # fmt: skip
+    for key, unit in _RECORD_UNITS.items():
+        if key in mapped:
+            continue
+        r = records.get(key)
+        rows.append(
+            PriceRow(key=key, kind="record", name={}, unit=unit,
+                     unit_price=float(r.unit_price) if r is not None else None,
+                     updated_at=r.updated_at if r is not None else None)
+        )  # fmt: skip
+    fts = await fleet.fuel_types(session)
+    return PricesOut(
+        rows=rows,
+        fuel_price=float(next((f.price for f in fts if f.key == fleet.DEFAULT_FUEL), 0)),
+        fuels=[FuelPrice(key=f.key, name=f.name, price=float(f.price), active=f.active) for f in fts],
+        can_edit=await _can_price(principal),
     )
+
+
+@router.get("/prices", response_model=PricesOut)
+async def get_prices(principal: Viewer, session: Session) -> PricesOut:
+    """The unit prices, read by everyone who sees the consumables (Yamen 2026-11-30)."""
+    await _open(principal, "consumables.prices")
+    return await _prices_out(session, principal)
+
+
+@router.put("/prices", response_model=PricesOut)
+async def put_prices(principal: Viewer, session: Session, body: PricesIn) -> PricesOut:
+    """Set the unit prices: the maintenance department (national) and the system administrator only."""
+    await _open(principal, "consumables.prices")
+    if not await _can_price(principal):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "maintenance_only")
+    known = {i.key: i for i in (await svc.items(session)).values() if i.active}
+    mapped = {i.record_key for i in known.values() if i.record_key}
+    if set(body.items) - set(known):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_item")
+    if set(body.records) - (set(_RECORD_UNITS) - mapped):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_record_key")
+    who = audit.actor_of(principal)
+    now = datetime.now(UTC)
+    for key, price in body.items.items():
+        item = await session.get(KitItem, key)
+        assert item is not None
+        item.unit_price = Decimal(str(round(price, 3))) if price is not None else None
+        item.updated_at, item.updated_by = now, who
+    for key, price in body.records.items():
+        row = await session.get(RecordPrice, key)
+        if price is None:
+            if row is not None:
+                await session.delete(row)
+            continue
+        if row is None:
+            row = RecordPrice(key=key, unit_price=Decimal("0"))
+            session.add(row)
+        row.unit_price, row.updated_by, row.updated_at = Decimal(str(round(price, 3))), who, now
+    await audit.record(
+        session, actor=who, action="consumables.prices",
+        details={"items": sorted(body.items), "records": sorted(body.records)},
+    )  # fmt: skip
+    await session.commit()
+    return await _prices_out(session, principal)
+
+
+@router.get("/prices/export", response_class=Response)
+async def export_prices(principal: Viewer, session: Session, format: table_export.Format = "xlsx") -> Response:
+    await _open(principal, "consumables.prices")
+    out = await _prices_out(session, principal)
+    from app.modules.inventory.kit_accounting import RECORD_AR
+
+    body = [
+        [r.name.get("ar") or RECORD_AR.get(r.key, r.key), r.unit.get("ar", ""), r.unit_price,
+         "بند محتوى" if r.kind == "item" else "خانة تقرير المهمة"]
+        for r in out.rows
+    ]  # fmt: skip
+    for f in out.fuels:
+        if f.active:
+            body.append([f.name.get("ar", f.key), "ل", f.price, "إعدادات الأسطول"])
+    book = table_export.single("أسعار الوحدات", ["المادة", "الوحدة", "سعر الوحدة (د)", "المصدر"], body, "أسعار الوحدات")
+    return table_export.respond(book, format, "unit-prices")
 
 
 # ---------------------------------------------------------------- the field app
@@ -686,7 +912,7 @@ async def _crew_out(session: AsyncSession, principal: Principal, r: Resource, sh
     known = await svc.items(session)
     on = svc.today()
     keys = [i.item for i in vk.items]
-    lent = await features.as_for(principal, "field_kit.manage")
+    lent = await features.as_for(principal, "field_kit.edit")
     return CrewKitOut(
         vehicle_id=r.id, label=r.label, state=vk.state, items=[_item_out(i, on) for i in vk.items],
         names={k: known[k].name for k in keys if k in known}, units={k: known[k].unit for k in keys if k in known},
@@ -730,9 +956,9 @@ async def crew_check(principal: Leader, session: Session, body: CheckIn) -> Crew
     return out
 
 
-async def _crew_manage(session: AsyncSession, principal: Principal) -> tuple[Resource, Shift]:
+async def _crew_manage(session: AsyncSession, principal: Principal, key: str) -> tuple[Resource, Shift]:
     await _crew_open(principal)
-    if await features.as_for(principal, "field_kit.manage") is None:
+    if await features.as_for(principal, key) is None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
     r, shift = await _crew_vehicle(session, principal, None)
     if shift is None:
@@ -751,7 +977,7 @@ async def _crew_lot(session: AsyncSession, r: Resource, lot_id: uuid.UUID) -> Ki
 async def crew_add_lot(principal: Leader, session: Session, body: LotIn) -> CrewKitOut:
     """The leader records what is on board (Yamen 2026-11-16)."""
     async with as_system(session):
-        r, shift = await _crew_manage(session, principal)
+        r, shift = await _crew_manage(session, principal, "field_kit.add")
         await _check_item(session, r, body)
         await svc.add_lot(session, r, _actor(principal), body.item_key, body.qty, body.batch, body.expires_on,
                           body.note, kind="corrected")  # fmt: skip
@@ -764,7 +990,7 @@ async def crew_add_lot(principal: Leader, session: Session, body: LotIn) -> Crew
 @crew_router.patch("/lots/{lot_id}", response_model=CrewKitOut)
 async def crew_correct_lot(principal: Leader, session: Session, lot_id: uuid.UUID, body: LotPatch) -> CrewKitOut:
     async with as_system(session):
-        r, shift = await _crew_manage(session, principal)
+        r, shift = await _crew_manage(session, principal, "field_kit.edit")
         lot = await _crew_lot(session, r, lot_id)
         await svc.correct_lot(session, r, lot, _actor(principal), body.qty, body.reason)
         await session.flush()
@@ -776,7 +1002,7 @@ async def crew_correct_lot(principal: Leader, session: Session, lot_id: uuid.UUI
 @crew_router.delete("/lots/{lot_id}", response_model=CrewKitOut)
 async def crew_remove_lot(principal: Leader, session: Session, lot_id: uuid.UUID, body: ReasonIn) -> CrewKitOut:
     async with as_system(session):
-        r, shift = await _crew_manage(session, principal)
+        r, shift = await _crew_manage(session, principal, "field_kit.delete")
         lot = await _crew_lot(session, r, lot_id)
         await svc.remove_lot(session, r, lot, _actor(principal), body.reason)
         await session.flush()

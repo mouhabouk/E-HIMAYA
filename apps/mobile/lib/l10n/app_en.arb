@@ -2626,7 +2626,7 @@
   "emailChange": "Change e-mail",
   "emailCodeInvalid": "Wrong code.",
   "emailCodeExpired": "The code expired. Ask for a new one.",
-  "staffAppTitle": "e-Himaya Crew",
+  "staffAppTitle": "e-Himaya Field Response",
   "staffSignInTitle": "Team leader sign-in",
   "staffSignInBody": "You sign in on this phone's browser with your staff account and your second factor. No password is typed in this app.",
   "staffSignIn": "Sign in",
@@ -2945,6 +2945,12 @@
   "staffErrTemplateChanged": "The template changed: open the report again.",
   "staffSimTemplate": "[SIM] Model template, until the Office approves it",
   "staffSimHospital": "[SIM]",
+  "staffHospitalBest": "Best fit",
+  "staffErNormal": "ER normal",
+  "staffErSaturated": "ER saturated",
+  "staffErClosed": "ER closed",
+  "staffErStale": "not updated",
+  "staffHospitalCrewDecides": "Inside the crisis axis: emergency room status and best fit. The crew decides.",
   "staffTriageGreenShort": "Green",
   "staffTriageYellowShort": "Yellow",
   "staffTriageRedShort": "Red",
@@ -3673,6 +3679,29 @@
       }
     }
   },
+  "lifeTitle": "Life of the report",
+  "lifeReadOnly": "Closed · read only",
+  "lifeReceived": "Received",
+  "lifeDispatched": "Means sent",
+  "lifeEnRoute": "En route",
+  "lifeOnScene": "On scene",
+  "lifeControlled": "Under control",
+  "lifeClosed": "Closed",
+  "lifeStateDone": "done",
+  "lifeStateCurrent": "awaited",
+  "lifeStateLate": "late",
+  "lifeStateSkipped": "skipped",
+  "lifeStateFailed": "failed",
+  "lifeStateTodo": "to come",
+  "lifeWaiting": "{minutes} min",
+  "@lifeWaiting": {
+    "description": "OS25: how long the next stage of the report has been awaited.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "awAllRead": "Read by the team",
   "awProposeHint": "Saw a danger here? Propose a mark; the room approves it",
   "awAcked": "Recorded: the warnings were read",
@@ -3938,7 +3967,7 @@
       }
     }
   },
-  "parTitle": "Danger-zone check",
+  "parTitle": "Danger-zone roll call",
   "parEnterHint": "Before going into the danger zone, start the timer: the room sees your team and you confirm it is complete at every check.",
   "parEnterHot": "We enter the hot zone",
   "parEnterWarm": "We enter the warm zone",
@@ -4429,6 +4458,19 @@
       }
     }
   },
+  "staffHoursTitle": "Engine or pump hour meter",
+  "staffHoursStart": "Meter before the mission (h)",
+  "staffHoursEnd": "Meter after the mission (h)",
+  "staffHoursMissing": "The hours are counted once both readings are in",
+  "staffHoursOrder": "The reading after is below the reading before",
+  "staffHoursWorked": "Hours worked: {n} h",
+  "@staffHoursWorked": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "staffRosterTitle": "My shifts",
   "staffRosterSub": "Swaps, open shifts and check-in",
   "staffRosterNotInRegister": "Your account is not linked to the staff register; ask the room.",
@@ -4694,6 +4736,8 @@
   "staffSurveyAddHere": "Add my position",
   "staffSurveyMineTitle": "My captures",
   "staffSurveyNoCapture": "No capture yet.",
+  "staffSurveyApprovedTitle": "Approved and up to date",
+  "staffSurveyApprovedHere": "This point is approved and up to date: no need to capture it again.",
   "staffSurveyPending": "On the phone",
   "staffSurveyReceived": "Received",
   "staffSurveyWeak": "Weak accuracy",
@@ -4703,5 +4747,347 @@
   "staffSurveyYes": "Yes",
   "staffSurveyNo": "No",
   "staffSurveyPhotoLater": "The photo is added from the dashboard.",
-  "staffSurveyNext": "Next"
+  "staffSurveyNext": "Next",
+  "unitLogTitle": "Unit activity log",
+  "unitLogDraft": "Fills itself during the mission",
+  "unitLogReview": "Review it, then confirm and sign",
+  "unitLogConfirmedAt": "Confirmed and signed at {time}",
+  "@unitLogConfirmedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "unitLogStateDraft": "Automatic draft",
+  "unitLogStateReview": "Waiting for you",
+  "unitLogStateConfirmed": "Confirmed and signed",
+  "unitLogLeader": "Unit leader",
+  "unitLogPeople": "Personnel",
+  "unitLogVehicles": "Vehicles and equipment",
+  "unitLogLines": "Activity log",
+  "unitLogAddenda": "Addenda after signing",
+  "unitLogAdd": "Add a line",
+  "unitLogAddendum": "Add an addendum",
+  "unitLogCorrect": "Correct this line",
+  "unitLogCorrection": "Correction",
+  "unitLogTime": "Time",
+  "unitLogKind": "What happened",
+  "unitLogAbout": "About whom or what",
+  "unitLogText": "In words",
+  "unitLogTextRequired": "Say it in words",
+  "unitLogSend": "Save the line",
+  "unitLogConfirm": "Confirm and sign",
+  "unitLogStatement": "I confirm this sheet is accurate and complete.",
+  "unitLogPrint": "The sheet as a PDF",
+  "unitLogFailed": "Not saved, try again",
+  "unitLogOutOfPeriod": "This time is outside the mission",
+  "unitLogMissionOpen": "You confirm it once the vehicle is released.",
+  "unitLogConfirmedNote": "The sheet is confirmed: new lines are dated addenda.",
+  "unitLogDigest": "Digest {digest}",
+  "@unitLogDigest": {
+    "placeholders": {
+      "digest": {
+        "type": "String"
+      }
+    }
+  },
+  "unitLogSourceVehicle": "Vehicle status",
+  "unitLogSourceMission": "Mission log",
+  "unitLogSourceSitrep": "Situation report",
+  "unitLogSourcePar": "Roll call",
+  "unitLogSourceLeader": "Added by the leader",
+  "unitLogKindWaterFuel": "Water or fuel",
+  "unitLogKindCrewChange": "Crew change",
+  "unitLogKindInjury": "Injured staff",
+  "unitLogKindEquipment": "Equipment fault",
+  "unitLogKindCoordination": "Coordination",
+  "unitLogKindRest": "Team rest",
+  "unitLogKindOther": "Other",
+  "mapZoomIn": "Zoom in",
+  "@mapZoomIn": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapZoomOut": "Zoom out",
+  "@mapZoomOut": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapHome": "Back to the shown area",
+  "@mapHome": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapToStreet": "Map",
+  "@mapToStreet": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapToSatellite": "Satellite",
+  "@mapToSatellite": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapSatelliteOffline": "Satellite imagery needs an internet connection",
+  "@mapSatelliteOffline": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapNoInternet": "Offline",
+  "@mapNoInternet": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "mapPlaceNames": "Place names",
+  "@mapPlaceNames": {
+    "description": "Shared map controls (additions/36-map-controls)."
+  },
+  "securingsTitle": "Securings",
+  "@securingsTitle": {
+    "description": "OS21 securings on the commander's phone (additions/39-event-coverage)."
+  },
+  "securingsMine": "My securings",
+  "securingPlanned": "Planned",
+  "securingRunning": "Running",
+  "securingMajor": "Major event",
+  "securingResources": "Resources and posts",
+  "securingOnPost": "On post",
+  "securingDocuments": "Documents",
+  "securingCases": "Cases",
+  "securingNoCase": "No case yet",
+  "securingTimeline": "Commander's log",
+  "securingAddCase": "Record a case",
+  "securingAddLine": "Add to the log",
+  "securingLogArrival": "Arrived",
+  "securingLogAway": "Left the post",
+  "securingLogBack": "Back on post",
+  "securingLogAttendance": "Real attendance",
+  "securingLogIncident": "Incident",
+  "securingLogSupport": "Support request",
+  "securingLogPar": "Personnel check",
+  "securingLogNote": "Note",
+  "securingLogAlert": "Alert",
+  "securingLogLevel": "Level",
+  "securingLogStatus": "Status",
+  "securingCaseMalaise": "Malaise",
+  "securingCaseInjury": "Injury",
+  "securingCaseFall": "Fall",
+  "securingCaseBurn": "Burn",
+  "securingCaseCrush": "Crowd crush",
+  "securingCaseLostChild": "Lost child",
+  "securingCaseOther": "Other case",
+  "securingCount": "Number",
+  "securingSeverity": "Severity",
+  "securingPost": "Post",
+  "securingOutcome": "Outcome",
+  "securingOutcomeTreated": "Treated on site",
+  "securingOutcomeEvacuated": "Evacuated",
+  "securingOutcomeRefused": "Refused care",
+  "securingConverted": "Intervention",
+  "securingNote": "Details",
+  "securingSend": "Send",
+  "securingSendNow": "Tap to send now",
+  "securingReport": "Mission report",
+  "securingReportDraft": "Draft",
+  "securingReportSigned": "Signed, waiting for the room",
+  "securingReportReturned": "Returned by the room",
+  "securingReportApproved": "Approved by the room",
+  "securingNarrative": "How the mission went",
+  "securingDifficulties": "Difficulties",
+  "securingRecommendations": "Recommendations",
+  "securingPhoto": "Add a photo",
+  "securingSave": "Save the draft",
+  "securingSaved": "Draft saved",
+  "securingSign": "Sign the report",
+  "securingStatement": "I certify this report is true and complete to my knowledge",
+  "securingFrozen": "The signed report can no longer be changed.",
+  "securingNarrativeRequired": "Write at least 10 characters on how the mission went",
+  "securingGone": "This securing is closed",
+  "securingFailed": "Could not send, try again",
+  "securingWaiting": "{n} waiting for the network",
+  "@securingWaiting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "securingPhotos": "{n} photos",
+  "@securingPhotos": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "securingReturnedNote": "The room returned it: {note}",
+  "@securingReturnedNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "staffTrainingTitle": "My training",
+  "staffTrainingSub": "Lessons and quizzes offline",
+  "staffTrainingOpen": "{count} lessons to do",
+  "@staffTrainingOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingOfflineCopy": "Copy kept on the phone",
+  "staffTrainingWaiting": "{count} attempts waiting for the network",
+  "@staffTrainingWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingAssigned": "My assigned lessons",
+  "staffTrainingNoAssigned": "No lessons assigned for now.",
+  "staffTrainingCertificates": "My certificates",
+  "staffTrainingLevel": "Level {level}",
+  "@staffTrainingLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingCertUntil": "Valid until {date}",
+  "@staffTrainingCertUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffTrainingLibrary": "Library by axis",
+  "staffTrainingMinutes": "{minutes} min",
+  "@staffTrainingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingDue": "Due {date}",
+  "@staffTrainingDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffTrainingBest": "Best score {pct}%",
+  "@staffTrainingBest": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingMedia": "Videos and documents",
+  "staffTrainingVideo": "Video (needs a network)",
+  "staffTrainingPdf": "PDF document (needs a network)",
+  "staffTrainingStartQuiz": "Start the quiz (pass mark {pct}%)",
+  "@staffTrainingStartQuiz": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingQuizPaused": "Quiz paused: some of its questions are being updated. The lesson still reads.",
+  "staffTrainingQuiz": "Quiz",
+  "staffTrainingQuestion": "Question {n} of {total}",
+  "@staffTrainingQuestion": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingSubmit": "Submit answers",
+  "staffTrainingPassed": "Passed: {pct}%",
+  "@staffTrainingPassed": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingFailed": "{pct}%, the pass mark is {pass}%. Review the paragraphs and try again.",
+  "@staffTrainingFailed": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "pass": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTrainingWhy": "Explanation: {text}",
+  "@staffTrainingWhy": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldMapTitle": "Intervention field map",
+  "fieldMapHint": "The symbols the commander and the room draw on this intervention.",
+  "fieldMapCount": "{count} elements on the map",
+  "@fieldMapCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldMapAlert": "You are inside a hot zone and your team is not registered in the roll call.",
+  "fieldMapAlertOther": "{team} is inside a hot zone without the roll call.",
+  "@fieldMapAlertOther": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldMapAlertAct": "Register my team in the roll call",
+  "fieldMapFrozen": "The intervention is closed: its map is frozen.",
+  "fieldMapDraw": "Draw a symbol",
+  "fieldMapHintPoint": "Tap the map to place it.",
+  "fieldMapHintLine": "Tap two points or more.",
+  "fieldMapHintArea": "Tap three points or more.",
+  "fieldMapText": "Text",
+  "fieldMapNumber": "Number",
+  "fieldMapSave": "Save on the map",
+  "fieldMapUndo": "Undo the last point",
+  "fieldMapCancel": "Cancel",
+  "fieldMapWaiting": "Waiting for the network",
+  "fieldMapSaved": "Drawn. It reaches the room as soon as the network allows.",
+  "fieldMapFailed": "The map could not be updated.",
+  "fieldMapElements": "Elements of the map",
+  "fieldMapEmpty": "Nothing drawn yet.",
+  "fieldMapDelete": "Delete",
+  "fieldMapByRoom": "Room",
+  "fieldMapByField": "Field",
+  "fieldMapLate": "Received after the closing",
+  "fieldMapWarnings": "{count} dangerous addresses nearby",
+  "@fieldMapWarnings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldMapInsideZone": "inside a drawn zone",
+  "listSearch": "Search",
+  "@listSearch": {
+    "description": "The search box of a list (قاعدة الأزرار)."
+  },
+  "listNoMatch": "No result for this search."
 }

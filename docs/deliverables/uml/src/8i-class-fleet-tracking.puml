@@ -1,0 +1,35 @@
+@startuml
+!include style.iuml
+title Diagramme de classes : suivi Traccar, compteur, huile, carburant (OS11)
+class Link <<tracking.link>> {
+  mode : pull | push
+  jeton chiffré
+  santé
+}
+class Group <<tracking.group>>
+class Device <<tracking.device>> {
+  identifiant ; numéro interne
+}
+class LastPosition <<tracking.position>>
+class Vehicle <<ops.vehicle>> {
+  source de position
+  mode : gps | téléphone | aucun
+}
+class OdoDay <<tracking.odo_day>>
+class OdoFix <<tracking.odo_fix>> {
+  non modifiable
+}
+class OilChange <<tracking.oil_change>>
+class Voucher <<tracking.voucher>> {
+  clos après usage ou annulation
+}
+Link "1" *-- "*" Group
+Group "1" *-- "*" Device
+Device "0..1" -- "0..1" Vehicle : liaison auto\npar numéro interne
+Device "1" -- "0..1" LastPosition
+Vehicle "1" *-- "*" OdoDay
+Vehicle "1" *-- "*" OdoFix
+Vehicle "1" *-- "*" OilChange
+Vehicle "1" *-- "*" Voucher
+note bottom of Device : ni téléphone, ni carte SIM,\nni adresse du boîtier ne sont gardés
+@enduml

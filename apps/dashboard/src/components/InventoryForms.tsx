@@ -8,12 +8,15 @@ import { Stepper } from "./Stepper";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { PLATE } from "../lib/fleet";
+import { useFuelTypes } from "../lib/fleetUpkeep";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import {
   AVAILABILITY,
   inventoryKeys,
   specStep,
   WRITABLE_STATES,
+  POSITIONINGS,
+  type Positioning,
   type Agent,
   type Availability,
   type Category,
@@ -250,6 +253,9 @@ export function VehicleForm({
   const [plate, setPlate] = useState(vehicle?.plate ?? "");
   const [odometer, setOdometer] = useState(vehicle?.odometer_km != null ? String(vehicle.odometer_km) : "");
   const [acquired, setAcquired] = useState(vehicle?.acquired_on ?? "");
+  const [positioning, setPositioning] = useState<Positioning>(vehicle?.positioning ?? "phone");
+  const [fuel, setFuel] = useState(vehicle?.fuel_type ?? "");
+  const fuels = useFuelTypes();
   const [year, setYear] = useState(vehicle?.year ? String(vehicle.year) : "");
   const [notes, setNotes] = useState(vehicle?.notes ?? "");
   const [reason, setReason] = useState("");
@@ -280,6 +286,9 @@ export function VehicleForm({
         plate: plate.trim() || null,
         odometer_km: odometer ? Number(odometer) : null,
         acquired_on: acquired || null,
+        positioning,
+        // Its own fuel only when the kinds of fuel could be read (else unchanged).
+        ...(fuels.types.length > 0 ? { fuel_type: fuel || null } : {}),
         reason: reason.trim(),
         version: vehicle?.version,
       }),
@@ -336,6 +345,29 @@ export function VehicleForm({
         <Field id={`${id}-acquired`} label={t("fleet.field.acquired")}>
           <input id={`${id}-acquired`} type="date" dir="ltr" value={acquired} onChange={(e) => setAcquired(e.target.value)} />
         </Field>
+        <Field id={`${id}-positioning`} label={t("fleet.field.positioning")} help={t(`fleet.positioning.help.${positioning}`)}>
+          <select id={`${id}-positioning`} value={positioning} onChange={(e) => setPositioning(e.target.value as Positioning)}>
+            {POSITIONINGS.map((p) => (
+              <option key={p} value={p}>
+                {t(`fleet.positioning.${p}`)}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {fuels.types.length > 0 && (
+          <Field id={`${id}-fuel`} label={t("upkeep.fuelType")} help={t("fleet.field.fuelHelp")}>
+            <select id={`${id}-fuel`} value={fuel} onChange={(e) => setFuel(e.target.value)}>
+              <option value="">{t("upkeep.settings.defaultFuel")}</option>
+              {fuels.types
+                .filter((f) => f.active || f.key === fuel)
+                .map((f) => (
+                  <option key={f.key} value={f.key}>
+                    {fuels.nameOf(f.key)}
+                  </option>
+                ))}
+            </select>
+          </Field>
+        )}
         <Field id={`${id}-state`} label={t("inventory.field.state")}>
           {vehicle ? (
             // OS3: after the first card, the rooms set the state and the maintenance department the workshop.

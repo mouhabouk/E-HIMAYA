@@ -216,6 +216,7 @@ export function MenuOrderPage() {
           <button
             type="button"
             className="btn btn--primary"
+            data-feature="menu_order.edit"
             disabled={draft === null || reason.trim().length < 3}
             onClick={() => draft && save.mutate(draft)}
           >
@@ -232,6 +233,7 @@ export function MenuOrderPage() {
           <button
             type="button"
             className="btn"
+            data-feature="menu_order.edit"
             onClick={() => setDraft(navGroups(user.identity, t))}
             title={t("menuOrder.builtInHint")}
           >

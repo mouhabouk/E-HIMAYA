@@ -114,6 +114,182 @@ What the figures say:
 - The hashed group split leaves a single visible flight on WiSARD's test side: pin the test flights by hand before
   training on WiSARD.
 
+## Measured on 2026-11-17 and 18 (v0.4 to v0.6, thermal v0.2; none is a release)
+
+Test sides fixed by hand from v0.4 on: HERIDAL test, NOMAD actors 003, 006, 009 (then 038 water and 039, then 063
+and 069, pinned with `--test-groups` or left out of training), and three whole WiSARD visible flights
+(200321-Baker-Phantom, 210417-MtErie-Enterprise, 210812-Hannegan-Enterprise, the last one without anybody). The
+WiSARD figures therefore differ from the sample used in the table above. "Any person" AP50 / recall at 0.45.
+
+| Test | Model | Whole frame | 2 x 2 tiles |
+| --- | --- | --- | --- |
+| HERIDAL | rgb v0.4 (+ WiSARD tiles, 42,014 images) | 0.279 / 0.16 | 0.559 / 0.55 |
+| | rgb v0.5 (+ NOMAD 031-040, 051-060; 53,768) | 0.256 / 0.18 | 0.570 / 0.55 |
+| | rgb v0.6 (+ NOMAD 041-050, 061-070; about 72,000) | 0.257 / 0.16 | 0.555 / 0.52 |
+| NOMAD 003, 006, 009 | COCO person | 0.021 / 0.02 | 0.052 / 0.05 |
+| | rgb v0.4 | 0.052 / 0.04 | 0.098 / 0.10 |
+| | rgb v0.5 | 0.062 / 0.05 | 0.121 / 0.12 |
+| | rgb v0.6 | 0.064 / 0.06 | 0.129 / 0.12 |
+| NOMAD 038 (water), 039 | rgb v0.5 | 0.269 / 0.19 | 0.466 / 0.37 |
+| | rgb v0.6 | 0.255 / 0.18 | 0.438 / 0.37 |
+| NOMAD 063, 069 | rgb v0.5 | 0.075 / 0.04 | 0.231 / 0.19 |
+| | rgb v0.6 | 0.093 / 0.07 | 0.250 / 0.18 |
+| WiSARD, 3 test flights | COCO person | 0.085 / 0.06 | 0.104 / 0.10 |
+| | rgb v0.2 | 0.163 / 0.21 | 0.183 / 0.29 |
+| | rgb v0.3 | 0.206 / 0.22 | 0.193 / 0.30 |
+| | rgb v0.4 | 0.223 / 0.31 | 0.182 / 0.34 |
+| | rgb v0.5 | 0.140 / 0.13 | 0.190 / 0.29 |
+| | rgb v0.6 | 0.103 / 0.13 | 0.168 / 0.32 |
+
+Operating points on the WiSARD test flights, 2 x 2 tiles (recall / false boxes per image without anybody):
+
+| Model | 0.45 | 0.6 | 0.7 |
+| --- | --- | --- | --- |
+| COCO person | 0.099 / 0.003 | – / 0 | – |
+| rgb v0.2 | 0.291 / 0.57 | 0.230 / 0.048 | – |
+| rgb v0.5 | 0.295 / 1.11 | 0.260 / 0.57 | 0.217 / 0.031 |
+
+Thermal, whole frame (one model per camera type):
+
+| Test | COCO person | thermal v0.1 (HIT-UAV) | thermal v0.2 (+ 7 WiSARD thermal flights) |
+| --- | --- | --- | --- |
+| HIT-UAV test | 0.016 / 0.00 | 0.912 / 0.89 | 0.918 / 0.90 |
+| WiSARD thermal, MtErie (unseen flight) | 0.093 / 0.07 | 0.015 / 0.05 | 0.498 / 0.60 |
+
+What the figures say:
+
+- `person_in_water` is learned once water actors are in training: on actor 038, never seen, AP50 0.659 and recall
+  0.61 with tiles for v0.5 (0.669 / 0.59 for v0.6). By altitude, any person on 038 and 039: 0.59 up to 30 m, 0.41
+  from 31 to 60 m, 0.13 above. `person_lying` stays weak (0.205, then 0.246 for v0.6).
+- v0.6 had the higher validation score (0.401 against 0.365) and is not better on the test sides: eighteen more
+  NOMAD actors bring about two points on NOMAD and lose two to three elsewhere. Validation ranks epochs, the fixed
+  test sides rank versions.
+- More NOMAD lowers the whole-frame WiSARD score (0.223 for v0.4, 0.140 for v0.5): tile-trained models are meant for
+  tiled inference.
+- The candidate is v0.5 final with 2 x 2 tiles and threshold 0.7: 0.031 false boxes per empty WiSARD image, recall
+  0.217 there, 0.365 on HERIDAL, 0.071 on NOMAD and 0.138 on 038 and 039. It still raises more false boxes than the
+  COCO model, so the acceptance rule is not met.
+- Thermal v0.2 generalises to an unseen WiSARD flight, and raises 0.89 false boxes per image on the empty Hannegan
+  flight at 0.45 (0.61 at 0.7, COCO 0): hot ground. Empty thermal flights belong in the next training.
+
+Recipe from v0.4 on: 1280-pixel tiles of every large-frame set, NOMAD training actors one frame in two with their
+empty "TN" frames, WiSARD one frame in three, empty tiles about 14 % of the list, `--zoom 0.6`, 30 epochs.
+
+## Measured on 2026-11-18 (v0.6 operating points, thermal v0.3; none is a release)
+
+Research versions, trained on one NVIDIA GPU from the COCO `yolox_tiny.pth`; none is installed in the service. Same
+code and fixed test sides as above (`eval/evaluate_sar.py`, CPU onnxruntime, 2 threads). "False / empty" is the
+number of false boxes per test image without anybody (HERIDAL test has none).
+
+**RGB v0.6 final** (ONNX sha256 `f479159d…17cb9a`), candidate together with **v0.5 final** (sha256
+`277390df…dc73d85`). Recipe: 1280-pixel tiles (overlap 0.2, `body_part` relabelled `person`) of NOMAD (actors
+outside the test groups), HERIDAL, 11 WiSARD visible training flights plus empty WiSARD tiles, and C2A (train only):
+
+    python training/train.py --classes person,person_lying,person_in_water,body_part --yolo <tiles>:<classes> ... \
+        --weights yolox_tiny.pth --size 640 --zoom 0.6 --mixup 0.3 --repeat person_in_water:3 --repeat body_part:2 \
+        --val-fraction 0.1 --val-metric box --epochs 30 --batch 32 --device cuda --workers 16
+
+2 x 2 tiles, "any person" recall / precision / false per empty image:
+
+| Test | 0.45 | 0.5 | 0.6 | 0.7 | v0.5 final at 0.7 |
+| --- | --- | --- | --- | --- | --- |
+| HERIDAL | 0.519 / 0.714 / – | 0.493 / 0.751 / – | 0.451 / 0.788 / – | 0.341 / 0.858 / – | 0.365 / 0.891 / – |
+| NOMAD 003, 006, 009 | 0.124 / 0.431 / 0.050 | 0.115 / 0.451 / 0.033 | 0.101 / 0.569 / 0.033 | 0.081 / 0.929 / 0.000 | 0.071 / 0.782 / 0.017 |
+| NOMAD 038 (water), 039 | 0.369 / 0.791 / 0.000 | 0.327 / 0.835 / 0.000 | 0.240 / 0.932 / 0.000 | 0.120 / 0.962 / 0.000 | 0.138 / 0.959 / 0.000 |
+| NOMAD 063, 069 | 0.181 / 0.766 / 0.000 | 0.165 / 0.824 / 0.000 | 0.125 / 0.898 / 0.000 | 0.071 / 0.984 / 0.000 | – |
+| WiSARD, 3 test flights | 0.322 / 0.192 / 0.964 | 0.302 / 0.198 / 0.848 | 0.269 / 0.243 / 0.483 | 0.220 / 0.360 / 0.018 | 0.217 / 0.488 / 0.031 |
+
+Proposed operating point: **2 x 2 tiles, threshold 0.7**. WiSARD false boxes fall from 0.96 per empty image at 0.45
+to 0.018. Recall stays low on the hardest NOMAD actors (altitude, occlusion).
+
+**Thermal v0.3 final** (ONNX sha256 `415880e3…12e38f4`). Recipe of v0.2 (HIT-UAV and 7 WiSARD thermal training
+flights, `--zoom 0.5 --mixup 0.3`, other settings as above) with `--negatives-per-positive 1.0`. Whole frames: 2 x 2
+tiles raise the thermal false boxes (0.87 per empty image at 0.7). AP50: HIT-UAV test 0.915 (v0.2: 0.918), WiSARD
+thermal 0.513 (v0.2: 0.498). Recall / precision / false per empty image:
+
+| Test | Model | 0.45 | 0.5 | 0.6 | 0.7 |
+| --- | --- | --- | --- | --- | --- |
+| HIT-UAV test | thermal v0.2 | 0.902 / 0.904 / 0.174 | 0.889 / 0.913 / 0.165 | 0.855 / 0.936 / 0.116 | 0.737 / 0.963 / 0.058 |
+| | thermal v0.3 | 0.895 / 0.905 / 0.116 | 0.882 / 0.919 / 0.103 | 0.838 / 0.940 / 0.080 | 0.700 / 0.969 / 0.027 |
+| WiSARD thermal, MtErie and Hannegan | thermal v0.2 | 0.597 / 0.461 / 0.890 | 0.586 / 0.467 / 0.863 | 0.557 / 0.488 / 0.775 | 0.498 / 0.521 / 0.611 |
+| | thermal v0.3 | 0.548 / 0.528 / 0.659 | 0.534 / 0.536 / 0.626 | 0.507 / 0.557 / 0.549 | 0.455 / 0.589 / 0.433 |
+
+What the figures say:
+
+- v0.5 final and v0.6 final are both kept as RGB candidates for the committee. v0.6 raises fewer false boxes at 0.7
+  and finds slightly more on NOMAD 003, 006, 009; v0.5 finds more on HERIDAL and on the water actors. Neither meets
+  the acceptance rule on every test side.
+- Thermal v0.3 final replaces v0.2 as the thermal candidate: at 0.7, about 29 % fewer false boxes on the WiSARD
+  thermal flights for 4 points less recall. Use the final epoch: the best validation epoch (2) is much weaker on the
+  test sides (HIT-UAV AP50 0.738 against 0.915, MtErie 0.383 against 0.513); the small thermal validation set is
+  noisy.
+- 0.43 false boxes per empty thermal image at 0.7 (the Hannegan flight has nobody) is still too many for an
+  automatic alert: thermal detections stay suggestions for the operator. Hard negatives from empty hot ground, taken
+  from training flights only, are the next step if a further version is trained.
+
+**Correction of 2026-11-19: the WiSARD "empty" flights are not empty.** Some WiSARD sequences ship no per-image
+labels, only a `count.txt` saying "number of humans: 0", and the converter used them as images without anybody. The
+count is not reliable: the thermal folder `210529_Carnation_Enterprise_IR_0026` and both sensors of the test flight
+`210812-Hannegan-Enterprise` say 0 and show people walking (checked by eye). Sequences concerned: thermal training
+Carnation IR_0026, FHL IR_0127, IR_0408, IR_0410; RGB training FHL VIS_0403, VIS_0409, VIS_0564, VIS_0566; test
+Hannegan IR_0054, IR_0056, VIS_0053, VIS_0055.
+
+Hannegan was 1,137 of the 1,166 "empty" RGB test images and 1,137 of the 1,140 thermal ones. Without it WiSARD keeps
+29 confirmed-empty RGB test images and 3 thermal ones, too few to measure false boxes. So:
+
+- Every "false boxes per image without anybody" figure measured on WiSARD in this file (RGB and thermal, all
+  versions, including the tables above) is wrong and must not be quoted. The reference for false boxes is HIT-UAV
+  (224 confirmed-empty test images) for thermal and NOMAD (60) for RGB; those figures stand, as do the HERIDAL and
+  NOMAD ones and every recall figure.
+- Re-measured from the saved predictions without the `count.txt` sequences (old → corrected):
+
+| Model, WiSARD test | Threshold | Recall | Precision | False / empty |
+| --- | --- | --- | --- | --- |
+| thermal v0.2, MtErie | 0.45 | 0.597 | 0.461 → 0.809 | not measurable (3 images) |
+| | 0.7 | 0.498 | 0.521 → 0.867 | |
+| thermal v0.3, MtErie | 0.45 | 0.548 | 0.528 → 0.875 | not measurable (3 images) |
+| | 0.7 | 0.455 | 0.589 → 0.906 | |
+| rgb v0.5, 2 x 2 tiles | 0.45 | 0.295 | 0.254 → 0.421 | 1.106 → 0.138 (29 images) |
+| | 0.7 | 0.217 | 0.488 → 0.502 | 0.031 → 0.069 |
+| rgb v0.6, 2 x 2 tiles | 0.45 | 0.322 | 0.192 → 0.252 | 0.964 → 0.552 (29 images) |
+| | 0.7 | 0.220 | 0.360 → 0.364 | 0.018 → 0.034 |
+
+- Thermal: "v0.3 raises about 29 % fewer false boxes than v0.2" holds on HIT-UAV only (0.027 against 0.058 per empty
+  image at 0.7, 0.116 against 0.174 at 0.45), not on WiSARD, where v0.3 simply finds fewer people (0.455 against
+  0.498 at 0.7). Its advantage is small; v0.2 final is a reasonable alternative candidate.
+- RGB: threshold 0.7 still gives the highest precision and 0 false boxes on the 60 empty NOMAD images for v0.6
+  (0.017 for v0.5), but on WiSARD the two versions differ by one false box in 29 images: not separable there.
+- Thermal v0.2 and v0.3 and RGB v0.5 and v0.6 were trained with some of these sequences as negatives (between 1,119
+  and 1,552 of the 5,970 empty thermal training images are doubtful), which may cost recall. A retraining without
+  them is the next step.
+- `sar_datasets.py` now leaves these sequences out (unknown, never a negative). Empty WiSARD frames must come from
+  sequences labelled image by image.
+
+**Thermal v0.4 "cleaned" (2026-11-19).** Recipe and seed of v0.3 without 1,566 doubtful "empty" training images:
+the 1,552 of the four `count.txt` thermal sequences and 14 images with an empty label where v0.3 final finds a person
+at 0.7 or above (11 WiSARD, 3 HIT-UAV); 5,001 images with people and 3,783 confirmed-empty ones remain. 30 epochs,
+71 minutes. Final weights (ONNX sha256 `a5a7c491…cac0`); the best validation epoch (13) is again much weaker on the
+test (HIT-UAV recall 0.510 at 0.7). Whole frame, v0.2 / v0.3 / v0.4, all measured without the `count.txt` sequences:
+
+| Test | Threshold | Recall | Precision | False / empty |
+| --- | --- | --- | --- | --- |
+| HIT-UAV test (224 empty images) | 0.45 | 0.902 / 0.895 / 0.899 | 0.904 / 0.905 / 0.908 | 0.174 / 0.116 / 0.116 |
+| | 0.5 | 0.889 / 0.882 / 0.883 | 0.913 / 0.919 / 0.920 | 0.165 / 0.103 / 0.107 |
+| | 0.6 | 0.855 / 0.838 / 0.845 | 0.936 / 0.940 / 0.942 | 0.116 / 0.080 / 0.080 |
+| | 0.7 | 0.737 / 0.700 / 0.699 | 0.963 / 0.969 / 0.974 | 0.058 / 0.027 / 0.031 |
+| WiSARD thermal, MtErie | 0.45 | 0.597 / 0.548 / 0.580 | 0.809 / 0.875 / 0.818 | not measurable |
+| | 0.7 | 0.498 / 0.455 / 0.465 | 0.867 / 0.906 / 0.868 | |
+
+v0.4 final is about equal to v0.3 final: the same false boxes on HIT-UAV and part of the WiSARD recall recovered
+(three points at 0.45, one at 0.7). Removing the doubtful negatives was right and harmless, and it was not the main
+cause of the lower recall. v0.4 final is the thermal candidate (clean training data), whole frame, threshold 0.6 to
+0.7. The next gain is expected from data, not from another run: a WiSARD flight checked by eye as a real empty test
+side, Hannegan labelled, real empty hot ground. The same cleaning of the RGB training (FHL VIS_0403, VIS_0409,
+VIS_0564, VIS_0566) waits for that.
+
+Data, models, measurement files and step-by-step guides are kept outside the repository, in the owner's training
+package (`Victim_Detection_kit`, `Fire_Smoke_kit`, entry point `START-HERE-training.md`).
+
 ## In the platform
 
 The four labels are known end to end: the vision service (`app/models.py` `PERSON_LABELS`, one box per person

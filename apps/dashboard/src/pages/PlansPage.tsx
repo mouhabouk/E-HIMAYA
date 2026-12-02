@@ -27,6 +27,7 @@ import {
 } from "../lib/plans";
 import { registerKeys } from "../lib/register";
 import { Stepper } from "../components/Stepper";
+import { ListSearch, matches } from "../components/ListSearch";
 
 const enc = encodeURIComponent;
 
@@ -92,9 +93,9 @@ function HazardCard({ group, canCreate }: { group: HazardPlans; canCreate: boole
       )}
       {canCreate && (
         <p className="plan-card__foot">
-          <Link className="btn btn--small" to={`/register?new=plan&hazard=${enc(h.key)}`}>
+          <span className="feature-slot" data-feature="register.add"><Link className="btn btn--small" to={`/register?new=plan&hazard=${enc(h.key)}`}>
             {t("plans.new")}
-          </Link>
+          </Link></span>
         </p>
       )}
     </li>
@@ -218,7 +219,7 @@ function HazardsTab() {
       <div className="page__head">
         <h2 id="hazards-title">{t("plans.hazards.title")}</h2>
         {editing === null && (
-          <button type="button" className="btn" onClick={() => setEditing("new")}>
+          <button data-feature="plans.hazards" type="button" className="btn" onClick={() => setEditing("new")}>
             {t("plans.hazards.add")}
           </button>
         )}
@@ -255,7 +256,7 @@ function HazardsTab() {
                 {h.updated_by_name ?? "—"} · {fmt.dateTime(h.updated_at)}
               </td>
               <td>
-                <button
+                <button data-feature="plans.hazards"
                   type="button"
                   className="btn btn--small"
                   onClick={() => setEditing(h)}
@@ -273,11 +274,21 @@ function HazardsTab() {
 }
 
 export function PlansPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { api } = useServices();
   const [tab, setTab] = useState<"plans" | "hazards">("plans");
   const overview = useQuery({ queryKey: planKeys.overview, queryFn: ({ signal }) => api.plans(signal) });
   const data = overview.data;
+  const [listQ, setListQ] = useState("");
+  const groups = (data?.hazards ?? []).filter((g) =>
+    matches(
+      listQ,
+      hazardName(g.hazard, i18n.language),
+      g.hazard.key,
+      ...[g.national, ...g.regional].map((p) => p?.document.title),
+      ...g.regional.map((p) => p.document.gouvernorat_name),
+    ),
+  );
   return (
     <div className="page plans-page">
       <div className="page__head">
@@ -308,11 +319,14 @@ export function PlansPage() {
         (tab === "hazards" && data.can_manage_hazards ? (
           <HazardsTab />
         ) : (
+          <>
+          <ListSearch feature="plans.search" value={listQ} onChange={setListQ} />
           <ul className="plan-cards">
-            {data.hazards.map((g) => (
+            {groups.map((g) => (
               <HazardCard key={g.hazard.key} group={g} canCreate={data.can_create} />
             ))}
           </ul>
+          </>
         ))}
     </div>
   );

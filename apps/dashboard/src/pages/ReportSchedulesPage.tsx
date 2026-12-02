@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -302,7 +303,7 @@ function ScheduleForm({ schedule, onDone }: { schedule: ReportSchedule | null; o
   );
 }
 
-function cronText(s: ReportSchedule, t: (k: string, o?: Record<string, unknown>) => string): string {
+function cronText(s: ReportSchedule, t: TFunction): string {
   const { frequency, time, weekday, day } = s.cron;
   if (frequency === "weekly") return t("schedules.cron.weekly", { day: t(`analytics.weekday.${weekday ?? 1}`), time });
   if (frequency === "monthly") return t("schedules.cron.monthly", { day: day ?? 1, time });
@@ -336,7 +337,7 @@ export function ReportSchedulesPage() {
       <div className="page__head">
         <PageTitle icon="schedule" tone="slate">{t("schedules.title")}</PageTitle>
         {editing === null && (
-          <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
+          <button data-feature="reports_library.schedules" type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
             {t("schedules.new")}
           </button>
         )}
@@ -396,7 +397,7 @@ export function ReportSchedulesPage() {
                     </label>
                   </td>
                   <td className="ops-row-actions">
-                    <button type="button" className="btn btn--small" onClick={() => setEditing(s)}>
+                    <button data-feature="reports_library.schedules" type="button" className="btn btn--small" onClick={() => setEditing(s)}>
                       {t("schedules.editShort")}
                     </button>
                     {confirmDelete === s.id ? (
@@ -414,7 +415,7 @@ export function ReportSchedulesPage() {
                         </button>
                       </>
                     ) : (
-                      <button type="button" className="btn btn--small btn--ghost" onClick={() => setConfirmDelete(s.id)}>
+                      <button data-feature="reports_library.schedules" type="button" className="btn btn--small btn--ghost" onClick={() => setConfirmDelete(s.id)}>
                         {t("schedules.delete")}
                       </button>
                     )}

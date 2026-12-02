@@ -132,8 +132,14 @@ class Shelter(Base):
     axis_id: Mapped[uuid.UUID] = _axis_fk()
     name: Mapped[str] = mapped_column(Text)
     location: Mapped[object | None] = mapped_column(Geography("POINT", srid=4326))
+    # Data sync step 3: the map feature this place is (the map is its one source; the position follows it).
+    feature_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("geo.layer_feature.id", ondelete="SET NULL")
+    )
     capacity: Mapped[int] = mapped_column(Integer)
     occupants: Mapped[int] = mapped_column(Integer, server_default="0")
+    # OS5: a shelter, or an isolation centre of a health crisis; both kept by the Civil Protection.
+    kind: Mapped[str] = mapped_column(Text, server_default="shelter")
     updated_by: Mapped[str] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

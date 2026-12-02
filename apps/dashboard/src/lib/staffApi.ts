@@ -1,4 +1,5 @@
 import type { ApiClient } from "./api";
+import { exportsApi } from "./exports";
 import { bboxParam, filtersToQuery, type BBox, type ReportFilters } from "./filters";
 import { appFeedbackApi } from "./appFeedback";
 import { boardsApi } from "./boardsApi";
@@ -11,10 +12,12 @@ import { modelCardsApi } from "./modelCards";
 import { learningApi } from "./learning";
 import { crisisApi } from "./crisis";
 import { fireReadinessApi } from "./fireReadiness";
+import { forecastSourcesApi } from "./forecastSources";
 import { adminApi } from "./admin";
 import { placesApi } from "./places";
 import { basemapApi } from "./basemap";
 import { inventoryApi } from "./inventory";
+import { screensApi } from "./screens";
 import { plansApi } from "./plans";
 import { scheduleApi } from "./schedule";
 import { featuresApi } from "./features";
@@ -26,6 +29,7 @@ import { strategiesApi } from "./strategies";
 import { sensorsApi } from "./sensors";
 import { towersApi } from "./towers";
 import { dronesApi } from "./drones";
+import { weatherRulesApi } from "./weatherRules";
 import { registerApi } from "./register";
 import { contactApi } from "./contact";
 import { opsApi } from "./opsApi";
@@ -33,6 +37,7 @@ import { crewApi } from "./crewApi";
 import { guideApi } from "./guide";
 import { addressWarningsApi } from "./addressWarnings";
 import { liaisonApi } from "./liaison";
+import { lifeApi } from "./life";
 import { parApi } from "./par";
 import { callCardsApi, type CallCardBody } from "./callCards";
 import { layersApi } from "./layersApi";
@@ -49,10 +54,21 @@ import { normalizeOrgFilters, orgFiltersToQuery, type OrgFilters } from "./orgs"
 import { doctorsApi } from "./doctorsApi";
 import { inspectionsApi } from "./inspectionsApi";
 import { personnelApi } from "./personnelApi";
+import { trainingApi } from "./training";
 import { consumablesApi } from "./consumables";
 import { shiftExchangeApi } from "./shiftExchange";
 import { fleetApi } from "./fleet";
+import { fieldDrawingApi } from "./fieldDrawing";
 import { fieldMapApi } from "./fieldMap";
+import { trackingApi } from "./tracking";
+import { upkeepApi } from "./fleetUpkeep";
+import { stopsApi } from "./stops";
+import { unitLogApi } from "./unitLog";
+import { incidentSitesApi } from "./incidentSites";
+import { auditorApi } from "./auditor";
+import { syncApi } from "./sync";
+import { hospitalsApi } from "./hospitals";
+import { securingsApi } from "./securings";
 import { preventionApi } from "./preventionApi";
 import type {
   AiSettings,
@@ -291,6 +307,7 @@ export function staffApi(api: ApiClient) {
     ...streamsApi(api),
     ...phase7Api(api),
     ...fireReadinessApi(api),
+    ...forecastSourcesApi(api),
     ...phase8Api(api),
     ...phase9Api(api),
     ...systemApi(api),
@@ -305,6 +322,7 @@ export function staffApi(api: ApiClient) {
     ...crisisApi(api),
     ...registerApi(api),
     ...inventoryApi(api),
+    ...screensApi(api),
     ...basemapApi(api),
     ...adminApi(api),
     ...placesApi(api),
@@ -319,6 +337,7 @@ export function staffApi(api: ApiClient) {
     ...sensorsApi(api),
     ...towersApi(api),
     ...dronesApi(api),
+    ...weatherRulesApi(api),
     ...checklistApi(api),
     ...modelCardsApi(api),
     ...learningApi(api),
@@ -327,19 +346,32 @@ export function staffApi(api: ApiClient) {
     ...callCardsApi(api),
     ...addressWarningsApi(api),
     ...liaisonApi(api),
+    ...lifeApi(api),
     ...parApi(api),
     ...preventionApi(api),
     ...contactApi(api),
     ...safetyApi(api),
     ...doctorsApi(api),
     ...personnelApi(api),
+    ...trainingApi(api),
     ...inspectionsApi(api),
+    ...exportsApi(api),
     ...fleetApi(api),
     ...consumablesApi(api),
     ...shiftExchangeApi(api),
     ...appFeedbackApi(api),
     ...boardsApi(api),
     ...fieldMapApi(api),
+    ...fieldDrawingApi(api),
+    ...trackingApi(api),
+    ...upkeepApi(api),
+    ...stopsApi(api),
+    ...unitLogApi(api),
+    ...incidentSitesApi(api),
+    ...auditorApi(api),
+    ...syncApi(api),
+    ...hospitalsApi(api),
+    ...securingsApi(api),
   };
 }
 

@@ -41,6 +41,10 @@ PUSH_DATA_KEYS = frozenset(
         "state",
         "what",
         "days",
+        # OS5: the crisis axis whose hospital capacity opened.
+        "axis_id",
+        # OS16: the revision of the training library the phone should download.
+        "rev",
     }
 )
 _CODE = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")

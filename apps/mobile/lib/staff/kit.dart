@@ -444,10 +444,12 @@ class _KitScreenState extends ConsumerState<KitScreen> {
     final async = ref.watch(crewKitProvider);
     final kit = async.asData?.value;
     final lang = Localizations.localeOf(context).languageCode;
-    final manage =
+    // Add, correct and remove are three keys the administrator reveals or withholds one by one.
+    bool can(String key) =>
         (kit?.canManage ?? false) &&
         !(s.me?.readOnly ?? false) &&
-        (s.me?.shows('field_kit.manage') ?? true);
+        !_busy &&
+        (s.me?.shows(key) ?? true);
     return Scaffold(
       appBar: StaffAppBar(title: l10n.staffKitTitle, subtitle: kit?.label),
       body: Column(
@@ -491,7 +493,9 @@ class _KitScreenState extends ConsumerState<KitScreen> {
                         line: line,
                         name: kit.name(line.item, lang),
                         unit: kit.unit(line.item, lang),
-                        manage: manage && !_busy,
+                        canAdd: can('field_kit.add'),
+                        canEdit: can('field_kit.edit'),
+                        canDelete: can('field_kit.delete'),
                         onAdd: () => _add(kit, line.item),
                         onCorrect: _correct,
                         onRemove: _remove,
@@ -512,7 +516,9 @@ class _LineCard extends StatelessWidget {
     required this.line,
     required this.name,
     required this.unit,
-    required this.manage,
+    required this.canAdd,
+    required this.canEdit,
+    required this.canDelete,
     required this.onAdd,
     required this.onCorrect,
     required this.onRemove,
@@ -521,7 +527,9 @@ class _LineCard extends StatelessWidget {
   final KitLineRow line;
   final String name;
   final String unit;
-  final bool manage;
+  final bool canAdd;
+  final bool canEdit;
+  final bool canDelete;
   final VoidCallback onAdd;
   final ValueChanged<KitLotRow> onCorrect;
   final ValueChanged<KitLotRow> onRemove;
@@ -568,23 +576,23 @@ class _LineCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (manage) ...[
+                  if (canEdit)
                     IconButton(
                       key: Key('kit-correct-${lot.id}'),
                       tooltip: l10n.staffKitCorrect,
                       onPressed: () => onCorrect(lot),
                       icon: const Icon(Icons.edit),
                     ),
+                  if (canDelete)
                     IconButton(
                       key: Key('kit-remove-${lot.id}'),
                       tooltip: l10n.staffKitRemove,
                       onPressed: () => onRemove(lot),
                       icon: const Icon(Icons.delete_outline),
                     ),
-                  ],
                 ],
               ),
-            if (manage)
+            if (canAdd)
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton.icon(

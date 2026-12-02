@@ -210,7 +210,7 @@ export function ResourceRequestItem({
           </>
         )}
         {canCancel && (
-          <button type="button" className="btn btn--small" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
+          <button data-feature="resource_requests.cancel" type="button" className="btn btn--small" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
             {t("resourceRequests.cancel")}
           </button>
         )}
@@ -269,7 +269,7 @@ function NewRequestForm({ incident }: { incident: IncidentDetail }) {
     create.mutate({ to_gouvernorat_code: Number(to), resource_id: null, resource_kind: kind, quantity, reason: reason.trim() });
   };
   return (
-    <form noValidate onSubmit={submit} className="rr-form">
+    <form data-feature="incidents.resource_request" noValidate onSubmit={submit} className="rr-form">
       <h3>{t("resourceRequests.newTitle")}</h3>
       <div className="field">
         <label htmlFor={`${id}-to`}>{t("resourceRequests.to")}</label>

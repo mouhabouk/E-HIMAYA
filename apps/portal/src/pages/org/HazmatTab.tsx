@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { Badge } from "../../components/Badges";
 import { Dialog } from "../../components/Dialog";
 import { ErrorBox, Loading } from "../../components/Feedback";
+import { ListSearch, matches } from "../../components/ListSearch";
 import { useServices } from "../../context/services";
 import { useFormat } from "../../lib/hooks";
 import { queryKeys } from "../../lib/portalApi";
@@ -147,10 +148,12 @@ export function HazmatTab() {
   const { list, save, remove } = useRegister(org.id, "hazmat");
   const documents = useQuery({ queryKey: queryKeys.documents(org.id), queryFn: ({ signal }) => api.documents(org.id, signal) });
   const [editing, setEditing] = useState<Hazmat | "new" | null>(null);
+  const [q, setQ] = useState("");
   const editable = can("editRegisters");
 
   if (list.isPending) return <Loading />;
   if (list.isError) return <ErrorBox error={list.error} onRetry={() => void list.refetch()} />;
+  const rows = list.data.filter((h) => matches(q, h.name, h.un_number, h.hazard_class, h.storage_location));
   const sdsDocuments = (documents.data ?? []).filter((d) => d.kind === "sds");
   const titleOf = (id: string | null) => sdsDocuments.find((d) => d.id === id)?.title ?? null;
 
@@ -159,7 +162,7 @@ export function HazmatTab() {
       <div className="section-head">
         <h2 id="hazmat-title">{t("hazmat.title")}</h2>
         {editable && (
-          <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
+          <button type="button" className="btn btn--primary" data-feature="portal_hazmat.add" onClick={() => setEditing("new")}>
             {t("hazmat.add")}
           </button>
         )}
@@ -168,8 +171,11 @@ export function HazmatTab() {
         {t("hazmat.help")} <Link to="../documents">{t("hazmat.manageSds")}</Link>
       </p>
       <BlockedNote action="editRegisters" />
+      <ListSearch feature="portal_hazmat.search" value={q} onChange={setQ} />
       {list.data.length === 0 ? (
         <p className="empty">{t("hazmat.empty")}</p>
+      ) : rows.length === 0 ? (
+        <p className="empty">{t("common.noMatch")}</p>
       ) : (
         <div className="table-wrap">
           <table className="table">
@@ -187,7 +193,7 @@ export function HazmatTab() {
               </tr>
             </thead>
             <tbody>
-              {list.data.map((h) => (
+              {rows.map((h) => (
                 <tr key={h.id}>
                   <th scope="row">{h.name}</th>
                   <td className="code">{h.un_number ? `UN ${h.un_number}` : "—"}</td>
@@ -199,7 +205,7 @@ export function HazmatTab() {
                   <td>{h.sds_document_id ? (titleOf(h.sds_document_id) ?? t("hazmat.sdsLinked")) : <Badge tone="danger">{t("hazmat.sdsMissing")}</Badge>}</td>
                   {editable && (
                     <td>
-                      <RowActions name={h.name} editable={editable} onEdit={() => setEditing(h)} remove={remove} id={h.id} />
+                      <RowActions editKey="portal_hazmat.edit" deleteKey="portal_hazmat.delete" name={h.name} editable={editable} onEdit={() => setEditing(h)} remove={remove} id={h.id} />
                     </td>
                   )}
                 </tr>

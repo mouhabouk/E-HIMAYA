@@ -2,6 +2,8 @@
 // period or all), with a reason of ten characters at least and the word «حذف» typed to confirm; a deleted report goes
 // to the bin, from which it is restored. The bin prints and exports.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { oneSheet } from "../lib/exports";
+import { ExportButtons } from "../components/ExportButtons";
 import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorBox, Loading } from "../components/Feedback";
@@ -10,7 +12,7 @@ import { PageTitle } from "../components/PageTitle";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { useFormat } from "../lib/hooks";
-import { CONFIRM_WORD, exportCsv, inspectionKeys, type DeleteInput } from "../lib/inspectionsApi";
+import { CONFIRM_WORD, inspectionKeys, type DeleteInput } from "../lib/inspectionsApi";
 
 export const MIN_DELETE_REASON = 10;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -79,7 +81,7 @@ function DeleteForm() {
   return (
     <section className="card no-print">
       <h2>{t("inspections.admin.deleteTitle")}</h2>
-      <form className="form-grid" onSubmit={submit}>
+      <form data-feature="inspection_admin.delete" className="form-grid" onSubmit={submit}>
         <div className="field">
           <label htmlFor={ids.scope}>{t("inspections.admin.scopeLabel")}</label>
           <select id={ids.scope} value={scope} onChange={(e) => setScope(e.target.value as Scope)}>
@@ -156,8 +158,9 @@ function Bin() {
   });
   const rows = q.data ?? [];
   const exportRows = () =>
-    exportCsv(
+    oneSheet(
       "inspections-bin",
+      t("inspections.admin.bin"),
       [
         t("inspections.columns.place"),
         t("inspections.columns.submittedAt"),
@@ -177,10 +180,7 @@ function Bin() {
     <section className="card">
       <div className="inspections-head">
         <h2>{t("inspections.admin.bin")}</h2>
-        <button type="button" className="btn btn--ghost btn--small no-print" onClick={exportRows} disabled={rows.length === 0}>
-          <Icon name="download" size={18} />
-          {t("inspections.export")}
-        </button>
+        <ExportButtons label={t("inspections.admin.bin")} table={exportRows} disabled={rows.length === 0} />
       </div>
       {q.isPending ? (
         <Loading />

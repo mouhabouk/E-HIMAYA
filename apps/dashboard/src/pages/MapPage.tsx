@@ -6,11 +6,14 @@ import { ErrorBox, Loading } from "../components/Feedback";
 import { FiltersBar } from "../components/FiltersBar";
 import { LazyMapView } from "../components/LazyMap";
 import { useExposureLayer } from "../lib/exposure";
+import { readsHospitalLayer, useHospitalCapacityLayer } from "../lib/hospitals";
+import { readsSecurings, useSecuringsLayer } from "../lib/securings";
+import { useFieldDrawingsLayer } from "../lib/fieldDrawing";
 import { useReadinessLayer } from "../lib/fireReadiness";
+import { useRiverLayer, useSpiLayer } from "../lib/forecastSources";
 import { useSavedPlaces } from "../components/SavedPlaces";
 import { useAdminLayer } from "../components/AdminLayer";
 import { useAddressWarningsLayer } from "../components/AddressWarningsLayer";
-import { useBasemap } from "../components/BasemapSwitch";
 import { useFleetMapLayers } from "../components/FleetMapLayers";
 import { useMapDataLayers, type FolderExtra } from "../components/MapDataLayers";
 import { useResourceSearchLayer } from "../components/ResourceSearchLayer";
@@ -24,6 +27,7 @@ import {
   useInspectionSitesLayer,
   useOrgCamerasLayer,
   useParLayer,
+  useSitesLayer,
   useStreamsLayer,
   useVehiclesLayer,
   type MapLayerId,
@@ -49,6 +53,7 @@ import {
   canOpenDrones,
   canOpenCoastal,
   canReadFireReadiness,
+  canReadForecastSources,
   canReadAddressWarnings,
   canReadAnalytics,
   canOpenSensors,
@@ -56,12 +61,16 @@ import {
   canReadOrgs,
   canReadPar,
   canReadResources,
+  canOpenVehicleCard,
+  canReadUpkeep,
   canSeeFieldUnits,
   canSeeInspectionSites,
   canUseTelephony,
   hasReadAccess,
 } from "../lib/roles";
 import { useCan } from "../lib/features";
+import { useOilLayer } from "../lib/fleetUpkeep";
+import { useStopsLayer } from "../lib/stops";
 import { droneKeys, isFresh, TRACK_MINUTES, type DroneTrack } from "../lib/drones";
 import { sensorKeys, type SensorState } from "../lib/sensors";
 import { compassOf, recentEvent, towerKeys } from "../lib/towers";
@@ -82,12 +91,16 @@ const ALERT_LAYER_KEY = "ehimaya.mapAlertLayer";
 const WEATHER_LAYER_KEY = "ehimaya.mapWeatherLayer";
 const SENSOR_LAYER_KEY = "ehimaya.mapSensorLayer";
 const AW_LAYER_KEY = "ehimaya.mapAddressWarningsLayer";
+const SITES_LAYER_KEY = "ehimaya.mapIncidentSitesLayer";
 const TOWER_LAYER_KEY = "ehimaya.mapTowerLayer";
 // The wedge of a tower's view: MapLibre paints plain colours, the same in both themes.
 const TOWER_VIEW = "#ea580c";
 const TOWER_VIEW_ALERT = "#dc2626";
 const DRONE_LAYER_KEY = "ehimaya.mapDroneLayer";
 const EXPOSURE_LAYER_KEY = "ehimaya.mapExposureLayer";
+const HOSPITAL_LAYER_KEY = "ehimaya.mapHospitalCapacityLayer";
+const SECURINGS_LAYER_KEY = "ehimaya.mapSecuringsLayer";
+const FIELD_DRAWINGS_LAYER_KEY = "ehimaya.mapFieldDrawingsLayer";
 const HOTSPOTS_LAYER_KEY = "ehimaya.mapHotspotsLayer";
 const INCIDENTS_LAYER_KEY = "ehimaya.mapIncidentsLayer";
 const COASTAL_LAYER_KEY = "ehimaya.mapCoastalLayer";
@@ -95,8 +108,12 @@ const CRISIS_LAYER_KEY = "ehimaya.mapCrisisLayer";
 const STREAMS_LAYER_KEY = "ehimaya.mapStreamsLayer";
 const INSPECTIONS_LAYER_KEY = "ehimaya.mapInspectionsLayer";
 const VEHICLES_LAYER_KEY = "ehimaya.mapVehiclesLayer";
+const OIL_LAYER_KEY = "ehimaya.mapOilLayer";
+const STOPS_LAYER_KEY = "ehimaya.mapStopsLayer";
 const PAR_LAYER_KEY = "ehimaya.mapParLayer";
 const ORG_CAMERAS_LAYER_KEY = "ehimaya.mapOrgCamerasLayer";
+const GLOFAS_LAYER_KEY = "ehimaya.mapGlofasLayer";
+const SPI_LAYER_KEY = "ehimaya.mapSpiLayer";
 const READINESS_LAYER_KEY = "ehimaya.mapReadinessLayer";
 // Drones (L5b): the camera's view and the path in purple, work areas in green, no-fly zones in red.
 const DRONE_VIEW = "#7c3aed";
@@ -231,14 +248,30 @@ export function MapPage() {
   const exposureLayerAllowed = useCan("axes.exposure_view", crisisAllowed);
   const [exposureLayer, setExposureLayer] = useLayer(EXPOSURE_LAYER_KEY, wants("exposure"));
   const exposure = useExposureLayer(exposureLayerAllowed && exposureLayer);
+  // OS5: «طاقة المستشفيات», every hospital card and its ER status inside an activated axis (optional layer).
+  const hospitalLayerAllowed = useCan("map.hospital_capacity", readsHospitalLayer(user?.identity.roles ?? []));
+  const [hospitalLayer, setHospitalLayer] = useLayer(HOSPITAL_LAYER_KEY, wants("hospital-capacity"));
+  const hospitals = useHospitalCapacityLayer(hospitalLayerAllowed && hospitalLayer);
+  // OS21: «التأمينات», the running and planned securings with their vehicles (a closed one leaves the layer).
+  const securingsLayerAllowed = useCan("map.securings", readsSecurings(user?.identity.roles ?? []));
+  const [securingsLayer, setSecuringsLayer] = useLayer(SECURINGS_LAYER_KEY, wants("securings"));
+  const securingsMarks = useSecuringsLayer(securingsLayerAllowed && securingsLayer);
   // Yamen 2026-11-13: the data the other screens draw on their maps, as optional layers here. Each reads its source
   // screen's own request (same permissions, same scope by gouvernorat) and links back to it.
   const hotspotsAllowed = useCan("analytics", canReadAnalytics(roles));
   const [hotspotsLayer, setHotspotsLayer] = useLayer(HOTSPOTS_LAYER_KEY, wants("hotspots"));
   const hotspots = useHotspotsLayer(hotspotsAllowed && hotspotsLayer);
+  // IL1: the actual incident locations (analytics tab «المواقع الفعلية»), hidden with that tab or its axis.
+  const sitesAllowed = useCan("analytics.sites", canReadAnalytics(roles));
+  const [sitesLayer, setSitesLayer] = useLayer(SITES_LAYER_KEY, wants("sites"));
+  const sites = useSitesLayer(sitesAllowed && sitesLayer);
   const [incidentsLayer, setIncidentsLayer] = useLayer(INCIDENTS_LAYER_KEY, wants("incidents"));
   const incidentsAllowed = useCan("incidents", reads);
   const incidents = useIncidentsLayer(incidentsAllowed && incidentsLayer);
+  // OS26: «خرائط التدخلات الجارية», the symbols drawn on the open interventions' field maps (a closed one leaves).
+  const fieldDrawingsAllowed = useCan("map.field_drawings", reads);
+  const [fieldDrawingsLayer, setFieldDrawingsLayer] = useLayer(FIELD_DRAWINGS_LAYER_KEY, wants("field-drawings"));
+  const fieldDrawings = useFieldDrawingsLayer(fieldDrawingsAllowed && fieldDrawingsLayer);
   const coastalAllowed = useCan("coastal", canOpenCoastal(roles));
   const [coastalLayer, setCoastalLayer] = useLayer(COASTAL_LAYER_KEY, wants("coastal"));
   const coastal = useCoastalLayer(coastalAllowed && coastalLayer);
@@ -247,6 +280,14 @@ export function MapPage() {
   const [readinessLayer, setReadinessLayer] = useLayer(READINESS_LAYER_KEY, wants("readiness"));
   const [readinessDay, setReadinessDay] = useState(0);
   const readiness = useReadinessLayer(readinessAllowed && readinessLayer, readinessDay);
+  // OS23: the GloFAS river discharge forecast and the SPI drought index; hidden with their feature.
+  const sourcesAllowed = useCan("forecast_sources", canReadForecastSources(roles));
+  const spiAllowed = useCan("forecast_sources.spi", sourcesAllowed);
+  const [glofasLayer, setGlofasLayer] = useLayer(GLOFAS_LAYER_KEY, wants("glofas"));
+  const [spiLayer, setSpiLayer] = useLayer(SPI_LAYER_KEY, wants("spi"));
+  const [spiScale, setSpiScale] = useState(3);
+  const rivers = useRiverLayer(sourcesAllowed && glofasLayer);
+  const spi = useSpiLayer(spiAllowed && spiLayer, spiScale);
   const [crisisLayer, setCrisisLayer] = useLayer(CRISIS_LAYER_KEY, wants("crisis"));
   const crisis = useCrisisLayer(crisisAllowed && crisisLayer);
   const [streamsLayer, setStreamsLayer] = useLayer(STREAMS_LAYER_KEY, wants("streams"));
@@ -259,10 +300,20 @@ export function MapPage() {
   const inspectionSites = useInspectionSitesLayer(inspectionsAllowed && inspectionsLayer);
   const vehiclesAllowed = useCan("map.vehicles", canSeeFieldUnits(roles));
   const [vehiclesLayer, setVehiclesLayer] = useLayer(VEHICLES_LAYER_KEY, wants("vehicles"));
+  const vehicleCard = useCan("tracking.card", canOpenVehicleCard(roles));
   const vehicles = useVehiclesLayer(vehiclesAllowed && vehiclesLayer, {
     incidents: reads,
+    card: vehicleCard,
     resources: canReadResources(roles),
   });
+  // OS11 package B: the vehicles whose oil change is due or overdue (a vehicle drawn by the vehicles layer stays there).
+  const oilAllowed = useCan("tracking.oil", canReadUpkeep(roles));
+  const [oilLayer, setOilLayer] = useLayer(OIL_LAYER_KEY, wants("oil"));
+  const oilMarks = useOilLayer(oilAllowed && oilLayer, vehicles.ids);
+  // Stops outside the stations: the stops of the last week still to verify and the excluded sites (its source: the tab).
+  const stopsAllowed = useCan("tracking.stops", canReadUpkeep(roles));
+  const [stopsLayer, setStopsLayer] = useLayer(STOPS_LAYER_KEY, wants("stops"));
+  const stopMarks = useStopsLayer(stopsAllowed && stopsLayer);
   const parAllowed = useCan("map.par", canSeeFieldUnits(roles));
   const [parLayer, setParLayer] = useLayer(PAR_LAYER_KEY, wants("par"));
   const parTeams = useParLayer(parAllowed && parLayer, canReadPar(roles));
@@ -270,13 +321,12 @@ export function MapPage() {
   const [orgCamerasLayer, setOrgCamerasLayer] = useLayer(ORG_CAMERAS_LAYER_KEY, wants("orgcameras"));
   const orgCamerasAllowed = useCan("orgs.cameras", orgLayerAllowed);
   const orgCameras = useOrgCamerasLayer(orgCamerasAllowed && orgCamerasLayer);
-  const systemLayers = [hotspots, incidents, coastal, crisis, streams, inspectionSites, vehicles, parTeams, orgCameras];
+  const systemLayers = [hotspots, sites, incidents, coastal, crisis, streams, inspectionSites, vehicles, parTeams, orgCameras];
   const systemError = systemLayers.find((l) => l.error);
   // A minute is fine enough for "a fire or smoke in the last hour".
   const clock = useNow(60_000);
   const qc = useQueryClient();
   const gouvernorats = useGouvernorats();
-  const basemap = useBasemap();
   const adminLayer = useAdminLayer();
   const savedPlaces = useSavedPlaces(reads);
   // The view follows the last of two choices (phase N, design §6): the gouvernorats picked in the filters (their joint
@@ -663,6 +713,9 @@ export function MapPage() {
     if (hotspotsAllowed) {
       ops.push(extra("hotspots", t("mapLayers.hotspots.toggle"), hotspotsLayer, setHotspotsLayer, src("/analytics", "mapLayers.screen.analytics")));
     }
+    if (sitesAllowed) {
+      ops.push(extra("sites", t("mapLayers.sites.toggle"), sitesLayer, setSitesLayer, src("/analytics/sites", "mapLayers.screen.sites")));
+    }
     const warnings: FolderExtra[] = alertsAllowed
       ? [extra("alerts", t("ops.map.alertsToggle"), showAlerts, setAlertLayer, src("/notifications", "mapLayers.screen.notifications"))]
       : [];
@@ -682,8 +735,27 @@ export function MapPage() {
         extra("exposure", t("crisis.map.layer.exposure"), exposureLayer, setExposureLayer, src("/disasters", "mapLayers.screen.disasters")),
       );
     }
+    if (hospitalLayerAllowed) {
+      crisisFolder.push(
+        extra("hospital-capacity", t("hospitals.layer"), hospitalLayer, setHospitalLayer, src("/disasters", "mapLayers.screen.disasters")),
+      );
+    }
     const civil: FolderExtra[] = [];
     if (resourceSearch.extra) civil.push(resourceSearch.extra);
+    if (securingsLayerAllowed) {
+      civil.push(extra("securings", t("securings.map.toggle"), securingsLayer, setSecuringsLayer, src("/programmes/securings", "mapLayers.screen.securings")));
+    }
+    if (fieldDrawingsAllowed) {
+      civil.push(
+        extra(
+          "field-drawings",
+          t("fieldDrawing.layer.toggle"),
+          fieldDrawingsLayer,
+          setFieldDrawingsLayer,
+          incidentsAllowed ? src("/incidents", "mapLayers.screen.incidents") : undefined,
+        ),
+      );
+    }
     if (resourceLayerAllowed) {
       civil.push(extra("ops-resources", t("ops.map.resourcesToggle"), resourceLayer, setResourceLayer, src("/resources", "mapLayers.screen.resources")));
     }
@@ -698,6 +770,12 @@ export function MapPage() {
           vehiclesLayer ? <FieldLayerNote layer={vehicles} kind="vehicles" /> : undefined,
         ),
       );
+    }
+    if (oilAllowed) {
+      civil.push(extra("oil", t("upkeep.oil.layer"), oilLayer, setOilLayer, src("/fleet/tracking/oil", "mapLayers.screen.oil")));
+    }
+    if (stopsAllowed) {
+      civil.push(extra("stops", t("stops.layer"), stopsLayer, setStopsLayer, src("/fleet/tracking/stops", "mapLayers.screen.stops")));
     }
     if (parAllowed) {
       civil.push(
@@ -807,6 +885,55 @@ export function MapPage() {
         ),
       );
     }
+    if (sourcesAllowed) {
+      seasons.push(
+        extra(
+          "glofas",
+          t("mapLayers.glofas.toggle"),
+          glofasLayer,
+          setGlofasLayer,
+          src("/weather/suggestions/rivers", "mapLayers.screen.glofas"),
+          glofasLayer ? (
+            <span className="sources-map-note">
+              <span className="muted" role="status" aria-live="polite">
+                {t("mapLayers.glofas.count", { count: fmt.number(rivers.count), alerts: fmt.number(rivers.alerts) })}
+                {rivers.simulated ? " [SIM]" : ""}
+              </span>
+              <span className="muted">{t("mapLayers.glofas.credit")}</span>
+            </span>
+          ) : undefined,
+        ),
+      );
+    }
+    if (spiAllowed) {
+      seasons.push(
+        extra(
+          "spi",
+          t("mapLayers.spi.toggle"),
+          spiLayer,
+          setSpiLayer,
+          src("/weather/suggestions/rivers/spi", "mapLayers.screen.spi"),
+          spiLayer ? (
+            <span className="ready-map-note">
+              <label>
+                <span className="visually-hidden">{t("mapLayers.spi.scale")}</span>
+                <select value={spiScale} onChange={(e) => setSpiScale(Number(e.target.value))}>
+                  {[1, 3, 6, 12].map((s) => (
+                    <option key={s} value={s}>
+                      {t("forecastSources.spi.months", { count: s })}
+                    </option>
+                  ))}
+                </select>
+              </label>{" "}
+              <span className="muted" role="status" aria-live="polite">
+                {spi.month ? t("mapLayers.spi.count", { count: fmt.number(spi.count), month: spi.month }) : t("mapLayers.spi.none")}
+                {spi.simulated ? " [SIM]" : ""}
+              </span>
+            </span>
+          ) : undefined,
+        ),
+      );
+    }
     return {
       ops_reports: ops,
       warnings,
@@ -834,6 +961,10 @@ export function MapPage() {
     vehiclesAllowed,
     vehiclesLayer,
     vehicles,
+    oilAllowed,
+    oilLayer,
+    stopsAllowed,
+    stopsLayer,
     parAllowed,
     parLayer,
     parTeams,
@@ -843,6 +974,8 @@ export function MapPage() {
     incidentsLayer,
     hotspotsAllowed,
     hotspotsLayer,
+    sitesAllowed,
+    sitesLayer,
     showAlerts,
     awLayerAllowed,
     awLayer,
@@ -850,6 +983,12 @@ export function MapPage() {
     exposureLayerAllowed,
     crisisLayer,
     exposureLayer,
+    hospitalLayerAllowed,
+    hospitalLayer,
+    securingsLayerAllowed,
+    securingsLayer,
+    fieldDrawingsAllowed,
+    fieldDrawingsLayer,
     resourceSearch.extra,
     fleetLayers.extras,
     resourceLayerAllowed,
@@ -876,6 +1015,17 @@ export function MapPage() {
     readinessDay,
     readiness.count,
     readiness.simulated,
+    sourcesAllowed,
+    spiAllowed,
+    glofasLayer,
+    spiLayer,
+    spiScale,
+    rivers.count,
+    rivers.alerts,
+    rivers.simulated,
+    spi.count,
+    spi.month,
+    spi.simulated,
   ]);
   // Map data layers loaded from files (phase B1): hospitals, shelters… any number at once.
   const dataLayers = useMapDataLayers(bbox, folderExtras);
@@ -889,14 +1039,21 @@ export function MapPage() {
       ...awMarks.pois,
       ...savedPlaces.pois,
       ...exposure.pois,
+      ...hospitals.pois,
+      ...securingsMarks.pois,
+      ...fieldDrawings.pois,
       ...readiness.pois,
+      ...rivers.pois,
       ...incidents.pois,
+      ...sites.pois,
       ...coastal.pois,
       ...crisis.pois,
       ...streams.pois,
       ...fleetLayers.pois,
       ...inspectionSites.pois,
       ...vehicles.pois,
+      ...oilMarks.pois,
+      ...stopMarks.pois,
       ...parTeams.pois,
     ],
     [
@@ -907,21 +1064,28 @@ export function MapPage() {
       awMarks.pois,
       savedPlaces.pois,
       exposure.pois,
+      hospitals.pois,
+      securingsMarks.pois,
+      fieldDrawings.pois,
       readiness.pois,
+      rivers.pois,
       incidents.pois,
+      sites.pois,
       coastal.pois,
       crisis.pois,
       streams.pois,
       fleetLayers.pois,
       inspectionSites.pois,
       vehicles.pois,
+      oilMarks.pois,
+      stopMarks.pois,
       parTeams.pois,
     ],
   );
   const allLines = useMemo(() => [...lines, ...fleetLayers.lines], [lines, fleetLayers.lines]);
   const shapes = useMemo(
-    () => ({ ...dataLayers.shapes, features: [...resourceSearch.shapes, ...dataLayers.shapes.features] }),
-    [dataLayers.shapes, resourceSearch.shapes],
+    () => ({ ...dataLayers.shapes, features: [...resourceSearch.shapes, ...fieldDrawings.shapes, ...dataLayers.shapes.features] }),
+    [dataLayers.shapes, resourceSearch.shapes, fieldDrawings.shapes],
   );
   const heat = useMemo<HeatPoint[]>(
     () =>
@@ -964,8 +1128,8 @@ export function MapPage() {
         colour: DRONE_VIEW,
         outline: "solid",
       }));
-    return [...readiness.polygons, ...crisis.polygons, ...alertPolygons(alerts), ...wedges, ...zones, ...views, ...exposure.polygons];
-  }, [readiness.polygons, crisis.polygons, alerts, showTowers, towersQuery.data, clock, showDrones, zonesQuery.data, flying, exposure.polygons]);
+    return [...spi.polygons, ...readiness.polygons, ...crisis.polygons, ...alertPolygons(alerts), ...wedges, ...zones, ...views, ...exposure.polygons];
+  }, [spi.polygons, readiness.polygons, crisis.polygons, alerts, showTowers, towersQuery.data, clock, showDrones, zonesQuery.data, flying, exposure.polygons]);
 
   const legend = useMemo(() => {
     const items: { kind: MapPoi["kind"]; label: string }[] = [];
@@ -1009,11 +1173,13 @@ export function MapPage() {
         )}
       </div>
       {reads && <FiltersBar showGouvernorat={national} />}
-      {/* Yamen 2026-11-13: every switch sits in its folder of the layer panel; this row keeps the legend and basemap. */}
-      <div className="map-layers" role="group" aria-label={t("ops.map.layers")}>
-        {legend.length > 0 && <MapLegend items={legend} />}
-        {basemap.control}
-      </div>
+      {/* Yamen 2026-11-13: every switch sits in its folder of the layer panel; this row keeps the legend. The background
+          (street map or satellite) is the chip on the map itself, as on every map (Yamen 2026-11-17). */}
+      {legend.length > 0 && (
+        <div className="map-layers" role="group" aria-label={t("ops.map.layers")}>
+          <MapLegend items={legend} />
+        </div>
+      )}
       {dataLayers.controls}
       {adminLayer.controls}
       {showWeather && (
@@ -1077,7 +1243,7 @@ export function MapPage() {
       {/* Phase N (design §7): "what, then where" and the saved places beside the map, not above it. */}
       <div className="map-with-side">
         <aside className="map-with-side__aside">
-          <WhatWhereSearch onPick={(p) => setFocus([p.lon - 0.01, p.lat - 0.008, p.lon + 0.01, p.lat + 0.008])} />
+          <span className="feature-slot" data-feature="map.search"><WhatWhereSearch onPick={(p) => setFocus([p.lon - 0.01, p.lat - 0.008, p.lon + 0.01, p.lat + 0.008])} /></span>
           {reads && savedPlaces.controls}
         </aside>
         <div className="map-with-side__map">
@@ -1103,7 +1269,6 @@ export function MapPage() {
               weather={mapWeather}
               admin={adminLayer.admin}
               onAdminClick={adminLayer.onAdminClick}
-              basemap={basemap.view}
               onMapClick={onMapClick}
               popup={savedPlaces.popup ?? weatherPopup ?? adminLayer.popup}
               onPopupClose={() => {

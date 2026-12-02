@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 import { Icon, iconOr, toneOr } from "./Icon";
 import { allowed, useMyFeatures } from "../lib/features";
+import { HiddenButtons } from "./HiddenButtons";
 import { useWindowOpen } from "../lib/window";
 import { itemPath, useStrategyItems } from "../lib/strategies";
+import { kindEntries, useMenuKinds } from "../lib/kindMenu";
 import { localized } from "../lib/localized";
 import { Disclosure, MainNav, navGroups } from "./Navigation";
 import { useAuth } from "../context/auth";
@@ -25,6 +27,7 @@ import { LevelBanner } from "./LevelBanner";
 import { SoftphoneDock } from "./Softphone";
 import { StreamAlertToasts } from "./StreamAlertToasts";
 import { ReviewReminderToast } from "./ReviewReminderToast";
+import { SyncBadge, SyncToast } from "./SyncIndicator";
 import { applyMenuOrder, MENU_ORDER_KEY, menuOrderOf } from "../lib/menuOrder";
 import { settingOf, usePlatformSettings } from "../lib/phase9";
 
@@ -296,6 +299,7 @@ export function Layout() {
   const windowOpen = useWindowOpen(user?.identity ?? null);
   const lang = useLanguage();
   const strategyItems = useStrategyItems(user !== null);
+  const menuKinds = useMenuKinds(user !== null);
   const platformSettings = usePlatformSettings(user !== null);
   if (!user) return null;
   const { identity } = user;
@@ -316,7 +320,7 @@ export function Layout() {
   }));
   // Phase D (review point 9): the order the system administrator saved.
   const groups = applyMenuOrder(
-    navGroups(identity, t, access, windowOpen, strategies, lang),
+    navGroups(identity, t, access, windowOpen, strategies, lang, kindEntries(menuKinds, t, lang)),
     menuOrderOf(settingOf(platformSettings.data, MENU_ORDER_KEY)?.value),
     lang,
   );
@@ -327,6 +331,7 @@ export function Layout() {
         {t("app.skipToContent")}
       </a>
       <EnvironmentStrip />
+      <HiddenButtons access={access} />
       <header className={`header header--${top ? "top" : "side"} header--${menu.shape}`} ref={headerRef}>
         <div className="header__brand">
           {/* Logo of the Office (phase A, §2.5): the name next to it is the accessible text. */}
@@ -343,6 +348,7 @@ export function Layout() {
         <div className="header__tools">
           <BrandToggle />
           <LiveIndicator />
+          {allowed(access, "data_sync", true) && <SyncBadge />}
           <AccountMenu
             name={identity.name}
             scope={scope}
@@ -376,6 +382,7 @@ export function Layout() {
       {readsReports && <StreamAlertToasts />}
       {canDraftMessage(identity.roles, "alert") && <AlertFollowUpToasts />}
       {canReadAddressWarnings(identity.roles) && allowed(access, "address_warnings", true) && <ReviewReminderToast />}
+      {allowed(access, "data_sync", true) && <SyncToast />}
       <SoftphoneDock />
     </div>
   );

@@ -104,6 +104,8 @@ export const FUNCTION_ROLES = {
     "personnel_officer",
     "maintenance_officer",
     "inspector_general",
+    // AU1: the auditor reads through the window the administrator grants, never operates.
+    "auditor",
   ],
   /** Phase P4a: team leaders use the staff app only, never the dashboard. */
   field: ["team_leader"],
@@ -148,6 +150,8 @@ export const NATIONAL_GRANTABLE_ROLES = [
   "minister",
   // Phase I: a national account only.
   "inspector_general",
+  // AU1: an auditor account; the window itself is granted on the permissions page.
+  "auditor",
 ] as const;
 
 /** Every role the dashboard knows (shown in the header). */
@@ -162,6 +166,7 @@ export const STAFF_ROLES = [
   "team_leader",
   "governor",
   "minister",
+  "auditor",
 ] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
@@ -198,6 +203,8 @@ export function hasDashboardAccess(roles: readonly string[]): boolean {
     canManageFleet(roles) ||
     // Phase I: the general inspectorate, its inspections.
     canManageInspections(roles) ||
+    // AU1: the auditor opens the dashboard on its window only (the API refuses it until the administrator grants it).
+    roles.includes("auditor") ||
     PHASE9_TECHNICAL_ROLES.some((r) => roles.includes(r))
   );
 }
@@ -371,6 +378,12 @@ export function canEditTips(roles: readonly string[]): boolean {
   return any(TIPS_ROLES, roles);
 }
 
+/** The weather alert thresholds: the national ones by the central committee or an ops manager of the central room,
+ * a gouvernorat's own by its room (the API checks the scope). */
+export function canEditWeatherRules(roles: readonly string[]): boolean {
+  return any(["ops_manager", "local_committee", "central_committee"], roles);
+}
+
 /**
  * Map data layers page (phase B1): the system administrator creates layers; content editors import into the layers
  * opened to them (the API decides per layer). Every staff member sees the layers on the live map.
@@ -441,6 +454,20 @@ export function canReadFireReadiness(roles: readonly string[]): boolean {
   return any(FIRE_READINESS_READ_ROLES, roles);
 }
 
+/** OS23: the extra forecasting sources (GloFAS, SPI), read like the fire readiness level; managed by the sysadmin. */
+export const FORECAST_SOURCES_READ_ROLES = [
+  ...FIRE_READINESS_READ_ROLES,
+  ...FIRE_READINESS_DECIDE_ROLES,
+] as const;
+
+export function canReadForecastSources(roles: readonly string[]): boolean {
+  return any(FORECAST_SOURCES_READ_ROLES, roles);
+}
+
+export function canManageForecastSources(roles: readonly string[]): boolean {
+  return roles.includes("sysadmin");
+}
+
 export function canDecideFireReadiness(roles: readonly string[]): boolean {
   return any(FIRE_READINESS_DECIDE_ROLES, roles);
 }
@@ -479,6 +506,8 @@ export function landingPath(roles: readonly string[]): string {
   if (canUseNotifications(roles)) return "/notifications";
   if (canEditTips(roles)) return "/safety-tips";
   if (canReadResources(roles)) return "/resources";
+  // AU1: an auditor account opens on its window.
+  if (roles.includes("auditor")) return "/auditor";
   return "/";
 }
 
@@ -909,4 +938,32 @@ export function canOpenSnacr(roles: readonly string[]): boolean {
 
 export function canPlanSnacr(roles: readonly string[]): boolean {
   return any(SNACR_PLANNERS, roles);
+}
+
+/** OS17: the large screens of the centres: the room reads them, sets them and writes their lines; a manager pairs. */
+export const SCREEN_READ_ROLES = ["operator", "ops_manager", "field_commander", "sysadmin"] as const;
+export const SCREEN_MANAGE_ROLES = ["ops_manager", "field_commander", "sysadmin"] as const;
+
+/** OS11: the Traccar devices tab of the fleet (the link's health, the devices of the gouvernorat). */
+export const TRACKING_READ_ROLES = ["sysadmin", "maintenance_officer", "ops_manager", "inspector_general"] as const;
+export function canReadTracking(roles: readonly string[]): boolean {
+  return TRACKING_READ_ROLES.some((r) => roles.includes(r));
+}
+/** OS11 package B: the odometer, the oil, the fuel vouchers and the costs (each directorate its own vehicles). */
+export const UPKEEP_READ_ROLES = ["sysadmin", "maintenance_officer", "ops_manager", "operator", "inspector_general"] as const;
+export function canReadUpkeep(roles: readonly string[]): boolean {
+  return UPKEEP_READ_ROLES.some((r) => roles.includes(r));
+}
+/** OS11: the vehicle card opened from the vehicles layer (the roles of the layer, and the rooms and maintenance). */
+export const VEHICLE_CARD_ROLES = ["inspector_general", "ops_manager", "field_commander", "operator", "maintenance_officer"] as const;
+export function canOpenVehicleCard(roles: readonly string[]): boolean {
+  return VEHICLE_CARD_ROLES.some((r) => roles.includes(r));
+}
+
+export function canReadScreens(roles: readonly string[]): boolean {
+  return SCREEN_READ_ROLES.some((r) => roles.includes(r));
+}
+
+export function canManageScreens(roles: readonly string[]): boolean {
+  return SCREEN_MANAGE_ROLES.some((r) => roles.includes(r));
 }

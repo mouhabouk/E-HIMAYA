@@ -5055,7 +5055,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emailCodeExpired => 'انتهت صلاحية الرمز. اطلب رمزا جديدا.';
 
   @override
-  String get staffAppTitle => 'ء-حماية الأعوان';
+  String get staffAppTitle => 'ء-حماية التدخل الميداني';
 
   @override
   String get staffSignInTitle => 'دخول قائد الفريق';
@@ -5697,6 +5697,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get staffSimHospital => '[SIM]';
+
+  @override
+  String get staffHospitalBest => 'الأنسب';
+
+  @override
+  String get staffErNormal => 'الاستعجالي عادي';
+
+  @override
+  String get staffErSaturated => 'الاستعجالي مشبع';
+
+  @override
+  String get staffErClosed => 'الاستعجالي مغلق';
+
+  @override
+  String get staffErStale => 'لم يُحدَّث';
+
+  @override
+  String get staffHospitalCrewDecides =>
+      'داخل محور الأزمة: حالة الاستعجالي والأنسب. القرار للطاقم.';
 
   @override
   String get staffTriageGreenShort => 'أخضر';
@@ -7008,6 +7027,53 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get lifeTitle => 'حياة البلاغ';
+
+  @override
+  String get lifeReadOnly => 'مغلق · للقراءة فقط';
+
+  @override
+  String get lifeReceived => 'ورد البلاغ';
+
+  @override
+  String get lifeDispatched => 'أُرسلت الوسائل';
+
+  @override
+  String get lifeEnRoute => 'في الطريق';
+
+  @override
+  String get lifeOnScene => 'على المكان';
+
+  @override
+  String get lifeControlled => 'تحت السيطرة';
+
+  @override
+  String get lifeClosed => 'أُغلق';
+
+  @override
+  String get lifeStateDone => 'منجز';
+
+  @override
+  String get lifeStateCurrent => 'بانتظار';
+
+  @override
+  String get lifeStateLate => 'متأخر';
+
+  @override
+  String get lifeStateSkipped => 'متجاوز';
+
+  @override
+  String get lifeStateFailed => 'متعذر';
+
+  @override
+  String get lifeStateTodo => 'لم يبدأ';
+
+  @override
+  String lifeWaiting(int minutes) {
+    return 'منذ $minutes د';
+  }
+
+  @override
   String get awAllRead => 'قرأها الفريق';
 
   @override
@@ -7448,7 +7514,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get parTitle => 'التفقّد في منطقة الخطر';
+  String get parTitle => 'نداء الحضور في منطقة الخطر';
 
   @override
   String get parEnterHint =>
@@ -7461,18 +7527,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get parEnterWarm => 'دخلنا المنطقة الدافئة';
 
   @override
-  String get parClosed => 'انتهى التفقّد وأُرشف مع التدخّل';
+  String get parClosed => 'انتهى نداء الحضور وأُرشف مع التدخّل';
 
   @override
-  String get parPaused => 'التفقّد موقوف من القائد أو القاعة';
+  String get parPaused => 'نداء الحضور موقوف من القائد أو القاعة';
 
   @override
   String parLeft(String time) {
-    return '$time حتى التفقّد القادم';
+    return '$time حتى نداء الحضور القادم';
   }
 
   @override
-  String get parUntilCheck => 'حتى التفقّد القادم';
+  String get parUntilCheck => 'حتى نداء الحضور القادم';
 
   @override
   String parZoneHot(int min) {
@@ -7524,7 +7590,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get parAwayNote => 'لا يُحسب في التفقّد حتى يعود، وتراه القاعة.';
+  String get parAwayNote => 'لا يُحسب في نداء الحضور حتى يعود، وتراه القاعة.';
 
   @override
   String get parAwayAir => 'تزوّد بالهواء';
@@ -7621,7 +7687,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get parHeadcountIncomplete => 'ما زال عون في الداخل';
 
   @override
-  String get parNote => 'يُحفظ التفقّد مع التدخّل عند انتهائه.';
+  String get parNote => 'يُحفظ نداء الحضور مع التدخّل عند انتهائه.';
 
   @override
   String get parFailed => 'لم يُرسل: تحقّق من الشبكة وأعد المحاولة';
@@ -8130,6 +8196,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get staffHoursTitle => 'عدّاد ساعات المحرك أو المضخة';
+
+  @override
+  String get staffHoursStart => 'العدّاد قبل التدخل (ساعة)';
+
+  @override
+  String get staffHoursEnd => 'العدّاد بعد التدخل (ساعة)';
+
+  @override
+  String get staffHoursMissing => 'تُحسب ساعات التشغيل عند إدخال العدّادين';
+
+  @override
+  String get staffHoursOrder => 'العدّاد بعد التدخل أقل من العدّاد قبله';
+
+  @override
+  String staffHoursWorked(String n) {
+    return 'ساعات التشغيل: $n ساعة';
+  }
+
+  @override
   String get staffRosterTitle => 'مناوباتي';
 
   @override
@@ -8597,6 +8683,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get staffSurveyNoCapture => 'لا تسجيل بعد.';
 
   @override
+  String get staffSurveyApprovedTitle => 'مُقرّة ومحيّنة';
+
+  @override
+  String get staffSurveyApprovedHere =>
+      'هذه النقطة مُقرّة ومحيّنة، لا حاجة لإعادة مسحها.';
+
+  @override
   String get staffSurveyPending => 'في الهاتف';
 
   @override
@@ -8625,4 +8718,547 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get staffSurveyNext => 'التالي';
+
+  @override
+  String get unitLogTitle => 'سجل نشاط الوحدة';
+
+  @override
+  String get unitLogDraft => 'يمتلئ آليا أثناء المهمة';
+
+  @override
+  String get unitLogReview => 'راجعه ثم أكّده ووقّعه';
+
+  @override
+  String unitLogConfirmedAt(String time) {
+    return 'أُكّد ووُقّع على الساعة $time';
+  }
+
+  @override
+  String get unitLogStateDraft => 'مسودة آلية';
+
+  @override
+  String get unitLogStateReview => 'بانتظارك';
+
+  @override
+  String get unitLogStateConfirmed => 'مؤكدة وموقّعة';
+
+  @override
+  String get unitLogLeader => 'قائد الوحدة';
+
+  @override
+  String get unitLogPeople => 'الأعوان';
+
+  @override
+  String get unitLogVehicles => 'الآليات والتجهيزات';
+
+  @override
+  String get unitLogLines => 'سجل النشاط';
+
+  @override
+  String get unitLogAddenda => 'ملاحق بعد التوقيع';
+
+  @override
+  String get unitLogAdd => 'أضف سطرا';
+
+  @override
+  String get unitLogAddendum => 'أضف ملحقا';
+
+  @override
+  String get unitLogCorrect => 'صحّح هذا السطر';
+
+  @override
+  String get unitLogCorrection => 'تصحيح';
+
+  @override
+  String get unitLogTime => 'الساعة';
+
+  @override
+  String get unitLogKind => 'ما الذي حدث';
+
+  @override
+  String get unitLogAbout => 'يخصّ من أو ماذا';
+
+  @override
+  String get unitLogText => 'بالكلمات';
+
+  @override
+  String get unitLogTextRequired => 'اكتبه بالكلمات';
+
+  @override
+  String get unitLogSend => 'احفظ السطر';
+
+  @override
+  String get unitLogConfirm => 'أؤكد وأوقّع';
+
+  @override
+  String get unitLogStatement => 'أؤكد أن هذه الورقة صحيحة وكاملة.';
+
+  @override
+  String get unitLogPrint => 'الورقة بصيغة PDF';
+
+  @override
+  String get unitLogFailed => 'لم يُحفظ، أعد المحاولة';
+
+  @override
+  String get unitLogOutOfPeriod => 'هذه الساعة خارج فترة المهمة';
+
+  @override
+  String get unitLogMissionOpen => 'تؤكدها بعد إخلاء سبيل الآلية.';
+
+  @override
+  String get unitLogConfirmedNote =>
+      'الورقة مؤكدة: السطور الجديدة ملاحق مؤرّخة.';
+
+  @override
+  String unitLogDigest(String digest) {
+    return 'البصمة $digest';
+  }
+
+  @override
+  String get unitLogSourceVehicle => 'حالة الآلية';
+
+  @override
+  String get unitLogSourceMission => 'سجل المهمة';
+
+  @override
+  String get unitLogSourceSitrep => 'تقرير الوضع';
+
+  @override
+  String get unitLogSourcePar => 'نداء الحضور';
+
+  @override
+  String get unitLogSourceLeader => 'أضافه القائد';
+
+  @override
+  String get unitLogKindWaterFuel => 'تزوّد بالماء أو الوقود';
+
+  @override
+  String get unitLogKindCrewChange => 'تبديل أو تعويض عون';
+
+  @override
+  String get unitLogKindInjury => 'إصابة عون';
+
+  @override
+  String get unitLogKindEquipment => 'عطب أو تجهيز تالف';
+
+  @override
+  String get unitLogKindCoordination => 'تنسيق مع جهة أخرى';
+
+  @override
+  String get unitLogKindRest => 'استراحة الفريق';
+
+  @override
+  String get unitLogKindOther => 'أخرى';
+
+  @override
+  String get mapZoomIn => 'تكبير';
+
+  @override
+  String get mapZoomOut => 'تصغير';
+
+  @override
+  String get mapHome => 'العودة إلى منطقة العرض';
+
+  @override
+  String get mapToStreet => 'خريطة';
+
+  @override
+  String get mapToSatellite => 'ساتيليت';
+
+  @override
+  String get mapSatelliteOffline => 'صور الساتيليت تحتاج اتصالا بالإنترنت';
+
+  @override
+  String get mapNoInternet => 'دون إنترنت';
+
+  @override
+  String get mapPlaceNames => 'أسماء الأماكن';
+
+  @override
+  String get securingsTitle => 'التأمينات';
+
+  @override
+  String get securingsMine => 'تأميناتي';
+
+  @override
+  String get securingPlanned => 'مبرمج';
+
+  @override
+  String get securingRunning => 'جارٍ';
+
+  @override
+  String get securingMajor => 'تظاهرة كبرى';
+
+  @override
+  String get securingResources => 'الموارد والمراكز';
+
+  @override
+  String get securingOnPost => 'في المركز';
+
+  @override
+  String get securingDocuments => 'الوثائق';
+
+  @override
+  String get securingCases => 'الحالات';
+
+  @override
+  String get securingNoCase => 'لا حالات بعد';
+
+  @override
+  String get securingTimeline => 'سجل القائد';
+
+  @override
+  String get securingAddCase => 'سجّل حالة';
+
+  @override
+  String get securingAddLine => 'أضف إلى السجل';
+
+  @override
+  String get securingLogArrival => 'وصول';
+
+  @override
+  String get securingLogAway => 'مغادرة المركز';
+
+  @override
+  String get securingLogBack => 'عودة للمركز';
+
+  @override
+  String get securingLogAttendance => 'الحضور الفعلي';
+
+  @override
+  String get securingLogIncident => 'حادثة';
+
+  @override
+  String get securingLogSupport => 'طلب دعم';
+
+  @override
+  String get securingLogPar => 'تفقّد الأفراد';
+
+  @override
+  String get securingLogNote => 'ملاحظة';
+
+  @override
+  String get securingLogAlert => 'إنذار';
+
+  @override
+  String get securingLogLevel => 'المستوى';
+
+  @override
+  String get securingLogStatus => 'الحالة';
+
+  @override
+  String get securingCaseMalaise => 'توعّك';
+
+  @override
+  String get securingCaseInjury => 'إصابة';
+
+  @override
+  String get securingCaseFall => 'سقوط';
+
+  @override
+  String get securingCaseBurn => 'حرق';
+
+  @override
+  String get securingCaseCrush => 'تدافع أو انضغاط';
+
+  @override
+  String get securingCaseLostChild => 'طفل تائه';
+
+  @override
+  String get securingCaseOther => 'حالة أخرى';
+
+  @override
+  String get securingCount => 'العدد';
+
+  @override
+  String get securingSeverity => 'الخطورة';
+
+  @override
+  String get securingPost => 'المركز';
+
+  @override
+  String get securingOutcome => 'المآل';
+
+  @override
+  String get securingOutcomeTreated => 'عولجت';
+
+  @override
+  String get securingOutcomeEvacuated => 'أُجليت';
+
+  @override
+  String get securingOutcomeRefused => 'رفض';
+
+  @override
+  String get securingConverted => 'تدخّل';
+
+  @override
+  String get securingNote => 'التفاصيل';
+
+  @override
+  String get securingSend => 'أرسل';
+
+  @override
+  String get securingSendNow => 'اضغط للإرسال الآن';
+
+  @override
+  String get securingReport => 'تقرير المهمة';
+
+  @override
+  String get securingReportDraft => 'مسودة';
+
+  @override
+  String get securingReportSigned => 'موقّع، بانتظار القاعة';
+
+  @override
+  String get securingReportReturned => 'أعادته القاعة';
+
+  @override
+  String get securingReportApproved => 'اعتمدته القاعة';
+
+  @override
+  String get securingNarrative => 'سير المهمة';
+
+  @override
+  String get securingDifficulties => 'الصعوبات';
+
+  @override
+  String get securingRecommendations => 'التوصيات';
+
+  @override
+  String get securingPhoto => 'أضف صورة';
+
+  @override
+  String get securingSave => 'احفظ المسودة';
+
+  @override
+  String get securingSaved => 'حُفظت المسودة';
+
+  @override
+  String get securingSign => 'وقّع التقرير';
+
+  @override
+  String get securingStatement => 'أشهد أن هذا التقرير صحيح وكامل حسب علمي';
+
+  @override
+  String get securingFrozen => 'لا يُعدَّل التقرير بعد توقيعه.';
+
+  @override
+  String get securingNarrativeRequired =>
+      'اكتب عشرة أحرف على الأقل في سير المهمة';
+
+  @override
+  String get securingGone => 'أُغلق هذا التأمين';
+
+  @override
+  String get securingFailed => 'تعذّر الإرسال، أعد المحاولة';
+
+  @override
+  String securingWaiting(int n) {
+    return '$n بانتظار الشبكة';
+  }
+
+  @override
+  String securingPhotos(int n) {
+    return '$n صور';
+  }
+
+  @override
+  String securingReturnedNote(String note) {
+    return 'أعادته القاعة: $note';
+  }
+
+  @override
+  String get staffTrainingTitle => 'تكويني';
+
+  @override
+  String get staffTrainingSub => 'الدروس والاختبارات دون اتصال';
+
+  @override
+  String staffTrainingOpen(int count) {
+    return '$count درس في انتظارك';
+  }
+
+  @override
+  String get staffTrainingOfflineCopy => 'نسخة محفوظة على الهاتف';
+
+  @override
+  String staffTrainingWaiting(int count) {
+    return '$count محاولة في انتظار الشبكة';
+  }
+
+  @override
+  String get staffTrainingAssigned => 'دروسي المسندة';
+
+  @override
+  String get staffTrainingNoAssigned => 'لا دروس مسندة حاليًا.';
+
+  @override
+  String get staffTrainingCertificates => 'شهاداتي';
+
+  @override
+  String staffTrainingLevel(int level) {
+    return 'المستوى $level';
+  }
+
+  @override
+  String staffTrainingCertUntil(String date) {
+    return 'صالحة إلى $date';
+  }
+
+  @override
+  String get staffTrainingLibrary => 'المكتبة بالمحاور';
+
+  @override
+  String staffTrainingMinutes(int minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String staffTrainingDue(String date) {
+    return 'الأجل $date';
+  }
+
+  @override
+  String staffTrainingBest(int pct) {
+    return 'أفضل نتيجة $pct%';
+  }
+
+  @override
+  String get staffTrainingMedia => 'الفيديو والوثائق';
+
+  @override
+  String get staffTrainingVideo => 'فيديو (يتطلب الشبكة)';
+
+  @override
+  String get staffTrainingPdf => 'وثيقة PDF (تتطلب الشبكة)';
+
+  @override
+  String staffTrainingStartQuiz(int pct) {
+    return 'بدء الاختبار (النجاح $pct%)';
+  }
+
+  @override
+  String get staffTrainingQuizPaused =>
+      'الاختبار موقوف مؤقتًا: بعض أسئلته قيد التحيين. الدرس متاح للقراءة.';
+
+  @override
+  String get staffTrainingQuiz => 'الاختبار';
+
+  @override
+  String staffTrainingQuestion(int n, int total) {
+    return 'السؤال $n من $total';
+  }
+
+  @override
+  String get staffTrainingSubmit => 'تأكيد الإجابات';
+
+  @override
+  String staffTrainingPassed(int pct) {
+    return 'نجحت: $pct%';
+  }
+
+  @override
+  String staffTrainingFailed(int pct, int pass) {
+    return '$pct%، والنجاح من $pass%. راجع الفقرات وأعد المحاولة.';
+  }
+
+  @override
+  String staffTrainingWhy(String text) {
+    return 'الشرح: $text';
+  }
+
+  @override
+  String get fieldMapTitle => 'خريطة التدخل الميدانية';
+
+  @override
+  String get fieldMapHint =>
+      'الرموز التي يرسمها قائد الميدان والقاعة على هذا التدخل.';
+
+  @override
+  String fieldMapCount(int count) {
+    return '$count عنصرًا على الخريطة';
+  }
+
+  @override
+  String get fieldMapAlert =>
+      'أنت داخل منطقة ساخنة وفريقك غير مسجّل في نداء الحضور.';
+
+  @override
+  String fieldMapAlertOther(String team) {
+    return '$team داخل منطقة ساخنة دون نداء الحضور.';
+  }
+
+  @override
+  String get fieldMapAlertAct => 'سجّل دخول فريقي في نداء الحضور';
+
+  @override
+  String get fieldMapFrozen => 'أُغلق التدخل فجُمّدت خريطته.';
+
+  @override
+  String get fieldMapDraw => 'ارسم رمزًا';
+
+  @override
+  String get fieldMapHintPoint => 'المس الخريطة لوضعه.';
+
+  @override
+  String get fieldMapHintLine => 'المس نقطتين أو أكثر.';
+
+  @override
+  String get fieldMapHintArea => 'المس ثلاث نقاط أو أكثر.';
+
+  @override
+  String get fieldMapText => 'نص';
+
+  @override
+  String get fieldMapNumber => 'العدد';
+
+  @override
+  String get fieldMapSave => 'حفظ على الخريطة';
+
+  @override
+  String get fieldMapUndo => 'تراجع عن آخر نقطة';
+
+  @override
+  String get fieldMapCancel => 'إلغاء';
+
+  @override
+  String get fieldMapWaiting => 'في انتظار الشبكة';
+
+  @override
+  String get fieldMapSaved => 'رُسم، ويصل إلى القاعة متى توفّرت الشبكة.';
+
+  @override
+  String get fieldMapFailed => 'تعذّر تحديث الخريطة.';
+
+  @override
+  String get fieldMapElements => 'عناصر الخريطة';
+
+  @override
+  String get fieldMapEmpty => 'لم يُرسم شيء بعد.';
+
+  @override
+  String get fieldMapDelete => 'حذف';
+
+  @override
+  String get fieldMapByRoom => 'القاعة';
+
+  @override
+  String get fieldMapByField => 'الميدان';
+
+  @override
+  String get fieldMapLate => 'وصل بعد الإغلاق';
+
+  @override
+  String fieldMapWarnings(int count) {
+    return '$count عنوانًا خطرًا قريبًا';
+  }
+
+  @override
+  String get fieldMapInsideZone => 'داخل منطقة مرسومة';
+
+  @override
+  String get listSearch => 'بحث';
+
+  @override
+  String get listNoMatch => 'لا نتيجة لهذا البحث.';
 }

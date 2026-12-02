@@ -19,6 +19,7 @@ from app.core.db import get_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
 from app.modules.content.models import GuideItem, GuideTopic, Revision
+from app.modules.features import service as features
 from app.modules.layers.domain import PALETTE
 
 router = APIRouter(prefix="/api/v1", tags=["emergency-guide"])
@@ -325,8 +326,16 @@ async def create_topic(principal: Editor, session: Session, body: TopicIn) -> Gu
     return await _done(session, principal, "guide.topic_create", f"guide_topic:{topic.key}", body.reason)
 
 
+async def _hiding(principal: Principal, hidden: bool | None) -> None:
+    """Hiding a topic or an item (or showing it again) is the page's delete button, which keeps the record
+    (قاعدة الأزرار, Yamen 2026-11-19): the system administrator holds it apart from the edit."""
+    if hidden is not None and await features.as_for(principal, "emergency_guide.delete") is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
+
+
 @router.patch("/staff/emergency-guide/topics/{topic_id}", response_model=GuideOut)
 async def update_topic(principal: Editor, session: Session, topic_id: uuid.UUID, body: TopicPatch) -> GuideOut:
+    await _hiding(principal, body.hidden)
     topic = await _topic(session, topic_id)
     if body.version != topic.version:
         raise HTTPException(status.HTTP_409_CONFLICT, "version_conflict")
@@ -358,6 +367,7 @@ async def create_item(principal: Editor, session: Session, topic_id: uuid.UUID, 
 
 @router.patch("/staff/emergency-guide/items/{item_id}", response_model=GuideOut)
 async def update_item(principal: Editor, session: Session, item_id: uuid.UUID, body: ItemPatch) -> GuideOut:
+    await _hiding(principal, body.hidden)
     item = await _item(session, item_id)
     if body.version != item.version:
         raise HTTPException(status.HTTP_409_CONFLICT, "version_conflict")

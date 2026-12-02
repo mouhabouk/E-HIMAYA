@@ -3,6 +3,7 @@
 // vehicles, the equipment and the staff of the gouvernorat, the import from the xlsx template, and the catalogue the
 // central room keeps.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ExportButtons } from "../components/ExportButtons";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorBox, Loading } from "../components/Feedback";
@@ -51,21 +52,10 @@ function useCatalogue() {
 function ExportButton({ entity, gouvernorat, names }: { entity: Entity; gouvernorat: number | null; names?: boolean }) {
   const { t } = useTranslation();
   const { api } = useServices();
-  const mutation = useMutation({
-    mutationFn: () => api.exportInventory(entity, gouvernorat),
-    onSuccess: saveDownload,
-  });
   return (
     <>
-      <button type="button" className="btn" disabled={mutation.isPending} onClick={() => mutation.mutate()}>
-        {t("inventory.export")}
-      </button>
+      <ExportButtons label={t("inventory.export")} file={(format) => api.exportInventory(entity, gouvernorat, format)} />
       {names !== undefined && <span className="muted">{t(names ? "inventory.exportWithNames" : "inventory.exportNoNames")}</span>}
-      {mutation.isError && (
-        <span className="field__error" role="alert">
-          {t(errorMessageKey(mutation.error))}
-        </span>
-      )}
     </>
   );
 }
@@ -542,7 +532,7 @@ function AgentsTab({ q, units, catalogue }: { q: ListQuery; units: UnitRow[]; ca
         <TypeFilter kind="skill" value={skill} onChange={setSkill} categories={catalogue.items} />
         {data && <ExportButton entity="agents" gouvernorat={q.gouvernorat} names={data.can_export_names} />}
         {data?.can_edit && editing === null && (
-          <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
+          <button data-feature="inventory.add" type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
             {t("inventory.agents.newTitle")}
           </button>
         )}

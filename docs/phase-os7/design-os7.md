@@ -5,6 +5,10 @@ project files `additions/17-par-module/`), changed several times at Yamen's requ
 لتنفيذ هذا الخيط»). It was first planned as a module that a script adds and removes; Yamen then asked for it to be
 built into the system instead («لا تجعل تفعيل مكونات هذه الفكرة عبر Script بل نفذه»): it is always on.
 
+**Name on every surface (Yamen, 2026-11-19):** the acronym PAR is not shown to users any more; agents read
+«نداء الحضور» (fr «Appel nominal», en «Roll call»), «التحقّق الدوري من حضور أفراد الفريق داخل مناطق الخطر». The
+code, the API paths, the schema `par` and the permission keys keep the name `par`.
+
 ## 1. What it does
 
 A team leader (`team_leader`) whose vehicle is assigned to an incident starts the check before going into a danger
@@ -39,7 +43,7 @@ The operations commander and the room (operator, ops manager, field commander) a
 
 ## 2. Where it lives
 
-* **Team leader:** inside the existing staff app (ء-حماية الأعوان), a card on the mission screen that opens the check
+* **Team leader:** inside the existing staff app (ء-حماية التدخل الميداني), a card on the mission screen that opens the check
   screen. Not a new app and not the inspector app.
 * **Commander and rooms:** the dashboard page `/par` (menu «العمليات اليومية» › «تفقّد الأعوان»), for the read roles
   of operations.

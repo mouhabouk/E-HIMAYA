@@ -66,6 +66,8 @@ def _out(d: SensorDevice, now: datetime) -> schemas.SensorOut:
         level_since=d.level_since,
         created_by_name=d.created_by_name,
         updated_at=d.updated_at,
+        archived_at=d.archived_at,
+        archived_by_name=d.archived_by_name,
     )
 
 
@@ -100,10 +102,14 @@ def _check_range(kind: Kind, *values: float) -> None:
 
 
 @router.get("", response_model=schemas.SensorPage)
-async def list_sensors(principal: Reader, session: Session) -> schemas.SensorPage:
+async def list_sensors(principal: Reader, session: Session, archived: bool = False) -> schemas.SensorPage:
+    """The sensors in service, or (``archived``) the archived ones with their history."""
     rows = (
         await session.scalars(
-            select(SensorDevice).order_by(SensorDevice.gouvernorat_code, SensorDevice.name).limit(MAX_SENSORS)
+            select(SensorDevice)
+            .where(SensorDevice.state == ("archived" if archived else "active"))
+            .order_by(SensorDevice.gouvernorat_code, SensorDevice.name)
+            .limit(MAX_SENSORS)
         )
     ).all()
     now = _now()
@@ -184,6 +190,28 @@ async def update_sensor(
         gouvernorats=[device.gouvernorat_code],
     )
     out = _out(device, _now())
+    await session.commit()
+    return out
+
+
+@router.post("/{sensor_id}/archive", response_model=schemas.SensorOut)
+async def archive_sensor(principal: Manager, session: Session, sensor_id: uuid.UUID) -> schemas.SensorOut:
+    """Take a sensor out of service for good: its readings are refused, its history is kept, the row is closed."""
+    device = await _load(session, sensor_id)
+    if not _can_manage(principal, device.gouvernorat_code):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "out_of_scope")
+    now = _now()
+    device.enabled, device.state, device.updated_at = False, "archived", now
+    device.archived_at, device.archived_by_name = now, audit.name_of(principal) or audit.actor_of(principal)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="sensor.archive",
+        target=str(device.id),
+        details={"code": device.code},
+        gouvernorats=[device.gouvernorat_code],
+    )
+    out = _out(device, now)
     await session.commit()
     return out
 

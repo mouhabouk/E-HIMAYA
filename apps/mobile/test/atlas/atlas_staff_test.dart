@@ -10,12 +10,15 @@ import 'package:ehimaya/staff/screens/buildings_screen.dart';
 import 'package:ehimaya/staff/screens/call_card_screen.dart';
 import 'package:ehimaya/staff/screens/detailed_report_screen.dart';
 import 'package:ehimaya/staff/screens/field_flow.dart';
+import 'package:ehimaya/staff/screens/field_map_screen.dart';
 import 'package:ehimaya/staff/screens/par_screen.dart';
 import 'package:ehimaya/staff/screens/record_screen.dart';
 import 'package:ehimaya/staff/screens/situation_screen.dart';
 import 'package:ehimaya/staff/screens/staff_live_screen.dart';
 import 'package:ehimaya/staff/screens/stage_message_screen.dart';
 import 'package:ehimaya/staff/screens/transport_screen.dart';
+import 'package:ehimaya/staff/screens/unit_log_screen.dart';
+import 'package:ehimaya/staff/securings.dart';
 import 'package:ehimaya/staff/staff_auth.dart';
 import 'package:ehimaya/staff/survey.dart';
 import 'package:flutter/material.dart';
@@ -83,6 +86,13 @@ final cases = <Case>[
     push: () => const ParScreen(missionId: m),
     taps: ['__pin'],
   ),
+  // OS26: the shared field map of the intervention, with the hot-zone alert.
+  Case(
+    's-field-map',
+    Who.onScene,
+    push: () => const FieldMapScreen(missionId: m),
+    taps: ['__pin'],
+  ),
   // OS15: the building damage cards (the mission's intervention is in a flood axis [SIM]).
   Case(
     's-buildings',
@@ -95,6 +105,44 @@ final cases = <Case>[
     Who.onScene,
     push: () => const BuildingsScreen(missionId: m),
     taps: ['__pin', 'bld-new'],
+  ),
+  // OS12: the unit's activity sheet, its line and its signature.
+  Case(
+    's-unit-log',
+    Who.onScene,
+    push: () => const UnitLogScreen(missionId: m),
+    taps: ['__pin'],
+  ),
+  Case(
+    'sw-unit-log-line',
+    Who.onScene,
+    push: () => const UnitLogScreen(missionId: m),
+    taps: ['__pin', 'unit-log-add'],
+  ),
+  Case(
+    'sw-unit-log-confirm',
+    Who.onScene,
+    push: () => const UnitLogScreen(missionId: m),
+    taps: ['__pin', 'unit-log-confirm'],
+  ),
+  // OS21: the securing the leader commands, a case on site and the mission report.
+  Case(
+    's-securing',
+    Who.onShift,
+    push: () => const SecuringScreen(securingId: 's-1'),
+    taps: ['__pin'],
+  ),
+  Case(
+    'sw-securing-case',
+    Who.onShift,
+    push: () => const SecuringScreen(securingId: 's-1'),
+    taps: ['__pin', 'securing-add-case'],
+  ),
+  Case(
+    's-securing-report',
+    Who.onShift,
+    push: () => const SecuringReportScreen(securingId: 's-1'),
+    taps: ['__pin'],
   ),
   Case(
     's-toll',
@@ -378,18 +426,21 @@ void main() {
         }
         server.roster = demoRoster();
         server.survey = demoSurvey();
+        server.securing = demoSecuring();
         if (c.who == Who.onShift || c.who == Who.onScene) {
           server.shiftOpen = true;
         }
         if (c.who == Who.onShift) server.missions.add(FakeCrewServer.mission());
         if (c.who == Who.onScene) {
           server.missions.add(onSceneMission());
+          server.unitLog = demoUnitLog();
           server.buildingsAxis = {
             'id': 'ax-1',
             'number': 'AX-2026-031',
             'name': 'فيضانات بوسالم',
             'kind': 'flood',
           };
+          server.fieldMap = demoFieldMap();
           server.addressWarnings.add({
             'marker_id': 'w-1',
             'category': 'gas',
@@ -416,7 +467,7 @@ void main() {
           tester,
           server,
           store: store,
-          locale: 'ar',
+          locale: atlasLang,
           publisher: FakeLivePublisher(),
         );
         sizePhone(tester);
@@ -459,4 +510,89 @@ void main() {
   tearDownAll(() {
     if (!atlasSkip) File('$atlasOut/staff.done').writeAsStringSync('ok');
   });
+}
+
+/// OS26: a field map as the atlas shows it: the command post, the hot zone, the access route, and
+/// our team inside the hot zone without the roll call.
+Map<String, dynamic> demoFieldMap() {
+  Map<String, dynamic> sym(
+    String key,
+    String ar,
+    String colour,
+    String shape,
+  ) => {
+    'key': key,
+    'name_ar': ar,
+    'name_fr': key,
+    'name_en': key,
+    'colour': colour,
+    'shape': shape,
+    'counted': false,
+    'hot': key == 'hot_zone',
+    'active': true,
+  };
+  Map<String, dynamic> drawing(
+    String id,
+    String symbol,
+    Map<String, dynamic> g,
+    String? text,
+  ) => {
+    'id': id,
+    'symbol': symbol,
+    'geometry': g,
+    'text': text,
+    'count': null,
+    'by_kind': 'room',
+    'by_name': 'قائد الميدان',
+    'mine': false,
+    'late': false,
+  };
+  return {
+    'incident': {
+      'frozen': false,
+      'centroid': {'lat': 36.4, 'lon': 10.14},
+    },
+    'symbols': [
+      sym('command_post', 'مركز القيادة المتقدّم', '#1e3a8a', 'point'),
+      sym('hot_zone', 'منطقة خطر ساخنة', '#b91c1c', 'area'),
+      sym('access_route', 'طريق الوصول', '#0f766e', 'line'),
+      sym('casualty', 'مصاب', '#dc2626', 'point'),
+    ],
+    'drawings': [
+      drawing('d-1', 'command_post', {
+        'type': 'Point',
+        'coordinates': [10.1385, 36.3995],
+      }, 'قرب البوابة'),
+      drawing('d-2', 'hot_zone', {
+        'type': 'Polygon',
+        'coordinates': [
+          [
+            [10.1398, 36.4002],
+            [10.1408, 36.4002],
+            [10.1408, 36.4010],
+            [10.1398, 36.4010],
+            [10.1398, 36.4002],
+          ],
+        ],
+      }, null),
+      drawing('d-3', 'access_route', {
+        'type': 'LineString',
+        'coordinates': [
+          [10.1370, 36.3985],
+          [10.1385, 36.3995],
+          [10.1398, 36.4002],
+        ],
+      }, null),
+    ],
+    'alerts': [
+      {
+        'assignment_id': 'm-1',
+        'label': 'FPT 12',
+        'mine': true,
+        'location': {'lat': 36.4005, 'lon': 10.1402},
+      },
+    ],
+    'warnings': <Object>[],
+    'can_draw': true,
+  };
 }

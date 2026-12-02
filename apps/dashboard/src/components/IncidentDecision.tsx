@@ -4,6 +4,7 @@
  * phase: every suggestion shows its justification and inputs, and a human decides — nothing here sends an alert,
  * dispatches a resource or transfers a call by itself.
  */
+import type { TFunction } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -30,6 +31,7 @@ import { p7Keys } from "../lib/phase7Api";
 import { canDispatch, canDraftMessage, canJoinConference, canRunForecast } from "../lib/roles";
 import type { DialBody } from "../lib/telephonyTypes";
 import type { IncidentDetail } from "../lib/types";
+import { FloodSourcesLines } from "./ForecastSourcesBits";
 import { ErrorBox, Loading } from "./Feedback";
 import { CallButton } from "./Softphone";
 import { SimTag, SimulationBand } from "./StreamBits";
@@ -256,6 +258,7 @@ export function ForecastPanel({
             <span>{t("forecast.showOnMap")}</span>
           </label>
           <ForecastLegend forecast={forecast} />
+          {forecast.kind === "flood" && <FloodSourcesLines inputs={forecast.run.inputs} />}
           <Inputs inputs={forecast.run.inputs} label={t("forecast.inputs")} />
           {forecast.run.assumptions.length > 0 && (
             <>
@@ -319,7 +322,7 @@ export function ForecastLegend({ forecast }: { forecast: ForecastState }) {
 // ---------------------------------------------------------------- recommendations
 
 function actionLabel(
-  t: (k: string, o?: Record<string, unknown>) => string,
+  t: TFunction,
   a: RecommendationAction,
   lang: Language,
 ): string {

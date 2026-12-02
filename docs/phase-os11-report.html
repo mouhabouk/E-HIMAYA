@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ء-حماية | تقرير المرحلة OS11</title>
+<style>
+:root{--bg:#f7f8fa;--paper:#fff;--ink:#1b2430;--muted:#5b6675;--line:#dfe3e8;--accent:#b3261e;--accent2:#0b5cad;--ok:#1e7d3a;--warn:#a15c00;--chip:#eef1f5;--head:#f1f3f6;--navy:#1f3d99;--orange:#e07b00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--paper:#161b22;--ink:#e6eaef;--muted:#9aa5b1;--line:#2a313b;--accent:#ff6b5e;--accent2:#5aa9ff;--ok:#5cc97a;--warn:#e0a24a;--chip:#1f2630;--head:#1c222b;--navy:#8fa8ff;--orange:#ffb35c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+header.cover{background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:10px;padding:28px 24px;margin-bottom:20px}
+header.cover h1{margin:0 0 6px;font-size:30px}
+header.cover .sub{color:var(--muted);margin:0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:16px}
+.meta div{background:var(--chip);border-radius:6px;padding:8px 12px;font-size:14px}
+.meta b{display:block;color:var(--muted);font-weight:600;font-size:12px}
+a{color:var(--accent2);text-decoration:none}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:20px}
+h2{margin-top:0;font-size:23px;border-bottom:2px solid var(--line);padding-bottom:8px}
+h3{font-size:18px;margin:18px 0 8px}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:start;vertical-align:top}
+th{background:var(--head);font-weight:700;white-space:nowrap}
+code{direction:ltr;unicode-bidi:isolate;background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{direction:ltr;text-align:left;background:var(--chip);padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:13px;margin:6px 0}
+.note{border-inline-start:4px solid var(--accent2);background:var(--chip);padding:10px 14px;border-radius:6px;margin:12px 0}
+.warn{border-inline-start:4px solid var(--warn)}
+.sim{display:inline-block;background:#ffb300;color:#1f1300;font-weight:700;font-size:12px;padding:1px 8px;border-radius:999px;margin-inline-end:6px}
+.simbox{border:2px dashed #ffb300;background:rgba(255,179,0,.10);border-radius:8px;padding:12px 16px;margin:12px 0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+ul,ol{padding-inline-start:22px}
+.bar{height:10px;background:var(--chip);border-radius:6px;overflow:hidden;min-width:90px}
+.bar span{display:block;height:100%;background:var(--ok)}
+.pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.pipeline div{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);font-weight:600}
+.pipeline div.now{border-color:var(--accent);background:rgba(179,38,30,.08)}
+.pipeline i{color:var(--muted);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .v{color:var(--muted);font-size:13px;margin:0 0 6px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0;font-size:14px}
+.card dt{color:var(--muted);font-weight:600}
+.card dd{margin:0}
+.prio{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}
+.p1{background:#b3261e}.p2{background:#a15c00}.p3{background:#0b5cad}.p4{background:#5b6675}
+footer{color:var(--muted);text-align:center;font-size:13px}
+@media print{body{background:#fff}section,header.cover,.card{border:none;break-inside:avoid-page}}
+</style>
+<style>.shot{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="cover">
+  <h1>ء-حماية <span class="ltr">e-Himaya</span></h1>
+  <p class="sub">تقرير المرحلة OS11: الربط بخادم Traccar للديوان (الحزمة أ)، ثم عدّاد الوسائل وتصحيحه، وتغيير الزيوت وتذكيراتها، وجذاذات الوقود والتزوّد، والاستهلاك وتكاليف الوسائل (الحزمة ب)، مدمجة في الأسطول والخريطة التفاعلية ودفتر المحاسبة، والفكرة كلها بيد مدير النظام</p>
+  <div class="meta">
+    <div><b>التاريخ</b>2026-11-19</div>
+    <div><b>الفرع</b><span class="ltr">claude/project-thread-o2wqu5</span></div>
+    <div><b>النسخة السابقة محفوظة في</b>فرع main عند <span class="ltr">e62784c9</span> (بعد دمج الحزمة أ، #295)</div>
+    <div><b>الترحيل</b><span class="ltr">0136_tracking · 0137_merge_heads · 0138_fleet_costs</span></div>
+  </div>
+</header>
+
+<section>
+<h2>1. ما أُنجز</h2>
+<ul>
+<li><b>الحزمة أ (مدمجة):</b> ربط بحساب قراءة فقط، سحب افتراضي أو دفع بسرّ مشترك، ربط الأجهزة بالرقم الداخلي، المواقع في طبقة الآليات القائمة، بطاقة الوسيلة ومسارها، عدّاد المهمة من الجهاز.</li>
+<li><b>المواقع والعدّاد:</b> عدّاد كل يوم لكل وسيلة (من الجهاز، وإلا من قراءة الوحدة أو المهمة)، المسافة في الفترة وكم/يوم.</li>
+<li><b>تصحيح العدّاد:</b> بيد مدير النظام أو من يمنحه الزر: القراءة الصحيحة وتاريخها وسبب إلزامي؛ الفارق يُحفظ ويضاف إلى كل قراءة لاحقة لجهاز التتبع، فيسري على البطاقة واللوحة والزيت والوقود والكلفة والمحاسبة وعدّاد المهمة، ولا يغيّر ما قبل تاريخ القراءة. السجل لا يعدَّل (قاعدة البيانات ترفض)، والوسيلة تحمل شارة «مصحّح».</li>
+<li><b>الزيوت:</b> عتبة حسب النوع (إطفاء 10 000 كم، إسعاف 8 000 كم، افتراضي 10 000 كم)، التذكير قبل 500 كم ثم كل 100 كم، العدّ من أول تغيير تسجله الوحدة، تعديل التسجيل وحذفه، متابعة الإدارات للصيانة (التجاوز، المستحق خلال 14 يوما، كميات الزيت)، وطبقة «تغيير الزيوت» في الخريطة التفاعلية دون تكرار وسيلة تظهر في طبقة الآليات.</li>
+<li><b>جذاذات الوقود:</b> إصدار برقم متسلسل لكل ولاية وسنة (J-2026-0001)، طباعة PDF، تسجيل التزوّد، إلغاء بسبب. يُرفض: التزوّد دون جذاذة، الجذاذة مرتين، لوسيلة أخرى، فوق الكمية المرخّصة أو فوق الخزان، ووسيلة إدارة أخرى. الحالات صادرة ومتأخرة (بعد 7 أيام) ومستعملة وملغاة؛ المستعملة والملغاة مغلقة.</li>
+<li><b>الاستهلاك:</b> ل/100 كم مقابل معيار النوع، وحالات للمراجعة: فوق الخزان، تزوّد دون تنقل، تجاوز المعيار بـ 20 % فأكثر، قراءة عدّاد قديمة، جذاذة متأخرة.</li>
+<li><b>التكاليف:</b> الوقود والزيوت المسجّلة هنا، والصيانة وتغيير القطع من سجل الورشة (OS3) دون إدخال جديد، الكلفة لكل كم ومقارنة بالفترة السابقة؛ ومستهلكات المهمات (OS6) خارج كلفة الوسيلة. ورقتان جديدتان «الوقود» و«تكاليف الوسائل» في دفتر المحاسبة التحليلية.</li>
+<li><b>الإعدادات</b> (وطنية، إدارة الصيانة): العتبات والتذكير والسعر والآجال ومعايير الأنواع. المعايير وسعات الخزانات <span class="ltr">[SIM]</span> إلى أن تعتمدها إدارة الصيانة.</li>
+<li>كل جدول CSV وExcel وPDF، وكل إدارة ترى وسائلها، والغرفة المركزية والمتفقد العام الكل.</li>
+</ul>
+</section>
+
+<section>
+<h2>2. لقطات من المنظومة</h2>
+<p>المواقع والعدّاد، وسجل التصحيح:</p>
+<img class="shot" src="phase-os11/os11b-1-odometer.png" alt="المواقع والعدّاد">
+<img class="shot" src="phase-os11/os11b-8-odo-fix.png" alt="تصحيح العدّاد">
+<p>تغيير الزيوت وتسجيل تغيير، ومتابعة الإدارات:</p>
+<img class="shot" src="phase-os11/os11b-2-oil.png" alt="تغيير الزيوت">
+<img class="shot" src="phase-os11/os11b-3-oil-form.png" alt="تسجيل تغيير زيت">
+<img class="shot" src="phase-os11/os11b-9-oil-national.png" alt="متابعة الإدارات">
+<p>جذاذات الوقود والتزوّد:</p>
+<img class="shot" src="phase-os11/os11b-4-vouchers.png" alt="جذاذات الوقود">
+<img class="shot" src="phase-os11/os11b-5-refuel.png" alt="تسجيل التزوّد">
+<p>الاستهلاك والتكاليف والإعدادات:</p>
+<img class="shot" src="phase-os11/os11b-6-fuel.png" alt="الوقود">
+<img class="shot" src="phase-os11/os11b-7-costs.png" alt="تكاليف الوسائل">
+<img class="shot" src="phase-os11/os11b-10-settings.png" alt="إعدادات الأسطول">
+</section>
+
+<section>
+<h2>3. الصلاحيات</h2>
+<p>صفحة <code>tracking</code> تحمل التبويبات <code>tracking.odometer</code> و<code>tracking.oil</code> و<code>tracking.vouchers</code> و<code>tracking.fuel</code> و<code>tracking.costs</code>، والأزرار <code>tracking.odo_fix</code> و<code>tracking.oil_add</code> و<code>tracking.oil_edit</code> و<code>tracking.oil_delete</code> و<code>tracking.voucher_issue</code> و<code>tracking.refuel</code> و<code>tracking.voucher_cancel</code> و<code>tracking.fleet_settings</code> (وطني) و<code>tracking.search</code>. زر التصحيح محجوب افتراضيا عن دور إدارة الصيانة، ويمنحه مدير النظام لحساب بعينه. المحور <code>idea.tracking</code> يحمل طبقة <code>oil</code>.</p>
+</section>
+
+<section>
+<h2>4. الاختبارات</h2>
+<ul>
+<li>الخادم: <code>tests/test_fleet_upkeep.py</code> (6 اختبارات): التصحيح وفارقه في القراءات اللاحقة وقفله، حالات الزيت والتذكير وتعديل التسجيل وحذفه، رفض التزوّد بكل أسبابه وطباعة الجذاذة وقفلها، التكاليف مع سجل الورشة وورقتا المحاسبة، الإعدادات الوطنية، والتصدير بالصيغ الثلاث. وتنجح اختبارات التتبع والأسطول والمستهلكات والصلاحيات والمزامنة والغلق والأزرار والتصدير.</li>
+<li>اللوحة: فحص الأنواع والتدقيق نظيفان، و830 اختبار وحدة ناجحة. المتصفح: <code>e2e/phase-os11b.spec.ts</code> (اختباران منهما هذه اللقطات).</li>
+<li>الترحيل صعودا ونزولا ثم صعودا، ووثيقتا OpenAPI والمخطط العلائقي محدّثتان.</li>
+</ul>
+</section>
+
+<section>
+<h2>5. ما بقي</h2>
+<ul>
+<li>صورة لوحة القيادة عند تصحيح العدّاد: تُضاف عند فتح مسار رفع الملفات للأعوان (tus).</li>
+<li>مطلوب من تقنيي الديوان: تفعيل AVL 239 وتأكيد io87، فاصل الإرسال أثناء السير، والسماح بعنوان المنظومة في Cloudflare قبل وضع الدفع.</li>
+<li>اعتماد معايير الاستهلاك وسعات الخزانات من إدارة الصيانة.</li>
+</ul>
+<p class="note">الوثائق الخمس الكبرى تُحدَّث معا في نهاية المرحلة كما في <code>docs/phase-end.md</code>.</p>
+</section>
+<footer>ء-حماية · المرحلة OS11 · <a href="phase-os11/design-os11.md">وثيقة التصميم</a></footer>
+</div>
+</body>
+</html>

@@ -9,6 +9,7 @@ import { ErrorBox, Loading } from "../components/Feedback";
 import { PeriodSelector } from "../components/FiltersBar";
 import { StatusChip } from "../components/StatusChip";
 import { useAuth } from "../context/auth";
+import { allowed, useMyFeatures } from "../lib/features";
 import { useServices } from "../context/services";
 import { periodSince, type Period } from "../lib/filters";
 import { useFormat, useGouvernorats } from "../lib/hooks";
@@ -73,6 +74,14 @@ export function summarize(kpis: Kpis) {
 /** FR-C-01: key indicators for the user's scope, refreshed on live events. */
 export function HomePage() {
   const { t } = useTranslation();
+  // The cards the administrator withholds from this account (2026-11-17, catalogue «home.card_*»).
+  const access = useMyFeatures();
+  const cards = {
+    highPriority: allowed(access, "home.card_high_priority", true),
+    analysisPending: allowed(access, "home.card_analysis_pending", true),
+    responseTime: allowed(access, "home.card_response_time", true),
+    orgsPending: allowed(access, "home.card_orgs_pending", true),
+  };
   const { api } = useServices();
   const fmt = useFormat();
   const gouvernorats = useGouvernorats();
@@ -134,25 +143,31 @@ export function HomePage() {
             <KpiCard label={t("kpi.received")} icon="mail" iconTone="sky" value={fmt.number(summary.received)} tone="kpi--received" />
             <KpiCard label={t("kpi.inProgress")} icon="schedule" iconTone="orange" value={fmt.number(summary.inProgress)} tone="kpi--in_progress" />
             <KpiCard label={t("kpi.closed")} icon="verified" iconTone="green" value={fmt.number(summary.closed)} tone="kpi--closed" />
-            <KpiCard
-              label={t("kpi.highPriority")} icon="warning" iconTone="red"
-              value={fmt.number(query.data.high_priority)}
-              tone="kpi--high-priority"
-            />
-            <KpiCard
-              label={t("kpi.analysisPending")} icon="smartToy" iconTone="purple"
-              value={fmt.number(query.data.analysis_pending)}
-              tone="kpi--analysis"
-            />
-            <KpiCard
-              label={t("kpi.avgFirstResponse")} icon="schedule" iconTone="teal"
-              value={
-                query.data.avg_first_response_s === null
-                  ? t("common.notAvailable")
-                  : fmt.duration(query.data.avg_first_response_s)
-              }
-            />
-            {showOrgKpis && typeof query.data.orgs_pending_review === "number" && (
+            {cards.highPriority && typeof query.data.high_priority === "number" && (
+              <KpiCard
+                label={t("kpi.highPriority")} icon="warning" iconTone="red"
+                value={fmt.number(query.data.high_priority)}
+                tone="kpi--high-priority"
+              />
+            )}
+            {cards.analysisPending && typeof query.data.analysis_pending === "number" && (
+              <KpiCard
+                label={t("kpi.analysisPending")} icon="smartToy" iconTone="purple"
+                value={fmt.number(query.data.analysis_pending)}
+                tone="kpi--analysis"
+              />
+            )}
+            {cards.responseTime && (
+              <KpiCard
+                label={t("kpi.avgFirstResponse")} icon="schedule" iconTone="teal"
+                value={
+                  query.data.avg_first_response_s === null
+                    ? t("common.notAvailable")
+                    : fmt.duration(query.data.avg_first_response_s)
+                }
+              />
+            )}
+            {showOrgKpis && cards.orgsPending && typeof query.data.orgs_pending_review === "number" && (
               <KpiLinkCard
                 label={t("kpi.orgsPendingReview")} icon="apartment" iconTone="navy"
                 value={fmt.number(query.data.orgs_pending_review)}
@@ -160,7 +175,7 @@ export function HomePage() {
                 to="/orgs?status=pending_review"
               />
             )}
-            {showOrgKpis && typeof query.data.certificates_submitted === "number" && (
+            {showOrgKpis && cards.orgsPending && typeof query.data.certificates_submitted === "number" && (
               <KpiLinkCard
                 label={t("kpi.certificatesSubmitted")} icon="workspacePremium" iconTone="amber"
                 value={fmt.number(query.data.certificates_submitted)}

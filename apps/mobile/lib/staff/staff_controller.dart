@@ -787,11 +787,14 @@ class StaffController extends Notifier<StaffState> {
   Future<bool> acknowledge(String id) => _write(id, 'ack', const {});
 
   /// Next step of the mission, with the phone's position when one comes quickly.
-  Future<bool> step(String id, String status, {GeoPoint? at}) => _write(
-    id,
-    'status',
-    {'status': status, 'lat': ?at?.lat, 'lon': ?at?.lon},
-  );
+  Future<bool> step(String id, String status, {GeoPoint? at}) =>
+      _write(id, 'status', {
+        'status': status,
+        'lat': ?at?.lat,
+        'lon': ?at?.lon,
+        // IL1: the fix's accuracy decides whether the place is exact or approximate.
+        'accuracy_m': ?at?.accuracyM,
+      });
 
   /// Left the scene, at the hospital, back at the unit (phase S2): the phone's time, kept in order
   /// by the server; back at the unit ends the mission.
@@ -809,6 +812,8 @@ class StaffController extends Notifier<StaffState> {
     Map<String, int>? kitUsed,
     int? odoStartKm,
     int? odoEndKm,
+    double? hoursStart,
+    double? hoursEnd,
   }) => _write(id, 'record', {
     'crew_count': crewCount,
     'consumables': {
@@ -824,6 +829,9 @@ class StaffController extends Notifier<StaffState> {
     // OS6: the odometer before and after the mission (null keeps it).
     'odo_start_km': ?odoStartKm,
     'odo_end_km': ?odoEndKm,
+    // The engine or pump hour meter (null keeps it).
+    'hours_start': ?hoursStart,
+    'hours_end': ?hoursEnd,
     if (damages != null) 'damages': [for (final d in damages) d.toJson()],
   });
 
@@ -892,6 +900,12 @@ class StaffController extends Notifier<StaffState> {
   Future<bool> buildingCard(String id, Map<String, dynamic> body) =>
       _write(id, 'buildings', body);
 
+  /// OS26: a symbol drawn on the field map, kept on the phone and sent in order like the other
+  /// writes of the mission (a drawing made before the intervention closed and sent after it is
+  /// kept and marked late by the server); false only when the server refused it.
+  Future<bool> fieldDrawing(String id, Map<String, dynamic> body) =>
+      _write(id, StaffApi.fieldDrawingAction, body);
+
   /// A photo or a voice note, sealed on the phone until it is sent.
   Future<bool> upload(String id, String kind, CapturedMedia media) => _write(
     id,
@@ -952,6 +966,7 @@ class StaffController extends Notifier<StaffState> {
             'status': s.step,
             'lat': ?s.position?.lat,
             'lon': ?s.position?.lon,
+            'accuracy_m': ?s.position?.accuracyM,
           }, at: s.at)
         : _write(s.missionId, 'milestone', {'step': s.step}, at: s.at);
   }
@@ -1034,6 +1049,20 @@ class StaffController extends Notifier<StaffState> {
   /// The nearest hospitals of the map, for the transport chips (empty offline).
   Future<List<Hospital>> hospitals(String id) async =>
       await _guard(() => _api.hospitals(id)) ?? const [];
+
+  /// OS5: records which hospital the crew chose and the ranking it saw. Best effort: the transport
+  /// itself is already queued, and the choice is lost offline rather than blocking it.
+  Future<void> chooseHospital(
+    String id,
+    String featureId,
+    List<String> ranking,
+  ) async {
+    try {
+      await _api.chooseHospital(id, featureId, ranking);
+    } on Object {
+      // Offline or withheld: nothing to show the crew.
+    }
+  }
 
   void clearError() => state = state.copyWith(clearError: true);
 

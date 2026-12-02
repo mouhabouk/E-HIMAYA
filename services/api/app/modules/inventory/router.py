@@ -10,6 +10,7 @@ returned to the operations rooms only, and exported by the room of their own gou
 import csv
 import io
 import json
+import re
 import uuid
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
@@ -21,6 +22,7 @@ from sqlalchemy import and_, cast, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from app.core import table_export
 from app.core.db import as_system, get_session, get_system_sessionmaker
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
@@ -597,6 +599,8 @@ def _vehicle_out(r: Resource, unit: Unit, host: Unit | None = None) -> schemas.V
         plate=r.plate,
         odometer_km=r.odometer_km,
         acquired_on=r.acquired_on,
+        positioning=r.positioning or "phone",
+        fuel_type=r.fuel_type,
         stationed_unit_id=r.stationed_unit_id,
         stationed_unit_name=host.name_ar if host is not None else None,
         stationed_gouvernorat_code=host.gouvernorat_code if host is not None else None,
@@ -681,8 +685,11 @@ async def _label_free(session: AsyncSession, unit_id: uuid.UUID, label: str, own
 
 
 async def _card_free(session: AsyncSession, r: Resource, code: str | None, plate: str | None) -> None:
-    """The administrative number and the plate number name one vehicle in the country."""
-    for column, value, error in ((Resource.code, code, "code_taken"), (Resource.plate, plate, "plate_taken")):
+    """The administrative number and the plate number name one vehicle in the country. OS11 (Yamen 2026-11-19: «a
+    vehicle is never entered twice»): «51 260», «51-260» and «51260» are the same internal number."""
+    code_key = func.regexp_replace(func.lower(Resource.code), r"[\s\-_.]+", "", "g")
+    wanted = re.sub(r"[\s\-_.]+", "", code.lower()) if code is not None else None
+    for column, value, error in ((code_key, wanted, "code_taken"), (Resource.plate, plate, "plate_taken")):
         if value is None:
             continue
         query = select(Resource.id).where(column == value)
@@ -713,6 +720,17 @@ def _card(r: Resource, values: dict[str, Any]) -> None:
         r.acquired_on = acquired
 
 
+async def _fuel_known(session: AsyncSession, body: schemas.VehicleIn, values: dict[str, Any]) -> None:
+    """Its own fuel when it differs from its type's (0144): left out, unchanged; null, its type's again."""
+    if "fuel_type" not in body.model_fields_set:
+        values.pop("fuel_type", None)
+        return
+    from app.modules.tracking.models import FuelType
+
+    if body.fuel_type is not None and await session.get(FuelType, body.fuel_type) is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_fuel")
+
+
 def _apply_vehicle(r: Resource, values: dict[str, Any], category: Category, *, with_state: bool = True) -> None:
     r.category_key = category.key
     r.kind = category.key if category.key in OLD_KINDS else "other"
@@ -724,6 +742,10 @@ def _apply_vehicle(r: Resource, values: dict[str, Any], category: Category, *, w
         values.get("notes"),
     )
     _card(r, values)
+    if values.get("positioning") is not None:
+        r.positioning = values["positioning"]
+    if "fuel_type" in values:
+        r.fuel_type = values["fuel_type"]
     if not with_state or r.status == "assigned" or r.out_reason == "retired" or r.stationed_unit_id is not None:
         # An engaged vehicle changes state through its assignment only; afterwards the rooms and the maintenance
         # department set the state through their own actions (OS3).
@@ -742,6 +764,7 @@ async def create_vehicle(principal: Reader, session: Session, body: schemas.Vehi
     category = await _category(session, body.category_key, "vehicle")
     values = body.model_dump()
     values["specs"] = _specs(body.specs, category)
+    await _fuel_known(session, body, values)
     await _label_free(session, unit.id, body.label, None)
     vehicle = Resource(unit_id=unit.id, status="available", updated_by=audit.actor_of(principal))
     _apply_vehicle(vehicle, values, category)
@@ -789,6 +812,7 @@ async def update_vehicle(
     category = await _category(session, body.category_key, "vehicle")
     values = body.model_dump()
     values["specs"] = _specs(body.specs, category)
+    await _fuel_known(session, body, values)
     await _label_free(session, unit.id, body.label, vehicle.id)
     _apply_vehicle(vehicle, values, category, with_state=False)
     await _card_free(session, vehicle, vehicle.code, vehicle.plate)
@@ -1578,6 +1602,14 @@ def _csv(rows: list[list[Any]], stem: str) -> Response:
     )
 
 
+def _table(rows: list[list[Any]], stem: str, fmt: table_export.Format, title: str) -> Response:
+    """The head line then the rows, in the format asked (CSV as before, Excel and PDF through the platform's
+    renderer)."""
+    if fmt == "csv":
+        return _csv(rows, stem)
+    return table_export.respond(table_export.single(title, [str(h) for h in rows[0]], rows[1:]), fmt, stem)
+
+
 def _skill_text(agent: schemas.AgentOut) -> str:
     return "; ".join(
         f"{s.skill_key}:{s.level}" + (f":{s.cert_expires.isoformat()}" if s.cert_expires else "") for s in agent.skills
@@ -1594,9 +1626,10 @@ async def export_register(
     session: Session,
     entity: Annotated[Entity, Query()],
     gouvernorat: Annotated[int | None, Query(ge=1, le=99)] = None,
+    format: table_export.Format = "csv",
 ) -> Response:
-    """CSV of the register as the caller sees it. The names, matricules and phones of the staff are in the file only
-    for the room of their own gouvernorat; every export is audited."""
+    """The register as the caller sees it, as CSV, Excel or PDF. The names, matricules and phones of the staff are in
+    the file only for the room of their own gouvernorat; every export is audited."""
     if gouvernorat is not None and not principal.can_access_gouvernorat(gouvernorat):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "out_of_scope")
     names = False
@@ -1649,12 +1682,13 @@ async def export_register(
         actor=audit.actor_of(principal),
         action="inventory.export",
         target=f"inventory:{entity}",
-        details={"rows": len(rows) - 1, "names": names},
+        details={"rows": len(rows) - 1, "names": names, "format": format},
         gouvernorats=[gouvernorat] if gouvernorat is not None else None,
     )
     await session.commit()
     suffix = f"-{gouvernorat:02d}" if gouvernorat is not None else ""
-    return _csv(rows, f"inventory-{entity}{suffix}")
+    title = {"vehicles": "سجل الآليات", "stock": "سجل المعدات", "agents": "سجل الأعوان"}.get(entity, "السجل")
+    return _table(rows, f"inventory-{entity}{suffix}", format, title)
 
 
 # ---------------------------------------------------------------- search (phase R2)
@@ -1834,8 +1868,11 @@ async def boundaries(principal: Viewer, session: Session, response: Response) ->
 
 
 @router.post("/search/export")
-async def export_search(principal: Viewer, session: Session, body: schemas.SearchIn) -> Response:
-    """The result of a search as CSV (counts by unit, no name); audited like every export of the register."""
+async def export_search(
+    principal: Viewer, session: Session, body: schemas.SearchIn, format: table_export.Format = "csv"
+) -> Response:
+    """The result of a search as CSV, Excel or PDF (counts by unit, no name); audited like every export of the
+    register."""
     result = await _search(session, principal, body)
     rows: list[list[Any]] = [["gouvernorat", "gouvernorat_name", "unit", "total", "ready"]]
     for g in result.gouvernorats:
@@ -1845,11 +1882,11 @@ async def export_search(principal: Viewer, session: Session, body: schemas.Searc
         actor=audit.actor_of(principal),
         action="inventory.search_export",
         target=f"inventory:{body.what}",
-        details={"rows": len(rows) - 1, "query": body.model_dump(mode="json", exclude_none=True)},
+        details={"rows": len(rows) - 1, "query": body.model_dump(mode="json", exclude_none=True), "format": format},
         gouvernorats=body.gouvernorats,
     )
     await session.commit()
-    return _csv(rows, f"inventory-search-{body.what}")
+    return _table(rows, f"inventory-search-{body.what}", format, "نتيجة البحث عبر الولايات")
 
 
 # ---------------------------------------------------------------- R3: transfers between gouvernorats

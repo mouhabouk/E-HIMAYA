@@ -37,7 +37,7 @@ CLASSIFICATIONS: dict[Category, tuple[str, ...]] = {
     Category.FIRE: ("forest_fire", "crop_fire", "residential_fire", "industrial_fire", "vehicle_fire"),
     Category.FLOOD: ("river_flood", "urban_flood", "flash_flood"),
     Category.TRAFFIC_ACCIDENT: ("road_accident", "chemical_road_accident", "rail_accident"),
-    Category.DROWNING: ("beach", "dam_or_lake", "well"),
+    Category.DROWNING: ("beach", "open_sea", "dam_or_lake", "well"),
     Category.LANDSLIDE: ("landslide", "rockfall", "building_collapse"),
     Category.CHEMICAL_LEAK: ("industrial_leak", "transport_leak", "gas_leak"),
     Category.MEDICAL: ("cardiac", "trauma", "mass_casualty"),

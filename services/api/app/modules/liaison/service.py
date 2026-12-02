@@ -29,7 +29,8 @@ from app.modules.audit import service as audit
 from app.modules.decision import domain, responders
 from app.modules.decision.context import NoEnvironment, gather
 from app.modules.decision.schemas import Bilingual
-from app.modules.liaison import schemas
+from app.modules.features import service as features
+from app.modules.liaison import links, schemas
 from app.modules.liaison.models import Body, Call, IncidentLevel, Official, Party
 from app.modules.ops.models import Incident, OpLevel
 from app.modules.telephony.models import Call as PhoneCall
@@ -37,6 +38,8 @@ from app.modules.telephony.models import Call as PhoneCall
 #: Priority from which the central room is suggested even at the normal level (the committee rule of the engine).
 CENTRAL_SEVERITY = 80
 HISTORY_LIMIT = 40
+#: The catalogue key of the automatic link in a report (OS20-1).
+SHARE_KEY = "liaison.share"
 USED_BEFORE_LIMIT = 10
 _LAT = func.ST_Y(cast(Body.location, Geometry))
 _LON = func.ST_X(cast(Body.location, Geometry))
@@ -119,18 +122,21 @@ def _body_out(
         updated_at=b.updated_at,
         updated_by_name=b.updated_by_name,
         version=b.version,
+        channel=b.channel or "phone",
         editable=editable(principal, b.gouvernorat_code),
         officials=[_official_out(o) for o in officials],
     )
 
 
-async def _officials(session: AsyncSession, body_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[Official]]:
+async def _officials(
+    session: AsyncSession, body_ids: list[uuid.UUID], status_: str = "active"
+) -> dict[uuid.UUID, list[Official]]:
     out: dict[uuid.UUID, list[Official]] = defaultdict(list)
     if not body_ids:
         return out
     rows = await session.scalars(
         select(Official)
-        .where(Official.body_id.in_(body_ids), Official.status == "active")
+        .where(Official.body_id.in_(body_ids), Official.status == status_)
         .order_by(Official.position, Official.name)
     )
     for o in rows:
@@ -140,8 +146,15 @@ async def _officials(session: AsyncSession, body_ids: list[uuid.UUID]) -> dict[u
 
 async def _outs(session: AsyncSession, principal: Principal, query: Select[Any]) -> list[schemas.BodyOut]:
     rows = (await session.execute(query)).all()
-    officials = await _officials(session, [r[0].id for r in rows])
-    return [_body_out(principal, b, lat, lon, officials.get(b.id, [])) for b, lat, lon in rows]
+    ids = [r[0].id for r in rows]
+    officials = await _officials(session, ids)
+    archived = await _officials(session, ids, "archived")
+    out = []
+    for b, lat, lon in rows:
+        one = _body_out(principal, b, lat, lon, officials.get(b.id, []))
+        one.archived_officials = [_official_out(o) for o in archived.get(b.id, [])]
+        out.append(one)
+    return out
 
 
 async def list_bodies(
@@ -264,6 +277,8 @@ async def patch_body(
     session: AsyncSession, principal: Principal, body_id: uuid.UUID, data: schemas.BodyPatch
 ) -> schemas.BodyOut:
     body = await _kept_body(session, principal, body_id)
+    if body.status != "active":
+        raise HTTPException(status.HTTP_409_CONFLICT, "body_archived")
     if body.version != data.version:
         raise HTTPException(status.HTTP_409_CONFLICT, "version_conflict")
     changed = data.model_dump(exclude_unset=True, exclude={"version", "location"})
@@ -296,6 +311,35 @@ async def archive_body(session: AsyncSession, principal: Principal, body_id: uui
     body.updated_by_name = _name(principal)
     await session.flush()
     await _record(session, principal, "body_archive", f"liaison_body:{body.id}", body.gouvernorat_code)
+    await session.refresh(body)
+    return await get_body(session, principal, body.id)
+
+
+async def restore_body(session: AsyncSession, principal: Principal, body_id: uuid.UUID) -> schemas.BodyOut:
+    """An archived body back in the contact system, with its officials and history as they were. Its agency must still
+    be free in its gouvernorat (an active body with the same agency answers 409 ``agency_exists``)."""
+    body = await _kept_body(session, principal, body_id)
+    if body.status == "active":
+        raise HTTPException(status.HTTP_409_CONFLICT, "body_active")
+    if body.agency is not None:
+        taken = await session.scalar(
+            select(Body.id).where(
+                Body.agency == body.agency,
+                Body.status == "active",
+                Body.id != body.id,
+                Body.gouvernorat_code.is_(None)
+                if body.gouvernorat_code is None
+                else Body.gouvernorat_code == body.gouvernorat_code,
+            )
+        )
+        if taken is not None:
+            raise HTTPException(status.HTTP_409_CONFLICT, "agency_exists")
+    body.status = "active"
+    body.version += 1
+    body.updated_at = _now()
+    body.updated_by_name = _name(principal)
+    await session.flush()
+    await _record(session, principal, "body_restore", f"liaison_body:{body.id}", body.gouvernorat_code)
     await session.refresh(body)
     return await get_body(session, principal, body.id)
 
@@ -342,7 +386,12 @@ async def patch_official(
     session: AsyncSession, principal: Principal, official_id: uuid.UUID, data: schemas.OfficialPatch
 ) -> schemas.OfficialOut:
     official, body = await _official(session, principal, official_id)
-    changed = data.model_dump(exclude_unset=True)
+    if body.status != "active" or official.status != "active":
+        what = "body_archived" if body.status != "active" else "official_archived"
+        raise HTTPException(status.HTTP_409_CONFLICT, what)
+    if data.updated_at is not None and official.updated_at != data.updated_at:
+        raise HTTPException(status.HTTP_409_CONFLICT, "version_conflict")
+    changed = data.model_dump(exclude_unset=True, exclude={"updated_at"})
     for key, value in changed.items():
         setattr(official, key, list(value) if key == "phones" else value)
     official.updated_at = _now()
@@ -375,6 +424,29 @@ async def archive_official(session: AsyncSession, principal: Principal, official
         body.gouvernorat_code,
         official_id=str(official.id),
     )
+
+
+async def restore_official(session: AsyncSession, principal: Principal, official_id: uuid.UUID) -> schemas.OfficialOut:
+    """An archived official back in the body's list, in the same calling order; the body must be active."""
+    official, body = await _official(session, principal, official_id)
+    if body.status != "active":
+        raise HTTPException(status.HTTP_409_CONFLICT, "body_archived")
+    if official.status == "active":
+        raise HTTPException(status.HTTP_409_CONFLICT, "official_active")
+    official.status = "active"
+    official.updated_at = _now()
+    official.updated_by_name = _name(principal)
+    await session.flush()
+    await session.refresh(official)
+    await _record(
+        session,
+        principal,
+        "official_restore",
+        f"liaison_body:{body.id}",
+        body.gouvernorat_code,
+        official_id=str(official.id),
+    )
+    return _official_out(official)
 
 
 # ---------------------------------------------------------------- suggestions
@@ -469,7 +541,9 @@ def _level_out(level: IncidentLevel | None) -> schemas.LevelOut | None:
     return schemas.LevelOut(level=level.level, note=level.note, set_by_name=level.set_by_name, set_at=level.set_at)
 
 
-async def _parties(session: AsyncSession, incident_id: uuid.UUID, *, removed: bool = False) -> list[schemas.PartyOut]:
+async def _parties(
+    session: AsyncSession, incident_id: uuid.UUID, *, removed: bool = False, exchange: bool = False
+) -> list[schemas.PartyOut]:
     query = select(Party, Body).join(Body, Body.id == Party.body_id).where(Party.incident_id == incident_id)
     if not removed:
         query = query.where(Party.removed_at.is_(None))
@@ -486,6 +560,7 @@ async def _parties(session: AsyncSession, incident_id: uuid.UUID, *, removed: bo
     for c in await session.scalars(select(Call).where(Call.incident_id == incident_id).order_by(Call.at)):
         calls[c.party_id].append(c)
     now = _now()
+    shares = await links.shares_of(session, incident_id) if exchange else {}
     out = []
     for p, b in rows:
         official = officials.get(p.official_id) if p.official_id else None
@@ -509,13 +584,20 @@ async def _parties(session: AsyncSession, incident_id: uuid.UUID, *, removed: bo
                 removed_at=p.removed_at,
                 last_result=mine[-1].result if mine else None,
                 calls=[_call_out(c, p.body_name, now) for c in mine],
+                channel=(b.channel or "phone") if exchange else "phone",
+                share=shares.get(p.id),
             )
         )
     return out
 
 
-async def incident_view(session: AsyncSession, incident: Incident) -> schemas.IncidentLiaison:
-    parties = await _parties(session, incident.id)
+async def incident_view(
+    session: AsyncSession, incident: Incident, principal: Principal | None = None
+) -> schemas.IncidentLiaison:
+    """The automatic link (OS20-1) is shown to a caller it is not hidden from; hidden, every body reads as phone only
+    and its share stays saved."""
+    exchange = principal is not None and await features.visible(principal, SHARE_KEY)
+    parties = await _parties(session, incident.id, exchange=exchange)
     return schemas.IncidentLiaison(
         incident_id=incident.id,
         gouvernorat_code=incident.gouvernorat_code,
@@ -549,7 +631,7 @@ async def set_level(
         before=before,
         after=data.level,
     )
-    return await incident_view(session, incident)
+    return await incident_view(session, incident, principal)
 
 
 async def add_parties(
@@ -598,7 +680,7 @@ async def add_parties(
         await _record(
             session, principal, "parties_add", f"incident:{incident.id}", incident.gouvernorat_code, bodies=added
         )
-    return await incident_view(session, incident)
+    return await incident_view(session, incident, principal)
 
 
 async def _body_official(session: AsyncSession, body: Body, official_id: uuid.UUID | None) -> Official | None:
@@ -643,7 +725,7 @@ async def patch_party(
         incident.gouvernorat_code,
         party_id=str(party.id),
     )
-    return await incident_view(session, incident)
+    return await incident_view(session, incident, principal)
 
 
 async def remove_party(
@@ -664,7 +746,7 @@ async def remove_party(
         incident.gouvernorat_code,
         party_id=str(party.id),
     )
-    return await incident_view(session, incident)
+    return await incident_view(session, incident, principal)
 
 
 async def add_call(

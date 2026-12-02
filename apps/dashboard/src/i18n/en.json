@@ -103,7 +103,7 @@
     "inspectionResults": "Room inspection results",
     "inspectionAdmin": "Delete inspections",
     "liaison": "Contact system",
-    "par": "Crew accountability",
+    "par": "Roll call",
     "suspended": "Suspended",
     "readiness": "Daily readiness level",
     "scheduleExchange": "Swaps, open shifts, attendance",
@@ -120,7 +120,10 @@
     "damage": "Building damage assessment",
     "shelters": "Hospital and shelter capacity",
     "training": "Continuous training",
-    "consumables": "Consumables and expiry"
+    "consumables": "Consumables and expiry",
+    "forecastSources": "River flow and drought",
+    "auditor": "Auditor's window",
+    "dataSync": "Data sync"
   },
   "header": {
     "scope": "Geographic scope",
@@ -180,7 +183,8 @@
     "org_admin": "Organisation admin",
     "org_member": "Organisation member",
     "maintenance_officer": "Maintenance and fleet directorate",
-    "inspector_general": "General inspectorate"
+    "inspector_general": "General inspectorate",
+    "auditor": "Auditor"
   },
   "status": {
     "received": "Received",
@@ -334,7 +338,7 @@
     "softphone_not_registered": "The dashboard phone is not connected. Enable it and try again.",
     "telephony_unavailable": "Telephony is unavailable at the moment.",
     "forecast_unavailable": "The forecast is unavailable at the moment.",
-    "invalid_period": "Invalid period.",
+    "invalid_period": "Invalid period: one to three periods, each starting before it ends.",
     "period_too_long": "The requested period is too long.",
     "invalid_filters": "Invalid filters.",
     "incident_required": "This report type requires an incident.",
@@ -449,6 +453,7 @@
     "code_taken": "This code is already used by another programme.",
     "dates_reversed": "The end cannot come before the start.",
     "programme_closed": "The programme has ended or was cancelled: it can no longer change.",
+    "closed_record": "This record is closed: it can no longer be changed.",
     "cancel_instead": "An approved programme is not deleted: cancel it with a reason.",
     "programme_not_draft": "The programme is no longer a draft.",
     "no_points": "A programme without points cannot be approved.",
@@ -754,7 +759,66 @@
     "not_accepted": "Not accepted yet.",
     "checkin_closed": "Check-in is closed.",
     "slot_empty": "The post is vacant.",
-    "agent_twice": "Agent named twice."
+    "agent_twice": "Agent named twice.",
+    "unit_log_not_found": "There is no activity sheet for this unit on this intervention.",
+    "unit_log_confirmed": "The leader confirmed and signed the sheet: no more reminders.",
+    "unit_log_reminded_recently": "The leader was reminded a moment ago: try again in ten minutes.",
+    "unit_log_no_leader": "No leader is on the shift for this unit: there is no phone to remind.",
+    "place_not_found": "This place is no longer in the chosen period or scope.",
+    "place_not_recurring": "This place does not recur enough to be proposed to the dangerous addresses.",
+    "place_already_marked": "This place is already proposed or listed in the dangerous addresses.",
+    "unknown_audience": "Group not found or archived.",
+    "team_label_needs_team": "A shift label is for teams only.",
+    "unit_needs_centre": "A unit is for centres only.",
+    "duplicate_member": "An agent is listed twice in the group.",
+    "audience_kind_fixed": "A group’s kind does not change.",
+    "screen_code_invalid": "Invalid code: 6 characters as shown on the screen.",
+    "screen_code_unknown": "No screen is waiting with this code, or it expired.",
+    "screen_code_used": "This code was already used to pair a screen.",
+    "screen_unpaired": "This screen is no longer paired.",
+    "screen_stopped": "The system administrator stopped the display screens.",
+    "screen_kind_unknown": "This axis does not exist or was set aside.",
+    "screen_kind_central": "This axis belongs to the central room.",
+    "screen_regional": "The central room reads the governorates' lines without changing them.",
+    "screen_kind_builtin": "A built-in axis can be set aside, not removed.",
+    "screen_targets_central": "Only the central room's lines change gouvernorats.",
+    "screen_kind_not_builtin": "Only a built-in axis is hidden; an added axis is removed.",
+    "agent_not_in_unit": "The staff member is not in this unit.",
+    "already_assigned": "The lesson is already assigned to this staff member.",
+    "assignment_closed": "This assignment is closed.",
+    "assistant_invalid_answer": "The assistant returned no usable questions; try again.",
+    "invalid_key": "Invalid key (lowercase Latin letters and digits).",
+    "invalid_kind": "Unknown kind.",
+    "invalid_topic": "Unknown axis.",
+    "invalid_workbook": "The Excel workbook does not match the template.",
+    "lesson_empty": "The lesson has no paragraphs.",
+    "lesson_not_published": "The lesson is not published.",
+    "media_not_ready": "The media is not ready yet.",
+    "no_known_question": "No known question in these answers.",
+    "not_an_agent": "This account is not linked to a staff member.",
+    "nothing_to_publish": "Nothing to publish.",
+    "starts_in_past": "The start is in the past.",
+    "suggestion_closed": "This suggestion is already decided.",
+    "too_few_questions": "At least 3 usable questions are needed.",
+    "topic_not_empty": "The axis holds content or sub-axes; move them first.",
+    "topic_out_of_scope": "The axis is outside your gouvernorat.",
+    "topic_too_deep": "Three levels at most, with no loop.",
+    "video_too_long": "The video is longer than allowed.",
+    "body_active": "The body is active.",
+    "official_archived": "Official archived: restore them first.",
+    "official_active": "The official is active.",
+    "no_tracker_odometer": "No odometer from this vehicle's tracker yet.",
+    "read_in_future": "The reading date is in the future.",
+    "date_in_future": "The date is in the future.",
+    "odometer_required": "The odometer is required.",
+    "odometer_ahead": "The odometer entered is above the vehicle's.",
+    "over_tank": "More than the vehicle's tank.",
+    "voucher_used": "This voucher was already used.",
+    "voucher_cancelled": "This voucher is cancelled.",
+    "wrong_vehicle": "The voucher is for another vehicle.",
+    "over_authorised": "More than the authorised litres.",
+    "used_on_out_of_range": "Refuel date before the issue or in the future.",
+    "period_order": "The start is after the end."
   },
   "kpi": {
     "title": "Key indicators",
@@ -1194,6 +1258,84 @@
       "mergeConfirm": "Confirm the merge",
       "mergeConfirmText": "Do you confirm merging the chosen incident into this one? The chosen incident will become “merged”.",
       "merged": "Merge done."
+    }
+  },
+  "life": {
+    "title": "Life of a report",
+    "intro": "Read from the times already recorded: the call, the orders, the units' steps, the team's report and the closing. A time is corrected in the mission record.",
+    "closedIntro": "The report is closed: its life is kept read only.",
+    "readOnly": "Read only",
+    "export": "Stages log",
+    "units": "Units sent",
+    "partners": "Bodies informed",
+    "noUnits": "No order given yet.",
+    "cancelled": "Cancelled",
+    "minutes": "{{count}} min",
+    "waitingFor": "Awaited · {{minutes}} min",
+    "lateFor": "Past its limit · {{minutes}} min",
+    "next": "Next stage",
+    "column": "Life of the report",
+    "step": {
+      "received": "Received",
+      "dispatched": "Means sent",
+      "en_route": "En route",
+      "on_scene": "On scene",
+      "controlled": "Under control",
+      "closed": "Closed",
+      "ordered": "Order",
+      "acknowledged": "Seen by the team",
+      "left_scene": "Left the scene",
+      "at_hospital": "At hospital",
+      "available": "Available",
+      "back_at_unit": "Back at unit",
+      "cancelled": "Cancelled",
+      "informed": "Informed",
+      "called": "Called",
+      "committed": "Commitment"
+    },
+    "stage": {
+      "received": "Awaiting dispatch",
+      "dispatched": "Means sent",
+      "en_route": "En route",
+      "on_scene": "On scene",
+      "controlled": "Under control",
+      "closed": "Closed"
+    },
+    "origin": {
+      "received": "First call",
+      "dispatched": "First order",
+      "en_route": "First unit",
+      "on_scene": "First unit",
+      "controlled": "Team's report"
+    },
+    "source": {
+      "app": "Staff app",
+      "sms": "SMS",
+      "room": "Room"
+    },
+    "note": {
+      "no_transport": "No transport",
+      "other_transport": "Other transport",
+      "refused_transport": "Transport refused",
+      "not_needed": "Not needed",
+      "other": "Other reason",
+      "no_answer": "No answer",
+      "busy": "Busy",
+      "wrong_number": "Wrong number",
+      "false_alarm": "False alarm",
+      "put_out_before": "Out before arrival",
+      "other_agency": "Another service took it",
+      "place_not_found": "Place not found"
+    },
+    "kpi": {
+      "toDispatch": "Call to dispatch",
+      "response": "Response time (call → on scene)",
+      "toControl": "On scene → under control",
+      "total": "Total time"
+    },
+    "kind": {
+      "resource": "Resource",
+      "volunteer": "Volunteer"
     }
   },
   "aiSettings": {
@@ -1751,6 +1893,76 @@
       "photoOptional": "Photo of the stamped paper (optional, JPEG or PNG, 5 MB max)",
       "stamp": "Record the stamp",
       "stampedOk": "Stamp of certificate {{code}} recorded."
+    },
+    "kindList": "Institutions: {{kind}}",
+    "kindLists": {
+      "health": "Health institutions"
+    },
+    "kindPage": {
+      "intro": "The «Institutions» page itself, kept on the kind «{{kind}}», put in the main menu by the administrator. The institutions stay in «Institutions» too.",
+      "nothing": "No tab open to you here.",
+      "tab": {
+        "list": "Institutions",
+        "accounts": "Accounts and nominative lists",
+        "proposals": "Survey proposals and specialties"
+      }
+    },
+    "hospitals": {
+      "requests": "Account requests",
+      "requestsHelp": "One account for the app and the portal, activated only for the nominative list; the administrator sets the institution, role and rights.",
+      "state": "State",
+      "states": {
+        "pending": "Under review",
+        "active": "Active",
+        "suspended": "Suspended",
+        "refused": "Refused",
+        "none": "No request"
+      },
+      "none": "No requests.",
+      "source": {
+        "app": "From the app",
+        "portal": "From the portal"
+      },
+      "onList": "On the nominative list",
+      "notOnList": "Not on the nominative list",
+      "grants": {
+        "can_card": "Update the card",
+        "can_capacity": "Enter capacity",
+        "can_delete": "Delete"
+      },
+      "roles": {
+        "admin": "Administrator",
+        "editor": "Editor",
+        "viewer": "Viewer"
+      },
+      "org": "Institution",
+      "role": "Role",
+      "activate": "Activate",
+      "reason": "Reason",
+      "refuse": "Refuse",
+      "suspend": "Suspend",
+      "accept": "Accept",
+      "lists": "Institutions' nominative lists",
+      "hospitals": "Hospitals",
+      "members": "Members",
+      "list": "Nominative list",
+      "showList": "Show the list",
+      "noList": "Not sent",
+      "listSent": "Sent by {{director}} on {{date}}.",
+      "proposals": "Proposals to the field survey",
+      "proposalsHelp": "What the portal sent: a new hospital, a wrong location, a deletion, a card update. Accepting applies it to the survey layer.",
+      "noProposals": "No open proposals.",
+      "proposalKind": {
+        "new": "New hospital",
+        "location": "Wrong location",
+        "delete": "Deletion",
+        "card": "Card update"
+      },
+      "specialties": "Specialties",
+      "specialtiesHelp": "The shared list the institutions add to. Merging a duplicate moves its hospitals.",
+      "usedBy": "{{n}} hospitals",
+      "mergeInto": "Merge «{{name}}» into…",
+      "merge": "Merge"
     }
   },
   "levels": {
@@ -1789,6 +2001,7 @@
       "chemical_road_accident": "Road accident with chemicals",
       "rail_accident": "Rail accident",
       "beach": "Beach",
+      "open_sea": "Open sea",
       "dam_or_lake": "Dam or lake",
       "well": "Well",
       "landslide": "Landslide",
@@ -2766,7 +2979,10 @@
       "rain_24h_mm": "Rain over 24 h (mm)",
       "precipitation_mm_h": "Precipitation (mm/h)",
       "temperature_c": "Temperature (°C)",
-      "humidity_pct": "Humidity (%)"
+      "humidity_pct": "Humidity (%)",
+      "river_discharge": "Expected median flow (m³/s)",
+      "return_period": "Return period (years)",
+      "probability": "Share of members"
     },
     "suggestions": {
       "title": "Suggested weather alerts",
@@ -2797,6 +3013,25 @@
         "tower": "Tower",
         "openSensors": "Sensors page",
         "openTowers": "Towers page"
+      }
+    },
+    "rules": {
+      "title": "Weather rules",
+      "intro": "The thresholds at which a forecast becomes a suggested alert.",
+      "national": "National rules.",
+      "own": "Rules of {{name}} gouvernorat.",
+      "followsNational": "follows the national rules",
+      "severity": "Severity",
+      "enabled": "On",
+      "on": "On",
+      "off": "Off",
+      "save": "Save the rules",
+      "backToNational": "Back to the national rules",
+      "confirmNational": "Remove the gouvernorat's rules and return to the national ones?",
+      "sev": {
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
       }
     }
   },
@@ -3048,7 +3283,9 @@
     "tabs": {
       "label": "Analytics",
       "overview": "Overview",
-      "whatIf": "“What if” simulation"
+      "whatIf": "“What if” simulation",
+      "sites": "Actual locations",
+      "compare": "Count and comparison"
     },
     "filters": "Analytics filters",
     "from": "From",
@@ -3281,8 +3518,9 @@
         "failed": "Failed"
       },
       "formats": {
-        "pdf": "PDF",
-        "xlsx": "Excel (XLSX)"
+        "csv": "CSV",
+        "xlsx": "Excel",
+        "pdf": "PDF"
       },
       "form": {
         "title": "Generate a report",
@@ -4038,7 +4276,7 @@
         "rooms": "Room and field thresholds",
         "partners": "Doctor and institution thresholds",
         "snacr": "Risk analysis and coverage thresholds (SNACR)",
-        "field": "Staff app",
+        "field": "Field response app",
         "fleet": "Fleet thresholds"
       },
       "help": "The numbers of daily work: changing them needs no new release, and they stay within their bounds. What is not changed keeps its default.",
@@ -4183,7 +4421,7 @@
     },
     "paymentAuditors": {
       "title": "Who audits the online payments",
-      "help": "The roles that see the auditor's panel on the institutions' cameras screen: payments, prices and their changes, Excel and PDF exports, refunds.",
+      "help": "The roles that see the auditor's panel on the institutions' cameras screen: payments, prices and their changes, CSV, Excel and PDF exports, refunds.",
       "label": "Authorised roles"
     },
     "cap": {
@@ -5174,7 +5412,7 @@
   },
   "crew": {
     "pageTitle": "Crews on duty",
-    "intro": "Team leaders on the staff app: vehicles on shift and their phones.",
+    "intro": "Team leaders on the field response app: vehicles on shift and their phones.",
     "onDuty": "On duty now",
     "noShift": "No vehicle on shift on the app.",
     "vehicle": "Vehicle",
@@ -5553,7 +5791,17 @@
     "estimate": "estimate without routing engine",
     "add": "Add to the incident",
     "added": "Added",
-    "showRoute": "Route to {{name}}"
+    "showRoute": "Route to {{name}}",
+    "layer": "Hospital capacity",
+    "er": {
+      "normal": "Emergency room normal",
+      "saturated": "Emergency room saturated",
+      "closed": "Emergency room closed"
+    },
+    "noLive": "Outside an activated axis",
+    "stale": "Not updated for 6 h",
+    "erPhone": "Emergency room phone",
+    "complete": "Card {{n}}% complete"
   },
   "programmes": {
     "title": "Seasonal programmes",
@@ -5777,7 +6025,12 @@
       "follow_up": "Daily follow-up",
       "restore": "Back to a version"
     },
-    "unlocatedCount": "{{count}} without position"
+    "unlocatedCount": "{{count}} without position",
+    "tabs": {
+      "label": "Programme sections",
+      "seasonal": "Seasonal programmes",
+      "securings": "Securings"
+    }
   },
   "crisis": {
     "sim": "simulated data",
@@ -5815,10 +6068,6 @@
     "map": {
       "aria": "Command map: the gouvernorats and the level of their axes. The lists beside it give every value.",
       "axisAria": "Map of the axis {{name}}: area, interventions, shelters, evacuation and decision areas.",
-      "controls": "Map controls",
-      "zoomIn": "Zoom in",
-      "zoomOut": "Zoom out",
-      "home": "Back to the whole view",
       "tilt": "Switch between flat and tilted view",
       "hideLayers": "Hide layers",
       "showLayers": "Layers",
@@ -5867,7 +6116,9 @@
         "resources": "Resources in the area",
         "tasks": "Plan tasks",
         "exposure": "People exposed",
-        "buildings": "Damaged buildings"
+        "buildings": "Damaged buildings",
+        "unit_logs": "Unit activity logs",
+        "capacity": "Capacity and shelters"
       }
     },
     "axes": {
@@ -5937,7 +6188,8 @@
       "need": "Raise a shortfall",
       "needName": "Shortfall (pumps, blankets…)",
       "needCount": "Quantity",
-      "submit": "Add"
+      "submit": "Add",
+      "shelterKind": "Shelter type"
     },
     "need": {
       "raised": "Raised",
@@ -6181,6 +6433,10 @@
       "saveSectors": "Save",
       "cancel": "Cancel",
       "sectorsHelp": "The number of buildings per neighbourhood is an estimate: the progress, the order of visit and the estimate read it."
+    },
+    "shelterKind": {
+      "shelter": "Shelter",
+      "isolation": "Isolation centre"
     }
   },
   "register": {
@@ -6477,7 +6733,7 @@
     "delete": "Delete",
     "deleteNamed": "Delete {{label}}",
     "confirmDelete": "Confirm deletion",
-    "export": "Export CSV",
+    "export": "Export the register",
     "exportWithNames": "With names and phones (the gouvernorat's room); the export is audited.",
     "exportNoNames": "Without names or phones; the export is audited.",
     "tabs": {
@@ -6728,7 +6984,7 @@
       "readyCount": "{{label}}: {{ready}}",
       "inGouvernorats": "in {{count}} gouvernorat(s)",
       "toMap": "Show on the map",
-      "export": "Export the result (CSV)",
+      "export": "Export the result",
       "none": "No result for this search.",
       "caption": "Search result by gouvernorat",
       "count": "Count",
@@ -6776,16 +7032,6 @@
     "cancel": "Cancel"
   },
   "basemap": {
-    "label": "Map background",
-    "mode": {
-      "map": "Map",
-      "satellite": "Satellite",
-      "hybrid": "Hybrid"
-    },
-    "source": {
-      "open": "Open Sentinel‑2 imagery",
-      "paid": "Imagery of the provider chosen by the administration"
-    },
     "settings": {
       "title": "Map background: satellite imagery",
       "open": "Without any setting, the maps use the open Sentinel‑2 imagery (EOX, CC BY-NC-SA 4.0 licence, non-commercial use), with CARTO place names in the hybrid view.",
@@ -7103,7 +7349,10 @@
     "kind": {
       "page": "Page",
       "tab": "Tab",
-      "button": "Button"
+      "button": "Button",
+      "column": "Column",
+      "card": "Card",
+      "item": "Item"
     },
     "effect": "Decision",
     "effects": {
@@ -7114,7 +7363,10 @@
     "targets": {
       "role": "A role",
       "user": "One account",
-      "everyone": "Everyone"
+      "everyone": "Everyone",
+      "list": "List of agents",
+      "team": "Team",
+      "centre": "Centre or unit"
     },
     "role": "Role",
     "gouvernorat": "Gouvernorat",
@@ -7180,7 +7432,28 @@
       "hidden": "Hidden",
       "granted": "Granted"
     },
-    "everyoneHint": "Applies to every user of this surface, even without an account. Hiding only."
+    "everyoneHint": "Applies to every user of this surface, even without an account. Hiding only.",
+    "everyoneIn": "Everyone in a gouvernorat (optional)",
+    "fineHint": "Finer element: «grant» only shows it and lends no right. Hiding the page hides it too.",
+    "kinds": {
+      "title": "Institution kinds",
+      "help": "The portal's drop-down «Institution kind», each kind in it, and putting a kind in the dashboard's main menu (the «Institutions» page, filtered). Every change is logged.",
+      "dropDown": "Drop-down shown in the portal",
+      "kind": "Kind",
+      "orgs": "Registered institutions",
+      "portal": "In the portal",
+      "mainMenu": "In the dashboard",
+      "names": "Name",
+      "shown": "Shown",
+      "hidden": "Hidden",
+      "inMenu": "In the main menu",
+      "insideOrgs": "Inside «Institutions» only",
+      "inMenuFor": "Put «{{kind}}» in the main menu",
+      "label_ar": "Arabic name ({{kind}})",
+      "label_fr": "French name ({{kind}})",
+      "label_en": "English name ({{kind}})",
+      "save": "Save"
+    }
   },
   "window": {
     "title": "Decision window",
@@ -7264,8 +7537,6 @@
       }
     },
     "export": {
-      "pdf": "PDF report",
-      "xlsx": "XLSX sheet",
       "audited": "Every export is audited."
     },
     "now": {
@@ -7783,7 +8054,9 @@
     "openAlerts": "{{n}} open alert(s)",
     "register": "Register",
     "form": {
-      "title": "Register a drone"
+      "title": "Register a drone",
+      "editTitle": "Edit the drone's name",
+      "save": "Save"
     },
     "errors": {
       "label": "The name is required.",
@@ -8630,7 +8903,7 @@
       "note": "Computed from the times the teams and rooms recorded; the Office's archive has no left-scene, hospital or return times."
     },
     "study": {
-      "intro": "A SNACR study in the Office's format: the six tables per intervention unit and délégation, over the chosen years, day and night or a whole day, with the mean travel time. Launching a new study archives the previous one as it was, still exportable to PDF and Excel.",
+      "intro": "A SNACR study in the Office's format: the six tables per intervention unit and délégation, over the chosen years, day and night or a whole day, with the mean travel time. Launching a new study archives the previous one as it was, still exportable to CSV, Excel and PDF.",
       "unit": "Intervention unit",
       "delegation": "Délégation",
       "area": "Area (km²)",
@@ -8860,6 +9133,14 @@
       "distance": "Distance travelled: {{n}} km",
       "missing": "The distance is computed once both readings are in",
       "order": "The reading after is below the reading before"
+    },
+    "hours": {
+      "title": "Engine or pump hour meter",
+      "start": "Meter before (h)",
+      "end": "Meter after (h)",
+      "worked": "Hours worked: {{n}} h",
+      "missing": "The hours are counted once both readings are in",
+      "order": "The reading after is below the reading before"
     }
   },
   "fieldAgents": {
@@ -8997,8 +9278,6 @@
       "to": "To",
       "state": "State",
       "allStates": "All states",
-      "excel": "Export to Excel",
-      "pdf": "Export to PDF",
       "payment": {
         "created": "Open",
         "paid": "Paid",
@@ -9155,7 +9434,8 @@
       "label": "Personnel sections",
       "agents": "Staff",
       "absences": "Absences and leave",
-      "strength": "General strength"
+      "strength": "General strength",
+      "training": "Continuous training"
     },
     "filters": "Filters",
     "search": "Search by name or number",
@@ -9712,7 +9992,7 @@
       "room": "Room",
       "allRooms": "All rooms",
       "channel": "Channel",
-      "csv": "Export CSV",
+      "csv": "Export the statistics",
       "pickChannel": "Pick at least one channel.",
       "summary": "Summary",
       "entered": "Reports entered by the rooms",
@@ -10023,7 +10303,8 @@
       "org": "Institutions register",
       "municipality": "Municipality",
       "report": "Intervention report",
-      "citizen": "Medical file, with consent"
+      "citizen": "Medical file, with consent",
+      "sites": "Actual incident locations"
     },
     "filter": "Show",
     "filterOption": {
@@ -10185,7 +10466,18 @@
       "archive": "Archive",
       "log": "Log",
       "report": "Monthly report",
-      "consumables": "Consumables"
+      "consumables": "Consumables",
+      "screens": "Display screens",
+      "tracking": "Trackers",
+      "odometer": "Positions and odometer",
+      "oil": "Oil changes",
+      "vouchers": "Fuel vouchers",
+      "fuel": "Fuel",
+      "costs": "Vehicle costs",
+      "month": "Fuel month",
+      "cards": "Agilis cards",
+      "consumption": "Fuel by unit",
+      "stops": "Stops outside the stations"
     },
     "kpi": {
       "active": "Vehicles in service"
@@ -10248,7 +10540,9 @@
       "when": "When",
       "change": "Change",
       "what": "Details",
-      "by": "By"
+      "by": "By",
+      "positioning": "Positioning",
+      "fuelHelp": "Keep its type's fuel unless this vehicle takes another one."
     },
     "workshopEmpty": "No vehicle broken down or in the workshop.",
     "introRoom": "Your gouvernorat’s vehicles and those waiting there as reinforcement. The room sets the state: at the unit, on reinforcement, broken down. The workshop and retirement belong to maintenance.",
@@ -10270,7 +10564,16 @@
       "edit": "Edit the cost",
       "line": "Cost {{total}} TND ({{kind}})",
       "saved": "Cost saved.",
-      "invalid": "A positive amount, three decimals at most."
+      "invalid": "A positive amount, three decimals at most.",
+      "partsList": "Spare parts used",
+      "partName": "Part",
+      "partRef": "Reference",
+      "partQty": "Quantity",
+      "partPrice": "Unit price (TND)",
+      "partAmount": "Amount (TND)",
+      "partAdd": "Add a part",
+      "partRemove": "Remove",
+      "partsLine": "{{count}} part(s): {{names}}"
     },
     "report": {
       "month": "Month",
@@ -10289,9 +10592,20 @@
       "costly": "Costliest vehicles of the month",
       "stays": "{{n}} stay(s)",
       "dinars": "{{n}} TND",
-      "csv": "Export CSV",
+      "csv": "Export the fleet report",
       "none": "No vehicle in this scope.",
-      "split": "Parts {{parts}} · labour {{labour}} · outside {{external}}"
+      "split": "Parts {{parts}} · labour {{labour}} · outside {{external}}",
+      "title": "Fleet report"
+    },
+    "positioning": {
+      "gps": "GPS tracker (Traccar)",
+      "phone": "Staff app",
+      "none": "No positioning",
+      "help": {
+        "gps": "Its tracker is linked in the «Trackers» tab by its internal number.",
+        "phone": "Placed by the team leader's phone during a mission.",
+        "none": "Stays a resource of its directorate, off the map."
+      }
     }
   },
   "coverage": {
@@ -10434,7 +10748,6 @@
       "accounts": "Inspector accounts",
       "settings": "Model and policy"
     },
-    "export": "Export CSV",
     "filters": "Filters",
     "from": "From",
     "to": "To",
@@ -10672,7 +10985,9 @@
       "contacts": "Bodies and officials",
       "history": "Reports history",
       "calls": "Call log",
-      "followUps": "Follow-ups"
+      "followUps": "Follow-ups",
+      "inbox": "From partner bodies",
+      "exchange": "Exchange log"
     },
     "national": "National",
     "internal": "Internal",
@@ -10809,7 +11124,9 @@
       "duty": "Duty hours",
       "save": "Add",
       "keeperCentral": "Entered in your name, kept by the central room.",
-      "keeperRegional": "Entered in your name, kept by the regional room of {{gov}}."
+      "keeperRegional": "Entered in your name, kept by the regional room of {{gov}}.",
+      "phones": "Phones",
+      "phonesHint": "One to four numbers, separated by a comma."
     },
     "history": {
       "report": "Report",
@@ -10823,10 +11140,186 @@
       "who": "Body and official",
       "detail": "Asked and promised",
       "none": "No call yet."
+    },
+    "edit": "Edit",
+    "editBody": "Edit the body",
+    "saveEdit": "Save",
+    "archive": {
+      "show": "Archived bodies",
+      "back": "Back to active bodies",
+      "badge": "Archived",
+      "hint": "Archiving deletes nothing: the body, its officials and its calls are kept, and the room that keeps it can restore it.",
+      "bodyHint": "The body leaves the lists with its history kept; restore it from the archive.",
+      "officialHint": "The official leaves the list with their history kept; they can be restored.",
+      "officials": "Archived officials ({{n}})",
+      "restore": "Restore",
+      "restoreBody": "Restore the body",
+      "none": "No archived body."
+    },
+    "export": {
+      "contacts": "Contact list",
+      "contactsArchive": "Archived bodies",
+      "history": "Reports and bodies informed",
+      "calls": "Call log",
+      "updatedAt": "Last update",
+      "updatedBy": "By",
+      "category": "Report category",
+      "openedAt": "Report date",
+      "via": "Call mode",
+      "by": "Agent",
+      "eta": "Expected arrival (min)",
+      "note": "Note"
+    },
+    "channel": {
+      "two_way": "Automatic two-way link",
+      "notify": "Automatic notification only",
+      "trial": "Trial channel",
+      "phone": "Phone"
+    },
+    "field": {
+      "kind": "Incident type",
+      "location": "Location",
+      "time": "Time",
+      "casualties": "Casualties",
+      "means": "Means sent",
+      "description": "Description",
+      "warnings": "Warnings and hazards",
+      "photos": "Photos",
+      "reporter": "Reporter identity"
+    },
+    "rule": {
+      "send": "Sent",
+      "reason": "Only with a written reason",
+      "never": "Never sent"
+    },
+    "stage": {
+      "pending": "Sent",
+      "received": "Received",
+      "accepted": "Accepted",
+      "en_route": "En route",
+      "on_scene": "On scene",
+      "declined": "Declined"
+    },
+    "share": {
+      "open": "Share with the body's system",
+      "title": "Sent to {{body}}",
+      "fields": "Data sent",
+      "always": "Always sent",
+      "reason": "Reason for sharing personal data (required)",
+      "note": "Short description for the body",
+      "preview": "Preview: what the body will receive",
+      "previewHint": "Photos go as references, the reporter as a tracking code, never a name.",
+      "hint": "Data is sent signed; without a receipt a red bar asks you to call.",
+      "notifyHint": "This body receives the notification but does not answer through the system: follow up by phone.",
+      "trialHint": "The trial partner answers automatically [SIM].",
+      "send": "Send",
+      "closed": "Report closed: read-only",
+      "track": "Share stages with {{body}}",
+      "attempts": "{{n}} attempts",
+      "eta": "Expected arrival {{time}}",
+      "callNow": "No receipt from {{body}} after {{n}} attempts: call them now.",
+      "call": "Call now",
+      "sent": "Sent: {{fields}} · by {{name}}",
+      "reasonGiven": "Reason: {{reason}}",
+      "messages": "Short messages",
+      "delivered": "delivered",
+      "waiting": "waiting",
+      "message": "Short message to the body",
+      "sendMessage": "Send message",
+      "update": "Send data update"
+    },
+    "agreement": {
+      "edit": "Edit agreement",
+      "save": "Save agreement",
+      "newKey": "New key",
+      "test": "Test connection",
+      "testOk": "Test passed",
+      "testFailed": "Test failed",
+      "expiring": "Key expiring soon",
+      "expires": "Key expires {{date}}",
+      "stats": "Last 30 days: {{sent}} sent · {{received}} received · mean receipt {{s}} s",
+      "secretOnce": "Hand this key to the body under the agreement; it will not be shown again:",
+      "channel": "Channel",
+      "reference": "Agreement reference",
+      "signedOn": "Signed on",
+      "endpoint": "Body system endpoint (https)",
+      "keyExpires": "Key expiry",
+      "profile": "Allowed data profile",
+      "window": "Receipt window (s)",
+      "attempts": "Attempts before calling"
+    },
+    "inbox": {
+      "state": "State",
+      "allStates": "All states",
+      "states": {
+        "new": "New",
+        "created": "Report created",
+        "linked": "Linked",
+        "declined": "Declined"
+      },
+      "search": "Search the inbox",
+      "sim": "Trial offer from a body",
+      "simSend": "Send trial offer",
+      "rule": "Nothing enters without a person: create a report with the body as its source, link it to a nearby open report, or decline it with a reason.",
+      "empty": "Nothing received.",
+      "kind": {
+        "incident": "Incident",
+        "support": "Support request"
+      },
+      "col": {
+        "received": "Received",
+        "body": "Body",
+        "kind": "Type",
+        "title": "Title",
+        "state": "State",
+        "by": "Decided by",
+        "reason": "Decline reason"
+      },
+      "nearby": "Nearby open report: {{title}} at {{m}} m — linking avoids a duplicate.",
+      "decided": "Decision: {{name}} · {{date}}",
+      "openReport": "Open report",
+      "create": "Create report",
+      "link": "Link to report",
+      "decline": "Decline",
+      "incident": "Report id",
+      "reason": "Decline reason",
+      "noTrial": "No body on the trial channel: set it in the body's agreement."
+    },
+    "exchange": {
+      "col": {
+        "at": "Time",
+        "direction": "Direction",
+        "body": "Body",
+        "event": "Event",
+        "report": "Report",
+        "delivery": "Delivery",
+        "signature": "Signature",
+        "attempts": "Attempts",
+        "error": "Error"
+      },
+      "allDirections": "All directions",
+      "out": "Outgoing",
+      "in": "Incoming",
+      "allDeliveries": "All states",
+      "delivery": {
+        "pending": "Pending",
+        "received": "Received",
+        "accepted": "Accepted",
+        "refused": "Refused",
+        "stale": "Stopped"
+      },
+      "days": "Period",
+      "lastDays": "Last {{n}} days",
+      "search": "Search the log",
+      "signed": "Signed",
+      "unsigned": "Bad signature",
+      "rule": "Every message sent or received, refused ones too (bad signature, unknown key, clock skew), with its idempotency key.",
+      "empty": "No exchange in this period.",
+      "detail": "Message detail"
     }
   },
   "par": {
-    "title": "Crew accountability in danger zones",
+    "title": "Roll call in danger zones",
     "intro": "The teams inside the danger zone: the time each has left to confirm that it is complete, members out for a while, missing resources and the word from the scene. The operations commander and the room set the next check, pause it with a reason and resume it.",
     "tab": {
       "live": "Current intervention",
@@ -11216,9 +11709,15 @@
       "coverage": "Live coverage",
       "fleet": "Fleet report",
       "inspections": "Periodic inspections",
-      "par": "Crew accountability (PAR)",
+      "par": "Roll call",
       "orgCameras": "Institution cameras",
-      "readiness": "Fire readiness level"
+      "readiness": "Fire readiness level",
+      "sites": "Actual locations",
+      "glofas": "River flow",
+      "spi": "Drought index",
+      "securings": "Securings",
+      "oil": "Oil changes",
+      "stops": "Stops outside the stations"
     },
     "unplaced": "{{n}} with no known position yet",
     "inspections": {
@@ -11242,7 +11741,7 @@
       "legendStale": "Position older than 30 min"
     },
     "par": {
-      "toggle": "PAR teams inside danger zones",
+      "toggle": "Roll-call teams inside danger zones",
       "count": "Teams shown: {{n}}",
       "members": "{{n}} members",
       "confirmed": "Last confirmed {{time}}",
@@ -11260,6 +11759,20 @@
       "toggle": "Fire readiness level",
       "day": "Day shown",
       "count": "{{count}} forest zones"
+    },
+    "sites": {
+      "toggle": "Actual incident locations (30 days)"
+    },
+    "glofas": {
+      "toggle": "Expected river flow (GloFAS)",
+      "count": "{{count}} river points · {{alerts}} above thresholds",
+      "credit": "Source: GloFAS, Copernicus"
+    },
+    "spi": {
+      "toggle": "SPI drought index",
+      "scale": "Index period",
+      "count": "{{count}} cells out of normal · {{month}}",
+      "none": "No values yet"
     }
   },
   "fireReadiness": {
@@ -11297,7 +11810,8 @@
     "rank": "Higher than {{n}}% of the month's days",
     "why": {
       "effis": "No history yet: EFFIS class",
-      "low_cap": "Low index: 2 at most"
+      "low_cap": "Low index: 2 at most",
+      "drought": "severe drought (SPI {{spi}}): +1"
     },
     "computedWas": "(computed {{n}})",
     "computedAt": "Computed {{at}}",
@@ -11589,13 +12103,37 @@
     "accounting": {
       "title": "General inventory of consumption by unit · {{month}}",
       "intro": "Missions, distance travelled (odometer before and after), what the mission records used, and the items taken from the vehicles' kits. The exported table feeds analytical accounting.",
-      "export": "Export the Excel table",
+      "export": "Export the general inventory",
       "empty": "No mission or movement this month.",
       "missions": "Missions",
       "distance": "Distance travelled (km)",
       "withoutOdometer": "Missions without odometer",
       "kit": "Items taken from the kits",
-      "missing": "{{n}} mission(s) without odometer"
+      "missing": "{{n}} mission(s) without odometer",
+      "fuel": "Fuel (L)",
+      "fuelCost": "Fuel cost",
+      "fuelNorm": "of which {{n}} L estimated from the norm",
+      "fuelRule": "Fuel of each mission: the litres typed in its record, else the odometer distance at the L/100 km norm of the vehicle type; cost at {{price}} a litre. {{n}} mission(s) without fuel (no litres, no distance or norm).",
+      "byIncident": "Fuel and its cost by intervention",
+      "date": "Date",
+      "incident": "Intervention",
+      "vehicles": "Vehicles",
+      "withoutFuel": "{{n}} vehicle(s) without fuel",
+      "consumablesCost": "Consumables cost (TND)",
+      "cost": "Estimated cost (TND)",
+      "incidentCost": "Estimated cost of the intervention (TND)",
+      "unpriced": "{{n}} mission(s) used a consumable without a price: their cost is incomplete."
+    },
+    "prices": {
+      "title": "Unit prices",
+      "introEdit": "The maintenance department sets the price of one unit of each consumable; it gives the cost of each mission, unit and intervention.",
+      "introRead": "The unit prices are set by the maintenance department; read-only here.",
+      "item": "Consumable",
+      "unit": "Unit",
+      "price": "Unit price (TND)",
+      "litre": "litre",
+      "fuelFrom": "from the fleet settings",
+      "save": "Save the prices"
     }
   },
   "archive": {
@@ -12175,6 +12713,2427 @@
       "groups_must_cover_the_captures": "Put every capture in a group.",
       "at_must_be_one_of_the_points": "Choose one of the points' places.",
       "points_of_one_layer_required": "Points of one layer only."
+    }
+  },
+  "unitLog": {
+    "button": "Unit activity log",
+    "sheetOf": "Unit activity log: {{unit}}",
+    "axis": "Axis {{name}}",
+    "leader": "Unit leader",
+    "period": "Period",
+    "ongoing": "ongoing",
+    "print": "Print PDF",
+    "remind": "Remind the leader",
+    "reminded": "The leader's phone rang to review and confirm the sheet.",
+    "remindedAt": "Leader reminded {{at}}",
+    "people": "Personnel ({{n}})",
+    "noPeople": "No crew on the shift.",
+    "name": "Name",
+    "rank": "Rank",
+    "function": "Role",
+    "vehicle": "Vehicle",
+    "vehicles": "Vehicles and equipment ({{n}})",
+    "km": "{{n}} km",
+    "used": "Used",
+    "log": "Activity log",
+    "noLines": "No line yet.",
+    "correction": "Correction",
+    "confirmation": "Prepared and confirmed",
+    "awaitingLeader": "The mission is over: the sheet waits for the leader to review and confirm it in the staff app.",
+    "missionOpen": "The mission is ongoing: the sheet fills itself.",
+    "signature": "Leader's signature",
+    "confirmedBy": "Confirmed and signed by {{name}}",
+    "digest": "Digest",
+    "addenda": "Addenda after signing",
+    "state": {
+      "draft": "Automatic draft",
+      "review": "Waiting for the leader",
+      "confirmed": "Confirmed and signed"
+    },
+    "source": {
+      "vehicle": "Vehicle status",
+      "mission": "Mission log",
+      "sitrep": "Situation report",
+      "par": "Roll call",
+      "leader": "Added by the leader"
+    },
+    "kpi": {
+      "units": "Units",
+      "people": "{{n}} staff",
+      "confirmed": "Confirmed",
+      "review": "Waiting for the leader",
+      "reviewHint": "Mission over, not confirmed",
+      "draft": "Drafts",
+      "draftHint": "Mission ongoing"
+    },
+    "printAll": "Print the single file",
+    "printAllHint": "A cover with the units and the merged timeline, then each unit's sheet: attach it to the official report.",
+    "axisNone": "No vehicle has been sent to this axis' interventions yet.",
+    "incident": "Intervention",
+    "unit": "Unit",
+    "vehiclesCol": "Vehicles",
+    "stateCol": "State",
+    "counts": "{{people}} staff · {{lines}} lines",
+    "open": "Open the sheet",
+    "openFor": "Open the sheet of {{unit}}"
+  },
+  "audiences": {
+    "title": "Groups: centres, teams, lists of agents",
+    "intro": "A group the administrator picks to aim a rule at. Precedence: account, list, team, centre, role, everyone.",
+    "new": "New group",
+    "none": "No groups yet.",
+    "noneOfKind": "No group of this kind: create one under «Groups».",
+    "kind": {
+      "centre": "Centre or unit",
+      "team": "Team",
+      "list": "List of agents"
+    },
+    "kindLabel": "Kind of group",
+    "name": "Name",
+    "teamLabel": "Shift label (optional)",
+    "teamLabelHint": "Field agents on this shift join the team by themselves and leave it as the roster changes.",
+    "members": "Members",
+    "addMember": "Add an agent",
+    "searchHint": "Search by name or username…",
+    "removeMember": "Remove {{name}}",
+    "save": "Save the group",
+    "archive": "Archive the group",
+    "edit": "Edit",
+    "count": "{{count}} agent(s)",
+    "roster": "{{count}} from the shift",
+    "rules": "Rules in force: {{count}}",
+    "shift": "Shift: {{label}}"
+  },
+  "who": {
+    "title": "Who sees what",
+    "ladder": "Read the ladder from the top: base, stopped for everyone, account, list, team, centre, role, everyone, default. On the same step, hiding wins.",
+    "byElement": "Who sees this element?",
+    "byAgent": "What does this agent see?",
+    "summary": "Seeing it: {{seeing}} of {{total}} audiences shown",
+    "agent": "Agent",
+    "change": "Change",
+    "showAll": "Every element, not only what differs from the role",
+    "sameAsRole": "Nothing differs from what the role holds.",
+    "visible": "Shown",
+    "hidden": "Hidden",
+    "conflict": "Conflict on the same step: hiding won",
+    "kind": {
+      "role": "Role",
+      "centre": "Centre",
+      "team": "Team",
+      "list": "List",
+      "user": "Account"
+    },
+    "level": {
+      "user": "Account step",
+      "list": "List step",
+      "team": "Team step",
+      "centre": "Centre step",
+      "role_gouvernorat": "Role in the gouvernorat step",
+      "role": "Role step",
+      "everyone_gouvernorat": "Everyone in the gouvernorat step",
+      "everyone": "Everyone step"
+    },
+    "cause": {
+      "rule": "{{level}}: {{effect}}",
+      "safety": "Base: never hidden",
+      "admin_keeps": "Kept by the national administrator",
+      "stopped": "Stopped for everyone: no exception",
+      "dormant": "Dormant until granted",
+      "default": "Default: held by the role",
+      "not_held": "Not held by the role",
+      "ceiling": "Security ceiling: not granted"
+    },
+    "element": "Element"
+  },
+  "capacity": {
+    "live": "Hospital capacity activated",
+    "off": "Hospital capacity not activated",
+    "since": "Since {{at}}, by {{by}} · {{n}} gouvernorats",
+    "offHelp": "Once activated, the hospitals of the axis' gouvernorats enter their status and free beds, shown on the map and on the crews' transport screen.",
+    "offHealth": "In a health crisis: two entries a day, oxygen, occupancy by gouvernorat and transfer suggestions.",
+    "activate": "Activate hospital capacity",
+    "stop": "Stop",
+    "alerts": "Alerts",
+    "alert": {
+      "closed": "{{hospital}}: emergency room closed",
+      "saturated": "{{hospital}}: emergency room saturated",
+      "stale": "{{hospital}}: not updated",
+      "oxygen": "{{hospital}}: oxygen under 3 days",
+      "occupancy": "{{hospital}}: occupancy above the threshold"
+    },
+    "byGouvernorat": "Occupancy by gouvernorat",
+    "gouvernorat": "Gouvernorat",
+    "reported": "Entered",
+    "occupancy": "Occupancy",
+    "saturated": "Saturated or closed",
+    "oxygenLow": "Oxygen under 3 days",
+    "suggestions": "Transfer suggestions",
+    "suggestion": "From {{from}} ({{a}}) to {{to}} ({{b}})",
+    "days": "Occupancy over 14 days",
+    "hospitals": "Hospitals ({{n}})",
+    "noHospitals": "No hospital in the axis' gouvernorats yet.",
+    "hospital": "Hospital",
+    "er": "Emergency room",
+    "freeBeds": "Free beds",
+    "oxygenDays": "Days of oxygen",
+    "updated": "Updated",
+    "bed": {
+      "icu": "Intensive care",
+      "emergency": "Emergency",
+      "burns": "Burns",
+      "paediatric": "Paediatric",
+      "maternity": "Maternity",
+      "ventilator": "Ventilators",
+      "epidemic": "Epidemic beds",
+      "oxygen": "Oxygen beds",
+      "epidemic_icu": "Epidemic intensive care",
+      "isolation": "Isolation"
+    },
+    "casualties": "Casualties by hospital",
+    "noCasualties": "No transport recorded yet.",
+    "shelters": "Shelters",
+    "sheltersHealth": "Shelters and isolation centres",
+    "sheltersHelp": "Kept by the Civil Protection from the axis board.",
+    "transports": "Hospitals' transport requests",
+    "noTransports": "No requests.",
+    "patients": "{{n}} patients",
+    "accept": "Accept",
+    "refuse": "Refuse",
+    "done": "Done",
+    "transportKind": {
+      "patient_transfer": "Patient transfer",
+      "oxygen_escort": "Oxygen escort",
+      "disinfection": "Disinfection",
+      "other": "Other"
+    },
+    "transportStatus": {
+      "open": "Open",
+      "accepted": "Accepted",
+      "done": "Done",
+      "refused": "Refused"
+    }
+  },
+  "sites": {
+    "intro": "Where the interventions really happened: the position of the first vehicle that presses \"Arrived on scene\". Interventions of the same kind inside the merge radius are one place with a repeat counter.",
+    "times": "{{n}} intervention(s)",
+    "approximate": "Approximate",
+    "approximateHelp": "The phone's accuracy was weak or missing: the report position is kept.",
+    "gps": "GPS",
+    "recurring": "Recurring",
+    "recurringTitle": "Recurring places ({{n}} interventions or more)",
+    "noRecurring": "No recurring place in this period.",
+    "rules": "Merge radius {{radius}} m · accuracy accepted up to {{accuracy}} m · recurring: {{repeat}} interventions or more.",
+    "export": {
+      "label": "Export"
+    },
+    "filters": {
+      "kinds": "Incident kinds",
+      "period": "Period",
+      "unit": "Station",
+      "allUnits": "All stations"
+    },
+    "preset": {
+      "day": "Today",
+      "week": "Week",
+      "month": "Month",
+      "season": "Season",
+      "year": "Year"
+    },
+    "kpi": {
+      "interventions": "Interventions",
+      "places": "Places",
+      "recurring": "Recurring places",
+      "approximate": "Approximate positions"
+    },
+    "map": {
+      "label": "Map of the actual incident locations",
+      "legend": "Colours of the incident kinds"
+    },
+    "place": {
+      "title": "Place",
+      "events": "Interventions at this place",
+      "open": "Open the intervention",
+      "openCard": "Place card"
+    },
+    "col": {
+      "count": "Count",
+      "coordinates": "Coordinates",
+      "first": "First intervention",
+      "last": "Last intervention",
+      "accuracy": "Accuracy",
+      "arrival": "Arrival",
+      "intervention": "Intervention",
+      "unit": "Station",
+      "vehicle": "First vehicle",
+      "kind": "Kind",
+      "units": "Stations",
+      "actions": "Actions"
+    },
+    "suggest": {
+      "marked": "This place is proposed or listed in the dangerous addresses.",
+      "help": "A recurring place of a kind the administrator proposes: submit it to the dangerous addresses; it stays pending until decided there.",
+      "address": "Address",
+      "addressRequired": "Enter the address (at least 2 characters).",
+      "submit": "Propose to the dangerous addresses",
+      "done": "Proposal sent to the dangerous addresses, awaiting a decision.",
+      "pill": "Can be proposed",
+      "markedPill": "In the dangerous addresses"
+    },
+    "compare": {
+      "intro": "The general count of interventions over one to three periods: by kind and by gouvernorat, each kind's share of its period and the change against the first period.",
+      "filters": "Compared periods",
+      "period": "Period {{n}}",
+      "remove": "Remove the period",
+      "add": "Add a period",
+      "days": "{{n}} days",
+      "byKind": "By incident kind",
+      "total": "Total",
+      "legend": "Beside each number: its share of the period's total, then the change against the first period.",
+      "byGouvernorat": "By gouvernorat"
+    },
+    "settings": {
+      "title": "Actual incident locations",
+      "help": "Merge radius, accepted accuracy, repeat threshold, and the incident kinds with their colours on the commander's board.",
+      "months": "months",
+      "radius_m": "Merge radius",
+      "accuracy_max_m": "Largest accepted phone accuracy",
+      "repeat": "Recurring place: number of interventions",
+      "repeat_months": "Window counted for a proposal",
+      "kinds": "Incident kinds",
+      "colour": "Colour",
+      "colourOf": "Colour of {{name}}",
+      "nameAr": "Arabic name",
+      "nameFr": "French name",
+      "nameEn": "English name",
+      "category": "Category",
+      "classification": "Sub-type",
+      "kindRadius": "Own radius",
+      "kindRadiusOf": "Radius of {{name}}",
+      "suggest": "Proposed to dangerous addresses",
+      "suggestOf": "Propose the recurring places of {{name}}",
+      "shown": "Shown",
+      "shownOf": "Show {{name}}",
+      "remove": "Remove",
+      "add": "Add a kind",
+      "kindsHelp": "Each kind gathers a category or one of its sub-types; a sub-type comes before its whole category, and \"everything else\" gathers the rest. Empty own radius: the general merge radius applies.",
+      "anyCategory": "Everything else",
+      "wholeCategory": "Whole category",
+      "error": {
+        "range": "Value outside the allowed range.",
+        "kinds": "At least one kind and at most 40.",
+        "key": "Invalid kind code.",
+        "name": "Every kind needs a name of 2 to 60 characters in the three languages.",
+        "colour": "Invalid colour.",
+        "duplicateKey": "Two kinds share a code.",
+        "duplicateRule": "Two kinds gather the same interventions (same category and sub-type)."
+      },
+      "names": "Name in the three languages"
+    }
+  },
+  "mapControls": {
+    "label": "Map tools",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "home": "Back to the shown area",
+    "toMap": "Map",
+    "toSatellite": "Satellite",
+    "offline": "Satellite imagery needs an internet connection",
+    "noInternet": "Offline",
+    "placeNames": "Place names",
+    "lost": "Internet lost: the map is back to the street view"
+  },
+  "forecastSources": {
+    "title": "Extra forecasting sources",
+    "intro": "The 30-day river flow forecast of Copernicus (GloFAS) and the SPI drought index from the rain archive. They feed the flood advisory, the alert suggestions, the priority of flood reports and the fire readiness level, and are two layers of the interactive map.",
+    "simBand": "Simulated flows and rain [SIM]: not the real Copernicus data.",
+    "onMap": "On the map",
+    "credit": "Source: Global Flood Awareness System (GloFAS), Copernicus Emergency Management Service, European Commission / ECMWF. An estimate, not a gauge reading.",
+    "noForecast": "No forecast yet",
+    "paused": "paused",
+    "save": "Save",
+    "rp": "{{rp}} years",
+    "over": "> {{rp}} years",
+    "exceeds": "{{pct}}% above the {{rp}}-year threshold",
+    "exceedsOn": "{{pct}}% above the {{rp}}-year threshold on {{day}}",
+    "rule": "A river is above a threshold when at least {{pct}}% of the members exceed it on one of the next {{days}} days: 2 years low, 5 years moderate, 20 years high.",
+    "tab": {
+      "rivers": "River flow",
+      "spi": "SPI drought index"
+    },
+    "level": {
+      "minimal": "Below thresholds",
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High"
+    },
+    "col": {
+      "river": "River",
+      "gouvernorat": "Gouvernorat",
+      "level": "Level",
+      "first": "First day",
+      "prob": "Probability",
+      "peak": "Highest median (m³/s)",
+      "day": "Day",
+      "point": "Grid point",
+      "rain": "Rain (mm)",
+      "normal": "Normal (mm)"
+    },
+    "hydro": {
+      "label": "Expected flow over 30 days",
+      "legend": "Line: median · dark band: half of the members (25-75%) · light band: all members · dashes: return thresholds (m³/s)"
+    },
+    "window": {
+      "summary": "{{pct}}% of the members above the {{rp}}-year threshold on {{day}}.",
+      "calm": "The flow stays below the thresholds over the next days.",
+      "prob": "Share of the members ({{n}}) above each threshold, day by day",
+      "thresholds": "Thresholds from the yearly maxima of {{n}} years (Gumbel) · {{source}}",
+      "inSystem": "This level enters the flood advisory of nearby incidents and the priority of flood reports, and suggests an alert in the decision window from the threshold set in the settings.",
+      "issued": "Issued {{day}} · {{source}}"
+    },
+    "flood": {
+      "rain": "Level from the rain",
+      "distance": "{{km}} km",
+      "kept": "Level kept",
+      "fromRiver": "from the river (higher than the rain)",
+      "fromRain": "from the rain",
+      "drought": "Drought of the place (3-month SPI, for information):"
+    },
+    "spi": {
+      "title": "SPI drought index",
+      "intro": "The rain of the last months at each weather grid point against the same months of the reference years, in standard deviations (gamma fit, McKee 1993).",
+      "scale": "Period",
+      "months": "{{count}}-month",
+      "month": "Month {{month}} against {{first}}-{{last}} · {{n}} of {{total}} points",
+      "none": "Not computed yet: the rain archive arrives point by point ({{total}} points).",
+      "driest": "Driest points",
+      "class": {
+        "extreme_dry": "Extremely dry",
+        "severe_dry": "Severely dry",
+        "moderate_dry": "Moderately dry",
+        "normal": "Near normal",
+        "moderate_wet": "Moderately wet",
+        "severe_wet": "Very wet",
+        "extreme_wet": "Extremely wet"
+      }
+    },
+    "settings": {
+      "title": "Forecasting sources settings",
+      "open": "Edit",
+      "glofasEnabled": "Fetch GloFAS every day",
+      "method": "Fetch method",
+      "methodOpenMeteo": "Open-Meteo Flood API (no key)",
+      "methodEwds": "Copernicus EWDS (with key; data still through Open-Meteo)",
+      "probability": "Share of members that counts (%)",
+      "horizon": "Level horizon (days)",
+      "distance": "Distance to the river in the flood advisory (km)",
+      "alertFrom": "Suggest an alert from",
+      "spiEnabled": "Compute the SPI index",
+      "scales": "Periods computed",
+      "years": "Reference years",
+      "raiseAt": "3-month SPI that raises a readiness zone one level (or lower)",
+      "fromLevel": "From level",
+      "floodNote": "Show the SPI on the flood advisory (information)",
+      "reason": "Reason for the change"
+    },
+    "admin": {
+      "title": "Source keys and river points",
+      "noKey": "No key",
+      "test": "Test the connection",
+      "forget": "Delete the key",
+      "testOk": "Test passed {{at}}",
+      "testFail": "Test failed {{at}} ({{detail}})",
+      "points": "River points followed",
+      "keys": {
+        "open_meteo": {
+          "label": "Open-Meteo key (commercial plan, optional)",
+          "help": "Without a key the system uses the free Open-Meteo service, meant for non-commercial use and a limited number of calls. With the key, the river discharge and rain archive calls go to the subscribers' customer- address. If none is entered here, WEATHER_API_KEY of the environment file is used. Kept encrypted, never sent back to the browser."
+        },
+        "ewds": {
+          "label": "Copernicus EWDS key (Personal Access Token)",
+          "help": "Created from a free account on ewds.climate.copernicus.eu after accepting the terms of cems-glofas-forecast. Kept encrypted, never sent back to the browser; its connection can be tested. The data still comes through Open-Meteo for now."
+        }
+      },
+      "add": {
+        "title": "Add a river point",
+        "key": "Identifier (lower-case Latin letters, digits and _)",
+        "riverAr": "River name in Arabic",
+        "riverFr": "River name in French",
+        "nameAr": "Point name in Arabic",
+        "nameFr": "Point name in French",
+        "lat": "Latitude",
+        "lon": "Longitude",
+        "submit": "Add the point",
+        "invalid": "Fill in a valid identifier, both names and a place in Tunisia (latitude 30 to 38, longitude 7 to 12)."
+      }
+    }
+  },
+  "screens": {
+    "board": {
+      "vehicles": "Vehicles",
+      "incidents": "Ongoing interventions",
+      "duty": "On duty",
+      "teams": "teams",
+      "crewTotal": "{{n}} crew on vehicles",
+      "crew": "{{n}} crew",
+      "noCrew": "No crew recorded",
+      "programme": "Today's programme",
+      "noProgramme": "Nothing scheduled today",
+      "pinned": "Key facts",
+      "ticker": "News bar",
+      "weather": "Weather",
+      "wind": "Wind {{speed}} km/h",
+      "humidity": "Humidity {{pct}}%",
+      "fireDanger": "Fire danger: {{level}}",
+      "readiness": "Readiness {{level}}",
+      "minutes": "{{n}} min",
+      "since": "since {{time}}",
+      "highPriority": "High priority",
+      "noIncidents": "No ongoing intervention",
+      "noVehicles": "No vehicle at this centre",
+      "ofGouvernorat": "{{name}} governorate",
+      "gouvernoratScreen": "Governorate screen: all centres",
+      "reinforcementAt": "Reinforcing: {{name}}",
+      "guestFrom": "Reinforcement from {{name}}",
+      "map": "Map of vehicles and interventions",
+      "mapHint": "Zoom and pan by hand; the map returns by itself after a minute",
+      "legend": "Legend",
+      "keyBusy": "Vehicle on a mission",
+      "keyReady": "Vehicle ready",
+      "keyIncident": "Ongoing intervention",
+      "keyUnit": "Centre",
+      "legendNote": "Vehicle positions from the last half hour only.",
+      "centralRoom": "Central room",
+      "nationalScreen": "Central room screen: every governorate",
+      "regions": "Governorates",
+      "openIncidents": "{{count}} ongoing"
+    },
+    "kind": {
+      "alert": "Alert",
+      "pinned": "Key fact",
+      "news": "News",
+      "leader_instruction": "Team leader's instruction",
+      "director_instruction": "Regional director's instruction",
+      "info": "Information",
+      "handover": "Handover",
+      "central_directive": "Directive from the central room"
+    },
+    "out": {
+      "title": "Vehicle sent out",
+      "sub": "A new order from the operations room",
+      "foot": "The screen returns to the board after 45 seconds."
+    },
+    "pair": {
+      "title": "Pair this screen",
+      "how": "Enter this code in the dashboard: Fleet → Display screens → Pair a screen",
+      "expires": "The code is valid for 10 minutes and renews itself.",
+      "loading": "Connecting to the platform…",
+      "unreachable": "The platform cannot be reached, trying again shortly."
+    },
+    "stopped": {
+      "title": "Screen stopped",
+      "sub": "The system administrator stopped the display screens. They will come back by themselves."
+    },
+    "offline": "Connection lost: showing the last data",
+    "hidden": "Display screens are not available to your account.",
+    "list": {
+      "title": "Paired screens",
+      "intro": "Open this link on the centre's television, then enter the code it shows:",
+      "pair": "Pair a screen",
+      "empty": "No screen paired yet.",
+      "name": "Screen",
+      "content": "Content",
+      "state": "State",
+      "device": "Device",
+      "actions": "Actions",
+      "online": "Online",
+      "offline": "Offline",
+      "seen": "Last seen {{time}}",
+      "pairedBy": "Paired by {{name}}",
+      "settings": "Settings",
+      "preview": "Preview",
+      "revoke": "Revoke"
+    },
+    "content": {
+      "centre": "Centre",
+      "gouvernorat": "Whole governorate",
+      "national": "Central room screen"
+    },
+    "pairForm": {
+      "title": "Pair a new screen",
+      "how": "The code shows on the television once the link is open.",
+      "code": "Code on the screen",
+      "name": "Screen name",
+      "content": "What it shows",
+      "unit": "Centre",
+      "missing": "Fill in the code (6 characters), the name and the centre.",
+      "submit": "Pair"
+    },
+    "settings": {
+      "title": "Display settings",
+      "titleOf": "Settings of “{{name}}”",
+      "pages": "Pages shown",
+      "seconds": "Time per page",
+      "secondsUnit": "s",
+      "lang": "Screen language",
+      "night": "Night colours",
+      "names": "Agent names",
+      "show": "Also shows",
+      "dispatch": "Dispatch banner",
+      "sound": "Alert sound",
+      "programme": "Today's programme",
+      "tickerTheme": "News bar colours",
+      "tickerThemeHint": "Harmonious pairs, legible text with a contrast of at least 4.5:1.",
+      "sample": "News text",
+      "tickerSpeed": "News bar speed",
+      "save": "Save",
+      "tickerSize": "Size of the bar (in step with the board's text)"
+    },
+    "page": {
+      "board": "Board",
+      "map": "Map"
+    },
+    "lang": {
+      "ar": "Arabic",
+      "fr": "French",
+      "en": "English"
+    },
+    "night": {
+      "auto": "Auto 19:00 to 07:00",
+      "always": "Always",
+      "never": "Never"
+    },
+    "names": {
+      "full": "Full",
+      "initials": "Initial and surname",
+      "hidden": "Hidden"
+    },
+    "size": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    },
+    "speed": {
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    },
+    "theme": {
+      "navy": "Navy",
+      "red": "Red",
+      "green": "Green",
+      "purple": "Purple",
+      "teal": "Teal",
+      "amber": "Amber",
+      "night": "Night",
+      "light": "Light"
+    },
+    "preview": {
+      "titleOf": "Preview of “{{name}}”",
+      "page": "Page"
+    },
+    "items": {
+      "title": "What the screens carry",
+      "intro": "The room writes here what the screens carry, under an axis: alert, handover, team leader's or regional director's instruction, news, information (news bar) or key fact (pinned), and updates or withdraws it.",
+      "kind": "Axis",
+      "kindHint": "Choose the axis: its name, colour and icon come before the text on the screen.",
+      "placePinned": "Pinned on the board",
+      "placeTicker": "In the news bar",
+      "edit": "Update",
+      "editing": "Updating a published line",
+      "editingHint": "The screens show the update at their next reading (within 15 seconds).",
+      "save": "Save the update",
+      "cancel": "Cancel",
+      "updatedBy": "updated by {{name}} {{time}}",
+      "scopeFixed": "The scope does not change once published; withdraw and write again to change it.",
+      "targetsEdit": "Untick a gouvernorat and press Save: the line leaves its screens and stays with the others; tick it again to bring it back.",
+      "textAr": "Text in Arabic",
+      "textFr": "In French (optional)",
+      "textEn": "In English (optional)",
+      "scope": "On which screen",
+      "allScreens": "All screens of the governorate",
+      "until": "Until (optional)",
+      "add": "Add",
+      "empty": "Nothing shown right now.",
+      "withdraw": "Withdraw",
+      "endsAt": "until {{time}}",
+      "targets": "To which governorates",
+      "everywhere": "All governorates",
+      "some": "Chosen governorates",
+      "fromCentral": "From the central room",
+      "centralRoom": "Central room"
+    },
+    "kinds": {
+      "manage": "Manage the axes",
+      "title": "Axes of the lines and facts",
+      "intro": "The basic axes are national (central room). Those a regional manager adds stay with their governorate only. Lines already written stay until they end.",
+      "add": "Add an axis",
+      "editOf": "Edit the axis “{{name}}”",
+      "nameAr": "Name in Arabic",
+      "nameFr": "In French (optional)",
+      "nameEn": "In English (optional)",
+      "place": "Where it shows",
+      "tone": "Colour",
+      "icon": "Icon",
+      "save": "Save",
+      "edit": "Edit",
+      "stop": "Set aside",
+      "resume": "Resume",
+      "builtin": "Built-in",
+      "stopped": "Set aside",
+      "remove": "Remove",
+      "removeConfirm": "Confirm removal",
+      "removeWarn": "Warning: removing this axis also withdraws the lines shown under it on your screens ({{count}}), without touching other rooms' lines. It cannot be undone.",
+      "hide": "Hide for us",
+      "hideConfirm": "Confirm",
+      "hideWarn": "Warning: hiding this axis for you withdraws your lines shown under it ({{count}}); the other rooms keep it. You can show it again.",
+      "hidden": "Hidden for you",
+      "show": "Show again",
+      "preview": "Preview",
+      "urgent": "Urgent",
+      "regional": "This governorate only",
+      "central": "Central room only",
+      "urgentHint": "Urgent axis: a red band at the top of each screen and first in the news bar"
+    },
+    "tone": {
+      "red": "Red",
+      "navy": "Navy",
+      "purple": "Purple",
+      "green": "Green",
+      "amber": "Amber",
+      "teal": "Teal",
+      "sky": "Sky",
+      "orange": "Orange",
+      "slate": "Slate"
+    },
+    "icon": {
+      "warning": "Warning",
+      "campaign": "Announcement",
+      "policy": "Policy",
+      "description": "Document",
+      "schedule": "Clock",
+      "keep": "Pin",
+      "groups": "Team",
+      "calendarMonth": "Calendar",
+      "localFireDepartment": "Fire",
+      "medicalServices": "Medical",
+      "healthAndSafety": "Safety",
+      "water": "Water",
+      "map": "Map",
+      "localShipping": "Transport",
+      "crisisAlert": "Alarm"
+    }
+  },
+  "auditor": {
+    "title": "Auditor's window",
+    "readOnly": "Read-only",
+    "intro": "Follow every addition, update and deletion, the accounts and permissions, the ready teams and the resources. Read from the existing change journal and audit log, with no way to change anything.",
+    "scopeNational": "Scope: national",
+    "scopeRegional": "Scope: your gouvernorat",
+    "logged": "Everything you open or export here is written to the audit log under your name",
+    "tabsLabel": "Tabs of the auditor's window",
+    "tabs": {
+      "summary": "Summary",
+      "changes": "Deletions and updates",
+      "accounts": "Accounts",
+      "permissions": "Permissions",
+      "readiness": "Ready teams and resources",
+      "log": "Action log",
+      "notes": "Notes and recommendations"
+    },
+    "kpi": {
+      "changes": "Changes in 24 h",
+      "accounts": "Account changes",
+      "permissions": "Permission changes",
+      "week": "Last 7 days",
+      "teams": "Teams ready / on duty",
+      "resources": "Resources available {{n}} of {{total}}"
+    },
+    "signals": {
+      "title": "Needs attention",
+      "none": "Nothing needs attention now.",
+      "rules": "Fixed rules: 20 or more deletions in one table within 10 minutes, a permission granted between 22:00 and 06:00, an account enabled again, a gouvernorat with resources and no team on duty.",
+      "bulk_delete": "Bulk deletion",
+      "night_grant": "Permission granted after hours",
+      "account_reenabled": "Account enabled again",
+      "no_ready_team": "Gouvernorat with no team on duty"
+    },
+    "details": "Details",
+    "bySchema": "Changes by area · 24 h",
+    "lastDeletes": "Latest deletions",
+    "noDeletes": "No deletion in 24 h.",
+    "col": {
+      "at": "Time",
+      "table": "Table",
+      "row": "Record",
+      "by": "By",
+      "account": "Account",
+      "roles": "Role",
+      "gouvernorat": "Gouvernorat",
+      "lastChange": "Last change",
+      "effect": "Operation",
+      "feature": "Element",
+      "to": "For",
+      "until": "Until",
+      "teams": "Teams on duty",
+      "ready": "Ready",
+      "engaged": "On a mission",
+      "available": "Available",
+      "outOfService": "Out of service",
+      "kind": "Kind",
+      "details": "Details",
+      "recipient": "Recipient",
+      "delivered": "Sent",
+      "opened": "Opened"
+    },
+    "export": "Export the changes",
+    "request": "Request",
+    "more": "Show more",
+    "sameJournal": "The same change journal the administrator reads: no second log. Personal and secret values are never kept; public accounts show as pseudonyms.",
+    "pickChange": "Pick a row to see its values before and after.",
+    "valuesBefore": "Values before deletion",
+    "values": "Values",
+    "sameRequest": "Everything the same request did",
+    "rowHistory": "History of this record",
+    "noteAbout": "Note or recommendation about this change",
+    "noRestore": "No restore and no edit: the auditor reads and exports only.",
+    "searchAccount": "Search an account",
+    "state": "State",
+    "enabled": "Active",
+    "disabled": "Disabled",
+    "national": "National",
+    "noContact": "No e-mail and no phone. Accounts come from the directory, their history from the account administration log.",
+    "pickAccount": "Pick an account to see its history.",
+    "accountHistory": "Account history",
+    "rulesToday": "Permission rules on this account today",
+    "accountAction": {
+      "account.create": "Account created",
+      "account.update": "Role or state changed",
+      "account.reset": "Sign-in reset",
+      "account.sign_out": "Signed out everywhere",
+      "permission.grant": "Granted",
+      "permission.hide": "Hidden",
+      "permission.suspend": "Suspended",
+      "permission.revoke": "Rule revoked"
+    },
+    "period": "Period",
+    "days": "{{n}} days",
+    "noRules": "No permission change in this period.",
+    "effect": {
+      "grant": "Granted",
+      "hide": "Hidden",
+      "suspend": "Suspended"
+    },
+    "ruleState": {
+      "ended": "Ended",
+      "revoked": "Revoked",
+      "planned": "Starts later"
+    },
+    "revokedBy": "Revoked by {{name}} on {{at}}",
+    "everyone": "Everyone",
+    "targetKind": {
+      "user": "Account",
+      "role": "Role",
+      "everyone": "Everyone",
+      "centre": "Centre",
+      "team": "Team",
+      "list": "List"
+    },
+    "stopped": "Axes stopped for everyone",
+    "noneStopped": "No axis stopped.",
+    "permissionsNote": "The rules of the permissions page, read-only.",
+    "byGouvernorat": "By gouvernorat",
+    "byKind": "Resources by kind",
+    "readinessChanges": "Readiness changes · 24 h",
+    "noReadinessChanges": "No change in the state of the resources.",
+    "readinessNote": "A ready team is a team on duty whose vehicle is available. The data of the crew and resources pages, read-only.",
+    "status": {
+      "available": "Available",
+      "assigned": "On a mission",
+      "out_of_service": "Out of service"
+    },
+    "action": "Action",
+    "logNote": "The hash-chained audit log, without account identifiers or hashes, as in the regional view.",
+    "recipients": "Recipients",
+    "headOfRoom": "Head of the operations room",
+    "chosen": "Chosen recipients",
+    "newNote": "New note or recommendation",
+    "noteKind": "Kind",
+    "kind": {
+      "note": "Note",
+      "recommendation": "Recommendation"
+    },
+    "subject": "Subject",
+    "body": "Text",
+    "send": "Send ({{n}})",
+    "receiptNote": "It reaches each recipient in «Dispatches»; their first opening is recorded with the date and time.",
+    "withUnopened": "Not opened by everyone",
+    "noNotes": "No note sent yet.",
+    "openedOf": "Opened by {{opened}} of {{total}}",
+    "aboutChange": "About change no. {{id}}",
+    "openedAt": "Opened {{at}}",
+    "opens": "{{n}} times",
+    "notOpened": "Not opened yet",
+    "inbox": {
+      "title": "The auditor's notes and recommendations",
+      "unopened": "{{n}} unopened",
+      "auditor": "The auditor",
+      "open": "Open",
+      "reopen": "Open again",
+      "receipt": "Opening a note is recorded; the auditor sees the date and time."
+    }
+  },
+  "sync": {
+    "title": "Data sync",
+    "intro": "Every update of a point or a card reaches every map, layer, screen and app: at once over the live channel, otherwise on each cycle. The source is the existing traceability; only the system administrator and the mapping team edit cards.",
+    "tab": {
+      "settings": "Settings",
+      "monitor": "Sync monitor",
+      "links": "Link places"
+    },
+    "badge": {
+      "live": "In sync",
+      "poll": "Periodic refresh",
+      "ago": "last update {{s}} s ago",
+      "help": "Data sync: updates arrive live, or on the configured cycle while the live channel is down."
+    },
+    "toast": {
+      "region": "Updates received",
+      "title": "Updates received: {{n}}",
+      "by": "by {{who}}"
+    },
+    "kind": {
+      "layer_feature": "Place of a layer",
+      "layer": "Layer",
+      "survey_point": "Survey point",
+      "survey_layer": "Survey map",
+      "aw_marker": "Dangerous address",
+      "org": "Institution",
+      "org_feature": "Institution map item",
+      "incident_site": "Incident location",
+      "shelter": "Shelter",
+      "liaison_body": "Liaison body",
+      "programme_point": "Programme point",
+      "hospital": "Hospital",
+      "beach": "Beach",
+      "setting": "Setting",
+      "features": "Permissions",
+      "resource_request": "Resource request",
+      "shift_exchange": "Shift exchange",
+      "inspection": "Inspection",
+      "kit": "Kit lot",
+      "securing": "Securing"
+    },
+    "op": {
+      "I": "Added",
+      "U": "Updated",
+      "D": "Deleted"
+    },
+    "history": {
+      "title": "Who updated it and when",
+      "system": "The system"
+    },
+    "conflict": "Someone just changed this card: the newer version is loaded, review it and save again.",
+    "mode": {
+      "live": "Live",
+      "poll": "Periodic"
+    },
+    "surface": {
+      "dashboard": "Dashboard and interactive map",
+      "centre_screen": "Centre big screen",
+      "staff_app": "Staff app",
+      "survey_app": "Survey and mapping teams",
+      "portal": "Institutions portal",
+      "citizen_app": "Citizen app"
+    },
+    "surfaceHelp": {
+      "dashboard": "Live channel, periodic refresh as a fallback",
+      "centre_screen": "The same live channel",
+      "staff_app": "Asks what changed and loads only that",
+      "survey_app": "Points called up from a layer follow the layer",
+      "portal": "Public layers and institution cards",
+      "citizen_app": "Public layers kept offline"
+    },
+    "settings": {
+      "title": "Period per surface",
+      "help": "Default period of the periodic refresh (5 s to 5 min), for every surface without its own.",
+      "default": "Default period",
+      "seconds": "seconds",
+      "surfaces": "Surfaces",
+      "surface": "Surface",
+      "mode": "Mode",
+      "every": "Every",
+      "on": "On",
+      "modeOf": "Mode of {{name}}",
+      "everyOf": "Period of {{name}}",
+      "onOf": "Turn on {{name}}",
+      "usesDefault": "(default: {{s}} s)",
+      "rules": "No double updates",
+      "editors": "Only the system administrator and the mapping team edit cards; the field proposes. Saving over an older version is always refused.",
+      "pulse": "Show «updated now» with who updated it",
+      "resurvey": "A point approved or updated within these days shows «approved» to survey teams",
+      "days": "days",
+      "error": {
+        "period": "Each period between 5 and 300 seconds.",
+        "days": "Days between 0 and 365."
+      }
+    },
+    "monitor": {
+      "today": "Updates today",
+      "clients": "Screens and devices (last 24 h)",
+      "who": "Who",
+      "lastSeen": "Last sync",
+      "state": "State",
+      "every": "every {{s}} s",
+      "none": "No device has asked yet.",
+      "latest": "Latest updates (traceability)",
+      "at": "Time",
+      "what": "What",
+      "layer": "Layer",
+      "fields": "Fields",
+      "source": "The source is the traceability itself, no second log. An offline device gets everything it missed when back (staff app: every {{s}} s)."
+    },
+    "state": {
+      "ok": "In sync",
+      "late": "Late",
+      "offline": "Offline"
+    },
+    "links": {
+      "help": "Places kept twice: a shelter, a liaison body, a programme point or an institution card has its own position while the same place is a feature of the map. Link the card to its feature: the map becomes its one source, and the card takes the feature's position and follows it when the mapping team moves it. The suggestion is the nearest visible feature within {{m}} m.",
+      "kind": "Kind",
+      "state": "State",
+      "states": {
+        "suggested": "With a suggestion",
+        "unlinked": "Not linked",
+        "linked": "Linked"
+      },
+      "place": "Card",
+      "feature": "Map feature",
+      "distance": "{{m}} m",
+      "link": "Link",
+      "dismiss": "Set aside",
+      "unlink": "Unlink",
+      "none": "Nothing in this list.",
+      "noSuggestion": "No feature nearby",
+      "linkedTo": "Linked to"
+    }
+  },
+  "securings": {
+    "intro": "What the room programs and secures: preventive presence, drills, awareness seminars and special securings. Each regional room sees its own gouvernorat only.",
+    "halves": "Running and closed securings",
+    "half": {
+      "current": "Running",
+      "closed": "Closed",
+      "central": "Central room"
+    },
+    "current": {
+      "caption": "Running and planned securings"
+    },
+    "empty": "No securings.",
+    "dates": "Dates",
+    "back": "Back to the list",
+    "cancel": "Cancel",
+    "cancelSecuring": "Cancel the securing",
+    "start": "Start",
+    "reason": "Reason",
+    "attendance": "Attendance {{n}}",
+    "commander": "Field commander",
+    "chooseCommander": "Choose the commander",
+    "noCommanders": "No team leader on duty in this gouvernorat now.",
+    "field": {
+      "type": "Type",
+      "title": "Title",
+      "place": "Place",
+      "gouvernorat": "Gouvernorat",
+      "starts": "Start",
+      "ends": "End",
+      "attendance": "Expected attendance",
+      "threshold": "Case threshold in 30 min",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "description": "Precise description",
+      "status": "Status"
+    },
+    "new": {
+      "open": "New securing",
+      "title": "Program a securing",
+      "save": "Save",
+      "descriptionHelp": "Entrances, public, programme, special risks. Reference documents are added after saving."
+    },
+    "status": {
+      "planned": "Planned",
+      "running": "Running",
+      "closed": "Closed",
+      "cancelled": "Cancelled"
+    },
+    "level": {
+      "up": "Upgrade to a large event",
+      "down": "Back to normal",
+      "reasons": "Reasons",
+      "because": "Large event because of"
+    },
+    "levelReason": {
+      "attendance": "Attendance",
+      "value": "Value of the show",
+      "vip": "VIPs",
+      "broadcast": "Live broadcast",
+      "risk": "Special risks"
+    },
+    "close": {
+      "open": "Close with a report",
+      "summary": "Room's summary",
+      "help": "The PDF builds on the commander's approved report and this summary; the securing then leaves the map and the staff app.",
+      "confirm": "Close",
+      "pendingTitle": "Recommendations not done ({{n}})",
+      "pendingHelp": "These recommendations are not marked done or dropped yet. You answer for closing the securing: write the reason or a note; the recommendations stay open for follow-up after the closure.",
+      "pendingReason": "Reason for closing with recommendations not done",
+      "closedBy": "Closed by {{name}} (number {{number}}) on {{at}}",
+      "pendingClosed": "Closed with {{n}} recommendations not done: {{reason}}",
+      "closedByCol": "Closed by"
+    },
+    "closure": {
+      "pdf": "Closing report PDF"
+    },
+    "closed": {
+      "caption": "Closed securings",
+      "map": "Map of the closed securings",
+      "mapNote": "Archive map: closed securings do not show on the interactive map. Click one to open its report.",
+      "openReport": "Open the report"
+    },
+    "resources": {
+      "title": "Resources",
+      "add": "Link resources",
+      "empty": "No resources linked yet.",
+      "kind": {
+        "agent": "Agent",
+        "vehicle": "Vehicle"
+      },
+      "arrived": "Arrived {{at}}",
+      "notArrived": "Not arrived yet",
+      "away": "Away from the post",
+      "unlink": "Unlink",
+      "post": "Post",
+      "override": "Reason despite another securing (optional)",
+      "candidates": "Agents and vehicles of the gouvernorat",
+      "resource": "Resource",
+      "state": "State",
+      "linked": "Linked",
+      "free": "Available",
+      "link": "Link"
+    },
+    "conflict": {
+      "securing": "On another securing",
+      "intervention": "On an intervention",
+      "maintenance": "In maintenance",
+      "unavailable": "Unavailable"
+    },
+    "documents": {
+      "title": "Description and documents",
+      "empty": "No documents.",
+      "add": "Add a document (PDF or image)",
+      "delete": "Delete",
+      "who": "Who sees the document",
+      "visibility": {
+        "commander": "The room and the commander",
+        "room": "The room only"
+      }
+    },
+    "suggestion": {
+      "title": "Suggested resources (guidance)",
+      "agents": "{{n}} agents",
+      "ambulances": "{{n}} ambulances",
+      "fire": "{{n}} fire vehicles",
+      "posts": "{{n}} first-aid posts",
+      "lessons": "Lessons from similar securings",
+      "note": "A local ratio rule; it never links a resource by itself."
+    },
+    "cases": {
+      "title": "Cases",
+      "threshold": "Threshold {{n}} in 30 min",
+      "empty": "No cases.",
+      "at": "Time",
+      "kind": "Case",
+      "count": "Count",
+      "post": "Post",
+      "outcome": "Outcome",
+      "severity": "Severity {{n}}",
+      "intervention": "Intervention",
+      "convert": "Convert into an intervention",
+      "converted": "Intervention opened: open it"
+    },
+    "caseKind": {
+      "malaise": "Malaise",
+      "injury": "Injury",
+      "fall": "Fall",
+      "burn": "Burn",
+      "crush": "Crush",
+      "lost_child": "Lost child",
+      "other": "Other"
+    },
+    "outcome": {
+      "treated": "Treated on site",
+      "evacuated": "Evacuated",
+      "refused": "Refused"
+    },
+    "log": {
+      "title": "Timeline and commander's log",
+      "empty": "No events yet.",
+      "note": "A note or an instruction of the room",
+      "add": "Add"
+    },
+    "logKind": {
+      "arrival": "Arrival",
+      "away": "Left the post",
+      "back": "Back at the post",
+      "attendance": "Real attendance",
+      "incident": "Incident",
+      "support": "Support request",
+      "par": "Roll call",
+      "note": "Note",
+      "alert": "Alert",
+      "level": "Level",
+      "status": "Status"
+    },
+    "source": {
+      "commander": "Commander",
+      "room": "Room",
+      "system": "System"
+    },
+    "report": {
+      "title": "Mission report",
+      "none": "Not written",
+      "waiting": "The commander writes and signs it from the staff app after the event.",
+      "state": {
+        "draft": "Draft",
+        "signed": "Signed",
+        "returned": "Returned",
+        "approved": "Approved"
+      },
+      "narrative": "How it went",
+      "difficulties": "Difficulties",
+      "recommendations": "Recommendations",
+      "signed": "Signed by {{name}} at {{at}}",
+      "photos": "{{n}} photo(s)",
+      "returnedNote": "Returned: {{note}}",
+      "approve": "Approve",
+      "return": "Return with a note",
+      "returnNote": "Note"
+    },
+    "lessons": {
+      "title": "Lessons and recommendations",
+      "empty": "No lessons or recommendations yet.",
+      "kind": "Kind",
+      "text": "Text",
+      "owner": "Owner",
+      "due": "Deadline",
+      "add": "Add",
+      "done": "Done",
+      "proof": "Proof of completion",
+      "overdue": "Overdue"
+    },
+    "lessonKind": {
+      "worked": "What worked",
+      "improve": "To improve",
+      "share": "To share",
+      "recommendation": "Recommendation"
+    },
+    "lessonStatus": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "done": "Done",
+      "dropped": "Dropped"
+    },
+    "central": {
+      "scope": "Gouvernorats shown",
+      "all": "All ({{n}})",
+      "changed": "The gouvernorats shown changed.",
+      "undo": "Undo",
+      "note": "The choice is kept for this account and logged; the administrator can withdraw any disclosure.",
+      "major": "Running large events",
+      "running": "Running securings",
+      "planned": "Planned securings",
+      "compliance": "Personnel compliance by gouvernorat",
+      "securings": "Securings (large)",
+      "onPost": "On post",
+      "onTime": "On-time arrival",
+      "staying": "Staying in post",
+      "reports": "Report on time",
+      "how": "From existing data, no extra entry: arrivals and absences from the commander's log, roll calls, the report signed within 24 h. Thresholds [SIM]."
+    },
+    "types": {
+      "open": "Special types",
+      "title": "Securing types",
+      "builtin": "Base type",
+      "special": "Special type built on «{{base}}»",
+      "secret": "Secret",
+      "inactive": "Withdrawn",
+      "withdraw": "Withdraw",
+      "restore": "Restore",
+      "hideNote": "Hiding a type for a role, group, account or gouvernorat is done from the permissions page, without touching its data or the other types.",
+      "name": "Name",
+      "key": "Key (lowercase letters)",
+      "base": "Built on",
+      "fields": "Extra fields (comma separated)",
+      "secretHelp": "Secret: seen by its maker and its commander only",
+      "create": "Create the type"
+    },
+    "base": {
+      "presence": "Preventive presence",
+      "drill": "Drill",
+      "seminar": "Awareness seminar"
+    },
+    "org": {
+      "title": "Drills and securings",
+      "empty": "No drills or securings for this institution.",
+      "recommendations": "Open recommendations",
+      "newDrill": "Program a drill for this institution"
+    },
+    "map": {
+      "toggle": "Securings (running and planned)",
+      "resource": "Securing resource",
+      "counts": "{{resources}} resources · {{cases}} cases"
+    }
+  },
+  "training": {
+    "tabsLabel": "Training sections",
+    "tabs": {
+      "library": "Library by axis",
+      "bank": "Question bank",
+      "media": "Videos and PDFs",
+      "campaigns": "Campaigns",
+      "board": "Centre head board",
+      "results": "Results sheet",
+      "suggestions": "Assistant suggestions",
+      "slots": "Duty slots",
+      "sync": "Sync and rules"
+    },
+    "accept": "Accept",
+    "addAxis": "Add axis",
+    "addChild": "Sub-axis",
+    "addChildOf": "Sub-axis of “{{name}}”",
+    "addOption": "Add option",
+    "addParagraph": "Add paragraph",
+    "addRoot": "Main axis",
+    "agentSection": "Continuous training",
+    "aiDraft": "Draft questions with the assistant",
+    "alerts": "Alerts",
+    "allAxes": "All axes",
+    "allSkills": "All skills",
+    "allUnits": "All units",
+    "any": "Any",
+    "approve": "Approve",
+    "archive": "Archive",
+    "axes": "Axes",
+    "axisHiddenNote": "This axis is hidden: its content does not reach the apps.",
+    "back": "Back",
+    "bookSlot": "Book a slot",
+    "byUnit": "By unit",
+    "campaignSummary": "Campaign summary",
+    "cancelSlot": "Cancel slot",
+    "cancelledReason": "Cancellation reason",
+    "certUntil": "Certificate valid until {{date}}",
+    "close": "Close",
+    "closeCampaign": "Close campaign",
+    "col": {
+      "agent": "Staff member",
+      "agents": "Staff",
+      "axes": "Axes",
+      "done": "Done",
+      "doneAt": "Done on",
+      "due": "Due",
+      "lesson": "Lesson",
+      "lessons": "Lessons",
+      "media": "Media",
+      "progress": "Progress",
+      "questions": "Questions",
+      "reason": "Reason",
+      "score": "Score",
+      "state": "State",
+      "title": "Title",
+      "unit": "Unit"
+    },
+    "counts": "{{lessons}} lessons · {{questions}} questions · {{media}} media",
+    "daysLeft": "{{n}} days left",
+    "deleteAxis": "Delete axis",
+    "difficultyLabel": "Difficulty",
+    "discardUpdate": "Discard update",
+    "dismiss": "Dismiss",
+    "dismissedReason": "Reason for dismissal",
+    "duration": "{{s}} s",
+    "edit": "Edit",
+    "editAxis": "Edit axis",
+    "editQuestion": "Edit question",
+    "evidenceReports": "{{n}} incident reports",
+    "excel": "Export the results sheet",
+    "explanation": "Explanation (shown after answering)",
+    "filters": "Filters",
+    "from": "From",
+    "heldNote": "Update held until published, prepared by {{who}} {{at}}. The published version stays in the apps until “Publish update”.",
+    "heldUpdate": "Update held",
+    "importXlsx": "Import questions from Excel",
+    "imported": "{{created}} questions added, {{skipped}} skipped.",
+    "inLessons": "In {{n}} lessons",
+    "inTime": "{{n}} of {{of}} on time",
+    "kpi": {
+      "certsSoon": "Certificates expiring soon",
+      "firstTry": "Passed first try",
+      "inTime": "Done on time",
+      "late": "Late",
+      "open": "Open"
+    },
+    "launch": "Launch",
+    "launchCampaign": "Launch a campaign",
+    "lessonMinutes": "Length (minutes)",
+    "level": "Level {{n}}",
+    "markRight": "Option {{n}} is correct",
+    "mediaKindLabel": "Kind",
+    "minQuestions": "At least {{n}} usable questions open the quiz.",
+    "minutes": "{{n}} min",
+    "nameAr": "Name in Arabic",
+    "nameEn": "Name in English",
+    "nameFr": "Name in French",
+    "nationalOnly": "National (every gouvernorat)",
+    "newLesson": "New lesson",
+    "newQuestion": "New question",
+    "newVersion": "New version",
+    "newVersionHeld": "New version held until published",
+    "newVersionOf": "New version of “{{title}}”",
+    "newWording": "New wording",
+    "next": "Next",
+    "noAlerts": "No alerts.",
+    "noAssignments": "No lessons assigned.",
+    "noAxis": "No axis",
+    "noCampaigns": "No campaigns.",
+    "noLessons": "No lessons in this axis.",
+    "noMedia": "No media in this axis.",
+    "noQuestions": "No questions.",
+    "noQuestionsInAxes": "No approved questions in this lesson's axes.",
+    "noSkills": "No skills defined.",
+    "noSlots": "No slots booked.",
+    "noSuggestions": "No suggestions.",
+    "note": "Note",
+    "open": "Open",
+    "option": "Option {{n}}",
+    "optionsAndAnswer": "Options and correct answer",
+    "origin": {
+      "ai": "Drafted by the assistant"
+    },
+    "pages": "{{n}} pages",
+    "paragraphBody": "Paragraph {{n}} text",
+    "paragraphTitle": "Paragraph {{n}} title",
+    "paragraphs": "Paragraphs",
+    "pendingReview": "{{n}} questions awaiting review",
+    "printPdf": "Print PDF",
+    "publish": "Publish",
+    "publishUpdate": "Publish update",
+    "published": "Published",
+    "publishedEditNote": "The lesson is published: any change waits for “Publish update”.",
+    "questionEditNote": "This question is in a published lesson: editing it hides it from the apps until the update is published.",
+    "questionHeld": "Question held for update",
+    "questionHeldNote": "This question is hidden from the apps until its update is published.",
+    "questionText": "Question",
+    "quiz": "Quiz",
+    "quizPaused": "Quiz paused: fewer than 3 usable questions.",
+    "reason": "Reason",
+    "reject": "Reject",
+    "rejectedReason": "Rejection reason",
+    "removeAxis": "Remove “{{name}}”",
+    "removeOption": "Remove option {{n}}",
+    "removeParagraph": "Remove paragraph",
+    "reviewState": "Review",
+    "rightAnswer": "Correct answer",
+    "rightPct": "{{pct}}% right out of {{n}}",
+    "rules": "Training rules",
+    "saveUpdate": "Save update (not published)",
+    "search": "Search",
+    "sheetTitle": "Results from {{from}} to {{to}}",
+    "shelf": {
+      "lessons": "Lessons",
+      "questions": "Questions and answers",
+      "media": "Videos and PDFs"
+    },
+    "shelves": "Axis content",
+    "skills": "Skills",
+    "slotsIntro": "Optional training slots during duty, booked by the centre head.",
+    "sourceLabel": "Source",
+    "sourceRef": "Source reference",
+    "startsAt": "Starts",
+    "steps": "Launch steps",
+    "suggestionsIntro": "The local assistant's suggestions from reports and certificates; nothing applies without your decision.",
+    "summary": "Summary",
+    "sync": {
+      "behind": "Phones behind",
+      "current": "Phones up to date",
+      "held": "Content held until published",
+      "heldLessons": "{{n}} lessons",
+      "heldMedia": "{{n}} media",
+      "heldQuestions": "{{n}} questions",
+      "last": "Last sync {{at}}",
+      "never": "Never synced",
+      "revision": "Library revision",
+      "short": "{{n}} lessons with a paused quiz"
+    },
+    "syncIntro": "Every publish or withdrawal sends a silent push to the phones and reaches the dashboard through the one sync feed.",
+    "targetNote": "Staff targeted by the chosen units and skills.",
+    "targetSkills": "Target skills",
+    "targetUnits": "Target units",
+    "to": "To",
+    "truncated": "Only the first results are shown; narrow the filters.",
+    "unpublish": "Unpublish",
+    "upload": {
+      "idle": "Ready to upload",
+      "hashing": "Checking the file",
+      "uploading": "Uploading",
+      "sent": "File sent; it is published after verification.",
+      "error": "Upload failed",
+      "failed": "Upload failed; it can resume.",
+      "pause": "Pause",
+      "start": "Upload"
+    },
+    "uploadFile": "Upload a video or PDF",
+    "weak": "Questions staff find hard",
+    "why": "Why: {{text}}",
+    "alertKind": {
+      "late": "Late",
+      "failed": "Failed",
+      "cert_soon": "Certificate expiring"
+    },
+    "campaignState": {
+      "active": "Active",
+      "closed": "Closed"
+    },
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "lessonState": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "mediaKind": {
+      "video": "Video",
+      "pdf": "PDF"
+    },
+    "mediaState": {
+      "uploading": "Uploading",
+      "verifying": "Verifying",
+      "processing": "Processing",
+      "ready": "Ready",
+      "rejected": "Rejected"
+    },
+    "reasonKind": {
+      "cert": "Certificate renewal",
+      "campaign": "Campaign",
+      "induction": "Induction",
+      "suggested": "Suggested",
+      "manual": "Assigned by hand"
+    },
+    "review": {
+      "pending": "Awaiting review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "rule": {
+      "assign_days": "Assign the lesson before expiry (days)",
+      "remind_days": "Reminder before due (days)",
+      "alert_days": "Alert the centre head before expiry (days)",
+      "pass_pct": "Pass mark (%)",
+      "max_attempts": "Maximum attempts",
+      "quiz_size": "Questions per quiz",
+      "validity_months": "Certificate validity (months)",
+      "campaign_repeat": "Campaign topic repeat (cases)"
+    },
+    "slotState": {
+      "planned": "Planned",
+      "cancelled": "Cancelled",
+      "done": "Done"
+    },
+    "source": {
+      "incident": "Incident",
+      "protocol": "Protocol",
+      "season": "Season",
+      "ai": "Assistant",
+      "other": "Other"
+    },
+    "status": {
+      "done": "Done",
+      "done_late": "Done late",
+      "late": "Late",
+      "in_progress": "In progress",
+      "not_started": "Not started",
+      "cancelled": "Cancelled",
+      "open": "Open"
+    },
+    "step": {
+      "1": "Topic",
+      "2": "Lessons",
+      "3": "Targets",
+      "4": "Due date and confirm"
+    },
+    "suggestionKind": {
+      "campaign": "Campaign",
+      "lesson_needed": "Lesson needed",
+      "agent_lesson": "Lesson for a staff member"
+    },
+    "visibility": {
+      "shown": "Shown",
+      "hidden": "Hidden",
+      "withdrawn": "Withdrawn"
+    },
+    "visibilityAction": {
+      "shown": "Show",
+      "hidden": "Hide",
+      "withdrawn": "Withdraw"
+    }
+  },
+  "tracking": {
+    "hidden": "The trackers are hidden by the system administrator.",
+    "intro": "Vehicle positions from the Office's Traccar server: each directorate sees its own trackers, the central room and the inspector general all of them. A tracker is linked to its vehicle by the internal number; without one, the staff app stays the source.",
+    "export": "Export",
+    "health": {
+      "title": "Link status",
+      "off": "Off",
+      "down": "Down",
+      "ok": "Running",
+      "waiting": "Waiting",
+      "mode": "Transfer mode",
+      "linked": "trackers linked of {{total}}",
+      "unmatched": "trackers not linked",
+      "lastFix": "Last position received",
+      "downSince": "Down since {{time}}: {{error}}",
+      "version": "Traccar version: {{version}}"
+    },
+    "mode": {
+      "pull": "Pull",
+      "push": "Push",
+      "help": {
+        "pull": "The system reads the latest positions every few seconds with a read-only token (the default).",
+        "push": "Traccar posts every position with a shared secret written in traccar.xml; devices and groups are read once a day."
+      }
+    },
+    "settings": {
+      "title": "Link settings",
+      "intro": "The system administrator's alone. The token is written, never read back.",
+      "url": "Server address (HTTPS)",
+      "token": "Read token",
+      "tokenKept": "Stored, leave empty to keep it",
+      "mode": "Transfer mode",
+      "poll": "Every (seconds, pull)",
+      "test": "Test the link",
+      "saveOn": "Save and turn on",
+      "turnOff": "Turn the link off",
+      "sync": "Read the trackers now"
+    },
+    "push": {
+      "set": "Shared secret stored (its hash only).",
+      "missing": "No secret yet: create it before turning push on.",
+      "create": "Create the secret",
+      "renew": "Renew the secret",
+      "once": "The secret is shown once: copy these lines into traccar.xml, then restart Traccar."
+    },
+    "test": {
+      "ok": "Link working: Traccar {{version}}, {{devices}} trackers, {{groups}} groups."
+    },
+    "error": {
+      "token_refused": "Token refused",
+      "timeout": "Timed out",
+      "unreachable": "Server unreachable",
+      "http_status": "Unexpected answer",
+      "not_json": "Unreadable answer",
+      "traccar_url_https": "The address must start with https",
+      "traccar_link_incomplete": "Address or token missing",
+      "no_push": "No pushed position received"
+    },
+    "groups": {
+      "title": "Traccar groups and gouvernorats",
+      "intro": "Each Traccar group carries its directorate's name; it is matched to a gouvernorat by name and the administrator corrects it.",
+      "name": "Group",
+      "gouvernorat": "Gouvernorat",
+      "gouvernoratOf": "Gouvernorat of group {{name}}",
+      "devices": "Trackers",
+      "central": "Central (no gouvernorat)",
+      "auto": "Auto"
+    },
+    "devices": {
+      "title": "Trackers ({{n}})",
+      "empty": "No trackers yet.",
+      "name": "Tracker",
+      "group": "Group",
+      "vehicle": "Vehicle",
+      "lastFix": "Last position",
+      "action": "Link",
+      "by": {
+        "auto": "auto",
+        "admin": "manual"
+      },
+      "ignored": "Ignored",
+      "unmatched": "Not linked",
+      "stale": "Silent",
+      "unlink": "Unlink",
+      "pick": "Link {{name}} to a vehicle",
+      "pickPlaceholder": "Choose the vehicle…",
+      "ignore": "Not ours",
+      "restore": "Restore",
+      "search": "Search by name, vehicle or group"
+    },
+    "source": {
+      "tracker": "GPS (Traccar)",
+      "phone": "Staff app",
+      "none": "No position"
+    },
+    "odometer": {
+      "can": "vehicle odometer",
+      "device": "tracker odometer",
+      "traccar": "computed"
+    },
+    "card": {
+      "kind": "Type",
+      "unit": "Unit",
+      "status": "Status",
+      "plate": "Plate",
+      "odometer": "Odometer",
+      "positioning": "Positioning",
+      "at": "Last position",
+      "tracker": "Tracker readings",
+      "silent": "The tracker is silent while the vehicle was moving.",
+      "stale": "The tracker has not reported for days.",
+      "speed": "Speed",
+      "engine": "Engine",
+      "on": "on",
+      "off": "off",
+      "trackerOdometer": "Tracker odometer",
+      "voltage": "Voltage",
+      "satellites": "Satellites",
+      "fixAt": "Reading time",
+      "divergence": "The phone is {{m}} m away from the tracker.",
+      "mission": "Current mission",
+      "openIncident": "Open the intervention",
+      "toIncident": "To the intervention",
+      "toHospital": "From the intervention to {{name}}",
+      "road": "{{km}} km · {{min}} min",
+      "total": "Total time to the hospital",
+      "minutes": "{{min}} min",
+      "missionOdometer": "Mission odometer",
+      "status_on_scene": "On scene"
+    }
+  },
+  "export": {
+    "label": "Export",
+    "busy": "Preparing…",
+    "format": {
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "pdf": "PDF"
+    },
+    "hint": {
+      "csv": "CSV text file (opens in Excel)",
+      "xlsx": "Excel workbook",
+      "pdf": "Printable PDF"
+    }
+  },
+  "stageTrack": {
+    "done": "done",
+    "current": "in progress",
+    "todo": "to do",
+    "skipped": "skipped",
+    "failed": "failed",
+    "late": "late"
+  },
+  "upkeep": {
+    "hidden": "This tab is hidden by the system administrator.",
+    "actions": "Actions",
+    "by": "By",
+    "corrected": "Corrected",
+    "correctedHint": "The tracker's odometer was corrected; the gap is added to every later reading.",
+    "dinarUnit": "TND",
+    "kmUnit": "km",
+    "litreUnit": "l",
+    "empty": "Nothing for this period or scope.",
+    "export": "Export the table",
+    "from": "From",
+    "to": "To",
+    "note": "Note",
+    "reason": "Reason",
+    "search": "Search",
+    "searchHint": "Internal number, vehicle or unit",
+    "state": "State",
+    "vehicle": "Vehicle",
+    "pickVehicle": "Pick the vehicle",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "odometer": {
+      "intro": "Positions and odometer of each vehicle: from its tracker if it has one, otherwise from the reading its unit enters or a mission's odometer.",
+      "title": "Vehicles ({{n}})",
+      "positioning": "Positioning",
+      "mode": {
+        "gps": "Tracker",
+        "phone": "Leader's phone",
+        "none": "Not placed"
+      },
+      "source": {
+        "tracker": "from the tracker",
+        "phone": "from the phone"
+      },
+      "lastPlace": "Last position",
+      "start": "Odometer on {{day}}",
+      "end": "Odometer on {{day}}",
+      "km": "Distance (km)",
+      "kmDay": "km/day",
+      "fix": "Correct the odometer",
+      "fixTitle": "Correct the odometer of {{vehicle}}",
+      "fixIntro": "Enter the reading on the vehicle's dashboard. The gap with the tracker is added to every later reading; earlier calculations do not change.",
+      "fixSave": "Save the correction",
+      "fixes": "Odometer corrections",
+      "noFixes": "No correction yet.",
+      "readAt": "Reading date",
+      "readAtHint": "Now when left empty.",
+      "trackerKm": "Traccar reading (km)",
+      "offset": "Gap (km)",
+      "correctKm": "Right reading (km)"
+    },
+    "oil": {
+      "intro": "The oil threshold depends on the vehicle type. Reminders start 500 km before it, then every 100 km; the count starts with the first change a unit records.",
+      "title": "Vehicles ({{n}})",
+      "state": {
+        "over": "Overdue",
+        "due": "Due",
+        "ok": "OK",
+        "unregistered": "Not registered",
+        "no_odometer": "No odometer"
+      },
+      "plan": "Threshold (km)",
+      "last": "Last change",
+      "odometer": "Odometer now",
+      "left": "Left (km)",
+      "daysLeft": "Reaches it in (days)",
+      "nextReminder": "Next reminder at {{km}} km left",
+      "central": "Central room told",
+      "centralN": "{{n}} to central",
+      "readingOld": "Old reading",
+      "add": "Record a change",
+      "addTitle": "Oil change of {{vehicle}}",
+      "editTitle": "Edit the oil change of {{vehicle}}",
+      "history": "History",
+      "historyTitle": "Oil changes of {{vehicle}}",
+      "doneOn": "Date of the change",
+      "odometerAt": "Odometer at the change (km)",
+      "litres": "Quantity (l)",
+      "cost": "Cost (TND)",
+      "grade": "Oil grade",
+      "summary": "Oil follow-up by directorate",
+      "vehicles": "Vehicles followed",
+      "soon": "Within 14 days",
+      "carL": "Car oil (l)",
+      "truckL": "Truck oil (l)",
+      "showAll": "All vehicles",
+      "layer": "Oil changes (vehicles due)",
+      "leftKm": "{{km}} km left before the oil change",
+      "overBy": "Over the threshold by {{km}} km",
+      "atUnit": "At its unit: {{unit}}"
+    },
+    "vouchers": {
+      "intro": "Every refuel needs a voucher with its number, the authorised litres and the vehicle. A voucher serves once, for its vehicle; it is late after 7 days unused.",
+      "title": "Vouchers ({{n}})",
+      "all": "All",
+      "state": {
+        "issued": "Issued",
+        "late": "Late",
+        "used": "Used",
+        "cancelled": "Cancelled"
+      },
+      "number": "Voucher no.",
+      "litres": "Authorised litres",
+      "issuedOn": "Issued on",
+      "refuel": "Refuel",
+      "issue": "Issue a voucher",
+      "issueSave": "Issue and print",
+      "print": "Print (PDF)",
+      "recordRefuel": "Record the refuel",
+      "refuelTitle": "Refuel on voucher {{number}}",
+      "refuelIntro": "Pick the vehicle actually served: another vehicle or more than {{litres}} l is refused.",
+      "refuelVehicle": "Vehicle served",
+      "litresGiven": "Litres given",
+      "usedOn": "Refuel date",
+      "odometer": "Odometer at the refuel (km)",
+      "station": "Station",
+      "cancel": "Cancel the voucher",
+      "cancelTitle": "Cancel voucher {{number}}"
+    },
+    "fuel": {
+      "intro": "Fuel given on vouchers against the kilometres travelled, compared with the norm of the type.",
+      "title": "Consumption by vehicle ({{n}})",
+      "litres": "Litres",
+      "cost": "Cost",
+      "price": "Price per litre",
+      "anomalies": "Cases to check",
+      "vouchers": "Vouchers",
+      "l100": "l/100 km",
+      "norm": "Norm",
+      "deviation": "Deviation",
+      "kind": {
+        "over_tank": "Over the tank",
+        "no_move": "Refuel without moving",
+        "over_norm": "Over the norm",
+        "old_reading": "Old odometer reading",
+        "late_voucher": "Late voucher"
+      },
+      "detail": {
+        "over_tank": "Voucher {{number}}: {{litres}} l for a {{tank}} l tank",
+        "no_move": "Voucher {{number}} on {{on}}: {{litres}} l with no kilometres since the previous refuel",
+        "over_norm": "{{l100}} l/100 km against a norm of {{norm}} (+{{pct}} %)",
+        "old_reading": "Last reading: {{on}}",
+        "late_voucher": "Voucher {{number}} issued {{days}} days ago, unused"
+      },
+      "byFuel": "{{fuel}} ({{price}} a litre)"
+    },
+    "costs": {
+      "intro": "What each vehicle did over the period and what it cost: interventions, distance and consumables from the mission records, repairs and spare parts from the workshop log, fuel and oil entered here. Mission consumables are not part of the vehicle's cost.",
+      "title": "Vehicles ({{n}})",
+      "fuel": "Fuel",
+      "oil": "Oil",
+      "maintenance": "Maintenance",
+      "parts": "Parts",
+      "workshop": "Maintenance and parts",
+      "total": "Total",
+      "perKm": "Cost per km",
+      "previous": "Previous period",
+      "compare": "Compared with {{start}} to {{end}}: {{total}}",
+      "interventions": "Interventions",
+      "missions": "{{n}} mission(s)",
+      "consumables": "Consumables",
+      "repairs": "Repairs and spare parts"
+    },
+    "settings": {
+      "title": "Fleet settings: oil plans, fuel norms and price, delays",
+      "by": "Last changed by {{name}}",
+      "oil_default_km": "Default oil threshold (km)",
+      "oil_first_km": "First reminder before it (km)",
+      "oil_step_km": "Then a reminder every (km)",
+      "oil_car_l": "Oil of a car (l)",
+      "oil_truck_l": "Oil of a truck (l)",
+      "fuel_price": "Price of a litre (TND)",
+      "voucher_late_days": "Voucher late after (days)",
+      "reading_days": "Reading old after (days)",
+      "central_over_days": "Tell the central room after (days)",
+      "kind": "Type",
+      "oilKm": "Oil threshold (km)",
+      "norm": "Norm (l/100 km)",
+      "tank": "Tank (l)",
+      "simNote": "The norms and tank sizes are estimates until the maintenance department sets them.",
+      "gap_pct": "Accepted gap written/GPS (%)",
+      "coverage_pct": "Minimum GPS coverage (%)",
+      "normLh": "Engine or pump norm (L/h)",
+      "fuels": "Kinds of fuel and price of a litre",
+      "addFuel": "Add a fuel",
+      "fuelName": "Fuel",
+      "fuelPrice": "Price of a litre (TND)",
+      "fuelActive": "In use",
+      "defaultFuel": "Its type's fuel (diesel if none)"
+    },
+    "fuelType": "Fuel"
+  },
+  "stops": {
+    "layer": "Stops outside the stations",
+    "layerSubtitle": "{{klass}} · {{minutes}} min",
+    "intro": "Stops of the tracked vehicles longer than the threshold within a small circle, far from any station or excluded site, set against the interventions recorded for each vehicle. A stop during a recorded mission of the vehicle is «recorded»; the others are to verify.",
+    "notCounted": "For verification only: no stop is ever counted as an intervention. The accounting (missions, distances, fuel) reads only the recorded interventions; if one proves to be an intervention, record it the usual way, then link it here.",
+    "allVehicles": "All vehicles",
+    "kpi": {
+      "stops": "Stops",
+      "hours": "Hours on site",
+      "interventions": "Recorded interventions",
+      "open": "To verify",
+      "tracked": "Tracked vehicles",
+      "trackedOf": "{{n}} of {{of}}",
+      "minutes": "{{n}} min",
+      "median": "Median stop length",
+      "sites": "Excluded sites"
+    },
+    "summaryTitle": "Stops and recorded interventions per vehicle ({{n}})",
+    "summaryHelp": "Ratio = stops ÷ recorded interventions of the vehicle over the period. «To verify» while stops are left unverified, red when they outnumber the recorded interventions.",
+    "noTracked": "No vehicle with a tracker in this scope.",
+    "col": {
+      "stops": "Stops",
+      "hours": "Hours on site",
+      "open": "To verify",
+      "recorded": "In a recorded mission",
+      "interventions": "Recorded interventions",
+      "ratio": "Ratio",
+      "when": "When",
+      "minutes": "Duration (min)",
+      "klass": "Class",
+      "place": "Place",
+      "what": "Intervention or reason"
+    },
+    "tone": {
+      "match": "Consistent",
+      "verify": "To verify",
+      "verifyMore": "To verify (more than recorded)"
+    },
+    "listTitle": "Stops ({{n}})",
+    "allStates": "All states",
+    "state": {
+      "open": "To verify",
+      "recorded": "Recorded intervention",
+      "intervention": "Intervention recorded after review",
+      "not_intervention": "Not an intervention"
+    },
+    "klass": {
+      "probable": "Probable intervention",
+      "long": "Long stop to check"
+    },
+    "reason": {
+      "refuel": "Refuelling",
+      "workshop": "Workshop or maintenance",
+      "meal": "Break or meal",
+      "admin": "Administrative errand",
+      "training": "Drill or training",
+      "traffic": "Traffic",
+      "other": "Other reason"
+    },
+    "siteKind": {
+      "workshop": "Workshop",
+      "lodging": "Lodging",
+      "advanced_post": "Advanced post",
+      "fuel_station": "Fuel station",
+      "admin": "Administrative office",
+      "other": "Other site"
+    },
+    "empty": "No stops in this period.",
+    "onMap": "On the interactive map",
+    "siteFar": "{{km}} km from the nearest station or site",
+    "nearby": "An intervention recorded nearby at that time",
+    "nearbyLink": "Intervention recorded nearby (vehicle not on it)",
+    "noneHere": "No intervention recorded for this vehicle at this place",
+    "forCheck": "For verification only",
+    "siteExcluded": "Station or excluded site",
+    "reviewedBy": "Reviewed by {{name}} on {{at}}",
+    "review": "Review",
+    "reviewTitle": "Review a stop of {{vehicle}} ({{at}}, {{minutes}} min)",
+    "reviewHelp": "If it was an intervention, record it first in the interventions, then choose it here; otherwise give the reason.",
+    "outcome": "Outcome",
+    "outcomeIntervention": "An intervention recorded in the system",
+    "outcomeNot": "Not an intervention",
+    "whichIntervention": "The recorded intervention",
+    "noCandidate": "No intervention recorded near this place at that time: record it first from the interventions page.",
+    "pickReason": "Choose the reason",
+    "metres": "{{m}} m",
+    "closedAfter": "Once saved, the stop is closed and cannot be changed (closed-record rule).",
+    "mUnit": "m",
+    "minUnit": "min",
+    "hUnit": "h",
+    "sites": {
+      "title": "Excluded sites ({{n}})",
+      "help": "Stations and units are excluded by themselves; add the workshops, lodgings, advanced posts and others here so stops there are not counted.",
+      "add": "Add an excluded site",
+      "addTitle": "Add an excluded site",
+      "editTitle": "Edit an excluded site",
+      "empty": "No excluded site yet.",
+      "name": "Site",
+      "kind": "Kind",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "radius": "Radius",
+      "defaultRadius": "Default radius"
+    },
+    "settings": {
+      "title": "Stop thresholds (national)",
+      "stop_min_minutes": "Shortest stop",
+      "stop_radius_m": "Stop radius",
+      "stop_site_m": "Least distance from a station or site",
+      "stop_long_hours": "Longest probable intervention",
+      "stop_alert_minutes": "Shortest stop for the decision window",
+      "scannedOn": "Last day read from Traccar: {{day}}",
+      "neverScanned": "No day read yet.",
+      "rescan": "Read a period again",
+      "rescanHelp": "The period is read again with the current thresholds and sites (31 days at most, within 90 days); reviewed stops stay as they are.",
+      "rescanGo": "Read again",
+      "rescanDone": "{{vehicles}} vehicles read: {{kept}} new stops ({{errors}} errors)."
+    },
+    "window": {
+      "title": "Possible unrecorded intervention ({{n}})",
+      "check": "To verify",
+      "help": "Vehicles that stopped more than {{minutes}} min in the last {{days}} days at a place where nothing is recorded for them. Never counted as interventions.",
+      "minutes": "{{n}} min"
+    },
+    "allClasses": "All classes",
+    "minMinutes": "Minimum length",
+    "monthly": {
+      "title": "Stops and recorded interventions by month",
+      "help": "For each tracked vehicle and month: the probable interventions read by the tracker (count, hours, mean length) and the long stops, against the interventions recorded for the vehicle. For verification only.",
+      "year": "Year",
+      "hoursChart": "Hours on site by month (probable interventions)",
+      "versusChart": "GPS stops against recorded interventions",
+      "gpsStops": "GPS stops outside the station",
+      "overall": "Over the year: {{stops}} GPS stops for {{recorded}} recorded interventions, ratio {{ratio}}.",
+      "ratioHelp": "A ratio close to 1 means each stop matches a recorded intervention; above it the vehicle stops more often than it records interventions (several stop points per intervention, water refills, service trips, or unrecorded interventions).",
+      "month": "Month",
+      "probable": "Probable interventions",
+      "avg": "Mean length (min)",
+      "long": "Long stops",
+      "longHours": "Long stop hours",
+      "gap": "Gap"
+    },
+    "hotspots": {
+      "title": "Detected sites ({{n}})",
+      "help": "Places where the vehicles keep stopping without an intervention (to verify, or not an intervention) over the period, grouped within the stop radius. If it is a workshop, a fuel station or a lodging, add it to the excluded sites so its stops no longer count.",
+      "empty": "No recurring place over this period.",
+      "vehicles": "Vehicles",
+      "reason": "Main reason",
+      "exclude": "Exclude this site"
+    }
+  },
+  "fieldDrawing": {
+    "title": "Shared intervention field map",
+    "frozen": "Frozen",
+    "frozenHint": "The intervention is closed: its map is frozen as it stood at the closing and can no longer change (closed-record rule).",
+    "alert": {
+      "title": "Hot-zone alert",
+      "line": "{{team}} inside {{zone}} since {{at}}, team not registered in the roll call.",
+      "hotZone": "the hot zone",
+      "open": "Open the roll call"
+    },
+    "tools": "Drawing tools",
+    "symbols": "Symbols",
+    "measureTool": "Measure",
+    "hint": {
+      "point": "Click the map to place the symbol.",
+      "line": "Click two or more points to draw the line.",
+      "area": "Click three or more points to draw the area."
+    },
+    "sectorLeader": "Sector leader's name",
+    "text": "Text",
+    "count": "Number",
+    "save": "Save on the map",
+    "undo": "Undo the last point",
+    "measure": {
+      "length": "{{m}} m",
+      "area": "{{m2}} m² · perimeter {{m}} m",
+      "result": "Distance {{m}} m (straight line {{straight}} m) · bearing {{bearing}}° {{compass}} · about {{walk}} min on foot (estimate)",
+      "areaOnly": "Area {{m2}} m²"
+    },
+    "compass": {
+      "N": "N",
+      "NE": "NE",
+      "E": "E",
+      "SE": "SE",
+      "S": "S",
+      "SW": "SW",
+      "W": "W",
+      "NW": "NW"
+    },
+    "mapLabel": "Intervention field map: the drawn symbols, vehicles, teams and dangerous addresses; every element is listed in the table below.",
+    "legend": {
+      "vehicles": "Vehicles",
+      "teams": "Roll-call teams",
+      "warnings": "Dangerous addresses",
+      "alerts": "Hot-zone alert"
+    },
+    "replay": "Replay",
+    "replayStop": "Stop the replay",
+    "replayAt": "The map at {{at}}",
+    "elements": "Map elements ({{count}})",
+    "elementsExport": "Export the map elements",
+    "empty": "Nothing drawn yet.",
+    "col": {
+      "symbol": "Symbol",
+      "text": "Text",
+      "measure": "Measure",
+      "by": "Drawn by",
+      "at": "Time"
+    },
+    "actions": "Actions",
+    "edit": "Edit",
+    "saveText": "Save",
+    "delete": "Delete",
+    "late": "Received after the closing",
+    "proposed": "Proposed as a dangerous address",
+    "by": {
+      "room": "Room",
+      "crew": "Field"
+    },
+    "propose": "Propose a dangerous address",
+    "proposeTitle": "Propose the area as a dangerous address (address warnings)",
+    "proposeCategory": "Category",
+    "proposeDescription": "Description",
+    "proposeSend": "Send the proposal",
+    "warnings": "Dangerous addresses near the intervention",
+    "distance": "{{m}} m away",
+    "insideZone": "inside {{zone}}",
+    "critical": "Critical",
+    "coverage": {
+      "title": "Operational coverage",
+      "committed": "{{count}} vehicle(s) committed to this intervention",
+      "ok": "No coverage gap in the gouvernorat",
+      "gaps": "{{count}} coverage gap(s) ({{population}} residents)",
+      "suggestion": "{{vehicle}}: from {{from}} to {{to}} (+{{population}} residents)",
+      "open": "Open the operational coverage"
+    },
+    "layer": {
+      "toggle": "Running interventions' field maps",
+      "incident": "Running intervention"
+    }
+  },
+  "archiving": {
+    "action": "Archive",
+    "confirm": "Archive “{{name}}”? It leaves the list and the map, its history is kept and it can no longer be changed.",
+    "show": "Archived",
+    "note": "Archived on {{at}} by {{by}}"
+  },
+  "fuelMonth": {
+    "month": "Month",
+    "pickGouvernorat": "Pick a gouvernorat: the budget and the reconciliation belong to one gouvernorat.",
+    "intro": "For each vehicle: the km written (mission, voucher and card odometers), the km the GPS read and the km kept. Litres = voucher refuels + tank at the start − tank at the end. Closing freezes the figures kept.",
+    "actions": "Actions",
+    "close": "Close the month",
+    "closeHint": "Once closed, the month is read-only and its litres are shared over the missions.",
+    "simNote": "The norms (L/100 km, L/h) are set by the maintenance department; the current values are simulated.",
+    "budget": {
+      "title": "Fuel budget and Agilis card",
+      "open": "Open",
+      "closed": "Closed by {{name}} on {{at}}",
+      "carryIn": "Left from last month",
+      "carryInTyped": "Left from last month (first month only, TND)",
+      "allocated": "Allocation and extra",
+      "allocation": "Month's allocation (TND)",
+      "extra": "Extra (TND)",
+      "consumed": "Consumed ({{litres}} L)",
+      "remaining": "Left per the platform",
+      "agilis": "Agilis balance",
+      "agilisTyped": "Agilis balance at month end (TND)",
+      "agilisGap": "Gap with Agilis",
+      "gapReason": "Reason of the gap"
+    },
+    "blockers": {
+      "title": "The month cannot close before:",
+      "dispute": "the maintenance decision on every gap",
+      "tank_start": "the tank at the start (first month)",
+      "tank_end": "the tank at the end of the month",
+      "tank_negative": "fixing a tank that gives negative litres",
+      "carry_in": "what was left last month (first month)",
+      "agilis": "the Agilis balance",
+      "gap_reason": "the reason of the gap with Agilis",
+      "previous_open": "closing last month",
+      "month_not_over": "the end of the month"
+    },
+    "reconcile": {
+      "title": "Reconciliation ({{n}})",
+      "rule": "The GPS is kept when it covers {{coverage}} % of the days and the gap is {{gap}} % or less; beyond, the maintenance department decides; without a tracker or with a low coverage, the km written are kept.",
+      "declared": "Km written",
+      "gps": "GPS km",
+      "coverage": "coverage {{n}} %",
+      "gap": "Gap",
+      "kept": "Km kept",
+      "decidedBy": "{{reason}} ({{name}})",
+      "hours": "Hours",
+      "refuel": "Refuels (L)",
+      "tanks": "Tank (L)",
+      "litres": "Litres kept",
+      "l100": "L/100 km",
+      "norm": "norm {{n}}",
+      "cost": "Cost",
+      "status": "Status"
+    },
+    "status": {
+      "match": "Match (GPS)",
+      "dispute": "Gap to decide",
+      "decided": "Decided",
+      "no_gps": "Written (no GPS)",
+      "idle": "Idle",
+      "out": "Out of service"
+    },
+    "issue": {
+      "dispute": "Gap above the limit",
+      "tank_start": "Start tank missing",
+      "tank_end": "End tank missing",
+      "tank_negative": "Negative litres",
+      "over_norm": "Above the norm",
+      "low_coverage": "Low GPS coverage"
+    },
+    "tank": {
+      "edit": "Tank",
+      "title": "Tank: {{vehicle}}",
+      "start": "Tank at the start (L)",
+      "end": "Tank at the end (L)",
+      "fromPrevious": "From last month's end",
+      "out": "Out of service: reason (optional)"
+    },
+    "decide": {
+      "open": "Decide",
+      "title": "Maintenance decision: {{vehicle}}",
+      "facts": "Written {{declared}} km, GPS {{gps}} km (coverage {{coverage}} %).",
+      "km": "Km kept",
+      "reason": "Reason",
+      "save": "Keep"
+    },
+    "consumption": {
+      "introOpen": "Open month: each mission's litres are an estimate (typed, else the norm) until the month closes.",
+      "introClosed": "Closed month: each vehicle's litres kept are shared over its missions; the rest is outside the missions.",
+      "litres": "Litres kept",
+      "cost": "Fuel cost",
+      "interventions": "Interventions",
+      "outside": "Litres outside missions",
+      "byUnit": "By unit",
+      "byIntervention": "By intervention",
+      "unit": "Unit",
+      "vehicles": "Vehicles",
+      "date": "Date",
+      "intervention": "Intervention",
+      "estimated": "Estimate",
+      "outsideRow": "Outside missions (trips, drills...)",
+      "costLink": "The full cost of each intervention (consumables and fuel) is in",
+      "costLinkText": "the general inventory"
+    },
+    "byFuel": "Consumption by fuel",
+    "atPrice": "at {{price}} a litre",
+    "report": {
+      "title": "Official report: fuel consumption table",
+      "help": "The monthly report the regional directorate signs for each fuel, as the table kept by hand: the budget, then each vehicle by unit with its odometer, tank, refuels and ratio (50 km added per working hour), then the vouchers day by day, the notes and the signatures.",
+      "pdf": "Print (PDF)",
+      "xlsx": "Excel file",
+      "number": "Report number",
+      "notes": "Report notes",
+      "notesHint": "Missions outside the gouvernorat, outside vehicles refuelled with the card… one note per line",
+      "signatories": "Signatures",
+      "signTitle": "Title",
+      "signName": "Name",
+      "addSign": "Add a signature"
+    }
+  },
+  "fuelCards": {
+    "intro": "The directorate's main card is loaded at the start of the year; each vehicle's card is topped up from it as needed, whatever its fuel. Each used voucher is taken from the vehicle's card; the interventions come from the missions and the km from Traccar, beside the written km.",
+    "year": "Year",
+    "month": "Month",
+    "wholeYear": "Whole year",
+    "actions": "Actions",
+    "main": {
+      "title": "Main card",
+      "load": "Load the main card",
+      "loadHelp": "The amount loaded on the directorate's main card: the year's amount at its start, or any extra.",
+      "opening": "Balance at the start",
+      "loads": "Loads",
+      "topups": "Vehicle card top-ups",
+      "returns": "Returned to the main card",
+      "closing": "Remaining balance",
+      "rule": "Remaining = balance at the start + loads − top-ups + returns."
+    },
+    "total": {
+      "spent": "Consumption ({{litres}} l)",
+      "cards": "Total of the vehicle card balances",
+      "interventions": "Interventions",
+      "kmGps": "km (Traccar)",
+      "kmWritten": "km written"
+    },
+    "months": {
+      "title": "By month: {{year}}",
+      "chart": "Top-ups and consumption by month (TND)",
+      "titleRange": "By month: {{start}} to {{end}}"
+    },
+    "cards": {
+      "title": "Vehicle cards ({{n}})",
+      "rule": "A card's balance = balance at the start + top-ups − returns − used vouchers. Low under {{low}}."
+    },
+    "col": {
+      "opening": "Balance at the start",
+      "topups": "Top-ups",
+      "returned": "Returned {{n}}",
+      "spent": "Consumption",
+      "litres": "Litres",
+      "refuels": "{{litres}} l · {{n}} refuel(s)",
+      "closing": "Remaining balance",
+      "notFollowed": "Not followed yet",
+      "interventions": "Interventions",
+      "kmGps": "km Traccar",
+      "kmWritten": "km written",
+      "noTracker": "No tracker"
+    },
+    "state": {
+      "negative": "Negative balance",
+      "low": "Low balance",
+      "ok": "Normal"
+    },
+    "kind": {
+      "load": "Main card load",
+      "topup": "Vehicle card top-up",
+      "return": "Returned to the main card",
+      "opening": "Card balance when first followed"
+    },
+    "topup": {
+      "open": "Top up",
+      "title": "Card of {{vehicle}}",
+      "balance": "Remaining balance now: {{n}}",
+      "help": {
+        "topup": "The amount leaves the main card and goes on the vehicle's card.",
+        "return": "The amount leaves the vehicle's card and goes back to the main card.",
+        "opening": "What the card held when the platform started following it, not drawn from the main card."
+      }
+    },
+    "moves": {
+      "title": "Card movements ({{n}})",
+      "date": "Date",
+      "kind": "Movement",
+      "amount": "Amount",
+      "amountDt": "Amount (TND)",
+      "note": "Note",
+      "by": "Typed by",
+      "cancelled": "Cancelled",
+      "cancel": "Cancel the movement",
+      "cancelTitle": "Cancel a card movement",
+      "cancelHelp": "A movement is never deleted: it stays cancelled with its reason and no longer counts.",
+      "reason": "Reason for cancelling"
+    },
+    "overview": {
+      "intro": "The general board of every directorate: the main cards' initial and remaining balances, the consumption, the vehicle card balances, the interventions, repairs and oil changes, the km and the stops outside the stations, by directorate and by unit, to prepare the analytic accounting. Pick a gouvernorat to open its cards.",
+      "title": "Agilis cards: general board",
+      "initial": "Initial balance (start + loads)",
+      "mainLeft": "Left on the main cards",
+      "totalCost": "Total cost (fuel + oil + maintenance)",
+      "repairs": "Repairs",
+      "oil": "Oil changes",
+      "km": "Distance (km)",
+      "stops": "Stops outside the stations",
+      "lowCards": "Cards with a low or negative balance",
+      "rule": "The distance from Traccar, else the written one for vehicles without a tracker. Total cost = fuel from the vouchers + oil + maintenance and parts from the maintenance card.",
+      "statsTitle": "Statistics",
+      "unitsMost": "Units that consumed the most",
+      "unitsLeast": "Units that consumed the least",
+      "vehiclesMost": "Vehicles that consumed the most",
+      "vehiclesLeast": "Vehicles that consumed the least",
+      "idle": "{{n}} vehicle(s) without any refuel in the period.",
+      "perIntervention": "{{n}} per intervention",
+      "per100": "{{n}} per 100 km",
+      "stopHours": "{{h}} h · {{open}} to review",
+      "directorates": "Regional directorates ({{n}})",
+      "directorate": "Regional directorate",
+      "vehicles": "{{n}} vehicle(s) · {{followed}} followed",
+      "repairsOil": "Repairs · oil",
+      "lowN": "{{n}} low",
+      "units": "Units ({{n}})",
+      "unit": "Unit",
+      "unitsHelp": "Units from the most to the least consuming, each with its stops outside the stations as in the stops tab.",
+      "upkeepCost": "Oil and maintenance",
+      "choose": "Gouvernorats:",
+      "allGovs": "All gouvernorats",
+      "unitVehicles": "Vehicles of {{unit}}",
+      "found": "Vehicles found ({{n}})"
+    },
+    "period": {
+      "label": "Period",
+      "month": "Month",
+      "year": "Whole year",
+      "range": "Between two dates",
+      "from": "From",
+      "to": "To"
+    },
+    "number": {
+      "shown": "Card no.",
+      "edit": "Card number",
+      "title": "Card number: {{card}}",
+      "label": "Number printed on the card",
+      "help": "Only the number printed on the card, to find it. Never the PIN. A replaced card takes its new number."
     }
   }
 }

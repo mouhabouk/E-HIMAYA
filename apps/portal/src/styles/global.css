@@ -2431,6 +2431,11 @@ input[aria-invalid="true"] {
 .map-marker--evacuation_point { color: #15803d; }
 .map-marker--water_point { color: #1d4ed8; }
 .map-marker--alarm { color: #b45309; }
+/* OS5: hospitals coloured by the emergency room's status (normal, saturated, closed, not entered for 6 h). */
+.map-marker--hospital { color: var(--tone-green); }
+.map-marker--hospital_saturated { color: #b45309; }
+.map-marker--hospital_closed { color: var(--tone-red); }
+.map-marker--hospital_stale { color: var(--muted); }
 
 .map-marker--selected {
   outline: 3px solid var(--focus);
@@ -3224,6 +3229,94 @@ body::after {
   outline-offset: 3px;
 }
 
+/* ---------------------------------------------------------------- OS5: kinds, hospitals and capacity */
+.kind-picker {
+  max-width: 24rem;
+  margin-block: 1rem;
+}
+
+.kind-deny p {
+  margin: 0 0 0.5rem;
+}
+
+.hospital-list,
+.base-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.base-list {
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.hospital-item,
+.row-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.hospital-item h3,
+.row-item p {
+  margin: 0;
+}
+
+.hospital-item__main {
+  flex: 1 1 16rem;
+}
+
+.sim-badge {
+  display: inline-block;
+  margin-inline-start: 0.4rem;
+  padding: 0 0.4rem;
+  border-radius: 6px;
+  background: var(--tone-amber);
+  color: var(--tone-amber-on);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+
+
+
+.map--small {
+  height: 16rem;
+}
+
+.inline-input {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.inline-input input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.beds-grid {
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+
+.danger-zone {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--error-text);
+}
+
+.chip-toggle.er-normal input:checked + span { background: var(--ok-bg); color: var(--ok-text); }
+.chip-toggle.er-saturated input:checked + span { background: var(--warn-bg); color: var(--warn-text); }
+.chip-toggle.er-closed input:checked + span { background: var(--error-bg); color: var(--error-text); }
+
 @media (prefers-reduced-motion: no-preference) {
   .brand-coin {
     transition: transform 0.15s ease;
@@ -3242,4 +3335,187 @@ body::after {
   body::after {
     display: none;
   }
+}
+
+/* One control on every map (additions/36-map-controls, Yamen 2026-11-17): + and −, the return to the view, and the
+   background chip (a thumbnail of the view it switches to), at the end side like the map's own controls. */
+.map-controls {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  font-family: var(--font);
+}
+
+.map-controls__stack {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgb(24 32 56 / 18%);
+  overflow: hidden;
+}
+
+.map-controls__stack > button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.map-controls__stack > button + button {
+  border-block-start: 1px solid var(--border);
+}
+
+.map-controls__stack > button:hover {
+  background: var(--surface-2, var(--bg));
+}
+
+.map-controls__stack > button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+
+.map-controls__stack svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-controls__chip {
+  position: relative;
+  inline-size: 64px;
+  block-size: 64px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  font: inherit;
+  box-shadow: 0 2px 6px rgb(24 32 56 / 25%);
+}
+
+/* The thumbnail shows the view the chip switches to. */
+.map-controls__chip--satellite {
+  background: radial-gradient(circle at 30% 30%, #6f7d3e, #4b5a2a 40%, #8a7a52 70%, #1d3a5c 71%);
+}
+
+.map-controls__chip--map {
+  background:
+    linear-gradient(20deg, transparent 45%, #f5b400 46%, #f5b400 50%, transparent 51%),
+    linear-gradient(135deg, #f2efe9 60%, #aad3df 60%);
+}
+
+.map-controls__chip[aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: grayscale(1);
+}
+
+.map-controls__caption {
+  position: absolute;
+  inset: auto 0 0;
+  background: rgb(24 32 56 / 75%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.map-controls__offline {
+  position: absolute;
+  inset: 0 0 auto;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.map-controls__labels {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgb(24 32 56 / 18%);
+  cursor: pointer;
+}
+
+/* WCAG 2.2 target size: the box itself is 24 px. */
+.map-controls .map-controls__labels input[type="checkbox"] {
+  inline-size: 24px;
+  block-size: 24px;
+  margin: 0;
+}
+
+.map-controls__notice {
+  position: absolute;
+  inset-block-end: 28px;
+  inset-inline-start: 50%;
+  z-index: 3;
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: #182038;
+  color: #fff;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+[dir="rtl"] .map-controls__notice {
+  transform: translateX(50%);
+}
+
+.map-controls--tv {
+  inset-block-start: 20px;
+  inset-inline-end: 20px;
+  gap: 14px;
+}
+
+.map-controls--tv .map-controls__stack > button {
+  inline-size: 60px;
+  block-size: 60px;
+}
+
+.map-controls--tv .map-controls__stack svg {
+  inline-size: 30px;
+  block-size: 30px;
+}
+
+.map-controls--tv .map-controls__chip {
+  inline-size: 84px;
+  block-size: 84px;
+}
+
+.map-controls--tv .map-controls__caption {
+  font-size: 15px;
+  line-height: 26px;
 }

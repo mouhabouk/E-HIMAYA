@@ -1,4 +1,10 @@
 .env
+# Secrets rule (Yamen, 2026-11-24): no .env file of any kind ever reaches GitHub; only the *.example templates.
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
 *.pyc
 __pycache__/
 .venv/
@@ -24,3 +30,7 @@ infra/maps/data/
 .env.demo
 .demo-owner-id
 demo-ca.crt
+scripts/tracking/assets/defence/*.missing.json
+
+# The [SIM] badge tool (scripts/install/17-sim-badge.sh): journals and the database dump taken before a removal.
+/backups/

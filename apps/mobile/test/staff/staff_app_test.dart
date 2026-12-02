@@ -806,6 +806,62 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Data sync: a point already approved here is shown, not captured again',
+    (tester) async {
+      final server = FakeCrewServer();
+      server.survey = {
+        'layers': [
+          {
+            'id': 'L-1',
+            'name': 'Water points',
+            'one': 'water point',
+            'colour': '#1565C0',
+            'icon': 'water',
+            'accuracy_m': 30,
+            'campaign': '2026',
+            'fields': [
+              {'key': 'name', 'label': 'Name', 'type': 'text'},
+            ],
+            'via': ['Agent'],
+            'radius_m': 50,
+            'approved': [
+              {
+                'id': 'p-9',
+                'number': 9,
+                'lat': 36.80010,
+                'lon': 10.18010,
+                'values': {'name': 'Market tap'},
+                'decided_at': '2026-11-16T08:00:00Z',
+                'decided_by_name': 'Mapping team',
+                'source_synced_at': null,
+                'source_synced_by': null,
+              },
+            ],
+          },
+        ],
+        'mine': <Map<String, dynamic>>[],
+      };
+      final store = await signedInStore();
+      await StaffVault(store).setPin('123456', 'salt');
+      await pumpStaffApp(tester, server, store: store);
+      await enterPin(tester, '123456');
+
+      await reveal(tester, 'open-survey');
+      await tester.tap(find.byKey(const Key('open-survey')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('survey-layer-L-1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('survey-approved-near')), findsOneWidget);
+      expect(
+        find.text(
+          'This point is approved and up to date: no need to capture it again.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('FS1: no survey screen without an assigned layer', (
     tester,
   ) async {

@@ -324,6 +324,7 @@ function SystemCard({
             key={x}
             type="button"
             className={`btn btn--small ${open === x ? "btn--primary" : ""}`}
+            data-feature="systems.edit"
             aria-expanded={open === x}
             onClick={() => setOpen(open === x ? null : x)}
           >
@@ -410,6 +411,7 @@ export function SystemsPage() {
         <button
           type="button"
           className="btn"
+          data-feature="systems.edit"
           disabled={!reasonValid(resetReason) || save.isPending || !setting?.editable}
           onClick={() => save.mutate({ value: { groups: [], items: {}, systems: {} }, reason: resetReason.trim() })}
         >

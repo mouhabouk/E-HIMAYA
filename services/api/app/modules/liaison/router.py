@@ -17,8 +17,8 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
-from app.core.security import Principal, require_roles
-from app.modules.liaison import schemas, service
+from app.core.security import Principal, Role, require_roles
+from app.modules.liaison import links, schemas, service
 from app.modules.ops import service as incidents
 from app.modules.reports.staff_router import READ_ROLES, WRITE_ROLES
 
@@ -75,6 +75,13 @@ async def archive_body(principal: Writer, session: Session, body_id: uuid.UUID) 
     return out
 
 
+@router.post("/bodies/{body_id}/restore", response_model=schemas.BodyOut)
+async def restore_body(principal: Writer, session: Session, body_id: uuid.UUID) -> schemas.BodyOut:
+    out = await service.restore_body(session, principal, body_id)
+    await session.commit()
+    return out
+
+
 @router.post("/bodies/{body_id}/officials", response_model=schemas.OfficialOut, status_code=status.HTTP_201_CREATED)
 async def add_official(
     principal: Writer, session: Session, body_id: uuid.UUID, body: schemas.OfficialIn
@@ -100,13 +107,20 @@ async def archive_official(principal: Writer, session: Session, official_id: uui
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+@router.post("/officials/{official_id}/restore", response_model=schemas.OfficialOut)
+async def restore_official(principal: Writer, session: Session, official_id: uuid.UUID) -> schemas.OfficialOut:
+    out = await service.restore_official(session, principal, official_id)
+    await session.commit()
+    return out
+
+
 # ---------------------------------------------------------------- a report
 
 
 @router.get("/incidents/{incident_id}", response_model=schemas.IncidentLiaison)
 async def incident_view(principal: Reader, session: Session, incident_id: uuid.UUID) -> schemas.IncidentLiaison:
     incident = await incidents.get_in_scope(session, principal, incident_id)
-    return await service.incident_view(session, incident)
+    return await service.incident_view(session, incident, principal)
 
 
 @router.put("/incidents/{incident_id}/level", response_model=schemas.IncidentLiaison)
@@ -204,3 +218,153 @@ async def history(
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> list[schemas.HistoryRow]:
     return await service.history(session, category=category, level=level, limit=limit)
+
+
+# ---------------------------------------------------------------- OS20-1, the automatic link
+# Held by one axis of the administrator (idea.liaison_exchange): hidden until the agreements are signed, every route
+# below is refused, every body reads as phone only, and nothing is deleted.
+
+Keeper = Annotated[Principal, Depends(require_roles(Role.OPS_MANAGER))]
+
+
+@router.get("/bodies/{body_id}/agreement", response_model=schemas.AgreementOut)
+async def get_agreement(_: Reader, session: Session, body_id: uuid.UUID) -> schemas.AgreementOut:
+    return await links.get_agreement(session, body_id)
+
+
+@router.put("/bodies/{body_id}/agreement", response_model=schemas.AgreementOut)
+async def put_agreement(
+    principal: Keeper, session: Session, body_id: uuid.UUID, body: schemas.AgreementIn
+) -> schemas.AgreementOut:
+    out = await links.put_agreement(session, principal, body_id, body)
+    await session.commit()
+    return out
+
+
+@router.post("/bodies/{body_id}/agreement/key", response_model=schemas.KeyOut)
+async def new_key(principal: Keeper, session: Session, body_id: uuid.UUID) -> schemas.KeyOut:
+    out = await links.new_key(session, principal, body_id)
+    await session.commit()
+    return out
+
+
+@router.post("/bodies/{body_id}/agreement/test", response_model=schemas.AgreementOut)
+async def test_link(principal: Keeper, session: Session, body_id: uuid.UUID) -> schemas.AgreementOut:
+    out = await links.test_link(session, principal, body_id)
+    await session.commit()
+    return out
+
+
+@router.get("/incidents/{incident_id}/parties/{party_id}/share", response_model=schemas.ShareOffer)
+async def share_offer(
+    principal: Reader, session: Session, incident_id: uuid.UUID, party_id: uuid.UUID
+) -> schemas.ShareOffer:
+    incident = await incidents.get_in_scope(session, principal, incident_id)
+    return await links.offer(session, incident, party_id)
+
+
+@router.post(
+    "/incidents/{incident_id}/parties/{party_id}/share",
+    response_model=schemas.ShareOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def share(
+    principal: Writer, session: Session, incident_id: uuid.UUID, party_id: uuid.UUID, body: schemas.ShareIn
+) -> schemas.ShareOut:
+    incident = await incidents.get_in_scope(session, principal, incident_id)
+    out = await links.share(session, principal, incident, party_id, body)
+    await session.commit()
+    return out
+
+
+@router.post("/incidents/{incident_id}/parties/{party_id}/share/update", response_model=schemas.ShareOut)
+async def update_share(
+    principal: Writer, session: Session, incident_id: uuid.UUID, party_id: uuid.UUID
+) -> schemas.ShareOut:
+    incident = await incidents.get_in_scope(session, principal, incident_id)
+    out = await links.update_share(session, principal, incident, party_id)
+    await session.commit()
+    return out
+
+
+@router.post("/incidents/{incident_id}/parties/{party_id}/messages", response_model=schemas.ShareOut)
+async def send_message(
+    principal: Writer, session: Session, incident_id: uuid.UUID, party_id: uuid.UUID, body: schemas.MessageIn
+) -> schemas.ShareOut:
+    incident = await incidents.get_in_scope(session, principal, incident_id)
+    out = await links.send_message(session, principal, incident, party_id, body)
+    await session.commit()
+    return out
+
+
+@router.get("/inbox", response_model=list[schemas.InboundOut])
+async def inbox(
+    _: Reader,
+    session: Session,
+    state: schemas.InboundState | None = None,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    limit: Annotated[int, Query(ge=1, le=500)] = 200,
+) -> list[schemas.InboundOut]:
+    return await links.inbox(session, state=state, q=q, limit=limit)
+
+
+@router.post("/inbox/{inbound_id}/create", response_model=schemas.InboundOut)
+async def inbox_create(
+    principal: Writer, session: Session, inbound_id: uuid.UUID, body: schemas.CreateIn
+) -> schemas.InboundOut:
+    out = await links.create_from(session, principal, inbound_id, body)
+    await session.commit()
+    return out
+
+
+@router.post("/inbox/{inbound_id}/link", response_model=schemas.InboundOut)
+async def inbox_link(
+    principal: Writer, session: Session, inbound_id: uuid.UUID, body: schemas.LinkIn
+) -> schemas.InboundOut:
+    out = await links.link(session, principal, inbound_id, body)
+    await session.commit()
+    return out
+
+
+@router.post("/inbox/{inbound_id}/decline", response_model=schemas.InboundOut)
+async def inbox_decline(
+    principal: Writer, session: Session, inbound_id: uuid.UUID, body: schemas.DeclineIn
+) -> schemas.InboundOut:
+    out = await links.decline(session, principal, inbound_id, body)
+    await session.commit()
+    return out
+
+
+@router.post("/inbox/sim", response_model=schemas.InboundOut, status_code=status.HTTP_201_CREATED)
+async def inbox_sim(principal: Writer, session: Session, body: schemas.SimOfferIn) -> schemas.InboundOut:
+    """[SIM] An offer from a body on the trial channel."""
+    out = await links.sim_offer(session, principal, body)
+    await session.commit()
+    return out
+
+
+@router.get("/exchange", response_model=list[schemas.ExchangeRow])
+async def exchange_log(
+    _: Reader,
+    session: Session,
+    direction: Literal["out", "in"] | None = None,
+    body_id: uuid.UUID | None = None,
+    incident_id: uuid.UUID | None = None,
+    delivery: Literal["pending", "received", "refused", "accepted", "stale"] | None = None,
+    days: Annotated[int, Query(ge=1, le=90)] = 1,
+    limit: Annotated[int, Query(ge=1, le=500)] = 500,
+) -> list[schemas.ExchangeRow]:
+    return await links.log(
+        session,
+        direction=direction,
+        body_id=body_id,
+        incident_id=incident_id,
+        delivery=delivery,
+        days=days,
+        limit=limit,
+    )
+
+
+@router.get("/exchange/{exchange_id}", response_model=schemas.ExchangeDetail)
+async def exchange_detail(_: Reader, session: Session, exchange_id: uuid.UUID) -> schemas.ExchangeDetail:
+    return await links.log_detail(session, exchange_id)

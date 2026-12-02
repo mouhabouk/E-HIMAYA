@@ -103,7 +103,7 @@
     "inspectionResults": "Résultats des inspections",
     "inspectionAdmin": "Suppression des inspections",
     "liaison": "Système de contact",
-    "par": "Contrôle des équipes",
+    "par": "Appel nominal",
     "suspended": "Suspendu",
     "readiness": "Niveau de préparation du jour",
     "scheduleExchange": "Échanges, gardes ouvertes, présence",
@@ -120,7 +120,10 @@
     "damage": "Évaluation des dégâts aux bâtiments",
     "shelters": "Capacité des hôpitaux et abris",
     "training": "Formation continue",
-    "consumables": "Consommables et péremption"
+    "consumables": "Consommables et péremption",
+    "forecastSources": "Débit des oueds et sécheresse",
+    "auditor": "Fenêtre de l'auditeur",
+    "dataSync": "Synchronisation des données"
   },
   "header": {
     "scope": "Périmètre géographique",
@@ -180,7 +183,8 @@
     "org_admin": "Responsable d'établissement",
     "org_member": "Membre d'établissement",
     "maintenance_officer": "Direction de la maintenance et du parc",
-    "inspector_general": "Inspection générale"
+    "inspector_general": "Inspection générale",
+    "auditor": "Auditeur"
   },
   "status": {
     "received": "Reçu",
@@ -334,7 +338,7 @@
     "softphone_not_registered": "Le téléphone du tableau de bord n’est pas connecté. Activez-le puis réessayez.",
     "telephony_unavailable": "La téléphonie est indisponible pour le moment.",
     "forecast_unavailable": "La prévision est indisponible pour le moment.",
-    "invalid_period": "Période invalide.",
+    "invalid_period": "Période non valide : une à trois périodes, le début avant la fin.",
     "period_too_long": "La période demandée est trop longue.",
     "invalid_filters": "Filtres invalides.",
     "incident_required": "Ce type de rapport exige un incident.",
@@ -449,6 +453,7 @@
     "code_taken": "Cet identifiant est déjà pris par un autre programme.",
     "dates_reversed": "La fin ne peut pas précéder le début.",
     "programme_closed": "Le programme est terminé ou annulé : il ne se modifie plus.",
+    "closed_record": "Cet enregistrement est clôturé : il ne peut plus être modifié.",
     "cancel_instead": "Un programme approuvé ne se supprime pas : annulez-le avec un motif.",
     "programme_not_draft": "Le programme n’est plus un brouillon.",
     "no_points": "Un programme sans points ne peut pas être approuvé.",
@@ -754,7 +759,66 @@
     "not_accepted": "Pas encore acceptée.",
     "checkin_closed": "Pointage fermé.",
     "slot_empty": "Poste vacant.",
-    "agent_twice": "Agent nommé deux fois."
+    "agent_twice": "Agent nommé deux fois.",
+    "unit_log_not_found": "Aucune fiche d'activité pour cette unité sur cette intervention.",
+    "unit_log_confirmed": "Le chef a confirmé et signé la fiche : plus de rappel.",
+    "unit_log_reminded_recently": "Le chef vient d'être relancé : réessayez dans dix minutes.",
+    "unit_log_no_leader": "Aucun chef inscrit pour cette unité dans la garde : pas de téléphone à relancer.",
+    "place_not_found": "Ce lieu n'est plus dans la période ou le périmètre choisis.",
+    "place_not_recurring": "Ce lieu n'est pas assez récurrent pour être proposé aux adresses dangereuses.",
+    "place_already_marked": "Ce lieu est déjà proposé ou inscrit aux adresses dangereuses.",
+    "unknown_audience": "Groupe introuvable ou archivé.",
+    "team_label_needs_team": "Le nom de garde ne concerne que les équipes.",
+    "unit_needs_centre": "L’unité ne concerne que les centres.",
+    "duplicate_member": "Agent présent deux fois dans le groupe.",
+    "audience_kind_fixed": "Le type d’un groupe ne change pas.",
+    "screen_code_invalid": "Code invalide : 6 caractères tels qu'affichés.",
+    "screen_code_unknown": "Aucun écran n'attend ce code, ou il a expiré.",
+    "screen_code_used": "Ce code a déjà servi à associer un écran.",
+    "screen_unpaired": "Cet écran n'est plus associé.",
+    "screen_stopped": "L'administrateur a suspendu les écrans d'affichage.",
+    "screen_kind_unknown": "Cet axe n'existe pas ou est suspendu.",
+    "screen_kind_central": "Cet axe est réservé à la salle centrale.",
+    "screen_regional": "La salle centrale lit les lignes des gouvernorats sans les changer.",
+    "screen_kind_builtin": "Axe de base : on peut le suspendre, pas le supprimer.",
+    "screen_targets_central": "Seules les lignes de la salle centrale changent de gouvernorats.",
+    "screen_kind_not_builtin": "Seul un axe de base se masque ; un axe ajouté se supprime.",
+    "agent_not_in_unit": "L'agent n'appartient pas à cette unité.",
+    "already_assigned": "Leçon déjà assignée à cet agent.",
+    "assignment_closed": "Cette affectation est close.",
+    "assistant_invalid_answer": "L'assistant n'a pas rendu de questions valables ; réessayez.",
+    "invalid_key": "Clé invalide (minuscules latines et chiffres).",
+    "invalid_kind": "Type inconnu.",
+    "invalid_topic": "Axe inconnu.",
+    "invalid_workbook": "Classeur Excel non conforme au modèle.",
+    "lesson_empty": "La leçon n'a aucun paragraphe.",
+    "lesson_not_published": "La leçon n'est pas publiée.",
+    "media_not_ready": "Le média n'est pas encore prêt.",
+    "no_known_question": "Aucune question connue dans ces réponses.",
+    "not_an_agent": "Ce compte n'est lié à aucun agent.",
+    "nothing_to_publish": "Rien à publier.",
+    "starts_in_past": "Le début est dans le passé.",
+    "suggestion_closed": "Cette proposition est déjà tranchée.",
+    "too_few_questions": "Au moins 3 questions valables sont nécessaires.",
+    "topic_not_empty": "L'axe contient du contenu ou des sous-axes ; déplacez-les d'abord.",
+    "topic_out_of_scope": "Axe hors de votre gouvernorat.",
+    "topic_too_deep": "Trois niveaux au plus, sans boucle.",
+    "video_too_long": "La vidéo dépasse la durée permise.",
+    "body_active": "L'organisme est actif.",
+    "official_archived": "Responsable archivé : restaurez-le d'abord.",
+    "official_active": "Le responsable est actif.",
+    "no_tracker_odometer": "Pas encore de compteur du traceur pour ce véhicule.",
+    "read_in_future": "La date de lecture est dans le futur.",
+    "date_in_future": "La date est dans le futur.",
+    "odometer_required": "Le compteur est requis.",
+    "odometer_ahead": "Le compteur saisi dépasse celui du véhicule.",
+    "over_tank": "Quantité supérieure au réservoir.",
+    "voucher_used": "Ce bon a déjà été utilisé.",
+    "voucher_cancelled": "Ce bon est annulé.",
+    "wrong_vehicle": "Le bon est émis pour un autre véhicule.",
+    "over_authorised": "Quantité servie supérieure à l'autorisée.",
+    "used_on_out_of_range": "Date du plein avant l'émission ou future.",
+    "period_order": "Le début est après la fin."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -1194,6 +1258,84 @@
       "mergeConfirm": "Confirmer la fusion",
       "mergeConfirmText": "Confirmez-vous la fusion de l’incident choisi dans celui-ci ? L’incident choisi deviendra « fusionné ».",
       "merged": "Fusion effectuée."
+    }
+  },
+  "life": {
+    "title": "Vie du signalement",
+    "intro": "Lue dans les heures déjà enregistrées : l'appel, les ordres, les étapes des moyens, le point de l'équipe et la clôture. Une heure se corrige dans la fiche de mission.",
+    "closedIntro": "Signalement clos : sa vie est conservée en lecture seule.",
+    "readOnly": "Lecture seule",
+    "export": "Journal des étapes",
+    "units": "Moyens engagés",
+    "partners": "Organismes informés",
+    "noUnits": "Aucun ordre donné pour l'instant.",
+    "cancelled": "Annulé",
+    "minutes": "{{count}} min",
+    "waitingFor": "Attendu · {{minutes}} min",
+    "lateFor": "Délai dépassé · {{minutes}} min",
+    "next": "Étape suivante",
+    "column": "Vie du signalement",
+    "step": {
+      "received": "Reçu",
+      "dispatched": "Moyens envoyés",
+      "en_route": "En route",
+      "on_scene": "Sur place",
+      "controlled": "Maîtrisé",
+      "closed": "Clos",
+      "ordered": "Ordre",
+      "acknowledged": "Vu par l'équipe",
+      "left_scene": "Quitte les lieux",
+      "at_hospital": "À l'hôpital",
+      "available": "Disponible",
+      "back_at_unit": "Au centre",
+      "cancelled": "Annulé",
+      "informed": "Informé",
+      "called": "Appel",
+      "committed": "Engagement"
+    },
+    "stage": {
+      "received": "En attente d'envoi",
+      "dispatched": "Moyens envoyés",
+      "en_route": "En route",
+      "on_scene": "Sur place",
+      "controlled": "Maîtrisé",
+      "closed": "Clos"
+    },
+    "origin": {
+      "received": "Premier appel",
+      "dispatched": "Premier ordre",
+      "en_route": "Premier moyen",
+      "on_scene": "Premier moyen",
+      "controlled": "Point de l'équipe"
+    },
+    "source": {
+      "app": "Appli agents",
+      "sms": "SMS",
+      "room": "Salle"
+    },
+    "note": {
+      "no_transport": "Pas d'évacuation",
+      "other_transport": "Autre moyen d'évacuation",
+      "refused_transport": "Évacuation refusée",
+      "not_needed": "Inutile",
+      "other": "Autre raison",
+      "no_answer": "Pas de réponse",
+      "busy": "Occupé",
+      "wrong_number": "Mauvais numéro",
+      "false_alarm": "Fausse alerte",
+      "put_out_before": "Éteint avant l'arrivée",
+      "other_agency": "Pris en charge par un autre service",
+      "place_not_found": "Lieu introuvable"
+    },
+    "kpi": {
+      "toDispatch": "De l'appel à l'envoi",
+      "response": "Délai d'intervention (appel → sur place)",
+      "toControl": "Sur place → maîtrisé",
+      "total": "Durée totale"
+    },
+    "kind": {
+      "resource": "Moyen",
+      "volunteer": "Volontaire"
     }
   },
   "aiSettings": {
@@ -1751,6 +1893,76 @@
       "photoOptional": "Photo du papier cacheté (facultative, JPEG ou PNG, 5 Mo max.)",
       "stamp": "Enregistrer le cachet",
       "stampedOk": "Cachet du certificat {{code}} enregistré."
+    },
+    "kindList": "Établissements : {{kind}}",
+    "kindLists": {
+      "health": "Établissements de santé"
+    },
+    "kindPage": {
+      "intro": "La page « Établissements » elle-même, gardée sur la nature « {{kind}} », mise dans le menu principal par l'administrateur. Les établissements restent aussi dans « Établissements ».",
+      "nothing": "Aucun onglet ouvert pour vous ici.",
+      "tab": {
+        "list": "Établissements",
+        "accounts": "Comptes et listes nominatives",
+        "proposals": "Propositions au relevé et spécialités"
+      }
+    },
+    "hospitals": {
+      "requests": "Demandes de comptes",
+      "requestsHelp": "Un seul compte pour l'application et le portail, activé seulement pour la liste nominative ; l'administrateur fixe l'établissement, le rôle et les droits.",
+      "state": "État",
+      "states": {
+        "pending": "En examen",
+        "active": "Activé",
+        "suspended": "Suspendu",
+        "refused": "Refusé",
+        "none": "Aucune demande"
+      },
+      "none": "Aucune demande.",
+      "source": {
+        "app": "Depuis l'application",
+        "portal": "Depuis le portail"
+      },
+      "onList": "Sur la liste nominative",
+      "notOnList": "Absent de la liste nominative",
+      "grants": {
+        "can_card": "Mettre à jour la fiche",
+        "can_capacity": "Saisir la capacité",
+        "can_delete": "Supprimer"
+      },
+      "roles": {
+        "admin": "Administrateur",
+        "editor": "Éditeur",
+        "viewer": "Lecteur"
+      },
+      "org": "Établissement",
+      "role": "Rôle",
+      "activate": "Activer",
+      "reason": "Motif",
+      "refuse": "Refuser",
+      "suspend": "Suspendre",
+      "accept": "Accepter",
+      "lists": "Listes nominatives des établissements",
+      "hospitals": "Hôpitaux",
+      "members": "Membres",
+      "list": "Liste nominative",
+      "showList": "Voir la liste",
+      "noList": "Non envoyée",
+      "listSent": "Envoyée par {{director}} le {{date}}.",
+      "proposals": "Propositions au relevé de terrain",
+      "proposalsHelp": "Ce que le portail a envoyé : nouvel hôpital, position erronée, suppression, mise à jour de fiche. Accepter l'applique à la couche du relevé.",
+      "noProposals": "Aucune proposition ouverte.",
+      "proposalKind": {
+        "new": "Nouvel hôpital",
+        "location": "Position erronée",
+        "delete": "Suppression",
+        "card": "Mise à jour de la fiche"
+      },
+      "specialties": "Spécialités",
+      "specialtiesHelp": "La liste commune enrichie par les établissements. Fusionner un doublon déplace ses hôpitaux.",
+      "usedBy": "{{n}} hôpitaux",
+      "mergeInto": "Fusionner « {{name}} » dans…",
+      "merge": "Fusionner"
     }
   },
   "levels": {
@@ -1789,6 +2001,7 @@
       "chemical_road_accident": "Accident routier avec produits chimiques",
       "rail_accident": "Accident ferroviaire",
       "beach": "Plage",
+      "open_sea": "En mer",
       "dam_or_lake": "Barrage ou lac",
       "well": "Puits",
       "landslide": "Glissement de terrain",
@@ -2766,7 +2979,10 @@
       "rain_24h_mm": "Pluie sur 24 h (mm)",
       "precipitation_mm_h": "Précipitations (mm/h)",
       "temperature_c": "Température (°C)",
-      "humidity_pct": "Humidité (%)"
+      "humidity_pct": "Humidité (%)",
+      "river_discharge": "Débit médian prévu (m³/s)",
+      "return_period": "Période de retour (ans)",
+      "probability": "Part des membres"
     },
     "suggestions": {
       "title": "Alertes météo suggérées",
@@ -2797,6 +3013,25 @@
         "tower": "Tour",
         "openSensors": "Page des capteurs",
         "openTowers": "Page des tours"
+      }
+    },
+    "rules": {
+      "title": "Règles météo",
+      "intro": "Les seuils à partir desquels une prévision devient une alerte proposée.",
+      "national": "Règles nationales.",
+      "own": "Règles du gouvernorat de {{name}}.",
+      "followsNational": "suit les règles nationales",
+      "severity": "Gravité",
+      "enabled": "Active",
+      "on": "Active",
+      "off": "Arrêtée",
+      "save": "Enregistrer les règles",
+      "backToNational": "Revenir aux règles nationales",
+      "confirmNational": "Supprimer les règles du gouvernorat et revenir aux règles nationales ?",
+      "sev": {
+        "high": "Élevée",
+        "medium": "Moyenne",
+        "low": "Faible"
       }
     }
   },
@@ -3048,7 +3283,9 @@
     "tabs": {
       "label": "Analyses",
       "overview": "Vue d’ensemble",
-      "whatIf": "Simulation « et si »"
+      "whatIf": "Simulation « et si »",
+      "sites": "Lieux réels",
+      "compare": "Décompte et comparaison"
     },
     "filters": "Filtres des analyses",
     "from": "Du",
@@ -3281,8 +3518,9 @@
         "failed": "Échec"
       },
       "formats": {
-        "pdf": "PDF",
-        "xlsx": "Excel (XLSX)"
+        "csv": "CSV",
+        "xlsx": "Excel",
+        "pdf": "PDF"
       },
       "form": {
         "title": "Générer un rapport",
@@ -4038,7 +4276,7 @@
         "rooms": "Seuils des salles et du terrain",
         "partners": "Seuils des médecins et des établissements",
         "snacr": "Seuils de l'analyse et de la couverture des risques (SNACR)",
-        "field": "Application des agents",
+        "field": "Application d'intervention terrain",
         "fleet": "Seuils du parc"
       },
       "help": "Les nombres du travail quotidien : les changer ne demande pas de nouvelle version, et ils restent dans leurs bornes. Ce qui n’est pas changé garde sa valeur par défaut.",
@@ -4183,7 +4421,7 @@
     },
     "paymentAuditors": {
       "title": "Qui audite les paiements en ligne",
-      "help": "Les rôles qui voient le panneau de l'auditeur sur l'écran des caméras des établissements : paiements, tarifs et leurs modifications, exports Excel et PDF, remboursements.",
+      "help": "Les rôles qui voient le panneau de l'auditeur sur l'écran des caméras des établissements : paiements, tarifs et leurs modifications, exports CSV, Excel et PDF, remboursements.",
       "label": "Rôles autorisés"
     },
     "cap": {
@@ -5174,7 +5412,7 @@
   },
   "crew": {
     "pageTitle": "Équipes de garde",
-    "intro": "Les chefs d'agrès sur l'application des équipes : engins en garde et téléphones.",
+    "intro": "Les chefs d'agrès sur l'application d'intervention terrain : engins en garde et téléphones.",
     "onDuty": "En garde maintenant",
     "noShift": "Aucun engin en garde sur l'application.",
     "vehicle": "Engin",
@@ -5553,7 +5791,17 @@
     "estimate": "estimation sans moteur d'itinéraire",
     "add": "Ajouter à l'incident",
     "added": "Ajouté",
-    "showRoute": "Itinéraire vers {{name}}"
+    "showRoute": "Itinéraire vers {{name}}",
+    "layer": "Capacité hospitalière",
+    "er": {
+      "normal": "Urgences normales",
+      "saturated": "Urgences saturées",
+      "closed": "Urgences fermées"
+    },
+    "noLive": "Hors axe activé",
+    "stale": "Non mis à jour depuis 6 h",
+    "erPhone": "Téléphone des urgences",
+    "complete": "Fiche complète à {{n}} %"
   },
   "programmes": {
     "title": "Programmes saisonniers",
@@ -5777,7 +6025,12 @@
       "follow_up": "Suivi du jour",
       "restore": "Retour à une version"
     },
-    "unlocatedCount": "{{count}} sans position"
+    "unlocatedCount": "{{count}} sans position",
+    "tabs": {
+      "label": "Sections des programmes",
+      "seasonal": "Programmes saisonniers",
+      "securings": "Sécurisations"
+    }
   },
   "crisis": {
     "sim": "données simulées",
@@ -5815,10 +6068,6 @@
     "map": {
       "aria": "Carte de commandement : les gouvernorats et le niveau de leurs axes. Les listes à côté donnent toutes les valeurs.",
       "axisAria": "Carte de l’axe {{name}} : zone, interventions, hébergement, évacuation et zones des décisions.",
-      "controls": "Commandes de la carte",
-      "zoomIn": "Zoom avant",
-      "zoomOut": "Zoom arrière",
-      "home": "Recentrer",
       "tilt": "Basculer entre vue à plat et vue inclinée",
       "hideLayers": "Masquer les couches",
       "showLayers": "Couches",
@@ -5867,7 +6116,9 @@
         "resources": "Moyens dans la zone",
         "tasks": "Tâches du plan",
         "exposure": "Population exposée",
-        "buildings": "Bâtiments endommagés"
+        "buildings": "Bâtiments endommagés",
+        "unit_logs": "Journaux d'activité des unités",
+        "capacity": "Capacité et hébergement"
       }
     },
     "axes": {
@@ -5937,7 +6188,8 @@
       "need": "Signaler un besoin",
       "needName": "Besoin (pompes, couvertures…)",
       "needCount": "Quantité",
-      "submit": "Ajouter"
+      "submit": "Ajouter",
+      "shelterKind": "Type d'abri"
     },
     "need": {
       "raised": "Signalé",
@@ -6181,6 +6433,10 @@
       "saveSectors": "Enregistrer",
       "cancel": "Annuler",
       "sectorsHelp": "Le nombre de bâtiments par quartier est une estimation : l'avancement, l'ordre de visite et l'estimation le lisent."
+    },
+    "shelterKind": {
+      "shelter": "Abri",
+      "isolation": "Centre d'isolement"
     }
   },
   "register": {
@@ -6477,7 +6733,7 @@
     "delete": "Supprimer",
     "deleteNamed": "Supprimer {{label}}",
     "confirmDelete": "Confirmer la suppression",
-    "export": "Exporter en CSV",
+    "export": "Exporter le registre",
     "exportWithNames": "Avec les noms et téléphones (salle du gouvernorat) ; l'export est journalisé.",
     "exportNoNames": "Sans les noms ni les téléphones ; l'export est journalisé.",
     "tabs": {
@@ -6728,7 +6984,7 @@
       "readyCount": "{{label}} : {{ready}}",
       "inGouvernorats": "dans {{count}} gouvernorat(s)",
       "toMap": "Afficher sur la carte",
-      "export": "Exporter le résultat (CSV)",
+      "export": "Exporter le résultat",
       "none": "Aucun résultat pour cette recherche.",
       "caption": "Résultat de la recherche par gouvernorat",
       "count": "Nombre",
@@ -6776,16 +7032,6 @@
     "cancel": "Annuler"
   },
   "basemap": {
-    "label": "Fond de carte",
-    "mode": {
-      "map": "Plan",
-      "satellite": "Satellite",
-      "hybrid": "Hybride"
-    },
-    "source": {
-      "open": "Images ouvertes Sentinel‑2",
-      "paid": "Images du fournisseur retenu par l'administration"
-    },
     "settings": {
       "title": "Fond de carte : images satellite",
       "open": "Sans réglage, les cartes utilisent les images ouvertes Sentinel‑2 (EOX, licence CC BY-NC-SA 4.0, usage non commercial), avec les noms de lieux de CARTO en mode hybride.",
@@ -7103,7 +7349,10 @@
     "kind": {
       "page": "Page",
       "tab": "Onglet",
-      "button": "Bouton"
+      "button": "Bouton",
+      "column": "Colonne",
+      "card": "Carte",
+      "item": "Élément"
     },
     "effect": "Décision",
     "effects": {
@@ -7114,7 +7363,10 @@
     "targets": {
       "role": "Un rôle",
       "user": "Un compte",
-      "everyone": "Tout le monde"
+      "everyone": "Tout le monde",
+      "list": "Liste d’agents",
+      "team": "Équipe",
+      "centre": "Centre ou unité"
     },
     "role": "Rôle",
     "gouvernorat": "Gouvernorat",
@@ -7180,7 +7432,28 @@
       "hidden": "Masquée",
       "granted": "Accordée"
     },
-    "everyoneHint": "S'applique à tous les utilisateurs de cette surface, même sans compte. Masquage seulement."
+    "everyoneHint": "S'applique à tous les utilisateurs de cette surface, même sans compte. Masquage seulement.",
+    "everyoneIn": "Tous dans un gouvernorat (facultatif)",
+    "fineHint": "Élément fin : « accorder » l’affiche seulement, sans droit supplémentaire. Masquer la page le masque aussi.",
+    "kinds": {
+      "title": "Natures d'établissements",
+      "help": "Le menu « Nature de l'établissement » du portail, chaque nature, et la mise d'une nature dans le menu principal du tableau de bord (la page « Établissements » filtrée). Chaque changement est journalisé.",
+      "dropDown": "Menu déroulant affiché dans le portail",
+      "kind": "Nature",
+      "orgs": "Établissements inscrits",
+      "portal": "Dans le portail",
+      "mainMenu": "Dans le tableau de bord",
+      "names": "Nom",
+      "shown": "Affichée",
+      "hidden": "Masquée",
+      "inMenu": "Dans le menu principal",
+      "insideOrgs": "Dans « Établissements » seulement",
+      "inMenuFor": "Mettre « {{kind}} » dans le menu principal",
+      "label_ar": "Nom en arabe ({{kind}})",
+      "label_fr": "Nom en français ({{kind}})",
+      "label_en": "Nom en anglais ({{kind}})",
+      "save": "Enregistrer"
+    }
   },
   "window": {
     "title": "Fenêtre de décision",
@@ -7264,8 +7537,6 @@
       }
     },
     "export": {
-      "pdf": "Rapport PDF",
-      "xlsx": "Tableau XLSX",
       "audited": "Chaque export est journalisé."
     },
     "now": {
@@ -7783,7 +8054,9 @@
     "openAlerts": "{{n}} alerte(s) ouverte(s)",
     "register": "Enregistrer",
     "form": {
-      "title": "Enregistrer un drone"
+      "title": "Enregistrer un drone",
+      "editTitle": "Modifier le nom du drone",
+      "save": "Enregistrer"
     },
     "errors": {
       "label": "Le nom est obligatoire.",
@@ -8630,7 +8903,7 @@
       "note": "Calculé sur les heures saisies par les équipes et les salles ; l'archive de l'Office n'a ni le départ des lieux, ni l'hôpital, ni le retour."
     },
     "study": {
-      "intro": "Étude SNACR au format de l’Office : les six tableaux par unité d’intervention et délégation, sur les années choisies, jour et nuit ou journée entière, avec le temps mis en route moyen. Lancer une nouvelle étude archive la précédente telle quelle, toujours exportable en PDF et Excel.",
+      "intro": "Étude SNACR au format de l’Office : les six tableaux par unité d’intervention et délégation, sur les années choisies, jour et nuit ou journée entière, avec le temps mis en route moyen. Lancer une nouvelle étude archive la précédente telle quelle, toujours exportable en CSV, Excel et PDF.",
       "unit": "Unité d’intervention",
       "delegation": "Délégation",
       "area": "Superficie (km²)",
@@ -8860,6 +9133,14 @@
       "distance": "Distance parcourue : {{n}} km",
       "missing": "La distance se calcule une fois les deux relevés saisis",
       "order": "Le compteur après est inférieur au compteur avant"
+    },
+    "hours": {
+      "title": "Compteur horaire du moteur ou de la pompe",
+      "start": "Compteur avant (h)",
+      "end": "Compteur après (h)",
+      "worked": "Heures de marche : {{n}} h",
+      "missing": "Les heures se calculent avec les deux compteurs",
+      "order": "Le compteur après est inférieur au compteur avant"
     }
   },
   "fieldAgents": {
@@ -8997,8 +9278,6 @@
       "to": "Au",
       "state": "État",
       "allStates": "Tous les états",
-      "excel": "Exporter en Excel",
-      "pdf": "Exporter en PDF",
       "payment": {
         "created": "Ouvert",
         "paid": "Payé",
@@ -9155,7 +9434,8 @@
       "label": "Rubriques du personnel",
       "agents": "Agents",
       "absences": "Absences et congés",
-      "strength": "Effectif général"
+      "strength": "Effectif général",
+      "training": "Formation continue"
     },
     "filters": "Filtres",
     "search": "Recherche par nom ou matricule",
@@ -9712,7 +9992,7 @@
       "room": "Salle",
       "allRooms": "Toutes les salles",
       "channel": "Canal",
-      "csv": "Exporter en CSV",
+      "csv": "Exporter les statistiques",
       "pickChannel": "Choisissez au moins un canal.",
       "summary": "Résumé des statistiques",
       "entered": "Signalements saisis par les salles",
@@ -10023,7 +10303,8 @@
       "org": "Registre des établissements",
       "municipality": "Municipalité",
       "report": "Rapport d'intervention",
-      "citizen": "Dossier médical, avec consentement"
+      "citizen": "Dossier médical, avec consentement",
+      "sites": "Lieux réels des incidents"
     },
     "filter": "Afficher",
     "filterOption": {
@@ -10185,7 +10466,18 @@
       "archive": "Archives",
       "log": "Journal",
       "report": "Rapport mensuel",
-      "consumables": "Consommables"
+      "consumables": "Consommables",
+      "screens": "Écrans d'affichage",
+      "tracking": "Traceurs",
+      "odometer": "Positions et compteur",
+      "oil": "Vidanges",
+      "vouchers": "Bons de carburant",
+      "fuel": "Carburant",
+      "costs": "Coûts des véhicules",
+      "month": "Mois carburant",
+      "cards": "Cartes Agilis",
+      "consumption": "Consommation",
+      "stops": "Arrêts hors casernes"
     },
     "kpi": {
       "active": "Véhicules en service"
@@ -10248,7 +10540,9 @@
       "when": "Date",
       "change": "Changement",
       "what": "Détails",
-      "by": "Par"
+      "by": "Par",
+      "positioning": "Positionnement",
+      "fuelHelp": "Laisser le carburant du type, sauf si ce véhicule en prend un autre."
     },
     "workshopEmpty": "Aucun véhicule en panne ou en atelier.",
     "introRoom": "Les véhicules de votre gouvernorat et ceux qui y attendent en renfort. La salle fixe l’état : à l’unité, en renfort, en panne. L’atelier et la réforme relèvent de la maintenance.",
@@ -10270,7 +10564,16 @@
       "edit": "Modifier le coût",
       "line": "Coût {{total}} DT ({{kind}})",
       "saved": "Coût enregistré.",
-      "invalid": "Montant positif, trois décimales au plus."
+      "invalid": "Montant positif, trois décimales au plus.",
+      "partsList": "Pièces de rechange utilisées",
+      "partName": "Pièce",
+      "partRef": "Référence",
+      "partQty": "Quantité",
+      "partPrice": "Prix unitaire (DT)",
+      "partAmount": "Montant (DT)",
+      "partAdd": "Ajouter une pièce",
+      "partRemove": "Supprimer",
+      "partsLine": "{{count}} pièce(s) : {{names}}"
     },
     "report": {
       "month": "Mois",
@@ -10289,9 +10592,20 @@
       "costly": "Véhicules les plus coûteux du mois",
       "stays": "{{n}} passage(s)",
       "dinars": "{{n}} DT",
-      "csv": "Exporter CSV",
+      "csv": "Exporter le rapport de flotte",
       "none": "Aucun véhicule dans ce périmètre.",
-      "split": "Pièces {{parts}} · main-d'œuvre {{labour}} · extérieur {{external}}"
+      "split": "Pièces {{parts}} · main-d'œuvre {{labour}} · extérieur {{external}}",
+      "title": "Rapport de flotte"
+    },
+    "positioning": {
+      "gps": "Traceur GPS (Traccar)",
+      "phone": "Application des agents",
+      "none": "Sans positionnement",
+      "help": {
+        "gps": "Son traceur est associé dans l'onglet « Traceurs » par son numéro interne.",
+        "phone": "Position donnée par le téléphone du chef d'équipe en mission.",
+        "none": "Reste une ressource de la direction, hors carte."
+      }
     }
   },
   "coverage": {
@@ -10434,7 +10748,6 @@
       "accounts": "Comptes des inspecteurs",
       "settings": "Modèle et politique"
     },
-    "export": "Exporter CSV",
     "filters": "Filtres",
     "from": "Du",
     "to": "Au",
@@ -10672,7 +10985,9 @@
       "contacts": "Organismes et responsables",
       "history": "Historique des signalements",
       "calls": "Journal des appels",
-      "followUps": "Rappels"
+      "followUps": "Rappels",
+      "inbox": "Reçu des organismes",
+      "exchange": "Journal des échanges"
     },
     "national": "National",
     "internal": "Interne",
@@ -10809,7 +11124,9 @@
       "duty": "Permanence",
       "save": "Ajouter",
       "keeperCentral": "Saisi à votre nom, tenu par la salle centrale.",
-      "keeperRegional": "Saisi à votre nom, tenu par la salle régionale de {{gov}}."
+      "keeperRegional": "Saisi à votre nom, tenu par la salle régionale de {{gov}}.",
+      "phones": "Téléphones",
+      "phonesHint": "Un à quatre numéros, séparés par une virgule."
     },
     "history": {
       "report": "Signalement",
@@ -10823,10 +11140,186 @@
       "who": "Organisme et responsable",
       "detail": "Demande et engagement",
       "none": "Aucun appel."
+    },
+    "edit": "Modifier",
+    "editBody": "Modifier l'organisme",
+    "saveEdit": "Enregistrer",
+    "archive": {
+      "show": "Organismes archivés",
+      "back": "Retour aux organismes actifs",
+      "badge": "Archivé",
+      "hint": "L'archivage ne supprime rien : l'organisme, ses responsables et ses appels restent conservés, et la salle qui le tient peut le restaurer.",
+      "bodyHint": "L'organisme quitte les listes, son historique est conservé ; il se restaure depuis les archives.",
+      "officialHint": "Le responsable quitte la liste, son historique est conservé ; il peut être restauré.",
+      "officials": "Responsables archivés ({{n}})",
+      "restore": "Restaurer",
+      "restoreBody": "Restaurer l'organisme",
+      "none": "Aucun organisme archivé."
+    },
+    "export": {
+      "contacts": "Liste de contact",
+      "contactsArchive": "Organismes archivés",
+      "history": "Historique des signalements et organismes informés",
+      "calls": "Journal des appels",
+      "updatedAt": "Dernière mise à jour",
+      "updatedBy": "Par",
+      "category": "Catégorie du signalement",
+      "openedAt": "Date du signalement",
+      "via": "Mode d'appel",
+      "by": "Agent",
+      "eta": "Arrivée prévue (min)",
+      "note": "Note"
+    },
+    "channel": {
+      "two_way": "Liaison automatique bidirectionnelle",
+      "notify": "Notification automatique seule",
+      "trial": "Canal d'essai",
+      "phone": "Téléphone"
+    },
+    "field": {
+      "kind": "Type d'incident",
+      "location": "Lieu",
+      "time": "Heure",
+      "casualties": "Victimes",
+      "means": "Moyens engagés",
+      "description": "Description",
+      "warnings": "Alertes et dangers",
+      "photos": "Photos",
+      "reporter": "Identité du déclarant"
+    },
+    "rule": {
+      "send": "Envoyé",
+      "reason": "Avec motif écrit seulement",
+      "never": "Jamais envoyé"
+    },
+    "stage": {
+      "pending": "Envoyé",
+      "received": "Reçu",
+      "accepted": "Accepté",
+      "en_route": "En route",
+      "on_scene": "Sur place",
+      "declined": "Décliné"
+    },
+    "share": {
+      "open": "Partager avec le système de l'organisme",
+      "title": "Envoyé à {{body}}",
+      "fields": "Données envoyées",
+      "always": "Toujours envoyé",
+      "reason": "Motif du partage des données personnelles (obligatoire)",
+      "note": "Courte description pour l'organisme",
+      "preview": "Aperçu : ce que l'organisme recevra",
+      "previewHint": "Les photos partent comme références, le déclarant par un code de suivi, jamais son nom.",
+      "hint": "Les données partent signées ; sans accusé de réception, une barre rouge demande d'appeler.",
+      "notifyHint": "Cet organisme reçoit la notification sans répondre par le système : suivez par téléphone.",
+      "trialHint": "Le partenaire d'essai répond automatiquement [SIM].",
+      "send": "Envoyer",
+      "closed": "Rapport clôturé : lecture seule",
+      "track": "Étapes du partage avec {{body}}",
+      "attempts": "{{n}} tentatives",
+      "eta": "Arrivée prévue {{time}}",
+      "callNow": "Pas d'accusé de réception de {{body}} après {{n}} tentatives : appelez maintenant.",
+      "call": "Appeler",
+      "sent": "Envoyé : {{fields}} · par {{name}}",
+      "reasonGiven": "Motif : {{reason}}",
+      "messages": "Messages courts",
+      "delivered": "reçu",
+      "waiting": "en attente",
+      "message": "Message court à l'organisme",
+      "sendMessage": "Envoyer le message",
+      "update": "Envoyer la mise à jour"
+    },
+    "agreement": {
+      "edit": "Modifier la convention",
+      "save": "Enregistrer la convention",
+      "newKey": "Nouvelle clé",
+      "test": "Tester la liaison",
+      "testOk": "Test réussi",
+      "testFailed": "Test échoué",
+      "expiring": "Clé bientôt expirée",
+      "expires": "Clé valable jusqu'au {{date}}",
+      "stats": "30 derniers jours : {{sent}} envoyés · {{received}} reçus · réception moyenne {{s}} s",
+      "secretOnce": "Remettez cette clé à l'organisme selon la convention ; elle ne sera plus affichée :",
+      "channel": "Canal",
+      "reference": "Référence de la convention",
+      "signedOn": "Signée le",
+      "endpoint": "Adresse du système de l'organisme (https)",
+      "keyExpires": "Expiration de la clé",
+      "profile": "Profil des données autorisées",
+      "window": "Délai de réception (s)",
+      "attempts": "Tentatives avant l'appel"
+    },
+    "inbox": {
+      "state": "État",
+      "allStates": "Tous les états",
+      "states": {
+        "new": "Nouveau",
+        "created": "Rapport créé",
+        "linked": "Rattaché",
+        "declined": "Refusé"
+      },
+      "search": "Rechercher",
+      "sim": "Offre d'essai d'un organisme",
+      "simSend": "Envoyer l'offre d'essai",
+      "rule": "Rien n'entre sans décision humaine : créer un rapport dont l'organisme est la source, le rattacher à un rapport proche ouvert, ou le refuser avec motif.",
+      "empty": "Rien de reçu.",
+      "kind": {
+        "incident": "Incident",
+        "support": "Demande de renfort"
+      },
+      "col": {
+        "received": "Reçu",
+        "body": "Organisme",
+        "kind": "Type",
+        "title": "Titre",
+        "state": "État",
+        "by": "Décidé par",
+        "reason": "Motif du refus"
+      },
+      "nearby": "Rapport ouvert proche : {{title}} à {{m}} m — le rattacher évite un doublon.",
+      "decided": "Décision : {{name}} · {{date}}",
+      "openReport": "Ouvrir le rapport",
+      "create": "Créer un rapport",
+      "link": "Rattacher",
+      "decline": "Refuser",
+      "incident": "Identifiant du rapport",
+      "reason": "Motif du refus",
+      "noTrial": "Aucun organisme sur le canal d'essai : choisissez-le dans sa convention."
+    },
+    "exchange": {
+      "col": {
+        "at": "Heure",
+        "direction": "Sens",
+        "body": "Organisme",
+        "event": "Événement",
+        "report": "Rapport",
+        "delivery": "Remise",
+        "signature": "Signature",
+        "attempts": "Tentatives",
+        "error": "Erreur"
+      },
+      "allDirections": "Tous les sens",
+      "out": "Sortant",
+      "in": "Entrant",
+      "allDeliveries": "Tous les états",
+      "delivery": {
+        "pending": "En attente",
+        "received": "Reçu",
+        "accepted": "Accepté",
+        "refused": "Refusé",
+        "stale": "Abandonné"
+      },
+      "days": "Période",
+      "lastDays": "{{n}} derniers jours",
+      "search": "Rechercher",
+      "signed": "Signé",
+      "unsigned": "Signature invalide",
+      "rule": "Chaque message envoyé ou reçu, même refusé (signature invalide, clé inconnue, horloge décalée), avec sa clé d'idempotence.",
+      "empty": "Aucun échange sur la période.",
+      "detail": "Détail du message"
     }
   },
   "par": {
-    "title": "Contrôle des équipes en zone de danger",
+    "title": "Appel nominal en zone de danger",
     "intro": "Suivi des équipes dans la zone de danger : le temps restant à chaque équipe pour confirmer qu'elle est au complet, les sorties temporaires, les ressources manquantes et le compte rendu du terrain. Le commandant des opérations et la salle fixent le prochain contrôle, le suspendent avec un motif et le reprennent.",
     "tab": {
       "live": "Intervention en cours",
@@ -10842,7 +11335,7 @@
       "missing": "{{n}} ressources manquantes"
     },
     "board": {
-      "title": "Tableau du contrôle",
+      "title": "Tableau de l'appel",
       "alarm": "{{team}} n'a pas confirmé · retard {{late}} · appelez par radio"
     },
     "closure": {
@@ -10911,7 +11404,7 @@
       "not_controlled": "Non maîtrisé"
     },
     "log": {
-      "title": "Journal du contrôle",
+      "title": "Journal de l'appel",
       "kept": "Le journal est archivé avec l'intervention."
     },
     "allTeams": "Toutes les équipes de la zone",
@@ -11216,9 +11709,15 @@
       "coverage": "Couverture en direct",
       "fleet": "Rapport de la flotte",
       "inspections": "Inspections périodiques",
-      "par": "Contrôle des équipes (PAR)",
+      "par": "Appel nominal",
       "orgCameras": "Caméras des établissements",
-      "readiness": "Niveau de préparation aux feux"
+      "readiness": "Niveau de préparation aux feux",
+      "sites": "Lieux réels",
+      "glofas": "Débit des oueds",
+      "spi": "Indice de sécheresse",
+      "securings": "Sécurisations",
+      "oil": "Vidanges",
+      "stops": "Arrêts hors casernes"
     },
     "unplaced": "{{n}} sans position connue",
     "inspections": {
@@ -11242,7 +11741,7 @@
       "legendStale": "Position de plus de 30 min"
     },
     "par": {
-      "toggle": "Équipes PAR en zone de danger",
+      "toggle": "Équipes en appel nominal dans les zones de danger",
       "count": "Équipes affichées : {{n}}",
       "members": "{{n}} agents",
       "confirmed": "Dernière confirmation {{time}}",
@@ -11260,6 +11759,20 @@
       "toggle": "Niveau de préparation aux feux",
       "day": "Jour affiché",
       "count": "{{count}} zones forestières"
+    },
+    "sites": {
+      "toggle": "Lieux réels des incidents (30 jours)"
+    },
+    "glofas": {
+      "toggle": "Débit prévu des oueds (GloFAS)",
+      "count": "{{count}} points d'oued · {{alerts}} au-dessus des seuils",
+      "credit": "Source : GloFAS, Copernicus"
+    },
+    "spi": {
+      "toggle": "Indice de sécheresse SPI",
+      "scale": "Durée de l'indice",
+      "count": "{{count}} cellules hors normale · {{month}}",
+      "none": "Pas encore de valeurs"
     }
   },
   "fireReadiness": {
@@ -11297,7 +11810,8 @@
     "rank": "Au-dessus de {{n}} % des jours du mois",
     "why": {
       "effis": "Sans historique : classe EFFIS",
-      "low_cap": "Indice bas : 2 au plus"
+      "low_cap": "Indice bas : 2 au plus",
+      "drought": "sécheresse sévère (SPI {{spi}}) : +1"
     },
     "computedWas": "(calculé {{n}})",
     "computedAt": "Calculé {{at}}",
@@ -11462,7 +11976,7 @@
     "keeps": "Le SOS, l'envoi d'un signalement et la demande de renfort ne sont jamais touchés ; les données restent.",
     "surface": {
       "dashboard": "Tableau de bord",
-      "field": "Application des agents",
+      "field": "Application d'intervention terrain",
       "citizen": "Application citoyenne",
       "portal": "Portail des établissements"
     },
@@ -11589,13 +12103,37 @@
     "accounting": {
       "title": "Inventaire général des consommations par unité · {{month}}",
       "intro": "Missions, distance parcourue (compteur avant et après), consommations des comptes rendus et articles pris dans la dotation des véhicules. Le tableau exporté sert à la comptabilité analytique.",
-      "export": "Exporter le tableau Excel",
+      "export": "Exporter l'inventaire général",
       "empty": "Aucune mission ni mouvement ce mois-ci.",
       "missions": "Missions",
       "distance": "Distance parcourue (km)",
       "withoutOdometer": "Missions sans compteur",
       "kit": "Articles pris dans la dotation",
-      "missing": "{{n}} mission(s) sans compteur"
+      "missing": "{{n}} mission(s) sans compteur",
+      "fuel": "Carburant (L)",
+      "fuelCost": "Coût du carburant",
+      "fuelNorm": "dont {{n}} L estimés selon la norme",
+      "fuelRule": "Carburant de chaque mission : les litres saisis dans son compte rendu, sinon la distance du compteur à la norme L/100 km du type de véhicule ; coût au prix de {{price}} le litre. {{n}} mission(s) sans carburant (ni litres, ni distance ou norme).",
+      "byIncident": "Carburant et coût par intervention",
+      "date": "Date",
+      "incident": "Intervention",
+      "vehicles": "Véhicules",
+      "withoutFuel": "{{n}} véhicule(s) sans carburant",
+      "consumablesCost": "Coût des consommables (DT)",
+      "cost": "Coût estimé (DT)",
+      "incidentCost": "Coût estimé de l'intervention (DT)",
+      "unpriced": "{{n}} mission(s) ont utilisé un consommable sans prix : leur coût est incomplet."
+    },
+    "prices": {
+      "title": "Prix unitaires",
+      "introEdit": "Le prix unitaire de chaque consommable est fixé par la maintenance ; il donne le coût de chaque mission, unité et intervention.",
+      "introRead": "Les prix unitaires sont fixés par la maintenance ; ici en lecture seule.",
+      "item": "Consommable",
+      "unit": "Unité",
+      "price": "Prix unitaire (DT)",
+      "litre": "litre",
+      "fuelFrom": "des réglages de la flotte",
+      "save": "Enregistrer les prix"
     }
   },
   "archive": {
@@ -12175,6 +12713,2427 @@
       "groups_must_cover_the_captures": "Répartissez tous les relevés.",
       "at_must_be_one_of_the_points": "Choisissez l'emplacement d'un des points.",
       "points_of_one_layer_required": "Points d'une seule couche."
+    }
+  },
+  "unitLog": {
+    "button": "Journal d'activité de l'unité",
+    "sheetOf": "Journal d'activité : {{unit}}",
+    "axis": "Axe {{name}}",
+    "leader": "Chef d'unité",
+    "period": "Période",
+    "ongoing": "en cours",
+    "print": "Imprimer en PDF",
+    "remind": "Relancer le chef",
+    "reminded": "Le téléphone du chef a sonné pour relire et confirmer la fiche.",
+    "remindedAt": "Chef relancé {{at}}",
+    "people": "Personnel ({{n}})",
+    "noPeople": "Aucun équipage inscrit dans la garde.",
+    "name": "Nom",
+    "rank": "Grade",
+    "function": "Fonction",
+    "vehicle": "Engin",
+    "vehicles": "Engins et matériel ({{n}})",
+    "km": "{{n}} km",
+    "used": "Utilisé",
+    "log": "Journal d'activité",
+    "noLines": "Aucune ligne pour l'instant.",
+    "correction": "Correction",
+    "confirmation": "Établissement et confirmation",
+    "awaitingLeader": "Mission terminée : la fiche attend la relecture et la confirmation du chef dans l'application des agents.",
+    "missionOpen": "Mission en cours : la fiche se remplit d'elle-même.",
+    "signature": "Signature du chef",
+    "confirmedBy": "Confirmée et signée par {{name}}",
+    "digest": "Empreinte",
+    "addenda": "Addenda après signature",
+    "state": {
+      "draft": "Brouillon automatique",
+      "review": "En attente du chef",
+      "confirmed": "Confirmée et signée"
+    },
+    "source": {
+      "vehicle": "État de l'engin",
+      "mission": "Journal de mission",
+      "sitrep": "Point de situation",
+      "par": "Appel nominal",
+      "leader": "Ajouté par le chef"
+    },
+    "kpi": {
+      "units": "Unités",
+      "people": "{{n}} agents",
+      "confirmed": "Confirmées",
+      "review": "En attente du chef",
+      "reviewHint": "Mission terminée, non confirmée",
+      "draft": "Brouillons",
+      "draftHint": "Mission en cours"
+    },
+    "printAll": "Imprimer le dossier unique",
+    "printAllHint": "Une couverture avec les unités et la chronologie commune, puis la fiche de chaque unité : à joindre au rapport officiel.",
+    "axisNone": "Aucun engin n'a encore été engagé sur les interventions de cet axe.",
+    "incident": "Intervention",
+    "unit": "Unité",
+    "vehiclesCol": "Engins",
+    "stateCol": "État",
+    "counts": "{{people}} agents · {{lines}} lignes",
+    "open": "Ouvrir la fiche",
+    "openFor": "Ouvrir la fiche de {{unit}}"
+  },
+  "audiences": {
+    "title": "Groupes : centres, équipes, listes d’agents",
+    "intro": "Un groupe choisi par l’administrateur pour y diriger une règle. Priorité : compte, liste, équipe, centre, rôle, tous.",
+    "new": "Nouveau groupe",
+    "none": "Aucun groupe.",
+    "noneOfKind": "Aucun groupe de ce type : créez-le dans « Groupes ».",
+    "kind": {
+      "centre": "Centre ou unité",
+      "team": "Équipe",
+      "list": "Liste d’agents"
+    },
+    "kindLabel": "Type de groupe",
+    "name": "Nom",
+    "teamLabel": "Nom de garde (facultatif)",
+    "teamLabelHint": "Les agents de terrain de cette garde rejoignent l’équipe d’eux-mêmes et la quittent avec le planning.",
+    "members": "Membres",
+    "addMember": "Ajouter un agent",
+    "searchHint": "Chercher par nom ou identifiant…",
+    "removeMember": "Retirer {{name}}",
+    "save": "Enregistrer le groupe",
+    "archive": "Archiver le groupe",
+    "edit": "Modifier",
+    "count": "{{count}} agent(s)",
+    "roster": "dont {{count}} de la garde",
+    "rules": "Règles en vigueur : {{count}}",
+    "shift": "Garde : {{label}}"
+  },
+  "who": {
+    "title": "Qui voit quoi",
+    "ladder": "L’échelle se lit de haut en bas : socle, arrêté pour tous, compte, liste, équipe, centre, rôle, tous, défaut. Au même niveau, le masquage l’emporte.",
+    "byElement": "Qui voit cet élément ?",
+    "byAgent": "Que voit cet agent ?",
+    "summary": "Le voient : {{seeing}} sur {{total}} publics affichés",
+    "agent": "Agent",
+    "change": "Changer",
+    "showAll": "Tous les éléments, pas seulement ce qui diffère du rôle",
+    "sameAsRole": "Rien ne diffère de ce que porte son rôle.",
+    "visible": "Visible",
+    "hidden": "Masqué",
+    "conflict": "Conflit au même niveau : le masquage l’emporte",
+    "kind": {
+      "role": "Rôle",
+      "centre": "Centre",
+      "team": "Équipe",
+      "list": "Liste",
+      "user": "Compte"
+    },
+    "level": {
+      "user": "Niveau compte",
+      "list": "Niveau liste",
+      "team": "Niveau équipe",
+      "centre": "Niveau centre",
+      "role_gouvernorat": "Niveau rôle du gouvernorat",
+      "role": "Niveau rôle",
+      "everyone_gouvernorat": "Niveau tous du gouvernorat",
+      "everyone": "Niveau tous"
+    },
+    "cause": {
+      "rule": "{{level}} : {{effect}}",
+      "safety": "Socle : jamais masqué",
+      "admin_keeps": "Conservé par l’administrateur national",
+      "stopped": "Arrêté pour tous : aucune exception",
+      "dormant": "En sommeil jusqu’à l’octroi",
+      "default": "Par défaut : porté par son rôle",
+      "not_held": "Non porté par son rôle",
+      "ceiling": "Plafond de sécurité : non accordé"
+    },
+    "element": "Élément"
+  },
+  "capacity": {
+    "live": "Capacité hospitalière activée",
+    "off": "Capacité hospitalière non activée",
+    "since": "Depuis {{at}}, par {{by}} · {{n}} gouvernorats",
+    "offHelp": "Activée, les hôpitaux des gouvernorats de l'axe saisissent leur état et leurs lits libres, visibles sur la carte et sur l'écran de transport des équipes.",
+    "offHealth": "En crise sanitaire : deux saisies par jour, oxygène, occupation par gouvernorat et propositions de transfert.",
+    "activate": "Activer la capacité hospitalière",
+    "stop": "Arrêter",
+    "alerts": "Alertes",
+    "alert": {
+      "closed": "{{hospital}} : urgences fermées",
+      "saturated": "{{hospital}} : urgences saturées",
+      "stale": "{{hospital}} : non mis à jour",
+      "oxygen": "{{hospital}} : oxygène sous 3 jours",
+      "occupancy": "{{hospital}} : occupation au-dessus du seuil"
+    },
+    "byGouvernorat": "Occupation par gouvernorat",
+    "gouvernorat": "Gouvernorat",
+    "reported": "Saisis",
+    "occupancy": "Occupation",
+    "saturated": "Saturés ou fermés",
+    "oxygenLow": "Oxygène sous 3 jours",
+    "suggestions": "Propositions de transfert",
+    "suggestion": "De {{from}} ({{a}}) vers {{to}} ({{b}})",
+    "days": "Occupation sur 14 jours",
+    "hospitals": "Hôpitaux ({{n}})",
+    "noHospitals": "Aucun hôpital dans les gouvernorats de l'axe.",
+    "hospital": "Hôpital",
+    "er": "Urgences",
+    "freeBeds": "Lits libres",
+    "oxygenDays": "Jours d'oxygène",
+    "updated": "Mise à jour",
+    "bed": {
+      "icu": "Réanimation",
+      "emergency": "Urgences",
+      "burns": "Brûlés",
+      "paediatric": "Pédiatrie",
+      "maternity": "Maternité",
+      "ventilator": "Respirateurs",
+      "epidemic": "Lits épidémie",
+      "oxygen": "Lits oxygène",
+      "epidemic_icu": "Réanimation épidémie",
+      "isolation": "Isolement"
+    },
+    "casualties": "Blessés par hôpital",
+    "noCasualties": "Aucun transport enregistré.",
+    "shelters": "Abris",
+    "sheltersHealth": "Abris et centres d'isolement",
+    "sheltersHelp": "Tenus par la Protection civile depuis le tableau de l'axe.",
+    "transports": "Demandes de transport des hôpitaux",
+    "noTransports": "Aucune demande.",
+    "patients": "{{n}} patients",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "done": "Fait",
+    "transportKind": {
+      "patient_transfer": "Transfert de patients",
+      "oxygen_escort": "Escorte d'oxygène",
+      "disinfection": "Désinfection",
+      "other": "Autre"
+    },
+    "transportStatus": {
+      "open": "Ouverte",
+      "accepted": "Acceptée",
+      "done": "Faite",
+      "refused": "Refusée"
+    }
+  },
+  "sites": {
+    "intro": "Où les interventions ont vraiment eu lieu : la position du premier engin qui appuie sur « Arrivé sur les lieux ». Les interventions du même type dans le rayon de fusion forment un seul lieu avec un compteur.",
+    "times": "{{n}} intervention(s)",
+    "approximate": "Approximatif",
+    "approximateHelp": "Précision du téléphone faible ou absente : la position du signalement est gardée.",
+    "gps": "GPS",
+    "recurring": "Récurrent",
+    "recurringTitle": "Lieux récurrents ({{n}} interventions ou plus)",
+    "noRecurring": "Aucun lieu récurrent sur cette période.",
+    "rules": "Rayon de fusion {{radius}} m · précision acceptée jusqu'à {{accuracy}} m · récurrent : {{repeat}} interventions ou plus.",
+    "export": {
+      "label": "Exporter"
+    },
+    "filters": {
+      "kinds": "Types d'incident",
+      "period": "Période",
+      "unit": "Centre",
+      "allUnits": "Tous les centres"
+    },
+    "preset": {
+      "day": "Aujourd'hui",
+      "week": "Semaine",
+      "month": "Mois",
+      "season": "Saison",
+      "year": "Année"
+    },
+    "kpi": {
+      "interventions": "Interventions",
+      "places": "Lieux",
+      "recurring": "Lieux récurrents",
+      "approximate": "Positions approximatives"
+    },
+    "map": {
+      "label": "Carte des lieux réels des incidents",
+      "legend": "Couleurs des types d'incident"
+    },
+    "place": {
+      "title": "Lieu",
+      "events": "Interventions de ce lieu",
+      "open": "Ouvrir l'intervention",
+      "openCard": "Fiche du lieu"
+    },
+    "col": {
+      "count": "Nombre",
+      "coordinates": "Coordonnées",
+      "first": "Première intervention",
+      "last": "Dernière intervention",
+      "accuracy": "Précision",
+      "arrival": "Arrivée",
+      "intervention": "Intervention",
+      "unit": "Centre",
+      "vehicle": "Premier engin",
+      "kind": "Type",
+      "units": "Centres",
+      "actions": "Actions"
+    },
+    "suggest": {
+      "marked": "Ce lieu est proposé ou inscrit aux adresses dangereuses.",
+      "help": "Lieu récurrent d'un type que l'administrateur propose : soumettez-le aux adresses dangereuses, il reste en attente jusqu'à la décision.",
+      "address": "Adresse",
+      "addressRequired": "Saisissez l'adresse (2 caractères au moins).",
+      "submit": "Proposer aux adresses dangereuses",
+      "done": "Proposition envoyée aux adresses dangereuses, en attente de décision.",
+      "pill": "À proposer",
+      "markedPill": "Aux adresses dangereuses"
+    },
+    "compare": {
+      "intro": "Décompte général des interventions sur une à trois périodes : par type et par gouvernorat, la part de chaque type dans sa période et l'évolution par rapport à la première période.",
+      "filters": "Périodes comparées",
+      "period": "Période {{n}}",
+      "remove": "Retirer la période",
+      "add": "Ajouter une période",
+      "days": "{{n}} jours",
+      "byKind": "Par type d'incident",
+      "total": "Total",
+      "legend": "À côté de chaque nombre : sa part du total de la période, puis l'évolution par rapport à la première période.",
+      "byGouvernorat": "Par gouvernorat"
+    },
+    "settings": {
+      "title": "Lieux réels des incidents",
+      "help": "Rayon de fusion, précision acceptée, seuil de récurrence et types d'incident avec leurs couleurs dans le tableau du commandant.",
+      "months": "mois",
+      "radius_m": "Rayon de fusion",
+      "accuracy_max_m": "Précision maximale acceptée du téléphone",
+      "repeat": "Lieu récurrent : nombre d'interventions",
+      "repeat_months": "Durée de calcul de la récurrence pour la proposition",
+      "kinds": "Types d'incident",
+      "colour": "Couleur",
+      "colourOf": "Couleur de {{name}}",
+      "nameAr": "Nom en arabe",
+      "nameFr": "Nom en français",
+      "nameEn": "Nom en anglais",
+      "category": "Catégorie",
+      "classification": "Sous-type",
+      "kindRadius": "Rayon propre",
+      "kindRadiusOf": "Rayon de {{name}}",
+      "suggest": "Proposé aux adresses dangereuses",
+      "suggestOf": "Proposer les lieux récurrents de {{name}}",
+      "shown": "Affiché",
+      "shownOf": "Afficher {{name}}",
+      "remove": "Supprimer",
+      "add": "Ajouter un type",
+      "kindsHelp": "Chaque type regroupe une catégorie ou l'un de ses sous-types ; le sous-type passe avant la catégorie entière, et « tout le reste » regroupe le reste. Rayon propre vide : le rayon de fusion général s'applique.",
+      "anyCategory": "Tout le reste",
+      "wholeCategory": "Catégorie entière",
+      "error": {
+        "range": "Valeur hors de la plage permise.",
+        "kinds": "Au moins un type et 40 au plus.",
+        "key": "Code de type non valide.",
+        "name": "Chaque type a un nom de 2 à 60 caractères dans les trois langues.",
+        "colour": "Couleur non valide.",
+        "duplicateKey": "Deux types ont le même code.",
+        "duplicateRule": "Deux types regroupent les mêmes interventions (même catégorie et sous-type)."
+      },
+      "names": "Nom dans les trois langues"
+    }
+  },
+  "mapControls": {
+    "label": "Outils de la carte",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "home": "Revenir à la zone affichée",
+    "toMap": "Plan",
+    "toSatellite": "Satellite",
+    "offline": "L'imagerie satellite demande une connexion à Internet",
+    "noInternet": "Hors ligne",
+    "placeNames": "Noms des lieux",
+    "lost": "Internet coupé : la carte revient au plan"
+  },
+  "forecastSources": {
+    "title": "Sources de prévision supplémentaires",
+    "intro": "Le débit prévu des oueds sur 30 jours (GloFAS, Copernicus) et l'indice de sécheresse SPI tiré des archives de pluie. Ils entrent dans l'avis de crue, les suggestions d'alerte, la priorité des signalements d'inondation et le niveau de préparation aux feux, et sont deux couches de la carte interactive.",
+    "simBand": "Débits et pluies simulés [SIM] : pas les données réelles de Copernicus.",
+    "onMap": "Sur la carte",
+    "credit": "Source : Global Flood Awareness System (GloFAS), service Copernicus de gestion des urgences, Commission européenne / ECMWF. Une estimation, pas une mesure : elle ne remplace pas les stations hydrométriques.",
+    "noForecast": "Pas encore de prévision",
+    "paused": "suspendu",
+    "save": "Enregistrer",
+    "rp": "{{rp}} ans",
+    "over": "> {{rp}} ans",
+    "exceeds": "{{pct}} % au-dessus du seuil de {{rp}} ans",
+    "exceedsOn": "{{pct}} % au-dessus du seuil de {{rp}} ans le {{day}}",
+    "rule": "Un oued dépasse un seuil quand au moins {{pct}} % des membres le dépassent un des {{days}} prochains jours : 2 ans faible, 5 ans moyen, 20 ans élevé.",
+    "tab": {
+      "rivers": "Débit des oueds",
+      "spi": "Indice SPI"
+    },
+    "level": {
+      "minimal": "Sous les seuils",
+      "low": "Faible",
+      "moderate": "Moyen",
+      "high": "Élevé"
+    },
+    "col": {
+      "river": "Oued",
+      "gouvernorat": "Gouvernorat",
+      "level": "Niveau",
+      "first": "Premier jour",
+      "prob": "Probabilité",
+      "peak": "Médiane max. (m³/s)",
+      "day": "Jour",
+      "point": "Point de grille",
+      "rain": "Pluie (mm)",
+      "normal": "Normale (mm)"
+    },
+    "hydro": {
+      "label": "Débit prévu sur 30 jours",
+      "legend": "Ligne : médiane · bande foncée : moitié des membres (25-75 %) · bande claire : tous les membres · tirets : seuils de retour (m³/s)"
+    },
+    "window": {
+      "summary": "{{pct}} % des membres au-dessus du seuil de {{rp}} ans le {{day}}.",
+      "calm": "Le débit reste sous les seuils les prochains jours.",
+      "prob": "Part des membres ({{n}}) au-dessus de chaque seuil, jour par jour",
+      "thresholds": "Seuils tirés des maxima annuels de {{n}} ans (loi de Gumbel) · {{source}}",
+      "inSystem": "Ce niveau entre dans l'avis de crue des incidents proches et la priorité des signalements d'inondation, et propose une alerte dans la fenêtre de décision à partir du seuil fixé dans les réglages.",
+      "issued": "Émission du {{day}} · {{source}}"
+    },
+    "flood": {
+      "rain": "Niveau dû à la pluie",
+      "distance": "{{km}} km",
+      "kept": "Niveau retenu",
+      "fromRiver": "de l'oued (plus élevé que la pluie)",
+      "fromRain": "de la pluie",
+      "drought": "Sécheresse du lieu (SPI 3 mois, pour information) :"
+    },
+    "spi": {
+      "title": "Indice de sécheresse SPI",
+      "intro": "La pluie des derniers mois en chaque point de la grille météo comparée aux mêmes mois des années de référence, en écarts-types (loi gamma, McKee 1993).",
+      "scale": "Durée",
+      "months": "{{count}} mois",
+      "month": "Mois {{month}} contre {{first}}-{{last}} · {{n}} sur {{total}} points",
+      "none": "Indice pas encore calculé : les archives de pluie arrivent point par point ({{total}} points).",
+      "driest": "Points les plus secs",
+      "class": {
+        "extreme_dry": "Sécheresse extrême",
+        "severe_dry": "Sécheresse sévère",
+        "moderate_dry": "Sécheresse modérée",
+        "normal": "Proche de la normale",
+        "moderate_wet": "Modérément humide",
+        "severe_wet": "Très humide",
+        "extreme_wet": "Extrêmement humide"
+      }
+    },
+    "settings": {
+      "title": "Réglages des sources de prévision",
+      "open": "Modifier",
+      "glofasEnabled": "Récupérer GloFAS chaque jour",
+      "method": "Mode de récupération",
+      "methodOpenMeteo": "Open-Meteo Flood API (sans clé)",
+      "methodEwds": "Copernicus EWDS (avec clé ; les données passent encore par Open-Meteo)",
+      "probability": "Part des membres retenue (%)",
+      "horizon": "Horizon du niveau (jours)",
+      "distance": "Distance à l'oued dans l'avis de crue (km)",
+      "alertFrom": "Suggérer une alerte à partir de",
+      "spiEnabled": "Calculer l'indice SPI",
+      "scales": "Durées calculées",
+      "years": "Années de référence",
+      "raiseAt": "SPI 3 mois qui relève une zone d'un niveau (ou moins)",
+      "fromLevel": "À partir du niveau",
+      "floodNote": "Afficher le SPI dans l'avis de crue (information)",
+      "reason": "Motif de la modification"
+    },
+    "admin": {
+      "title": "Clés des sources et points des oueds",
+      "noKey": "Aucune clé",
+      "test": "Tester la connexion",
+      "forget": "Supprimer la clé",
+      "testOk": "Test réussi {{at}}",
+      "testFail": "Échec du test {{at}} ({{detail}})",
+      "points": "Points des oueds suivis",
+      "keys": {
+        "open_meteo": {
+          "label": "Clé Open-Meteo (offre commerciale, facultative)",
+          "help": "Sans clé, le système utilise le service gratuit d'Open-Meteo, réservé à un usage non commercial et limité en requêtes. Avec la clé, les débits et l'archive de pluie passent par l'adresse customer- des abonnés. À défaut, WEATHER_API_KEY du fichier d'environnement est utilisée. Gardée chiffrée, jamais renvoyée au navigateur."
+        },
+        "ewds": {
+          "label": "Clé Copernicus EWDS (Personal Access Token)",
+          "help": "Créée depuis un compte gratuit sur ewds.climate.copernicus.eu après acceptation des conditions de cems-glofas-forecast. Gardée chiffrée, jamais renvoyée au navigateur ; sa connexion peut être testée. Les données passent pour l'instant par Open-Meteo."
+        }
+      },
+      "add": {
+        "title": "Ajouter un point de rivière",
+        "key": "Identifiant (minuscules latines, chiffres et _)",
+        "riverAr": "Nom de l'oued en arabe",
+        "riverFr": "Nom de l'oued en français",
+        "nameAr": "Nom du point en arabe",
+        "nameFr": "Nom du point en français",
+        "lat": "Latitude",
+        "lon": "Longitude",
+        "submit": "Ajouter le point",
+        "invalid": "Complétez : un identifiant valide, les deux noms, et un lieu en Tunisie (latitude 30 à 38, longitude 7 à 12)."
+      }
+    }
+  },
+  "screens": {
+    "board": {
+      "vehicles": "Véhicules",
+      "incidents": "Interventions en cours",
+      "duty": "Garde",
+      "teams": "équipes",
+      "crewTotal": "{{n}} agents sur les véhicules",
+      "crew": "{{n}} agents",
+      "noCrew": "Aucun équipage inscrit",
+      "programme": "Programme du jour",
+      "noProgramme": "Aucune activité prévue aujourd'hui",
+      "pinned": "À retenir",
+      "ticker": "Bandeau d'informations",
+      "weather": "Météo",
+      "wind": "Vent {{speed}} km/h",
+      "humidity": "Humidité {{pct}} %",
+      "fireDanger": "Danger d'incendie : {{level}}",
+      "readiness": "Alerte {{level}}",
+      "minutes": "{{n}} min",
+      "since": "depuis {{time}}",
+      "highPriority": "Priorité haute",
+      "noIncidents": "Aucune intervention en cours",
+      "noVehicles": "Aucun véhicule dans ce centre",
+      "ofGouvernorat": "Gouvernorat de {{name}}",
+      "gouvernoratScreen": "Écran du gouvernorat : tous les centres",
+      "reinforcementAt": "En renfort : {{name}}",
+      "guestFrom": "Renfort de {{name}}",
+      "map": "Carte des véhicules et interventions",
+      "mapHint": "Zoom et déplacement à la main ; la carte revient seule après une minute",
+      "legend": "Légende",
+      "keyBusy": "Véhicule en mission",
+      "keyReady": "Véhicule disponible",
+      "keyIncident": "Intervention en cours",
+      "keyUnit": "Centre",
+      "legendNote": "Positions des véhicules de la dernière demi-heure seulement.",
+      "centralRoom": "Salle centrale",
+      "nationalScreen": "Écran de la salle centrale : tous les gouvernorats",
+      "regions": "Gouvernorats",
+      "openIncidents": "{{count}} en cours"
+    },
+    "kind": {
+      "alert": "Alerte",
+      "pinned": "À retenir",
+      "news": "Info",
+      "leader_instruction": "Consigne du chef d'équipe",
+      "director_instruction": "Consigne du directeur régional",
+      "info": "Information",
+      "handover": "Relève",
+      "central_directive": "Directive de la salle centrale"
+    },
+    "out": {
+      "title": "Départ d'un véhicule",
+      "sub": "Nouvel ordre de départ de la salle",
+      "foot": "L'écran revient au tableau après 45 secondes."
+    },
+    "pair": {
+      "title": "Associer cet écran",
+      "how": "Saisissez ce code dans le tableau de bord : Flotte → Écrans d'affichage → Associer un écran",
+      "expires": "Le code est valable 10 minutes et se renouvelle seul.",
+      "loading": "Connexion à la plateforme…",
+      "unreachable": "Plateforme injoignable, nouvel essai dans un instant."
+    },
+    "stopped": {
+      "title": "Écran suspendu",
+      "sub": "L'administrateur a suspendu les écrans d'affichage. Ils reviendront d'eux-mêmes."
+    },
+    "offline": "Connexion perdue : dernières données affichées",
+    "hidden": "Les écrans d'affichage ne sont pas disponibles pour votre compte.",
+    "list": {
+      "title": "Écrans associés",
+      "intro": "Ouvrez ce lien sur la télévision du centre, puis saisissez le code affiché :",
+      "pair": "Associer un écran",
+      "empty": "Aucun écran associé.",
+      "name": "Écran",
+      "content": "Contenu",
+      "state": "État",
+      "device": "Appareil",
+      "actions": "Actions",
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "seen": "Vu à {{time}}",
+      "pairedBy": "Associé par {{name}}",
+      "settings": "Réglages",
+      "preview": "Aperçu",
+      "revoke": "Retirer"
+    },
+    "content": {
+      "centre": "Centre",
+      "gouvernorat": "Tout le gouvernorat",
+      "national": "Écran de la salle centrale"
+    },
+    "pairForm": {
+      "title": "Associer un nouvel écran",
+      "how": "Le code s'affiche sur la télévision après l'ouverture du lien.",
+      "code": "Code affiché",
+      "name": "Nom de l'écran",
+      "content": "Ce qu'il affiche",
+      "unit": "Centre",
+      "missing": "Complétez le code (6 caractères), le nom et le centre.",
+      "submit": "Associer"
+    },
+    "settings": {
+      "title": "Réglages d'affichage",
+      "titleOf": "Réglages de « {{name}} »",
+      "pages": "Pages affichées",
+      "seconds": "Durée de chaque page",
+      "secondsUnit": "s",
+      "lang": "Langue de l'écran",
+      "night": "Couleurs de nuit",
+      "names": "Noms des agents",
+      "show": "Affiche aussi",
+      "dispatch": "Bandeau de départ",
+      "sound": "Son d'alerte",
+      "programme": "Programme du jour",
+      "tickerTheme": "Couleurs du bandeau",
+      "tickerThemeHint": "Paires harmonisées, texte lisible avec un contraste d'au moins 4,5:1.",
+      "sample": "Texte du bandeau",
+      "tickerSpeed": "Vitesse du bandeau",
+      "save": "Enregistrer",
+      "tickerSize": "Taille du bandeau (accordée au texte du tableau)"
+    },
+    "page": {
+      "board": "Tableau",
+      "map": "Carte"
+    },
+    "lang": {
+      "ar": "Arabe",
+      "fr": "Français",
+      "en": "Anglais"
+    },
+    "night": {
+      "auto": "Auto de 19:00 à 07:00",
+      "always": "Toujours",
+      "never": "Jamais"
+    },
+    "names": {
+      "full": "Complets",
+      "initials": "Initiale et nom",
+      "hidden": "Masqués"
+    },
+    "size": {
+      "small": "Petit",
+      "medium": "Moyen",
+      "large": "Grand"
+    },
+    "speed": {
+      "slow": "Lente",
+      "normal": "Normale",
+      "fast": "Rapide"
+    },
+    "theme": {
+      "navy": "Bleu",
+      "red": "Rouge",
+      "green": "Vert",
+      "purple": "Violet",
+      "teal": "Sarcelle",
+      "amber": "Ambre",
+      "night": "Nuit",
+      "light": "Clair"
+    },
+    "preview": {
+      "titleOf": "Aperçu de « {{name}} »",
+      "page": "Page"
+    },
+    "items": {
+      "title": "Ce que portent les écrans",
+      "intro": "L'agent de salle écrit ici, sous un axe, ce que portent les écrans : alerte, relève, consigne du chef d'équipe ou du directeur régional, info, information (bandeau) ou fait important (épinglé), et le met à jour ou le retire.",
+      "kind": "Axe",
+      "kindHint": "Choisissez l'axe : son nom, sa couleur et son icône précèdent le texte à l'écran.",
+      "placePinned": "Épinglé au tableau",
+      "placeTicker": "Dans le bandeau",
+      "edit": "Mettre à jour",
+      "editing": "Mise à jour d'une ligne publiée",
+      "editingHint": "La mise à jour paraît aux écrans à leur prochaine lecture (15 secondes).",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "updatedBy": "mis à jour par {{name}} {{time}}",
+      "scopeFixed": "La portée ne change pas après publication ; retirez et réécrivez pour la changer.",
+      "targetsEdit": "Décochez un gouvernorat puis « Enregistrer » : la ligne quitte ses écrans et reste chez les autres ; recochez-le pour la lui rendre.",
+      "textAr": "Texte en arabe",
+      "textFr": "En français (facultatif)",
+      "textEn": "En anglais (facultatif)",
+      "scope": "Sur quel écran",
+      "allScreens": "Tous les écrans du gouvernorat",
+      "until": "Jusqu'à (facultatif)",
+      "add": "Ajouter",
+      "empty": "Rien d'affiché pour l'instant.",
+      "withdraw": "Retirer",
+      "endsAt": "jusqu'à {{time}}",
+      "targets": "Vers quels gouvernorats",
+      "everywhere": "Tous les gouvernorats",
+      "some": "Gouvernorats choisis",
+      "fromCentral": "De la salle centrale",
+      "centralRoom": "Salle centrale"
+    },
+    "kinds": {
+      "manage": "Gérer les axes",
+      "title": "Axes des lignes et des faits",
+      "intro": "Les axes de base sont nationaux (salle centrale). Ceux qu'ajoute un responsable régional restent propres à son gouvernorat. Les lignes déjà écrites restent jusqu'à leur fin.",
+      "add": "Ajouter un axe",
+      "editOf": "Modifier l'axe « {{name}} »",
+      "nameAr": "Nom en arabe",
+      "nameFr": "En français (facultatif)",
+      "nameEn": "En anglais (facultatif)",
+      "place": "Où il paraît",
+      "tone": "Couleur",
+      "icon": "Icône",
+      "save": "Enregistrer",
+      "edit": "Modifier",
+      "stop": "Suspendre",
+      "resume": "Réactiver",
+      "builtin": "De base",
+      "stopped": "Suspendu",
+      "remove": "Supprimer",
+      "removeConfirm": "Confirmer la suppression",
+      "removeWarn": "Attention : supprimer cet axe retire aussi les lignes affichées dessous sur vos écrans ({{count}}), sans toucher celles des autres salles. Irréversible.",
+      "hide": "Masquer chez nous",
+      "hideConfirm": "Confirmer",
+      "hideWarn": "Attention : masquer cet axe chez vous retire vos lignes affichées dessous ({{count}}) ; les autres salles le gardent. Vous pourrez le réafficher.",
+      "hidden": "Masqué chez vous",
+      "show": "Réafficher",
+      "preview": "Aperçu",
+      "urgent": "Urgent",
+      "regional": "Propre au gouvernorat",
+      "central": "Propre à la salle centrale",
+      "urgentHint": "Axe urgent : bandeau rouge en haut de chaque écran et en tête du bandeau"
+    },
+    "tone": {
+      "red": "Rouge",
+      "navy": "Marine",
+      "purple": "Violet",
+      "green": "Vert",
+      "amber": "Ambre",
+      "teal": "Sarcelle",
+      "sky": "Ciel",
+      "orange": "Orange",
+      "slate": "Ardoise"
+    },
+    "icon": {
+      "warning": "Avertissement",
+      "campaign": "Annonce",
+      "policy": "Consigne",
+      "description": "Document",
+      "schedule": "Horloge",
+      "keep": "Épingle",
+      "groups": "Équipe",
+      "calendarMonth": "Calendrier",
+      "localFireDepartment": "Feu",
+      "medicalServices": "Secours",
+      "healthAndSafety": "Sécurité",
+      "water": "Eau",
+      "map": "Carte",
+      "localShipping": "Transport",
+      "crisisAlert": "Alarme"
+    }
+  },
+  "auditor": {
+    "title": "Fenêtre de l'auditeur",
+    "readOnly": "Lecture seule",
+    "intro": "Suivre les ajouts, mises à jour et suppressions, les comptes et les autorisations, les équipes prêtes et les moyens. Lu dans le journal des modifications et le journal d'audit existants, sans aucune modification possible.",
+    "scopeNational": "Portée : nationale",
+    "scopeRegional": "Portée : votre gouvernorat",
+    "logged": "Tout ce que vous ouvrez ou exportez ici est inscrit à votre nom dans le journal d'audit",
+    "tabsLabel": "Onglets de la fenêtre de l'auditeur",
+    "tabs": {
+      "summary": "Synthèse",
+      "changes": "Suppressions et mises à jour",
+      "accounts": "Comptes",
+      "permissions": "Autorisations",
+      "readiness": "Équipes prêtes et moyens",
+      "log": "Journal des opérations",
+      "notes": "Notes et recommandations"
+    },
+    "kpi": {
+      "changes": "Modifications sur 24 h",
+      "accounts": "Modifications de comptes",
+      "permissions": "Modifications d'autorisations",
+      "week": "7 derniers jours",
+      "teams": "Équipes prêtes / de garde",
+      "resources": "Moyens disponibles {{n}} sur {{total}}"
+    },
+    "signals": {
+      "title": "À surveiller",
+      "none": "Rien à signaler.",
+      "rules": "Règles fixes : 20 suppressions ou plus dans une table en 10 minutes, autorisation accordée entre 22 h et 6 h, compte réactivé, gouvernorat avec des moyens et sans équipe de garde.",
+      "bulk_delete": "Suppression en masse",
+      "night_grant": "Autorisation hors heures",
+      "account_reenabled": "Compte réactivé",
+      "no_ready_team": "Gouvernorat sans équipe de garde"
+    },
+    "details": "Détails",
+    "bySchema": "Modifications par domaine · 24 h",
+    "lastDeletes": "Dernières suppressions",
+    "noDeletes": "Aucune suppression sur 24 h.",
+    "col": {
+      "at": "Heure",
+      "table": "Table",
+      "row": "Enregistrement",
+      "by": "Par",
+      "account": "Compte",
+      "roles": "Rôle",
+      "gouvernorat": "Gouvernorat",
+      "lastChange": "Dernière modification",
+      "effect": "Opération",
+      "feature": "Élément",
+      "to": "Pour",
+      "until": "Échéance",
+      "teams": "Équipes de garde",
+      "ready": "Prêtes",
+      "engaged": "En mission",
+      "available": "Disponibles",
+      "outOfService": "Hors service",
+      "kind": "Type",
+      "details": "Détails",
+      "recipient": "Destinataire",
+      "delivered": "Envoyée",
+      "opened": "Ouverture"
+    },
+    "export": "Exporter les changements",
+    "request": "Requête",
+    "more": "Afficher plus",
+    "sameJournal": "Le même journal que lit l'administrateur : pas de second journal. Les valeurs personnelles et secrètes ne sont jamais conservées, les comptes publics sont pseudonymisés.",
+    "pickChange": "Choisissez une ligne pour voir ses valeurs avant et après.",
+    "valuesBefore": "Valeurs avant suppression",
+    "values": "Valeurs",
+    "sameRequest": "Tout ce qu'a fait la même requête",
+    "rowHistory": "Historique de cet enregistrement",
+    "noteAbout": "Note ou recommandation sur cette modification",
+    "noRestore": "Ni restauration ni modification : l'auditeur consulte et exporte.",
+    "searchAccount": "Rechercher un compte",
+    "state": "État",
+    "enabled": "Actif",
+    "disabled": "Désactivé",
+    "national": "National",
+    "noContact": "Ni courriel ni téléphone. Les comptes viennent de l'annuaire, leur historique du journal d'administration des comptes.",
+    "pickAccount": "Choisissez un compte pour voir son historique.",
+    "accountHistory": "Historique du compte",
+    "rulesToday": "Règles d'autorisation de ce compte aujourd'hui",
+    "accountAction": {
+      "account.create": "Création du compte",
+      "account.update": "Rôle ou état modifié",
+      "account.reset": "Réinitialisation de l'accès",
+      "account.sign_out": "Déconnexion de toutes les sessions",
+      "permission.grant": "Accordé",
+      "permission.hide": "Masqué",
+      "permission.suspend": "Suspendu",
+      "permission.revoke": "Règle retirée"
+    },
+    "period": "Période",
+    "days": "{{n}} jours",
+    "noRules": "Aucune modification d'autorisation sur la période.",
+    "effect": {
+      "grant": "Accordé",
+      "hide": "Masqué",
+      "suspend": "Suspendu"
+    },
+    "ruleState": {
+      "ended": "Échue",
+      "revoked": "Retirée",
+      "planned": "À venir"
+    },
+    "revokedBy": "Retirée par {{name}} le {{at}}",
+    "everyone": "Tous",
+    "targetKind": {
+      "user": "Compte",
+      "role": "Rôle",
+      "everyone": "Tous",
+      "centre": "Centre",
+      "team": "Équipe",
+      "list": "Liste"
+    },
+    "stopped": "Axes arrêtés pour tous",
+    "noneStopped": "Aucun axe arrêté.",
+    "permissionsNote": "Les règles de la page des autorisations, en lecture seule.",
+    "byGouvernorat": "Par gouvernorat",
+    "byKind": "Moyens par type",
+    "readinessChanges": "Changements de disponibilité · 24 h",
+    "noReadinessChanges": "Aucun changement d'état des moyens.",
+    "readinessNote": "Équipe prête : une équipe de garde dont le véhicule est disponible. Les données des pages équipage et moyens, en lecture seule.",
+    "status": {
+      "available": "Disponible",
+      "assigned": "En mission",
+      "out_of_service": "Hors service"
+    },
+    "action": "Opération",
+    "logNote": "Le journal d'audit chaîné, sans identifiant de compte ni empreinte, comme la vue régionale.",
+    "recipients": "Destinataires",
+    "headOfRoom": "Chef de salle des opérations",
+    "chosen": "Destinataires choisis",
+    "newNote": "Nouvelle note ou recommandation",
+    "noteKind": "Type",
+    "kind": {
+      "note": "Note",
+      "recommendation": "Recommandation"
+    },
+    "subject": "Objet",
+    "body": "Texte",
+    "send": "Envoyer ({{n}})",
+    "receiptNote": "Elle arrive dans « Envois » pour chaque destinataire ; sa première ouverture est enregistrée avec la date et l'heure.",
+    "withUnopened": "Pas encore ouvertes par tous",
+    "noNotes": "Aucune note envoyée.",
+    "openedOf": "Ouverte par {{opened}} sur {{total}}",
+    "aboutChange": "Sur la modification n° {{id}}",
+    "openedAt": "Ouverte {{at}}",
+    "opens": "{{n}} fois",
+    "notOpened": "Pas encore ouverte",
+    "inbox": {
+      "title": "Notes et recommandations de l'auditeur",
+      "unopened": "{{n}} non ouvertes",
+      "auditor": "L'auditeur",
+      "open": "Ouvrir",
+      "reopen": "Rouvrir",
+      "receipt": "L'ouverture d'une note est enregistrée ; l'auditeur en voit la date et l'heure."
+    }
+  },
+  "sync": {
+    "title": "Synchronisation des données",
+    "intro": "Toute mise à jour d'un point ou d'une fiche atteint toutes les cartes, couches, écrans et applications : aussitôt par le canal en direct, sinon à chaque cycle. La source est la traçabilité existante ; seuls l'administrateur et l'équipe SIG modifient les fiches.",
+    "tab": {
+      "settings": "Paramètres",
+      "monitor": "Suivi",
+      "links": "Lier les lieux"
+    },
+    "badge": {
+      "live": "Synchronisé",
+      "poll": "Rafraîchissement périodique",
+      "ago": "dernière mise à jour il y a {{s}} s",
+      "help": "Synchronisation : les mises à jour arrivent en direct, sinon à chaque cycle paramétré."
+    },
+    "toast": {
+      "region": "Mises à jour reçues",
+      "title": "Mises à jour reçues : {{n}}",
+      "by": "par {{who}}"
+    },
+    "kind": {
+      "layer_feature": "Lieu d'une couche",
+      "layer": "Couche",
+      "survey_point": "Point de relevé",
+      "survey_layer": "Carte de relevé",
+      "aw_marker": "Adresse dangereuse",
+      "org": "Établissement",
+      "org_feature": "Élément d'établissement",
+      "incident_site": "Lieu d'intervention",
+      "shelter": "Abri",
+      "liaison_body": "Organisme de liaison",
+      "programme_point": "Point de programme",
+      "hospital": "Hôpital",
+      "beach": "Plage",
+      "setting": "Paramètre",
+      "features": "Permissions",
+      "resource_request": "Demande de moyens",
+      "shift_exchange": "Échange de garde",
+      "inspection": "Inspection",
+      "kit": "Lot de consommables",
+      "securing": "Sécurisation"
+    },
+    "op": {
+      "I": "Ajout",
+      "U": "Mise à jour",
+      "D": "Suppression"
+    },
+    "history": {
+      "title": "Qui a mis à jour et quand",
+      "system": "Le système"
+    },
+    "conflict": "Quelqu'un vient de modifier cette fiche : la version la plus récente est chargée, revoyez-la puis enregistrez.",
+    "mode": {
+      "live": "En direct",
+      "poll": "Périodique"
+    },
+    "surface": {
+      "dashboard": "Tableau de bord et carte interactive",
+      "centre_screen": "Grand écran du centre",
+      "staff_app": "Application terrain",
+      "survey_app": "Équipes de relevé et SIG",
+      "portal": "Portail des établissements",
+      "citizen_app": "Application citoyenne"
+    },
+    "surfaceHelp": {
+      "dashboard": "Canal en direct, cycle périodique en secours",
+      "centre_screen": "Le même canal en direct",
+      "staff_app": "Demande ce qui a changé et ne charge que cela",
+      "survey_app": "Les points appelés d'une couche suivent la couche",
+      "portal": "Couches publiques et fiches d'établissement",
+      "citizen_app": "Couches publiques gardées hors ligne"
+    },
+    "settings": {
+      "title": "Période par interface",
+      "help": "Période par défaut (5 s à 5 min), appliquée à toute interface sans période propre.",
+      "default": "Période par défaut",
+      "seconds": "secondes",
+      "surfaces": "Interfaces",
+      "surface": "Interface",
+      "mode": "Mode",
+      "every": "Toutes les",
+      "on": "Actif",
+      "modeOf": "Mode de {{name}}",
+      "everyOf": "Période de {{name}}",
+      "onOf": "Activer {{name}}",
+      "usesDefault": "(par défaut : {{s}} s)",
+      "rules": "Éviter les doubles mises à jour",
+      "editors": "Seuls l'administrateur et l'équipe SIG modifient les fiches ; le terrain propose. Un enregistrement sur une version ancienne est toujours refusé.",
+      "pulse": "Afficher « mis à jour » avec le nom de l'auteur",
+      "resurvey": "Un point validé ou mis à jour dans ces jours apparaît « validé » aux équipes de relevé",
+      "days": "jours",
+      "error": {
+        "period": "Chaque période entre 5 et 300 secondes.",
+        "days": "Jours entre 0 et 365."
+      }
+    },
+    "monitor": {
+      "today": "Mises à jour aujourd'hui",
+      "clients": "Écrans et appareils (24 h)",
+      "who": "Qui",
+      "lastSeen": "Dernière synchro",
+      "state": "État",
+      "every": "toutes les {{s}} s",
+      "none": "Aucun appareil pour l'instant.",
+      "latest": "Dernières mises à jour (traçabilité)",
+      "at": "Heure",
+      "what": "Quoi",
+      "layer": "Couche",
+      "fields": "Champs",
+      "source": "Source : la traçabilité elle-même, aucun second journal. Un appareil hors ligne reçoit tout à son retour (app terrain : toutes les {{s}} s)."
+    },
+    "state": {
+      "ok": "Synchronisé",
+      "late": "En retard",
+      "offline": "Hors ligne"
+    },
+    "links": {
+      "help": "Des lieux tenus deux fois : un abri, un organisme de liaison, un point de programme ou une fiche d'établissement a sa propre position, alors que le même lieu est un élément de la carte. Liez la fiche à son élément : la carte devient sa seule source, la fiche prend la position de l'élément et la suit quand l'équipe cartographique le déplace. La suggestion est l'élément visible le plus proche dans {{m}} m.",
+      "kind": "Type",
+      "state": "État",
+      "states": {
+        "suggested": "Avec suggestion",
+        "unlinked": "Non liées",
+        "linked": "Liées"
+      },
+      "place": "Fiche",
+      "feature": "Élément de la carte",
+      "distance": "{{m}} m",
+      "link": "Lier",
+      "dismiss": "Écarter la suggestion",
+      "unlink": "Délier",
+      "none": "Rien dans cette liste.",
+      "noSuggestion": "Aucun élément proche",
+      "linkedTo": "Liée à"
+    }
+  },
+  "securings": {
+    "intro": "Ce que la salle programme et sécurise : présence préventive, exercices, séances de sensibilisation et sécurisations spéciales. Chaque salle régionale ne voit que son gouvernorat.",
+    "halves": "Sécurisations en cours et clôturées",
+    "half": {
+      "current": "En cours",
+      "closed": "Clôturées",
+      "central": "Salle centrale"
+    },
+    "current": {
+      "caption": "Sécurisations en cours et programmées"
+    },
+    "empty": "Aucune sécurisation.",
+    "dates": "Dates",
+    "back": "Retour à la liste",
+    "cancel": "Annuler",
+    "cancelSecuring": "Annuler la sécurisation",
+    "start": "Démarrer",
+    "reason": "Motif",
+    "attendance": "Affluence {{n}}",
+    "commander": "Chef sur le terrain",
+    "chooseCommander": "Désigner le chef",
+    "noCommanders": "Aucun chef d'équipe de garde dans ce gouvernorat.",
+    "field": {
+      "type": "Type",
+      "title": "Intitulé",
+      "place": "Lieu",
+      "gouvernorat": "Gouvernorat",
+      "starts": "Début",
+      "ends": "Fin",
+      "attendance": "Affluence attendue",
+      "threshold": "Seuil de cas en 30 min",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "description": "Description précise",
+      "status": "État"
+    },
+    "new": {
+      "open": "Nouvelle sécurisation",
+      "title": "Programmer une sécurisation",
+      "save": "Enregistrer",
+      "descriptionHelp": "Accès, public, programme, risques particuliers. Les documents s'ajoutent après l'enregistrement."
+    },
+    "status": {
+      "planned": "Programmée",
+      "running": "En cours",
+      "closed": "Clôturée",
+      "cancelled": "Annulée"
+    },
+    "level": {
+      "up": "Passer en grand événement",
+      "down": "Revenir au niveau normal",
+      "reasons": "Motifs",
+      "because": "Grand événement en raison de"
+    },
+    "levelReason": {
+      "attendance": "Affluence",
+      "value": "Importance de l'événement",
+      "vip": "Personnalités",
+      "broadcast": "Diffusion en direct",
+      "risk": "Risques particuliers"
+    },
+    "close": {
+      "open": "Clôturer avec un rapport",
+      "summary": "Synthèse de la salle",
+      "help": "Le rapport PDF reprend le rapport approuvé du chef et la synthèse ; la sécurisation quitte ensuite la carte et l'application.",
+      "confirm": "Clôturer",
+      "pendingTitle": "Recommandations non réalisées ({{n}})",
+      "pendingHelp": "Ces recommandations ne sont pas encore marquées réalisées ou abandonnées. Vous répondez de la clôture : écrivez la justification ou une note ; les recommandations restent suivies après la clôture.",
+      "pendingReason": "Justification de la clôture avec des recommandations non réalisées",
+      "closedBy": "Clôturée par {{name}} (matricule {{number}}) le {{at}}",
+      "pendingClosed": "Clôturée avec {{n}} recommandations non réalisées : {{reason}}",
+      "closedByCol": "Clôturée par"
+    },
+    "closure": {
+      "pdf": "Rapport de clôture PDF"
+    },
+    "closed": {
+      "caption": "Sécurisations clôturées",
+      "map": "Carte des sécurisations clôturées",
+      "mapNote": "Carte d'archive : les sécurisations clôturées n'apparaissent pas sur la carte interactive.",
+      "openReport": "Ouvrir le rapport"
+    },
+    "resources": {
+      "title": "Ressources",
+      "add": "Lier des ressources",
+      "empty": "Aucune ressource liée.",
+      "kind": {
+        "agent": "Agent",
+        "vehicle": "Engin"
+      },
+      "arrived": "Arrivé {{at}}",
+      "notArrived": "Pas encore arrivé",
+      "away": "Hors du poste",
+      "unlink": "Délier",
+      "post": "Poste",
+      "override": "Motif malgré une autre sécurisation (facultatif)",
+      "candidates": "Agents et engins du gouvernorat",
+      "resource": "Ressource",
+      "state": "État",
+      "linked": "Lié",
+      "free": "Disponible",
+      "link": "Lier"
+    },
+    "conflict": {
+      "securing": "Sur une autre sécurisation",
+      "intervention": "En intervention",
+      "maintenance": "En maintenance",
+      "unavailable": "Indisponible"
+    },
+    "documents": {
+      "title": "Description et documents",
+      "empty": "Aucun document.",
+      "add": "Ajouter un document (PDF ou image)",
+      "delete": "Supprimer",
+      "who": "Qui voit le document",
+      "visibility": {
+        "commander": "La salle et le chef",
+        "room": "La salle seulement"
+      }
+    },
+    "suggestion": {
+      "title": "Ressources suggérées (indicatif)",
+      "agents": "{{n}} agents",
+      "ambulances": "{{n}} ambulances",
+      "fire": "{{n}} engins incendie",
+      "posts": "{{n}} postes de secours",
+      "lessons": "Leçons de sécurisations similaires",
+      "note": "Règle de ratios locale ; elle ne lie aucune ressource d'elle-même."
+    },
+    "cases": {
+      "title": "Cas",
+      "threshold": "Seuil {{n}} en 30 min",
+      "empty": "Aucun cas.",
+      "at": "Heure",
+      "kind": "Cas",
+      "count": "Nombre",
+      "post": "Poste",
+      "outcome": "Issue",
+      "severity": "Gravité {{n}}",
+      "intervention": "Intervention",
+      "convert": "Convertir en intervention",
+      "converted": "Intervention ouverte : l'ouvrir"
+    },
+    "caseKind": {
+      "malaise": "Malaise",
+      "injury": "Blessure",
+      "fall": "Chute",
+      "burn": "Brûlure",
+      "crush": "Bousculade",
+      "lost_child": "Enfant égaré",
+      "other": "Autre"
+    },
+    "outcome": {
+      "treated": "Traité sur place",
+      "evacuated": "Évacué",
+      "refused": "Refus"
+    },
+    "log": {
+      "title": "Chronologie et journal du chef",
+      "empty": "Aucun événement.",
+      "note": "Note ou consigne de la salle",
+      "add": "Ajouter"
+    },
+    "logKind": {
+      "arrival": "Arrivée",
+      "away": "Départ du poste",
+      "back": "Retour au poste",
+      "attendance": "Affluence réelle",
+      "incident": "Incident",
+      "support": "Demande de renfort",
+      "par": "Appel nominal",
+      "note": "Note",
+      "alert": "Alerte",
+      "level": "Niveau",
+      "status": "État"
+    },
+    "source": {
+      "commander": "Chef",
+      "room": "Salle",
+      "system": "Système"
+    },
+    "report": {
+      "title": "Rapport de mission",
+      "none": "Non rédigé",
+      "waiting": "Le chef le rédige et le signe depuis l'application après l'événement.",
+      "state": {
+        "draft": "Brouillon",
+        "signed": "Signé",
+        "returned": "Renvoyé",
+        "approved": "Approuvé"
+      },
+      "narrative": "Déroulement",
+      "difficulties": "Difficultés",
+      "recommendations": "Recommandations",
+      "signed": "Signé par {{name}} le {{at}}",
+      "photos": "{{n}} photo(s)",
+      "returnedNote": "Renvoyé : {{note}}",
+      "approve": "Approuver",
+      "return": "Renvoyer avec une note",
+      "returnNote": "Note de renvoi"
+    },
+    "lessons": {
+      "title": "Leçons et recommandations",
+      "empty": "Aucune leçon ni recommandation.",
+      "kind": "Catégorie",
+      "text": "Texte",
+      "owner": "Responsable",
+      "due": "Échéance",
+      "add": "Ajouter",
+      "done": "Réalisée",
+      "proof": "Preuve de réalisation",
+      "overdue": "En retard"
+    },
+    "lessonKind": {
+      "worked": "Ce qui a marché",
+      "improve": "À améliorer",
+      "share": "À diffuser",
+      "recommendation": "Recommandation"
+    },
+    "lessonStatus": {
+      "open": "Ouverte",
+      "in_progress": "En cours",
+      "done": "Réalisée",
+      "dropped": "Abandonnée"
+    },
+    "central": {
+      "scope": "Gouvernorats affichés",
+      "all": "Tous ({{n}})",
+      "changed": "Les gouvernorats affichés ont changé.",
+      "undo": "Annuler",
+      "note": "Le choix est gardé pour ce compte et journalisé ; l'administrateur peut retirer toute ouverture.",
+      "major": "Grands événements en cours",
+      "running": "Sécurisations en cours",
+      "planned": "Sécurisations programmées",
+      "compliance": "Conformité du personnel par gouvernorat",
+      "securings": "Sécurisations (grandes)",
+      "onPost": "Au poste",
+      "onTime": "Arrivée à l'heure",
+      "staying": "Maintien au poste",
+      "reports": "Rapport dans les délais",
+      "how": "Calculé à partir des données existantes ; seuils [SIM]."
+    },
+    "types": {
+      "open": "Types spéciaux",
+      "title": "Types de sécurisations",
+      "builtin": "Type de base",
+      "special": "Type spécial fondé sur « {{base}} »",
+      "secret": "Confidentiel",
+      "inactive": "Retiré",
+      "withdraw": "Retirer",
+      "restore": "Rétablir",
+      "hideNote": "Masquer un type pour un rôle, un groupe, un compte ou un gouvernorat se fait depuis la page des permissions.",
+      "name": "Nom",
+      "key": "Identifiant (minuscules)",
+      "base": "Fondé sur",
+      "fields": "Champs supplémentaires (séparés par une virgule)",
+      "secretHelp": "Confidentiel : visible de son auteur et de son chef seulement",
+      "create": "Créer le type"
+    },
+    "base": {
+      "presence": "Présence préventive",
+      "drill": "Exercice",
+      "seminar": "Séance de sensibilisation"
+    },
+    "org": {
+      "title": "Exercices et sécurisations",
+      "empty": "Aucun exercice ni sécurisation pour cet établissement.",
+      "recommendations": "Recommandations ouvertes",
+      "newDrill": "Programmer un exercice pour cet établissement"
+    },
+    "map": {
+      "toggle": "Sécurisations (en cours et programmées)",
+      "resource": "Ressource de sécurisation",
+      "counts": "{{resources}} ressources · {{cases}} cas"
+    }
+  },
+  "training": {
+    "tabsLabel": "Rubriques de la formation",
+    "tabs": {
+      "library": "Bibliothèque par axe",
+      "bank": "Banque de questions",
+      "media": "Vidéos et PDF",
+      "campaigns": "Campagnes",
+      "board": "Tableau du chef de centre",
+      "results": "Relevé des résultats",
+      "suggestions": "Propositions de l'assistant",
+      "slots": "Créneaux de garde",
+      "sync": "Synchronisation et règles"
+    },
+    "accept": "Accepter",
+    "addAxis": "Ajouter un axe",
+    "addChild": "Sous-axe",
+    "addChildOf": "Sous-axe de « {{name}} »",
+    "addOption": "Ajouter un choix",
+    "addParagraph": "Ajouter un paragraphe",
+    "addRoot": "Axe principal",
+    "agentSection": "Formation continue",
+    "aiDraft": "Proposer des questions (assistant)",
+    "alerts": "Alertes",
+    "allAxes": "Tous les axes",
+    "allSkills": "Toutes les compétences",
+    "allUnits": "Toutes les unités",
+    "any": "Tous",
+    "approve": "Valider",
+    "archive": "Archiver",
+    "axes": "Axes",
+    "axisHiddenNote": "Cet axe est masqué : son contenu n'apparaît pas dans les applications.",
+    "back": "Retour",
+    "bookSlot": "Programmer un créneau",
+    "byUnit": "Par unité",
+    "campaignSummary": "Résumé de la campagne",
+    "cancelSlot": "Annuler le créneau",
+    "cancelledReason": "Motif de l'annulation",
+    "certUntil": "Certificat valable jusqu'au {{date}}",
+    "close": "Fermer",
+    "closeCampaign": "Clore la campagne",
+    "col": {
+      "agent": "Agent",
+      "agents": "Agents",
+      "axes": "Axes",
+      "done": "Terminé",
+      "doneAt": "Terminé le",
+      "due": "Échéance",
+      "lesson": "Leçon",
+      "lessons": "Leçons",
+      "media": "Médias",
+      "progress": "Progression",
+      "questions": "Questions",
+      "reason": "Motif",
+      "score": "Score",
+      "state": "État",
+      "title": "Titre",
+      "unit": "Unité"
+    },
+    "counts": "{{lessons}} leçons · {{questions}} questions · {{media}} médias",
+    "daysLeft": "{{n}} jours restants",
+    "deleteAxis": "Supprimer l'axe",
+    "difficultyLabel": "Difficulté",
+    "discardUpdate": "Abandonner la mise à jour",
+    "dismiss": "Écarter",
+    "dismissedReason": "Motif du rejet",
+    "duration": "{{s}} s",
+    "edit": "Modifier",
+    "editAxis": "Modifier l'axe",
+    "editQuestion": "Modifier la question",
+    "evidenceReports": "{{n}} rapports d'intervention",
+    "excel": "Exporter le relevé",
+    "explanation": "Explication (après la réponse)",
+    "filters": "Filtres",
+    "from": "Du",
+    "heldNote": "Mise à jour en attente de publication, préparée par {{who}} {{at}}. La version publiée reste dans les applications jusqu'à « Publier la mise à jour ».",
+    "heldUpdate": "Mise à jour en attente",
+    "importXlsx": "Importer des questions (Excel)",
+    "imported": "{{created}} questions ajoutées, {{skipped}} ignorées.",
+    "inLessons": "Dans {{n}} leçons",
+    "inTime": "{{n}} sur {{of}} dans les délais",
+    "kpi": {
+      "certsSoon": "Certificats bientôt expirés",
+      "firstTry": "Réussite au premier essai",
+      "inTime": "Terminé dans les délais",
+      "late": "En retard",
+      "open": "En cours"
+    },
+    "launch": "Lancer",
+    "launchCampaign": "Lancer une campagne",
+    "lessonMinutes": "Durée (minutes)",
+    "level": "Niveau {{n}}",
+    "markRight": "Le choix {{n}} est le bon",
+    "mediaKindLabel": "Type",
+    "minQuestions": "Au moins {{n}} questions valables pour ouvrir le quiz.",
+    "minutes": "{{n}} min",
+    "nameAr": "Nom en arabe",
+    "nameEn": "Nom en anglais",
+    "nameFr": "Nom en français",
+    "nationalOnly": "National (tous les gouvernorats)",
+    "newLesson": "Nouvelle leçon",
+    "newQuestion": "Nouvelle question",
+    "newVersion": "Nouvelle version",
+    "newVersionHeld": "Nouvelle version en attente de publication",
+    "newVersionOf": "Nouvelle version de « {{title}} »",
+    "newWording": "Nouvelle formulation",
+    "next": "Suivant",
+    "noAlerts": "Aucune alerte.",
+    "noAssignments": "Aucune leçon assignée.",
+    "noAxis": "Sans axe",
+    "noCampaigns": "Aucune campagne.",
+    "noLessons": "Aucune leçon dans cet axe.",
+    "noMedia": "Aucun média dans cet axe.",
+    "noQuestions": "Aucune question.",
+    "noQuestionsInAxes": "Aucune question validée dans les axes de cette leçon.",
+    "noSkills": "Aucune compétence définie.",
+    "noSlots": "Aucun créneau programmé.",
+    "noSuggestions": "Aucune proposition.",
+    "note": "Note",
+    "open": "Ouvrir",
+    "option": "Choix {{n}}",
+    "optionsAndAnswer": "Choix et bonne réponse",
+    "origin": {
+      "ai": "Proposé par l'assistant"
+    },
+    "pages": "{{n}} pages",
+    "paragraphBody": "Texte du paragraphe {{n}}",
+    "paragraphTitle": "Titre du paragraphe {{n}}",
+    "paragraphs": "Paragraphes",
+    "pendingReview": "{{n}} questions à valider",
+    "printPdf": "Imprimer en PDF",
+    "publish": "Publier",
+    "publishUpdate": "Publier la mise à jour",
+    "published": "Publié",
+    "publishedEditNote": "Leçon publiée : toute modification attend « Publier la mise à jour ».",
+    "questionEditNote": "Question d'une leçon publiée : la modifier la retire des applications jusqu'à publication.",
+    "questionHeld": "Question retirée pour mise à jour",
+    "questionHeldNote": "Cette question est retirée des applications jusqu'à la publication de sa mise à jour.",
+    "questionText": "Énoncé",
+    "quiz": "Quiz",
+    "quizPaused": "Quiz suspendu : moins de 3 questions valables.",
+    "reason": "Motif",
+    "reject": "Rejeter",
+    "rejectedReason": "Motif du rejet",
+    "removeAxis": "Retirer « {{name}} »",
+    "removeOption": "Supprimer le choix {{n}}",
+    "removeParagraph": "Supprimer le paragraphe",
+    "reviewState": "Validation",
+    "rightAnswer": "Bonne réponse",
+    "rightPct": "{{pct}} % de bonnes réponses sur {{n}}",
+    "rules": "Règles de la formation",
+    "saveUpdate": "Enregistrer la mise à jour (sans publier)",
+    "search": "Rechercher",
+    "sheetTitle": "Relevé des résultats du {{from}} au {{to}}",
+    "shelf": {
+      "lessons": "Leçons",
+      "questions": "Questions et réponses",
+      "media": "Vidéos et PDF"
+    },
+    "shelves": "Contenu de l'axe",
+    "skills": "Compétences",
+    "slotsIntro": "Créneaux de formation facultatifs pendant la garde, programmés par le chef de centre.",
+    "sourceLabel": "Source",
+    "sourceRef": "Référence de la source",
+    "startsAt": "Début",
+    "steps": "Étapes du lancement",
+    "suggestionsIntro": "Propositions de l'assistant local à partir des rapports et certificats ; rien ne s'applique sans votre décision.",
+    "summary": "Résumé",
+    "sync": {
+      "behind": "Téléphones en retard",
+      "current": "Téléphones à jour",
+      "held": "Contenu en attente de publication",
+      "heldLessons": "{{n}} leçons",
+      "heldMedia": "{{n}} médias",
+      "heldQuestions": "{{n}} questions",
+      "last": "Dernière synchronisation {{at}}",
+      "never": "Jamais synchronisés",
+      "revision": "Révision de la bibliothèque",
+      "short": "{{n}} leçons au quiz suspendu"
+    },
+    "syncIntro": "Chaque publication ou retrait envoie une notification silencieuse aux téléphones et arrive au tableau de bord par le flux de synchronisation unique.",
+    "targetNote": "Agents visés selon les unités et compétences choisies.",
+    "targetSkills": "Compétences visées",
+    "targetUnits": "Unités visées",
+    "to": "Au",
+    "truncated": "Seuls les premiers résultats sont affichés ; affinez les filtres.",
+    "unpublish": "Retirer de la publication",
+    "upload": {
+      "idle": "Prêt à envoyer",
+      "hashing": "Vérification du fichier",
+      "uploading": "Envoi en cours",
+      "sent": "Fichier envoyé ; publié après vérification.",
+      "error": "Échec de l'envoi",
+      "failed": "Échec de l'envoi ; reprise possible.",
+      "pause": "Pause",
+      "start": "Envoyer"
+    },
+    "uploadFile": "Envoyer une vidéo ou un PDF",
+    "weak": "Questions difficiles pour les agents",
+    "why": "Pourquoi : {{text}}",
+    "alertKind": {
+      "late": "En retard",
+      "failed": "Échec",
+      "cert_soon": "Certificat à échéance"
+    },
+    "campaignState": {
+      "active": "En cours",
+      "closed": "Close"
+    },
+    "difficulty": {
+      "easy": "Facile",
+      "medium": "Moyen",
+      "hard": "Difficile"
+    },
+    "lessonState": {
+      "draft": "Brouillon",
+      "published": "Publié",
+      "archived": "Archivé"
+    },
+    "mediaKind": {
+      "video": "Vidéo",
+      "pdf": "PDF"
+    },
+    "mediaState": {
+      "uploading": "En cours d'envoi",
+      "verifying": "En vérification",
+      "processing": "En traitement",
+      "ready": "Prêt",
+      "rejected": "Rejeté"
+    },
+    "reasonKind": {
+      "cert": "Renouvellement de certificat",
+      "campaign": "Campagne",
+      "induction": "Intégration",
+      "suggested": "Proposé",
+      "manual": "Affectation manuelle"
+    },
+    "review": {
+      "pending": "À valider",
+      "approved": "Validé",
+      "rejected": "Rejeté"
+    },
+    "rule": {
+      "assign_days": "Assigner la leçon avant l'échéance (jours)",
+      "remind_days": "Rappel avant l'échéance (jours)",
+      "alert_days": "Alerte au chef de centre avant l'échéance (jours)",
+      "pass_pct": "Seuil de réussite (%)",
+      "max_attempts": "Tentatives maximales",
+      "quiz_size": "Questions par quiz",
+      "validity_months": "Validité du certificat (mois)",
+      "campaign_repeat": "Répétition d'un thème de campagne (cas)"
+    },
+    "slotState": {
+      "planned": "Programmé",
+      "cancelled": "Annulé",
+      "done": "Réalisé"
+    },
+    "source": {
+      "incident": "Intervention",
+      "protocol": "Protocole",
+      "season": "Saison",
+      "ai": "Assistant",
+      "other": "Autre"
+    },
+    "status": {
+      "done": "Terminé",
+      "done_late": "Terminé en retard",
+      "late": "En retard",
+      "in_progress": "En cours",
+      "not_started": "Pas commencé",
+      "cancelled": "Annulé",
+      "open": "Ouvert"
+    },
+    "step": {
+      "1": "Thème",
+      "2": "Leçons",
+      "3": "Cibles",
+      "4": "Échéance et confirmation"
+    },
+    "suggestionKind": {
+      "campaign": "Campagne",
+      "lesson_needed": "Leçon manquante",
+      "agent_lesson": "Leçon pour un agent"
+    },
+    "visibility": {
+      "shown": "Visible",
+      "hidden": "Masqué",
+      "withdrawn": "Retiré"
+    },
+    "visibilityAction": {
+      "shown": "Afficher",
+      "hidden": "Masquer",
+      "withdrawn": "Retirer"
+    }
+  },
+  "tracking": {
+    "hidden": "Les traceurs sont masqués par l'administrateur.",
+    "intro": "Positions des engins depuis le serveur Traccar de l'Office : chaque direction voit ses traceurs, la salle centrale et l'inspecteur général tous. Un traceur est associé au véhicule par son numéro interne ; sans traceur, l'application des agents reste la source.",
+    "export": "Exporter",
+    "health": {
+      "title": "État du lien",
+      "off": "Arrêté",
+      "down": "Coupé",
+      "ok": "Actif",
+      "waiting": "En attente",
+      "mode": "Mode de transfert",
+      "linked": "traceurs associés sur {{total}}",
+      "unmatched": "traceurs non associés",
+      "lastFix": "Dernière position reçue",
+      "downSince": "Coupé depuis {{time}} : {{error}}",
+      "version": "Version Traccar : {{version}}"
+    },
+    "mode": {
+      "pull": "Tirer",
+      "push": "Pousser",
+      "help": {
+        "pull": "Le système lit les dernières positions toutes les quelques secondes avec un jeton en lecture seule (par défaut).",
+        "push": "Traccar envoie chaque position avec un secret partagé inscrit dans traccar.xml ; les traceurs et groupes sont lus une fois par jour."
+      }
+    },
+    "settings": {
+      "title": "Réglages du lien",
+      "intro": "Réservé à l'administrateur. Le jeton est écrit, jamais relu.",
+      "url": "Adresse du serveur (HTTPS)",
+      "token": "Jeton de lecture",
+      "tokenKept": "Enregistré, laisser vide pour le garder",
+      "mode": "Mode de transfert",
+      "poll": "Toutes les (secondes, mode tirer)",
+      "test": "Tester le lien",
+      "saveOn": "Enregistrer et activer",
+      "turnOff": "Arrêter le lien",
+      "sync": "Lire les traceurs maintenant"
+    },
+    "push": {
+      "set": "Secret partagé enregistré (empreinte seulement).",
+      "missing": "Aucun secret : créez-le avant d'activer le mode pousser.",
+      "create": "Créer le secret",
+      "renew": "Renouveler le secret",
+      "once": "Le secret n'est affiché qu'une fois : copiez ces lignes dans traccar.xml puis redémarrez Traccar."
+    },
+    "test": {
+      "ok": "Lien correct : Traccar {{version}}, {{devices}} traceurs, {{groups}} groupes."
+    },
+    "error": {
+      "token_refused": "Jeton refusé",
+      "timeout": "Délai dépassé",
+      "unreachable": "Serveur injoignable",
+      "http_status": "Réponse inattendue",
+      "not_json": "Réponse illisible",
+      "traccar_url_https": "L'adresse doit commencer par https",
+      "traccar_link_incomplete": "Adresse ou jeton manquant",
+      "no_push": "Aucune position poussée reçue"
+    },
+    "groups": {
+      "title": "Groupes Traccar et gouvernorats",
+      "intro": "Chaque groupe Traccar porte le nom de la direction ; il est associé au gouvernorat par son nom, l'administrateur corrige.",
+      "name": "Groupe",
+      "gouvernorat": "Gouvernorat",
+      "gouvernoratOf": "Gouvernorat du groupe {{name}}",
+      "devices": "Traceurs",
+      "central": "Central (sans gouvernorat)",
+      "auto": "Auto"
+    },
+    "devices": {
+      "title": "Traceurs ({{n}})",
+      "empty": "Aucun traceur.",
+      "name": "Traceur",
+      "group": "Groupe",
+      "vehicle": "Véhicule",
+      "lastFix": "Dernière position",
+      "action": "Association",
+      "by": {
+        "auto": "auto",
+        "admin": "manuel"
+      },
+      "ignored": "Ignoré",
+      "unmatched": "Non associé",
+      "stale": "Muet",
+      "unlink": "Dissocier",
+      "pick": "Associer {{name}} à un véhicule",
+      "pickPlaceholder": "Choisir le véhicule…",
+      "ignore": "Pas à nous",
+      "restore": "Rétablir",
+      "search": "Recherche par nom, véhicule ou groupe"
+    },
+    "source": {
+      "tracker": "GPS (Traccar)",
+      "phone": "Application des agents",
+      "none": "Sans position"
+    },
+    "odometer": {
+      "can": "compteur du véhicule",
+      "device": "compteur du traceur",
+      "traccar": "calculé"
+    },
+    "card": {
+      "kind": "Type",
+      "unit": "Unité",
+      "status": "État",
+      "plate": "Plaque",
+      "odometer": "Compteur",
+      "positioning": "Positionnement",
+      "at": "Dernière position",
+      "tracker": "Relevés du traceur",
+      "silent": "Le traceur est muet alors que le véhicule roulait.",
+      "stale": "Le traceur n'a pas émis depuis des jours.",
+      "speed": "Vitesse",
+      "engine": "Moteur",
+      "on": "en marche",
+      "off": "arrêté",
+      "trackerOdometer": "Compteur du traceur",
+      "voltage": "Tension",
+      "satellites": "Satellites",
+      "fixAt": "Heure du relevé",
+      "divergence": "Le téléphone est à {{m}} m du traceur.",
+      "mission": "Mission en cours",
+      "openIncident": "Ouvrir l'intervention",
+      "toIncident": "Vers l'intervention",
+      "toHospital": "De l'intervention à {{name}}",
+      "road": "{{km}} km · {{min}} min",
+      "total": "Temps total jusqu'à l'hôpital",
+      "minutes": "{{min}} min",
+      "missionOdometer": "Compteur de mission",
+      "status_on_scene": "Sur place"
+    }
+  },
+  "export": {
+    "label": "Exporter",
+    "busy": "Préparation…",
+    "format": {
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "pdf": "PDF"
+    },
+    "hint": {
+      "csv": "Fichier texte CSV (s'ouvre dans Excel)",
+      "xlsx": "Classeur Excel",
+      "pdf": "PDF à imprimer"
+    }
+  },
+  "stageTrack": {
+    "done": "fait",
+    "current": "en cours",
+    "todo": "à venir",
+    "skipped": "sauté",
+    "failed": "échoué",
+    "late": "en retard"
+  },
+  "upkeep": {
+    "hidden": "Cet onglet est masqué par l'administrateur.",
+    "actions": "Actions",
+    "by": "Par",
+    "corrected": "Corrigé",
+    "correctedHint": "Le compteur du traceur a été corrigé ; l'écart s'ajoute aux lectures suivantes.",
+    "dinarUnit": "DT",
+    "kmUnit": "km",
+    "litreUnit": "l",
+    "empty": "Rien sur cette période ou ce périmètre.",
+    "export": "Exporter le tableau",
+    "from": "Du",
+    "to": "Au",
+    "note": "Remarque",
+    "reason": "Motif",
+    "search": "Recherche",
+    "searchHint": "Numéro interne, véhicule ou unité",
+    "state": "État",
+    "vehicle": "Véhicule",
+    "pickVehicle": "Choisir le véhicule",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "odometer": {
+      "intro": "Positions et compteur de chaque véhicule : du traceur s'il en a un, sinon de la lecture saisie par l'unité ou du compteur de mission.",
+      "title": "Véhicules ({{n}})",
+      "positioning": "Positionnement",
+      "mode": {
+        "gps": "Traceur",
+        "phone": "Téléphone du chef",
+        "none": "Sans position"
+      },
+      "source": {
+        "tracker": "du traceur",
+        "phone": "du téléphone"
+      },
+      "lastPlace": "Dernière position",
+      "start": "Compteur au {{day}}",
+      "end": "Compteur au {{day}}",
+      "km": "Distance (km)",
+      "kmDay": "km/jour",
+      "fix": "Corriger le compteur",
+      "fixTitle": "Corriger le compteur de {{vehicle}}",
+      "fixIntro": "Saisissez la lecture du tableau de bord. L'écart avec le traceur s'ajoute aux lectures suivantes ; les calculs antérieurs ne changent pas.",
+      "fixSave": "Valider la correction",
+      "fixes": "Journal des corrections",
+      "noFixes": "Aucune correction.",
+      "readAt": "Date de la lecture",
+      "readAtHint": "Maintenant si vide.",
+      "trackerKm": "Lecture Traccar (km)",
+      "offset": "Écart (km)",
+      "correctKm": "Lecture correcte (km)"
+    },
+    "oil": {
+      "intro": "Seuil de vidange selon le type. Le rappel commence 500 km avant le seuil puis tous les 100 km ; le compte part de la première vidange saisie.",
+      "title": "Véhicules ({{n}})",
+      "state": {
+        "over": "Seuil dépassé",
+        "due": "Rappel",
+        "ok": "Correct",
+        "unregistered": "Pas encore saisi",
+        "no_odometer": "Sans compteur"
+      },
+      "plan": "Seuil (km)",
+      "last": "Dernière vidange",
+      "odometer": "Compteur actuel",
+      "left": "Restant (km)",
+      "daysLeft": "Atteint le seuil dans (jours)",
+      "nextReminder": "Prochain rappel à {{km}} km restants",
+      "central": "Salle centrale alertée",
+      "centralN": "{{n}} au central",
+      "readingOld": "Lecture ancienne",
+      "add": "Saisir une vidange",
+      "addTitle": "Vidange de {{vehicle}}",
+      "editTitle": "Modifier la vidange de {{vehicle}}",
+      "history": "Historique",
+      "historyTitle": "Vidanges de {{vehicle}}",
+      "doneOn": "Date de la vidange",
+      "odometerAt": "Compteur à la vidange (km)",
+      "litres": "Quantité (l)",
+      "cost": "Coût (DT)",
+      "grade": "Grade d'huile",
+      "summary": "Suivi des vidanges par direction",
+      "vehicles": "Véhicules suivis",
+      "soon": "Sous 14 jours",
+      "carL": "Huile voitures (l)",
+      "truckL": "Huile camions (l)",
+      "showAll": "Tous les véhicules",
+      "layer": "Vidanges (véhicules dus)",
+      "leftKm": "{{km}} km avant la vidange",
+      "overBy": "Seuil dépassé de {{km}} km",
+      "atUnit": "À l'unité : {{unit}}"
+    },
+    "vouchers": {
+      "intro": "Chaque plein exige un bon : numéro, quantité autorisée, véhicule. Un bon sert une fois, pour son véhicule ; il est en retard après 7 jours.",
+      "title": "Bons ({{n}})",
+      "all": "Tous",
+      "state": {
+        "issued": "Émis",
+        "late": "En retard",
+        "used": "Utilisé",
+        "cancelled": "Annulé"
+      },
+      "number": "N° du bon",
+      "litres": "Quantité autorisée (l)",
+      "issuedOn": "Date d'émission",
+      "refuel": "Plein",
+      "issue": "Émettre un bon",
+      "issueSave": "Émettre et imprimer",
+      "print": "Imprimer (PDF)",
+      "recordRefuel": "Saisir le plein",
+      "refuelTitle": "Plein sur le bon {{number}}",
+      "refuelIntro": "Choisissez le véhicule servi : un autre véhicule ou plus de {{litres}} l est refusé.",
+      "refuelVehicle": "Véhicule servi",
+      "litresGiven": "Quantité servie (l)",
+      "usedOn": "Date du plein",
+      "odometer": "Compteur au plein (km)",
+      "station": "Station",
+      "cancel": "Annuler le bon",
+      "cancelTitle": "Annuler le bon {{number}}"
+    },
+    "fuel": {
+      "intro": "Le carburant servi sur bons face aux kilomètres, comparé à la norme du type.",
+      "title": "Consommation par véhicule ({{n}})",
+      "litres": "Litres",
+      "cost": "Coût",
+      "price": "Prix du litre",
+      "anomalies": "Cas à vérifier",
+      "vouchers": "Bons",
+      "l100": "l/100 km",
+      "norm": "Norme",
+      "deviation": "Écart",
+      "kind": {
+        "over_tank": "Plus que le réservoir",
+        "no_move": "Plein sans déplacement",
+        "over_norm": "Au-dessus de la norme",
+        "old_reading": "Lecture ancienne",
+        "late_voucher": "Bon en retard"
+      },
+      "detail": {
+        "over_tank": "Bon {{number}} : {{litres}} l pour un réservoir de {{tank}} l",
+        "no_move": "Bon {{number}} le {{on}} : {{litres}} l sans kilomètres depuis le plein précédent",
+        "over_norm": "{{l100}} l/100 km pour une norme de {{norm}} (+{{pct}} %)",
+        "old_reading": "Dernière lecture : {{on}}",
+        "late_voucher": "Bon {{number}} émis il y a {{days}} jours, non utilisé"
+      },
+      "byFuel": "{{fuel}} ({{price}} le litre)"
+    },
+    "costs": {
+      "intro": "Ce que chaque véhicule a fait sur la période et son coût : interventions, distance et consommables des comptes rendus de mission, réparations et pièces de l'atelier, carburant et huile saisis ici. Les consommables de mission n'entrent pas dans le coût du véhicule.",
+      "title": "Véhicules ({{n}})",
+      "fuel": "Carburant",
+      "oil": "Huiles",
+      "maintenance": "Entretien",
+      "parts": "Pièces",
+      "workshop": "Entretien et pièces",
+      "total": "Total",
+      "perKm": "Coût par km",
+      "previous": "Période précédente",
+      "compare": "Comparaison avec du {{start}} au {{end}} : {{total}}",
+      "interventions": "Interventions",
+      "missions": "{{n}} mission(s)",
+      "consumables": "Consommables",
+      "repairs": "Réparations et pièces"
+    },
+    "settings": {
+      "title": "Réglages de la flotte : vidanges, normes, prix, délais",
+      "by": "Dernière modification : {{name}}",
+      "oil_default_km": "Seuil de vidange par défaut (km)",
+      "oil_first_km": "Premier rappel avant le seuil (km)",
+      "oil_step_km": "Puis un rappel tous les (km)",
+      "oil_car_l": "Huile d'une voiture (l)",
+      "oil_truck_l": "Huile d'un camion (l)",
+      "fuel_price": "Prix du litre (DT)",
+      "voucher_late_days": "Bon en retard après (jours)",
+      "reading_days": "Lecture ancienne après (jours)",
+      "central_over_days": "Alerter le central après (jours)",
+      "kind": "Type",
+      "oilKm": "Seuil (km)",
+      "norm": "Norme (l/100 km)",
+      "tank": "Réservoir (l)",
+      "simNote": "Normes et réservoirs estimés en attendant la direction de la maintenance.",
+      "gap_pct": "Écart accepté compteur/GPS (%)",
+      "coverage_pct": "Couverture GPS minimale (%)",
+      "normLh": "Norme moteur ou pompe (L/h)",
+      "fuels": "Carburants et prix du litre",
+      "addFuel": "Ajouter un carburant",
+      "fuelName": "Carburant",
+      "fuelPrice": "Prix du litre (DT)",
+      "fuelActive": "En usage",
+      "defaultFuel": "Carburant du type (gasoil par défaut)"
+    },
+    "fuelType": "Carburant"
+  },
+  "stops": {
+    "layer": "Arrêts hors casernes",
+    "layerSubtitle": "{{klass}} · {{minutes}} min",
+    "intro": "Arrêts des véhicules équipés d'un traceur, plus longs que le seuil dans un petit rayon, loin de toute caserne ou site exclu, confrontés aux interventions enregistrées pour chaque véhicule. Un arrêt pendant une mission enregistrée du véhicule est « enregistré » ; les autres sont à vérifier.",
+    "notCounted": "Pour vérification seulement : aucun arrêt n'est compté comme intervention. La comptabilité (missions, distances, carburant) ne lit que les interventions enregistrées ; s'il s'avère qu'il s'agit d'une intervention, l'enregistrer normalement puis la lier ici.",
+    "allVehicles": "Tous les véhicules",
+    "kpi": {
+      "stops": "Arrêts",
+      "hours": "Heures sur place",
+      "interventions": "Interventions enregistrées",
+      "open": "À vérifier",
+      "tracked": "Véhicules suivis",
+      "trackedOf": "{{n}} sur {{of}}",
+      "minutes": "{{n}} min",
+      "median": "Durée médiane d'un arrêt",
+      "sites": "Sites exclus"
+    },
+    "summaryTitle": "Arrêts et interventions enregistrées par véhicule ({{n}})",
+    "summaryHelp": "Ratio = arrêts ÷ interventions enregistrées du véhicule sur la période. « À vérifier » tant qu'il reste des arrêts non vérifiés, en rouge quand ils dépassent les interventions enregistrées.",
+    "noTracked": "Aucun véhicule équipé d'un traceur dans ce périmètre.",
+    "col": {
+      "stops": "Arrêts",
+      "hours": "Heures sur place",
+      "open": "À vérifier",
+      "recorded": "En mission enregistrée",
+      "interventions": "Interventions enregistrées",
+      "ratio": "Ratio",
+      "when": "Quand",
+      "minutes": "Durée (min)",
+      "klass": "Classe",
+      "place": "Lieu",
+      "what": "Intervention ou motif"
+    },
+    "tone": {
+      "match": "Cohérent",
+      "verify": "À vérifier",
+      "verifyMore": "À vérifier (plus que l'enregistré)"
+    },
+    "listTitle": "Arrêts ({{n}})",
+    "allStates": "Tous les états",
+    "state": {
+      "open": "À vérifier",
+      "recorded": "Intervention enregistrée",
+      "intervention": "Intervention enregistrée après vérification",
+      "not_intervention": "Pas une intervention"
+    },
+    "klass": {
+      "probable": "Intervention probable",
+      "long": "Arrêt long à vérifier"
+    },
+    "reason": {
+      "refuel": "Plein de carburant",
+      "workshop": "Atelier ou entretien",
+      "meal": "Pause ou repas",
+      "admin": "Course administrative",
+      "training": "Exercice ou formation",
+      "traffic": "Circulation",
+      "other": "Autre motif"
+    },
+    "siteKind": {
+      "workshop": "Atelier",
+      "lodging": "Hébergement",
+      "advanced_post": "Poste avancé",
+      "fuel_station": "Station-service",
+      "admin": "Siège administratif",
+      "other": "Autre site"
+    },
+    "empty": "Aucun arrêt sur cette période.",
+    "onMap": "Sur la carte interactive",
+    "siteFar": "{{km}} km de la caserne ou du site le plus proche",
+    "nearby": "Une intervention enregistrée à proximité au même moment",
+    "nearbyLink": "Intervention enregistrée à proximité (véhicule non engagé)",
+    "noneHere": "Aucune intervention enregistrée pour ce véhicule à cet endroit",
+    "forCheck": "Pour vérification seulement",
+    "siteExcluded": "Caserne ou site exclu",
+    "reviewedBy": "Vérifié par {{name}} le {{at}}",
+    "review": "Vérifier",
+    "reviewTitle": "Vérifier un arrêt de {{vehicle}} ({{at}}, {{minutes}} min)",
+    "reviewHelp": "S'il s'agissait d'une intervention, l'enregistrer d'abord dans les interventions puis la choisir ici ; sinon indiquer le motif.",
+    "outcome": "Résultat",
+    "outcomeIntervention": "Une intervention enregistrée dans le système",
+    "outcomeNot": "Pas une intervention",
+    "whichIntervention": "L'intervention enregistrée",
+    "noCandidate": "Aucune intervention enregistrée près de ce lieu à ce moment : l'enregistrer d'abord depuis la page des interventions.",
+    "pickReason": "Choisir le motif",
+    "metres": "{{m}} m",
+    "closedAfter": "Une fois enregistré, l'arrêt est clos et ne peut plus être modifié (règle de clôture).",
+    "mUnit": "m",
+    "minUnit": "min",
+    "hUnit": "h",
+    "sites": {
+      "title": "Sites exclus ({{n}})",
+      "help": "Les casernes et unités sont exclues d'office ; ajouter ici les ateliers, hébergements, postes avancés et autres pour que leurs arrêts ne comptent pas.",
+      "add": "Ajouter un site exclu",
+      "addTitle": "Ajouter un site exclu",
+      "editTitle": "Modifier un site exclu",
+      "empty": "Aucun site exclu pour l'instant.",
+      "name": "Site",
+      "kind": "Type",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "radius": "Rayon",
+      "defaultRadius": "Rayon général"
+    },
+    "settings": {
+      "title": "Seuils des arrêts (national)",
+      "stop_min_minutes": "Durée minimale d'un arrêt",
+      "stop_radius_m": "Rayon de l'arrêt",
+      "stop_site_m": "Distance minimale d'une caserne ou d'un site",
+      "stop_long_hours": "Durée maximale d'une intervention probable",
+      "stop_alert_minutes": "Durée minimale pour la fenêtre de décision",
+      "scannedOn": "Dernier jour lu dans Traccar : {{day}}",
+      "neverScanned": "Aucun jour lu pour l'instant.",
+      "rescan": "Relire une période",
+      "rescanHelp": "La période est relue avec les seuils et sites actuels (31 jours au plus, dans les 90 jours) ; les arrêts vérifiés restent tels quels.",
+      "rescanGo": "Relire",
+      "rescanDone": "{{vehicles}} véhicules lus : {{kept}} nouveaux arrêts ({{errors}} erreurs)."
+    },
+    "window": {
+      "title": "Intervention non enregistrée possible ({{n}})",
+      "check": "À vérifier",
+      "help": "Véhicules arrêtés plus de {{minutes}} min ces {{days}} derniers jours à un endroit où rien n'est enregistré pour eux. Jamais comptés comme interventions.",
+      "minutes": "{{n}} min"
+    },
+    "allClasses": "Toutes les classes",
+    "minMinutes": "Durée minimale",
+    "monthly": {
+      "title": "Arrêts et interventions enregistrées par mois",
+      "help": "Pour chaque véhicule suivi et chaque mois : les interventions probables lues par le traceur (nombre, heures, durée moyenne) et les arrêts longs, face aux interventions enregistrées du véhicule. Pour vérification seulement.",
+      "year": "Année",
+      "hoursChart": "Heures sur place par mois (interventions probables)",
+      "versusChart": "Arrêts GPS face aux interventions enregistrées",
+      "gpsStops": "Arrêts GPS hors caserne",
+      "overall": "Sur l'année : {{stops}} arrêts GPS pour {{recorded}} interventions enregistrées, ratio {{ratio}}.",
+      "ratioHelp": "Un ratio proche de 1 signifie que chaque arrêt correspond à une intervention enregistrée ; au-dessus, le véhicule s'arrête plus souvent qu'il n'enregistre d'interventions (plusieurs points d'arrêt par intervention, ravitaillement en eau, trajets de service, ou interventions non enregistrées).",
+      "month": "Mois",
+      "probable": "Interventions probables",
+      "avg": "Durée moy. (min)",
+      "long": "Arrêts longs",
+      "longHours": "Heures arrêts longs",
+      "gap": "Écart"
+    },
+    "hotspots": {
+      "title": "Sites détectés ({{n}})",
+      "help": "Lieux où les véhicules s'arrêtent souvent sans intervention (à vérifier ou pas une intervention) sur la période, regroupés dans le rayon de l'arrêt. S'il s'agit d'un atelier, d'une station-service ou d'un hébergement, l'ajouter aux sites exclus pour que ses arrêts ne comptent plus.",
+      "empty": "Aucun lieu récurrent sur cette période.",
+      "vehicles": "Véhicules",
+      "reason": "Motif dominant",
+      "exclude": "Exclure ce site"
+    }
+  },
+  "fieldDrawing": {
+    "title": "Carte d'intervention partagée",
+    "frozen": "Figée",
+    "frozenHint": "L'intervention est close : sa carte est figée telle qu'à la clôture et ne se modifie plus (règle du dossier clos).",
+    "alert": {
+      "title": "Alerte zone chaude",
+      "line": "{{team}} dans {{zone}} depuis {{at}}, équipe non inscrite à l'appel de présence.",
+      "hotZone": "zone d'exclusion",
+      "open": "Ouvrir l'appel de présence"
+    },
+    "tools": "Outils de dessin",
+    "symbols": "Symboles",
+    "measureTool": "Mesurer",
+    "hint": {
+      "point": "Cliquez sur la carte pour placer le symbole.",
+      "line": "Cliquez deux points ou plus pour tracer la ligne.",
+      "area": "Cliquez trois points ou plus pour tracer la zone."
+    },
+    "sectorLeader": "Nom du chef de secteur",
+    "text": "Texte",
+    "count": "Nombre",
+    "save": "Enregistrer sur la carte",
+    "undo": "Annuler le dernier point",
+    "measure": {
+      "length": "{{m}} m",
+      "area": "{{m2}} m² · périmètre {{m}} m",
+      "result": "Distance {{m}} m (à vol d'oiseau {{straight}} m) · cap {{bearing}}° {{compass}} · environ {{walk}} min à pied (estimation)",
+      "areaOnly": "Surface {{m2}} m²"
+    },
+    "compass": {
+      "N": "N",
+      "NE": "NE",
+      "E": "E",
+      "SE": "SE",
+      "S": "S",
+      "SW": "SO",
+      "W": "O",
+      "NW": "NO"
+    },
+    "mapLabel": "Carte d'intervention : symboles dessinés, véhicules, équipes et adresses dangereuses ; chaque élément figure dans le tableau en dessous.",
+    "legend": {
+      "vehicles": "Véhicules",
+      "teams": "Équipes de l'appel",
+      "warnings": "Adresses dangereuses",
+      "alerts": "Alerte zone chaude"
+    },
+    "replay": "Rejouer",
+    "replayStop": "Arrêter la relecture",
+    "replayAt": "La carte au {{at}}",
+    "elements": "Éléments de la carte ({{count}})",
+    "elementsExport": "Exporter les éléments de la carte",
+    "empty": "Rien n'est encore dessiné.",
+    "col": {
+      "symbol": "Symbole",
+      "text": "Texte",
+      "measure": "Mesure",
+      "by": "Auteur",
+      "at": "Heure"
+    },
+    "actions": "Actions",
+    "edit": "Modifier",
+    "saveText": "Enregistrer",
+    "delete": "Supprimer",
+    "late": "Reçu après la clôture",
+    "proposed": "Proposé comme adresse dangereuse",
+    "by": {
+      "room": "Salle",
+      "crew": "Terrain"
+    },
+    "propose": "Proposer une adresse dangereuse",
+    "proposeTitle": "Proposer la zone comme adresse dangereuse (alerte adresses)",
+    "proposeCategory": "Catégorie",
+    "proposeDescription": "Description",
+    "proposeSend": "Envoyer la proposition",
+    "warnings": "Adresses dangereuses près de l'intervention",
+    "distance": "à {{m}} m",
+    "insideZone": "dans {{zone}}",
+    "critical": "Critique",
+    "coverage": {
+      "title": "Couverture opérationnelle",
+      "committed": "{{count}} véhicule(s) engagé(s) sur cette intervention",
+      "ok": "Aucun trou de couverture dans le gouvernorat",
+      "gaps": "{{count}} trou(s) de couverture ({{population}} habitants)",
+      "suggestion": "{{vehicle}} : de {{from}} vers {{to}} (+{{population}} habitants)",
+      "open": "Ouvrir la couverture opérationnelle"
+    },
+    "layer": {
+      "toggle": "Cartes des interventions en cours",
+      "incident": "Intervention en cours"
+    }
+  },
+  "archiving": {
+    "action": "Archiver",
+    "confirm": "Archiver « {{name}} » ? Il quitte la liste et la carte, son historique est gardé et il ne se modifie plus.",
+    "show": "Archivés",
+    "note": "Archivé le {{at}} par {{by}}"
+  },
+  "fuelMonth": {
+    "month": "Mois",
+    "pickGouvernorat": "Choisissez un gouvernorat : le budget et le rapprochement portent sur un gouvernorat.",
+    "intro": "Pour chaque véhicule : les km écrits (compteurs des missions, des bons et de la fiche), ceux lus par le GPS et ceux retenus. Litres = pleins sur bons + réservoir au début − réservoir à la fin. La clôture fige les chiffres retenus.",
+    "actions": "Actions",
+    "close": "Clôturer le mois",
+    "closeHint": "Après la clôture le mois est en lecture seule et ses litres sont répartis sur les missions.",
+    "simNote": "Les normes (L/100 km, L/h) sont fixées par la maintenance ; les valeurs actuelles sont simulées.",
+    "budget": {
+      "title": "Budget carburant et carte Agilis",
+      "open": "Ouvert",
+      "closed": "Clôturé par {{name}} le {{at}}",
+      "carryIn": "Reste du mois précédent",
+      "carryInTyped": "Reste du mois précédent (premier mois, DT)",
+      "allocated": "Dotation et supplément",
+      "allocation": "Dotation du mois (DT)",
+      "extra": "Supplément (DT)",
+      "consumed": "Consommé ({{litres}} L)",
+      "remaining": "Reste selon la plateforme",
+      "agilis": "Solde Agilis",
+      "agilisTyped": "Solde Agilis en fin de mois (DT)",
+      "agilisGap": "Écart avec Agilis",
+      "gapReason": "Raison de l'écart"
+    },
+    "blockers": {
+      "title": "Le mois ne se clôture pas avant :",
+      "dispute": "la décision de la maintenance sur chaque écart",
+      "tank_start": "le réservoir au début (premier mois)",
+      "tank_end": "le réservoir en fin de mois",
+      "tank_negative": "la correction d'un réservoir donnant des litres négatifs",
+      "carry_in": "le reste du mois précédent (premier mois)",
+      "agilis": "le solde Agilis",
+      "gap_reason": "la raison de l'écart avec Agilis",
+      "previous_open": "la clôture du mois précédent",
+      "month_not_over": "la fin du mois"
+    },
+    "reconcile": {
+      "title": "Rapprochement ({{n}})",
+      "rule": "Le GPS est retenu s'il couvre {{coverage}} % des jours et que l'écart est de {{gap}} % au plus ; au-delà, la maintenance décide ; sans traceur ou mal couvert, le compteur écrit est retenu.",
+      "declared": "Km écrits",
+      "gps": "Km GPS",
+      "coverage": "couverture {{n}} %",
+      "gap": "Écart",
+      "kept": "Km retenus",
+      "decidedBy": "{{reason}} ({{name}})",
+      "hours": "Heures",
+      "refuel": "Pleins (L)",
+      "tanks": "Réservoir (L)",
+      "litres": "Litres retenus",
+      "l100": "L/100 km",
+      "norm": "norme {{n}}",
+      "cost": "Coût",
+      "status": "État"
+    },
+    "status": {
+      "match": "Conforme (GPS)",
+      "dispute": "Écart à décider",
+      "decided": "Décidé",
+      "no_gps": "Écrit (sans GPS)",
+      "idle": "Sans activité",
+      "out": "Hors service"
+    },
+    "issue": {
+      "dispute": "Écart au-delà du seuil",
+      "tank_start": "Réservoir au début manquant",
+      "tank_end": "Réservoir en fin manquant",
+      "tank_negative": "Litres négatifs",
+      "over_norm": "Au-dessus de la norme",
+      "low_coverage": "Couverture GPS faible"
+    },
+    "tank": {
+      "edit": "Réservoir",
+      "title": "Réservoir : {{vehicle}}",
+      "start": "Réservoir au début (L)",
+      "end": "Réservoir en fin (L)",
+      "fromPrevious": "Repris de la fin du mois précédent",
+      "out": "Hors service : raison (facultatif)"
+    },
+    "decide": {
+      "open": "Décider",
+      "title": "Décision de la maintenance : {{vehicle}}",
+      "facts": "Écrit {{declared}} km, GPS {{gps}} km (couverture {{coverage}} %).",
+      "km": "Km retenus",
+      "reason": "Raison",
+      "save": "Retenir"
+    },
+    "consumption": {
+      "introOpen": "Mois ouvert : les litres des missions sont estimés (saisis, sinon la norme) jusqu'à la clôture.",
+      "introClosed": "Mois clôturé : les litres retenus de chaque véhicule sont répartis sur ses missions ; le reste est hors missions.",
+      "litres": "Litres retenus",
+      "cost": "Coût du carburant",
+      "interventions": "Interventions",
+      "outside": "Litres hors missions",
+      "byUnit": "Par unité",
+      "byIntervention": "Par intervention",
+      "unit": "Unité",
+      "vehicles": "Véhicules",
+      "date": "Date",
+      "intervention": "Intervention",
+      "estimated": "Estimé",
+      "outsideRow": "Hors missions (trajets, exercices...)",
+      "costLink": "Le coût complet de chaque intervention (consommables et carburant) est dans",
+      "costLinkText": "l'inventaire général"
+    },
+    "byFuel": "Consommation par carburant",
+    "atPrice": "à {{price}} le litre",
+    "report": {
+      "title": "Rapport officiel : tableau de consommation du carburant",
+      "help": "Le rapport mensuel que la direction régionale signe pour chaque carburant, comme le tableau tenu à la main : le budget, puis chaque véhicule par unité avec son compteur, son réservoir, ses pleins et son ratio (50 km ajoutés par heure de travail), puis les bons jour par jour, les notes et les signatures.",
+      "pdf": "Imprimer (PDF)",
+      "xlsx": "Fichier Excel",
+      "number": "Numéro du rapport",
+      "notes": "Notes du rapport",
+      "notesHint": "Missions hors gouvernorat, véhicules extérieurs ravitaillés avec la carte… une note par ligne",
+      "signatories": "Signatures",
+      "signTitle": "Qualité",
+      "signName": "Nom",
+      "addSign": "Ajouter une signature"
+    }
+  },
+  "fuelCards": {
+    "intro": "La carte principale de la direction est chargée en début d'année ; la carte de chaque véhicule est rechargée depuis elle selon les besoins, quel que soit son carburant. Chaque bon utilisé est débité de la carte du véhicule ; les interventions viennent des missions et les km de Traccar, à côté des km saisis.",
+    "year": "Année",
+    "month": "Mois",
+    "wholeYear": "Toute l'année",
+    "actions": "Actions",
+    "main": {
+      "title": "Carte principale",
+      "load": "Charger la carte principale",
+      "loadHelp": "Le montant chargé sur la carte principale : celui de l'année au début, ou un complément.",
+      "opening": "Solde au début",
+      "loads": "Chargements",
+      "topups": "Recharges des véhicules",
+      "returns": "Retours vers la carte principale",
+      "closing": "Solde restant",
+      "rule": "Solde restant = solde au début + chargements − recharges + retours."
+    },
+    "total": {
+      "spent": "Consommation ({{litres}} l)",
+      "cards": "Total des soldes des véhicules",
+      "interventions": "Interventions",
+      "kmGps": "km Traccar",
+      "kmWritten": "km saisis"
+    },
+    "months": {
+      "title": "Par mois : {{year}}",
+      "chart": "Recharges et consommation par mois (DT)",
+      "titleRange": "Par mois : du {{start}} au {{end}}"
+    },
+    "cards": {
+      "title": "Cartes des véhicules ({{n}})",
+      "rule": "Solde d'une carte = solde au début + recharges − retours − bons utilisés. Faible sous {{low}}."
+    },
+    "col": {
+      "opening": "Solde au début",
+      "topups": "Recharges",
+      "returned": "Retour {{n}}",
+      "spent": "Consommation",
+      "litres": "Litres",
+      "refuels": "{{litres}} l · {{n}} plein(s)",
+      "closing": "Solde restant",
+      "notFollowed": "Pas encore suivie",
+      "interventions": "Interventions",
+      "kmGps": "km Traccar",
+      "kmWritten": "km saisis",
+      "noTracker": "Sans traceur"
+    },
+    "state": {
+      "negative": "Solde négatif",
+      "low": "Solde faible",
+      "ok": "Normal"
+    },
+    "kind": {
+      "load": "Chargement de la carte principale",
+      "topup": "Recharge de la carte du véhicule",
+      "return": "Retour vers la carte principale",
+      "opening": "Solde au début du suivi"
+    },
+    "topup": {
+      "open": "Recharger",
+      "title": "Carte de {{vehicle}}",
+      "balance": "Solde restant : {{n}}",
+      "help": {
+        "topup": "Le montant est débité de la carte principale et crédité au véhicule.",
+        "return": "Le montant est débité du véhicule et revient à la carte principale.",
+        "opening": "Ce que la carte portait au début du suivi, sans débit de la carte principale."
+      }
+    },
+    "moves": {
+      "title": "Mouvements des cartes ({{n}})",
+      "date": "Date",
+      "kind": "Mouvement",
+      "amount": "Montant",
+      "amountDt": "Montant (DT)",
+      "note": "Note",
+      "by": "Saisi par",
+      "cancelled": "Annulé",
+      "cancel": "Annuler le mouvement",
+      "cancelTitle": "Annuler un mouvement de carte",
+      "cancelHelp": "Un mouvement n'est jamais supprimé : il reste annulé avec son motif et ne compte plus.",
+      "reason": "Motif de l'annulation"
+    },
+    "overview": {
+      "intro": "Le suivi général de toutes les directions : soldes initiaux et restants des cartes principales, consommations, soldes des cartes des véhicules, interventions, réparations et vidanges, km et arrêts hors casernes, par direction et par unité, pour préparer la comptabilité analytique. Choisissez un gouvernorat pour ouvrir ses cartes.",
+      "title": "Suivi général des cartes Agilis",
+      "initial": "Solde initial (début + chargements)",
+      "mainLeft": "Reste sur les cartes principales",
+      "totalCost": "Coût total (carburant + huile + entretien)",
+      "repairs": "Réparations",
+      "oil": "Vidanges",
+      "km": "Distance (km)",
+      "stops": "Arrêts hors casernes",
+      "lowCards": "Cartes à solde faible ou négatif",
+      "rule": "La distance de Traccar, sinon la saisie pour les véhicules sans traceur. Coût total = carburant des bons + huile + entretien et pièces de la fiche d'entretien.",
+      "statsTitle": "Statistiques",
+      "unitsMost": "Unités les plus consommatrices",
+      "unitsLeast": "Unités les moins consommatrices",
+      "vehiclesMost": "Véhicules les plus consommateurs",
+      "vehiclesLeast": "Véhicules les moins consommateurs",
+      "idle": "{{n}} véhicule(s) sans aucun plein sur la période.",
+      "perIntervention": "{{n}} par intervention",
+      "per100": "{{n}} aux 100 km",
+      "stopHours": "{{h}} h · {{open}} à vérifier",
+      "directorates": "Directions régionales ({{n}})",
+      "directorate": "Direction régionale",
+      "vehicles": "{{n}} véhicule(s) · {{followed}} suivi(s)",
+      "repairsOil": "Réparations · vidanges",
+      "lowN": "{{n}} faible(s)",
+      "units": "Unités ({{n}})",
+      "unit": "Unité",
+      "unitsHelp": "Les unités de la plus à la moins consommatrice, avec leurs arrêts hors casernes comme dans l'onglet des arrêts.",
+      "upkeepCost": "Huile et entretien",
+      "choose": "Gouvernorats :",
+      "allGovs": "Tous les gouvernorats",
+      "unitVehicles": "Véhicules de {{unit}}",
+      "found": "Véhicules trouvés ({{n}})"
+    },
+    "period": {
+      "label": "Période",
+      "month": "Mois",
+      "year": "Année entière",
+      "range": "Entre deux dates",
+      "from": "Du",
+      "to": "Au"
+    },
+    "number": {
+      "shown": "Carte n°",
+      "edit": "N° de carte",
+      "title": "Numéro de carte : {{card}}",
+      "label": "Numéro imprimé sur la carte",
+      "help": "Seulement le numéro imprimé, pour retrouver la carte. Jamais le code secret. Une carte remplacée prend son nouveau numéro."
     }
   }
 }

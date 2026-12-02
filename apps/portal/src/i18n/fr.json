@@ -61,7 +61,9 @@
     "copy": "Copier",
     "copied": "Copié dans le presse-papiers.",
     "copyFailed": "Copie impossible : sélectionnez le texte et copiez-le manuellement.",
-    "loadMore": "Charger plus"
+    "loadMore": "Charger plus",
+    "search": "Rechercher",
+    "noMatch": "Aucun résultat pour cette recherche."
   },
   "notFound": {
     "title": "Page introuvable",
@@ -83,7 +85,8 @@
     "n198": "Protection civile",
     "n190": "SAMU",
     "n197": "Police secours",
-    "n193": "Garde nationale"
+    "n193": "Garde nationale",
+    "point5": "Établissements de santé : un seul compte pour l'application et le portail, activé par l'administrateur pour les personnes de la liste nominative."
   },
   "verify": {
     "title": "Vérification de certificat",
@@ -239,7 +242,8 @@
       "certificate": "Certificat",
       "activities": "Exercices et événements",
       "prevention": "Prévention et rapports",
-      "changes": "Journal des modifications"
+      "changes": "Journal des modifications",
+      "hospitals": "Hôpitaux"
     }
   },
   "overview": {
@@ -817,7 +821,24 @@
     "invalid_dates": "La date de fin doit suivre la date de début.",
     "visit_open": "L’établissement a déjà une visite en cours.",
     "reservation_lifted": "Cette réserve est levée.",
-    "invalid_year": "Année invalide."
+    "invalid_year": "Année invalide.",
+    "kind_crossing": "Pas de passage entre natures : votre compte est lié à un établissement d'une autre nature.",
+    "kind_hidden": "Cette nature n'est pas ouverte pour le moment.",
+    "request_pending": "Vous avez déjà une demande en examen.",
+    "not_a_health_institution": "Cet établissement n'est pas un établissement de santé.",
+    "org_required": "Choisissez l'établissement.",
+    "not_on_nominal_list": "Cette personne ne figure pas sur la liste nominative de l'établissement.",
+    "grant_required": "Vous n'avez pas ce droit ; l'administrateur l'accorde.",
+    "hospital_not_in_base": "Cet hôpital n'est pas dans la base du relevé.",
+    "hospital_already_claimed": "Un autre établissement a déjà choisi cet hôpital.",
+    "hospital_not_found": "Hôpital introuvable.",
+    "hospital_archived": "Cet hôpital est archivé.",
+    "unknown_bed_type": "Type de lit inconnu.",
+    "unknown_specialty": "Spécialité inconnue.",
+    "bed_type_exists": "Ce type de lit existe déjà.",
+    "capacity_closed": "La saisie de capacité est fermée hors d'un axe de crise activé.",
+    "free_over_total": "Les lits libres dépassent le total.",
+    "health_crisis_only": "Disponible seulement en crise sanitaire."
   },
   "live": {
     "title": "Position en direct",
@@ -912,6 +933,7 @@
     "help": "Un exercice s’enregistre une fois réalisé ; un événement public se déclare à l’avance pour que le bureau se prépare.",
     "add": "Ajouter",
     "addTitle": "Exercice ou événement",
+    "editTitle": "Modifier l'exercice ou l'événement",
     "empty": "Aucun exercice ni événement enregistré.",
     "kind": "Type",
     "kinds": {
@@ -1124,5 +1146,202 @@
       "valid_until": "Valable jusqu'au",
       "version": "Version"
     }
+  },
+  "kindMenu": {
+    "label": "Nature de l'établissement",
+    "choose": "Choisissez la nature de votre établissement",
+    "hint": "Vous n'entrez que dans l'espace de la nature de votre établissement ; le serveur le vérifie.",
+    "allowedHealth": "Votre compte est activé pour un établissement de santé : l'espace des hôpitaux est ouvert depuis votre établissement.",
+    "noHealth": "Votre compte n'appartient encore à aucun établissement {{kind}}. Demandez l'activation de votre compte d'établissement de santé.",
+    "noInstitution": "Votre compte n'appartient encore à aucun établissement {{kind}}. Enregistrez d'abord votre établissement.",
+    "requestHealth": "Demander un compte d'établissement de santé",
+    "denied": "Accès refusé",
+    "hidden": "La nature « {{kind}} » n'est pas ouverte pour le moment.",
+    "crossing": "Votre compte est lié à un établissement {{own}} et ne peut pas entrer dans l'espace {{kind}}. La tentative est journalisée.",
+    "enterAs": "Entrer comme établissement {{kind}}",
+    "kinds": {
+      "health": "Santé",
+      "industrial": "Industrielle",
+      "energy": "Énergie et carburants",
+      "tourism": "Tourisme",
+      "education": "Éducation",
+      "social_care": "Action sociale",
+      "public_admin": "Administration publique",
+      "culture_sport": "Culture et sport",
+      "commercial": "Commerce",
+      "transport": "Transport",
+      "religious": "Culte",
+      "other": "Autre"
+    }
+  },
+  "hospitalAccount": {
+    "title": "Je représente un établissement de santé",
+    "lead": "Un seul compte pour l'application et le portail, activé uniquement par l'administrateur du système.",
+    "rule1": "Le directeur général envoie la liste nominative de ses représentants.",
+    "rule2": "L'administrateur active le compte des personnes de la liste et fixe l'établissement, le rôle et les droits.",
+    "rule3": "Pas de passage entre natures : un compte d'établissement de santé n'entre pas dans un autre espace.",
+    "formTitle": "Demande d'activation",
+    "fullName": "Nom et prénom",
+    "phone": "Téléphone",
+    "jobTitle": "Fonction",
+    "orgName": "Établissement de santé",
+    "sameAccount": "Le même compte sert dans l'application mobile.",
+    "send": "Envoyer la demande",
+    "mine": "Mes demandes",
+    "active": "Votre compte est activé pour {{org}}.",
+    "openSpace": "Ouvrir l'espace des hôpitaux",
+    "status": {
+      "pending": "En examen",
+      "active": "Activé",
+      "refused": "Refusé",
+      "suspended": "Suspendu"
+    }
+  },
+  "hospitals": {
+    "title": "Hôpitaux",
+    "pick": "Choisir un hôpital de la base",
+    "propose": "Proposer un nouvel hôpital",
+    "help": "Les hôpitaux viennent de la couche du relevé de terrain, sans doublon. La position est verrouillée ; les modifications partent au relevé comme propositions.",
+    "empty": "Aucun hôpital choisi.",
+    "complete": "Fiche complète à {{n}} %",
+    "archived": "Archivé",
+    "awaitingEntry": "En attente de saisie",
+    "stale": "Non mis à jour depuis 6 h",
+    "pickTitle": "Choisir un hôpital du relevé",
+    "pickHelp": "Cherchez par nom et choisissez l'hôpital de votre établissement.",
+    "search": "Rechercher",
+    "claimed": "Déjà choisi",
+    "choose": "Choisir",
+    "proposeTitle": "Proposer un nouvel hôpital",
+    "proposeHelp": "Le point part au relevé de terrain ; l'hôpital est ajouté après validation.",
+    "name": "Nom",
+    "proposeMap": "Carte : cliquez pour placer l'hôpital",
+    "note": "Remarque",
+    "sendToSurvey": "Envoyer au relevé",
+    "er": {
+      "normal": "Normal",
+      "saturated": "Saturé",
+      "closed": "Fermé"
+    },
+    "erPhone": "Téléphone des urgences",
+    "proposals": "Envoyé au relevé",
+    "awaitingSurvey": "En attente du relevé",
+    "proposalKind": {
+      "new": "Nouvel hôpital",
+      "location": "Position erronée",
+      "delete": "Suppression",
+      "card": "Mise à jour de la fiche"
+    },
+    "notHealth": "Cet espace est réservé aux établissements de santé.",
+    "locationLocked": "Position verrouillée : vous pouvez seulement signaler une erreur.",
+    "category": {
+      "university": "CHU",
+      "regional": "Hôpital régional",
+      "district": "Hôpital de circonscription",
+      "local": "Centre de santé de base",
+      "private": "Clinique privée",
+      "military": "Hôpital militaire",
+      "other": "Autre"
+    },
+    "nominal": {
+      "title": "Liste nominative",
+      "help": "Envoyée par le directeur général : qui représente l'établissement dans l'application et le portail.",
+      "sent": "Dernière liste envoyée par {{director}} le {{date}}.",
+      "name": "Nom",
+      "jobTitle": "Fonction",
+      "phone": "Téléphone",
+      "account": "Compte",
+      "state": {
+        "active": "Activé",
+        "pending": "Demande en examen",
+        "none": "Aucune demande",
+        "suspended": "Suspendu"
+      },
+      "director": "Directeur général",
+      "lines": "Noms (une ligne par personne : nom ; fonction ; téléphone)",
+      "example": "Sami Hammami; Chef des urgences; 98123456",
+      "send": "Envoyer la liste"
+    },
+    "capacity": {
+      "title": "Capacité en direct",
+      "titleHealth": "Capacité en direct (crise sanitaire)",
+      "closed": "La saisie de capacité n'est ouverte que dans un axe de crise activé. La fiche reste toujours visible pour les équipes.",
+      "axis": "Axe {{number}} · {{name}}",
+      "next": "Prochaine saisie : {{at}}",
+      "er": "État des urgences",
+      "note": "Remarque",
+      "send": "Envoyer",
+      "history": "Historique",
+      "at": "Heure",
+      "freeBeds": "Lits libres",
+      "oxygenDays": "Jours d'oxygène",
+      "by": "Par",
+      "health": {
+        "oxygen_stock_l": "Stock d'oxygène (L)",
+        "oxygen_daily_l": "Consommation par jour (L)",
+        "admissions": "Admissions",
+        "discharges": "Sorties",
+        "transfers": "Transferts",
+        "staff_absent": "Personnel absent"
+      }
+    },
+    "transport": {
+      "ask": "Demander un transport à la Protection civile",
+      "title": "Demande de transport",
+      "kind": "Type",
+      "patients": "Nombre de patients",
+      "detail": "Détails",
+      "send": "Envoyer la demande",
+      "kinds": {
+        "patient_transfer": "Transfert de patients",
+        "oxygen_escort": "Escorte d'oxygène",
+        "disinfection": "Désinfection",
+        "other": "Autre"
+      }
+    },
+    "card": {
+      "title": "Fiche de l'hôpital",
+      "help": "Un changement de téléphone ou de lits part au relevé comme proposition ; l'original reste jusqu'à validation.",
+      "category": "Catégorie",
+      "reception": "Téléphone de l'accueil",
+      "beds": "Lits",
+      "removeBed": "Retirer {{name}}",
+      "addBed": "Ajouter un type de lit",
+      "newBed": "Nouveau type de lit",
+      "addBedButton": "Ajouter le type",
+      "specialties": "Spécialités",
+      "newSpecialty": "Nouvelle spécialité",
+      "addSpecialty": "Ajouter la spécialité",
+      "entrance": "Entrée des urgences",
+      "saved": "Fiche enregistrée."
+    },
+    "location": {
+      "title": "Position",
+      "wrong": "Qu'est-ce qui est faux dans la position ?",
+      "send": "Signaler au relevé"
+    },
+    "archive": {
+      "reason": "Motif de suppression",
+      "button": "Supprimer (archiver)"
+    },
+    "layer": "Couche des hôpitaux (état des urgences dans un axe de crise activé)",
+    "legend": {
+      "hospital": "Hôpital · normal",
+      "hospital_saturated": "Hôpital · saturé",
+      "hospital_closed": "Hôpital · fermé",
+      "hospital_stale": "Hôpital · non mis à jour"
+    }
+  },
+  "mapControls": {
+    "label": "Outils de la carte",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "home": "Revenir à la zone affichée",
+    "toMap": "Plan",
+    "toSatellite": "Satellite",
+    "offline": "L'imagerie satellite demande une connexion à Internet",
+    "noInternet": "Hors ligne",
+    "placeNames": "Noms des lieux",
+    "lost": "Internet coupé : la carte revient au plan"
   }
 }

@@ -27,6 +27,8 @@ export interface Tower {
   field_of_view: [number, number][];
   created_by_name: string | null;
   updated_at: string;
+  archived_at?: string | null;
+  archived_by_name?: string | null;
 }
 
 export interface TowerPage {
@@ -82,6 +84,7 @@ const enc = encodeURIComponent;
 
 export const towerKeys = {
   all: ["towers"] as const,
+  archived: ["towers", "archived"] as const,
   events: (id: string, hours: number) => ["towers", id, "events", hours] as const,
 };
 
@@ -102,7 +105,9 @@ export function compassOf(bearing: number): (typeof COMPASS)[number] {
 
 export function towersApi(api: ApiClient) {
   return {
-    towers: (signal?: AbortSignal) => api.request<TowerPage>(T, { signal }),
+    towers: (signal?: AbortSignal, archived = false) =>
+      api.request<TowerPage>(T, { query: archived ? { archived: true } : undefined, signal }),
+    archiveTower: (id: string) => api.request<Tower>(`${T}/${enc(id)}/archive`, { method: "POST" }),
     createTower: (body: TowerIn) => api.request<TowerCreated>(T, { method: "POST", body }),
     updateTower: (id: string, body: TowerUpdate) => api.request<Tower>(`${T}/${enc(id)}`, { method: "PUT", body }),
     rotateTowerKey: (id: string) => api.request<TowerKey>(`${T}/${enc(id)}/key`, { method: "POST" }),

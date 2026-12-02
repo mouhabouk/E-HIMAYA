@@ -974,3 +974,45 @@ def test_kind_field_helpers() -> None:
     assert domain.visible_kind_fields("tourism", values, "public") == {}
     assert domain.visible_kind_fields("tourism", values, "auditor") == {"rooms": 40}
     assert domain.visible_kind_fields("tourism", values, "incident") == values
+
+
+async def test_the_members_buttons_follow_their_keys(client: httpx.AsyncClient, user: User, staff: Staff) -> None:
+    # قاعدة الأزرار (Yamen 2026-11-19): the system administrator withholds the portal's add, update and delete; the
+    # server refuses them, and a member may still leave the institution (it shares its route with «remove a member»).
+    from tests.test_features import revoke, rule
+
+    admin = user()
+    org = await register(client, admin)
+    await approve(client, staff, org["id"])
+    base = f"/api/v1/orgs/{org['id']}"
+
+    def member_ids() -> Any:
+        return client.get(f"{base}/members", headers=admin)
+
+    await add_member(client, admin, org["id"], user, "member")
+    before = {m["user_id"] for m in (await member_ids()).json()}
+    second = await add_member(client, admin, org["id"], user, "member")
+    mine = next(m["user_id"] for m in (await member_ids()).json() if m["user_id"] not in before)
+    other = next(m["user_id"] for m in (await member_ids()).json() if m["role"] == "member" and m["user_id"] != mine)
+    team = {"full_name": "Sami Ben Salah", "team_role": "representative"}
+    closed = []
+    for key in ("portal_members.delete", "portal_team.add"):
+        r = await rule(client, staff, feature_key=key, effect="hide", target_kind="everyone", target="*")
+        assert r.status_code == 201, r.text
+        closed.append(r.json()["id"])
+    try:
+        hidden = (await client.get("/api/v1/app/features", params={"surface": "portal"}, headers=admin)).json()
+        assert {"portal_members.delete", "portal_team.add"} <= set(hidden["hidden"])
+        # The app holds the institution's space too: it reads the same keys.
+        app = (await client.get("/api/v1/app/features", headers=admin)).json()
+        assert {"portal_members.delete", "portal_team.add"} <= set(app["hidden"])
+        refused = await client.post(f"{base}/team", json=team, headers=admin)
+        assert refused.status_code == 403 and refused.json()["detail"] == "feature_hidden"
+        removed = await client.delete(f"{base}/members/{other}", headers=admin)
+        assert removed.status_code == 403 and removed.json()["detail"] == "feature_hidden"
+        assert (await client.delete(f"{base}/members/{mine}", headers=second)).status_code == 204
+    finally:
+        for rule_id in closed:
+            await revoke(client, staff, rule_id)
+    assert (await client.post(f"{base}/team", json=team, headers=admin)).status_code == 201
+    assert (await client.delete(f"{base}/members/{other}", headers=admin)).status_code == 204

@@ -30,6 +30,7 @@ import {
   type VisitStatus,
 } from "../lib/preventionApi";
 import { canReviewOrgs } from "../lib/roles";
+import { ListSearch, matches } from "../components/ListSearch";
 
 const OPEN: readonly VisitStatus[] = ["requested", "scheduled", "inspected"];
 const FILTERS = ["open", ...VISIT_STATUSES, "all"] as const;
@@ -68,6 +69,8 @@ export function PreventionPage() {
     getNextPageParam: (last) => last.next_cursor,
   });
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, x.org_name, x.inspector_name));
 
   return (
     <div className="page">
@@ -78,6 +81,7 @@ export function PreventionPage() {
         <Link to="/orgs">{t("orgs.detail.back")}</Link>
       </div>
       <p className="muted">{t("prevention.intro")}</p>
+      <ListSearch feature="prevention.search" value={listQ} onChange={setListQ} />
       <div className="filters card filters__row">
         <div className="field">
           <label htmlFor={filterId}>{t("prevention.filter")}</label>
@@ -99,7 +103,7 @@ export function PreventionPage() {
       {query.isSuccess && items.length === 0 && <p className="card empty">{t("prevention.empty")}</p>}
       {items.length > 0 && (
         <ol className="queue" aria-label={t("prevention.title")}>
-          {items.map((v) => {
+          {itemsShown.map((v) => {
             const overdue = v.reservations.filter((r) => r.state === "overdue").length;
             return (
               <li key={v.id} className="card queue__item">
@@ -153,7 +157,7 @@ function ScheduleForm({ visit, onDone }: { visit: StaffVisit; onDone: (v: StaffV
     onSuccess: onDone,
   });
   return (
-    <form
+    <form data-feature="prevention.edit"
       className="card visit-form"
       aria-labelledby={`${ids}-t`}
       onSubmit={(e) => {
@@ -459,7 +463,7 @@ function CancelForm({ visit, onDone }: { visit: StaffVisit; onDone: (v: StaffVis
   const [checked, setChecked] = useState(false);
   const mutation = useMutation({ mutationFn: () => api.cancelVisit(visit.id, reason.trim()), onSuccess: onDone });
   return (
-    <form
+    <form data-feature="prevention.delete"
       className="visit-form visit-form--inline"
       noValidate
       onSubmit={(e) => {

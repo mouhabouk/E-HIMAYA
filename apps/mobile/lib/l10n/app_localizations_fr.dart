@@ -5823,6 +5823,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get staffSimHospital => '[SIM]';
 
   @override
+  String get staffHospitalBest => 'Le plus adapté';
+
+  @override
+  String get staffErNormal => 'Urgences normales';
+
+  @override
+  String get staffErSaturated => 'Urgences saturées';
+
+  @override
+  String get staffErClosed => 'Urgences fermées';
+
+  @override
+  String get staffErStale => 'non mis à jour';
+
+  @override
+  String get staffHospitalCrewDecides =>
+      'Dans l\'axe de crise : état des urgences et le plus adapté. L\'équipe décide.';
+
+  @override
   String get staffTriageGreenShort => 'Vert';
 
   @override
@@ -7155,6 +7174,53 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get lifeTitle => 'Vie du signalement';
+
+  @override
+  String get lifeReadOnly => 'Clos · lecture seule';
+
+  @override
+  String get lifeReceived => 'Reçu';
+
+  @override
+  String get lifeDispatched => 'Moyens envoyés';
+
+  @override
+  String get lifeEnRoute => 'En route';
+
+  @override
+  String get lifeOnScene => 'Sur place';
+
+  @override
+  String get lifeControlled => 'Maîtrisé';
+
+  @override
+  String get lifeClosed => 'Clos';
+
+  @override
+  String get lifeStateDone => 'fait';
+
+  @override
+  String get lifeStateCurrent => 'attendu';
+
+  @override
+  String get lifeStateLate => 'en retard';
+
+  @override
+  String get lifeStateSkipped => 'sauté';
+
+  @override
+  String get lifeStateFailed => 'échoué';
+
+  @override
+  String get lifeStateTodo => 'à venir';
+
+  @override
+  String lifeWaiting(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
   String get awAllRead => 'Lues par l\'équipe';
 
   @override
@@ -7603,7 +7669,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get parTitle => 'Contrôle en zone de danger';
+  String get parTitle => 'Appel nominal en zone de danger';
 
   @override
   String get parEnterHint =>
@@ -8295,6 +8361,28 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get staffHoursTitle => 'Compteur horaire du moteur ou de la pompe';
+
+  @override
+  String get staffHoursStart => 'Compteur avant l\'intervention (h)';
+
+  @override
+  String get staffHoursEnd => 'Compteur après l\'intervention (h)';
+
+  @override
+  String get staffHoursMissing =>
+      'Les heures se calculent avec les deux compteurs';
+
+  @override
+  String get staffHoursOrder =>
+      'Le compteur après est inférieur au compteur avant';
+
+  @override
+  String staffHoursWorked(String n) {
+    return 'Heures de marche : $n h';
+  }
+
+  @override
   String get staffRosterTitle => 'Mes gardes';
 
   @override
@@ -8768,6 +8856,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get staffSurveyNoCapture => 'Aucun relevé.';
 
   @override
+  String get staffSurveyApprovedTitle => 'Validés et à jour';
+
+  @override
+  String get staffSurveyApprovedHere =>
+      'Ce point est validé et à jour : inutile de le relever à nouveau.';
+
+  @override
   String get staffSurveyPending => 'Sur le téléphone';
 
   @override
@@ -8797,4 +8892,554 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get staffSurveyNext => 'Suivant';
+
+  @override
+  String get unitLogTitle => 'Journal d\'activité de l\'unité';
+
+  @override
+  String get unitLogDraft => 'Se remplit seul pendant la mission';
+
+  @override
+  String get unitLogReview => 'Relisez-le, puis confirmez et signez';
+
+  @override
+  String unitLogConfirmedAt(String time) {
+    return 'Confirmé et signé à $time';
+  }
+
+  @override
+  String get unitLogStateDraft => 'Brouillon automatique';
+
+  @override
+  String get unitLogStateReview => 'En attente de vous';
+
+  @override
+  String get unitLogStateConfirmed => 'Confirmée et signée';
+
+  @override
+  String get unitLogLeader => 'Chef d\'unité';
+
+  @override
+  String get unitLogPeople => 'Personnel';
+
+  @override
+  String get unitLogVehicles => 'Engins et matériel';
+
+  @override
+  String get unitLogLines => 'Journal d\'activité';
+
+  @override
+  String get unitLogAddenda => 'Addenda après signature';
+
+  @override
+  String get unitLogAdd => 'Ajouter une ligne';
+
+  @override
+  String get unitLogAddendum => 'Ajouter un addendum';
+
+  @override
+  String get unitLogCorrect => 'Corriger cette ligne';
+
+  @override
+  String get unitLogCorrection => 'Correction';
+
+  @override
+  String get unitLogTime => 'Heure';
+
+  @override
+  String get unitLogKind => 'Ce qui s\'est passé';
+
+  @override
+  String get unitLogAbout => 'Concerne qui ou quoi';
+
+  @override
+  String get unitLogText => 'En mots';
+
+  @override
+  String get unitLogTextRequired => 'Écrivez-le en mots';
+
+  @override
+  String get unitLogSend => 'Enregistrer la ligne';
+
+  @override
+  String get unitLogConfirm => 'Confirmer et signer';
+
+  @override
+  String get unitLogStatement =>
+      'Je confirme que cette fiche est exacte et complète.';
+
+  @override
+  String get unitLogPrint => 'La fiche en PDF';
+
+  @override
+  String get unitLogFailed => 'Non enregistré, réessayez';
+
+  @override
+  String get unitLogOutOfPeriod => 'Cette heure est hors de la mission';
+
+  @override
+  String get unitLogMissionOpen =>
+      'Vous la confirmez une fois l\'engin libéré.';
+
+  @override
+  String get unitLogConfirmedNote =>
+      'La fiche est confirmée : les nouvelles lignes sont des addenda datés.';
+
+  @override
+  String unitLogDigest(String digest) {
+    return 'Empreinte $digest';
+  }
+
+  @override
+  String get unitLogSourceVehicle => 'État de l\'engin';
+
+  @override
+  String get unitLogSourceMission => 'Journal de mission';
+
+  @override
+  String get unitLogSourceSitrep => 'Point de situation';
+
+  @override
+  String get unitLogSourcePar => 'Appel nominal';
+
+  @override
+  String get unitLogSourceLeader => 'Ajouté par le chef';
+
+  @override
+  String get unitLogKindWaterFuel => 'Eau ou carburant';
+
+  @override
+  String get unitLogKindCrewChange => 'Relève d\'équipage';
+
+  @override
+  String get unitLogKindInjury => 'Agent blessé';
+
+  @override
+  String get unitLogKindEquipment => 'Matériel en panne';
+
+  @override
+  String get unitLogKindCoordination => 'Coordination';
+
+  @override
+  String get unitLogKindRest => 'Repos de l\'équipe';
+
+  @override
+  String get unitLogKindOther => 'Autre';
+
+  @override
+  String get mapZoomIn => 'Zoom avant';
+
+  @override
+  String get mapZoomOut => 'Zoom arrière';
+
+  @override
+  String get mapHome => 'Revenir à la zone affichée';
+
+  @override
+  String get mapToStreet => 'Plan';
+
+  @override
+  String get mapToSatellite => 'Satellite';
+
+  @override
+  String get mapSatelliteOffline =>
+      'L\'imagerie satellite demande une connexion à Internet';
+
+  @override
+  String get mapNoInternet => 'Hors ligne';
+
+  @override
+  String get mapPlaceNames => 'Noms des lieux';
+
+  @override
+  String get securingsTitle => 'Sécurisations';
+
+  @override
+  String get securingsMine => 'Mes sécurisations';
+
+  @override
+  String get securingPlanned => 'Programmée';
+
+  @override
+  String get securingRunning => 'En cours';
+
+  @override
+  String get securingMajor => 'Grand événement';
+
+  @override
+  String get securingResources => 'Moyens et postes';
+
+  @override
+  String get securingOnPost => 'Au poste';
+
+  @override
+  String get securingDocuments => 'Documents';
+
+  @override
+  String get securingCases => 'Cas';
+
+  @override
+  String get securingNoCase => 'Aucun cas';
+
+  @override
+  String get securingTimeline => 'Journal du chef';
+
+  @override
+  String get securingAddCase => 'Noter un cas';
+
+  @override
+  String get securingAddLine => 'Ajouter au journal';
+
+  @override
+  String get securingLogArrival => 'Arrivée';
+
+  @override
+  String get securingLogAway => 'Poste quitté';
+
+  @override
+  String get securingLogBack => 'Retour au poste';
+
+  @override
+  String get securingLogAttendance => 'Affluence réelle';
+
+  @override
+  String get securingLogIncident => 'Incident';
+
+  @override
+  String get securingLogSupport => 'Demande de renfort';
+
+  @override
+  String get securingLogPar => 'Appel du personnel';
+
+  @override
+  String get securingLogNote => 'Note';
+
+  @override
+  String get securingLogAlert => 'Alerte';
+
+  @override
+  String get securingLogLevel => 'Niveau';
+
+  @override
+  String get securingLogStatus => 'Statut';
+
+  @override
+  String get securingCaseMalaise => 'Malaise';
+
+  @override
+  String get securingCaseInjury => 'Blessure';
+
+  @override
+  String get securingCaseFall => 'Chute';
+
+  @override
+  String get securingCaseBurn => 'Brûlure';
+
+  @override
+  String get securingCaseCrush => 'Bousculade';
+
+  @override
+  String get securingCaseLostChild => 'Enfant perdu';
+
+  @override
+  String get securingCaseOther => 'Autre cas';
+
+  @override
+  String get securingCount => 'Nombre';
+
+  @override
+  String get securingSeverity => 'Gravité';
+
+  @override
+  String get securingPost => 'Poste';
+
+  @override
+  String get securingOutcome => 'Issue';
+
+  @override
+  String get securingOutcomeTreated => 'Traité sur place';
+
+  @override
+  String get securingOutcomeEvacuated => 'Évacué';
+
+  @override
+  String get securingOutcomeRefused => 'Refus de soins';
+
+  @override
+  String get securingConverted => 'Intervention';
+
+  @override
+  String get securingNote => 'Détails';
+
+  @override
+  String get securingSend => 'Envoyer';
+
+  @override
+  String get securingSendNow => 'Toucher pour envoyer';
+
+  @override
+  String get securingReport => 'Rapport de mission';
+
+  @override
+  String get securingReportDraft => 'Brouillon';
+
+  @override
+  String get securingReportSigned => 'Signé, en attente de la salle';
+
+  @override
+  String get securingReportReturned => 'Renvoyé par la salle';
+
+  @override
+  String get securingReportApproved => 'Validé par la salle';
+
+  @override
+  String get securingNarrative => 'Déroulement de la mission';
+
+  @override
+  String get securingDifficulties => 'Difficultés';
+
+  @override
+  String get securingRecommendations => 'Recommandations';
+
+  @override
+  String get securingPhoto => 'Ajouter une photo';
+
+  @override
+  String get securingSave => 'Enregistrer';
+
+  @override
+  String get securingSaved => 'Brouillon enregistré';
+
+  @override
+  String get securingSign => 'Signer le rapport';
+
+  @override
+  String get securingStatement =>
+      'Je certifie ce rapport exact et complet à ma connaissance';
+
+  @override
+  String get securingFrozen => 'Le rapport signé ne se modifie plus.';
+
+  @override
+  String get securingNarrativeRequired =>
+      'Écrivez au moins 10 caractères sur le déroulement';
+
+  @override
+  String get securingGone => 'Cette sécurisation est close';
+
+  @override
+  String get securingFailed => 'Envoi impossible, réessayez';
+
+  @override
+  String securingWaiting(int n) {
+    return '$n en attente du réseau';
+  }
+
+  @override
+  String securingPhotos(int n) {
+    return '$n photos';
+  }
+
+  @override
+  String securingReturnedNote(String note) {
+    return 'Renvoyé par la salle : $note';
+  }
+
+  @override
+  String get staffTrainingTitle => 'Ma formation';
+
+  @override
+  String get staffTrainingSub => 'Leçons et quiz hors ligne';
+
+  @override
+  String staffTrainingOpen(int count) {
+    return '$count leçons à faire';
+  }
+
+  @override
+  String get staffTrainingOfflineCopy => 'Copie conservée sur le téléphone';
+
+  @override
+  String staffTrainingWaiting(int count) {
+    return '$count tentatives en attente du réseau';
+  }
+
+  @override
+  String get staffTrainingAssigned => 'Mes leçons assignées';
+
+  @override
+  String get staffTrainingNoAssigned =>
+      'Aucune leçon assignée pour l\'instant.';
+
+  @override
+  String get staffTrainingCertificates => 'Mes certificats';
+
+  @override
+  String staffTrainingLevel(int level) {
+    return 'Niveau $level';
+  }
+
+  @override
+  String staffTrainingCertUntil(String date) {
+    return 'Valable jusqu\'au $date';
+  }
+
+  @override
+  String get staffTrainingLibrary => 'Bibliothèque par axe';
+
+  @override
+  String staffTrainingMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String staffTrainingDue(String date) {
+    return 'Échéance $date';
+  }
+
+  @override
+  String staffTrainingBest(int pct) {
+    return 'Meilleur score $pct %';
+  }
+
+  @override
+  String get staffTrainingMedia => 'Vidéos et documents';
+
+  @override
+  String get staffTrainingVideo => 'Vidéo (réseau requis)';
+
+  @override
+  String get staffTrainingPdf => 'Document PDF (réseau requis)';
+
+  @override
+  String staffTrainingStartQuiz(int pct) {
+    return 'Commencer le quiz (réussite $pct %)';
+  }
+
+  @override
+  String get staffTrainingQuizPaused =>
+      'Quiz suspendu : certaines questions sont en mise à jour. La leçon reste lisible.';
+
+  @override
+  String get staffTrainingQuiz => 'Quiz';
+
+  @override
+  String staffTrainingQuestion(int n, int total) {
+    return 'Question $n sur $total';
+  }
+
+  @override
+  String get staffTrainingSubmit => 'Valider les réponses';
+
+  @override
+  String staffTrainingPassed(int pct) {
+    return 'Réussi : $pct %';
+  }
+
+  @override
+  String staffTrainingFailed(int pct, int pass) {
+    return '$pct %, réussite à $pass %. Relisez les paragraphes et réessayez.';
+  }
+
+  @override
+  String staffTrainingWhy(String text) {
+    return 'Explication : $text';
+  }
+
+  @override
+  String get fieldMapTitle => 'Carte d\'intervention';
+
+  @override
+  String get fieldMapHint =>
+      'Les symboles dessinés sur l\'intervention par le commandant et la salle.';
+
+  @override
+  String fieldMapCount(int count) {
+    return '$count éléments sur la carte';
+  }
+
+  @override
+  String get fieldMapAlert =>
+      'Vous êtes dans une zone chaude et votre équipe n\'est pas inscrite à l\'appel de présence.';
+
+  @override
+  String fieldMapAlertOther(String team) {
+    return '$team est dans une zone chaude sans appel de présence.';
+  }
+
+  @override
+  String get fieldMapAlertAct => 'Inscrire mon équipe à l\'appel de présence';
+
+  @override
+  String get fieldMapFrozen =>
+      'L\'intervention est close : sa carte est figée.';
+
+  @override
+  String get fieldMapDraw => 'Dessiner un symbole';
+
+  @override
+  String get fieldMapHintPoint => 'Touchez la carte pour le placer.';
+
+  @override
+  String get fieldMapHintLine => 'Touchez deux points ou plus.';
+
+  @override
+  String get fieldMapHintArea => 'Touchez trois points ou plus.';
+
+  @override
+  String get fieldMapText => 'Texte';
+
+  @override
+  String get fieldMapNumber => 'Nombre';
+
+  @override
+  String get fieldMapSave => 'Enregistrer sur la carte';
+
+  @override
+  String get fieldMapUndo => 'Annuler le dernier point';
+
+  @override
+  String get fieldMapCancel => 'Annuler';
+
+  @override
+  String get fieldMapWaiting => 'En attente du réseau';
+
+  @override
+  String get fieldMapSaved =>
+      'Dessiné. Il parvient à la salle dès que le réseau le permet.';
+
+  @override
+  String get fieldMapFailed => 'La carte n\'a pas pu être mise à jour.';
+
+  @override
+  String get fieldMapElements => 'Éléments de la carte';
+
+  @override
+  String get fieldMapEmpty => 'Rien n\'est encore dessiné.';
+
+  @override
+  String get fieldMapDelete => 'Supprimer';
+
+  @override
+  String get fieldMapByRoom => 'Salle';
+
+  @override
+  String get fieldMapByField => 'Terrain';
+
+  @override
+  String get fieldMapLate => 'Reçu après la clôture';
+
+  @override
+  String fieldMapWarnings(int count) {
+    return '$count adresses dangereuses à proximité';
+  }
+
+  @override
+  String get fieldMapInsideZone => 'dans une zone dessinée';
+
+  @override
+  String get listSearch => 'Rechercher';
+
+  @override
+  String get listNoMatch => 'Aucun résultat pour cette recherche.';
 }

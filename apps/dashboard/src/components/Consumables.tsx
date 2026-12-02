@@ -3,6 +3,7 @@
 // «المحتوى» in the vehicles table and a panel «المحتوى والصلاحية» on each vehicle. The system administrator reveals
 // or withdraws every part from the permissions page (feature «consumables» and its buttons).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ExportButtons } from "./ExportButtons";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useServices } from "../context/services";
@@ -22,16 +23,18 @@ import {
   type KitStateRow,
   type RestockRequest,
   type StandardRow,
+  type UnitPrices,
 } from "../lib/consumables";
+import { Stepper } from "./Stepper";
 import { useCan } from "../lib/features";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
-import { saveDownload } from "../lib/layersApi";
 import { inventoryKeys } from "../lib/inventory";
 import { ErrorBox, Loading } from "./Feedback";
 import { IconTile } from "./Icon";
 import { categoryName } from "./InventoryForms";
 import { InlineDialog, ReasonField } from "./Phase9Bits";
 import { SimTag } from "./StreamBits";
+import { ListSearch, matches } from "./ListSearch";
 
 const MIN_REASON = { min: 5, max: 300 };
 
@@ -69,9 +72,12 @@ export function ConsumablesView({ gouvernorat }: { gouvernorat: number | null })
   const monthId = useId();
   const [month, setMonth] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [listQ, setListQ] = useState("");
   const items = useKitItems();
   // The general inventory and its export, revealed or withheld by the system administrator (Yamen 2026-11-16).
   const accounting = useCan("consumables.accounting", true);
+  // The unit prices (Yamen 2026-11-30), read by everyone who sees the consumables; set by the maintenance department.
+  const prices = useCan("consumables.prices", true);
   const q = useQuery({
     queryKey: kitKeys.overview(gouvernorat, month),
     queryFn: ({ signal }) => api.kitOverview({ gouvernorat, month }, signal),
@@ -82,6 +88,9 @@ export function ConsumablesView({ gouvernorat }: { gouvernorat: number | null })
   const o = q.data;
   const all = items.data.items;
   const sim = all.some((i) => i.simulated);
+  const expiring = o.expiring.filter((l) =>
+    matches(listQ, l.vehicle_label, l.unit_name, itemName(all, l.item_key, lang), l.batch),
+  );
   const kpis: [string, number, "navy" | "green" | "amber" | "red" | "orange"][] = [
     ["vehicles", o.vehicles, "navy"],
     ["complete", o.complete, "green"],
@@ -135,6 +144,7 @@ export function ConsumablesView({ gouvernorat }: { gouvernorat: number | null })
 
       <section className="card" aria-labelledby="kit-expiring">
         <h2 id="kit-expiring">{t("consumables.expiring.title", { n: fmt.number(o.warn_days) })}</h2>
+        <ListSearch feature="consumables.search" value={listQ} onChange={setListQ} />
         {o.expiring.length === 0 ? (
           <p className="muted">{t("consumables.expiring.empty")}</p>
         ) : (
@@ -150,7 +160,7 @@ export function ConsumablesView({ gouvernorat }: { gouvernorat: number | null })
                 </tr>
               </thead>
               <tbody>
-                {o.expiring.map((l) => (
+                {expiring.map((l) => (
                   <tr key={l.lot_id}>
                     <th scope="row" dir="auto">
                       <button type="button" className="btn btn--link" onClick={() => setOpen(l.vehicle_id)}>
@@ -192,6 +202,7 @@ export function ConsumablesView({ gouvernorat }: { gouvernorat: number | null })
       </section>
 
       {accounting && <AccountingSection gouvernorat={gouvernorat} month={month ?? o.month} all={all} />}
+      {prices && <PricesSection />}
 
       <StandardSection />
     </div>
@@ -212,27 +223,24 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
     queryKey: kitKeys.accounting(gouvernorat, month),
     queryFn: ({ signal }) => api.kitAccounting({ gouvernorat, month }, signal),
   });
-  const download = useMutation({
-    mutationFn: () => api.kitAccountingXlsx({ gouvernorat, month }),
-    onSuccess: saveDownload,
-  });
   const data = q.data;
+  // Yamen 2026-11-30: the fuel of the missions and its cost; the server leaves it out when it is withheld.
+  const fuel = useCan("consumables.fuel", true) && data?.fuel_l != null;
+  // Yamen 2026-11-30: the consumables at their unit prices and the estimated cost («consumables.prices»).
+  const costs = useCan("consumables.prices", true) && data?.cost != null;
+  const dinars = (v: number | null) => (v === null ? "—" : fmt.dinars(Math.round(v * 1000)));
   const several = data ? new Set(data.units.map((u) => u.gouvernorat_code)).size > 1 : false;
   const used = data ? RECORD_KEYS.filter((k) => data.units.some((u) => (u.record[k] ?? 0) > 0)) : [];
   return (
     <section className="card" aria-labelledby="kit-accounting">
       <div className="card__head">
         <h2 id="kit-accounting">{t("consumables.accounting.title", { month })}</h2>
-        <button type="button" className="btn btn--small" disabled={download.isPending} onClick={() => download.mutate()}>
-          {t("consumables.accounting.export")}
-        </button>
+        <ExportButtons
+          label={t("consumables.accounting.export")}
+          file={(format) => api.kitAccountingExport({ gouvernorat, month }, format)}
+        />
       </div>
       <p className="muted">{t("consumables.accounting.intro")}</p>
-      {download.isError && (
-        <p className="alert alert--error" role="alert">
-          {t(errorMessageKey(download.error))}
-        </p>
-      )}
       {q.isPending && <Loading />}
       {q.isError && <ErrorBox error={q.error} onRetry={() => void q.refetch()} />}
       {data && data.units.length === 0 && <p className="muted">{t("consumables.accounting.empty")}</p>}
@@ -251,7 +259,42 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
               <dt className="kpi__label">{t("consumables.accounting.withoutOdometer")}</dt>
               <dd className="kpi__value">{fmt.number(data.without_odometer)}</dd>
             </div>
+            {fuel && (
+              <>
+                <div className="kpi card">
+                  <dt className="kpi__label">{t("consumables.accounting.fuel")}</dt>
+                  <dd className="kpi__value">{fmt.number(data.fuel_l ?? 0)}</dd>
+                </div>
+                <div className="kpi card">
+                  <dt className="kpi__label">{t("consumables.accounting.fuelCost")}</dt>
+                  <dd className="kpi__value">{dinars(data.fuel_cost)}</dd>
+                </div>
+              </>
+            )}
+            {costs && (
+              <>
+                <div className="kpi card">
+                  <dt className="kpi__label">{t("consumables.accounting.consumablesCost")}</dt>
+                  <dd className="kpi__value">{dinars(data.consumables_cost ?? null)}</dd>
+                </div>
+                <div className="kpi card">
+                  <dt className="kpi__label">{t("consumables.accounting.cost")}</dt>
+                  <dd className="kpi__value">{dinars(data.cost ?? null)}</dd>
+                </div>
+              </>
+            )}
           </dl>
+          {costs && (data.unpriced ?? 0) > 0 && (
+            <p className="muted">{t("consumables.accounting.unpriced", { n: fmt.number(data.unpriced ?? 0) })}</p>
+          )}
+          {fuel && (
+            <p className="muted">
+              {t("consumables.accounting.fuelRule", {
+                price: dinars(data.fuel_price),
+                n: fmt.number(data.without_fuel ?? 0),
+              })}
+            </p>
+          )}
           <div className="table-wrap">
             <table className="table">
               <thead>
@@ -264,6 +307,18 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
                       {t(`record.consumable.${k}`)}
                     </th>
                   ))}
+                  {fuel && (
+                    <>
+                      <th scope="col">{t("consumables.accounting.fuel")}</th>
+                      <th scope="col">{t("consumables.accounting.fuelCost")}</th>
+                    </>
+                  )}
+                  {costs && (
+                    <>
+                      <th scope="col">{t("consumables.accounting.consumablesCost")}</th>
+                      <th scope="col">{t("consumables.accounting.cost")}</th>
+                    </>
+                  )}
                   <th scope="col">{t("consumables.accounting.kit")}</th>
                 </tr>
               </thead>
@@ -290,6 +345,27 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
                         {fmt.number(u.record[k] ?? 0)}
                       </td>
                     ))}
+                    {fuel && (
+                      <>
+                        <td className="num">
+                          {fmt.number(u.fuel_l ?? 0)}
+                          {(u.fuel_norm_l ?? 0) > 0 && (
+                            <span className="muted inventory-sub">
+                              {t("consumables.accounting.fuelNorm", { n: fmt.number(u.fuel_norm_l ?? 0) })}
+                            </span>
+                          )}
+                        </td>
+                        <td className="num">{dinars(u.fuel_cost)}</td>
+                      </>
+                    )}
+                    {costs && (
+                      <>
+                        <td className="num">{dinars(u.consumables_cost ?? null)}</td>
+                        <td className="num">
+                          <strong>{dinars(u.cost ?? null)}</strong>
+                        </td>
+                      </>
+                    )}
                     <td dir="auto">
                       {Object.entries(u.kit_used)
                         .map(([k, n]) => `${itemName(all, k, lang)} ${fmt.number(n)}`)
@@ -300,7 +376,174 @@ function AccountingSection({ gouvernorat, month, all }: { gouvernorat: number | 
               </tbody>
             </table>
           </div>
+          {(fuel || costs) && data.incidents && data.incidents.length > 0 && (
+            <>
+              <h3>{t("consumables.accounting.byIncident")}</h3>
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{t("consumables.accounting.date")}</th>
+                      <th scope="col">{t("consumables.accounting.incident")}</th>
+                      <th scope="col">{t("consumables.accounting.vehicles")}</th>
+                      <th scope="col">{t("consumables.accounting.distance")}</th>
+                      <th scope="col">{t("consumables.accounting.fuel")}</th>
+                      <th scope="col">{t("consumables.accounting.fuelCost")}</th>
+                      {costs && (
+                        <>
+                          <th scope="col">{t("consumables.accounting.consumablesCost")}</th>
+                          <th scope="col">{t("consumables.accounting.incidentCost")}</th>
+                        </>
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.incidents.map((i) => (
+                      <tr key={i.incident_id}>
+                        <td>{fmt.dateTime(i.at)}</td>
+                        <th scope="row" dir="auto">
+                          {i.title ?? (i.category ? t(`category.${i.category}`, { defaultValue: i.category }) : "—")}
+                        </th>
+                        <td className="num">{fmt.number(i.vehicles)}</td>
+                        <td className="num">{fmt.number(i.distance_km)}</td>
+                        <td className="num">
+                          {fmt.number(i.fuel_l)}
+                          {i.without_fuel > 0 && (
+                            <span className="muted inventory-sub">
+                              {t("consumables.accounting.withoutFuel", { n: fmt.number(i.without_fuel) })}
+                            </span>
+                          )}
+                        </td>
+                        <td className="num">{dinars(i.fuel_cost)}</td>
+                        {costs && (
+                          <>
+                            <td className="num">{dinars(i.consumables_cost ?? null)}</td>
+                            <td className="num">
+                              <strong>{dinars(i.cost ?? null)}</strong>
+                            </td>
+                          </>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </>
+      )}
+    </section>
+  );
+}
+
+/** The price of one unit of each consumable (Yamen 2026-11-30: «إدخال سعر الوحدة من قسم الصيانة وهو للقراءة فقط
+ * بالنسبة للعون»): the maintenance department sets them, everyone else reads them; the server refuses the others. */
+function PricesSection() {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const qc = useQueryClient();
+  const fmt = useFormat();
+  const lang = useLanguage();
+  const q = useQuery({ queryKey: kitKeys.prices, queryFn: ({ signal }) => api.kitPrices(signal) });
+  const canEdit = useCan("consumables.prices_edit", true) && (q.data?.can_edit ?? false);
+  const [draft, setDraft] = useState<Record<string, number | null>>({});
+  const save = useMutation({
+    mutationFn: () => {
+      const items: Record<string, number | null> = {};
+      const records: Record<string, number | null> = {};
+      for (const r of q.data?.rows ?? []) if (r.key in draft) (r.kind === "item" ? items : records)[r.key] = draft[r.key] ?? null;
+      return api.saveKitPrices({ items, records });
+    },
+    onSuccess: (out) => {
+      qc.setQueryData(kitKeys.prices, out);
+      setDraft({});
+      void qc.invalidateQueries({ queryKey: ["consumables"] });
+    },
+  });
+  const name = (r: UnitPrices["rows"][number]) =>
+    r.kind === "item" ? (r.name[lang] ?? r.name.ar ?? r.key) : t(`record.consumable.${r.key}`, { defaultValue: r.key });
+  return (
+    <section className="card" aria-labelledby="kit-prices">
+      <div className="card__head">
+        <h2 id="kit-prices">{t("consumables.prices.title")}</h2>
+        <ExportButtons label={t("consumables.accounting.export")} file={(format) => api.kitPricesExport(format)} />
+      </div>
+      <p className="muted">{t(canEdit ? "consumables.prices.introEdit" : "consumables.prices.introRead")}</p>
+      {q.isPending && <Loading />}
+      {q.isError && <ErrorBox error={q.error} onRetry={() => void q.refetch()} />}
+      {q.data && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            save.mutate();
+          }}
+        >
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th scope="col">{t("consumables.prices.item")}</th>
+                  <th scope="col">{t("consumables.prices.unit")}</th>
+                  <th scope="col">{t("consumables.prices.price")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {q.data.rows.map((r) => {
+                  const value = r.key in draft ? draft[r.key] : r.unit_price;
+                  return (
+                    <tr key={`${r.kind}-${r.key}`}>
+                      <th scope="row" dir="auto">
+                        {name(r)}
+                      </th>
+                      <td dir="auto">{r.unit[lang] ?? r.unit.ar ?? ""}</td>
+                      <td className="num">
+                        {canEdit ? (
+                          <Stepper
+                            value={value ?? null}
+                            onChange={(v) => setDraft({ ...draft, [r.key]: v })}
+                            onClear={() => setDraft({ ...draft, [r.key]: null })}
+                            min={0}
+                            max={1_000_000}
+                            step={0.5}
+                            label={t("consumables.prices.price")}
+                          />
+                        ) : value === null || value === undefined ? (
+                          "—"
+                        ) : (
+                          fmt.dinars(Math.round(value * 1000))
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {q.data.fuels
+                  .filter((f) => f.active)
+                  .map((f) => (
+                    <tr key={`fuel-${f.key}`}>
+                      <th scope="row" dir="auto">
+                        {f.name[lang] ?? f.name.ar}
+                      </th>
+                      <td>{t("consumables.prices.litre")}</td>
+                      <td className="num">
+                        {fmt.dinars(Math.round(f.price * 1000))}
+                        <span className="muted inventory-sub">{t("consumables.prices.fuelFrom")}</span>
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+          {save.isError && (
+            <p className="alert alert--error" role="alert">
+              {t(errorMessageKey(save.error))}
+            </p>
+          )}
+          {canEdit && (
+            <button type="submit" className="btn btn--primary" data-feature="consumables.prices_edit" disabled={Object.keys(draft).length === 0 || save.isPending}>
+              {t("consumables.prices.save")}
+            </button>
+          )}
+        </form>
       )}
     </section>
   );
@@ -615,7 +858,7 @@ export function VehicleKitPanel({ vehicleId, onClose }: { vehicleId: string; onC
             </div>
           )}
           {q.data.can_manage && action === null && (
-            <button type="button" className="btn btn--primary" onClick={() => setAction({ kind: "add" })}>
+            <button data-feature="consumables.add" type="button" className="btn btn--primary" onClick={() => setAction({ kind: "add" })}>
               {t("consumables.lot.add")}
             </button>
           )}
@@ -689,10 +932,10 @@ function Line({
                 {canManage && (
                   <>
                     {" "}
-                    <button type="button" className="btn btn--small btn--ghost" onClick={() => onAction({ kind: "correct", lot: l, item: line.item_key })}>
+                    <button data-feature="consumables.edit" type="button" className="btn btn--small btn--ghost" onClick={() => onAction({ kind: "correct", lot: l, item: line.item_key })}>
                       {t("consumables.lot.correct")}
                     </button>
-                    <button type="button" className="btn btn--small btn--ghost" onClick={() => onAction({ kind: "remove", lot: l, item: line.item_key })}>
+                    <button data-feature="consumables.delete" type="button" className="btn btn--small btn--ghost" onClick={() => onAction({ kind: "remove", lot: l, item: line.item_key })}>
                       {t("consumables.lot.remove")}
                     </button>
                   </>
@@ -702,7 +945,7 @@ function Line({
           </ul>
         )}
         {canManage && (
-          <button type="button" className="btn btn--small" onClick={() => onAction({ kind: "add", item: line.item_key })}>
+          <button data-feature="consumables.add" type="button" className="btn btn--small" onClick={() => onAction({ kind: "add", item: line.item_key })}>
             {t("consumables.lot.restock")}
           </button>
         )}

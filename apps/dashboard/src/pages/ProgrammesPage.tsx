@@ -2,13 +2,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { PageTitle } from "../components/PageTitle";
 import { ReasonField } from "../components/Phase9Bits";
 import { DiffView, ProblemList, ProgrammeStatusPill } from "../components/ProgrammeBits";
+import { SecuringsTab } from "../components/Securings";
+import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
+import { useCan } from "../lib/features";
+import { readsSecurings } from "../lib/securings";
 import { useFormat } from "../lib/hooks";
 import { reasonValid } from "../lib/phase9";
 import {
@@ -21,6 +25,7 @@ import {
   type ProgrammeImport,
   type ProgrammeKind,
 } from "../lib/programmes";
+import { ListSearch, matches } from "../components/ListSearch";
 
 const MAX_FILE = 10 * 1024 * 1024;
 
@@ -316,7 +321,43 @@ function ImportPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function ProgrammesPage() {
+/** OS21: the programmes hold two tabs, the seasonal programmes and the room's securings (Yamen 2026-11-18). */
+function ProgrammeTabs() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const securings = useCan("securings", readsSecurings(user?.identity.roles ?? []));
+  if (!securings) return null;
+  const tab = ({ isActive }: { isActive: boolean }) => `tabs__tab${isActive ? " tabs__tab--active" : ""}`;
+  return (
+    <nav className="tabs no-print" aria-label={t("programmes.tabs.label")}>
+      <NavLink to="/programmes" end className={tab}>
+        {t("programmes.tabs.seasonal")}
+      </NavLink>
+      <NavLink to="/programmes/securings" className={tab}>
+        {t("programmes.tabs.securings")}
+      </NavLink>
+    </nav>
+  );
+}
+
+export function ProgrammesPage({ view = "seasonal" }: { view?: "seasonal" | "securings" | "closed" }) {
+  const { t } = useTranslation();
+  if (view !== "seasonal") {
+    return (
+      <div className="page programmes-page">
+        <PageTitle icon="schedule" tone="orange">
+          {t("programmes.title")}
+        </PageTitle>
+        <ProgrammeTabs />
+        <p className="muted">{t("securings.intro")}</p>
+        <SecuringsTab half={view === "closed" ? "closed" : "current"} />
+      </div>
+    );
+  }
+  return <SeasonalProgrammes />;
+}
+
+function SeasonalProgrammes() {
   const { t } = useTranslation();
   const { api } = useServices();
   const fmt = useFormat();
@@ -326,18 +367,22 @@ export function ProgrammesPage() {
     queryFn: ({ signal }) => api.programmes(signal),
   });
   const items = list.data?.items ?? [];
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, x.title, x.code, t(`programmes.kind.${x.kind}`)));
   return (
     <div className="page programmes-page">
       <PageTitle icon="schedule" tone="orange">
         {t("programmes.title")}
       </PageTitle>
+      <ProgrammeTabs />
       <p className="muted">{t("programmes.intro")}</p>
+      <ListSearch feature="programmes.search" value={listQ} onChange={setListQ} />
       {list.data?.can_create && (
         <div className="actions">
-          <button type="button" className="btn btn--primary" onClick={() => setOpen("new")}>
+          <button data-feature="programmes.add" type="button" className="btn btn--primary" onClick={() => setOpen("new")}>
             {t("programmes.new.open")}
           </button>
-          <button type="button" className="btn" onClick={() => setOpen("import")}>
+          <button data-feature="programmes.add" type="button" className="btn" onClick={() => setOpen("import")}>
             {t("programmes.import.open")}
           </button>
         </div>
@@ -369,7 +414,7 @@ export function ProgrammesPage() {
                   </td>
                 </tr>
               )}
-              {items.map((p) => {
+              {itemsShown.map((p) => {
                 const c = coverage(p.figures.lifeguards_planned, p.figures.lifeguards_deployed);
                 return (
                   <tr key={p.id}>

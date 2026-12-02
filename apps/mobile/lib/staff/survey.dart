@@ -6,13 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
 
-import '../core/config/app_config.dart';
-import '../core/config/providers.dart';
 import '../core/http/models.dart' show GeoPoint;
 import '../core/location/location_service.dart';
 import '../core/storage/secure_store.dart';
 import '../core/ui/components.dart';
+import '../core/ui/map_controls.dart';
 import '../core/ui/tokens.dart';
+import '../features/places/places_models.dart' show distanceM;
 import '../l10n/app_localizations.dart';
 import 'mission_box.dart' show MissionBox;
 import 'prevention/prevention_store.dart';
@@ -71,6 +71,8 @@ class SurveyLayerApp {
     required this.campaign,
     required this.fields,
     required this.via,
+    this.radiusM = 50,
+    this.approved = const [],
   });
 
   factory SurveyLayerApp.fromJson(Map<String, dynamic> j) => SurveyLayerApp(
@@ -84,6 +86,11 @@ class SurveyLayerApp {
         SurveyField.fromJson(f as Map<String, dynamic>),
     ],
     via: [for (final v in j['via'] as List? ?? const []) '$v'],
+    radiusM: (j['radius_m'] as num?)?.toInt() ?? 50,
+    approved: [
+      for (final p in j['approved'] as List? ?? const [])
+        if (p is Map<String, dynamic>) SurveyApprovedPoint.fromJson(p),
+    ],
   );
 
   final String id;
@@ -98,10 +105,57 @@ class SurveyLayerApp {
   /// How the agent was assigned: «عون», «المركز», «الولاية», «المجموعة».
   final List<String> via;
 
+  /// Data sync (Yamen 2026-11-17): the distance within which two captures are the same place.
+  final int radiusM;
+
+  /// The points already approved or updated lately: shown «مُقرّة ومحيّنة», not captured again.
+  final List<SurveyApprovedPoint> approved;
+
+  /// The approved point within [radiusM] of [at], if any.
+  SurveyApprovedPoint? approvedNear(GeoPoint at) {
+    SurveyApprovedPoint? best;
+    var bestM = double.infinity;
+    for (final p in approved) {
+      final m = distanceM(at.lat, at.lon, p.lat, p.lon);
+      if (m <= radiusM && m < bestM) {
+        best = p;
+        bestM = m;
+      }
+    }
+    return best;
+  }
+
   Color get color {
     final hex = int.tryParse(colour.replaceFirst('#', ''), radix: 16);
     return hex == null ? const Color(0xFF1565C0) : Color(0xFF000000 | hex);
   }
+}
+
+/// A point the administrator or the mapping team approved or updated (data sync, Yamen 2026-11-17).
+@immutable
+class SurveyApprovedPoint {
+  const SurveyApprovedPoint({
+    required this.number,
+    required this.lat,
+    required this.lon,
+    required this.values,
+    this.by,
+  });
+
+  factory SurveyApprovedPoint.fromJson(Map<String, dynamic> j) =>
+      SurveyApprovedPoint(
+        number: (j['number'] as num?)?.toInt() ?? 0,
+        lat: (j['lat'] as num).toDouble(),
+        lon: (j['lon'] as num).toDouble(),
+        values: j['values'] as Map<String, dynamic>? ?? const {},
+        by: j['source_synced_by'] as String? ?? j['decided_by_name'] as String?,
+      );
+
+  final int number;
+  final double lat;
+  final double lon;
+  final Map<String, dynamic> values;
+  final String? by;
 }
 
 /// One capture: on the phone until sent ([sent] false), then as the server keeps it.
@@ -378,7 +432,41 @@ class SurveyController extends Notifier<SurveyState> {
     return true;
   }
 
+  String? _syncCursor;
+
+  /// Data sync (Yamen 2026-11-17): asks what changed since the last call; a change of a survey
+  /// point or of a map place reloads the layers, so a point approved elsewhere shows at once.
+  /// Returns the period the administrator set for the survey app (seconds), 0 when it is off.
+  Future<int> syncOnce() async {
+    try {
+      final j = await _api.syncChangesJson(_syncCursor, 'survey_app');
+      final first = _syncCursor == null;
+      _syncCursor = j['cursor'] as String?;
+      final rule = j['rule'] as Map<String, dynamic>? ?? const {};
+      final items = j['items'] as List? ?? const [];
+      final touched = items.any((i) {
+        final kind = (i as Map<String, dynamic>)['kind'];
+        // A survey table added after this build reaches the feed as «survey.<table>».
+        return kind == 'survey_point' ||
+            kind == 'survey_layer' ||
+            kind == 'layer_feature' ||
+            kind == 'layer' ||
+            (kind is String && kind.startsWith('survey.'));
+      });
+      if (!first && (touched || j['reset'] == true)) await load();
+      if (rule['on'] == false) return 0;
+      return (rule['every_s'] as num?)?.toInt() ?? 20;
+    } on CrewError {
+      // The administrator hid the idea: no polling.
+      return 0;
+    } on Object {
+      // No network: try again on the default period.
+      return 20;
+    }
+  }
+
   Future<void> wipe() async {
+    _syncCursor = null;
     state = const SurveyState();
     await _box.wipe();
   }
@@ -532,6 +620,7 @@ class SurveyLayerScreen extends ConsumerStatefulWidget {
 class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
   final _map = MapController();
   Timer? _tick;
+  Timer? _sync;
   GeoPoint? _here;
   bool _ready = false;
   bool _locating = false;
@@ -541,6 +630,14 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
   void initState() {
     super.initState();
     unawaited(_start());
+    unawaited(_follow());
+  }
+
+  /// Data sync: on the administrator's period while the layer is open.
+  Future<void> _follow() async {
+    final every = await ref.read(surveyControllerProvider.notifier).syncOnce();
+    if (!mounted || every <= 0) return;
+    _sync = Timer(Duration(seconds: every), () => unawaited(_follow()));
   }
 
   Future<void> _start() async {
@@ -571,6 +668,7 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
   @override
   void dispose() {
     _tick?.cancel();
+    _sync?.cancel();
     super.dispose();
   }
 
@@ -651,7 +749,6 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final config = ref.watch(appConfigProvider);
     final s = ref.watch(surveyControllerProvider);
     final layer = s.layers.where((l) => l.id == widget.layerId).firstOrNull;
     if (layer == null) {
@@ -661,7 +758,11 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
       );
     }
     final mine = s.mine(layer.id);
+    final me = ref.watch(staffControllerProvider).me;
+    final canAdd = me?.shows('field_survey_app.add') ?? true;
+    final canDelete = me?.shows('field_survey_app.delete') ?? true;
     final here = _here;
+    final near = here == null ? null : layer.approvedNear(here);
     final centre = here == null
         ? const LatLng(36.8, 10.18)
         : LatLng(here.lat, here.lon);
@@ -685,10 +786,7 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
                     ),
                   ),
                   children: [
-                    TileLayer(
-                      urlTemplate: config.mapTileUrl,
-                      userAgentPackageName: AppConfig.applicationId,
-                    ),
+                    const MapBase(),
                     if (here?.accuracyM != null)
                       CircleLayer(
                         circles: [
@@ -706,6 +804,20 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
                       ),
                     MarkerLayer(
                       markers: [
+                        for (final p in layer.approved)
+                          Marker(
+                            point: LatLng(p.lat, p.lon),
+                            width: 26,
+                            height: 26,
+                            child: Semantics(
+                              label: l10n.staffSurveyApprovedTitle,
+                              child: Icon(
+                                Icons.verified,
+                                size: 26,
+                                color: Tone.green.colors(context).fill,
+                              ),
+                            ),
+                          ),
                         for (final c in mine)
                           if (c.status != 'withdrawn')
                             Marker(
@@ -740,6 +852,11 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
                           ),
                       ],
                     ),
+                    MapControls(
+                      home: centre,
+                      homeZoom: here == null ? 7 : 17,
+                      bottom: 28,
+                    ),
                   ],
                 ),
                 PositionedDirectional(
@@ -752,7 +869,7 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
                       vertical: 2,
                     ),
                     child: Text(
-                      config.mapAttribution,
+                      ref.watch(mapAttributionProvider),
                       textDirection: TextDirection.ltr,
                       style: theme.textTheme.labelSmall,
                     ),
@@ -779,13 +896,50 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
                     key: const Key('survey-here'),
                     textDirection: TextDirection.ltr,
                   ),
+                if (near != null) ...[
+                  const SizedBox(height: 8),
+                  AppCard(
+                    key: const Key('survey-approved-near'),
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.verified,
+                          color: Tone.green.colors(context).fill,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${near.values['name'] ?? layer.one}'
+                                '${near.number == 0 ? '' : ' · \u2066#${near.number}\u2069'}',
+                                style: theme.textTheme.titleSmall,
+                              ),
+                              Text(l10n.staffSurveyApprovedHere),
+                              if (near.by != null)
+                                Text(
+                                  near.by!,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 8),
-                FilledButton.icon(
-                  key: const Key('survey-add'),
-                  onPressed: here == null || s.busy ? null : () => _add(layer),
-                  icon: const Icon(Icons.add_location_alt),
-                  label: Text(l10n.staffSurveyAddHere),
-                ),
+                if (canAdd)
+                  FilledButton.icon(
+                    key: const Key('survey-add'),
+                    onPressed: here == null || s.busy
+                        ? null
+                        : () => _add(layer),
+                    icon: const Icon(Icons.add_location_alt),
+                    label: Text(l10n.staffSurveyAddHere),
+                  ),
                 SectionTitle(l10n.staffSurveyMineTitle),
                 if (mine.isEmpty) Text(l10n.staffSurveyNoCapture),
                 for (final c in mine)
@@ -820,7 +974,7 @@ class _SurveyLayerScreenState extends ConsumerState<SurveyLayerScreen> {
                               ],
                             ),
                           ),
-                          if (c.status != 'withdrawn')
+                          if (c.status != 'withdrawn' && canDelete)
                             IconButton(
                               key: Key('survey-delete-${c.clientId}'),
                               tooltip: l10n.staffSurveyDelete,

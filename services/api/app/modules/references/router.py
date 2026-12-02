@@ -9,13 +9,14 @@ import csv
 import io
 import uuid
 from datetime import UTC, datetime
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import get_session
 from app.core.security import REALM_ROLES, Principal, Realm, Role, require_roles
 from app.modules.audit import service as audit
@@ -73,14 +74,18 @@ async def list_references(principal: AnyStaff, session: Session) -> schemas.List
 _XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
-@router.get("/export", response_class=Response, responses={200: {"content": {"text/csv": {}, _XLSX: {}}}})
+@router.get(
+    "/export",
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {}, _XLSX: {}, "application/pdf": {}}}},
+)
 async def export_references(
     principal: AnyStaff,
     session: Session,
-    format: Annotated[Literal["xlsx", "csv"], Query()] = "xlsx",
+    format: Annotated[table_export.Format, Query()] = "xlsx",
     key: Annotated[str | None, Query(pattern=r"^[a-z][a-z0-9_]{1,40}$")] = None,
 ) -> Response:
-    """The lists as a workbook (one sheet per list) or one list as CSV (UTF-8 with BOM, for Excel)."""
+    """The lists as a workbook (one sheet per list), as CSV (UTF-8 with BOM, for Excel) or as a printed PDF."""
     lists = await _lists(session, key)
     if key is not None and not lists:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
@@ -117,11 +122,8 @@ async def export_references(
         ws.column_dimensions["B"].width = 40
     data = io.BytesIO()
     wb.save(data)
-    return Response(
-        data.getvalue(),
-        media_type=_XLSX,
-        headers={"Content-Disposition": f'attachment; filename="references-{key or "all"}-{stamp}.xlsx"'},
-    )
+    title = lists[0].name_ar if key is not None else "القوائم المرجعية"
+    return table_export.convert(data.getvalue(), format, f"references-{key or 'all'}-{stamp}", title)
 
 
 @router.post("/{key}/items", response_model=schemas.ItemOut, status_code=status.HTTP_201_CREATED)

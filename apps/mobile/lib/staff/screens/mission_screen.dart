@@ -22,13 +22,16 @@ import 'buildings_screen.dart';
 import 'call_card_screen.dart';
 import 'detailed_report_screen.dart';
 import 'field_flow.dart';
+import 'field_map_screen.dart';
 import 'field_widgets.dart';
 import 'par_screen.dart';
 import 'record_screen.dart';
+import 'report_life_card.dart';
 import 'situation_screen.dart';
 import 'staff_live_screen.dart';
 import 'stage_message_screen.dart';
 import 'transport_screen.dart';
+import 'unit_log_screen.dart';
 
 /// One mission (phase P4b, design §5.3): the card, the path of the five steps, one big button for
 /// the next step, quick buttons, and "backup" and "danger" always at hand.
@@ -77,21 +80,32 @@ class MissionScreen extends ConsumerWidget {
               children: [
                 _MissionCard(mission: m, away: away),
                 const SizedBox(height: 12),
+                // OS25: the life of the report (a unit there first, under control), hidden with its idea.
+                if (shows('field_missions.report_life'))
+                  ReportLifeCard(missionId: m.id),
                 // OS8: what the room knows about this address, read before going in (hidden with its axis,
                 // 2026-11-16).
                 if (shows('field_missions.address_warnings'))
                   AddressWarningsCard(missionId: m.id),
                 // OS7 (optional module): the danger-zone check; absent while the module is off.
                 if (shows('field_par')) ParCard(missionId: m.id),
+                // OS26: the shared field map of the intervention, with the hot-zone alert: the team
+                // leader's (its crew routes), hidden with its idea.
+                if (!readOnly && shows('field_missions.field_drawing'))
+                  FieldMapCard(missionId: m.id),
                 // OS15: the building damage cards, only for an intervention of a disaster or crisis
                 // axis (nothing otherwise); hidden with its axis.
                 if (shows('field_buildings')) BuildingsCard(missionId: m.id),
+                // OS12: the unit's activity sheet, the leader's from the scene on (hidden with its
+                // idea).
+                if (!readOnly && shows('field_unit_log') && (onScene || m.over))
+                  UnitLogCard(missionId: m.id),
                 for (final a in m.alerts) AlertLine(alert: a),
                 _Timeline(mission: m, away: away),
                 const SizedBox(height: 12),
                 if (readOnly)
                   const ReadOnlyBanner()
-                else
+                else if (shows('field_missions.steps'))
                   _NextStep(mission: m, away: away),
                 const StaffErrorText(),
                 const SizedBox(height: 12),

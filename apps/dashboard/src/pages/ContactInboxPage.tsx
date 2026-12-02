@@ -21,6 +21,7 @@ import {
 import { useFormat, useGouvernorats } from "../lib/hooks";
 import { useDraft } from "../lib/drafts";
 import { PageTitle } from "../components/PageTitle";
+import { ListSearch, matches } from "../components/ListSearch";
 
 const DEFAULT_FILTERS: InboxFilters = { kind: "", status: "open", gouvernorat: "", overdue: false };
 
@@ -145,7 +146,7 @@ function ActionForm({ request, onDone }: { request: ContactDetail; onDone: (d: C
     <div className="contact-actions">
       <div className="actions">
         {actions.map((a) => (
-          <button
+          <button data-feature="contact.act"
             key={a}
             type="button"
             className={a === "answer" ? "btn btn--primary" : "btn"}
@@ -313,6 +314,9 @@ export function ContactInboxPage() {
     queryKey: contactKeys.inbox(filters),
     queryFn: ({ signal }) => api.contactInbox(filters, signal),
   });
+  const requests = inbox.data?.items ?? [];
+  const [listQ, setListQ] = useState("");
+  const requestsShown = requests.filter((x) => matches(listQ, x.number, x.subject, t(`contact.kinds.${x.kind}`), gouvernorats.nameOf(x.gouvernorat_code)));
   return (
     <div className="page contact-page">
       <PageTitle icon="mail" tone="sky">{t("contact.title")}</PageTitle>
@@ -323,6 +327,7 @@ export function ContactInboxPage() {
         openByKind={inbox.data?.open_by_kind}
         overdue={inbox.data?.overdue ?? 0}
       />
+      <ListSearch feature="contact.search" value={listQ} onChange={setListQ} />
       {inbox.isLoading && <Loading />}
       {inbox.error && <ErrorBox error={inbox.error} />}
       {inbox.data && (
@@ -345,7 +350,7 @@ export function ContactInboxPage() {
                   <td colSpan={7}>{t("contact.empty")}</td>
                 </tr>
               )}
-              {inbox.data.items.map((r) => (
+              {requestsShown.map((r) => (
                 <tr key={r.id} className={r.id === selected ? "row--selected" : undefined}>
                   <td>
                     <button type="button" className="link" onClick={() => setSelected(r.id)}>

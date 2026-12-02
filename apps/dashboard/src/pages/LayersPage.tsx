@@ -1,5 +1,6 @@
 import { BasemapSettingsCard } from "../components/BasemapSettings";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ExportButtons } from "../components/ExportButtons";
 import { Suspense, useId, useMemo, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorBox, Loading } from "../components/Feedback";
@@ -11,7 +12,7 @@ import { RequiredNote } from "../components/PhaseASettings";
 import { ReasonField } from "../components/Phase9Bits";
 import { useServices } from "../context/services";
 import { directionOf } from "../i18n";
-import { errorMessageKey } from "../lib/api";
+import { errorMessageKey, isApiError } from "../lib/api";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import {
   formatPhone,
@@ -34,6 +35,7 @@ import { localized } from "../lib/localized";
 import { TUNISIA_BOUNDS } from "../lib/mapStyle";
 import { reasonValid } from "../lib/phase9";
 import { PageTitle } from "../components/PageTitle";
+import { SyncHistory } from "../components/SyncHistory";
 import { Pill } from "../components/Icon";
 import { LayerGroupsCard } from "../components/LayerGroups";
 import {
@@ -614,7 +616,7 @@ function History({ layer }: { layer: MapLayer }) {
                 <td dir="auto">{j.reason ?? "—"}</td>
                 <td>
                   {j.can_undo && (
-                    <button type="button" className="btn btn--small" onClick={() => setUndoing(j.id)}>
+                    <button type="button" className="btn btn--small" data-feature="layers.edit" onClick={() => setUndoing(j.id)}>
                       {t("layers.history.undo")}
                     </button>
                   )}
@@ -688,6 +690,10 @@ function PlaceRow({ layer, feature }: { layer: MapLayer; feature: LayerFeature }
       void qc.invalidateQueries({ queryKey: ["layers", layer.key] });
       void qc.invalidateQueries({ queryKey: layerKeys.all });
     },
+    // Data sync: someone saved the card first; the newer version is loaded so nothing is overwritten.
+    onError: (e) => {
+      if (isApiError(e) && e.code === "version_conflict") void qc.invalidateQueries({ queryKey: ["layers", layer.key] });
+    },
   });
 
   return (
@@ -709,6 +715,7 @@ function PlaceRow({ layer, feature }: { layer: MapLayer; feature: LayerFeature }
             <button
               type="button"
               className="btn btn--small"
+              data-feature="layers.edit"
               aria-expanded={editing}
               aria-controls={`${id}-edit`}
               onClick={() => setEditing(!editing)}
@@ -720,6 +727,7 @@ function PlaceRow({ layer, feature }: { layer: MapLayer; feature: LayerFeature }
             <button
               type="button"
               className="btn btn--small btn--danger"
+              data-feature="layers.delete"
               aria-expanded={deleting}
               onClick={() => setDeleting(!deleting)}
             >
@@ -789,10 +797,13 @@ function PlaceRow({ layer, feature }: { layer: MapLayer; feature: LayerFeature }
               </div>
               {mutation.isError && (
                 <p className="alert alert--error" role="alert">
-                  {t(errorMessageKey(mutation.error))}
+                  {isApiError(mutation.error) && mutation.error.code === "version_conflict"
+                    ? t("sync.conflict")
+                    : t(errorMessageKey(mutation.error))}
                 </p>
               )}
             </form>
+            <SyncHistory kind="layer_feature" id={feature.id} />
           </td>
         </tr>
       )}
@@ -933,9 +944,13 @@ function Places({ layer }: { layer: MapLayer }) {
   return (
     <section className="card" aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`}>{t("layers.places.title", { count: layer.feature_count })}</h3>
-      {layer.can_edit && <AddPlace layer={layer} />}
+      {layer.can_edit && (
+        <div data-feature="layers.add">
+          <AddPlace layer={layer} />
+        </div>
+      )}
       {layer.can_edit && layer.quality.deleted > 0 && <DeletedPlaces layer={layer} />}
-      <div className="field">
+      <div data-feature="layers.search" className="field">
         <label htmlFor={`${id}-filter`}>{t("layers.places.filter")}</label>
         <input id={`${id}-filter`} type="search" dir="auto" value={filter} onChange={(e) => setFilter(e.target.value)} />
       </div>
@@ -974,33 +989,25 @@ function Places({ layer }: { layer: MapLayer }) {
 
 // ---------------------------------------------------------------- page
 
-function ExportButtons({ layer }: { layer: MapLayer }) {
+function LayerExport({ layer }: { layer: MapLayer }) {
   const { t } = useTranslation();
   const { api } = useServices();
   const lang = useLanguage();
-  const download = useMutation({
-    mutationFn: (format: "csv" | "xlsx" | "geojson") => api.exportLayer(layer.key, format, lang),
+  const geojson = useMutation({
+    mutationFn: () => api.exportLayer(layer.key, "geojson", lang),
     onSuccess: saveDownload,
   });
   return (
-    <div className="actions" role="group" aria-label={t("layers.export.title")}>
-      {(["csv", "xlsx", "geojson"] as const).map((format) => (
-        <button
-          key={format}
-          type="button"
-          className="btn btn--small"
-          disabled={download.isPending}
-          onClick={() => download.mutate(format)}
-        >
-          {t(`layers.export.${format}`)}
-        </button>
-      ))}
-      {download.isError && (
-        <p className="alert alert--error" role="alert">
-          {t(errorMessageKey(download.error))}
-        </p>
+    <ExportButtons label={t("layers.export.title")} file={(format) => api.exportLayer(layer.key, format, lang)}>
+      <button type="button" className="btn btn--small" disabled={geojson.isPending} onClick={() => geojson.mutate()}>
+        {t("layers.export.geojson")}
+      </button>
+      {geojson.isError && (
+        <span className="field__error" role="alert">
+          {t(errorMessageKey(geojson.error))}
+        </span>
       )}
-    </div>
+    </ExportButtons>
   );
 }
 
@@ -1029,16 +1036,36 @@ function LayerDetail({ layer, meta, onDeleted }: { layer: MapLayer; meta: MapLay
         {layer.simulated && <SimTag label={t("layers.simulated")} />}
       </p>
       <LayerBadges layer={layer} />
-      {(layer.can_edit || layer.can_manage) && <ExportButtons layer={layer} />}
-      {layer.can_manage && <VisibilityCard key={`v-${layer.version}`} layer={layer} />}
-      {layer.can_manage && <LayerForm key={`${layer.key}-${layer.version}`} layer={layer} meta={meta} onDone={() => undefined} />}
-      {layer.can_manage && <FieldsCard key={`f-${layer.version}-${columns.length}`} layer={layer} columns={columns} />}
-      {layer.can_import && <ImportPanel layer={layer} limits={meta.limits} />}
-      {layer.can_edit && (layer.quality.suggested > 0 || layer.quality.duplicates > 0) && <ReviewCard layer={layer} />}
+      {(layer.can_edit || layer.can_manage) && <LayerExport layer={layer} />}
+      {layer.can_manage && (
+        <div data-feature="layers.edit">
+          <VisibilityCard key={`v-${layer.version}`} layer={layer} />
+          <LayerForm key={`${layer.key}-${layer.version}`} layer={layer} meta={meta} onDone={() => undefined} />
+          <FieldsCard key={`f-${layer.version}-${columns.length}`} layer={layer} columns={columns} />
+        </div>
+      )}
+      {layer.can_import && (
+        <div data-feature="layers.add">
+          <ImportPanel layer={layer} limits={meta.limits} />
+        </div>
+      )}
+      {layer.can_edit && (layer.quality.suggested > 0 || layer.quality.duplicates > 0) && (
+        <div data-feature="layers.edit">
+          <ReviewCard layer={layer} />
+        </div>
+      )}
       {(layer.can_edit || layer.can_manage) && <History layer={layer} />}
       <Places layer={layer} />
-      {layer.can_manage && <RevisionsCard layer={layer} />}
-      {layer.can_manage && <DeleteLayerCard layer={layer} onDeleted={onDeleted} />}
+      {layer.can_manage && (
+        <div data-feature="layers.edit">
+          <RevisionsCard layer={layer} />
+        </div>
+      )}
+      {layer.can_manage && (
+        <div data-feature="layers.delete">
+          <DeleteLayerCard layer={layer} onDeleted={onDeleted} />
+        </div>
+      )}
     </section>
   );
 }
@@ -1096,7 +1123,13 @@ export function LayersPage() {
       {meta && (
         <>
           {meta.can_manage && (
-            <button type="button" className="btn" aria-expanded={creating} onClick={() => setCreating(!creating)}>
+            <button
+              type="button"
+              className="btn"
+              data-feature="layers.add"
+              aria-expanded={creating}
+              onClick={() => setCreating(!creating)}
+            >
               {t("layers.form.newTitle")}
             </button>
           )}

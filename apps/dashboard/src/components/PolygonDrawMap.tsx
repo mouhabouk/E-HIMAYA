@@ -1,9 +1,10 @@
 import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BBox } from "../lib/filters";
 import { maplibregl } from "../lib/maplibre";
 import { mapStyle } from "../lib/mapStyle";
+import { MapControls } from "./MapControls";
 import type { Vertex } from "../lib/polygon";
 
 interface PolygonDrawMapProps {
@@ -57,9 +58,10 @@ function areaData(vertices: readonly Vertex[]): { type: "FeatureCollection"; fea
  * Map for drawing an alert area (FR-C-18): each click adds a vertex; the parent owns the vertices (undo, clear,
  * validation). The drawn ring is shown filled; the vertex list is also given as text next to the map.
  */
-export function PolygonDrawMap({ vertices, onAddVertex, bounds, ariaLabel, styleUrl, dir, className }: PolygonDrawMapProps) {
+export function PolygonDrawMap({ vertices, onAddVertex, bounds, ariaLabel, styleUrl, className }: PolygonDrawMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
+  const [mapObj, setMapObj] = useState<MlMap | null>(null);
   const loaded = useRef(false);
   const latest = useRef({ vertices, onAddVertex });
   useEffect(() => {
@@ -75,7 +77,6 @@ export function PolygonDrawMap({ vertices, onAddVertex, bounds, ariaLabel, style
       fitBoundsOptions: { padding: 24, maxZoom: 13 },
       attributionControl: { compact: true },
     });
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), dir === "rtl" ? "top-left" : "top-right");
     map.doubleClickZoom.disable();
     map.on("load", () => {
       map.addSource(SOURCE, { type: "geojson", data: areaData(latest.current.vertices) as never });
@@ -104,10 +105,12 @@ export function PolygonDrawMap({ vertices, onAddVertex, bounds, ariaLabel, style
     });
     map.on("click", (e) => latest.current.onAddVertex?.(e.lngLat.lng, e.lngLat.lat));
     mapRef.current = map;
+    setMapObj(map);
     return () => {
       loaded.current = false;
       map.remove();
       mapRef.current = null;
+      setMapObj(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the map is created once per mount
   }, []);
@@ -123,5 +126,12 @@ export function PolygonDrawMap({ vertices, onAddVertex, bounds, ariaLabel, style
     if (canvas) canvas.style.cursor = onAddVertex ? "crosshair" : "";
   }, [onAddVertex]);
 
-  return <div ref={container} className={className ?? "map"} role="region" aria-label={ariaLabel} />;
+  return (
+    <div ref={container} className={className ?? "map"} role="region" aria-label={ariaLabel}>
+      <MapControls
+        map={mapObj}
+        onHome={() => mapObj?.fitBounds([bounds[0], bounds[1], bounds[2], bounds[3]], { padding: 24, maxZoom: 13 })}
+      />
+    </div>
+  );
 }

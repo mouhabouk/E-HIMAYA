@@ -162,9 +162,9 @@
           "icon": "groups",
           "tone": "red",
           "names": {
-            "ar": "تفقد الأعوان عند الخطر",
-            "fr": "Contrôle des agents en zone de danger",
-            "en": "Crew accountability in danger"
+            "ar": "نداء الحضور في منطقة الخطر",
+            "fr": "Appel nominal en zone de danger",
+            "en": "Roll call in danger zones"
           },
           "items": [
             {
@@ -255,6 +255,14 @@
               "icon": "localFireDepartment",
               "tone": "red",
               "gate": "fireReadiness",
+              "tabOf": "/weather/suggestions"
+            },
+            {
+              "key": "forecastSources",
+              "path": "/weather/suggestions/rivers",
+              "icon": "water",
+              "tone": "sky",
+              "gate": "forecastSources",
               "tabOf": "/weather/suggestions"
             },
             {
@@ -540,7 +548,6 @@
               "icon": "historyEdu",
               "tone": "purple",
               "gate": "personnel",
-              "planned": true,
               "ref": "OS16"
             }
           ]
@@ -944,6 +951,13 @@
               "gate": "sysadmin"
             },
             {
+              "key": "dataSync",
+              "path": "/settings/sync",
+              "icon": "sync",
+              "tone": "slate",
+              "gate": "sysadmin"
+            },
+            {
               "key": "menuOrder",
               "path": "/settings/menu",
               "icon": "menu",
@@ -977,6 +991,13 @@
               "icon": "historyEdu",
               "tone": "slate",
               "gate": "systemTrail"
+            },
+            {
+              "key": "auditor",
+              "path": "/auditor",
+              "icon": "verified",
+              "tone": "navy",
+              "gate": "auditor"
             },
             {
               "key": "sqlConsole",

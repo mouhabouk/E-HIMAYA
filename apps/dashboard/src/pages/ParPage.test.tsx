@@ -83,7 +83,7 @@ describe("ParPage", () => {
         parBoard: vi.fn(() => Promise.resolve(board([late]))),
       }),
     });
-    expect(await screen.findByRole("heading", { name: "تفقّد الأعوان في منطقة الخطر" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "نداء الحضور في منطقة الخطر" })).toBeInTheDocument();
     const alarm = await screen.findByRole("alert");
     expect(alarm).toHaveTextContent("FPT 12 لم يؤكّد الحضور");
     const card = screen.getByRole("article", { name: "FPT 12" });
@@ -102,14 +102,14 @@ describe("ParPage", () => {
         parPause,
       }),
     });
-    const button = await screen.findByRole("button", { name: "إيقاف التفقّد" });
+    const button = await screen.findByRole("button", { name: "إيقاف نداء الحضور" });
     expect(button).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "سبب آخر" }));
     expect(button).toBeDisabled();
     fireEvent.change(screen.getByLabelText("اذكر السبب"), { target: { value: "تفقّد يدوي" } });
     fireEvent.click(button);
     await waitFor(() => expect(parPause).toHaveBeenCalledWith(INCIDENT, "other", "تفقّد يدوي", null));
-    expect(await screen.findByRole("button", { name: "استئناف التفقّد" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "استئناف نداء الحضور" })).toBeInTheDocument();
   });
 
   it("blocks the past in the time picker", async () => {

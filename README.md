@@ -10,7 +10,9 @@
 | مرجع التصميم: جداول الألوان ورموزها والأيقونات والإطارات ومصادرها وروابط التحميل | [`docs/design-reference.html`](docs/design-reference.html) |
 | قاعدة نهاية المرحلة: تحيين مرجع التصميم والمخططات والملف الوصفي وكراس الشروط والعرض التقديمي | [`docs/phase-end.md`](docs/phase-end.md) |
 | الإصدارات المثبتة للأدوات | [`docs/versions.md`](docs/versions.md) |
+| الدليل الشامل: المسارات (المنظومة المتكاملة والمتجر)، المجلدات، الإصدارات، السكريبتات، رفع وسم [SIM] | [`docs/operations-guide.md`](docs/operations-guide.md) |
 | الدليل التقني للتنصيب: من تنزيل Ubuntu إلى التشغيل في الإنتاج | [`docs/install-guide.md`](docs/install-guide.md) |
+| رفع وسم [SIM] جزئيا أو كليا عند إدخال المعطيات الحقيقية | [`docs/guides/sim-badge.md`](docs/guides/sim-badge.md) |
 | دليل التنصيب على Windows عبر WSL2 (جهاز التطوير والعروض) | [`docs/install-guide-wsl.md`](docs/install-guide-wsl.md) |
 | قائمة الانتظار (البنود المؤجلة) | [`docs/backlog.md`](docs/backlog.md) |
 | تقرير المرحلة 1 | [`docs/phase-1-report.html`](docs/phase-1-report.html) |

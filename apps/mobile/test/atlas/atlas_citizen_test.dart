@@ -22,23 +22,23 @@ enum Stage { fresh, language, intro, charter, identity, anonymous, registered }
 
 Map<String, Object> prefsFor(Stage s) => switch (s) {
   Stage.fresh => const {},
-  Stage.language => const {
+  Stage.language => {
     'welcome.language_chosen': true,
-    'settings.locale': 'ar',
+    'settings.locale': atlasLang,
   },
-  Stage.intro => {...languageAndIntroDone, 'settings.locale': 'ar'},
+  Stage.intro => {...languageAndIntroDone, 'settings.locale': atlasLang},
   Stage.charter => {
     ...languageAndIntroDone,
     'charter.accepted_version': '2026-11',
     'charter.accepted_at': '2026-10-19T10:00:00Z',
-    'settings.locale': 'ar',
+    'settings.locale': atlasLang,
   },
   Stage.identity => {
     ...languageAndIntroDone,
     'welcome.permissions_seen': true,
     'charter.accepted_version': '2026-11',
     'charter.accepted_at': '2026-10-19T10:00:00Z',
-    'settings.locale': 'ar',
+    'settings.locale': atlasLang,
   },
   Stage.anonymous => {
     ...languageAndIntroDone,

@@ -28,7 +28,12 @@ import {
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { reasonValid, usePlatformSettings } from "../lib/phase9";
 import { p9Keys } from "../lib/phase9Api";
-import { canDecideFireReadiness, canReadFireReadiness, canReviewWeatherSuggestions } from "../lib/roles";
+import {
+  canDecideFireReadiness,
+  canReadFireReadiness,
+  canReadForecastSources,
+  canReviewWeatherSuggestions,
+} from "../lib/roles";
 
 export const READINESS_PATH = "/weather/suggestions/readiness";
 const SETTING_KEY = "fire.readiness";
@@ -41,16 +46,27 @@ export function WeatherTabs() {
   const roles = user?.identity.roles ?? [];
   const readiness = useCan("fire_readiness", canReadFireReadiness(roles));
   const alerts = useCan("weather", canReviewWeatherSuggestions(roles));
-  if (!readiness || !alerts) return null;
+  // OS23: the extra forecasting sources are a third tab.
+  const rivers = useCan("forecast_sources", canReadForecastSources(roles));
+  if ([readiness, alerts, rivers].filter(Boolean).length < 2) return null;
   const cls = ({ isActive }: { isActive: boolean }) => `tabs__tab${isActive ? " tabs__tab--active" : ""}`;
   return (
     <nav className="tabs" aria-label={t("fireReadiness.tabs")}>
-      <NavLink to="/weather/suggestions" end className={cls}>
-        {t("nav.weatherSuggestions")}
-      </NavLink>
-      <NavLink to={READINESS_PATH} className={cls}>
-        {t("nav.fireReadiness")}
-      </NavLink>
+      {alerts && (
+        <NavLink to="/weather/suggestions" end className={cls}>
+          {t("nav.weatherSuggestions")}
+        </NavLink>
+      )}
+      {readiness && (
+        <NavLink to={READINESS_PATH} className={cls}>
+          {t("nav.fireReadiness")}
+        </NavLink>
+      )}
+      {rivers && (
+        <NavLink to="/weather/suggestions/rivers" className={cls}>
+          {t("nav.forecastSources")}
+        </NavLink>
+      )}
     </nav>
   );
 }
@@ -108,6 +124,9 @@ function ZoneRows({ zones, lang }: { zones: ReadinessZone[]; lang: "ar" | "fr" |
                     ? t("fireReadiness.rank", { n: z.rank[0] })
                     : "—"}
                 {z.why[0] === "low_cap" && <span className="muted"> · {t("fireReadiness.why.low_cap")}</span>}
+                {z.drought?.[0] && typeof z.spi3 === "number" && (
+                  <span className="ready-drought"> · {t("fireReadiness.why.drought", { spi: z.spi3.toFixed(1) })}</span>
+                )}
               </td>
               <td>
                 <LevelPill level={z.levels[1] ?? null} small />
@@ -156,13 +175,13 @@ function DecideForm({ proposal, onDone }: { proposal: ReadinessProposal; onDone:
       <p className="muted">{t("fireReadiness.humanDecides")}</p>
       {mode === null ? (
         <div className="actions">
-          <button type="button" className="btn btn--primary" disabled={decide.isPending} onClick={() => decide.mutate("accept")}>
+          <button data-feature="fire_readiness.decide" type="button" className="btn btn--primary" disabled={decide.isPending} onClick={() => decide.mutate("accept")}>
             {decide.isPending ? t("ops.working") : t("fireReadiness.accept")}
           </button>
-          <button type="button" className="btn" onClick={() => setMode("edit")}>
+          <button data-feature="fire_readiness.decide" type="button" className="btn" onClick={() => setMode("edit")}>
             {t("fireReadiness.edit")}
           </button>
-          <button type="button" className="btn" onClick={() => setMode("refuse")}>
+          <button data-feature="fire_readiness.decide" type="button" className="btn" onClick={() => setMode("refuse")}>
             {t("fireReadiness.refuse")}
           </button>
         </div>

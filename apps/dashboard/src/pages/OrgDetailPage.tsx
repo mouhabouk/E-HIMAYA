@@ -58,7 +58,9 @@ import {
   type StaffOrgDetail,
 } from "../lib/types";
 import { PageTitle } from "../components/PageTitle";
+import { useVisibleItems } from "../lib/features";
 import { OrgVisits } from "../components/PreventionBits";
+import { OrgSecuringsSection } from "../components/Securings";
 
 function Phone({ phone }: { phone: string | null | undefined }) {
   const { t } = useTranslation();
@@ -96,6 +98,8 @@ function OrgReviewSection({ org }: { org: StaffOrgDetail }) {
   const [reasonError, setReasonError] = useState(false);
   const [done, setDone] = useState(false);
   const [kind, setKind] = useState<OrgKind>(org.kind);
+  // The activities the administrator withholds from this account (2026-11-17); the saved one stays listed.
+  const kinds = useVisibleItems("org_kind", ORG_KINDS, org.kind);
   const kindId = useId();
   const key = queryKeys.org(org.id);
 
@@ -173,7 +177,7 @@ function OrgReviewSection({ org }: { org: StaffOrgDetail }) {
       ) : (
         <div className="actions">
           {decisions.map((d) => (
-            <button
+            <button data-feature="orgs.review"
               key={d}
               type="button"
               className={`btn${d === "approve" || d === "reinstate" ? " btn--primary" : ""}`}
@@ -207,7 +211,7 @@ function OrgReviewSection({ org }: { org: StaffOrgDetail }) {
                 disabled={mutation.isPending}
                 onChange={(e) => setKind(e.target.value as OrgKind)}
               >
-                {ORG_KINDS.map((k) => (
+                {kinds.map((k) => (
                   <option key={k} value={k}>
                     {t(`orgs.kind.${k}`)}
                   </option>
@@ -1101,6 +1105,8 @@ export function OrgDetailPage() {
           )}
         </section>
       )}
+
+      {!org.restricted && <OrgSecuringsSection orgId={org.id} />}
 
       <section className="card" aria-labelledby="sec-org-docs">
         <h2 id="sec-org-docs">

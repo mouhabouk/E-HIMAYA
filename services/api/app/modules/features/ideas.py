@@ -67,6 +67,22 @@ IDEAS: tuple[Idea, ...] = (
         ),
     ),
     Idea(
+        "report_life",
+        _n("حياة البلاغ", "Vie du signalement", "Life of a report"),
+        ("OS25",),
+        "os",
+        ("incidents.life", "incidents.life_screen", "incidents.life_export", "field_missions.report_life"),
+        also=(
+            _n(
+                "خط البلاغ في صفحة الحادثة وقائمة الحوادث",
+                "Ligne de l'incident et de la liste",
+                "Incident and list line",
+            ),
+            _n("خط البلاغ على الشاشة الكبرى", "Ligne sur le grand écran", "Line on the large screen"),
+            _n("حياة البلاغ في بطاقة المهمة", "Vie du signalement dans la mission", "Life in the mission card"),
+        ),
+    ),
+    Idea(
         "fleet",
         _n("الأسطول والتغطية الحية وإعادة التمركز", "Flotte, couverture et repositionnement", "Fleet, coverage, moves"),
         ("OS3",),
@@ -86,6 +102,104 @@ IDEAS: tuple[Idea, ...] = (
         loops=("shift-exchange",),
     ),
     Idea(
+        "incident_sites",
+        _n(
+            "سجل مواقع الحوادث الفعلية والتعداد العام",
+            "Lieux réels des interventions et décompte",
+            "Actual incident locations and count",
+        ),
+        ("IL1",),
+        "map",
+        (
+            "analytics.sites",
+            "analytics.sites_export",
+            "analytics.sites_suggest",
+            "analytics.compare",
+            "analytics.compare_export",
+        ),
+        layers=("sites",),
+        also=(
+            _n(
+                "تسجيل الموقع عند «وصلت لمكان الحادث»",
+                "Enregistrement du lieu à l'arrivée",
+                "Location recorded on arrival",
+            ),
+            _n("مقترحات العناوين الخطرة", "Propositions d'adresses dangereuses", "Dangerous address proposals"),
+        ),
+    ),
+    Idea(
+        "centre_screen",
+        _n("شاشة المركز الكبيرة", "Grand écran du centre", "Large centre screen"),
+        ("OS17",),
+        "os",
+        (
+            "fleet.screens",
+            "fleet.screens_pair",
+            "fleet.screens_settings",
+            "fleet.screens_items",
+            "fleet.screens_kinds",
+            "fleet.screens_display",
+        ),
+        also=(
+            _n(
+                "الشاشات المربوطة تعرض «الشاشة موقوفة»",
+                "Les écrans associés affichent « écran arrêté »",
+                "Paired screens show “screen stopped”",
+            ),
+            _n("إعلان «خروج» على الشاشات", "Annonce « départ » sur les écrans", "“Dispatch” banner on screens"),
+        ),
+    ),
+    Idea(
+        "auditor",
+        _n("نافذة المدقق", "Fenêtre de l'auditeur", "Auditor's window"),
+        ("AU1",),
+        "gov",
+        (
+            "auditor",
+            "auditor.changes",
+            "auditor.accounts",
+            "auditor.permissions",
+            "auditor.readiness",
+            "auditor.log",
+            "auditor.notes",
+            "auditor.notes_send",
+            "auditor.export",
+            "dispatches.auditor_notes",
+        ),
+        also=(
+            _n(
+                "ملاحظات المدقق في «المراسلات» وتأكيد فتحها",
+                "Notes de l'auditeur dans les courriers et accusés d'ouverture",
+                "Auditor's notes in the dispatches and their receipts",
+            ),
+        ),
+    ),
+    Idea(
+        "data_sync",
+        _n("مزامنة البيانات في كل المنظومة", "Synchronisation des données", "Data sync across the platform"),
+        ("SY1",),
+        "map",
+        ("data_sync", "data_sync.monitor", "data_sync.history", "data_sync_app", "data_sync_public"),
+        loops=("data-sync",),
+        also=(
+            _n(
+                "التحيين الدوري للتطبيقات والبوابة",
+                "Rafraîchissement périodique des apps",
+                "Periodic refresh of the apps",
+            ),
+            _n(
+                "نبضة «حُيّنت الآن» على الخريطة",
+                "Pulsation « mis à jour » sur la carte",
+                "«Updated now» pulse on the map",
+            ),
+            _n(
+                "كل جدول جديد يُزامَن آليًّا إلا ما استُثني بسبب",
+                "Toute nouvelle table synchronisée d'office, sauf exception motivée",
+                "Every new table synced by default, unless left out with a reason",
+            ),
+        ),
+    ),
+    Idea(
         "field_survey",
         _n("المسح الميداني لطبقات الخريطة", "Relevé de terrain des couches", "Field survey of map layers"),
         ("FS1",),
@@ -102,10 +216,17 @@ IDEAS: tuple[Idea, ...] = (
         ("OS6",),
         "os",
         ("consumables", "field_kit"),
+        also=(
+            _n(
+                "احتساب استهلاك المحروقات وكلفته لكل تدخل ووحدة",
+                "Carburant et coût par intervention et par unité",
+                "Fuel and its cost by intervention and unit",
+            ),
+        ),
     ),
     Idea(
         "par",
-        _n("تفقّد الأعوان في منطقة الخطر (PAR)", "Contrôle des équipes en zone (PAR)", "Crews in the hazard zone (PAR)"),
+        _n("نداء الحضور في منطقة الخطر", "Appel nominal en zone de danger", "Roll call in danger zones"),
         ("OS7", "إ17"),
         "os",
         ("par", "field_par", "map.par"),
@@ -120,6 +241,169 @@ IDEAS: tuple[Idea, ...] = (
         also=(
             _n("سطر المعرّضين في نافذة القرار", "Ligne de la fenêtre de décision", "Line in the decision window"),
             _n("إعادة الحساب عند تعديل حدود المحور", "Recalcul quand la zone change", "Recompute on a new area"),
+        ),
+    ),
+    Idea(
+        "unit_log",
+        _n("سجل نشاط الوحدة (ICS-214)", "Journal d'activité de l'unité (ICS-214)", "Unit activity log (ICS-214)"),
+        ("OS12",),
+        "os",
+        ("incidents.unit_log", "incidents.unit_log_remind", "axes.unit_logs", "field_unit_log"),
+        loops=("unit-log-reminders",),
+        also=(
+            _n("الملف المجمّع لمحور الأزمة", "Dossier de l'axe de crise", "The crisis axis file"),
+            _n("تذكير القائد بعد نهاية المهمة", "Rappel au chef après la mission", "Leader reminder after the mission"),
+        ),
+    ),
+    Idea(
+        "securings",
+        _n(
+            "التأمينات: الحضور الوقائي والعمليات البيضاء والندوات والتظاهرات الكبرى",
+            "Sécurisations : présence préventive, exercices, séances, grands événements",
+            "Securings: preventive presence, drills, seminars, large events",
+        ),
+        ("OS21",),
+        "os",
+        ("securings", "map.securings", "orgs.securings", "field_securings"),
+        loops=("securings-watch",),
+        layers=("securings",),
+        also=(
+            _n("تبويب المؤسسة «العمليات البيضاء والتأمينات»", "Onglet de l'établissement", "The institution's tab"),
+            _n("طبقة التأمينات في الخريطة", "Couche de la carte", "The map layer"),
+            _n(
+                "سجل القائد وتقرير المهمة في تطبيق التدخل الميداني",
+                "Journal et rapport du chef",
+                "Commander's log and report",
+            ),
+            _n(
+                "إنذار العتبة ونمط الإصابات الجماعية",
+                "Alertes de seuil et d'afflux",
+                "Threshold and mass-casualty alerts",
+            ),
+        ),
+    ),
+    Idea(
+        "hospital_capacity",
+        _n(
+            "طاقة المستشفيات والملاجئ والأزمة الصحية",
+            "Capacité hospitalière, hébergement et crise sanitaire",
+            "Hospital capacity, shelters and health crisis",
+        ),
+        ("OS5",),
+        "os",
+        (
+            "orgs.hospitals",
+            "orgs.hospitals_decide",
+            "orgs.hospitals_lists",
+            "orgs.hospitals_proposals",
+            "portal_hospitals",
+            "axes.capacity",
+            "axes.capacity_activate",
+            "axes.capacity_transport",
+            "map.hospital_capacity",
+            "field_missions.hospital_ranking",
+            "field_missions.hospital_choice",
+        ),
+        loops=("hospital-capacity-reminders",),
+        layers=("hospital-capacity",),
+        also=(
+            _n(
+                "فضاء المستشفيات في البوابة والتطبيق",
+                "L'espace des hôpitaux du portail",
+                "The portal's hospitals space",
+            ),
+            _n("ترتيب «الأنسب» في شاشة النقل", "Le classement de l'écran de transport", "The transport screen ranking"),
+            _n("تذكير المستشفيات بالتحيين", "Rappels de mise à jour", "Update reminders"),
+        ),
+    ),
+    Idea(
+        "tracking",
+        _n("ربط تتبع الآليات مع Traccar", "Suivi des véhicules par Traccar", "Vehicle tracking with Traccar"),
+        ("OS11",),
+        "os",
+        ("tracking",),
+        loops=("tracking-traccar",),
+        layers=("oil",),
+        also=(
+            _n(
+                "مواقع GPS في طبقة الآليات (يبقى موقع تطبيق التدخل الميداني)",
+                "Positions GPS sur la couche des engins (le téléphone reste)",
+                "GPS positions on the vehicles layer (the phone stays)",
+            ),
+            _n("عدّاد المهمة من جهاز التتبع", "Compteur de mission par le traceur", "Mission odometer from the tracker"),
+            _n("استقبال المواقع في وضع الدفع", "Réception en mode poussé", "Positions received in push mode"),
+            _n(
+                "عدّاد الوسائل وتصحيحه", "Compteur des véhicules et sa correction", "Vehicle odometer and its correction"
+            ),
+            _n("تذكيرات تغيير الزيوت", "Rappels de vidange", "Oil change reminders"),
+            _n("جذاذات الوقود والتزوّد", "Bons de carburant et pleins", "Fuel vouchers and refuels"),
+            _n("تكاليف الوسائل وورقتا المحاسبة", "Coûts des véhicules", "Vehicle costs and the accounting sheets"),
+            _n(
+                "شهر الوقود: الميزانية وبطاقة Agilis والمقابلة بين المكتوب وGPS والاعتماد",
+                "Mois carburant : budget, Agilis, rapprochement compteur et GPS",
+                "Fuel month: budget, Agilis card, odometer and GPS reconciliation",
+            ),
+            _n("الوقود حسب الوحدة والتدخل", "Carburant par unité et intervention", "Fuel by unit and intervention"),
+            _n(
+                "بطاقات Agilis: رصيد البطاقة الأساسية وبطاقة كل وسيلة شهريًا وسنويًا",
+                "Cartes Agilis : soldes de la carte principale et des véhicules",
+                "Agilis cards: main and vehicle card balances by month and year",
+            ),
+            _n("قطع الغيار بأسمائها عند كل إصلاح", "Pièces de rechange par réparation", "Spare parts of each repair"),
+        ),
+    ),
+    Idea(
+        "stops",
+        _n("التوقفات خارج الثكنات", "Arrêts hors casernes", "Stops outside the stations"),
+        ("OS11-S",),
+        "os",
+        (
+            "tracking.stops",
+            "tracking.stops_review",
+            "tracking.stop_sites_add",
+            "tracking.stop_sites_edit",
+            "tracking.stop_sites_archive",
+            "tracking.stops_settings",
+            "tracking.stops_window",
+        ),
+        loops=("tracking-stops",),
+        layers=("stops",),
+        also=(
+            _n(
+                "تنبيه «تدخل غير مسجّل محتمل» في نافذة القرار",
+                "Alerte d'intervention non enregistrée possible",
+                "Possible unrecorded intervention alert",
+            ),
+            _n("القراءة اليومية لمسارات Traccar", "Lecture quotidienne des trajets", "Daily reading of the paths"),
+        ),
+    ),
+    Idea(
+        "field_drawing",
+        _n("خريطة التدخل الميدانية المشتركة", "Carte d'intervention partagée", "Shared intervention field map"),
+        ("OS26",),
+        "os",
+        ("field_drawing", "field_missions.field_drawing", "map.field_drawings"),
+        layers=("field-drawings",),
+        also=(
+            _n(
+                "تنبيه دخول منطقة ساخنة دون نداء الحضور",
+                "Alerte d'entrée en zone chaude sans appel nominal",
+                "Hot-zone entry alert without roll call",
+            ),
+            _n("الخريطة على الشاشة الكبيرة", "La carte sur le grand écran", "The map on the big screen"),
+            _n("ملحق الخريطة في تقرير التدخل", "L'annexe de la carte au rapport", "The map annex of the report"),
+        ),
+    ),
+    Idea(
+        "training",
+        _n("التكوين المستمر للأعوان", "Formation continue des agents", "Continuous training of the agents"),
+        ("OS16",),
+        "os",
+        ("training", "field_training"),
+        loops=("training-watch",),
+        also=(
+            _n("قسم التكوين في ملف العون", "Formation dans le dossier de l'agent", "Training in the agent's file"),
+            _n("رفع فيديوهات التكوين وملفاته", "Téléversement des médias de formation", "Upload of training media"),
         ),
     ),
     Idea(
@@ -147,6 +431,28 @@ IDEAS: tuple[Idea, ...] = (
         also=(_n("لوحة الجهات في صفحة الحادثة", "Panneau des partenaires", "Partners panel of an incident"),),
     ),
     Idea(
+        "liaison_exchange",
+        _n(
+            "الربط الآلي مع الجهات الشريكة",
+            "Lien automatique avec les organismes partenaires",
+            "Automatic link with the partner bodies",
+        ),
+        ("OS20-1",),
+        "os",
+        ("liaison.share", "liaison.inbox", "liaison.inbox_decide", "liaison.exchange_log", "liaison.agreements"),
+        loops=("liaison-exchange",),
+        also=(
+            _n(
+                "كل الجهات تُقرأ «هاتف فقط» والاتصال الهاتفي يبقى كما هو",
+                "Tous les organismes repassent au téléphone",
+                "Every body reads as phone only; the phone flow stays",
+            ),
+            _n(
+                "نداءات منظومات الجهات تُرفض (503)", "Appels des organismes refusés (503)", "Bodies' calls refused (503)"
+            ),
+        ),
+    ),
+    Idea(
         "cap",
         _n("تصدير التنبيهات بمعيار CAP 1.2", "Export des alertes CAP 1.2", "CAP 1.2 alert export"),
         ("OS1", "#226"),
@@ -165,6 +471,26 @@ IDEAS: tuple[Idea, ...] = (
         ("fire_readiness",),
         layers=("readiness",),
         also=(_n("الحساب اليومي وأثره في أولوية البلاغ", "Calcul quotidien et priorité", "Daily levels and priority"),),
+    ),
+    Idea(
+        "forecast_sources",
+        _n("مصادر التنبؤ الإضافية (GloFAS وSPI)", "Prévisions GloFAS et SPI", "Extra forecasts (GloFAS, SPI)"),
+        ("OS23",),
+        "os",
+        (
+            "forecast_sources",
+            "forecast_sources.spi",
+            "forecast_sources.add",
+            "forecast_sources.edit",
+            "forecast_sources.key",
+        ),
+        loops=("forecast-sources",),
+        layers=("glofas", "spi"),
+        also=(
+            _n("سطر الوادي في تقدير الفيضان", "Oued dans l'avis de crue", "River line of the flood advisory"),
+            _n("مدخل الجفاف في التأهب للحرائق", "Sécheresse et préparation feux", "Drought input of fire readiness"),
+            _n("اقتراحات تنبيه الأودية وأولوية بلاغ الفيضان", "Alertes oueds, priorité", "River alerts, priority"),
+        ),
     ),
     Idea(
         "inspections",
@@ -223,6 +549,21 @@ IDEAS: tuple[Idea, ...] = (
         "map",
         ("plans", "axes.checklist", "axes.checklist_follow"),
         loops=("plan-checklist",),
+    ),
+    Idea(
+        "map_satellite",
+        _n("الخريطة بالساتيليت", "Fond satellite des cartes", "Satellite map background"),
+        ("R-S", "MC1"),
+        "map",
+        ("map.satellite", "app_map_satellite", "portal_map_satellite"),
+        also=(
+            _n(
+                "بطاقة الخلفية في كل الخرائط (اللوحة، البوابة، التطبيقان، الشاشة المركزية)",
+                "La vignette de fond sur toutes les cartes",
+                "The background chip on every map",
+            ),
+            _n("العرض الهجين بأسماء الأماكن", "La vue hybride", "The hybrid view"),
+        ),
     ),
     Idea(
         "schedule",
@@ -358,7 +699,7 @@ IDEAS: tuple[Idea, ...] = (
     # ---------------------------------------------------------------- field (field)
     Idea(
         "field_app",
-        _n("تطبيق الأعوان: المهام والنوبة", "Application des agents", "Field app: missions and shift"),
+        _n("تطبيق التدخل الميداني: المهام والنوبة", "Application des agents", "Field app: missions and shift"),
         ("P4a", "P4b", "P4d", "F", "S2", "V45", "إ15"),
         "field",
         ("field_missions", "field_shift", "field_agents"),
@@ -469,7 +810,6 @@ CORE_CODES: dict[str, str] = {
     "P5b": "النفاذ حق لذوي الإعاقة",
     "UI-3": "ترتيب القائمة",
     "L1a": "إدارة الطبقات",
-    "R-S": "الخريطة الأساسية",
     "M": "الخرائط والتقسيم الإداري",
     "PERM": "الصلاحيات",
     "T": "الأمن",

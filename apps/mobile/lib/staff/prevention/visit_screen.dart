@@ -9,6 +9,7 @@ import '../../features/institution/org_text.dart';
 import '../../l10n/app_localizations.dart';
 import '../screens/field_widgets.dart';
 import '../staff_chrome.dart';
+import '../staff_controller.dart' show staffControllerProvider;
 import 'decision_screen.dart';
 import 'grid_screen.dart';
 import 'prevention_controller.dart';
@@ -116,19 +117,24 @@ class VisitScreen extends ConsumerWidget {
                   else ...[
                     Text(l10n.prevTakeHelp, style: TextStyle(color: n.muted)),
                     const SizedBox(height: 12),
-                    BigStepButton(
-                      key: const Key('take-visit'),
-                      label: l10n.prevTake,
-                      icon: Icons.download_for_offline,
-                      tone: Tone.navy,
-                      onPressed: s.busy
-                          ? null
-                          : () => unawaited(
-                              ref
-                                  .read(preventionControllerProvider.notifier)
-                                  .take(visitId),
-                            ),
-                    ),
+                    if (ref
+                            .watch(staffControllerProvider)
+                            .me
+                            ?.shows('field_prevention.visit') ??
+                        true)
+                      BigStepButton(
+                        key: const Key('take-visit'),
+                        label: l10n.prevTake,
+                        icon: Icons.download_for_offline,
+                        tone: Tone.navy,
+                        onPressed: s.busy
+                            ? null
+                            : () => unawaited(
+                                ref
+                                    .read(preventionControllerProvider.notifier)
+                                    .take(visitId),
+                              ),
+                      ),
                   ],
                   if (s.error != null) _Error(s.error!),
                 ] else

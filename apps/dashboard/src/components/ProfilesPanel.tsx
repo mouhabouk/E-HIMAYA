@@ -278,7 +278,7 @@ function Assignments({ profiles }: { profiles: Profile[] }) {
               <td>{a.ends_at ? fmt.dateTime(a.ends_at) : t("profiles.noEnd")}</td>
               <td dir="auto">{a.reason}</td>
               <td>
-                <button type="button" className="btn btn--small btn--ghost" disabled={revoke.isPending} onClick={() => revoke.mutate(a)}>
+                <button type="button" className="btn btn--small btn--danger" data-feature="permissions.delete" disabled={revoke.isPending} onClick={() => revoke.mutate(a)}>
                   {t("profiles.revoke")}
                 </button>
               </td>
@@ -304,7 +304,7 @@ export function ProfilesPanel({ features }: { features: Feature[] }) {
       <div className="card__head">
         <h2 id="perm-profiles">{t("profiles.title")}</h2>
         {editing === null && (
-          <button type="button" className="btn btn--primary btn--small" onClick={() => setEditing("new")}>
+          <button type="button" className="btn btn--primary btn--small" data-feature="permissions.add" onClick={() => setEditing("new")}>
             {t("profiles.new")}
           </button>
         )}
@@ -332,14 +332,14 @@ export function ProfilesPanel({ features }: { features: Feature[] }) {
                   .join("، ")}
               </p>
               <div className="actions">
-                <button type="button" className="btn btn--small btn--primary" onClick={() => setAssigning(p)}>
+                <button type="button" className="btn btn--small btn--primary" data-feature="permissions.add" onClick={() => setAssigning(p)}>
                   {t("profiles.assign")}
                 </button>
-                <button type="button" className="btn btn--small" onClick={() => setEditing(p)}>
+                <button type="button" className="btn btn--small" data-feature="permissions.edit" onClick={() => setEditing(p)}>
                   {t("profiles.edit")}
                 </button>
                 {!p.builtin && p.active_assignments === 0 && (
-                  <button type="button" className="btn btn--small btn--ghost" onClick={() => remove.mutate(p)}>
+                  <button type="button" className="btn btn--small btn--danger" data-feature="permissions.delete" onClick={() => remove.mutate(p)}>
                     {t("profiles.delete")}
                   </button>
                 )}

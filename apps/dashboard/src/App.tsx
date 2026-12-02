@@ -73,9 +73,13 @@ import {
   canAdministerInspections,
   canReadCoverage,
   canReadFleet,
+  canReadTracking,
+  canReadUpkeep,
+  canOpenVehicleCard,
   canReviewDoctors,
   canReviewWeatherSuggestions,
   canReadFireReadiness,
+  canReadForecastSources,
   canUseNotifications,
   hasReadAccess,
   canOpenMap,
@@ -117,6 +121,7 @@ import { CommitteePage } from "./pages/CommitteePage";
 import { DoctorDetailPage } from "./pages/DoctorDetailPage";
 import { DoctorsPage } from "./pages/DoctorsPage";
 import { PersonnelFilePage, PersonnelPage } from "./pages/PersonnelPage";
+import { TrainingPage } from "./pages/TrainingPage";
 import { MedicalCommitteePage } from "./pages/MedicalCommitteePage";
 import { HomePage } from "./pages/HomePage";
 import { IncidentDetailPage } from "./pages/IncidentDetailPage";
@@ -127,6 +132,8 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { NotificationEditorPage } from "./pages/NotificationEditorPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
 import { OrgDetailPage } from "./pages/OrgDetailPage";
+import { KindOrgsPage } from "./pages/KindOrgsPage";
+import { seesKindLists } from "./lib/kindMenu";
 import { OrgsPage } from "./pages/OrgsPage";
 import { ReportDetailPage } from "./pages/ReportDetailPage";
 import { ReportsPage } from "./pages/ReportsPage";
@@ -144,8 +151,11 @@ import { VolunteerDetailPage } from "./pages/VolunteerDetailPage";
 import { VolunteersPage } from "./pages/VolunteersPage";
 import { WeatherSuggestionsPage } from "./pages/WeatherSuggestionsPage";
 import { FireReadinessPage } from "./pages/FireReadinessPage";
+import { ForecastSourcesPage } from "./pages/ForecastSourcesPage";
 import { MenuOrderPage } from "./pages/MenuOrderPage";
+import { SyncPage } from "./pages/SyncPage";
 import { SystemsPage } from "./pages/SystemsPage";
+import { canOpenAuditor } from "./lib/auditor";
 
 // Phase 8 screens are loaded on demand: they bring the chart (uPlot) and Markdown (markdown-it, DOMPurify) code.
 const page = <K extends string>(
@@ -155,6 +165,15 @@ const page = <K extends string>(
 const AnalyticsPage = page(
   () => import("./pages/AnalyticsPage"),
   "AnalyticsPage",
+);
+const AuditorPage = page(() => import("./pages/AuditorPage"), "AuditorPage");
+const IncidentSitesPage = page(
+  () => import("./pages/IncidentSitesPage"),
+  "IncidentSitesPage",
+);
+const IncidentCountPage = page(
+  () => import("./pages/IncidentSitesPage"),
+  "IncidentCountPage",
 );
 const ScenariosPage = page(
   () => import("./pages/ScenariosPage"),
@@ -252,9 +271,8 @@ const LayersPage = page(() => import("./pages/LayersPage"), "LayersPage");
 const SurveyPage = page(() => import("./pages/SurveyPage"), "SurveyPage");
 const CoastalPage = page(() => import("./pages/CoastalPage"), "CoastalPage");
 // Phase L2: seasonal programmes.
-const ProgrammesPage = page(
-  () => import("./pages/ProgrammesPage"),
-  "ProgrammesPage",
+const ProgrammesPage = lazy(() =>
+  import("./pages/ProgrammesPage").then((m) => ({ default: m.ProgrammesPage })),
 );
 const ProgrammeDetailPage = page(
   () => import("./pages/ProgrammeDetailPage"),
@@ -262,6 +280,9 @@ const ProgrammeDetailPage = page(
 );
 // OS3: the fleet and its maintenance, the live coverage.
 const FleetPage = lazy(() => import("./pages/FleetPage").then((m) => ({ default: m.FleetPage })));
+const FleetTrackingCard = lazy(() => import("./pages/FleetPage").then((m) => ({ default: m.FleetTrackingCard })));
+// OS17: the television of a centre, paired by a code, outside the agents' sign-in.
+const ScreenPage = lazy(() => import("./pages/ScreenPage").then((m) => ({ default: m.ScreenPage })));
 const CoveragePage = page(() => import("./pages/CoveragePage"), "CoveragePage");
 // Phase I2: the periodic inspections (the inspectorate, the rooms' results, the administrator's bin).
 const InspectionsPage = lazy(() => import("./pages/InspectionsPage").then((m) => ({ default: m.InspectionsPage })));
@@ -426,6 +447,14 @@ export function AppRoutes() {
     <Routes>
       <Route path="/callback" element={<CallbackPage />} />
       <Route
+        path="/screen"
+        element={
+          <Suspense fallback={<Loading />}>
+            <ScreenPage />
+          </Suspense>
+        }
+      />
+      <Route
         element={
           <RequireAuth>
             <Layout />
@@ -508,6 +537,10 @@ export function AppRoutes() {
           element={scoped((id) => id.national && id.roles.includes("sysadmin"), <AdminBoardPage />)}
         />
         <Route
+          path="settings/sync"
+          element={scoped((id) => id.national && id.roles.includes("sysadmin"), <SyncPage />)}
+        />
+        <Route
           path="settings/menu"
           element={
             <Gate allow={canReadPlatformSettings}>
@@ -563,6 +596,7 @@ export function AppRoutes() {
           path="changes"
           element={scoped(canReadSystemTrail, <ChangesPage />)}
         />
+        <Route path="auditor" element={gated(canOpenAuditor, <AuditorPage />)} />
         <Route
           path="sql"
           element={scoped(canUseSqlConsole, <SqlConsolePage />)}
@@ -630,6 +664,23 @@ export function AppRoutes() {
             </Gate>
           }
         />
+        {/* OS23: the extra forecasting sources (GloFAS, SPI), a tab of the weather suggestions. */}
+        <Route
+          path="weather/suggestions/rivers"
+          element={
+            <Gate allow={canReadForecastSources}>
+              <ForecastSourcesPage />
+            </Gate>
+          }
+        />
+        <Route
+          path="weather/suggestions/rivers/spi"
+          element={
+            <Gate allow={canReadForecastSources}>
+              <ForecastSourcesPage />
+            </Gate>
+          }
+        />
         <Route path="orgs" element={orgs(<OrgsPage />)} />
         <Route
           path="orgs/certificates"
@@ -659,6 +710,14 @@ export function AppRoutes() {
             </Gate>
           }
         />
+        <Route
+          path="orgs/kind/:kind"
+          element={
+            <Gate allow={seesKindLists}>
+              <KindOrgsPage />
+            </Gate>
+          }
+        />
         <Route path="orgs/:id" element={orgs(<OrgDetailPage />)} />
         <Route path="resources" element={resources(<ResourcesPage />)} />
         <Route path="volunteers" element={reports(<VolunteersPage />)} />
@@ -670,6 +729,14 @@ export function AppRoutes() {
         <Route path="personnel/absences" element={gated(canReadPersonnel, <PersonnelPage tab="absences" />)} />
         <Route path="personnel/strength" element={gated(canReadPersonnel, <PersonnelPage tab="strength" />)} />
         <Route path="personnel/agents/:id" element={gated(canReadPersonnel, <PersonnelFilePage />)} />
+        <Route path="personnel/training" element={gated(canReadPersonnel, <TrainingPage tab="library" />)} />
+        {(["bank", "media", "campaigns", "board", "results", "suggestions", "slots", "sync"] as const).map((tab) => (
+          <Route
+            key={tab}
+            path={`personnel/training/${tab}`}
+            element={gated(canReadPersonnel, <TrainingPage tab={tab} />)}
+          />
+        ))}
         <Route path="inspections" element={gated(canManageInspections, <InspectionsPage tab="overview" />)} />
         <Route path="inspections/missions" element={gated(canManageInspections, <InspectionsPage tab="missions" />)} />
         <Route path="inspections/records" element={gated(canManageInspections, <InspectionsPage tab="records" />)} />
@@ -732,6 +799,14 @@ export function AppRoutes() {
         />
         <Route path="snacr" element={gated(canOpenSnacr, <SnacrPage />)} />
         <Route
+          path="programmes/securings"
+          element={gated(canOpenProgrammes, <ProgrammesPage view="securings" />)}
+        />
+        <Route
+          path="programmes/securings/closed"
+          element={gated(canOpenProgrammes, <ProgrammesPage view="closed" />)}
+        />
+        <Route
           path="programmes/:id"
           element={gated(canOpenProgrammes, <ProgrammeDetailPage />)}
         />
@@ -746,6 +821,18 @@ export function AppRoutes() {
         <Route path="fleet/log" element={gated(canReadFleet, <FleetPage view="log" />)} />
         <Route path="fleet/report" element={gated(canReadFleet, <FleetPage view="report" />)} />
         <Route path="fleet/consumables" element={gated(canReadFleet, <FleetPage view="consumables" />)} />
+        <Route path="fleet/screens" element={gated(canReadFleet, <FleetPage view="screens" />)} />
+        <Route path="fleet/tracking" element={gated(canReadTracking, <FleetPage view="tracking" />)} />
+        <Route path="fleet/tracking/vehicles/:vehicleId" element={gated(canOpenVehicleCard, <FleetTrackingCard />)} />
+        <Route path="fleet/tracking/odometer" element={gated(canReadUpkeep, <FleetPage view="odometer" />)} />
+        <Route path="fleet/tracking/oil" element={gated(canReadUpkeep, <FleetPage view="oil" />)} />
+        <Route path="fleet/tracking/vouchers" element={gated(canReadUpkeep, <FleetPage view="vouchers" />)} />
+        <Route path="fleet/tracking/fuel" element={gated(canReadUpkeep, <FleetPage view="fuel" />)} />
+        <Route path="fleet/tracking/month" element={gated(canReadUpkeep, <FleetPage view="month" />)} />
+        <Route path="fleet/tracking/cards" element={gated(canReadUpkeep, <FleetPage view="cards" />)} />
+        <Route path="fleet/tracking/consumption" element={gated(canReadUpkeep, <FleetPage view="consumption" />)} />
+        <Route path="fleet/tracking/costs" element={gated(canReadUpkeep, <FleetPage view="costs" />)} />
+        <Route path="fleet/tracking/stops" element={gated(canReadUpkeep, <FleetPage view="stops" />)} />
         <Route path="coverage" element={gated(canReadCoverage, <CoveragePage />)} />
         <Route
           path="disasters"
@@ -798,6 +885,14 @@ export function AppRoutes() {
         <Route
           path="analytics"
           element={gated(canReadAnalytics, <AnalyticsPage />)}
+        />
+        <Route
+          path="analytics/sites"
+          element={gated(canReadAnalytics, <IncidentSitesPage />)}
+        />
+        <Route
+          path="analytics/compare"
+          element={gated(canReadAnalytics, <IncidentCountPage />)}
         />
         <Route
           path="analytics/scenarios"

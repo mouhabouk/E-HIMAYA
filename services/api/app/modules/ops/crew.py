@@ -27,6 +27,7 @@ from app.core.storage import get_store
 from app.modules.audit import service as audit
 from app.modules.features import service as features_service
 from app.modules.geo.models import Delegation, Layer, LayerFeature
+from app.modules.incident_sites import service as incident_sites
 from app.modules.inventory import kit_service
 from app.modules.ops import field_agents, interventions, record, resources, schemas, templates
 from app.modules.ops import service as incidents
@@ -460,6 +461,9 @@ async def mission_out(session: AsyncSession, assignment: Assignment) -> schemas.
         odo_start_km=assignment.odo_start_km,
         odo_end_km=assignment.odo_end_km,
         distance_km=record.distance(assignment),
+        hours_start=record._f(assignment.hours_start),
+        hours_end=record._f(assignment.hours_end),
+        hours=record.hours(assignment),
         damages=assignment.damages or [],
         time_sources=assignment.time_sources or {},
         incident=schemas.MissionIncident(
@@ -659,6 +663,8 @@ async def step(
     )
     if body.status == "on_scene":
         await interventions.advance_reports(session, assignment.incident_id, Status.INTERVENED)
+        # IL1: where the intervention really happened, from the first vehicle that arrives.
+        await incident_sites.record_arrival(session, assignment, body.lat, body.lon, body.accuracy_m, at)
     await _announce(session, assignment)
     if assignment.resource_id is not None:
         await resources.announce(session, assignment.resource_id)
@@ -703,6 +709,13 @@ async def team_record(
         ):
             raise HTTPException(status.HTTP_403_FORBIDDEN, features_service.FEATURE_HIDDEN)
         await record.odometer(session, assignment, body.odo_start_km, body.odo_end_km)
+    if body.hours_start is not None or body.hours_end is not None:
+        if (
+            await features_service.as_for(principal, "consumables") is None
+            or await features_service.as_for(principal, "field_kit.hours") is None
+        ):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, features_service.FEATURE_HIDDEN)
+        record.hour_meter(assignment, body.hours_start, body.hours_end)
     if used_before != assignment.consumables or kit_before != dict(assignment.kit_used or {}):
         # OS6: what the mission used leaves the vehicle's kit (by difference, never twice).
         await kit_service.sync_mission(
@@ -720,6 +733,8 @@ async def team_record(
             "kit_used": assignment.kit_used,
             "odo_start_km": assignment.odo_start_km,
             "odo_end_km": assignment.odo_end_km,
+            "hours_start": record._f(assignment.hours_start),
+            "hours_end": record._f(assignment.hours_end),
             "damages": assignment.damages,
         },
     )
@@ -1052,6 +1067,7 @@ async def positions(
         if resource is not None and (resource.location_at is None or newest.at > resource.location_at):
             resource.location = f"SRID=4326;POINT({newest.lon} {newest.lat})"
             resource.location_at = newest.at
+            resource.location_source = "phone"
             await session.flush()
             await resources.announce(session, resource.id)
             # The incident card's "last position", without touching the incident itself every 30 seconds.

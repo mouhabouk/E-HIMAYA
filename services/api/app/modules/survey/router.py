@@ -11,17 +11,17 @@ fields to fill in, the captures sent as they are (offline queue), their own capt
 The whole idea is an axis of the administrator (``idea.field_survey``, features/ideas.py).
 """
 
-import csv
-import io
 import json
 import re
 import uuid
-from typing import Annotated, Any
+from datetime import UTC, datetime, timedelta
+from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import as_system, get_session
 from app.core.security import CurrentPrincipal, Principal
 from app.modules.audit import service as audit
@@ -34,6 +34,7 @@ from app.modules.ops import crew
 from app.modules.ops.crew_router import FieldDevice, FieldStaff
 from app.modules.ops.models import FieldAgent, StaffDevice, Unit
 from app.modules.schedule.exchange import agent_of
+from app.modules.settings import service as platform_settings
 from app.modules.survey import domain
 from app.modules.survey import schemas as s
 from app.modules.survey import service as svc
@@ -47,6 +48,7 @@ from app.modules.survey.models import (
     TeamGroup,
     TeamMember,
 )
+from app.modules.sync import domain as sync_domain
 
 router = APIRouter(prefix="/api/v1/staff/survey", tags=["staff", "survey"])
 crew_router = APIRouter(prefix="/api/v1/crew/survey", tags=["crew"])
@@ -1266,7 +1268,10 @@ async def visibility(
 
 @router.get("/layers/{layer_id}/export")
 async def export(
-    principal: Staff, session: Session, layer_id: uuid.UUID, fmt: Annotated[str, Query(pattern="^(geojson|csv)$")]
+    principal: Staff,
+    session: Session,
+    layer_id: uuid.UUID,
+    fmt: Annotated[str, Query(pattern="^(geojson|csv|xlsx|pdf)$")],
 ) -> Response:
     layer = await _layer(session, principal, layer_id)
     points = await _points_out(
@@ -1302,27 +1307,22 @@ async def export(
             media_type="application/geo+json",
             headers={"Content-Disposition": f'attachment; filename="{layer.key}.geojson"'},
         )
-    buf = io.StringIO()
-    w = csv.writer(buf)
-    w.writerow(["code", "lat", "lon", "state", "proposal", "agents", "accuracy_m", *keys])
-    for p in points:
-        w.writerow(
-            [
-                p.code,
-                f"{p.lat:.5f}",
-                f"{p.lon:.5f}",
-                p.state,
-                p.proposal,
-                p.agents,
-                p.accuracy_m,
-                *[p.values.get(k, "") for k in keys],
-            ]
-        )
-    return Response(
-        "﻿" + buf.getvalue(),
-        media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{layer.key}.csv"'},
-    )
+    head = ["code", "lat", "lon", "state", "proposal", "agents", "accuracy_m", *keys]
+    rows = [
+        [
+            p.code,
+            f"{p.lat:.5f}",
+            f"{p.lon:.5f}",
+            p.state,
+            p.proposal,
+            p.agents,
+            p.accuracy_m,
+            *[p.values.get(k, "") for k in keys],
+        ]
+        for p in points
+    ]
+    book = table_export.single(layer.key, head, rows)
+    return table_export.respond(book, cast(table_export.Format, fmt), layer.key)
 
 
 # ---------------------------------------------------------------- the staff app
@@ -1338,6 +1338,47 @@ async def _agent(session: AsyncSession, principal: Principal) -> Agent:
 VIA = {"agent": "بالاسم", "unit": "المركز", "gouvernorat": "الولاية", "group": "المجموعة"}
 
 
+APP_POINTS = 500
+
+
+async def _approved_near(
+    session: AsyncSession, layer_ids: list[uuid.UUID], gouvernorat: int | None
+) -> dict[uuid.UUID, list[s.AppPoint]]:
+    """Data sync (Yamen 2026-11-17): per layer, the approved points of the agent's gouvernorat decided or updated
+    within the administrator's days (``sync.data`` → ``resurvey_days``); none when the days are 0."""
+    if not layer_ids:
+        return {}
+    rules = sync_domain.settings_of(await platform_settings.get(session, sync_domain.SETTING))
+    if rules.resurvey_days <= 0:
+        return {}
+    since = datetime.now(UTC) - timedelta(days=rules.resurvey_days)
+    query = select(Point).where(
+        Point.layer_id.in_(layer_ids),
+        Point.state == "approved",
+        or_(Point.decided_at >= since, Point.source_synced_at >= since),
+    )
+    if gouvernorat is not None:
+        query = query.where(or_(Point.gouvernorat_code == gouvernorat, Point.gouvernorat_code.is_(None)))
+    out: dict[uuid.UUID, list[s.AppPoint]] = {}
+    for p in await session.scalars(query.order_by(Point.updated_at.desc()).limit(APP_POINTS * len(layer_ids))):
+        bucket = out.setdefault(p.layer_id, [])
+        if len(bucket) < APP_POINTS:
+            bucket.append(
+                s.AppPoint(
+                    id=p.id,
+                    number=p.number,
+                    lat=p.lat,
+                    lon=p.lon,
+                    values=p.values or {},
+                    decided_at=p.decided_at,
+                    decided_by_name=p.decided_by_name,
+                    source_synced_at=p.source_synced_at,
+                    source_synced_by=p.source_synced_by,
+                )
+            )
+    return out
+
+
 @crew_router.get("", response_model=s.AppOut)
 async def my_survey(principal: FieldStaff, session: Session, _device: FieldDevice) -> s.AppOut:
     """The layers this agent surveys (none: the screen stays hidden) and their own recent captures."""
@@ -1349,6 +1390,7 @@ async def my_survey(principal: FieldStaff, session: Session, _device: FieldDevic
             select(Capture).where(Capture.subject == principal.subject).order_by(Capture.received_at.desc()).limit(200)
         )
     )
+    approved = await _approved_near(session, [lay.id for lay, _ in layers], agent.gouvernorat_code if agent else None)
     return s.AppOut(
         layers=[
             s.AppLayer(
@@ -1361,6 +1403,8 @@ async def my_survey(principal: FieldStaff, session: Session, _device: FieldDevic
                 campaign=lay.campaign,
                 fields=[f for f in lay.fields or [] if f.get("agent", True)],
                 via=sorted({VIA[k] for k in kinds}),
+                radius_m=lay.radius_m,
+                approved=approved.get(lay.id, []),
             )
             for lay, kinds in layers
         ],

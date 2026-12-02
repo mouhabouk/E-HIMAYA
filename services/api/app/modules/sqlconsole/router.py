@@ -20,6 +20,7 @@ from app.core.config import Settings, get_settings
 from app.core.db import get_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
+from app.modules.features import service as features
 from app.modules.sqlconsole import engine
 from app.modules.sqlconsole.examples import examples as ready_examples
 from app.modules.sqlconsole.export import MEDIA_TYPES, ExportFormat, render
@@ -332,6 +333,12 @@ async def history(
     return [dict(r._mapping) for r in rows]
 
 
+async def _shown(principal: Principal, key: str) -> None:
+    """The saved queries' buttons are catalogue keys (قاعدة الأزرار): a hidden one is refused here too."""
+    if await features.as_for(principal, key) is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
+
+
 @router.patch("/history/{entry_id}", response_model=HistoryOut)
 async def edit_history(
     entry_id: UUID,
@@ -342,6 +349,7 @@ async def edit_history(
 ) -> dict[str, Any]:
     """Renames, edits the text of, pins or unpins one of the caller's entries."""
     _guard(principal, settings)
+    await _shown(principal, "sql_console.edit")
     changes = body.model_dump(exclude_unset=True)
     if not changes:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "nothing_to_change")
@@ -373,6 +381,7 @@ async def delete_history(
 ) -> Response:
     """Removes one of the caller's entries (the audit log keeps its runs)."""
     _guard(principal, settings)
+    await _shown(principal, "sql_console.delete")
     row = (
         await session.execute(
             text("DELETE FROM platform.sql_query WHERE id = :id AND owner = :owner RETURNING id"),

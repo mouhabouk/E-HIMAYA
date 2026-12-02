@@ -216,18 +216,25 @@ function AccountRow({ account }: { account: StaffAccount }) {
           <span className="muted">{t("accounts.self")}</span>
         ) : (
           <div className="actions">
-            <button type="button" className="btn btn--small" onClick={() => setEditing((v) => !v)}>
+            <button type="button" className="btn btn--small" data-feature="accounts.edit" onClick={() => setEditing((v) => !v)}>
               {t("accounts.editRoles")}
             </button>
             <button
               type="button"
-              className="btn btn--small"
+              className="btn btn--small btn--danger"
+              data-feature="accounts.delete"
               disabled={update.isPending}
               onClick={() => update.mutate({ enabled: !account.enabled })}
             >
               {account.enabled ? t("accounts.disable") : t("accounts.enable")}
             </button>
-            <button type="button" className="btn btn--small" disabled={reset.isPending} onClick={() => reset.mutate()}>
+            <button
+              type="button"
+              className="btn btn--small"
+              data-feature="accounts.edit"
+              disabled={reset.isPending}
+              onClick={() => reset.mutate()}
+            >
               {t("accounts.reset")}
             </button>
           </div>
@@ -288,7 +295,7 @@ export function AccountsPage() {
     <div className="page">
       <div className="page__head">
         <PageTitle icon="manageAccounts" tone="slate">{t("accounts.title")}</PageTitle>
-        <button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>
+        <button type="button" className="btn btn--primary" data-feature="accounts.add" onClick={() => setCreating(true)}>
           {t("accounts.new")}
         </button>
       </div>
@@ -303,7 +310,7 @@ export function AccountsPage() {
         </InlineDialog>
       )}
       <div className="filters__row">
-        <div className="field">
+        <div data-feature="accounts.search" className="field">
           <label htmlFor={`${base}-q`}>{t("filters.search")}</label>
           <input id={`${base}-q`} type="search" value={filters.q ?? ""} onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))} />
         </div>

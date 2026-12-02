@@ -1,0 +1,19 @@
+@startuml
+!include style.iuml
+title Séquence : règle d'export CSV · Excel · PDF
+actor "Utilisateur" as U
+participant "ExportButtons\n(CSV · Excel · PDF)" as B
+participant "Route d'export" as R
+participant "app/core/table_export.py" as T
+U -> B : choisit le format
+alt tableau du serveur
+  B -> R : GET ...?format=csv|xlsx|pdf
+  R -> T : lignes + en-têtes
+else tableau calculé dans le navigateur
+  B -> R : POST /exports/table
+  R -> T : lignes reçues
+end
+T --> R : fichier (PDF avec en-tête de l'Office)
+R --> U : téléchargement
+note right of T : un document imprimé\n(ordre, certificat, bulletin)\nreste un PDF
+@enduml

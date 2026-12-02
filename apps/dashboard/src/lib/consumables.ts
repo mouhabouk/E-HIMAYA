@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { fetchExport, type ExportFormat } from "./exports";
 import { useServices } from "../context/services";
 import type { ApiClient } from "./api";
 import type { Download } from "./layersApi";
@@ -167,6 +168,30 @@ export interface UnitAccount {
   kit_used: Record<string, number>;
   kit_restocked: Record<string, number>;
   kit_gap: Record<string, number>;
+  /** The fuel of its missions (Yamen 2026-11-30); null when the administrator withholds «consumables.fuel». */
+  fuel_l: number | null;
+  fuel_norm_l: number | null;
+  fuel_cost: number | null;
+  without_fuel: number | null;
+  /** The consumables at their unit prices and the estimated cost (Yamen 2026-11-30); absent when withheld. */
+  consumables_cost?: number | null;
+  cost?: number | null;
+  unpriced?: number | null;
+}
+
+/** The fuel of one intervention: the sum of its vehicles' missions. */
+export interface IncidentFuel {
+  incident_id: string;
+  title: string | null;
+  category: string | null;
+  at: string;
+  vehicles: number;
+  distance_km: number;
+  fuel_l: number;
+  fuel_cost: number;
+  without_fuel: number;
+  consumables_cost?: number | null;
+  cost?: number | null;
 }
 
 export interface Accounting {
@@ -175,6 +200,24 @@ export interface Accounting {
   missions: number;
   distance_km: number;
   without_odometer: number;
+  fuel_price: number | null;
+  fuel_l: number | null;
+  fuel_cost: number | null;
+  without_fuel: number | null;
+  incidents: IncidentFuel[] | null;
+  /** Yamen 2026-11-30: the estimated cost of the consumables and of everything, in dinars; absent when withheld. */
+  consumables_cost?: number | null;
+  cost?: number | null;
+  unpriced?: number | null;
+}
+
+/** The price of one unit of each consumable, set by the maintenance department and read by everyone else. */
+export interface UnitPrices {
+  rows: { key: string; kind: "item" | "record"; name: Record<string, string>; unit: Record<string, string>; unit_price: number | null; updated_at?: string | null }[];
+  fuel_price: number;
+  /** Each kind of fuel and its price, set in the fleet settings; `fuel_price` is gasoil's. */
+  fuels: { key: string; name: Record<string, string>; price: number; active: boolean }[];
+  can_edit: boolean;
 }
 
 export interface LotBody {
@@ -194,6 +237,7 @@ export const kitKeys = {
   states: (gouvernorat: number | null) => ["consumables", "states", gouvernorat] as const,
   vehicle: (id: string) => ["consumables", "vehicle", id] as const,
   overview: (gouvernorat: number | null, month: string | null) => ["consumables", "overview", gouvernorat, month] as const,
+  prices: ["consumables", "prices"] as const,
   accounting: (gouvernorat: number | null, month: string | null) =>
     ["consumables", "accounting", gouvernorat, month] as const,
 };
@@ -222,14 +266,14 @@ export function consumablesApi(api: ApiClient) {
         query: { gouvernorat: q.gouvernorat ?? undefined, month: q.month ?? undefined },
         signal,
       }),
-    kitAccountingXlsx: async (q: { gouvernorat: number | null; month: string | null }): Promise<Download> => {
-      const response = await api.requestRaw(`${C}/accounting.xlsx`, {
+    kitPrices: (signal?: AbortSignal) => api.request<UnitPrices>(`${C}/prices`, { signal }),
+    saveKitPrices: (body: { items?: Record<string, number | null>; records?: Record<string, number | null> }) =>
+      api.request<UnitPrices>(`${C}/prices`, { method: "PUT", body }),
+    kitPricesExport: (format: ExportFormat): Promise<Download> => fetchExport(api, `${C}/prices/export`, format, "unit-prices"),
+    kitAccountingExport: (q: { gouvernorat: number | null; month: string | null }, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${C}/accounting/export`, format, "consumables", {
         query: { gouvernorat: q.gouvernorat ?? undefined, month: q.month ?? undefined },
-        accept: "*/*",
-      });
-      const match = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "");
-      return { blob: await response.blob(), filename: match?.[1] ?? "consumables.xlsx" };
-    },
+      }),
   };
 }
 

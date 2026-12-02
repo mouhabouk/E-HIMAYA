@@ -28,6 +28,8 @@ import {
   type TowerIn,
   type TowerLabel,
 } from "../lib/towers";
+import { ListSearch, matches } from "../components/ListSearch";
+import { ArchiveButton, ArchivedNote, ArchivedSwitch } from "../components/Archive";
 
 function EventPill({ label }: { label: TowerLabel }) {
   const { t } = useTranslation();
@@ -421,12 +423,19 @@ export function TowersPage() {
   const qc = useQueryClient();
   const fmt = useFormat();
   const geo = useGouvernorats();
-  const manager = useCan("towers.manage", canManageTowers(user?.identity.roles ?? []));
+  const roleManager = canManageTowers(user?.identity.roles ?? []);
+  const adder = useCan("towers.add", roleManager);
+  const manager = useCan("towers.edit", roleManager);
   const rotator = useCan("towers.key", canManageTowers(user?.identity.roles ?? []));
+  const archiver = useCan("towers.delete", roleManager);
+  const [archived, setArchived] = useState(false);
   const [editing, setEditing] = useState<Tower | "new" | null>(null);
   const [shown, setShown] = useState<TowerCreated | { tower: Tower; edge_key: string } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const list = useQuery({ queryKey: towerKeys.all, queryFn: ({ signal }) => api.towers(signal) });
+  const list = useQuery({
+    queryKey: archived ? towerKeys.archived : towerKeys.all,
+    queryFn: ({ signal }) => api.towers(signal, archived),
+  });
   useLiveEvents((e) => {
     if (e.type === "stream.alert" || e.type === "stream.started" || e.type === "stream.ended") {
       void qc.invalidateQueries({ queryKey: towerKeys.all });
@@ -439,11 +448,17 @@ export function TowersPage() {
       void qc.invalidateQueries({ queryKey: towerKeys.all });
     },
   });
+  const archive = useMutation({
+    mutationFn: (tw: Tower) => api.archiveTower(tw.id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: towerKeys.all }),
+  });
   const now = useNow(60_000);
   const items = [...(list.data?.items ?? [])].sort(
     (a, b) =>
       Number(recentEvent(b, now) !== null) - Number(recentEvent(a, now) !== null) || a.label.localeCompare(b.label, "ar"),
   );
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, x.label, x.code, geo.nameOf(x.gouvernorat_code)));
   const chosen = items.find((tw) => tw.id === selected) ?? null;
   return (
     <div className="page sensors-page">
@@ -452,7 +467,7 @@ export function TowersPage() {
           {t("towers.title")}
         </PageTitle>
         <MapLayerLink layer="towers" />
-        {manager && list.data?.can_manage && editing === null && (
+        {adder && list.data?.can_manage && editing === null && (
           <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
             {t("towers.new")}
           </button>
@@ -461,10 +476,12 @@ export function TowersPage() {
       <p className="muted">
         {t("towers.intro")} <Link to="/weather/suggestions">{t("sensors.toSuggestions")}</Link>
       </p>
+      <ListSearch feature="towers.search" value={listQ} onChange={setListQ} />
+      <ArchivedSwitch value={archived} onChange={setArchived} />
       {shown && <SecretsPanel shown={shown} onClose={() => setShown(null)} />}
-      {rotate.isError && (
+      {(rotate.error ?? archive.error) && (
         <p className="alert alert--error" role="alert">
-          {t(errorMessageKey(rotate.error))}
+          {t(errorMessageKey(rotate.error ?? archive.error))}
         </p>
       )}
       {editing !== null && (
@@ -495,7 +512,7 @@ export function TowersPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((tw) => (
+              {itemsShown.map((tw) => (
                 <tr key={tw.id} aria-selected={selected === tw.id}>
                   <th scope="row" dir="auto">
                     {tw.label} {tw.simulated && <SimTag />}
@@ -534,12 +551,13 @@ export function TowersPage() {
                     >
                       {t("towers.events.show")}
                     </button>
-                    {manager && list.data?.can_manage && (
+                    <ArchivedNote at={tw.archived_at} by={tw.archived_by_name} />
+                    {manager && list.data?.can_manage && !tw.archived_at && (
                       <button type="button" className="btn btn--small" onClick={() => setEditing(tw)}>
                         {t("sensors.edit")}
                       </button>
                     )}
-                    {rotator && list.data?.can_manage && (
+                    {rotator && list.data?.can_manage && !tw.archived_at && (
                       <button
                         type="button"
                         className="btn btn--small"
@@ -550,6 +568,14 @@ export function TowersPage() {
                       >
                         {t("towers.key.rotate")}
                       </button>
+                    )}
+                    {archiver && list.data?.can_manage && !tw.archived_at && (
+                      <ArchiveButton
+                        feature="towers.delete"
+                        name={tw.label}
+                        pending={archive.isPending}
+                        onArchive={() => archive.mutate(tw)}
+                      />
                     )}
                   </td>
                 </tr>

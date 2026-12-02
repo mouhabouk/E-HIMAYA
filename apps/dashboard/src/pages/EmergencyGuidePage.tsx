@@ -65,6 +65,7 @@ function ReasonAction({
   pending,
   error,
   explain,
+  feature,
 }: {
   label: string;
   confirm: string;
@@ -72,6 +73,8 @@ function ReasonAction({
   pending: boolean;
   error: unknown;
   explain?: string;
+  /** The catalogue key that holds the action (قاعدة الأزرار). */
+  feature?: string;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -79,7 +82,7 @@ function ReasonAction({
   const [tried, setTried] = useState(false);
   if (!open) {
     return (
-      <button type="button" className="btn btn--small" onClick={() => setOpen(true)}>
+      <button data-feature={feature} type="button" className="btn btn--small" onClick={() => setOpen(true)}>
         {label}
       </button>
     );
@@ -87,6 +90,7 @@ function ReasonAction({
   return (
     <form
       noValidate
+      data-feature={feature}
       className="guide-reason"
       onSubmit={(e) => {
         e.preventDefault();
@@ -351,7 +355,7 @@ function MoveButtons({
   const { t } = useTranslation();
   return (
     <>
-      <button
+      <button data-feature="emergency_guide.edit"
         type="button"
         className="btn btn--small"
         disabled={first || pending}
@@ -360,7 +364,7 @@ function MoveButtons({
       >
         ↑
       </button>
-      <button
+      <button data-feature="emergency_guide.edit"
         type="button"
         className="btn btn--small"
         disabled={last || pending}
@@ -395,10 +399,11 @@ function ItemRow({ topic, item, index }: { topic: GuideTopic; item: GuideItem; i
         onMove={(d) => move.mutate(d)}
         pending={move.isPending}
       />
-      <button type="button" className="btn btn--small" onClick={() => setEditing(true)}>
+      <button data-feature="emergency_guide.edit" type="button" className="btn btn--small" onClick={() => setEditing(true)}>
         {t("guide.edit")}
       </button>
       <ReasonAction
+        feature="emergency_guide.delete"
         label={item.hidden ? t("guide.show") : t("guide.hide")}
         confirm={item.hidden ? t("guide.show") : t("guide.hide")}
         onConfirm={(r) => hide.mutate(r)}
@@ -470,10 +475,11 @@ function TopicCard({ guide, topic, index }: { guide: Guide; topic: GuideTopic; i
           onMove={(d) => move.mutate(d)}
           pending={move.isPending}
         />
-        <button type="button" className="btn btn--small" onClick={() => setEditing(!editing)}>
+        <button data-feature="emergency_guide.edit" type="button" className="btn btn--small" onClick={() => setEditing(!editing)}>
           {t("guide.edit")}
         </button>
         <ReasonAction
+          feature="emergency_guide.delete"
           label={topic.hidden ? t("guide.show") : t("guide.hide")}
           confirm={topic.hidden ? t("guide.show") : t("guide.hide")}
           onConfirm={(r) => hide.mutate(r)}
@@ -495,7 +501,7 @@ function TopicCard({ guide, topic, index }: { guide: Guide; topic: GuideTopic; i
       {adding ? (
         <ItemForm topic={topic} item={null} onDone={() => setAdding(false)} />
       ) : (
-        <button type="button" className="btn" onClick={() => setAdding(true)}>
+        <button data-feature="emergency_guide.add" type="button" className="btn" onClick={() => setAdding(true)}>
           {t("guide.item.new")}
         </button>
       )}
@@ -527,7 +533,7 @@ export function EmergencyGuidePage() {
           {creating ? (
             <TopicForm guide={guide} topic={null} onDone={() => setCreating(false)} />
           ) : (
-            <button type="button" className="btn" onClick={() => setCreating(true)}>
+            <button data-feature="emergency_guide.add" type="button" className="btn" onClick={() => setCreating(true)}>
               {t("guide.topic.new")}
             </button>
           )}

@@ -3,6 +3,8 @@
 // the reports and what each room reads of the rooms' reports, the inspectors' app accounts, the calculation model,
 // the order notes and the disclosure policy. Every tab prints and exports its table.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { oneSheet } from "../lib/exports";
+import { ExportButtons } from "../components/ExportButtons";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, useParams } from "react-router";
@@ -16,7 +18,8 @@ import {
   AUDIENCES,
   INSPECTOR_STATES,
   UNIT_KINDS,
-  exportCsv,
+  tableOf,
+  type InspectionTable,
   inspectionKeys,
   verdictTone,
   type Audience,
@@ -80,13 +83,17 @@ function Problem({ error }: { error: unknown }) {
 }
 
 /** The export button of a tab: the table as it is shown, in CSV. */
-function ExportButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
-  const { t } = useTranslation();
+/** The shared export of a table of the inspections: CSV, Excel and PDF, named by the heading it sits under. */
+function ExportButton({ table, title, disabled }: { table: () => InspectionTable; title: string; disabled?: boolean }) {
   return (
-    <button type="button" className="btn btn--ghost btn--small no-print" onClick={onClick} disabled={disabled}>
-      <Icon name="download" size={18} />
-      {t("inspections.export")}
-    </button>
+    <ExportButtons
+      label={title}
+      disabled={disabled}
+      table={() => {
+        const x = table();
+        return oneSheet(x.name, title, x.head, x.rows);
+      }}
+    />
   );
 }
 
@@ -175,7 +182,7 @@ function OverviewTab() {
   const kindOf = (p: (typeof rows)[number]) =>
     p.target === "room" ? t(`inspections.room.${p.room ?? "central"}`) : t(`inspections.unitKind.${p.unit_kind ?? "other"}`);
   const exportPlaces = () =>
-    exportCsv(
+    tableOf(
       "inspections-places",
       [
         t("inspections.columns.place"),
@@ -241,7 +248,7 @@ function OverviewTab() {
       <section className="card" aria-labelledby={`${gouvId}-places`}>
         <div className="inspections-head">
           <h2 id={`${gouvId}-places`}>{t("inspections.places")}</h2>
-          <ExportButton onClick={exportPlaces} disabled={rows.length === 0} />
+          <ExportButton table={exportPlaces} title={t("inspections.places")} disabled={rows.length === 0} />
         </div>
         <div className="filters__row no-print">
           <Field id={gouvId} label={t("filters.gouvernorat")}>
@@ -307,7 +314,7 @@ function MissionsTab() {
   });
   const rows = missions.data ?? [];
   const exportMissions = () =>
-    exportCsv(
+    tableOf(
       "inspections-missions",
       [
         t("inspections.columns.ref"),
@@ -341,11 +348,11 @@ function MissionsTab() {
         </div>
         <div className="actions">
           {!planning && (
-            <button type="button" className="btn btn--primary" onClick={() => setPlanning(true)}>
+            <button data-feature="inspections.add" type="button" className="btn btn--primary" onClick={() => setPlanning(true)}>
               {t("inspections.plan")}
             </button>
           )}
-          <ExportButton onClick={exportMissions} disabled={rows.length === 0} />
+          <ExportButton table={exportMissions} title={t("inspections.tabs.missions")} disabled={rows.length === 0} />
         </div>
       </section>
       {planning && <MissionForm onDone={() => setPlanning(false)} />}
@@ -431,7 +438,7 @@ function MissionCard({ mission }: { mission: Mission }) {
           {t("inspections.orderPdf")}
         </button>
         {mission.status === "planned" && !cancelling && (
-          <button type="button" className="btn btn--small btn--danger" onClick={() => setCancelling(true)}>
+          <button data-feature="inspections.delete" type="button" className="btn btn--small btn--danger" onClick={() => setCancelling(true)}>
             {t("inspections.cancelMission")}
           </button>
         )}
@@ -701,7 +708,7 @@ function RecordsTab() {
   });
   const rows = records.data ?? [];
   const exportRecords = () =>
-    exportCsv(
+    tableOf(
       "inspections-records",
       [
         t("inspections.columns.date"),
@@ -761,7 +768,7 @@ function RecordsTab() {
           </Field>
         </div>
         <div className="actions">
-          <ExportButton onClick={exportRecords} disabled={rows.length === 0} />
+          <ExportButton table={exportRecords} title={t("inspections.tabs.records")} disabled={rows.length === 0} />
         </div>
       </section>
       {records.isPending && <Loading />}
@@ -1046,7 +1053,7 @@ function AccountsTab() {
   });
   const rows = inspectors.data ?? [];
   const exportAccounts = () =>
-    exportCsv(
+    tableOf(
       "inspections-accounts",
       [
         t("inspections.columns.name"),
@@ -1084,7 +1091,7 @@ function AccountsTab() {
           </Field>
         </div>
         <div className="actions">
-          <ExportButton onClick={exportAccounts} disabled={rows.length === 0} />
+          <ExportButton table={exportAccounts} title={t("inspections.tabs.accounts")} disabled={rows.length === 0} />
         </div>
       </section>
       {inspectors.isPending && <Loading />}
@@ -1337,7 +1344,7 @@ function ModelSettings() {
           <Problem error={save.error} />
           {draft && (
             <div className="actions no-print">
-              <button type="button" className="btn btn--primary" disabled={save.isPending} onClick={() => save.mutate()}>
+              <button data-feature="inspections.settings.edit" type="button" className="btn btn--primary" disabled={save.isPending} onClick={() => save.mutate()}>
                 {t("inspections.saveModel")}
               </button>
               <button type="button" className="btn" onClick={() => setDraft(null)}>
@@ -1463,7 +1470,7 @@ function PolicySettings() {
           <div className="actions no-print">
             {draft && (
               <>
-                <button type="button" className="btn btn--primary" disabled={save.isPending} onClick={() => save.mutate()}>
+                <button data-feature="inspections.settings.edit" type="button" className="btn btn--primary" disabled={save.isPending} onClick={() => save.mutate()}>
                   {t("inspections.savePolicy")}
                 </button>
                 <button type="button" className="btn" onClick={() => setDraft(null)}>
@@ -1472,7 +1479,7 @@ function PolicySettings() {
               </>
             )}
             {!draft && (
-              <button type="button" className="btn btn--small" disabled={apply.isPending} onClick={() => apply.mutate()}>
+              <button data-feature="inspections.settings.edit" type="button" className="btn btn--small" disabled={apply.isPending} onClick={() => apply.mutate()}>
                 {t("inspections.applyPolicy")}
               </button>
             )}
@@ -1519,7 +1526,7 @@ function NotesSettings() {
           <Problem error={save.error} />
           {draft !== null && (
             <div className="actions no-print">
-              <button type="button" className="btn btn--primary" disabled={save.isPending} onClick={() => save.mutate()}>
+              <button data-feature="inspections.settings.edit" type="button" className="btn btn--primary" disabled={save.isPending} onClick={() => save.mutate()}>
                 {t("inspections.saveNotes")}
               </button>
               <button type="button" className="btn" onClick={() => setDraft(null)}>

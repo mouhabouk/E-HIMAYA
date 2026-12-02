@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -23,7 +24,7 @@ const ORDER: GalleryItem["kind"][] = [
 
 /** The one line above the gallery: «12 photos · 2 videos · 3 voice notes · 1 stream live now». */
 export function gallerySummary(
-  t: (key: string, o?: Record<string, unknown>) => string,
+  t: TFunction,
   g: IncidentGallery,
 ): string {
   const parts = ORDER.filter((k) => (g.counts[k] ?? 0) > 0).map((k) =>

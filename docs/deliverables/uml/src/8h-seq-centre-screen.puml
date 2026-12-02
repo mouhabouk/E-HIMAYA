@@ -1,0 +1,19 @@
+@startuml
+!include style.iuml
+title Séquence : appairage du grand écran d'un centre (OS17)
+participant "Téléviseur /screen" as TV
+participant "API /api/v1/screen" as API
+database "ops.display_*" as DB
+actor "Chef de salle" as CS
+TV -> API : demande d'appairage (secret local)
+API -> DB : code de six caractères (10 min)\n+ empreinte du secret seulement
+API --> TV : affiche le code
+CS -> API : saisit le code (onglet «Écrans d'affichage»)
+API -> DB : écran du gouvernorat
+TV -> API : récupère son jeton avec le secret
+loop affichage
+  TV -> API : tableau, carte, sorties, bandeau de nouvelles
+end
+CS -> API : publie sous un axe (alerte, passation, consignes…)
+note over TV : la salle centrale lit tous les bandeaux\net envoie des directives en bandeau rouge
+@enduml

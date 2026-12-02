@@ -180,6 +180,16 @@ async def test_drills_and_events(client: httpx.AsyncClient, user: User, staff: S
     detail = (await client.get(f"/api/v1/staff/orgs/{org}", headers=reader)).json()
     assert {a["kind"] for a in detail["activities"]} == {"drill", "event"}
 
+    # قاعدة الأزرار: the page's update corrects an activity in place, under the same rules.
+    changed = {**event, "participants": 1500}
+    r = await client.put(f"{base}/{created['id']}", json=changed, headers=admin)
+    assert r.status_code == 200 and r.json()["participants"] == 1500 and r.json()["id"] == created["id"]
+    wrong = {**event, "ends_on": (today - timedelta(days=1)).isoformat()}
+    r = await client.put(f"{base}/{created['id']}", json=wrong, headers=admin)
+    assert (r.status_code, r.json()["detail"]) == (422, "invalid_dates")
+    r = await client.put(f"{base}/{created['id']}", json=changed, headers=member)
+    assert (r.status_code, r.json()["detail"]) == (403, "org_role_required")
+
     assert (await client.delete(f"{base}/{created['id']}", headers=admin)).status_code == 204
     assert (await client.delete(f"{base}/{created['id']}", headers=admin)).status_code == 404
 

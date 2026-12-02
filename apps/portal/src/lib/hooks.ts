@@ -40,6 +40,12 @@ export function useAdminFeatures() {
   });
 }
 
+/** قاعدة الأزرار: whether the system administrator shows this catalogue key (a button, a tab) to the caller. */
+export function useShows(): (key: string) => boolean {
+  const hidden = useAdminFeatures().data?.hidden;
+  return (key) => !(hidden ?? []).includes(key);
+}
+
 /** Gouvernorat names (public reference; English uses the official French transliteration, as the API does). */
 export function useGouvernorats() {
   const { api } = useServices();

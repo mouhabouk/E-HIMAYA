@@ -623,5 +623,36 @@ def render_xlsx(content: Content) -> bytes:
     return buffer.getvalue()
 
 
+# ---------------------------------------------------------------- CSV (the three formats, Yamen 2026-11-18)
+
+
+def render_csv(content: Content) -> bytes:
+    """The cover then every section, through the platform's one renderer; the k-anonymity floor applies as in the
+    other formats."""
+    from app.core import table_export
+
+    lang = content.lang
+    cover = table_export.Sheet(
+        _l("الغلاف", "Couverture", "Cover")[lang],
+        ["", ""],
+        [[k, v] for k, v in _cover_rows(content)] + [[domain.floor_rule(content.min_cell)[lang], ""]],
+    )
+    sections = [
+        table_export.Sheet(
+            section.title[lang],
+            [c.label[lang] for c in section.columns],
+            [
+                [cell_out(v, c, content.min_cell) for v, c in zip(row, section.columns, strict=False)]
+                for row in section.rows
+            ]
+            + ([[section.note[lang]]] if section.note else []),
+        )
+        for section in content.sections
+    ]
+    return table_export.to_csv(table_export.Book(content.title, [cover, *sections]))
+
+
 def render(content: Content, fmt: str) -> bytes:
+    if fmt == "csv":
+        return render_csv(content)
     return render_pdf(content) if fmt == "pdf" else render_xlsx(content)

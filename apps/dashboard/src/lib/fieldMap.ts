@@ -35,6 +35,8 @@ export interface FieldVehicle {
   location: FieldPoint;
   at: string | null;
   incident_id: string | null;
+  /** OS11: who gave the position, its GPS tracker or the staff app. */
+  source?: "tracker" | "phone" | null;
 }
 
 export interface ParTeamPosition {

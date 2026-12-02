@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,7 +21,7 @@ import { PageTitle } from "../components/PageTitle";
 
 type LinkFilter = "" | "linked" | "unlinked";
 
-function knownOr(t: (k: string, o?: Record<string, unknown>) => string, prefix: string, value: string): string {
+function knownOr(t: TFunction, prefix: string, value: string): string {
   return t(`${prefix}.${value}`, { defaultValue: value });
 }
 

@@ -13,7 +13,7 @@
   - `services/api`: الخلفية FastAPI، PostgreSQL 17 + PostGIS + pgvector، Alembic (آخر ترحيل `0097_change_journal`).
   - `apps/dashboard`: اللوحة المركزية React + Vite (العربية والفرنسية والإنجليزية).
   - `apps/portal`: بوابة المؤسسات React.
-  - `apps/mobile`: تطبيق Flutter واحد فيه تطبيق المواطن وتطبيق الأعوان (الحزمة `ehimaya`).
+  - `apps/mobile`: تطبيق Flutter واحد فيه تطبيق المواطن وتطبيق التدخل الميداني (الحزمة `ehimaya`).
   - `services/ai`, `services/vision`, `services/notify-sim`: الذكاء الاصطناعي المحلي، كشف الحرائق والدخان، محاكي الإشعارات.
   - `infra/`: Docker Compose، Keycloak (فضاءا `ehimaya-public` و `ehimaya-staff`)، Caddy، NATS، SeaweedFS، Asterisk، MediaMTX، Prometheus، Loki وAlloy (ملف التعريف `logs`).
   - `.github/workflows/`: CI لكل دفعة، و`release.yml` للإصدار والتوقيع والنشر (`docs/cicd.md`)، و`scripts/deploy.sh` على الخادم.

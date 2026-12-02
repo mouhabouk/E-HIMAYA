@@ -6,12 +6,14 @@ import { RoleBadge } from "../../components/Badges";
 import { CopyButton } from "../../components/CopyButton";
 import { ConfirmDialog, Dialog } from "../../components/Dialog";
 import { ErrorBox, Loading } from "../../components/Feedback";
+import { ListSearch, matches } from "../../components/ListSearch";
 import { useAuth } from "../../context/auth";
 import { useServices } from "../../context/services";
-import { useFormat } from "../../lib/hooks";
+import { useFormat, useShows } from "../../lib/hooks";
 import { queryKeys } from "../../lib/portalApi";
 import { ORG_ROLES, type CreatedInvitation, type Member, type OrgRole } from "../../lib/types";
 import { isValidEmail } from "../../lib/validators";
+import { NominalListSection } from "./HospitalsTab";
 import { BlockedNote, useOrg } from "./OrgWorkspace";
 import { Field } from "./RegisterParts";
 
@@ -30,6 +32,8 @@ function MemberRow({ member, isMe, admin }: { member: Member; isMe: boolean; adm
   const { org } = useOrg();
   const { api } = useServices();
   const fmt = useFormat();
+  const shows = useShows();
+  const edits = admin && shows("portal_members.edit");
   const queryClient = useQueryClient();
   const [removing, setRemoving] = useState(false);
   const name = member.display_name ?? member.email ?? t("members.unnamed");
@@ -55,7 +59,7 @@ function MemberRow({ member, isMe, admin }: { member: Member; isMe: boolean; adm
         {member.email ?? "—"}
       </td>
       <td>
-        {admin ? (
+        {edits ? (
           <>
             <label className="visually-hidden" htmlFor={`role-${member.user_id}`}>
               {t("members.roleOf", { name })}
@@ -79,7 +83,7 @@ function MemberRow({ member, isMe, admin }: { member: Member; isMe: boolean; adm
         )}
       </td>
       <td>
-        {admin ? (
+        {edits ? (
           <>
             <input
               type="checkbox"
@@ -101,7 +105,7 @@ function MemberRow({ member, isMe, admin }: { member: Member; isMe: boolean; adm
       {admin && (
         <td>
           {!isMe && (
-            <button type="button" className="btn btn--small btn--danger-ghost" onClick={() => setRemoving(true)} aria-label={t("members.removeNamed", { name })}>
+            <button type="button" className="btn btn--small btn--danger-ghost" data-feature="portal_members.delete" onClick={() => setRemoving(true)} aria-label={t("members.removeNamed", { name })}>
               {t("members.remove")}
             </button>
           )}
@@ -157,7 +161,7 @@ function InviteForm() {
   }
 
   return (
-    <form className="form" onSubmit={submit} noValidate>
+    <form className="form" data-feature="portal_members.add" onSubmit={submit} noValidate>
       <h3>{t("members.inviteTitle")}</h3>
       <BlockedNote action="invite" />
       <div className="form-row">
@@ -233,6 +237,7 @@ function Invitations() {
               <button
                 type="button"
                 className="btn btn--small btn--danger-ghost"
+                data-feature="portal_members.delete"
                 disabled={revoke.isPending}
                 onClick={() => revoke.mutate(inv.id)}
                 aria-label={t("members.revokeNamed", { email: inv.email })}
@@ -299,10 +304,12 @@ export function MembersTab() {
   const { user } = useAuth();
   const query = useQuery({ queryKey: queryKeys.members(org.id), queryFn: ({ signal }) => api.members(org.id, signal) });
   const admin = can("manageMembers");
+  const [q, setQ] = useState("");
 
   if (query.isPending) return <Loading />;
   if (query.isError) return <ErrorBox error={query.error} onRetry={() => void query.refetch()} />;
   const me = findMe(query.data, user?.identity.email);
+  const rows = query.data.filter((m) => matches(q, m.display_name, m.email, t(`roles.${m.role}`)));
 
   return (
     <div className="stack">
@@ -311,6 +318,8 @@ export function MembersTab() {
         <p className="muted">{t("members.help")}</p>
         <p className="muted">{t("members.safetyOfficerHelp")}</p>
         <BlockedNote action="manageMembers" />
+        <ListSearch feature="portal_members.search" value={q} onChange={setQ} />
+        {rows.length === 0 && <p className="empty">{t("common.noMatch")}</p>}
         <div className="table-wrap">
           <table className="table">
             <thead>
@@ -324,7 +333,7 @@ export function MembersTab() {
               </tr>
             </thead>
             <tbody>
-              {query.data.map((m) => (
+              {rows.map((m) => (
                 <MemberRow key={m.user_id} member={m} isMe={m.user_id === me?.user_id} admin={admin} />
               ))}
             </tbody>
@@ -340,6 +349,7 @@ export function MembersTab() {
         </dl>
       </section>
       {admin && <Invitations />}
+      {admin && org.kind === "health" && <NominalListSection />}
       <LeaveSection me={me} />
     </div>
   );

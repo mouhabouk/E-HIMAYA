@@ -31,7 +31,7 @@ export interface AwCategory {
 }
 
 export type AwStatus = "pending" | "active" | "archived" | "rejected" | "withdrawn";
-export type AwSource = "room" | "team" | "org" | "municipality" | "report" | "citizen";
+export type AwSource = "room" | "team" | "org" | "municipality" | "report" | "citizen" | "sites";
 
 export interface AwMarker {
   id: string;
@@ -163,6 +163,7 @@ const ICONS: Record<string, IconName> = {
   wheel: "accessible",
   o2: "pulmonology",
   ear: "hearingDisabled",
+  repeat: "insights",
 };
 const TONES: Record<string, Tone> = {
   amber: "amber",
@@ -200,7 +201,7 @@ export const awKeys = {
 /** OS8-1: the groups of the map layer's filter (personal marks never appear on the layer). */
 export const AW_GROUPS: Record<"haz" | "bld" | "ppl", readonly string[]> = {
   haz: ["gas", "chem", "fuel", "batt"],
-  bld: ["coll", "acc"],
+  bld: ["coll", "acc", "rep"],
   ppl: ["occ", "dog"],
 };
 
@@ -215,6 +216,8 @@ export const AW_MAP_ICONS: Record<string, string> = {
   bolt: "M13 2 4 14h6l-1 8 9-12h-6z",
   people:
     "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-7 2-7 5v2h14v-2c0-3-3-5-7-5zm8-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm1 2c2.5.3 4 1.8 4 4v3h-4v-2c0-2-.8-3.6-2-4.6z",
+  // IL1: a recurring place proposed from the actual incident locations.
+  repeat: "M12 4V1L8 5l4 4V6a6 6 0 0 1 5.2 9l1.5 1.5A8 8 0 0 0 12 4zm-5.2 3.5L5.3 6A8 8 0 0 0 12 20v3l4-4-4-4v3a6 6 0 0 1-5.2-9z",
 };
 export const AW_MAP_WARNING = "M12 2 1 21h22L12 2zm-1 7h2v6h-2zm0 8h2v2h-2z";
 

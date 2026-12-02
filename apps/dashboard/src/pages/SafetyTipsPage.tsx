@@ -18,6 +18,7 @@ import {
 import { PageTitle } from "../components/PageTitle";
 import { ORG_KINDS, type OrgKind } from "../lib/types";
 import { Stepper } from "../components/Stepper";
+import { ListSearch, matches } from "../components/ListSearch";
 
 export const MAX_ITEMS = 15;
 export const MAX_ITEM_CHARS = 300;
@@ -423,7 +424,7 @@ function TipEditor({ initial, onClose }: { initial: Draft; onClose: (message?: s
               </button>
             )}
             {draft.id && !deleting && (
-              <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => setDeleting(true)}>
+              <button data-feature="safety_tips.delete" type="button" className="btn btn--ghost" disabled={busy} onClick={() => setDeleting(true)}>
                 {t("tips.delete")}
               </button>
             )}
@@ -480,6 +481,9 @@ export function SafetyTipsPage() {
     () => [...(query.data ?? [])].sort((a, b) => a.position - b.position || a.hazard.localeCompare(b.hazard)),
     [query.data],
   );
+  const tipList = tips;
+  const [listQ, setListQ] = useState("");
+  const tipListShown = tipList.filter((x) => matches(listQ, x.content[lang].title, t(`tips.hazard.${x.hazard}`)));
   const open = (draft: Draft) => {
     setMessage(null);
     setEditing(draft);
@@ -489,7 +493,7 @@ export function SafetyTipsPage() {
     <div className="page">
       <div className="page__head">
         <PageTitle print icon="healthAndSafety" tone="green">{t("tips.title")}</PageTitle>
-        <button
+        <button data-feature="safety_tips.add"
           type="button"
           className="btn btn--primary"
           onClick={() => open(newDraft((tips.at(-1)?.position ?? 0) + 10))}
@@ -498,6 +502,7 @@ export function SafetyTipsPage() {
         </button>
       </div>
       <p className="muted">{t("tips.intro")}</p>
+      <ListSearch feature="safety_tips.search" value={listQ} onChange={setListQ} />
       <div role="status" aria-live="polite">
         {message && <p className="alert alert--ok">{message}</p>}
       </div>
@@ -532,7 +537,7 @@ export function SafetyTipsPage() {
               </tr>
             </thead>
             <tbody>
-              {tips.map((tip) => (
+              {tipListShown.map((tip) => (
                 <tr key={tip.id}>
                   <td>{fmt.number(tip.position)}</td>
                   <td>
@@ -554,7 +559,7 @@ export function SafetyTipsPage() {
                     <time dateTime={tip.updated_at}>{fmt.dateTime(tip.updated_at)}</time>
                   </td>
                   <td>
-                    <button
+                    <button data-feature="safety_tips.edit"
                       type="button"
                       className="btn btn--small"
                       aria-label={t("tips.editOne", { title: tip.content[lang].title || t(`tips.hazard.${tip.hazard}`) })}

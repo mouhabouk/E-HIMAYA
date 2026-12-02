@@ -187,7 +187,7 @@ let voice = null;
 function pickVoice() { const v = speechSynthesis.getVoices(); voice = v.find(x => /^ar(-|_)SA/i.test(x.lang)) || v.find(x => /^ar/i.test(x.lang)) || null; }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 function speak(t) { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = voice ? voice.lang : 'ar-SA'; if (voice) u.voice = voice; u.rate = .95; speechSynthesis.speak(u); }
-$('say').onclick = () => speak(`شبكة منظومة ء-حماية. في الوسط الواجهات: لوحة التحكم، والبوابة، والتطبيق الذكي بملفاته، مواطن ومتطوع وطبيب متطوع ومؤسسة، وتطبيق الأعوان بمهنه الثلاث، عون الميدان والتفقد وعون السلامة عند تفقد مؤسسة. حولها ${C.screens} شاشة، تستدعي ${C.modules} وحدة في الخادم، تقرأ وتكتب في ${C.tables} جدولا موزعة على ${C.schemas} مخططا. كل خيط يربط شاشة بما تستعمله، فإذا تغيّر جدول عرفنا الشاشات التي تتأثر به.`);
+$('say').onclick = () => speak(`شبكة منظومة ء-حماية. في الوسط الواجهات: لوحة التحكم، والبوابة، والتطبيق الذكي بملفاته، مواطن ومتطوع وطبيب متطوع ومؤسسة، وتطبيق التدخل الميداني بمهنه الثلاث، عون الميدان والتفقد وعون السلامة عند تفقد مؤسسة. حولها ${C.screens} شاشة، تستدعي ${C.modules} وحدة في الخادم، تقرأ وتكتب في ${C.tables} جدولا موزعة على ${C.schemas} مخططا. كل خيط يربط شاشة بما تستعمله، فإذا تغيّر جدول عرفنا الشاشات التي تتأثر به.`);
 
 // ---- filters and search
 $('chips').innerHTML = SF.map((s, i) => D.nodes.some(n => n.id === 'u:' + s) ? `<button type="button" class="chip" aria-pressed="true" data-i="${i}" title="${esc(s)}"><i style="background:${COL[i]}"></i>${esc(short(s))}</button>` : '').join(' ');

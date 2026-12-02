@@ -1,0 +1,23 @@
+@startuml
+!include style.iuml
+title Séquence : échange automatique avec un organisme doté d'un système (OS20-1)
+actor "Agent de salle" as A
+participant "API e-Himaya" as API
+database "liaison.*" as DB
+participant "Boucle liaison-exchange\n(toutes les 30 s)" as L
+participant "Système de l'organisme" as P
+A -> API : partager le signalement (champs choisis, motif)
+API -> DB : share pending + message EDXL (CAP 1.2 restreint)
+L -> DB : messages à envoyer
+L -> P : POST signé HMAC-SHA256, clé d'idempotence, mTLS
+alt reçu
+  P --> L : 202 received
+  P -> API : accepté, en route, sur place (signés)
+  API -> DB : états de l'échange
+else échec
+  L -> DB : nouvel essai plus tard
+  note right : au-delà du délai :\nretour au téléphone (OS20)
+end
+P -> API : signalement entrant
+API -> DB : inbound new → créé ou lié
+@enduml

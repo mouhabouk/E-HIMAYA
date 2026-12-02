@@ -19,7 +19,7 @@ import {
 import { BASEMAP, BASEMAP_SETTINGS } from "../src/test/basemapData";
 import { fakeFigures, fakeGrid } from "../src/test/libraryCalendarData";
 import type { CalendarLevel } from "../src/lib/phase8Types";
-import { FEATURE_RULES, FEATURES, IDEAS, NO_FEATURES, PREVIEW } from "../src/test/featuresData";
+import { AUDIENCES, FEATURE_RULES, FEATURES, IDEAS, NO_FEATURES, PREVIEW, SEES, WHO_ROWS } from "../src/test/featuresData";
 import {
   WINDOW_ACCESS_FULL,
   WINDOW_COMPARE,
@@ -284,6 +284,8 @@ async function mockApi(page: Page): Promise<string[]> {
       return json(route, { days: 30, count: 0, average: null, by_stars: {}, by_build: [], remarks: [] });
     }
     if (pathname === "/api/v1/staff/alerts/active") return json(route, []);
+    // OS5: no kind singled out in the main menu.
+    if (pathname === "/api/v1/staff/org-kinds/menu") return json(route, []);
     if (pathname === "/api/v1/staff/volunteers/map") return json(route, { type: "FeatureCollection", features: [] });
     if (pathname === "/api/v1/staff/reports/map") return json(route, { type: "FeatureCollection", features: [] });
     // Coastal safety (phase L1b): one simulated red beach.
@@ -324,6 +326,10 @@ async function mockApi(page: Page): Promise<string[]> {
     if (pathname === "/api/v1/staff/features/profiles") return json(route, FEATURE_PROFILES);
     if (pathname === "/api/v1/staff/features/ideas") return json(route, IDEAS);
     if (pathname === "/api/v1/staff/features/profile-assignments") return json(route, []);
+    // Who sees what (2026-11-17): the groups of agents and the two questions.
+    if (pathname === "/api/v1/staff/features/audiences") return json(route, AUDIENCES);
+    if (pathname === "/api/v1/staff/features/explain") return json(route, { key: "incidents.col_reporter_phone", rows: WHO_ROWS });
+    if (pathname === "/api/v1/staff/features/sees") return json(route, SEES);
     // The decision window (phase L4 §3 and §5), [SIM] data.
     const decisionWindow: Record<string, unknown> = {
       "/api/v1/staff/window/access": WINDOW_ACCESS_FULL,
@@ -534,6 +540,9 @@ test.describe("accessibility of the permissions (ar)", () => {
       const axes = page.getByTestId("ideas-panel");
       await expect(axes.locator(".ideas__row").first()).toBeVisible();
       await axes.locator(".ideas__row button[aria-expanded]").first().click();
+      // Who sees what (2026-11-17): who sees one column, with the step of the ladder that decides.
+      await page.getByLabel("العنصر", { exact: true }).selectOption("incidents.col_reporter_phone");
+      await expect(page.getByText("درجة القائمة: منح")).toBeVisible();
       await scan(page, `/permissions ${theme}`);
       expect(fence.unexpected).toEqual([]);
     });
@@ -770,9 +779,12 @@ test.describe("accessibility of the layer folders (ar)", () => {
       await page.getByRole("button", { name: /موارد الحماية المدنية/ }).click();
       await expect(page.getByRole("checkbox", { name: /نقاط التزود بالماء/ })).toBeVisible();
       await audit(page, "/map", "main .layer-folder");
-      // The satellite background, chosen beside the layers.
-      await page.getByRole("radio", { name: "قمر صناعي" }).check({ force: true });
-      await expect(page.getByText("صور Sentinel‑2 المفتوحة")).toBeVisible();
+      // The satellite background: the chip on the map itself, as on every map (Yamen 2026-11-17).
+      await page.getByRole("button", { name: "ساتيليت" }).click();
+      await expect(page.getByRole("button", { name: "خريطة" })).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByLabel("أسماء الأماكن")).toBeVisible();
+      // The click scrolled the chip into view; the scan reads the page from its top, the sticky bar over nothing.
+      await page.evaluate(() => window.scrollTo(0, 0));
       const onMap = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
       expect(onMap.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
 

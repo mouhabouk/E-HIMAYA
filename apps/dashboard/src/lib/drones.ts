@@ -32,6 +32,8 @@ export interface Drone {
   /** The camera's view on the map (closed ring of [lon, lat]) when the source gives its direction and opening. */
   camera_view: [number, number][] | null;
   open_alerts: number;
+  archived_at?: string | null;
+  archived_by_name?: string | null;
 }
 
 export interface DronePage {
@@ -98,6 +100,7 @@ const enc = encodeURIComponent;
 export const droneKeys = {
   all: ["drones"] as const,
   list: ["drones", "list"] as const,
+  archived: ["drones", "list", "archived"] as const,
   zones: ["drones", "zones"] as const,
   alerts: ["drones", "alerts"] as const,
   track: (id: string, minutes: number) => ["drones", "track", id, minutes] as const,
@@ -116,7 +119,11 @@ export function isFresh(drone: Drone, now: number): boolean {
 
 export function dronesApi(api: ApiClient) {
   return {
-    drones: (signal?: AbortSignal) => api.request<DronePage>(D, { signal }),
+    drones: (signal?: AbortSignal, archived = false) =>
+      api.request<DronePage>(D, { query: archived ? { archived: true } : undefined, signal }),
+    updateDrone: (id: string, label: string) =>
+      api.request<Drone>(`${D}/${encodeURIComponent(id)}`, { method: "PUT", body: { label } }),
+    archiveDrone: (id: string) => api.request<Drone>(`${D}/${encodeURIComponent(id)}/archive`, { method: "POST" }),
     registerDrone: (body: { label: string; gouvernorat_code: number | null }) =>
       api.request<DroneCreated>(D, { method: "POST", body }),
     droneTrack: (id: string, minutes: number, signal?: AbortSignal) =>

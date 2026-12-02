@@ -1,13 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { ExportButtons } from "../components/ExportButtons";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon, IconTile, Pill } from "../components/Icon";
 import { ContactForm } from "../components/LiaisonContactForm";
+import { ExchangeLog, Inbox } from "../components/LiaisonInbox";
+import { AgreementBox } from "../components/LiaisonLink";
 import { PageTitle } from "../components/PageTitle";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
+import { oneSheet, type ExportTable } from "../lib/exports";
+import { allowed, useCan, useMyFeatures } from "../lib/features";
 import { useDebounced, useFormat, useGouvernorats } from "../lib/hooks";
 import {
   CALL_RESULTS,
@@ -17,12 +23,15 @@ import {
   liaisonKeys,
   type CallResult,
   type ContactBody,
+  type HistoryRow,
+  type LiaisonCall,
   type LiaisonCategory,
+  type Official,
 } from "../lib/liaison";
 import { canManageIncidents } from "../lib/roles";
 
-type Tab = "contacts" | "history" | "calls" | "followUps";
-const TABS: readonly Tab[] = ["contacts", "history", "calls", "followUps"];
+type Tab = "contacts" | "history" | "calls" | "followUps" | "inbox" | "exchange";
+const TABS: readonly Tab[] = ["contacts", "history", "calls", "followUps", "inbox", "exchange"];
 
 /**
  * The contact system (OS20, docs/phase-os20/design-os20.md): central and regional, every body, ministry or structure
@@ -33,6 +42,15 @@ const TABS: readonly Tab[] = ["contacts", "history", "calls", "followUps"];
 export function LiaisonPage() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>("contacts");
+  // OS20-1: the inbox and the exchange log are tabs of the catalogue (hidden with the automatic link).
+  const shown: Record<Tab, boolean> = {
+    contacts: true,
+    history: true,
+    calls: true,
+    followUps: true,
+    inbox: useCan("liaison.inbox", true),
+    exchange: useCan("liaison.exchange_log", true),
+  };
   return (
     <div className="page">
       <PageTitle print icon="call" tone="teal">
@@ -40,7 +58,7 @@ export function LiaisonPage() {
       </PageTitle>
       <p className="muted">{t("liaison.intro")}</p>
       <div className="aw-tabs" role="group" aria-label={t("liaison.title")}>
-        {TABS.map((k) => (
+        {TABS.filter((k) => shown[k]).map((k) => (
           <button
             key={k}
             type="button"
@@ -55,6 +73,8 @@ export function LiaisonPage() {
       {tab === "history" && <History />}
       {tab === "calls" && <Calls />}
       {tab === "followUps" && <FollowUps />}
+      {tab === "inbox" && shown.inbox && <Inbox />}
+      {tab === "exchange" && shown.exchange && <ExchangeLog />}
     </div>
   );
 }
@@ -65,19 +85,33 @@ function Contacts() {
   const { user } = useAuth();
   const gouvernorats = useGouvernorats();
   const base = useId();
-  const canWrite = canManageIncidents(user?.identity.roles ?? []);
+  const access = useMyFeatures();
+  const fmt = useFormat();
+  // Adding, editing, archiving and restoring: one button of the permissions catalogue (`liaison.contacts`).
+  const canWrite = allowed(
+    access,
+    "liaison.contacts",
+    canManageIncidents(user?.identity.roles ?? []),
+  );
   const central = Boolean(user?.identity.national);
   const own = user?.identity.gouvernoratCode ?? null;
   const [gov, setGov] = useState<number | null>(null);
   const [category, setCategory] = useState<LiaisonCategory | "">("");
   const [query, setQuery] = useState("");
+  const [archived, setArchived] = useState(false);
   const [adding, setAdding] = useState(false);
   const q = useDebounced(query, 250);
-  const filter = { gouvernorat: central ? gov : null, category, q };
+  const filter = { gouvernorat: central ? gov : null, category, q, archived };
   const list = useQuery({
     queryKey: liaisonKeys.bodies(filter),
     queryFn: ({ signal }) => api.liaisonBodies(filter, signal),
   });
+  const exportRows = (): ExportTable =>
+    contactsTable(list.data ?? [], archived, {
+      t,
+      gov: (code) => gouvernorats.nameOf(code) ?? "",
+      at: (iso) => fmt.dateTime(iso),
+    });
   return (
     <>
       <div className="liaison-filters">
@@ -124,7 +158,20 @@ function Contacts() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        {canWrite && !adding && (
+        <button
+          type="button"
+          className="btn"
+          aria-pressed={archived}
+          title={t("liaison.archive.hint")}
+          onClick={() => {
+            setArchived((v) => !v);
+            setAdding(false);
+          }}
+        >
+          <Icon name="inventory2" size={18} />{" "}
+          {t(archived ? "liaison.archive.back" : "liaison.archive.show")}
+        </button>
+        {canWrite && !adding && !archived && (
           <button
             type="button"
             className="btn btn--primary"
@@ -133,11 +180,20 @@ function Contacts() {
             <Icon name="addLocationAlt" size={18} /> {t("liaison.addBody")}
           </button>
         )}
+        <ExportButtons
+          label={t("liaison.export.contacts")}
+          table={exportRows}
+          disabled={!list.data || list.data.length === 0}
+        />
       </div>
       <p className="muted">
-        {t(
-          central ? "liaison.scope.centralRule" : "liaison.scope.regionalRule",
-        )}
+        {archived
+          ? t("liaison.archive.hint")
+          : t(
+              central
+                ? "liaison.scope.centralRule"
+                : "liaison.scope.regionalRule",
+            )}
       </p>
       {adding && (
         <section className="card">
@@ -152,7 +208,9 @@ function Contacts() {
         <ErrorBox error={list.error} onRetry={() => void list.refetch()} />
       )}
       {list.data && list.data.length === 0 && (
-        <p className="muted">{t("liaison.picker.none")}</p>
+        <p className="muted">
+          {t(archived ? "liaison.archive.none" : "liaison.picker.none")}
+        </p>
       )}
       <div className="liaison-bodies">
         {list.data?.map((b) => (
@@ -176,20 +234,41 @@ function BodyCard({
   const fmt = useFormat();
   const qc = useQueryClient();
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editingOfficial, setEditingOfficial] = useState<string | null>(null);
   const refresh = () =>
     void qc.invalidateQueries({ queryKey: liaisonKeys.all });
   const archive = useMutation({
     mutationFn: () => api.liaisonArchiveBody(body.id),
     onSuccess: refresh,
   });
+  const restore = useMutation({
+    mutationFn: () => api.liaisonRestoreBody(body.id),
+    onSuccess: refresh,
+  });
   const drop = useMutation({
     mutationFn: (id: string) => api.liaisonArchiveOfficial(id),
     onSuccess: refresh,
   });
+  const bringBack = useMutation({
+    mutationFn: (id: string) => api.liaisonRestoreOfficial(id),
+    onSuccess: refresh,
+  });
   const look = categoryLook(body.category);
-  const keep = canWrite && body.editable;
+  const active = body.status === "active";
+  // The keeping room edits an active body; an archived one is read only until it is restored.
+  const keep = canWrite && body.editable && active;
+  const shelved = body.archived_officials ?? [];
+  const failed =
+    archive.error ?? restore.error ?? drop.error ?? bringBack.error;
   return (
-    <article className="card liaison-body">
+    <article
+      className={
+        active
+          ? "card liaison-body"
+          : "card liaison-body liaison-body--archived"
+      }
+    >
       <header className="liaison-body__head">
         <IconTile name={look.icon} tone={look.tone} />
         <div className="liaison-body__title">
@@ -207,14 +286,23 @@ function BodyCard({
         {body.kind === "internal" && (
           <Pill tone="red">{t("liaison.internal")}</Pill>
         )}
+        {!active && (
+          <Pill tone="slate">
+            <Icon name="inventory2" size={14} /> {t("liaison.archive.badge")}
+          </Pill>
+        )}
       </header>
-      {body.public_phone && (
-        <p className="liaison-body__public">
-          {t("liaison.publicPhone")}:{" "}
-          <span className="mono" dir="ltr">
-            {body.public_phone}
-          </span>
-        </p>
+      {editing ? (
+        <BodyEditForm body={body} onDone={() => setEditing(false)} />
+      ) : (
+        body.public_phone && (
+          <p className="liaison-body__public">
+            {t("liaison.publicPhone")}:{" "}
+            <span className="mono" dir="ltr">
+              {body.public_phone}
+            </span>
+          </p>
+        )
       )}
       {body.officials.length === 0 ? (
         <p className="muted">{t("liaison.noOfficials")}</p>
@@ -231,31 +319,81 @@ function BodyCard({
             </tr>
           </thead>
           <tbody>
-            {body.officials.map((o) => (
-              <tr key={o.id}>
-                <td dir="auto">{o.name}</td>
-                <td dir="auto">{o.role ?? "—"}</td>
-                <td className="mono" dir="ltr">
-                  {o.phones.join(" · ")}
-                </td>
-                <td dir="ltr">{o.email ?? "—"}</td>
-                <td dir="auto">{o.duty ?? "—"}</td>
-                {keep && (
-                  <td>
-                    <button
-                      type="button"
-                      className="btn btn--small btn--ghost"
-                      disabled={drop.isPending}
-                      onClick={() => drop.mutate(o.id)}
-                    >
-                      {t("liaison.archiveOfficial")}
-                    </button>
+            {body.officials.map((o) =>
+              editingOfficial === o.id ? (
+                <OfficialEditRow
+                  key={o.id}
+                  official={o}
+                  onDone={() => setEditingOfficial(null)}
+                />
+              ) : (
+                <tr key={o.id}>
+                  <td dir="auto">{o.name}</td>
+                  <td dir="auto">{o.role ?? "—"}</td>
+                  <td className="mono" dir="ltr">
+                    {o.phones.join(" · ")}
                   </td>
-                )}
-              </tr>
-            ))}
+                  <td dir="ltr">{o.email ?? "—"}</td>
+                  <td dir="auto">{o.duty ?? "—"}</td>
+                  {keep && (
+                    <td>
+                      <span className="actions">
+                        <button
+                          type="button"
+                          className="btn btn--small"
+                          onClick={() => setEditingOfficial(o.id)}
+                        >
+                          <Icon name="edit" size={16} /> {t("liaison.edit")}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--small btn--ghost"
+                          title={t("liaison.archive.officialHint")}
+                          disabled={drop.isPending}
+                          onClick={() => drop.mutate(o.id)}
+                        >
+                          <Icon name="inventory2" size={16} />{" "}
+                          {t("liaison.archiveOfficial")}
+                        </button>
+                      </span>
+                    </td>
+                  )}
+                </tr>
+              ),
+            )}
           </tbody>
         </table>
+      )}
+      {shelved.length > 0 && (
+        <details className="liaison-shelved">
+          <summary>
+            {t("liaison.archive.officials", { n: shelved.length })}
+          </summary>
+          <ul>
+            {shelved.map((o) => (
+              <li key={o.id}>
+                <span dir="auto">
+                  {o.name}
+                  {o.role ? ` · ${o.role}` : ""}
+                </span>{" "}
+                <span className="mono muted" dir="ltr">
+                  {o.phones.join(" · ")}
+                </span>
+                {keep && (
+                  <button
+                    type="button"
+                    className="btn btn--small"
+                    disabled={bringBack.isPending}
+                    onClick={() => bringBack.mutate(o.id)}
+                  >
+                    <Icon name="sync" size={16} />{" "}
+                    {t("liaison.archive.restore")}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       <footer className="liaison-body__foot">
         <span className="muted">
@@ -269,6 +407,14 @@ function BodyCard({
             <button
               type="button"
               className="btn btn--small"
+              aria-pressed={editing}
+              onClick={() => setEditing((v) => !v)}
+            >
+              <Icon name="edit" size={16} /> {t("liaison.editBody")}
+            </button>
+            <button
+              type="button"
+              className="btn btn--small"
               onClick={() => setAdding((v) => !v)}
             >
               {t("liaison.addOfficial")}
@@ -277,20 +423,29 @@ function BodyCard({
               <button
                 type="button"
                 className="btn btn--small btn--ghost"
+                title={t("liaison.archive.bodyHint")}
                 disabled={archive.isPending}
                 onClick={() => archive.mutate()}
               >
-                {t("liaison.archiveBody")}
+                <Icon name="inventory2" size={16} /> {t("liaison.archiveBody")}
               </button>
             )}
           </span>
+        ) : !active && canWrite && body.editable ? (
+          <button
+            type="button"
+            className="btn btn--small btn--primary"
+            disabled={restore.isPending}
+            onClick={() => restore.mutate()}
+          >
+            <Icon name="sync" size={16} /> {t("liaison.archive.restoreBody")}
+          </button>
         ) : (
           <Pill tone="slate">{t("liaison.readOnly")}</Pill>
         )}
       </footer>
-      {(archive.isError || drop.isError) && (
-        <ErrorBox error={archive.error ?? drop.error} />
-      )}
+      {active && <AgreementBox body={body} />}
+      {failed && <ErrorBox error={failed} />}
       {adding && (
         <ContactForm
           existing={[body]}
@@ -299,6 +454,372 @@ function BodyCard({
         />
       )}
     </article>
+  );
+}
+
+const PHONE = /^[0-9+ ]{3,20}$/;
+
+/** A body's card fields, guarded by its version: another room's edit in the meantime answers `version_conflict`. */
+function BodyEditForm({
+  body,
+  onDone,
+}: {
+  body: ContactBody;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const qc = useQueryClient();
+  const base = useId();
+  const [category, setCategory] = useState<LiaisonCategory>(body.category);
+  const [name, setName] = useState(body.name);
+  const [domain, setDomain] = useState(body.domain ?? "");
+  const [address, setAddress] = useState(body.address ?? "");
+  const [publicPhone, setPublicPhone] = useState(body.public_phone ?? "");
+  const save = useMutation({
+    mutationFn: () =>
+      api.liaisonPatchBody(body.id, {
+        category,
+        name: name.trim(),
+        domain: domain.trim() || null,
+        address: address.trim() || null,
+        public_phone: publicPhone.trim() || null,
+        version: body.version,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: liaisonKeys.all });
+      onDone();
+    },
+  });
+  const valid =
+    name.trim().length >= 2 &&
+    (!publicPhone.trim() || PHONE.test(publicPhone.trim()));
+  return (
+    <form
+      className="liaison-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valid) save.mutate();
+      }}
+    >
+      <h4>{t("liaison.editBody")}</h4>
+      <div className="liaison-form__grid">
+        <div className="field">
+          <label htmlFor={`${base}-name`}>
+            {t("liaison.form.name")} <span className="required">*</span>
+          </label>
+          <input
+            id={`${base}-name`}
+            value={name}
+            maxLength={160}
+            onChange={(e) => setName(e.target.value)}
+            dir="auto"
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`${base}-cat`}>{t("liaison.form.category")}</label>
+          <select
+            id={`${base}-cat`}
+            value={category}
+            onChange={(e) => setCategory(e.target.value as LiaisonCategory)}
+          >
+            {LIAISON_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {t(`liaison.category.${c}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor={`${base}-dom`}>{t("liaison.form.domain")}</label>
+          <input
+            id={`${base}-dom`}
+            value={domain}
+            maxLength={200}
+            onChange={(e) => setDomain(e.target.value)}
+            dir="auto"
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`${base}-addr`}>{t("liaison.form.address")}</label>
+          <input
+            id={`${base}-addr`}
+            value={address}
+            maxLength={200}
+            onChange={(e) => setAddress(e.target.value)}
+            dir="auto"
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`${base}-pub`}>{t("liaison.form.publicPhone")}</label>
+          <input
+            id={`${base}-pub`}
+            className="mono"
+            dir="ltr"
+            inputMode="tel"
+            value={publicPhone}
+            maxLength={20}
+            aria-invalid={
+              Boolean(publicPhone.trim()) && !PHONE.test(publicPhone.trim())
+            }
+            onChange={(e) => setPublicPhone(e.target.value)}
+          />
+        </div>
+      </div>
+      {save.isError && <ErrorBox error={save.error} />}
+      <div className="actions">
+        <button type="button" className="btn" onClick={onDone}>
+          {t("common.cancel")}
+        </button>
+        <button
+          type="submit"
+          className="btn btn--primary"
+          disabled={!valid || save.isPending}
+        >
+          {t("liaison.saveEdit")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** An official edited in place, guarded by the last update the screen read. Phones: separated by a comma. */
+function OfficialEditRow({
+  official,
+  onDone,
+}: {
+  official: Official;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const qc = useQueryClient();
+  const [name, setName] = useState(official.name);
+  const [role, setRole] = useState(official.role ?? "");
+  const [phones, setPhones] = useState(official.phones.join(", "));
+  const [email, setEmail] = useState(official.email ?? "");
+  const [duty, setDuty] = useState(official.duty ?? "");
+  const list = phones
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const valid =
+    name.trim().length >= 2 &&
+    list.length >= 1 &&
+    list.length <= 4 &&
+    list.every((p) => PHONE.test(p));
+  const save = useMutation({
+    mutationFn: () =>
+      api.liaisonPatchOfficial(official.id, {
+        name: name.trim(),
+        role: role.trim() || null,
+        phones: list,
+        email: email.trim() || null,
+        duty: duty.trim() || null,
+        updated_at: official.updated_at,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: liaisonKeys.all });
+      onDone();
+    },
+  });
+  return (
+    <tr className="liaison-official--editing">
+      <td>
+        <input
+          aria-label={t("liaison.form.person")}
+          value={name}
+          maxLength={120}
+          onChange={(e) => setName(e.target.value)}
+          dir="auto"
+        />
+      </td>
+      <td>
+        <input
+          aria-label={t("liaison.form.role")}
+          value={role}
+          maxLength={120}
+          onChange={(e) => setRole(e.target.value)}
+          dir="auto"
+        />
+      </td>
+      <td>
+        <input
+          aria-label={t("liaison.form.phones")}
+          title={t("liaison.form.phonesHint")}
+          className="mono"
+          dir="ltr"
+          inputMode="tel"
+          value={phones}
+          aria-invalid={!valid && list.length > 0}
+          onChange={(e) => setPhones(e.target.value)}
+        />
+      </td>
+      <td>
+        <input
+          aria-label={t("liaison.form.email")}
+          type="email"
+          dir="ltr"
+          value={email}
+          maxLength={200}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </td>
+      <td>
+        <input
+          aria-label={t("liaison.form.duty")}
+          value={duty}
+          maxLength={120}
+          onChange={(e) => setDuty(e.target.value)}
+          dir="auto"
+        />
+      </td>
+      <td>
+        <span className="actions">
+          <button
+            type="button"
+            className="btn btn--small btn--primary"
+            disabled={!valid || save.isPending}
+            onClick={() => save.mutate()}
+          >
+            {t("liaison.saveEdit")}
+          </button>
+          <button type="button" className="btn btn--small" onClick={onDone}>
+            {t("common.cancel")}
+          </button>
+        </span>
+        {save.isError && <ErrorBox error={save.error} />}
+      </td>
+    </tr>
+  );
+}
+
+type TableText = {
+  t: TFunction;
+  gov: (code: number | null) => string;
+  at: (iso: string) => string;
+};
+
+/** The contact list as one sheet: a line per official (a body without official keeps one line). */
+function contactsTable(
+  bodies: ContactBody[],
+  archived: boolean,
+  { t, gov, at }: TableText,
+): ExportTable {
+  const rows = bodies.flatMap((b) => {
+    const head = [
+      b.name,
+      t(`liaison.category.${b.category}`),
+      b.gouvernorat_code ? gov(b.gouvernorat_code) : t("liaison.national"),
+      b.domain ?? "",
+      b.address ?? "",
+      b.public_phone ?? "",
+    ];
+    const tail = [at(b.updated_at), b.updated_by_name ?? ""];
+    if (b.officials.length === 0)
+      return [[...head, "", "", "", "", "", ...tail]];
+    return b.officials.map((o) => [
+      ...head,
+      o.name,
+      o.role ?? "",
+      o.phones.join(" · "),
+      o.email ?? "",
+      o.duty ?? "",
+      ...tail,
+    ]);
+  });
+  return oneSheet(
+    archived ? "liaison-contacts-archive" : "liaison-contacts",
+    t(archived ? "liaison.export.contactsArchive" : "liaison.export.contacts"),
+    [
+      t("liaison.form.name"),
+      t("liaison.form.category"),
+      t("liaison.form.gouvernorat"),
+      t("liaison.form.domain"),
+      t("liaison.form.address"),
+      t("liaison.form.publicPhone"),
+      t("liaison.form.person"),
+      t("liaison.form.role"),
+      t("liaison.form.phone"),
+      t("liaison.form.email"),
+      t("liaison.form.duty"),
+      t("liaison.export.updatedAt"),
+      t("liaison.export.updatedBy"),
+    ],
+    rows,
+  );
+}
+
+function historyTable(
+  rows: HistoryRow[],
+  { t, gov, at }: TableText,
+): ExportTable {
+  return oneSheet(
+    "liaison-history",
+    t("liaison.export.history"),
+    [
+      t("liaison.history.report"),
+      t("liaison.export.category"),
+      t("liaison.form.gouvernorat"),
+      t("liaison.export.openedAt"),
+      t("liaison.level.legend"),
+      t("liaison.history.parties"),
+    ],
+    rows.map((h) => [
+      h.title || t(`category.${h.category}`),
+      t(`category.${h.category}`),
+      gov(h.gouvernorat_code),
+      at(h.opened_at),
+      h.level ? t(`liaison.level.short${h.level}`) : "",
+      h.parties.length === 0
+        ? t("liaison.history.roomOnly")
+        : h.parties
+            .map(
+              (p) =>
+                `${p.body_name}${p.official_name ? ` · ${p.official_name}` : ""} (${
+                  p.last_result
+                    ? t(`liaison.result.${p.last_result}`)
+                    : t("liaison.party.notCalled")
+                })`,
+            )
+            .join("، "),
+    ]),
+  );
+}
+
+function callsTable(rows: LiaisonCall[], { t, at }: TableText): ExportTable {
+  return oneSheet(
+    "liaison-calls",
+    t("liaison.export.calls"),
+    [
+      t("liaison.calls.at"),
+      t("liaison.history.report"),
+      t("liaison.form.body"),
+      t("liaison.form.person"),
+      t("liaison.form.phone"),
+      t("liaison.call.result"),
+      t("liaison.export.via"),
+      t("liaison.export.by"),
+      t("liaison.call.promised"),
+      t("liaison.export.eta"),
+      t("liaison.call.asked"),
+      t("liaison.export.note"),
+    ],
+    rows.map((c) => [
+      at(c.at),
+      c.incident_title ||
+        (c.incident_category ? t(`category.${c.incident_category}`) : ""),
+      c.body_name,
+      c.official_name ?? "",
+      c.number,
+      t(`liaison.result.${c.result}`),
+      t(`liaison.via.${c.via}`),
+      c.by_name ?? "",
+      c.promised ?? "",
+      c.eta_min,
+      c.asked ?? "",
+      c.note ?? "",
+    ]),
   );
 }
 
@@ -312,6 +833,11 @@ function History() {
     queryKey: liaisonKeys.history(level),
     queryFn: ({ signal }) => api.liaisonHistory(level, signal),
   });
+  const text: TableText = {
+    t,
+    gov: (code) => gouvernorats.nameOf(code) ?? "",
+    at: (iso) => fmt.dateTime(iso),
+  };
   return (
     <>
       <div className="liaison-filters">
@@ -326,6 +852,11 @@ function History() {
           <option value="1">{t("liaison.level.short1")}</option>
           <option value="2">{t("liaison.level.short2")}</option>
         </select>
+        <ExportButtons
+          label={t("liaison.export.history")}
+          table={() => historyTable(q.data ?? [], text)}
+          disabled={!q.data || q.data.length === 0}
+        />
       </div>
       {q.isLoading && <Loading />}
       {q.isError && (
@@ -412,11 +943,17 @@ function Calls() {
   const { t } = useTranslation();
   const { api } = useServices();
   const fmt = useFormat();
+  const gouvernorats = useGouvernorats();
   const [result, setResult] = useState<CallResult | "">("");
   const q = useQuery({
     queryKey: liaisonKeys.calls(result),
     queryFn: ({ signal }) => api.liaisonCalls(result, signal),
   });
+  const text: TableText = {
+    t,
+    gov: (code) => gouvernorats.nameOf(code) ?? "",
+    at: (iso) => fmt.dateTime(iso),
+  };
   return (
     <>
       <div className="liaison-filters">
@@ -432,6 +969,11 @@ function Calls() {
             </option>
           ))}
         </select>
+        <ExportButtons
+          label={t("liaison.export.calls")}
+          table={() => callsTable(q.data ?? [], text)}
+          disabled={!q.data || q.data.length === 0}
+        />
       </div>
       {q.isLoading && <Loading />}
       {q.isError && (
@@ -508,7 +1050,12 @@ function FollowUps() {
   const { user } = useAuth();
   const fmt = useFormat();
   const qc = useQueryClient();
-  const canWrite = canManageIncidents(user?.identity.roles ?? []);
+  const access = useMyFeatures();
+  const canWrite = allowed(
+    access,
+    "liaison.inform",
+    canManageIncidents(user?.identity.roles ?? []),
+  );
   const q = useQuery({
     queryKey: liaisonKeys.followUps(),
     queryFn: ({ signal }) => api.liaisonFollowUps(undefined, signal),

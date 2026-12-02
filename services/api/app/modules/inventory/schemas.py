@@ -3,7 +3,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 Kind = Literal["vehicle", "equipment", "skill"]
 Family = Literal["vehicles", "equipment", "boats", "air", "ppe"]
@@ -160,6 +160,11 @@ class VehicleIn(BaseModel):
     plate: str | None = Field(default=None, max_length=30)
     odometer_km: int | None = Field(default=None, ge=0, le=5_000_000)
     acquired_on: date | None = None
+    # OS11: how the vehicle is placed (its Traccar device, the staff app, or none: it stays a resource of its unit
+    # without appearing on the map). Left out: unchanged («phone» for a new card).
+    positioning: Literal["gps", "phone", "none"] | None = None
+    # Its own fuel when it differs from its type's (tracking.fuel_type, 0144). Left out: unchanged; null: its type's.
+    fuel_type: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{1,29}$")
     reason: str = Field(default="", max_length=500)
     version: int | None = None
 
@@ -180,6 +185,9 @@ class VehicleOut(BaseModel):
     plate: str | None = None
     odometer_km: int | None = None
     acquired_on: date | None = None
+    positioning: str = "phone"
+    # Its own fuel, when it differs from its type's (null: its type's, else gasoil).
+    fuel_type: str | None = None
     # Reinforcement: the unit where it waits and since when.
     stationed_unit_id: uuid.UUID | None = None
     stationed_unit_name: str | None = None
@@ -298,14 +306,62 @@ Money = Annotated[Decimal, Field(ge=0, le=10_000_000, max_digits=12, decimal_pla
 MaintKind = Literal["repair", "periodic", "accident"]
 
 
+class PartIn(BaseModel):
+    """One spare part of a stay in the workshop (Yamen 2026-11-30): its name, reference, quantity and unit price."""
+
+    name: str = Field(min_length=2, max_length=120)
+    ref: str | None = Field(default=None, max_length=60)
+    qty: Annotated[Decimal, Field(gt=0, le=100_000, max_digits=9, decimal_places=2)]
+    unit: str | None = Field(default=None, max_length=20)
+    unit_price: Money | None = None
+
+    @field_validator("name", "ref", "unit")
+    @classmethod
+    def _strip(cls, v: str | None) -> str | None:
+        return v.strip() or None if v is not None else None
+
+
+class PartOut(BaseModel):
+    name: str
+    ref: str | None = None
+    qty: Decimal
+    unit: str | None = None
+    unit_price: Decimal | None = None
+    amount: Decimal | None = None
+
+
+def parts_out(parts: list[dict[str, Any]] | None) -> list[PartOut]:
+    out = []
+    for p in parts or []:
+        qty = Decimal(str(p["qty"]))
+        price = Decimal(str(p["unit_price"])) if p.get("unit_price") is not None else None
+        amount = (qty * price).quantize(Decimal("0.001")) if price is not None else None
+        out.append(
+            PartOut(name=p["name"], ref=p.get("ref"), qty=qty, unit=p.get("unit"), unit_price=price, amount=amount)
+        )
+    return out
+
+
 class CostIn(BaseModel):
-    """OS3-3: what a stay in the workshop cost, in dinars (three decimals): at the exit or later."""
+    """OS3-3: what a stay in the workshop cost, in dinars (three decimals): at the exit or later. With its spare
+    parts (Yamen 2026-11-30): when every part has its unit price, their sum is the cost of the parts, and a different
+    amount typed beside them is refused (one figure, one source)."""
 
     maint_kind: MaintKind | None = None
     cost_parts: Money | None = None
     cost_labour: Money | None = None
     cost_external: Money | None = None
     invoice_ref: str | None = Field(default=None, max_length=60)
+    parts: list[PartIn] | None = Field(default=None, max_length=60)
+
+    @model_validator(mode="after")
+    def _parts_total(self) -> "CostIn":
+        if self.parts and all(p.unit_price is not None for p in self.parts):
+            total = sum((p.qty * (p.unit_price or 0) for p in self.parts), Decimal(0)).quantize(Decimal("0.001"))
+            if self.cost_parts is not None and self.cost_parts != total:
+                raise ValueError("parts_total_mismatch")
+            self.cost_parts = total
+        return self
 
 
 class MaintenanceEndIn(CostIn):
@@ -342,6 +398,7 @@ class VehicleEventOut(BaseModel):
     invoice_ref: str | None = None
     cost_by_name: str | None = None
     cost_at: datetime | None = None
+    parts: list[PartOut] = []
 
 
 class VehicleEventsOut(BaseModel):

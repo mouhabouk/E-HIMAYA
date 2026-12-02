@@ -1,6 +1,8 @@
 // covers: OS3-3 (docs/phase-os3/design-os3b.md §3, Yamen 2026-11-13): the monthly report of the fleet, readiness
 // and the cost of maintenance per gouvernorat, the trend of the last months and the costliest vehicles; and the cost
 // of a stay in the workshop, entered at the exit or later when the invoice arrives.
+import type { TFunction } from "i18next";
+import { ExportButtons } from "./ExportButtons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,7 +18,7 @@ import {
   type VehicleEvent,
 } from "../lib/fleet";
 import { useFormat, useLanguage } from "../lib/hooks";
-import { exportCsv } from "../lib/inspectionsApi";
+import { oneSheet, type ExportTable } from "../lib/exports";
 import { inventoryKeys } from "../lib/inventory";
 import { useServices } from "../context/services";
 import { ErrorBox, Loading } from "./Feedback";
@@ -33,15 +35,27 @@ function money(value: string | null | undefined): number {
 
 // ---------------------------------------------------------------- the cost of a stay
 
+const QTY = /^\d{1,6}([.,]\d{1,2})?$/;
+
+/** One row of the spare parts table, as typed. */
+export interface PartRow {
+  name: string;
+  ref: string;
+  qty: string;
+  price: string;
+}
+
 export interface CostState {
   kind: MaintKind | "";
   parts: string;
   labour: string;
   external: string;
   invoice: string;
+  items: PartRow[];
 }
 
-export const EMPTY_COST: CostState = { kind: "", parts: "", labour: "", external: "", invoice: "" };
+export const EMPTY_PART: PartRow = { name: "", ref: "", qty: "1", price: "" };
+export const EMPTY_COST: CostState = { kind: "", parts: "", labour: "", external: "", invoice: "", items: [] };
 
 export function costOf(e: VehicleEvent): CostState {
   return {
@@ -50,29 +64,104 @@ export function costOf(e: VehicleEvent): CostState {
     labour: e.cost_labour ?? "",
     external: e.cost_external ?? "",
     invoice: e.invoice_ref ?? "",
+    items: (e.parts ?? []).map((p) => ({ name: p.name, ref: p.ref ?? "", qty: p.qty, price: p.unit_price ?? "" })),
   };
 }
 
+const num = (v: string) => Number(v.trim().replace(",", "."));
+
+function partValid(p: PartRow): boolean {
+  return p.name.trim().length >= 2 && QTY.test(p.qty.trim()) && num(p.qty) > 0 && (!p.price.trim() || MONEY.test(p.price.trim()));
+}
+
+/** The sum of the parts when every one has its price (then it is the cost of the parts), else null. */
+export function partsTotal(items: PartRow[]): number | null {
+  if (items.length === 0 || items.some((p) => !p.price.trim() || !partValid(p))) return null;
+  return Math.round(items.reduce((s, p) => s + num(p.qty) * num(p.price), 0) * 1000) / 1000;
+}
+
 export function costValid(c: CostState): boolean {
-  return [c.parts, c.labour, c.external].every((v) => !v.trim() || MONEY.test(v.trim()));
+  return [c.parts, c.labour, c.external].every((v) => !v.trim() || MONEY.test(v.trim())) && c.items.every(partValid);
 }
 
 export function costBody(c: CostState): CostBody {
   const amount = (v: string) => (v.trim() ? v.trim().replace(",", ".") : null);
+  const total = partsTotal(c.items);
   return {
     maint_kind: c.kind || null,
-    cost_parts: amount(c.parts),
+    // Priced parts give the cost of the parts themselves: one figure, one source.
+    cost_parts: total !== null ? null : amount(c.parts),
     cost_labour: amount(c.labour),
     cost_external: amount(c.external),
     invoice_ref: c.invoice.trim() || null,
+    parts: c.items.map((p) => ({ name: p.name.trim(), ref: p.ref.trim() || null, qty: p.qty.trim().replace(",", "."), unit_price: amount(p.price) })),
   };
+}
+
+/** The spare parts of the stay: name, reference, quantity and unit price, one row each. */
+function PartsTable({ value, onChange }: { value: PartRow[]; onChange: (rows: PartRow[]) => void }) {
+  const { t } = useTranslation();
+  const fmt = useFormat();
+  const set = (i: number, k: keyof PartRow) => (e: { target: { value: string } }) =>
+    onChange(value.map((p, j) => (j === i ? { ...p, [k]: e.target.value } : p)));
+  return (
+    <div className="fleet-parts">
+      <table className="table">
+        <caption>{t("fleet.cost.partsList")}</caption>
+        {value.length > 0 && (
+          <thead>
+            <tr>
+              <th scope="col">{t("fleet.cost.partName")}</th>
+              <th scope="col">{t("fleet.cost.partRef")}</th>
+              <th scope="col">{t("fleet.cost.partQty")}</th>
+              <th scope="col">{t("fleet.cost.partPrice")}</th>
+              <th scope="col">{t("fleet.cost.partAmount")}</th>
+              <th scope="col">
+                <span className="sr-only">{t("fleet.cost.partRemove")}</span>
+              </th>
+            </tr>
+          </thead>
+        )}
+        <tbody>
+          {value.map((p, i) => {
+            const amount = p.price.trim() && partValid(p) ? num(p.qty) * num(p.price) : null;
+            return (
+              <tr key={i}>
+                <td>
+                  <input aria-label={t("fleet.cost.partName")} dir="auto" maxLength={120} value={p.name} aria-invalid={p.name.trim().length < 2} onChange={set(i, "name")} />
+                </td>
+                <td>
+                  <input aria-label={t("fleet.cost.partRef")} dir="ltr" maxLength={60} value={p.ref} onChange={set(i, "ref")} />
+                </td>
+                <td>
+                  <input aria-label={t("fleet.cost.partQty")} dir="ltr" inputMode="decimal" value={p.qty} aria-invalid={!QTY.test(p.qty.trim())} onChange={set(i, "qty")} />
+                </td>
+                <td>
+                  <input aria-label={t("fleet.cost.partPrice")} dir="ltr" inputMode="decimal" value={p.price} aria-invalid={p.price.trim() !== "" && !MONEY.test(p.price.trim())} onChange={set(i, "price")} />
+                </td>
+                <td className="num">{amount === null ? "—" : fmt.number(amount)}</td>
+                <td>
+                  <button type="button" className="btn btn--ghost btn--small" onClick={() => onChange(value.filter((_, j) => j !== i))}>
+                    {t("fleet.cost.partRemove")}
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <button type="button" className="btn btn--ghost btn--small" disabled={value.length >= 60} onClick={() => onChange([...value, EMPTY_PART])}>
+        {t("fleet.cost.partAdd")}
+      </button>
+    </div>
+  );
 }
 
 /** The four amounts and the invoice, inside a form of the caller. */
 export function CostFields({ value, onChange }: { value: CostState; onChange: (c: CostState) => void }) {
   const { t } = useTranslation();
   const id = useId();
-  const set = (k: keyof CostState) => (e: { target: { value: string } }) => onChange({ ...value, [k]: e.target.value });
+  const set = (k: Exclude<keyof CostState, "items">) => (e: { target: { value: string } }) => onChange({ ...value, [k]: e.target.value });
   return (
     <fieldset className="fleet-cost">
       <legend>{t("fleet.cost.title")}</legend>
@@ -87,19 +176,25 @@ export function CostFields({ value, onChange }: { value: CostState; onChange: (c
           ))}
         </select>
       </div>
-      {(["parts", "labour", "external"] as const).map((k) => (
-        <div className="field" key={k}>
-          <label htmlFor={`${id}-${k}`}>{t(`fleet.cost.${k}`)}</label>
-          <input
-            id={`${id}-${k}`}
-            dir="ltr"
-            inputMode="decimal"
-            value={value[k]}
-            aria-invalid={value[k].trim() !== "" && !MONEY.test(value[k].trim())}
-            onChange={set(k)}
-          />
-        </div>
-      ))}
+      {(["parts", "labour", "external"] as const).map((k) => {
+        // Priced parts give the cost of the parts: shown, not typed.
+        const fixed = k === "parts" ? partsTotal(value.items) : null;
+        return (
+          <div className="field" key={k}>
+            <label htmlFor={`${id}-${k}`}>{t(`fleet.cost.${k}`)}</label>
+            <input
+              id={`${id}-${k}`}
+              dir="ltr"
+              inputMode="decimal"
+              value={fixed !== null ? String(fixed) : value[k]}
+              readOnly={fixed !== null}
+              aria-invalid={fixed === null && value[k].trim() !== "" && !MONEY.test(value[k].trim())}
+              onChange={set(k)}
+            />
+          </div>
+        );
+      })}
+      <PartsTable value={value.items} onChange={(items) => onChange({ ...value, items })} />
       <div className="field">
         <label htmlFor={`${id}-i`}>{t("fleet.cost.invoice")}</label>
         <input id={`${id}-i`} dir="auto" maxLength={60} value={value.invoice} onChange={set("invoice")} />
@@ -154,10 +249,12 @@ export function CostEditor({ event, onDone }: { event: VehicleEvent; onDone: () 
 }
 
 /** «الكلفة 1 240,500 د (إصلاح عطب)» for a stay that has one, else null. */
-export function costLine(e: VehicleEvent, t: (k: string, o?: Record<string, unknown>) => string, num: (n: number) => string): string | null {
+export function costLine(e: VehicleEvent, t: TFunction, num: (n: number) => string): string | null {
   if (e.kind !== "maintenance_end" || (e.cost_parts == null && e.cost_labour == null && e.cost_external == null)) return null;
   const total = money(e.cost_parts) + money(e.cost_labour) + money(e.cost_external);
-  return t("fleet.cost.line", { total: num(total), kind: e.maint_kind ? t(`fleet.cost.kinds.${e.maint_kind}`) : "—" });
+  const line = t("fleet.cost.line", { total: num(total), kind: e.maint_kind ? t(`fleet.cost.kinds.${e.maint_kind}`) : "—" });
+  const parts = e.parts ?? [];
+  return parts.length === 0 ? line : `${line} · ${t("fleet.cost.partsLine", { count: parts.length, names: parts.map((p) => p.name).join("، ") })}`;
 }
 
 // ---------------------------------------------------------------- the monthly report
@@ -185,9 +282,7 @@ export function FleetReportView({ gouvernorat }: { gouvernorat: number | null })
           <input id={monthId} type="month" dir="ltr" max={thisMonth()} value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
         </div>
         {r && r.rows.length > 0 && (
-          <button type="button" className="btn btn--ghost" onClick={() => exportReport(r, name, t)}>
-            {t("fleet.report.csv")}
-          </button>
+          <ExportButtons label={t("fleet.report.csv")} table={() => reportTable(r, name, t)} />
         )}
       </div>
       {q.isPending && <Loading />}
@@ -302,10 +397,11 @@ export function FleetReportView({ gouvernorat }: { gouvernorat: number | null })
   );
 }
 
-function exportReport(r: FleetReport, name: (row: FleetReportRow) => string, t: (k: string) => string) {
+function reportTable(r: FleetReport, name: (row: FleetReportRow) => string, t: (k: string) => string): ExportTable {
   const rows = [...r.rows, ...(r.total ? [r.total] : [])];
-  exportCsv(
+  return oneSheet(
     `fleet-report-${r.month}`,
+    `${t("fleet.report.title")} ${r.month}`,
     [
       t("fleet.report.gouvernorat"),
       t("fleet.report.vehicles"),

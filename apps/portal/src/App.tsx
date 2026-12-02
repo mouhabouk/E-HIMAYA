@@ -5,6 +5,7 @@ import { I18nextProvider } from "react-i18next";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { RequireAuth } from "./auth/RequireAuth";
 import { Layout } from "./components/Layout";
+import { SyncFollower } from "./components/SyncFollower";
 import { AuthProvider } from "./context/auth";
 import { ServicesProvider, type Services } from "./context/services";
 import { isApiError } from "./lib/api";
@@ -30,6 +31,7 @@ import { NewReportPage, ReportsTab } from "./pages/org/ReportsTab";
 import { TeamTab } from "./pages/org/TeamTab";
 import { PreventionTab } from "./pages/org/PreventionTab";
 import { ChangesTab } from "./pages/org/ChangesTab";
+import { HospitalPage, HospitalsTab } from "./pages/org/HospitalsTab";
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({
@@ -98,6 +100,8 @@ export function AppRoutes() {
           <Route path="certificate" element={<CertificatesTab />} />
           <Route path="prevention" element={<PreventionTab />} />
           <Route path="changes" element={<ChangesTab />} />
+          <Route path="hospitals" element={<HospitalsTab />} />
+          <Route path="hospitals/:hospitalId" element={<HospitalPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
@@ -112,6 +116,7 @@ export function App({ services, i18n }: { services: Services; i18n: i18n }) {
       <ServicesProvider services={services}>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
+            <SyncFollower />
             <BrowserRouter>
               <AppRoutes />
             </BrowserRouter>

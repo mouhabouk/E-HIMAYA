@@ -14,6 +14,7 @@ import { canDraftMessage, hasReadAccess } from "../lib/roles";
 import type { Language } from "../i18n";
 import { localized } from "../lib/localized";
 import { PageTitle } from "../components/PageTitle";
+import { ListSearch, matches } from "../components/ListSearch";
 
 /** Title in the dashboard language, with the fallback order of localized.ts (Arabic is always present). */
 export function localizedTitle(m: Pick<Message, "title">, lang: Language): string {
@@ -125,6 +126,8 @@ export function NotificationsPage() {
   const all = query.data?.pages.flatMap((p) => p.items) ?? [];
   // OS1: the alerts that have a CAP 1.2 copy, when the system administrator shows the export.
   const items = capEnabled && capOnly ? all.filter((m) => (m.cap?.length ?? 0) > 0) : all;
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, localizedTitle(x, lang), x.id));
 
   return (
     <div className="page">
@@ -132,18 +135,19 @@ export function NotificationsPage() {
         <PageTitle icon="campaign" tone="sky">{t("notify.title")}</PageTitle>
         <div className="actions">
           {canDraftMessage(roles, "alert") && (
-            <Link className="btn btn--primary" to="/notifications/new?kind=alert">
+            <span className="feature-slot" data-feature="notifications.add"><Link className="btn btn--primary" to="/notifications/new?kind=alert">
               {t("notify.newAlert")}
-            </Link>
+            </Link></span>
           )}
           {canDraftMessage(roles, "info") && (
-            <Link className="btn" to="/notifications/new?kind=info">
+            <span className="feature-slot" data-feature="notifications.add"><Link className="btn" to="/notifications/new?kind=info">
               {t("notify.newInfo")}
-            </Link>
+            </Link></span>
           )}
         </div>
       </div>
       <p className="muted">{t("notify.intro")}</p>
+      <ListSearch feature="notifications.search" value={listQ} onChange={setListQ} />
       {(hasReadAccess(roles) || canDraftMessage(roles, "alert")) && <ActiveAlerts />}
 
       <div className="filters__row">
@@ -196,7 +200,7 @@ export function NotificationsPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((m) => (
+              {itemsShown.map((m) => (
                 <tr key={m.id}>
                   <td>
                     <MessageKindTag message={m} />

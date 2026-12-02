@@ -46,6 +46,9 @@ export interface ReadinessZone {
   why: (string | null)[];
   percentiles: Record<string, number> | null;
   history_simulated: boolean;
+  /** OS23: the 3-month SPI of the zone, and whether the drought raised each day by one level. */
+  spi3?: number | null;
+  drought?: boolean[] | null;
   decided: number | null;
 }
 

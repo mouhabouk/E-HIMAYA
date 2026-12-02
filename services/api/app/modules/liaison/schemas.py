@@ -1,7 +1,7 @@
 """Informing the partner bodies by phone, OS20: request and response bodies."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
@@ -43,6 +43,8 @@ class OfficialPatch(BaseModel):
     email: Short | None = None
     duty: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] | None = None
     position: int | None = Field(default=None, ge=1, le=50)
+    #: The last update the screen read: an official changed since then answers 409 ``version_conflict``.
+    updated_at: datetime | None = None
 
 
 class OfficialOut(BaseModel):
@@ -101,9 +103,13 @@ class BodyOut(BaseModel):
     updated_at: datetime
     updated_by_name: str | None
     version: int
+    #: OS20-1: the body's channel (``phone`` when the automatic link is hidden from the caller).
+    channel: str = "phone"
     #: The caller's room keeps this body (regional: its gouvernorat; central: the national bodies).
     editable: bool
     officials: list[OfficialOut]
+    #: The officials archived from this body, kept with their history and restored from the contact system.
+    archived_officials: list[OfficialOut] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------- a report
@@ -197,6 +203,9 @@ class PartyOut(BaseModel):
     #: The result of the last call; empty: not called yet.
     last_result: str | None
     calls: list[CallOut]
+    #: OS20-1: the body's channel (``phone`` when the automatic link is hidden from the caller) and its share.
+    channel: str = "phone"
+    share: "ShareOut | None" = None
 
 
 class Suggestion(BaseModel):
@@ -256,3 +265,193 @@ class PickerOut(BaseModel):
     used_before: list[UsedBefore]
     #: Earlier reports and the parties informed in them, newest first.
     history: list[HistoryRow]
+
+
+# ---------------------------------------------------------------- OS20-1, the automatic link
+
+Channel = Literal["two_way", "notify", "trial", "phone"]
+#: What a share can carry, in the order of the share panel. The first three are always sent.
+ShareField = Literal["kind", "location", "time", "casualties", "means", "description", "warnings", "photos", "reporter"]
+Rule = Literal["send", "reason", "never"]
+ShareState = Literal["pending", "received", "accepted", "en_route", "on_scene", "declined"]
+InboundState = Literal["new", "created", "linked", "declined"]
+
+
+class AgreementIn(BaseModel):
+    channel: Channel
+    reference: Short | None = None
+    signed_on: date | None = None
+    #: The body's endpoint (https only); empty for the trial channel (the simulated partner answers in the server).
+    endpoint: Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^https://[^ ]{4,300}$")] | None = None
+    key_expires_on: date | None = None
+    #: Field → send, reason (only with a written reason) or never. Missing fields: never.
+    profile: dict[ShareField, Rule] = Field(default_factory=dict)
+    receipt_window_s: int = Field(default=60, ge=10, le=600)
+    attempts: int = Field(default=3, ge=1, le=10)
+    #: The version read (0: no agreement yet).
+    version: int = 0
+
+
+class AgreementOut(BaseModel):
+    body_id: uuid.UUID
+    channel: Channel
+    reference: str | None
+    signed_on: date | None
+    endpoint: str | None
+    key_id: str | None
+    key_expires_on: date | None
+    key_expiring: bool
+    profile: dict[str, str]
+    receipt_window_s: int
+    attempts: int
+    tested_at: datetime | None
+    test_ok: bool | None
+    test_detail: str | None
+    updated_at: datetime | None
+    updated_by_name: str | None
+    version: int
+    #: The last 30 days: messages sent, received by the body, and the mean time to receipt in seconds.
+    sent_30d: int
+    received_30d: int
+    receipt_s: float | None
+
+
+class KeyOut(BaseModel):
+    """The new key of a body, shown once to hand over to the body under the agreement."""
+
+    key_id: str
+    secret: str
+    agreement: AgreementOut
+
+
+class ShareIn(BaseModel):
+    fields: list[ShareField] = Field(min_length=3, max_length=9)
+    #: Required when a field the profile sends only with a reason is chosen (photos, the reporter).
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=300)] | None = None
+    #: The short description the agent writes.
+    note: Text500 | None = None
+
+
+class MessageIn(BaseModel):
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+
+class MessageOut(BaseModel):
+    id: uuid.UUID
+    direction: Literal["out", "in"]
+    text: str
+    by_name: str | None
+    at: datetime
+    received_at: datetime | None
+
+
+class ShareOut(BaseModel):
+    id: uuid.UUID
+    channel: str
+    fields: list[str]
+    reason: str | None
+    note: str | None
+    state: ShareState
+    sent_at: datetime
+    received_at: datetime | None
+    accepted_at: datetime | None
+    means: str | None
+    eta_at: datetime | None
+    en_route_at: datetime | None
+    on_scene_at: datetime | None
+    declined_at: datetime | None
+    declined_reason: str | None
+    attempts: int
+    #: No receipt after the agreement's attempts or window: the room calls the body (the attempts go on).
+    call_now: bool
+    simulated: bool
+    by_name: str | None
+    messages: list[MessageOut]
+
+
+class ShareOffer(BaseModel):
+    """What the share panel opens on: the profile of the body and the fields the room may send."""
+
+    channel: Channel
+    profile: dict[str, str]
+    #: The message as the body would receive it now (the fields of the profile that are sent).
+    preview: dict[str, object]
+
+
+class InboundOut(BaseModel):
+    id: uuid.UUID
+    body_id: uuid.UUID
+    body_name: str
+    channel: str
+    kind: Literal["incident", "support"]
+    category: str | None
+    title: str
+    description: str | None
+    address: str | None
+    location: Point | None
+    their_ref: str | None
+    received_at: datetime
+    state: InboundState
+    decided_at: datetime | None
+    decided_by_name: str | None
+    report_id: uuid.UUID | None
+    incident_id: uuid.UUID | None
+    decline_reason: str | None
+    simulated: bool
+    #: An open report of the same kind nearby (1 km, the last hour): linking avoids a duplicate.
+    nearby_incident_id: uuid.UUID | None
+    nearby_title: str | None
+    nearby_distance_m: int | None
+
+
+class LinkIn(BaseModel):
+    incident_id: uuid.UUID
+
+
+class DeclineIn(BaseModel):
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
+
+
+class CreateIn(BaseModel):
+    #: The category of the report (the body's own when empty).
+    category: Annotated[str, StringConstraints(pattern=r"^[a-z_]{2,40}$")] | None = None
+
+
+class ExchangeRow(BaseModel):
+    id: uuid.UUID
+    at: datetime
+    direction: Literal["out", "in"]
+    body_id: uuid.UUID | None
+    body_name: str | None
+    channel: str | None
+    event: str
+    incident_id: uuid.UUID | None
+    incident_title: str | None
+    delivery: str
+    signature_ok: bool | None
+    attempts: int
+    simulated: bool
+    error: str | None
+    by_name: str | None
+
+
+class ExchangeDetail(ExchangeRow):
+    idempotency_key: str
+    payload: dict[str, object]
+    received_at: datetime | None
+
+
+class SimOfferIn(BaseModel):
+    """[SIM] An offer from a body on the trial channel, to try the inbox."""
+
+    body_id: uuid.UUID
+    kind: Literal["incident", "support"] = "incident"
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
+    description: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] | None = None
+    category: Annotated[str, StringConstraints(pattern=r"^[a-z_]{2,40}$")] | None = None
+    location: Point | None = None
+    address: Short | None = None
+
+
+PartyOut.model_rebuild()
+IncidentLiaison.model_rebuild()

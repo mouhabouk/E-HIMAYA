@@ -245,7 +245,7 @@ export const CLASSIFICATIONS: Readonly<Record<string, readonly string[]>> = {
     "chemical_road_accident",
     "rail_accident",
   ],
-  drowning: ["beach", "dam_or_lake", "well"],
+  drowning: ["beach", "open_sea", "dam_or_lake", "well"],
   landslide: ["landslide", "rockfall", "building_collapse"],
   chemical_leak: ["industrial_leak", "transport_leak", "gas_leak"],
   medical: ["cardiac", "trauma", "mass_casualty"],
@@ -297,6 +297,10 @@ export interface Assignment {
   odo_start_km?: number | null;
   odo_end_km?: number | null;
   distance_km?: number | null;
+  /** The engine or pump hour meter before and after the mission, and the hours worked (Yamen 2026-11-30). */
+  hours_start?: number | null;
+  hours_end?: number | null;
+  hours?: number | null;
   /** What the fire destroyed (2026-11-01): a surface in hectares, or a crop or fodder in hectares, bales or bags. */
   damages?: DamageEntry[];
   time_sources?: Partial<Record<string, "app" | "sms" | "room">>;

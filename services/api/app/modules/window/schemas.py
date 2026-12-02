@@ -212,6 +212,30 @@ class DecisionNow(BaseModel):
     status: str
 
 
+class StopNow(BaseModel):
+    """A probable intervention not recorded (a stop outside the stations, for verification only)."""
+
+    id: uuid.UUID
+    resource_id: uuid.UUID
+    code: str | None
+    label: str
+    gouvernorat_code: int
+    started_at: datetime
+    ended_at: datetime
+    minutes: int
+    lat: float
+    lon: float
+    # An intervention was recorded nearby at that time (the vehicle not on it).
+    nearby: bool
+
+
+class StopsNow(BaseModel):
+    total: int
+    min_minutes: int
+    days: int
+    items: list[StopNow]
+
+
 class NowOut(BaseModel):
     at: datetime
     delegated: bool
@@ -223,6 +247,8 @@ class NowOut(BaseModel):
     decisions: list[DecisionNow]
     # The indicators out of their habit today (AI4): full view only, None when switched off.
     anomalies: list[AnomalyOut] | None = None
+    # «Possible unrecorded interventions» (stops outside the stations to verify): None when hidden for the reader.
+    stops: StopsNow | None = None
 
 
 # ---------------------------------------------------------------- access, delegations
@@ -318,7 +344,7 @@ class SynonymOut(SynonymIn):
 
 class ExportIn(BaseModel):
     kind: Literal["search", "compare"]
-    format: Literal["pdf", "xlsx"]
+    format: Literal["pdf", "xlsx", "csv"]
     lang: Lang = "ar"
     filters: Filters = Field(default_factory=Filters)
     compare: CompareIn | None = None

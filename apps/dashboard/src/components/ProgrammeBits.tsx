@@ -1,4 +1,5 @@
 // covers: phase L2 (docs/phase-l/design-l2.md §2.2, §2.5): pieces shared by the programme pages.
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useFormat } from "../lib/hooks";
 import type { Problem, ProgrammeDiff, ProgrammeStatus } from "../lib/programmes";
@@ -77,7 +78,7 @@ function shown(value: unknown): string {
 }
 
 /** A value of the diff in words: point statuses are translated, the rest is shown as it is. */
-function valueText(t: (k: string, o?: Record<string, unknown>) => string, field: string, value: unknown): string {
+function valueText(t: TFunction, field: string, value: unknown): string {
   if (field === "status" && typeof value === "string")
     return t(`programmes.pointStatus.${value}`, { defaultValue: value });
   if (field === "geo_confidence" && typeof value === "string") {
@@ -86,7 +87,7 @@ function valueText(t: (k: string, o?: Record<string, unknown>) => string, field:
   return shown(value);
 }
 
-function fieldLabel(t: (k: string, o?: Record<string, unknown>) => string, field: string): string {
+function fieldLabel(t: TFunction, field: string): string {
   return t(`programmes.field.${field}`, { defaultValue: field });
 }
 

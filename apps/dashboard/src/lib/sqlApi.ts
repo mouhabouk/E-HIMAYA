@@ -3,6 +3,7 @@
  * connections, one reading statement at a time, the result as a table, its export, and the administrator's history.
  */
 import type { ApiClient } from "./api";
+import type { ExportFormat } from "./exports";
 import type { Download } from "./layersApi";
 
 const S = "/api/v1/admin/sql";
@@ -96,7 +97,8 @@ export interface SqlHistoryEntry {
   updated_at: string;
 }
 
-export type SqlExportFormat = "xlsx" | "csv" | "json" | "sql" | "html" | "md";
+/** The three formats of the platform, then the console's own. */
+export type SqlExportFormat = ExportFormat | "json" | "sql" | "html" | "md";
 export type SqlHistoryView = "all" | "pinned" | "errors";
 
 export function sqlApi(api: ApiClient) {

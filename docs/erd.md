@@ -7,6 +7,28 @@ Entities are named `<schema>__<table>`. A foreign key to another schema is drawn
 
 ```mermaid
 erDiagram
+    access__audience {
+        uuid id PK
+        text kind
+        text name
+        text description
+        smallint gouvernorat_code
+        uuid unit_id FK
+        text team_label
+        text created_by
+        text created_by_name
+        datetime created_at
+        text updated_by_name
+        datetime updated_at
+        datetime archived_at
+    }
+    access__audience_member {
+        uuid audience_id PK,FK
+        text subject PK
+        text subject_name
+        text added_by_name
+        datetime added_at
+    }
     access__feature_profile {
         uuid id PK
         text name
@@ -40,7 +62,9 @@ erDiagram
         uuid profile_assignment_id
         jsonb message
     }
+    access__audience ||--o{ access__audience_member : "audience_id"
     access__feature_profile ||--o{ access__feature_rule : "profile_id"
+    ops__unit ||--o{ access__audience : "unit_id"
 ```
 
 ## ai
@@ -401,6 +425,188 @@ erDiagram
     ops__incident ||--o{ aw__marker : "incident_id"
     ops__incident ||--o{ aw__reveal : "incident_id"
     org__organization ||--o{ aw__marker : "org_id"
+```
+
+## cap
+
+```mermaid
+erDiagram
+    cap__account_request {
+        uuid id PK
+        uuid user_id FK
+        text kind
+        text full_name
+        text phone
+        text title
+        uuid org_id FK
+        text org_name
+        text source
+        text status
+        text role
+        boolean can_card
+        boolean can_capacity
+        boolean can_delete
+        text reason
+        text decided_by
+        text decided_by_name
+        datetime decided_at
+        datetime created_at
+    }
+    cap__activation {
+        uuid id PK
+        uuid axis_id FK
+        array gouvernorats
+        boolean health
+        text activated_by
+        text activated_by_name
+        datetime activated_at
+        datetime stopped_at
+        text stopped_by_name
+    }
+    cap__bed_type {
+        text key PK
+        text name_ar
+        text name_fr
+        text name_en
+        text family
+        smallint sort
+        text created_by
+        datetime created_at
+    }
+    cap__choice {
+        uuid id PK
+        uuid assignment_id FK
+        uuid feature_id FK
+        text bed
+        smallint rank
+        array ranking
+        boolean in_axis
+        text chosen_by
+        datetime chosen_at
+    }
+    cap__hospital {
+        uuid id PK
+        uuid feature_id FK
+        uuid org_id FK
+        text category
+        smallint gouvernorat_code FK
+        text reception_phone
+        text er_phone
+        jsonb beds_total
+        array specialties
+        geography_point_4326 er_entrance
+        integer version
+        datetime reminded_at
+        datetime archived_at
+        text archive_reason
+        text updated_by
+        text updated_by_name
+        datetime updated_at
+        datetime created_at
+    }
+    cap__kind_menu {
+        smallint id PK
+        boolean shown
+        text updated_by
+        datetime updated_at
+    }
+    cap__kind_setting {
+        text kind PK
+        boolean shown
+        boolean in_menu
+        smallint sort
+        text label_ar
+        text label_fr
+        text label_en
+        text icon
+        text updated_by
+        datetime updated_at
+    }
+    cap__nominal_list {
+        uuid id PK
+        uuid org_id FK
+        text director_name
+        date sent_on
+        jsonb entries
+        text source
+        text recorded_by
+        text recorded_by_name
+        datetime created_at
+    }
+    cap__proposal {
+        uuid id PK
+        text kind
+        uuid org_id FK
+        uuid hospital_id FK
+        text name
+        geography_point_4326 location
+        text note
+        jsonb payload
+        text status
+        text decided_by_name
+        datetime decided_at
+        uuid created_by FK
+        datetime created_at
+    }
+    cap__specialty {
+        uuid id PK
+        text name
+        uuid merged_into FK
+        text created_by
+        datetime created_at
+    }
+    cap__status {
+        uuid id PK
+        uuid hospital_id FK
+        uuid activation_id FK
+        text er_status
+        jsonb beds_free
+        text note
+        integer oxygen_stock_l
+        integer oxygen_daily_l
+        integer admissions
+        integer discharges
+        integer transfers
+        integer staff_absent
+        datetime at
+        uuid by_user FK
+        text by_name
+    }
+    cap__transport {
+        uuid id PK
+        uuid activation_id FK
+        uuid hospital_id FK
+        text kind
+        uuid to_hospital_id FK
+        smallint patients
+        text detail
+        text status
+        uuid created_by FK
+        text created_by_name
+        datetime created_at
+        text decided_by_name
+        datetime decided_at
+    }
+    cap__activation ||--o{ cap__status : "activation_id"
+    cap__activation ||--o{ cap__transport : "activation_id"
+    cap__hospital ||--o{ cap__proposal : "hospital_id"
+    cap__hospital ||--o{ cap__status : "hospital_id"
+    cap__hospital ||--o{ cap__transport : "hospital_id"
+    cap__hospital ||--o{ cap__transport : "to_hospital_id"
+    cap__specialty ||--o{ cap__specialty : "merged_into"
+    crisis__axis ||--o{ cap__activation : "axis_id"
+    geo__gouvernorat ||--o{ cap__hospital : "gouvernorat_code"
+    geo__layer_feature ||--o{ cap__choice : "feature_id"
+    geo__layer_feature ||--o{ cap__hospital : "feature_id"
+    identity__account ||--o{ cap__account_request : "user_id"
+    identity__account ||--o{ cap__proposal : "created_by"
+    identity__account ||--o{ cap__status : "by_user"
+    identity__account ||--o{ cap__transport : "created_by"
+    ops__assignment ||--o{ cap__choice : "assignment_id"
+    org__organization ||--o{ cap__account_request : "org_id"
+    org__organization ||--o{ cap__hospital : "org_id"
+    org__organization ||--o{ cap__nominal_list : "org_id"
+    org__organization ||--o{ cap__proposal : "org_id"
 ```
 
 ## coastal
@@ -816,8 +1022,10 @@ erDiagram
         uuid axis_id FK
         text name
         geography_point_4326 location
+        uuid feature_id FK
         integer capacity
         integer occupants
+        text kind
         text updated_by
         datetime updated_at
     }
@@ -857,6 +1065,7 @@ erDiagram
     drill__exercise ||--o{ crisis__checklist : "exercise_id"
     geo__gouvernorat ||--o{ crisis__axis : "gouvernorat_code"
     geo__gouvernorat ||--o{ crisis__request : "gouvernorat_code"
+    geo__layer_feature ||--o{ crisis__shelter : "feature_id"
     ops__assignment ||--o{ crisis__building_card : "assignment_id"
     ops__incident ||--o{ crisis__axis_incident : "incident_id"
     ops__incident ||--o{ crisis__building_card : "incident_id"
@@ -1760,6 +1969,7 @@ erDiagram
         boolean expires
         text record_key
         float per_unit
+        numeric_10__3 unit_price
         integer position
         boolean active
         boolean simulated
@@ -1788,6 +1998,12 @@ erDiagram
         boolean simulated
         datetime updated_at
         text updated_by
+    }
+    inv__record_price {
+        text key PK
+        numeric_10__3 unit_price
+        text updated_by
+        datetime updated_at
     }
     inv__restock_request {
         uuid id PK
@@ -1961,6 +2177,25 @@ erDiagram
 
 ```mermaid
 erDiagram
+    liaison__agreement {
+        uuid body_id PK,FK
+        smallint gouvernorat_code FK
+        text reference
+        date signed_on
+        text endpoint
+        text key_id
+        blob key_enc
+        date key_expires_on
+        jsonb profile
+        smallint receipt_window_s
+        smallint attempts
+        datetime tested_at
+        boolean test_ok
+        text test_detail
+        datetime updated_at
+        text updated_by_name
+        integer version
+    }
     liaison__body {
         uuid id PK
         smallint gouvernorat_code FK
@@ -1971,8 +2206,10 @@ erDiagram
         text domain
         text address
         geography_point_4326 location
+        uuid feature_id FK
         text public_phone
         text status
+        text channel
         uuid origin_incident_id FK
         datetime created_at
         text created_by_name
@@ -2003,6 +2240,48 @@ erDiagram
         text by_name
         datetime at
     }
+    liaison__exchange {
+        uuid id PK
+        uuid body_id FK
+        smallint gouvernorat_code FK
+        uuid incident_id FK
+        uuid share_id FK
+        uuid message_id FK
+        text direction
+        text event
+        text idempotency_key
+        jsonb payload
+        boolean signature_ok
+        text delivery
+        smallint attempts
+        datetime next_attempt_at
+        datetime received_at
+        text error
+        boolean simulated
+        text by_name
+        datetime at
+    }
+    liaison__inbound {
+        uuid id PK
+        uuid body_id FK
+        smallint gouvernorat_code FK
+        uuid exchange_id FK
+        text kind
+        text category
+        text title
+        text description
+        text address
+        geography_point_4326 location
+        text their_ref
+        datetime received_at
+        text state
+        datetime decided_at
+        text decided_by_name
+        uuid report_id FK
+        uuid incident_id FK
+        text decline_reason
+        boolean simulated
+    }
     liaison__incident_level {
         uuid incident_id PK,FK
         smallint gouvernorat_code FK
@@ -2010,6 +2289,17 @@ erDiagram
         text note
         text set_by_name
         datetime set_at
+    }
+    liaison__message {
+        uuid id PK
+        uuid share_id FK
+        uuid incident_id FK
+        smallint gouvernorat_code FK
+        text direction
+        text text
+        text by_name
+        datetime at
+        datetime received_at
     }
     liaison__official {
         uuid id PK
@@ -2042,20 +2332,66 @@ erDiagram
         datetime removed_at
         text removed_by_name
     }
+    liaison__share {
+        uuid id PK
+        uuid party_id FK
+        uuid incident_id FK
+        smallint gouvernorat_code FK
+        uuid body_id FK
+        text channel
+        array fields
+        text reason
+        text note
+        text state
+        datetime sent_at
+        datetime received_at
+        datetime accepted_at
+        text means
+        datetime eta_at
+        datetime en_route_at
+        datetime on_scene_at
+        datetime declined_at
+        text declined_reason
+        smallint attempts
+        datetime call_bar_at
+        boolean simulated
+        text by_name
+        datetime updated_at
+    }
+    geo__gouvernorat ||--o{ liaison__agreement : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__body : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__call : "gouvernorat_code"
+    geo__gouvernorat ||--o{ liaison__exchange : "gouvernorat_code"
+    geo__gouvernorat ||--o{ liaison__inbound : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__incident_level : "gouvernorat_code"
+    geo__gouvernorat ||--o{ liaison__message : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__official : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__party : "gouvernorat_code"
+    geo__gouvernorat ||--o{ liaison__share : "gouvernorat_code"
+    geo__layer_feature ||--o{ liaison__body : "feature_id"
+    liaison__body ||--o{ liaison__agreement : "body_id"
+    liaison__body ||--o{ liaison__exchange : "body_id"
+    liaison__body ||--o{ liaison__inbound : "body_id"
     liaison__body ||--o{ liaison__official : "body_id"
     liaison__body ||--o{ liaison__party : "body_id"
+    liaison__body ||--o{ liaison__share : "body_id"
+    liaison__exchange ||--o{ liaison__inbound : "exchange_id"
+    liaison__message ||--o{ liaison__exchange : "message_id"
     liaison__official ||--o{ liaison__call : "official_id"
     liaison__official ||--o{ liaison__party : "official_id"
     liaison__party ||--o{ liaison__call : "party_id"
+    liaison__party ||--o{ liaison__share : "party_id"
+    liaison__share ||--o{ liaison__exchange : "share_id"
+    liaison__share ||--o{ liaison__message : "share_id"
     ops__incident ||--o{ liaison__body : "origin_incident_id"
     ops__incident ||--o{ liaison__call : "incident_id"
+    ops__incident ||--o{ liaison__exchange : "incident_id"
+    ops__incident ||--o{ liaison__inbound : "incident_id"
     ops__incident ||--o{ liaison__incident_level : "incident_id"
+    ops__incident ||--o{ liaison__message : "incident_id"
     ops__incident ||--o{ liaison__party : "incident_id"
+    ops__incident ||--o{ liaison__share : "incident_id"
+    reports__report ||--o{ liaison__inbound : "report_id"
     telephony__call ||--o{ liaison__call : "telephony_call_id"
 ```
 
@@ -2291,6 +2627,8 @@ erDiagram
         jsonb kit_used
         integer odo_start_km
         integer odo_end_km
+        numeric_8__1 hours_start
+        numeric_8__1 hours_end
     }
     ops__callout {
         uuid id PK
@@ -2395,6 +2733,75 @@ erDiagram
         datetime acked_at
         text note
     }
+    ops__display_item {
+        uuid id PK
+        smallint gouvernorat_code FK
+        array targets
+        uuid unit_id FK
+        text kind FK
+        jsonb text
+        datetime starts_at
+        datetime ends_at
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime withdrawn_at
+        text withdrawn_by_name
+        text updated_by_name
+        datetime updated_at
+        integer version
+    }
+    ops__display_item_kind {
+        text key PK
+        jsonb name
+        text place
+        text tone
+        text icon
+        smallint sort
+        boolean active
+        boolean builtin
+        boolean urgent
+        smallint gouvernorat_code FK
+        text updated_by_name
+        datetime updated_at
+        datetime removed_at
+        integer version
+    }
+    ops__display_kind_hidden {
+        uuid id PK
+        text kind FK
+        smallint gouvernorat_code FK
+        text hidden_by_name
+        datetime hidden_at
+    }
+    ops__display_pairing {
+        uuid id PK
+        text code_hash
+        text secret_hash
+        datetime expires_at
+        uuid screen_id FK
+        datetime delivered_at
+        text device_label
+        datetime created_at
+    }
+    ops__display_screen {
+        uuid id PK
+        text name
+        text content
+        uuid unit_id FK
+        smallint gouvernorat_code FK
+        jsonb settings
+        text token_hash
+        text paired_by
+        text paired_by_name
+        datetime created_at
+        datetime last_seen_at
+        text device_label
+        datetime revoked_at
+        text revoked_by_name
+        integer version
+        datetime updated_at
+    }
     ops__field_agent {
         uuid id PK
         smallint gouvernorat_code FK
@@ -2437,6 +2844,42 @@ erDiagram
         text stage
         boolean spoken
     }
+    ops__field_drawing {
+        uuid id PK
+        uuid incident_id FK
+        smallint gouvernorat_code FK
+        text symbol FK
+        geography_geometry_4326 shape
+        text text
+        smallint count
+        text by_kind
+        text by_subject
+        text by_name
+        uuid assignment_id FK
+        uuid device_id
+        datetime drawn_at
+        datetime created_at
+        datetime updated_at
+        uuid client_uid
+        boolean late
+        uuid aw_marker_id FK
+        datetime deleted_at
+        text deleted_by_name
+        integer version
+    }
+    ops__field_drawing_event {
+        bigint id PK
+        uuid drawing_id FK
+        uuid incident_id FK
+        smallint gouvernorat_code FK
+        datetime at
+        text kind
+        text symbol
+        geography_geometry_4326 shape
+        text text
+        smallint count
+        text by_name
+    }
     ops__field_report {
         uuid id PK
         uuid incident_id FK
@@ -2457,6 +2900,20 @@ erDiagram
         text author_name
         datetime device_at
         datetime created_at
+    }
+    ops__field_symbol {
+        text key PK
+        text name_ar
+        text name_fr
+        text name_en
+        text colour
+        text shape
+        boolean counted
+        boolean hot
+        smallint position
+        boolean active
+        datetime updated_at
+        text updated_by_name
     }
     ops__incident {
         uuid id PK
@@ -2488,6 +2945,19 @@ erDiagram
         datetime added_at
         text added_by
         text reason
+    }
+    ops__incident_site {
+        uuid incident_id PK,FK
+        uuid assignment_id FK
+        uuid resource_id FK
+        uuid unit_id FK
+        smallint gouvernorat_code FK
+        datetime at
+        geography_point_4326 location
+        float accuracy_m
+        text source
+        boolean approximate
+        datetime recorded_at
     }
     ops__level_state {
         smallint gouvernorat_code PK,FK
@@ -2547,6 +3017,8 @@ erDiagram
         text notes
         geography_point_4326 location
         datetime location_at
+        text location_source
+        text positioning
         text category_key FK
         jsonb specs
         text code
@@ -2555,6 +3027,7 @@ erDiagram
         text updated_by
         text plate
         integer odometer_km
+        text fuel_type
         date acquired_on
         uuid stationed_unit_id FK
         datetime stationed_since
@@ -2661,6 +3134,35 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
+    ops__unit_log {
+        uuid id PK
+        uuid incident_id FK
+        uuid unit_id FK
+        datetime reminded_at
+        text reminded_by_name
+        datetime confirmed_at
+        text confirmed_by
+        text confirmed_by_name
+        uuid device_id FK
+        text signature
+        text digest
+        jsonb snapshot
+        datetime created_at
+    }
+    ops__unit_log_line {
+        uuid id PK
+        uuid log_id FK
+        uuid client_id
+        datetime at
+        text kind
+        text text
+        array about
+        text corrects
+        boolean after_confirm
+        text author
+        text author_name
+        datetime created_at
+    }
     ops__vehicle_event {
         uuid id PK
         uuid resource_id FK
@@ -2677,17 +3179,26 @@ erDiagram
         numeric_12__3 cost_parts
         numeric_12__3 cost_labour
         numeric_12__3 cost_external
+        jsonb parts
         text invoice_ref
         text cost_by_name
         datetime cost_at
     }
+    aw__marker ||--o{ ops__field_drawing : "aw_marker_id"
     geo__delegation ||--o{ ops__incident : "delegation_id"
     geo__delegation ||--o{ ops__saved_place : "delegation_id"
     geo__gouvernorat ||--o{ ops__directive : "issuer_scope"
     geo__gouvernorat ||--o{ ops__directive_ack : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__display_item : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__display_item_kind : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__display_kind_hidden : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__display_screen : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__field_agent : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__field_drawing : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__field_drawing_event : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__incident : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__incident_gouvernorat : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__incident_site : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__level_state : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__reposition_order : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__reposition_order : "host_gouvernorat_code"
@@ -2708,11 +3219,18 @@ erDiagram
     ops__assignment ||--o{ ops__crew_event : "assignment_id"
     ops__assignment ||--o{ ops__crew_position : "assignment_id"
     ops__assignment ||--o{ ops__field_attachment : "assignment_id"
+    ops__assignment ||--o{ ops__field_drawing : "assignment_id"
     ops__assignment ||--o{ ops__field_report : "assignment_id"
+    ops__assignment ||--o{ ops__incident_site : "assignment_id"
     ops__callout ||--o{ ops__assignment : "callout_id"
     ops__callout ||--o{ ops__callout_target : "callout_id"
     ops__directive ||--o{ ops__directive_ack : "directive_id"
+    ops__display_item_kind ||--o{ ops__display_item : "kind"
+    ops__display_item_kind ||--o{ ops__display_kind_hidden : "kind"
+    ops__display_screen ||--o{ ops__display_pairing : "screen_id"
     ops__field_agent ||--o{ ops__staff_device : "agent_id"
+    ops__field_drawing ||--o{ ops__field_drawing_event : "drawing_id"
+    ops__field_symbol ||--o{ ops__field_drawing : "symbol"
     ops__incident ||--o{ ops__assignment : "incident_id"
     ops__incident ||--o{ ops__callout : "incident_id"
     ops__incident ||--o{ ops__casualty_count : "incident_id"
@@ -2720,14 +3238,19 @@ erDiagram
     ops__incident ||--o{ ops__crew_alert : "incident_id"
     ops__incident ||--o{ ops__crew_position : "incident_id"
     ops__incident ||--o{ ops__field_attachment : "incident_id"
+    ops__incident ||--o{ ops__field_drawing : "incident_id"
+    ops__incident ||--o{ ops__field_drawing_event : "incident_id"
     ops__incident ||--o{ ops__field_report : "incident_id"
     ops__incident ||--o{ ops__incident : "merged_into"
     ops__incident ||--o{ ops__incident_gouvernorat : "incident_id"
+    ops__incident ||--o{ ops__incident_site : "incident_id"
     ops__incident ||--o{ ops__resource_request : "incident_id"
     ops__incident ||--o{ ops__timeline_event : "incident_id"
+    ops__incident ||--o{ ops__unit_log : "incident_id"
     ops__report_template ||--o{ ops__field_report : "template_id"
     ops__resource ||--o{ ops__assignment : "resource_id"
     ops__resource ||--o{ ops__crew_position : "resource_id"
+    ops__resource ||--o{ ops__incident_site : "resource_id"
     ops__resource ||--o{ ops__reposition_order : "resource_id"
     ops__resource ||--o{ ops__resource_request : "resource_id"
     ops__resource ||--o{ ops__shift : "resource_id"
@@ -2737,10 +3260,16 @@ erDiagram
     ops__shift ||--o{ ops__crew_event : "shift_id"
     ops__shift ||--o{ ops__reposition_order : "shift_id"
     ops__staff_device ||--o{ ops__shift : "device_id"
+    ops__staff_device ||--o{ ops__unit_log : "device_id"
+    ops__unit ||--o{ ops__display_item : "unit_id"
+    ops__unit ||--o{ ops__display_screen : "unit_id"
+    ops__unit ||--o{ ops__incident_site : "unit_id"
     ops__unit ||--o{ ops__reposition_order : "from_unit_id"
     ops__unit ||--o{ ops__reposition_order : "to_unit_id"
     ops__unit ||--o{ ops__resource : "stationed_unit_id"
     ops__unit ||--o{ ops__resource : "unit_id"
+    ops__unit ||--o{ ops__unit_log : "unit_id"
+    ops__unit_log ||--o{ ops__unit_log_line : "log_id"
     ops__vehicle_event ||--o{ ops__reposition_order : "vehicle_event_id"
 ```
 
@@ -2985,6 +3514,7 @@ erDiagram
         boolean receives_public
         text address
         geography_point_4326 location
+        uuid feature_id FK
         smallint gouvernorat_code FK
         integer delegation_id FK
         jsonb manager
@@ -3101,6 +3631,7 @@ erDiagram
     }
     geo__delegation ||--o{ org__organization : "delegation_id"
     geo__gouvernorat ||--o{ org__organization : "gouvernorat_code"
+    geo__layer_feature ||--o{ org__organization : "feature_id"
     identity__account ||--o{ org__activity : "created_by"
     identity__account ||--o{ org__camera_license : "redeemed_by"
     identity__account ||--o{ org__camera_payment : "created_by"
@@ -3311,6 +3842,7 @@ erDiagram
         text place_name
         text sub_points
         geography_point_4326 location
+        uuid feature_id FK
         text geo_confidence
         text geo_note
         integer staff_count
@@ -3363,10 +3895,192 @@ erDiagram
         text created_by_name
         datetime created_at
     }
+    programme__securing {
+        uuid id PK
+        text ref
+        uuid type_id FK
+        text level
+        array level_reasons
+        text level_note
+        text level_by_name
+        datetime level_at
+        text title
+        text description
+        smallint gouvernorat_code FK
+        array extra_gouvernorats
+        text place_name
+        geography_point_4326 location
+        uuid org_id FK
+        uuid activity_id FK
+        text source
+        datetime starts_at
+        datetime ends_at
+        integer attendance
+        text commander_subject
+        text commander_name
+        jsonb fields
+        smallint case_threshold
+        text status
+        datetime started_at
+        datetime closed_at
+        text closed_by
+        text closed_by_name
+        jsonb closure
+        text closure_digest
+        text cancel_reason
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    programme__securing_case {
+        uuid id PK
+        uuid securing_id FK
+        uuid client_id
+        datetime at
+        text kind
+        smallint severity
+        smallint count
+        text post
+        text note
+        text outcome
+        uuid incident_id FK
+        text author
+        text author_name
+        datetime created_at
+    }
+    programme__securing_disclosure {
+        uuid id PK
+        text viewer
+        smallint gouvernorat_code FK
+        text kind
+        text opened_by
+        text opened_by_name
+        datetime opened_at
+        datetime closed_at
+        text closed_by
+        text closed_by_name
+        text close_reason
+    }
+    programme__securing_document {
+        uuid id PK
+        uuid securing_id FK
+        text name
+        text content_type
+        integer size
+        text storage_key
+        text digest
+        text visibility
+        text created_by
+        text created_by_name
+        datetime created_at
+    }
+    programme__securing_lesson {
+        uuid id PK
+        uuid securing_id FK
+        text kind
+        text text
+        text owner
+        date due_on
+        text status
+        text proof
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    programme__securing_log {
+        uuid id PK
+        uuid securing_id FK
+        uuid client_id
+        text key
+        datetime at
+        text kind
+        text text
+        uuid resource_id FK
+        integer figure
+        text source
+        text author
+        text author_name
+        datetime created_at
+    }
+    programme__securing_report {
+        uuid securing_id PK,FK
+        text state
+        text narrative
+        text difficulties
+        text recommendations
+        integer attendance
+        jsonb photos
+        datetime signed_at
+        text signed_by
+        text signed_by_name
+        uuid device_id FK
+        text signature
+        jsonb snapshot
+        text digest
+        text returned_note
+        datetime reviewed_at
+        text reviewed_by
+        text reviewed_by_name
+        datetime updated_at
+    }
+    programme__securing_resource {
+        uuid id PK
+        uuid securing_id FK
+        text kind
+        uuid agent_id FK
+        uuid resource_id FK
+        text label
+        text post
+        datetime starts_at
+        datetime ends_at
+        datetime arrived_at
+        smallint away_count
+        boolean away
+        text created_by
+        datetime created_at
+    }
+    programme__securing_type {
+        uuid id PK
+        text key
+        text base
+        boolean builtin
+        text name_ar
+        text name_fr
+        text name_en
+        text color
+        text icon
+        jsonb fields
+        boolean secret
+        boolean active
+        smallint gouvernorat_code FK
+        text created_by
+        text created_by_name
+        datetime created_at
+    }
     geo__gouvernorat ||--o{ programme__point : "gouvernorat_code"
+    geo__gouvernorat ||--o{ programme__securing : "gouvernorat_code"
+    geo__gouvernorat ||--o{ programme__securing_disclosure : "gouvernorat_code"
+    geo__gouvernorat ||--o{ programme__securing_type : "gouvernorat_code"
     geo__layer ||--o{ programme__programme : "layer_id"
+    geo__layer_feature ||--o{ programme__point : "feature_id"
+    ops__field_agent ||--o{ programme__securing_resource : "agent_id"
+    ops__incident ||--o{ programme__securing_case : "incident_id"
+    ops__resource ||--o{ programme__securing_resource : "resource_id"
+    ops__staff_device ||--o{ programme__securing_report : "device_id"
+    org__activity ||--o{ programme__securing : "activity_id"
+    org__organization ||--o{ programme__securing : "org_id"
     programme__programme ||--o{ programme__point : "programme_id"
     programme__programme ||--o{ programme__revision : "programme_id"
+    programme__securing ||--o{ programme__securing_case : "securing_id"
+    programme__securing ||--o{ programme__securing_document : "securing_id"
+    programme__securing ||--o{ programme__securing_lesson : "securing_id"
+    programme__securing ||--o{ programme__securing_log : "securing_id"
+    programme__securing ||--o{ programme__securing_report : "securing_id"
+    programme__securing ||--o{ programme__securing_resource : "securing_id"
+    programme__securing_resource ||--o{ programme__securing_log : "resource_id"
+    programme__securing_type ||--o{ programme__securing : "type_id"
 ```
 
 ## ref
@@ -3412,6 +4126,28 @@ erDiagram
         text sha256
         text created_by
         datetime created_at
+    }
+    register__auditor_note {
+        uuid id PK
+        text kind
+        text subject
+        text body
+        bigint change_id
+        smallint gouvernorat_code FK
+        text created_by
+        text created_by_name
+        datetime created_at
+    }
+    register__auditor_note_recipient {
+        uuid note_id PK,FK
+        text account_id PK
+        text name
+        text roles
+        smallint gouvernorat_code FK
+        datetime delivered_at
+        datetime opened_at
+        datetime last_opened_at
+        integer opens
     }
     register__counter {
         text series PK
@@ -3544,11 +4280,14 @@ erDiagram
     crisis__axis ||--o{ register__dispatch : "axis_id"
     crisis__directive ||--o{ register__document : "directive_id"
     geo__gouvernorat ||--o{ register__attachment : "gouvernorat_code"
+    geo__gouvernorat ||--o{ register__auditor_note : "gouvernorat_code"
+    geo__gouvernorat ||--o{ register__auditor_note_recipient : "gouvernorat_code"
     geo__gouvernorat ||--o{ register__dispatch : "origin_gouvernorat"
     geo__gouvernorat ||--o{ register__dispatch_target : "gouvernorat_code"
     geo__gouvernorat ||--o{ register__document : "gouvernorat_code"
     geo__gouvernorat ||--o{ register__reply : "gouvernorat_code"
     ops__incident ||--o{ register__dispatch : "incident_id"
+    register__auditor_note ||--o{ register__auditor_note_recipient : "note_id"
     register__dispatch ||--o{ register__attachment : "dispatch_id"
     register__dispatch ||--o{ register__dispatch_target : "dispatch_id"
     register__dispatch ||--o{ register__reply : "dispatch_id"
@@ -3644,6 +4383,9 @@ erDiagram
         text created_by_name
         datetime created_at
         datetime updated_at
+        text state
+        datetime archived_at
+        text archived_by_name
     }
     reports__drone_alert {
         bigint id PK
@@ -3719,6 +4461,8 @@ erDiagram
         text created_by
         datetime location_event_at
         integer segment_seq
+        datetime archived_at
+        text archived_by_name
         text vision_state
         smallint vision_attempts
         datetime vision_next_attempt_at
@@ -4344,6 +5088,9 @@ erDiagram
         text created_by_name
         datetime created_at
         datetime updated_at
+        text state
+        datetime archived_at
+        text archived_by_name
     }
     sensor__reading {
         bigint id PK
@@ -4593,6 +5340,8 @@ erDiagram
         datetime decided_at
         datetime created_at
         datetime updated_at
+        datetime source_synced_at
+        text source_synced_by
     }
     survey__preset {
         text key PK
@@ -4629,6 +5378,22 @@ erDiagram
     survey__point ||--o{ survey__conflict : "point_id"
     survey__team_group ||--o{ survey__assignee : "group_id"
     survey__team_group ||--o{ survey__team_member : "group_id"
+```
+
+## sync
+
+```mermaid
+erDiagram
+    sync__client {
+        text subject PK
+        text surface PK
+        text label PK
+        text name
+        smallint gouvernorat_code FK
+        text cursor
+        datetime last_seen
+    }
+    geo__gouvernorat ||--o{ sync__client : "gouvernorat_code"
 ```
 
 ## telephony
@@ -4704,6 +5469,597 @@ erDiagram
     reports__media ||--o{ telephony__call : "recording_media_id"
     reports__report ||--o{ telephony__call : "report_id"
     reports__report ||--o{ telephony__sms_inbound : "report_id"
+```
+
+## tracking
+
+```mermaid
+erDiagram
+    tracking__card_load {
+        uuid id PK
+        smallint gouvernorat_code FK
+        date on_date
+        numeric_12__3 amount
+        text note
+        text state
+        text cancel_reason
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    tracking__card_number {
+        uuid id PK
+        smallint gouvernorat_code FK
+        uuid resource_id FK
+        text card_no
+        text updated_by
+        text updated_by_name
+        datetime updated_at
+    }
+    tracking__card_topup {
+        uuid id PK
+        smallint gouvernorat_code FK
+        uuid resource_id FK
+        text kind
+        date on_date
+        numeric_12__3 amount
+        text note
+        text state
+        text cancel_reason
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    tracking__device {
+        integer traccar_id PK
+        text unique_id
+        text name
+        text model
+        text category
+        integer group_id
+        text traccar_state
+        datetime last_update
+        boolean disabled
+        uuid resource_id FK
+        text matched_by
+        boolean ignored
+        smallint gouvernorat_code FK
+        datetime seen_at
+        text updated_by_name
+        datetime updated_at
+    }
+    tracking__fix {
+        uuid resource_id PK,FK
+        integer device_id
+        smallint gouvernorat_code FK
+        datetime at
+        geography_point_4326 location
+        float lat
+        float lon
+        smallint kmh
+        smallint course
+        boolean motion
+        boolean ignition
+        numeric_10__1 odometer_km
+        text odometer_source
+        float power_v
+        smallint sat
+        float hdop
+        datetime received_at
+    }
+    tracking__fuel_line {
+        uuid id PK
+        uuid month_id FK
+        uuid resource_id FK
+        smallint gouvernorat_code FK
+        numeric_7__1 tank_start_l
+        numeric_7__1 tank_end_l
+        text out_reason
+        integer decided_km
+        text decided_reason
+        text decided_by
+        text decided_by_name
+        datetime decided_at
+        integer km_declared
+        integer km_gps
+        smallint coverage
+        integer km_kept
+        numeric_8__1 hours_kept
+        numeric_8__1 refuel_l
+        numeric_8__1 litres_kept
+        numeric_12__3 cost
+        text status
+        text fuel_type
+        numeric_8__3 price
+        datetime updated_at
+    }
+    tracking__fuel_month {
+        uuid id PK
+        smallint gouvernorat_code FK
+        date month
+        numeric_12__3 carry_in
+        numeric_12__3 allocation
+        numeric_12__3 extra
+        numeric_12__3 agilis_balance
+        text gap_reason
+        text report_no
+        text notes
+        jsonb signatories
+        numeric_8__3 price
+        numeric_12__3 consumed
+        numeric_10__1 litres
+        text state
+        datetime closed_at
+        text closed_by
+        text closed_by_name
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    tracking__fuel_type {
+        text key PK
+        jsonb name
+        numeric_8__3 price
+        smallint sort
+        boolean active
+        boolean builtin
+        text updated_by_name
+        datetime updated_at
+    }
+    tracking__grp {
+        integer traccar_id PK
+        text name
+        smallint gouvernorat_code FK
+        text set_by
+        datetime updated_at
+    }
+    tracking__kind_rule {
+        text kind PK
+        integer oil_km
+        numeric_5__1 fuel_l100
+        numeric_5__1 fuel_lh
+        integer tank_l
+        text fuel_type
+        datetime updated_at
+    }
+    tracking__link {
+        smallint id PK
+        text base_url
+        blob token_enc
+        boolean enabled
+        text mode
+        text push_secret_hash
+        datetime last_push_at
+        smallint poll_s
+        smallint silence_s
+        smallint divergence_m
+        smallint down_after_s
+        smallint stale_days
+        text server_version
+        datetime last_ok_at
+        text last_error
+        datetime last_error_at
+        datetime last_fix_at
+        datetime down_since
+        datetime devices_synced_at
+        text updated_by_name
+        datetime updated_at
+    }
+    tracking__odo_day {
+        uuid resource_id PK,FK
+        date day PK
+        smallint gouvernorat_code FK
+        integer km
+        text source
+        boolean corrected
+    }
+    tracking__odo_fix {
+        uuid id PK
+        uuid resource_id FK
+        smallint gouvernorat_code FK
+        datetime read_at
+        numeric_10__1 tracker_km
+        integer correct_km
+        integer offset_km
+        text reason
+        text created_by
+        text created_by_name
+        datetime created_at
+    }
+    tracking__oil_change {
+        uuid id PK
+        uuid resource_id FK
+        smallint gouvernorat_code FK
+        date done_on
+        integer odometer_km
+        integer plan_km
+        text grade
+        numeric_6__1 litres
+        numeric_12__3 cost
+        text note
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    tracking__settings {
+        smallint id PK
+        integer oil_default_km
+        integer oil_first_km
+        integer oil_step_km
+        numeric_5__1 oil_car_l
+        numeric_5__1 oil_truck_l
+        smallint voucher_late_days
+        smallint reading_days
+        smallint central_over_days
+        smallint gap_pct
+        smallint coverage_pct
+        date odo_kept_on
+        smallint stop_min_minutes
+        smallint stop_radius_m
+        smallint stop_site_m
+        smallint stop_long_hours
+        smallint stop_alert_minutes
+        date stops_scanned_on
+        text updated_by_name
+        datetime updated_at
+    }
+    tracking__stop {
+        uuid id PK
+        uuid resource_id FK
+        smallint gouvernorat_code FK
+        integer device_id
+        datetime started_at
+        datetime ended_at
+        integer minutes
+        geography_point_4326 location
+        float lat
+        float lon
+        integer site_m
+        text class
+        text state
+        uuid assignment_id FK
+        uuid incident_id FK
+        uuid nearby_incident_id FK
+        text reason
+        text note
+        text reviewed_by
+        text reviewed_by_name
+        datetime reviewed_at
+        datetime found_at
+        datetime updated_at
+    }
+    tracking__stop_site {
+        uuid id PK
+        smallint gouvernorat_code FK
+        text name
+        text kind
+        geography_point_4326 location
+        smallint radius_m
+        text note
+        text state
+        text created_by
+        text created_by_name
+        datetime created_at
+        text updated_by_name
+        datetime updated_at
+    }
+    tracking__voucher {
+        uuid id PK
+        smallint gouvernorat_code FK
+        smallint year
+        integer seq
+        text number
+        uuid resource_id FK
+        integer litres
+        text fuel_type
+        date issued_on
+        text issued_by
+        text issued_by_name
+        text state
+        date used_on
+        numeric_7__1 litres_given
+        integer odometer_km
+        numeric_8__3 price
+        numeric_12__3 cost
+        text station
+        text used_by_name
+        text cancel_reason
+        datetime closed_at
+        datetime created_at
+        datetime updated_at
+    }
+    geo__gouvernorat ||--o{ tracking__card_load : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__card_number : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__card_topup : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__device : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__fix : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__fuel_line : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__fuel_month : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__grp : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__odo_day : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__odo_fix : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__oil_change : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__stop : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__stop_site : "gouvernorat_code"
+    geo__gouvernorat ||--o{ tracking__voucher : "gouvernorat_code"
+    ops__assignment ||--o{ tracking__stop : "assignment_id"
+    ops__incident ||--o{ tracking__stop : "incident_id"
+    ops__incident ||--o{ tracking__stop : "nearby_incident_id"
+    ops__resource ||--o{ tracking__card_number : "resource_id"
+    ops__resource ||--o{ tracking__card_topup : "resource_id"
+    ops__resource ||--o{ tracking__device : "resource_id"
+    ops__resource ||--o{ tracking__fix : "resource_id"
+    ops__resource ||--o{ tracking__fuel_line : "resource_id"
+    ops__resource ||--o{ tracking__odo_day : "resource_id"
+    ops__resource ||--o{ tracking__odo_fix : "resource_id"
+    ops__resource ||--o{ tracking__oil_change : "resource_id"
+    ops__resource ||--o{ tracking__stop : "resource_id"
+    ops__resource ||--o{ tracking__voucher : "resource_id"
+    tracking__fuel_month ||--o{ tracking__fuel_line : "month_id"
+```
+
+## training
+
+```mermaid
+erDiagram
+    training__assignment {
+        uuid id PK
+        smallint gouvernorat_code
+        uuid agent_id FK
+        uuid unit_id
+        uuid lesson_id FK
+        text reason
+        uuid campaign_id
+        text skill_key
+        date cert_expires
+        datetime assigned_at
+        date due
+        text state
+        datetime done_at
+        smallint best_pct
+        smallint attempts
+        datetime reminded_at
+        datetime alerted_at
+        datetime failed_alerted_at
+        text cancelled_reason
+    }
+    training__attempt {
+        uuid id PK
+        smallint gouvernorat_code
+        uuid agent_id FK
+        uuid lesson_id FK
+        uuid assignment_id
+        text local_id
+        boolean practice
+        datetime taken_at
+        datetime received_at
+        jsonb answers
+        smallint score_pct
+        boolean passed
+    }
+    training__campaign {
+        uuid id PK
+        smallint gouvernorat_code
+        text title
+        text source_kind
+        text source_ref
+        uuid incident_id
+        array lesson_ids
+        array skill_keys
+        array unit_ids
+        array agent_ids
+        array target_gouvernorats
+        date due
+        text state
+        integer assigned
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime closed_at
+    }
+    training__device_sync {
+        uuid device_id PK,FK
+        smallint gouvernorat_code
+        bigint rev
+        integer lessons
+        integer media
+        datetime synced_at
+    }
+    training__kind {
+        text key PK
+        text label_ar
+        text label_fr
+        text label_en
+        text assign
+        boolean active
+        smallint sort
+        text updated_by_name
+        datetime updated_at
+    }
+    training__lesson {
+        uuid id PK
+        smallint gouvernorat_code
+        text title
+        text summary
+        array skill_keys
+        smallint min_level
+        array kind_keys
+        array topic_ids
+        smallint minutes
+        jsonb paragraphs
+        array media_ids
+        smallint pass_pct
+        smallint quiz_size
+        smallint max_attempts
+        smallint validity_months
+        boolean offline
+        jsonb pending
+        text pending_by_name
+        datetime pending_at
+        text state
+        text visibility
+        text visibility_reason
+        text visibility_by_name
+        datetime visibility_at
+        integer version
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime published_at
+        datetime updated_at
+    }
+    training__lesson_question {
+        uuid lesson_id PK,FK
+        uuid question_id PK,FK
+        smallint position
+    }
+    training__media {
+        uuid id PK
+        smallint gouvernorat_code
+        text kind
+        text title
+        array skill_keys
+        array kind_keys
+        array topic_ids
+        text source
+        text upload_id
+        text object_key
+        text mobile_key
+        text thumb_key
+        text content_type
+        text sha256
+        bigint bytes
+        bigint mobile_bytes
+        integer duration_s
+        integer pages
+        jsonb chapters
+        smallint version
+        uuid replaces_id
+        text state
+        text visibility
+        text visibility_reason
+        text visibility_by_name
+        datetime visibility_at
+        boolean published
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    training__question {
+        uuid id PK
+        smallint gouvernorat_code
+        array skill_keys
+        array topic_ids
+        text text
+        jsonb options
+        smallint correct
+        text explanation
+        jsonb ref
+        array tags
+        text difficulty
+        text origin
+        text review
+        text review_reason
+        text reviewed_by_name
+        datetime reviewed_at
+        jsonb pending
+        text pending_by_name
+        datetime pending_at
+        boolean active
+        text visibility
+        text visibility_reason
+        integer version
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    training__setting {
+        smallint id PK
+        smallint assign_days
+        smallint remind_days
+        smallint alert_days
+        smallint pass_pct
+        smallint max_attempts
+        smallint quiz_size
+        smallint validity_months
+        smallint campaign_repeat
+        bigint library_rev
+        text updated_by_name
+        datetime updated_at
+    }
+    training__slot {
+        uuid id PK
+        smallint gouvernorat_code
+        uuid unit_id FK
+        datetime starts_at
+        smallint minutes
+        array lesson_ids
+        text note
+        text state
+        text cancelled_reason
+        text created_by_name
+        datetime created_at
+    }
+    training__suggestion {
+        uuid id PK
+        smallint gouvernorat_code
+        text kind
+        text subject
+        text title
+        text detail
+        jsonb evidence
+        uuid agent_id
+        uuid lesson_id
+        text state
+        text reason
+        text decided_by_name
+        datetime decided_at
+        datetime created_at
+    }
+    training__topic {
+        uuid id PK
+        text key
+        smallint gouvernorat_code
+        uuid parent_id FK
+        text name_ar
+        text name_fr
+        text name_en
+        text summary
+        array skill_keys
+        smallint sort
+        text visibility
+        text visibility_reason
+        text visibility_by_name
+        datetime visibility_at
+        text created_by
+        text created_by_name
+        datetime created_at
+        datetime updated_at
+    }
+    training__unit_head {
+        uuid unit_id PK,FK
+        smallint gouvernorat_code
+        uuid agent_id FK
+        text set_by_name
+        datetime set_at
+    }
+    inv__agent ||--o{ training__assignment : "agent_id"
+    inv__agent ||--o{ training__attempt : "agent_id"
+    inv__agent ||--o{ training__unit_head : "agent_id"
+    ops__staff_device ||--o{ training__device_sync : "device_id"
+    ops__unit ||--o{ training__slot : "unit_id"
+    ops__unit ||--o{ training__unit_head : "unit_id"
+    training__lesson ||--o{ training__assignment : "lesson_id"
+    training__lesson ||--o{ training__attempt : "lesson_id"
+    training__lesson ||--o{ training__lesson_question : "lesson_id"
+    training__question ||--o{ training__lesson_question : "question_id"
+    training__topic ||--o{ training__topic : "parent_id"
 ```
 
 ## weather
@@ -4805,6 +6161,52 @@ erDiagram
         text heavy_rain
         boolean forecast
     }
+    weather__rain_month {
+        integer point_id PK,FK
+        smallint year PK
+        smallint month PK
+        float mm
+        text source
+        boolean simulated
+    }
+    weather__river_forecast {
+        integer point_id PK,FK
+        date issued_on PK
+        jsonb days
+        smallint members
+        text level
+        smallint level_day
+        float probability
+        smallint return_period
+        text source
+        boolean simulated
+        datetime fetched_at
+    }
+    weather__river_point {
+        integer id PK
+        text key
+        jsonb name
+        jsonb river
+        float lat
+        float lon
+        geography_point_4326 location
+        smallint gouvernorat_code FK
+        float sim_mean_max
+        float rp2
+        float rp5
+        float rp20
+        text thresholds_source
+        smallint thresholds_years
+        boolean thresholds_simulated
+        boolean enabled
+        datetime next_fetch_at
+        smallint attempts
+        text updated_by
+        datetime updated_at
+        text state
+        datetime archived_at
+        text archived_by_name
+    }
     weather__rule {
         integer id PK
         smallint gouvernorat_code FK
@@ -4815,12 +6217,38 @@ erDiagram
         text updated_by
         datetime updated_at
     }
+    weather__source_key {
+        text key PK
+        blob api_key
+        boolean last_test_ok
+        datetime last_test_at
+        text last_test_detail
+        text updated_by
+        datetime updated_at
+    }
+    weather__spi {
+        integer point_id PK,FK
+        smallint scale PK
+        smallint year PK
+        smallint month PK
+        float value
+        float rain_mm
+        float normal_mm
+        smallint first_year
+        smallint last_year
+        boolean simulated
+        datetime computed_at
+    }
     geo__delegation ||--o{ weather__fire_zone : "delegation_id"
     geo__gouvernorat ||--o{ weather__fire_readiness : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__fire_zone : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__grid_point : "gouvernorat_code"
+    geo__gouvernorat ||--o{ weather__river_point : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__rule : "gouvernorat_code"
     weather__fire_readiness ||--o{ weather__fire_readiness : "replaces"
     weather__grid_point ||--o{ weather__fwi_climate : "point_id"
     weather__grid_point ||--o{ weather__observation : "point_id"
+    weather__grid_point ||--o{ weather__rain_month : "point_id"
+    weather__grid_point ||--o{ weather__spi : "point_id"
+    weather__river_point ||--o{ weather__river_forecast : "point_id"
 ```

@@ -9,8 +9,23 @@ from app.modules.analytics.models import Notification, Scenario, Schedule
 from app.modules.analytics.models import Report as AnalyticsReport
 from app.modules.appinfo.models import AppRating
 from app.modules.audit.models import AuditLog, Change
+from app.modules.auditor.models import AuditorNote, AuditorNoteRecipient
 from app.modules.availability.models import AvailabilitySlot
 from app.modules.basemap.models import Basemap
+from app.modules.capacity.models import (
+    AccountRequest,
+    Activation,
+    BedType,
+    Choice,
+    Hospital,
+    KindMenu,
+    KindSetting,
+    NominalList,
+    Proposal,
+    Specialty,
+    Transport,
+)
+from app.modules.capacity.models import Status as CapacityStatus
 from app.modules.checklist.models import Checklist, ChecklistTask
 from app.modules.coastal.models import Beach, BeachDay, CoastalAlert, CoastalSettings, MarineHour, Presence, RiskModel
 from app.modules.contact.models import ContactEvent, ContactRequest
@@ -43,6 +58,9 @@ from app.modules.drill.models import StressRun as DrillStressRun
 from app.modules.drones.models import DroneAlert, DroneTelemetry, DroneZone
 from app.modules.evidence.models import Anchor, Leaf
 from app.modules.features.models import FeatureRule
+from app.modules.field_drawing.models import Drawing as FieldDrawing
+from app.modules.field_drawing.models import Event as FieldDrawingEvent
+from app.modules.field_drawing.models import Symbol as FieldSymbol
 from app.modules.forecast.models import ForecastRun
 from app.modules.geo.models import Delegation, Gouvernorat, Layer, LayerFeature, LayerImport, LayerRevision
 from app.modules.identity.models import Account, Consent, EmailCode, ErasureRequest, Profile
@@ -81,6 +99,7 @@ from app.modules.ops.models import (
     FieldAttachment,
     FieldReport,
     Incident,
+    IncidentSite,
     LevelState,
     ReportTemplate,
     Resource,
@@ -111,6 +130,17 @@ from app.modules.personnel.models import Absence as PersonnelAbsence
 from app.modules.personnel.models import Event as PersonnelEvent
 from app.modules.places.models import SavedPlace
 from app.modules.programmes.models import Programme, ProgrammePoint, ProgrammeRevision
+from app.modules.programmes.securing_models import (
+    Securing,
+    SecuringCase,
+    SecuringDisclosure,
+    SecuringDocument,
+    SecuringLesson,
+    SecuringLog,
+    SecuringReport,
+    SecuringResource,
+    SecuringType,
+)
 from app.modules.references.models import RefItem, RefList
 from app.modules.register.models import Attachment as RegisterAttachment
 from app.modules.register.models import Counter as RegisterCounter
@@ -142,6 +172,7 @@ from app.modules.schedule.models import Period as SchedulePeriod
 from app.modules.schedule.models import Setting as ScheduleSetting
 from app.modules.schedule.models import SuggestionDismissal
 from app.modules.schedule.models import Template as ScheduleTemplate
+from app.modules.screens.models import DisplayItem, DisplayItemKind, DisplayPairing, DisplayScreen
 from app.modules.sensors.models import SensorDevice, SensorReading
 from app.modules.snacr.models import Alias as SnacrAlias
 from app.modules.snacr.models import Damage as SnacrDamage
@@ -159,8 +190,38 @@ from app.modules.survey.models import Preset as SurveyPreset
 from app.modules.survey.models import SurveyLayer
 from app.modules.survey.models import TeamGroup as SurveyTeamGroup
 from app.modules.survey.models import TeamMember as SurveyTeamMember
+from app.modules.sync.models import Client as SyncClient
 from app.modules.telephony.models import Call, Conference, OperatorEndpoint, SmsInbound
 from app.modules.towers.models import CameraTower, TowerEvent
+from app.modules.tracking.models import CardLoad as TrackingCardLoad
+from app.modules.tracking.models import CardNumber as TrackingCardNumber
+from app.modules.tracking.models import CardTopup as TrackingCardTopup
+from app.modules.tracking.models import Device as TrackingDevice
+from app.modules.tracking.models import Fix as TrackingFix
+from app.modules.tracking.models import Group as TrackingGroup
+from app.modules.tracking.models import KindRule as TrackingKindRule
+from app.modules.tracking.models import Link as TrackingLink
+from app.modules.tracking.models import OdoDay as TrackingOdoDay
+from app.modules.tracking.models import OdoFix as TrackingOdoFix
+from app.modules.tracking.models import OilChange as TrackingOilChange
+from app.modules.tracking.models import Settings as TrackingSettings
+from app.modules.tracking.models import Stop as TrackingStop
+from app.modules.tracking.models import StopSite as TrackingStopSite
+from app.modules.tracking.models import Voucher as TrackingVoucher
+from app.modules.training.models import Assignment as TrainingAssignment
+from app.modules.training.models import Attempt as TrainingAttempt
+from app.modules.training.models import Campaign as TrainingCampaign
+from app.modules.training.models import DeviceSync as TrainingDeviceSync
+from app.modules.training.models import Kind as TrainingKind
+from app.modules.training.models import Lesson as TrainingLesson
+from app.modules.training.models import LessonQuestion as TrainingLessonQuestion
+from app.modules.training.models import Media as TrainingMedia
+from app.modules.training.models import Question as TrainingQuestion
+from app.modules.training.models import Setting as TrainingSetting
+from app.modules.training.models import Slot as TrainingSlot
+from app.modules.training.models import Suggestion as TrainingSuggestion
+from app.modules.training.models import Topic as TrainingTopic
+from app.modules.training.models import UnitHead as TrainingUnitHead
 from app.modules.volunteers.models import Volunteer, VolunteerReview
 from app.modules.weather.models import AlertSuggestion, GridPoint, Observation, Rule
 from app.modules.window.models import SavedSearch as WindowSavedSearch
@@ -169,6 +230,8 @@ from app.modules.window.models import WindowDelegation, WindowEvent
 
 __all__ = [
     "Account",
+    "AccountRequest",
+    "Activation",
     "AddressWarningAck",
     "AddressWarningCategory",
     "AddressWarningMarker",
@@ -184,6 +247,8 @@ __all__ = [
     "AppRating",
     "Assignment",
     "AuditLog",
+    "AuditorNote",
+    "AuditorNoteRecipient",
     "AvailabilitySlot",
     "Axis",
     "AxisEvent",
@@ -192,10 +257,12 @@ __all__ = [
     "Basemap",
     "Beach",
     "BeachDay",
+    "BedType",
     "Call",
     "Callout",
     "CalloutTarget",
     "CameraTower",
+    "CapacityStatus",
     "CasualtyCount",
     "CasualtyTransport",
     "Category",
@@ -203,6 +270,7 @@ __all__ = [
     "Change",
     "Checklist",
     "ChecklistTask",
+    "Choice",
     "CoastalAlert",
     "CoastalSettings",
     "CommandDecision",
@@ -225,6 +293,10 @@ __all__ = [
     "DirectiveEvent",
     "Dismissal",
     "Dispatch",
+    "DisplayItem",
+    "DisplayItemKind",
+    "DisplayPairing",
+    "DisplayScreen",
     "Doctor",
     "DoctorReview",
     "Document",
@@ -245,7 +317,10 @@ __all__ = [
     "Evacuation",
     "FeatureRule",
     "FieldAttachment",
+    "FieldDrawing",
+    "FieldDrawingEvent",
     "FieldReport",
+    "FieldSymbol",
     "FileKey",
     "FileOpening",
     "ForecastRun",
@@ -254,7 +329,9 @@ __all__ = [
     "GuideItem",
     "GuideTopic",
     "Hazmat",
+    "Hospital",
     "Incident",
+    "IncidentSite",
     "IndexState",
     "Inspection",
     "InspectionMission",
@@ -263,6 +340,8 @@ __all__ = [
     "Inspector",
     "InventoryRevision",
     "Invitation",
+    "KindMenu",
+    "KindSetting",
     "Layer",
     "LayerFeature",
     "LayerImport",
@@ -292,6 +371,7 @@ __all__ = [
     "MissionSite",
     "ModelDecision",
     "Need",
+    "NominalList",
     "Nomination",
     "Notification",
     "Observation",
@@ -315,6 +395,7 @@ __all__ = [
     "Programme",
     "ProgrammePoint",
     "ProgrammeRevision",
+    "Proposal",
     "Recommendation",
     "RefItem",
     "RefList",
@@ -350,6 +431,15 @@ __all__ = [
     "ScheduleSetting",
     "ScheduleTemplate",
     "SearchDoc",
+    "Securing",
+    "SecuringCase",
+    "SecuringDisclosure",
+    "SecuringDocument",
+    "SecuringLesson",
+    "SecuringLog",
+    "SecuringReport",
+    "SecuringResource",
+    "SecuringType",
     "SensorDevice",
     "SensorReading",
     "Shelter",
@@ -362,6 +452,7 @@ __all__ = [
     "SnacrIntervention",
     "SnacrPlan",
     "SpecialRisk",
+    "Specialty",
     "StaffDevice",
     "StatusHistory",
     "Stock",
@@ -378,10 +469,41 @@ __all__ = [
     "SurveyPreset",
     "SurveyTeamGroup",
     "SurveyTeamMember",
+    "SyncClient",
     "TeamMember",
     "TimelineEvent",
     "TowerEvent",
+    "TrackingCardLoad",
+    "TrackingCardNumber",
+    "TrackingCardTopup",
+    "TrackingDevice",
+    "TrackingFix",
+    "TrackingGroup",
+    "TrackingKindRule",
+    "TrackingLink",
+    "TrackingOdoDay",
+    "TrackingOdoFix",
+    "TrackingOilChange",
+    "TrackingSettings",
+    "TrackingStop",
+    "TrackingStopSite",
+    "TrackingVoucher",
+    "TrainingAssignment",
+    "TrainingAttempt",
+    "TrainingCampaign",
+    "TrainingDeviceSync",
     "TrainingJob",
+    "TrainingKind",
+    "TrainingLesson",
+    "TrainingLessonQuestion",
+    "TrainingMedia",
+    "TrainingQuestion",
+    "TrainingSetting",
+    "TrainingSlot",
+    "TrainingSuggestion",
+    "TrainingTopic",
+    "TrainingUnitHead",
+    "Transport",
     "Unit",
     "UnitCheck",
     "Volunteer",

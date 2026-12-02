@@ -9,9 +9,10 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 import structlog
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core import metrics
@@ -41,12 +42,20 @@ from app.modules.appinfo.feedback import router as appinfo_feedback_router
 from app.modules.appinfo.router import router as appinfo_router
 from app.modules.audit.journal import router as journal_router
 from app.modules.audit.router import router as audit_router
+from app.modules.auditor.router import inbox_router as auditor_inbox_router
+from app.modules.auditor.router import router as auditor_router
 from app.modules.availability.router import router as availability_router
+from app.modules.basemap.router import public_router as basemap_public_router
 from app.modules.basemap.router import router as basemap_router
 from app.modules.basemap.router import tiles_router as basemap_tiles_router
 from app.modules.boards.router import router as boards_router
+from app.modules.capacity.router import router as capacity_router
+from app.modules.capacity.service import reminders_forever as capacity_reminders_forever
+from app.modules.capacity.staff_router import crew_router as capacity_crew_router
+from app.modules.capacity.staff_router import router as capacity_staff_router
 from app.modules.checklist.router import router as checklist_router
 from app.modules.checklist.service import checklist_forever
+from app.modules.closed.rules import CLOSED_SQLSTATE
 from app.modules.coastal.router import public_router as coastal_router
 from app.modules.coastal.router import router as coastal_staff_router
 from app.modules.coastal.worker import coastal_forever
@@ -70,19 +79,25 @@ from app.modules.drones.router import internal_router as drones_internal_router
 from app.modules.drones.router import router as drones_router
 from app.modules.evidence.router import router as evidence_router
 from app.modules.evidence.worker import evidence_forever
+from app.modules.exports.router import router as exports_router
 from app.modules.features import registry as features_registry
 from app.modules.features.loops import gated
 from app.modules.features.profiles import router as profiles_router
 from app.modules.features.router import public_router as features_public_router
 from app.modules.features.router import router as features_router
 from app.modules.features.systems import router as feature_systems_router
+from app.modules.field_drawing.router import crew_router as field_drawing_crew_router
+from app.modules.field_drawing.router import router as field_drawing_router
 from app.modules.forecast.router import router as forecast_router
+from app.modules.forecast.sources_router import router as forecast_sources_router
+from app.modules.forecast.sources_service import forecast_sources_forever
 from app.modules.geo.router import router as geo_router
 from app.modules.health.router import metrics_router
 from app.modules.health.router import router as health_router
 from app.modules.identity.email import router as identity_email_router
 from app.modules.identity.internal import router as identity_internal_router
 from app.modules.identity.router import router as identity_router
+from app.modules.incident_sites.router import router as incident_sites_router
 from app.modules.inspections.router import admin_router as inspections_admin_router
 from app.modules.inspections.router import app_router as inspections_app_router
 from app.modules.inspections.router import public_router as inspections_public_router
@@ -101,7 +116,11 @@ from app.modules.layers.router import public_router as layers_router
 from app.modules.layers.router import router as layers_staff_router
 from app.modules.learning.router import router as learning_router
 from app.modules.learning.worker import learning_forever
+from app.modules.liaison.exchange import exchange_forever as liaison_exchange_forever
+from app.modules.liaison.partner_router import router as liaison_partner_router
 from app.modules.liaison.router import router as liaison_router
+from app.modules.life.router import crew_router as life_crew_router
+from app.modules.life.router import router as life_router
 from app.modules.medical.router import me_router as medical_me_router
 from app.modules.medical.router import router as medical_router
 from app.modules.modelcards.router import router as modelcards_router
@@ -120,6 +139,9 @@ from app.modules.ops.field_router import router as field_router
 from app.modules.ops.field_router import staff_router as field_staff_router
 from app.modules.ops.gallery import router as gallery_router
 from app.modules.ops.router import router as ops_router
+from app.modules.ops.unit_log import reminders_forever as unit_log_reminders_forever
+from app.modules.ops.unit_log_router import crew_router as unit_log_crew_router
+from app.modules.ops.unit_log_router import router as unit_log_router
 from app.modules.orgs.cameras import bridges_forever, licenses_forever
 from app.modules.orgs.cameras_router import payments_router as orgs_payments_router
 from app.modules.orgs.cameras_router import router as orgs_cameras_router
@@ -140,6 +162,9 @@ from app.modules.places.router import router as places_router
 from app.modules.privacy.retention import retention_forever
 from app.modules.privacy.router import router as privacy_router
 from app.modules.programmes.router import router as programmes_router
+from app.modules.programmes.securing_router import crew_router as securings_crew_router
+from app.modules.programmes.securing_router import router as securings_router
+from app.modules.programmes.securing_worker import securings_forever
 from app.modules.programmes.worker import programmes_forever
 from app.modules.references.router import router as references_router
 from app.modules.register.router import router as register_router
@@ -162,6 +187,8 @@ from app.modules.schedule.exchange import exchange_forever
 from app.modules.schedule.exchange_router import crew_router as exchange_crew_router
 from app.modules.schedule.exchange_router import router as exchange_router
 from app.modules.schedule.router import router as schedule_router
+from app.modules.screens.router import device_router as screen_device_router
+from app.modules.screens.router import staff_router as screens_router
 from app.modules.sensors.router import internal_router as sensors_internal_router
 from app.modules.sensors.router import router as sensors_router
 from app.modules.settings import service as platform_settings
@@ -177,12 +204,26 @@ from app.modules.streams.staff_router import router as streams_staff_router
 from app.modules.streams.worker import ingest_forever, streams_forever, vision_images_forever
 from app.modules.survey.router import crew_router as survey_crew_router
 from app.modules.survey.router import router as survey_router
+from app.modules.sync.router import crew_router as sync_crew_router
+from app.modules.sync.router import public_router as sync_public_router
+from app.modules.sync.router import router as sync_router
+from app.modules.sync.worker import sync_forever
 from app.modules.syslogs.router import router as syslogs_router
 from app.modules.telephony.internal import router as telephony_internal_router
 from app.modules.telephony.staff_router import router as telephony_staff_router
 from app.modules.telephony.worker import ari_events_forever, endpoints_forever, recordings_forever
 from app.modules.towers.router import internal_router as towers_internal_router
 from app.modules.towers.router import router as towers_router
+from app.modules.tracking.cards_router import router as tracking_cards_router
+from app.modules.tracking.fleet_router import router as tracking_fleet_router
+from app.modules.tracking.fuel_month_router import router as tracking_fuel_month_router
+from app.modules.tracking.router import push_router as tracking_push_router
+from app.modules.tracking.router import router as tracking_router
+from app.modules.tracking.stops_router import router as tracking_stops_router
+from app.modules.tracking.worker import stops_forever, traccar_forever
+from app.modules.training.router import crew_router as training_crew_router
+from app.modules.training.router import router as training_router
+from app.modules.training.service import training_forever
 from app.modules.volunteers.router import router as volunteers_router
 from app.modules.volunteers.staff_router import router as volunteers_staff_router
 from app.modules.weather.readiness_router import router as fire_readiness_router
@@ -220,6 +261,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("weather-grid", weather_forever),
     ("coastal", coastal_forever),
     ("programmes", programmes_forever),
+    ("securings-watch", securings_forever),
     ("crisis", crisis_forever),
     ("register", register_forever),
     ("procedures-index", procedures_forever),
@@ -239,6 +281,14 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("camera-licenses", licenses_forever),
     ("camera-bridges", bridges_forever),
     ("address-warning-reminders", aw_reminders_forever),
+    ("unit-log-reminders", unit_log_reminders_forever),
+    ("hospital-capacity-reminders", capacity_reminders_forever),
+    ("forecast-sources", forecast_sources_forever),
+    ("data-sync", sync_forever),
+    ("training-watch", training_forever),
+    ("tracking-traccar", traccar_forever),
+    ("tracking-stops", stops_forever),
+    ("liaison-exchange", liaison_exchange_forever),
 ]
 # Paths a worker-role process still serves: probes and the metrics scrape, never SOS traffic.
 _WORKER_PATHS = ("/health/", "/metrics")
@@ -307,7 +357,15 @@ def create_app() -> FastAPI:
             CORSMiddleware,
             allow_origins=settings.api_cors_origins,
             allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-            allow_headers=["Authorization", "Content-Type", "Accept-Language", "X-Request-ID", "X-Device-Key"],
+            allow_headers=[
+                "Authorization",
+                "Content-Type",
+                "Accept-Language",
+                "X-Request-ID",
+                "X-Device-Key",
+                "X-Screen-Token",
+                "X-Pairing-Secret",
+            ],
             # Anonymous report quota (phase 9 §3), read by the app after each report.
             expose_headers=["X-Anon-Quota-Limit", "X-Anon-Quota-Remaining"],
             max_age=600,
@@ -317,6 +375,13 @@ def create_app() -> FastAPI:
     async def api_error(request: Request, exc: ApiError) -> JSONResponse:
         # Errors naming more than a code, e.g. 409 already_claimed with the claiming room.
         return JSONResponse({"detail": exc.detail, **exc.extra}, status_code=exc.status_code, headers=exc.headers)
+
+    @app.exception_handler(DBAPIError)
+    async def closed_record(request: Request, exc: DBAPIError) -> Response:
+        # A closed record is closed for every surface (app/modules/closed/rules.py): the database refuses the change.
+        if getattr(exc.orig, "sqlstate", None) == CLOSED_SQLSTATE:
+            return JSONResponse({"detail": "closed_record"}, status_code=status.HTTP_409_CONFLICT)
+        raise exc
 
     @app.middleware("http")
     async def request_context(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
@@ -399,6 +464,7 @@ def create_app() -> FastAPI:
         orgs_field_router,
         ai_router,
         dictation_router,
+        exports_router,
         live_router,
         uploads_router,
         streams_router,
@@ -415,6 +481,7 @@ def create_app() -> FastAPI:
         weather_router,
         weather_staff_router,
         fire_readiness_router,
+        forecast_sources_router,
         forecast_router,
         decision_router,
         telephony_staff_router,
@@ -441,13 +508,24 @@ def create_app() -> FastAPI:
         coastal_router,
         coastal_staff_router,
         programmes_router,
+        securings_router,
         crisis_router,
+        unit_log_router,
+        incident_sites_router,
+        screens_router,
+        screen_device_router,
+        auditor_router,
+        auditor_inbox_router,
+        capacity_staff_router,
         buildings_router,
         register_router,
         exchange_router,
         exchange_crew_router,
         survey_router,
         survey_crew_router,
+        sync_router,
+        sync_crew_router,
+        sync_public_router,
         schedule_router,
         inventory_router,
         fleet_router,
@@ -468,8 +546,12 @@ def create_app() -> FastAPI:
         address_warnings_crew_router,
         address_warnings_me_router,
         liaison_router,
+        liaison_partner_router,
+        life_router,
+        life_crew_router,
         basemap_router,
         basemap_tiles_router,
+        basemap_public_router,
         appdownload_router,
         identity_internal_router,
         sensors_router,
@@ -500,7 +582,21 @@ def create_app() -> FastAPI:
     app.include_router(par_router)
     app.include_router(par_crew_router)
     app.include_router(buildings_crew_router)
+    app.include_router(unit_log_crew_router)
+    app.include_router(securings_crew_router)
+    app.include_router(capacity_crew_router)
+    app.include_router(capacity_router)
     app.include_router(field_map_router)
+    app.include_router(field_drawing_router)
+    app.include_router(field_drawing_crew_router)
+    app.include_router(training_router)
+    app.include_router(training_crew_router)
+    app.include_router(tracking_router)
+    app.include_router(tracking_push_router)
+    app.include_router(tracking_fleet_router)
+    app.include_router(tracking_fuel_month_router)
+    app.include_router(tracking_cards_router)
+    app.include_router(tracking_stops_router)
     features_registry.install(app.routes)
     return app
 

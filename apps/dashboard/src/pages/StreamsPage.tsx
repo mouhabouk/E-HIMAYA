@@ -10,6 +10,7 @@ import { useStreamList } from "../lib/streamHooks";
 import type { StaffStream } from "../lib/streamTypes";
 import { byDanger, loadWall, pinToFreeTile, saveWall } from "../lib/wall";
 import { PageTitle } from "../components/PageTitle";
+import { ListSearch, matches } from "../components/ListSearch";
 
 /** Tabs of the «البث المباشر» section. */
 export function StreamsNav() {
@@ -76,6 +77,8 @@ export function StreamsPage() {
     () => (query.data?.pages.flatMap((p) => p.items) ?? []).filter((s) => s.status === "live").sort(byDanger),
     [query.data],
   );
+  const [listQ, setListQ] = useState("");
+  const itemsShown = items.filter((x) => matches(listQ, streamTitle(t, x), streamSourceLabel(t, x), gouvernorats.nameOf(x.gouvernorat_code)));
   const anySimulated = items.some((s) => s.simulated);
 
   const showOnWall = (id: string) => {
@@ -90,6 +93,7 @@ export function StreamsPage() {
         <StreamsNav />
       </div>
       <p className="muted">{t("streams.intro")}</p>
+      <ListSearch feature="streams.search" value={listQ} onChange={setListQ} />
       <div className="filters__row list-tools">
         <GouvernoratFilter value={gouvernorat} onChange={setGouvernorat} />
         <AlertSoundToggle />
@@ -118,7 +122,7 @@ export function StreamsPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((s) => {
+              {itemsShown.map((s) => {
                 const name = streamTitle(t, s);
                 return (
                   <tr key={s.id} className={s.simulated ? "row--sim" : undefined}>

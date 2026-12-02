@@ -93,7 +93,7 @@ describe("PaymentAuditPanel (Yamen 2026-11-15)", () => {
     const dueRow = within(panel).getByTestId("payment-audit-p-2");
     expect(within(dueRow).getAllByText("À rembourser").length).toBeGreaterThan(0);
 
-    fireEvent.click(within(panel).getByRole("button", { name: "Exporter en Excel" }));
+    fireEvent.click(within(panel).getByRole("button", { name: "Excel" }));
     await waitFor(() => expect(api.paymentAuditExport).toHaveBeenCalledWith("xlsx", expect.any(Object), null));
 
     fireEvent.click(within(dueRow).getByRole("button", { name: "Enregistrer le remboursement" }));

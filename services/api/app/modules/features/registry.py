@@ -36,9 +36,18 @@ _PUBLIC_SKIP = (
     "/api/v1/admin/",
     # The camera bridges: machines signing with their camera's key, no person to grant or deny a button.
     "/api/v1/camera-events",
+    # The partner bodies' systems (OS20-1): machines signing with their agreement's key, answered 503 while the
+    # administrator stops the axis «idea.liaison_exchange» (app/modules/liaison/partner_router.py).
+    "/api/v1/partners/",
     # The CAP 1.2 feed (OS1): read by machines (the weather institute, broadcasters, WMO), shown or stopped as a whole
     # by the administrator's axis «idea.cap» (permissions page), with a partner key while the public feed is closed.
     "/api/v1/cap/",
+    # The televisions of the centres (OS17): a device bound by a room chief, read only, no person to grant a button;
+    # stopped as a whole by the axis «idea.centre_screen» or the fleet page hidden for everyone (in its gouvernorat).
+    "/api/v1/screen/",
+    # The Traccar server in push mode (OS11): a machine posting positions with the link's secret, no person to grant a
+    # button; stopped as a whole by the axis «idea.tracking» or by the link set to pull or off.
+    "/api/v1/tracking/",
 )
 WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 TECHNICAL = frozenset({Role.SYSADMIN, Role.SECURITY_ADMIN, Role.AI_ADMIN, Role.REGIONAL_ACCOUNT_ADMIN})
@@ -131,6 +140,10 @@ class Feature:
     routes: tuple[str, ...]
     # The menu system it belongs to (``system.<key>`` is its feature), None outside the dashboard menu.
     system: str | None = None
+    # A finer element (2026-11-17): the field a column or a card shows, or an item's value; the list of an item.
+    value: str | None = None
+    list_key: str | None = None
+    within: str | None = None
 
 
 @dataclass(frozen=True)
@@ -178,6 +191,10 @@ class Registry:
             if idea is not None and (feature := self.features[IDEA_PREFIX + idea]) not in chain:
                 chain.append(feature)
         return chain
+
+    def items(self, list_key: str) -> list[Feature]:
+        """The items of a list (a report category, an institution activity), in the catalogue's order."""
+        return [self.features[k] for k in self.order if self.features[k].list_key == list_key]
 
     def system_pages(self, system: str) -> list[Feature]:
         """The pages of a system, and the tabs of other pages that show in its menu."""
@@ -289,6 +306,9 @@ def build(api_routes: Iterable[Any]) -> Registry:
             routes=spec.routes,
             # A tab shown in the menu of another system belongs there (the locations to verify, under the GIS).
             system=system_of_nav(systems, spec.nav) or (system_of_nav(systems, parent.nav) if parent else None),
+            value=spec.value,
+            list_key=spec.list_key,
+            within=spec.within,
         )
     for s in systems:
         registry.features[SYSTEM_PREFIX + s.key] = Feature(

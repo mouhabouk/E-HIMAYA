@@ -8,6 +8,7 @@ import { useServices } from "../context/services";
 import { crewKeys } from "../lib/crewApi";
 import type { FieldAgent, FieldFunction } from "../lib/crewTypes";
 import { useFormat, useGouvernorats } from "../lib/hooks";
+import { ListSearch, matches } from "../components/ListSearch";
 
 const FUNCTIONS: FieldFunction[] = ["leader", "agent", "driver"];
 
@@ -66,7 +67,7 @@ function AddForm({ gouvernorat, onCode }: { gouvernorat: number | null; onCode: 
     create.mutate();
   };
   return (
-    <form className="form-grid" onSubmit={submit} aria-labelledby={`${id}-h`}>
+    <form data-feature="field_agents.add" className="form-grid" onSubmit={submit} aria-labelledby={`${id}-h`}>
       <h3 id={`${id}-h`}>{t("fieldAgents.add")}</h3>
       <div className="field">
         <label htmlFor={`${id}-m`}>{t("fieldAgents.matricule")}</label>
@@ -214,20 +215,20 @@ function AgentRow({ agent, onCode }: { agent: FieldAgent; onCode: (a: FieldAgent
       </td>
       <td>
         <div className="ops-row-actions">
-          <button type="button" className="btn btn--small" disabled={code.isPending} onClick={() => code.mutate()}>
+          <button data-feature="field_agents.edit" type="button" className="btn btn--small" disabled={code.isPending} onClick={() => code.mutate()}>
             {agent.status === "pending" ? t("fieldAgents.newCode") : t("fieldAgents.newPhone")}
           </button>
           {device && !device.revoked_at && (
-            <button type="button" className="btn btn--small" onClick={() => setPending({ kind: "imei", imei: device.imei ?? "" })}>
+            <button data-feature="field_agents.edit" type="button" className="btn btn--small" onClick={() => setPending({ kind: "imei", imei: device.imei ?? "" })}>
               {t("fieldAgents.setImei")}
             </button>
           )}
           {agent.status !== "disabled" && (
-            <button type="button" className="btn btn--small" onClick={() => setPending({ kind: "disable", reason: "" })}>
+            <button data-feature="field_agents.disable" type="button" className="btn btn--small" onClick={() => setPending({ kind: "disable", reason: "" })}>
               {t("fieldAgents.disable")}
             </button>
           )}
-          <button type="button" className="btn btn--small btn--danger" onClick={() => setPending({ kind: "delete", reason: "" })}>
+          <button data-feature="field_agents.disable" type="button" className="btn btn--small btn--danger" onClick={() => setPending({ kind: "delete", reason: "" })}>
             {t("fieldAgents.delete")}
           </button>
         </div>
@@ -307,6 +308,9 @@ export function FieldAgentsPage() {
     queryFn: ({ signal }) => api.fieldAgents(gouvernorat, signal),
     enabled: gouvernorat !== null,
   });
+  const agents = query.data ?? [];
+  const [listQ, setListQ] = useState("");
+  const agentsShown = agents.filter((x) => matches(listQ, x.name, x.matricule, x.function, x.shift_label, x.phone));
   return (
     <div className="page field-agents-page">
       <div className="page__head">
@@ -315,6 +319,7 @@ export function FieldAgentsPage() {
         </PageTitle>
       </div>
       <p className="muted">{t("fieldAgents.intro")}</p>
+      <ListSearch feature="field_agents.search" value={listQ} onChange={setListQ} />
       {national && (
         <div className="field">
           <label htmlFor={pickId}>{t("filters.gouvernorat")}</label>
@@ -349,7 +354,7 @@ export function FieldAgentsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {query.data.map((a) => (
+                  {agentsShown.map((a) => (
                     <AgentRow key={a.id} agent={a} onCode={setShown} />
                   ))}
                 </tbody>

@@ -178,6 +178,7 @@ async def _shelters_out(session: AsyncSession, axis_ids: list[uuid.UUID]) -> lis
             capacity=s.capacity,
             occupants=s.occupants,
             updated_at=s.updated_at,
+            kind=s.kind,
         )
         for s, y, x in rows.all()
     ]
@@ -473,6 +474,7 @@ async def add_shelter(
         name=body.name,
         capacity=body.capacity,
         occupants=body.occupants,
+        kind=body.kind,
         location=wkt_point(body.location.lat, body.location.lon) if body.location else None,
         updated_by=audit.actor_of(principal),
         updated_at=service.now(),

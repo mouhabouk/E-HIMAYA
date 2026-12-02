@@ -45,7 +45,7 @@ describe("WindowPage", () => {
     expect(win.windowSummary).toHaveBeenCalledWith(expect.objectContaining({ kind: "search", lang: "ar" }));
     expect(screen.getAllByText("ملخص آلي استشاري").length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole("button", { name: "تقرير PDF" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "PDF" })[0] as HTMLElement);
     await waitFor(() => expect(win.windowExport).toHaveBeenCalledWith(expect.objectContaining({ kind: "search", format: "pdf", lang: "ar" })));
     vi.unstubAllGlobals();
   });
