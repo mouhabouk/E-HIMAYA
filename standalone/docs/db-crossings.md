@@ -3,9 +3,9 @@
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
 - الأنظمة المثبتة: **26** (21 نظاما و5 جسور)
-- الجداول: **119** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **195**، منها 87 داخل النظام نفسه و108 عابرة نحو نظام آخر
-- العابرة نحو النواة: 85، ونحو نظام آخر غير النواة: 23 (كلها مصرّح بها في `depends`)
+- الجداول: **123** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **202**، منها 92 داخل النظام نفسه و110 عابرة نحو نظام آخر
+- العابرة نحو النواة: 86، ونحو نظام آخر غير النواة: 24 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
@@ -34,7 +34,8 @@
 | التحليل والمعرفة (`knowledge`) | النواة (`base`) | 2 | نعم |
 | التحليل والمعرفة (`knowledge`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
 | إدارة المؤسسات (`orgs`) | النواة (`base`) | 5 | نعم |
-| المواطنون والمتطوعون والأطباء (`citizens`) | النواة (`base`) | 2 | نعم |
+| المواطنون والمتطوعون والأطباء (`citizens`) | النواة (`base`) | 3 | نعم |
+| المواطنون والمتطوعون والأطباء (`citizens`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
 | إدارة التنبيهات والتواصل (`alerts`) | النواة (`base`) | 1 | نعم |
 | سائقو الوسائل من قائمة الأعوان (`fleet_hr`) | الأسطول والوسائل والصيانة (`fleet`) | 1 | نعم |
 | سائقو الوسائل من قائمة الأعوان (`fleet_hr`) | إدارة الموارد البشرية (`hr`) | 1 | نعم |
@@ -68,7 +69,7 @@
 | التصرف في التفقدات (`inspections`) | base | `inspections_profile`, `inspections_order_note`, `inspections_policy`, `inspections_inspector`, `inspections_mission`, `inspections_mission_site`, `inspections_inspection`, `inspections_answer`, `inspections_recommendation`, `inspections_room_result`, `inspections_site`, `inspections_visit` |
 | التحليل والمعرفة (`knowledge`) | base, opscentres | `knowledge_entry`, `knowledge_entry_version`, `knowledge_memory`, `knowledge_article` |
 | إدارة المؤسسات (`orgs`) | base | `orgs_org`, `orgs_team`, `orgs_hazmat`, `orgs_equipment`, `orgs_certificate`, `orgs_snapshot`, `orgs_visit`, `orgs_finding`, `orgs_reservation` |
-| المواطنون والمتطوعون والأطباء (`citizens`) | base | `citizens_volunteer`, `citizens_doctor` |
+| المواطنون والمتطوعون والأطباء (`citizens`) | base, opscentres | `citizens_volunteer`, `citizens_presence`, `citizens_callout`, `citizens_target`, `citizens_doctor`, `citizens_review` |
 | إدارة التنبيهات والتواصل (`alerts`) | base | `alerts_campaign` |
 | اللوحة الأم لمدير النظام (`admin`) | base | `admin_notice` |
 | إعدادات النظام والحسابات (`settings`) | base | `settings_parameter` |
@@ -264,8 +265,15 @@
 | `orgs` | `orgs_team.org_id` | `orgs_org.id` (داخلي) | حذف تبعي |
 | `orgs` | `orgs_visit.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `orgs` | `orgs_visit.org_id` | `orgs_org.id` (داخلي) | حذف تبعي |
-| `citizens` | `citizens_doctor.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
-| `citizens` | `citizens_volunteer.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `citizens` | `citizens_callout.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `citizens` | `citizens_callout.incident_id` | `opscentres_incident.id` (opscentres) | حذف تبعي |
+| `citizens` | `citizens_doctor.governorate_id` | `base_governorate.id` (base) | حذف تبعي |
+| `citizens` | `citizens_presence.volunteer_id` | `citizens_volunteer.id` (داخلي) | يصبح فارغا |
+| `citizens` | `citizens_review.doctor_id` | `citizens_doctor.id` (داخلي) | يصبح فارغا |
+| `citizens` | `citizens_review.volunteer_id` | `citizens_volunteer.id` (داخلي) | يصبح فارغا |
+| `citizens` | `citizens_target.callout_id` | `citizens_callout.id` (داخلي) | يصبح فارغا |
+| `citizens` | `citizens_target.volunteer_id` | `citizens_volunteer.id` (داخلي) | يصبح فارغا |
+| `citizens` | `citizens_volunteer.governorate_id` | `base_governorate.id` (base) | حذف تبعي |
 | `alerts` | `alerts_campaign.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `fleet_hr` | `fleet_hr_driver.agent_id` | `hr_agent.id` (hr) | حذف تبعي |
 | `fleet_hr` | `fleet_hr_driver.vehicle_id` | `fleet_vehicle.id` (fleet) | حذف تبعي |
