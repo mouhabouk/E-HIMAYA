@@ -3,9 +3,9 @@
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
 - الأنظمة المثبتة: **26** (21 نظاما و5 جسور)
-- الجداول: **89** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **142**، منها 57 داخل النظام نفسه و85 عابرة نحو نظام آخر
-- العابرة نحو النواة: 65، ونحو نظام آخر غير النواة: 20 (كلها مصرّح بها في `depends`)
+- الجداول: **91** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **145**، منها 57 داخل النظام نفسه و88 عابرة نحو نظام آخر
+- العابرة نحو النواة: 67، ونحو نظام آخر غير النواة: 21 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
@@ -21,7 +21,8 @@
 | التنبؤ بالحرائق والفيضانات والكوارث (`forecast`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
 | إدارة الشواطئ والإنقاذ البحري (`coastal`) | النواة (`base`) | 2 | نعم |
 | تحليل الصور والفيديو بالذكاء الاصطناعي (`vision`) | النواة (`base`) | 2 | نعم |
-| لوحات القيادة والإحصائيات ودعم القرار (`decision`) | النواة (`base`) | 1 | نعم |
+| لوحات القيادة والإحصائيات ودعم القرار (`decision`) | النواة (`base`) | 3 | نعم |
+| لوحات القيادة والإحصائيات ودعم القرار (`decision`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
 | إدارة الكوارث والتصرف في الأزمات (`disasters`) | النواة (`base`) | 4 | نعم |
 | إدارة الكوارث والتصرف في الأزمات (`disasters`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
 | إدارة الموارد البشرية (`hr`) | النواة (`base`) | 8 | نعم |
@@ -53,7 +54,7 @@
 | التنبؤ بالحرائق والفيضانات والكوارث (`forecast`) | base, opscentres | `forecast_station`, `forecast_climate`, `forecast_observation`, `forecast_rule`, `forecast_suggestion`, `forecast_readiness`, `forecast_bulletin`, `forecast_run` |
 | إدارة الشواطئ والإنقاذ البحري (`coastal`) | base | `coastal_setting`, `coastal_beach`, `coastal_conditions`, `coastal_alert`, `coastal_rescue` |
 | تحليل الصور والفيديو بالذكاء الاصطناعي (`vision`) | base | `vision_camera`, `vision_device_key`, `vision_detection`, `vision_frame` |
-| لوحات القيادة والإحصائيات ودعم القرار (`decision`) | base | `decision_indicator`, `decision_board` |
+| لوحات القيادة والإحصائيات ودعم القرار (`decision`) | base, opscentres, fleet | `decision_rule`, `decision_proposal`, `decision_indicator`, `decision_board` |
 | الاستراتيجيات (`strategies`) | base | `strategies_programme`, `strategies_action` |
 | إدارة الكوارث والتصرف في الأزمات (`disasters`) | base, opscentres | `disasters_crisis`, `disasters_request`, `disasters_axis_incident`, `disasters_shelter`, `disasters_evacuation`, `disasters_need`, `disasters_directive`, `disasters_sitrep`, `disasters_drill`, `disasters_inject`, `disasters_response` |
 | الجهات المشاركة والمتداخلة (`partners`) | base | `partners_agency`, `partners_agreement` |
@@ -165,7 +166,10 @@
 | `vision` | `vision_device_key.camera_id` | `vision_camera.id` (داخلي) | يصبح فارغا |
 | `vision` | `vision_frame.camera_id` | `vision_camera.id` (داخلي) | حذف تبعي |
 | `vision` | `vision_frame.detection_id` | `vision_detection.id` (داخلي) | يصبح فارغا |
+| `decision` | `decision_board.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `decision` | `decision_indicator.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `decision` | `decision_proposal.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `decision` | `decision_proposal.incident_id` | `opscentres_incident.id` (opscentres) | يصبح فارغا |
 | `strategies` | `strategies_action.programme_id` | `strategies_programme.id` (داخلي) | حذف تبعي |
 | `disasters` | `disasters_axis_incident.axis_id` | `disasters_crisis.id` (داخلي) | حذف تبعي |
 | `disasters` | `disasters_axis_incident.incident_id` | `opscentres_incident.id` (opscentres) | حذف تبعي |

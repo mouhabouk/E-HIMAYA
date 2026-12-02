@@ -1,11 +1,12 @@
 key = "decision"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.3.1"
 sequence = 8
 block = "operational"
 category = "الأنظمة العملياتية"
 tone = "navy"
 icon = "insights"
-depends = ["base"]
+depends = ["base", "opscentres", "fleet"]
 application = true
 license = "e-Himaya, Office national de la protection civile"
 
@@ -15,10 +16,47 @@ fr = "Tableaux de bord, statistiques et aide à la décision"
 en = "Dashboards, statistics and decision support"
 
 [summary]
-ar = "المؤشرات ولوحات القيادة لدعم القرار"
+ar = "مقترحات الوسائل لكل حادث بقواعد معلنة يقرّرها القائد وما حدث بعدها، والمؤشرات المحسوبة ولوحات القيادة"
+
+[[menu]]
+model = "decision.proposal"
 
 [[menu]]
 model = "decision.indicator"
 
 [[menu]]
 model = "decision.board"
+
+[[menu]]
+model = "decision.rule"
+
+[[on]]
+model = "opscentres.incident"
+event = "create"
+function = "incident_created"
+
+[[on]]
+model = "opscentres.incident"
+event = "write"
+function = "incident_changed"
+
+[[on]]
+model = "opscentres.incident"
+event = "state"
+function = "incident_moved"
+
+[[on]]
+model = "opscentres.assignment"
+event = "create"
+function = "assignment_created"
+
+[[on]]
+model = "opscentres.assignment"
+event = "state"
+function = "assignment_moved"
+
+[[cron]]
+name = "tick"
+string = "حساب المؤشرات"
+every = 3600
+function = "tick"
