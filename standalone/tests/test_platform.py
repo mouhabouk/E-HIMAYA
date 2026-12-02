@@ -35,8 +35,16 @@ def new_database(kind: str):
         c.execute(sa.text(f'CREATE DATABASE "{name}"'))
 
     def drop():
-        with admin.connect() as c:
-            c.execute(sa.text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
+        import time
+        for attempt in range(5):  # an autovacuum worker of the server may hold the database for a moment
+            try:
+                with admin.connect() as c:
+                    c.execute(sa.text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
+                break
+            except sa.exc.ProgrammingError:
+                if attempt == 4:
+                    raise
+                time.sleep(1 + attempt)
         admin.dispose()
     return str(sa.engine.make_url(PG_ADMIN).set(database=name).render_as_string(hide_password=False)), drop
 
@@ -98,7 +106,7 @@ class KernelTest(unittest.TestCase):
                 self.P.uninstall(k, "t")
 
     def test_dependencies_are_installed_first_and_protect_removal(self):
-        self.assertEqual(self.P.plan(["par"]), ["base", "hr", "par"])
+        self.assertEqual(self.P.plan(["par"]), ["base", "hr", "opscentres", "par"])
         self.P.install(["par"])
         self.assertIn("hr", self.P.installed())
         with self.assertRaisesRegex(PlatformError, "par"):

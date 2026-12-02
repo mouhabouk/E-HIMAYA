@@ -1,5 +1,6 @@
 key = "settings"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.3.1"
 sequence = 20
 block = "mother"
 category = "اللوحتان الأم"
@@ -15,10 +16,13 @@ fr = "Paramètres du système et comptes"
 en = "System settings and accounts"
 
 [summary]
-ar = "الحسابات والصلاحيات ومعايير النظام"
+ar = "العتبات الوطنية بحدودها وسجل تغييرها، والمراجع الجغرافية"
 
 [[menu]]
 model = "settings.parameter"
+
+[[menu]]
+model = "settings.change"
 [[menu]]
 model = "base.governorate"
 
@@ -30,3 +34,9 @@ model = "base.sector"
 
 [[menu]]
 model = "base.unit"
+
+[[cron]]
+name = "tick"
+string = "فهرس العتبات ومتابعة التي تغيّرت من خارج الإعدادات"
+every = 600
+function = "tick"

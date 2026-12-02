@@ -1,0 +1,24 @@
+key = "coastal"
+version = "1.0.0"
+sequence = 6
+block = "operational"
+category = "الأنظمة العملياتية"
+tone = "sky"
+icon = "healthAndSafety"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "إدارة الشواطئ والإنقاذ البحري"
+fr = "Plages et sauvetage en mer"
+en = "Beaches and sea rescue"
+
+[summary]
+ar = "الشواطئ المحروسة وعمليات الإنقاذ البحري"
+
+[[menu]]
+model = "coastal.beach"
+
+[[menu]]
+model = "coastal.rescue"

@@ -1,5 +1,6 @@
 key = "orgs"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.3.1"
 sequence = 16
 block = "partnerSpaces"
 category = "فضاءات الشركاء"
@@ -15,7 +16,34 @@ fr = "Établissements"
 en = "Organisations"
 
 [summary]
-ar = "المؤسسات وطاقة الاستيعاب"
+ar = "سجل المؤسسات وتصنيفها، فريق السلامة والمواد الخطرة والمعدات، شهادة السلامة، وزيارات الوقاية"
 
 [[menu]]
 model = "orgs.org"
+
+[[menu]]
+model = "orgs.team"
+
+[[menu]]
+model = "orgs.hazmat"
+
+[[menu]]
+model = "orgs.equipment"
+
+[[menu]]
+model = "orgs.certificate"
+
+[[menu]]
+model = "orgs.visit"
+
+[[menu]]
+model = "orgs.finding"
+
+[[menu]]
+model = "orgs.reservation"
+
+[[cron]]
+name = "tick"
+string = "التكوين والصيانة والتحفظات وآجال شهادات السلامة"
+every = 86400
+function = "tick"

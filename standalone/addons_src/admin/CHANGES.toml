@@ -1,0 +1,9 @@
+["2.0.0"]
+ar = "عمق اللوحة الأم: إعلان مدير النظام إلى الجميع أو الغرفة المركزية أو غرفة جهوية أو مستخدمي منظومة، بين بدايته ونهايته، مسودة ثم منشور ثم مؤرشف (بنفسه بعد نهايته)، وإقرار القراءة مرة لكل مستخدم مع عدد من أقرّوا. مراجعة الحسابات الدورية: صورة كل حساب (غرفته، منظوماته، إدارته)، كل سطر يبقى أو يُعطَّل بسبب، والتعطيل يوقف الحساب وجلساته في المنصة فورا ويُكتب في سجلها، لا حساب المدير نفسه ولا آخر مدير نشط، وتُغلق المراجعة حين يُقرَّر كل سطر. إعلانات الإصدار الأول تبقى منشورة للجميع."
+fr = "Profondeur du tableau mère : annonces de l'administrateur à tous, à la salle centrale, à une salle régionale ou aux utilisateurs d'un système, dans leur fenêtre, brouillon, publiée, archivée (automatiquement à la fin), accusé de lecture unique par utilisateur. Revue périodique des comptes : photo de chaque compte, chaque ligne conservée ou désactivée avec motif ; la désactivation coupe le compte et ses sessions et est journalisée ; jamais le propre compte de l'administrateur ni le dernier administrateur actif ; clôture quand tout est décidé. Annonces de la 1.0.0 conservées."
+en = "Depth of the mother panel: administrator announcements to everyone, the central room, a regional room or one system's users, within their window, draft, published, archived (automatically after the end), one read acknowledgement per user. Periodic account review: a picture of every account, each line kept or disabled with a reason; disabling stops the account and its sessions and is journaled; never the administrator's own account nor the last active administrator; closed when every line is decided. First-version announcements kept."
+
+["1.0.0"]
+ar = "اللوحة الأم: المتجر، الكشف عن المنصة، السجل"
+fr = "Tableau mère : boutique, révélation, journal"
+en = "Mother panel: store, reveal, journal"

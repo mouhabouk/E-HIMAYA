@@ -1,5 +1,6 @@
 key = "vision"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.3.0"
 sequence = 7
 block = "operational"
 category = "الأنظمة العملياتية"
@@ -15,10 +16,23 @@ fr = "Analyse d'images et de vidéos par l'IA"
 en = "AI image and video analysis"
 
 [summary]
-ar = "الكاميرات والطائرات المسيّرة وما يكتشفه الذكاء الاصطناعي"
+ar = "الكاميرات وأبراج المراقبة والطائرات المسيّرة، الإطارات المحلَّلة والأحداث الموقّعة، والاكتشافات المؤكدة بثلاثة من خمسة يقرّرها إنسان"
+
+[[menu]]
+model = "vision.detection"
 
 [[menu]]
 model = "vision.camera"
 
 [[menu]]
-model = "vision.detection"
+model = "vision.frame"
+
+[[menu]]
+model = "vision.device_key"
+admin = true  # the keys of the edge computers: the system administrator only
+
+[[cron]]
+name = "tick"
+string = "انتهاء الاكتشافات غير المقرَّرة"
+every = 600
+function = "tick"

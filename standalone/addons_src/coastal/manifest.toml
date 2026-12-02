@@ -1,5 +1,6 @@
 key = "coastal"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.3.0"
 sequence = 6
 block = "operational"
 category = "الأنظمة العملياتية"
@@ -15,10 +16,19 @@ fr = "Plages et sauvetage en mer"
 en = "Beaches and sea rescue"
 
 [summary]
-ar = "الشواطئ المحروسة وعمليات الإنقاذ البحري"
+ar = "الشواطئ وحراستها ورايتها، ظروف البحر اليومية وخطر الغرق المحسوب بقواعد معلنة، تنبيهات الشواطئ، وعمليات الإنقاذ"
 
 [[menu]]
 model = "coastal.beach"
 
 [[menu]]
+model = "coastal.conditions"
+
+[[menu]]
+model = "coastal.alert"
+
+[[menu]]
 model = "coastal.rescue"
+
+[[menu]]
+model = "coastal.setting"
