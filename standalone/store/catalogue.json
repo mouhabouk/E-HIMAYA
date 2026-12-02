@@ -2,9 +2,9 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 16,
- "issued": "2026-12-02T03:56:57+00:00",
- "expires": "2027-01-01T03:56:57+00:00",
+ "sequence": 17,
+ "issued": "2026-12-02T04:08:08+00:00",
+ "expires": "2027-01-01T04:08:08+00:00",
  "platform": {
   "version": "1.3.0",
   "releases": [
@@ -350,6 +350,21 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/coastal-2.0.0.zip",
+     "sha256": "e7ef96bb5244602d70ec11f99408460c47fde945777177004e9ece7b36affbf7",
+     "size": 10994,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "عمق الشواطئ: الشاطئ بموقعه واتجاه عرض البحر واكتظاظه وحراسته (المنقذون وتواريخ الحراسة الصيفية) ورايته التي ترفعها الغرفة (راية أدنى من الخطر المحسوب تحتاج سببا). ظروف اليوم (أسوأ ساعات السباحة): الأمواج والتيار وحرارة البحر والهواء والرياح واتجاهها، ومنها خطر الغرق بقواعد معلنة: شرائح الأمواج، رياح من البحر داخل زاويته، تيار قوي، الموسم أو الحر، الاكتظاظ، شاطئ غير محروس في الموسم، حالات الغرق السابقة؛ كل قاعدة تعطي نقاطا تُكتب عاملا، والنقاط من 0 إلى 100، أخضر أو أصفر أو أحمر. القواعد سجل واحد تعدّله الغرفة المركزية فيُعاد الحساب من اليوم. أصفر اليوم أو أحمره يفتح تنبيه الشاطئ، واحدا في اليوم، والارتفاع إلى الأحمر يعيد فتحه، وتقرّه الغرفة. عمليات الإنقاذ بالسن والسبب والنتيجة والحراسة، والغرق (مستشفى أو وفاة) يدخل في حالات الشاطئ السابقة. الشواطئ والإنقاذات القديمة تبقى.",
+      "fr": "Profondeur des plages : la plage avec son emplacement, la direction du large, son affluence, sa surveillance (sauveteurs et dates de la saison) et son drapeau hissé par la salle (un drapeau sous le risque calculé demande un motif). Conditions du jour (pire des heures de baignade) : vagues, courant, températures de la mer et de l'air, vent et direction, d'où le risque de noyade par règles déclarées : tranches de vagues, vent du large dans son angle, courant fort, saison ou chaleur, affluence, plage non surveillée en saison, noyades passées ; chaque règle qui donne des points est un facteur, score de 0 à 100, vert, jaune ou rouge. Les règles sont un enregistrement que la salle centrale modifie, recalcul dès aujourd'hui. Le jaune ou le rouge du jour ouvre l'alerte de la plage, une par jour, la montée au rouge la rouvre, la salle en accuse réception. Sauvetages avec âge, cause, issue et surveillance, une noyade (hôpital ou décès) compte dans les noyades passées. Plages et sauvetages anciens conservés.",
+      "en": "Depth of beaches: a beach with its place, the bearing of the open sea, its crowd, its guard (lifeguards and summer dates) and its flag raised by the room (a flag below the computed risk needs a reason). The day's conditions (worst of the bathing hours): waves, current, sea and air temperature, wind and its direction, giving the drowning risk by declared rules: wave bands, onshore wind within its angle, strong current, season or heat, crowd, an unguarded beach in season, past drownings; each rule that gives points is a factor, a score 0 to 100, green, yellow or red. The rules are one record the central room changes, recomputed from today. Today's yellow or red opens the beach's alert, one a day, a rise to red reopens it, the room acknowledges it. Rescues with age, cause, outcome and guard; a drowning (hospital or death) counts in the beach's past drownings. Old beaches and rescues kept."
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "coastal",
@@ -359,7 +374,7 @@
     "en": "Beaches and sea rescue"
    },
    "summary": {
-    "ar": "الشواطئ المحروسة وعمليات الإنقاذ البحري"
+    "ar": "الشواطئ وحراستها ورايتها، ظروف البحر اليومية وخطر الغرق المحسوب بقواعد معلنة، تنبيهات الشواطئ، وعمليات الإنقاذ"
    },
    "category": "الأنظمة العملياتية",
    "block": "operational",
@@ -369,7 +384,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "2.0.0",
    "depends": [
     "base"
    ]
