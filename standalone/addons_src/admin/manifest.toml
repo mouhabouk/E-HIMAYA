@@ -1,0 +1,21 @@
+key = "admin"
+version = "1.0.0"
+sequence = 19
+block = "mother"
+category = "اللوحتان الأم"
+tone = "slate"
+icon = "dashboard"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "اللوحة الأم لمدير النظام"
+fr = "Tableau mère de l'administrateur"
+en = "Administrator's mother panel"
+
+[summary]
+ar = "اللوحة الأم: المتجر، الكشف عن المنصة، السجل"
+
+[[menu]]
+model = "admin.notice"

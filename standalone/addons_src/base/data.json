@@ -1,0 +1,301 @@
+{
+ "base.governorate": [
+  {
+   "_ref": "gov_TN11",
+   "name": "تونس",
+   "code": "TN-11",
+   "seat": "تونس"
+  },
+  {
+   "_ref": "gov_TN12",
+   "name": "أريانة",
+   "code": "TN-12",
+   "seat": "أريانة"
+  },
+  {
+   "_ref": "gov_TN13",
+   "name": "بن عروس",
+   "code": "TN-13",
+   "seat": "بن عروس"
+  },
+  {
+   "_ref": "gov_TN14",
+   "name": "منوبة",
+   "code": "TN-14",
+   "seat": "منوبة"
+  },
+  {
+   "_ref": "gov_TN21",
+   "name": "نابل",
+   "code": "TN-21",
+   "seat": "نابل"
+  },
+  {
+   "_ref": "gov_TN22",
+   "name": "زغوان",
+   "code": "TN-22",
+   "seat": "زغوان"
+  },
+  {
+   "_ref": "gov_TN23",
+   "name": "بنزرت",
+   "code": "TN-23",
+   "seat": "بنزرت"
+  },
+  {
+   "_ref": "gov_TN31",
+   "name": "باجة",
+   "code": "TN-31",
+   "seat": "باجة"
+  },
+  {
+   "_ref": "gov_TN32",
+   "name": "جندوبة",
+   "code": "TN-32",
+   "seat": "جندوبة"
+  },
+  {
+   "_ref": "gov_TN33",
+   "name": "الكاف",
+   "code": "TN-33",
+   "seat": "الكاف"
+  },
+  {
+   "_ref": "gov_TN34",
+   "name": "سليانة",
+   "code": "TN-34",
+   "seat": "سليانة"
+  },
+  {
+   "_ref": "gov_TN51",
+   "name": "سوسة",
+   "code": "TN-51",
+   "seat": "سوسة"
+  },
+  {
+   "_ref": "gov_TN52",
+   "name": "المنستير",
+   "code": "TN-52",
+   "seat": "المنستير"
+  },
+  {
+   "_ref": "gov_TN53",
+   "name": "المهدية",
+   "code": "TN-53",
+   "seat": "المهدية"
+  },
+  {
+   "_ref": "gov_TN61",
+   "name": "صفاقس",
+   "code": "TN-61",
+   "seat": "صفاقس"
+  },
+  {
+   "_ref": "gov_TN41",
+   "name": "القيروان",
+   "code": "TN-41",
+   "seat": "القيروان"
+  },
+  {
+   "_ref": "gov_TN42",
+   "name": "القصرين",
+   "code": "TN-42",
+   "seat": "القصرين"
+  },
+  {
+   "_ref": "gov_TN43",
+   "name": "سيدي بوزيد",
+   "code": "TN-43",
+   "seat": "سيدي بوزيد"
+  },
+  {
+   "_ref": "gov_TN81",
+   "name": "قابس",
+   "code": "TN-81",
+   "seat": "قابس"
+  },
+  {
+   "_ref": "gov_TN82",
+   "name": "مدنين",
+   "code": "TN-82",
+   "seat": "مدنين"
+  },
+  {
+   "_ref": "gov_TN83",
+   "name": "تطاوين",
+   "code": "TN-83",
+   "seat": "تطاوين"
+  },
+  {
+   "_ref": "gov_TN71",
+   "name": "قفصة",
+   "code": "TN-71",
+   "seat": "قفصة"
+  },
+  {
+   "_ref": "gov_TN72",
+   "name": "توزر",
+   "code": "TN-72",
+   "seat": "توزر"
+  },
+  {
+   "_ref": "gov_TN73",
+   "name": "قبلي",
+   "code": "TN-73",
+   "seat": "قبلي"
+  }
+ ],
+ "base.unit": [
+  {
+   "_ref": "unit_national",
+   "name": "الغرفة الوطنية للعمليات",
+   "kind": "national",
+   "governorate_id": "@gov_TN11",
+   "phone": "198"
+  },
+  {
+   "_ref": "unit_dir_TN11",
+   "name": "الإدارة الجهوية للحماية المدنية بتونس",
+   "kind": "regional",
+   "governorate_id": "@gov_TN11"
+  },
+  {
+   "_ref": "unit_dir_TN12",
+   "name": "الإدارة الجهوية للحماية المدنية بأريانة",
+   "kind": "regional",
+   "governorate_id": "@gov_TN12"
+  },
+  {
+   "_ref": "unit_dir_TN13",
+   "name": "الإدارة الجهوية للحماية المدنية ببن عروس",
+   "kind": "regional",
+   "governorate_id": "@gov_TN13"
+  },
+  {
+   "_ref": "unit_dir_TN14",
+   "name": "الإدارة الجهوية للحماية المدنية بمنوبة",
+   "kind": "regional",
+   "governorate_id": "@gov_TN14"
+  },
+  {
+   "_ref": "unit_dir_TN21",
+   "name": "الإدارة الجهوية للحماية المدنية بنابل",
+   "kind": "regional",
+   "governorate_id": "@gov_TN21"
+  },
+  {
+   "_ref": "unit_dir_TN22",
+   "name": "الإدارة الجهوية للحماية المدنية بزغوان",
+   "kind": "regional",
+   "governorate_id": "@gov_TN22"
+  },
+  {
+   "_ref": "unit_dir_TN23",
+   "name": "الإدارة الجهوية للحماية المدنية ببنزرت",
+   "kind": "regional",
+   "governorate_id": "@gov_TN23"
+  },
+  {
+   "_ref": "unit_dir_TN31",
+   "name": "الإدارة الجهوية للحماية المدنية بباجة",
+   "kind": "regional",
+   "governorate_id": "@gov_TN31"
+  },
+  {
+   "_ref": "unit_dir_TN32",
+   "name": "الإدارة الجهوية للحماية المدنية بجندوبة",
+   "kind": "regional",
+   "governorate_id": "@gov_TN32"
+  },
+  {
+   "_ref": "unit_dir_TN33",
+   "name": "الإدارة الجهوية للحماية المدنية بالكاف",
+   "kind": "regional",
+   "governorate_id": "@gov_TN33"
+  },
+  {
+   "_ref": "unit_dir_TN34",
+   "name": "الإدارة الجهوية للحماية المدنية بسليانة",
+   "kind": "regional",
+   "governorate_id": "@gov_TN34"
+  },
+  {
+   "_ref": "unit_dir_TN51",
+   "name": "الإدارة الجهوية للحماية المدنية بسوسة",
+   "kind": "regional",
+   "governorate_id": "@gov_TN51"
+  },
+  {
+   "_ref": "unit_dir_TN52",
+   "name": "الإدارة الجهوية للحماية المدنية بالمنستير",
+   "kind": "regional",
+   "governorate_id": "@gov_TN52"
+  },
+  {
+   "_ref": "unit_dir_TN53",
+   "name": "الإدارة الجهوية للحماية المدنية بالمهدية",
+   "kind": "regional",
+   "governorate_id": "@gov_TN53"
+  },
+  {
+   "_ref": "unit_dir_TN61",
+   "name": "الإدارة الجهوية للحماية المدنية بصفاقس",
+   "kind": "regional",
+   "governorate_id": "@gov_TN61"
+  },
+  {
+   "_ref": "unit_dir_TN41",
+   "name": "الإدارة الجهوية للحماية المدنية بالقيروان",
+   "kind": "regional",
+   "governorate_id": "@gov_TN41"
+  },
+  {
+   "_ref": "unit_dir_TN42",
+   "name": "الإدارة الجهوية للحماية المدنية بالقصرين",
+   "kind": "regional",
+   "governorate_id": "@gov_TN42"
+  },
+  {
+   "_ref": "unit_dir_TN43",
+   "name": "الإدارة الجهوية للحماية المدنية بسيدي بوزيد",
+   "kind": "regional",
+   "governorate_id": "@gov_TN43"
+  },
+  {
+   "_ref": "unit_dir_TN81",
+   "name": "الإدارة الجهوية للحماية المدنية بقابس",
+   "kind": "regional",
+   "governorate_id": "@gov_TN81"
+  },
+  {
+   "_ref": "unit_dir_TN82",
+   "name": "الإدارة الجهوية للحماية المدنية بمدنين",
+   "kind": "regional",
+   "governorate_id": "@gov_TN82"
+  },
+  {
+   "_ref": "unit_dir_TN83",
+   "name": "الإدارة الجهوية للحماية المدنية بتطاوين",
+   "kind": "regional",
+   "governorate_id": "@gov_TN83"
+  },
+  {
+   "_ref": "unit_dir_TN71",
+   "name": "الإدارة الجهوية للحماية المدنية بقفصة",
+   "kind": "regional",
+   "governorate_id": "@gov_TN71"
+  },
+  {
+   "_ref": "unit_dir_TN72",
+   "name": "الإدارة الجهوية للحماية المدنية بتوزر",
+   "kind": "regional",
+   "governorate_id": "@gov_TN72"
+  },
+  {
+   "_ref": "unit_dir_TN73",
+   "name": "الإدارة الجهوية للحماية المدنية بقبلي",
+   "kind": "regional",
+   "governorate_id": "@gov_TN73"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+key = "base"
+version = "1.0.0"
+sequence = 0
+block = "core"
+category = "النواة"
+tone = "gold"
+icon = "hub"
+depends = []
+application = false
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "النواة"
+fr = "Noyau"
+en = "Core"
+
+[summary]
+ar = "الحسابات والولايات والوحدات: المراجع المشتركة لكل الأنظمة"
+
+[[menu]]
+model = "base.governorate"
+
+[[menu]]
+model = "base.unit"

@@ -1,0 +1,164 @@
+# تقرير قاعدة البيانات: الجداول والمفاتيح الأجنبية والتقاطعات
+
+يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
+
+- الأنظمة المثبتة: **26** (21 نظاما و5 جسور)
+- الجداول: **63** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **89**، منها 29 داخل النظام نفسه و60 عابرة نحو نظام آخر
+- العابرة نحو النواة: 49، ونحو نظام آخر غير النواة: 11 (كلها مصرّح بها في `depends`)
+
+## مصفوفة التقاطعات (من ← إلى)
+
+| النظام | يشير إلى | عدد المفاتيح | مصرّح به |
+|---|---|---|---|
+| البلاغات والإنذارات وعمليات النجدة (`reports`) | النواة (`base`) | 5 | نعم |
+| إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | النواة (`base`) | 11 | نعم |
+| تفقد الأعوان عند الخطر (`par`) | النواة (`base`) | 1 | نعم |
+| تفقد الأعوان عند الخطر (`par`) | إدارة الموارد البشرية (`hr`) | 1 | نعم |
+| نظم المعلومات الجغرافية ومناطق الخطر (`gis`) | النواة (`base`) | 8 | نعم |
+| التنبؤ بالحرائق والفيضانات والكوارث (`forecast`) | النواة (`base`) | 2 | نعم |
+| إدارة الشواطئ والإنقاذ البحري (`coastal`) | النواة (`base`) | 1 | نعم |
+| تحليل الصور والفيديو بالذكاء الاصطناعي (`vision`) | النواة (`base`) | 1 | نعم |
+| لوحات القيادة والإحصائيات ودعم القرار (`decision`) | النواة (`base`) | 1 | نعم |
+| إدارة الكوارث والتصرف في الأزمات (`disasters`) | النواة (`base`) | 2 | نعم |
+| إدارة الموارد البشرية (`hr`) | النواة (`base`) | 8 | نعم |
+| الأسطول والوسائل والصيانة (`fleet`) | النواة (`base`) | 4 | نعم |
+| التصرف في التفقدات (`inspections`) | النواة (`base`) | 1 | نعم |
+| إدارة المؤسسات (`orgs`) | النواة (`base`) | 1 | نعم |
+| المواطنون والمتطوعون والأطباء (`citizens`) | النواة (`base`) | 2 | نعم |
+| إدارة التنبيهات والتواصل (`alerts`) | النواة (`base`) | 1 | نعم |
+| سائقو الوسائل من قائمة الأعوان (`fleet_hr`) | الأسطول والوسائل والصيانة (`fleet`) | 1 | نعم |
+| سائقو الوسائل من قائمة الأعوان (`fleet_hr`) | إدارة الموارد البشرية (`hr`) | 1 | نعم |
+| ربط التدخلات بالوسائل المشاركة (`reports_fleet`) | الأسطول والوسائل والصيانة (`fleet`) | 1 | نعم |
+| ربط التدخلات بالوسائل المشاركة (`reports_fleet`) | البلاغات والإنذارات وعمليات النجدة (`reports`) | 1 | نعم |
+| ربط التدخلات بالأعوان المشاركين (`reports_hr`) | إدارة الموارد البشرية (`hr`) | 1 | نعم |
+| ربط التدخلات بالأعوان المشاركين (`reports_hr`) | البلاغات والإنذارات وعمليات النجدة (`reports`) | 1 | نعم |
+| تكليف الوسائل بالحوادث (`opscentres_fleet`) | الأسطول والوسائل والصيانة (`fleet`) | 1 | نعم |
+| تكليف الوسائل بالحوادث (`opscentres_fleet`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
+| طاقم التكليف (`opscentres_hr`) | إدارة الموارد البشرية (`hr`) | 1 | نعم |
+| طاقم التكليف (`opscentres_hr`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
+
+## كل نظام وجداوله
+
+| النظام | يعتمد على | الجداول |
+|---|---|---|
+| النواة (`base`) | — | `base_governorate`, `base_delegation`, `base_sector`, `base_unit` |
+| البلاغات والإنذارات وعمليات النجدة (`reports`) | base | `reports_report`, `reports_call_card`, `reports_call_card_answer`, `reports_escalation`, `reports_intervention`, `reports_medical` |
+| إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | base | `opscentres_centre`, `opscentres_level`, `opscentres_incident`, `opscentres_incident_gov`, `opscentres_request`, `opscentres_assignment`, `opscentres_directive`, `opscentres_directive_ack`, `opscentres_shift` |
+| تفقد الأعوان عند الخطر (`par`) | base, hr | `par_roll_call`, `par_roll_line` |
+| نظم المعلومات الجغرافية ومناطق الخطر (`gis`) | base | `gis_hazard_zone`, `gis_place`, `gis_survey_campaign`, `gis_survey_point` |
+| التنبؤ بالحرائق والفيضانات والكوارث (`forecast`) | base | `forecast_station`, `forecast_bulletin` |
+| إدارة الشواطئ والإنقاذ البحري (`coastal`) | base | `coastal_beach`, `coastal_rescue` |
+| تحليل الصور والفيديو بالذكاء الاصطناعي (`vision`) | base | `vision_camera`, `vision_detection` |
+| لوحات القيادة والإحصائيات ودعم القرار (`decision`) | base | `decision_indicator`, `decision_board` |
+| الاستراتيجيات (`strategies`) | base | `strategies_programme`, `strategies_action` |
+| إدارة الكوارث والتصرف في الأزمات (`disasters`) | base | `disasters_crisis`, `disasters_drill` |
+| الجهات المشاركة والمتداخلة (`partners`) | base | `partners_agency`, `partners_agreement` |
+| إدارة الموارد البشرية (`hr`) | base | `hr_agent`, `hr_event`, `hr_absence`, `hr_strength`, `hr_skill`, `hr_training` |
+| الأسطول والوسائل والصيانة (`fleet`) | base | `fleet_vehicle`, `fleet_maintenance`, `fleet_fuel` |
+| التصرف في التفقدات (`inspections`) | base | `inspections_site`, `inspections_visit` |
+| التحليل والمعرفة (`knowledge`) | base | `knowledge_article`, `knowledge_lesson` |
+| إدارة المؤسسات (`orgs`) | base | `orgs_org` |
+| المواطنون والمتطوعون والأطباء (`citizens`) | base | `citizens_volunteer`, `citizens_doctor` |
+| إدارة التنبيهات والتواصل (`alerts`) | base | `alerts_campaign` |
+| اللوحة الأم لمدير النظام (`admin`) | base | `admin_notice` |
+| إعدادات النظام والحسابات (`settings`) | base | `settings_parameter` |
+| سائقو الوسائل من قائمة الأعوان (`fleet_hr`) | fleet, hr | `fleet_hr_driver` |
+| ربط التدخلات بالوسائل المشاركة (`reports_fleet`) | reports, fleet | `reports_fleet_engagement` |
+| ربط التدخلات بالأعوان المشاركين (`reports_hr`) | reports, hr | `reports_hr_crew` |
+| تكليف الوسائل بالحوادث (`opscentres_fleet`) | opscentres, fleet | `opscentres_fleet_engagement` |
+| طاقم التكليف (`opscentres_hr`) | opscentres, hr | `opscentres_hr_crew` |
+
+## كل المفاتيح الأجنبية
+
+| النظام | الجدول.العمود | يشير إلى | عند حذف الأصل |
+|---|---|---|---|
+| `base` | `base_delegation.governorate_id` | `base_governorate.id` (داخلي) | يصبح فارغا |
+| `base` | `base_sector.delegation_id` | `base_delegation.id` (داخلي) | يصبح فارغا |
+| `base` | `base_sector.governorate_id` | `base_governorate.id` (داخلي) | يصبح فارغا |
+| `base` | `base_unit.governorate_id` | `base_governorate.id` (داخلي) | يصبح فارغا |
+| `reports` | `reports_call_card_answer.card_id` | `reports_call_card.id` (داخلي) | يصبح فارغا |
+| `reports` | `reports_call_card_answer.report_id` | `reports_report.id` (داخلي) | حذف تبعي |
+| `reports` | `reports_escalation.report_id` | `reports_report.id` (داخلي) | حذف تبعي |
+| `reports` | `reports_intervention.report_id` | `reports_report.id` (داخلي) | حذف تبعي |
+| `reports` | `reports_intervention.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `reports` | `reports_medical.report_id` | `reports_report.id` (داخلي) | حذف تبعي |
+| `reports` | `reports_report.delegation_id` | `base_delegation.id` (base) | يصبح فارغا |
+| `reports` | `reports_report.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `reports` | `reports_report.referred_to` | `base_governorate.id` (base) | يصبح فارغا |
+| `reports` | `reports_report.sector_id` | `base_sector.id` (base) | يصبح فارغا |
+| `opscentres` | `opscentres_assignment.incident_id` | `opscentres_incident.id` (داخلي) | حذف تبعي |
+| `opscentres` | `opscentres_assignment.request_id` | `opscentres_request.id` (داخلي) | يصبح فارغا |
+| `opscentres` | `opscentres_assignment.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `opscentres` | `opscentres_centre.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `opscentres` | `opscentres_centre.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `opscentres` | `opscentres_directive.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `opscentres` | `opscentres_directive_ack.directive_id` | `opscentres_directive.id` (داخلي) | حذف تبعي |
+| `opscentres` | `opscentres_directive_ack.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `opscentres` | `opscentres_incident.delegation_id` | `base_delegation.id` (base) | يصبح فارغا |
+| `opscentres` | `opscentres_incident.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `opscentres` | `opscentres_incident.merged_into` | `opscentres_incident.id` (داخلي) | يصبح فارغا |
+| `opscentres` | `opscentres_incident.sector_id` | `base_sector.id` (base) | يصبح فارغا |
+| `opscentres` | `opscentres_incident_gov.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `opscentres` | `opscentres_incident_gov.incident_id` | `opscentres_incident.id` (داخلي) | حذف تبعي |
+| `opscentres` | `opscentres_level.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `opscentres` | `opscentres_request.incident_id` | `opscentres_incident.id` (داخلي) | حذف تبعي |
+| `opscentres` | `opscentres_request.to_governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `opscentres` | `opscentres_shift.centre_id` | `opscentres_centre.id` (داخلي) | حذف تبعي |
+| `par` | `par_roll_call.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `par` | `par_roll_line.agent_id` | `hr_agent.id` (hr) | حذف تبعي |
+| `par` | `par_roll_line.roll_call_id` | `par_roll_call.id` (داخلي) | حذف تبعي |
+| `gis` | `gis_hazard_zone.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `gis` | `gis_place.delegation_id` | `base_delegation.id` (base) | يصبح فارغا |
+| `gis` | `gis_place.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `gis` | `gis_place.sector_id` | `base_sector.id` (base) | يصبح فارغا |
+| `gis` | `gis_survey_campaign.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `gis` | `gis_survey_point.campaign_id` | `gis_survey_campaign.id` (داخلي) | حذف تبعي |
+| `gis` | `gis_survey_point.delegation_id` | `base_delegation.id` (base) | يصبح فارغا |
+| `gis` | `gis_survey_point.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `gis` | `gis_survey_point.sector_id` | `base_sector.id` (base) | يصبح فارغا |
+| `forecast` | `forecast_bulletin.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `forecast` | `forecast_station.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `coastal` | `coastal_beach.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `coastal` | `coastal_rescue.beach_id` | `coastal_beach.id` (داخلي) | حذف تبعي |
+| `vision` | `vision_camera.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `vision` | `vision_detection.camera_id` | `vision_camera.id` (داخلي) | حذف تبعي |
+| `decision` | `decision_indicator.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `strategies` | `strategies_action.programme_id` | `strategies_programme.id` (داخلي) | حذف تبعي |
+| `disasters` | `disasters_crisis.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `disasters` | `disasters_drill.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `partners` | `partners_agreement.agency_id` | `partners_agency.id` (داخلي) | حذف تبعي |
+| `hr` | `hr_absence.agent_id` | `hr_agent.id` (داخلي) | حذف تبعي |
+| `hr` | `hr_absence.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `hr` | `hr_agent.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `hr` | `hr_agent.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `hr` | `hr_event.agent_id` | `hr_agent.id` (داخلي) | حذف تبعي |
+| `hr` | `hr_event.from_unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `hr` | `hr_event.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `hr` | `hr_event.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `hr` | `hr_skill.agent_id` | `hr_agent.id` (داخلي) | حذف تبعي |
+| `hr` | `hr_strength.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `hr` | `hr_strength.unit_id` | `base_unit.id` (base) | حذف تبعي |
+| `hr` | `hr_training.agent_id` | `hr_agent.id` (داخلي) | حذف تبعي |
+| `fleet` | `fleet_fuel.vehicle_id` | `fleet_vehicle.id` (داخلي) | حذف تبعي |
+| `fleet` | `fleet_maintenance.vehicle_id` | `fleet_vehicle.id` (داخلي) | حذف تبعي |
+| `fleet` | `fleet_vehicle.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `fleet` | `fleet_vehicle.host_governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `fleet` | `fleet_vehicle.host_unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `fleet` | `fleet_vehicle.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `inspections` | `inspections_site.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `inspections` | `inspections_visit.site_id` | `inspections_site.id` (داخلي) | حذف تبعي |
+| `orgs` | `orgs_org.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `citizens` | `citizens_doctor.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `citizens` | `citizens_volunteer.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `alerts` | `alerts_campaign.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `fleet_hr` | `fleet_hr_driver.agent_id` | `hr_agent.id` (hr) | حذف تبعي |
+| `fleet_hr` | `fleet_hr_driver.vehicle_id` | `fleet_vehicle.id` (fleet) | حذف تبعي |
+| `reports_fleet` | `reports_fleet_engagement.intervention_id` | `reports_intervention.id` (reports) | حذف تبعي |
+| `reports_fleet` | `reports_fleet_engagement.vehicle_id` | `fleet_vehicle.id` (fleet) | حذف تبعي |
+| `reports_hr` | `reports_hr_crew.agent_id` | `hr_agent.id` (hr) | حذف تبعي |
+| `reports_hr` | `reports_hr_crew.intervention_id` | `reports_intervention.id` (reports) | حذف تبعي |
+| `opscentres_fleet` | `opscentres_fleet_engagement.assignment_id` | `opscentres_assignment.id` (opscentres) | حذف تبعي |
+| `opscentres_fleet` | `opscentres_fleet_engagement.vehicle_id` | `fleet_vehicle.id` (fleet) | يصبح فارغا |
+| `opscentres_hr` | `opscentres_hr_crew.agent_id` | `hr_agent.id` (hr) | يصبح فارغا |
+| `opscentres_hr` | `opscentres_hr_crew.assignment_id` | `opscentres_assignment.id` (opscentres) | حذف تبعي |

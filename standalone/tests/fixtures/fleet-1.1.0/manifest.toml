@@ -1,0 +1,27 @@
+key = "fleet"
+version = "1.1.0"
+sequence = 13
+block = "support"
+category = "أنظمة الدعم"
+tone = "amber"
+icon = "localShipping"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "الأسطول والوسائل والصيانة"
+fr = "Flotte, moyens et maintenance"
+en = "Fleet, means and maintenance"
+
+[summary]
+ar = "المركبات والصيانة والوقود"
+
+[[menu]]
+model = "fleet.vehicle"
+
+[[menu]]
+model = "fleet.maintenance"
+
+[[menu]]
+model = "fleet.fuel"

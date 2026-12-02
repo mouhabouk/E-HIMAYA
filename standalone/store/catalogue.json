@@ -1,0 +1,1134 @@
+{
+ "schema": 1,
+ "publisher": "e-Himaya development team",
+ "channel": "stable",
+ "sequence": 12,
+ "issued": "2026-12-02T02:35:30+00:00",
+ "expires": "2027-01-01T02:35:30+00:00",
+ "platform": {
+  "version": "1.3.0",
+  "releases": [
+   {
+    "version": "1.1.0",
+    "file": "platform/ehimaya-platform-1.1.0.tar.gz",
+    "sha256": "a55f12e0302c395eddbfc8720feb78702641083509c4a18beb982922c291631b",
+    "size": 8487413
+   },
+   {
+    "version": "1.2.0",
+    "file": "platform/ehimaya-platform-1.2.0.tar.gz",
+    "sha256": "f9358809c9e279a5146a454c1362fa913135aae07966dedb6797a745c07c0155",
+    "size": 10241710
+   },
+   {
+    "version": "1.3.0",
+    "file": "platform/ehimaya-platform-1.3.0.tar.gz",
+    "sha256": "a63cbff37dd1f31b6f7c5795928d14be9f512d5041a40134145f693cafd885ec",
+    "size": 11471440
+   }
+  ]
+ },
+ "addons": [
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/base-1.0.0.zip",
+     "sha256": "9f32dfb51964f84764a54430a1aa33cf41af159d46b743c559f88a9762189bf8",
+     "size": 2956050,
+     "depends": [],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "base",
+   "name": {
+    "ar": "النواة",
+    "fr": "Noyau",
+    "en": "Core"
+   },
+   "summary": {
+    "ar": "الحسابات والولايات والوحدات: المراجع المشتركة لكل الأنظمة"
+   },
+   "category": "النواة",
+   "block": "core",
+   "tone": "gold",
+   "icon": "hub",
+   "sequence": 0,
+   "application": false,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": []
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/reports-1.0.0.zip",
+     "sha256": "4941f996abef18fc2cd6d8a36ecb2f0b3d7ddbddd5b241bff6bd6211e61da40d",
+     "size": 2349,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/reports-2.0.0.zip",
+     "sha256": "ff6827a1bc33fb4768c1b4decda94849624825d13ea8afe20c0bb1e889279d9d",
+     "size": 17153,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "عمق نظام البلاغات: تسعة أصناف ومسار الحالات، رمز تتبع عشوائي، تشفير نص البلاغ وهاتف المبلّغ، الاختصاص الجغرافي والتكفل بالغرف، آجال التكفل والتصعيد والإحالة، التحقق من الموقع، بطاقات تلقي النداء، المرفقات المفحوصة، الملف الطبي المشفر. البيانات القائمة تُنقل كما هي.",
+      "fr": "Profondeur des signalements : neuf catégories et cycle des statuts, code de suivi aléatoire, texte et téléphone chiffrés, compétence territoriale et prise en charge par salle, délais, escalade et renvoi, vérification du lieu, fiches d'appel guidées, pièces jointes vérifiées, dossier médical chiffré. Les données existantes sont reprises.",
+      "en": "Depth of reports: nine categories and status workflow, random tracking code, encrypted text and phone, territorial jurisdiction and room claims, claim deadlines, escalation and referral, location verification, guided call cards, checked attachments, encrypted medical file. Existing data is carried over."
+     },
+     "min_platform": "1.1.0"
+    }
+   ],
+   "key": "reports",
+   "name": {
+    "ar": "البلاغات والإنذارات وعمليات النجدة",
+    "fr": "Signalements, alertes et secours",
+    "en": "Reports, alerts and rescue"
+   },
+   "summary": {
+    "ar": "استقبال البلاغات وتتبع التدخلات من النداء إلى الإغلاق"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "red",
+   "icon": "description",
+   "sequence": 1,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "2.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/opscentres-1.0.0.zip",
+     "sha256": "5afb059625961cf03ee4d01869799e5b08352b3b69ddf7fe06d480194f25a713",
+     "size": 1974,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/opscentres-2.0.0.zip",
+     "sha256": "97f152f5f39bea2d5847011c74c08cf968ac392bd39412fcc4d4f994c93c44e7",
+     "size": 12832,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "عمق غرف العمليات: المستوى العملياتي لكل ولاية (عادي، أزمة، كارثة) وصلاحيات تغييره، الحوادث وتصنيفها وخطورتها والولايات المشاركة فيها، مستوى القيادة الآلي أو اليدوي، الدمج، تكليف الوحدات ومراحله، طلبات الدعم بين الولايات، التعليمات المركزية وإقرار الولايات بها، مناوبة جارية واحدة لكل مركز ومحضر تسليمها. البيانات القائمة تُنقل كما هي.",
+      "fr": "Profondeur des salles opérationnelles : niveau opérationnel par gouvernorat (normal, crise, catastrophe) et droits de changement, incidents classés avec gravité et gouvernorats participants, niveau de commandement automatique ou manuel, fusion, engagement des unités et ses étapes, demandes de renfort entre gouvernorats, directives centrales et accusés de réception, une garde ouverte par centre et sa passation. Les données existantes sont reprises.",
+      "en": "Depth of operations rooms: operational level per governorate (normal, crisis, disaster) and who may change it, classified incidents with severity and participating governorates, automatic or manual command level, merging, unit assignments and their steps, support requests between governorates, central directives and their acknowledgements, one open shift per centre with its handover. Existing data is carried over."
+     },
+     "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/opscentres-2.0.1.zip",
+     "sha256": "912b68b222728eb1f0c1d4240a038850b06c98dfd668b99b511d19a9a99ebf84",
+     "size": 13017,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "تسمية «وسيلة» بدل «مركبة» في كل الشاشات والرسائل، دون أي تغيير في البيانات",
+      "fr": "Libellé « moyen » au lieu de « véhicule » dans tous les écrans et messages, sans changement des données",
+      "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
+     },
+     "min_platform": "1.2.0"
+    }
+   ],
+   "key": "opscentres",
+   "name": {
+    "ar": "إدارة مراكز العمليات وتوزيع الوحدات",
+    "fr": "Centres opérationnels et engagement des unités",
+    "en": "Operations centres and unit dispatch"
+   },
+   "summary": {
+    "ar": "الحوادث وتكليف الوسائل، الدعم بين الولايات، التعليمات، المستويات العملياتية والمناوبات"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "navy",
+   "icon": "monitoring",
+   "sequence": 2,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "2.0.1",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/par-1.0.0.zip",
+     "sha256": "ed1922fae4305b8a9bce006600ceded1385d16561e6100114646fe7bff4c5b6b",
+     "size": 2045,
+     "depends": [
+      "base",
+      "hr"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "par",
+   "name": {
+    "ar": "تفقد الأعوان عند الخطر",
+    "fr": "Contrôle des agents en zone de danger",
+    "en": "Crew accountability in danger"
+   },
+   "summary": {
+    "ar": "نداء الحضور: التأكد من سلامة كل عون في منطقة الخطر"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "red",
+   "icon": "groups",
+   "sequence": 3,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base",
+    "hr"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/gis-1.0.0.zip",
+     "sha256": "d4a6db2476e5da4e039b191fc955948284f3a795fb620dc779dc321954b9e470",
+     "size": 2270,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "gis",
+   "name": {
+    "ar": "نظم المعلومات الجغرافية ومناطق الخطر",
+    "fr": "Information géographique et zones à risque",
+    "en": "GIS and hazard zones"
+   },
+   "summary": {
+    "ar": "مناطق الخطر والأماكن الحساسة والمسح الميداني"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "teal",
+   "icon": "map",
+   "sequence": 4,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/forecast-1.0.0.zip",
+     "sha256": "c63c2c5b4ddce0483a712edfbdf6fc92af944110e1682b1a1c6a966aa73fc3ea",
+     "size": 1948,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "forecast",
+   "name": {
+    "ar": "التنبؤ بالحرائق والفيضانات والكوارث",
+    "fr": "Prévision des feux, crues et catastrophes",
+    "en": "Fire, flood and disaster forecasting"
+   },
+   "summary": {
+    "ar": "نشرات التنبؤ ومحطات القيس"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "sky",
+   "icon": "thunderstorm",
+   "sequence": 5,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/coastal-1.0.0.zip",
+     "sha256": "74369985c479fbfd0d43485bb85d80c9346e0e2412cfdf780af97e928a6b757b",
+     "size": 1901,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "coastal",
+   "name": {
+    "ar": "إدارة الشواطئ والإنقاذ البحري",
+    "fr": "Plages et sauvetage en mer",
+    "en": "Beaches and sea rescue"
+   },
+   "summary": {
+    "ar": "الشواطئ المحروسة وعمليات الإنقاذ البحري"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "sky",
+   "icon": "healthAndSafety",
+   "sequence": 6,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/vision-1.0.0.zip",
+     "sha256": "c3a2172c182f1b9dbe88b7cee9440d159b90116070b3603dc3c5481d596568a6",
+     "size": 2132,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "vision",
+   "name": {
+    "ar": "تحليل الصور والفيديو بالذكاء الاصطناعي",
+    "fr": "Analyse d'images et de vidéos par l'IA",
+    "en": "AI image and video analysis"
+   },
+   "summary": {
+    "ar": "الكاميرات والطائرات المسيّرة وما يكتشفه الذكاء الاصطناعي"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "purple",
+   "icon": "visibility",
+   "sequence": 7,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/decision-1.0.0.zip",
+     "sha256": "a55b2a4fd8437580779389b476e57877d34e2bb41de6c094b80ad5d48e0cad0a",
+     "size": 1850,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "decision",
+   "name": {
+    "ar": "لوحات القيادة والإحصائيات ودعم القرار",
+    "fr": "Tableaux de bord, statistiques et aide à la décision",
+    "en": "Dashboards, statistics and decision support"
+   },
+   "summary": {
+    "ar": "المؤشرات ولوحات القيادة لدعم القرار"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "navy",
+   "icon": "insights",
+   "sequence": 8,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/strategies-1.0.0.zip",
+     "sha256": "da460938b6e854262f8237ddf22bb6838e3d78538f811fcb0b1dd6b7b38d6f26",
+     "size": 1876,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "strategies",
+   "name": {
+    "ar": "الاستراتيجيات",
+    "fr": "Stratégies",
+    "en": "Strategies"
+   },
+   "summary": {
+    "ar": "البرامج الاستراتيجية ومتابعة إنجاز إجراءاتها"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "purple",
+   "icon": "insights",
+   "sequence": 9,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/disasters-1.0.0.zip",
+     "sha256": "c65722b71ddb30ce284553fbc6e690294d12d3bf653178a590c8936c7629b531",
+     "size": 2270,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "disasters",
+   "name": {
+    "ar": "إدارة الكوارث والتصرف في الأزمات",
+    "fr": "Gestion des catastrophes et des crises",
+    "en": "Disaster and crisis management"
+   },
+   "summary": {
+    "ar": "الأزمات الجارية والتمارين وخطط التدخل"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "red",
+   "icon": "crisisAlert",
+   "sequence": 10,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/partners-1.0.0.zip",
+     "sha256": "5b588a7a4557a3f1b3caa10490786ade539abef7e0b1cb2e849229cfc401078b",
+     "size": 1799,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "partners",
+   "name": {
+    "ar": "الجهات المشاركة والمتداخلة",
+    "fr": "Partenaires et intervenants",
+    "en": "Partner agencies"
+   },
+   "summary": {
+    "ar": "الجهات المتداخلة واتفاقيات التعاون"
+   },
+   "category": "الأنظمة العملياتية",
+   "block": "operational",
+   "tone": "teal",
+   "icon": "call",
+   "sequence": 11,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/hr-1.0.0.zip",
+     "sha256": "24dde7a8297f97a3638130331924306cd99541050b6eb8ed997a2c8794787cb3",
+     "size": 2129,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/hr-2.0.0.zip",
+     "sha256": "a72c4f7c5d15e0d80c798d1dc21968ac015dd52b09ffe1122415b6db5484f370",
+     "size": 9783,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "عمق الموارد البشرية: معرف لا يُسند مرتين، الاسم والهاتف مشفّران ويُبحث فيهما بالكلمات الكاملة، صنف العون (تدخل، قاعة، إدارة)، الملف الإداري بقيوده المؤرخة (ترقية، تسمية، نقلة، عقوبة، مكافأة) وهو وحده يغيّر الرتبة والخطة والوحدة، القرار الأقدم المسجَّل متأخرا يدخل الملف دون تغيير الحال، النقلة بين ولايتين للإدارة المركزية ويتبع الملف العون، الغيابات بتواريخها دون تداخل، حالة كل عون اليوم والقوة العامة اليومية لكل وحدة، الكفاءات. البيانات القائمة تُنقل كما هي ويُشفَّر الاسم والهاتف.",
+      "fr": "Profondeur des ressources humaines : matricule jamais attribué deux fois, nom et téléphone chiffrés et cherchables par mots entiers, catégorie de l'agent (intervention, salle, administration), dossier administratif à entrées datées (promotion, nomination, mutation, sanction, récompense) qui seul change le grade, le poste et l'unité, décision ancienne saisie en retard versée au dossier sans changer l'état, mutation entre gouvernorats réservée au central avec le dossier qui suit l'agent, absences datées sans chevauchement, état de chaque agent du jour et effectif général quotidien de chaque unité, compétences. Les données existantes sont reprises, nom et téléphone chiffrés.",
+      "en": "Depth of human resources: a matricule never given twice, name and phone encrypted and searchable by whole words, agent category (intervention, room, administration), administrative file of dated entries (promotion, appointment, transfer, sanction, reward) that alone changes rank, post and unit, an older decision recorded late enters the file without changing the current state, transfers between governorates are central and the file follows the agent, dated absences that never overlap, each agent's state today and the daily general strength of each unit, skills. Existing data is carried over, name and phone encrypted."
+     },
+     "min_platform": "1.2.0"
+    }
+   ],
+   "key": "hr",
+   "name": {
+    "ar": "إدارة الموارد البشرية",
+    "fr": "Ressources humaines",
+    "en": "Human resources"
+   },
+   "summary": {
+    "ar": "الأعوان وملفاتهم الإدارية، الغيابات، القوة العامة اليومية لكل وحدة، الكفاءات والتكوين"
+   },
+   "category": "أنظمة الدعم",
+   "block": "support",
+   "tone": "navy",
+   "icon": "manageAccounts",
+   "sequence": 12,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "2.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/fleet-1.0.0.zip",
+     "sha256": "6203a3b2354c940158afc36679f9941393a657abecce42144c598f199c65b92b",
+     "size": 2068,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    },
+    {
+     "version": "1.1.0",
+     "file": "packages/fleet-1.1.0.zip",
+     "sha256": "42a5c1afcc9cb5e3facd449c42a609a5ca3f47d822d0dd6ac9674bc65c95a2f5",
+     "size": 2427,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "حقل جهاز التتبع (GPS) لكل مركبة، دون المساس بالمركبات المسجلة",
+      "fr": "Champ du traceur GPS de chaque véhicule, sans toucher aux véhicules enregistrés",
+      "en": "GPS tracker field for each vehicle, existing vehicles untouched"
+     },
+     "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/fleet-2.0.0.zip",
+     "sha256": "35ab821fc9cdfb790e3984381b8c0e8d6b0b4981222703b810d0962f707e9c91",
+     "size": 8332,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "عمق الأسطول: رقم اللوحة التونسي موحّد ولا يتكرر، حالات المركبة (جاهزة، تعزيز بوحدة أخرى، معطبة، في الورشة، مطروحة، في مهمة) بأزرارها وصلاحياتها، الورشة بأيامها وكلفتها، الطرح بمقرر، العداد لا ينقص، الخط الزمني لكل مركبة. البيانات القائمة تُنقل كما هي.",
+      "fr": "Profondeur de la flotte : immatriculation tunisienne normalisée et unique, états du véhicule (prêt, renfort, en panne, à l'atelier, réformé, en mission) avec leurs boutons et droits, séjours à l'atelier avec durée et coûts, réforme sur décision, compteur qui ne recule pas, historique de chaque véhicule. Les données existantes sont reprises.",
+      "en": "Depth of the fleet: Tunisian plate normalised and unique, vehicle states (ready, reinforcement, broken, in the workshop, decommissioned, on a mission) with their buttons and rights, workshop stays with days and costs, decommissioning by decision, odometer that never goes back, timeline of each vehicle. Existing data is carried over."
+     },
+     "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/fleet-2.0.1.zip",
+     "sha256": "3f90da7def121bc5a474264b897770be9d8f4daddd85fc7c42cc84638764d90e",
+     "size": 8501,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "تسمية «وسيلة» بدل «مركبة» في كل الشاشات والرسائل، دون أي تغيير في البيانات",
+      "fr": "Libellé « moyen » au lieu de « véhicule » dans tous les écrans et messages, sans changement des données",
+      "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
+     },
+     "min_platform": "1.2.0"
+    }
+   ],
+   "key": "fleet",
+   "name": {
+    "ar": "الأسطول والوسائل والصيانة",
+    "fr": "Flotte, moyens et maintenance",
+    "en": "Fleet, means and maintenance"
+   },
+   "summary": {
+    "ar": "الوسائل وحالاتها، التعزيز بين الوحدات، الورشة وكلفتها، الطرح، الوقود"
+   },
+   "category": "أنظمة الدعم",
+   "block": "support",
+   "tone": "amber",
+   "icon": "localShipping",
+   "sequence": 13,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "2.0.1",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/inspections-1.0.0.zip",
+     "sha256": "257005bcb843a4d34fc76db9d0abe583c6a5222e680943cb2dd32e2e6eee7a61",
+     "size": 1891,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "inspections",
+   "name": {
+    "ar": "التصرف في التفقدات",
+    "fr": "Gestion des inspections",
+    "en": "Inspections"
+   },
+   "summary": {
+    "ar": "المؤسسات الخاضعة للتفقد وزيارات الوقاية"
+   },
+   "category": "أنظمة الدعم",
+   "block": "support",
+   "tone": "teal",
+   "icon": "verified",
+   "sequence": 14,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/knowledge-1.0.0.zip",
+     "sha256": "f2fa32d26251d685f97036f488e36c315b9785fe9e7afa90abf3968b18122ca6",
+     "size": 1848,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "knowledge",
+   "name": {
+    "ar": "التحليل والمعرفة",
+    "fr": "Analyse et connaissance",
+    "en": "Analysis and knowledge"
+   },
+   "summary": {
+    "ar": "الدروس المستخلصة وقاعدة المعرفة"
+   },
+   "category": "أنظمة الدعم",
+   "block": "support",
+   "tone": "purple",
+   "icon": "historyEdu",
+   "sequence": 15,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/orgs-1.0.0.zip",
+     "sha256": "095d481f84e066d77e1965d0975ac71a5997ae9eba7ec129d709d2b6fb5abe11",
+     "size": 1621,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "orgs",
+   "name": {
+    "ar": "إدارة المؤسسات",
+    "fr": "Établissements",
+    "en": "Organisations"
+   },
+   "summary": {
+    "ar": "المؤسسات وطاقة الاستيعاب"
+   },
+   "category": "فضاءات الشركاء",
+   "block": "partnerSpaces",
+   "tone": "navy",
+   "icon": "apartment",
+   "sequence": 16,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/citizens-1.0.0.zip",
+     "sha256": "d007ad481abc0ebbb016b37b040c701a82bdf30bfbf8f5d438e151175d3ba412",
+     "size": 1860,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "citizens",
+   "name": {
+    "ar": "المواطنون والمتطوعون والأطباء",
+    "fr": "Citoyens, bénévoles et médecins",
+    "en": "Citizens, volunteers and doctors"
+   },
+   "summary": {
+    "ar": "المتطوعون والأطباء المسجلون"
+   },
+   "category": "فضاءات الشركاء",
+   "block": "partnerSpaces",
+   "tone": "green",
+   "icon": "volunteerActivism",
+   "sequence": 17,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/alerts-1.0.0.zip",
+     "sha256": "483450b0260fa7eed6055d5dbde7570878fee9f6145131e4b81902014539a3e0",
+     "size": 1882,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "alerts",
+   "name": {
+    "ar": "إدارة التنبيهات والتواصل",
+    "fr": "Alertes et communication",
+    "en": "Alerts and communication"
+   },
+   "summary": {
+    "ar": "حملات التنبيه والتواصل مع المواطنين"
+   },
+   "category": "فضاءات الشركاء",
+   "block": "partnerSpaces",
+   "tone": "sky",
+   "icon": "campaign",
+   "sequence": 18,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/admin-1.0.0.zip",
+     "sha256": "10c02f97ef62b5639db47fcf46984b0796e1c7e06258425a17f2c59424999c0f",
+     "size": 1615,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "admin",
+   "name": {
+    "ar": "اللوحة الأم لمدير النظام",
+    "fr": "Tableau mère de l'administrateur",
+    "en": "Administrator's mother panel"
+   },
+   "summary": {
+    "ar": "اللوحة الأم: المتجر، الكشف عن المنصة، السجل"
+   },
+   "category": "اللوحتان الأم",
+   "block": "mother",
+   "tone": "slate",
+   "icon": "dashboard",
+   "sequence": 19,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/settings-1.0.0.zip",
+     "sha256": "de0857c2b9647aea0b43df57320678af3379857e9954c5ea311835d049583839",
+     "size": 2065,
+     "depends": [
+      "base"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "settings",
+   "name": {
+    "ar": "إعدادات النظام والحسابات",
+    "fr": "Paramètres du système et comptes",
+    "en": "System settings and accounts"
+   },
+   "summary": {
+    "ar": "الحسابات والصلاحيات ومعايير النظام"
+   },
+   "category": "اللوحتان الأم",
+   "block": "mother",
+   "tone": "slate",
+   "icon": "adminPanelSettings",
+   "sequence": 20,
+   "application": true,
+   "auto_install": null,
+   "menu_parent": null,
+   "version": "1.0.0",
+   "depends": [
+    "base"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/fleet_hr-1.0.0.zip",
+     "sha256": "ec6fd55e5970cfdba37e04589cfa71371c95776d452d5e7a8b57e4c7952d9e75",
+     "size": 1798,
+     "depends": [
+      "fleet",
+      "hr"
+     ],
+     "notes": {},
+     "min_platform": null
+    },
+    {
+     "version": "1.0.1",
+     "file": "packages/fleet_hr-1.0.1.zip",
+     "sha256": "095a07e1d6ed0c471c81151d50a604b19e15ce02fb5b1176b195968b652271a5",
+     "size": 2151,
+     "depends": [
+      "fleet",
+      "hr"
+     ],
+     "notes": {
+      "ar": "تسمية «وسيلة» بدل «مركبة» في كل الشاشات والرسائل، دون أي تغيير في البيانات",
+      "fr": "Libellé « moyen » au lieu de « véhicule » dans tous les écrans et messages, sans changement des données",
+      "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
+     },
+     "min_platform": null
+    }
+   ],
+   "key": "fleet_hr",
+   "name": {
+    "ar": "سائقو الوسائل من قائمة الأعوان",
+    "fr": "Conducteurs des véhicules",
+    "en": "Vehicle drivers"
+   },
+   "summary": {
+    "ar": "وحدة جسر: تُثبَّت تلقائيا متى وُجد fleet وhr معا، وتُزال قبل إزالة أحدهما"
+   },
+   "category": "الجسور",
+   "block": "bridge",
+   "tone": "slate",
+   "icon": "hub",
+   "sequence": 90,
+   "application": false,
+   "auto_install": true,
+   "menu_parent": "fleet",
+   "version": "1.0.1",
+   "depends": [
+    "fleet",
+    "hr"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/reports_fleet-1.0.0.zip",
+     "sha256": "2b72e34d37996592a3c8d5b6e3ffdd4007ef639d6ca06bb18cfd58ae461fb2f2",
+     "size": 1882,
+     "depends": [
+      "reports",
+      "fleet"
+     ],
+     "notes": {},
+     "min_platform": null
+    },
+    {
+     "version": "1.0.1",
+     "file": "packages/reports_fleet-1.0.1.zip",
+     "sha256": "8ff3cb8137570584542f585304a918a1d5a93a36735e4d2421c750050909224c",
+     "size": 2253,
+     "depends": [
+      "reports",
+      "fleet"
+     ],
+     "notes": {
+      "ar": "تسمية «وسيلة» بدل «مركبة» في كل الشاشات والرسائل، دون أي تغيير في البيانات",
+      "fr": "Libellé « moyen » au lieu de « véhicule » dans tous les écrans et messages, sans changement des données",
+      "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
+     },
+     "min_platform": null
+    }
+   ],
+   "key": "reports_fleet",
+   "name": {
+    "ar": "ربط التدخلات بالوسائل المشاركة",
+    "fr": "Interventions ↔ véhicules",
+    "en": "Interventions ↔ vehicles"
+   },
+   "summary": {
+    "ar": "وحدة جسر: تُثبَّت تلقائيا متى وُجد reports وfleet معا، وتُزال قبل إزالة أحدهما"
+   },
+   "category": "الجسور",
+   "block": "bridge",
+   "tone": "slate",
+   "icon": "hub",
+   "sequence": 90,
+   "application": false,
+   "auto_install": true,
+   "menu_parent": "reports",
+   "version": "1.0.1",
+   "depends": [
+    "reports",
+    "fleet"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/reports_hr-1.0.0.zip",
+     "sha256": "f43bd9c82395789f9c205b28fc737c316e493bedd4022ccbf50f01832015b0ee",
+     "size": 1801,
+     "depends": [
+      "reports",
+      "hr"
+     ],
+     "notes": {},
+     "min_platform": null
+    }
+   ],
+   "key": "reports_hr",
+   "name": {
+    "ar": "ربط التدخلات بالأعوان المشاركين",
+    "fr": "Interventions ↔ agents",
+    "en": "Interventions ↔ agents"
+   },
+   "summary": {
+    "ar": "وحدة جسر: تُثبَّت تلقائيا متى وُجد reports وhr معا، وتُزال قبل إزالة أحدهما"
+   },
+   "category": "الجسور",
+   "block": "bridge",
+   "tone": "slate",
+   "icon": "hub",
+   "sequence": 90,
+   "application": false,
+   "auto_install": true,
+   "menu_parent": "reports",
+   "version": "1.0.0",
+   "depends": [
+    "reports",
+    "hr"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/opscentres_fleet-1.0.0.zip",
+     "sha256": "a8826bc982b24a71a818e7fedd38cac1cf2ac07b88531b39667f6afaafaa7d86",
+     "size": 3875,
+     "depends": [
+      "opscentres",
+      "fleet"
+     ],
+     "notes": {},
+     "min_platform": "1.3.0"
+    },
+    {
+     "version": "1.0.1",
+     "file": "packages/opscentres_fleet-1.0.1.zip",
+     "sha256": "57653e527a2cedc5ff9112d8c4b6ebd17bfc3b10137d0e5eefe0773d4290ecbc",
+     "size": 4248,
+     "depends": [
+      "opscentres",
+      "fleet"
+     ],
+     "notes": {
+      "ar": "تسمية «وسيلة» بدل «مركبة» في كل الشاشات والرسائل، دون أي تغيير في البيانات",
+      "fr": "Libellé « moyen » au lieu de « véhicule » dans tous les écrans et messages, sans changement des données",
+      "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
+     },
+     "min_platform": "1.3.0"
+    }
+   ],
+   "key": "opscentres_fleet",
+   "name": {
+    "ar": "تكليف الوسائل بالحوادث",
+    "fr": "Engagements ↔ véhicules",
+    "en": "Assignments ↔ vehicles"
+   },
+   "summary": {
+    "ar": "وحدة جسر: الوسيلة المكلفة تصير «في مهمة» وتعود آليا عند تحرير التكليف أو إلغائه"
+   },
+   "category": "الجسور",
+   "block": "bridge",
+   "tone": "slate",
+   "icon": "hub",
+   "sequence": 91,
+   "application": false,
+   "auto_install": true,
+   "menu_parent": "opscentres",
+   "version": "1.0.1",
+   "depends": [
+    "opscentres",
+    "fleet"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/opscentres_hr-1.0.0.zip",
+     "sha256": "2f05b6b7544dce729525851cf007f1161326a164284533259cf5e1d5e3665d75",
+     "size": 4883,
+     "depends": [
+      "opscentres",
+      "hr"
+     ],
+     "notes": {
+      "ar": "طاقم كل تكليف من أعوان التدخل الحاضرين اليوم: رئيس الفريق والسائق والأعوان، لا يُضَمّ عون غائب ولا عون في تكليف جارٍ آخر، عدد الأعوان وهاتف رئيس الفريق في التكليف آليا، ويتحرر الطاقم عند تحرير التكليف أو إلغائه",
+      "fr": "Équipage de chaque engagement, parmi les agents d'intervention présents du jour : chef d'agrès, conducteur et équipiers ; ni agent absent ni agent déjà engagé ailleurs ; effectif et téléphone du chef reportés sur l'engagement ; équipage libéré avec l'engagement",
+      "en": "Crew of each assignment from the intervention staff present today: team leader, driver and members; no absent agent and no agent already on another assignment; crew count and leader's phone filled in on the assignment; the crew is released with the assignment"
+     },
+     "min_platform": "1.3.0"
+    }
+   ],
+   "key": "opscentres_hr",
+   "name": {
+    "ar": "طاقم التكليف",
+    "fr": "Engagements ↔ agents",
+    "en": "Assignments ↔ crews"
+   },
+   "summary": {
+    "ar": "وحدة جسر: أعوان التدخل الحاضرون اليوم يُضَمّون إلى طاقم تكليف، ولا يُكلَّف العون في مكانين، ويتحرر الطاقم آليا مع التكليف"
+   },
+   "category": "الجسور",
+   "block": "bridge",
+   "tone": "slate",
+   "icon": "hub",
+   "sequence": 92,
+   "application": false,
+   "auto_install": true,
+   "menu_parent": "opscentres",
+   "version": "1.0.0",
+   "depends": [
+    "opscentres",
+    "hr"
+   ]
+  }
+ ]
+}

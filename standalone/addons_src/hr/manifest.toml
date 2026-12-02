@@ -1,0 +1,43 @@
+key = "hr"
+version = "2.0.0"
+min_platform = "1.2.0"
+sequence = 12
+block = "support"
+category = "أنظمة الدعم"
+tone = "navy"
+icon = "manageAccounts"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "إدارة الموارد البشرية"
+fr = "Ressources humaines"
+en = "Human resources"
+
+[summary]
+ar = "الأعوان وملفاتهم الإدارية، الغيابات، القوة العامة اليومية لكل وحدة، الكفاءات والتكوين"
+
+[[menu]]
+model = "hr.agent"
+
+[[menu]]
+model = "hr.event"
+
+[[menu]]
+model = "hr.absence"
+
+[[menu]]
+model = "hr.strength"
+
+[[menu]]
+model = "hr.skill"
+
+[[menu]]
+model = "hr.training"
+
+[[cron]]
+name = "daily"
+string = "حالة الأعوان اليوم والقوة العامة"
+every = 3600
+function = "daily"

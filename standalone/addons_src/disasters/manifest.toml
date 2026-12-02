@@ -1,0 +1,24 @@
+key = "disasters"
+version = "1.0.0"
+sequence = 10
+block = "operational"
+category = "الأنظمة العملياتية"
+tone = "red"
+icon = "crisisAlert"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "إدارة الكوارث والتصرف في الأزمات"
+fr = "Gestion des catastrophes et des crises"
+en = "Disaster and crisis management"
+
+[summary]
+ar = "الأزمات الجارية والتمارين وخطط التدخل"
+
+[[menu]]
+model = "disasters.crisis"
+
+[[menu]]
+model = "disasters.drill"

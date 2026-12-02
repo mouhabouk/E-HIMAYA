@@ -1,0 +1,22 @@
+key = "reports_hr"
+version = "1.0.0"
+sequence = 90
+block = "bridge"
+category = "الجسور"
+tone = "slate"
+icon = "hub"
+depends = ["reports", "hr"]
+application = false
+auto_install = true
+menu_parent = "reports"
+
+[name]
+ar = "ربط التدخلات بالأعوان المشاركين"
+fr = "Interventions ↔ agents"
+en = "Interventions ↔ agents"
+
+[summary]
+ar = "وحدة جسر: تُثبَّت تلقائيا متى وُجد reports وhr معا، وتُزال قبل إزالة أحدهما"
+
+[[menu]]
+model = "reports_hr.crew"

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منظومة ء-حماية</title>
+<link rel="icon" href="/web/logo.png">
+<link rel="stylesheet" href="/web/app.css">
+<script>
+  try { if (localStorage.getItem('eh.theme') === 'dark') document.documentElement.classList.remove('light');
+        const l = localStorage.getItem('eh.lang'); if (l) { document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; } } catch (e) {}
+</script>
+</head>
+<body>
+<canvas id="tnbg" aria-hidden="true"></canvas>
+<div id="root" class="frame"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal" hidden></div>
+<script src="/web/tn-points.js"></script>
+<script src="/web/tn-bg.js"></script>
+<script src="/web/app.js"></script>
+</body>
+</html>

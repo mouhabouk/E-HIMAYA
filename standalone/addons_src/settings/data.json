@@ -1,0 +1,16 @@
+{
+ "settings.parameter": [
+  {
+   "_ref": "p_session",
+   "key": "session.hours",
+   "value": "12",
+   "help": "مدة الجلسة بالساعات"
+  },
+  {
+   "_ref": "p_code",
+   "key": "otp.minutes",
+   "value": "5",
+   "help": "مدة صلاحية رمز النفاذ"
+  }
+ ]
+}
