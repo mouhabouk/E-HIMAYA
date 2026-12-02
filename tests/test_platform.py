@@ -50,11 +50,16 @@ def bump(addon_dir, version):
 class World:
     """A publishing machine and a platform, in a temporary folder, on SQLite or PostgreSQL."""
 
-    def __init__(self, kind: str = "sqlite"):
+    def __init__(self, kind: str = "sqlite", sample_fleet: bool = False):
+        """``sample_fleet``: the plain fleet 1.1.0 of tests/fixtures as the system the version tests play with (bump,
+        update, roll back), so that they do not depend on the depth of the real fleet."""
         self.db_url, self._drop = new_database(kind)
         self.tmp = Path(tempfile.mkdtemp())
         self.dev = self.tmp / "dev"
         shutil.copytree(ROOT / "addons_src", self.dev / "addons_src")
+        if sample_fleet:
+            shutil.rmtree(self.dev / "addons_src" / "fleet")
+            shutil.copytree(ROOT / "tests" / "fixtures" / "fleet-1.1.0", self.dev / "addons_src" / "fleet")
         keygen(self.dev / "keys")
         publish(self.dev)
         self.home = self.tmp / "platform"
@@ -73,7 +78,7 @@ class KernelTest(unittest.TestCase):
     KIND = "sqlite"
 
     def setUp(self):
-        self.w = World(self.KIND)
+        self.w = World(self.KIND, sample_fleet=True)
         self.P = self.w.P
 
     def tearDown(self):
@@ -281,7 +286,7 @@ class KernelTest(unittest.TestCase):
     def test_full_suite(self):
         keys = [a["key"] for a in self.P.catalogue()["addons"]]
         self.P.install(keys)
-        self.assertEqual(len(self.P.installed()), 24)  # 21 systems and the 3 bridges between them
+        self.assertEqual(len(self.P.installed()), 25)  # 21 systems and the 4 bridges between them
 
     def test_bridges_come_and_go_with_their_two_systems(self):
         self.P.install(["reports"])
@@ -317,7 +322,7 @@ class AccessTest(unittest.TestCase):
     """The web API: first administrator, password then code, granted systems only."""
 
     def setUp(self):
-        self.w = World()
+        self.w = World(sample_fleet=True)
         os.environ.update(EH_HOME=str(self.w.home), EH_STORE=str(self.w.dev / "store"),
                           EH_STORE_PUBKEY=str(self.w.dev / "keys" / "store.pub"), EH_DEV="1")
         import importlib

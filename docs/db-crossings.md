@@ -2,10 +2,10 @@
 
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
-- الأنظمة المثبتة: **24** (21 نظاما و3 جسور)
-- الجداول: **57** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **72**، منها 26 داخل النظام نفسه و46 عابرة نحو نظام آخر
-- العابرة نحو النواة: 39، ونحو نظام آخر غير النواة: 7 (كلها مصرّح بها في `depends`)
+- الأنظمة المثبتة: **25** (21 نظاما و3 جسور)
+- الجداول: **58** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **77**، منها 26 داخل النظام نفسه و51 عابرة نحو نظام آخر
+- العابرة نحو النواة: 42، ونحو نظام آخر غير النواة: 9 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
@@ -22,7 +22,7 @@
 | لوحات القيادة والإحصائيات ودعم القرار (`decision`) | النواة (`base`) | 1 | نعم |
 | إدارة الكوارث والتصرف في الأزمات (`disasters`) | النواة (`base`) | 2 | نعم |
 | إدارة الموارد البشرية (`hr`) | النواة (`base`) | 1 | نعم |
-| الأسطول والوسائل والصيانة (`fleet`) | النواة (`base`) | 1 | نعم |
+| الأسطول والوسائل والصيانة (`fleet`) | النواة (`base`) | 4 | نعم |
 | التصرف في التفقدات (`inspections`) | النواة (`base`) | 1 | نعم |
 | إدارة المؤسسات (`orgs`) | النواة (`base`) | 1 | نعم |
 | المواطنون والمتطوعون والأطباء (`citizens`) | النواة (`base`) | 2 | نعم |
@@ -33,6 +33,8 @@
 | ربط التدخلات بالمركبات المشاركة (`reports_fleet`) | البلاغات والإنذارات وعمليات النجدة (`reports`) | 1 | نعم |
 | ربط التدخلات بالأعوان المشاركين (`reports_hr`) | إدارة الموارد البشرية (`hr`) | 1 | نعم |
 | ربط التدخلات بالأعوان المشاركين (`reports_hr`) | البلاغات والإنذارات وعمليات النجدة (`reports`) | 1 | نعم |
+| تكليف المركبات بالحوادث (`opscentres_fleet`) | الأسطول والوسائل والصيانة (`fleet`) | 1 | نعم |
+| تكليف المركبات بالحوادث (`opscentres_fleet`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
 
 ## كل نظام وجداوله
 
@@ -62,6 +64,7 @@
 | سائقو المركبات من قائمة الأعوان (`fleet_hr`) | fleet, hr | `fleet_hr_driver` |
 | ربط التدخلات بالمركبات المشاركة (`reports_fleet`) | reports, fleet | `reports_fleet_engagement` |
 | ربط التدخلات بالأعوان المشاركين (`reports_hr`) | reports, hr | `reports_hr_crew` |
+| تكليف المركبات بالحوادث (`opscentres_fleet`) | opscentres, fleet | `opscentres_fleet_engagement` |
 
 ## كل المفاتيح الأجنبية
 
@@ -126,6 +129,9 @@
 | `hr` | `hr_training.agent_id` | `hr_agent.id` (داخلي) | حذف تبعي |
 | `fleet` | `fleet_fuel.vehicle_id` | `fleet_vehicle.id` (داخلي) | حذف تبعي |
 | `fleet` | `fleet_maintenance.vehicle_id` | `fleet_vehicle.id` (داخلي) | حذف تبعي |
+| `fleet` | `fleet_vehicle.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `fleet` | `fleet_vehicle.host_governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `fleet` | `fleet_vehicle.host_unit_id` | `base_unit.id` (base) | يصبح فارغا |
 | `fleet` | `fleet_vehicle.unit_id` | `base_unit.id` (base) | يصبح فارغا |
 | `inspections` | `inspections_site.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `inspections` | `inspections_visit.site_id` | `inspections_site.id` (داخلي) | حذف تبعي |
@@ -139,3 +145,5 @@
 | `reports_fleet` | `reports_fleet_engagement.vehicle_id` | `fleet_vehicle.id` (fleet) | حذف تبعي |
 | `reports_hr` | `reports_hr_crew.agent_id` | `hr_agent.id` (hr) | حذف تبعي |
 | `reports_hr` | `reports_hr_crew.intervention_id` | `reports_intervention.id` (reports) | حذف تبعي |
+| `opscentres_fleet` | `opscentres_fleet_engagement.assignment_id` | `opscentres_assignment.id` (opscentres) | حذف تبعي |
+| `opscentres_fleet` | `opscentres_fleet_engagement.vehicle_id` | `fleet_vehicle.id` (fleet) | يصبح فارغا |

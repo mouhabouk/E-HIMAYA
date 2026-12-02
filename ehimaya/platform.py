@@ -664,6 +664,19 @@ class Platform:
                             "function": cr["function"], "string": cr.get("string", cr["name"])})
         return out
 
+    def listeners(self, model: str, event: str) -> list:
+        """The functions other systems attached to a model's changes: ``[[on]] model, event, function`` in a manifest
+        (event: create, write or state), the function in that system's models.py. This is how a bridge follows the
+        records of the two systems it joins, without either of them knowing it (like Odoo's inheritance)."""
+        out = []
+        for key, man in self.manifests.items():
+            for on in man.get("on", []):
+                if on.get("model") == model and on.get("event") == event:
+                    fn = getattr(self.modules.get(key), on["function"], None)
+                    if fn is not None:
+                        out.append(fn)
+        return out
+
     def run_crons(self, now=None, force: bool = False) -> dict:
         """Run the jobs that are due (or all with ``force``), each in its own transaction, as the system."""
         from ehimaya.env import Env, utcnow

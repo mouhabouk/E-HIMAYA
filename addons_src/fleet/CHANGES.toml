@@ -1,3 +1,8 @@
+["2.0.0"]
+ar = "عمق الأسطول: رقم اللوحة التونسي موحّد ولا يتكرر، حالات المركبة (جاهزة، تعزيز بوحدة أخرى، معطبة، في الورشة، مطروحة، في مهمة) بأزرارها وصلاحياتها، الورشة بأيامها وكلفتها، الطرح بمقرر، العداد لا ينقص، الخط الزمني لكل مركبة. البيانات القائمة تُنقل كما هي."
+fr = "Profondeur de la flotte : immatriculation tunisienne normalisée et unique, états du véhicule (prêt, renfort, en panne, à l'atelier, réformé, en mission) avec leurs boutons et droits, séjours à l'atelier avec durée et coûts, réforme sur décision, compteur qui ne recule pas, historique de chaque véhicule. Les données existantes sont reprises."
+en = "Depth of the fleet: Tunisian plate normalised and unique, vehicle states (ready, reinforcement, broken, in the workshop, decommissioned, on a mission) with their buttons and rights, workshop stays with days and costs, decommissioning by decision, odometer that never goes back, timeline of each vehicle. Existing data is carried over."
+
 ["1.1.0"]
 ar = "حقل جهاز التتبع (GPS) لكل مركبة، دون المساس بالمركبات المسجلة"
 fr = "Champ du traceur GPS de chaque véhicule, sans toucher aux véhicules enregistrés"

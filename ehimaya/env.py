@@ -106,6 +106,8 @@ class Env:
         if cls._workflow:
             self.post(model, rid, "create", None, {"state": rec.get(cls._workflow)})
         cls.after_create(self, rec)
+        for fn in self.P.listeners(model, "create"):
+            fn(self, self.get(model, rid))
         return rec
 
     def write(self, model: str, rid: int, vals: dict, hooks: bool = True) -> dict:
@@ -121,6 +123,8 @@ class Env:
             self.c.execute(sa.update(t).where(t.c.id == rid).values(**vals, write_date=self.now))
         if hooks and vals:
             cls.after_write(self, self.get(model, rid), rec)
+            for fn in self.P.listeners(model, "write"):
+                fn(self, self.get(model, rid), rec)
         return {**rec, **vals}
 
     def set_state(self, model: str, rid: int, new: str, note: str | None = None, check: bool = True) -> dict:
@@ -139,6 +143,8 @@ class Env:
         rec = self.write(model, rid, {fname: new, **extra}, hooks=False)
         labels = dict(f.options)
         self.post(model, rid, "state", note, {"from": old, "to": new, "from_label": labels.get(old), "to_label": labels.get(new)})
+        for fn in self.P.listeners(model, "state"):
+            fn(self, self.get(model, rid), old, new, note)
         return rec
 
     def post(self, model: str, rid: int, kind: str, body: str | None = None, data: dict | None = None) -> None:

@@ -372,7 +372,8 @@
         ${qs.map((x) => `<fieldset class="qq" data-q="${esc(x.id)}" ${x.when ? 'hidden' : ''}><legend>${esc(x.text)}${x.key ? ' <b class="req"></b>' : ''}</legend>
           ${['yes', 'no', 'unknown'].map((a) => `<label><input type="radio" name="q_${esc(x.id)}" value="${a}"> ${t(a + 'A')}</label>`).join('')}</fieldset>`).join('')}</div>`;
     }
-    return `<label class="f">${esc(p.string)}<input name="${p.name}" ${p.required ? 'required' : ''}></label>`;
+    const type = p.kind === 'date' ? 'date' : p.kind === 'int' ? 'number' : 'text';
+    return `<label class="f">${esc(p.string)}<input type="${type}" name="${p.name}" ${p.required ? 'required' : ''}></label>`;
   }
   function wireCard(m) {
     const box = $('.callcard', m); if (!box) return;
