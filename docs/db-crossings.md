@@ -3,9 +3,9 @@
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
 - الأنظمة المثبتة: **26** (21 نظاما و5 جسور)
-- الجداول: **123** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **202**، منها 92 داخل النظام نفسه و110 عابرة نحو نظام آخر
-- العابرة نحو النواة: 86، ونحو نظام آخر غير النواة: 24 (كلها مصرّح بها في `depends`)
+- الجداول: **126** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **208**، منها 95 داخل النظام نفسه و113 عابرة نحو نظام آخر
+- العابرة نحو النواة: 89، ونحو نظام آخر غير النواة: 24 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
@@ -36,7 +36,7 @@
 | إدارة المؤسسات (`orgs`) | النواة (`base`) | 5 | نعم |
 | المواطنون والمتطوعون والأطباء (`citizens`) | النواة (`base`) | 3 | نعم |
 | المواطنون والمتطوعون والأطباء (`citizens`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
-| إدارة التنبيهات والتواصل (`alerts`) | النواة (`base`) | 1 | نعم |
+| إدارة التنبيهات والتواصل (`alerts`) | النواة (`base`) | 4 | نعم |
 | سائقو الوسائل من قائمة الأعوان (`fleet_hr`) | الأسطول والوسائل والصيانة (`fleet`) | 1 | نعم |
 | سائقو الوسائل من قائمة الأعوان (`fleet_hr`) | إدارة الموارد البشرية (`hr`) | 1 | نعم |
 | ربط التدخلات بالوسائل المشاركة (`reports_fleet`) | الأسطول والوسائل والصيانة (`fleet`) | 1 | نعم |
@@ -70,7 +70,7 @@
 | التحليل والمعرفة (`knowledge`) | base, opscentres | `knowledge_entry`, `knowledge_entry_version`, `knowledge_memory`, `knowledge_article` |
 | إدارة المؤسسات (`orgs`) | base | `orgs_org`, `orgs_team`, `orgs_hazmat`, `orgs_equipment`, `orgs_certificate`, `orgs_snapshot`, `orgs_visit`, `orgs_finding`, `orgs_reservation` |
 | المواطنون والمتطوعون والأطباء (`citizens`) | base, opscentres | `citizens_volunteer`, `citizens_presence`, `citizens_callout`, `citizens_target`, `citizens_doctor`, `citizens_review` |
-| إدارة التنبيهات والتواصل (`alerts`) | base | `alerts_campaign` |
+| إدارة التنبيهات والتواصل (`alerts`) | base, opscentres | `alerts_message`, `alerts_cap`, `alerts_dispatch`, `alerts_receipt` |
 | اللوحة الأم لمدير النظام (`admin`) | base | `admin_notice` |
 | إعدادات النظام والحسابات (`settings`) | base | `settings_parameter` |
 | سائقو الوسائل من قائمة الأعوان (`fleet_hr`) | fleet, hr | `fleet_hr_driver` |
@@ -274,7 +274,13 @@
 | `citizens` | `citizens_target.callout_id` | `citizens_callout.id` (داخلي) | يصبح فارغا |
 | `citizens` | `citizens_target.volunteer_id` | `citizens_volunteer.id` (داخلي) | يصبح فارغا |
 | `citizens` | `citizens_volunteer.governorate_id` | `base_governorate.id` (base) | حذف تبعي |
-| `alerts` | `alerts_campaign.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `alerts` | `alerts_cap.message_id` | `alerts_message.id` (داخلي) | يصبح فارغا |
+| `alerts` | `alerts_dispatch.message_id` | `alerts_message.id` (داخلي) | يصبح فارغا |
+| `alerts` | `alerts_message.creator_gov` | `base_governorate.id` (base) | يصبح فارغا |
+| `alerts` | `alerts_message.delegation_id` | `base_delegation.id` (base) | يصبح فارغا |
+| `alerts` | `alerts_message.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `alerts` | `alerts_receipt.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `alerts` | `alerts_receipt.message_id` | `alerts_message.id` (داخلي) | يصبح فارغا |
 | `fleet_hr` | `fleet_hr_driver.agent_id` | `hr_agent.id` (hr) | حذف تبعي |
 | `fleet_hr` | `fleet_hr_driver.vehicle_id` | `fleet_vehicle.id` (fleet) | حذف تبعي |
 | `reports_fleet` | `reports_fleet_engagement.intervention_id` | `reports_intervention.id` (reports) | حذف تبعي |

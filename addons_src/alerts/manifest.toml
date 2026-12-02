@@ -1,11 +1,12 @@
 key = "alerts"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.3.1"
 sequence = 18
 block = "partnerSpaces"
 category = "فضاءات الشركاء"
 tone = "sky"
 icon = "campaign"
-depends = ["base"]
+depends = ["base", "opscentres"]
 application = true
 license = "e-Himaya, Office national de la protection civile"
 
@@ -15,7 +16,40 @@ fr = "Alertes et communication"
 en = "Alerts and communication"
 
 [summary]
-ar = "حملات التنبيه والتواصل مع المواطنين"
+ar = "الإشعارات الإعلامية والتنبيهات الجغرافية العاجلة بمراجعة شخص ثان، توزيعها وصندوق المواطن، وتصديرها CAP 1.2"
 
 [[menu]]
-model = "alerts.campaign"
+model = "alerts.message"
+
+[[menu]]
+model = "alerts.dispatch"
+
+[[menu]]
+model = "alerts.receipt"
+
+[[menu]]
+model = "alerts.cap"
+
+[[setting]]
+key = "max_days"
+string = "أطول مدة للتنبيه (أيام)"
+kind = "int"
+default = 7
+
+[[setting]]
+key = "four_eyes"
+string = "مراجعة الشخص الثاني قبل نشر التنبيه (1 نعم، 0 لا)"
+kind = "int"
+default = 1
+
+[[setting]]
+key = "cap_actual"
+string = "تصدير CAP فعلي (1) أو تجربة (0)، بموافقة الديوان الكتابية"
+kind = "int"
+default = 0
+
+[[cron]]
+name = "tick"
+string = "توزيع الرسائل وانتهاء التنبيهات"
+every = 60
+function = "tick"
