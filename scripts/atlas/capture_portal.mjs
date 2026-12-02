@@ -12,6 +12,9 @@ import { join } from "node:path";
 import { regions } from "./regions.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
+// ATLAS_LANG=fr|en takes the screens in that language for the French and English report (Arabic by default).
+const LANG = ["ar", "fr", "en"].includes(process.env.ATLAS_LANG) ? process.env.ATLAS_LANG : "ar";
+const LOCALE = { ar: "ar-TN", fr: "fr-TN", en: "en-GB" }[LANG];
 const [, , SPEC, OUT] = process.argv;
 const BASE = process.env.ATLAS_PORTAL_URL ?? "http://localhost:4175";
 const API = process.env.ATLAS_API_URL ?? "http://localhost:8000";
@@ -36,15 +39,15 @@ async function institution() {
 }
 
 async function context(browser, signedIn) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1, locale: "ar-TN" });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1, locale: LOCALE });
   const now = Math.floor(Date.now() / 1000);
   const user = JSON.stringify({ access_token: TOKEN, token_type: "Bearer", scope: "openid profile email",
     profile: { sub: "atlas-citizen", iss: ISSUER, aud: "ehimaya-portal", exp: 0, iat: 0 }, expires_at: now + 3 * 3600 });
-  await ctx.addInitScript(([k, v, on]) => {
+  await ctx.addInitScript(([k, v, on, lang]) => {
     if (on) sessionStorage.setItem(k, v);
-    localStorage.setItem("ehimaya.portal.lang", "ar");
+    localStorage.setItem("ehimaya.portal.lang", lang);
     localStorage.setItem("ehimaya.theme", "light");
-  }, [`oidc.user:${ISSUER}:ehimaya-portal`, user, signedIn]);
+  }, [`oidc.user:${ISSUER}:ehimaya-portal`, user, signedIn, LANG]);
   return ctx;
 }
 
