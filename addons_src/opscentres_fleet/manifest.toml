@@ -1,5 +1,5 @@
 key = "opscentres_fleet"
-version = "1.0.0"
+version = "1.0.1"
 min_platform = "1.3.0"
 sequence = 91
 block = "bridge"
@@ -13,12 +13,12 @@ menu_parent = "opscentres"
 license = "e-Himaya, Office national de la protection civile"
 
 [name]
-ar = "تكليف المركبات بالحوادث"
+ar = "تكليف الوسائل بالحوادث"
 fr = "Engagements ↔ véhicules"
 en = "Assignments ↔ vehicles"
 
 [summary]
-ar = "وحدة جسر: المركبة المكلفة تصير «في مهمة» وتعود آليا عند تحرير التكليف أو إلغائه"
+ar = "وحدة جسر: الوسيلة المكلفة تصير «في مهمة» وتعود آليا عند تحرير التكليف أو إلغائه"
 
 [[menu]]
 model = "opscentres_fleet.engagement"

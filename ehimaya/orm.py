@@ -2,7 +2,7 @@
 
     class Vehicle(Model):
         _name = "fleet.vehicle"
-        _description = "مركبة"
+        _description = "وسيلة"
         plate = Char("رقم اللوحة", required=True)
         unit_id = Many2one("base.unit", "الوحدة")
 

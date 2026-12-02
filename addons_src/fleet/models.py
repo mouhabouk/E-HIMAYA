@@ -1,4 +1,4 @@
-"""الأسطول والوسائل والصيانة: المركبات وحالاتها، الورشة وكلفتها، الوقود.
+"""الأسطول والوسائل والصيانة: الوسائل وحالاتها، الورشة وكلفتها، الوقود.
 
 The depth of the e-Himaya fleet (services/api/app/modules/inventory/fleet.py, OS3), rebuilt as an independent system:
 
@@ -28,8 +28,8 @@ PLATE = re.compile(r"^(\d{1,3}) ?تونس ?(\d{1,4})$")
 STATES = [("ready", "جاهزة بوحدتها"), ("mission", "في مهمة"), ("reinforcement", "تعزيز بوحدة أخرى"),
           ("broken", "معطبة"), ("maintenance", "في الورشة"), ("retired", "مطروحة")]
 KINDS = [("fpt", "شاحنة إطفاء"), ("vsav", "سيارة إسعاف"), ("ladder", "سلّم آلي"), ("tanker", "صهريج"),
-         ("light", "سيارة خفيفة"), ("rescue", "مركبة إنقاذ"), ("heavy", "آلية ثقيلة"), ("boat", "زورق"),
-         ("command", "مركبة قيادة"), ("other", "أخرى")]
+         ("light", "سيارة خفيفة"), ("rescue", "وسيلة إنقاذ"), ("heavy", "آلية ثقيلة"), ("boat", "زورق"),
+         ("command", "وسيلة قيادة"), ("other", "أخرى")]
 
 
 def normal_plate(raw):
@@ -70,21 +70,21 @@ def may_handle(env, rec):
 
 class Vehicle(Model):
     _name = "fleet.vehicle"
-    _description = "مركبة"
+    _description = "وسيلة"
     _rec_name = "plate"
     _order = "plate"
     _workflow = "state"
     _attachments = True
     _delete = "admin"  # a vehicle is decommissioned, kept with its history
     plate = Char("رقم اللوحة", required=True, help="رقم منجمي: «123 تونس 4567»")
-    code = Char("الرمز", help="رمز المركبة في الوحدة، مثل FPT-12")
+    code = Char("الرمز", help="رمز الوسيلة في الوحدة، مثل FPT-12")
     kind = Selection(KINDS, "الصنف")
-    unit_id = Many2one("base.unit", "الوحدة", ondelete="RESTRICT", help="مطلوبة؛ تحدد ولاية المركبة")
+    unit_id = Many2one("base.unit", "الوحدة", ondelete="RESTRICT", help="مطلوبة؛ تحدد ولاية الوسيلة")
     governorate_id = Many2one("base.governorate", "الولاية", readonly=True, help="ولاية وحدتها")
     km = Integer("العداد كم", help="لا ينقص أبدا")
     year = Integer("سنة الصنع", list=False)
     acquired_on = Date("تاريخ الاقتناء", list=False)
-    gps = Char("جهاز التتبع", help="رقم جهاز GPS المركّب في المركبة", list=False)
+    gps = Char("جهاز التتبع", help="رقم جهاز GPS المركّب في الوسيلة", list=False)
     # transitions without moves: the state changes only through the buttons, each with what it needs
     state = Selection(STATES, "الحالة", transitions={k: [] for k, _ in STATES}, default="ready")
     host_unit_id = Many2one("base.unit", "وحدة التعزيز", readonly=True, list=False)
@@ -110,7 +110,7 @@ class Vehicle(Model):
         if rid:
             cond = cond & (t.c.id != rid)
         if env.c.execute(sa.select(t.c.id).where(cond)).first():
-            raise UserError(f"المركبة {plate} مسجلة من قبل", 409)
+            raise UserError(f"الوسيلة {plate} مسجلة من قبل", 409)
 
     @classmethod
     def on_create(cls, env, vals):
@@ -122,14 +122,14 @@ class Vehicle(Model):
             raise UserError("مطلوب: الوحدة")
         vals["governorate_id"] = unit_gov(env, vals.get("unit_id"))
         if not is_central(env) and vals["governorate_id"] != my_gov(env):
-            raise UserError("تسجل الغرفة مركبات ولايتها", 403)
+            raise UserError("تسجل الغرفة وسائل ولايتها", 403)
         vals["state"] = vals.get("state") if vals.get("state") in ("ready", "broken", "maintenance") else "ready"
         return vals
 
     @classmethod
     def on_write(cls, env, rec, vals):
         if rec["state"] == "retired":
-            raise UserError("مركبة مطروحة: تبقى في الأرشيف كما هي", 409)
+            raise UserError("وسيلة مطروحة: تبقى في الأرشيف كما هي", 409)
         if "plate" in vals:
             vals["plate"] = normal_plate(vals["plate"])
             cls._unique(env, vals["plate"], rec["id"])
@@ -137,19 +137,19 @@ class Vehicle(Model):
             raise UserError("العداد لا ينقص", 409)
         if "unit_id" in vals and vals["unit_id"] != rec["unit_id"]:
             if rec["state"] in ("mission", "reinforcement"):
-                raise UserError("المركبة في مهمة أو تعزيز: تُنقل بعد عودتها", 409)
+                raise UserError("الوسيلة في مهمة أو تعزيز: تُنقل بعد عودتها", 409)
             vals["governorate_id"] = unit_gov(env, vals["unit_id"])
             if not is_central(env):
-                raise UserError("نقل مركبة إلى وحدة أخرى للغرفة المركزية", 403)
+                raise UserError("نقل وسيلة إلى وحدة أخرى للغرفة المركزية", 403)
         return vals
 
     # ---------------------------------------------------------------- the rooms: operational state
     @classmethod
     def _room(cls, env, rec):
         if not may_handle(env, rec):
-            raise UserError("ليست مركبة ولايتك", 403)
+            raise UserError("ليست وسيلة ولايتك", 403)
         if rec["state"] == "mission":
-            raise UserError("المركبة في مهمة: تتغير حالتها عند تحريرها", 409)
+            raise UserError("الوسيلة في مهمة: تتغير حالتها عند تحريرها", 409)
 
     @classmethod
     def _move(cls, env, rec, new, note, **vals):
@@ -212,7 +212,7 @@ class Vehicle(Model):
         {"name": "note", "string": "ملاحظة", "kind": "text"}])
     def end_maintenance(cls, env, rec, km=None, cost_parts=None, cost_labour=None, cost_external=None, invoice_ref=None, note=None):
         if not may_handle(env, rec):
-            raise UserError("ليست مركبة ولايتك", 403)
+            raise UserError("ليست وسيلة ولايتك", 403)
         km = int(km) if km not in (None, "") else None
         if km is not None and rec.get("km") is not None and km < rec["km"]:
             raise UserError("العداد لا ينقص", 409)
@@ -233,14 +233,14 @@ class Vehicle(Model):
             vals["km"] = km
         cls._move(env, rec, "ready", note or "خرجت من الورشة", **vals)
 
-    @action("طرح المركبة", danger=True, confirm="مركبة مطروحة لا تُكلَّف أبدا وتبقى في الأرشيف بتاريخها. أتأكد؟",
+    @action("طرح الوسيلة", danger=True, confirm="وسيلة مطروحة لا تُكلَّف أبدا وتبقى في الأرشيف بتاريخها. أتأكد؟",
             states=["ready", "reinforcement", "broken", "maintenance"], params=[
         {"name": "decision", "string": "مقرر الطرح", "kind": "char", "required": True},
         {"name": "retired_on", "string": "تاريخ الطرح", "kind": "date", "required": True},
         {"name": "reason", "string": "السبب", "kind": "text", "required": True}])
     def retire(cls, env, rec, decision, retired_on, reason):
         if not is_central(env):
-            raise UserError("طرح المركبات للغرفة المركزية بعد المقرر", 403)
+            raise UserError("طرح الوسائل للغرفة المركزية بعد المقرر", 403)
         day = dt.date.fromisoformat(retired_on)
         if day > env.now.date():
             raise UserError("تاريخ الطرح في المستقبل", 400)
@@ -263,7 +263,7 @@ class Maintenance(Model):
     _rec_name = "kind"
     _order = "date desc, id desc"
     _delete = "admin"
-    vehicle_id = Many2one("fleet.vehicle", "المركبة", required=True)
+    vehicle_id = Many2one("fleet.vehicle", "الوسيلة", required=True)
     date = Date("التاريخ")
     kind = Char("نوع الصيانة")
     workshop = Char("الورشة")
@@ -311,11 +311,11 @@ class Fuel(Model):
     _description = "تزوّد بالوقود"
     _rec_name = "card"
     _order = "date desc, id desc"
-    vehicle_id = Many2one("fleet.vehicle", "المركبة", required=True)
+    vehicle_id = Many2one("fleet.vehicle", "الوسيلة", required=True)
     date = Date("التاريخ")
     fuel = Selection([("gasoil", "قازوال"), ("gasoil50", "قازوال 50"), ("petrol", "بنزين")], "الوقود")
     litres = Float("اللترات")
-    km = Integer("العداد عند التزود", help="يحدّث عداد المركبة، ولا يكون أقل منه")
+    km = Integer("العداد عند التزود", help="يحدّث عداد الوسيلة، ولا يكون أقل منه")
     card = Char("بطاقة Agilis")
 
     @classmethod
@@ -328,10 +328,10 @@ class Fuel(Model):
             raise UserError("اللترات أكثر من صفر", 400)
         v = env.get("fleet.vehicle", vals.get("vehicle_id"), scoped=True)
         if v is None:
-            raise UserError("المركبة غير موجودة", 404)
+            raise UserError("الوسيلة غير موجودة", 404)
         if vals.get("km") is not None:
             if v.get("km") is not None and int(vals["km"]) < v["km"]:
-                raise UserError("العداد عند التزود أقل من عداد المركبة", 409)
+                raise UserError("العداد عند التزود أقل من عداد الوسيلة", 409)
             env.write("fleet.vehicle", v["id"], {"km": int(vals["km"])}, hooks=False)
         vals["date"] = vals.get("date") or env.now.date()
         return vals

@@ -2,9 +2,9 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 9,
- "issued": "2026-12-02T01:56:54+00:00",
- "expires": "2027-01-01T01:56:54+00:00",
+ "sequence": 10,
+ "issued": "2026-12-02T02:11:43+00:00",
+ "expires": "2027-01-01T02:11:43+00:00",
  "platform": {
   "version": "1.3.0",
   "releases": [
@@ -139,6 +139,21 @@
       "en": "Depth of operations rooms: operational level per governorate (normal, crisis, disaster) and who may change it, classified incidents with severity and participating governorates, automatic or manual command level, merging, unit assignments and their steps, support requests between governorates, central directives and their acknowledgements, one open shift per centre with its handover. Existing data is carried over."
      },
      "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/opscentres-2.0.1.zip",
+     "sha256": "912b68b222728eb1f0c1d4240a038850b06c98dfd668b99b511d19a9a99ebf84",
+     "size": 13017,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "تسمية «وسيلة» بدل «مركبة» في كل الشاشات والرسائل، دون أي تغيير في البيانات",
+      "fr": "Libellé « moyen » au lieu de « véhicule » dans tous les écrans et messages, sans changement des données",
+      "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
+     },
+     "min_platform": "1.2.0"
     }
    ],
    "key": "opscentres",
@@ -158,7 +173,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.1",
    "depends": [
     "base"
    ]
@@ -567,6 +582,21 @@
       "en": "Depth of the fleet: Tunisian plate normalised and unique, vehicle states (ready, reinforcement, broken, in the workshop, decommissioned, on a mission) with their buttons and rights, workshop stays with days and costs, decommissioning by decision, odometer that never goes back, timeline of each vehicle. Existing data is carried over."
      },
      "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/fleet-2.0.1.zip",
+     "sha256": "3f90da7def121bc5a474264b897770be9d8f4daddd85fc7c42cc84638764d90e",
+     "size": 8501,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "تسمية «وسيلة» بدل «مركبة» في كل الشاشات والرسائل، دون أي تغيير في البيانات",
+      "fr": "Libellé « moyen » au lieu de « véhicule » dans tous les écrans et messages, sans changement des données",
+      "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
+     },
+     "min_platform": "1.2.0"
     }
    ],
    "key": "fleet",
@@ -576,7 +606,7 @@
     "en": "Fleet, means and maintenance"
    },
    "summary": {
-    "ar": "المركبات وحالاتها، التعزيز بين الوحدات، الورشة وكلفتها، الطرح، الوقود"
+    "ar": "الوسائل وحالاتها، التعزيز بين الوحدات، الورشة وكلفتها، الطرح، الوقود"
    },
    "category": "أنظمة الدعم",
    "block": "support",
@@ -586,7 +616,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.1",
    "depends": [
     "base"
    ]
@@ -856,11 +886,27 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "1.0.1",
+     "file": "packages/fleet_hr-1.0.1.zip",
+     "sha256": "095a07e1d6ed0c471c81151d50a604b19e15ce02fb5b1176b195968b652271a5",
+     "size": 2151,
+     "depends": [
+      "fleet",
+      "hr"
+     ],
+     "notes": {
+      "ar": "تسمية «وسيلة» بدل «مركبة» في كل الشاشات والرسائل، دون أي تغيير في البيانات",
+      "fr": "Libellé « moyen » au lieu de « véhicule » dans tous les écrans et messages, sans changement des données",
+      "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
+     },
+     "min_platform": null
     }
    ],
    "key": "fleet_hr",
    "name": {
-    "ar": "سائقو المركبات من قائمة الأعوان",
+    "ar": "سائقو الوسائل من قائمة الأعوان",
     "fr": "Conducteurs des véhicules",
     "en": "Vehicle drivers"
    },
@@ -875,7 +921,7 @@
    "application": false,
    "auto_install": true,
    "menu_parent": "fleet",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "depends": [
     "fleet",
     "hr"
@@ -894,11 +940,27 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "1.0.1",
+     "file": "packages/reports_fleet-1.0.1.zip",
+     "sha256": "8ff3cb8137570584542f585304a918a1d5a93a36735e4d2421c750050909224c",
+     "size": 2253,
+     "depends": [
+      "reports",
+      "fleet"
+     ],
+     "notes": {
+      "ar": "تسمية «وسيلة» بدل «مركبة» في كل الشاشات والرسائل، دون أي تغيير في البيانات",
+      "fr": "Libellé « moyen » au lieu de « véhicule » dans tous les écrans et messages, sans changement des données",
+      "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
+     },
+     "min_platform": null
     }
    ],
    "key": "reports_fleet",
    "name": {
-    "ar": "ربط التدخلات بالمركبات المشاركة",
+    "ar": "ربط التدخلات بالوسائل المشاركة",
     "fr": "Interventions ↔ véhicules",
     "en": "Interventions ↔ vehicles"
    },
@@ -913,7 +975,7 @@
    "application": false,
    "auto_install": true,
    "menu_parent": "reports",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "depends": [
     "reports",
     "fleet"
@@ -970,16 +1032,32 @@
      ],
      "notes": {},
      "min_platform": "1.3.0"
+    },
+    {
+     "version": "1.0.1",
+     "file": "packages/opscentres_fleet-1.0.1.zip",
+     "sha256": "57653e527a2cedc5ff9112d8c4b6ebd17bfc3b10137d0e5eefe0773d4290ecbc",
+     "size": 4248,
+     "depends": [
+      "opscentres",
+      "fleet"
+     ],
+     "notes": {
+      "ar": "تسمية «وسيلة» بدل «مركبة» في كل الشاشات والرسائل، دون أي تغيير في البيانات",
+      "fr": "Libellé « moyen » au lieu de « véhicule » dans tous les écrans et messages, sans changement des données",
+      "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "opscentres_fleet",
    "name": {
-    "ar": "تكليف المركبات بالحوادث",
+    "ar": "تكليف الوسائل بالحوادث",
     "fr": "Engagements ↔ véhicules",
     "en": "Assignments ↔ vehicles"
    },
    "summary": {
-    "ar": "وحدة جسر: المركبة المكلفة تصير «في مهمة» وتعود آليا عند تحرير التكليف أو إلغائه"
+    "ar": "وحدة جسر: الوسيلة المكلفة تصير «في مهمة» وتعود آليا عند تحرير التكليف أو إلغائه"
    },
    "category": "الجسور",
    "block": "bridge",
@@ -989,7 +1067,7 @@
    "application": false,
    "auto_install": true,
    "menu_parent": "opscentres",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "depends": [
     "opscentres",
     "fleet"

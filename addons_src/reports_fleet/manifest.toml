@@ -1,5 +1,5 @@
 key = "reports_fleet"
-version = "1.0.0"
+version = "1.0.1"
 sequence = 90
 block = "bridge"
 category = "الجسور"
@@ -11,7 +11,7 @@ auto_install = true
 menu_parent = "reports"
 
 [name]
-ar = "ربط التدخلات بالمركبات المشاركة"
+ar = "ربط التدخلات بالوسائل المشاركة"
 fr = "Interventions ↔ véhicules"
 en = "Interventions ↔ vehicles"
 

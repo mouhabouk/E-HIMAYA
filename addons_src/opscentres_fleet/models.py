@@ -1,4 +1,4 @@
-"""تكليف المركبات بالحوادث (جسر بين opscentres وfleet).
+"""تكليف الوسائل بالحوادث (جسر بين opscentres وfleet).
 
 A vehicle that is ready (or waiting as reinforcement) is engaged on an assignment that is still under way: it goes on
 a mission and cannot be engaged elsewhere. When the room releases or cancels the assignment, the platform tells this
@@ -18,14 +18,14 @@ LABELS = {"ready": "جاهزة بوحدتها", "reinforcement": "في تعزي�
 
 class Engagement(Model):
     _name = "opscentres_fleet.engagement"
-    _description = "مركبة مكلفة"
+    _description = "وسيلة مكلفة"
     _rec_name = "vehicle_id"
     _order = "engaged_at desc, id desc"
     _delete = "nobody"
     assignment_id = Many2one("opscentres.assignment", "التكليف", required=True)
-    vehicle_id = Many2one("fleet.vehicle", "المركبة", required=True, ondelete="RESTRICT")
+    vehicle_id = Many2one("fleet.vehicle", "الوسيلة", required=True, ondelete="RESTRICT")
     km_out = Integer("العداد عند الانطلاق")
-    km_back = Integer("العداد عند العودة", help="يُكتب قبل تحرير التكليف أو بعده؛ يحدّث عداد المركبة")
+    km_back = Integer("العداد عند العودة", help="يُكتب قبل تحرير التكليف أو بعده؛ يحدّث عداد الوسيلة")
     previous_state = Selection([("ready", "جاهزة بوحدتها"), ("reinforcement", "في تعزيز")], "الحالة قبل المهمة", readonly=True)
     engaged_by = Char("كلّفها", readonly=True, list=False)
     engaged_at = Datetime("وقت التكليف", readonly=True)
@@ -49,11 +49,11 @@ class Engagement(Model):
             raise UserError("التكليف منتهٍ", 409)
         v = env.get("fleet.vehicle", vals.get("vehicle_id"), scoped=True)
         if v is None:
-            raise UserError("المركبة غير موجودة", 404)
+            raise UserError("الوسيلة غير موجودة", 404)
         if v["state"] not in ("ready", "reinforcement"):
-            raise UserError(f"المركبة {v['plate']} {LABELS.get(v['state'], v['state'])}: لا تُكلَّف", 409)
+            raise UserError(f"الوسيلة {v['plate']} {LABELS.get(v['state'], v['state'])}: لا تُكلَّف", 409)
         if vals.get("km_out") is not None and v.get("km") is not None and int(vals["km_out"]) < v["km"]:
-            raise UserError("العداد عند الانطلاق أقل من عداد المركبة", 409)
+            raise UserError("العداد عند الانطلاق أقل من عداد الوسيلة", 409)
         vals.update(previous_state=v["state"], engaged_by=env.user.name, engaged_at=env.now, released_at=None)
         if vals.get("km_out") is None:
             vals["km_out"] = v.get("km")
@@ -67,14 +67,14 @@ class Engagement(Model):
         if not a.get("resource"):
             env.write("opscentres.assignment", a["id"], {"resource": v.get("code") or v["plate"]}, hooks=False)
         env.set_state("fleet.vehicle", v["id"], "mission", f"مكلفة بالحادث: {incident}", check=False)
-        env.post("opscentres.incident", a["incident_id"], "vehicle", f"المركبة {v['plate']} في مهمة",
+        env.post("opscentres.incident", a["incident_id"], "vehicle", f"الوسيلة {v['plate']} في مهمة",
                  {"vehicle_id": v["id"], "assignment_id": a["id"]})
 
     @classmethod
     def on_write(cls, env, rec, vals):
         for k in ("assignment_id", "vehicle_id"):
             if k in vals and vals[k] != rec[k]:
-                raise UserError("لا يتغير تكليف المركبة ولا المركبة", 409)
+                raise UserError("لا يتغير تكليف الوسيلة ولا الوسيلة", 409)
         if vals.get("km_back") is not None and rec.get("km_out") is not None and int(vals["km_back"]) < rec["km_out"]:
             raise UserError("العداد عند العودة أقل منه عند الانطلاق", 409)
         return vals

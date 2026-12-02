@@ -49,8 +49,8 @@ COMMAND = [("regional", "جهوية"), ("central", "مركزية")]
 COMMAND_REASONS = {"no_lead": "لا ولاية رئيسية", "multi_gouvernorat": "عدة ولايات", "lead_level": "مستوى الولاية",
                    "severity": "الخطورة", "automatic": "القاعدة الآلية", "manual": "حددته الغرفة المركزية"}
 RESOURCE_KINDS = [("fire_engine", "شاحنة إطفاء"), ("water_tanker", "صهريج ماء"), ("ambulance", "سيارة إسعاف"),
-                  ("rescue_vehicle", "مركبة إنقاذ"), ("heavy_equipment", "آليات ثقيلة"), ("drone", "طائرة مسيّرة"),
-                  ("large_extinguisher", "مطفأة كبيرة"), ("boat", "زورق"), ("command_vehicle", "مركبة قيادة"),
+                  ("rescue_vehicle", "وسيلة إنقاذ"), ("heavy_equipment", "آليات ثقيلة"), ("drone", "طائرة مسيّرة"),
+                  ("large_extinguisher", "مطفأة كبيرة"), ("boat", "زورق"), ("command_vehicle", "وسيلة قيادة"),
                   ("other", "أخرى")]
 ACTIVE = ("ordered", "en_route", "on_scene")
 CRITICAL_SEVERITY = 4
@@ -474,7 +474,7 @@ class Assignment(Model):
     incident_id = Many2one("opscentres.incident", "الحادث", required=True)
     unit_id = Many2one("base.unit", "الوحدة", required=True, ondelete="RESTRICT")
     resource_kind = Selection(RESOURCE_KINDS, "نوع الوسيلة")
-    resource = Char("الوسيلة", help="رمز المركبة أو تسميتها؛ لا تُكلف الوسيلة نفسها مرتين في آن واحد")
+    resource = Char("الوسيلة", help="رمز الوسيلة أو تسميتها؛ لا تُكلف الوسيلة نفسها مرتين في آن واحد")
     order = Text("أمر التكليف", list=False)
     crew_count = Integer("عدد الأعوان", list=False)
     contact_phone = Char("هاتف رئيس الفريق", encrypted=True, list=False)

@@ -1,5 +1,5 @@
 key = "fleet"
-version = "2.0.0"
+version = "2.0.1"
 min_platform = "1.2.0"
 sequence = 13
 block = "support"
@@ -16,7 +16,7 @@ fr = "Flotte, moyens et maintenance"
 en = "Fleet, means and maintenance"
 
 [summary]
-ar = "المركبات وحالاتها، التعزيز بين الوحدات، الورشة وكلفتها، الطرح، الوقود"
+ar = "الوسائل وحالاتها، التعزيز بين الوحدات، الورشة وكلفتها، الطرح، الوقود"
 
 [[menu]]
 model = "fleet.vehicle"

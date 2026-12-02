@@ -1,3 +1,8 @@
+["2.0.1"]
+ar = "تسمية «وسيلة» بدل «مركبة» في كل الشاشات والرسائل، دون أي تغيير في البيانات"
+fr = "Libellé « moyen » au lieu de « véhicule » dans tous les écrans et messages, sans changement des données"
+en = "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
+
 ["2.0.0"]
 ar = "عمق غرف العمليات: المستوى العملياتي لكل ولاية (عادي، أزمة، كارثة) وصلاحيات تغييره، الحوادث وتصنيفها وخطورتها والولايات المشاركة فيها، مستوى القيادة الآلي أو اليدوي، الدمج، تكليف الوحدات ومراحله، طلبات الدعم بين الولايات، التعليمات المركزية وإقرار الولايات بها، مناوبة جارية واحدة لكل مركز ومحضر تسليمها. البيانات القائمة تُنقل كما هي."
 fr = "Profondeur des salles opérationnelles : niveau opérationnel par gouvernorat (normal, crise, catastrophe) et droits de changement, incidents classés avec gravité et gouvernorats participants, niveau de commandement automatique ou manuel, fusion, engagement des unités et ses étapes, demandes de renfort entre gouvernorats, directives centrales et accusés de réception, une garde ouverte par centre et sa passation. Les données existantes sont reprises."

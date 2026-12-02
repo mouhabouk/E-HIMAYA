@@ -120,7 +120,7 @@ class FleetTest(unittest.TestCase):
 
     # ------------------------------------------------------------------
     def test_plate_scope_and_odometer(self):
-        self.assertEqual(self.P.installed().get("opscentres_fleet"), "1.0.0")  # the bridge came with both systems
+        self.assertEqual(self.P.installed().get("opscentres_fleet"), "1.0.1")  # the bridge came with both systems
         vid = self.car(plate=" 123   تونس 4567 ")
         v = self.veh(vid)
         self.assertEqual((v["plate"], v["state"], v["governorate_id"][1]), ("123 تونس 4567", "ready", "تونس"))
@@ -232,7 +232,7 @@ class FleetTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("fleet", "2.0.0", "Yamen")
+        P.approve("fleet", "2.0.1", "Yamen")
         P.update("fleet", "t")
         rows = self.raw("SELECT plate, state, governorate_id FROM fleet_vehicle ORDER BY id")
         self.assertEqual(rows, [("123 تونس 45", "maintenance", self.gov["TN-11"]), ("قديمة", "ready", self.gov["TN-11"])])

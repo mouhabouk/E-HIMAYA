@@ -1,5 +1,5 @@
 key = "fleet_hr"
-version = "1.0.0"
+version = "1.0.1"
 sequence = 90
 block = "bridge"
 category = "الجسور"
@@ -11,7 +11,7 @@ auto_install = true
 menu_parent = "fleet"
 
 [name]
-ar = "سائقو المركبات من قائمة الأعوان"
+ar = "سائقو الوسائل من قائمة الأعوان"
 fr = "Conducteurs des véhicules"
 en = "Vehicle drivers"
 

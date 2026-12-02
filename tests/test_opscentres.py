@@ -285,7 +285,7 @@ class OpsTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve(M, "2.0.0", "Yamen")
+        P.approve(M, "2.0.1", "Yamen")
         P.update(M, "t")
         r = self.raw("SELECT state, team, handover, started_at FROM opscentres_shift")[0]
         self.assertEqual(r[:2], ("closed", "أ"))
