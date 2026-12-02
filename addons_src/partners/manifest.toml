@@ -1,11 +1,12 @@
 key = "partners"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.3.1"
 sequence = 11
 block = "operational"
 category = "الأنظمة العملياتية"
 tone = "teal"
 icon = "call"
-depends = ["base"]
+depends = ["base", "opscentres"]
 application = true
 license = "e-Himaya, Office national de la protection civile"
 
@@ -15,10 +16,33 @@ fr = "Partenaires et intervenants"
 en = "Partner agencies"
 
 [summary]
-ar = "الجهات المتداخلة واتفاقيات التعاون"
+ar = "دليل الجهات ومسؤوليها، إعلامها بالحوادث بالهاتف وتتبع المكالمات، واتفاقيات الربط الآلي برسائل موقّعة"
+
+[[menu]]
+model = "partners.party"
 
 [[menu]]
 model = "partners.agency"
 
 [[menu]]
+model = "partners.official"
+
+[[menu]]
+model = "partners.call"
+
+[[menu]]
 model = "partners.agreement"
+
+[[menu]]
+model = "partners.exchange"
+
+[[on]]
+model = "opscentres.incident"
+event = "create"
+function = "incident_created"
+
+[[cron]]
+name = "tick"
+string = "متابعة الربط الآلي والتذكيرات والاتفاقيات"
+every = 60
+function = "tick"

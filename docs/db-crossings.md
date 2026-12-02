@@ -3,9 +3,9 @@
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
 - الأنظمة المثبتة: **26** (21 نظاما و5 جسور)
-- الجداول: **95** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **149**، منها 59 داخل النظام نفسه و90 عابرة نحو نظام آخر
-- العابرة نحو النواة: 69، ونحو نظام آخر غير النواة: 21 (كلها مصرّح بها في `depends`)
+- الجداول: **99** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **159**، منها 64 داخل النظام نفسه و95 عابرة نحو نظام آخر
+- العابرة نحو النواة: 73، ونحو نظام آخر غير النواة: 22 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
@@ -26,6 +26,8 @@
 | الاستراتيجيات (`strategies`) | النواة (`base`) | 2 | نعم |
 | إدارة الكوارث والتصرف في الأزمات (`disasters`) | النواة (`base`) | 4 | نعم |
 | إدارة الكوارث والتصرف في الأزمات (`disasters`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
+| الجهات المشاركة والمتداخلة (`partners`) | النواة (`base`) | 4 | نعم |
+| الجهات المشاركة والمتداخلة (`partners`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
 | إدارة الموارد البشرية (`hr`) | النواة (`base`) | 8 | نعم |
 | الأسطول والوسائل والصيانة (`fleet`) | النواة (`base`) | 4 | نعم |
 | التصرف في التفقدات (`inspections`) | النواة (`base`) | 1 | نعم |
@@ -58,7 +60,7 @@
 | لوحات القيادة والإحصائيات ودعم القرار (`decision`) | base, opscentres, fleet | `decision_rule`, `decision_proposal`, `decision_indicator`, `decision_board` |
 | الاستراتيجيات (`strategies`) | base | `strategies_item`, `strategies_programme`, `strategies_point`, `strategies_action`, `strategies_securing`, `strategies_securing_log` |
 | إدارة الكوارث والتصرف في الأزمات (`disasters`) | base, opscentres | `disasters_crisis`, `disasters_request`, `disasters_axis_incident`, `disasters_shelter`, `disasters_evacuation`, `disasters_need`, `disasters_directive`, `disasters_sitrep`, `disasters_drill`, `disasters_inject`, `disasters_response` |
-| الجهات المشاركة والمتداخلة (`partners`) | base | `partners_agency`, `partners_agreement` |
+| الجهات المشاركة والمتداخلة (`partners`) | base, opscentres | `partners_agency`, `partners_official`, `partners_agreement`, `partners_party`, `partners_call`, `partners_exchange` |
 | إدارة الموارد البشرية (`hr`) | base | `hr_agent`, `hr_event`, `hr_absence`, `hr_strength`, `hr_skill`, `hr_training` |
 | الأسطول والوسائل والصيانة (`fleet`) | base | `fleet_vehicle`, `fleet_maintenance`, `fleet_fuel` |
 | التصرف في التفقدات (`inspections`) | base | `inspections_site`, `inspections_visit` |
@@ -192,7 +194,17 @@
 | `disasters` | `disasters_response.inject_id` | `disasters_inject.id` (داخلي) | حذف تبعي |
 | `disasters` | `disasters_shelter.axis_id` | `disasters_crisis.id` (داخلي) | حذف تبعي |
 | `disasters` | `disasters_sitrep.axis_id` | `disasters_crisis.id` (داخلي) | حذف تبعي |
+| `partners` | `partners_agency.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `partners` | `partners_agreement.agency_id` | `partners_agency.id` (داخلي) | حذف تبعي |
+| `partners` | `partners_call.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `partners` | `partners_call.party_id` | `partners_party.id` (داخلي) | حذف تبعي |
+| `partners` | `partners_exchange.agreement_id` | `partners_agreement.id` (داخلي) | يصبح فارغا |
+| `partners` | `partners_exchange.party_id` | `partners_party.id` (داخلي) | يصبح فارغا |
+| `partners` | `partners_official.agency_id` | `partners_agency.id` (داخلي) | حذف تبعي |
+| `partners` | `partners_official.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `partners` | `partners_party.agency_id` | `partners_agency.id` (داخلي) | يصبح فارغا |
+| `partners` | `partners_party.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `partners` | `partners_party.incident_id` | `opscentres_incident.id` (opscentres) | حذف تبعي |
 | `hr` | `hr_absence.agent_id` | `hr_agent.id` (داخلي) | حذف تبعي |
 | `hr` | `hr_absence.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `hr` | `hr_agent.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
