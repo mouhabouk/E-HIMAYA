@@ -318,7 +318,7 @@ async def archive_body(session: AsyncSession, principal: Principal, body_id: uui
     return await get_body(session, principal, body.id)
 
 
-async def set_mode(
+async def switch_body_mode(
     session: AsyncSession, principal: Principal, body_id: uuid.UUID, body: schemas.BodyModeIn
 ) -> schemas.BodyOut:
     """The system administrator alone makes a body work inside the platform, or brings it back to "contacted".

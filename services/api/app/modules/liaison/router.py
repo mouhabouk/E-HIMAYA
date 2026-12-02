@@ -81,7 +81,7 @@ async def set_body_mode(
     principal: Sysadmin, session: Session, body_id: uuid.UUID, body: schemas.BodyModeIn
 ) -> schemas.BodyOut:
     """Crisis management (0148): only the system administrator makes a body work inside the platform, or not."""
-    out = await service.set_mode(session, principal, body_id, body)
+    out = await service.switch_body_mode(session, principal, body_id, body)
     await session.commit()
     return out
 
