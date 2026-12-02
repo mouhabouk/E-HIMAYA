@@ -2,9 +2,9 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 12,
- "issued": "2026-12-02T02:35:30+00:00",
- "expires": "2027-01-01T02:35:30+00:00",
+ "sequence": 13,
+ "issued": "2026-12-02T03:10:59+00:00",
+ "expires": "2027-01-01T03:10:59+00:00",
  "platform": {
   "version": "1.3.0",
   "releases": [
@@ -191,6 +191,23 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/par-2.0.0.zip",
+     "sha256": "80cbdd7bb04535c3366929d6a6fa9a1c51249937fbddeeed2b96dd818d0a3a6e",
+     "size": 12979,
+     "depends": [
+      "base",
+      "hr",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "عمق تفقد الأعوان: الفريق يدخل المنطقة الساخنة أو الدافئة لتكليف جارٍ، وأعوانه من طاقم التكليف، وعدّاد بمدد كل ولاية؛ تأكيد الحضور من رئيس الفريق أو باللاسلكي، حالة التفقد (في الوقت، قريبا، متأخر، إنذار، موقوف، خرج) تحسبها مهمة كل ربع دقيقة والإنذار يُسجَّل مرة في الحادث؛ الخروج المؤقت والعودة، ورئيس الفريق لا يغادر؛ الخروج كاملا فقط؛ التوقيت الخاص والإيقاف والاستئناف والتفقد العام الفوري؛ الموارد المفقودة وبديلها واسترجاعها؛ ردّ الخبر؛ نهاية التفقد بحصيلتها، آليا بغلق الحادث. كل شيء في الخط الزمني للحادث. نداءات الإصدار الأول تبقى مقروءة.",
+      "fr": "Profondeur du contrôle des agents : l'équipe entre en zone chaude ou tiède pour un engagement en cours, ses membres viennent de l'équipage, minuterie aux durées du gouvernorat ; confirmation de présence par le chef d'agrès ou par radio, état du contrôle (à l'heure, bientôt, en retard, alarme, suspendu, sorti) tenu chaque quart de minute et alarme notée une fois sur l'incident ; sortie temporaire et retour, le chef ne quitte pas son équipe ; sortie seulement au complet ; heure spéciale, suspension, reprise et contrôle général immédiat ; ressources perdues, remplacement et récupération ; compte rendu ; fin du contrôle avec son bilan, automatique à la clôture de l'incident. Tout sur la chronologie de l'incident. Les appels de la première version restent lisibles.",
+      "en": "Depth of crew accountability: a team enters the hot or warm zone for an assignment under way, its members come from the crew, a timer with the governorate's intervals; presence confirmed by the leader or by radio, the watch (in time, soon, late, alarm, paused, out) kept every quarter minute and the alarm logged once on the incident; temporary leave and return, the leader never leaves; leaving only whole; special time, pause, resume and immediate general check; missing resources, replacement and recovery; situation reports; end of the check with its summary, automatic when the incident closes. Everything on the incident's timeline. Roll calls of the first version stay readable."
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "par",
@@ -200,7 +217,7 @@
     "en": "Crew accountability in danger"
    },
    "summary": {
-    "ar": "نداء الحضور: التأكد من سلامة كل عون في منطقة الخطر"
+    "ar": "كل فريق في منطقة الخطر تحت عدّاد: تأكيد الحضور، الخروج المؤقت، الموارد المفقودة، ردّ الخبر، الإنذار، ونهاية التفقد"
    },
    "category": "الأنظمة العملياتية",
    "block": "operational",
@@ -210,10 +227,11 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "2.0.0",
    "depends": [
     "base",
-    "hr"
+    "hr",
+    "opscentres"
    ]
   },
   {

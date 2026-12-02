@@ -98,7 +98,7 @@ class KernelTest(unittest.TestCase):
                 self.P.uninstall(k, "t")
 
     def test_dependencies_are_installed_first_and_protect_removal(self):
-        self.assertEqual(self.P.plan(["par"]), ["base", "hr", "par"])
+        self.assertEqual(self.P.plan(["par"]), ["base", "hr", "opscentres", "par"])
         self.P.install(["par"])
         self.assertIn("hr", self.P.installed())
         with self.assertRaisesRegex(PlatformError, "par"):

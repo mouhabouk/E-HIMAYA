@@ -1,11 +1,12 @@
 key = "par"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.3.0"
 sequence = 3
 block = "operational"
 category = "الأنظمة العملياتية"
 tone = "red"
 icon = "groups"
-depends = ["base", "hr"]
+depends = ["base", "hr", "opscentres"]
 application = true
 license = "e-Himaya, Office national de la protection civile"
 
@@ -15,10 +16,33 @@ fr = "Contrôle des agents en zone de danger"
 en = "Crew accountability in danger"
 
 [summary]
-ar = "نداء الحضور: التأكد من سلامة كل عون في منطقة الخطر"
+ar = "كل فريق في منطقة الخطر تحت عدّاد: تأكيد الحضور، الخروج المؤقت، الموارد المفقودة، ردّ الخبر، الإنذار، ونهاية التفقد"
 
 [[menu]]
 model = "par.roll_call"
 
 [[menu]]
 model = "par.roll_line"
+
+[[menu]]
+model = "par.missing"
+
+[[menu]]
+model = "par.sitrep"
+
+[[menu]]
+model = "par.closure"
+
+[[menu]]
+model = "par.setting"
+
+[[cron]]
+name = "tick"
+string = "عدّاد التفقد والإنذار"
+every = 15
+function = "tick"
+
+[[on]]
+model = "opscentres.incident"
+event = "state"
+function = "incident_moved"
