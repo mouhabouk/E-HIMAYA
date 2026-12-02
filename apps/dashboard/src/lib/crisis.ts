@@ -1,6 +1,8 @@
 import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import type { BuildingFile, BuildingGrid, BuildingsMapAxis, BuildingsState } from "./buildings";
 import type { ApiClient } from "./api";
+import { fetchExport, type ExportFormat } from "./exports";
+import type { Download } from "./layersApi";
 
 /** Disaster and crisis axes (phase L3, docs/phase-l/design-l3.md). */
 
@@ -390,6 +392,37 @@ export interface ExposureState {
   has_area: boolean;
 }
 
+// After the crisis (0149): the lessons learned and recommendations of an axis, followed after it closes.
+export const LESSON_KINDS = ["lesson", "recommendation"] as const;
+export type AxisLessonKind = (typeof LESSON_KINDS)[number];
+export type AxisLessonStatus = "open" | "in_progress" | "done" | "dropped";
+
+export interface AxisLesson {
+  id: string;
+  axis_id: string;
+  kind: AxisLessonKind;
+  text: string;
+  owner: string | null;
+  due_on: string | null;
+  status: AxisLessonStatus;
+  proof: string | null;
+  drop_reason: string | null;
+  overdue: boolean;
+  deposited_at: string | null;
+  created_by_name: string | null;
+  created_at: string;
+  updated_by_name: string | null;
+  updated_at: string;
+}
+
+export interface AxisLessonPatch {
+  text?: string;
+  owner?: string | null;
+  due_on?: string | null;
+  status?: "open" | "in_progress" | "done";
+  proof?: string | null;
+}
+
 export const crisisKeys = {
   all: ["crisis"] as const,
   axes: (status: "open" | "closed") => ["crisis", "axes", status] as const,
@@ -401,6 +434,7 @@ export const crisisKeys = {
   disasterMap: (ids: readonly string[]) => ["crisis", "disasterMap", ...ids] as const,
   exposure: (id: string) => ["crisis", "exposure", id] as const,
   exposureMap: ["crisis", "exposureMap"] as const,
+  lessons: (id: string, q: string, dropped: boolean) => ["crisis", "lessons", id, q, dropped] as const,
   bodyDirectives: (bodyId: string, axisId: string | null) => ["crisis", "body-directives", bodyId, axisId ?? ""] as const,
   buildings: (id: string) => ["crisis", "buildings", id] as const,
   building: (id: string, n: number) => ["crisis", "buildings", id, n] as const,
@@ -501,6 +535,19 @@ export function crisisApi(api: ApiClient) {
       api.request<BuildingsState>(`${axis(id)}/buildings/sectors`, { method: "PUT", body: { sectors } }),
     buildingsMap: (signal?: AbortSignal) =>
       api.request<{ items: BuildingsMapAxis[] }>(`${C}/buildings/map`, { signal }).then((b) => b.items),
+    // After the crisis (0149): lessons learned and recommendations.
+    axisLessons: (id: string, q: string, dropped: boolean, signal?: AbortSignal) =>
+      api.request<AxisLesson[]>(`${axis(id)}/lessons`, { query: { q: q || undefined, dropped }, signal }),
+    exportAxisLessons: (id: string, q: string, dropped: boolean, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${axis(id)}/lessons/export`, format, "crisis-lessons", { query: { q: q || undefined, dropped } }),
+    addAxisLesson: (id: string, body: { kind: AxisLessonKind; text: string; owner?: string | null; due_on?: string | null }) =>
+      api.request<AxisLesson>(`${axis(id)}/lessons`, { method: "POST", body }),
+    editAxisLesson: (lessonId: string, body: AxisLessonPatch) =>
+      api.request<AxisLesson>(`${C}/lessons/${enc(lessonId)}`, { method: "PATCH", body }),
+    dropAxisLesson: (lessonId: string, reason: string) =>
+      api.request<AxisLesson>(`${C}/lessons/${enc(lessonId)}/drop`, { method: "POST", body: { reason } }),
+    depositAxisLessons: (id: string) =>
+      api.request<{ memory_id: string; deposited: number }>(`${axis(id)}/lessons/deposit`, { method: "POST", body: {} }),
   };
 }
 

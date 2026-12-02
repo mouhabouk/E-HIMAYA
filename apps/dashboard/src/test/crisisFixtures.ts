@@ -1,10 +1,28 @@
 import { vi } from "vitest";
-import type { crisisApi } from "../lib/crisis";
+import type { AxisLesson, crisisApi } from "../lib/crisis";
 import { BUILDING_FILE, BUILDING_GRID, BUILDINGS_STATE, DIRECTIVES, EXPOSURE, EXPOSURE_STATE, first, JENDOUBA_AXIS, NABEUL_AXIS, NABEUL_DETAIL, overview, REQUEST, SITREPS, SOUSSE_AXIS, SUGGESTIONS } from "./crisisData";
 
 export * from "./crisisData";
 
 type CrisisApi = ReturnType<typeof crisisApi>;
+
+export const LESSON: AxisLesson = {
+  id: "l1",
+  axis_id: "a1",
+  kind: "recommendation",
+  text: "خط اتصال مباشر مع الحرس الوطني",
+  owner: "قاعة العمليات",
+  due_on: "2026-12-20",
+  status: "open",
+  proof: null,
+  drop_reason: null,
+  overdue: false,
+  deposited_at: null,
+  created_by_name: "رئيس القاعة",
+  created_at: "2026-12-02T10:00:00Z",
+  updated_by_name: null,
+  updated_at: "2026-12-02T10:00:00Z",
+};
 
 export function fakeCrisisApi(): CrisisApi {
   return {
@@ -63,5 +81,11 @@ export function fakeCrisisApi(): CrisisApi {
         },
       ]),
     ),
+    axisLessons: vi.fn(() => Promise.resolve([LESSON])),
+    exportAxisLessons: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "crisis-lessons.csv" })),
+    addAxisLesson: vi.fn(() => Promise.resolve(LESSON)),
+    editAxisLesson: vi.fn(() => Promise.resolve({ ...LESSON, status: "done" as const, proof: "مذكرة 12" })),
+    dropAxisLesson: vi.fn(() => Promise.resolve({ ...LESSON, status: "dropped" as const, drop_reason: "مكررة" })),
+    depositAxisLessons: vi.fn(() => Promise.resolve({ memory_id: "m1", deposited: 1 })),
   };
 }

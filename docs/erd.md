@@ -824,6 +824,23 @@ erDiagram
         datetime detached_at
         text detach_reason
     }
+    crisis__axis_lesson {
+        uuid id PK
+        uuid axis_id FK
+        text kind
+        text text
+        text owner
+        date due_on
+        text status
+        text proof
+        text drop_reason
+        datetime deposited_at
+        text created_by
+        text created_by_name
+        datetime created_at
+        text updated_by_name
+        datetime updated_at
+    }
     crisis__building {
         uuid id PK
         uuid axis_id FK
@@ -1076,6 +1093,7 @@ erDiagram
     aw__marker ||--o{ crisis__building : "warning_id"
     crisis__axis ||--o{ crisis__axis : "parent_id"
     crisis__axis ||--o{ crisis__axis_incident : "axis_id"
+    crisis__axis ||--o{ crisis__axis_lesson : "axis_id"
     crisis__axis ||--o{ crisis__building : "axis_id"
     crisis__axis ||--o{ crisis__building_card : "axis_id"
     crisis__axis ||--o{ crisis__building_sector : "axis_id"

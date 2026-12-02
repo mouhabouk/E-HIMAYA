@@ -6136,7 +6136,8 @@
         "exposure": "Population exposée",
         "buildings": "Bâtiments endommagés",
         "unit_logs": "Journaux d'activité des unités",
-        "capacity": "Capacité et hébergement"
+        "capacity": "Capacité et hébergement",
+        "lessons": "Retours d'expérience"
       }
     },
     "axes": {
@@ -6480,6 +6481,40 @@
         "contacted": "Revenir au téléphone"
       },
       "modeReason": "Motif"
+    },
+    "lessons": {
+      "title": "Leçons apprises et recommandations",
+      "kind": {
+        "lesson": "Leçon apprise",
+        "recommendation": "Recommandation"
+      },
+      "status": {
+        "open": "Ouverte",
+        "in_progress": "En cours",
+        "done": "Réalisée",
+        "dropped": "Abandonnée"
+      },
+      "text": "Texte",
+      "owner": "Responsable",
+      "due": "Échéance",
+      "proof": "Preuve",
+      "add": "Ajouter",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "drop": "Abandonner",
+      "dropReason": "Motif de l'abandon",
+      "showDropped": "Afficher les abandonnées",
+      "overdue": "En retard",
+      "empty": "Aucune leçon ni recommandation pour l'instant.",
+      "deposit": "Verser dans la mémoire nationale",
+      "deposited": "{{count}} éléments versés dans le brouillon de la mémoire.",
+      "depositHint": "Après la clôture de l'axe, les leçons et recommandations (hors abandonnées) sont versées dans le brouillon de la mémoire nationale pour revue.",
+      "depositedAt": "Versée",
+      "proofRequired": "Une réalisation exige une preuve.",
+      "export": "Leçons et recommandations",
+      "kindLabel": "Type",
+      "statusLabel": "Statut"
     }
   },
   "register": {

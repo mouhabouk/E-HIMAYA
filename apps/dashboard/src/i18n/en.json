@@ -6136,7 +6136,8 @@
         "exposure": "People exposed",
         "buildings": "Damaged buildings",
         "unit_logs": "Unit activity logs",
-        "capacity": "Capacity and shelters"
+        "capacity": "Capacity and shelters",
+        "lessons": "Lessons learned"
       }
     },
     "axes": {
@@ -6480,6 +6481,40 @@
         "contacted": "Back to the phone"
       },
       "modeReason": "Reason"
+    },
+    "lessons": {
+      "title": "Lessons learned and recommendations",
+      "kind": {
+        "lesson": "Lesson learned",
+        "recommendation": "Recommendation"
+      },
+      "status": {
+        "open": "Open",
+        "in_progress": "In progress",
+        "done": "Done",
+        "dropped": "Dropped"
+      },
+      "text": "Text",
+      "owner": "Owner",
+      "due": "Deadline",
+      "proof": "Proof",
+      "add": "Add",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "drop": "Drop",
+      "dropReason": "Reason for dropping",
+      "showDropped": "Show dropped",
+      "overdue": "Overdue",
+      "empty": "No lessons or recommendations yet.",
+      "deposit": "Deposit into the national memory",
+      "deposited": "{{count}} items deposited into the memory draft.",
+      "depositHint": "Once the axis is closed, the lessons and recommendations (dropped ones left out) go into the national memory draft for review.",
+      "depositedAt": "Deposited",
+      "proofRequired": "Done requires a proof.",
+      "export": "Lessons and recommendations",
+      "kindLabel": "Kind",
+      "statusLabel": "Status"
     }
   },
   "register": {

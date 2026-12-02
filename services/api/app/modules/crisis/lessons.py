@@ -21,14 +21,14 @@ Status = Literal["open", "in_progress", "done", "dropped"]
 Text = Annotated[str, StringConstraints(strip_whitespace=True)]
 
 
-class LessonIn(BaseModel):
+class AxisLessonIn(BaseModel):
     kind: Kind
     text: Annotated[Text, StringConstraints(min_length=5, max_length=2000)]
     owner: Annotated[Text, StringConstraints(min_length=2, max_length=200)] | None = None
     due_on: date | None = None
 
 
-class LessonPatch(BaseModel):
+class AxisLessonPatch(BaseModel):
     text: Annotated[Text, StringConstraints(min_length=5, max_length=2000)] | None = None
     owner: Annotated[Text, StringConstraints(min_length=2, max_length=200)] | None = None
     due_on: date | None = None
@@ -36,11 +36,11 @@ class LessonPatch(BaseModel):
     proof: Annotated[Text, StringConstraints(max_length=1000)] | None = None
 
 
-class LessonDropIn(BaseModel):
+class AxisLessonDropIn(BaseModel):
     reason: Annotated[Text, StringConstraints(min_length=5, max_length=500)]
 
 
-class LessonOut(BaseModel):
+class AxisLessonOut(BaseModel):
     id: str
     axis_id: str
     kind: Kind
@@ -58,14 +58,14 @@ class LessonOut(BaseModel):
     updated_at: datetime
 
 
-class DepositOut(BaseModel):
+class AxisLessonsDepositOut(BaseModel):
     memory_id: str
     deposited: int
 
 
-def out(row: AxisLesson) -> LessonOut:
+def out(row: AxisLesson) -> AxisLessonOut:
     today = now().date()
-    return LessonOut(
+    return AxisLessonOut(
         id=str(row.id),
         axis_id=str(row.axis_id),
         kind=row.kind,
@@ -95,7 +95,7 @@ async def listing(session: AsyncSession, axis: Axis, q: str | None, dropped: boo
     return list(await session.scalars(query.order_by(AxisLesson.created_at)))
 
 
-async def add(session: AsyncSession, principal: Principal, axis: Axis, body: LessonIn) -> AxisLesson:
+async def add(session: AsyncSession, principal: Principal, axis: Axis, body: AxisLessonIn) -> AxisLesson:
     row = AxisLesson(
         axis_id=axis.id,
         kind=body.kind,
@@ -119,7 +119,7 @@ async def get(session: AsyncSession, lesson_id: uuid.UUID) -> AxisLesson:
     return row
 
 
-async def edit(session: AsyncSession, principal: Principal, row: AxisLesson, body: LessonPatch) -> AxisLesson:
+async def edit(session: AsyncSession, principal: Principal, row: AxisLesson, body: AxisLessonPatch) -> AxisLesson:
     if row.status == "dropped":
         raise conflict("closed_record")
     for field, value in body.model_dump(exclude_unset=True).items():
@@ -172,7 +172,7 @@ def _section(rows: list[AxisLesson]) -> str:
     return "\n".join(lines)
 
 
-async def deposit(session: AsyncSession, principal: Principal, axis: Axis) -> DepositOut:
+async def deposit(session: AsyncSession, principal: Principal, axis: Axis) -> AxisLessonsDepositOut:
     """The lessons and recommendations (dropped ones left out) written into the memory draft of the closed axis; the
     memory's own review follows as usual."""
     from app.modules.knowledge import memory
@@ -214,7 +214,7 @@ async def deposit(session: AsyncSession, principal: Principal, axis: Axis) -> De
         target=f"axis:{axis.id}",
         details={"memory_id": str(entry.id), "count": len(rows)},
     )
-    return DepositOut(memory_id=str(entry.id), deposited=len(rows))
+    return AxisLessonsDepositOut(memory_id=str(entry.id), deposited=len(rows))
 
 
 def book(rows: list[AxisLesson]) -> table_export.Book:

@@ -1011,14 +1011,14 @@ def _can_follow_lessons(principal: Principal, axis: Axis) -> bool:
     return domain.can_manage_axis(principal, axis.gouvernorat_code) or domain.is_crisis_committee(principal)
 
 
-@router.get("/axes/{axis_id}/lessons", response_model=list[lessons.LessonOut])
+@router.get("/axes/{axis_id}/lessons", response_model=list[lessons.AxisLessonOut])
 async def axis_lessons(
     principal: Reader,
     session: Session,
     axis_id: uuid.UUID,
     q: Annotated[str | None, Query(max_length=100)] = None,
     dropped: bool = False,
-) -> list[lessons.LessonOut]:
+) -> list[lessons.AxisLessonOut]:
     axis = await service.get_axis(session, axis_id)
     return [lessons.out(r) for r in await lessons.listing(session, axis, q, dropped)]
 
@@ -1037,10 +1037,10 @@ async def export_axis_lessons(
     return table_export.respond(lessons.book(rows), format, "crisis-lessons")
 
 
-@router.post("/axes/{axis_id}/lessons", response_model=lessons.LessonOut, status_code=status.HTTP_201_CREATED)
+@router.post("/axes/{axis_id}/lessons", response_model=lessons.AxisLessonOut, status_code=status.HTTP_201_CREATED)
 async def add_axis_lesson(
-    principal: Reader, session: Session, axis_id: uuid.UUID, body: lessons.LessonIn
-) -> lessons.LessonOut:
+    principal: Reader, session: Session, axis_id: uuid.UUID, body: lessons.AxisLessonIn
+) -> lessons.AxisLessonOut:
     axis = await service.get_axis(session, axis_id)
     _require(_can_follow_lessons(principal, axis))
     out = lessons.out(await lessons.add(session, principal, axis, body))
@@ -1048,10 +1048,10 @@ async def add_axis_lesson(
     return out
 
 
-@router.patch("/lessons/{lesson_id}", response_model=lessons.LessonOut)
+@router.patch("/lessons/{lesson_id}", response_model=lessons.AxisLessonOut)
 async def edit_axis_lesson(
-    principal: Reader, session: Session, lesson_id: uuid.UUID, body: lessons.LessonPatch
-) -> lessons.LessonOut:
+    principal: Reader, session: Session, lesson_id: uuid.UUID, body: lessons.AxisLessonPatch
+) -> lessons.AxisLessonOut:
     row = await lessons.get(session, lesson_id)
     _require(_can_follow_lessons(principal, await service.get_axis(session, row.axis_id)))
     out = lessons.out(await lessons.edit(session, principal, row, body))
@@ -1059,10 +1059,10 @@ async def edit_axis_lesson(
     return out
 
 
-@router.post("/lessons/{lesson_id}/drop", response_model=lessons.LessonOut)
+@router.post("/lessons/{lesson_id}/drop", response_model=lessons.AxisLessonOut)
 async def drop_axis_lesson(
-    principal: Reader, session: Session, lesson_id: uuid.UUID, body: lessons.LessonDropIn
-) -> lessons.LessonOut:
+    principal: Reader, session: Session, lesson_id: uuid.UUID, body: lessons.AxisLessonDropIn
+) -> lessons.AxisLessonOut:
     row = await lessons.get(session, lesson_id)
     _require(_can_follow_lessons(principal, await service.get_axis(session, row.axis_id)))
     out = lessons.out(await lessons.drop(session, principal, row, body.reason))
@@ -1070,8 +1070,10 @@ async def drop_axis_lesson(
     return out
 
 
-@router.post("/axes/{axis_id}/lessons/deposit", response_model=lessons.DepositOut)
-async def deposit_axis_lessons(principal: Reader, session: Session, axis_id: uuid.UUID) -> lessons.DepositOut:
+@router.post("/axes/{axis_id}/lessons/deposit", response_model=lessons.AxisLessonsDepositOut)
+async def deposit_axis_lessons(
+    principal: Reader, session: Session, axis_id: uuid.UUID
+) -> lessons.AxisLessonsDepositOut:
     """The lessons into the national memory draft of the closed axis (its review follows as usual)."""
     axis = await service.get_axis(session, axis_id)
     _require(_can_follow_lessons(principal, axis))
