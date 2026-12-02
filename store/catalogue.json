@@ -2,9 +2,9 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 10,
- "issued": "2026-12-02T02:11:43+00:00",
- "expires": "2027-01-01T02:11:43+00:00",
+ "sequence": 12,
+ "issued": "2026-12-02T02:35:30+00:00",
+ "expires": "2027-01-01T02:35:30+00:00",
  "platform": {
   "version": "1.3.0",
   "releases": [
@@ -516,6 +516,21 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/hr-2.0.0.zip",
+     "sha256": "a72c4f7c5d15e0d80c798d1dc21968ac015dd52b09ffe1122415b6db5484f370",
+     "size": 9783,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "عمق الموارد البشرية: معرف لا يُسند مرتين، الاسم والهاتف مشفّران ويُبحث فيهما بالكلمات الكاملة، صنف العون (تدخل، قاعة، إدارة)، الملف الإداري بقيوده المؤرخة (ترقية، تسمية، نقلة، عقوبة، مكافأة) وهو وحده يغيّر الرتبة والخطة والوحدة، القرار الأقدم المسجَّل متأخرا يدخل الملف دون تغيير الحال، النقلة بين ولايتين للإدارة المركزية ويتبع الملف العون، الغيابات بتواريخها دون تداخل، حالة كل عون اليوم والقوة العامة اليومية لكل وحدة، الكفاءات. البيانات القائمة تُنقل كما هي ويُشفَّر الاسم والهاتف.",
+      "fr": "Profondeur des ressources humaines : matricule jamais attribué deux fois, nom et téléphone chiffrés et cherchables par mots entiers, catégorie de l'agent (intervention, salle, administration), dossier administratif à entrées datées (promotion, nomination, mutation, sanction, récompense) qui seul change le grade, le poste et l'unité, décision ancienne saisie en retard versée au dossier sans changer l'état, mutation entre gouvernorats réservée au central avec le dossier qui suit l'agent, absences datées sans chevauchement, état de chaque agent du jour et effectif général quotidien de chaque unité, compétences. Les données existantes sont reprises, nom et téléphone chiffrés.",
+      "en": "Depth of human resources: a matricule never given twice, name and phone encrypted and searchable by whole words, agent category (intervention, room, administration), administrative file of dated entries (promotion, appointment, transfer, sanction, reward) that alone changes rank, post and unit, an older decision recorded late enters the file without changing the current state, transfers between governorates are central and the file follows the agent, dated absences that never overlap, each agent's state today and the daily general strength of each unit, skills. Existing data is carried over, name and phone encrypted."
+     },
+     "min_platform": "1.2.0"
     }
    ],
    "key": "hr",
@@ -525,7 +540,7 @@
     "en": "Human resources"
    },
    "summary": {
-    "ar": "الأعوان والرتب والتكوين"
+    "ar": "الأعوان وملفاتهم الإدارية، الغيابات، القوة العامة اليومية لكل وحدة، الكفاءات والتكوين"
    },
    "category": "أنظمة الدعم",
    "block": "support",
@@ -535,7 +550,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "2.0.0",
    "depends": [
     "base"
    ]
@@ -1071,6 +1086,48 @@
    "depends": [
     "opscentres",
     "fleet"
+   ]
+  },
+  {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "file": "packages/opscentres_hr-1.0.0.zip",
+     "sha256": "2f05b6b7544dce729525851cf007f1161326a164284533259cf5e1d5e3665d75",
+     "size": 4883,
+     "depends": [
+      "opscentres",
+      "hr"
+     ],
+     "notes": {
+      "ar": "طاقم كل تكليف من أعوان التدخل الحاضرين اليوم: رئيس الفريق والسائق والأعوان، لا يُضَمّ عون غائب ولا عون في تكليف جارٍ آخر، عدد الأعوان وهاتف رئيس الفريق في التكليف آليا، ويتحرر الطاقم عند تحرير التكليف أو إلغائه",
+      "fr": "Équipage de chaque engagement, parmi les agents d'intervention présents du jour : chef d'agrès, conducteur et équipiers ; ni agent absent ni agent déjà engagé ailleurs ; effectif et téléphone du chef reportés sur l'engagement ; équipage libéré avec l'engagement",
+      "en": "Crew of each assignment from the intervention staff present today: team leader, driver and members; no absent agent and no agent already on another assignment; crew count and leader's phone filled in on the assignment; the crew is released with the assignment"
+     },
+     "min_platform": "1.3.0"
+    }
+   ],
+   "key": "opscentres_hr",
+   "name": {
+    "ar": "طاقم التكليف",
+    "fr": "Engagements ↔ agents",
+    "en": "Assignments ↔ crews"
+   },
+   "summary": {
+    "ar": "وحدة جسر: أعوان التدخل الحاضرون اليوم يُضَمّون إلى طاقم تكليف، ولا يُكلَّف العون في مكانين، ويتحرر الطاقم آليا مع التكليف"
+   },
+   "category": "الجسور",
+   "block": "bridge",
+   "tone": "slate",
+   "icon": "hub",
+   "sequence": 92,
+   "application": false,
+   "auto_install": true,
+   "menu_parent": "opscentres",
+   "version": "1.0.0",
+   "depends": [
+    "opscentres",
+    "hr"
    ]
   }
  ]

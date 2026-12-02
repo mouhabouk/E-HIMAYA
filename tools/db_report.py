@@ -43,7 +43,7 @@ def main():
                         cross[(src, dst)] += 1
         L = ["# تقرير قاعدة البيانات: الجداول والمفاتيح الأجنبية والتقاطعات", "",
              "يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.", "",
-             f"- الأنظمة المثبتة: **{len(P.installed())}** (21 نظاما و3 جسور)",
+             f"- الأنظمة المثبتة: **{len(P.installed())}** ({sum(1 for m in P.manifests.values() if m.get('block') != 'bridge')} نظاما و{sum(1 for m in P.manifests.values() if m.get('block') == 'bridge')} جسور)",
              f"- الجداول: **{len(P.tables)}** جدولا للأنظمة، و{len([t for t in insp.get_table_names() if t.startswith('ir_')])} جداول للنواة الداخلية (`ir_*`)",
              f"- المفاتيح الأجنبية: **{len(rows)}**، منها {intra} داخل النظام نفسه و{sum(cross.values())} عابرة نحو نظام آخر",
              f"- العابرة نحو النواة: {sum(v for (s, d), v in cross.items() if d == 'base')}، ونحو نظام آخر غير النواة: {sum(v for (s, d), v in cross.items() if d != 'base')} (كلها مصرّح بها في `depends`)", "",

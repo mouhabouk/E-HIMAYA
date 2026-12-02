@@ -1,0 +1,29 @@
+key = "opscentres_hr"
+version = "1.0.0"
+min_platform = "1.3.0"
+sequence = 92
+block = "bridge"
+category = "الجسور"
+tone = "slate"
+icon = "hub"
+depends = ["opscentres", "hr"]
+application = false
+auto_install = true
+menu_parent = "opscentres"
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "طاقم التكليف"
+fr = "Engagements ↔ agents"
+en = "Assignments ↔ crews"
+
+[summary]
+ar = "وحدة جسر: أعوان التدخل الحاضرون اليوم يُضَمّون إلى طاقم تكليف، ولا يُكلَّف العون في مكانين، ويتحرر الطاقم آليا مع التكليف"
+
+[[menu]]
+model = "opscentres_hr.crew"
+
+[[on]]
+model = "opscentres.assignment"
+event = "state"
+function = "assignment_moved"

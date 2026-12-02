@@ -3,7 +3,7 @@ and every crossing").
 
 For SQLite and, with EH_TEST_PG set, PostgreSQL:
 1. every system installs alone on an empty platform, with exactly the systems it depends on, and its tables exist;
-2. the full suite installs (21 systems and 4 bridges) and every reference field is a real foreign key in the database,
+2. the full suite installs (21 systems and 5 bridges) and every reference field is a real foreign key in the database,
    pointing to the table of the declared model, inside the system or towards a system it depends on;
 3. every reference refuses a record that does not exist (the database answers, not the code);
 4. every reference does what it says when the record it points to is deleted (CASCADE or SET NULL);
@@ -76,7 +76,7 @@ class Integrity(unittest.TestCase):
 
     def test_2_every_reference_is_a_declared_foreign_key(self):
         w, P = self.full()
-        self.assertEqual(len(P.installed()), 25)
+        self.assertEqual(len(P.installed()), 26)
         insp = sa.inspect(P.engine)
         checked = 0
         for model, cls in P.models.items():
@@ -151,7 +151,7 @@ class Integrity(unittest.TestCase):
                 self.assertEqual(len(arch), 1, name)
                 self.assertEqual(c.execute(sa.text(f'SELECT count(*) FROM "{arch[0]}"')).scalar(), n, name)
         P.install([a["key"] for a in P.catalogue()["addons"]])
-        self.assertEqual(len(P.installed()), 25)
+        self.assertEqual(len(P.installed()), 26)
         with P.engine.begin() as c:
             for model in P.models:
                 make_record(P, c, model)
