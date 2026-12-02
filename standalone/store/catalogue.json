@@ -2,9 +2,9 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 25,
- "issued": "2026-12-02T06:24:07+00:00",
- "expires": "2027-01-01T06:24:07+00:00",
+ "sequence": 26,
+ "issued": "2026-12-02T06:39:31+00:00",
+ "expires": "2027-01-01T06:39:31+00:00",
  "platform": {
   "version": "1.3.1",
   "releases": [
@@ -1010,6 +1010,22 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/alerts-2.0.0.zip",
+     "sha256": "b3c7c14c6d02b3bcabaf393b6360ed3ad6f6d3fdbcbcfcdc3ef7b97bedc7d069",
+     "size": 15736,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "عمق التنبيهات: إشعار إعلامي (موضوع وجمهور: الجميع، المتطوعون، الأطباء، حساب واحد) أو تنبيه جغرافي عاجل (الخطورة والفئة والخطر، النهاية خلال الأيام المسموحة، التعليمات، الاستعجال واليقين والاستجابة مقترحة من الخطر)؛ المنطقة كامل البلاد أو ولاية أو معتمدية أو دائرة؛ الغرفة الجهوية لولايتها وحدها. مسودة تُعدَّل ثم تُنشر؛ مراجعة الشخص الثاني للتنبيه، والنشر الفردي باستعجال وسببه واطلاع شخص ثان بعده؛ الإشعار الإعلامي معلّق في مستوى الكارثة؛ الإلغاء يترك ما لم يُوزَّع ويرفع التنبيه عن الهواتف؛ الانتهاء بنفسه؛ المسودة تُحذف. التوزيع لكل قناة يحسب المستلمين عند التوزيع من المنطقة والجمهور: صندوق المواطن في التطبيق (يقرؤه ويعلّمه مقروءا)، وعدد الأرقام والعناوين للرسائل القصيرة والبريد. كل تنبيه منشور للجميع رسالة CAP 1.2 (تنبيه ثم إلغاء) محفوظة كما بُنيت، «تجربة» حتى يجعلها المدير «فعلية». حملات الإصدار الأول تصير إشعارات.",
+      "fr": "Profondeur des alertes : notification d'information (sujet, public : tous, bénévoles, médecins, un compte) ou alerte géographique urgente (gravité, catégorie et aléa, fin dans les jours permis, consignes, urgence, certitude et réponse proposées selon l'aléa) ; zone : pays, gouvernorat, délégation ou cercle ; une salle régionale dans son gouvernorat seulement. Brouillon modifiable puis publication ; quatre yeux pour l'alerte, publication seule en urgence avec motif et prise de connaissance a posteriori ; information suspendue au niveau catastrophe ; annulation (envois en attente abandonnés, alerte levée sur les téléphones) ; expiration automatique ; brouillon supprimable. Diffusion par canal calculée au moment de l'envoi : boîte de réception du citoyen dans l'application (lue, marquée), nombre de numéros et d'adresses pour SMS et courriel. Chaque alerte publique devient un message CAP 1.2 (Alert puis Cancel), conservé tel quel, « Test » jusqu'au passage en « Actual ». Les campagnes de la 1.0.0 deviennent des notifications.",
+      "en": "Depth of alerts: informational notice (topic, audience: everyone, volunteers, doctors, one account) or urgent geographic alert (severity, category and hazard, end within the allowed days, instructions, urgency, certainty and response proposed from the hazard); area: country, governorate, delegation or circle; a regional room within its governorate only. Draft, edit, publish; four eyes for alerts, publishing alone only in an emergency with a reason and a later acknowledgement; information suspended at disaster level; cancellation (pending dispatches skipped, alert lifted on phones); automatic expiry; drafts deleted. Delivery per channel computed at send time: the citizen's app inbox (read, marked), counts of numbers and addresses for SMS and e-mail. Every public alert becomes a CAP 1.2 message (Alert then Cancel), kept as built, «Test» until set to «Actual». First-version campaigns become notices."
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "alerts",
@@ -1019,7 +1035,7 @@
     "en": "Alerts and communication"
    },
    "summary": {
-    "ar": "حملات التنبيه والتواصل مع المواطنين"
+    "ar": "الإشعارات الإعلامية والتنبيهات الجغرافية العاجلة بمراجعة شخص ثان، توزيعها وصندوق المواطن، وتصديرها CAP 1.2"
    },
    "category": "فضاءات الشركاء",
    "block": "partnerSpaces",
@@ -1029,9 +1045,10 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "2.0.0",
    "depends": [
-    "base"
+    "base",
+    "opscentres"
    ]
   },
   {
