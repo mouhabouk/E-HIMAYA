@@ -2,9 +2,9 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 20,
- "issued": "2026-12-02T04:58:48+00:00",
- "expires": "2027-01-01T04:58:48+00:00",
+ "sequence": 21,
+ "issued": "2026-12-02T05:16:49+00:00",
+ "expires": "2027-01-01T05:16:49+00:00",
  "platform": {
   "version": "1.3.1",
   "releases": [
@@ -617,6 +617,22 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/partners-2.0.0.zip",
+     "sha256": "cc42778936e5f8feda891292fdc8920951ec6e0852bf7523cb01c62227d75dd2",
+     "size": 12872,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "عمق الجهات المتداخلة: دليل الجهات (الإسعاف، الأمن، الحرس، الكهرباء والغاز، المياه، الغابات، المحيط...) لولاية أو وطنية، بمسؤوليها بترتيب الاتصال وهواتفهم مشفرة؛ تحفظ الجهة غرفتها (الجهوية لولايتها والمركزية للوطنية)، وتُؤرشف ولا تُحذف وتعود كما كانت. لكل حادث جديد تقترح القواعد الجهات بصنفه وتصنيفه، من دليل ولايته وإلا الوطنية وإلا «غير موجودة» برقمها العمومي؛ تؤكد الغرفة أو تضيف، والأسماء تُنسخ فيبقى التاريخ كما كان. كل مكالمة تُسجَّل: نتيجتها وما طُلب وما وُعد به والوصول المتوقع وتذكير متابعة، وتُكتب في الخط الزمني للحادث. الربط الآلي: جهة اتفاقيتها ممضاة تأخذ قناة (إعلام، اتجاهين، تجربة مع شريك محاكى [SIM])؛ المشاركة قرار العون، بما يسمح به ملف الاتفاقية فقط (بيانات المبلّغ بسبب مكتوب)، موقّعة HMAC-SHA256 بمفتاح الجهة؛ وما لم تُقرّ به الجهة بعد محاولاتها يطلب الاتصال بها. الجهات والاتفاقيات القديمة تبقى.",
+      "fr": "Profondeur des partenaires : annuaire des organismes (SAMU, police, garde nationale, STEG, SONEDE, forêts, ANPE...) régionaux ou nationaux, avec leurs responsables dans l'ordre d'appel et téléphones chiffrés ; chaque organisme gardé par sa salle, archivé et non supprimé, restauré tel quel. Pour chaque nouvel incident, les règles proposent les organismes selon la catégorie et la classification (du gouvernorat, sinon national, sinon « absent » avec son numéro public) ; la salle confirme ou ajoute ; les noms sont copiés. Chaque appel est enregistré (résultat, demandes, promesses, arrivée prévue, rappel) et va au fil de l'incident. Liaison automatique : un organisme à convention signée reçoit un canal ; le partage est la décision de l'agent, limité au profil de la convention, signé HMAC-SHA256 ; sans accusé après les tentatives, la salle est invitée à appeler. Organismes et conventions anciens conservés.",
+      "en": "Depth of partner bodies: directory of bodies (SAMU, police, national guard, STEG, SONEDE, forests, ANPE...) regional or national, with officials in calling order and encrypted phones; each body kept by its room, archived never deleted, restored as it was. For each new incident the rules suggest bodies by category and classification (the governorate's, else national, else 'missing' with its public number); the room confirms or adds; names are copied. Each call is recorded (result, asked, promised, expected arrival, follow-up) and goes to the incident's timeline. Automatic link: a body with a signed agreement gets a channel; sharing is the agent's decision, limited to the agreement's profile, signed HMAC-SHA256; without acknowledgement after the attempts, the room is asked to call. Old bodies and agreements kept."
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "partners",
@@ -626,7 +642,7 @@
     "en": "Partner agencies"
    },
    "summary": {
-    "ar": "الجهات المتداخلة واتفاقيات التعاون"
+    "ar": "دليل الجهات ومسؤوليها، إعلامها بالحوادث بالهاتف وتتبع المكالمات، واتفاقيات الربط الآلي برسائل موقّعة"
    },
    "category": "الأنظمة العملياتية",
    "block": "operational",
@@ -636,9 +652,10 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "2.0.0",
    "depends": [
-    "base"
+    "base",
+    "opscentres"
    ]
   },
   {
