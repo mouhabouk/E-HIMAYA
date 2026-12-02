@@ -7,7 +7,8 @@ Rules kept here:
 * an update needs the administrator's approval, recorded with his name, before anything is fetched; the database
   is copied first; new tables and columns are added, nothing is dropped or emptied;
 * a rollback puts the previous code back; the columns the update added stay, unused, so no data is lost;
-* a removal archives the system's tables (renamed ``_archived_<table>_<date>``), it never drops them;
+* a removal archives the system's tables (renamed ``_archived_<table>_<date>``), it never drops them; their timeline
+  and files are set aside with them (``~<date>~<model>``), never shown on the records of a later install;
 * the mother panel is revealed to the users only by the administrator, once every chosen system is installed.
 """
 
@@ -423,6 +424,10 @@ class Platform:
         for t in reversed(self.meta.sorted_tables):
             if t.name in names:
                 deleted[t.name] = c.execute(sa.delete(t)).rowcount
+        stamp = utcnow().strftime("%Y%m%d%H%M%S")
+        for n in [n for n, a in self.model_addon.items() if a == key]:  # set aside with the old records (kept in the backup)
+            for t in (self.ir_message, self.ir_attachment):
+                c.execute(sa.update(t).where(t.c.res_model == n).values(res_model=f"~{stamp}~{n}"[:64]))
         c.execute(sa.delete(self.ir_ref).where(self.ir_ref.c.addon == key))
         return deleted
 
@@ -632,6 +637,9 @@ class Platform:
                         if seq:
                             c.execute(sa.text(f'ALTER SEQUENCE {seq} RENAME TO "{new[:55]}_seq"'))
                     archived.append(new)
+            for n in names:  # the timeline and files go with the archive: a later install reuses the record ids
+                for t in (self.ir_message, self.ir_attachment):
+                    c.execute(sa.update(t).where(t.c.res_model == n).values(res_model=f"~{stamp}~{n}"[:64]))
             c.execute(sa.delete(self.ir_ref).where(self.ir_ref.c.addon == key))
             c.execute(sa.update(self.ir_module).where(self.ir_module.c.key == key).values(state="removed"))
             self.log(c, "remove", key, inst[key], None, by, json.dumps({"archived": archived}))
