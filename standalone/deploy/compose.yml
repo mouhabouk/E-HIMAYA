@@ -1,0 +1,18 @@
+# docker compose -f deploy/compose.yml up -d   (from the platform folder; the store is mounted read-only)
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_DB: ehimaya, POSTGRES_USER: ehimaya, POSTGRES_PASSWORD: "${EH_DB_PASSWORD:?set EH_DB_PASSWORD}" }
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "ehimaya"], interval: 5s, retries: 20 }
+  platform:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      EH_HOME: /app
+      EH_DATABASE_URL: "postgresql+psycopg://ehimaya:${EH_DB_PASSWORD}@db/ehimaya"
+      EH_STORE: /store
+      EH_STORE_PUBKEY: /app/keys/store.pub
+    volumes: [ "../store:/store:ro", "platform:/app/var" ]
+    ports: [ "127.0.0.1:8069:8069" ]
+volumes: { pgdata: {}, platform: {} }

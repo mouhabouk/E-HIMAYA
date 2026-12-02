@@ -1,0 +1,2422 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ar" xml:lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-12-02" />
+  <title>منظومة ء-حماية المستقلة: الدليل التفصيلي</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css">body{font-family:"Noto Naskh Arabic","Amiri","Segoe UI",Tahoma,sans-serif;direction:rtl;max-width:900px;margin:24px auto;padding:0 16px;line-height:1.8;color:#1b2333;background:#fff}
+h1,h2,h3{color:#1f3fa0}h2{border-bottom:2px solid #c9a24a;padding-bottom:4px;margin-top:2em}
+code,pre{direction:ltr;unicode-bidi:embed;font-family:Consolas,monospace;font-size:.9em}
+pre{background:#f4f6fb;border:1px solid #d8deeb;border-radius:6px;padding:10px;overflow-x:auto;text-align:left}
+table{border-collapse:collapse;width:100%;margin:1em 0}td,th{border:1px solid #d8deeb;padding:6px 8px;vertical-align:top}th{background:#eef1f8}
+blockquote{border-right:4px solid #c9a24a;margin:1em 0;padding:4px 12px;background:#fbf7ec}
+@media print{pre{white-space:pre-wrap}h2{page-break-after:avoid}}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">منظومة ء-حماية المستقلة: الدليل التفصيلي</h1>
+<p class="subtitle">المكونات، البنية، قاعدة البيانات، المتجر، التنصيب
+خطوة بخطوة، أدوات التنفيذ والأوامر</p>
+<p class="date">2026-12-02</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#الفكرة-في-صفحة-واحدة" id="toc-الفكرة-في-صفحة-واحدة">1.
+الفكرة في صفحة واحدة</a></li>
+<li><a href="#المكونات-ماذا-في-المجلد" id="toc-المكونات-ماذا-في-المجلد">2. المكونات: ماذا في المجلد</a></li>
+<li><a href="#البنية-المعمارية" id="toc-البنية-المعمارية">3. البنية
+المعمارية</a>
+<ul>
+<li><a href="#قدرات-النواة-1.3.0-يستعملها-كل-نظام" id="toc-قدرات-النواة-1.3.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.3.0
+(يستعملها كل نظام)</a></li>
+</ul></li>
+<li><a href="#الأنظمة" id="toc-الأنظمة">4. الأنظمة</a>
+<ul>
+<li><a href="#عمق-نظام-البلاغات-2.0.0" id="toc-عمق-نظام-البلاغات-2.0.0">4.1 عمق نظام البلاغات (2.0.0)</a></li>
+<li><a href="#عمق-غرف-العمليات-2.0.0" id="toc-عمق-غرف-العمليات-2.0.0">4.2 عمق غرف العمليات (2.0.0)</a></li>
+<li><a href="#عمق-الأسطول-2.0.0-وجسر-تكليف-الوسائل" id="toc-عمق-الأسطول-2.0.0-وجسر-تكليف-الوسائل">4.3 عمق الأسطول (2.0.0)
+وجسر تكليف الوسائل</a></li>
+</ul></li>
+<li><a href="#قاعدة-البيانات" id="toc-قاعدة-البيانات">5. قاعدة
+البيانات</a>
+<ul>
+<li><a href="#قاعدة-واحدة-جداول-لكل-نظام" id="toc-قاعدة-واحدة-جداول-لكل-نظام">5.1 قاعدة واحدة، جداول لكل
+نظام</a></li>
+<li><a href="#الربط-مفاتيح-أجنبية-حقيقية" id="toc-الربط-مفاتيح-أجنبية-حقيقية">5.2 الربط: مفاتيح أجنبية
+حقيقية</a></li>
+<li><a href="#عقد-الاستقلالية" id="toc-عقد-الاستقلالية">5.3 عقد
+الاستقلالية</a></li>
+<li><a href="#ترتيب-التنصيب-من-يحتاج-من" id="toc-ترتيب-التنصيب-من-يحتاج-من">5.4 ترتيب التنصيب (من يحتاج
+من)</a></li>
+<li><a href="#الربط-بين-نظامين-مستقلين-الجسور" id="toc-الربط-بين-نظامين-مستقلين-الجسور">5.5 الربط بين نظامين مستقلين:
+الجسور</a></li>
+<li><a href="#تقرير-التقاطعات" id="toc-تقرير-التقاطعات">5.6 تقرير
+التقاطعات</a></li>
+</ul></li>
+<li><a href="#الموقع-والخريطة-والتحليل" id="toc-الموقع-والخريطة-والتحليل">6. الموقع والخريطة والتحليل</a></li>
+<li><a href="#الدخول-وتأكيد-النفاذ" id="toc-الدخول-وتأكيد-النفاذ">7.
+الدخول وتأكيد النفاذ</a></li>
+<li><a href="#المتجر" id="toc-المتجر">8. المتجر</a>
+<ul>
+<li><a href="#النشر-فريق-التطوير" id="toc-النشر-فريق-التطوير">8.1 النشر
+(فريق التطوير)</a></li>
+<li><a href="#ما-تتحقق-منه-المنصة-قبل-أي-شيء" id="toc-ما-تتحقق-منه-المنصة-قبل-أي-شيء">8.2 ما تتحقق منه المنصة قبل أي
+شيء</a></li>
+<li><a href="#مكان-المتجر" id="toc-مكان-المتجر">8.3 مكان المتجر</a></li>
+</ul></li>
+<li><a href="#دورة-حياة-النظام" id="toc-دورة-حياة-النظام">9. دورة حياة
+النظام</a>
+<ul>
+<li><a href="#تحيين-الإصدارات-تنزيل-الجديد-الرجوع-إلى-السابق-حذف-القديم" id="toc-تحيين-الإصدارات-تنزيل-الجديد-الرجوع-إلى-السابق-حذف-القديم">9.1
+تحيين الإصدارات: تنزيل الجديد، الرجوع إلى السابق، حذف القديم</a></li>
+</ul></li>
+<li><a href="#الأدوات-والإصدارات" id="toc-الأدوات-والإصدارات">10.
+الأدوات والإصدارات</a></li>
+<li><a href="#التنصيب-خطوة-بخطوة" id="toc-التنصيب-خطوة-بخطوة">11.
+التنصيب خطوة بخطوة</a>
+<ul>
+<li><a href="#أ-جهاز-تجربة-خمس-دقائق" id="toc-أ-جهاز-تجربة-خمس-دقائق">11.أ جهاز تجربة (خمس دقائق)</a></li>
+<li><a href="#ب-خادم-الإنتاج-ubuntu-24.04" id="toc-ب-خادم-الإنتاج-ubuntu-24.04">11.ب خادم الإنتاج (Ubuntu
+24.04)</a></li>
+<li><a href="#ج-بالحاويات-docker" id="toc-ج-بالحاويات-docker">11.ج
+بالحاويات (Docker)</a></li>
+<li><a href="#د-منصة-دون-إنترنت" id="toc-د-منصة-دون-إنترنت">11.د منصة
+دون إنترنت</a></li>
+<li><a href="#هـ-إنشاء-المدير-من-سطر-الأوامر-بدل-الشاشة-الأولى" id="toc-هـ-إنشاء-المدير-من-سطر-الأوامر-بدل-الشاشة-الأولى">11.هـ إنشاء
+المدير من سطر الأوامر (بدل الشاشة الأولى)</a></li>
+</ul></li>
+<li><a href="#مرجع-الأوامر" id="toc-مرجع-الأوامر">12. مرجع الأوامر</a>
+<ul>
+<li><a href="#سطر-الأوامر-.eh" id="toc-سطر-الأوامر-.eh">12.1 سطر الأوامر
+<code>./eh</code></a></li>
+<li><a href="#السكريبتات" id="toc-السكريبتات">12.2 السكريبتات</a></li>
+<li><a href="#ملف-الإعدادات-etcehimayaehimaya.env" id="toc-ملف-الإعدادات-etcehimayaehimaya.env">12.3 ملف الإعدادات
+<code>/etc/ehimaya/ehimaya.env</code></a></li>
+<li><a href="#الواجهة-البرمجية-للربط-مع-أنظمة-أخرى" id="toc-الواجهة-البرمجية-للربط-مع-أنظمة-أخرى">12.4 الواجهة البرمجية
+(للربط مع أنظمة أخرى)</a></li>
+</ul></li>
+<li><a href="#تطوير-نظام-جديد-أو-تحسين-نظام" id="toc-تطوير-نظام-جديد-أو-تحسين-نظام">13. تطوير نظام جديد أو تحسين
+نظام</a></li>
+<li><a href="#الاختبارات" id="toc-الاختبارات">14. الاختبارات</a></li>
+<li><a href="#النسخ-الاحتياطي-والاسترجاع" id="toc-النسخ-الاحتياطي-والاسترجاع">15. النسخ الاحتياطي
+والاسترجاع</a></li>
+<li><a href="#استكشاف-الأعطال" id="toc-استكشاف-الأعطال">16. استكشاف
+الأعطال</a></li>
+<li><a href="#ما-جرب-وما-بقي" id="toc-ما-جرب-وما-بقي">17. ما جُرّب وما
+بقي</a></li>
+<li><a href="#اللقطات" id="toc-اللقطات">18. اللقطات</a></li>
+</ul>
+</nav>
+<blockquote>
+<p>هذا المجلد <strong>مستقل تماما عن المنظومة الحالية</strong> (المستودع
+<code>mouhabouk/e-himaya</code>): لا يقرأ منها شيئا عند التشغيل ولا يغيّر
+فيها شيئا. أُخذت منه فقط، نسخا، الهوية البصرية (الشعار، الخط، خريطة
+النقاط الذهبية، ألوان نظام التصميم) وحدود الولايات والمعتمديات
+والعمادات. بُني بطلب يامن في 2026-12-01: «بناء المنظومة بشكل مستقل
+للعناصر، كل نظام بطريقة مستقلة متبعا نظام Odoo في الفكرة والشكل
+والأيقونات، مع دليل تفصيلي للمكونات وطريقة التنصيب وأدوات التنفيذ
+والأوامر».</p>
+</blockquote>
+<h1 id="الفكرة-في-صفحة-واحدة">1. الفكرة في صفحة واحدة</h1>
+<p>المنصة <strong>نواة صغيرة</strong> وفوقها <strong>أنظمة
+مستقلة</strong> تُثبَّت من <strong>متجر موقّع</strong>، كما في Odoo:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>في Odoo</th>
+<th>في ء-حماية</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>base</code></td>
+<td><strong>النواة</strong> <code>base</code>: الحسابات، الولايات،
+المعتمديات، العمادات، الوحدات</td>
+</tr>
+<tr class="even">
+<td>وحدة (module/addon) في مجلد بـ <code>__manifest__.py</code></td>
+<td><strong>نظام</strong> في مجلد
+<code>addons_src/&lt;المفتاح&gt;/</code> بـ
+<code>manifest.toml</code></td>
+</tr>
+<tr class="odd">
+<td><code>models.py</code> بحقول <code>fields.Char</code>…</td>
+<td><code>models.py</code> بحقول <code>Char</code>،
+<code>Many2one</code>… (<code>ehimaya/orm.py</code>)</td>
+</tr>
+<tr class="even">
+<td>شاشة Apps</td>
+<td><strong>متجر الأنظمة</strong> (أيقونة المتجر الذهبية بجانب زر الوضع
+الليلي)</td>
+</tr>
+<tr class="odd">
+<td>قائمة التطبيقات بالأيقونات</td>
+<td><strong>الشاشة الرئيسية</strong>: شبكة أيقونات الأنظمة المثبتة</td>
+</tr>
+<tr class="even">
+<td>list view / form view / pivot</td>
+<td>قائمة، نموذج، <strong>خريطة وتحليل</strong> (الولاية › المعتمدية ›
+العمادة)</td>
+</tr>
+<tr class="odd">
+<td>وحدة جسر <code>auto_install</code> (مثل
+<code>sale_stock</code>)</td>
+<td><strong>جسور</strong>: <code>reports_fleet</code>،
+<code>reports_hr</code>، <code>fleet_hr</code></td>
+</tr>
+<tr class="even">
+<td>post_init_hook</td>
+<td><code>hooks.py:post_install</code></td>
+</tr>
+<tr class="odd">
+<td>migrations/<version>/</td>
+<td><code>migrations/&lt;الإصدار&gt;.py</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>اتجاهان للتنصيب، بالأداة نفسها:</strong></p>
+<ol type="1">
+<li><strong>المنظومة الشاملة:</strong> زر «تثبيت المنظومة الشاملة» في
+المتجر، أو <code>./eh full-suite</code>: 21 نظاما و3 جسور.</li>
+<li><strong>المنصة والتثبيت حسب الحاجة:</strong> النواة واللوحتان الأم
+تأتي مع المنصة، ثم يختار المدير من المتجر ما يحتاجه، ويضيف لاحقا ما
+يشاء. كل نظام يُثبَّت مع ما يعتمد عليه فقط.</li>
+</ol>
+<h1 id="المكونات-ماذا-في-المجلد">2. المكونات: ماذا في المجلد</h1>
+<pre><code>بناء منظومة ء-حماية المستقلة/
+├── README.md                 البداية السريعة
+├── eh                        الأمر المختصر: ./eh &lt;أمر&gt;
+├── requirements.txt          مكتبات التشغيل بإصداراتها المختبرة
+├── requirements-dev.txt      + أدوات الاختبار
+├── pyproject.toml
+├── ehimaya/                  النواة (Python)
+│   ├── orm.py                الحقول والنماذج: Char, Text, Integer, Float, Boolean, Date, Datetime, Selection, Many2one
+│   ├── platform.py           المنصة: تحميل الأنظمة، التثبيت، التحديث، الرجوع، الإزالة، الكشف، عقد الاستقلالية
+│   ├── store.py              المتجر: الفهرس، التوقيع Ed25519، التحقق، جلب الحزم والتحقق من SHA-256
+│   ├── publish.py            النشر (جهة فريق التطوير): حزم الأنظمة وتوقيع الفهرس
+│   ├── auth.py               الحسابات، كلمة المرور (scrypt)، رمز النفاذ بالبريد أو الهاتف، الجلسات
+│   ├── geo.py                من الإحداثيات إلى الولاية والمعتمدية والعمادة، وأشكال الخريطة
+│   ├── server.py             الخادم (FastAPI): الواجهة البرمجية والواجهة
+│   └── __main__.py           سطر الأوامر
+├── addons_src/               مصدر الأنظمة: مجلد لكل نظام (24)
+│   └── fleet/
+│       ├── manifest.toml     الاسم بالعربية والفرنسية والإنجليزية، الإصدار، الاعتماديات، اللون، الأيقونة، القوائم
+│       ├── models.py         النماذج (الجداول)
+│       ├── data.json         بيانات أولية (اختياري)
+│       ├── hooks.py          ما يُنفَّذ بعد التثبيت (اختياري)
+│       ├── migrations/       ترحيل البيانات بين الإصدارات (اختياري)
+│       ├── CHANGES.toml      ملاحظات الإصدار التي يراها المدير قبل الموافقة (اختياري)
+│       ├── README.md
+│       └── static/icon.svg   أيقونة النظام (مربع ملوّن مستدير وفي وسطه رمز أبيض)
+├── store/                    المتجر المنشور: catalogue.json، catalogue.sig، packages/&lt;نظام&gt;-&lt;إصدار&gt;.zip
+├── keys/                     store.pub (يُوزَّع)، store-signing.key (سرّي، لا يغادر جهاز النشر)
+├── web/                      الواجهة: index.html، app.js، app.css، الخطوط، الشعار، خريطة النقاط الذهبية
+├── scripts/                  سكريبتات التنصيب والنشر والنسخ (القسم 11)
+├── deploy/                   ملف الخدمة systemd، إعداد nginx، ملف الإعدادات، Dockerfile، compose.yml
+├── tools/                    db_report.py (تقرير التقاطعات)، demo_data.py (بيانات تجريبية [SIM])
+├── tests/                    الاختبارات (القسم 14)
+└── docs/                     هذا الدليل، تقرير قاعدة البيانات db-crossings.md</code></pre>
+<p>على الخادم، المنصة نفسها تحفظ في <code>var/</code>: قاعدة SQLite إن
+لم تُستعمل PostgreSQL، والأنظمة المثبتة (<code>var/addons/</code>)،
+والإصدارات السابقة للرجوع (<code>var/addons_prev/</code>)، والمزالة
+(<code>var/addons_removed/</code>)، ونسخ القاعدة قبل كل تحديث
+(<code>var/backups/</code>)، وصندوق الرسائل التجريبي
+(<code>var/outbox.log</code>).</p>
+<h1 id="البنية-المعمارية">3. البنية المعمارية</h1>
+<pre><code> فريق التطوير                                   المنصة (خادم الديوان)
+ ─────────────                                  ──────────────────────
+ addons_src/&lt;نظام&gt;/   ──./eh publish──►  store/  ──HTTPS أو قرص USB──►  ./eh / المتجر في الواجهة
+   manifest.toml        حزم zip              catalogue.json + .sig         1. التحقق من التوقيع والصلاحية
+   models.py            + SHA-256            (Ed25519)                     2. ترتيب الاعتماديات
+   static/icon.svg      + فهرس موقّع                                       3. جلب الحزمة والتحقق من SHA-256
+                                                                           4. عقد الاستقلالية
+                                                                           5. إنشاء الجداول والمفاتيح الأجنبية
+                                                                           6. البيانات الأولية والخطافات
+                                                                           7. القوائم والأيقونة في الواجهة</code></pre>
+<p><strong>طبقات المنصة:</strong></p>
+<ol type="1">
+<li><strong>النواة</strong> (<code>ehimaya/</code>): لا تعرف أي نظام
+بعينه. تقرأ البيانات الوصفية لكل نظام وتبني جداوله وقوائمه
+وواجهاته.</li>
+<li><strong>الأنظمة</strong> (<code>var/addons/&lt;نظام&gt;/</code>): كل
+نظام لا يرى إلا النواة وما صرّح به في <code>depends</code>.</li>
+<li><strong>الواجهة</strong> (<code>web/</code>): واجهة واحدة عامة تبني
+القائمة والنموذج والخريطة والتحليل من وصف الحقول، كما يفعل عميل
+Odoo.</li>
+</ol>
+<p><strong>جداول النواة الداخلية</strong> (<code>ir_*</code>، كما في
+Odoo):</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الجدول</th>
+<th>ما يحفظه</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ir_module</code></td>
+<td>كل نظام: إصداره، حالته (مثبت، مزال)، بيانه الكامل، تاريخ تثبيته</td>
+</tr>
+<tr class="even">
+<td><code>ir_history</code></td>
+<td>كل عملية: تثبيت، موافقة، تحديث، رجوع، إزالة، كشف، بمن قام بها
+ومتى</td>
+</tr>
+<tr class="odd">
+<td><code>ir_approval</code></td>
+<td>موافقة المدير على كل تحديث (النظام، الإصدار، الاسم، الوقت)</td>
+</tr>
+<tr class="even">
+<td><code>ir_setting</code></td>
+<td>الإعدادات: هل كُشفت اللوحة الأم، آخر رقم تسلسلي قُبل من المتجر</td>
+</tr>
+<tr class="odd">
+<td><code>ir_ref</code></td>
+<td>المعرّفات الثابتة للبيانات الأولية (مثل <code>gov_TN11</code>)، فلا
+تُكرَّر ولا تُستبدل عند التحديث</td>
+</tr>
+<tr class="even">
+<td><code>ir_user</code></td>
+<td>الحسابات: الاسم، البريد، الهاتف، كلمة المرور (scrypt)، قناة التأكيد،
+الأنظمة الممنوحة</td>
+</tr>
+<tr class="odd">
+<td><code>ir_challenge</code></td>
+<td>رموز النفاذ الجارية (مخزّنة كبصمة، لا كنص) وعدد المحاولات</td>
+</tr>
+<tr class="even">
+<td><code>ir_session</code></td>
+<td>الجلسات المفتوحة (مخزّنة كبصمة) وتاريخ انتهائها</td>
+</tr>
+<tr class="odd">
+<td><code>ir_message</code></td>
+<td><strong>الخط الزمني</strong> لكل سجل (كالـ chatter في Odoo):
+انتقالات الحالة، الأزرار، الملاحظات، الملفات، بمن ومتى</td>
+</tr>
+<tr class="even">
+<td><code>ir_attachment</code></td>
+<td><strong>المرفقات</strong>: الاسم، النوع المعلن والنوع الذي أكدته
+بايتات الملف، البصمة SHA-256، الحجم، الحالة (سليم أو محجوز)</td>
+</tr>
+<tr class="odd">
+<td><code>ir_cron</code></td>
+<td><strong>المهام الدورية</strong>: آخر تشغيل لكل مهمة ونتيجته</td>
+</tr>
+</tbody>
+</table>
+<h2 id="قدرات-النواة-1.3.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.3.0
+(يستعملها كل نظام)</h2>
+<p>أُضيفت إلى النواة عند نقل عمق البلاغات، مرة واحدة، فتخدم كل نظام بعده
+دون أن يكتبها من جديد:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>القدرة</th>
+<th>كيف يصرّح بها النظام في <code>models.py</code></th>
+<th>ما تفعله النواة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>مسار الحالات</strong></td>
+<td><code>status = Selection([...], transitions={&quot;received&quot;: [&quot;in_progress&quot;, ...]})</code>
+و<code>_workflow = &quot;status&quot;</code></td>
+<td>شريط الحالات وأزرار الانتقال في النموذج؛ ترفض كل انتقال غير مسموح
+(409)؛ تسجّل كل انتقال في الخط الزمني بمن ومتى ولماذا؛ لا يتغيّر الحقل
+بالتعديل العادي</td>
+</tr>
+<tr class="even">
+<td><strong>الأزرار</strong></td>
+<td><code>@action(&quot;تكفّل الغرفة بالبلاغ&quot;, states=[...], when={...}, params=[...])</code></td>
+<td>زر في النموذج يظهر في الحالات والشروط المصرّح بها فقط، يسأل ما يحتاجه
+(نص، اختيار من قائمة، بطاقة أسئلة)، ويُنفَّذ على الخادم في معاملة
+واحدة</td>
+</tr>
+<tr class="odd">
+<td><strong>الخطافات</strong></td>
+<td><code>on_create</code>، <code>after_create</code>،
+<code>on_write</code>، <code>after_write</code> (منذ 1.2.0)،
+<code>on_state</code></td>
+<td>إكمال القيم وفحصها قبل الحفظ (رمز التتبع، الأجل…)، وما يلزم بعد
+التعديل في المعاملة نفسها (إعادة حساب مستوى القيادة)</td>
+</tr>
+<tr class="even">
+<td><strong>التنبيه بين الأنظمة</strong> (منذ 1.3.0)</td>
+<td><code>[[on]] model, event, function</code> في
+<code>manifest.toml</code> (event: create أو write أو state)</td>
+<td>الجسر يتبع سجلات نظام آخر دون أن يعرفه ذلك النظام: مثلا تحرير تكليف
+في غرف العمليات يعيد وسيلة الأسطول إلى حالتها، في المعاملة نفسها</td>
+</tr>
+<tr class="odd">
+<td><strong>حدود الرؤية</strong></td>
+<td><code>scope(cls, env)</code></td>
+<td>شرط يُطبَّق على كل قائمة وقراءة وتعديل وزر وحذف: سجل خارجه <strong>غير
+موجود</strong> لهذا المستعمل (404)</td>
+</tr>
+<tr class="even">
+<td><strong>الحقول المشفرة</strong></td>
+<td><code>Text(&quot;...&quot;, encrypted=True, search=True)</code></td>
+<td>AES-256-GCM في القاعدة (<code>v1:...</code>)؛ يُفك فقط لمن يحق له فتح
+السجل؛ البحث بالكلمات الكاملة عبر فهارس عمياء (HMAC)؛ كل قيمة مربوطة
+بحقلها فلا تُفك إن نُقلت إلى حقل آخر</td>
+</tr>
+<tr class="odd">
+<td><strong>المرفقات</strong></td>
+<td><code>_attachments = True</code></td>
+<td>فحص النوع من أول بايتات الملف (لا يُصدَّق النوع المعلن)؛ ملف لا تؤكده
+بايتاته يُحجز ولا يُقدَّم أبدا؛ التخزين مشفرا في <code>var/filestore</code>
+باسم بصمته؛ التنزيل بترويسات تمنع تنفيذه في المتصفح</td>
+</tr>
+<tr class="even">
+<td><strong>المهام الدورية</strong></td>
+<td><code>[[cron]] name, every, function</code> في
+<code>manifest.toml</code></td>
+<td>تشغيل كل 30 ثانية داخل الخادم؛ <code>GET /api/admin/crons</code>
+و<code>POST /api/admin/crons/run</code>؛ إيقاف مهمة بالإعداد
+<code>cron.&lt;اسم&gt;.stopped</code></td>
+</tr>
+<tr class="odd">
+<td><strong>إعدادات النظام</strong></td>
+<td><code>[[setting]] key, string, kind, default</code></td>
+<td><code>GET/PUT /api/settings/&lt;نظام&gt;</code>، يغيّرها المدير وتُسجَّل
+في السجل</td>
+</tr>
+<tr class="even">
+<td><strong>لوحة الحالات</strong></td>
+<td><code>_kanban</code> (أو حقل المسار)</td>
+<td>عرض «لوحة» بأعمدة الحالات، كلوحة Odoo</td>
+</tr>
+<tr class="odd">
+<td><strong>الحذف</strong></td>
+<td><code>_delete = &quot;admin&quot;</code> أو <code>&quot;nobody&quot;</code></td>
+<td>سجلات لا تحذفها الغرف (البلاغ) أو لا تُحذف أبدا (أثر التصعيد)</td>
+</tr>
+<tr class="even">
+<td><strong>غرفة المستعمل</strong></td>
+<td>حقل «غرفة العمليات» في الحسابات</td>
+<td><code>central</code> أو رمز ولاية (<code>TN-11</code>): أساس حدود
+الرؤية</td>
+</tr>
+</tbody>
+</table>
+<p><strong>مفتاح التشفير:</strong> <code>EH_DATA_KEY</code> في ملف
+الإعدادات، أو <code>var/keys/data.key</code> يُنشأ عند أول تشغيل (للمنصة
+وحدها). <strong>احفظ نسخة منه مع النسخ الاحتياطية وبعيدا عنها</strong>:
+دونه لا تُقرأ الحقول المشفرة ولا الملفات.</p>
+<h1 id="الأنظمة">4. الأنظمة</h1>
+<p>21 نظاما (النواة، و17 نظاما يُثبَّت حسب الحاجة، واللوحتان الأم) و4
+جسور.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>النظام</th>
+<th>المفتاح</th>
+<th>الكتلة</th>
+<th>يعتمد على</th>
+<th>النماذج (الجداول)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>النواة</td>
+<td><code>base</code></td>
+<td>النواة</td>
+<td>—</td>
+<td>ولاية (<code>base_governorate</code>)، معتمدية
+(<code>base_delegation</code>)، عمادة (<code>base_sector</code>)، وحدة
+(<code>base_unit</code>)</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>البلاغات والإنذارات وعمليات النجدة <strong>(2.0.0، العمق
+منقول)</strong></td>
+<td><code>reports</code></td>
+<td>الأنظمة العملياتية</td>
+<td><code>base</code></td>
+<td>بلاغ، تدخل، خطوة تصعيد، بطاقة تلقي النداء، إجاباتها، الملف الطبي
+المشفر (القسم 4.1)</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>إدارة مراكز العمليات وتوزيع الوحدات <strong>(2.0.0، العمق
+منقول)</strong></td>
+<td><code>opscentres</code></td>
+<td>الأنظمة العملياتية</td>
+<td><code>base</code></td>
+<td>حادث، ولاية مشاركة، تكليف، طلب دعم بين الولايات، تعليمة وإقرارها،
+المستوى العملياتي للولاية، مركز عمليات، مناوبة (القسم 4.2)</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>تفقد الأعوان عند الخطر</td>
+<td><code>par</code></td>
+<td>الأنظمة العملياتية</td>
+<td><code>base</code>، <code>hr</code></td>
+<td>نداء حضور (<code>par_roll_call</code>)، حضور عون
+(<code>par_roll_line</code>)</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>نظم المعلومات الجغرافية ومناطق الخطر</td>
+<td><code>gis</code></td>
+<td>الأنظمة العملياتية</td>
+<td><code>base</code></td>
+<td>منطقة خطر، مكان حساس، <strong>حملة مسح ميداني، نقطة
+مسح</strong></td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>التنبؤ بالحرائق والفيضانات والكوارث</td>
+<td><code>forecast</code></td>
+<td>الأنظمة العملياتية</td>
+<td><code>base</code></td>
+<td>محطة قيس، نشرة</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td>إدارة الشواطئ والإنقاذ البحري</td>
+<td><code>coastal</code></td>
+<td>الأنظمة العملياتية</td>
+<td><code>base</code></td>
+<td>شاطئ، إنقاذ</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>تحليل الصور والفيديو بالذكاء الاصطناعي</td>
+<td><code>vision</code></td>
+<td>الأنظمة العملياتية</td>
+<td><code>base</code></td>
+<td>كاميرا، اكتشاف</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td>لوحات القيادة والإحصائيات ودعم القرار</td>
+<td><code>decision</code></td>
+<td>الأنظمة العملياتية</td>
+<td><code>base</code></td>
+<td>مؤشر، لوحة قيادة</td>
+</tr>
+<tr class="even">
+<td>9</td>
+<td>الاستراتيجيات</td>
+<td><code>strategies</code></td>
+<td>الأنظمة العملياتية</td>
+<td><code>base</code></td>
+<td>برنامج، إجراء</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td>إدارة الكوارث والتصرف في الأزمات</td>
+<td><code>disasters</code></td>
+<td>الأنظمة العملياتية</td>
+<td><code>base</code></td>
+<td>أزمة، تمرين</td>
+</tr>
+<tr class="even">
+<td>11</td>
+<td>الجهات المشاركة والمتداخلة</td>
+<td><code>partners</code></td>
+<td>الأنظمة العملياتية</td>
+<td><code>base</code></td>
+<td>جهة، اتفاقية</td>
+</tr>
+<tr class="odd">
+<td>12</td>
+<td>إدارة الموارد البشرية</td>
+<td><code>hr</code></td>
+<td>أنظمة الدعم</td>
+<td><code>base</code></td>
+<td>عون، تكوين</td>
+</tr>
+<tr class="even">
+<td>13</td>
+<td>الأسطول والوسائل والصيانة <strong>(2.0.0، العمق منقول)</strong></td>
+<td><code>fleet</code></td>
+<td>أنظمة الدعم</td>
+<td><code>base</code></td>
+<td>وسيلة بحالاتها، إقامة في الورشة بكلفتها، تزوّد بالوقود (بطاقة Agilis)
+(القسم 4.3)</td>
+</tr>
+<tr class="odd">
+<td>14</td>
+<td>التصرف في التفقدات</td>
+<td><code>inspections</code></td>
+<td>أنظمة الدعم</td>
+<td><code>base</code></td>
+<td>منشأة، زيارة تفقد</td>
+</tr>
+<tr class="even">
+<td>15</td>
+<td>التحليل والمعرفة</td>
+<td><code>knowledge</code></td>
+<td>أنظمة الدعم</td>
+<td><code>base</code></td>
+<td>مقال، درس مستخلص</td>
+</tr>
+<tr class="odd">
+<td>16</td>
+<td>إدارة المؤسسات</td>
+<td><code>orgs</code></td>
+<td>فضاءات الشركاء</td>
+<td><code>base</code></td>
+<td>مؤسسة (مع طاقة الاستيعاب)</td>
+</tr>
+<tr class="even">
+<td>17</td>
+<td>المواطنون والمتطوعون والأطباء</td>
+<td><code>citizens</code></td>
+<td>فضاءات الشركاء</td>
+<td><code>base</code></td>
+<td>متطوع، طبيب</td>
+</tr>
+<tr class="odd">
+<td>18</td>
+<td>إدارة التنبيهات والتواصل</td>
+<td><code>alerts</code></td>
+<td>فضاءات الشركاء</td>
+<td><code>base</code></td>
+<td>حملة تنبيه</td>
+</tr>
+<tr class="even">
+<td>19</td>
+<td>اللوحة الأم لمدير النظام</td>
+<td><code>admin</code></td>
+<td>اللوحتان الأم</td>
+<td><code>base</code></td>
+<td>إعلان، والشاشة الأم (المتجر، الكشف، السجل)</td>
+</tr>
+<tr class="odd">
+<td>20</td>
+<td>إعدادات النظام والحسابات</td>
+<td><code>settings</code></td>
+<td>اللوحتان الأم</td>
+<td><code>base</code></td>
+<td>معيار، والحسابات والصلاحيات، والولايات والمعتمديات والعمادات
+والوحدات</td>
+</tr>
+<tr class="even">
+<td>جسر</td>
+<td>ربط التدخلات بالوسائل المشاركة</td>
+<td><code>reports_fleet</code></td>
+<td>الجسور</td>
+<td><code>reports</code>، <code>fleet</code></td>
+<td>وسيلة في تدخل (<code>reports_fleet_engagement</code>)</td>
+</tr>
+<tr class="odd">
+<td>جسر</td>
+<td>ربط التدخلات بالأعوان المشاركين</td>
+<td><code>reports_hr</code></td>
+<td>الجسور</td>
+<td><code>reports</code>، <code>hr</code></td>
+<td>عون في تدخل (<code>reports_hr_crew</code>)</td>
+</tr>
+<tr class="even">
+<td>جسر</td>
+<td>تكليف الوسائل بالحوادث</td>
+<td><code>opscentres_fleet</code></td>
+<td>الجسور</td>
+<td><code>opscentres</code>، <code>fleet</code></td>
+<td>وسيلة مكلفة (<code>opscentres_fleet_engagement</code>)</td>
+</tr>
+<tr class="odd">
+<td>جسر</td>
+<td>سائقو الوسائل من قائمة الأعوان</td>
+<td><code>fleet_hr</code></td>
+<td>الجسور</td>
+<td><code>fleet</code>، <code>hr</code></td>
+<td>سائق وسيلة (<code>fleet_hr_driver</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>النواة واللوحتان الأم <strong>جزء من المنصة</strong>: تُثبَّت عند إنشاء
+مدير النظام ولا تُزال أبدا.</p>
+<h2 id="عمق-نظام-البلاغات-2.0.0">4.1 عمق نظام البلاغات (2.0.0)</h2>
+<p>نُقل من <code>services/api/app/modules/reports</code> في المنظومة
+الحالية (نحو 5000 سطر: domain، sla، jurisdiction، callcards، sniff)،
+بالقواعد نفسها:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الجانب</th>
+<th>القاعدة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>الأصناف</strong></td>
+<td>تسعة: نجدة عاجلة، حريق، فيضان، حادث مرور، غرق، انزلاق تربة، تسرب
+كيميائي، حالة صحية، غيرها</td>
+</tr>
+<tr class="even">
+<td><strong>الحالات</strong></td>
+<td>مُستلم ← قيد المعالجة ← تم التدخل / تدخل متواصل ← مغلق، أو مرفوض
+(بسبب إلزامي). لا انتقال خارج هذا المسار، والبلاغ المغلق لا يُعدَّل</td>
+</tr>
+<tr class="odd">
+<td><strong>رمز التتبع</strong></td>
+<td><code>EH-&lt;السنة&gt;-&lt;الولاية&gt;-&lt;7 أرقام عشوائية&gt;</code>:
+عشوائي لا تسلسلي، فلا يُخمَّن ولا يكشف عدد البلاغات</td>
+</tr>
+<tr class="even">
+<td><strong>المشفّر</strong></td>
+<td>نص البلاغ، اسم المبلّغ، هاتفه، الملف الطبي. يُبحث في النص والهاتف
+بالكلمات الكاملة</td>
+</tr>
+<tr class="odd">
+<td><strong>الاختصاص</strong></td>
+<td>الموقع يحدد الولاية آليا، والولاية تحدد الغرفة الجهوية. بلاغ دون
+موقع موثوق ينتظر <strong>تحقق الغرفة المركزية</strong> ولا تراه الجهات
+قبله</td>
+</tr>
+<tr class="even">
+<td><strong>حدود الرؤية</strong></td>
+<td>الغرفة الجهوية ترى بلاغات ولايتها، وما تكفلت به، وما أُحيل إليها.
+المركزية والمدير يرون الكل. التدخلات والتصعيد والإجابات والملف الطبي
+تتبع بلاغها</td>
+</tr>
+<tr class="odd">
+<td><strong>التكفل</strong></td>
+<td>زر «تكفّل الغرفة بالبلاغ»، أو ضمنيا مع أول انتقال حالة. بلاغ تتكفل به
+غرفة لا تأخذه غرفة أخرى. «التخلي عن التكفل» بسبب</td>
+</tr>
+<tr class="even">
+<td><strong>الآجال</strong></td>
+<td>المستوى من درجة الأولوية (85 حرج، 70 عالٍ، 40 عادي؛ النجدة العاجلة
+حرجة دائما؛ لا يقل عن مستوى بطاقة النداء)، والأجل: 60، 90، 120، 180
+ثانية. الإعدادان <code>sla_bands</code> و<code>claim_delay_s</code> بيد
+المدير</td>
+</tr>
+<tr class="odd">
+<td><strong>التصعيد</strong></td>
+<td>المهمة الدورية <code>reports.sla</code> (كل 30 ثانية) تعلّم المتأخر
+وتضعه في قائمة الغرفة المركزية؛ المركزية تتكفل به أو
+<strong>تحيله</strong> إلى ولاية بسبب؛ الولاية المحال إليها <strong>تقبل
+أو ترفض</strong>. كل خطوة سطر في «خطوة تصعيد» لا يُحذف</td>
+</tr>
+<tr class="even">
+<td><strong>بطاقات تلقي النداء</strong></td>
+<td>تسع بطاقات تجريبية [SIM] (من المنظومة الحالية): أسئلة نعم/لا/لا
+يعرف، أسئلة تابعة، كل جواب يرفع المستوى ولا يخفضه، علامات خطر، وسائل
+مقترحة، تعليمات تُقرأ على المتصل. نسخة معتمدة واحدة لكل صنف، والطبية لا
+تُعتمد قبل مصادقة الطاقم الطبي</td>
+</tr>
+<tr class="odd">
+<td><strong>الأوقات</strong></td>
+<td>الاستلام، أول معالجة، انطلاق الفريق، وصوله، الإغلاق</td>
+</tr>
+<tr class="even">
+<td><strong>المرفقات</strong></td>
+<td>صور وتسجيلات ووثائق PDF، مفحوصة ومشفرة (القسم 3.1)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الشاشات:</strong> «لوحة» غرفة العمليات بأعمدة الحالات (اللقطة
+31)؛ النموذج بشريط الحالات وأزراره وخطه الزمني ومرفقاته (32، 35)؛ بطاقة
+النداء ونتيجتها (33، 34)؛ والخريطة والتحليل كما كانت.</p>
+<p><strong>التحديث من 1.0.0:</strong> تُنقل البيانات القائمة: الحالة
+القديمة إلى الجديدة، «road» إلى «حادث مرور»، الأولوية إلى درجة، رمز تتبع
+لكل بلاغ، والوصف <strong>يُشفَّر وينقل إلى نص البلاغ ثم يُفرَّغ</strong> فلا
+تبقى نسخة مقروءة، والهاتف يُشفَّر في مكانه.</p>
+<h2 id="عمق-غرف-العمليات-2.0.0">4.2 عمق غرف العمليات (2.0.0)</h2>
+<p>نُقل من <code>services/api/app/modules/ops</code> في المنظومة الحالية
+(levels، incidents، interventions، requests، committee، shifts)،
+بالقواعد نفسها. يحتاج النواة 1.2.0.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الجانب</th>
+<th>القاعدة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>المستوى العملياتي</strong></td>
+<td>لكل ولاية مستوى: عادي، أزمة، كارثة (24 سطرا تُنشأ عند التثبيت).
+الغرفة الجهوية تنقل <strong>ولايتها وحدها</strong> بين العادي والأزمة؛
+<strong>إعلان الكارثة ورفعها للغرفة المركزية</strong>. السبب إلزامي، وكل
+تغيير يصل إلى حوادث الولاية المفتوحة وخطها الزمني</td>
+</tr>
+<tr class="even">
+<td><strong>الحادث</strong></td>
+<td>عنوان، صنف من الأصناف التسعة، <strong>تصنيف من تصنيفات الصنف
+وحدها</strong> أو «أخرى»، خطورة من 1 إلى 5، موقع يحدد الولاية الرئيسية
+آليا. مفتوح ← مغلق (بنتيجة إلزامية: عولج، إنذار كاذب، أُحيل) ← إعادة فتح
+بسبب</td>
+</tr>
+<tr class="odd">
+<td><strong>مستوى القيادة</strong></td>
+<td>مركزية إذا: لا ولاية رئيسية، أو عدة ولايات، أو الولاية في أزمة أو
+كارثة، أو الخطورة بلغت الحد الحرج (4، الإعداد
+<code>critical_severity</code>)؛ وإلا جهوية. يُعاد حسابه آليا ويُسجَّل كل
+تغيير. <strong>الغرفة المركزية وحدها</strong> تحدده يدويا بسبب، ثم تعيده
+إلى القاعدة الآلية</td>
+</tr>
+<tr class="even">
+<td><strong>الولايات المشاركة</strong></td>
+<td>زر «إضافة ولاية مشاركة» بسبب؛ الولاية المشاركة ترى الحادث، والقيادة
+تصير مركزية</td>
+</tr>
+<tr class="odd">
+<td><strong>التكليف</strong></td>
+<td>وحدة ووسيلة على حادث: صدر الأمر ← في الطريق ← في المكان ← حُرر، أو
+أُلغي بسبب. لكل مرحلة وقتها، وكلها في خط الحادث الزمني. <strong>الوسيلة
+نفسها لا تُكلَّف مرتين في آن</strong>، و<strong>الحادث لا يُغلق ووسائل مكلفة
+به</strong>. هاتف رئيس الفريق مشفر. التكليف لا يُحذف</td>
+</tr>
+<tr class="even">
+<td><strong>الدعم بين الولايات</strong></td>
+<td>الغرفة تطلب وسائل من ولاية أخرى بسبب؛ <strong>تجيب الولاية المطلوبة
+أو المركزية وحدها</strong>؛ الرفض بسبب؛ «قبول وتكليف وحدة» يكلّف وحدة من
+تلك الولاية فورا، والولاية الداعمة تنضم إلى الحادث</td>
+</tr>
+<tr class="odd">
+<td><strong>الدمج</strong></td>
+<td>«دمج في حادث آخر» فقط (لا انتقال يدوي): الوسائل تنتقل إلى الحادث
+الباقي، والأثر في الخطين الزمنيين</td>
+</tr>
+<tr class="even">
+<td><strong>التعليمات</strong></td>
+<td>تصدرها الغرفة المركزية إلى ولاية أو إلى الكل؛ المسودة لا تراها
+الجهات؛ كل غرفة جهوية معنية <strong>تقرّ بالاستلام</strong> مرة واحدة،
+والتعليمة تعرض عدد المعنيين وعدد المقرّين. لا تُعدَّل بعد الإصدار</td>
+</tr>
+<tr class="odd">
+<td><strong>المناوبات</strong></td>
+<td>مناوبة جارية واحدة لكل مركز؛ التسليم يتطلب <strong>محضر
+التسليم</strong></td>
+</tr>
+<tr class="even">
+<td><strong>حدود الرؤية</strong></td>
+<td>الغرفة الجهوية ترى حوادث ولايتها وما تشارك فيه، وتكليفات وحداتها
+حيثما كانت، وطلبات الدعم منها وإليها، والتعليمات الموجهة إليها، ومراكز
+ولايتها ومناوباتها. المركزية والمدير يرون الكل</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الشاشات:</strong> لوحة الحوادث بأعمدة الحالات (اللقطة 36)؛
+الحادث بأزراره وخطه الزمني الذي يجمع التكليفات وطلبات الدعم وتغير
+المستوى (37)؛ تحديد مستوى القيادة (38)؛ لوحة المستويات العملياتية
+للولايات (39)؛ التعليمة بعدد المقرّين (40)؛ قبول طلب دعم وتكليف وحدة
+(41).</p>
+<p><strong>التحديث من 1.0.0:</strong> المراكز تبقى كما هي، والمناوبات
+القائمة تصير مناوبات مُسلَّمة في يومها (بحالتها ووقتها ومحضرها)، فلا يبدأ
+مركز بمناوبتين جاريتين.</p>
+<h2 id="عمق-الأسطول-2.0.0-وجسر-تكليف-الوسائل">4.3 عمق الأسطول (2.0.0)
+وجسر تكليف الوسائل</h2>
+<p>نُقل من <code>services/api/app/modules/inventory/fleet.py</code> في
+المنظومة الحالية (OS3)، بالقواعد نفسها:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الجانب</th>
+<th>القاعدة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>السجل</strong></td>
+<td>رقم اللوحة التونسي يُكتب بصيغة واحدة «123 تونس 4567» ولا يتكرر (الصيغ
+الأخرى تُرفض)؛ الرمز، الصنف، الوحدة (تحدد الولاية)، العداد الذي
+<strong>لا ينقص أبدا</strong></td>
+</tr>
+<tr class="even">
+<td><strong>الحالات</strong></td>
+<td>جاهزة بوحدتها، في مهمة، تعزيز بوحدة أخرى، معطبة، في الورشة، مطروحة.
+لا تتغير الحالة إلا بأزرارها، وكل تغيير في الخط الزمني للوسيلة</td>
+</tr>
+<tr class="odd">
+<td><strong>غرف العمليات</strong></td>
+<td>تضع وسائل ولايتها جاهزة أو معطبة (بوصف العطب) أو في تعزيز بوحدة من
+ولايتها؛ <strong>التعزيز بين ولايتين للغرفة المركزية</strong>؛ ولاية
+التعزيز ترى الوسيلة وتعيدها</td>
+</tr>
+<tr class="even">
+<td><strong>الورشة</strong></td>
+<td>«إدخال الورشة» بالورشة والسبب والعودة المرتقبة يفتح إقامة؛ «الخروج
+من الورشة» يغلقها بأيامها والعداد وكلفة القطع واليد العاملة والكلفة
+الخارجية ومرجع الفاتورة، وتُستكمل الكلفة لاحقا عند وصول الفاتورة</td>
+</tr>
+<tr class="odd">
+<td><strong>الطرح</strong></td>
+<td>للغرفة المركزية بمقرر وتاريخ (لا في المستقبل) وسبب؛ الوسيلة المطروحة
+تبقى في الأرشيف بتاريخها ولا تُعدَّل ولا تُكلَّف</td>
+</tr>
+<tr class="even">
+<td><strong>الوقود</strong></td>
+<td>بطاقة Agilis واللترات والعداد عند التزود (يحدّث عداد الوسيلة، ولا يقل
+عنه)</td>
+</tr>
+<tr class="odd">
+<td><strong>حدود الرؤية</strong></td>
+<td>الغرفة ترى وسائل ولايتها والوسائل المعززة بإحدى وحداتها؛ الصيانة
+والوقود يتبعان وسيلتهما</td>
+</tr>
+<tr class="even">
+<td><strong>الجسر <code>opscentres_fleet</code></strong></td>
+<td>يُثبَّت تلقائيا مع النظامين. وسيلة جاهزة أو في تعزيز تُربط بتكليف جارٍ
+فتصير <strong>في مهمة</strong> ولا تُكلَّف في مكان آخر ولا يُعلَن عطبها؛ عند
+<strong>تحرير التكليف أو إلغائه</strong> تعود آليا إلى حالتها السابقة،
+وعدادها من «العداد عند العودة». يعمل بالتنبيه بين الأنظمة (النواة
+1.3.0)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الشاشات:</strong> لوحة الوسائل بأعمدة الحالات (اللقطة 42)؛
+الوسيلة بأزرارها وخطها الزمني (43)؛ التعزيز بوحدة أخرى (44)؛ الخروج من
+الورشة بكلفتها (45)؛ الوسائل المكلفة (46).</p>
+<p><strong>التحديث من 1.1.0:</strong> الوسائل تُنقل: «في الصيانة» القديمة
+تصير «في الورشة»، ورقم اللوحة يُوحَّد متى كان رقما منجميا ويبقى كما هو
+وإلا، وولاية كل وسيلة من وحدتها.</p>
+<blockquote>
+<p><strong>حدود هذا الإصدار:</strong> البلاغات وغرف العمليات والأسطول
+نُقل عمقها. ربط التكليف بأعوان الموارد البشرية يأتي مع نقل عمقها، وأوامر
+إعادة التموضع وتطبيق الأعوان الميداني وتتبع الوسائل بعد ذلك. نماذج
+الأنظمة الأخرى هنا نواة أولى صحيحة ومختبرة (حقولها الأساسية، علاقاتها،
+قوائمها). أما عمق المنظومة الحالية (74 وحدة، 365 جدولا) فيُنقل نظاما بعد
+نظام بالطريقة نفسها: نموذج جديد في <code>models.py</code>، رفع الإصدار،
+نشر، موافقة، تحديث. التحديث يضيف الجداول والأعمدة دون أن يمسّ البيانات
+(القسم 9).</p>
+</blockquote>
+<h1 id="قاعدة-البيانات">5. قاعدة البيانات</h1>
+<h2 id="قاعدة-واحدة-جداول-لكل-نظام">5.1 قاعدة واحدة، جداول لكل نظام</h2>
+<ul>
+<li><strong>قاعدة واحدة</strong> للمنصة: PostgreSQL 16 في الإنتاج، أو
+SQLite لجهاز تجربة. الكود نفسه يعمل على الاثنتين، والاختبارات تمرّ على
+الاثنتين.</li>
+<li><strong>جداول كل نظام تبدأ باسمه:</strong>
+<code>fleet_vehicle</code>، <code>fleet_maintenance</code>،
+<code>fleet_fuel</code>… فلا يتداخل نظامان.</li>
+<li><strong>أعمدة مشتركة في كل جدول:</strong> <code>id</code>،
+<code>create_date</code>، <code>write_date</code>.</li>
+</ul>
+<h2 id="الربط-مفاتيح-أجنبية-حقيقية">5.2 الربط: مفاتيح أجنبية حقيقية</h2>
+<p>كل حقل <code>Many2one</code> يصير <strong>مفتاحا أجنبيا حقيقيا في
+القاعدة نفسها</strong>
+(<code>FOREIGN KEY ... REFERENCES &lt;جدول&gt;(id)</code>)، فالقاعدة
+ترفض بنفسها أي مرجع إلى سجل غير موجود. وقاعدة الحذف مكتوبة مع
+المفتاح:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>نوع الربط</th>
+<th>عند حذف السجل الأصل</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>إلزامي (<code>required=True</code>)</td>
+<td><strong>حذف تبعي</strong> (<code>CASCADE</code>): يُحذف التابع
+معه</td>
+<td>حذف البلاغ يحذف تدخلاته</td>
+</tr>
+<tr class="even">
+<td>اختياري</td>
+<td><strong>يصبح فارغا</strong> (<code>SET NULL</code>): يبقى التابع بلا
+مرجع</td>
+<td>حذف وحدة: تبقى الوسيلة، ويفرغ حقل الوحدة</td>
+</tr>
+<tr class="odd">
+<td>مرجع مشترك من النواة</td>
+<td><strong>ممنوع</strong> (<code>RESTRICT</code>): لا يُحذف ما هو
+مستعمل</td>
+<td>لا تُحذف معتمدية فيها عمادات</td>
+</tr>
+</tbody>
+</table>
+<h2 id="عقد-الاستقلالية">5.3 عقد الاستقلالية</h2>
+<p><strong>لا يشير نظام إلا إلى نفسه، أو إلى النواة، أو إلى نظام صرّح به
+في <code>depends</code>.</strong> تتحقق النواة من ذلك عند التثبيت وعند
+التحديث، وترفض النظام إن خالف، وتشرح السبب (مثلا:
+<code>fleet.driver.agent_id points to hr.agent of hr, which is not in the depends of fleet</code>).
+والأمر <code>./eh check</code> يفحص كل الأنظمة قبل النشر.</p>
+<h2 id="ترتيب-التنصيب-من-يحتاج-من">5.4 ترتيب التنصيب (من يحتاج من)</h2>
+<ul>
+<li><strong>النواة أولا</strong> دائما.</li>
+<li><strong>16 نظاما لا تحتاج إلا النواة:</strong> تُثبَّت بأي ترتيب.</li>
+<li><strong>تفقد الأعوان عند الخطر</strong> يحتاج <strong>الموارد
+البشرية</strong> (ينادي الأعوان من قائمتها): يُثبّتها المتجر قبله تلقائيا،
+ويرفض إزالة الموارد البشرية ما دام هو مثبتا.</li>
+<li><strong>الجسور</strong> تأتي وحدها متى وُجد نظاماها، وتُزال وحدها
+(بأرشفة جدولها) قبل إزالة أحدهما.</li>
+</ul>
+<h2 id="الربط-بين-نظامين-مستقلين-الجسور">5.5 الربط بين نظامين مستقلين:
+الجسور</h2>
+<p>ربط التدخل بالوسائل التي شاركت فيه لا يُكتب في البلاغات ولا في الأسطول
+(وإلا صار أحدهما لا يعمل دون الآخر)، بل في <strong>جسر</strong> له
+جدوله:</p>
+<pre><code>reports_fleet_engagement
+  intervention_id → reports_intervention.id   (CASCADE)
+  vehicle_id      → fleet_vehicle.id          (CASCADE)
+  km_out, fuel_litres</code></pre>
+<p>فيبقى كل نظام مستقلا إن ثُبّت وحده، وتتكامل الأنظمة إن ثُبّتت معا. وقوائم
+الجسر تظهر داخل النظام الذي يكمّله (<code>menu_parent</code>): «وسيلة في
+تدخل» و«عون في تدخل» داخل البلاغات، و«سائق وسيلة» داخل الأسطول.</p>
+<h2 id="تقرير-التقاطعات">5.6 تقرير التقاطعات</h2>
+<p><code>tools/db_report.py</code> يثبّت المنظومة الشاملة على قاعدة فارغة
+ويكتب <code>docs/db-crossings.md</code>: كل نظام وجداوله، كل مفتاح أجنبي
+بقاعدة حذفه، ومصفوفة التقاطعات بين الأنظمة. في هذا الإصدار: <strong>50
+جدولا للأنظمة و11 للنواة، 56 مفتاحا أجنبيا (20 داخل الأنظمة و36 عابرة:
+29 نحو النواة و7 بين أنظمة)، كلها مصرّح بها.</strong> يُعاد توليده عند كل
+نشر (<code>scripts/02-store-publish.sh</code>).</p>
+<h1 id="الموقع-والخريطة-والتحليل">6. الموقع والخريطة والتحليل</h1>
+<ul>
+<li><strong>النواة تحمل الحدود:</strong> 24 ولاية، 279 معتمدية، 2083
+عمادة، مضلّعات من OpenStreetMap عبر Map Tunisia (رخصة ODbL، والإسناد
+مكتوب تحت كل خريطة). تُحمَّل عند تثبيت النواة
+(<code>addons_src/base/hooks.py</code>).</li>
+<li><strong>تحديد آلي:</strong> كل نموذج له <code>lat</code>
+و<code>lon</code> و<code>sector_id</code> (البلاغ، المكان الحساس، نقطة
+المسح) يملأ الخادم ولايته ومعتمديته وعمادته من الإحداثيات عند الحفظ
+(<code>ehimaya/geo.py</code>: تصفية بالمستطيل المحيط ثم اختبار النقطة
+داخل المضلّع، مع الثقوب).</li>
+<li><strong>عرض «خريطة وتحليل»</strong> في كل نموذج له موقع:
+<ul>
+<li>خريطة الجمهورية، كل منطقة ملوّنة حسب العدد، ونقطة لكل سجل تفتحه
+بنقرة؛</li>
+<li>جدول تحليل (pivot): الصفوف هي المناطق، والأعمدة أصناف الحادث (حريق،
+حادث مرور، غرق، فيضان، إسعاف، أخرى)، مع المجاميع؛</li>
+<li>النزول بنقرة: الجمهورية › الولاية › المعتمدية › العمادة؛</li>
+<li>المقياس: عدد <strong>البلاغات</strong> أو عدد
+<strong>التدخلات</strong> (التدخل يأخذ صنفه وموقعه من بلاغه).</li>
+</ul></li>
+<li><strong>دون إنترنت:</strong> الخريطة ترسم الحدود المحفوظة داخل
+المنصة، ولا تحتاج خادم خرائط.</li>
+</ul>
+<h1 id="الدخول-وتأكيد-النفاذ">7. الدخول وتأكيد النفاذ</h1>
+<ol type="1">
+<li><strong>أول زيارة:</strong> شاشة «إنشاء مدير النظام» (الاسم، البريد،
+الهاتف، قناة التأكيد، كلمة مرور من 10 أحرف على الأقل فيها حروف وأرقام).
+عندها تُثبَّت النواة واللوحتان الأم. لا توجد كلمة مرور افتراضية.</li>
+<li><strong>الدخول:</strong> البريد وكلمة المرور (تُخزَّن بـ scrypt)، ثم
+<strong>رمز من 6 أرقام</strong> يُرسل عبر القناة التي اختارها الحساب:
+<ul>
+<li><strong>البريد الإلكتروني:</strong> عبر خادم SMTP للديوان
+(<code>EH_SMTP_*</code>)؛</li>
+<li><strong>الهاتف:</strong> رسالة قصيرة عبر بوابة المشغّل
+(<code>EH_SMS_URL</code>، <code>EH_SMS_TOKEN</code>).</li>
+</ul></li>
+<li>الرمز صالح <strong>5 دقائق</strong> و<strong>5 محاولات</strong>، ثم
+تُفتح جلسة <strong>12 ساعة</strong> في ملف تعريف ارتباط
+<code>HttpOnly</code> و<code>SameSite=Strict</code>.</li>
+<li><strong>منصة تجربة</strong> (دون SMTP ولا بوابة رسائل): يُكتب الرمز
+في <code>var/outbox.log</code>، ويظهر على الشاشة بشارة
+<strong>[SIM]</strong> الكهرمانية فقط إذا شُغّلت المنصة بـ
+<code>EH_DEV=1</code>. <strong>لا يُستعمل <code>EH_DEV=1</code> في
+الإنتاج أبدا.</strong></li>
+<li><strong>الصلاحيات:</strong> يمنح المدير كل حساب الأنظمة التي يفتحها
+(الإعدادات › الحسابات). الخادم يرفض غيرها، والواجهة لا تُظهرها. وقبل أن
+يكشف المدير اللوحة الأم لا يرى المستعملون إلا «المنصة قيد الإعداد».</li>
+</ol>
+<h1 id="المتجر">8. المتجر</h1>
+<h2 id="النشر-فريق-التطوير">8.1 النشر (فريق التطوير)</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> keygen          <span class="co"># مرة واحدة، على جهاز النشر: keys/store-signing.key (سرّي) و keys/store.pub</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> check           <span class="co"># عقد الاستقلالية لكل الأنظمة</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> publish         <span class="co"># حزم الأنظمة، الفهرس، التوقيع</span></span></code></pre></div>
+<ul>
+<li>كل نظام يُحزم في
+<code>store/packages/&lt;نظام&gt;-&lt;إصدار&gt;.zip</code> (حزمة ثابتة
+البايتات: نفس الملفات تعطي نفس البصمة).</li>
+<li><strong>الإصدار المنشور لا يُعاد كتابته أبدا:</strong> تغيير محتوى
+نظام دون رفع إصداره يوقف النشر برسالة واضحة.</li>
+<li>الفهرس <code>catalogue.json</code> يذكر كل نظام، كل إصداراته، بصمة
+SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار، القناة
+(<code>stable</code> أو <code>test</code>)، رقما تسلسليا يزيد مع كل نشر،
+وتاريخ انتهاء (30 يوما افتراضيا).</li>
+<li><code>catalogue.sig</code>: توقيع Ed25519 على البايتات المعيارية
+للفهرس.</li>
+</ul>
+<h2 id="ما-تتحقق-منه-المنصة-قبل-أي-شيء">8.2 ما تتحقق منه المنصة قبل أي
+شيء</h2>
+<ol type="1">
+<li>التوقيع بالمفتاح الذي تثق به المنصة (<code>keys/store.pub</code> أو
+<code>EH_STORE_PUBKEY</code>)؛</li>
+<li>أن الفهرس لم تنته صلاحيته (فهرس قديم مسروق لا يُعاد استعماله)؛</li>
+<li>أن رقمه التسلسلي ليس أقل من آخر رقم قُبل (لا رجوع إلى فهرس أقدم فيه
+ثغرات)؛</li>
+<li>أن القناة هي قناة المنصة؛</li>
+<li>أن كل حزمة تُجلب لها بصمة SHA-256 المكتوبة في الفهرس الموقّع؛</li>
+<li>أن الحزمة لا تحوي مسارات تخرج عن مجلدها.</li>
+</ol>
+<h2 id="مكان-المتجر">8.3 مكان المتجر</h2>
+<ul>
+<li><strong>عنوان HTTPS</strong> لخادم المتجر
+(<code>EH_STORE=https://store.../stable</code>)؛</li>
+<li>أو <strong>مجلد</strong>: قرص USB أو مجلد مشترك لمنصة دون إنترنت
+(<code>scripts/03-store-mirror.sh</code>).</li>
+</ul>
+<h1 id="دورة-حياة-النظام">9. دورة حياة النظام</h1>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>العملية</th>
+<th>من الواجهة</th>
+<th>من سطر الأوامر</th>
+<th>ما يحدث</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>تثبيت</td>
+<td>المتجر › «تثبيت» (يعرض الترتيب إن احتاج غيره)</td>
+<td><code>./eh install fleet</code></td>
+<td>ترتيب الاعتماديات، جلب الحزم والتحقق، عقد الاستقلالية، الجداول
+والمفاتيح، البيانات الأولية، الجسور</td>
+</tr>
+<tr class="even">
+<td>المنظومة الشاملة</td>
+<td>المتجر › «تثبيت المنظومة الشاملة»</td>
+<td><code>./eh full-suite</code></td>
+<td>كل الأنظمة والجسور</td>
+</tr>
+<tr class="odd">
+<td>موافقة على تحديث</td>
+<td>المتجر › «موافقة المدير» (مع ملاحظات الإصدار)</td>
+<td><code>./eh approve fleet 1.1.0 &quot;الاسم&quot;</code></td>
+<td>تُسجَّل الموافقة باسم المدير. <strong>لا يُجلب شيء قبلها</strong></td>
+</tr>
+<tr class="even">
+<td>تحديث</td>
+<td>المتجر › «تحديث»</td>
+<td><code>./eh update fleet [--version 1.1.0]</code></td>
+<td>نسخة من القاعدة أولا، حفظ الإصدار السابق، الجداول والأعمدة الجديدة
+تُضاف، الترحيلات، <strong>لا يُحذف شيء</strong></td>
+</tr>
+<tr class="odd">
+<td>رجوع</td>
+<td>المتجر › «الرجوع» أو «الإصدارات»</td>
+<td><code>./eh rollback fleet [--to 1.0.0]</code></td>
+<td>يعود الكود السابق أو الإصدار المختار. الأعمدة التي أضافها التحديث
+تبقى غير مستعملة، <strong>والبيانات كما هي</strong></td>
+</tr>
+<tr class="even">
+<td>إزالة</td>
+<td>المتجر › «إزالة»</td>
+<td><code>./eh remove fleet</code></td>
+<td>الجسور أولا، ثم <strong>أرشفة</strong> الجداول
+(<code>_archived_&lt;جدول&gt;_&lt;تاريخ&gt;</code>)، لا حذف. يُرفض إن
+اعتمد عليه نظام آخر مثبت</td>
+</tr>
+<tr class="odd">
+<td>كشف اللوحة الأم</td>
+<td>اللوحة الأم › «كشف اللوحة الأم»</td>
+<td><code>./eh reveal</code></td>
+<td>يرى المستعملون الأنظمة الممنوحة لهم</td>
+</tr>
+</tbody>
+</table>
+<p>كل عملية تُسجَّل في <code>ir_history</code> وتظهر في سجل اللوحة
+الأم.</p>
+<h2 id="تحيين-الإصدارات-تنزيل-الجديد-الرجوع-إلى-السابق-حذف-القديم">9.1
+تحيين الإصدارات: تنزيل الجديد، الرجوع إلى السابق، حذف القديم</h2>
+<p>في المنصة شيئان لهما إصدارات: <strong>كل نظام وحده</strong> (الأسطول
+1.1.0، البلاغات 1.0.0…) و<strong>المنصة نفسها</strong> (النواة والواجهة
+والسكريبتات، الإصدار في <code>ehimaya/__init__.py</code>). يتحدّث كل
+منهما من المتجر الموقَّع نفسه، ولكل منهما طريق رجوع وطريق حذف للقديم.</p>
+<h3 id="أين-تحفظ-الإصدارات">أين تُحفظ الإصدارات</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>المكان</th>
+<th>ما فيه</th>
+<th>من يملؤه</th>
+<th>من يحذفه</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>store/packages/&lt;نظام&gt;-&lt;إصدار&gt;.zip</code>
+(المتجر)</td>
+<td>كل إصدار نُشر لكل نظام، لا يُعاد كتابته أبدا</td>
+<td><code>./eh publish</code></td>
+<td><code>./eh prune --keep 3</code> ثم <code>./eh publish</code></td>
+</tr>
+<tr class="even">
+<td><code>store/platform/ehimaya-platform-&lt;إصدار&gt;.tar.gz</code>
+(المتجر)</td>
+<td>إصدارات المنصة نفسها</td>
+<td><code>./eh publish</code></td>
+<td>يدويا على جهاز النشر</td>
+</tr>
+<tr class="odd">
+<td><code>var/addons/&lt;نظام&gt;/</code> (الخادم)</td>
+<td>الإصدار <strong>المثبت</strong> والمشغَّل</td>
+<td>التثبيت والتحديث والرجوع</td>
+<td>الإزالة (تنقله إلى <code>addons_removed</code>)</td>
+</tr>
+<tr class="even">
+<td><code>var/addons_prev/&lt;نظام&gt;-&lt;إصدار&gt;/</code>
+(الخادم)</td>
+<td>الإصدارات <strong>السابقة المحفوظة للرجوع</strong></td>
+<td>كل تحديث وكل رجوع</td>
+<td><code>./eh purge</code> أو زر «حذف النسخ القديمة»</td>
+</tr>
+<tr class="odd">
+<td><code>var/backups/</code> (الخادم)</td>
+<td>نسخة القاعدة قبل كل تحديث</td>
+<td>التحديث و<code>./eh backup</code></td>
+<td><code>./eh purge --backups-days 30</code></td>
+</tr>
+<tr class="even">
+<td><code>/opt/ehimaya-prev/&lt;إصدار&gt;/</code> (الخادم)</td>
+<td>نسخ المنصة السابقة</td>
+<td><code>06-platform-update.sh</code></td>
+<td>يبقى آخر نسختين، أو
+<code>07-platform-rollback.sh --purge</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="أ.-تنزيل-إصدار-جديد-لنظام-وتعويض-القديم">أ. تنزيل إصدار جديد
+لنظام وتعويض القديم</h3>
+<ol type="1">
+<li>فريق التطوير يرفع الإصدار في <code>manifest.toml</code> ويكتب
+ملاحظاته في <code>CHANGES.toml</code> (وترحيلا في
+<code>migrations/&lt;إصدار&gt;.py</code> إن غيّر البيانات)، ثم
+<code>./eh publish</code>. إن احتاج النظام نواة أحدث يكتب
+<code>min_platform = &quot;1.1.0&quot;</code>.</li>
+<li>يظهر في المتجر شريط «تحديث 1.1.0» مع ملاحظاته. المدير يضغط «موافقة
+المدير» (أو <code>./eh approve fleet 1.1.0 &quot;الاسم&quot;</code>). <strong>لا
+يُنزَّل شيء قبل الموافقة.</strong></li>
+<li>«تحديث» (أو <code>./eh update fleet</code>، أو
+<code>./eh update fleet --version 1.1.0</code> لإصدار بعينه). ما يحدث
+بالترتيب:
+<ul>
+<li>جلب الحزمة ومطابقة بصمتها SHA-256 مع الفهرس الموقَّع؛ رفضها إن احتاجت
+نواة أحدث من المشغَّلة؛</li>
+<li><strong>نسخة من القاعدة</strong> في
+<code>var/backups/before-fleet-1.1.0...</code>؛</li>
+<li><strong>الإصدار القديم يُنقل</strong> إلى
+<code>var/addons_prev/fleet-1.0.0/</code> (لا يُحذف)، والجديد يأخذ مكانه
+في <code>var/addons/fleet/</code>؛</li>
+<li>فحص عقد الاستقلالية (إن فشل يعود القديم فورا)، ثم إضافة الجداول
+والأعمدة الجديدة، ثم الترحيلات؛</li>
+<li><strong>لا يُحذف أي جدول ولا عمود ولا سجل.</strong></li>
+</ul></li>
+</ol>
+<h3 id="أ-2.-البيانات-عند-التحديث-الإبقاء-أو-الحذف-بيد-مدير-النظام">أ-2.
+البيانات عند التحديث: الإبقاء أو الحذف، بيد مدير النظام</h3>
+<p>عند الضغط على «تحديث» تسأل المنصة المدير: <strong>ماذا تفعل ببيانات
+هذا النظام؟</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الخيار</th>
+<th>ما يحدث</th>
+<th>من سطر الأوامر</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>الإبقاء على البيانات والمحافظة عليها</strong>
+(الافتراضي)</td>
+<td>كل السجلات تبقى كما هي، وتُضاف الحقول والجداول الجديدة فقط</td>
+<td><code>./eh update fleet</code> أو <code>--data keep</code></td>
+</tr>
+<tr class="even">
+<td><strong>حذف البيانات والبدء من جديد</strong></td>
+<td>تُحذف كل سجلات النظام (تبقى جداوله فارغة) وتعود بياناته الأولية، ثم
+يُثبَّت الإصدار الجديد</td>
+<td><code>./eh update fleet --data delete</code></td>
+</tr>
+</tbody>
+</table>
+<p>ضمانات الحذف:</p>
+<ul>
+<li>تُعرض قبله <strong>عدد السجلات</strong> التي ستُحذف، و<strong>سجلات
+الأنظمة الأخرى المرتبطة بها</strong> وما سيحدث لها حسب قاعدة الربط
+(<code>./eh impact fleet</code> يعرض الشيء نفسه).</li>
+<li>لا يتم إلا بعد <strong>تأكيد صريح</strong> بخانة «أؤكد حذف بيانات
+هذا النظام».</li>
+<li><strong>نسخة من القاعدة تُؤخذ قبله دائما</strong>
+(<code>var/backups/</code>)، فيمكن استرجاع البيانات القديمة بـ
+<code>scripts/05-restore.sh</code>.</li>
+<li>الحذف كله أو لا شيء: إن منع ربطٌ في نظام آخر حذف سجل، لا يُحذف شيء ولا
+يتغير الإصدار.</li>
+<li>بيانات النواة والإعدادات واللوحة الأم (الولايات، المعتمديات،
+العمادات، الوحدات) <strong>لا تُحذف أبدا</strong>، لأن كل الأنظمة تعتمد
+عليها.</li>
+<li>يُسجَّل الاختيار وعدد المحذوف باسم المدير في السجل.</li>
+</ul>
+<h3 id="ب.-تعويض-الجديد-بسابقه-الرجوع">ب. تعويض الجديد بسابقه
+(الرجوع)</h3>
+<ul>
+<li><strong>إلى السابق مباشرة:</strong> زر «الرجوع 1.0.0» في بطاقة
+النظام، أو <code>./eh rollback fleet</code>.</li>
+<li><strong>إلى إصدار بعينه:</strong> زر «الإصدارات» يعرض المثبت،
+والمحفوظ هنا (✓)، وما في المتجر، مع قائمة لاختيار الإصدار؛ أو
+<code>./eh rollback fleet --to 1.0.0</code>. إن لم يكن محفوظا على الخادم
+تجلبه المنصة من المتجر وتتحقق من بصمته من جديد.</li>
+<li><strong>الإصدار الذي تركته يُحفظ بدوره</strong> في
+<code>addons_prev</code>، فتعود إليه بالتحديث متى شئت.</li>
+<li><strong>البيانات تبقى:</strong> الأعمدة التي أضافها الإصدار الأحدث
+تبقى في الجداول دون استعمال.</li>
+<li><strong>إن كان بين الإصدارين ترحيل غيّر البيانات</strong> ترفض المنصة
+الرجوع وتقول ذلك؛ الحل الأسلم استرجاع نسخة القاعدة التي أُخذت قبل التحديث
+(<code>scripts/05-restore.sh</code>)، أو التأكيد الصريح بخانة «أعرف أن
+ترحيلات البيانات عُبرت» (أو <code>--force</code>).</li>
+</ul>
+<h3 id="ج.-حذف-القديم-ليبقى-الجديد-وحده">ج. حذف القديم ليبقى الجديد
+وحده</h3>
+<ul>
+<li><strong>على الخادم:</strong> زر «حذف النسخ القديمة» في المتجر،
+أو:</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> versions fleet                  <span class="co"># المثبت، المحفوظ هنا، ما في المتجر</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> purge                           <span class="co"># يُبقي أحدث نسخة محفوظة لكل نظام، ويحذف نسخ القاعدة الأقدم من 30 يوما</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> purge fleet <span class="at">--keep</span> 0            <span class="co"># لا يُبقي أي نسخة سابقة للأسطول (لا رجوع بعدها إلا بالجلب من المتجر)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> purge <span class="at">--keep</span> 2 <span class="at">--backups-days</span> 90</span></code></pre></div>
+<p>الإصدار المثبت لا يُمس أبدا، وكل حذف يُسجَّل في السجل («purge»). *
+<strong>في المتجر (فريق التطوير):</strong>
+<code>./eh prune --keep 3</code> ثم <code>./eh publish</code>: لا يبقى
+في الفهرس إلا آخر ثلاثة إصدارات لكل نظام. الخادم الذي يشغّل إصدارا أقدم
+يبقى يعمل به، ونسخته المحفوظة عنده تكفيه للرجوع.</p>
+<h3 id="د.-تحديث-المنصة-نفسها-النواة">د. تحديث المنصة نفسها
+(النواة)</h3>
+<p>يحمل الفهرس الموقَّع إصدار المنصة (<code>platform</code>) وبصمته. على
+الخادم:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> platform-check                          <span class="co"># المشغَّل والمعروض في المتجر</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/06-platform-update.sh</span></code></pre></div>
+<p>ما يفعله السكريبت: يتحقق من الإصدار في الفهرس الموقَّع ويجلبه إلى
+<code>var/platform/</code> ويطابق بصمته؛ ينسخ القاعدة والأنظمة
+(<code>04-backup.sh</code>)؛ يفك الإصدار الجديد في مجلد مؤقت (يرفض أي
+مسار خارج المجلد) ويحضّر مكتباته؛ يوقف الخدمة؛ <strong>ينقل المنصة
+القديمة كما هي إلى
+<code>/opt/ehimaya-prev/&lt;إصدارها&gt;/</code></strong> ويضع الجديدة
+مكانها؛ يشغّل ويختبر <code>/api/session</code> مدة 60 ثانية. <strong>إن
+لم تُجب الجديدة تعود القديمة آليا</strong> وتُحفظ الفاشلة في
+<code>/opt/ehimaya-failed-&lt;إصدار&gt;/</code> للفريق. يُبقي آخر نسختين
+(<code>EH_KEEP_PLATFORM=2</code>).</p>
+<p>الرجوع اليدوي وحذف النسخ القديمة:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh <span class="at">--list</span>       <span class="co"># المشغَّل والمحفوظ</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh              <span class="co"># إلى أحدث نسخة محفوظة</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh 1.0.0        <span class="co"># إلى نسخة بعينها</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh <span class="at">--purge</span> 1    <span class="co"># حذف كل النسخ القديمة إلا الأحدث</span></span></code></pre></div>
+<p>الأنظمة المثبتة والقاعدة مشتركة بين النسختين؛ النواة لا تضيف إلا
+جداول وأعمدة، فتعمل النسخة القديمة عليها كما هي.</p>
+<h3 id="هـ.-القاعدة-العامة">هـ. القاعدة العامة</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>تريد</th>
+<th>النظام</th>
+<th>المنصة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>تنزيل الجديد وتعويض القديم مع الإبقاء على البيانات</td>
+<td>موافقة ثم «تحديث» › «الإبقاء» / <code>./eh update</code></td>
+<td><code>06-platform-update.sh</code></td>
+</tr>
+<tr class="even">
+<td>تنزيل الجديد وحذف البيانات القديمة</td>
+<td>«تحديث» › «حذف البيانات» /
+<code>./eh update --data delete</code></td>
+<td>(لا ينطبق)</td>
+</tr>
+<tr class="odd">
+<td>الرجوع إلى السابق</td>
+<td>«الرجوع» / <code>./eh rollback</code></td>
+<td><code>07-platform-rollback.sh</code></td>
+</tr>
+<tr class="even">
+<td>الرجوع إلى إصدار بعينه</td>
+<td>«الإصدارات» / <code>./eh rollback --to</code></td>
+<td><code>07-platform-rollback.sh &lt;إصدار&gt;</code></td>
+</tr>
+<tr class="odd">
+<td>حذف القديم ليبقى الجديد وحده</td>
+<td>«حذف النسخ القديمة» / <code>./eh purge</code></td>
+<td><code>07-platform-rollback.sh --purge</code></td>
+</tr>
+<tr class="even">
+<td>تنظيف المتجر</td>
+<td><code>./eh prune --keep 3</code> ثم <code>./eh publish</code></td>
+<td>يدويا في <code>store/platform/</code></td>
+</tr>
+</tbody>
+</table>
+<h1 id="الأدوات-والإصدارات">10. الأدوات والإصدارات</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الأداة</th>
+<th>الإصدار المختبر</th>
+<th>الدور</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ubuntu Server</td>
+<td>24.04 LTS</td>
+<td>نظام الخادم (أي Linux حديث يكفي لجهاز تجربة، وكذلك macOS وWSL)</td>
+</tr>
+<tr class="even">
+<td>Python</td>
+<td>3.13 (3.11 فما فوق)</td>
+<td>لغة المنصة</td>
+</tr>
+<tr class="odd">
+<td>FastAPI</td>
+<td>0.165.0</td>
+<td>الخادم والواجهة البرمجية</td>
+</tr>
+<tr class="even">
+<td>Uvicorn</td>
+<td>0.55.0</td>
+<td>خادم التشغيل</td>
+</tr>
+<tr class="odd">
+<td>SQLAlchemy</td>
+<td>2.1.9</td>
+<td>الوصول إلى القاعدة (SQLite وPostgreSQL)</td>
+</tr>
+<tr class="even">
+<td>psycopg</td>
+<td>3.3.9</td>
+<td>سائق PostgreSQL</td>
+</tr>
+<tr class="odd">
+<td>cryptography</td>
+<td>50.0.2</td>
+<td>توقيع المتجر Ed25519</td>
+</tr>
+<tr class="even">
+<td>PostgreSQL</td>
+<td>16</td>
+<td>قاعدة الإنتاج</td>
+</tr>
+<tr class="odd">
+<td>nginx</td>
+<td>توزيعة Ubuntu</td>
+<td>HTTPS أمام المنصة</td>
+</tr>
+<tr class="even">
+<td>uv</td>
+<td>0.x (اختياري)</td>
+<td>تثبيت أسرع للمكتبات</td>
+</tr>
+<tr class="odd">
+<td>Docker</td>
+<td>24 فما فوق (اختياري)</td>
+<td>التشغيل في حاويات</td>
+</tr>
+<tr class="even">
+<td>pytest</td>
+<td>8 فما فوق</td>
+<td>الاختبارات</td>
+</tr>
+<tr class="odd">
+<td>Node.js وPlaywright</td>
+<td>22 (اختياري)</td>
+<td>اللقطات فقط، لا يحتاجها التشغيل</td>
+</tr>
+<tr class="even">
+<td>IBM Plex Sans Arabic</td>
+<td>داخل <code>web/fonts</code> (OFL)</td>
+<td>خط الواجهة</td>
+</tr>
+<tr class="odd">
+<td>Material Symbols</td>
+<td>مسارات داخل الأيقونات (Apache 2.0)</td>
+<td>رموز الأيقونات</td>
+</tr>
+</tbody>
+</table>
+<h1 id="التنصيب-خطوة-بخطوة">11. التنصيب خطوة بخطوة</h1>
+<h2 id="أ-جهاز-تجربة-خمس-دقائق">11.أ جهاز تجربة (خمس دقائق)</h2>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">&quot;بناء منظومة ء-حماية المستقلة&quot;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/00-dev-setup.sh</span>        <span class="co"># بيئة Python، مفتاح المتجر، الفحص، النشر، الاختبارات</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="va">EH_DEV</span><span class="op">=</span>1 <span class="ex">./eh</span> serve              <span class="co"># ثم افتح http://localhost:8069</span></span></code></pre></div>
+<p>ما ستراه: <code>ok: true</code> من الفحص، ثم
+<code>&quot;systems&quot;: 24</code> من النشر، ثم
+<code>23 passed, 16 skipped</code> من الاختبارات (اختبارات PostgreSQL
+تُتخطّى ما لم يُضبط <code>EH_TEST_PG</code>، القسم 14)، ثم
+<code>Uvicorn running on http://0.0.0.0:8069</code>.</p>
+<blockquote>
+<p>على جهاز جديد لا يوجد المفتاح السري لمن نشر المتجر، فينشئ السكريبت
+مفتاحا جديدا ويعيد توقيع الفهرس به. هذا صحيح لجهاز تجربة. في الإنتاج
+يبقى مفتاح واحد على جهاز النشر، ولا يُنسخ إلى الخوادم إلا
+<code>store.pub</code>.</p>
+</blockquote>
+<p>في المتصفح:</p>
+<ol type="1">
+<li><strong>إنشاء مدير النظام</strong> (الاسم، البريد، الهاتف، القناة،
+كلمة المرور) ← «إنشاء».</li>
+<li><strong>الدخول</strong> بالبريد وكلمة المرور ← «متابعة».</li>
+<li><strong>تأكيد النفاذ:</strong> الرمز ظاهر بشارة [SIM]، اكتبه ←
+«تأكيد النفاذ».</li>
+<li><strong>الشاشة الرئيسية:</strong> أيقونتا اللوحة الأم والإعدادات
+وأيقونة المتجر الذهبية.</li>
+<li><strong>المتجر:</strong> اختر الاتجاه: «تثبيت» نظام بنظام، أو «تثبيت
+المنظومة الشاملة».</li>
+<li><strong>الإعدادات › الحسابات:</strong> أضف الحسابات وامنح كل حساب
+أنظمته.</li>
+<li><strong>اللوحة الأم › كشف اللوحة الأم.</strong></li>
+<li>(اختياري) بيانات تجريبية للخريطة:
+<code>EH_HOME=. .venv/bin/python tools/demo_data.py 400</code>.</li>
+</ol>
+<h2 id="ب-خادم-الإنتاج-ubuntu-24.04">11.ب خادم الإنتاج (Ubuntu
+24.04)</h2>
+<p><strong>ما يُطلب قبل البدء:</strong> خادم بـ 4 أنوية و8 جيغا ذاكرة و50
+جيغا قرص على الأقل؛ اسم نطاق داخلي (مثلا <code>ehimaya.pc.tn</code>)؛
+شهادة TLS للديوان؛ حساب SMTP لإرسال الرموز؛ بوابة رسائل قصيرة لدى
+المشغّل؛ نسخة من هذا المجلد؛ والمفتاح العام للمتجر
+<code>keys/store.pub</code> (دون المفتاح السري).</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الخطوة</th>
+<th>الأمر</th>
+<th>ما تتأكد منه</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. نقل المجلد</td>
+<td><code>scp -r &quot;بناء منظومة ء-حماية المستقلة&quot; admin@الخادم:~/ehimaya</code></td>
+<td>المجلد على الخادم</td>
+</tr>
+<tr class="even">
+<td>2. التنصيب</td>
+<td><code>cd ~/ehimaya &amp;&amp; sudo EH_DOMAIN=ehimaya.pc.tn ./scripts/01-server-install.sh</code></td>
+<td>الرسالة الأخيرة <code>== ready</code></td>
+</tr>
+<tr class="odd">
+<td>3. الإعدادات</td>
+<td><code>sudo nano /etc/ehimaya/ehimaya.env</code></td>
+<td><code>EH_STORE</code>، <code>EH_SMTP_*</code>،
+<code>EH_SMS_*</code>، <strong>دون</strong> <code>EH_DEV</code></td>
+</tr>
+<tr class="even">
+<td>4. إعادة التشغيل</td>
+<td><code>sudo systemctl restart ehimaya &amp;&amp; systemctl status ehimaya</code></td>
+<td><code>active (running)</code></td>
+</tr>
+<tr class="odd">
+<td>5. الشهادة</td>
+<td>ضع شهادة الديوان مكان <code>/etc/ssl/certs/ehimaya.crt</code>
+و<code>/etc/ssl/private/ehimaya.key</code>، ثم
+<code>sudo systemctl reload nginx</code></td>
+<td>القفل في المتصفح</td>
+</tr>
+<tr class="even">
+<td>6. أول دخول</td>
+<td>افتح <code>https://ehimaya.pc.tn</code></td>
+<td>شاشة إنشاء مدير النظام</td>
+</tr>
+<tr class="odd">
+<td>7. النسخ الاحتياطي</td>
+<td><code>sudo crontab -e</code> ثم السطر
+<code>15 2 * * * /opt/ehimaya/scripts/04-backup.sh &gt;&gt; /var/log/ehimaya-backup.log 2&gt;&amp;1</code></td>
+<td>ملف في <code>/var/backups/ehimaya</code> غدا</td>
+</tr>
+<tr class="even">
+<td>8. تجربة الاسترجاع</td>
+<td>على خادم تجربة:
+<code>sudo ./scripts/05-restore.sh &lt;ملف&gt;</code></td>
+<td>المنصة تعود كما كانت</td>
+</tr>
+</tbody>
+</table>
+<p>ما يفعله <code>01-server-install.sh</code>: يثبّت Python وPostgreSQL
+وnginx، وينشئ المستخدم <code>ehimaya</code> والمجلدات
+(<code>/opt/ehimaya</code>، <code>/etc/ehimaya</code>،
+<code>/var/lib/ehimaya</code>)، والقاعدة ودورها بكلمة سر عشوائية، وملف
+الإعدادات، والخدمة <code>ehimaya.service</code> (معزولة:
+<code>ProtectSystem=strict</code>، <code>NoNewPrivileges</code>)، وnginx
+بـ HTTPS (شهادة مؤقتة ذاتية التوقيع إن لم توجد شهادة). إعادة تشغيله لا
+تغيّر ما هو صحيح.</p>
+<h2 id="ج-بالحاويات-docker">11.ج بالحاويات (Docker)</h2>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">EH_DB_PASSWORD</span><span class="op">=</span><span class="va">$(</span><span class="ex">openssl</span> rand <span class="at">-hex</span> 24<span class="va">)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> deploy/compose.yml up <span class="at">-d</span> <span class="at">--build</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ثم nginx أو أي وكيل HTTPS أمام 127.0.0.1:8069</span></span></code></pre></div>
+<h2 id="د-منصة-دون-إنترنت">11.د منصة دون إنترنت</h2>
+<p>على جهاز النشر:
+<code>./scripts/03-store-mirror.sh /media/usb/ehimaya-store</code>، ثم
+على المنصة: <code>EH_STORE=/media/usb/ehimaya-store</code> في
+<code>/etc/ehimaya/ehimaya.env</code> وإعادة تشغيل الخدمة. التحقق من
+التوقيع والبصمات هو نفسه.</p>
+<h2 id="هـ-إنشاء-المدير-من-سطر-الأوامر-بدل-الشاشة-الأولى">11.هـ إنشاء
+المدير من سطر الأوامر (بدل الشاشة الأولى)</h2>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> <span class="at">-u</span> ehimaya bash <span class="at">-c</span> <span class="st">&#39;set -a; . /etc/ehimaya/ehimaya.env; cd /opt/ehimaya; ./eh create-admin&#39;</span></span></code></pre></div>
+<h1 id="مرجع-الأوامر">12. مرجع الأوامر</h1>
+<h2 id="سطر-الأوامر-.eh">12.1 سطر الأوامر <code>./eh</code></h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الأمر</th>
+<th>الجهة</th>
+<th>ما يفعله</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>./eh keygen</code></td>
+<td>فريق التطوير</td>
+<td>مفتاح توقيع المتجر (مرة واحدة؛ يرفض الاستبدال)</td>
+</tr>
+<tr class="even">
+<td><code>./eh check</code></td>
+<td>فريق التطوير</td>
+<td>عقد الاستقلالية لكل أنظمة <code>addons_src/</code></td>
+</tr>
+<tr class="odd">
+<td><code>./eh publish [--channel test]</code></td>
+<td>فريق التطوير</td>
+<td>الحزم والفهرس الموقّع</td>
+</tr>
+<tr class="even">
+<td><code>./eh scaffold &lt;مفتاح&gt; &quot;&lt;اسم&gt;&quot;</code></td>
+<td>فريق التطوير</td>
+<td>هيكل نظام جديد</td>
+</tr>
+<tr class="odd">
+<td><code>./eh serve [--port 8069]</code></td>
+<td>الخادم</td>
+<td>تشغيل المنصة</td>
+</tr>
+<tr class="even">
+<td><code>./eh create-admin</code></td>
+<td>الخادم</td>
+<td>مدير النظام من سطر الأوامر</td>
+</tr>
+<tr class="odd">
+<td><code>./eh store</code></td>
+<td>الخادم</td>
+<td>أنظمة المتجر: المثبت، الإصدارات، التحديثات، الموافقات</td>
+</tr>
+<tr class="even">
+<td><code>./eh plan &lt;مفتاح&gt;...</code></td>
+<td>الخادم</td>
+<td>ترتيب ما سيُثبَّت</td>
+</tr>
+<tr class="odd">
+<td><code>./eh install &lt;مفتاح&gt;...</code></td>
+<td>الخادم</td>
+<td>التثبيت مع الاعتماديات والجسور</td>
+</tr>
+<tr class="even">
+<td><code>./eh full-suite</code></td>
+<td>الخادم</td>
+<td>المنظومة الشاملة</td>
+</tr>
+<tr class="odd">
+<td><code>./eh approve &lt;مفتاح&gt; &lt;إصدار&gt; &quot;&lt;اسم&gt;&quot;</code></td>
+<td>الخادم</td>
+<td>موافقة المدير على تحديث</td>
+</tr>
+<tr class="even">
+<td><code>./eh versions &lt;مفتاح&gt;</code></td>
+<td>الخادم</td>
+<td>المثبت، المحفوظ للرجوع، ما في المتجر</td>
+</tr>
+<tr class="odd">
+<td><code>./eh update &lt;مفتاح&gt; [--version X] [--data keep\|delete]</code></td>
+<td>الخادم</td>
+<td>تطبيق تحديث موافق عليه، مع الإبقاء على البيانات أو حذفها</td>
+</tr>
+<tr class="even">
+<td><code>./eh impact &lt;مفتاح&gt;</code></td>
+<td>الخادم</td>
+<td>ما سيحذفه <code>--data delete</code> في النظام وفي الأنظمة
+المرتبطة</td>
+</tr>
+<tr class="odd">
+<td><code>./eh rollback &lt;مفتاح&gt; [--to X] [--force]</code></td>
+<td>الخادم</td>
+<td>الرجوع إلى السابق أو إلى إصدار بعينه (القسم 9.1)</td>
+</tr>
+<tr class="even">
+<td><code>./eh purge [&lt;مفتاح&gt;] [--keep 1] [--backups-days 30]</code></td>
+<td>الخادم</td>
+<td>حذف النسخ السابقة ونسخ القاعدة القديمة</td>
+</tr>
+<tr class="odd">
+<td><code>./eh platform-check [--download]</code></td>
+<td>الخادم</td>
+<td>إصدار المنصة المعروض في المتجر</td>
+</tr>
+<tr class="even">
+<td><code>./eh prune [--keep 3]</code></td>
+<td>فريق التطوير</td>
+<td>حذف الحزم القديمة من المتجر (ثم <code>publish</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>./eh remove &lt;مفتاح&gt;</code></td>
+<td>الخادم</td>
+<td>الإزالة بالأرشفة</td>
+</tr>
+<tr class="even">
+<td><code>./eh reveal</code></td>
+<td>الخادم</td>
+<td>كشف اللوحة الأم</td>
+</tr>
+<tr class="odd">
+<td><code>./eh backup</code></td>
+<td>الخادم</td>
+<td>نسخة من القاعدة في <code>var/backups/</code></td>
+</tr>
+<tr class="even">
+<td><code>./eh status</code></td>
+<td>الخادم</td>
+<td>المثبت، الكشف، آخر العمليات</td>
+</tr>
+</tbody>
+</table>
+<h2 id="السكريبتات">12.2 السكريبتات</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>السكريبت</th>
+<th>الجهة</th>
+<th>ما يفعله</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>scripts/00-dev-setup.sh</code></td>
+<td>جهاز تجربة</td>
+<td>البيئة، المفتاح، الفحص، النشر، الاختبارات</td>
+</tr>
+<tr class="even">
+<td><code>scripts/01-server-install.sh</code></td>
+<td>الخادم</td>
+<td>التنصيب الكامل للإنتاج</td>
+</tr>
+<tr class="odd">
+<td><code>scripts/02-store-publish.sh [stable\|test]</code></td>
+<td>فريق التطوير</td>
+<td>الفحص، الاختبارات، النشر، تقرير القاعدة</td>
+</tr>
+<tr class="even">
+<td><code>scripts/03-store-mirror.sh &lt;مجلد&gt;</code></td>
+<td>فريق التطوير</td>
+<td>نسخة المتجر لقرص USB أو لخادم المتجر</td>
+</tr>
+<tr class="odd">
+<td><code>scripts/04-backup.sh</code></td>
+<td>الخادم (cron)</td>
+<td>نسخة القاعدة والأنظمة المثبتة، 30 يوما</td>
+</tr>
+<tr class="even">
+<td><code>scripts/05-restore.sh &lt;ملف&gt;</code></td>
+<td>الخادم</td>
+<td>الاسترجاع</td>
+</tr>
+<tr class="odd">
+<td><code>scripts/06-platform-update.sh</code></td>
+<td>الخادم</td>
+<td>تحديث المنصة نفسها، مع رجوع آلي إن لم تُجب</td>
+</tr>
+<tr class="even">
+<td><code>scripts/07-platform-rollback.sh [--list\|&lt;إصدار&gt;\|--purge N]</code></td>
+<td>الخادم</td>
+<td>الرجوع إلى نسخة سابقة من المنصة، أو حذف القديم</td>
+</tr>
+<tr class="odd">
+<td><code>tools/db_report.py</code></td>
+<td>فريق التطوير</td>
+<td>تقرير الجداول والمفاتيح والتقاطعات</td>
+</tr>
+<tr class="even">
+<td><code>tools/demo_data.py &lt;عدد&gt;</code></td>
+<td>جهاز تجربة</td>
+<td>بلاغات تجريبية [SIM] للخريطة والتحليل</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ملف-الإعدادات-etcehimayaehimaya.env">12.3 ملف الإعدادات
+<code>/etc/ehimaya/ehimaya.env</code></h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>المتغير</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>EH_HOME</code></td>
+<td>مجلد المنصة (<code>/opt/ehimaya</code>)</td>
+</tr>
+<tr class="even">
+<td><code>EH_DATABASE_URL</code></td>
+<td><code>postgresql+psycopg://ehimaya:&lt;كلمة السر&gt;@127.0.0.1/ehimaya</code>
+(دونه: SQLite في <code>var/</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>EH_STORE</code></td>
+<td>عنوان المتجر HTTPS أو مجلده</td>
+</tr>
+<tr class="even">
+<td><code>EH_STORE_PUBKEY</code></td>
+<td>المفتاح العام الذي تثق به المنصة</td>
+</tr>
+<tr class="odd">
+<td><code>EH_CHANNEL</code></td>
+<td><code>stable</code> أو <code>test</code></td>
+</tr>
+<tr class="even">
+<td><code>EH_SMTP_HOST</code>، <code>EH_SMTP_PORT</code>،
+<code>EH_SMTP_USER</code>، <code>EH_SMTP_PASSWORD</code>،
+<code>EH_SMTP_FROM</code></td>
+<td>إرسال الرموز بالبريد</td>
+</tr>
+<tr class="odd">
+<td><code>EH_SMS_URL</code>، <code>EH_SMS_TOKEN</code></td>
+<td>إرسال الرموز برسالة قصيرة</td>
+</tr>
+<tr class="even">
+<td><code>EH_DEV</code></td>
+<td><code>1</code> لجهاز التجربة فقط (يُظهر الرمز بشارة [SIM])</td>
+</tr>
+</tbody>
+</table>
+<h2 id="الواجهة-البرمجية-للربط-مع-أنظمة-أخرى">12.4 الواجهة البرمجية
+(للربط مع أنظمة أخرى)</h2>
+<p>كل طلب بعد الدخول يحمل ملف تعريف الجلسة، وكل تعديل يحمل الترويسة
+<code>X-EH: 1</code>.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الطريقة والمسار</th>
+<th>ما يفعله</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GET /api/session</code></td>
+<td>حالة المنصة والمستخدم</td>
+</tr>
+<tr class="even">
+<td><code>POST /api/setup</code></td>
+<td>إنشاء مدير النظام (مرة واحدة)</td>
+</tr>
+<tr class="odd">
+<td><code>POST /api/auth/login</code>،
+<code>POST /api/auth/verify</code>،
+<code>POST /api/auth/logout</code></td>
+<td>الدخول ورمز النفاذ والخروج</td>
+</tr>
+<tr class="even">
+<td><code>GET /api/apps</code></td>
+<td>أيقونات الأنظمة الممنوحة وقوائمها</td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/m/&lt;نموذج&gt;</code>،
+<code>GET /api/m/&lt;نموذج&gt;/&lt;id&gt;</code></td>
+<td>البحث والقراءة</td>
+</tr>
+<tr class="even">
+<td><code>POST /api/m/&lt;نموذج&gt;</code>،
+<code>PUT /api/m/&lt;نموذج&gt;/&lt;id&gt;</code>،
+<code>DELETE /api/m/&lt;نموذج&gt;/&lt;id&gt;</code></td>
+<td>الإنشاء والتعديل والحذف</td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/m/&lt;نموذج&gt;/fields</code>،
+<code>GET /api/m/&lt;نموذج&gt;/names</code></td>
+<td>وصف الحقول، والأسماء للقوائم المنسدلة</td>
+</tr>
+<tr class="even">
+<td><code>GET /api/geo/locate?lat=&amp;lon=</code></td>
+<td>الولاية والمعتمدية والعمادة لنقطة</td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/geo/shapes?level=&amp;parent=</code></td>
+<td>حدود الخريطة</td>
+</tr>
+<tr class="even">
+<td><code>GET /api/map/&lt;نموذج&gt;?level=&amp;parent=</code></td>
+<td>الأعداد حسب المنطقة ونقاط السجلات</td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/pivot/&lt;نموذج&gt;?level=&amp;parent=&amp;col=&amp;via=</code></td>
+<td>جدول التحليل (مثلا التدخلات حسب الصنف:
+<code>via=report_id&amp;col=kind</code>)</td>
+</tr>
+<tr class="even">
+<td><code>GET /api/store</code>،
+<code>POST /api/store/{plan,install,approve,update,rollback,uninstall,purge}</code></td>
+<td>المتجر (المدير)؛ <code>update</code> يقبل <code>version</code>،
+و<code>rollback</code> يقبل <code>to</code> و<code>force</code></td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/store/impact/&lt;نظام&gt;</code></td>
+<td>السجلات التي يحذفها خيار الحذف؛ و<code>update</code> يقبل
+<code>data</code>: <code>keep</code> أو <code>delete</code></td>
+</tr>
+<tr class="even">
+<td><code>GET /api/store/versions/&lt;نظام&gt;</code>،
+<code>GET /api/store/platform</code></td>
+<td>إصدارات نظام، وإصدار المنصة المعروض</td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/admin/state</code>،
+<code>POST /api/admin/reveal</code></td>
+<td>اللوحة الأم (المدير)</td>
+</tr>
+<tr class="even">
+<td><code>GET/POST /api/users</code>،
+<code>PUT /api/users/&lt;id&gt;</code></td>
+<td>الحسابات والأنظمة الممنوحة (المدير)</td>
+</tr>
+</tbody>
+</table>
+<h1 id="تطوير-نظام-جديد-أو-تحسين-نظام">13. تطوير نظام جديد أو تحسين
+نظام</h1>
+<p>المنظومة ما زالت تتطور، وهذا هو الطريق الذي يُضاف به كل تحسين دون
+المساس بما هو مثبت:</p>
+<ol type="1">
+<li><p><strong>نظام جديد:</strong>
+<code>./eh scaffold tunnels &quot;الأنفاق والمنشآت تحت الأرض&quot;</code> ينشئ
+<code>addons_src/tunnels/</code> بمثال جاهز.</p></li>
+<li><p><strong>النماذج:</strong> في <code>models.py</code>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Tunnel(Model):</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    _name <span class="op">=</span> <span class="st">&quot;tunnels.tunnel&quot;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    _description <span class="op">=</span> <span class="st">&quot;نفق&quot;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> Char(<span class="st">&quot;النفق&quot;</span>, required<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    length_m <span class="op">=</span> Float(<span class="st">&quot;الطول (م)&quot;</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    governorate_id <span class="op">=</span> Many2one(<span class="st">&quot;base.governorate&quot;</span>, <span class="st">&quot;الولاية&quot;</span>)</span></code></pre></div></li>
+<li><p><strong>البيان:</strong> في <code>manifest.toml</code> الاسم
+بالعربية والفرنسية والإنجليزية، <code>depends</code>، اللون
+(<code>tone</code>: red, navy, teal, sky, purple, amber, green, slate)،
+القوائم (<code>[[menu]]</code>)، والأيقونة في
+<code>static/icon.svg</code>.</p></li>
+<li><p><strong>الفحص والاختبار:</strong>
+<code>./eh check &amp;&amp; .venv/bin/python -m pytest -q</code>.</p></li>
+<li><p><strong>النشر:</strong>
+<code>./scripts/02-store-publish.sh</code>.</p></li>
+<li><p><strong>تحسين نظام قائم:</strong> عدّل <code>models.py</code> (أضف
+حقلا أو نموذجا)، <strong>ارفع <code>version</code></strong> في
+<code>manifest.toml</code> (مثلا 1.0.0 إلى 1.1.0)، واكتب ما الجديد في
+<code>CHANGES.toml</code>:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[&quot;</span><span class="dt">1.1.0&quot;</span><span class="kw">]</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="dt">ar</span> <span class="op">=</span> <span class="st">&quot;حقل جهاز التتبع لكل وسيلة&quot;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="dt">fr</span> <span class="op">=</span> <span class="st">&quot;Champ du traceur GPS de chaque véhicule&quot;</span></span></code></pre></div>
+<p>ولتحويل بيانات قديمة، أضف <code>migrations/1.1.0.py</code> فيه دالة
+<code>migrate(connection)</code>. ثم انشر. على المنصة يظهر التحديث في
+المتجر بملاحظاته، ولا يُطبَّق قبل موافقة المدير.</p></li>
+<li><p><strong>ربط نظامين:</strong> لا تضف إلى نظام حقلا يشير إلى نظام
+لا يعتمد عليه، بل أنشئ <strong>جسرا</strong>
+(<code>auto_install = true</code>، <code>menu_parent</code>) كما في
+<code>addons_src/reports_fleet/</code>.</p></li>
+</ol>
+<h1 id="الاختبارات">14. الاختبارات</h1>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
+<p>النتيجة في 2026-12-02: <strong>93 اختبارا و521 حالة فرعية، ناجحة على
+SQLite وعلى PostgreSQL 16.</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الملف</th>
+<th>ما يغطيه</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tests/test_platform.py</code></td>
+<td>النواة واللوحتان الأم لا تُزالان؛ ترتيب الاعتماديات؛ حماية الإزالة؛
+الأرشفة؛ المفاتيح الأجنبية؛ عقد الاستقلالية؛ التحديث يحتاج الموافقة
+ويحفظ البيانات ويضيف العمود؛ الرجوع؛ الرجوع إلى إصدار من المتجر غير
+محفوظ ثم التحديث من جديد؛ رفض الرجوع عبر ترحيل دون تأكيد؛ حذف النسخ
+القديمة دون مس المثبت؛ التحديث مع الإبقاء على البيانات أو حذفها بخيار
+المدير، والنسخة قبل الحذف، ورفض حذف بيانات النواة؛ رفض نظام يحتاج نواة
+أحدث؛ إصدار المنصة الموقَّع في الفهرس وثباته؛ رفض الفهرس المعدّل والحزمة
+المعدّلة والفهرس الأقدم؛ المنظومة الشاملة؛ الجسور؛ الكشف؛ مسار الدخول
+كاملا بالرمز؛ الصلاحيات قبل الكشف وبعده</td>
+</tr>
+<tr class="even">
+<td><code>tests/test_integrity.py</code></td>
+<td>كل نظام وحده على قاعدة فارغة؛ كل حقل ربط مفتاح أجنبي حقيقي مصرّح به؛
+كل مفتاح يرفض المرجع المعدوم؛ كل مفتاح يتبع قاعدة حذفه؛ إزالة كل الأنظمة
+بأرشفة كاملة ثم إعادة تنصيبها</td>
+</tr>
+<tr class="odd">
+<td><code>tests/test_reports.py</code></td>
+<td>عمق البلاغات عبر الواجهة البرمجية: التشفير في القاعدة والبحث
+بالكلمات الكاملة؛ الغرفة الجهوية لا ترى إلا ولايتها (404 لما سواها حتى
+بالرقم)؛ مسار الحالات والتكفل الضمني والخط الزمني؛ رفض أخذ بلاغ تتكفل به
+غرفة أخرى؛ منع الحذف؛ الأجل والتصعيد الآلي والإحالة وقبولها؛ الموقع غير
+الموثوق ينتظر المركزية؛ بطاقة النداء ترفع المستوى ولا تخفضه، والبطاقة
+الطبية تنتظر المصادقة؛ المرفقات المفحوصة والمشفرة والمحجوزة؛ التحديث من
+1.0.0 بنقل البيانات مشفرة</td>
+</tr>
+<tr class="even">
+<td><code>tests/test_opscentres.py</code></td>
+<td>عمق غرف العمليات: المستويات وصلاحيات تغييرها (الجهة لولايتها بين
+العادي والأزمة، الكارثة للمركزية) وأثرها على الحوادث؛ التصنيف حسب الصنف؛
+مستوى القيادة الآلي (الخطورة، عدة ولايات، مستوى الولاية، دون ولاية)
+واليدوي؛ الإغلاق بنتيجة وإعادة الفتح بسبب؛ مراحل التكليف وأوقاتها، ومنع
+تكليف الوسيلة مرتين، ومنع إغلاق حادث بوسائل مكلفة؛ طلب الدعم ومن يجيب
+عنه وانضمام الولاية الداعمة؛ التعليمات والإقرار مرة واحدة لكل ولاية؛
+مناوبة جارية واحدة لكل مركز؛ الدمج ونقل الوسائل؛ التحديث من 1.0.0</td>
+</tr>
+<tr class="odd">
+<td><code>tests/test_fleet.py</code></td>
+<td>عمق الأسطول والجسر: توحيد رقم اللوحة ورفض تكراره، العداد لا ينقص،
+الوقود يحدّث العداد؛ من يضع كل حالة (الجهة لولايتها، التعزيز بين ولايتين
+للمركزية، ولاية التعزيز تعيد الوسيلة)؛ الورشة بأيامها وكلفتها
+واستكمالها؛ الطرح للمركزية؛ الجسر: الوسيلة في مهمة لا تُكلَّف مرتين ولا
+يُعلن عطبها، وتعود إلى حالتها السابقة بعدادها عند التحرير أو الإلغاء؛
+التحديث من 1.1.0</td>
+</tr>
+<tr class="even">
+<td><code>tests/test_geo.py</code></td>
+<td>24 ولاية و279 معتمدية و2083 عمادة؛ أماكن معروفة في ولاياتها؛ النقطة
+المرجعية لكل معتمدية داخلها؛ البحر خارج كل عمادة؛ الملء الآلي للبلاغ؛
+التحليل حسب الصنف على المستويات الثلاثة</td>
+</tr>
+</tbody>
+</table>
+<h1 id="النسخ-الاحتياطي-والاسترجاع">15. النسخ الاحتياطي والاسترجاع</h1>
+<ul>
+<li><strong>يوميا</strong> بـ <code>scripts/04-backup.sh</code> (cron):
+القاعدة (<code>pg_dump -Fc</code> أو نسخة SQLite) والأنظمة المثبتة، 30
+يوما.</li>
+<li><strong>قبل كل تحديث</strong> تنسخ المنصة القاعدة تلقائيا في
+<code>var/backups/</code>.</li>
+<li><strong>الاسترجاع:</strong>
+<code>sudo ./scripts/05-restore.sh /var/backups/ehimaya/ehimaya-&lt;تاريخ&gt;.dump</code>.</li>
+<li><strong>جرّب الاسترجاع</strong> على خادم تجربة مرة كل ثلاثة أشهر:
+نسخة لم تُجرَّب ليست نسخة.</li>
+</ul>
+<h1 id="استكشاف-الأعطال">16. استكشاف الأعطال</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>العَرَض</th>
+<th>السبب المرجّح</th>
+<th>الحل</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>المتجر: <code>the signature does not match the catalogue</code></td>
+<td>الفهرس عُدّل بعد التوقيع، أو المفتاح العام ليس مفتاح النشر</td>
+<td>أعد النشر بالمفتاح الصحيح، وتأكد من
+<code>EH_STORE_PUBKEY</code></td>
+</tr>
+<tr class="even">
+<td><code>the catalogue expired</code></td>
+<td>لم يُنشر فهرس منذ 30 يوما</td>
+<td><code>./eh publish</code> على جهاز النشر ثم نسخه</td>
+</tr>
+<tr class="odd">
+<td><code>older catalogue (…) than the last accepted</code></td>
+<td>نسخة قديمة من المتجر (قرص USB قديم)</td>
+<td>انسخ آخر نسخة من المتجر</td>
+</tr>
+<tr class="even">
+<td><code>does not match its SHA-256</code></td>
+<td>الحزمة تالفة أو مستبدلة</td>
+<td>انسخ الحزمة من جديد من جهاز النشر</td>
+</tr>
+<tr class="odd">
+<td><code>breaks the independence contract</code></td>
+<td>نموذج يشير إلى نظام غير مصرّح به</td>
+<td>أضفه إلى <code>depends</code> أو أنشئ جسرا</td>
+</tr>
+<tr class="even">
+<td><code>has not been approved by the administrator</code></td>
+<td>تحديث دون موافقة</td>
+<td>المتجر › «موافقة المدير» أو <code>./eh approve</code></td>
+</tr>
+<tr class="odd">
+<td><code>remove first the systems that depend on …</code></td>
+<td>نظام آخر مثبت يعتمد عليه</td>
+<td>أزل ذلك النظام أولا</td>
+</tr>
+<tr class="even">
+<td>لا يصل رمز البريد</td>
+<td>إعداد SMTP</td>
+<td><code>EH_SMTP_*</code>، وسجل الخدمة
+<code>journalctl -u ehimaya -n 50</code></td>
+</tr>
+<tr class="odd">
+<td>لا تصل الرسالة القصيرة</td>
+<td>بوابة المشغّل</td>
+<td><code>EH_SMS_URL</code> و<code>EH_SMS_TOKEN</code>، والسجل</td>
+</tr>
+<tr class="even">
+<td><code>الرمز غير صحيح</code> بعد 5 محاولات</td>
+<td>حماية من التخمين</td>
+<td>أعد الدخول لرمز جديد</td>
+</tr>
+<tr class="odd">
+<td>المستعمل يرى «المنصة قيد الإعداد»</td>
+<td>اللوحة الأم لم تُكشف، أو لا نظام ممنوح له</td>
+<td>اللوحة الأم › «كشف»، والإعدادات › الحسابات</td>
+</tr>
+<tr class="even">
+<td><code>no earlier version of … is kept here</code></td>
+<td>حُذفت النسخ السابقة بـ purge</td>
+<td><code>./eh rollback &lt;نظام&gt; --to &lt;إصدار&gt;</code> من
+المتجر</td>
+</tr>
+<tr class="odd">
+<td><code>the migrations … changed the data</code></td>
+<td>بين الإصدارين ترحيل بيانات</td>
+<td>استرجع نسخة القاعدة السابقة للتحديث، أو <code>--force</code> عن
+علم</td>
+</tr>
+<tr class="even">
+<td><code>needs the platform … or newer</code></td>
+<td>النظام يحتاج نواة أحدث</td>
+<td><code>06-platform-update.sh</code> ثم التحديث</td>
+</tr>
+<tr class="odd">
+<td><code>pg_dump is missing</code> عند التحديث</td>
+<td>عميل PostgreSQL غير مثبت</td>
+<td><code>sudo apt install postgresql-client</code></td>
+</tr>
+<tr class="even">
+<td>الخدمة لا تقوم</td>
+<td>ملف الإعدادات أو القاعدة</td>
+<td><code>systemctl status ehimaya</code>
+و<code>journalctl -u ehimaya -n 100</code></td>
+</tr>
+</tbody>
+</table>
+<h1 id="ما-جرب-وما-بقي">17. ما جُرّب وما بقي</h1>
+<p><strong>جُرّب في هذه الجلسة:</strong> كل الاختبارات أعلاه على SQLite
+وPostgreSQL 16؛ مسار الواجهة كاملا في المتصفح (إنشاء المدير، الدخول
+بالرمز، المتجر، التثبيت بترتيب الاعتماديات، المنظومة الشاملة، نموذج
+وقائمة، الخريطة والتحليل والنزول حتى العمادة، اللوحة الأم والكشف،
+الحسابات والمنح، الوضع الليلي، الفرنسية، شاشة الهاتف) دون أي خطأ في
+المتصفح.</p>
+<p><strong>لم يُجرَّب بعد:</strong> <code>06-platform-update.sh</code>
+و<code>07-platform-rollback.sh</code> على خادم حقيقي بـ systemd (فُحصت
+صياغتهما وجُرّب فك الإصدار الموقَّع وتشغيله فقط)؛
+<code>01-server-install.sh</code> على خادم Ubuntu حقيقي (نُصّ وفُحصت صياغته
+فقط)؛ الحاويات؛ إرسال حقيقي عبر SMTP وبوابة الرسائل؛ الحمل الكبير.</p>
+<p><strong>ما بقي للتطوير:</strong> نقل عمق كل نظام من المنظومة الحالية
+(القسم 4)؛ تأكيد ثالث بتطبيق TOTP؛ صلاحيات على مستوى السجل (وحدة لا ترى
+إلا بلاغات ولايتها)؛ ترجمة تسميات الحقول إلى الفرنسية والإنجليزية؛ تطبيق
+الهاتف؛ أكثر من عامل تشغيل واحد مع طابور أحداث بين الأنظمة.</p>
+<h1 id="اللقطات">18. اللقطات</h1>
+<p>في <code>docs/screens/</code> (من تشغيل حقيقي للمنصة في هذه الجلسة،
+والبلاغات فيها تجريبية [SIM]):</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>اللقطة</th>
+<th>ما تُظهره</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>01-setup.png</code></td>
+<td>أول زيارة: إنشاء مدير النظام</td>
+</tr>
+<tr class="even">
+<td><code>02-login.png</code>، <code>03-code.png</code></td>
+<td>الدخول، ثم تأكيد النفاذ بالرمز (بشارة [SIM] على جهاز التجربة)</td>
+</tr>
+<tr class="odd">
+<td><code>04-home-before-store.png</code></td>
+<td>الشاشة الرئيسية قبل تثبيت أي نظام: اللوحة الأم والإعدادات
+والمتجر</td>
+</tr>
+<tr class="even">
+<td><code>05-store.png</code></td>
+<td>المتجر: كل الأنظمة بأيقوناتها، مصنفة حسب الكتلة</td>
+</tr>
+<tr class="odd">
+<td><code>06-plan-dialog.png</code></td>
+<td>تثبيت «تفقد الأعوان»: المتجر يعرض أنه سيثبّت الموارد البشرية
+قبله</td>
+</tr>
+<tr class="even">
+<td><code>07-store-all-installed.png</code></td>
+<td>بعد «تثبيت المنظومة الشاملة»</td>
+</tr>
+<tr class="odd">
+<td><code>08-home-icons.png</code></td>
+<td>الشاشة الرئيسية بأيقونات الأنظمة، على طريقة Odoo، مع شريط كشف اللوحة
+الأم</td>
+</tr>
+<tr class="even">
+<td><code>09-form.png</code>، <code>10-list.png</code>،
+<code>11-app-overview.png</code></td>
+<td>نموذج وسيلة، قائمة الوسائل، نظرة عامة على نظام الأسطول</td>
+</tr>
+<tr class="odd">
+<td><code>12-mother-panel.png</code></td>
+<td>اللوحة الأم: الأنظمة المثبتة، الكشف، السجل</td>
+</tr>
+<tr class="even">
+<td><code>13-user-grant.png</code></td>
+<td>حساب جديد ومنحه نظامي الأسطول والبلاغات</td>
+</tr>
+<tr class="odd">
+<td><code>14-home-night.png</code>، <code>15-home-fr.png</code>،
+<code>16-phone-login.png</code></td>
+<td>الوضع الليلي، الفرنسية، شاشة الهاتف</td>
+</tr>
+<tr class="even">
+<td><code>17</code> إلى <code>20</code></td>
+<td>الخريطة والتحليل: الجمهورية، التدخلات حسب الصنف، معتمديات تونس،
+عمادات معتمدية</td>
+</tr>
+<tr class="odd">
+<td><code>31-reports-board.png</code></td>
+<td>لوحة غرفة العمليات: البلاغات بأعمدة الحالات، برمز التتبع والصنف
+والولاية والغرفة ومستوى الأجل [SIM]</td>
+</tr>
+<tr class="even">
+<td><code>32-report-form.png</code>،
+<code>35-report-in-progress.png</code></td>
+<td>البلاغ: شريط الحالات وأزرار الانتقال والأزرار، الحقول المشفرة (🔒)،
+الخط الزمني والمرفقات</td>
+</tr>
+<tr class="odd">
+<td><code>33-call-card.png</code>،
+<code>34-call-card-outcome.png</code></td>
+<td>بطاقة تلقي النداء (حريق [SIM]) ونتيجتها: المستوى، العلامات، الوسائل،
+التعليمات</td>
+</tr>
+<tr class="even">
+<td><code>36-incidents-board.png</code>،
+<code>37-incident-form.png</code></td>
+<td>غرف العمليات: لوحة الحوادث، والحادث بأزراره ومستوى القيادة وخطه
+الزمني [SIM]</td>
+</tr>
+<tr class="odd">
+<td><code>38-command-level-dialog.png</code>،
+<code>39-levels.png</code></td>
+<td>تحديد مستوى القيادة؛ لوحة المستويات العملياتية للولايات الأربع
+والعشرين</td>
+</tr>
+<tr class="even">
+<td><code>40-directive.png</code>،
+<code>41-support-request.png</code></td>
+<td>تعليمة صادرة بعدد المقرّين؛ قبول طلب دعم وتكليف وحدة</td>
+</tr>
+<tr class="odd">
+<td><code>42-fleet-board.png</code>،
+<code>43-vehicle-form.png</code></td>
+<td>الأسطول: لوحة الوسائل بحالاتها، والوسيلة بأزرارها وخطها الزمني
+[SIM]</td>
+</tr>
+<tr class="even">
+<td><code>44-reinforcement-dialog.png</code>،
+<code>45-workshop-exit.png</code>، <code>46-engagements.png</code></td>
+<td>التعزيز بوحدة أخرى، الخروج من الورشة بكلفتها، الوسائل المكلفة
+بالحوادث</td>
+</tr>
+<tr class="odd">
+<td><code>21-report-form-located.png</code></td>
+<td>بلاغ بولايته ومعتمديته وعمادته المحددة آليا</td>
+</tr>
+<tr class="even">
+<td><code>26-store-versions.png</code>،
+<code>27-versions-dialog.png</code>،
+<code>28-purge-dialog.png</code></td>
+<td>زر «الإصدارات» لكل نظام، نافذة الرجوع إلى إصدار بعينه، حذف النسخ
+القديمة</td>
+</tr>
+<tr class="odd">
+<td><code>29-update-data-choice.png</code>،
+<code>30-update-delete-data.png</code></td>
+<td>نافذة التحديث: الإبقاء على البيانات أو حذفها، مع عدد السجلات
+والتأكيد</td>
+</tr>
+<tr class="even">
+<td><code>22</code> إلى <code>25</code></td>
+<td>تحديث الأسطول من 1.0.0 إلى 1.1.0: التحديث متاح بملاحظاته، الموافقة،
+التحديث، الوسيلة بحقلها الجديد وبياناتها كما هي</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

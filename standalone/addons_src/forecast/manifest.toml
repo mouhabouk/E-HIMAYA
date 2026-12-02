@@ -1,0 +1,24 @@
+key = "forecast"
+version = "1.0.0"
+sequence = 5
+block = "operational"
+category = "الأنظمة العملياتية"
+tone = "sky"
+icon = "thunderstorm"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "التنبؤ بالحرائق والفيضانات والكوارث"
+fr = "Prévision des feux, crues et catastrophes"
+en = "Fire, flood and disaster forecasting"
+
+[summary]
+ar = "نشرات التنبؤ ومحطات القيس"
+
+[[menu]]
+model = "forecast.station"
+
+[[menu]]
+model = "forecast.bulletin"

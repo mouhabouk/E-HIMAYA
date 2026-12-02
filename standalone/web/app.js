@@ -1,0 +1,608 @@
+/* e-Himaya web client: sign-in with the access code, the home screen of icons, the store, the generic list and form
+   views of every system (like Odoo's), the mother panel and the accounts. No framework, no build step. */
+(function () {
+  'use strict';
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const root = $('#root');
+  let S = { session: null, apps: [], lang: document.documentElement.lang || 'ar' };
+
+  // ------------------------------------------------------------------ words of the interface (ar / fr / en)
+  const W = {
+    ar: { welcome: 'مرحبا بك في منظومة ء-حماية', office: 'الديوان الوطني للحماية المدنية', signin: 'الدخول', email: 'البريد الإلكتروني', password: 'كلمة المرور',
+      next: 'متابعة', code: 'رمز النفاذ', codeSent: 'أرسلنا رمزا من 6 أرقام إلى', confirm: 'تأكيد النفاذ', back: 'رجوع', store: 'متجر الأنظمة', home: 'الرئيسية',
+      theme: 'الوضع الليلي أو النهاري', logout: 'خروج', install: 'تثبيت', remove: 'إزالة', update: 'تحديث', approve: 'موافقة المدير', rollback: 'الرجوع',
+      installed: 'مثبت', fixed: 'جزء من المنصة', available: 'متاح', all: 'الكل', fullSuite: 'تثبيت المنظومة الشاملة', newRec: 'جديد', save: 'حفظ', discard: 'إلغاء',
+      del: 'حذف', search: 'بحث…', none: 'لا توجد سجلات بعد', overview: 'نظرة عامة', records: 'سجل', cancel: 'إلغاء', yes: 'نعم، تابع', depends: 'يعتمد على',
+      bridge: 'جسر', setup: 'إنشاء مدير النظام', setupSub: 'أول دخول: يُنشأ حساب مدير النظام، ثم تُثبَّت النواة واللوحتان الأم.', name: 'الاسم واللقب', phone: 'الهاتف',
+      channel: 'تأكيد النفاذ عبر', byEmail: 'البريد الإلكتروني', byPhone: 'الهاتف (رسالة قصيرة)', create: 'إنشاء', notRevealed: 'المنصة قيد الإعداد',
+      notRevealedSub: 'يكشف مدير النظام اللوحة الأم بعد تثبيت الأنظمة المختارة.', reveal: 'كشف اللوحة الأم', revealedOk: 'اللوحة الأم مكشوفة للمستعملين',
+      adminBanner: 'اللوحة الأم لم تُكشف بعد: المستعملون لا يرون شيئا حتى تكشفها.', users: 'الحسابات', addUser: 'حساب جديد', apps: 'الأنظمة المسموحة',
+      admin: 'مدير', history: 'السجل', version: 'الإصدار', saved: 'حُفظ', loading: 'جارٍ التحميل…', plan: 'سيُثبَّت بهذا الترتيب:', planBridges: 'وتلحق بها الجسور المناسبة تلقائيا.',
+      removeQ: 'تُؤرشف جداول هذا النظام ولا تُحذف. هل تتابع؟', approveQ: 'تسجيل موافقتك على التحديث باسمك. لا يُجلب شيء قبلها.', rollbackQ: 'إرجاع الإصدار السابق. البيانات تبقى كما هي.', versions: 'الإصدارات', keptHere: 'محفوظة هنا للرجوع', inStore: 'في المتجر', current: 'المثبت', rollbackTo: 'الرجوع إلى الإصدار', forceL: 'أعرف أن ترحيلات البيانات عُبرت، وأتحمل الرجوع دون استرجاع نسخة القاعدة', purge: 'حذف النسخ القديمة', purgeQ: 'تُحذف النسخ القديمة المحفوظة للرجوع (يبقى أحدثها) ونسخ القاعدة الأقدم من 30 يوما. الإصدار المثبت لا يُمس.', none: 'لا شيء', removed: 'حُذف', dataQ: 'ماذا تفعل ببيانات هذا النظام؟', keepD: 'الإبقاء على البيانات والمحافظة عليها', keepDs: 'كل السجلات تبقى كما هي، وتُضاف الحقول الجديدة فقط.', delD: 'حذف البيانات والبدء من جديد', delDs: 'تُحذف كل سجلات النظام وتعود بياناته الأولية. تُؤخذ نسخة من القاعدة قبل الحذف، فيمكن استرجاعها.', records: 'سجل', linkedD: 'وسجلات أنظمة أخرى مرتبطة بها:', confirmDel: 'أؤكد حذف بيانات هذا النظام', mustConfirm: 'أكّد الحذف بالخانة أولا', 
+      updated: 'تم التحديث، ونُسخت القاعدة قبله', listV: 'قائمة', mapV: 'خريطة وتحليل', country: 'كل الجمهورية', lv_governorate: 'الولاية', lv_delegation: 'المعتمدية', lv_sector: 'العمادة', total: 'المجموع', credit: 'Map data © OpenStreetMap contributors · Map Tunisia by Alaa Taieb (ODbL)', notes: 'ما الجديد', empty: '—' },
+    fr: { welcome: 'Bienvenue sur e-Himaya', office: "Office national de la protection civile", signin: 'Connexion', email: 'E-mail', password: 'Mot de passe',
+      next: 'Continuer', code: "Code d'accès", codeSent: 'Un code à 6 chiffres a été envoyé à', confirm: "Confirmer l'accès", back: 'Retour', store: 'Magasin des systèmes', home: 'Accueil',
+      theme: 'Mode nuit ou jour', logout: 'Déconnexion', install: 'Installer', remove: 'Retirer', update: 'Mettre à jour', approve: "Accord de l'administrateur", rollback: 'Revenir',
+      installed: 'Installé', fixed: 'Fait partie de la plateforme', available: 'Disponible', all: 'Tous', fullSuite: 'Installer la suite complète', newRec: 'Nouveau', save: 'Enregistrer', discard: 'Annuler',
+      del: 'Supprimer', search: 'Rechercher…', none: 'Aucun enregistrement', overview: "Vue d'ensemble", records: 'enr.', cancel: 'Annuler', yes: 'Oui, continuer', depends: 'Dépend de',
+      bridge: 'Pont', setup: "Créer l'administrateur", setupSub: "Premier accès : le compte de l'administrateur est créé, puis le noyau et les deux tableaux mères.", name: 'Nom et prénom', phone: 'Téléphone',
+      channel: "Confirmer l'accès par", byEmail: 'E-mail', byPhone: 'Téléphone (SMS)', create: 'Créer', notRevealed: 'Plateforme en préparation',
+      notRevealedSub: "L'administrateur révèle le tableau mère une fois les systèmes installés.", reveal: 'Révéler le tableau mère', revealedOk: 'Tableau mère révélé aux utilisateurs',
+      adminBanner: "Le tableau mère n'est pas encore révélé : les utilisateurs ne voient rien.", users: 'Comptes', addUser: 'Nouveau compte', apps: 'Systèmes accordés',
+      admin: 'Admin', history: 'Historique', version: 'Version', saved: 'Enregistré', loading: 'Chargement…', plan: 'Installation dans cet ordre :', planBridges: 'Les ponts utiles suivent automatiquement.',
+      removeQ: 'Les tables de ce système sont archivées, jamais supprimées. Continuer ?', approveQ: 'Votre accord est enregistré à votre nom. Rien n’est téléchargé avant.', rollbackQ: 'Retour à la version précédente. Les données restent.', versions: 'Versions', keptHere: 'Gardées ici pour revenir', inStore: 'Dans la boutique', current: 'Installée', rollbackTo: 'Revenir à la version', forceL: 'Je sais que des migrations de données ont été franchies et je reviens sans restaurer la copie de la base', purge: 'Supprimer les anciennes copies', purgeQ: 'Les anciennes copies gardées pour revenir sont supprimées (la plus récente reste), ainsi que les copies de la base de plus de 30 jours. La version installée n’est pas touchée.', none: 'Aucune', removed: 'Supprimé', dataQ: 'Que faire des données de ce système ?', keepD: 'Garder et préserver les données', keepDs: 'Tous les enregistrements restent ; seuls les nouveaux champs sont ajoutés.', delD: 'Supprimer les données et repartir à zéro', delDs: 'Tous les enregistrements du système sont supprimés et ses données initiales reviennent. Une copie de la base est prise avant, restaurable.', records: 'enregistrements', linkedD: 'Et des enregistrements liés d’autres systèmes :', confirmDel: 'Je confirme la suppression des données de ce système', mustConfirm: 'Confirmez d’abord la suppression', 
+      updated: 'Mis à jour, base copiée avant', listV: 'Liste', mapV: 'Carte et analyse', country: 'Tout le pays', lv_governorate: 'Gouvernorat', lv_delegation: 'Délégation', lv_sector: 'Secteur (imada)', total: 'Total', credit: 'Map data © OpenStreetMap contributors · Map Tunisia by Alaa Taieb (ODbL)', notes: 'Nouveautés', empty: '—' },
+    en: { welcome: 'Welcome to e-Himaya', office: 'National Office of Civil Protection', signin: 'Sign in', email: 'E-mail', password: 'Password',
+      next: 'Continue', code: 'Access code', codeSent: 'A 6-digit code was sent to', confirm: 'Confirm access', back: 'Back', store: 'Systems store', home: 'Home',
+      theme: 'Night or day mode', logout: 'Sign out', install: 'Install', remove: 'Remove', update: 'Update', approve: 'Administrator approval', rollback: 'Roll back',
+      installed: 'Installed', fixed: 'Part of the platform', available: 'Available', all: 'All', fullSuite: 'Install the full suite', newRec: 'New', save: 'Save', discard: 'Discard',
+      del: 'Delete', search: 'Search…', none: 'No records yet', overview: 'Overview', records: 'records', cancel: 'Cancel', yes: 'Yes, continue', depends: 'Depends on',
+      bridge: 'Bridge', setup: 'Create the administrator', setupSub: "First visit: the administrator's account is created, then the core and the two mother panels.", name: 'Full name', phone: 'Phone',
+      channel: 'Confirm access by', byEmail: 'E-mail', byPhone: 'Phone (SMS)', create: 'Create', notRevealed: 'The platform is being prepared',
+      notRevealedSub: 'The administrator reveals the mother panel once the chosen systems are installed.', reveal: 'Reveal the mother panel', revealedOk: 'Mother panel revealed to users',
+      adminBanner: 'The mother panel is not revealed yet: users see nothing until you reveal it.', users: 'Accounts', addUser: 'New account', apps: 'Granted systems',
+      admin: 'Admin', history: 'History', version: 'Version', saved: 'Saved', loading: 'Loading…', plan: 'Will be installed in this order:', planBridges: 'The matching bridges follow automatically.',
+      removeQ: "This system's tables are archived, never dropped. Continue?", approveQ: 'Your approval is recorded with your name. Nothing is fetched before.', rollbackQ: 'Back to the previous version. The data stays.', versions: 'Versions', keptHere: 'Kept here for rollback', inStore: 'In the store', current: 'Installed', rollbackTo: 'Roll back to version', forceL: 'I know data migrations were crossed and roll back without restoring the database copy', purge: 'Delete old copies', purgeQ: 'Old copies kept for rollback are deleted (the newest stays), and database copies older than 30 days. The installed version is not touched.', none: 'None', removed: 'Removed', dataQ: 'What to do with the data of this system?', keepD: 'Keep and preserve the data', keepDs: 'Every record stays; only the new fields are added.', delD: 'Delete the data and start again', delDs: 'Every record of the system is deleted and its initial data comes back. A copy of the database is taken first, restorable.', records: 'records', linkedD: 'And linked records of other systems:', confirmDel: 'I confirm deleting the data of this system', mustConfirm: 'Confirm the deletion first', 
+      updated: 'Updated, database copied first', listV: 'List', mapV: 'Map and analysis', country: 'Whole country', lv_governorate: 'Governorate', lv_delegation: 'Delegation', lv_sector: 'Sector (imada)', total: 'Total', credit: 'Map data © OpenStreetMap contributors · Map Tunisia by Alaa Taieb (ODbL)', notes: "What's new", empty: '—' },
+  };
+  Object.assign(W.ar, { board: 'لوحة', timeline: 'الخط الزمني', files: 'المرفقات', addNote: 'اكتب ملاحظة على السجل', send: 'إرسال', upload: 'إرفاق ملف',
+    quarantined: 'محجوز: لم تؤكد بايتاته نوعه، لا يُفتح', note: 'ملاحظة (اختيارية)', room: 'غرفة العمليات', central: 'الغرفة المركزية', encrypted: 'مشفّر في القاعدة',
+    outcome: 'نتيجة بطاقة النداء', means: 'الوسائل المقترحة', flags: 'علامات', instr: 'تعليمات تُقرأ على المتصل', yesA: 'نعم', noA: 'لا', unknownA: 'لا يعرف',
+    created: 'أُنشئ السجل', late: 'متأخر', moveTo: 'نقل إلى', noCard: 'لا بطاقة معتمدة لهذا الصنف', listV2: 'قائمة', level: 'المستوى', settingsT: 'إعدادات النظام', jobs: 'المهام الدورية', runNow: 'تشغيل الآن', lastRun: 'آخر تشغيل' });
+  Object.assign(W.fr, { board: 'Tableau', timeline: 'Historique', files: 'Pièces jointes', addNote: 'Écrire une note', send: 'Envoyer', upload: 'Joindre un fichier',
+    quarantined: 'En quarantaine : type non confirmé', note: 'Note (facultative)', room: 'Salle des opérations', central: 'Salle centrale', encrypted: 'Chiffré en base',
+    outcome: "Résultat de la fiche d'appel", means: 'Moyens suggérés', flags: 'Signaux', instr: "Consignes lues à l'appelant", yesA: 'Oui', noA: 'Non', unknownA: 'Ne sait pas',
+    created: 'Créé', late: 'En retard', moveTo: 'Passer à', noCard: 'Aucune fiche approuvée', level: 'Niveau', settingsT: 'Paramètres du système', jobs: 'Tâches périodiques', runNow: 'Lancer', lastRun: 'Dernière exécution' });
+  Object.assign(W.en, { board: 'Board', timeline: 'Timeline', files: 'Attachments', addNote: 'Write a note', send: 'Send', upload: 'Attach a file',
+    quarantined: 'Quarantined: type not confirmed', note: 'Note (optional)', room: 'Operations room', central: 'Central room', encrypted: 'Encrypted at rest',
+    outcome: 'Call card outcome', means: 'Suggested means', flags: 'Flags', instr: 'Instructions read to the caller', yesA: 'Yes', noA: 'No', unknownA: "Doesn't know",
+    created: 'Created', late: 'Late', moveTo: 'Move to', noCard: 'No approved card', level: 'Level', settingsT: 'System settings', jobs: 'Periodic jobs', runNow: 'Run now', lastRun: 'Last run' });
+  const t = (k) => (W[S.lang] || W.ar)[k] || W.ar[k] || k;
+  const nm = (o) => (o && (o[S.lang] || o.ar)) || '';
+
+  // ------------------------------------------------------------------ icons (Material Symbols paths, Apache 2.0)
+  const I = {
+    store: 'M200-80q-33 0-56.5-23.5T120-160v-451q-18-11-29-28.5T80-680v-120q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v120q0 23-11 40.5T840-611v451q0 33-23.5 56.5T760-80H200Zm-40-600h640v-120H160v120Zm240 280h160v-80H400v80Z',
+    home: 'M240-200h120v-240h240v240h120v-360L480-740 240-560v360Zm-80 80v-480l320-240 320 240v480H520v-240h-80v240H160Z',
+    moon: 'M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Z',
+    sun: 'M480-280q-83 0-141.5-58.5T280-480q0-83 58.5-141.5T480-680q83 0 141.5 58.5T680-480q0 83-58.5 141.5T480-280ZM200-440H40v-80h160v80Zm720 0H760v-80h160v80ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80Z',
+    logout: 'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z',
+  };
+  const svg = (p) => `<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="${p}"/></svg>`;
+
+  // ------------------------------------------------------------------ server
+  async function api(path, opts = {}) {
+    const r = await fetch(path, { method: opts.method || 'GET', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-EH': '1' }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    const data = r.headers.get('content-type')?.includes('json') ? await r.json() : null;
+    if (r.status === 401 && !opts.quiet) { location.hash = '#/login'; throw new Error('401'); }
+    if (!r.ok) throw new Error((data && (data.error || data.detail)) || r.statusText);
+    return data;
+  }
+  function toast(msg, bad) {
+    const el = document.createElement('div'); el.textContent = msg; if (bad) el.className = 'bad';
+    $('#toast').replaceChildren(el); setTimeout(() => el.remove(), 3800);
+  }
+  function ask(title, body, okLabel = t('yes'), danger = false) {
+    return new Promise((res) => {
+      const m = $('#modal');
+      m.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${esc(title)}</h2><div>${body}</div>
+        <div class="row"><button class="btn" data-a="0">${t('cancel')}</button><button class="btn ${danger ? 'danger' : 'primary'}" data-a="1">${esc(okLabel)}</button></div></div>`;
+      m.hidden = false; $('[data-a="1"]', m).focus();
+      m.onclick = (e) => { const a = e.target.closest('[data-a]'); if (a || e.target === m) { m.hidden = true; res(a?.dataset.a === '1'); } };
+    });
+  }
+  const busy = async (btn, fn) => { btn.disabled = true; try { await fn(); } catch (e) { toast(e.message, true); } finally { btn.disabled = false; } };
+
+  // ------------------------------------------------------------------ frame: top bar
+  function topbar(opts = {}) {
+    const u = S.session.user;
+    const app = opts.app;
+    return `<header class="top">
+      <a class="brand" href="#/home" title="${t('home')}"><img src="/web/logo.png" alt=""><span>${app ? '' : 'ء-حماية'}</span></a>
+      ${app ? `<img class="app-ico" src="/api/addons/${app.key}/icon.svg" alt=""><b>${esc(nm(app.name))}</b>` : ''}
+      <nav>${(opts.menus || []).map((m) => `<a href="${m.href}" class="${m.on ? 'on' : ''}">${esc(m.label)}</a>`).join('')}</nav>
+      <div class="tools">
+        ${u.is_admin ? `<a class="ib gold" href="#/store" title="${t('store')}" aria-label="${t('store')}">${svg(I.store)}</a>` : ''}
+        <button class="ib" id="themeB" title="${t('theme')}" aria-label="${t('theme')}">${svg(document.documentElement.classList.contains('light') ? I.moon : I.sun)}</button>
+        <button class="ib lang" id="langB" title="ar / fr / en">${{ ar: 'FR', fr: 'EN', en: 'ع' }[S.lang]}</button>
+        <span class="who">${esc(u.name)}</span>
+        <button class="ib" id="outB" title="${t('logout')}" aria-label="${t('logout')}">${svg(I.logout)}</button>
+      </div></header>`;
+  }
+  function wireTop() {
+    $('#themeB')?.addEventListener('click', () => { const l = document.documentElement.classList.toggle('light'); try { localStorage.setItem('eh.theme', l ? 'light' : 'dark'); } catch (e) {} route(); });
+    $('#langB')?.addEventListener('click', () => setLang({ ar: 'fr', fr: 'en', en: 'ar' }[S.lang]));
+    $('#outB')?.addEventListener('click', async () => { await api('/api/auth/logout', { method: 'POST' }); S.session = null; location.hash = '#/login'; });
+  }
+  function setLang(l) {
+    S.lang = l; document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+    try { localStorage.setItem('eh.lang', l); } catch (e) {} route();
+  }
+
+  // ------------------------------------------------------------------ setup and sign-in
+  function brandPanel() {
+    return `<div class="brandP"><img src="/web/logo.png" alt="ء-حماية"><h2>${t('welcome')}</h2><p>${t('office')}</p></div>`;
+  }
+  function viewSetup() {
+    root.innerHTML = `<div class="auth"><div class="box card">${brandPanel()}<form id="f" autocomplete="on">
+      <h1>${t('setup')}</h1><p class="sub">${t('setupSub')}</p>
+      <label class="f">${t('name')}<input name="name" required></label>
+      <label class="f">${t('email')}<input name="login" type="email" required autocomplete="username"></label>
+      <label class="f">${t('phone')}<input name="phone" type="tel" placeholder="+216 …" dir="ltr"></label>
+      <label class="f">${t('room')}<select name="room"><option value="central">${t('central')}</option>${S.govs.map((g) => `<option value="${esc(g.code)}" ${u.room === g.code ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
+      <label class="f">${t('channel')}<select name="channel"><option value="email">${t('byEmail')}</option><option value="phone">${t('byPhone')}</option></select></label>
+      <label class="f">${t('password')}<input name="password" type="password" required minlength="10" autocomplete="new-password"><small>10+ · a-z · 0-9</small></label>
+      <p class="err" id="e"></p><button class="btn primary">${t('create')}</button></form></div></div>`;
+    $('#f').onsubmit = async (ev) => {
+      ev.preventDefault(); const b = ev.submitter;
+      await busy(b, async () => { await api('/api/setup', { method: 'POST', body: Object.fromEntries(new FormData(ev.target)) }); location.hash = '#/login'; await boot(); })
+        .catch((e) => { $('#e').textContent = e.message; });
+    };
+  }
+  function viewLogin() {
+    root.innerHTML = `<div class="auth"><div class="box card">${brandPanel()}<form id="f" autocomplete="on">
+      <div class="steps"><span class="on"></span><span></span></div><h1>${t('signin')}</h1>
+      <label class="f">${t('email')}<input name="login" type="email" required autocomplete="username" dir="ltr"></label>
+      <label class="f">${t('password')}<input name="password" type="password" required autocomplete="current-password"></label>
+      <p class="err" id="e" role="alert"></p><button class="btn primary">${t('next')}</button>
+      <div style="display:flex;gap:8px;justify-content:center"><button type="button" class="btn" id="langB">${{ ar: 'Français', fr: 'English', en: 'العربية' }[S.lang]}</button>
+      <button type="button" class="btn" id="themeB" aria-label="${t('theme')}">${svg(document.documentElement.classList.contains('light') ? I.moon : I.sun).replace('<svg', '<svg width="18" height="18" fill="currentColor"')}</button></div></form></div></div>`;
+    $('#langB').onclick = () => setLang({ ar: 'fr', fr: 'en', en: 'ar' }[S.lang]);
+    $('#themeB').onclick = () => { const l = document.documentElement.classList.toggle('light'); try { localStorage.setItem('eh.theme', l ? 'light' : 'dark'); } catch (e) {} viewLogin(); };
+    $('#f').onsubmit = async (ev) => {
+      ev.preventDefault();
+      try { const r = await api('/api/auth/login', { method: 'POST', body: Object.fromEntries(new FormData(ev.target)), quiet: true }); viewCode(r); }
+      catch (e) { $('#e').textContent = e.message; }
+    };
+  }
+  function viewCode(ch) {
+    const f = $('#f');
+    f.innerHTML = `<div class="steps"><span class="on"></span><span class="on"></span></div><h1>${t('confirm')}</h1>
+      <p class="sub">${t('codeSent')} <bdi dir="ltr"><b>${esc(ch.to)}</b></bdi></p>
+      ${ch.dev_code ? `<p><span class="sim">[SIM]</span> ${t('code')}: <bdi dir="ltr"><b>${esc(ch.dev_code)}</b></bdi></p>` : ''}
+      <div class="otp">${Array.from({ length: 6 }, (_, i) => `<input inputmode="numeric" maxlength="1" aria-label="${t('code')} ${i + 1}" ${i ? '' : 'autocomplete="one-time-code"'}>`).join('')}</div>
+      <p class="err" id="e" role="alert"></p><button class="btn primary">${t('confirm')}</button><button type="button" class="btn" id="bk">${t('back')}</button>`;
+    const boxes = [...f.querySelectorAll('.otp input')];
+    boxes.forEach((b, i) => {
+      b.oninput = () => { const v = b.value.replace(/\D/g, ''); if (v.length > 1) { v.split('').slice(0, 6).forEach((d, j) => boxes[j] && (boxes[j].value = d)); boxes[5].focus(); } else { b.value = v; if (v && boxes[i + 1]) boxes[i + 1].focus(); } };
+      b.onkeydown = (e) => { if (e.key === 'Backspace' && !b.value && boxes[i - 1]) boxes[i - 1].focus(); };
+    });
+    boxes[0].focus();
+    $('#bk').onclick = viewLogin;
+    f.onsubmit = async (ev) => {
+      ev.preventDefault();
+      try { await api('/api/auth/verify', { method: 'POST', body: { challenge: ch.challenge, code: boxes.map((b) => b.value).join('') }, quiet: true }); await boot(); location.hash = '#/home'; }
+      catch (e) { $('#e').textContent = e.message; }
+    };
+  }
+
+  // ------------------------------------------------------------------ home: the icons
+  async function viewHome() {
+    S.apps = await api('/api/apps');
+    const u = S.session.user, rev = S.session.revealed;
+    if (!u.is_admin && !rev) {
+      root.innerHTML = topbar() + `<main><div class="hello"><img src="/web/logo.png" alt="" width="120"><h1>${t('notRevealed')}</h1><p class="sub">${t('notRevealedSub')}</p></div></main>`;
+      return wireTop();
+    }
+    root.innerHTML = topbar() + `<main>
+      <div class="hello"><h1>${t('welcome')}</h1><p class="sub">${esc(u.name)} · ${t('office')}</p></div>
+      ${u.is_admin && !rev ? `<div class="banner"><span>${t('adminBanner')}</span><a class="btn gold" href="#/app/admin">${t('reveal')}</a></div>` : ''}
+      <div class="grid">${S.apps.map((a) => `<a class="tile" href="#/app/${a.key}"><img src="/api/addons/${a.key}/icon.svg" alt="">${esc(nm(a.name))}</a>`).join('')}
+      ${u.is_admin ? `<a class="tile" href="#/store"><img src="data:image/svg+xml,${encodeURIComponent(storeIcon())}" alt="">${t('store')}</a>` : ''}</div></main>`;
+    wireTop();
+  }
+  function storeIcon() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E7CF94"/><stop offset="1" stop-color="#A8822C"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="22" fill="url(#g)"/><g transform="translate(22 78) scale(0.0583)" fill="#2B1F05"><path d="${I.store}"/></g></svg>`;
+  }
+
+  // ------------------------------------------------------------------ the store
+  let storeFilter = 'all';
+  async function viewStore() {
+    if (!S.session.user.is_admin) { location.hash = '#/home'; return; }
+    root.innerHTML = topbar({ menus: [{ href: '#/store', label: t('store'), on: true }] }) + `<main><p>${t('loading')}</p></main>`; wireTop();
+    let data;
+    try { data = await api('/api/store'); } catch (e) { $('main').innerHTML = `<div class="card pad err">${esc(e.message)}</div>`; return; }
+    const cats = [...new Set(data.systems.map((s) => s.category))];
+    const shown = data.systems.filter((s) => storeFilter === 'all' || s.category === storeFilter || (storeFilter === '_inst' && s.installed) || (storeFilter === '_up' && s.update));
+    const ups = data.systems.filter((s) => s.update).length;
+    $('main').innerHTML = `<div class="store-head"><div><h1>${t('store')}</h1><p class="sub">${data.systems.filter((s) => s.installed).length} ${t('installed')} · ${data.systems.length}</p></div>
+      <div class="row"><button class="btn" id="purge">${t('purge')}</button>${data.systems.some((s) => !s.installed) ? `<button class="btn gold" id="full">${t('fullSuite')}</button>` : ''}</div></div>
+      <div class="chips" style="margin-bottom:14px">${[['all', t('all')], ['_inst', t('installed')], ['_up', `${t('update')} (${ups})`], ...cats.map((c) => [c, c])]
+        .map(([k, l]) => `<button class="chip ${storeFilter === k ? 'on' : ''}" data-f="${esc(k)}">${esc(l)}</button>`).join('')}</div>
+      <div class="apps">${shown.map(card).join('')}</div>`;
+    $('main').querySelectorAll('[data-f]').forEach((b) => (b.onclick = () => { storeFilter = b.dataset.f; viewStore(); }));
+    if ($('#full')) $('#full').onclick = (e) => busy(e.currentTarget, async () => {
+      if (!(await ask(t('fullSuite'), `<p>${t('plan')}</p><p>${data.systems.filter((s) => !s.installed).map((s) => esc(nm(s.name))).join('، ')}</p>`))) return;
+      const r = await api('/api/store/install', { method: 'POST', body: { full_suite: true } }); toast(`${t('installed')}: ${r.installed.length}`); viewStore();
+    });
+    $('#purge').onclick = (e) => busy(e.currentTarget, async () => {
+      if (!(await ask(t('purge'), `<p>${t('purgeQ')}</p>`, t('purge'), true))) return;
+      const r = await api('/api/store/purge', { method: 'POST', body: { keep: 1, backups_days: 30 } });
+      toast(`${t('removed')}: ${r.removed_versions.length + r.removed_backups.length}`);
+    });
+    $('main').querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => busy(b, () => act(b.dataset.act, data.systems.find((s) => s.key === b.dataset.key)))));
+  }
+  const vcmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+  async function versionsOf(s) {
+    const v = await api(`/api/store/versions/${s.key}`);
+    const older = [...new Set([...v.kept, ...v.store])].filter((x) => vcmp(x, v.installed) < 0).sort(vcmp).reverse();
+    const li = (xs) => (xs.length ? xs.map((x) => `<bdi dir="ltr">${esc(x)}</bdi>`).join('، ') : t('none'));
+    const body = `<dl class="kv"><dt>${t('current')}</dt><dd><bdi dir="ltr">${esc(v.installed)}</bdi></dd><dt>${t('keptHere')}</dt><dd>${li(v.kept)}</dd><dt>${t('inStore')}</dt><dd>${li(v.store)}</dd></dl>
+      ${older.length ? `<label class="fld">${t('rollbackTo')}<select id="rbTo">${older.map((x) => `<option value="${esc(x)}">${esc(x)}${v.kept.includes(x) ? ' ✓' : ''}</option>`).join('')}</select></label>
+      <label class="check"><input type="checkbox" id="rbForce"> ${t('forceL')}</label><p class="sub">${t('rollbackQ')}</p>` : ''}`;
+    if (!(await ask(`${t('versions')} · ${nm(s.name)}`, body, older.length ? t('rollback') : t('yes'))) || !older.length) return false;
+    const m = $('#modal');
+    await api('/api/store/rollback', { method: 'POST', body: { key: s.key, to: $('#rbTo', m).value, force: $('#rbForce', m).checked } });
+    toast(t('saved')); return true;
+  }
+  function card(s) {
+    const tag = s.fixed ? `<span class="pill fix">${t('fixed')}</span>` : s.installed ? `<span class="pill ok">${t('installed')}</span>` : `<span class="pill">${t('available')}</span>`;
+    const acts = [];
+    if (!s.installed) acts.push(`<button class="btn primary" data-act="install" data-key="${s.key}">${t('install')}</button>`);
+    if (s.update && !s.approved_by) acts.push(`<button class="btn gold" data-act="approve" data-key="${s.key}">${t('approve')} ${esc(s.version)}</button>`);
+    if (s.update && s.approved_by) acts.push(`<button class="btn primary" data-act="update" data-key="${s.key}">${t('update')} ${esc(s.installed)} ← ${esc(s.version)}</button>`);
+    if (s.installed && s.rollback_to) acts.push(`<button class="btn" data-act="rollback" data-key="${s.key}">${t('rollback')} ${esc(s.rollback_to)}</button>`);
+    if (s.installed) acts.push(`<button class="btn" data-act="versions" data-key="${s.key}">${t('versions')}</button>`);
+    if (s.installed && !s.fixed) acts.push(`<button class="btn danger" data-act="remove" data-key="${s.key}">${t('remove')}</button>`);
+    return `<article class="card app"><img src="/api/addons/${s.key}/icon.svg" alt=""><div><h3>${esc(nm(s.name))}</h3><p>${esc(nm(s.summary))}</p>
+      <div class="meta">${tag}${s.update ? `<span class="pill up">${t('update')} ${esc(s.version)}</span>` : ''}${s.bridge ? `<span class="pill">${t('bridge')}</span>` : ''}
+      <span>${t('version')} ${esc(s.installed || s.version)}</span>${(s.depends || []).filter((d) => d !== 'base').length ? `<span>· ${t('depends')}: ${esc(s.depends.filter((d) => d !== 'base').join(', '))}</span>` : ''}</div></div>
+      ${s.update && nm(s.notes) ? `<div class="notes"><b>${t('notes')} ${esc(s.version)}:</b> ${esc(nm(s.notes))}${s.approved_by ? ` · ✓ ${esc(s.approved_by)}` : ''}</div>` : ''}
+      ${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}</article>`;
+  }
+  async function act(kind, s) {
+    if (kind === 'install') {
+      const { order } = await api('/api/store/plan', { method: 'POST', body: { keys: [s.key] } });
+      if (order.length > 1 && !(await ask(nm(s.name), `<p>${t('plan')}</p><ol class="list-plain">${order.map((k) => `<li>${esc(k)}</li>`).join('')}</ol><p class="sub">${t('planBridges')}</p>`))) return;
+      const r = await api('/api/store/install', { method: 'POST', body: { keys: [s.key] } }); toast(`${t('installed')}: ${r.installed.join('، ')}`);
+    } else if (kind === 'remove') {
+      if (!(await ask(`${t('remove')}: ${nm(s.name)}`, `<p>${t('removeQ')}</p>`, t('remove'), true))) return;
+      const r = await api('/api/store/uninstall', { method: 'POST', body: { key: s.key } }); toast(`${t('remove')}: ${r.archived.length}`);
+    } else if (kind === 'approve') {
+      if (!(await ask(`${t('approve')} · ${nm(s.name)} ${s.version}`, `<p>${t('approveQ')}</p>${nm(s.notes) ? `<p class="notes">${esc(nm(s.notes))}</p>` : ''}`))) return;
+      await api('/api/store/approve', { method: 'POST', body: { key: s.key, version: s.version } }); toast(t('saved'));
+    } else if (kind === 'update') {
+      const imp = await api(`/api/store/impact/${s.key}`);
+      const total = Object.values(imp.records).reduce((x, y) => x + y, 0);
+      const linked = Object.entries(imp.linked).map(([k, v]) => `<li><bdi dir="ltr">${esc(k)}</bdi>: ${v.records} (${esc(v.rule)})</li>`).join('');
+      const body = `<p>${t('dataQ')}</p>
+        <label class="choice"><input type="radio" name="dmode" value="keep" checked><span><b>${t('keepD')}</b><br><small>${t('keepDs')}</small></span></label>
+        ${s.fixed ? '' : `<label class="choice danger"><input type="radio" name="dmode" value="delete"><span><b>${t('delD')}</b> · ${total} ${t('records')}<br><small>${t('delDs')}</small>
+          ${linked ? `<br><small>${t('linkedD')}</small><ul class="list-plain">${linked}</ul>` : ''}</span></label>
+        <label class="check"><input type="checkbox" id="delOk"> ${t('confirmDel')}</label>`}`;
+      if (!(await ask(`${t('update')} · ${nm(s.name)} ${s.installed} ← ${s.version}`, body, t('update')))) return;
+      const m = $('#modal'); const mode = $('input[name=dmode]:checked', m).value;
+      if (mode === 'delete' && !$('#delOk', m).checked) { toast(t('mustConfirm'), true); return; }
+      const r = await api('/api/store/update', { method: 'POST', body: { key: s.key, data: mode } });
+      toast(`${t('updated')} (${r.added.length})${mode === 'delete' ? ` · ${t('removed')}: ${Object.values(r.deleted).reduce((x, y) => x + y, 0)}` : ''}`);
+    } else if (kind === 'versions') {
+      if (!(await versionsOf(s))) return;
+    } else if (kind === 'rollback') {
+      if (!(await ask(`${t('rollback')} · ${nm(s.name)}`, `<p>${t('rollbackQ')}</p>`))) return;
+      await api('/api/store/rollback', { method: 'POST', body: { key: s.key } }); toast(t('saved'));
+    }
+    S.session = await api('/api/session'); viewStore();
+  }
+
+  // ------------------------------------------------------------------ a system: overview, list, form
+  const fieldsCache = {};
+  async function fieldsOf(model) { return (fieldsCache[model] ||= await api(`/api/m/${model}/fields`)); }
+  function appMenus(app, cur) {
+    const m = [{ href: `#/app/${app.key}`, label: t('overview'), on: !cur }];
+    app.menus.forEach((x) => m.push({ href: `#/app/${app.key}/${x.model}`, label: nm(x.name), on: cur === x.model }));
+    if (app.key === 'settings') m.push({ href: '#/users', label: t('users'), on: cur === '_users' });
+    return m;
+  }
+  async function viewApp(key, model, rid) {
+    S.apps = S.apps.length ? S.apps : await api('/api/apps');
+    const app = S.apps.find((a) => a.key === key);
+    if (!app) { location.hash = '#/home'; return; }
+    root.innerHTML = topbar({ app, menus: appMenus(app, model) }) + '<main></main>'; wireTop();
+    const main = $('main');
+    if (!model && key === 'admin') return viewMother(main, app);
+    if (!model) {
+      const ov = await api(`/api/apps/${key}/overview`);
+      main.innerHTML = `<h1>${esc(nm(app.name))}</h1><p class="sub">${esc(nm(app.summary))} · ${t('version')} ${esc(app.version)}</p>
+        <div class="kpis">${ov.map((o) => `<a class="card pad kpi" href="#/app/${key}/${o.model}"><img src="/api/addons/${key}/icon.svg" alt=""><span><b>${o.count}</b>${esc(o.string)}</span></a>`).join('')}</div>`;
+      return;
+    }
+    const meta = await fieldsOf(model);
+    if (rid) return viewForm(main, app, meta, rid);
+    let q = '';
+    const draw = async () => {
+      const res = await api(`/api/m/${model}?q=${encodeURIComponent(q)}&limit=80`);
+      const cols = meta.fields.filter((f) => f.list);
+      $('#lst').innerHTML = res.records.length ? `<div class="card scroll"><table class="tbl"><thead><tr>${cols.map((f) => `<th>${esc(f.string)}</th>`).join('')}</tr></thead>
+        <tbody>${res.records.map((r) => `<tr data-id="${r.id}">${cols.map((f) => `<td>${cell(f, r[f.name])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+        : `<div class="card empty">${t('none')}</div>`;
+      $('#pg').textContent = `${res.records.length} / ${res.total}`;
+      $('#lst').querySelectorAll('tr[data-id]').forEach((tr) => (tr.onclick = () => (location.hash = `#/app/${key}/${model}/${tr.dataset.id}`)));
+    };
+    const hasMap = ['lat', 'lon', 'sector_id'].every((n) => meta.fields.some((f) => f.name === n));
+    if (hasMap && S.view === 'map') return viewMap(main, app, meta);
+    const view = meta.kanban && S.view !== 'list' ? 'board' : 'list';
+    main.innerHTML = `<div class="cp"><div class="crumbs">${esc(meta.string)}</div><div class="search">
+      ${hasMap || meta.kanban ? `<div class="seg">${meta.kanban ? `<button data-v="board" class="${view === 'board' ? 'on' : ''}">${t('board')}</button>` : ''}<button data-v="list" class="${view === 'list' ? 'on' : ''}">${t('listV')}</button>${hasMap ? `<button data-v="map">${t('mapV')}</button>` : ''}</div>` : ''}
+      <a class="btn primary" href="#/app/${key}/${model}/new">${t('newRec')}</a><input type="search" id="q" placeholder="${t('search')}" aria-label="${t('search')}"><span class="pager" id="pg"></span></div></div><div id="lst"></div>`;
+    main.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { S.view = b.dataset.v; route(); }));
+    const paint = view === 'board' ? () => drawBoard($('#lst'), app, meta, q, $('#pg')) : draw;
+    let tm; $('#q').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { q = e.target.value; paint(); }, 250); };
+    paint();
+  }
+  function cell(f, v) {
+    if (v == null || v === '') return `<span class="sub">${t('empty')}</span>`;
+    if (f.kind === 'many2one') return esc(v[1]);
+    if (f.kind === 'selection') { const o = f.options.find((x) => x[0] === v); return `<span class="pill">${esc(o ? o[1] : v)}</span>`; }
+    if (f.kind === 'boolean') return v ? '✓' : '—';
+    if (f.kind === 'datetime') return esc(String(v).replace('T', ' ').slice(0, 16));
+    return esc(v);
+  }
+  async function drawBoard(el, app, meta, q, pg) {
+    const res = await api(`/api/kanban/${meta.model}?q=${encodeURIComponent(q)}`);
+    const byf = meta.fields.find((f) => f.name === res.by);
+    const show = meta.fields.filter((f) => f.list && f.name !== res.by && f.name !== meta.rec_name).slice(0, 4);
+    pg.textContent = res.columns.reduce((a, c) => a + c.count, 0);
+    el.innerHTML = `<div class="board">${res.columns.map((c) => `<section class="col"><h3>${esc(c.label)} <span class="pill">${c.count}</span></h3>
+      ${c.records.map((r) => `<a class="card kcard" href="#/app/${app.key}/${meta.model}/${r.id}"><b>${esc(Array.isArray(r[meta.rec_name]) ? r[meta.rec_name][1] : r[meta.rec_name] ?? '#' + r.id)}</b>
+        ${show.map((f) => (r[f.name] == null || r[f.name] === '' ? '' : `<span class="kf ${f.name === 'sla_band' ? 'band-' + r[f.name] : ''} ${f.name === 'escalation_state' && r[f.name] !== 'none' ? 'warn' : ''}">${cell(f, r[f.name])}</span>`)).join('')}</a>`).join('')}
+      ${c.count > c.records.length ? `<p class="sub">+${c.count - c.records.length}</p>` : ''}</section>`).join('')}</div>`;
+    void byf;
+  }
+  const xhr = async (path, body, headers) => {
+    const r = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'X-EH': '1', ...headers }, body });
+    const data = await r.json().catch(() => null);
+    if (!r.ok) throw new Error((data && (data.error || data.detail)) || r.statusText);
+    return data;
+  };
+  async function paramsForm(p, rec) {
+    if (p.kind === 'text') return `<label class="f">${esc(p.string)}<textarea name="${p.name}" ${p.required ? 'required' : ''}></textarea></label>`;
+    if (p.kind === 'selection') return `<label class="f">${esc(p.string)}<select name="${p.name}" ${p.required ? 'required' : ''}><option value=""></option>${(p.options || []).map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('')}</select></label>`;
+    if (p.kind === 'many2one') {
+      const opts = await api(`/api/m/${p.comodel}/names`);
+      return `<label class="f">${esc(p.string)}<select name="${p.name}"><option value=""></option>${opts.map(([id, l]) => `<option value="${id}">${esc(l)}</option>`).join('')}</select></label>`;
+    }
+    if (p.kind === 'card') {
+      const r = await api(`/api/m/${p.model}?f_${p.match}=${encodeURIComponent(rec[p.match])}&f_status=approved&limit=1`);
+      const card = r.records[0];
+      if (!card) return `<p class="err">${t('noCard')}</p>`;
+      const qs = card.content.questions;
+      return `<div class="callcard" data-card='${esc(JSON.stringify(qs.map((x) => ({ id: x.id, when: x.when }))))}'><p class="sub">${esc(card.title)} · ${t('version')} ${card.version}${card.sim ? ' <span class="sim">[SIM]</span>' : ''}</p>
+        ${qs.map((x) => `<fieldset class="qq" data-q="${esc(x.id)}" ${x.when ? 'hidden' : ''}><legend>${esc(x.text)}${x.key ? ' <b class="req"></b>' : ''}</legend>
+          ${['yes', 'no', 'unknown'].map((a) => `<label><input type="radio" name="q_${esc(x.id)}" value="${a}"> ${t(a + 'A')}</label>`).join('')}</fieldset>`).join('')}</div>`;
+    }
+    const type = p.kind === 'date' ? 'date' : p.kind === 'int' ? 'number' : 'text';
+    return `<label class="f">${esc(p.string)}<input type="${type}" name="${p.name}" ${p.required ? 'required' : ''}></label>`;
+  }
+  function wireCard(m) {
+    const box = $('.callcard', m); if (!box) return;
+    const qs = JSON.parse(box.dataset.card);
+    const sync = () => {
+      const ans = {}; box.querySelectorAll('input:checked').forEach((i) => (ans[i.name.slice(2)] = i.value));
+      qs.forEach((x) => { if (x.when) $(`[data-q="${x.id}"]`, box).hidden = ans[x.when.question] !== x.when.answer; });
+    };
+    box.onchange = sync;
+  }
+  function readParams(m, params) {
+    const out = {};
+    for (const p of params) {
+      if (p.kind === 'card') { const a = {}; m.querySelectorAll('.qq:not([hidden]) input:checked').forEach((i) => (a[i.name.slice(2)] = i.value)); out[p.name] = a; }
+      else { const el = $(`[name="${p.name}"]`, m); out[p.name] = el ? el.value : null; }
+    }
+    return out;
+  }
+  const BANDL = { critical: 'حرج', high: 'عالٍ', normal: 'عادي', low: 'منخفض' };
+  function showOutcome(o) {
+    const m = $('#modal');
+    m.innerHTML = `<div class="card" role="dialog" aria-modal="true"><h2>${t('outcome')}: <span class="kf band-${esc(o.band)}">${esc(BANDL[o.band] || o.band)}</span></h2>
+      ${o.flags.length ? `<p><b>${t('flags')}:</b> ${o.flags.map((x) => `<span class="pill warnp">${esc(x)}</span>`).join(' ')}</p>` : ''}
+      ${o.means.length ? `<p><b>${t('means')}:</b> ${o.means.map(esc).join('، ')}</p>` : ''}
+      <ul class="list-plain sub">${o.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+      ${Object.values(o.instructions || {}).map((ins) => `<div class="notes"><b>${t('instr')}: ${esc(ins.title)}</b><ol>${ins.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>`).join('')}
+      <div class="row"><button class="btn primary" data-a="1">${t('yes')}</button></div></div>`;
+    m.hidden = false; m.onclick = (e) => { if (e.target.closest('[data-a]') || e.target === m) m.hidden = true; };
+  }
+  function lineOf(x) {
+    const d = x.data || {};
+    if (x.kind === 'state') return `<b>${esc(d.from_label || '—')} ← ${esc(d.to_label)}</b>${x.body ? `<br>${esc(x.body)}` : ''}`;
+    if (x.kind === 'action') return `<b>${esc(d.string)}</b>${Object.entries(d).filter(([k]) => !['action', 'string', 'answers'].includes(k)).map(([, v]) => `<br>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}`).join('')}`;
+    if (x.kind === 'file') return `📎 ${esc(d.name)} ${d.status === 'ok' ? '' : `<span class="pill warnp">${t('quarantined')}</span>`}`;
+    if (x.kind === 'create') return `<b>${t('created')}</b>`;
+    if (x.kind === 'late') return `<b class="warn">⏱ ${esc(x.body)}</b>`;
+    return esc(x.body);
+  }
+  async function side(el, meta, rid) {
+    const [tl, files] = await Promise.all([api(`/api/m/${meta.model}/${rid}/timeline`), meta.attachments ? api(`/api/m/${meta.model}/${rid}/attachments`) : []]);
+    el.innerHTML = `${meta.attachments ? `<section class="card pad"><h3>${t('files')} (${files.length})</h3><ul class="files">${files.map((f) => `<li>${f.status === 'ok'
+        ? `<a href="/api/attachments/${f.id}">📎 ${esc(f.name)}</a>` : `<span>⚠ ${esc(f.name)}</span> <span class="pill warnp">${t('quarantined')}</span>`} <small class="sub">${Math.ceil(f.size / 1024)} KB · ${esc(f.author)}</small></li>`).join('')}</ul>
+      <label class="btn" style="margin-top:8px">${t('upload')}<input type="file" id="up" hidden></label></section>` : ''}
+      <section class="card pad"><h3>${t('timeline')}</h3><form id="nt" class="nt"><textarea name="body" placeholder="${t('addNote')}" required></textarea><button class="btn">${t('send')}</button></form>
+      <ol class="tl">${tl.map((x) => `<li class="k-${esc(x.kind)}"><div>${lineOf(x)}</div><small class="sub">${esc(x.author || '')} · ${esc(String(x.at).replace('T', ' ').slice(0, 16))}</small></li>`).join('')}</ol></section>`;
+    $('#nt', el).onsubmit = (e) => { e.preventDefault(); busy(e.submitter, async () => { await api(`/api/m/${meta.model}/${rid}/timeline`, { method: 'POST', body: { body: e.target.body.value } }); side(el, meta, rid); }); };
+    const up = $('#up', el);
+    if (up) up.onchange = () => busy(up.parentElement, async () => {
+      const f = up.files[0]; if (!f) return;
+      const r = await xhr(`/api/m/${meta.model}/${rid}/attachments`, f, { 'Content-Type': f.type || 'application/octet-stream', 'X-Filename': encodeURIComponent(f.name) });
+      toast(r.status === 'ok' ? t('saved') : t('quarantined'), r.status !== 'ok'); side(el, meta, rid);
+    });
+  }
+  async function viewForm(main, app, meta, rid) {
+    const isNew = rid === 'new';
+    const rec = isNew ? {} : await api(`/api/m/${meta.model}/${rid}`);
+    const opts = {};
+    for (const f of meta.fields.filter((f) => f.kind === 'many2one' && !f.readonly)) opts[f.name] = await api(`/api/m/${f.comodel}/names`).catch(() => []);
+    const wf = meta.workflow && meta.fields.find((f) => f.name === meta.workflow);
+    const st = rec[meta.workflow];
+    const input = (f) => {
+      const v = rec[f.name], req = f.required ? 'required' : '';
+      if (f.readonly) return `<div class="ro">${f.kind === 'json' ? `<pre>${esc(JSON.stringify(v, null, 1))}</pre>` : cell(f, v)}</div>`;
+      if (f.kind === 'json') return `<textarea name="${f.name}" data-json class="mono" ${req}>${esc(v == null ? '' : JSON.stringify(v, null, 1))}</textarea>`;
+      if (f.kind === 'text') return `<textarea name="${f.name}" ${req}>${esc(v)}</textarea>`;
+      if (f.kind === 'boolean') return `<select name="${f.name}"><option value="false">—</option><option value="true" ${v ? 'selected' : ''}>✓</option></select>`;
+      if (f.kind === 'selection') return `<select name="${f.name}" ${req}><option value=""></option>${f.options.map(([k, l]) => `<option value="${esc(k)}" ${v === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+      if (f.kind === 'many2one') return `<select name="${f.name}" ${req}><option value=""></option>${(opts[f.name] || []).map(([id, l]) => `<option value="${id}" ${v && v[0] === id ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+      const type = { integer: 'number', float: 'number', date: 'date', datetime: 'datetime-local' }[f.kind] || 'text';
+      const val = f.kind === 'datetime' && v ? String(v).slice(0, 16) : v;
+      return `<input name="${f.name}" type="${type}" ${f.kind === 'float' ? 'step="any"' : ''} value="${esc(val)}" ${req}>`;
+    };
+    const shown = meta.fields.filter((f) => !(isNew && f.readonly) && f.name !== meta.workflow);
+    shown.sort((a, b) => (a.readonly ? 1 : 0) - (b.readonly ? 1 : 0));  // what the user fills first, then what the system keeps
+    const nexts = wf && !isNew ? (wf.transitions[st] || []) : [];
+    const applies = (w) => Object.entries(w || {}).every(([k, v]) => { const x = Array.isArray(rec[k]) ? rec[k][0] : rec[k]; const empty = x == null || x === '';
+      return v === 'set' ? !empty : v === 'unset' ? empty : v.includes(x); });
+    const acts = isNew ? [] : (meta.actions || []).filter((a) => (!a.states || a.states.includes(st)) && (!a.admin || S.session.user.is_admin) && applies(a.when));
+    main.innerHTML = `<div class="cp"><div class="crumbs"><a href="#/app/${app.key}/${meta.model}">${esc(meta.string)}</a> / ${isNew ? t('newRec') : esc(cell({ kind: 'char' }, Array.isArray(rec[meta.rec_name]) ? rec[meta.rec_name][1] : rec[meta.rec_name]))}</div></div>
+      ${wf && !isNew ? `<div class="card pad wfbar"><div class="acts">${nexts.map((k) => `<button class="btn ${k === 'rejected' ? 'danger' : 'primary'}" data-move="${esc(k)}">${esc((wf.options.find((o) => o[0] === k) || [k, k])[1])}</button>`).join('')}
+          ${acts.map((a) => `<button class="btn ${a.danger ? 'danger' : ''}" data-act="${esc(a.name)}">${esc(a.string)}</button>`).join('')}</div>
+        <ol class="statusbar">${wf.options.filter(([k]) => k === st || !['rejected'].includes(k)).map(([k, l]) => `<li class="${k === st ? 'on' : ''}">${esc(l)}</li>`).join('')}</ol></div>` : ''}
+      ${!wf && acts.length ? `<div class="card pad wfbar"><div class="acts">${acts.map((a) => `<button class="btn ${a.danger ? 'danger' : ''}" data-act="${esc(a.name)}">${esc(a.string)}</button>`).join('')}</div></div>` : ''}
+      <div class="formgrid"><form class="card pad sheet" id="frm"><div class="fields">${shown.map((f) => `<label class="f ${['text', 'json'].includes(f.kind) ? 'wide' : ''}"><span class="${f.required ? 'req' : ''}">${esc(f.string)}${f.encrypted ? ` <span class="lock" title="${t('encrypted')}">🔒</span>` : ''}</span>${input(f)}</label>`).join('')}</div>
+      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary">${t('save')}</button><a class="btn" href="#/app/${app.key}/${meta.model}">${t('discard')}</a>
+      ${isNew || meta.delete === 'nobody' || (meta.delete === 'admin' && !S.session.user.is_admin) ? '' : `<button type="button" class="btn danger" id="del" style="margin-inline-start:auto">${t('del')}</button>`}</div></form>
+      ${isNew ? '' : '<aside id="side" class="side"></aside>'}</div>`;
+    if (!isNew) side($('#side'), meta, rid);
+    $('#frm').onsubmit = (ev) => {
+      ev.preventDefault();
+      busy(ev.submitter, async () => {
+        const body = Object.fromEntries(new FormData(ev.target));
+        ev.target.querySelectorAll('[data-json]').forEach((el) => { try { body[el.name] = el.value.trim() ? JSON.parse(el.value) : null; } catch (e) { throw new Error(`JSON: ${e.message}`); } });
+        if (isNew) { const r = await api(`/api/m/${meta.model}`, { method: 'POST', body }); location.hash = `#/app/${app.key}/${meta.model}/${r.id}`; }
+        else { await api(`/api/m/${meta.model}/${rid}`, { method: 'PUT', body }); route(); }
+        toast(t('saved'));
+      });
+    };
+    main.querySelectorAll('[data-move]').forEach((b) => (b.onclick = () => busy(b, async () => {
+      const label = b.textContent;
+      if (!(await ask(`${t('moveTo')}: ${label}`, `<label class="f">${t('note')}<textarea id="mvn"></textarea></label>`, label, b.classList.contains('danger')))) return;
+      await api(`/api/m/${meta.model}/${rid}/state`, { method: 'POST', body: { state: b.dataset.move, note: $('#mvn', $('#modal')).value } });
+      toast(t('saved')); route();
+    })));
+    main.querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => busy(b, async () => {
+      const a = meta.actions.find((x) => x.name === b.dataset.act);
+      const body = (await Promise.all(a.params.map((p) => paramsForm(p, rec)))).join('');
+      const p = ask(a.string, body || `<p>${esc(a.confirm || '')}</p>`, a.string, a.danger);
+      wireCard($('#modal'));
+      if (!(await p)) return;
+      const r = await api(`/api/m/${meta.model}/${rid}/do/${a.name}`, { method: 'POST', body: readParams($('#modal'), a.params) });
+      if (r.result && r.result.band) showOutcome(r.result); else toast(t('saved'));
+      if (r.result && r.result.id) { location.hash = `#/app/${app.key}/${meta.model}/${r.result.id}`; return; }
+      viewForm(main, app, meta, rid);
+    })));
+    $('#del')?.addEventListener('click', async (e) => {
+      if (!(await ask(t('del'), '', t('del'), true))) return;
+      busy(e.currentTarget, async () => { await api(`/api/m/${meta.model}/${rid}`, { method: 'DELETE' }); location.hash = `#/app/${app.key}/${meta.model}`; });
+    });
+  }
+
+  // ------------------------------------------------------------------ map and pivot: governorate › delegation › sector
+  const NEXT = { governorate: 'delegation', delegation: 'sector' };
+  async function viewMap(main, app, meta) {
+    if (S.mapModel !== meta.model) { S.mapPath = []; S.mapModel = meta.model; }  // [{level, code, name}] of the areas opened
+    const cur = S.mapPath[S.mapPath.length - 1];
+    const level = cur ? NEXT[cur.level] : 'governorate', parent = cur?.code || '';
+    const measures = [{ model: meta.model, via: '', col: 'kind', name: { ar: meta.string, fr: meta.string, en: meta.string } }, ...(app.measures || [])];
+    const mi = Math.min(S.measure || 0, measures.length - 1), ms = measures[mi];
+    const qs = (o) => new URLSearchParams(Object.fromEntries(Object.entries(o).filter(([, v]) => v))).toString();
+    const [shp, mp, pv] = await Promise.all([api(`/api/geo/shapes?${qs({ level, parent })}`), api(`/api/map/${meta.model}?${qs({ level, parent })}`),
+      api(`/api/pivot/${ms.model}?${qs({ level, parent, via: ms.via, col: ms.col })}`)]);
+    const counts = Object.fromEntries(pv.rows.map((r) => [r.code, r.total]));
+    const max = Math.max(1, ...Object.values(counts));
+    // projection: equirectangular at 34°N, fitted to the box
+    const k = Math.cos((34 * Math.PI) / 180);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    shp.forEach((s) => s.rings.forEach((r) => r.forEach(([x, y]) => { x0 = Math.min(x0, x * k); x1 = Math.max(x1, x * k); y0 = Math.min(y0, -y); y1 = Math.max(y1, -y); })));
+    const W = 600, H = Math.max(300, Math.min(760, (W * (y1 - y0)) / Math.max(1e-6, x1 - x0))), sc = Math.min(W / (x1 - x0), H / (y1 - y0)) * 0.96;
+    const px = (x, y) => [((x * k - x0) * sc + (W - (x1 - x0) * sc) / 2).toFixed(1), ((-y - y0) * sc + (H - (y1 - y0) * sc) / 2).toFixed(1)];
+    const fill = (n) => (n ? `color-mix(in srgb, var(--red) ${Math.round(18 + 72 * (n / max))}%, var(--card))` : 'var(--tint)');
+    const paths = shp.map((s) => `<path class="area" data-code="${esc(s.code)}" data-name="${esc(s.name)}" d="${s.rings.map((r) => 'M' + r.map(([x, y]) => px(x, y).join(',')).join('L') + 'Z').join('')}"
+      fill="${fill(counts[s.code])}"><title>${esc(s.name)}: ${counts[s.code] || 0}</title></path>`).join('');
+    const dots = mp.points.map((p) => { const [x, y] = px(p.lon, p.lat); return `<a href="#/app/${app.key}/${meta.model}/${p.id}"><circle cx="${x}" cy="${y}" r="4.5" class="dot"><title>${esc(p.label)}</title></circle></a>`; }).join('');
+    const crumbs = [`<a href="#" data-up="0">${t('country')}</a>`, ...S.mapPath.map((p, i) => i === S.mapPath.length - 1 ? `<b>${esc(p.name)}</b>` : `<a href="#" data-up="${i + 1}">${esc(p.name)}</a>`)].join(' › ');
+    const cols = pv.cols.filter(([kk]) => pv.rows.some((r) => r.cells[kk]));
+    const colTot = (kk) => pv.rows.reduce((a, r) => a + (r.cells[kk] || 0), 0);
+    main.innerHTML = `<div class="cp"><div class="crumbs">${esc(meta.string)}</div><div class="search">
+        <div class="seg"><button id="toList">${t('listV')}</button><button class="on">${t('mapV')}</button></div>
+        ${measures.length > 1 ? `<div class="seg">${measures.map((m, i) => `<button data-m="${i}" class="${i === mi ? 'on' : ''}">${esc(nm(m.name))}</button>`).join('')}</div>` : ''}</div></div>
+      <p class="sub" style="margin:0 0 10px">${crumbs} · ${t('lv_' + level)}</p>
+      <div class="mapgrid"><div class="card pad"><svg class="tnmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(meta.string)}">${paths}${dots}</svg>
+        <p class="credit">${t('credit')}</p></div>
+      <div class="card scroll"><table class="tbl pivot"><thead><tr><th>${t('lv_' + level)}</th>${cols.map(([, l]) => `<th>${esc(l)}</th>`).join('')}<th>${t('total')}</th></tr></thead>
+        <tbody>${pv.rows.map((r) => `<tr data-code="${esc(r.code)}" data-name="${esc(r.name)}"><td>${esc(r.name)}</td>${cols.map(([kk]) => `<td>${r.cells[kk] || ''}</td>`).join('')}<td><b>${r.total}</b></td></tr>`).join('') || `<tr><td colspan="9" class="empty">${t('none')}</td></tr>`}</tbody>
+        <tfoot><tr><th>${t('total')}</th>${cols.map(([kk]) => `<th>${colTot(kk)}</th>`).join('')}<th>${pv.total}</th></tr></tfoot></table></div></div>`;
+    const open = (code, name) => { if (NEXT[level]) { S.mapPath.push({ level, code, name }); route(); } };
+    main.querySelectorAll('.area').forEach((a) => (a.onclick = () => open(a.dataset.code, a.dataset.name)));
+    main.querySelectorAll('.pivot tbody tr[data-code]').forEach((r) => (r.onclick = () => open(r.dataset.code, r.dataset.name)));
+    main.querySelectorAll('[data-up]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); S.mapPath = S.mapPath.slice(0, +a.dataset.up); route(); }));
+    main.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => { S.measure = +b.dataset.m; route(); }));
+    $('#toList').onclick = () => { S.view = 'list'; route(); };
+  }
+
+  // ------------------------------------------------------------------ the mother panel
+  async function viewMother(main, app) {
+    const st = await api('/api/admin/state');
+    const names = Object.fromEntries(Object.entries(st.names).map(([k, n]) => [k, nm(n)]));
+    main.innerHTML = `<h1>${esc(nm(app.name))}</h1><p class="sub">${esc(nm(app.summary))}</p>
+      <div class="card pad" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px">
+        <div><b>${st.revealed ? t('revealedOk') : t('notRevealed')}</b><div class="sub" style="margin:0">${Object.keys(st.installed).length} ${t('installed')}</div></div>
+        ${st.revealed ? '<span class="pill ok">✓</span>' : `<button class="btn gold" id="rev">${t('reveal')}</button>`}</div>
+      <div class="kpis" style="margin-bottom:14px">${Object.entries(st.installed).filter(([k]) => k !== 'base').map(([k, v]) => `<div class="card pad kpi"><img src="/api/addons/${k}/icon.svg" alt=""><span>${esc(names[k] || k)}<br><span class="sub">${t('version')} ${esc(v)}</span></span></div>`).join('')}</div>
+      <h2>${t('history')}</h2><div class="card scroll"><table class="tbl"><thead><tr><th>⌚</th><th></th><th></th><th>${t('version')}</th><th>👤</th></tr></thead><tbody>
+      ${st.history.map((h) => `<tr><td dir="ltr">${esc(String(h.at).replace('T', ' ').slice(0, 16))}</td><td><span class="pill">${esc(h.action)}</span></td><td>${esc(h.addon)}</td><td dir="ltr">${esc(h.from_version || '')}${h.from_version && h.to_version ? ' → ' : ''}${esc(h.to_version || '')}</td><td>${esc(h.by || '')}</td></tr>`).join('')}</tbody></table></div>`;
+    $('#rev')?.addEventListener('click', (e) => busy(e.currentTarget, async () => {
+      if (!(await ask(t('reveal'), `<p>${Object.keys(st.installed).map((k) => esc(names[k] || k)).join('، ')}</p>`))) return;
+      const r = await api('/api/admin/reveal', { method: 'POST', body: {} }); if (!r.ok) throw new Error(r.errors.join(' ')); S.session.revealed = true; toast(t('revealedOk')); viewApp('admin');
+    }));
+  }
+
+  // ------------------------------------------------------------------ accounts (settings)
+  async function viewUsers() {
+    S.apps = await api('/api/apps');
+    const app = S.apps.find((a) => a.key === 'settings');
+    root.innerHTML = topbar({ app, menus: appMenus(app, '_users') }) + '<main></main>'; wireTop();
+    const users = await api('/api/users');
+    S.govs = S.govs || (await api('/api/m/base.governorate?limit=40').catch(() => ({ records: [] }))).records;
+    const grantable = S.apps.filter((a) => !['admin', 'settings'].includes(a.key));
+    const main = $('main');
+    main.innerHTML = `<div class="cp"><div class="crumbs">${t('users')}</div><button class="btn primary" id="add">${t('addUser')}</button></div>
+      <div class="card scroll"><table class="tbl"><thead><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('room')}</th><th>${t('channel')}</th><th>${t('apps')}</th></tr></thead><tbody>
+      ${users.map((u) => `<tr data-id="${u.id}"><td>${esc(u.name)} ${u.is_admin ? `<span class="pill fix">${t('admin')}</span>` : ''}</td><td dir="ltr">${esc(u.login)}</td><td>${u.room === 'central' ? t('central') : esc((S.govs.find((g) => g.code === u.room) || {}).name || u.room)}</td><td>${u.channel === 'phone' ? t('byPhone') : t('byEmail')}</td>
+      <td>${u.is_admin ? t('all') : u.apps.map((k) => `<img src="/api/addons/${k}/icon.svg" alt="${esc(k)}" title="${esc(k)}" width="24" height="24">`).join(' ') || '—'}</td></tr>`).join('')}</tbody></table></div>`;
+    const form = (u = {}) => `<label class="f">${t('name')}<input name="name" value="${esc(u.name)}" required></label>
+      ${u.id ? '' : `<label class="f">${t('email')}<input name="login" type="email" required dir="ltr"></label><label class="f">${t('password')}<input name="password" type="password" minlength="10" required></label>`}
+      <label class="f">${t('phone')}<input name="phone" value="${esc(u.phone)}" dir="ltr"></label>
+      <label class="f">${t('channel')}<select name="channel"><option value="email">${t('byEmail')}</option><option value="phone" ${u.channel === 'phone' ? 'selected' : ''}>${t('byPhone')}</option></select></label>
+      <p><b>${t('apps')}</b></p><div class="checks">${grantable.map((a) => `<label><input type="checkbox" name="apps" value="${a.key}" ${(u.apps || []).includes(a.key) ? 'checked' : ''}><img src="/api/addons/${a.key}/icon.svg" alt="" width="22">${esc(nm(a.name))}</label>`).join('')}</div>`;
+    const edit = async (u) => {
+      const m = $('#modal');
+      m.innerHTML = `<form class="card" style="max-height:90vh;overflow:auto;width:min(720px,100%)"><h2>${u ? esc(u.name) : t('addUser')}</h2>${form(u || {})}<p class="err" id="ue"></p>
+        <div class="row"><button type="button" class="btn" data-x>${t('cancel')}</button><button class="btn primary">${t('save')}</button></div></form>`;
+      m.hidden = false; m.onclick = (e) => { if (e.target === m || e.target.closest('[data-x]')) m.hidden = true; };
+      $('form', m).onsubmit = async (ev) => {
+        ev.preventDefault(); const fd = new FormData(ev.target); const body = Object.fromEntries(fd); body.apps = fd.getAll('apps');
+        try { if (u) await api(`/api/users/${u.id}`, { method: 'PUT', body }); else await api('/api/users', { method: 'POST', body }); m.hidden = true; toast(t('saved')); viewUsers(); }
+        catch (e) { $('#ue').textContent = e.message; }
+      };
+    };
+    $('#add').onclick = () => edit(null);
+    main.querySelectorAll('tr[data-id]').forEach((tr) => (tr.onclick = () => { const u = users.find((x) => x.id === +tr.dataset.id); if (!u.is_admin) edit(u); }));
+  }
+
+  // ------------------------------------------------------------------ routing
+  async function route() {
+    const h = location.hash.replace(/^#\/?/, '').split('/');
+    if (!S.session) return;
+    if (S.session.setup) return viewSetup();
+    if (!S.session.user || h[0] === 'login') { if (S.session.user && h[0] === 'login') { location.hash = '#/home'; return; } return viewLogin(); }
+    try {
+      if (h[0] === 'store') return await viewStore();
+      if (h[0] === 'users') return await viewUsers();
+      if (h[0] === 'app') return await viewApp(h[1], h[2], h[3]);
+      return await viewHome();
+    } catch (e) { if (e.message !== '401') toast(e.message, true); }
+  }
+  async function boot() { S.session = await api('/api/session'); if (S.session.user) S.lang = document.documentElement.lang || 'ar'; route(); }
+  addEventListener('hashchange', route);
+  if (window.TNBG) TNBG.mount($('#tnbg'), { cx: () => (document.documentElement.dir === 'rtl' ? 0.14 : 0.86), h: 0.92 });
+  boot();
+})();

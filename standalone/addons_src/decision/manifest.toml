@@ -1,0 +1,24 @@
+key = "decision"
+version = "1.0.0"
+sequence = 8
+block = "operational"
+category = "الأنظمة العملياتية"
+tone = "navy"
+icon = "insights"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "لوحات القيادة والإحصائيات ودعم القرار"
+fr = "Tableaux de bord, statistiques et aide à la décision"
+en = "Dashboards, statistics and decision support"
+
+[summary]
+ar = "المؤشرات ولوحات القيادة لدعم القرار"
+
+[[menu]]
+model = "decision.indicator"
+
+[[menu]]
+model = "decision.board"

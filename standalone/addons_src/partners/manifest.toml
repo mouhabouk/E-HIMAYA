@@ -1,0 +1,24 @@
+key = "partners"
+version = "1.0.0"
+sequence = 11
+block = "operational"
+category = "الأنظمة العملياتية"
+tone = "teal"
+icon = "call"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "الجهات المشاركة والمتداخلة"
+fr = "Partenaires et intervenants"
+en = "Partner agencies"
+
+[summary]
+ar = "الجهات المتداخلة واتفاقيات التعاون"
+
+[[menu]]
+model = "partners.agency"
+
+[[menu]]
+model = "partners.agreement"

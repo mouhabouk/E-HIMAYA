@@ -1,0 +1,10 @@
+[project]
+name = "ehimaya-platform"
+version = "1.0.0"
+description = "e-Himaya: a core platform and a signed store of independent systems (Civil Protection, Tunisia)"
+requires-python = ">=3.11"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

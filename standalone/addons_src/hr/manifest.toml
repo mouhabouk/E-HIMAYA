@@ -1,0 +1,24 @@
+key = "hr"
+version = "1.0.0"
+sequence = 12
+block = "support"
+category = "أنظمة الدعم"
+tone = "navy"
+icon = "manageAccounts"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "إدارة الموارد البشرية"
+fr = "Ressources humaines"
+en = "Human resources"
+
+[summary]
+ar = "الأعوان والرتب والتكوين"
+
+[[menu]]
+model = "hr.agent"
+
+[[menu]]
+model = "hr.training"

@@ -1,0 +1,21 @@
+[Unit]
+Description=e-Himaya platform
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=ehimaya
+Group=ehimaya
+EnvironmentFile=/etc/ehimaya/ehimaya.env
+WorkingDirectory=/opt/ehimaya
+ExecStart=/opt/ehimaya/.venv/bin/python -m uvicorn ehimaya.server:app --host 127.0.0.1 --port 8069 --proxy-headers --workers 1
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/ehimaya
+
+[Install]
+WantedBy=multi-user.target

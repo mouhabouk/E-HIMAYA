@@ -1,0 +1,4 @@
+["2.0.0"]
+ar = "عمق نظام البلاغات: تسعة أصناف ومسار الحالات، رمز تتبع عشوائي، تشفير نص البلاغ وهاتف المبلّغ، الاختصاص الجغرافي والتكفل بالغرف، آجال التكفل والتصعيد والإحالة، التحقق من الموقع، بطاقات تلقي النداء، المرفقات المفحوصة، الملف الطبي المشفر. البيانات القائمة تُنقل كما هي."
+fr = "Profondeur des signalements : neuf catégories et cycle des statuts, code de suivi aléatoire, texte et téléphone chiffrés, compétence territoriale et prise en charge par salle, délais, escalade et renvoi, vérification du lieu, fiches d'appel guidées, pièces jointes vérifiées, dossier médical chiffré. Les données existantes sont reprises."
+en = "Depth of reports: nine categories and status workflow, random tracking code, encrypted text and phone, territorial jurisdiction and room claims, claim deadlines, escalation and referral, location verification, guided call cards, checked attachments, encrypted medical file. Existing data is carried over."

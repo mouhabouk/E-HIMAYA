@@ -1,0 +1,24 @@
+key = "par"
+version = "1.0.0"
+sequence = 3
+block = "operational"
+category = "الأنظمة العملياتية"
+tone = "red"
+icon = "groups"
+depends = ["base", "hr"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "تفقد الأعوان عند الخطر"
+fr = "Contrôle des agents en zone de danger"
+en = "Crew accountability in danger"
+
+[summary]
+ar = "نداء الحضور: التأكد من سلامة كل عون في منطقة الخطر"
+
+[[menu]]
+model = "par.roll_call"
+
+[[menu]]
+model = "par.roll_line"
