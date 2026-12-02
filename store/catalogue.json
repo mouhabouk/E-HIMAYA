@@ -2,9 +2,9 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 13,
- "issued": "2026-12-02T03:10:59+00:00",
- "expires": "2027-01-01T03:10:59+00:00",
+ "sequence": 14,
+ "issued": "2026-12-02T03:22:11+00:00",
+ "expires": "2027-01-01T03:22:11+00:00",
  "platform": {
   "version": "1.3.0",
   "releases": [
@@ -246,6 +246,21 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/gis-2.0.0.zip",
+     "sha256": "4e7d654c7ea99ced16d343bfe60c8ec9434f7c43e555d38100da704c65d2fa33",
+     "size": 12876,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "عمق المسح الميداني وأماكن الغرف: طبقات (الفنادق، النقاط الزرقاء، المستشفيات، المؤسسات التربوية أو بطاقة خاصة) بمسافة دمج ودقة مقبولة وحقول بطاقة، مفتوحة أو مغلقة أو منشورة بإصدار، ظاهرة أو لا على الخريطة؛ اللقطة الميدانية تُفحص بطاقتها وتُعزل إن ضعفت دقتها، وتُدمج في أقرب نقطة بمتوسط موزون بالدقة أو تفتح نقطة؛ النقطة مقترحة ثم مؤكدة بعونين ثم معتمدة أو مرفوضة، وولايتها ومعتمديتها وعمادتها من موقعها؛ جدول التعارضات (طبقتان في مكان، مسافة حدّية، قيم مختلفة) والمسوّى لا يعود؛ أماكن الغرف داخل تراب الجمهورية؛ مناطق الخطر بولايتها. الحملات والنقاط القائمة تُنقل معتمدة.",
+      "fr": "Profondeur du relevé de terrain et des lieux des salles : couches (hôtels, points bleus, hôpitaux, établissements scolaires ou fiche propre) avec distance de fusion, précision admise et champs de fiche, ouvertes, fermées ou publiées par version, affichées ou non sur la carte ; le relevé de terrain vérifié sur sa fiche, mis à part si sa précision est faible, fusionné au point le plus proche par moyenne pondérée ou ouvrant un point ; point proposé, confirmé par deux agents, puis approuvé ou rejeté, gouvernorat, délégation et secteur tirés de sa position ; table des conflits (deux couches au même endroit, distance limite, valeurs différentes) et un conflit réglé ne revient pas ; lieux des salles sur le territoire ; zones à risque par gouvernorat. Campagnes et points existants repris, approuvés.",
+      "en": "Depth of the field survey and the rooms' places: layers (hotels, blue points, hospitals, schools or a card of its own) with merge distance, accepted accuracy and card fields, open, closed or published by version, shown or not on the map; a field capture checked against its card, set aside when its accuracy is weak, merged into the nearest point by an accuracy-weighted mean or opening a point; a point proposed, confirmed by two agents, then approved or rejected, its governorate, delegation and sector from its place; the conflicts table (two layers at one place, borderline distance, differing values) and a settled conflict never returns; rooms' places within the country; hazard zones per governorate. Existing campaigns and points carried over, approved."
+     },
+     "min_platform": "1.2.0"
     }
    ],
    "key": "gis",
@@ -255,7 +270,7 @@
     "en": "GIS and hazard zones"
    },
    "summary": {
-    "ar": "مناطق الخطر والأماكن الحساسة والمسح الميداني"
+    "ar": "مناطق الخطر، أماكن الغرف، والمسح الميداني: طبقات ولقطات تُدمج في نقاط، واعتمادها، وجدول التعارضات"
    },
    "category": "الأنظمة العملياتية",
    "block": "operational",
@@ -265,7 +280,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "2.0.0",
    "depends": [
     "base"
    ]

@@ -3,9 +3,9 @@
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
 - الأنظمة المثبتة: **26** (21 نظاما و5 جسور)
-- الجداول: **67** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **105**، منها 31 داخل النظام نفسه و74 عابرة نحو نظام آخر
-- العابرة نحو النواة: 56، ونحو نظام آخر غير النواة: 18 (كلها مصرّح بها في `depends`)
+- الجداول: **69** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **112**، منها 36 داخل النظام نفسه و76 عابرة نحو نظام آخر
+- العابرة نحو النواة: 58، ونحو نظام آخر غير النواة: 18 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
@@ -16,7 +16,7 @@
 | تفقد الأعوان عند الخطر (`par`) | النواة (`base`) | 8 | نعم |
 | تفقد الأعوان عند الخطر (`par`) | إدارة الموارد البشرية (`hr`) | 3 | نعم |
 | تفقد الأعوان عند الخطر (`par`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 5 | نعم |
-| نظم المعلومات الجغرافية ومناطق الخطر (`gis`) | النواة (`base`) | 8 | نعم |
+| نظم المعلومات الجغرافية ومناطق الخطر (`gis`) | النواة (`base`) | 10 | نعم |
 | التنبؤ بالحرائق والفيضانات والكوارث (`forecast`) | النواة (`base`) | 2 | نعم |
 | إدارة الشواطئ والإنقاذ البحري (`coastal`) | النواة (`base`) | 1 | نعم |
 | تحليل الصور والفيديو بالذكاء الاصطناعي (`vision`) | النواة (`base`) | 1 | نعم |
@@ -47,7 +47,7 @@
 | البلاغات والإنذارات وعمليات النجدة (`reports`) | base | `reports_report`, `reports_call_card`, `reports_call_card_answer`, `reports_escalation`, `reports_intervention`, `reports_medical` |
 | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | base | `opscentres_centre`, `opscentres_level`, `opscentres_incident`, `opscentres_incident_gov`, `opscentres_request`, `opscentres_assignment`, `opscentres_directive`, `opscentres_directive_ack`, `opscentres_shift` |
 | تفقد الأعوان عند الخطر (`par`) | base, hr, opscentres | `par_setting`, `par_roll_call`, `par_roll_line`, `par_missing`, `par_sitrep`, `par_closure` |
-| نظم المعلومات الجغرافية ومناطق الخطر (`gis`) | base | `gis_hazard_zone`, `gis_place`, `gis_survey_campaign`, `gis_survey_point` |
+| نظم المعلومات الجغرافية ومناطق الخطر (`gis`) | base | `gis_hazard_zone`, `gis_place`, `gis_survey_campaign`, `gis_survey_point`, `gis_capture`, `gis_conflict` |
 | التنبؤ بالحرائق والفيضانات والكوارث (`forecast`) | base | `forecast_station`, `forecast_bulletin` |
 | إدارة الشواطئ والإنقاذ البحري (`coastal`) | base | `coastal_beach`, `coastal_rescue` |
 | تحليل الصور والفيديو بالذكاء الاصطناعي (`vision`) | base | `vision_camera`, `vision_detection` |
@@ -125,7 +125,14 @@
 | `par` | `par_sitrep.incident_id` | `opscentres_incident.id` (opscentres) | يصبح فارغا |
 | `par` | `par_sitrep.roll_call_id` | `par_roll_call.id` (داخلي) | حذف تبعي |
 | `par` | `par_sitrep.unit_governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
-| `gis` | `gis_hazard_zone.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `gis` | `gis_capture.campaign_id` | `gis_survey_campaign.id` (داخلي) | حذف تبعي |
+| `gis` | `gis_capture.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `gis` | `gis_capture.point_id` | `gis_survey_point.id` (داخلي) | يصبح فارغا |
+| `gis` | `gis_conflict.campaign_id` | `gis_survey_campaign.id` (داخلي) | يصبح فارغا |
+| `gis` | `gis_conflict.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `gis` | `gis_conflict.other_point_id` | `gis_survey_point.id` (داخلي) | يصبح فارغا |
+| `gis` | `gis_conflict.point_id` | `gis_survey_point.id` (داخلي) | يصبح فارغا |
+| `gis` | `gis_hazard_zone.governorate_id` | `base_governorate.id` (base) | حذف تبعي |
 | `gis` | `gis_place.delegation_id` | `base_delegation.id` (base) | يصبح فارغا |
 | `gis` | `gis_place.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `gis` | `gis_place.sector_id` | `base_sector.id` (base) | يصبح فارغا |
