@@ -1,0 +1,29 @@
+key = "gis"
+version = "1.0.0"
+sequence = 4
+block = "operational"
+category = "الأنظمة العملياتية"
+tone = "teal"
+icon = "map"
+depends = ["base"]
+application = true
+license = "e-Himaya, Office national de la protection civile"
+
+[name]
+ar = "نظم المعلومات الجغرافية ومناطق الخطر"
+fr = "Information géographique et zones à risque"
+en = "GIS and hazard zones"
+
+[summary]
+ar = "مناطق الخطر والأماكن الحساسة والمسح الميداني"
+
+[[menu]]
+model = "gis.hazard_zone"
+
+[[menu]]
+model = "gis.place"
+[[menu]]
+model = "gis.survey_campaign"
+
+[[menu]]
+model = "gis.survey_point"

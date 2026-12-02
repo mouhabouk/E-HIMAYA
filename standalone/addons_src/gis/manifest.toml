@@ -1,5 +1,6 @@
 key = "gis"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.2.0"
 sequence = 4
 block = "operational"
 category = "الأنظمة العملياتية"
@@ -15,7 +16,7 @@ fr = "Information géographique et zones à risque"
 en = "GIS and hazard zones"
 
 [summary]
-ar = "مناطق الخطر والأماكن الحساسة والمسح الميداني"
+ar = "مناطق الخطر، أماكن الغرف، والمسح الميداني: طبقات ولقطات تُدمج في نقاط، واعتمادها، وجدول التعارضات"
 
 [[menu]]
 model = "gis.hazard_zone"
@@ -27,3 +28,9 @@ model = "gis.survey_campaign"
 
 [[menu]]
 model = "gis.survey_point"
+
+[[menu]]
+model = "gis.capture"
+
+[[menu]]
+model = "gis.conflict"
