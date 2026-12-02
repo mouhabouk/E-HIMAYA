@@ -53,6 +53,7 @@ CHILDREN: dict[str, tuple[str, str, str]] = {
     "crisis.evacuation": ("crisis.axis", "axis_id", "uuid"),
     "crisis.sitrep": ("crisis.axis", "axis_id", "uuid"),
     "crisis.directive": ("crisis.axis", "axis_id", "uuid"),
+    "crisis.directive_target": ("crisis.axis", "axis_id", "uuid"),
     "crisis.building_sector": ("crisis.axis", "axis_id", "uuid"),
     "crisis.axis_incident": ("crisis.axis", "axis_id", "uuid"),
     "drill.inject": ("drill.exercise", "exercise_id", "uuid"),
@@ -96,6 +97,8 @@ OPEN_ON_PURPOSE: dict[str, str] = {
     "crisis.checklist": _REOPEN,
     "crisis.checklist_task": _REOPEN,
     "crisis.directive": _LIVE,
+    # 0148: a body's receipt follows its calls until the axis closes (then CHILDREN locks it with the axis).
+    "crisis.directive_target": _LIVE,
     "ops.incident": _LIVE,
     "ops.callout": _LIVE,
     "ops.assignment": _LIVE,

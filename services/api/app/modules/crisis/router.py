@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
-from app.modules.crisis import domain, exposure, schemas, service
+from app.modules.crisis import domain, exposure, schemas, service, targets
 from app.modules.crisis.models import (
     Axis,
     AxisEvent,
@@ -31,6 +31,7 @@ from app.modules.crisis.models import (
     Shelter,
     Sitrep,
 )
+from app.modules.crisis_command import service as crisis_command
 from app.modules.features import service as features
 from app.modules.geo.models import Gouvernorat
 from app.modules.layers.service import point as wkt_point
@@ -598,6 +599,9 @@ async def issue(
 ) -> schemas.DirectiveOut:
     axis = await service.get_axis(session, axis_id, lock=True)
     _require(domain.can_issue(principal, axis.gouvernorat_code))
+    if domain.issuer_role(principal) == "committee" and not await crisis_command.any_active(session):
+        # The crisis committee writes only while a national crisis is active (0148).
+        raise service.conflict("crisis_inactive")
     directive = await service.issue(session, principal, axis, body)
     out = (await service.directives_out(session, [directive], principal, {axis.id: axis}))[0]
     await session.commit()
@@ -956,3 +960,44 @@ async def exposure_map(principal: Reader, session: Session) -> schemas.ExposureM
     axes = await _top_axes(session, "open")
     latest = await _latest_exposure(session, [a.id for a in axes])
     return schemas.ExposureMap(items=[_exposure_out(a, latest[a.id], principal) for a in axes if a.id in latest])
+
+
+# --- The bodies a directive reaches (0148) --------------------------------------------------------------------------
+
+
+@router.post("/directives/{directive_id}/bodies/{body_id}/status", response_model=schemas.DirectiveOut)
+async def directive_body_status(
+    principal: Reader,
+    session: Session,
+    directive_id: uuid.UUID,
+    body_id: uuid.UUID,
+    body: schemas.TargetStatusIn,
+) -> schemas.DirectiveOut:
+    """The room records a contacted body's receipt or execution after its call; the directive itself never changes."""
+    directive = await session.scalar(select(Directive).where(Directive.id == directive_id).with_for_update())
+    if directive is None:
+        raise service.not_found("directive_not_found")
+    axis = await service.get_axis(session, directive.axis_id)
+    _require(domain.can_record_bodies(principal, axis.gouvernorat_code))
+    await targets.record(session, principal, axis, directive, body_id, body)
+    out = (await service.directives_out(session, [directive], principal, {axis.id: axis}))[0]
+    await session.commit()
+    return out
+
+
+@router.get("/bodies/{body_id}/directives", response_model=schemas.DirectiveList)
+async def body_directives(
+    principal: Reader,
+    session: Session,
+    body_id: uuid.UUID,
+    axis_id: uuid.UUID | None = None,
+) -> schemas.DirectiveList:
+    """What one body is given, filtered by the server: the directives for all the bodies and those that list it, with
+    its own receipt only. The room reads it to the body on the phone."""
+    query = select(Directive).where(targets.for_body(body_id))
+    if axis_id is not None:
+        query = query.where(Directive.axis_id == axis_id)
+    directives = list(await session.scalars(query.order_by(Directive.issued_at.desc()).limit(200)))
+    axes = {a.id: a for a in await session.scalars(select(Axis).where(Axis.id.in_({d.axis_id for d in directives})))}
+    items = await service.directives_out(session, directives, principal, axes, only_body=body_id)
+    return schemas.DirectiveList(items=items)

@@ -968,6 +968,7 @@ erDiagram
         datetime overdue_at
         datetime done_at
         datetime updated_at
+        text bodies_audience
     }
     crisis__directive_event {
         bigint id PK
@@ -978,6 +979,20 @@ erDiagram
         text by_actor
         text by_name
         datetime at
+        uuid body_id FK
+    }
+    crisis__directive_target {
+        uuid directive_id PK,FK
+        uuid body_id PK,FK
+        uuid axis_id FK
+        text sub_unit
+        boolean listed
+        text status
+        text status_reason
+        text channel
+        text updated_by
+        text updated_by_name
+        datetime updated_at
     }
     crisis__dismissal {
         uuid axis_id PK,FK
@@ -1067,6 +1082,7 @@ erDiagram
     crisis__axis ||--o{ crisis__checklist : "axis_id"
     crisis__axis ||--o{ crisis__directive : "axis_id"
     crisis__axis ||--o{ crisis__directive_event : "axis_id"
+    crisis__axis ||--o{ crisis__directive_target : "axis_id"
     crisis__axis ||--o{ crisis__dismissal : "axis_id"
     crisis__axis ||--o{ crisis__evacuation : "axis_id"
     crisis__axis ||--o{ crisis__event : "axis_id"
@@ -1078,10 +1094,13 @@ erDiagram
     crisis__checklist ||--o{ crisis__checklist_task : "checklist_id"
     crisis__directive ||--o{ crisis__directive : "overridden_by"
     crisis__directive ||--o{ crisis__directive_event : "directive_id"
+    crisis__directive ||--o{ crisis__directive_target : "directive_id"
     drill__exercise ||--o{ crisis__checklist : "exercise_id"
     geo__gouvernorat ||--o{ crisis__axis : "gouvernorat_code"
     geo__gouvernorat ||--o{ crisis__request : "gouvernorat_code"
     geo__layer_feature ||--o{ crisis__shelter : "feature_id"
+    liaison__body ||--o{ crisis__directive_event : "body_id"
+    liaison__body ||--o{ crisis__directive_target : "body_id"
     ops__assignment ||--o{ crisis__building_card : "assignment_id"
     ops__incident ||--o{ crisis__axis_incident : "incident_id"
     ops__incident ||--o{ crisis__building_card : "incident_id"
@@ -2233,6 +2252,10 @@ erDiagram
         datetime updated_at
         text updated_by_name
         integer version
+        text mode
+        text mode_changed_by_name
+        datetime mode_changed_at
+        text mode_reason
     }
     liaison__call {
         uuid id PK

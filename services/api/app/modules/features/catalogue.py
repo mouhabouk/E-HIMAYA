@@ -310,6 +310,12 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /liaison/officials/{official_id}/restore",
             act_as=R.OPERATOR,
         ),
+        # Crisis management (0148): the system administrator alone makes a body work inside the platform, or not.
+        button(
+            "liaison.body_mode",
+            ("جهة تعمل داخل المنظومة", "Organisme dans la plateforme", "Body inside the platform"),
+            "PUT /liaison/bodies/{body_id}/mode",
+        ),
         button(
             "liaison.inform",
             ("مستوى البلاغ وإبلاغ الجهات وتسجيل المكالمات", "Niveau, organismes informés, appels", "Level and calls"),
@@ -1912,6 +1918,19 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /crisis/axes/{axis_id}/directives",
             "POST /crisis/directives/{directive_id}/status",
             act_as=R.OPS_MANAGER,
+        ),
+        # Crisis management, second step (0148): a directive for all the bodies or for listed ones; the room records
+        # each contacted body's receipt and execution after its call, and reads what one body is given.
+        button(
+            "axes.directive_bodies",
+            ("استلام الجهات وتنفيذها", "Réception par les organismes", "Bodies' receipt"),
+            "POST /crisis/directives/{directive_id}/bodies/{body_id}/status",
+            act_as=R.OPERATOR,
+        ),
+        tab(
+            "axes.body_view",
+            ("ما تستلمه كل جهة", "Ce que reçoit chaque organisme", "What each body receives"),
+            "GET /crisis/bodies/{body_id}/directives",
         ),
         button(
             "axes.relief",

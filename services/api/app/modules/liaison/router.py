@@ -27,6 +27,7 @@ router = APIRouter(prefix="/api/v1/staff/liaison", tags=["staff", "liaison"])
 Session = Annotated[AsyncSession, Depends(get_session)]
 Reader = Annotated[Principal, Depends(require_roles(*READ_ROLES))]
 Writer = Annotated[Principal, Depends(require_roles(*WRITE_ROLES))]
+Sysadmin = Annotated[Principal, Depends(require_roles(Role.SYSADMIN))]
 
 
 # ---------------------------------------------------------------- the contact system
@@ -71,6 +72,16 @@ async def patch_body(
 @router.post("/bodies/{body_id}/archive", response_model=schemas.BodyOut)
 async def archive_body(principal: Writer, session: Session, body_id: uuid.UUID) -> schemas.BodyOut:
     out = await service.archive_body(session, principal, body_id)
+    await session.commit()
+    return out
+
+
+@router.put("/bodies/{body_id}/mode", response_model=schemas.BodyOut)
+async def set_body_mode(
+    principal: Sysadmin, session: Session, body_id: uuid.UUID, body: schemas.BodyModeIn
+) -> schemas.BodyOut:
+    """Crisis management (0148): only the system administrator makes a body work inside the platform, or not."""
+    out = await service.set_mode(session, principal, body_id, body)
     await session.commit()
     return out
 

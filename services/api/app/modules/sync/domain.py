@@ -52,7 +52,17 @@ _ORG_PARTS = (
     "camera_payment",
     "camera_trial",
 )
-_CRISIS_PARTS = ("axis_incident", "directive", "directive_event", "dismissal", "evacuation", "event", "need", "sitrep")
+_CRISIS_PARTS = (
+    "axis_incident",
+    "directive",
+    "directive_event",
+    "directive_target",
+    "dismissal",
+    "evacuation",
+    "event",
+    "need",
+    "sitrep",
+)
 _DRILL_PARTS = ("inject", "participant", "booking", "stress_run")
 _REGISTER_PARTS = ("reply", "attachment", "dispatch_target")
 _ROSTER = ("period", "item", "duty_slot", "attendance", "template", "setting")

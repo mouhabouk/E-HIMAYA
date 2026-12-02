@@ -608,6 +608,15 @@ export const ERROR_CODES = [
   "crisis_inactive",
   "head_of_central_room_only",
   "received_in_future",
+  "targets_required",
+  "targets_need_listed_audience",
+  "duplicate_target",
+  "unknown_body",
+  "not_for_bodies",
+  "target_not_found",
+  "body_not_found",
+  "mode_unchanged",
+  "directive_overridden",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

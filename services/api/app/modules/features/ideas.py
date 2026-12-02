@@ -630,6 +630,9 @@ IDEAS: tuple[Idea, ...] = (
             "incidents.instructions_add",
             "incidents.instructions_edit",
             "incidents.instructions_archive",
+            "axes.directive_bodies",
+            "axes.body_view",
+            "liaison.body_mode",
         ),
         also=(
             _n(
