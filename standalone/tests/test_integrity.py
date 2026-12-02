@@ -20,7 +20,7 @@ import sqlalchemy as sa
 from ehimaya.orm import Many2one
 from tests.test_platform import PG_ADMIN, World
 
-BRIDGES = {"reports_fleet", "reports_hr", "fleet_hr"}
+BRIDGES = {"reports_fleet", "reports_hr", "fleet_hr", "opscentres_fleet", "opscentres_hr"}
 
 
 def dummy(f):
@@ -61,8 +61,10 @@ class Integrity(unittest.TestCase):
                 w = self.world()
                 w.P.install([a["key"]])
                 inst = set(w.P.installed())
-                self.assertEqual(inst, w.P.closure(a["key"]) | {a["key"]})
-                self.assertFalse(inst & BRIDGES, "a bridge needs its two systems")
+                need = w.P.closure(a["key"]) | {a["key"]}
+                self.assertEqual(inst - BRIDGES, need)
+                for b in inst & BRIDGES:  # a bridge comes only when its two systems are there
+                    self.assertTrue(set(w.P.manifests[b]["depends"]) <= need, b)
                 tables = set(sa.inspect(w.P.engine).get_table_names())
                 for m, ad in w.P.model_addon.items():
                     if ad == a["key"]:

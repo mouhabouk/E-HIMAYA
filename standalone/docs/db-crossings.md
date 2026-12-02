@@ -3,9 +3,9 @@
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
 - الأنظمة المثبتة: **26** (21 نظاما و5 جسور)
-- الجداول: **63** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **89**، منها 29 داخل النظام نفسه و60 عابرة نحو نظام آخر
-- العابرة نحو النواة: 49، ونحو نظام آخر غير النواة: 11 (كلها مصرّح بها في `depends`)
+- الجداول: **67** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **105**، منها 31 داخل النظام نفسه و74 عابرة نحو نظام آخر
+- العابرة نحو النواة: 56، ونحو نظام آخر غير النواة: 18 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
@@ -13,8 +13,9 @@
 |---|---|---|---|
 | البلاغات والإنذارات وعمليات النجدة (`reports`) | النواة (`base`) | 5 | نعم |
 | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | النواة (`base`) | 11 | نعم |
-| تفقد الأعوان عند الخطر (`par`) | النواة (`base`) | 1 | نعم |
-| تفقد الأعوان عند الخطر (`par`) | إدارة الموارد البشرية (`hr`) | 1 | نعم |
+| تفقد الأعوان عند الخطر (`par`) | النواة (`base`) | 8 | نعم |
+| تفقد الأعوان عند الخطر (`par`) | إدارة الموارد البشرية (`hr`) | 3 | نعم |
+| تفقد الأعوان عند الخطر (`par`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 5 | نعم |
 | نظم المعلومات الجغرافية ومناطق الخطر (`gis`) | النواة (`base`) | 8 | نعم |
 | التنبؤ بالحرائق والفيضانات والكوارث (`forecast`) | النواة (`base`) | 2 | نعم |
 | إدارة الشواطئ والإنقاذ البحري (`coastal`) | النواة (`base`) | 1 | نعم |
@@ -45,7 +46,7 @@
 | النواة (`base`) | — | `base_governorate`, `base_delegation`, `base_sector`, `base_unit` |
 | البلاغات والإنذارات وعمليات النجدة (`reports`) | base | `reports_report`, `reports_call_card`, `reports_call_card_answer`, `reports_escalation`, `reports_intervention`, `reports_medical` |
 | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | base | `opscentres_centre`, `opscentres_level`, `opscentres_incident`, `opscentres_incident_gov`, `opscentres_request`, `opscentres_assignment`, `opscentres_directive`, `opscentres_directive_ack`, `opscentres_shift` |
-| تفقد الأعوان عند الخطر (`par`) | base, hr | `par_roll_call`, `par_roll_line` |
+| تفقد الأعوان عند الخطر (`par`) | base, hr, opscentres | `par_setting`, `par_roll_call`, `par_roll_line`, `par_missing`, `par_sitrep`, `par_closure` |
 | نظم المعلومات الجغرافية ومناطق الخطر (`gis`) | base | `gis_hazard_zone`, `gis_place`, `gis_survey_campaign`, `gis_survey_point` |
 | التنبؤ بالحرائق والفيضانات والكوارث (`forecast`) | base | `forecast_station`, `forecast_bulletin` |
 | إدارة الشواطئ والإنقاذ البحري (`coastal`) | base | `coastal_beach`, `coastal_rescue` |
@@ -105,9 +106,25 @@
 | `opscentres` | `opscentres_request.incident_id` | `opscentres_incident.id` (داخلي) | حذف تبعي |
 | `opscentres` | `opscentres_request.to_governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `opscentres` | `opscentres_shift.centre_id` | `opscentres_centre.id` (داخلي) | حذف تبعي |
-| `par` | `par_roll_call.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `par` | `par_closure.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `par` | `par_closure.incident_id` | `opscentres_incident.id` (opscentres) | حذف تبعي |
+| `par` | `par_missing.agent_id` | `hr_agent.id` (hr) | حذف تبعي |
+| `par` | `par_missing.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `par` | `par_missing.incident_id` | `opscentres_incident.id` (opscentres) | يصبح فارغا |
+| `par` | `par_missing.roll_call_id` | `par_roll_call.id` (داخلي) | حذف تبعي |
+| `par` | `par_missing.unit_governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `par` | `par_roll_call.assignment_id` | `opscentres_assignment.id` (opscentres) | حذف تبعي |
+| `par` | `par_roll_call.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `par` | `par_roll_call.incident_id` | `opscentres_incident.id` (opscentres) | حذف تبعي |
+| `par` | `par_roll_call.leader_id` | `hr_agent.id` (hr) | يصبح فارغا |
+| `par` | `par_roll_call.unit_governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `par` | `par_roll_line.agent_id` | `hr_agent.id` (hr) | حذف تبعي |
 | `par` | `par_roll_line.roll_call_id` | `par_roll_call.id` (داخلي) | حذف تبعي |
+| `par` | `par_setting.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `par` | `par_sitrep.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `par` | `par_sitrep.incident_id` | `opscentres_incident.id` (opscentres) | يصبح فارغا |
+| `par` | `par_sitrep.roll_call_id` | `par_roll_call.id` (داخلي) | حذف تبعي |
+| `par` | `par_sitrep.unit_governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `gis` | `gis_hazard_zone.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `gis` | `gis_place.delegation_id` | `base_delegation.id` (base) | يصبح فارغا |
 | `gis` | `gis_place.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
