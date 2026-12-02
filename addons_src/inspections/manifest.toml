@@ -1,5 +1,6 @@
 key = "inspections"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.3.1"
 sequence = 14
 block = "support"
 category = "أنظمة الدعم"
@@ -15,10 +16,52 @@ fr = "Gestion des inspections"
 en = "Inspections"
 
 [summary]
-ar = "المؤسسات الخاضعة للتفقد وزيارات الوقاية"
+ar = "التفقدات الدورية للوحدات وغرف العمليات: نموذج الحساب، المتفقدون، أوامر المهمة، التقارير المختومة، وما تقرؤه الغرف"
+
+[[menu]]
+model = "inspections.mission"
+
+[[menu]]
+model = "inspections.mission_site"
+
+[[menu]]
+model = "inspections.inspection"
+
+[[menu]]
+model = "inspections.answer"
+
+[[menu]]
+model = "inspections.recommendation"
+
+[[menu]]
+model = "inspections.room_result"
+
+[[menu]]
+model = "inspections.inspector"
+admin = true
+
+[[menu]]
+model = "inspections.profile"
+admin = true
+
+[[menu]]
+model = "inspections.order_note"
+admin = true
+
+[[menu]]
+model = "inspections.policy"
+admin = true
 
 [[menu]]
 model = "inspections.site"
+admin = true
 
 [[menu]]
 model = "inspections.visit"
+admin = true
+
+[[cron]]
+name = "tick"
+string = "إعلام المتفقدين بمهامهم وإغلاق الحسابات المنتهية"
+every = 3600
+function = "tick"
