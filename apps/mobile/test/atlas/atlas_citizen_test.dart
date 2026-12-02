@@ -43,12 +43,12 @@ Map<String, Object> prefsFor(Stage s) => switch (s) {
   Stage.anonymous => {
     ...languageAndIntroDone,
     'welcome.permissions_seen': true,
-    ...onboardedPrefs(),
+    ...onboardedPrefs(locale: atlasLang),
   },
   Stage.registered => {
     ...languageAndIntroDone,
     'welcome.permissions_seen': true,
-    ...registeredPrefs(),
+    ...registeredPrefs(locale: atlasLang),
   },
 };
 
@@ -59,6 +59,7 @@ class Case {
     this.stage = Stage.registered,
     this.taps = const [],
     this.text,
+    this.prefs = const {},
   });
 
   final String id;
@@ -70,6 +71,9 @@ class Case {
 
   /// A text tapped last (when the button has no key).
   final String? text;
+
+  /// Preferences laid over the stage's (a setting the screen shows, like the simple mode).
+  final Map<String, Object> prefs;
 }
 
 final cases = <Case>[
@@ -87,6 +91,7 @@ final cases = <Case>[
   Case('c-profile', Routes.profile),
   // the three tabs
   Case('c-home', Routes.home),
+  Case('c-home-simple', Routes.home, prefs: {'a11y.simple_mode': true}),
   Case('c-reports', Routes.reports),
   Case('c-settings', Routes.settings),
   // reporting
@@ -281,7 +286,7 @@ void main() {
         addTearDown(tester.view.reset);
         final h = await pumpApp(
           tester,
-          prefs: prefsFor(c.stage),
+          prefs: {...prefsFor(c.stage), ...c.prefs},
           session: c.stage == Stage.registered
               ? AuthSession(accessToken: 'a.b.c', expiresAt: DateTime(2100))
               : null,
