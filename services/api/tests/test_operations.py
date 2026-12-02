@@ -78,7 +78,8 @@ async def test_levels_permissions_and_priority(client: httpx.AsyncClient, staff:
 
     local = staff(["local_committee"], gouvernorat=61)
     body = {"gouvernorat_codes": [61], "level": "crisis", "reason": "فيضانات واسعة"}
-    assert (await client.post("/api/v1/staff/levels", json=body, headers=staff(["operator"]))).status_code == 403
+    # The room raises its own gouvernorat too (Yamen 2026-12-02, tests/test_crisis_command.py); others may not.
+    assert (await client.post("/api/v1/staff/levels", json=body, headers=staff(["content_editor"]))).status_code == 403
     assert (await client.post("/api/v1/staff/levels", json={**body, "gouvernorat_codes": [11]}, headers=local)).json()[
         "detail"
     ] == "level_not_allowed"

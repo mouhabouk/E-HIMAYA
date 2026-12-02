@@ -818,7 +818,12 @@
     "wrong_vehicle": "The voucher is for another vehicle.",
     "over_authorised": "More than the authorised litres.",
     "used_on_out_of_range": "Refuel date before the issue or in the future.",
-    "period_order": "The start is after the end."
+    "period_order": "The start is after the end.",
+    "crisis_already_active": "Crisis management is already active on this intervention.",
+    "crisis_not_active": "Crisis management is not active on this intervention.",
+    "crisis_inactive": "Committees write nothing before crisis management is activated: the room writes down your instructions.",
+    "head_of_central_room_only": "Only the head of the central room activates crisis management.",
+    "received_in_future": "The time received cannot be in the future."
   },
   "kpi": {
     "title": "Key indicators",
@@ -1968,11 +1973,11 @@
   "levels": {
     "name": {
       "normal": "Normal",
-      "crisis": "Crisis",
+      "crisis": "Utmost importance",
       "disaster": "Disaster"
     },
     "banner": {
-      "crisis": "Crisis level active: {{places}}.",
+      "crisis": "Utmost importance level active in: {{places}}.",
       "disaster": "Disaster level active: {{places}}. Automatic grouping of reports enabled, information notifications suspended.",
       "link": "Level details"
     }
@@ -4479,6 +4484,11 @@
         "revoke": "Revoke the key",
         "add": "Add a partner"
       }
+    },
+    "committeeGate": {
+      "title": "Committees only after activation",
+      "help": "On, a committee account writes nothing (levels, directives) until the head of the central room activates crisis management on an intervention; until then the room writes down its instructions. Its permissions stay on the account and take effect at the activation.",
+      "label": "Turn on «committees only after activation»"
     }
   },
   "accounts": {
@@ -15134,6 +15144,57 @@
       "title": "Card number: {{card}}",
       "label": "Number printed on the card",
       "help": "Only the number printed on the card, to find it. Never the PIN. A replaced card takes its new number."
+    }
+  },
+  "crisisCommand": {
+    "title": "Crisis management and incoming instructions",
+    "national": "National crisis",
+    "activeSince": "Crisis management activated on this intervention on {{at}} (reference: {{reference}}, {{who}}).",
+    "notActive": "Crisis management is not activated on this intervention. The room writes down the committees' and partners' instructions below.",
+    "activate": "Activate crisis management",
+    "activateConfirm": "Activate: this intervention becomes a national crisis",
+    "activateHelp": "Only the head of the central room activates it, after the leadership's instructions. The committees' permissions take effect; the crisis ends when he ends it or when the intervention closes.",
+    "end": "End the national crisis",
+    "endReason": "Reason for ending",
+    "reference": "Reference of the leadership's instructions",
+    "referenceDate": "Date of the instructions",
+    "note": "Note",
+    "save": "Save",
+    "edit": "Edit",
+    "source": {
+      "local_committee": "Local committee",
+      "regional_committee": "Regional committee",
+      "central_committee": "National committee",
+      "governor": "Governor",
+      "minister": "Minister",
+      "body": "Partner body",
+      "other": "Other"
+    },
+    "channel": {
+      "phone": "Phone",
+      "radio": "Radio",
+      "fax": "Fax",
+      "message": "Letter",
+      "in_person": "In person"
+    },
+    "instructions": {
+      "title": "Incoming instructions",
+      "intro": "Every instruction a committee or a body gives the room is written down here: its source, who gave it, the channel, the time and the text, read back to its giver.",
+      "add": "Record an instruction",
+      "source": "Source",
+      "sourceName": "Name of the committee or body",
+      "givenBy": "Given by (name and title)",
+      "channel": "Channel",
+      "receivedAt": "Received at",
+      "body": "Text of the instruction",
+      "readBack": "Read back to its giver and confirmed",
+      "readBackYes": "Read back",
+      "readBackNo": "Not read back",
+      "line": "From {{by}} · {{channel}} · recorded by {{recorder}}",
+      "archived": "Archived",
+      "archiveReason": "Reason for archiving (two characters at least)",
+      "showArchived": "Show archived",
+      "empty": "No incoming instruction recorded."
     }
   }
 }

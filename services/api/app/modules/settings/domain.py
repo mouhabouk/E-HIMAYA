@@ -27,6 +27,10 @@ GEO_MAX_ACCURACY = "geo.max_trusted_accuracy_m"
 NOTIFY_REAL_SEND = "notify.real_send_enabled"
 # Phase 10 §5.1: an alert is published by someone other than its author (emergency override aside).
 ALERTS_FOUR_EYES = "alerts.four_eyes"
+# Crisis management (Yamen 2026-12-02): on, a committee account writes nothing until the head of the central room
+# activates crisis management on an intervention (a national crisis); its permissions stay on the account. Off by
+# default: the committees work as before until the system administrator turns it on.
+CRISIS_COMMITTEE_GATE = "crisis.committee_gate"
 # Phase A (docs/phase-a/design.md §3): the app release the phones compare themselves with, and the words the
 # system administrator adds to the built-in list of the respectful-language filter.
 APP_RELEASE = "app.release"
@@ -403,6 +407,7 @@ DEFAULTS: dict[str, Any] = {
     GEO_MAX_ACCURACY: 1000,
     NOTIFY_REAL_SEND: False,
     ALERTS_FOUR_EYES: True,
+    CRISIS_COMMITTEE_GATE: False,
     APP_RELEASE: {
         "latest_version": "0.2.0",
         "latest_build": 1,
@@ -468,6 +473,7 @@ EDITORS: dict[str, frozenset[Role]] = {
     ANON_QUOTA: frozenset({Role.CENTRAL_COMMITTEE, Role.SECURITY_ADMIN}),
     GEO_MAX_ACCURACY: frozenset({Role.CENTRAL_COMMITTEE}),
     ALERTS_FOUR_EYES: frozenset({Role.SECURITY_ADMIN}),
+    CRISIS_COMMITTEE_GATE: frozenset({Role.SYSADMIN}),
     APP_RELEASE: frozenset({Role.SYSADMIN}),
     MODERATION_EXTRA_TERMS: frozenset({Role.SYSADMIN, Role.CONTENT_EDITOR}),
     CONTACT_ACCESS_INFO_DAYS: frozenset({Role.CENTRAL_COMMITTEE}),
@@ -497,6 +503,7 @@ VALIDATORS: dict[str, Callable[[Any], Any]] = {
     ANON_QUOTA: _int_between(1, 100),
     GEO_MAX_ACCURACY: _int_between(50, 20_000),
     ALERTS_FOUR_EYES: _boolean,
+    CRISIS_COMMITTEE_GATE: _boolean,
     APP_RELEASE: _model(AppRelease),
     MODERATION_EXTRA_TERMS: _terms,
     CONTACT_ACCESS_INFO_DAYS: _int_between(1, 60),

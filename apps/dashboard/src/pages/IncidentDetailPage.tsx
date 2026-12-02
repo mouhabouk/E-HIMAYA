@@ -39,6 +39,7 @@ import { NearHospitals } from "../components/NearHospitals";
 import { AddressWarningsPanel } from "../components/AddressWarningsPanel";
 import { ReportLifePanel } from "../components/ReportLifePanel";
 import { LiaisonPanel } from "../components/LiaisonPanel";
+import { CrisisCommandPanel } from "../components/CrisisCommandPanel";
 import { FieldMapPanel } from "../components/FieldMapPanel";
 import { queryKeys } from "../lib/staffApi";
 import { TIMELINE_KINDS, type IncidentDetail, type TimelineEntry } from "../lib/types";
@@ -234,6 +235,7 @@ export function IncidentDetailPage() {
   const fieldMapOpen = useCan("field_drawing", true);
   // OS25: the life of the report, its own tab in the administrator's hands (2026-11-19).
   const lifeOpen = useCan("incidents.life", true);
+  const crisisOpen = useCan("incidents.instructions", true);
   // Phase 7: spread forecast and vehicle route drawn on the incident map; recommendation → assignment form.
   const [forecast, setForecast] = useState<ForecastState | null>(null);
   const [forecastShown, setForecastShown] = useState(true);
@@ -356,6 +358,14 @@ export function IncidentDetailPage() {
 
       {/* OS20: the level of the report and the bodies informed by phone. */}
       {liaisonOpen && <LiaisonPanel incident={incident} />}
+
+      {/* Crisis management (Yamen 2026-12-02): the national crisis and the instructions the room writes down. */}
+      {crisisOpen && (
+        <CrisisCommandPanel
+          incident={incident}
+          canWrite={(user?.identity.roles ?? []).some((r) => r === "operator" || r === "ops_manager")}
+        />
+      )}
 
       <div className="detail__grid">
         <section className="card" aria-labelledby="sec-summary">

@@ -465,7 +465,41 @@ CATALOGUE: tuple[Spec, ...] = (
         "reports",
         "/incidents",
         ("الحوادث", "Incidents", "Incidents"),
-        ("* /incidents", "* /assignments", "* /callouts", "* /conferences", "* /safety"),
+        ("* /incidents", "* /assignments", "* /callouts", "* /conferences", "* /safety", "* /instructions"),
+        # Crisis management, first step (Yamen 2026-12-02): the head of the central room makes an intervention a
+        # national crisis; until then the room writes down what a committee or a body ordered.
+        button(
+            "incidents.crisis_activate",
+            ("تفعيل إدارة الأزمة (أزمة وطنية)", "Activer la gestion de crise", "Activate crisis management"),
+            "POST /incidents/{incident_id}/crisis-command/activate",
+            "POST /incidents/{incident_id}/crisis-command/end",
+            flags="national",
+            act_as=R.OPS_MANAGER,
+        ),
+        tab(
+            "incidents.instructions",
+            ("التعليمات الواردة", "Instructions reçues", "Incoming instructions"),
+            "GET /incidents/{incident_id}/instructions",
+            "GET /incidents/{incident_id}/instructions/export",
+        ),
+        button(
+            "incidents.instructions_add",
+            ("تدوين تعليمة واردة", "Noter une instruction", "Record an instruction"),
+            "POST /incidents/{incident_id}/instructions",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "incidents.instructions_edit",
+            ("تعديل التعليمة الواردة", "Modifier l'instruction", "Edit the instruction"),
+            "PUT /instructions/{instruction_id}",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "incidents.instructions_archive",
+            ("أرشفة التعليمة الواردة", "Archiver l'instruction", "Archive the instruction"),
+            "POST /instructions/{instruction_id}/archive",
+            act_as=R.OPERATOR,
+        ),
         button(
             "incidents.edit",
             ("تعديل الحادث وإضافة ملاحظة", "Modifier, ajouter une note", "Edit, add a note"),

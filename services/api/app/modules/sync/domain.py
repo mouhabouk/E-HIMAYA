@@ -68,6 +68,9 @@ _SECURING_PARTS = (
     "securing_lesson",
 )
 JOURNAL_KINDS: dict[tuple[str, str], str] = {
+    # Crisis management (Yamen 2026-12-02): the national crisis of an intervention and the room's incoming instructions.
+    ("crisis", "command_activation"): "crisis_command",
+    ("ops", "incoming_instruction"): "incoming_instruction",
     ("geo", "layer"): "layer",
     ("geo", "layer_group"): "layer",
     ("geo", "basemap"): "basemap",

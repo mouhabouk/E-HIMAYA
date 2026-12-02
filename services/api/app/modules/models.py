@@ -46,6 +46,8 @@ from app.modules.crisis.models import (
 from app.modules.crisis.models import (
     Directive as CrisisDirective,
 )
+from app.modules.crisis_command.models import Activation as CrisisCommandActivation
+from app.modules.crisis_command.models import IncomingInstruction
 from app.modules.decision.models import CommandDecision, CommandVoice, ProcedureChunk
 from app.modules.doctors.models import Doctor, DoctorReview
 from app.modules.drill.models import Booking as DrillBooking
@@ -284,6 +286,7 @@ __all__ = [
     "CrewAlert",
     "CrewEvent",
     "CrewPosition",
+    "CrisisCommandActivation",
     "CrisisDirective",
     "DeclarationRequest",
     "Delegation",
@@ -332,6 +335,7 @@ __all__ = [
     "Hospital",
     "Incident",
     "IncidentSite",
+    "IncomingInstruction",
     "IndexState",
     "Inspection",
     "InspectionMission",

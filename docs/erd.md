@@ -924,6 +924,22 @@ erDiagram
         datetime reviewed_at
         datetime created_at
     }
+    crisis__command_activation {
+        uuid id PK
+        uuid incident_id FK
+        text reference
+        date reference_date
+        text note
+        text state
+        text activated_by
+        text activated_by_name
+        datetime activated_at
+        text ended_by
+        text ended_by_name
+        datetime ended_at
+        text end_reason
+        datetime updated_at
+    }
     crisis__counter {
         integer year PK
         integer last
@@ -1069,6 +1085,7 @@ erDiagram
     ops__assignment ||--o{ crisis__building_card : "assignment_id"
     ops__incident ||--o{ crisis__axis_incident : "incident_id"
     ops__incident ||--o{ crisis__building_card : "incident_id"
+    ops__incident ||--o{ crisis__command_activation : "incident_id"
     ops__incident ||--o{ crisis__dismissal : "incident_id"
     register__document ||--o{ crisis__axis : "plan_document_id"
     register__document ||--o{ crisis__checklist : "document_id"
@@ -2959,6 +2976,26 @@ erDiagram
         boolean approximate
         datetime recorded_at
     }
+    ops__incoming_instruction {
+        uuid id PK
+        uuid incident_id FK
+        smallint gouvernorat_code FK
+        text source_kind
+        text source_name
+        text given_by
+        text channel
+        datetime received_at
+        text body
+        boolean read_back
+        text state
+        text archive_reason
+        text recorded_by
+        text recorded_by_name
+        datetime created_at
+        text updated_by
+        text updated_by_name
+        datetime updated_at
+    }
     ops__level_state {
         smallint gouvernorat_code PK,FK
         varchar_8 level
@@ -3199,6 +3236,7 @@ erDiagram
     geo__gouvernorat ||--o{ ops__incident : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__incident_gouvernorat : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__incident_site : "gouvernorat_code"
+    geo__gouvernorat ||--o{ ops__incoming_instruction : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__level_state : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__reposition_order : "gouvernorat_code"
     geo__gouvernorat ||--o{ ops__reposition_order : "host_gouvernorat_code"
@@ -3244,6 +3282,7 @@ erDiagram
     ops__incident ||--o{ ops__incident : "merged_into"
     ops__incident ||--o{ ops__incident_gouvernorat : "incident_id"
     ops__incident ||--o{ ops__incident_site : "incident_id"
+    ops__incident ||--o{ ops__incoming_instruction : "incident_id"
     ops__incident ||--o{ ops__resource_request : "incident_id"
     ops__incident ||--o{ ops__timeline_event : "incident_id"
     ops__incident ||--o{ ops__unit_log : "incident_id"

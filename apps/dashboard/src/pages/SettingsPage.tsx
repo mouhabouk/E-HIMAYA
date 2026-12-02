@@ -8,6 +8,7 @@ import { AppFeedbackCard } from "../components/AppFeedbackCard";
 import { AppReleaseCard, ModerationTermsCard } from "../components/PhaseASettings";
 import { ReasonField } from "../components/Phase9Bits";
 import { LocationHistoryCard } from "../components/SafetySettings";
+import { CommitteeGateCard } from "../components/CommitteeGateCard";
 import { CameraPricesCard } from "../components/CameraPricesCard";
 import { IncidentSitesSettingsCard } from "../components/IncidentSitesSettingsCard";
 import { SITES_SETTING } from "../lib/incidentSites";
@@ -258,6 +259,7 @@ export function SettingsPage() {
   const liveMax = settingOf(items, "safety.live_max_minutes");
   const checkMax = settingOf(items, "safety.check_max_hours");
   const locationHistory = settingOf(items, "safety.location_history");
+  const committeeGate = settingOf(items, "crisis.committee_gate");
   const thresholds = settingOf(items, "operations.thresholds");
   const announcement = settingOf(items, ANNOUNCEMENT_KEY);
   const issuers = settingOf(items, "orgs.license_issuers");
@@ -398,6 +400,10 @@ export function SettingsPage() {
 
       {locationHistory && (
         <LocationHistoryCard key={`${locationHistory.key}-${locationHistory.version}`} setting={locationHistory} />
+      )}
+
+      {committeeGate && (
+        <CommitteeGateCard key={`${committeeGate.key}-${committeeGate.version}`} setting={committeeGate} />
       )}
 
       {issuers && <LicenseIssuersCard key={`${issuers.key}-${issuers.version}`} setting={issuers} />}

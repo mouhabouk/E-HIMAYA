@@ -618,6 +618,28 @@ IDEAS: tuple[Idea, ...] = (
         layers=("drones",),
     ),
     Idea(
+        "crisis_command",
+        _n(
+            "إدارة الأزمة: التفعيل والتعليمات الواردة", "Gestion de crise : activation", "Crisis management: activation"
+        ),
+        (),
+        "os",
+        (
+            "incidents.crisis_activate",
+            "incidents.instructions",
+            "incidents.instructions_add",
+            "incidents.instructions_edit",
+            "incidents.instructions_archive",
+        ),
+        also=(
+            _n(
+                "مفتاح صلاحيات اللجان في الإعدادات يبقى كما ضبطه مدير النظام",
+                "Le verrou des comités reste tel que réglé",
+                "The committees' gate stays as set",
+            ),
+        ),
+    ),
+    Idea(
         "commander",
         _n("مساعد القائد", "Assistant du commandant", "Commander's assistant"),
         ("AI5",),
