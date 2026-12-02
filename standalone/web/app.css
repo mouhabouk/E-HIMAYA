@@ -190,7 +190,7 @@ label.choice small { color: var(--muted); }
 .tl li.k-state { border-color: var(--brand); } .tl li.k-late { border-color: var(--red); } .tl li.k-action { border-color: var(--gold); }
 .nt { display: grid; gap: 8px; } .nt textarea { min-height: 60px; }
 .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.ro { padding: 8px 0; min-height: 40px; } .ro pre, textarea.mono { font-family: ui-monospace, monospace; font-size: .82em; direction: ltr; text-align: left; white-space: pre-wrap; max-height: 260px; overflow: auto; }
+.ro { padding: 8px 0; min-height: 40px; overflow-wrap: anywhere; } .ro pre, textarea.mono { font-family: ui-monospace, monospace; font-size: .82em; direction: ltr; text-align: left; white-space: pre-wrap; max-height: 260px; overflow: auto; }
 textarea.mono { min-height: 180px; }
 .lock { font-size: .8em; }
 .board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 8px; }

@@ -1,5 +1,6 @@
 key = "strategies"
-version = "1.0.0"
+version = "2.0.0"
+min_platform = "1.3.1"
 sequence = 9
 block = "operational"
 category = "الأنظمة العملياتية"
@@ -15,10 +16,25 @@ fr = "Stratégies"
 en = "Strategies"
 
 [summary]
-ar = "البرامج الاستراتيجية ومتابعة إنجاز إجراءاتها"
+ar = "قائمة الاستراتيجيات والمراجع، البرامج الموسمية بنقاطها ونسخها، إجراءات البرامج، والتأمينات بتقاريرها الموقّعة ببصمة"
 
 [[menu]]
 model = "strategies.programme"
 
 [[menu]]
+model = "strategies.point"
+
+[[menu]]
+model = "strategies.securing"
+
+[[menu]]
 model = "strategies.action"
+
+[[menu]]
+model = "strategies.item"
+
+[[cron]]
+name = "tick"
+string = "دورة البرامج الموسمية وآجال الإجراءات"
+every = 3600
+function = "tick"
