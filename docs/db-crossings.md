@@ -3,9 +3,9 @@
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
 - الأنظمة المثبتة: **26** (21 نظاما و5 جسور)
-- الجداول: **84** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **135**، منها 52 داخل النظام نفسه و83 عابرة نحو نظام آخر
-- العابرة نحو النواة: 63، ونحو نظام آخر غير النواة: 20 (كلها مصرّح بها في `depends`)
+- الجداول: **87** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **138**، منها 54 داخل النظام نفسه و84 عابرة نحو نظام آخر
+- العابرة نحو النواة: 64، ونحو نظام آخر غير النواة: 20 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
@@ -19,7 +19,7 @@
 | نظم المعلومات الجغرافية ومناطق الخطر (`gis`) | النواة (`base`) | 10 | نعم |
 | التنبؤ بالحرائق والفيضانات والكوارث (`forecast`) | النواة (`base`) | 5 | نعم |
 | التنبؤ بالحرائق والفيضانات والكوارث (`forecast`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
-| إدارة الشواطئ والإنقاذ البحري (`coastal`) | النواة (`base`) | 1 | نعم |
+| إدارة الشواطئ والإنقاذ البحري (`coastal`) | النواة (`base`) | 2 | نعم |
 | تحليل الصور والفيديو بالذكاء الاصطناعي (`vision`) | النواة (`base`) | 1 | نعم |
 | لوحات القيادة والإحصائيات ودعم القرار (`decision`) | النواة (`base`) | 1 | نعم |
 | إدارة الكوارث والتصرف في الأزمات (`disasters`) | النواة (`base`) | 4 | نعم |
@@ -51,7 +51,7 @@
 | تفقد الأعوان عند الخطر (`par`) | base, hr, opscentres | `par_setting`, `par_roll_call`, `par_roll_line`, `par_missing`, `par_sitrep`, `par_closure` |
 | نظم المعلومات الجغرافية ومناطق الخطر (`gis`) | base | `gis_hazard_zone`, `gis_place`, `gis_survey_campaign`, `gis_survey_point`, `gis_capture`, `gis_conflict` |
 | التنبؤ بالحرائق والفيضانات والكوارث (`forecast`) | base, opscentres | `forecast_station`, `forecast_climate`, `forecast_observation`, `forecast_rule`, `forecast_suggestion`, `forecast_readiness`, `forecast_bulletin`, `forecast_run` |
-| إدارة الشواطئ والإنقاذ البحري (`coastal`) | base | `coastal_beach`, `coastal_rescue` |
+| إدارة الشواطئ والإنقاذ البحري (`coastal`) | base | `coastal_setting`, `coastal_beach`, `coastal_conditions`, `coastal_alert`, `coastal_rescue` |
 | تحليل الصور والفيديو بالذكاء الاصطناعي (`vision`) | base | `vision_camera`, `vision_detection` |
 | لوحات القيادة والإحصائيات ودعم القرار (`decision`) | base | `decision_indicator`, `decision_board` |
 | الاستراتيجيات (`strategies`) | base | `strategies_programme`, `strategies_action` |
@@ -154,7 +154,10 @@
 | `forecast` | `forecast_station.governorate_id` | `base_governorate.id` (base) | حذف تبعي |
 | `forecast` | `forecast_suggestion.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `forecast` | `forecast_suggestion.station_id` | `forecast_station.id` (داخلي) | يصبح فارغا |
-| `coastal` | `coastal_beach.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `coastal` | `coastal_alert.beach_id` | `coastal_beach.id` (داخلي) | يصبح فارغا |
+| `coastal` | `coastal_alert.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `coastal` | `coastal_beach.governorate_id` | `base_governorate.id` (base) | حذف تبعي |
+| `coastal` | `coastal_conditions.beach_id` | `coastal_beach.id` (داخلي) | حذف تبعي |
 | `coastal` | `coastal_rescue.beach_id` | `coastal_beach.id` (داخلي) | حذف تبعي |
 | `vision` | `vision_camera.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `vision` | `vision_detection.camera_id` | `vision_camera.id` (داخلي) | حذف تبعي |
