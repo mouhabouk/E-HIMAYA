@@ -2,10 +2,10 @@
 
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
-- الأنظمة المثبتة: **25** (21 نظاما و3 جسور)
-- الجداول: **58** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **77**، منها 26 داخل النظام نفسه و51 عابرة نحو نظام آخر
-- العابرة نحو النواة: 42، ونحو نظام آخر غير النواة: 9 (كلها مصرّح بها في `depends`)
+- الأنظمة المثبتة: **26** (21 نظاما و5 جسور)
+- الجداول: **63** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **89**، منها 29 داخل النظام نفسه و60 عابرة نحو نظام آخر
+- العابرة نحو النواة: 49، ونحو نظام آخر غير النواة: 11 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
@@ -21,7 +21,7 @@
 | تحليل الصور والفيديو بالذكاء الاصطناعي (`vision`) | النواة (`base`) | 1 | نعم |
 | لوحات القيادة والإحصائيات ودعم القرار (`decision`) | النواة (`base`) | 1 | نعم |
 | إدارة الكوارث والتصرف في الأزمات (`disasters`) | النواة (`base`) | 2 | نعم |
-| إدارة الموارد البشرية (`hr`) | النواة (`base`) | 1 | نعم |
+| إدارة الموارد البشرية (`hr`) | النواة (`base`) | 8 | نعم |
 | الأسطول والوسائل والصيانة (`fleet`) | النواة (`base`) | 4 | نعم |
 | التصرف في التفقدات (`inspections`) | النواة (`base`) | 1 | نعم |
 | إدارة المؤسسات (`orgs`) | النواة (`base`) | 1 | نعم |
@@ -35,6 +35,8 @@
 | ربط التدخلات بالأعوان المشاركين (`reports_hr`) | البلاغات والإنذارات وعمليات النجدة (`reports`) | 1 | نعم |
 | تكليف الوسائل بالحوادث (`opscentres_fleet`) | الأسطول والوسائل والصيانة (`fleet`) | 1 | نعم |
 | تكليف الوسائل بالحوادث (`opscentres_fleet`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
+| طاقم التكليف (`opscentres_hr`) | إدارة الموارد البشرية (`hr`) | 1 | نعم |
+| طاقم التكليف (`opscentres_hr`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
 
 ## كل نظام وجداوله
 
@@ -52,7 +54,7 @@
 | الاستراتيجيات (`strategies`) | base | `strategies_programme`, `strategies_action` |
 | إدارة الكوارث والتصرف في الأزمات (`disasters`) | base | `disasters_crisis`, `disasters_drill` |
 | الجهات المشاركة والمتداخلة (`partners`) | base | `partners_agency`, `partners_agreement` |
-| إدارة الموارد البشرية (`hr`) | base | `hr_agent`, `hr_training` |
+| إدارة الموارد البشرية (`hr`) | base | `hr_agent`, `hr_event`, `hr_absence`, `hr_strength`, `hr_skill`, `hr_training` |
 | الأسطول والوسائل والصيانة (`fleet`) | base | `fleet_vehicle`, `fleet_maintenance`, `fleet_fuel` |
 | التصرف في التفقدات (`inspections`) | base | `inspections_site`, `inspections_visit` |
 | التحليل والمعرفة (`knowledge`) | base | `knowledge_article`, `knowledge_lesson` |
@@ -65,6 +67,7 @@
 | ربط التدخلات بالوسائل المشاركة (`reports_fleet`) | reports, fleet | `reports_fleet_engagement` |
 | ربط التدخلات بالأعوان المشاركين (`reports_hr`) | reports, hr | `reports_hr_crew` |
 | تكليف الوسائل بالحوادث (`opscentres_fleet`) | opscentres, fleet | `opscentres_fleet_engagement` |
+| طاقم التكليف (`opscentres_hr`) | opscentres, hr | `opscentres_hr_crew` |
 
 ## كل المفاتيح الأجنبية
 
@@ -125,7 +128,17 @@
 | `disasters` | `disasters_crisis.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `disasters` | `disasters_drill.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `partners` | `partners_agreement.agency_id` | `partners_agency.id` (داخلي) | حذف تبعي |
+| `hr` | `hr_absence.agent_id` | `hr_agent.id` (داخلي) | حذف تبعي |
+| `hr` | `hr_absence.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `hr` | `hr_agent.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `hr` | `hr_agent.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `hr` | `hr_event.agent_id` | `hr_agent.id` (داخلي) | حذف تبعي |
+| `hr` | `hr_event.from_unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `hr` | `hr_event.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `hr` | `hr_event.unit_id` | `base_unit.id` (base) | يصبح فارغا |
+| `hr` | `hr_skill.agent_id` | `hr_agent.id` (داخلي) | حذف تبعي |
+| `hr` | `hr_strength.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `hr` | `hr_strength.unit_id` | `base_unit.id` (base) | حذف تبعي |
 | `hr` | `hr_training.agent_id` | `hr_agent.id` (داخلي) | حذف تبعي |
 | `fleet` | `fleet_fuel.vehicle_id` | `fleet_vehicle.id` (داخلي) | حذف تبعي |
 | `fleet` | `fleet_maintenance.vehicle_id` | `fleet_vehicle.id` (داخلي) | حذف تبعي |
@@ -147,3 +160,5 @@
 | `reports_hr` | `reports_hr_crew.intervention_id` | `reports_intervention.id` (reports) | حذف تبعي |
 | `opscentres_fleet` | `opscentres_fleet_engagement.assignment_id` | `opscentres_assignment.id` (opscentres) | حذف تبعي |
 | `opscentres_fleet` | `opscentres_fleet_engagement.vehicle_id` | `fleet_vehicle.id` (fleet) | يصبح فارغا |
+| `opscentres_hr` | `opscentres_hr_crew.agent_id` | `hr_agent.id` (hr) | يصبح فارغا |
+| `opscentres_hr` | `opscentres_hr_crew.assignment_id` | `opscentres_assignment.id` (opscentres) | حذف تبعي |

@@ -286,7 +286,7 @@ class KernelTest(unittest.TestCase):
     def test_full_suite(self):
         keys = [a["key"] for a in self.P.catalogue()["addons"]]
         self.P.install(keys)
-        self.assertEqual(len(self.P.installed()), 25)  # 21 systems and the 4 bridges between them
+        self.assertEqual(len(self.P.installed()), 26)  # 21 systems and the 5 bridges between them
 
     def test_bridges_come_and_go_with_their_two_systems(self):
         self.P.install(["reports"])
