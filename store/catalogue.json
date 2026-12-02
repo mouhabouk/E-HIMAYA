@@ -2,9 +2,9 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 15,
- "issued": "2026-12-02T03:39:03+00:00",
- "expires": "2027-01-01T03:39:03+00:00",
+ "sequence": 16,
+ "issued": "2026-12-02T03:56:57+00:00",
+ "expires": "2027-01-01T03:56:57+00:00",
  "platform": {
   "version": "1.3.0",
   "releases": [
@@ -297,6 +297,22 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/forecast-2.0.0.zip",
+     "sha256": "ddbf56d86e96f0f993bd0c26b09865e06caea4bf9cf69ede64f926b7cb24485d",
+     "size": 22159,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "عمق التنبؤ: قراءات المحطات اليومية (الحرارة، الرطوبة، الرياح والهبّات واتجاهها، أمطار 24 ساعة وأقوى ساعة) وعليها منظومة مؤشرات خطر الحرائق الكندية (FFMC، DMC، DC، ISI، BUI، FWI) من رموز اليوم السابق للمحطة، وصنف الخطر حسب EFFIS، ومستوى الأمطار الغزيرة؛ قراءة معدّلة تعيد حساب ما بعدها. قواعد إنذار وطنية وقاعدة الولاية في مكانها؛ القراءة التي تبلغ قاعدة ترفع تنبيها مقترحا بنصه ودليله، واحدا لكل مؤشر وولاية ويوم، تقبله الغرفة بعد تعديل نصه أو ترفضه بسبب، والمنسي ينتهي أجله. درجة التأهب اليومية لكل ولاية من 1 إلى 5 بمقارنة FWI بتاريخ المحطة في الشهر (المئينات 50، 75، 90، 97)، واليوم المعتدل لا يتجاوز 2، ودون تاريخ صنف EFFIS؛ اقتراح يُقبل أو يُعدَّل أو يُرفض بسبب، والقيمة الجديدة تعوّضه. النشرات تُملأ من القراءات وتُنشر برقم ولا تُعدَّل. تقدير انتشار حريق لحادث (روثرميل بنماذج أندرسون الثلاثة عشر، الرياح والانحدار، الشكل الإهليلجي) على عدة آفاق، وتقدير خطر فيضان، بافتراضاتهما وفي خط الحادث. المحطات والنشرات القديمة تبقى، والنشرات منشورة.",
+      "fr": "Profondeur de la prévision : relevés quotidiens des stations (température, humidité, vent, rafales et direction, pluie de 24 h et heure la plus forte) portant l'indice forêt-météo canadien (FFMC, DMC, DC, ISI, BUI, FWI) à partir des codes de la veille de la station, la classe de danger EFFIS et le niveau de fortes pluies ; un relevé modifié recalcule les jours suivants. Règles d'alerte nationales, celle d'un gouvernorat à leur place ; un relevé qui atteint une règle lève une alerte suggérée avec son texte et sa preuve, une par indicateur, gouvernorat et jour, acceptée (texte revu) ou écartée avec un motif, l'oubliée expire. Niveau de vigilance quotidien de chaque gouvernorat de 1 à 5 en comparant le FWI à l'historique de la station dans le mois (percentiles 50, 75, 90, 97), une journée modérée jamais au-dessus de 2, sans historique la classe EFFIS ; proposition acceptée, modifiée ou refusée avec un motif, remplacée par une nouvelle valeur. Bulletins pré-remplis depuis les relevés, publiés avec un numéro, jamais modifiés. Estimation de propagation d'un feu pour un incident (Rothermel, 13 modèles d'Anderson, vent et pente, forme elliptique) à plusieurs horizons, et avis de crue, avec leurs hypothèses, sur la chronologie de l'incident. Stations et bulletins anciens conservés, bulletins publiés.",
+      "en": "Depth of forecasting: daily station readings (temperature, humidity, wind, gust and direction, rain of 24 h and strongest hour) carrying the Canadian Fire Weather Index System (FFMC, DMC, DC, ISI, BUI, FWI) from the station's previous day, the EFFIS danger class and the heavy-rain level; a changed reading recomputes the days after it. National alert rules, a governorate's own in their place; a reading that meets a rule raises a suggested alert with its text and evidence, one per metric, governorate and day, accepted (text reviewed) or dismissed with a reason, a forgotten one expires. Daily fire readiness of each governorate 1 to 5 from the FWI against the station's history in the month (percentiles 50, 75, 90, 97), a moderate day never above 2, the EFFIS class without history; a proposal accepted, edited or refused with a reason, superseded by a new value. Bulletins prefilled from the readings, published with a number, never changed. Fire spread estimate for an incident (Rothermel, the 13 Anderson models, wind and slope, elliptical shape) at several horizons, and a flood advisory, with their assumptions, on the incident's timeline. Old stations and bulletins kept, the bulletins published."
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "forecast",
@@ -306,7 +322,7 @@
     "en": "Fire, flood and disaster forecasting"
    },
    "summary": {
-    "ar": "نشرات التنبؤ ومحطات القيس"
+    "ar": "قراءات المحطات ومؤشرات خطر الحرائق، قواعد الإنذار والتنبيهات المقترحة، درجة التأهب اليومية، النشرات، وتقدير انتشار حريق أو خطر فيضان لحادث"
    },
    "category": "الأنظمة العملياتية",
    "block": "operational",
@@ -316,9 +332,10 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "2.0.0",
    "depends": [
-    "base"
+    "base",
+    "opscentres"
    ]
   },
   {
