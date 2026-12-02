@@ -3,9 +3,9 @@
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
 - الأنظمة المثبتة: **26** (21 نظاما و5 جسور)
-- الجداول: **109** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **177**، منها 76 داخل النظام نفسه و101 عابرة نحو نظام آخر
-- العابرة نحو النواة: 79، ونحو نظام آخر غير النواة: 22 (كلها مصرّح بها في `depends`)
+- الجداول: **111** جدولا للأنظمة، و11 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **182**، منها 78 داخل النظام نفسه و104 عابرة نحو نظام آخر
+- العابرة نحو النواة: 81، ونحو نظام آخر غير النواة: 23 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
@@ -31,6 +31,8 @@
 | إدارة الموارد البشرية (`hr`) | النواة (`base`) | 8 | نعم |
 | الأسطول والوسائل والصيانة (`fleet`) | النواة (`base`) | 4 | نعم |
 | التصرف في التفقدات (`inspections`) | النواة (`base`) | 7 | نعم |
+| التحليل والمعرفة (`knowledge`) | النواة (`base`) | 2 | نعم |
+| التحليل والمعرفة (`knowledge`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
 | إدارة المؤسسات (`orgs`) | النواة (`base`) | 1 | نعم |
 | المواطنون والمتطوعون والأطباء (`citizens`) | النواة (`base`) | 2 | نعم |
 | إدارة التنبيهات والتواصل (`alerts`) | النواة (`base`) | 1 | نعم |
@@ -64,7 +66,7 @@
 | إدارة الموارد البشرية (`hr`) | base | `hr_agent`, `hr_event`, `hr_absence`, `hr_strength`, `hr_skill`, `hr_training` |
 | الأسطول والوسائل والصيانة (`fleet`) | base | `fleet_vehicle`, `fleet_maintenance`, `fleet_fuel` |
 | التصرف في التفقدات (`inspections`) | base | `inspections_profile`, `inspections_order_note`, `inspections_policy`, `inspections_inspector`, `inspections_mission`, `inspections_mission_site`, `inspections_inspection`, `inspections_answer`, `inspections_recommendation`, `inspections_room_result`, `inspections_site`, `inspections_visit` |
-| التحليل والمعرفة (`knowledge`) | base | `knowledge_article`, `knowledge_lesson` |
+| التحليل والمعرفة (`knowledge`) | base, opscentres | `knowledge_entry`, `knowledge_entry_version`, `knowledge_memory`, `knowledge_article` |
 | إدارة المؤسسات (`orgs`) | base | `orgs_org` |
 | المواطنون والمتطوعون والأطباء (`citizens`) | base | `citizens_volunteer`, `citizens_doctor` |
 | إدارة التنبيهات والتواصل (`alerts`) | base | `alerts_campaign` |
@@ -243,6 +245,11 @@
 | `inspections` | `inspections_room_result.inspection_id` | `inspections_inspection.id` (داخلي) | يصبح فارغا |
 | `inspections` | `inspections_site.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `inspections` | `inspections_visit.site_id` | `inspections_site.id` (داخلي) | حذف تبعي |
+| `knowledge` | `knowledge_entry.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `knowledge` | `knowledge_entry.incident_id` | `opscentres_incident.id` (opscentres) | يصبح فارغا |
+| `knowledge` | `knowledge_entry_version.entry_id` | `knowledge_entry.id` (داخلي) | يصبح فارغا |
+| `knowledge` | `knowledge_memory.entry_id` | `knowledge_entry.id` (داخلي) | يصبح فارغا |
+| `knowledge` | `knowledge_memory.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `orgs` | `orgs_org.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `citizens` | `citizens_doctor.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `citizens` | `citizens_volunteer.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |

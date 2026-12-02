@@ -2,9 +2,9 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 22,
- "issued": "2026-12-02T05:34:50+00:00",
- "expires": "2027-01-01T05:34:50+00:00",
+ "sequence": 23,
+ "issued": "2026-12-02T05:48:31+00:00",
+ "expires": "2027-01-01T05:48:31+00:00",
  "platform": {
   "version": "1.3.1",
   "releases": [
@@ -853,6 +853,22 @@
      ],
      "notes": {},
      "min_platform": null
+    },
+    {
+     "version": "2.0.0",
+     "file": "packages/knowledge-2.0.0.zip",
+     "sha256": "466c85bc238b8898eb60b9c0456b3088040278c72a013a6344b1f9477cc41c46",
+     "size": 11021,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "عمق الذاكرة الوطنية: الحدث بنوعه وتاريخيه وولايته (فارغة: وطني) وحادثه، وأقسامه الخمسة (الخلاصة، القوة، الضعف، الدروس، التوصيات) ومصادره؛ يُبدأ من حادث فتُملأ الوقائع (الأرقام، الأوقات بعد الفتح، الوسائل، الخط الزمني) دون معطيات شخصية. المراجعة: مسودة ← في المراجعة ← ينشره شخص ثانٍ (لا الكاتب ولا آخر من عدّل) أو يعيده بملاحظة؛ الأرشفة بسبب والاسترجاع مسودة؛ كل حفظ وكل انتقال نسخة بما تغيّر. القرّاء يقرؤون النسخة المنشورة (تعديل المنشور لا يخفيه حتى تُنشر النسخة الجديدة) حسب إطلاعها: كل الغرف، أو المركزية وغرفة الولاية، أو المركزية وحدها. تكتب الغرفة المركزية كل حدث والجهوية أحداث ولايتها؛ المسودة التي لم تُنشر قط يحذفها كاتبها. مكتبة الإجراءات والمراجع تحفظها المركزية لكل الغرف أو لها، تُؤرشف وتعود. دروس الإصدار الأول تصير أحداثا منشورة.",
+      "fr": "Profondeur de la mémoire nationale : l'événement (type, dates, gouvernorat ou national, incident) avec cinq sections (synthèse, points forts, points faibles, leçons, recommandations) et ses sources ; ouvert depuis un incident, il est prérempli des faits (chiffres, délais, moyens, chronologie) sans données personnelles. Revue : brouillon → en revue → publié par une seconde personne (ni l'auteur ni le dernier éditeur) ou renvoyé avec une note ; archivage motivé, restauration en brouillon ; chaque enregistrement et transition est une version avec ce qui a changé. Les lecteurs lisent la version publiée selon son accès (toutes les salles, la centrale et la salle du gouvernorat, ou la centrale seule). La centrale écrit tout événement, une salle régionale ceux de son gouvernorat ; un brouillon jamais publié est supprimé par son auteur. Bibliothèque des procédures et références gardée par la centrale, archivée et restaurée. Les leçons de la première version deviennent des événements publiés.",
+      "en": "Depth of the national memory: the event (kind, dates, governorate or national, incident) with five sections (summary, strengths, weaknesses, lessons, recommendations) and its sources; started from an incident, it is prefilled with the facts (figures, times, resources, timeline) without personal data. Review: draft → in review → published by a second person (neither the author nor the last editor) or sent back with a note; archived with a reason, restored as a draft; every save and move is a version with what changed. Readers read the published version by its access (every room, the central and the governorate's room, or the central room only). The central room writes any event, a regional room those of its governorate; a draft never published is deleted by its author. Library of procedures and references kept by the central room, archived and restored. First-version lessons become published events."
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "knowledge",
@@ -862,7 +878,7 @@
     "en": "Analysis and knowledge"
    },
    "summary": {
-    "ar": "الدروس المستخلصة وقاعدة المعرفة"
+    "ar": "الذاكرة الوطنية للأحداث بمراجعة شخص ثانٍ ونسخها، ومكتبة الإجراءات والمراجع"
    },
    "category": "أنظمة الدعم",
    "block": "support",
@@ -872,9 +888,10 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "2.0.0",
    "depends": [
-    "base"
+    "base",
+    "opscentres"
    ]
   },
   {
