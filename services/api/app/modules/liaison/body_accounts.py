@@ -163,6 +163,14 @@ async def request(
 ) -> BodyAccountOut:
     """A member on the body's list, entered by the room; it waits for the system administrator."""
     partner = await _body(session, body_id)
+    # The room that keeps the body enters its list: the central room a national body, a regional room its own.
+    keeper = (
+        partner.gouvernorat_code is None
+        if principal.is_national
+        else partner.gouvernorat_code is not None and partner.gouvernorat_code == principal.gouvernorat_code
+    )
+    if not keeper:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "not_owner")
     if partner.status != "active":
         raise _conflict("closed_record")
     taken = await session.scalar(

@@ -451,7 +451,7 @@ function BodyCard({
         )}
       </footer>
       {active && <AgreementBox body={body} />}
-      <BodyAccounts body={body} canWrite={canWrite} />
+      <BodyAccounts body={body} canWrite={canWrite && body.editable} />
       {failed && <ErrorBox error={failed} />}
       {adding && (
         <ContactForm

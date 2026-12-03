@@ -22,6 +22,11 @@ def admin(staff: Staff) -> dict[str, str]:
     return staff(["sysadmin"], gouvernorat=None, name="مدير النظام")
 
 
+def central(staff: Staff) -> dict[str, str]:
+    """The central room keeps the national bodies (a regional room keeps those of its gouvernorat)."""
+    return staff(["ops_manager"], gouvernorat=None, name="القاعة المركزية")
+
+
 def member(staff: Staff, account_id: str) -> dict[str, str]:
     return staff(["partner_body"], gouvernorat=None, sub=account_id, name="عضو الجهة")
 
@@ -45,15 +50,19 @@ async def test_body_accounts_from_request_to_suspension(
         "sub_unit": "الحرس البحري",
     }
 
-    # The room enters the list; the system administrator alone decides.
+    # A regional room does not keep a national body.
     r = await client.post(accounts, json=ask, headers=room(staff))
+    assert (r.status_code, r.json()["detail"]) == (403, "not_owner")
+
+    # The room enters the list; the system administrator alone decides.
+    r = await client.post(accounts, json=ask, headers=central(staff))
     assert r.status_code == 201, r.text
     row = r.json()
     assert row["status"] == "pending" and row["username"] == sami
-    again = await client.post(accounts, json=ask, headers=room(staff))
+    again = await client.post(accounts, json=ask, headers=central(staff))
     assert (again.status_code, again.json()["detail"]) == (409, "username_taken")
     approve = f"{LIAISON}/body-accounts/{row['id']}/approve"
-    assert (await client.post(approve, headers=room(staff))).status_code == 403
+    assert (await client.post(approve, headers=central(staff))).status_code == 403
 
     # Not while the body is only contacted.
     r = await client.post(approve, headers=admin(staff))
@@ -71,12 +80,12 @@ async def test_body_accounts_from_request_to_suspension(
     assert directory.accounts[account_id].roles == {"partner_body"}
     assert directory.required_actions[account_id] == ["UPDATE_PASSWORD", "CONFIGURE_TOTP"]
     assert directory.passwords[account_id] == password
-    listed = (await client.get(accounts, headers=room(staff))).json()
+    listed = (await client.get(accounts, headers=central(staff))).json()
     assert [a["status"] for a in listed] == ["active"] and "temporary_password" not in listed[0]
 
     # A refusal needs its reason; the queue and its three exports.
     refused = (
-        await client.post(accounts, json={**ask, "username": other, "full_name": "آخر"}, headers=room(staff))
+        await client.post(accounts, json={**ask, "username": other, "full_name": "آخر"}, headers=central(staff))
     ).json()
     refuse = f"{LIAISON}/body-accounts/{refused['id']}/refuse"
     assert (await client.post(refuse, json={"reason": "x"}, headers=admin(staff))).status_code == 422
@@ -137,7 +146,7 @@ async def test_body_accounts_from_request_to_suspension(
     back = await client.put(mode, json={"mode": "contacted", "reason": "العودة إلى الهاتف"}, headers=admin(staff))
     assert back.status_code == 200, back.text
     assert directory.accounts[account_id].enabled is False
-    after = (await client.get(accounts, headers=room(staff))).json()
+    after = (await client.get(accounts, headers=central(staff))).json()
     assert {(a["username"], a["status"], a["reason"]) for a in after} == {
         (sami, "suspended", "إعادة الجهة إلى «جهة اتصال»"),
         (other, "refused", "ليس من أعضاء الجهة"),
