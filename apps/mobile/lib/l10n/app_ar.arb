@@ -2742,5 +2742,18 @@
   "fieldMapWarnings": "{count} عنوانًا خطرًا قريبًا",
   "fieldMapInsideZone": "داخل منطقة مرسومة",
   "listSearch": "بحث",
-  "listNoMatch": "لا نتيجة لهذا البحث."
+  "listNoMatch": "لا نتيجة لهذا البحث.",
+  "bodyAppTitle": "الجهة الشريكة",
+  "bodyAppIntro": "تعليمات لجنة الأزمة والسلطات الموجّهة إلى جهتك. سجّل هنا استلامها وتنفيذها.",
+  "bodyAppInactive": "هذا الحساب غير مفعّل: أوقفه مدير النظام أو عادت الجهة إلى العمل بالهاتف.",
+  "bodyAppEmpty": "لا تعليمات موجّهة إلى جهتك.",
+  "bodyAppDecision": "قرار",
+  "bodyAppRecommendation": "توصية",
+  "bodyAppIssued": "صادرة",
+  "bodyAppReceived": "تم الاستلام",
+  "bodyAppInProgress": "قيد التنفيذ",
+  "bodyAppDone": "نُفّذت",
+  "bodyAppFailed": "تعذّر التنفيذ",
+  "bodyAppSubUnit": "الوحدة الفرعية: {name}",
+  "bodyAppRefused": "لم يُسجَّل ({code})."
 }

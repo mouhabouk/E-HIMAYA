@@ -5170,7 +5170,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emailCodeExpired => 'Le code a expiré. Demandez-en un nouveau.';
 
   @override
-  String get staffAppTitle => 'e-Himaya Équipes';
+  String get staffAppTitle => 'e-Himaya Intervention terrain';
 
   @override
   String get staffSignInTitle => 'Connexion du chef d\'agrès';
@@ -9442,4 +9442,49 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get listNoMatch => 'Aucun résultat pour cette recherche.';
+
+  @override
+  String get bodyAppTitle => 'Organisme partenaire';
+
+  @override
+  String get bodyAppIntro =>
+      'Les directives du comité de crise et des autorités pour votre organisme. Accusez ici leur réception et leur exécution.';
+
+  @override
+  String get bodyAppInactive =>
+      'Ce compte n\'est pas actif : l\'administrateur l\'a suspendu ou l\'organisme travaille de nouveau par téléphone.';
+
+  @override
+  String get bodyAppEmpty => 'Aucune directive pour votre organisme.';
+
+  @override
+  String get bodyAppDecision => 'Décision';
+
+  @override
+  String get bodyAppRecommendation => 'Recommandation';
+
+  @override
+  String get bodyAppIssued => 'Émise';
+
+  @override
+  String get bodyAppReceived => 'Reçue';
+
+  @override
+  String get bodyAppInProgress => 'En cours';
+
+  @override
+  String get bodyAppDone => 'Exécutée';
+
+  @override
+  String get bodyAppFailed => 'Impossible';
+
+  @override
+  String bodyAppSubUnit(String name) {
+    return 'Sous-unité : $name';
+  }
+
+  @override
+  String bodyAppRefused(String code) {
+    return 'Non enregistré ($code).';
+  }
 }

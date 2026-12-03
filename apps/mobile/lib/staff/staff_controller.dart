@@ -72,6 +72,9 @@ enum StaffPhase {
 
   /// Phase F: an agent activated with a code reads and accepts the charter first.
   charter,
+
+  /// Crisis management, phase 3: a partner body's member reads its body's directives only.
+  partnerBody,
 }
 
 /// Phase F: a step recorded by the long press, kept on the phone for the undo window before it
@@ -223,6 +226,12 @@ class StaffState {
 }
 
 /// The whole staff app: sign-in with the device grant, the PIN lock, the shift and its missions.
+/// The answer of every crew route to a partner body's account (crisis management, phase 3).
+const partnerBodyOnly = 'partner_body_only';
+
+/// The device id kept for a partner body's member, who registers no crew device.
+const partnerBodyDevice = 'partner-body';
+
 class StaffController extends Notifier<StaffState> {
   Timer? _poll;
   int _polls = 0;
@@ -399,10 +408,18 @@ class StaffController extends Notifier<StaffState> {
       case PollOutcome.granted:
         await _vault.saveTokens(result.tokens!);
         try {
-          final id = await _api.registerDevice(
-            platform: ref.read(staffPlatformProvider),
-            pushToken: await _pushToken(),
-          );
+          String id;
+          try {
+            id = await _api.registerDevice(
+              platform: ref.read(staffPlatformProvider),
+              pushToken: await _pushToken(),
+            );
+          } on CrewError catch (e) {
+            if (e.code != partnerBodyOnly) rethrow;
+            // A partner body's member has no crew device: its own window only.
+            id = partnerBodyDevice;
+            await _vault.saveRoles(const ['partner_body']);
+          }
           await _vault.saveDeviceId(id);
           state = const StaffState(phase: StaffPhase.setPin);
         } on Object catch (e, st) {
@@ -460,7 +477,8 @@ class StaffController extends Notifier<StaffState> {
     if (state.phase == StaffPhase.noShift ||
         state.phase == StaffPhase.onShift ||
         state.phase == StaffPhase.prevention ||
-        state.phase == StaffPhase.charter) {
+        state.phase == StaffPhase.charter ||
+        state.phase == StaffPhase.partnerBody) {
       _poll?.cancel();
       state = state.copyWith(phase: StaffPhase.locked, pinError: false);
     }
@@ -580,6 +598,11 @@ class StaffController extends Notifier<StaffState> {
   }
 
   Future<void> refresh() async {
+    if ((await _vault.roles()).contains('partner_body')) {
+      _poll?.cancel();
+      state = state.copyWith(phase: StaffPhase.partnerBody);
+      return;
+    }
     final kept = await _restore();
     final me = await _guard(_api.me);
     if (me == null) {

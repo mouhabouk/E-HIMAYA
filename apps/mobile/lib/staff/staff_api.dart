@@ -8,6 +8,7 @@ import '../core/http/models.dart' show GeoPoint;
 import '../core/http/stream_models.dart';
 import '../features/live/live_controller.dart' show LiveStreamApi;
 import 'mission_box.dart';
+import 'partner_body_models.dart';
 import 'prevention/prevention_models.dart';
 import 'staff_auth.dart';
 import 'staff_models.dart';
@@ -74,6 +75,7 @@ class StaffApi {
     Map<String, dynamic>? query,
     String? contentType,
     bool withDevice = true,
+    String root = '/api/v1/crew',
   }) async {
     final headers = {'Authorization': 'Bearer ${await _token()}'};
     if (withDevice) {
@@ -81,7 +83,7 @@ class StaffApi {
       if (device != null) headers['X-Staff-Device'] = device;
     }
     final r = await _dio.request<Object>(
-      '$_base/api/v1/crew$path',
+      '$_base$root$path',
       data: body,
       queryParameters: query,
       options: Options(
@@ -419,6 +421,36 @@ class StaffApi {
       _call('PATCH', '/devices/current', body: {'push_token': token});
 
   Future<CrewMe> me() async => CrewMe.fromJson(await _call('GET', '/me'));
+
+  // Crisis management, phase 3: the window of a partner body's member (`/api/v1/staff/body`).
+  static const _body = '/api/v1/staff/body';
+
+  Future<BodyMe> bodyMe() async => BodyMe.fromJson(
+    await _call('GET', '/me', root: _body, withDevice: false),
+  );
+
+  Future<List<BodyDirective>> bodyDirectives() async {
+    final j = await _call('GET', '/directives', root: _body, withDevice: false);
+    return [
+      for (final d in j['items'] as List)
+        BodyDirective.fromJson(d as Map<String, dynamic>),
+    ];
+  }
+
+  /// The body records its own receipt or execution of a directive.
+  Future<BodyDirective> recordBodyStatus(
+    String directiveId,
+    String status, {
+    String reason = '',
+  }) async => BodyDirective.fromJson(
+    await _call(
+      'POST',
+      '/directives/${Uri.encodeComponent(directiveId)}/status',
+      root: _body,
+      withDevice: false,
+      body: {'status': status, 'reason': reason},
+    ),
+  );
 
   Future<List<CrewVehicle>> vehicles() async {
     final j = await _call('GET', '/resources');

@@ -52,6 +52,35 @@ class Body(Base):
     mode_reason: Mapped[str | None] = mapped_column(Text)
 
 
+class BodyAccount(Base):
+    """A member of a partner body inside the platform (0150): asked for on the body's behalf, decided by the system
+    administrator; accepted, a staff account of the role partner_body (``account_id``)."""
+
+    __tablename__ = "body_account"
+    __table_args__ = _SCHEMA
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    body_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("liaison.body.id", ondelete="CASCADE"))
+    gouvernorat_code: Mapped[int | None] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    full_name: Mapped[str] = mapped_column(Text)
+    username: Mapped[str] = mapped_column(Text)
+    email: Mapped[str | None] = mapped_column(Text)
+    phone: Mapped[str | None] = mapped_column(Text)
+    title: Mapped[str | None] = mapped_column(Text)
+    sub_unit: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, server_default="pending")
+    account_id: Mapped[str | None] = mapped_column(Text)
+    reason: Mapped[str | None] = mapped_column(Text)
+    requested_by: Mapped[str] = mapped_column(Text)
+    requested_by_name: Mapped[str | None] = mapped_column(Text)
+    requested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    decided_by_name: Mapped[str | None] = mapped_column(Text)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    updated_by_name: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    version: Mapped[int] = mapped_column(Integer, server_default="1")
+
+
 class Official(Base):
     """An official of a body, in calling order. The gouvernorat is copied from the body by a trigger."""
 

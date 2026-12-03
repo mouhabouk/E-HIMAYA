@@ -65,6 +65,13 @@ class FakeCrewServer {
   /// administrator withdrew it.
   Map<String, dynamic>? survey;
 
+  /// Crisis management, phase 3: the account is a partner body's member (no crew route), its
+  /// window's directives and the statuses it recorded.
+  bool partnerBody = false;
+  bool partnerBodyInactive = false;
+  final bodyDirectives = <Map<String, dynamic>>[];
+  final bodyStatuses = <Map<String, dynamic>>[];
+
   /// OS8: the address warnings every mission shows, their reading and the marks proposed from the scene.
   final addressWarnings = <Map<String, dynamic>>[];
 
@@ -289,6 +296,46 @@ class FakeCrewServer {
   final liveStops = <String>[];
   final whipPosts = <SeenRequest>[];
 
+  FakeResponse _body(SeenRequest r) {
+    if (partnerBodyInactive) {
+      return const FakeResponse(403, json: {'detail': 'body_account_inactive'});
+    }
+    final sub = r.path.substring('/api/v1/staff/body'.length);
+    if (r.method == 'GET' && sub == '/me') {
+      return FakeResponse(
+        200,
+        json: {
+          'body_id': 'b-1',
+          'body_name': 'Garde nationale',
+          'full_name': 'Sami Garde',
+          'username': 'sami.garde',
+          'sub_unit': 'Garde maritime',
+          'title': null,
+          'roles': ['partner_body'],
+          'hidden_features': hiddenFeatures,
+        },
+      );
+    }
+    if (r.method == 'GET' && sub == '/directives') {
+      return FakeResponse(200, json: {'items': bodyDirectives});
+    }
+    final status = RegExp(r'^/directives/([^/]+)/status$').firstMatch(sub);
+    if (status != null && r.method == 'POST') {
+      final body = r.json! as Map<String, dynamic>;
+      bodyStatuses.add({'id': status.group(1), ...body});
+      final d = bodyDirectives.firstWhere((d) => d['id'] == status.group(1));
+      d['targets'] = [
+        {
+          'body_id': 'b-1',
+          'sub_unit': 'Garde maritime',
+          'status': body['status'],
+        },
+      ];
+      return FakeResponse(200, json: d);
+    }
+    return const FakeResponse(404);
+  }
+
   FakeResponse _handle(SeenRequest r) {
     final p = r.path;
     if (r.uri.host == 'media.test') {
@@ -399,7 +446,11 @@ class FakeCrewServer {
       }
       return FakeResponse(200, json: _fieldTokens('at-f2', 'rf-2'));
     }
+    if (p.startsWith('/api/v1/staff/body')) return _body(r);
     if (!p.startsWith('/api/v1/crew')) return const FakeResponse(404);
+    if (partnerBody) {
+      return const FakeResponse(403, json: {'detail': 'partner_body_only'});
+    }
     if (down) return const FakeResponse.network();
     if (revoked) {
       return const FakeResponse(410, json: {'detail': 'device_revoked'});

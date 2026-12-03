@@ -2275,6 +2275,28 @@ erDiagram
         datetime mode_changed_at
         text mode_reason
     }
+    liaison__body_account {
+        uuid id PK
+        uuid body_id FK
+        smallint gouvernorat_code FK
+        text full_name
+        text username
+        text email
+        text phone
+        text title
+        text sub_unit
+        text status
+        text account_id
+        text reason
+        text requested_by
+        text requested_by_name
+        datetime requested_at
+        text decided_by_name
+        datetime decided_at
+        text updated_by_name
+        datetime updated_at
+        integer version
+    }
     liaison__call {
         uuid id PK
         uuid incident_id FK
@@ -2418,6 +2440,7 @@ erDiagram
     }
     geo__gouvernorat ||--o{ liaison__agreement : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__body : "gouvernorat_code"
+    geo__gouvernorat ||--o{ liaison__body_account : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__call : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__exchange : "gouvernorat_code"
     geo__gouvernorat ||--o{ liaison__inbound : "gouvernorat_code"
@@ -2428,6 +2451,7 @@ erDiagram
     geo__gouvernorat ||--o{ liaison__share : "gouvernorat_code"
     geo__layer_feature ||--o{ liaison__body : "feature_id"
     liaison__body ||--o{ liaison__agreement : "body_id"
+    liaison__body ||--o{ liaison__body_account : "body_id"
     liaison__body ||--o{ liaison__exchange : "body_id"
     liaison__body ||--o{ liaison__inbound : "body_id"
     liaison__body ||--o{ liaison__official : "body_id"

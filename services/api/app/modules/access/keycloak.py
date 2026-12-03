@@ -60,6 +60,8 @@ class Directory(Protocol):
 
     async def reset_credentials(self, account_id: str) -> None: ...
 
+    async def set_temporary_password(self, account_id: str, password: str) -> None: ...
+
     async def sign_out(self, account_id: str) -> None: ...
 
 
@@ -219,6 +221,16 @@ class KeycloakDirectory:
                 await self._call("DELETE", f"/users/{account_id}/credentials/{credential['id']}")
         await self._update(account_id, {"requiredActions": ["UPDATE_PASSWORD", "CONFIGURE_TOTP"]})
         await self.sign_out(account_id)
+
+    async def set_temporary_password(self, account_id: str, password: str) -> None:
+        """A first password the member must change at the first sign-in (a partner body's account, 0150)."""
+        response = await self._call(
+            "PUT",
+            f"/users/{account_id}/reset-password",
+            json={"type": "password", "value": password, "temporary": True},
+        )
+        if response.status_code not in (200, 204):
+            raise DirectoryError(f"password_{response.status_code}")
 
     async def sign_out(self, account_id: str) -> None:
         """End every Keycloak session of the account (its refresh tokens stop working)."""

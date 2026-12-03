@@ -638,6 +638,11 @@ IDEAS: tuple[Idea, ...] = (
             "axes.lessons_edit",
             "axes.lessons_drop",
             "axes.lessons_deposit",
+            "liaison.body_accounts",
+            "liaison.body_accounts_request",
+            "liaison.body_accounts_decide",
+            "partner_body_app",
+            "partner_body_app.receipt",
         ),
         also=(
             _n(

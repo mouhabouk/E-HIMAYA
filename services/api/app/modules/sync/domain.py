@@ -114,6 +114,7 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("crisis", "building_sector"): "building",
     ("liaison", "body"): "liaison_body",
     ("liaison", "official"): "liaison_body",
+    ("liaison", "body_account"): "liaison_body",
     ("liaison", "party"): "liaison_incident",
     ("liaison", "incident_level"): "liaison_incident",
     # OS20-1: the channel and agreement of a body; a report's shares and messages; the bodies' offers.
@@ -260,6 +261,7 @@ PARENT: dict[tuple[str, str], str] = {
     **{("org", t): "org_id" for t in _ORG_PARTS},
     ("cap", "nominal_list"): "org_id",
     ("liaison", "official"): "body_id",
+    ("liaison", "body_account"): "body_id",
     ("liaison", "party"): "incident_id",
     ("liaison", "incident_level"): "incident_id",
     ("liaison", "agreement"): "body_id",

@@ -1,0 +1,108 @@
+"""The window of a partner body inside the platform (crisis management, phase 3, migration 0150).
+
+A member of a body signs in to the staff app with the account the system administrator activated (username, password,
+authenticator-app code). The window gives the directives for all the bodies and those that list the member's body, with
+its own receipt only (never another body's), and records the body's receipt or execution itself (channel ``system``).
+
+Every call checks the row, not only the token: an account suspended or a body brought back to «contacted» is refused
+at once (403 ``body_account_inactive``). A partner body's token reaches no other route (``get_principal``) and reads
+nothing through row-level security; the window runs as the system and filters to the member's own body.
+"""
+
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.db import as_system, get_session
+from app.core.security import PARTNER_BODY_PREFIX, Principal, Role, require_roles
+from app.modules.crisis import schemas as crisis_schemas
+from app.modules.crisis import service as crisis_service
+from app.modules.crisis import targets
+from app.modules.crisis.models import Axis, Directive
+from app.modules.features import service as features
+from app.modules.liaison.models import Body, BodyAccount
+
+router = APIRouter(prefix=PARTNER_BODY_PREFIX, tags=["partner-body"])
+Session = Annotated[AsyncSession, Depends(get_session)]
+Member = Annotated[Principal, Depends(require_roles(Role.PARTNER_BODY))]
+
+
+class BodyMeOut(BaseModel):
+    body_id: str
+    body_name: str
+    full_name: str
+    username: str
+    sub_unit: str | None
+    title: str | None
+    roles: list[str] = Field(default_factory=lambda: [Role.PARTNER_BODY.value])
+    # What the system administrator hides of the window (the app hides it too; the server refuses it anyway).
+    hidden_features: list[str] = Field(default_factory=list)
+
+
+async def _member(session: AsyncSession, principal: Principal) -> tuple[BodyAccount, Body]:
+    found = (
+        await session.execute(
+            select(BodyAccount, Body)
+            .join(Body, Body.id == BodyAccount.body_id)
+            .where(BodyAccount.account_id == principal.subject)
+        )
+    ).first()
+    if found is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "body_account_inactive")
+    account, body = found
+    if account.status != "active" or body.status != "active" or body.mode != "inside":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "body_account_inactive")
+    return account, body
+
+
+@router.get("/me", response_model=BodyMeOut)
+async def me(principal: Member, session: Session) -> BodyMeOut:
+    async with as_system(session):
+        account, body = await _member(session, principal)
+    return BodyMeOut(
+        body_id=str(body.id),
+        body_name=body.name,
+        full_name=account.full_name,
+        username=account.username,
+        sub_unit=account.sub_unit,
+        title=account.title,
+        hidden_features=await features.hidden_keys(principal, ("field_app",)),
+    )
+
+
+@router.get("/directives", response_model=crisis_schemas.DirectiveList)
+async def directives(principal: Member, session: Session) -> crisis_schemas.DirectiveList:
+    """The body's directives, newest first, on the open axes and the closed ones."""
+    async with as_system(session):
+        _, body = await _member(session, principal)
+        query = select(Directive).where(targets.for_body(body.id)).order_by(Directive.issued_at.desc()).limit(200)
+        found = list(await session.scalars(query))
+        axes = {a.id: a for a in await session.scalars(select(Axis).where(Axis.id.in_({d.axis_id for d in found})))}
+        items = await crisis_service.directives_out(session, found, principal, axes, only_body=body.id)
+    return crisis_schemas.DirectiveList(items=items)
+
+
+@router.post("/directives/{directive_id}/status", response_model=crisis_schemas.DirectiveOut)
+async def record_status(
+    principal: Member, session: Session, directive_id: uuid.UUID, body: crisis_schemas.TargetStatusIn
+) -> crisis_schemas.DirectiveOut:
+    """The body records its own receipt or execution (channel ``system``); the directive itself never changes."""
+    async with as_system(session):
+        _, partner = await _member(session, principal)
+        directive = await session.scalar(
+            select(Directive).where(Directive.id == directive_id, targets.for_body(partner.id)).with_for_update()
+        )
+        if directive is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "directive_not_found")
+        axis = await crisis_service.get_axis(session, directive.axis_id)
+        own = body.model_copy(update={"channel": "system"})
+        await targets.record(session, principal, axis, directive, partner.id, own)
+        listed = await crisis_service.directives_out(
+            session, [directive], principal, {axis.id: axis}, only_body=partner.id
+        )
+    await session.commit()
+    return listed[0]

@@ -11065,7 +11065,8 @@
       "calls": "Journal des appels",
       "followUps": "Rappels",
       "inbox": "Reçu des organismes",
-      "exchange": "Journal des échanges"
+      "exchange": "Journal des échanges",
+      "accounts": "Comptes des organismes"
     },
     "national": "National",
     "internal": "Interne",
@@ -11394,6 +11395,37 @@
       "rule": "Chaque message envoyé ou reçu, même refusé (signature invalide, clé inconnue, horloge décalée), avec sa clé d'idempotence.",
       "empty": "Aucun échange sur la période.",
       "detail": "Détail du message"
+    },
+    "accounts": {
+      "title": "Comptes de l'organisme",
+      "reason": "Motif (5 caractères au moins)",
+      "approve": "Accepter et activer",
+      "refuse": "Refuser",
+      "suspend": "Suspendre",
+      "reactivate": "Réactiver",
+      "notInside": "Un compte n'est activé que pour un organisme dans la plateforme",
+      "password": "Mot de passe temporaire (affiché une fois) :",
+      "passwordHint": "Remettez-le au membre ; il le change à la première connexion et configure le code de l'application d'authentification.",
+      "empty": "Aucun compte pour cet organisme.",
+      "body": "Organisme",
+      "name": "Nom et prénom",
+      "username": "Identifiant",
+      "subUnit": "Sous-unité",
+      "statusLabel": "Statut",
+      "requestedAt": "Demandé le",
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "request": "Envoyer la demande à l'administrateur",
+      "requestHint": "Saisissez les membres de la liste envoyée par le responsable de l'organisme ; l'administrateur décide.",
+      "queueIntro": "Les demandes et les comptes des organismes partenaires : accepter, refuser, suspendre et réactiver reviennent au seul administrateur.",
+      "all": "Tous",
+      "status": {
+        "pending": "En attente",
+        "active": "Actif",
+        "suspended": "Suspendu",
+        "refused": "Refusé"
+      },
+      "jobTitle": "Fonction"
     }
   },
   "par": {

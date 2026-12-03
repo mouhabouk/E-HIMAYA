@@ -8983,7 +8983,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffAppTitle.
   ///
   /// In en, this message translates to:
-  /// **'e-Himaya Crew'**
+  /// **'e-Himaya Field Response'**
   String get staffAppTitle;
 
   /// No description provided for @staffSignInTitle.
@@ -16557,6 +16557,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No result for this search.'**
   String get listNoMatch;
+
+  /// No description provided for @bodyAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner body'**
+  String get bodyAppTitle;
+
+  /// No description provided for @bodyAppIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The directives of the crisis committee and the authorities for your body. Record their receipt and execution here.'**
+  String get bodyAppIntro;
+
+  /// No description provided for @bodyAppInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is not active: the system administrator suspended it or the body works by phone again.'**
+  String get bodyAppInactive;
+
+  /// No description provided for @bodyAppEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No directive for your body.'**
+  String get bodyAppEmpty;
+
+  /// No description provided for @bodyAppDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision'**
+  String get bodyAppDecision;
+
+  /// No description provided for @bodyAppRecommendation.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendation'**
+  String get bodyAppRecommendation;
+
+  /// No description provided for @bodyAppIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued'**
+  String get bodyAppIssued;
+
+  /// No description provided for @bodyAppReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get bodyAppReceived;
+
+  /// No description provided for @bodyAppInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get bodyAppInProgress;
+
+  /// No description provided for @bodyAppDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get bodyAppDone;
+
+  /// No description provided for @bodyAppFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible'**
+  String get bodyAppFailed;
+
+  /// No description provided for @bodyAppSubUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-unit: {name}'**
+  String bodyAppSubUnit(String name);
+
+  /// No description provided for @bodyAppRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded ({code}).'**
+  String bodyAppRefused(String code);
 }
 
 class _AppLocalizationsDelegate

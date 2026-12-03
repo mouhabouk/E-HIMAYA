@@ -5118,7 +5118,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailCodeExpired => 'The code expired. Ask for a new one.';
 
   @override
-  String get staffAppTitle => 'e-Himaya Crew';
+  String get staffAppTitle => 'e-Himaya Field Response';
 
   @override
   String get staffSignInTitle => 'Team leader sign-in';
@@ -9364,4 +9364,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listNoMatch => 'No result for this search.';
+
+  @override
+  String get bodyAppTitle => 'Partner body';
+
+  @override
+  String get bodyAppIntro =>
+      'The directives of the crisis committee and the authorities for your body. Record their receipt and execution here.';
+
+  @override
+  String get bodyAppInactive =>
+      'This account is not active: the system administrator suspended it or the body works by phone again.';
+
+  @override
+  String get bodyAppEmpty => 'No directive for your body.';
+
+  @override
+  String get bodyAppDecision => 'Decision';
+
+  @override
+  String get bodyAppRecommendation => 'Recommendation';
+
+  @override
+  String get bodyAppIssued => 'Issued';
+
+  @override
+  String get bodyAppReceived => 'Received';
+
+  @override
+  String get bodyAppInProgress => 'In progress';
+
+  @override
+  String get bodyAppDone => 'Done';
+
+  @override
+  String get bodyAppFailed => 'Not possible';
+
+  @override
+  String bodyAppSubUnit(String name) {
+    return 'Sub-unit: $name';
+  }
+
+  @override
+  String bodyAppRefused(String code) {
+    return 'Not recorded ($code).';
+  }
 }

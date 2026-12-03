@@ -2742,5 +2742,18 @@
   "fieldMapWarnings": "{count} adresses dangereuses à proximité",
   "fieldMapInsideZone": "dans une zone dessinée",
   "listSearch": "Rechercher",
-  "listNoMatch": "Aucun résultat pour cette recherche."
+  "listNoMatch": "Aucun résultat pour cette recherche.",
+  "bodyAppTitle": "Organisme partenaire",
+  "bodyAppIntro": "Les directives du comité de crise et des autorités pour votre organisme. Accusez ici leur réception et leur exécution.",
+  "bodyAppInactive": "Ce compte n'est pas actif : l'administrateur l'a suspendu ou l'organisme travaille de nouveau par téléphone.",
+  "bodyAppEmpty": "Aucune directive pour votre organisme.",
+  "bodyAppDecision": "Décision",
+  "bodyAppRecommendation": "Recommandation",
+  "bodyAppIssued": "Émise",
+  "bodyAppReceived": "Reçue",
+  "bodyAppInProgress": "En cours",
+  "bodyAppDone": "Exécutée",
+  "bodyAppFailed": "Impossible",
+  "bodyAppSubUnit": "Sous-unité : {name}",
+  "bodyAppRefused": "Non enregistré ({code})."
 }
