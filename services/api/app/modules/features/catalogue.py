@@ -3971,7 +3971,7 @@ CATALOGUE: tuple[Spec, ...] = (
     # OS4 (Yamen 2026-11-16): «my shifts» in the staff app (the swap asked and accepted, the open shift signed up for)
     # and the confirmation at the start of a duty.
     # Crisis management, phase 3 (0150): the window of a partner body's member on the staff app: the directives for
-    # its body only and their receipt recorded by the body itself.
+    # its body only and their receipt recorded by the body itself; phase 3b (0151): the push of a new directive.
     page(
         "partner_body_app",
         "field_app",
@@ -3982,6 +3982,14 @@ CATALOGUE: tuple[Spec, ...] = (
             "partner_body_app.receipt",
             ("تسجيل استلام التعليمة وتنفيذها", "Accuser réception et exécution", "Record receipt and execution"),
             "POST /body/directives/{directive_id}/status",
+        ),
+        # Phase 3b (0151): a new directive for the body rings the member's phone; hidden, the phone is not rung
+        # (and registers no token), the window still lists the directive.
+        button(
+            "partner_body_app.push",
+            ("إشعار فوري بالتعليمات الجديدة", "Notification immédiate des directives", "Instant directive alert"),
+            "PUT /body/device",
+            "DELETE /body/device",
         ),
     ),
     page(

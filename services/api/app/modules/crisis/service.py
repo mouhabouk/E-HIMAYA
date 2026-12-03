@@ -908,6 +908,10 @@ async def issue(session: AsyncSession, principal: Principal, axis: Axis, body: s
             "overrides": overridden,
         },
     )
+    # Crisis management, phase 3b: the phones of the partner body members it reaches ring at once.
+    from app.modules.liaison.body_push import notify_directive
+
+    await notify_directive(session, directive)
     # The register of plans and decisions keeps every signed recommendation and decision (phase L3b).
     await register.record_directive(
         session,

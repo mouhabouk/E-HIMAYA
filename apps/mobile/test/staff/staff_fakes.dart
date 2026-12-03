@@ -72,6 +72,10 @@ class FakeCrewServer {
   final bodyDirectives = <Map<String, dynamic>>[];
   final bodyStatuses = <Map<String, dynamic>>[];
 
+  /// Phase 3b: the member's phone tokens, as the server holds them (PUT and DELETE /body/device).
+  final bodyDevices = <String>[];
+  int bodyDeviceCalls = 0;
+
   /// OS8: the address warnings every mission shows, their reading and the marks proposed from the scene.
   final addressWarnings = <Map<String, dynamic>>[];
 
@@ -318,6 +322,16 @@ class FakeCrewServer {
     }
     if (r.method == 'GET' && sub == '/directives') {
       return FakeResponse(200, json: {'items': bodyDirectives});
+    }
+    if (sub == '/device' && (r.method == 'PUT' || r.method == 'DELETE')) {
+      bodyDeviceCalls++;
+      if (hiddenFeatures.contains('partner_body_app.push')) {
+        return const FakeResponse(403, json: {'detail': 'feature_hidden'});
+      }
+      final token = (r.json! as Map<String, dynamic>)['push_token'] as String;
+      bodyDevices.remove(token);
+      if (r.method == 'PUT') bodyDevices.add(token);
+      return const FakeResponse(204);
     }
     final status = RegExp(r'^/directives/([^/]+)/status$').firstMatch(sub);
     if (status != null && r.method == 'POST') {

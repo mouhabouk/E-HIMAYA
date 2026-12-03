@@ -1,4 +1,5 @@
 import 'package:ehimaya/core/storage/secure_store.dart';
+import 'package:ehimaya/staff/staff_push.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -82,4 +83,60 @@ void main() {
       expect(find.byKey(const Key('body-error')), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'phase 3b: the phone rings for a new directive, and stops at sign-out',
+    (tester) async {
+      final server = FakeCrewServer()
+        ..partnerBody = true
+        ..bodyDirectives.add(_directive('d-3'));
+      final store = await signedInStore();
+      await store.write('staff_roles_v1', 'partner_body');
+      await pumpStaffApp(tester, server, store: store, push: _FakePush());
+      await enterPin(tester, '123456');
+      await enterPin(tester, '123456');
+      await tester.pumpAndSettle();
+      expect(server.bodyDevices, ['body-token-1']);
+      expect(find.byKey(const Key('body-directive-d-4')), findsNothing);
+
+      // A new directive pushed while the window is open shows at once.
+      server.bodyDirectives.insert(0, _directive('d-4'));
+      bodyDirectivePushes.add(null);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('body-directive-d-4')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('staff-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sign out and erase').last);
+      await tester.pumpAndSettle();
+      expect(server.bodyDevices, isEmpty);
+    },
+  );
+
+  testWidgets('phase 3b: the push the administrator hides registers no phone', (
+    tester,
+  ) async {
+    final server = FakeCrewServer()
+      ..partnerBody = true
+      ..hiddenFeatures = ['partner_body_app.push']
+      ..bodyDirectives.add(_directive('d-5'));
+    final store = await signedInStore();
+    await store.write('staff_roles_v1', 'partner_body');
+    await pumpStaffApp(tester, server, store: store, push: _FakePush());
+    await enterPin(tester, '123456');
+    await enterPin(tester, '123456');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('body-directive-d-5')), findsOneWidget);
+    expect(server.bodyDevices, isEmpty);
+    expect(server.bodyDeviceCalls, 0);
+  });
+}
+
+class _FakePush implements StaffPush {
+  @override
+  Future<String?> start(String channelName) async => 'body-token-1';
+  @override
+  Stream<String> get onTokenRefresh => const Stream.empty();
+  @override
+  Stream<void> get onMission => const Stream.empty();
 }

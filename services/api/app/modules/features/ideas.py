@@ -643,6 +643,7 @@ IDEAS: tuple[Idea, ...] = (
             "liaison.body_accounts_decide",
             "partner_body_app",
             "partner_body_app.receipt",
+            "partner_body_app.push",
         ),
         also=(
             _n(

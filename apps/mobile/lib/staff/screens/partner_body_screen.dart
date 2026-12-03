@@ -10,6 +10,7 @@ import '../partner_body_models.dart';
 import '../staff_api.dart';
 import '../staff_chrome.dart';
 import '../staff_controller.dart';
+import '../staff_push.dart' show bodyDirectivePushes;
 
 /// The member and the directives of its body, asked again on every pull.
 final partnerBodyProvider =
@@ -39,6 +40,22 @@ class PartnerBodyScreen extends ConsumerStatefulWidget {
 class _PartnerBodyScreenState extends ConsumerState<PartnerBodyScreen> {
   String? _busy;
   String? _error;
+  StreamSubscription<void>? _pushes;
+
+  @override
+  void initState() {
+    super.initState();
+    // Phase 3b: a new directive pushed while the window is open shows at once.
+    _pushes = bodyDirectivePushes.stream.listen(
+      (_) => ref.invalidate(partnerBodyProvider),
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_pushes?.cancel());
+    super.dispose();
+  }
 
   Future<void> _record(BodyDirective d, String status) async {
     setState(() {
