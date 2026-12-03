@@ -54,6 +54,7 @@ _ORG_PARTS = (
 )
 _CRISIS_PARTS = (
     "axis_incident",
+    "axis_lesson",
     "directive",
     "directive_event",
     "directive_target",

@@ -633,6 +633,11 @@ IDEAS: tuple[Idea, ...] = (
             "axes.directive_bodies",
             "axes.body_view",
             "liaison.body_mode",
+            "axes.lessons",
+            "axes.lessons_add",
+            "axes.lessons_edit",
+            "axes.lessons_drop",
+            "axes.lessons_deposit",
         ),
         also=(
             _n(
