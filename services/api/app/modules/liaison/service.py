@@ -30,7 +30,7 @@ from app.modules.decision import domain, responders
 from app.modules.decision.context import NoEnvironment, gather
 from app.modules.decision.schemas import Bilingual
 from app.modules.features import service as features
-from app.modules.liaison import links, schemas
+from app.modules.liaison import body_accounts, links, schemas
 from app.modules.liaison.models import Body, Call, IncidentLevel, Official, Party
 from app.modules.ops.models import Incident, OpLevel
 from app.modules.telephony.models import Call as PhoneCall
@@ -312,6 +312,7 @@ async def archive_body(session: AsyncSession, principal: Principal, body_id: uui
     body.version += 1
     body.updated_at = _now()
     body.updated_by_name = _name(principal)
+    await body_accounts.suspend_all(session, principal, body, "أرشفة الجهة")
     await session.flush()
     await _record(session, principal, "body_archive", f"liaison_body:{body.id}", body.gouvernorat_code)
     await session.refresh(body)
@@ -322,7 +323,8 @@ async def switch_body_mode(
     session: AsyncSession, principal: Principal, body_id: uuid.UUID, body: schemas.BodyModeIn
 ) -> schemas.BodyOut:
     """The system administrator alone makes a body work inside the platform, or brings it back to "contacted".
-    Nothing is deleted either way; no other part of the platform depends on it (the room keeps the phone)."""
+    Nothing is deleted either way; no other part of the platform depends on it (the room keeps the phone). Back to
+    "contacted", the body's accounts are suspended at once (phase 3, 0150)."""
     row = await session.get(Body, body_id, with_for_update=True)
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
@@ -333,6 +335,8 @@ async def switch_body_mode(
     row.mode, row.mode_reason = body.mode, body.reason
     row.mode_changed_by_name, row.mode_changed_at = _name(principal), _now()
     row.version += 1
+    if body.mode == "contacted":
+        await body_accounts.suspend_all(session, principal, row, "إعادة الجهة إلى «جهة اتصال»")
     await session.flush()
     await _record(session, principal, "body_mode", f"liaison_body:{row.id}", row.gouvernorat_code, mode=body.mode)
     await session.refresh(row)

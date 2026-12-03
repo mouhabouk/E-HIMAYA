@@ -7708,6 +7708,266 @@
         "title": "BoardRow",
         "type": "object"
       },
+      "BodyAccountApprovedOut": {
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/BodyAccountOut"
+          },
+          "temporary_password": {
+            "title": "Temporary Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account",
+          "temporary_password"
+        ],
+        "title": "BodyAccountApprovedOut",
+        "type": "object"
+      },
+      "BodyAccountIn": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "full_name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Full Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9+ ]{3,20}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "sub_unit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Unit"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "username": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,59}$",
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "full_name",
+          "username"
+        ],
+        "title": "BodyAccountIn",
+        "type": "object"
+      },
+      "BodyAccountOut": {
+        "properties": {
+          "body_id": {
+            "title": "Body Id",
+            "type": "string"
+          },
+          "body_mode": {
+            "title": "Body Mode",
+            "type": "string"
+          },
+          "body_name": {
+            "title": "Body Name",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "requested_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By Name"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "active",
+              "suspended",
+              "refused"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "sub_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Unit"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "body_id",
+          "body_name",
+          "body_mode",
+          "full_name",
+          "username",
+          "email",
+          "phone",
+          "title",
+          "sub_unit",
+          "status",
+          "reason",
+          "requested_by_name",
+          "requested_at",
+          "decided_by_name",
+          "decided_at",
+          "updated_at"
+        ],
+        "title": "BodyAccountOut",
+        "type": "object"
+      },
+      "BodyAccountReasonIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "BodyAccountReasonIn",
+        "type": "object"
+      },
       "BodyIn": {
         "properties": {
           "address": {
@@ -7833,6 +8093,72 @@
           "name"
         ],
         "title": "BodyIn",
+        "type": "object"
+      },
+      "BodyMeOut": {
+        "properties": {
+          "body_id": {
+            "title": "Body Id",
+            "type": "string"
+          },
+          "body_name": {
+            "title": "Body Name",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "hidden_features": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hidden Features",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "sub_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Unit"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body_id",
+          "body_name",
+          "full_name",
+          "username",
+          "sub_unit",
+          "title"
+        ],
+        "title": "BodyMeOut",
         "type": "object"
       },
       "BodyModeIn": {
@@ -56692,7 +57018,8 @@
           "inspector",
           "inspector_external",
           "maintenance_officer",
-          "auditor"
+          "auditor",
+          "partner_body"
         ],
         "title": "Role",
         "type": "string"
@@ -134018,6 +134345,118 @@
         ]
       }
     },
+    "/api/v1/staff/body/directives": {
+      "get": {
+        "description": "The body's directives, newest first, on the open axes and the closed ones.",
+        "operationId": "directives_api_v1_staff_body_directives_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectiveList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Directives",
+        "tags": [
+          "partner-body"
+        ]
+      }
+    },
+    "/api/v1/staff/body/directives/{directive_id}/status": {
+      "post": {
+        "description": "The body records its own receipt or execution (channel ``system``); the directive itself never changes.",
+        "operationId": "record_status_api_v1_staff_body_directives__directive_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "directive_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Directive Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__crisis__schemas__DirectiveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Status",
+        "tags": [
+          "partner-body"
+        ]
+      }
+    },
+    "/api/v1/staff/body/me": {
+      "get": {
+        "operationId": "me_api_v1_staff_body_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyMeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Me",
+        "tags": [
+          "partner-body"
+        ]
+      }
+    },
     "/api/v1/staff/break-glass": {
       "get": {
         "operationId": "list_grants_api_v1_staff_break_glass_get",
@@ -157739,6 +158178,134 @@
         ]
       }
     },
+    "/api/v1/staff/liaison/bodies/{body_id}/accounts": {
+      "get": {
+        "operationId": "body_account_list_api_v1_staff_liaison_bodies__body_id__accounts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "body_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Body Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BodyAccountOut"
+                  },
+                  "title": "Response Body Account List Api V1 Staff Liaison Bodies  Body Id  Accounts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Body Account List",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      },
+      "post": {
+        "description": "A member on the list the body's manager sent, entered by the room; the system administrator decides.",
+        "operationId": "request_body_account_api_v1_staff_liaison_bodies__body_id__accounts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "body_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Body Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyAccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Body Account",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
     "/api/v1/staff/liaison/bodies/{body_id}/agreement": {
       "get": {
         "operationId": "get_agreement_api_v1_staff_liaison_bodies__body_id__agreement_get",
@@ -158154,6 +158721,413 @@
           }
         ],
         "summary": "Restore Body",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/body-accounts": {
+      "get": {
+        "description": "Every body's accounts for the system administrator, the requests waiting first when filtered.",
+        "operationId": "body_account_queue_api_v1_staff_liaison_body_accounts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "active",
+                    "suspended",
+                    "refused"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BodyAccountOut"
+                  },
+                  "title": "Response Body Account Queue Api V1 Staff Liaison Body Accounts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Body Account Queue",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/body-accounts/export": {
+      "get": {
+        "operationId": "export_body_accounts_api_v1_staff_liaison_body_accounts_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": true,
+            "schema": {
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "active",
+                    "suspended",
+                    "refused"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "body_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Body Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Body Accounts",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/body-accounts/{account_id}/approve": {
+      "post": {
+        "description": "The system administrator activates the account: the temporary password is shown once, here only.",
+        "operationId": "approve_body_account_api_v1_staff_liaison_body_accounts__account_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyAccountApprovedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Body Account",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/body-accounts/{account_id}/reactivate": {
+      "post": {
+        "operationId": "reactivate_body_account_api_v1_staff_liaison_body_accounts__account_id__reactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyAccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reactivate Body Account",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/body-accounts/{account_id}/refuse": {
+      "post": {
+        "operationId": "refuse_body_account_api_v1_staff_liaison_body_accounts__account_id__refuse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyAccountReasonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyAccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Refuse Body Account",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/body-accounts/{account_id}/suspend": {
+      "post": {
+        "operationId": "suspend_body_account_api_v1_staff_liaison_body_accounts__account_id__suspend_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyAccountReasonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyAccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Suspend Body Account",
         "tags": [
           "staff",
           "liaison"

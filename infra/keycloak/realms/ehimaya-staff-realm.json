@@ -126,6 +126,10 @@
         "description": "المدقق: متابعة المنظومة للقراءة فقط عبر النافذة التي يمنحها مدير النظام"
       },
       {
+        "name": "partner_body",
+        "description": "عضو جهة شريكة داخل المنظومة: تعليمات جهته واستلامها فقط، يفعّله مدير النظام"
+      },
+      {
         "name": "default-roles-ehimaya-staff",
         "description": "Default roles",
         "composite": true,

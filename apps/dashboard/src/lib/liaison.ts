@@ -5,6 +5,8 @@
  * The link with the bodies is the phone only: the room calls from its softphone or dials by hand, then records.
  */
 import type { ApiClient } from "./api";
+import { fetchExport, type ExportFormat } from "./exports";
+import type { Download } from "./layersApi";
 import type { IconName, Tone } from "../components/Icon";
 
 export type LiaisonCategory =
@@ -540,8 +542,44 @@ export interface ExchangeFilter {
   days: number;
 }
 
+// Crisis management, phase 3 (0150): the accounts of a body inside the platform.
+export type BodyAccountStatus = "pending" | "active" | "suspended" | "refused";
+export const BODY_ACCOUNT_STATUSES: readonly BodyAccountStatus[] = ["pending", "active", "suspended", "refused"];
+
+export interface BodyAccount {
+  id: string;
+  body_id: string;
+  body_name: string;
+  body_mode: BodyMode;
+  full_name: string;
+  username: string;
+  email: string | null;
+  phone: string | null;
+  title: string | null;
+  sub_unit: string | null;
+  status: BodyAccountStatus;
+  reason: string | null;
+  requested_by_name: string | null;
+  requested_at: string;
+  decided_by_name: string | null;
+  decided_at: string | null;
+  updated_at: string;
+}
+
+export interface BodyAccountIn {
+  full_name: string;
+  username: string;
+  email?: string | null;
+  phone?: string | null;
+  title?: string | null;
+  sub_unit?: string | null;
+}
+
 export const liaisonKeys = {
   all: ["liaison"] as const,
+  bodyAccounts: (bodyId: string) => ["liaison", "body-accounts", bodyId] as const,
+  bodyAccountQueue: (status: BodyAccountStatus | "", q: string) =>
+    ["liaison", "body-accounts", "queue", status, q] as const,
   bodies: (filter: BodyFilter) => ["liaison", "bodies", filter] as const,
   body: (id: string) => ["liaison", "body", id] as const,
   incident: (id: string) => ["liaison", "incident", id] as const,
@@ -574,6 +612,30 @@ export function liaisonApi(api: ApiClient) {
         },
         signal,
       }),
+    liaisonBodyAccounts: (bodyId: string, signal?: AbortSignal) =>
+      api.request<BodyAccount[]>(`${L}/bodies/${enc(bodyId)}/accounts`, { signal }),
+    liaisonRequestBodyAccount: (bodyId: string, body: BodyAccountIn) =>
+      api.request<BodyAccount>(`${L}/bodies/${enc(bodyId)}/accounts`, { method: "POST", body }),
+    liaisonBodyAccountQueue: (status: BodyAccountStatus | "", q: string, signal?: AbortSignal) =>
+      api.request<BodyAccount[]>(`${L}/body-accounts`, {
+        query: { status: status || undefined, q: q || undefined },
+        signal,
+      }),
+    liaisonExportBodyAccounts: (status: BodyAccountStatus | "", q: string, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${L}/body-accounts/export`, format, "body-accounts", {
+        query: { status: status || undefined, q: q || undefined },
+      }),
+    liaisonApproveBodyAccount: (id: string) =>
+      api.request<{ account: BodyAccount; temporary_password: string }>(`${L}/body-accounts/${enc(id)}/approve`, {
+        method: "POST",
+        body: {},
+      }),
+    liaisonRefuseBodyAccount: (id: string, reason: string) =>
+      api.request<BodyAccount>(`${L}/body-accounts/${enc(id)}/refuse`, { method: "POST", body: { reason } }),
+    liaisonSuspendBodyAccount: (id: string, reason: string) =>
+      api.request<BodyAccount>(`${L}/body-accounts/${enc(id)}/suspend`, { method: "POST", body: { reason } }),
+    liaisonReactivateBodyAccount: (id: string) =>
+      api.request<BodyAccount>(`${L}/body-accounts/${enc(id)}/reactivate`, { method: "POST", body: {} }),
     liaisonBodyMode: (id: string, mode: BodyMode, reason: string) =>
       api.request<ContactBody>(`${L}/bodies/${enc(id)}/mode`, { method: "PUT", body: { mode, reason } }),
     liaisonBody: (id: string, signal?: AbortSignal) =>

@@ -16,6 +16,7 @@ import 'inspect/inspect_screens.dart';
 import 'prevention/visits_screen.dart';
 import 'screens/field_flow.dart';
 import 'screens/missions_screen.dart';
+import 'screens/partner_body_screen.dart';
 import 'screens/shift_screen.dart';
 import 'staff_chrome.dart';
 import 'staff_config.dart';
@@ -117,6 +118,7 @@ class StaffHome extends ConsumerWidget {
       StaffPhase.onShift => const MissionsScreen(),
       StaffPhase.prevention => const PreventionVisitsScreen(home: true),
       StaffPhase.charter => const CharterScreen(),
+      StaffPhase.partnerBody => const PartnerBodyScreen(),
     };
     // Data sync: followed while signed in and unlocked.
     return phase == StaffPhase.onShift || phase == StaffPhase.prevention

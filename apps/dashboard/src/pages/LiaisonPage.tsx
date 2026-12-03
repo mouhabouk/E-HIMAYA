@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { BodyAccountQueue, BodyAccounts, useDecide } from "../components/BodyAccounts";
 import { BodyModeSwitch } from "../components/BodyModeSwitch";
 import { ExportButtons } from "../components/ExportButtons";
 import { ErrorBox, Loading } from "../components/Feedback";
@@ -31,8 +32,8 @@ import {
 } from "../lib/liaison";
 import { canManageIncidents } from "../lib/roles";
 
-type Tab = "contacts" | "history" | "calls" | "followUps" | "inbox" | "exchange";
-const TABS: readonly Tab[] = ["contacts", "history", "calls", "followUps", "inbox", "exchange"];
+type Tab = "contacts" | "history" | "calls" | "followUps" | "inbox" | "exchange" | "accounts";
+const TABS: readonly Tab[] = ["contacts", "history", "calls", "followUps", "inbox", "exchange", "accounts"];
 
 /**
  * The contact system (OS20, docs/phase-os20/design-os20.md): central and regional, every body, ministry or structure
@@ -51,6 +52,8 @@ export function LiaisonPage() {
     followUps: true,
     inbox: useCan("liaison.inbox", true),
     exchange: useCan("liaison.exchange_log", true),
+    // Phase 3 (0150): the system administrator decides the bodies' accounts.
+    accounts: useDecide(),
   };
   return (
     <div className="page">
@@ -76,6 +79,7 @@ export function LiaisonPage() {
       {tab === "followUps" && <FollowUps />}
       {tab === "inbox" && shown.inbox && <Inbox />}
       {tab === "exchange" && shown.exchange && <ExchangeLog />}
+      {tab === "accounts" && shown.accounts && <BodyAccountQueue />}
     </div>
   );
 }
@@ -447,6 +451,7 @@ function BodyCard({
         )}
       </footer>
       {active && <AgreementBox body={body} />}
+      <BodyAccounts body={body} canWrite={canWrite && body.editable} />
       {failed && <ErrorBox error={failed} />}
       {adding && (
         <ContactForm

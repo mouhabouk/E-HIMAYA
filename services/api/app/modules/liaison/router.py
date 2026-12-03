@@ -16,9 +16,10 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import get_session
 from app.core.security import Principal, Role, require_roles
-from app.modules.liaison import links, schemas, service
+from app.modules.liaison import body_accounts, links, schemas, service
 from app.modules.ops import service as incidents
 from app.modules.reports.staff_router import READ_ROLES, WRITE_ROLES
 
@@ -28,6 +29,7 @@ Session = Annotated[AsyncSession, Depends(get_session)]
 Reader = Annotated[Principal, Depends(require_roles(*READ_ROLES))]
 Writer = Annotated[Principal, Depends(require_roles(*WRITE_ROLES))]
 Sysadmin = Annotated[Principal, Depends(require_roles(Role.SYSADMIN))]
+AccountReader = Annotated[Principal, Depends(require_roles(*READ_ROLES, Role.SYSADMIN))]
 
 
 # ---------------------------------------------------------------- the contact system
@@ -82,6 +84,92 @@ async def set_body_mode(
 ) -> schemas.BodyOut:
     """Crisis management (0148): only the system administrator makes a body work inside the platform, or not."""
     out = await service.switch_body_mode(session, principal, body_id, body)
+    await session.commit()
+    return out
+
+
+# ---------------------------------------------------------------- the accounts of a body inside the platform (0150)
+
+
+@router.get("/bodies/{body_id}/accounts", response_model=list[body_accounts.BodyAccountOut])
+async def body_account_list(
+    principal: AccountReader,
+    session: Session,
+    body_id: uuid.UUID,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+) -> list[body_accounts.BodyAccountOut]:
+    return await body_accounts.listing(session, body_id, None, q)
+
+
+@router.post(
+    "/bodies/{body_id}/accounts", response_model=body_accounts.BodyAccountOut, status_code=status.HTTP_201_CREATED
+)
+async def request_body_account(
+    principal: Writer, session: Session, body_id: uuid.UUID, body: body_accounts.BodyAccountIn
+) -> body_accounts.BodyAccountOut:
+    """A member on the list the body's manager sent, entered by the room; the system administrator decides."""
+    out = await body_accounts.request(session, principal, body_id, body)
+    await session.commit()
+    return out
+
+
+@router.get("/body-accounts", response_model=list[body_accounts.BodyAccountOut])
+async def body_account_queue(
+    principal: Sysadmin,
+    session: Session,
+    state: Annotated[body_accounts.Status | None, Query(alias="status")] = None,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+) -> list[body_accounts.BodyAccountOut]:
+    """Every body's accounts for the system administrator, the requests waiting first when filtered."""
+    return await body_accounts.listing(session, None, state, q)
+
+
+@router.get("/body-accounts/export")
+async def export_body_accounts(
+    principal: Sysadmin,
+    session: Session,
+    format: table_export.Format,
+    state: Annotated[body_accounts.Status | None, Query(alias="status")] = None,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    body_id: uuid.UUID | None = None,
+) -> Response:
+    rows = await body_accounts.listing(session, body_id, state, q)
+    return table_export.respond(body_accounts.book(rows), format, "body-accounts")
+
+
+@router.post("/body-accounts/{account_id}/approve", response_model=body_accounts.BodyAccountApprovedOut)
+async def approve_body_account(
+    principal: Sysadmin, session: Session, account_id: uuid.UUID
+) -> body_accounts.BodyAccountApprovedOut:
+    """The system administrator activates the account: the temporary password is shown once, here only."""
+    out = await body_accounts.approve(session, principal, account_id)
+    await session.commit()
+    return out
+
+
+@router.post("/body-accounts/{account_id}/refuse", response_model=body_accounts.BodyAccountOut)
+async def refuse_body_account(
+    principal: Sysadmin, session: Session, account_id: uuid.UUID, body: body_accounts.BodyAccountReasonIn
+) -> body_accounts.BodyAccountOut:
+    out = await body_accounts.refuse(session, principal, account_id, body.reason)
+    await session.commit()
+    return out
+
+
+@router.post("/body-accounts/{account_id}/suspend", response_model=body_accounts.BodyAccountOut)
+async def suspend_body_account(
+    principal: Sysadmin, session: Session, account_id: uuid.UUID, body: body_accounts.BodyAccountReasonIn
+) -> body_accounts.BodyAccountOut:
+    out = await body_accounts.suspend(session, principal, account_id, body.reason)
+    await session.commit()
+    return out
+
+
+@router.post("/body-accounts/{account_id}/reactivate", response_model=body_accounts.BodyAccountOut)
+async def reactivate_body_account(
+    principal: Sysadmin, session: Session, account_id: uuid.UUID
+) -> body_accounts.BodyAccountOut:
+    out = await body_accounts.reactivate(session, principal, account_id)
     await session.commit()
     return out
 

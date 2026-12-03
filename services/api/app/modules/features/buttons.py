@@ -257,6 +257,12 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     ),
     "field_kit": (_SHORT, "k:field_kit.edit", "k:field_kit.add", "k:field_kit.delete"),
     "data_sync_app": (_SYNC, _SYNC, _SYNC, _SYNC),
+    "partner_body_app": (
+        "na:تعليمات جهته فقط، قائمة قصيرة مرتبة بالأحدث",
+        "k:partner_body_app.receipt",
+        "na:التعليمات تصدرها لجنة الأزمة لا الجهة",
+        "na:التعليمة لا تُحذف ولا تُعدَّل، يسجَّل استلامها فقط",
+    ),
     "field_survey_app": (
         _SHORT,
         "na:الالتقاط المرسل لا يعدَّل؛ يسحب ويلتقط من جديد",

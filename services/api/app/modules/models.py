@@ -83,6 +83,7 @@ from app.modules.knowledge.models import IndexState, MemoryEntry, MemoryEntryVer
 from app.modules.learning.models import LearnedModel, TrainingJob
 from app.modules.learning.models import Sample as LearningSample
 from app.modules.liaison.models import Body as LiaisonBody
+from app.modules.liaison.models import BodyAccount as LiaisonBodyAccount
 from app.modules.liaison.models import Call as LiaisonCall
 from app.modules.liaison.models import IncidentLevel as LiaisonIncidentLevel
 from app.modules.liaison.models import Official as LiaisonOfficial
@@ -360,6 +361,7 @@ __all__ = [
     "LedgerEntry",
     "LevelState",
     "LiaisonBody",
+    "LiaisonBodyAccount",
     "LiaisonCall",
     "LiaisonIncidentLevel",
     "LiaisonOfficial",

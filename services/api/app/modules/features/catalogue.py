@@ -316,6 +316,34 @@ CATALOGUE: tuple[Spec, ...] = (
             ("جهة تعمل داخل المنظومة", "Organisme dans la plateforme", "Body inside the platform"),
             "PUT /liaison/bodies/{body_id}/mode",
         ),
+        # Crisis management, phase 3 (0150): the accounts of a body inside the platform. The room enters the list the
+        # body's manager sent; the system administrator alone accepts, refuses, suspends or activates them again.
+        tab(
+            "liaison.body_accounts",
+            ("حسابات الجهة", "Comptes de l'organisme", "Body accounts"),
+            "GET /liaison/bodies/{body_id}/accounts",
+        ),
+        button(
+            "liaison.body_accounts_request",
+            ("طلب حساب لعضو جهة", "Demander un compte", "Request an account"),
+            "POST /liaison/bodies/{body_id}/accounts",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "liaison.body_accounts_decide",
+            (
+                "قبول حسابات الجهات ورفضها وإيقافها وإعادة تفعيلها",
+                "Décider des comptes des organismes",
+                "Decide the bodies' accounts",
+            ),
+            "GET /liaison/body-accounts",
+            "GET /liaison/body-accounts/export",
+            "POST /liaison/body-accounts/{account_id}/approve",
+            "POST /liaison/body-accounts/{account_id}/refuse",
+            "POST /liaison/body-accounts/{account_id}/suspend",
+            "POST /liaison/body-accounts/{account_id}/reactivate",
+            flags="national",
+        ),
         button(
             "liaison.inform",
             ("مستوى البلاغ وإبلاغ الجهات وتسجيل المكالمات", "Niveau, organismes informés, appels", "Level and calls"),
@@ -3942,6 +3970,20 @@ CATALOGUE: tuple[Spec, ...] = (
     # The phone's own plumbing (``/me``, the device, the charter) stays out: the app must always start.
     # OS4 (Yamen 2026-11-16): «my shifts» in the staff app (the swap asked and accepted, the open shift signed up for)
     # and the confirmation at the start of a duty.
+    # Crisis management, phase 3 (0150): the window of a partner body's member on the staff app: the directives for
+    # its body only and their receipt recorded by the body itself.
+    page(
+        "partner_body_app",
+        "field_app",
+        "",
+        ("نافذة الجهة الشريكة", "Fenêtre de l'organisme partenaire", "Partner body window"),
+        ("* /body",),
+        button(
+            "partner_body_app.receipt",
+            ("تسجيل استلام التعليمة وتنفيذها", "Accuser réception et exécution", "Record receipt and execution"),
+            "POST /body/directives/{directive_id}/status",
+        ),
+    ),
     page(
         "field_roster",
         "field_app",

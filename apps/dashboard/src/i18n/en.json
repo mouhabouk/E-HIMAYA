@@ -11065,7 +11065,8 @@
       "calls": "Call log",
       "followUps": "Follow-ups",
       "inbox": "From partner bodies",
-      "exchange": "Exchange log"
+      "exchange": "Exchange log",
+      "accounts": "Body accounts"
     },
     "national": "National",
     "internal": "Internal",
@@ -11394,6 +11395,37 @@
       "rule": "Every message sent or received, refused ones too (bad signature, unknown key, clock skew), with its idempotency key.",
       "empty": "No exchange in this period.",
       "detail": "Message detail"
+    },
+    "accounts": {
+      "title": "Body accounts",
+      "reason": "Reason (at least 5 characters)",
+      "approve": "Accept and activate",
+      "refuse": "Refuse",
+      "suspend": "Suspend",
+      "reactivate": "Activate again",
+      "notInside": "An account is activated only for a body inside the platform",
+      "password": "Temporary password (shown once):",
+      "passwordHint": "Hand it to the member; they change it at the first sign-in and set up the authenticator-app code.",
+      "empty": "No account for this body.",
+      "body": "Body",
+      "name": "Full name",
+      "username": "Username",
+      "subUnit": "Sub-unit",
+      "statusLabel": "Status",
+      "requestedAt": "Requested",
+      "phone": "Phone",
+      "email": "E-mail",
+      "request": "Send the request to the administrator",
+      "requestHint": "Enter the members on the list the body's manager sent; the system administrator decides.",
+      "queueIntro": "The partner bodies' account requests and accounts: accepting, refusing, suspending and activating again belong to the system administrator alone.",
+      "all": "All",
+      "status": {
+        "pending": "Pending",
+        "active": "Active",
+        "suspended": "Suspended",
+        "refused": "Refused"
+      },
+      "jobTitle": "Title"
     }
   },
   "par": {

@@ -9261,4 +9261,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get listNoMatch => 'لا نتيجة لهذا البحث.';
+
+  @override
+  String get bodyAppTitle => 'الجهة الشريكة';
+
+  @override
+  String get bodyAppIntro =>
+      'تعليمات لجنة الأزمة والسلطات الموجّهة إلى جهتك. سجّل هنا استلامها وتنفيذها.';
+
+  @override
+  String get bodyAppInactive =>
+      'هذا الحساب غير مفعّل: أوقفه مدير النظام أو عادت الجهة إلى العمل بالهاتف.';
+
+  @override
+  String get bodyAppEmpty => 'لا تعليمات موجّهة إلى جهتك.';
+
+  @override
+  String get bodyAppDecision => 'قرار';
+
+  @override
+  String get bodyAppRecommendation => 'توصية';
+
+  @override
+  String get bodyAppIssued => 'صادرة';
+
+  @override
+  String get bodyAppReceived => 'تم الاستلام';
+
+  @override
+  String get bodyAppInProgress => 'قيد التنفيذ';
+
+  @override
+  String get bodyAppDone => 'نُفّذت';
+
+  @override
+  String get bodyAppFailed => 'تعذّر التنفيذ';
+
+  @override
+  String bodyAppSubUnit(String name) {
+    return 'الوحدة الفرعية: $name';
+  }
+
+  @override
+  String bodyAppRefused(String code) {
+    return 'لم يُسجَّل ($code).';
+  }
 }

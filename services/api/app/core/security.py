@@ -78,6 +78,14 @@ class Role(StrEnum):
     # accounts, permissions, ready teams and available resources) through the window the system administrator grants,
     # and sends notes and recommendations whose opening is recorded; no operational right, no write anywhere else.
     AUDITOR = "auditor"
+    # Crisis management, phase 3 (Yamen 2026-12-03): a member of a partner body working inside the platform. Created
+    # from the body's request and activated by the system administrator only; it reads its own body's directives and
+    # records their receipt from the staff app, and reaches nothing else (``get_principal`` refuses every other route).
+    PARTNER_BODY = "partner_body"
+
+
+#: The routes a partner body's account may call; every other route answers 403 ``partner_body_only``.
+PARTNER_BODY_PREFIX = "/api/v1/staff/body"
 
 
 REALM_ROLES: dict[Realm, frozenset[Role]] = {
@@ -106,6 +114,7 @@ REALM_ROLES: dict[Realm, frozenset[Role]] = {
             Role.INSPECTOR_GENERAL,
             Role.INSPECTOR,
             Role.INSPECTOR_EXTERNAL,
+            Role.PARTNER_BODY,
         }
     ),
 }
@@ -338,7 +347,11 @@ async def get_principal(
 
         route = connection.scope.get("route")
         method = connection.scope.get("method", "GET")
-        principal = await apply(principal, method, getattr(route, "path", None))
+        path = getattr(route, "path", None)
+        if Role.PARTNER_BODY in principal.roles and not str(path or "").startswith(PARTNER_BODY_PREFIX):
+            # A partner body's account reaches its own window only, whatever else its token carries.
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "partner_body_only")
+        principal = await apply(principal, method, path)
     # Database scope of this request (row-level security, phase 9 §9.1); reporters refine it in get_reporter.
     from app.core.access import scope_of_principal, set_db_scope
 

@@ -104,8 +104,13 @@ async def test_a_suspended_system_shows_its_message(client: httpx.AsyncClient, s
         listed = (await client.get(f"{URL}/systems", headers=admin(staff))).json()
         partners = next(s for s in listed if s["key"] == "partners")
         assert [x["effect"] for x in partners["rules"]] == ["suspend"]
-        # The contact system and its two tabs of the automatic link (OS20-1).
-        assert [p["key"] for p in partners["pages"]] == ["liaison", "liaison.inbox", "liaison.exchange_log"]
+        # The contact system, its bodies' accounts (phase 3, 0150) and the two tabs of the automatic link (OS20-1).
+        assert [p["key"] for p in partners["pages"]] == [
+            "liaison",
+            "liaison.body_accounts",
+            "liaison.inbox",
+            "liaison.exchange_log",
+        ]
         # A system is granted page by page, never as one rule.
         grant = await rule(client, staff, feature_key=key, effect="grant", target_kind="role", target=roles[0])
         assert grant.status_code == 422

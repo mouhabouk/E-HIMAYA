@@ -25,6 +25,7 @@ class FakeDirectory:
         self.required_actions: dict[str, list[str]] = {}
         self.resets: list[str] = []
         self.sign_outs: list[str] = []
+        self.passwords: dict[str, str] = {}
         self.down = False
 
     def add(self, username: str, gouvernorat: int | None, roles: set[str], account_id: str | None = None) -> str:
@@ -81,6 +82,10 @@ class FakeDirectory:
     async def sign_out(self, account_id: str) -> None:
         self._check()
         self.sign_outs.append(account_id)
+
+    async def set_temporary_password(self, account_id: str, password: str) -> None:
+        self._check()
+        self.passwords[account_id] = password
 
 
 @pytest.fixture

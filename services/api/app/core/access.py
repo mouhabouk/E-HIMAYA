@@ -431,6 +431,10 @@ def set_db_scope(scope: DbScope) -> Token[DbScope | None]:
 
 
 def scope_of_principal(principal: Principal) -> DbScope:
+    if Role.PARTNER_BODY in principal.roles:
+        # A partner body's account reads nothing through row-level security: its window runs as the system and
+        # filters to its own body (liaison/body_app.py).
+        return NO_SCOPE
     if principal.is_staff:
         return DbScope.staff(gouvernorat_code=principal.gouvernorat_code, subject=principal.subject)
     # Public-realm caller: no rows until identity.get_reporter knows the account (DbScope.public(user_id)).
