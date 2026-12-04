@@ -808,6 +808,7 @@ erDiagram
         text closed_by_name
         datetime closed_at
         jsonb closing
+        text closure
         datetime next_sitrep_at
         uuid memory_id
         integer version
@@ -841,6 +842,20 @@ erDiagram
         text created_by_name
         datetime created_at
         text updated_by_name
+        datetime updated_at
+    }
+    crisis__axis_share {
+        uuid id PK
+        uuid axis_id FK
+        uuid body_id FK
+        text request
+        text status
+        text shared_by
+        text shared_by_name
+        datetime shared_at
+        text withdrawn_by_name
+        datetime withdrawn_at
+        text withdraw_reason
         datetime updated_at
     }
     crisis__building {
@@ -1144,6 +1159,7 @@ erDiagram
     crisis__axis ||--o{ crisis__axis : "parent_id"
     crisis__axis ||--o{ crisis__axis_incident : "axis_id"
     crisis__axis ||--o{ crisis__axis_lesson : "axis_id"
+    crisis__axis ||--o{ crisis__axis_share : "axis_id"
     crisis__axis ||--o{ crisis__building : "axis_id"
     crisis__axis ||--o{ crisis__building_card : "axis_id"
     crisis__axis ||--o{ crisis__building_sector : "axis_id"
@@ -1173,6 +1189,7 @@ erDiagram
     geo__gouvernorat ||--o{ crisis__axis : "gouvernorat_code"
     geo__gouvernorat ||--o{ crisis__request : "gouvernorat_code"
     geo__layer_feature ||--o{ crisis__shelter : "feature_id"
+    liaison__body ||--o{ crisis__axis_share : "body_id"
     liaison__body ||--o{ crisis__directive_event : "body_id"
     liaison__body ||--o{ crisis__directive_target : "body_id"
     liaison__body ||--o{ crisis__seat : "body_id"

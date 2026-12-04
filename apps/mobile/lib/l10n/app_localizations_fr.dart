@@ -9648,4 +9648,33 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get bodySeatsEmptyUpdate =>
       'Remplissez au moins une partie ou un moyen.';
+
+  @override
+  String get bodyMemoryOpen => 'Mémoire des axes clos';
+
+  @override
+  String get bodyMemoryIntro =>
+      'Les axes de crise que le commandant a clos puis ouverts à votre organisme à sa demande, en lecture seule : une mémoire nationale à consulter.';
+
+  @override
+  String get bodyMemoryEmpty => 'Aucun axe clos ouvert à votre organisme.';
+
+  @override
+  String bodyMemoryFigures(
+    int incidents,
+    int deceased,
+    int injured,
+    int rescued,
+    int evacuated,
+  ) {
+    return 'Interventions $incidents · Décès $deceased · Blessés $injured · Secourus $rescued · Évacués $evacuated';
+  }
+
+  @override
+  String bodyMemoryHours(String hours) {
+    return 'Durée $hours h';
+  }
+
+  @override
+  String get bodyMemoryPartial => 'Clos partiellement';
 }

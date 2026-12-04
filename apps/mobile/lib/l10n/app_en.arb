@@ -5184,5 +5184,37 @@
   "bodySeatsShared": "Shared with the other bodies",
   "bodySeatsCommittee": "For the committee only",
   "bodySeatsSend": "Send",
-  "bodySeatsEmptyUpdate": "Write at least one part or count one means."
+  "bodySeatsEmptyUpdate": "Write at least one part or count one means.",
+  "bodyMemoryOpen": "Closed axes memory",
+  "bodyMemoryIntro": "The crisis axes the commander closed and opened to your body at its request, read-only: a national memory for reference.",
+  "bodyMemoryEmpty": "No closed axis opened to your body yet.",
+  "bodyMemoryFigures": "Interventions {incidents} · Deaths {deceased} · Injured {injured} · Rescued {rescued} · Evacuated {evacuated}",
+  "@bodyMemoryFigures": {
+    "placeholders": {
+      "incidents": {
+        "type": "int"
+      },
+      "deceased": {
+        "type": "int"
+      },
+      "injured": {
+        "type": "int"
+      },
+      "rescued": {
+        "type": "int"
+      },
+      "evacuated": {
+        "type": "int"
+      }
+    }
+  },
+  "bodyMemoryHours": "Duration {hours} h",
+  "@bodyMemoryHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "bodyMemoryPartial": "Partially closed"
 }

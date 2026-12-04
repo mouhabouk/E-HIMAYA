@@ -34,7 +34,9 @@ async def _gate_on() -> None:
 async def gate() -> AsyncIterator[None]:
     # Self-audit item 2: an open national axis is a national crisis; the axes other tests left open are closed first.
     async with get_system_sessionmaker()() as s, s.begin():
-        await s.execute(text("UPDATE crisis.axis SET status = 'closed', closed_at = now() WHERE status = 'open'"))
+        await s.execute(
+            text("UPDATE crisis.axis SET status = 'closed', closure = 'final', closed_at = now() WHERE status = 'open'")
+        )
     await _gate_on()
     yield
     async with get_system_sessionmaker()() as s, s.begin():
@@ -121,9 +123,11 @@ async def test_activation_by_the_head_of_the_central_room_only(client: httpx.Asy
 
     r = await client.post(f"{path}/end", json={"reason": "انتهاء الأزمة"}, headers=head)
     assert r.status_code == 200 and r.json()["active"] is None and len(r.json()["history"]) == 1
-    # Its end closes the axis, with the reason as its closing summary.
+    # Yamen 2026-12-04: its end leaves the axis open; the commander closes it himself.
     axis = (await client.get(f"{URL}/crisis/axes/{axis_id}", headers=head)).json()["axis"]
-    assert axis["status"] == "closed" and axis["closing"]["summary"] == "انتهاء الأزمة"
+    assert axis["status"] == "open"
+    r = await client.post(f"{URL}/crisis/axes/{axis_id}/close", json={"summary": "انتهاء الأزمة"}, headers=head)
+    assert r.status_code == 200, r.text
     # An ended activation is closed: nothing changes it any more.
     async with get_system_sessionmaker()() as s:
         ended = (
@@ -158,6 +162,12 @@ async def test_committees_wait_for_the_activation(client: httpx.AsyncClient, sta
     r = await client.post(f"{URL}/levels", json={**levels, "level": "normal"}, headers=local)
     assert r.status_code == 200, r.text
     await client.post(f"{path}/end", json={"reason": "انتهاء"}, headers=head)
+    # The axis stays open until the commander closes it (Yamen 2026-12-04): the committees keep working until then.
+    r = await client.post(f"{URL}/levels", json={**levels, "level": "normal"}, headers=local)
+    assert r.status_code == 200, r.text
+    axis_id = (await client.get(path, headers=head)).json()["history"][0]["axis_id"]
+    r = await client.post(f"{URL}/crisis/axes/{axis_id}/close", json={"summary": "انتهاء الأزمة الوطنية"}, headers=head)
+    assert r.status_code == 200, r.text
     r = await client.post(f"{URL}/levels", json=levels, headers=local)
     assert r.json()["detail"] == "crisis_inactive"
 

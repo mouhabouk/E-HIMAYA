@@ -208,17 +208,8 @@ async def end(session: AsyncSession, principal: Principal, incident: Incident, r
     row.state, row.ended_at, row.end_reason, row.updated_at = "ended", now, reason.strip(), now
     row.ended_by, row.ended_by_name = audit.actor_of(principal), audit.name_of(principal)
     await session.flush()
-    # Self-audit item 2: the national crisis is its axis. With no other national crisis on it, the axis closes with
-    # the reason as its closing summary (its closing record and memory draft as for any axis).
-    if row.axis_id is not None:
-        others = await session.scalar(
-            select(Activation.id).where(
-                Activation.axis_id == row.axis_id, Activation.state == "active", Activation.id != row.id
-            )
-        )
-        axis = await session.get(Axis, row.axis_id, with_for_update=True)
-        if others is None and axis is not None and axis.status == "open":
-            await crisis_service.close_axis(session, principal, axis, row.end_reason or reason.strip())
+    # Yamen 2026-12-04: the end of the activation leaves its axis open; the commander closes the axis himself (its
+    # closing ends what is left of the national crisis, crisis/service.close_axis), and a closed axis stays read-only.
     await audit.record(
         session,
         actor=audit.actor_of(principal),

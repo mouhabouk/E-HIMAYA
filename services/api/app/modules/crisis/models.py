@@ -52,6 +52,8 @@ class Axis(Base):
     closed_by_name: Mapped[str | None] = mapped_column(Text)
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closing: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # 0157: a closed axis is closed partially (the commander may reopen it) or finally.
+    closure: Mapped[str | None] = mapped_column(Text)
     next_sitrep_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     memory_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     version: Mapped[int] = mapped_column(Integer, server_default="1")
@@ -454,4 +456,25 @@ class BuildingSector(Base):
     name: Mapped[str] = mapped_column(Text, primary_key=True)
     estimated: Mapped[int] = mapped_column(Integer)
     updated_by_name: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AxisShare(Base):
+    """A closed axis opened to a partner body, or to all of them (body_id null), on its request (0157): a national
+    memory the body reads in its window. Withdrawn, never deleted."""
+
+    __tablename__ = "axis_share"
+    __table_args__ = _S
+
+    id: Mapped[uuid.UUID] = _pk()
+    axis_id: Mapped[uuid.UUID] = _axis_fk()
+    body_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("liaison.body.id"))
+    request: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, server_default="shared")
+    shared_by: Mapped[str] = mapped_column(Text)
+    shared_by_name: Mapped[str | None] = mapped_column(Text)
+    shared_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    withdrawn_by_name: Mapped[str | None] = mapped_column(Text)
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    withdraw_reason: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

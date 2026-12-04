@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { AxisLesson, Seat, SeatsState, SeatUpdate, crisisApi } from "../lib/crisis";
+import type { AxisLesson, AxisShare, Seat, SeatsState, SeatUpdate, crisisApi } from "../lib/crisis";
 import { BUILDING_FILE, BUILDING_GRID, BUILDINGS_STATE, DIRECTIVES, EXPOSURE, EXPOSURE_STATE, first, JENDOUBA_AXIS, NABEUL_AXIS, NABEUL_DETAIL, overview, REQUEST, SITREPS, SOUSSE_AXIS, SUGGESTIONS } from "./crisisData";
 
 export * from "./crisisData";
@@ -82,6 +82,20 @@ export const SEAT_UPDATE: SeatUpdate = {
   archive_reason: null,
 };
 
+export const SHARE: AxisShare = {
+  id: "s1",
+  axis_id: "a1",
+  body_id: "b1",
+  body_name: "الحرس البحري",
+  request: "طلب الحرس البحري بالهاتف",
+  status: "shared",
+  shared_by_name: "رئيس القاعة",
+  shared_at: "2026-12-04T10:00:00Z",
+  withdrawn_by_name: null,
+  withdrawn_at: null,
+  withdraw_reason: null,
+};
+
 export function fakeCrisisApi(): CrisisApi {
   return {
     crisisAxes: vi.fn((status: "open" | "closed") => Promise.resolve(status === "open" ? [NABEUL_AXIS, JENDOUBA_AXIS, SOUSSE_AXIS] : [])),
@@ -145,6 +159,10 @@ export function fakeCrisisApi(): CrisisApi {
     editAxisLesson: vi.fn(() => Promise.resolve({ ...LESSON, status: "done" as const, proof: "مذكرة 12" })),
     dropAxisLesson: vi.fn(() => Promise.resolve({ ...LESSON, status: "dropped" as const, drop_reason: "مكررة" })),
     depositAxisLessons: vi.fn(() => Promise.resolve({ memory_id: "m1", deposited: 1 })),
+    axisShares: vi.fn(() => Promise.resolve([SHARE])),
+    exportAxisShares: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "crisis-axis-shares.csv" })),
+    shareAxis: vi.fn(() => Promise.resolve({ ...SHARE, id: "s2", body_id: null, body_name: null })),
+    withdrawAxisShare: vi.fn(() => Promise.resolve({ ...SHARE, status: "withdrawn" as const, withdraw_reason: "انتهى الغرض" })),
     axisSeats: vi.fn(() => Promise.resolve(SEATS)),
     exportAxisSeats: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "crisis-seats.csv" })),
     openSeat: vi.fn(() => Promise.resolve(SEAT)),

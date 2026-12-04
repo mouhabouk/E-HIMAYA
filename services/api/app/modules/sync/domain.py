@@ -54,6 +54,8 @@ _ORG_PARTS = (
 )
 _CRISIS_PARTS = (
     "axis_incident",
+    # 0157: a closed axis opened to the partner bodies, a national memory read in their window.
+    "axis_share",
     "axis_lesson",
     "directive",
     "directive_event",

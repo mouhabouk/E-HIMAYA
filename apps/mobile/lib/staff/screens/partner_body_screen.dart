@@ -12,6 +12,7 @@ import '../staff_chrome.dart';
 import '../staff_controller.dart';
 import '../staff_push.dart' show bodyDirectivePushes;
 import 'partner_body_members_screen.dart';
+import 'partner_body_memory_screen.dart';
 import 'partner_body_seats_screen.dart';
 
 /// The member and the directives of its body, asked again on every pull.
@@ -149,6 +150,23 @@ class _PartnerBodyScreenState extends ConsumerState<PartnerBodyScreen> {
                   ),
                   icon: const Icon(Icons.groups_outlined),
                   label: Text(l10n.bodySeatsOpen),
+                ),
+              ),
+            // Yamen 2026-12-04: the closed axes the commander opened to the body, read-only.
+            if (me != null && me.shows('partner_body_memory'))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: OutlinedButton.icon(
+                  key: const Key('body-memory-open'),
+                  onPressed: () => unawaited(
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PartnerBodyMemoryScreen(me: me),
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.history_edu_outlined),
+                  label: Text(l10n.bodyMemoryOpen),
                 ),
               ),
             if (async.isLoading && data == null)

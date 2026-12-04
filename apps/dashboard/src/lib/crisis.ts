@@ -84,6 +84,11 @@ export interface Axis {
   children: Axis[];
   can_manage: boolean;
   can_command: boolean;
+  /** 0157: the commander opens the closed axis to the partner bodies. */
+  can_share?: boolean;
+  /** 0157: «partial» (the commander may reopen it) or «final». */
+  closure?: "partial" | "final" | null;
+  can_reopen?: boolean;
   can_issue: boolean;
   /** The plan in force on the axis, a document of the register (phase L3b). */
   plan_document?: DocRef | null;
@@ -542,6 +547,21 @@ export interface SeatRouting {
   received_by_name: string | null;
 }
 
+// Yamen 2026-12-04 (0157): a closed axis opened, read-only, to the partner body that asked (or to all of them).
+export interface AxisShare {
+  id: string;
+  axis_id: string;
+  body_id: string | null;
+  body_name: string | null;
+  request: string;
+  status: "shared" | "withdrawn";
+  shared_by_name: string | null;
+  shared_at: string;
+  withdrawn_by_name: string | null;
+  withdrawn_at: string | null;
+  withdraw_reason: string | null;
+}
+
 export const crisisKeys = {
   all: ["crisis"] as const,
   axes: (status: "open" | "closed") => ["crisis", "axes", status] as const,
@@ -554,6 +574,7 @@ export const crisisKeys = {
   exposure: (id: string) => ["crisis", "exposure", id] as const,
   exposureMap: ["crisis", "exposureMap"] as const,
   lessons: (id: string, q: string, dropped: boolean) => ["crisis", "lessons", id, q, dropped] as const,
+  shares: (id: string, q: string, withdrawn: boolean) => ["crisis", "shares", id, q, withdrawn] as const,
   seats: (id: string, q: string, frozen: boolean) => ["crisis", "seats", id, q, frozen] as const,
   seatUpdates: (id: string, q: string, archived: boolean) => ["crisis", "seat-updates", id, q, archived] as const,
   seatRoutings: (id: string) => ["crisis", "seat-routings", id] as const,
@@ -591,8 +612,10 @@ export function crisisApi(api: ApiClient) {
       api.request<Axis>(axis(id), { method: "PATCH", body }),
     escalateAxis: (id: string, gouvernorats: number[], reason: string) =>
       api.request<Axis>(`${axis(id)}/escalate`, { method: "POST", body: { gouvernorats, reason } }),
-    closeAxis: (id: string, summary: string) =>
-      api.request<Axis>(`${axis(id)}/close`, { method: "POST", body: { summary } }),
+    closeAxis: (id: string, summary: string, final = true) =>
+      api.request<Axis>(`${axis(id)}/close`, { method: "POST", body: { summary, final } }),
+    // 0157: the commander's order to reopen a partially closed axis.
+    reopenAxis: (id: string, reason: string) => api.request<Axis>(`${axis(id)}/reopen`, { method: "POST", body: { reason } }),
     axisSuggestions: (id: string, signal?: AbortSignal) =>
       api.request<{ items: AxisIncident[] }>(`${axis(id)}/suggestions`, { signal }).then((b) => b.items),
     attachAxisIncident: (id: string, incidentId: string) =>
@@ -668,6 +691,15 @@ export function crisisApi(api: ApiClient) {
       api.request<AxisLesson>(`${C}/lessons/${enc(lessonId)}`, { method: "PATCH", body }),
     dropAxisLesson: (lessonId: string, reason: string) =>
       api.request<AxisLesson>(`${C}/lessons/${enc(lessonId)}/drop`, { method: "POST", body: { reason } }),
+    // Yamen 2026-12-04 (0157): the closed axis opened to the partner bodies, a national memory.
+    axisShares: (id: string, q: string, withdrawn: boolean, signal?: AbortSignal) =>
+      api.request<AxisShare[]>(`${axis(id)}/shares`, { query: { q: q || undefined, withdrawn }, signal }),
+    exportAxisShares: (id: string, q: string, withdrawn: boolean, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${axis(id)}/shares/export`, format, "crisis-axis-shares", { query: { q: q || undefined, withdrawn } }),
+    shareAxis: (id: string, body: { body_id: string | null; request: string }) =>
+      api.request<AxisShare>(`${axis(id)}/shares`, { method: "POST", body }),
+    withdrawAxisShare: (id: string, shareId: string, reason: string) =>
+      api.request<AxisShare>(`${axis(id)}/shares/${enc(shareId)}/withdraw`, { method: "POST", body: { reason } }),
     depositAxisLessons: (id: string) =>
       api.request<{ memory_id: string; deposited: number }>(`${axis(id)}/lessons/deposit`, { method: "POST", body: {} }),
     // Partner bodies' seats (0156).

@@ -9466,4 +9466,33 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get bodySeatsEmptyUpdate =>
       'اكتب جزءًا واحدًا على الأقل أو عُدّ وسيلة.';
+
+  @override
+  String get bodyMemoryOpen => 'ذاكرة المحاور المغلقة';
+
+  @override
+  String get bodyMemoryIntro =>
+      'محاور الأزمة التي أغلقها القائد وفتحها لجهتكم بطلبها، للقراءة فقط: ذاكرة وطنية للاستئناس.';
+
+  @override
+  String get bodyMemoryEmpty => 'لا محور مغلق مفتوح لجهتكم بعد.';
+
+  @override
+  String bodyMemoryFigures(
+    int incidents,
+    int deceased,
+    int injured,
+    int rescued,
+    int evacuated,
+  ) {
+    return 'التدخلات $incidents · الوفيات $deceased · الإصابات $injured · المُنقَذون $rescued · المُجلَون $evacuated';
+  }
+
+  @override
+  String bodyMemoryHours(String hours) {
+    return 'المدة $hours ساعة';
+  }
+
+  @override
+  String get bodyMemoryPartial => 'مغلق جزئيًا';
 }

@@ -46,6 +46,8 @@ CLOSED: dict[str, tuple[str, tuple[str, ...]]] = {
     # Partner bodies' seats (0156): a frozen seat and an archived update change no more (a new seat, a new update).
     "crisis.seat": ("status", ("frozen",)),
     "crisis.seat_update": ("status", ("archived",)),
+    # A closed axis opened to a partner body (Yamen 2026-12-04, 0157): a withdrawn opening is kept as it was.
+    "crisis.axis_share": ("status", ("withdrawn",)),
 }
 
 # A row that belongs to a closed record: (schema.table) → (parent table, the column that holds the parent's id, the

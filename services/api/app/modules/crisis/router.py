@@ -21,7 +21,7 @@ from app.core import table_export
 from app.core.db import get_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
-from app.modules.crisis import domain, exposure, lessons, schemas, seats, service, targets
+from app.modules.crisis import domain, exposure, lessons, memory_share, schemas, seats, service, targets
 from app.modules.crisis.models import (
     Axis,
     AxisEvent,
@@ -137,6 +137,9 @@ async def _axis_out(
         children=kids,
         can_manage=axis.status == "open" and domain.can_manage_axis(principal, axis.gouvernorat_code),
         can_command=axis.status == "open" and domain.is_commander(principal),
+        can_share=axis.status == "closed" and axis.parent_id is None and domain.is_commander(principal),
+        closure=axis.closure,
+        can_reopen=axis.closure == "partial" and axis.parent_id is None and domain.is_commander(principal),
         can_issue=axis.status == "open" and domain.can_issue(principal, axis.gouvernorat_code),
     )
 
@@ -369,7 +372,21 @@ async def escalate(
 async def close(principal: Reader, session: Session, axis_id: uuid.UUID, body: schemas.CloseIn) -> schemas.AxisOut:
     _require(domain.is_commander(principal))
     axis = await service.get_axis(session, axis_id, lock=True)
-    await service.close_axis(session, principal, axis, body.summary)
+    if axis.closure == "partial" and body.final:
+        await service.finalize_axis(session, principal, axis, body.summary)
+    else:
+        await service.close_axis(session, principal, axis, body.summary, final=body.final)
+    out = await _axis_out(session, principal, axis, await service.gouvernorat_names(session))
+    await session.commit()
+    return out
+
+
+@router.post("/axes/{axis_id}/reopen", response_model=schemas.AxisOut)
+async def reopen(principal: Reader, session: Session, axis_id: uuid.UUID, body: schemas.ReopenIn) -> schemas.AxisOut:
+    """0157: the commander reopens a partially closed axis when the crisis comes back (a final closing never)."""
+    _require(domain.is_commander(principal))
+    axis = await service.get_axis(session, axis_id, lock=True)
+    await service.reopen_axis(session, principal, axis, body.reason)
     out = await _axis_out(session, principal, axis, await service.gouvernorat_names(session))
     await session.commit()
     return out
@@ -1259,3 +1276,61 @@ async def export_axis_seat_routings(
     axis = await service.get_axis(session, axis_id)
     items = await seats.routings(session, axis.id, seat_id=seat_id)
     return table_export.respond(seats.routings_book(items), format, "crisis-seat-routings")
+
+
+# --- A closed axis, a national memory for the partner bodies (Yamen 2026-12-04, 0157) --------------------------------
+
+
+@router.get("/axes/{axis_id}/shares", response_model=list[memory_share.AxisShareOut])
+async def axis_shares(
+    principal: Reader,
+    session: Session,
+    axis_id: uuid.UUID,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    withdrawn: bool = False,
+) -> list[memory_share.AxisShareOut]:
+    _require(domain.is_room(principal))
+    axis = await service.get_axis(session, axis_id)
+    return await memory_share.listing(session, axis, q, withdrawn)
+
+
+@router.get("/axes/{axis_id}/shares/export")
+async def export_axis_shares(
+    principal: Reader,
+    session: Session,
+    axis_id: uuid.UUID,
+    format: table_export.Format = "xlsx",
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    withdrawn: bool = False,
+) -> Response:
+    _require(domain.is_room(principal))
+    axis = await service.get_axis(session, axis_id)
+    rows = await memory_share.listing(session, axis, q, withdrawn)
+    return table_export.respond(memory_share.shares_book(rows), format, "crisis-axis-shares")
+
+
+@router.post("/axes/{axis_id}/shares", response_model=memory_share.AxisShareOut, status_code=status.HTTP_201_CREATED)
+async def share_axis(
+    principal: Reader, session: Session, axis_id: uuid.UUID, body: memory_share.AxisShareIn
+) -> memory_share.AxisShareOut:
+    """The commander opens a closed axis to the body that asked (or to all the bodies), read-only."""
+    _require(domain.is_commander(principal))
+    axis = await service.get_axis(session, axis_id, lock=True)
+    out = await memory_share.share(session, principal, axis, body)
+    await session.commit()
+    return out
+
+
+@router.post("/axes/{axis_id}/shares/{share_id}/withdraw", response_model=memory_share.AxisShareOut)
+async def withdraw_axis_share(
+    principal: Reader,
+    session: Session,
+    axis_id: uuid.UUID,
+    share_id: uuid.UUID,
+    body: memory_share.AxisShareWithdrawIn,
+) -> memory_share.AxisShareOut:
+    _require(domain.is_commander(principal))
+    axis = await service.get_axis(session, axis_id)
+    out = await memory_share.withdraw(session, principal, axis, share_id, body.reason)
+    await session.commit()
+    return out

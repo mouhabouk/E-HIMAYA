@@ -596,8 +596,13 @@ async def escalate(session: AsyncSession, principal: Principal, axis: Axis, extr
     return root
 
 
-async def close_axis(session: AsyncSession, principal: Principal, axis: Axis, summary: str) -> Axis:
-    """The closing record (design §2.6) and a draft of the national memory with the timeline."""
+async def close_axis(
+    session: AsyncSession, principal: Principal, axis: Axis, summary: str, *, final: bool = True
+) -> Axis:
+    """The closing record (design §2.6) and a draft of the national memory with the timeline.
+
+    0157 (Yamen 2026-12-04): the closing is final or partial; a partial one may be reopened by the commander
+    (``reopen_axis``) and closed again, its memory draft written once (the first closing) and kept."""
     if axis.status != "open":
         raise conflict("axis_closed")
     if axis.parent_id is not None:
@@ -618,6 +623,7 @@ async def close_axis(session: AsyncSession, principal: Principal, axis: Axis, su
     closing = {**totals.model_dump(), "hours": hours, "summary": summary}
     for member in members:
         member.status = "closed"
+        member.closure = "final" if final else "partial"
         member.closed_by, member.closed_by_name, member.closed_at = (
             audit.actor_of(principal),
             audit.name_of(principal),
@@ -629,18 +635,93 @@ async def close_axis(session: AsyncSession, principal: Principal, axis: Axis, su
         member.next_sitrep_at = None
         member.version += 1
         member.updated_at = closed
-        await add_event(session, member.id, principal, "closed", {"hours": hours})
+        await add_event(session, member.id, principal, "closed", {"hours": hours, "closure": member.closure})
     codes = await codes_of(session, axis)
-    axis.memory_id = await memory_draft(session, principal, axis, ids, totals, hours, summary, codes)
+    if axis.memory_id is None:
+        axis.memory_id = await memory_draft(session, principal, axis, ids, totals, hours, summary, codes)
     await audit.record(
         session,
         actor=audit.actor_of(principal),
         action="crisis.axis_closed",
         target=str(axis.id),
-        details={"number": axis.number, "closing": closing},
+        details={"number": axis.number, "closing": closing, "closure": axis.closure},
         gouvernorats=codes,
     )
     await notify(session, "closed", axis, codes)
+    return axis
+
+
+async def _unlock(session: AsyncSession, members: list[Axis]) -> None:
+    """The commander's order on a closed axis passes the closed-record lock in this transaction only (0133's
+    ``ehimaya.closing``, as for the closing itself); the API checked the order first."""
+    keys = " ".join(f"crisis.axis:{m.id}" for m in members)
+    await session.execute(
+        text(
+            "SELECT set_config('ehimaya.closing', "
+            "coalesce(current_setting('ehimaya.closing', true), '') || ' ' || :k, true)"
+        ),
+        {"k": keys},
+    )
+
+
+async def reopen_axis(session: AsyncSession, principal: Principal, axis: Axis, reason: str) -> Axis:
+    """0157: a partially closed axis reopened by the commander when the crisis comes back (an epidemic with a new case
+    a month later). The closing record of the first wave stays in the timeline; a final closing is never reopened."""
+    if axis.status != "closed":
+        raise conflict("axis_open")
+    if axis.parent_id is not None:
+        raise conflict("close_the_national_axis")
+    if axis.closure != "partial":
+        raise conflict("axis_closed_final")
+    members = await family(session, axis)
+    await _unlock(session, members)
+    at = now()
+    for member in members:
+        await add_event(session, member.id, principal, "reopened", {"reason": reason, "closing": member.closing})
+        member.status, member.closure = "open", None
+        member.closed_by = member.closed_by_name = member.closed_at = None
+        member.closing = None
+        member.version += 1
+        member.updated_at = at
+    await session.flush()
+    codes = await codes_of(session, axis)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="crisis.axis_reopened",
+        target=str(axis.id),
+        reason=reason,
+        details={"number": axis.number},
+        gouvernorats=codes,
+    )
+    await notify(session, "reopened", axis, codes)
+    return axis
+
+
+async def finalize_axis(session: AsyncSession, principal: Principal, axis: Axis, summary: str) -> Axis:
+    """0157: a partial closing made final (the crisis is over for good); the axis stays closed and read-only."""
+    if axis.parent_id is not None:
+        raise conflict("close_the_national_axis")
+    members = await family(session, axis)
+    await _unlock(session, members)
+    at = now()
+    for member in members:
+        member.closure = "final"
+        if member.id == axis.id and member.closing is not None:
+            member.closing = {**member.closing, "summary": summary}
+        member.version += 1
+        member.updated_at = at
+        await add_event(session, member.id, principal, "finalized", {"summary": summary})
+    await session.flush()
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="crisis.axis_finalized",
+        target=str(axis.id),
+        reason=summary,
+        details={"number": axis.number},
+        gouvernorats=await codes_of(session, axis),
+    )
     return axis
 
 

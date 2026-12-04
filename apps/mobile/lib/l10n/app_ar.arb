@@ -2806,5 +2806,11 @@
   "bodySeatsShared": "مشتركة مع بقية الجهات",
   "bodySeatsCommittee": "للجنة فقط",
   "bodySeatsSend": "إرسال",
-  "bodySeatsEmptyUpdate": "اكتب جزءًا واحدًا على الأقل أو عُدّ وسيلة."
+  "bodySeatsEmptyUpdate": "اكتب جزءًا واحدًا على الأقل أو عُدّ وسيلة.",
+  "bodyMemoryOpen": "ذاكرة المحاور المغلقة",
+  "bodyMemoryIntro": "محاور الأزمة التي أغلقها القائد وفتحها لجهتكم بطلبها، للقراءة فقط: ذاكرة وطنية للاستئناس.",
+  "bodyMemoryEmpty": "لا محور مغلق مفتوح لجهتكم بعد.",
+  "bodyMemoryFigures": "التدخلات {incidents} · الوفيات {deceased} · الإصابات {injured} · المُنقَذون {rescued} · المُجلَون {evacuated}",
+  "bodyMemoryHours": "المدة {hours} ساعة",
+  "bodyMemoryPartial": "مغلق جزئيًا"
 }

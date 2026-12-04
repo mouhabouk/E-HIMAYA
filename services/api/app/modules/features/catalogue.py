@@ -1945,6 +1945,8 @@ CATALOGUE: tuple[Spec, ...] = (
             "PATCH /crisis/axes/{axis_id}",
             "POST /crisis/axes/{axis_id}/escalate",
             "POST /crisis/axes/{axis_id}/close",
+            # 0157: the commander's order to reopen a partially closed axis.
+            "POST /crisis/axes/{axis_id}/reopen",
             act_as=R.OPS_MANAGER,
         ),
         button(
@@ -2059,6 +2061,26 @@ CATALOGUE: tuple[Spec, ...] = (
             "axes.body_view",
             ("ما تستلمه كل جهة", "Ce que reçoit chaque organisme", "What each body receives"),
             "GET /crisis/bodies/{body_id}/directives",
+        ),
+        # Yamen 2026-12-04 (0157): a closed axis, a national memory for the partner bodies: the commander opens it,
+        # read-only, to the body that asked (or to all of them), and withdraws the opening with its reason.
+        tab(
+            "axes.memory",
+            ("فتح المحور المغلق للجهات", "Axe clos ouvert aux organismes", "Closed axis opened to bodies"),
+            "GET /crisis/axes/{axis_id}/shares",
+            "GET /crisis/axes/{axis_id}/shares/export",
+        ),
+        button(
+            "axes.memory_share",
+            ("فتح المحور لجهة بطلبها", "Ouvrir l'axe à un organisme", "Open the axis to a body"),
+            "POST /crisis/axes/{axis_id}/shares",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "axes.memory_withdraw",
+            ("سحب الفتح مع السبب", "Retirer l'ouverture", "Withdraw the opening"),
+            "POST /crisis/axes/{axis_id}/shares/{share_id}/withdraw",
+            act_as=R.OPS_MANAGER,
         ),
         button(
             "axes.relief",
@@ -4078,6 +4100,15 @@ CATALOGUE: tuple[Spec, ...] = (
             ("رفع الحيثيات", "Envoyer un point", "Post an update"),
             "POST /body/seats/{seat_id}/updates",
         ),
+    ),
+    # Yamen 2026-12-04 (0157): the closed crisis axes the commander opened to the body, read-only: a national memory.
+    page(
+        "partner_body_memory",
+        "field_app",
+        "",
+        ("ذاكرة المحاور المغلقة", "Mémoire des axes clos", "Closed axes memory"),
+        ("* /body/memory",),
+        button("partner_body_memory.search", ("البحث", "Recherche", "Search")),
     ),
     # Phase 3c (0152): the body's accounts manager keeps the list of its own members on the staff app: it submits a
     # member (the system administrator accepts or refuses it), corrects its details, or takes it off the list

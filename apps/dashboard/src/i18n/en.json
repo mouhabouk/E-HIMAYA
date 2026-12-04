@@ -6157,7 +6157,8 @@
         "unit_logs": "Unit activity logs",
         "capacity": "Capacity and shelters",
         "lessons": "Lessons learned",
-        "seats": "Partner bodies' representations on the crisis committee"
+        "seats": "Partner bodies' representations on the crisis committee",
+        "memory": "Memory for bodies"
       }
     },
     "axes": {
@@ -6215,7 +6216,15 @@
       "summary": "Final summary (at least 10 characters)",
       "closeConfirm": "Close and draft the national memory",
       "closed": "Closed",
-      "backupOpen": "Backup requested: {{count}}"
+      "backupOpen": "Backup requested: {{count}}",
+      "closure": {
+        "label": "Type of closing",
+        "final": "Final closing (never reopened)",
+        "partial": "Partial closing (reopened if the crisis returns)",
+        "partialPill": "Partially closed",
+        "reopen": "Reopen the axis",
+        "reopenReason": "Reason for reopening (a new case, for example)"
+      }
     },
     "add": {
       "shelter": "Add a shelter",
@@ -6617,6 +6626,28 @@
       "archive": "Archive",
       "archiveReason": "Reason for archiving",
       "casualties": "Any intervention with casualties (counts only, no identity)"
+    },
+    "shares": {
+      "title": "Closed axis opened to bodies",
+      "hint": "The axis is closed and read-only. The commander opens it to the partner body that asks, or to all of them, which read its closing record in their window as a national memory.",
+      "body": "Body",
+      "allBodies": "All bodies",
+      "request": "Request (who asked, when, how)",
+      "share": "Open the axis",
+      "withdraw": "Withdraw",
+      "withdrawReason": "Reason for withdrawal",
+      "showWithdrawn": "Show withdrawn",
+      "empty": "The axis is not opened to any body.",
+      "export": "Axis opened to bodies",
+      "status": {
+        "shared": "Opened",
+        "withdrawn": "Withdrawn"
+      },
+      "openOnly": "The axis opens to the bodies once closed.",
+      "pastTitle": "National memory: closed crises",
+      "pastHint": "Closed crises stay read-only; the commander goes back to them at any time from any new crisis.",
+      "pastEmpty": "No closed crisis yet.",
+      "sameKind": "Same kind"
     }
   },
   "register": {
