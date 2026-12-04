@@ -159,6 +159,7 @@ export function fakeCrisisApi(): CrisisApi {
     editAxisLesson: vi.fn(() => Promise.resolve({ ...LESSON, status: "done" as const, proof: "مذكرة 12" })),
     dropAxisLesson: vi.fn(() => Promise.resolve({ ...LESSON, status: "dropped" as const, drop_reason: "مكررة" })),
     depositAxisLessons: vi.fn(() => Promise.resolve({ memory_id: "m1", deposited: 1 })),
+    exportAxisSummary: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "crisis-summary.pdf" })),
     axisShares: vi.fn(() => Promise.resolve([SHARE])),
     exportAxisShares: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "crisis-axis-shares.csv" })),
     shareAxis: vi.fn(() => Promise.resolve({ ...SHARE, id: "s2", body_id: null, body_name: null })),

@@ -2064,6 +2064,12 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         # Yamen 2026-12-04 (0157): a closed axis, a national memory for the partner bodies: the commander opens it,
         # read-only, to the body that asked (or to all of them), and withdraws the opening with its reason.
+        # Yamen 2026-12-04: the crisis summary (PDF, Excel, CSV) through the reports engine.
+        button(
+            "axes.summary_export",
+            ("تصدير حوصلة الأزمة", "Exporter la synthèse de crise", "Export the crisis summary"),
+            "GET /crisis/axes/{axis_id}/summary/export",
+        ),
         tab(
             "axes.memory",
             ("فتح المحور المغلق للجهات", "Axe clos ouvert aux organismes", "Closed axis opened to bodies"),

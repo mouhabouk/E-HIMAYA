@@ -17,6 +17,7 @@ import { errorMessageKey } from "../lib/api";
 import { areaBounds, AXIS_LEVELS, crisisKeys, hoursUntil, type Axis, type AxisDetail } from "../lib/crisis";
 import { DEFAULT_QUERY, registerKeys } from "../lib/register";
 import { DocumentRefs } from "../components/RegisterBits";
+import { ExportButtons } from "../components/ExportButtons";
 import { PlanChecklist } from "../components/PlanChecklist";
 import { SearchTab } from "../components/InventorySearch";
 import { AxisLessons } from "../components/crisis/AxisLessons";
@@ -399,7 +400,7 @@ function Sitreps({ d }: { d: AxisDetail }) {
 
 export function AxisPage() {
   const { id = "" } = useParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const fmt = useFormat();
   const { api, mapStyleUrl } = useServices();
   const { nameOf } = useGouvernorats();
@@ -434,6 +435,8 @@ export function AxisPage() {
   const lessonsOpen = useCan("axes.lessons", true);
   // 0157: the closed axis opened, read-only, to the partner bodies (a national memory); hidden with its idea.
   const memoryAllowed = useCan("axes.memory", true);
+  // Yamen 2026-12-04: the crisis summary in PDF, Excel and CSV; hidden with its key.
+  const summaryOpen = useCan("axes.summary_export", true);
   // Partner bodies' representations in the crisis committee (0156), with the automatic attachment and routing.
   const seatsOpen = useCan("axes.seats", true);
   const canRemindLeaders = useCan("incidents.unit_log_remind", true);
@@ -519,6 +522,15 @@ export function AxisPage() {
       <div className="ops-side ops-side--start">
         <Panel title={t("crisis.axis.situation")}>
           <FigureTiles f={f} />
+          {summaryOpen && (
+            <div data-feature="axes.summary_export">
+              <ExportButtons
+                showLabel
+                label={t("crisis.axis.summaryExport")}
+                file={(format) => api.exportAxisSummary(a.id, format, i18n.language.slice(0, 2))}
+              />
+            </div>
+          )}
           <PlanBlock axis={a} />
           {a.can_command && <Commander axis={a} />}
         </Panel>

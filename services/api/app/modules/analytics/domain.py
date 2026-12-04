@@ -56,6 +56,8 @@ KIND_LABELS: dict[str, LabelPair] = {
         "fr": "Fenêtre de décision : recherche",
         "en": "Decision window: search",
     },
+    # Yamen 2026-12-04: the summary of a crisis axis (crisis/summary.py), exported on demand like the window's.
+    "crisis_summary": {"ar": "حوصلة أزمة", "fr": "Synthèse de crise", "en": "Crisis summary"},
     "window_compare": {
         "ar": "نافذة القرار: مقارنة",
         "fr": "Fenêtre de décision : comparaison",

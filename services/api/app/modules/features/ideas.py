@@ -651,6 +651,7 @@ IDEAS: tuple[Idea, ...] = (
             "partner_body_members.edit",
             "partner_body_members.archive",
             "axes.memory",
+            "axes.summary_export",
             "axes.memory_share",
             "axes.memory_withdraw",
             "partner_body_memory",
