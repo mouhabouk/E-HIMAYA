@@ -196,6 +196,11 @@ async def test_request_accept_suggest_attach_and_figures(
     detail = (await client.get(f"{URL}/axes/{axis_id}", headers=room(staff))).json()
     assert detail["axis"]["figures"]["backup_open"] == 2 and detail["incidents"][0]["backup_open"] == 2
     assert detail["incidents"][0]["backup_items"] == ["ambulance", "heavy_equipment", "police"]
+    # The two missions were only the alerts' carriers: removed, so the vehicle's figures elsewhere stay as they were.
+    await session.execute(
+        text("DELETE FROM ops.assignment WHERE incident_id = :i AND created_by = 'test'"), {"i": inside}
+    )
+    await session.commit()
 
     # Shelters, evacuations, needs.
     shelter = await client.post(
