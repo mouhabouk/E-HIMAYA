@@ -113,6 +113,7 @@ export function fakeCrisisApi(): CrisisApi {
     updateAxis: vi.fn(() => Promise.resolve(NABEUL_AXIS)),
     escalateAxis: vi.fn(() => Promise.resolve(NABEUL_AXIS)),
     closeAxis: vi.fn(() => Promise.resolve(NABEUL_AXIS)),
+    reopenAxis: vi.fn(() => Promise.resolve(NABEUL_AXIS)),
     axisSuggestions: vi.fn(() => Promise.resolve(SUGGESTIONS)),
     attachAxisIncident: vi.fn(() => Promise.resolve(undefined)),
     detachAxisIncident: vi.fn(() => Promise.resolve(undefined)),
