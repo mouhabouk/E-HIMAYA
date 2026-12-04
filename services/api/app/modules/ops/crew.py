@@ -28,7 +28,7 @@ from app.modules.audit import service as audit
 from app.modules.features import service as features_service
 from app.modules.geo.models import Delegation, Layer, LayerFeature
 from app.modules.incident_sites import service as incident_sites
-from app.modules.inventory import kit_service
+from app.modules.inventory import cards, kit_service
 from app.modules.ops import field_agents, interventions, record, resources, schemas, templates
 from app.modules.ops import service as incidents
 from app.modules.ops.domain import ACTIVE_ASSIGNMENT, classification_allowed
@@ -209,7 +209,12 @@ async def crew_agents(session: AsyncSession, principal: Principal) -> list[schem
         )
         .order_by(FieldAgent.shift_label.nulls_last(), FieldAgent.name)
     )
-    return [agent_ref(a) for a in rows]
+    agents = list(rows)
+    # Self-audit item 1: an agent on leave or absent in the personnel file is not offered for the crew.
+    found = await cards.cards(session, [a.agent_id for a in agents if a.agent_id])
+    return [
+        agent_ref(a) for a in agents if a.agent_id is None or a.agent_id not in found or found[a.agent_id].available
+    ]
 
 
 async def vehicles(session: AsyncSession, principal: Principal) -> list[schemas.CrewResource]:
@@ -275,17 +280,21 @@ async def _crew_ids(session: AsyncSession, gouvernorat_code: int, ids: list[uuid
     wanted = list(dict.fromkeys(ids))
     if not wanted:
         return []
-    found = set(
-        await session.scalars(
-            select(FieldAgent.id).where(
+    rows = (
+        await session.execute(
+            select(FieldAgent.id, FieldAgent.agent_id).where(
                 FieldAgent.id.in_(wanted),
                 FieldAgent.gouvernorat_code == gouvernorat_code,
                 FieldAgent.status == "active",
             )
         )
-    )
-    if found != set(wanted):
+    ).all()
+    if {r.id for r in rows} != set(wanted):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_agent")
+    # Self-audit item 1: the card in the staff register decides who can go out (leave, sickness, absence).
+    found = await cards.cards(session, [r.agent_id for r in rows if r.agent_id])
+    if any(not c.available for c in found.values()):
+        raise HTTPException(status.HTTP_409_CONFLICT, "agent_unavailable")
     return wanted
 
 
@@ -363,6 +372,8 @@ def alert_out(a: CrewAlert, label: str | None = None) -> schemas.AlertOut:
         seen_by_name=a.seen_by_name,
         seen_at=a.seen_at,
         via=a.via or "app",
+        source=a.source or "alert",
+        note=a.note,
     )
 
 
@@ -768,23 +779,44 @@ async def first_report(
     kinds = list(dict.fromkeys(body.backup_kinds))
     backup = body.backup_needed or bool(kinds)
     _event(session, principal, body, "first_report", assignment)
-    session.add(
-        FieldReport(
-            incident_id=assignment.incident_id,
-            assignment_id=assignment.id,
-            kind="update" if earlier else "first",
-            category=body.category,
-            classification=body.classification,
-            severity=body.severity,
-            backup_needed=backup,
-            backup_kinds=kinds if backup else [],
-            backup_note=body.backup_note if backup else None,
-            crew_danger=body.crew_danger,
-            author=principal.subject,
-            author_name=audit.name_of(principal),
-            device_at=body.device_at,
-        )
+    report = FieldReport(
+        incident_id=assignment.incident_id,
+        assignment_id=assignment.id,
+        kind="update" if earlier else "first",
+        category=body.category,
+        classification=body.classification,
+        severity=body.severity,
+        backup_needed=backup,
+        backup_kinds=kinds if backup else [],
+        backup_note=body.backup_note if backup else None,
+        crew_danger=body.crew_danger,
+        author=principal.subject,
+        author_name=audit.name_of(principal),
+        device_at=body.device_at,
     )
+    session.add(report)
+    await session.flush()
+    # Self-audit item 4: backup or danger asked in the report is the same alert the room watches.
+    for kind, wanted, items, note in (
+        ("backup", backup, kinds, body.backup_note),
+        ("danger", body.crew_danger, [], None),
+    ):
+        if wanted:
+            session.add(
+                CrewAlert(
+                    incident_id=assignment.incident_id,
+                    assignment_id=assignment.id,
+                    kind=kind,
+                    items=items,
+                    created_by=principal.subject,
+                    created_by_name=audit.name_of(principal),
+                    device_at=body.device_at,
+                    via=VIA.get(),
+                    source="field_report",
+                    field_report_id=report.id,
+                    note=note,
+                )
+            )
     _timeline(
         session,
         assignment,

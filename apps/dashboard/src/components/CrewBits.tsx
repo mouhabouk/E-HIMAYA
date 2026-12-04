@@ -231,6 +231,11 @@ function AlertRow({
         {": "}
         {what}
         {items && <span> — {items}</span>}
+        {alert.note && (
+          <div className="cell-sub" dir="auto">
+            {alert.note}
+          </div>
+        )}
         <div className="cell-sub">
           {alert.created_by_name && (
             <span dir="auto">{alert.created_by_name} · </span>
@@ -242,6 +247,13 @@ function AlertRow({
               <span className="chip chip--crew-waiting">
                 {t("crew.viaSms")}
               </span>
+            </>
+          )}
+          {/* Self-audit item 4: one alert, whichever screen of the team wrote it. */}
+          {alert.source && alert.source !== "alert" && (
+            <>
+              {" · "}
+              {t(`crew.alertSource.${alert.source}`)}
             </>
           )}
           {seen && (

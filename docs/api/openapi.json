@@ -26963,6 +26963,18 @@
               }
             ],
             "title": "Shift Label"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
           }
         },
         "required": [
@@ -26986,6 +26998,29 @@
               }
             ],
             "title": "Activated At"
+          },
+          "agent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id"
+          },
+          "availability": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
           },
           "charter_accepted_at": {
             "anyOf": [
@@ -27146,6 +27181,18 @@
       },
       "FieldAgentPatch": {
         "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id"
+          },
           "function": {
             "anyOf": [
               {
@@ -34259,6 +34306,18 @@
               }
             ],
             "title": "Axis Id"
+          },
+          "backup_items": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Backup Items",
+            "type": "array"
+          },
+          "backup_open": {
+            "default": 0,
+            "title": "Backup Open",
+            "type": "integer"
           },
           "category": {
             "title": "Category",
@@ -81061,6 +81120,11 @@
       },
       "app__modules__crisis__schemas__Figures": {
         "properties": {
+          "backup_open": {
+            "default": 0,
+            "title": "Backup Open",
+            "type": "integer"
+          },
           "deceased": {
             "default": 0,
             "title": "Deceased",
@@ -89720,6 +89784,17 @@
             "title": "Kind",
             "type": "string"
           },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
           "resource_label": {
             "anyOf": [
               {
@@ -89753,6 +89828,16 @@
               }
             ],
             "title": "Seen By Name"
+          },
+          "source": {
+            "default": "alert",
+            "enum": [
+              "alert",
+              "field_report",
+              "par_sitrep"
+            ],
+            "title": "Source",
+            "type": "string"
           },
           "via": {
             "default": "app",

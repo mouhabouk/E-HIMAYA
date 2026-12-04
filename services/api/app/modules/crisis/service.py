@@ -38,7 +38,7 @@ from app.modules.crisis.models import (
 from app.modules.evidence.service import signing_key
 from app.modules.geo.models import Gouvernorat
 from app.modules.liaison.models import Body as LiaisonBody
-from app.modules.ops.models import Assignment, CasualtyCount, Incident, Resource
+from app.modules.ops.models import Assignment, CasualtyCount, CrewAlert, Incident, Resource
 from app.modules.orgs.certificate import key_id_of
 from app.modules.register import service as register
 from app.modules.settings import service as settings
@@ -234,6 +234,15 @@ async def figures(session: AsyncSession, axis_ids: list[uuid.UUID]) -> schemas.F
             .group_by(Resource.kind)
         )
         out.resources_by_kind = {k: int(n) for k, n in kinds.all()}
+        # Self-audit item 4: the teams' backup requests not yet seen by the room, read from the one alert table.
+        out.backup_open = int(
+            await session.scalar(
+                select(func.count()).where(
+                    CrewAlert.incident_id.in_(incident_ids), CrewAlert.kind == "backup", CrewAlert.seen_at.is_(None)
+                )
+            )
+            or 0
+        )
         out.resources = sum(out.resources_by_kind.values())
         out.volunteers = int(
             await session.scalar(
@@ -305,6 +314,16 @@ async def incidents_out(
             )
         ).all()
     )
+    # Self-audit item 4: the backup each intervention still waits for (several requests, several teams or bodies).
+    backup: dict[uuid.UUID, list[list[str]]] = {}
+    for incident_id, items in (
+        await session.execute(
+            select(CrewAlert.incident_id, CrewAlert.items).where(
+                CrewAlert.incident_id.in_(ids), CrewAlert.kind == "backup", CrewAlert.seen_at.is_(None)
+            )
+        )
+    ).all():
+        backup.setdefault(incident_id, []).append(list(items or []))
     room = domain.is_room(principal)
     out = []
     for incident, y, x, counts in rows:
@@ -327,6 +346,8 @@ async def incidents_out(
                 resources=int(engaged.get(incident.id, 0)),
                 attached_by_name=found.attached_by_name if found and room else None,
                 attached_at=found.attached_at if found else None,
+                backup_open=len(backup.get(incident.id, [])),
+                backup_items=sorted({i for items in backup.get(incident.id, []) for i in items}),
             )
         )
     return out

@@ -5603,6 +5603,10 @@
       "at_hospital": "À l'hôpital",
       "available": "Disponible au retour",
       "back_at_unit": "Rentré à l'unité"
+    },
+    "alertSource": {
+      "field_report": "depuis le point de situation",
+      "par_sitrep": "depuis le contrôle des effectifs"
     }
   },
   "templates": {
@@ -6194,7 +6198,8 @@
       "close": "Clôturer l’axe",
       "summary": "Bilan final (10 caractères au moins)",
       "closeConfirm": "Clôturer et créer le brouillon de mémoire",
-      "closed": "Clôturé"
+      "closed": "Clôturé",
+      "backupOpen": "Renforts demandés : {{count}}"
     },
     "add": {
       "shelter": "Ajouter un centre",
@@ -9262,7 +9267,17 @@
     "codeFor": "Code d'activation de {{name}} (matricule {{matricule}}) :",
     "codeOnce": "Remettez-le directement à l'agent : il ne s'affichera plus et ne sert qu'une fois.",
     "codeUntil": "Valable jusqu'au {{time}}.",
-    "codeHanded": "Remis"
+    "codeHanded": "Remis",
+    "card": {
+      "unlinked": "Non relié à une fiche du registre des agents",
+      "on_duty": "En service",
+      "mission": "En mission",
+      "rest": "Repos",
+      "leave": "Congé",
+      "sick": "Maladie",
+      "training": "Formation",
+      "absent": "Absent selon le dossier du personnel"
+    }
   },
   "cameras": {
     "pageTitle": "Caméras des établissements et pré-alertes",

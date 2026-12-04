@@ -5603,6 +5603,10 @@
       "at_hospital": "At hospital",
       "available": "Available on the way back",
       "back_at_unit": "Back at the unit"
+    },
+    "alertSource": {
+      "field_report": "from the situation report",
+      "par_sitrep": "from the headcount"
     }
   },
   "templates": {
@@ -6194,7 +6198,8 @@
       "close": "Close the axis",
       "summary": "Final summary (at least 10 characters)",
       "closeConfirm": "Close and draft the national memory",
-      "closed": "Closed"
+      "closed": "Closed",
+      "backupOpen": "Backup requested: {{count}}"
     },
     "add": {
       "shelter": "Add a shelter",
@@ -9262,7 +9267,17 @@
     "codeFor": "Activation code of {{name}} (professional number {{matricule}}):",
     "codeOnce": "Hand it to the agent directly: it will not show again and works once.",
     "codeUntil": "Valid until {{time}}.",
-    "codeHanded": "Handed over"
+    "codeHanded": "Handed over",
+    "card": {
+      "unlinked": "Not linked to a card in the staff register",
+      "on_duty": "On duty",
+      "mission": "On mission",
+      "rest": "Rest",
+      "leave": "Leave",
+      "sick": "Sick",
+      "training": "Training",
+      "absent": "Absent per the personnel file"
+    }
   },
   "cameras": {
     "pageTitle": "Institution cameras and pre-alerts",

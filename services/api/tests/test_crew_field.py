@@ -98,6 +98,15 @@ async def test_situation_reports_and_counters(client: httpx.AsyncClient, staff: 
     assert detail["casualties"]["injured_serious"] == 1
     entries = [e for e in detail["timeline"] if e["kind"] == "field_report"]
     assert {e["payload"]["report"] for e in entries} == {"first", "update"}
+    # Self-audit item 4: the backup asked in the first report is the same alert as the buttons', unseen by the room.
+    from_report = [a for a in detail["alerts"] if a["source"] == "field_report"]
+    assert len(from_report) == 1 and from_report[0]["kind"] == "backup"
+    assert from_report[0]["items"] == ["ambulance", "extrication"] and from_report[0]["seen_at"] is None
+    # Several requests for one intervention, from the buttons too, each with the means or bodies it names.
+    r = await leader.post(f"{path}/alerts", write(kind="backup", items=["police", "heavy_equipment"]))
+    assert r.status_code == 200, r.text
+    detail = await _incident(client, staff, incident_id)
+    assert sorted(a["source"] for a in detail["alerts"]) == ["alert", "field_report"]
 
 
 async def test_alerts_seen_by_the_room(client: httpx.AsyncClient, staff: Staff) -> None:

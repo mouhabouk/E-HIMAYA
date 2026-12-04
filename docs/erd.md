@@ -2779,6 +2779,10 @@ erDiagram
         text seen_by_name
         datetime seen_at
         text via
+        text source
+        uuid field_report_id FK
+        bigint sitrep_id FK
+        text note
     }
     ops__crew_event {
         uuid client_id PK
@@ -2911,6 +2915,7 @@ erDiagram
         datetime disabled_at
         text disabled_by
         text disabled_reason
+        uuid agent_id FK
     }
     ops__field_attachment {
         uuid id PK
@@ -3321,6 +3326,7 @@ erDiagram
     geo__layer_feature ||--o{ ops__casualty_transport : "hospital_ref"
     identity__volunteer ||--o{ ops__assignment : "volunteer_id"
     identity__volunteer ||--o{ ops__callout_target : "volunteer_id"
+    inv__agent ||--o{ ops__field_agent : "agent_id"
     inv__category ||--o{ ops__resource : "category_key"
     ops__assignment ||--o{ ops__callout_target : "assignment_id"
     ops__assignment ||--o{ ops__casualty_transport : "assignment_id"
@@ -3339,6 +3345,7 @@ erDiagram
     ops__display_screen ||--o{ ops__display_pairing : "screen_id"
     ops__field_agent ||--o{ ops__staff_device : "agent_id"
     ops__field_drawing ||--o{ ops__field_drawing_event : "drawing_id"
+    ops__field_report ||--o{ ops__crew_alert : "field_report_id"
     ops__field_symbol ||--o{ ops__field_drawing : "symbol"
     ops__incident ||--o{ ops__assignment : "incident_id"
     ops__incident ||--o{ ops__callout : "incident_id"
@@ -3381,6 +3388,7 @@ erDiagram
     ops__unit ||--o{ ops__unit_log : "unit_id"
     ops__unit_log ||--o{ ops__unit_log_line : "log_id"
     ops__vehicle_event ||--o{ ops__reposition_order : "vehicle_event_id"
+    par__sitrep ||--o{ ops__crew_alert : "sitrep_id"
 ```
 
 ## org

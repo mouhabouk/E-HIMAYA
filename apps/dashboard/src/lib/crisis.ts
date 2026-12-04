@@ -118,6 +118,9 @@ export interface AxisIncident {
   resources: number;
   attached_by_name: string | null;
   attached_at: string | null;
+  /** Self-audit item 4: backup requests of the teams not yet seen by the room, and what they ask for. */
+  backup_open?: number;
+  backup_items?: string[];
 }
 
 export interface Shelter {

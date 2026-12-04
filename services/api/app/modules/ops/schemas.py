@@ -653,6 +653,9 @@ class AlertOut(BaseModel):
     seen_at: datetime | None
     #: "sms" when it came as a signed text message, without its chips (phase P4d).
     via: Literal["app", "sms"] = "app"
+    #: Self-audit item 4: the screen that wrote the request (alert buttons, situation report, headcount word).
+    source: Literal["alert", "field_report", "par_sitrep"] = "alert"
+    note: str | None = None
 
 
 class AttachmentOut(BaseModel):
@@ -1040,6 +1043,9 @@ class FieldAgentIn(BaseModel):
     phone: FieldPhone | None = None
     # A national account names the gouvernorat; a regional one acts on its own.
     gouvernorat_code: int | None = Field(default=None, ge=11, le=83)
+    # Self-audit item 1: the account joins the agent's card in the staff register, found by the professional number;
+    # for someone not yet in the register, the unit makes the card with the account.
+    unit_id: uuid.UUID | None = None
 
 
 class FieldAgentPatch(BaseModel):
@@ -1049,6 +1055,8 @@ class FieldAgentPatch(BaseModel):
     phone: FieldPhone | None = None
     # Typed by the room chief from the phone's box (Android does not let an app read it).
     imei: Imei | None = None
+    # Links an older account to its card in the staff register (self-audit item 1).
+    agent_id: uuid.UUID | None = None
 
 
 class FieldAgentAction(BaseModel):
@@ -1091,6 +1099,10 @@ class FieldAgentOut(BaseModel):
     disabled_reason: str | None
     device: FieldDeviceOut | None
     last_position: FieldPosition | None
+    # Self-audit item 1: the card in the staff register, and the availability it gives (``absent``: leave or absence
+    # in the personnel file today). An unlinked account shows none.
+    agent_id: uuid.UUID | None = None
+    availability: str | None = None
 
 
 class FieldActivateDevice(BaseModel):

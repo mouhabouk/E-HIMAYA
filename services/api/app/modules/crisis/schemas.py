@@ -85,6 +85,8 @@ class Figures(BaseModel):
     decisions_failed: int = 0
     done_share: float | None = None
     mean_hours_to_done: float | None = None
+    # Self-audit item 4: backup requests of the teams on the axis' interventions not yet seen by the room.
+    backup_open: int = 0
 
 
 class DocRef(BaseModel):
@@ -198,6 +200,10 @@ class IncidentOut(BaseModel):
     resources: int = 0
     attached_by_name: str | None = None
     attached_at: datetime | None = None
+    # Self-audit item 4: backup requests still waiting (one alert table, any screen of the team), and the means or
+    # partner bodies they name.
+    backup_open: int = 0
+    backup_items: list[str] = Field(default_factory=list)
 
 
 class IncidentList(BaseModel):

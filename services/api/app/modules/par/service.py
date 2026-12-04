@@ -22,7 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import as_system
 from app.core.security import Principal
 from app.modules.audit import service as audit
-from app.modules.ops.models import Assignment, FieldAgent, Incident, Resource, Shift
+from app.modules.ops.models import Assignment, CrewAlert, FieldAgent, Incident, Resource, Shift
 from app.modules.par import schemas
 from app.modules.par.models import Closure, Event, Missing, Setting, Sitrep, Team
 
@@ -792,6 +792,22 @@ async def sitrep(
         _name(principal),
     )
     await session.flush()
+    if body.reinforcement:
+        # Self-audit item 4: the leader's call for backup is the same alert the room watches on the intervention.
+        session.add(
+            CrewAlert(
+                incident_id=incident.id,
+                assignment_id=team.assignment_id,
+                kind="backup",
+                items=[],
+                created_by=principal.subject,
+                created_by_name=_name(principal),
+                source="par_sitrep",
+                sitrep_id=row.id,
+                note=(text or (body.transcript if body.voice_seconds else None) or "")[:2000] or None,
+            )
+        )
+        await session.flush()
     return row
 
 
