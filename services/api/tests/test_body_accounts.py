@@ -165,3 +165,107 @@ async def test_body_accounts_from_request_to_suspension(
     suspend = f"{LIAISON}/body-accounts/{row['id']}/suspend"
     r = await client.post(suspend, json={"reason": "غادر الجهة"}, headers=admin(staff))
     assert r.status_code == 200 and r.json()["status"] == "suspended"
+
+
+async def test_accounts_manager_keeps_its_body_list(
+    client: httpx.AsyncClient,
+    staff: Staff,
+    directory: FakeDirectory,  # noqa: F811
+    no_crisis: None,  # noqa: F811
+) -> None:
+    """Phase 3c (0152): the system administrator names a body's accounts manager, proposed by its head, with a cap;
+    the manager submits and keeps its own body's members only, and the administrator still decides every account."""
+    body_id = await new_body("[SIM] الحماية المدنية البحرية")
+    other_id = await new_body("[SIM] الديوانة")
+    accounts = f"{LIAISON}/bodies/{body_id}/accounts"
+    manage = f"{LIAISON}/bodies/{body_id}/accounts-manager"
+    tag = uuid.uuid4().hex[:6]
+    inside = {"mode": "inside", "reason": "تفعيل الجهة داخل المنظومة"}
+    for b in (body_id, other_id):
+        assert (await client.put(f"{LIAISON}/bodies/{b}/mode", json=inside, headers=admin(staff))).status_code == 200
+
+    async def accepted(target: str, name: str, username: str) -> tuple[str, str]:
+        row = (await client.post(target, json={"full_name": name, "username": username}, headers=central(staff))).json()
+        r = await client.post(f"{LIAISON}/body-accounts/{row['id']}/approve", headers=admin(staff))
+        assert r.status_code == 200, r.text
+        (sub,) = [a for a, acc in directory.accounts.items() if acc.username == username]
+        return row["id"], sub
+
+    head_id, head_sub = await accepted(accounts, "مدير الحسابات", f"head.{tag}")
+    plain_id, plain_sub = await accepted(accounts, "عضو عادي", f"plain.{tag}")
+    await accepted(f"{LIAISON}/bodies/{other_id}/accounts", "عضو جهة أخرى", f"far.{tag}")
+    boss = member(staff, head_sub)
+
+    # Not a manager yet: the window refuses the list.
+    r = await client.get(f"{BODY}/members", headers=boss)
+    assert (r.status_code, r.json()["detail"]) == (403, "not_accounts_manager")
+
+    # The system administrator alone names the manager, with the cap and who proposed it.
+    name = {"account_id": head_id, "cap": 3, "proposed_by": "رئيس الجهة"}
+    assert (await client.put(manage, json=name, headers=central(staff))).status_code == 403
+    r = await client.put(manage, json={**name, "cap": 1}, headers=admin(staff))
+    assert (r.status_code, r.json()["detail"]) == (409, "cap_below_used")
+    r = await client.put(manage, json=name, headers=admin(staff))
+    assert r.status_code == 200, r.text
+    assert (r.json()["cap"], r.json()["used"]) == (3, 2)
+    assert [a["manager"] for a in r.json()["items"] if a["id"] == head_id] == [True]
+    me = (await client.get(f"{BODY}/me", headers=boss)).json()
+    assert me["accounts_manager"] is True
+    assert (await client.get(f"{BODY}/me", headers=member(staff, plain_sub))).json()["accounts_manager"] is False
+    r = await client.get(f"{BODY}/members", headers=member(staff, plain_sub))
+    assert (r.status_code, r.json()["detail"]) == (403, "not_accounts_manager")
+
+    # The room no longer enters this body's list.
+    r = await client.post(accounts, json={"full_name": "طلب القاعة", "username": f"room.{tag}"}, headers=central(staff))
+    assert (r.status_code, r.json()["detail"]) == (409, "body_has_manager")
+
+    # The manager submits a member; it waits for the administrator, and the cap holds.
+    r = await client.post(f"{BODY}/members", json={"full_name": "عضو جديد", "username": f"new.{tag}"}, headers=boss)
+    assert r.status_code == 201, r.text
+    new = r.json()
+    assert (new["status"], new["requested_via"]) == ("pending", "manager")
+    r = await client.post(f"{BODY}/members", json={"full_name": "عضو زائد", "username": f"more.{tag}"}, headers=boss)
+    assert (r.status_code, r.json()["detail"]) == (409, "accounts_cap_reached")
+    queue = (await client.get(f"{LIAISON}/body-accounts", params={"q": f"new.{tag}"}, headers=admin(staff))).json()
+    assert [a["id"] for a in queue] == [new["id"]]
+
+    # Corrections: the username while waiting only; another body's member is out of reach.
+    r = await client.patch(
+        f"{BODY}/members/{new['id']}", json={"username": f"renamed.{tag}", "phone": "71 000 000"}, headers=boss
+    )
+    assert r.status_code == 200 and r.json()["username"] == f"renamed.{tag}"
+    r = await client.patch(f"{BODY}/members/{plain_id}", json={"username": f"x.{tag}"}, headers=boss)
+    assert (r.status_code, r.json()["detail"]) == (409, "username_fixed")
+    r = await client.patch(f"{BODY}/members/{plain_id}", json={"title": "ضابط اتصال"}, headers=boss)
+    assert r.status_code == 200 and r.json()["title"] == "ضابط اتصال"
+    listed = (await client.get(f"{BODY}/members", headers=boss)).json()
+    assert {a["body_id"] for a in listed["items"]} == {body_id} and listed["used"] == 3
+    theirs = (await client.get(f"{LIAISON}/bodies/{other_id}/accounts", headers=central(staff))).json()[0]["id"]
+    for call in (
+        client.patch(f"{BODY}/members/{theirs}", json={"title": "x"}, headers=boss),
+        client.post(f"{BODY}/members/{theirs}/archive", json={"reason": "ليس من جهتنا"}, headers=boss),
+    ):
+        assert (await call).status_code == 404
+
+    # Off the list, never deleted: a waiting request withdrawn, an active member suspended; not the manager itself.
+    r = await client.post(f"{BODY}/members/{head_id}/archive", json={"reason": "مغادرة الجهة"}, headers=boss)
+    assert (r.status_code, r.json()["detail"]) == (409, "own_account")
+    r = await client.post(f"{BODY}/members/{new['id']}/archive", json={"reason": "خطأ في الاسم"}, headers=boss)
+    assert r.status_code == 200 and r.json()["status"] == "refused"
+    r = await client.post(f"{BODY}/members/{plain_id}/archive", json={"reason": "مغادرة الجهة"}, headers=boss)
+    assert r.status_code == 200 and r.json()["status"] == "suspended"
+    assert directory.accounts[plain_sub].enabled is False
+    r = await client.patch(f"{BODY}/members/{plain_id}", json={"title": "y"}, headers=boss)
+    assert (r.status_code, r.json()["detail"]) == (409, "closed_record")
+    for fmt in ("csv", "xlsx", "pdf"):
+        exported = await client.get(f"{BODY}/members/export", params={"format": fmt}, headers=boss)
+        assert exported.status_code == 200, (fmt, exported.text)
+
+    # Withdrawn, the room enters the list again; the cap stays on the body.
+    r = await client.delete(manage, headers=admin(staff))
+    assert r.status_code == 200 and r.json()["cap"] == 3
+    assert (await client.get(f"{BODY}/members", headers=boss)).status_code == 403
+    r = await client.post(accounts, json={"full_name": "طلب القاعة", "username": f"room.{tag}"}, headers=central(staff))
+    assert r.status_code == 201, r.text
+    body = (await client.get(f"{LIAISON}/bodies/{body_id}", headers=central(staff))).json()
+    assert body["accounts_cap"] == 3

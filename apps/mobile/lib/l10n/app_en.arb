@@ -5116,5 +5116,46 @@
         "type": "String"
       }
     }
+  },
+  "bodyMembersOpen": "Body members",
+  "bodyMembersTitle": "Body members",
+  "bodyMembersIntro": "As your body's accounts manager, you submit and keep its list of members. The system administrator accepts or refuses each account.",
+  "bodyMembersEmpty": "No members on the list.",
+  "bodyMembersAdd": "Add",
+  "bodyMembersEdit": "Edit",
+  "bodyMembersArchive": "Archive",
+  "bodyMembersArchiveReason": "Reason for archiving",
+  "bodyMembersSave": "Save",
+  "bodyMembersCancel": "Cancel",
+  "bodyMembersName": "Full name",
+  "bodyMembersUsername": "Username",
+  "bodyMembersPhone": "Phone",
+  "bodyMembersEmail": "Email",
+  "bodyMembersJobTitle": "Title",
+  "bodyMembersSubUnit": "Sub-unit",
+  "bodyMembersManager": "Accounts manager",
+  "bodyMembersPending": "Awaiting the administrator",
+  "bodyMembersActive": "Active",
+  "bodyMembersSuspended": "Suspended",
+  "bodyMembersRefused": "Refused or withdrawn",
+  "bodyMembersFull": "The body has reached its accounts cap: the system administrator raises it.",
+  "bodyMembersCap": "Accounts {used} of {cap}",
+  "@bodyMembersCap": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "bodyMembersRefusedCode": "Not saved ({code}).",
+  "@bodyMembersRefusedCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
   }
 }

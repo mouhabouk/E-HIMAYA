@@ -76,6 +76,11 @@ class FakeCrewServer {
   final bodyDevices = <String>[];
   int bodyDeviceCalls = 0;
 
+  /// Phase 3c: the member is the body's accounts manager, and the list it keeps.
+  bool accountsManager = false;
+  int? bodyCap;
+  final bodyMembers = <Map<String, dynamic>>[];
+
   /// OS8: the address warnings every mission shows, their reading and the marks proposed from the scene.
   final addressWarnings = <Map<String, dynamic>>[];
 
@@ -300,6 +305,56 @@ class FakeCrewServer {
   final liveStops = <String>[];
   final whipPosts = <SeenRequest>[];
 
+  FakeResponse _members(SeenRequest r, String sub) {
+    if (!accountsManager) {
+      return const FakeResponse(403, json: {'detail': 'not_accounts_manager'});
+    }
+    int used() => bodyMembers
+        .where((m) => m['status'] == 'pending' || m['status'] == 'active')
+        .length;
+    if (r.method == 'GET' && sub == '/members') {
+      return FakeResponse(
+        200,
+        json: {
+          'body_id': 'b-1',
+          'body_name': 'Garde nationale',
+          'cap': bodyCap,
+          'used': used(),
+          'items': bodyMembers,
+        },
+      );
+    }
+    if (r.method == 'POST' && sub == '/members') {
+      if (bodyCap != null && used() >= bodyCap!) {
+        return const FakeResponse(
+          409,
+          json: {'detail': 'accounts_cap_reached'},
+        );
+      }
+      final m = {
+        'id': 'm-${bodyMembers.length + 1}',
+        'status': 'pending',
+        'manager': false,
+        ...(r.json! as Map<String, dynamic>),
+      };
+      bodyMembers.add(m);
+      return FakeResponse(201, json: m);
+    }
+    final one = RegExp(r'^/members/([^/]+)(/archive)?$').firstMatch(sub);
+    if (one == null) return const FakeResponse(404);
+    final m = bodyMembers.firstWhere((m) => m['id'] == one.group(1));
+    if (r.method == 'PATCH') {
+      m.addAll(r.json! as Map<String, dynamic>);
+      return FakeResponse(200, json: m);
+    }
+    if (r.method == 'POST' && one.group(2) != null) {
+      m['status'] = m['status'] == 'pending' ? 'refused' : 'suspended';
+      m['reason'] = (r.json! as Map<String, dynamic>)['reason'];
+      return FakeResponse(200, json: m);
+    }
+    return const FakeResponse(404);
+  }
+
   FakeResponse _body(SeenRequest r) {
     if (partnerBodyInactive) {
       return const FakeResponse(403, json: {'detail': 'body_account_inactive'});
@@ -316,6 +371,7 @@ class FakeCrewServer {
           'sub_unit': 'Garde maritime',
           'title': null,
           'roles': ['partner_body'],
+          'accounts_manager': accountsManager,
           'hidden_features': hiddenFeatures,
         },
       );
@@ -323,6 +379,7 @@ class FakeCrewServer {
     if (r.method == 'GET' && sub == '/directives') {
       return FakeResponse(200, json: {'items': bodyDirectives});
     }
+    if (sub.startsWith('/members')) return _members(r, sub);
     if (sub == '/device' && (r.method == 'PUT' || r.method == 'DELETE')) {
       bodyDeviceCalls++;
       if (hiddenFeatures.contains('partner_body_app.push')) {

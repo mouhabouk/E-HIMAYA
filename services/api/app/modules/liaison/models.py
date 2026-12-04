@@ -50,6 +50,8 @@ class Body(Base):
     mode_changed_by_name: Mapped[str | None] = mapped_column(Text)
     mode_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     mode_reason: Mapped[str | None] = mapped_column(Text)
+    # Phase 3c (0152): the most accounts the body may hold at once (waiting or active), set by the system administrator.
+    accounts_cap: Mapped[int | None] = mapped_column(SmallInteger)
 
 
 class BodyAccount(Base):
@@ -79,6 +81,13 @@ class BodyAccount(Base):
     updated_by_name: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     version: Mapped[int] = mapped_column(Integer, server_default="1")
+    # Phase 3c (0152): the body's accounts manager (one per body), named by the system administrator.
+    manager: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    manager_proposed_by: Mapped[str | None] = mapped_column(Text)
+    manager_named_by_name: Mapped[str | None] = mapped_column(Text)
+    manager_named_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # "room" (entered by the room) or "manager" (submitted by the body's accounts manager).
+    requested_via: Mapped[str] = mapped_column(Text, server_default="room")
 
 
 class BodyDevice(Base):

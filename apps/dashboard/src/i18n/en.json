@@ -830,7 +830,12 @@
     "unknown_body": "Unknown or archived body.",
     "not_for_bodies": "This directive is for the rooms only.",
     "target_not_found": "This body is not addressed.",
-    "mode_unchanged": "The body is already in this mode."
+    "mode_unchanged": "The body is already in this mode.",
+    "body_not_inside": "An account is activated only for a body inside the platform.",
+    "body_has_manager": "This body has an accounts manager: they submit its list.",
+    "accounts_cap_reached": "The body has reached its accounts cap.",
+    "cap_below_used": "The cap is below the active or waiting accounts.",
+    "no_manager": "This body has no accounts manager."
   },
   "kpi": {
     "title": "Key indicators",
@@ -11425,7 +11430,20 @@
         "suspended": "Suspended",
         "refused": "Refused"
       },
-      "jobTitle": "Title"
+      "jobTitle": "Title",
+      "manager": "Accounts manager",
+      "viaManager": "Submitted by the accounts manager",
+      "noManager": "Not named yet (the room enters the list)",
+      "proposedBy": "proposed by {{name}}",
+      "proposedByLabel": "Proposed by (the body's head)",
+      "capUsed": "Accounts {{used}} of {{cap}}",
+      "noCap": "Accounts {{used}}, no cap",
+      "cap": "Accounts cap",
+      "managerHint": "The manager submits and keeps the members' list from the staff app; the system administrator accepts or refuses each account.",
+      "nameManager": "Name the manager",
+      "updateManager": "Update the manager and cap",
+      "withdrawManager": "Withdraw",
+      "withdrawConfirm": "Withdraw the accounts manager? The room enters the list again; the member and their account stay."
     }
   },
   "par": {

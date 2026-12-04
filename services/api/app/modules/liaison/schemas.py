@@ -109,6 +109,8 @@ class BodyOut(BaseModel):
     mode: Literal["contacted", "inside"] = "contacted"
     mode_changed_by_name: str | None = None
     mode_changed_at: datetime | None = None
+    #: Phase 3c (0152): the most accounts the body may hold at once, set with its accounts manager.
+    accounts_cap: int | None = None
     #: The caller's room keeps this body (regional: its gouvernorat; central: the national bodies).
     editable: bool
     officials: list[OfficialOut]

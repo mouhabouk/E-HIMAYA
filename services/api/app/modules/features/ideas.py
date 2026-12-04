@@ -644,6 +644,12 @@ IDEAS: tuple[Idea, ...] = (
             "partner_body_app",
             "partner_body_app.receipt",
             "partner_body_app.push",
+            "liaison.body_accounts_manager",
+            "partner_body_members",
+            "partner_body_members.search",
+            "partner_body_members.add",
+            "partner_body_members.edit",
+            "partner_body_members.archive",
         ),
         also=(
             _n(

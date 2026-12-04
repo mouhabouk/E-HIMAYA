@@ -77,6 +77,8 @@ export interface ContactBody {
   mode?: BodyMode;
   mode_changed_by_name?: string | null;
   mode_changed_at?: string | null;
+  /** Phase 3c (0152): the most accounts the body may hold at once, set with its accounts manager. */
+  accounts_cap?: number | null;
 }
 
 export type BodyMode = "contacted" | "inside";
@@ -544,7 +546,12 @@ export interface ExchangeFilter {
 
 // Crisis management, phase 3 (0150): the accounts of a body inside the platform.
 export type BodyAccountStatus = "pending" | "active" | "suspended" | "refused";
-export const BODY_ACCOUNT_STATUSES: readonly BodyAccountStatus[] = ["pending", "active", "suspended", "refused"];
+export const BODY_ACCOUNT_STATUSES: readonly BodyAccountStatus[] = [
+  "pending",
+  "active",
+  "suspended",
+  "refused",
+];
 
 export interface BodyAccount {
   id: string;
@@ -564,6 +571,27 @@ export interface BodyAccount {
   decided_by_name: string | null;
   decided_at: string | null;
   updated_at: string;
+  /** Phase 3c (0152): the body's accounts manager, and who entered the member. */
+  manager?: boolean;
+  manager_proposed_by?: string | null;
+  manager_named_by_name?: string | null;
+  manager_named_at?: string | null;
+  requested_via?: "room" | "manager";
+}
+
+/** The list a body's accounts manager keeps, with the cap (waiting and active accounts count). */
+export interface BodyMembers {
+  body_id: string;
+  body_name: string;
+  cap: number | null;
+  used: number;
+  items: BodyAccount[];
+}
+
+export interface AccountsManagerIn {
+  account_id: string;
+  cap: number;
+  proposed_by: string;
 }
 
 export interface BodyAccountIn {
@@ -577,7 +605,8 @@ export interface BodyAccountIn {
 
 export const liaisonKeys = {
   all: ["liaison"] as const,
-  bodyAccounts: (bodyId: string) => ["liaison", "body-accounts", bodyId] as const,
+  bodyAccounts: (bodyId: string) =>
+    ["liaison", "body-accounts", bodyId] as const,
   bodyAccountQueue: (status: BodyAccountStatus | "", q: string) =>
     ["liaison", "body-accounts", "queue", status, q] as const,
   bodies: (filter: BodyFilter) => ["liaison", "bodies", filter] as const,
@@ -613,31 +642,68 @@ export function liaisonApi(api: ApiClient) {
         signal,
       }),
     liaisonBodyAccounts: (bodyId: string, signal?: AbortSignal) =>
-      api.request<BodyAccount[]>(`${L}/bodies/${enc(bodyId)}/accounts`, { signal }),
+      api.request<BodyAccount[]>(`${L}/bodies/${enc(bodyId)}/accounts`, {
+        signal,
+      }),
     liaisonRequestBodyAccount: (bodyId: string, body: BodyAccountIn) =>
-      api.request<BodyAccount>(`${L}/bodies/${enc(bodyId)}/accounts`, { method: "POST", body }),
-    liaisonBodyAccountQueue: (status: BodyAccountStatus | "", q: string, signal?: AbortSignal) =>
+      api.request<BodyAccount>(`${L}/bodies/${enc(bodyId)}/accounts`, {
+        method: "POST",
+        body,
+      }),
+    liaisonBodyAccountQueue: (
+      status: BodyAccountStatus | "",
+      q: string,
+      signal?: AbortSignal,
+    ) =>
       api.request<BodyAccount[]>(`${L}/body-accounts`, {
         query: { status: status || undefined, q: q || undefined },
         signal,
       }),
-    liaisonExportBodyAccounts: (status: BodyAccountStatus | "", q: string, format: ExportFormat): Promise<Download> =>
+    liaisonExportBodyAccounts: (
+      status: BodyAccountStatus | "",
+      q: string,
+      format: ExportFormat,
+    ): Promise<Download> =>
       fetchExport(api, `${L}/body-accounts/export`, format, "body-accounts", {
         query: { status: status || undefined, q: q || undefined },
       }),
     liaisonApproveBodyAccount: (id: string) =>
-      api.request<{ account: BodyAccount; temporary_password: string }>(`${L}/body-accounts/${enc(id)}/approve`, {
+      api.request<{ account: BodyAccount; temporary_password: string }>(
+        `${L}/body-accounts/${enc(id)}/approve`,
+        {
+          method: "POST",
+          body: {},
+        },
+      ),
+    liaisonRefuseBodyAccount: (id: string, reason: string) =>
+      api.request<BodyAccount>(`${L}/body-accounts/${enc(id)}/refuse`, {
+        method: "POST",
+        body: { reason },
+      }),
+    liaisonSuspendBodyAccount: (id: string, reason: string) =>
+      api.request<BodyAccount>(`${L}/body-accounts/${enc(id)}/suspend`, {
+        method: "POST",
+        body: { reason },
+      }),
+    liaisonReactivateBodyAccount: (id: string) =>
+      api.request<BodyAccount>(`${L}/body-accounts/${enc(id)}/reactivate`, {
         method: "POST",
         body: {},
       }),
-    liaisonRefuseBodyAccount: (id: string, reason: string) =>
-      api.request<BodyAccount>(`${L}/body-accounts/${enc(id)}/refuse`, { method: "POST", body: { reason } }),
-    liaisonSuspendBodyAccount: (id: string, reason: string) =>
-      api.request<BodyAccount>(`${L}/body-accounts/${enc(id)}/suspend`, { method: "POST", body: { reason } }),
-    liaisonReactivateBodyAccount: (id: string) =>
-      api.request<BodyAccount>(`${L}/body-accounts/${enc(id)}/reactivate`, { method: "POST", body: {} }),
+    liaisonNameAccountsManager: (bodyId: string, body: AccountsManagerIn) =>
+      api.request<BodyMembers>(`${L}/bodies/${enc(bodyId)}/accounts-manager`, {
+        method: "PUT",
+        body,
+      }),
+    liaisonWithdrawAccountsManager: (bodyId: string) =>
+      api.request<BodyMembers>(`${L}/bodies/${enc(bodyId)}/accounts-manager`, {
+        method: "DELETE",
+      }),
     liaisonBodyMode: (id: string, mode: BodyMode, reason: string) =>
-      api.request<ContactBody>(`${L}/bodies/${enc(id)}/mode`, { method: "PUT", body: { mode, reason } }),
+      api.request<ContactBody>(`${L}/bodies/${enc(id)}/mode`, {
+        method: "PUT",
+        body: { mode, reason },
+      }),
     liaisonBody: (id: string, signal?: AbortSignal) =>
       api.request<ContactBody>(`${L}/bodies/${enc(id)}`, { signal }),
     liaisonCreateBody: (body: ContactBodyIn) =>

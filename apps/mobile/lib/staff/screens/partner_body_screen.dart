@@ -11,6 +11,7 @@ import '../staff_api.dart';
 import '../staff_chrome.dart';
 import '../staff_controller.dart';
 import '../staff_push.dart' show bodyDirectivePushes;
+import 'partner_body_members_screen.dart';
 
 /// The member and the directives of its body, asked again on every pull.
 final partnerBodyProvider =
@@ -113,6 +114,25 @@ class _PartnerBodyScreenState extends ConsumerState<PartnerBodyScreen> {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 12),
+            // Phase 3c: the member named accounts manager keeps the body's list of members.
+            if (me != null &&
+                me.accountsManager &&
+                me.shows('partner_body_members'))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: OutlinedButton.icon(
+                  key: const Key('body-members-open'),
+                  onPressed: () => unawaited(
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PartnerBodyMembersScreen(me: me),
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.group_outlined),
+                  label: Text(l10n.bodyMembersOpen),
+                ),
+              ),
             if (async.isLoading && data == null)
               const Center(child: CircularProgressIndicator()),
             if (failure != null)

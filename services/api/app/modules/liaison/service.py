@@ -126,6 +126,7 @@ def _body_out(
         mode="inside" if b.mode == "inside" else "contacted",
         mode_changed_by_name=b.mode_changed_by_name,
         mode_changed_at=b.mode_changed_at,
+        accounts_cap=b.accounts_cap,
         editable=editable(principal, b.gouvernorat_code),
         officials=[_official_out(o) for o in officials],
     )

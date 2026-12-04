@@ -174,6 +174,26 @@ async def reactivate_body_account(
     return out
 
 
+@router.put("/bodies/{body_id}/accounts-manager", response_model=body_accounts.MembersOut)
+async def name_body_accounts_manager(
+    principal: Sysadmin, session: Session, body_id: uuid.UUID, body: body_accounts.ManagerIn
+) -> body_accounts.MembersOut:
+    """Phase 3c (0152): the body's accounts manager, proposed by its head, and the cap on its accounts."""
+    out = await body_accounts.name_manager(session, principal, body_id, body)
+    await session.commit()
+    return out
+
+
+@router.delete("/bodies/{body_id}/accounts-manager", response_model=body_accounts.MembersOut)
+async def withdraw_body_accounts_manager(
+    principal: Sysadmin, session: Session, body_id: uuid.UUID
+) -> body_accounts.MembersOut:
+    """The room enters the body's list again; the member stays, and so does the cap."""
+    out = await body_accounts.withdraw_manager(session, principal, body_id)
+    await session.commit()
+    return out
+
+
 @router.post("/bodies/{body_id}/restore", response_model=schemas.BodyOut)
 async def restore_body(principal: Writer, session: Session, body_id: uuid.UUID) -> schemas.BodyOut:
     out = await service.restore_body(session, principal, body_id)

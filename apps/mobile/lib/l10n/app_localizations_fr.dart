@@ -9487,4 +9487,82 @@ class AppLocalizationsFr extends AppLocalizations {
   String bodyAppRefused(String code) {
     return 'Non enregistré ($code).';
   }
+
+  @override
+  String get bodyMembersOpen => 'Membres de l\'organisme';
+
+  @override
+  String get bodyMembersTitle => 'Membres de l\'organisme';
+
+  @override
+  String get bodyMembersIntro =>
+      'En tant que gestionnaire des comptes, vous soumettez et tenez la liste des membres. L\'administrateur système accepte ou refuse chaque compte.';
+
+  @override
+  String get bodyMembersEmpty => 'Aucun membre dans la liste.';
+
+  @override
+  String get bodyMembersAdd => 'Ajouter';
+
+  @override
+  String get bodyMembersEdit => 'Modifier';
+
+  @override
+  String get bodyMembersArchive => 'Archiver';
+
+  @override
+  String get bodyMembersArchiveReason => 'Motif de l\'archivage';
+
+  @override
+  String get bodyMembersSave => 'Enregistrer';
+
+  @override
+  String get bodyMembersCancel => 'Annuler';
+
+  @override
+  String get bodyMembersName => 'Nom complet';
+
+  @override
+  String get bodyMembersUsername => 'Nom d\'utilisateur';
+
+  @override
+  String get bodyMembersPhone => 'Téléphone';
+
+  @override
+  String get bodyMembersEmail => 'E-mail';
+
+  @override
+  String get bodyMembersJobTitle => 'Fonction';
+
+  @override
+  String get bodyMembersSubUnit => 'Sous-unité';
+
+  @override
+  String get bodyMembersManager => 'Gestionnaire des comptes';
+
+  @override
+  String get bodyMembersPending => 'En attente de l\'administrateur';
+
+  @override
+  String get bodyMembersActive => 'Actif';
+
+  @override
+  String get bodyMembersSuspended => 'Suspendu';
+
+  @override
+  String get bodyMembersRefused => 'Refusé ou retiré';
+
+  @override
+  String get bodyMembersFull =>
+      'L\'organisme a atteint son plafond de comptes : l\'administrateur système le relève.';
+
+  @override
+  String bodyMembersCap(int used, int cap) {
+    return 'Comptes $used sur $cap';
+  }
+
+  @override
+  String bodyMembersRefusedCode(String code) {
+    return 'Non enregistré ($code).';
+  }
 }

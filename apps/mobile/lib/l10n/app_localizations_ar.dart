@@ -9306,4 +9306,81 @@ class AppLocalizationsAr extends AppLocalizations {
   String bodyAppRefused(String code) {
     return 'لم يُسجَّل ($code).';
   }
+
+  @override
+  String get bodyMembersOpen => 'أعضاء الجهة';
+
+  @override
+  String get bodyMembersTitle => 'أعضاء الجهة';
+
+  @override
+  String get bodyMembersIntro =>
+      'بصفتك مسؤول حسابات جهتك، تقدّم قائمة أعضائها وتحيّنها. يقبل مدير النظام كل حساب أو يرفضه.';
+
+  @override
+  String get bodyMembersEmpty => 'لا أعضاء في القائمة.';
+
+  @override
+  String get bodyMembersAdd => 'إضافة';
+
+  @override
+  String get bodyMembersEdit => 'تحيين';
+
+  @override
+  String get bodyMembersArchive => 'أرشفة';
+
+  @override
+  String get bodyMembersArchiveReason => 'سبب الأرشفة';
+
+  @override
+  String get bodyMembersSave => 'حفظ';
+
+  @override
+  String get bodyMembersCancel => 'إلغاء';
+
+  @override
+  String get bodyMembersName => 'الاسم واللقب';
+
+  @override
+  String get bodyMembersUsername => 'اسم المستعمل';
+
+  @override
+  String get bodyMembersPhone => 'الهاتف';
+
+  @override
+  String get bodyMembersEmail => 'البريد الإلكتروني';
+
+  @override
+  String get bodyMembersJobTitle => 'الصفة';
+
+  @override
+  String get bodyMembersSubUnit => 'الوحدة الفرعية';
+
+  @override
+  String get bodyMembersManager => 'مسؤول الحسابات';
+
+  @override
+  String get bodyMembersPending => 'في انتظار مدير النظام';
+
+  @override
+  String get bodyMembersActive => 'مفعّل';
+
+  @override
+  String get bodyMembersSuspended => 'موقوف';
+
+  @override
+  String get bodyMembersRefused => 'مرفوض أو مسحوب';
+
+  @override
+  String get bodyMembersFull => 'بلغت الجهة سقف حساباتها: يرفعه مدير النظام.';
+
+  @override
+  String bodyMembersCap(int used, int cap) {
+    return 'الحسابات $used من $cap';
+  }
+
+  @override
+  String bodyMembersRefusedCode(String code) {
+    return 'لم يُحفظ ($code).';
+  }
 }
