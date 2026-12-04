@@ -429,6 +429,24 @@ class StaffApi {
     await _call('GET', '/me', root: _body, withDevice: false),
   );
 
+  /// Phase 3b: the member's phone token; a new directive for its body rings it.
+  Future<void> registerBodyDevice(String token, String platform) => _call(
+    'PUT',
+    '/device',
+    root: _body,
+    withDevice: false,
+    body: {'push_token': token, 'platform': platform},
+  );
+
+  /// On sign-out: the phone stops ringing for this member.
+  Future<void> forgetBodyDevice(String token, String platform) => _call(
+    'DELETE',
+    '/device',
+    root: _body,
+    withDevice: false,
+    body: {'push_token': token, 'platform': platform},
+  );
+
   Future<List<BodyDirective>> bodyDirectives() async {
     final j = await _call('GET', '/directives', root: _body, withDevice: false);
     return [

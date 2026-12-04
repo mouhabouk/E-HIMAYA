@@ -7968,6 +7968,31 @@
         "title": "BodyAccountReasonIn",
         "type": "object"
       },
+      "BodyDeviceIn": {
+        "description": "The push token of the member's phone (phase 3b): a new directive for its body rings it.",
+        "properties": {
+          "platform": {
+            "default": "android",
+            "enum": [
+              "android",
+              "ios"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "push_token": {
+            "maxLength": 4096,
+            "minLength": 10,
+            "title": "Push Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "push_token"
+        ],
+        "title": "BodyDeviceIn",
+        "type": "object"
+      },
       "BodyIn": {
         "properties": {
           "address": {
@@ -134342,6 +134367,83 @@
         "tags": [
           "staff",
           "basemap"
+        ]
+      }
+    },
+    "/api/v1/staff/body/device": {
+      "delete": {
+        "description": "On sign-out: the phone stops ringing for this member (an inactive member may still forget its phone).",
+        "operationId": "forget_device_api_v1_staff_body_device_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyDeviceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Forget Device",
+        "tags": [
+          "partner-body"
+        ]
+      },
+      "put": {
+        "operationId": "register_device_api_v1_staff_body_device_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyDeviceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Register Device",
+        "tags": [
+          "partner-body"
         ]
       }
     },

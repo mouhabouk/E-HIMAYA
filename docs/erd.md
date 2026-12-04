@@ -2297,6 +2297,12 @@ erDiagram
         datetime updated_at
         integer version
     }
+    liaison__body_device {
+        text push_token PK
+        text account_id
+        text platform
+        datetime updated_at
+    }
     liaison__call {
         uuid id PK
         uuid incident_id FK

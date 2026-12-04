@@ -81,6 +81,18 @@ class BodyAccount(Base):
     version: Mapped[int] = mapped_column(Integer, server_default="1")
 
 
+class BodyDevice(Base):
+    """The push token of a partner body member's phone (0151), read by the server alone when a directive is issued."""
+
+    __tablename__ = "body_device"
+    __table_args__ = _SCHEMA
+
+    push_token: Mapped[str] = mapped_column(Text, primary_key=True)
+    account_id: Mapped[str] = mapped_column(Text)
+    platform: Mapped[str] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class Official(Base):
     """An official of a body, in calling order. The gouvernorat is copied from the body by a trigger."""
 

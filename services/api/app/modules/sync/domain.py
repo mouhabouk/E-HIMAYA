@@ -355,6 +355,8 @@ NOT_SYNCED: dict[str, str] = {
     "identity.volunteer_review": _PERSONAL,
     "inv.import_profile": _OWN,
     "inv.revision": _HISTORY,
+    # Phase 3b (0151): a partner body member's phone token, read by the server alone when a directive is issued.
+    "liaison.body_device": _ACCESS,
     "liaison.call": _LIVE,
     # OS20-1: the log of every message to and from the bodies, written by the delivery loop every few seconds; the
     # exchange tab reads it live.

@@ -244,6 +244,9 @@ class StaffController extends Notifier<StaffState> {
   final _pushSubs = <StreamSubscription<Object?>>[];
   bool _pushStarted = false;
 
+  /// Phase 3b: the token a partner body's member registered, forgotten at sign-out.
+  String? _bodyToken;
+
   /// The server's last copy of each mission; what is shown is this with the waiting writes on it.
   List<Map<String, dynamic>> _server = const [];
   bool _restored = false;
@@ -486,6 +489,7 @@ class StaffController extends Notifier<StaffState> {
 
   Future<void> signOut() async {
     _stop();
+    await _forgetBodyDevice();
     await _vault.wipe();
     await _erase();
     state = const StaffState(phase: StaffPhase.signedOut);
@@ -601,6 +605,7 @@ class StaffController extends Notifier<StaffState> {
     if ((await _vault.roles()).contains('partner_body')) {
       _poll?.cancel();
       state = state.copyWith(phase: StaffPhase.partnerBody);
+      unawaited(_startBodyPush());
       return;
     }
     final kept = await _restore();
@@ -1244,6 +1249,47 @@ class StaffController extends Notifier<StaffState> {
         ),
       )
       ..add(push.onMission.listen((_) => unawaited(poll())));
+  }
+
+  /// Phase 3b: a partner body's member registers its phone, unless the system administrator hid
+  /// the push from it (the server refuses it anyway); the token follows its refreshes.
+  Future<void> _startBodyPush() async {
+    if (_pushStarted) return;
+    _pushStarted = true;
+    final me = await _guard(_api.bodyMe);
+    if (me == null || !me.shows('partner_body_app.push')) {
+      // Asked again on the next refresh (the network, or the administrator's choice, may change).
+      _pushStarted = false;
+      return;
+    }
+    final push = ref.read(staffPushProvider);
+    final platform = ref.read(staffPlatformProvider);
+    Future<void> register(String token) async {
+      try {
+        await _api.registerBodyDevice(token, platform);
+        _bodyToken = token;
+      } on Object catch (e) {
+        _log.info('body push not registered: $e');
+      }
+    }
+
+    final token = await _pushToken();
+    if (token != null) await register(token);
+    _pushSubs.add(push.onTokenRefresh.listen((t) => unawaited(register(t))));
+  }
+
+  /// Best effort, before the phone's tokens are erased.
+  Future<void> _forgetBodyDevice() async {
+    final token = _bodyToken;
+    if (token == null) return;
+    _bodyToken = null;
+    try {
+      await _api
+          .forgetBodyDevice(token, ref.read(staffPlatformProvider))
+          .timeout(const Duration(seconds: 5));
+    } on Object catch (e) {
+      _log.info('body push not forgotten: $e');
+    }
   }
 }
 

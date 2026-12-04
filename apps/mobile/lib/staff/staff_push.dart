@@ -29,6 +29,15 @@ const _repositionNotificationId = 4402;
 const _reminderNotificationId = 4403;
 const _reminders = {'unit_log'};
 
+/// Crisis management, phase 3b: a new directive of the crisis committee for a partner body's
+/// member (an ordinary, high-priority notification; one per directive).
+const bodyDirectivePushType = 'body_directive';
+const _bodyDirectiveChannelId = 'ehimaya_body_directives_v1';
+const _bodyDirectiveNotificationBase = 4500;
+
+/// A directive push received while the app is open: the body's window reloads its directives.
+final bodyDirectivePushes = StreamController<void>.broadcast();
+
 /// The pushes the staff app shows and that refresh the missions (and the orders) at once.
 const _ringing = {'mission', 'reposition'};
 
@@ -105,7 +114,9 @@ Future<void> _showMission(
 Future<void> staffBackgroundMessage(RemoteMessage m) async {
   final type = m.data['type'];
   if (m.notification != null ||
-      !(_ringing.contains(type) || _reminders.contains(type))) {
+      !(_ringing.contains(type) ||
+          _reminders.contains(type) ||
+          type == bodyDirectivePushType)) {
     return;
   }
   final local = FlutterLocalNotificationsPlugin();
@@ -120,6 +131,7 @@ Future<void> staffBackgroundMessage(RemoteMessage m) async {
     ),
   );
   if (_reminders.contains(type)) return _showReminder(local, m.data);
+  if (type == bodyDirectivePushType) return _showBodyDirective(local, m.data);
   // The channel was created by the app; its name is the system's copy.
   await _showMission(local, m.data, 'e-Himaya');
 }
@@ -144,6 +156,40 @@ Future<void> _showReminder(
       iOS: DarwinNotificationDetails(presentAlert: true, presentSound: true),
     ),
     payload: data['type'] is String ? data['type'] as String : null,
+  );
+}
+
+Future<void> _showBodyDirective(
+  FlutterLocalNotificationsPlugin local,
+  Map<String, dynamic> data,
+) async {
+  final title = data['title'];
+  final body = data['body'];
+  final directive = data['directive_id'];
+  await local.show(
+    // One notification per directive: a second directive does not hide the first.
+    id:
+        _bodyDirectiveNotificationBase +
+        (directive is String ? directive.hashCode.abs() % 1000 : 0),
+    title: title is String ? title : null,
+    body: body is String ? body : null,
+    notificationDetails: NotificationDetails(
+      android: AndroidNotificationDetails(
+        _bodyDirectiveChannelId,
+        'e-Himaya',
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.message,
+        visibility: NotificationVisibility.private,
+        styleInformation: BigTextStyleInformation(body is String ? body : ''),
+      ),
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentSound: true,
+        interruptionLevel: InterruptionLevel.timeSensitive,
+      ),
+    ),
+    payload: bodyDirectivePushType,
   );
 }
 
@@ -200,6 +246,11 @@ class FirebaseStaffPush implements StaffPush {
           if (m.data['type'] == 'training') trainingPushes.add(null);
           if (_reminders.contains(m.data['type'])) {
             unawaited(_showReminder(_local, m.data));
+          }
+          // Phase 3b: a new directive for the member's body: shown, and the window reloads.
+          if (m.data['type'] == bodyDirectivePushType) {
+            bodyDirectivePushes.add(null);
+            unawaited(_showBodyDirective(_local, m.data));
           }
         });
         _messaging = messaging;

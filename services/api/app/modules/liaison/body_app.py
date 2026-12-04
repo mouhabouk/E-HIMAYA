@@ -10,9 +10,9 @@ nothing through row-level security; the window runs as the system and filters to
 """
 
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,6 +24,7 @@ from app.modules.crisis import service as crisis_service
 from app.modules.crisis import targets
 from app.modules.crisis.models import Axis, Directive
 from app.modules.features import service as features
+from app.modules.liaison import body_push
 from app.modules.liaison.models import Body, BodyAccount
 
 router = APIRouter(prefix=PARTNER_BODY_PREFIX, tags=["partner-body"])
@@ -72,6 +73,30 @@ async def me(principal: Member, session: Session) -> BodyMeOut:
         title=account.title,
         hidden_features=await features.hidden_keys(principal, ("field_app",)),
     )
+
+
+class BodyDeviceIn(BaseModel):
+    """The push token of the member's phone (phase 3b): a new directive for its body rings it."""
+
+    push_token: str = Field(min_length=10, max_length=4096)
+    platform: Literal["android", "ios"] = "android"
+
+
+@router.put("/device", status_code=status.HTTP_204_NO_CONTENT)
+async def register_device(principal: Member, session: Session, body: BodyDeviceIn) -> Response:
+    async with as_system(session):
+        await _member(session, principal)
+    await body_push.register(session, principal.subject, body.push_token, body.platform)
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.delete("/device", status_code=status.HTTP_204_NO_CONTENT)
+async def forget_device(principal: Member, session: Session, body: BodyDeviceIn) -> Response:
+    """On sign-out: the phone stops ringing for this member (an inactive member may still forget its phone)."""
+    await body_push.forget(session, principal.subject, body.push_token)
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/directives", response_model=crisis_schemas.DirectiveList)
