@@ -15268,7 +15268,7 @@
     "notActive": "Crisis management is not activated on this intervention. The room writes down the committees' and partners' instructions below.",
     "activate": "Activate crisis management",
     "activateConfirm": "Activate: this intervention becomes a national crisis",
-    "activateHelp": "Only the head of the central room activates it, after the leadership's instructions. The committees' permissions take effect; the crisis ends when he ends it or when the intervention closes.",
+    "activateHelp": "Activated by the head of the central room alone, on orders from above. It opens a national axis, or raises the intervention's axis to national; the committees act while the national axis is open. Ending the crisis closes its axis.",
     "end": "End the national crisis",
     "endReason": "Reason for ending",
     "reference": "Reference of the leadership's instructions",
@@ -15310,7 +15310,8 @@
       "archiveReason": "Reason for archiving (two characters at least)",
       "showArchived": "Show archived",
       "empty": "No incoming instruction recorded."
-    }
+    },
+    "axis": "National axis {{number}}"
   },
   "directiveRegister": {
     "title": "Directives register",

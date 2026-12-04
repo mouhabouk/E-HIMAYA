@@ -6,6 +6,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import {
@@ -247,6 +248,13 @@ function ActivationBox({ incident }: { incident: IncidentDetail }) {
             reference: active.reference,
             who: active.activated_by ?? "—",
           })}
+          {/* Self-audit item 2: the national crisis is its national axis. */}
+          {active.axis_id && (
+            <>
+              {" · "}
+              <Link to={`/axes/${active.axis_id}`}>{t("crisisCommand.axis", { number: active.axis_number ?? "" })}</Link>
+            </>
+          )}
         </p>
       ) : (
         <p className="muted">{t("crisisCommand.notActive")}</p>

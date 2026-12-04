@@ -35,6 +35,7 @@ from app.modules.crisis.models import (
     Shelter,
     Sitrep,
 )
+from app.modules.crisis_command.models import Activation
 from app.modules.evidence.service import signing_key
 from app.modules.geo.models import Gouvernorat
 from app.modules.liaison.models import Body as LiaisonBody
@@ -601,6 +602,14 @@ async def close_axis(session: AsyncSession, principal: Principal, axis: Axis, su
         raise conflict("axis_closed")
     if axis.parent_id is not None:
         raise conflict("close_the_national_axis")
+    # Self-audit item 2: the national crisis of the head of the central room ends with its axis.
+    closing_at = now()
+    for activation in await session.scalars(
+        select(Activation).where(Activation.axis_id == axis.id, Activation.state == "active").with_for_update()
+    ):
+        activation.state, activation.ended_at, activation.updated_at = "ended", closing_at, closing_at
+        activation.ended_by, activation.ended_by_name = audit.actor_of(principal), audit.name_of(principal)
+        activation.end_reason = "axis_closed"
     members = await family(session, axis)
     ids = [a.id for a in members]
     totals = await figures(session, ids)

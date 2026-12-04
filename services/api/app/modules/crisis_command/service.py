@@ -18,9 +18,12 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import table_export
+from app.core.db import as_system
 from app.core.security import Principal, Role
 from app.modules.audit import service as audit
-from app.modules.crisis.models import AxisIncident
+from app.modules.crisis import schemas as crisis_schemas
+from app.modules.crisis import service as crisis_service
+from app.modules.crisis.models import Axis, AxisIncident
 from app.modules.crisis.models import Directive as AxisDirective
 from app.modules.crisis_command import schemas
 from app.modules.crisis_command.models import Activation, IncomingInstruction
@@ -40,7 +43,7 @@ def is_head_of_central_room(principal: Principal) -> bool:
     return Role.OPS_MANAGER in principal.roles and principal.is_national
 
 
-def activation_out(row: Activation) -> schemas.CrisisActivationOut:
+def activation_out(row: Activation, axis_number: str | None = None) -> schemas.CrisisActivationOut:
     return schemas.CrisisActivationOut(
         id=row.id,
         incident_id=row.incident_id,
@@ -53,6 +56,8 @@ def activation_out(row: Activation) -> schemas.CrisisActivationOut:
         ended_by=row.ended_by_name or row.ended_by,
         ended_at=row.ended_at,
         end_reason=row.end_reason,
+        axis_id=row.axis_id,
+        axis_number=axis_number,
     )
 
 
@@ -61,14 +66,65 @@ async def gate_on(session: AsyncSession) -> bool:
 
 
 async def any_active(session: AsyncSession) -> bool:
-    """Is a national crisis active anywhere (an active activation on an open intervention)?"""
-    found = await session.scalar(
-        select(Activation.id)
-        .join(Incident, Incident.id == Activation.incident_id)
-        .where(Activation.state == "active", Incident.status == "open")
-        .limit(1)
-    )
+    """Is a national crisis active anywhere? Self-audit item 2: the crisis axes answer. A national axis open is a
+    national crisis; an activation recorded before its axis link (no axis) still counts while it is active on an open
+    intervention. Read as the system: the gate is the same for every account, whatever axes its scope reads."""
+    async with as_system(session):
+        national = await session.scalar(select(Axis.id).where(Axis.scope == "national", Axis.status == "open").limit(1))
+        if national is not None:
+            return True
+        found = await session.scalar(
+            select(Activation.id)
+            .join(Incident, Incident.id == Activation.incident_id)
+            .where(Activation.state == "active", Activation.axis_id.is_(None), Incident.status == "open")
+            .limit(1)
+        )
     return found is not None
+
+
+#: The kind of the national axis an activation opens, from the category of its intervention.
+_KIND_OF = {"flood": "flood", "drowning": "flood", "chemical_leak": "technological", "landslide": "earthquake"}
+NATIONAL_LEVEL = 3
+
+
+async def _national_axis(
+    session: AsyncSession, principal: Principal, incident: Incident, body: schemas.CrisisActivateIn
+) -> Axis:
+    """The national axis of the activation: the one named, or the axis of the intervention (a regional axis is
+    escalated to national, nothing copied), or a new national axis with the intervention attached."""
+    axis: Axis | None = None
+    if body.axis_id is not None:
+        axis = await session.get(Axis, body.axis_id, with_for_update=True)
+        if axis is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "axis_not_found")
+    else:
+        axis = await session.scalar(
+            select(Axis)
+            .join(AxisIncident, AxisIncident.axis_id == Axis.id)
+            .where(AxisIncident.incident_id == incident.id, AxisIncident.detached_at.is_(None), Axis.status == "open")
+            .with_for_update(of=Axis)
+        )
+    if axis is not None:
+        if axis.status != "open":
+            raise HTTPException(status.HTTP_409_CONFLICT, "axis_closed")
+        if axis.parent_id is not None:
+            axis = await crisis_service.get_axis(session, axis.parent_id, lock=True)
+        if axis.scope != "national":
+            axis = await crisis_service.escalate(session, principal, axis, [], body.reference.strip())
+        return axis
+    codes = [incident.gouvernorat_code] if incident.gouvernorat_code else []
+    return await crisis_service.open_axis(
+        session,
+        principal,
+        crisis_schemas.AxisIn(
+            name=f"أزمة وطنية: {body.reference.strip()}"[:200],
+            kind=_KIND_OF.get(incident.category, "other"),
+            level=NATIONAL_LEVEL,
+            national=True,
+            gouvernorats=codes,
+            incident_ids=[incident.id],
+        ),
+    )
 
 
 async def check_committee(session: AsyncSession, principal: Principal) -> None:
@@ -95,9 +151,11 @@ async def command_of(session: AsyncSession, principal: Principal, incident: Inci
         )
     )
     active = next((r for r in rows if r.state == "active"), None) if incident.status == "open" else None
+    wanted = {r.axis_id for r in rows if r.axis_id}
+    numbers = {a.id: a.number for a in await session.scalars(select(Axis).where(Axis.id.in_(wanted)))} if wanted else {}
     return schemas.CrisisCommandOut(
-        active=activation_out(active) if active else None,
-        history=[activation_out(r) for r in rows],
+        active=activation_out(active, numbers.get(active.axis_id) if active.axis_id else None) if active else None,
+        history=[activation_out(r, numbers.get(r.axis_id) if r.axis_id else None) for r in rows],
         committee_gate=await gate_on(session),
         can_activate=is_head_of_central_room(principal),
     )
@@ -112,7 +170,9 @@ async def activate(
         raise HTTPException(status.HTTP_409_CONFLICT, "incident_not_open")
     if await _active_row(session, incident.id, lock=True) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "crisis_already_active")
+    axis = await _national_axis(session, principal, incident, body)
     row = Activation(
+        axis_id=axis.id,
         incident_id=incident.id,
         reference=body.reference.strip(),
         reference_date=body.reference_date,
@@ -128,7 +188,11 @@ async def activate(
         action="crisis.command_activated",
         target=f"incident:{incident.id}",
         reason=row.reference,
-        details={"activation_id": str(row.id), "reference_date": body.reference_date.isoformat()},
+        details={
+            "activation_id": str(row.id),
+            "reference_date": body.reference_date.isoformat(),
+            "axis": axis.number,
+        },
     )
     await session.refresh(row)
     return row
@@ -144,6 +208,17 @@ async def end(session: AsyncSession, principal: Principal, incident: Incident, r
     row.state, row.ended_at, row.end_reason, row.updated_at = "ended", now, reason.strip(), now
     row.ended_by, row.ended_by_name = audit.actor_of(principal), audit.name_of(principal)
     await session.flush()
+    # Self-audit item 2: the national crisis is its axis. With no other national crisis on it, the axis closes with
+    # the reason as its closing summary (its closing record and memory draft as for any axis).
+    if row.axis_id is not None:
+        others = await session.scalar(
+            select(Activation.id).where(
+                Activation.axis_id == row.axis_id, Activation.state == "active", Activation.id != row.id
+            )
+        )
+        axis = await session.get(Axis, row.axis_id, with_for_update=True)
+        if others is None and axis is not None and axis.status == "open":
+            await crisis_service.close_axis(session, principal, axis, row.end_reason or reason.strip())
     await audit.record(
         session,
         actor=audit.actor_of(principal),

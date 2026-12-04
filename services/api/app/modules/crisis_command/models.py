@@ -38,6 +38,10 @@ class Activation(Base):
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     end_reason: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Self-audit item 2 (2026-12-04): the national crisis axis the activation opened or joined.
+    axis_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("crisis.axis.id", ondelete="SET NULL")
+    )
 
 
 class IncomingInstruction(Base):

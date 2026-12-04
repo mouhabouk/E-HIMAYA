@@ -32,6 +32,9 @@ async def _gate_on() -> None:
 
 @pytest.fixture
 async def gate() -> AsyncIterator[None]:
+    # Self-audit item 2: an open national axis is a national crisis; the axes other tests left open are closed first.
+    async with get_system_sessionmaker()() as s, s.begin():
+        await s.execute(text("UPDATE crisis.axis SET status = 'closed', closed_at = now() WHERE status = 'open'"))
     await _gate_on()
     yield
     async with get_system_sessionmaker()() as s, s.begin():
@@ -109,8 +112,18 @@ async def test_activation_by_the_head_of_the_central_room_only(client: httpx.Asy
     # Every room sees it (the regional room of the intervention too).
     assert (await client.get(path, headers=staff())).json()["active"] is not None
 
+    # Self-audit item 2: the national crisis is a national crisis axis, with the intervention attached.
+    axis_id = (await client.get(path, headers=staff())).json()["active"]["axis_id"]
+    assert axis_id
+    axis = (await client.get(f"{URL}/crisis/axes/{axis_id}", headers=head)).json()
+    assert axis["axis"]["scope"] == "national" and axis["axis"]["status"] == "open"
+    assert [i["id"] for i in axis["incidents"]] == [incident]
+
     r = await client.post(f"{path}/end", json={"reason": "انتهاء الأزمة"}, headers=head)
     assert r.status_code == 200 and r.json()["active"] is None and len(r.json()["history"]) == 1
+    # Its end closes the axis, with the reason as its closing summary.
+    axis = (await client.get(f"{URL}/crisis/axes/{axis_id}", headers=head)).json()["axis"]
+    assert axis["status"] == "closed" and axis["closing"]["summary"] == "انتهاء الأزمة"
     # An ended activation is closed: nothing changes it any more.
     async with get_system_sessionmaker()() as s:
         ended = (
@@ -146,4 +159,39 @@ async def test_committees_wait_for_the_activation(client: httpx.AsyncClient, sta
     assert r.status_code == 200, r.text
     await client.post(f"{path}/end", json={"reason": "انتهاء"}, headers=head)
     r = await client.post(f"{URL}/levels", json=levels, headers=local)
+    assert r.json()["detail"] == "crisis_inactive"
+
+
+async def test_activation_joins_the_axis_of_its_intervention(
+    client: httpx.AsyncClient, staff: Staff, gate: None
+) -> None:
+    """Self-audit item 2: an intervention of a regional axis made a national crisis escalates that axis (nothing
+    copied); the committees' gate reads the axis, and closing the axis ends the national crisis."""
+    incident, _ = await new_incident(client, staff, random_place())
+    head = staff(["ops_manager"], gouvernorat=None)
+    r = await client.post(
+        f"{URL}/crisis/axes",
+        json={"name": "فيضانات صفاقس", "kind": "flood", "level": 2, "gouvernorat_code": 61, "incident_ids": [incident]},
+        headers=head,
+    )
+    assert r.status_code == 201, r.text
+    regional = r.json()["id"]
+    local = staff(["local_committee"], gouvernorat=61)
+    levels = {"gouvernorat_codes": [61], "level": "crisis", "reason": "فيضانات"}
+    # A regional axis is not a national crisis.
+    assert (await client.post(f"{URL}/levels", json=levels, headers=local)).json()["detail"] == "crisis_inactive"
+
+    path = f"{URL}/incidents/{incident}/crisis-command"
+    r = await client.post(f"{path}/activate", json={"reference": "برقية", "reference_date": "2026-12-04"}, headers=head)
+    assert r.status_code == 200, r.text
+    root = r.json()["active"]["axis_id"]
+    assert root != regional and r.json()["active"]["axis_number"]
+    sub = (await client.get(f"{URL}/crisis/axes/{regional}", headers=head)).json()["axis"]
+    assert sub["parent_id"] == root
+    assert (await client.post(f"{URL}/levels", json=levels, headers=local)).status_code == 200
+
+    r = await client.post(f"{URL}/crisis/axes/{root}/close", json={"summary": "انتهت الفيضانات"}, headers=head)
+    assert r.status_code == 200, r.text
+    assert (await client.get(path, headers=head)).json()["active"] is None
+    r = await client.post(f"{URL}/levels", json={**levels, "level": "normal"}, headers=local)
     assert r.json()["detail"] == "crisis_inactive"

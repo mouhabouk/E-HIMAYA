@@ -17102,6 +17102,18 @@
       "CrisisActivateIn": {
         "additionalProperties": false,
         "properties": {
+          "axis_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Id"
+          },
           "note": {
             "anyOf": [
               {
@@ -17150,6 +17162,29 @@
               }
             ],
             "title": "Activated By"
+          },
+          "axis_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Id"
+          },
+          "axis_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Number"
           },
           "end_reason": {
             "anyOf": [

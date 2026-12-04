@@ -15268,7 +15268,7 @@
     "notActive": "La gestion de crise n'est pas activée sur cette intervention. La salle note ci-dessous les instructions des comités et des partenaires.",
     "activate": "Activer la gestion de crise",
     "activateConfirm": "Activer : cette intervention devient une crise nationale",
-    "activateHelp": "Seul le chef de la salle centrale l'active, après les instructions du commandement. Les droits des comités prennent effet ; la crise prend fin quand il la termine ou à la clôture de l'intervention.",
+    "activateHelp": "Activée par le seul chef de la salle centrale sur instruction supérieure. L'activation ouvre un axe national, ou élève celui de l'intervention au niveau national ; les comités agissent tant que l'axe national est ouvert. La fin de la crise clôt son axe.",
     "end": "Terminer la crise nationale",
     "endReason": "Motif de fin",
     "reference": "Référence des instructions du commandement",
@@ -15310,7 +15310,8 @@
       "archiveReason": "Motif de l'archivage (deux caractères au moins)",
       "showArchived": "Afficher les archivées",
       "empty": "Aucune instruction notée."
-    }
+    },
+    "axis": "Axe national {{number}}"
   },
   "directiveRegister": {
     "title": "Registre des directives",

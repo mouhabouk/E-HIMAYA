@@ -956,6 +956,7 @@ erDiagram
         datetime ended_at
         text end_reason
         datetime updated_at
+        uuid axis_id FK
     }
     crisis__counter {
         integer year PK
@@ -1098,6 +1099,7 @@ erDiagram
     crisis__axis ||--o{ crisis__building_card : "axis_id"
     crisis__axis ||--o{ crisis__building_sector : "axis_id"
     crisis__axis ||--o{ crisis__checklist : "axis_id"
+    crisis__axis ||--o{ crisis__command_activation : "axis_id"
     crisis__axis ||--o{ crisis__directive : "axis_id"
     crisis__axis ||--o{ crisis__directive_event : "axis_id"
     crisis__axis ||--o{ crisis__directive_target : "axis_id"

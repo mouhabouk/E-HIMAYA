@@ -31,6 +31,9 @@ export interface Activation {
   ended_by: string | null;
   ended_at: string | null;
   end_reason: string | null;
+  /** Self-audit item 2: the national crisis axis it opened or joined. */
+  axis_id?: string | null;
+  axis_number?: string | null;
 }
 
 export interface CrisisCommand {
