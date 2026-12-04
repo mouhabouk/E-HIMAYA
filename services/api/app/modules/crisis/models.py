@@ -56,6 +56,10 @@ class Axis(Base):
     memory_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     version: Mapped[int] = mapped_column(Integer, server_default="1")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Partner bodies' seats (0156): the automatic attachment, off by default, and how a routed intervention reaches
+    # the seats (for information or as a request to intervene).
+    auto_attach: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    auto_route: Mapped[str] = mapped_column(Text, server_default="info")
 
 
 class Counter(Base):
@@ -246,6 +250,77 @@ class AxisLesson(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_by_name: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Seat(Base):
+    """The seat of a partner body in the crisis committee (0156): its sub-unit and field of intervention."""
+
+    __tablename__ = "seat"
+    __table_args__ = _S
+
+    id: Mapped[uuid.UUID] = _pk()
+    axis_id: Mapped[uuid.UUID] = _axis_fk()
+    body_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("liaison.body.id"))
+    sub_unit: Mapped[str | None] = mapped_column(Text)
+    zone: Mapped[str] = mapped_column(Text, server_default="crisis_area")
+    zone_label: Mapped[str | None] = mapped_column(Text)
+    delegation_ids: Mapped[list[int]] = mapped_column(ARRAY(Integer), server_default="{}")
+    categories: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
+    account_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("liaison.body_account.id", ondelete="SET NULL")
+    )
+    holder_name: Mapped[str | None] = mapped_column(Text)
+    holder_phone: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, server_default="active")
+    freeze_reason: Mapped[str | None] = mapped_column(Text)
+    opened_by: Mapped[str] = mapped_column(Text)
+    opened_by_name: Mapped[str | None] = mapped_column(Text)
+    opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_by_name: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SeatUpdate(Base):
+    """A structured update of a seat on its own field (0156)."""
+
+    __tablename__ = "seat_update"
+    __table_args__ = _S
+
+    id: Mapped[uuid.UUID] = _pk()
+    seat_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("crisis.seat.id", ondelete="CASCADE"))
+    axis_id: Mapped[uuid.UUID] = _axis_fk()
+    body_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("liaison.body.id"))
+    done: Mapped[str | None] = mapped_column(Text)
+    means: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    needs: Mapped[str | None] = mapped_column(Text)
+    difficulties: Mapped[str | None] = mapped_column(Text)
+    tally: Mapped[str | None] = mapped_column(Text)
+    visibility: Mapped[str] = mapped_column(Text, server_default="shared")
+    channel: Mapped[str] = mapped_column(Text, server_default="system")
+    posted_by: Mapped[str] = mapped_column(Text)
+    posted_by_name: Mapped[str | None] = mapped_column(Text)
+    posted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    status: Mapped[str] = mapped_column(Text, server_default="active")
+    archive_reason: Mapped[str | None] = mapped_column(Text)
+
+
+class SeatRouting(Base):
+    """An intervention routed to a seat (0156), with the body's receipt."""
+
+    __tablename__ = "seat_routing"
+    __table_args__ = _S
+
+    seat_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("crisis.seat.id", ondelete="CASCADE"), primary_key=True
+    )
+    incident_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.incident.id", ondelete="CASCADE"), primary_key=True
+    )
+    axis_id: Mapped[uuid.UUID] = _axis_fk()
+    mode: Mapped[str] = mapped_column(Text)
+    routed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    received_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    received_by_name: Mapped[str | None] = mapped_column(Text)
 
 
 class DirectiveEvent(Base):

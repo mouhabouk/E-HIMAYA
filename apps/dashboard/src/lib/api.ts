@@ -623,6 +623,17 @@ export const ERROR_CODES = [
   "accounts_cap_reached",
   "cap_below_used",
   "no_manager",
+  // Partner bodies' representations in the crisis committee (0156).
+  "seat_taken",
+  "unknown_category",
+  "duplicate_category",
+  "delegations_required",
+  "unknown_delegation",
+  "account_not_of_body",
+  "seat_frozen",
+  "seat_not_found",
+  "update_not_found",
+  "routing_not_found",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

@@ -812,6 +812,8 @@ erDiagram
         uuid memory_id
         integer version
         datetime updated_at
+        boolean auto_attach
+        text auto_route
     }
     crisis__axis_incident {
         uuid axis_id PK,FK
@@ -1066,6 +1068,53 @@ erDiagram
         text decision_reason
         uuid axis_id FK
     }
+    crisis__seat {
+        uuid id PK
+        uuid axis_id FK
+        uuid body_id FK
+        text sub_unit
+        text zone
+        text zone_label
+        array delegation_ids
+        array categories
+        uuid account_id FK
+        text holder_name
+        text holder_phone
+        text status
+        text freeze_reason
+        text opened_by
+        text opened_by_name
+        datetime opened_at
+        text updated_by_name
+        datetime updated_at
+    }
+    crisis__seat_routing {
+        uuid seat_id PK,FK
+        uuid incident_id PK,FK
+        uuid axis_id FK
+        text mode
+        datetime routed_at
+        datetime received_at
+        text received_by_name
+    }
+    crisis__seat_update {
+        uuid id PK
+        uuid seat_id FK
+        uuid axis_id FK
+        uuid body_id FK
+        text done
+        jsonb means
+        text needs
+        text difficulties
+        text tally
+        text visibility
+        text channel
+        text posted_by
+        text posted_by_name
+        datetime posted_at
+        text status
+        text archive_reason
+    }
     crisis__shelter {
         uuid id PK
         uuid axis_id FK
@@ -1108,6 +1157,9 @@ erDiagram
     crisis__axis ||--o{ crisis__event : "axis_id"
     crisis__axis ||--o{ crisis__need : "axis_id"
     crisis__axis ||--o{ crisis__request : "axis_id"
+    crisis__axis ||--o{ crisis__seat : "axis_id"
+    crisis__axis ||--o{ crisis__seat_routing : "axis_id"
+    crisis__axis ||--o{ crisis__seat_update : "axis_id"
     crisis__axis ||--o{ crisis__shelter : "axis_id"
     crisis__axis ||--o{ crisis__sitrep : "axis_id"
     crisis__building ||--o{ crisis__building_card : "building_id"
@@ -1115,17 +1167,23 @@ erDiagram
     crisis__directive ||--o{ crisis__directive : "overridden_by"
     crisis__directive ||--o{ crisis__directive_event : "directive_id"
     crisis__directive ||--o{ crisis__directive_target : "directive_id"
+    crisis__seat ||--o{ crisis__seat_routing : "seat_id"
+    crisis__seat ||--o{ crisis__seat_update : "seat_id"
     drill__exercise ||--o{ crisis__checklist : "exercise_id"
     geo__gouvernorat ||--o{ crisis__axis : "gouvernorat_code"
     geo__gouvernorat ||--o{ crisis__request : "gouvernorat_code"
     geo__layer_feature ||--o{ crisis__shelter : "feature_id"
     liaison__body ||--o{ crisis__directive_event : "body_id"
     liaison__body ||--o{ crisis__directive_target : "body_id"
+    liaison__body ||--o{ crisis__seat : "body_id"
+    liaison__body ||--o{ crisis__seat_update : "body_id"
+    liaison__body_account ||--o{ crisis__seat : "account_id"
     ops__assignment ||--o{ crisis__building_card : "assignment_id"
     ops__incident ||--o{ crisis__axis_incident : "incident_id"
     ops__incident ||--o{ crisis__building_card : "incident_id"
     ops__incident ||--o{ crisis__command_activation : "incident_id"
     ops__incident ||--o{ crisis__dismissal : "incident_id"
+    ops__incident ||--o{ crisis__seat_routing : "incident_id"
     register__document ||--o{ crisis__axis : "plan_document_id"
     register__document ||--o{ crisis__checklist : "document_id"
 ```

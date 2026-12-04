@@ -9565,4 +9565,87 @@ class AppLocalizationsFr extends AppLocalizations {
   String bodyMembersRefusedCode(String code) {
     return 'Non enregistré ($code).';
   }
+
+  @override
+  String get bodySeatsOpen => 'Ma représentation au comité de crise';
+
+  @override
+  String get bodySeatsTitle => 'Représentation au comité de crise';
+
+  @override
+  String get bodySeatsIntro =>
+      'La représentation de votre organisme dans la crise ouverte : les signalements orientés vers votre champ, et vos points sur ce seul champ.';
+
+  @override
+  String get bodySeatsEmpty => 'Aucune représentation ouverte pour vous.';
+
+  @override
+  String get bodySeatsRouted => 'Signalements orientés';
+
+  @override
+  String get bodySeatsNoRouted => 'Aucun signalement orienté.';
+
+  @override
+  String get bodySeatsInfo => 'Pour information';
+
+  @override
+  String get bodySeatsRequest => 'Demande d\'intervention';
+
+  @override
+  String get bodySeatsReceive => 'Reçu';
+
+  @override
+  String get bodySeatsReceived => 'Réception enregistrée';
+
+  @override
+  String get bodySeatsUpdates => 'Points';
+
+  @override
+  String get bodySeatsNoUpdates => 'Aucun point.';
+
+  @override
+  String get bodySeatsPost => 'Envoyer un point';
+
+  @override
+  String get bodySeatsDone => 'Réalisé';
+
+  @override
+  String get bodySeatsNeeds => 'Besoins';
+
+  @override
+  String get bodySeatsDifficulties => 'Difficultés';
+
+  @override
+  String get bodySeatsTally => 'Bilan du champ';
+
+  @override
+  String get bodySeatsMeans => 'Moyens engagés';
+
+  @override
+  String get bodySeatsMeansPersonnel => 'Personnels';
+
+  @override
+  String get bodySeatsMeansVehicles => 'Véhicules';
+
+  @override
+  String get bodySeatsMeansAircraft => 'Aéronefs';
+
+  @override
+  String get bodySeatsMeansBoats => 'Embarcations';
+
+  @override
+  String get bodySeatsMeansMachines => 'Engins';
+
+  @override
+  String get bodySeatsShared => 'Partagé avec les organismes';
+
+  @override
+  String get bodySeatsCommittee => 'Pour le comité seulement';
+
+  @override
+  String get bodySeatsSend => 'Envoyer';
+
+  @override
+  String get bodySeatsEmptyUpdate =>
+      'Remplissez au moins une partie ou un moyen.';
 }

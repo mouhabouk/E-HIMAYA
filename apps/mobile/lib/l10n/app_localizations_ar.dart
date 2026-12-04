@@ -9383,4 +9383,87 @@ class AppLocalizationsAr extends AppLocalizations {
   String bodyMembersRefusedCode(String code) {
     return 'لم يُحفظ ($code).';
   }
+
+  @override
+  String get bodySeatsOpen => 'تمثيليتي في لجنة الأزمة';
+
+  @override
+  String get bodySeatsTitle => 'التمثيلية في لجنة الأزمة';
+
+  @override
+  String get bodySeatsIntro =>
+      'تمثيلية جهتك في الأزمة المفتوحة: البلاغات الموجّهة إلى مجالك، وحيثياتك على مجالك وحده.';
+
+  @override
+  String get bodySeatsEmpty => 'لا تمثيلية مفتوحة لك.';
+
+  @override
+  String get bodySeatsRouted => 'البلاغات الموجّهة إليك';
+
+  @override
+  String get bodySeatsNoRouted => 'لم يُوجَّه إليك أي بلاغ بعد.';
+
+  @override
+  String get bodySeatsInfo => 'للعلم';
+
+  @override
+  String get bodySeatsRequest => 'طلب تدخّل';
+
+  @override
+  String get bodySeatsReceive => 'استلمت';
+
+  @override
+  String get bodySeatsReceived => 'سُجّل الاستلام';
+
+  @override
+  String get bodySeatsUpdates => 'الحيثيات';
+
+  @override
+  String get bodySeatsNoUpdates => 'لا حيثيات بعد.';
+
+  @override
+  String get bodySeatsPost => 'رفع الحيثيات';
+
+  @override
+  String get bodySeatsDone => 'ما أُنجز';
+
+  @override
+  String get bodySeatsNeeds => 'الحاجيات';
+
+  @override
+  String get bodySeatsDifficulties => 'الصعوبات';
+
+  @override
+  String get bodySeatsTally => 'الحصيلة في مجالك';
+
+  @override
+  String get bodySeatsMeans => 'الوسائل المنخرطة';
+
+  @override
+  String get bodySeatsMeansPersonnel => 'أفراد';
+
+  @override
+  String get bodySeatsMeansVehicles => 'عربات';
+
+  @override
+  String get bodySeatsMeansAircraft => 'طائرات';
+
+  @override
+  String get bodySeatsMeansBoats => 'زوارق';
+
+  @override
+  String get bodySeatsMeansMachines => 'آليات';
+
+  @override
+  String get bodySeatsShared => 'مشتركة مع بقية الجهات';
+
+  @override
+  String get bodySeatsCommittee => 'للجنة فقط';
+
+  @override
+  String get bodySeatsSend => 'إرسال';
+
+  @override
+  String get bodySeatsEmptyUpdate =>
+      'اكتب جزءًا واحدًا على الأقل أو عُدّ وسيلة.';
 }

@@ -62,6 +62,9 @@ _CRISIS_PARTS = (
     "evacuation",
     "event",
     "need",
+    "seat",
+    "seat_routing",
+    "seat_update",
     "sitrep",
 )
 _DRILL_PARTS = ("inject", "participant", "booking", "stress_run")

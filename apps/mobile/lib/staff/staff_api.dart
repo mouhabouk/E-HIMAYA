@@ -470,6 +470,65 @@ class StaffApi {
     ),
   );
 
+  /// 0156: the member's representations in the crisis committee, on the open crisis axes.
+  Future<List<BodySeat>> bodySeats() async {
+    final j = await _call('GET', '/seats', root: _body, withDevice: false);
+    return [
+      for (final s in j['items'] as List)
+        BodySeat.fromJson(s as Map<String, dynamic>),
+    ];
+  }
+
+  /// The reports routed to the representation (the facts only).
+  Future<List<BodyRouted>> bodySeatIncidents(String seatId) async {
+    final j = await _call(
+      'GET',
+      '/seats/${Uri.encodeComponent(seatId)}/incidents',
+      root: _body,
+      withDevice: false,
+    );
+    return [
+      for (final r in j['items'] as List)
+        BodyRouted.fromJson(r as Map<String, dynamic>),
+    ];
+  }
+
+  /// The body records the receipt of a routed report.
+  Future<void> bodySeatReceipt(String seatId, String incidentId) => _call(
+    'POST',
+    '/seats/${Uri.encodeComponent(seatId)}/incidents/${Uri.encodeComponent(incidentId)}/receipt',
+    root: _body,
+    withDevice: false,
+  );
+
+  /// Its own updates and the other representations' shared ones.
+  Future<List<BodySeatUpdate>> bodySeatUpdates(String seatId) async {
+    final j = await _call(
+      'GET',
+      '/seats/${Uri.encodeComponent(seatId)}/updates',
+      root: _body,
+      withDevice: false,
+    );
+    return [
+      for (final u in j['items'] as List)
+        BodySeatUpdate.fromJson(u as Map<String, dynamic>),
+    ];
+  }
+
+  /// A structured update on the representation's own field.
+  Future<BodySeatUpdate> postBodySeatUpdate(
+    String seatId,
+    Map<String, Object?> update,
+  ) async => BodySeatUpdate.fromJson(
+    await _call(
+      'POST',
+      '/seats/${Uri.encodeComponent(seatId)}/updates',
+      root: _body,
+      withDevice: false,
+      body: update,
+    ),
+  );
+
   /// Phase 3c: the body's members, kept by its accounts manager (its own body only).
   Future<BodyMembers> bodyMembers({String q = ''}) async =>
       BodyMembers.fromJson(

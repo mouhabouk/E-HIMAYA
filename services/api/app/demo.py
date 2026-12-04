@@ -8,7 +8,8 @@
 ``demo-owner``), the team leader of the staff app with a fresh activation code, a unit with four members of
 staff for the personnel department (``demo-personnel``), the operations picture of ``app.demo_ops`` (every kind
 of intervention at a different stage, the fleet, four rotation teams), the starter library of the continuous
-training (``app.modules.training.sim``), and links the simulated camera of
+training (``app.modules.training.sim``), the partner bodies' representations in a [SIM] crisis
+(``app.demo_crisis``), and links the simulated camera of
 ``stream-sim`` to the institution. ``prealert`` makes that camera «see» a fire, as the detector would, so the
 owner's phone rings and the 90 s countdown starts. Everything it writes carries [SIM].
 
@@ -27,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import get_system_sessionmaker
+from app.demo_crisis import seed_crisis_seats
 from app.demo_ops import seed_operations
 from app.modules.identity.models import AccountKind
 from app.modules.identity.service import _upsert_account
@@ -145,6 +147,7 @@ async def seed(owner_sub: str, gouvernorat: int) -> dict[str, Any]:
         operations = await seed_operations(session, unit, gouvernorat, lat, lon)
         camera = await _link_camera(session, org)
         training = await seed_library(session)
+        crisis_seats = await seed_crisis_seats(session, gouvernorat, lat, lon)
         await session.flush()
         return {
             "org_id": str(org.id),
@@ -155,6 +158,7 @@ async def seed(owner_sub: str, gouvernorat: int) -> dict[str, Any]:
             "operations": operations,
             "camera": str(camera.id) if camera else None,
             "training": training,
+            "crisis_seats": crisis_seats,
         }
 
 

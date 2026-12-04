@@ -81,6 +81,14 @@ class FakeCrewServer {
   int? bodyCap;
   final bodyMembers = <Map<String, dynamic>>[];
 
+  /// 0156: the member's representations, the reports routed to them, the updates it reads, and
+  /// what it posted and received.
+  final bodySeats = <Map<String, dynamic>>[];
+  final bodyRouted = <Map<String, dynamic>>[];
+  final bodySeatUpdates = <Map<String, dynamic>>[];
+  final bodySeatPosts = <Map<String, dynamic>>[];
+  final bodyReceipts = <String>[];
+
   /// OS8: the address warnings every mission shows, their reading and the marks proposed from the scene.
   final addressWarnings = <Map<String, dynamic>>[];
 
@@ -355,6 +363,41 @@ class FakeCrewServer {
     return const FakeResponse(404);
   }
 
+  FakeResponse _seats(SeenRequest r, String sub) {
+    if (r.method == 'GET' && sub == '/seats') {
+      return FakeResponse(200, json: bodySeats);
+    }
+    final m = RegExp(
+      r'^/seats/([^/]+)/(incidents|updates)(?:/([^/]+)/receipt)?$',
+    ).firstMatch(sub);
+    if (m == null) return const FakeResponse(404);
+    if (m.group(2) == 'incidents' && m.group(3) != null) {
+      bodyReceipts.add(m.group(3)!);
+      bodyRouted.firstWhere(
+        (x) => x['incident_id'] == m.group(3),
+      )['received_at'] = '2026-12-04T09:30:00Z';
+      return const FakeResponse(204);
+    }
+    if (m.group(2) == 'incidents') return FakeResponse(200, json: bodyRouted);
+    if (r.method == 'GET') return FakeResponse(200, json: bodySeatUpdates);
+    final posted = r.json! as Map<String, dynamic>;
+    bodySeatPosts.add(posted);
+    final u = {
+      'id': 'u-${bodySeatUpdates.length + 1}',
+      'body_name': 'Garde nationale',
+      'sub_unit': 'Garde maritime',
+      'posted_at': '2026-12-04T09:40:00Z',
+      'visibility': posted['visibility'],
+      'done': posted['done'],
+      'needs': posted['needs'],
+      'difficulties': posted['difficulties'],
+      'tally': posted['tally'],
+      'means': posted['means'],
+    };
+    bodySeatUpdates.insert(0, u);
+    return FakeResponse(201, json: u);
+  }
+
   FakeResponse _body(SeenRequest r) {
     if (partnerBodyInactive) {
       return const FakeResponse(403, json: {'detail': 'body_account_inactive'});
@@ -380,6 +423,7 @@ class FakeCrewServer {
       return FakeResponse(200, json: {'items': bodyDirectives});
     }
     if (sub.startsWith('/members')) return _members(r, sub);
+    if (sub.startsWith('/seats')) return _seats(r, sub);
     if (sub == '/device' && (r.method == 'PUT' || r.method == 'DELETE')) {
       bodyDeviceCalls++;
       if (hiddenFeatures.contains('partner_body_app.push')) {

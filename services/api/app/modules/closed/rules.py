@@ -43,6 +43,9 @@ CLOSED: dict[str, tuple[str, tuple[str, ...]]] = {
     # Crisis management (Yamen 2026-12-02): an ended national crisis, and an archived incoming instruction.
     "crisis.command_activation": ("state", ("ended",)),
     "ops.incoming_instruction": ("state", ("archived",)),
+    # Partner bodies' seats (0156): a frozen seat and an archived update change no more (a new seat, a new update).
+    "crisis.seat": ("status", ("frozen",)),
+    "crisis.seat_update": ("status", ("archived",)),
 }
 
 # A row that belongs to a closed record: (schema.table) → (parent table, the column that holds the parent's id, the
@@ -56,6 +59,9 @@ CHILDREN: dict[str, tuple[str, str, str]] = {
     "crisis.directive_target": ("crisis.axis", "axis_id", "uuid"),
     "crisis.building_sector": ("crisis.axis", "axis_id", "uuid"),
     "crisis.axis_incident": ("crisis.axis", "axis_id", "uuid"),
+    "crisis.seat": ("crisis.axis", "axis_id", "uuid"),
+    "crisis.seat_update": ("crisis.axis", "axis_id", "uuid"),
+    "crisis.seat_routing": ("crisis.axis", "axis_id", "uuid"),
     "drill.inject": ("drill.exercise", "exercise_id", "uuid"),
     "drill.participant": ("drill.exercise", "exercise_id", "uuid"),
     "drill.booking": ("drill.exercise", "exercise_id", "uuid"),

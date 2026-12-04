@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { AxisLesson, crisisApi } from "../lib/crisis";
+import type { AxisLesson, Seat, SeatsState, SeatUpdate, crisisApi } from "../lib/crisis";
 import { BUILDING_FILE, BUILDING_GRID, BUILDINGS_STATE, DIRECTIVES, EXPOSURE, EXPOSURE_STATE, first, JENDOUBA_AXIS, NABEUL_AXIS, NABEUL_DETAIL, overview, REQUEST, SITREPS, SOUSSE_AXIS, SUGGESTIONS } from "./crisisData";
 
 export * from "./crisisData";
@@ -22,6 +22,64 @@ export const LESSON: AxisLesson = {
   created_at: "2026-12-02T10:00:00Z",
   updated_by_name: null,
   updated_at: "2026-12-02T10:00:00Z",
+};
+
+export const SEAT: Seat = {
+  id: "s1",
+  axis_id: "a1",
+  body_id: "b1",
+  body_name: "[SIM] الحرس الوطني",
+  sub_unit: "الحرس البري",
+  zone: "crisis_area",
+  zone_label: "خارج المناطق البلدية",
+  delegation_ids: [],
+  delegation_names: [],
+  categories: ["flood"],
+  account_id: null,
+  holder: "الرائد [SIM]",
+  holder_phone: "+216 70 000 001",
+  status: "active",
+  freeze_reason: null,
+  opened_by_name: "رئيس القاعة",
+  opened_at: "2026-12-04T08:00:00Z",
+  updated_by_name: null,
+  updated_at: "2026-12-04T08:00:00Z",
+  updates: 1,
+  last_update_at: "2026-12-04T09:00:00Z",
+  routed: 2,
+  unreceived: 1,
+};
+
+export const SEATS: SeatsState = {
+  crisis_active: true,
+  auto_attach: false,
+  auto_route: "info",
+  can_manage: true,
+  can_record: true,
+  items: [SEAT],
+  presets: [
+    { body_hint: "الحرس الوطني", sub_unit: "الحرس البحري", zone: "coast", zone_label: "الشريط الساحلي", categories: ["drowning"] },
+  ],
+};
+
+export const SEAT_UPDATE: SeatUpdate = {
+  id: "u1",
+  seat_id: "s1",
+  axis_id: "a1",
+  body_id: "b1",
+  body_name: "[SIM] الحرس الوطني",
+  sub_unit: "الحرس البري",
+  done: "إجلاء 14 عائلة",
+  means: { personnel: 30, vehicles: 6, aircraft: 0, boats: 0, machines: 0 },
+  needs: null,
+  difficulties: null,
+  tally: null,
+  visibility: "shared",
+  channel: "system",
+  posted_by_name: "ممثّل الحرس",
+  posted_at: "2026-12-04T09:00:00Z",
+  status: "active",
+  archive_reason: null,
 };
 
 export function fakeCrisisApi(): CrisisApi {
@@ -87,5 +145,17 @@ export function fakeCrisisApi(): CrisisApi {
     editAxisLesson: vi.fn(() => Promise.resolve({ ...LESSON, status: "done" as const, proof: "مذكرة 12" })),
     dropAxisLesson: vi.fn(() => Promise.resolve({ ...LESSON, status: "dropped" as const, drop_reason: "مكررة" })),
     depositAxisLessons: vi.fn(() => Promise.resolve({ memory_id: "m1", deposited: 1 })),
+    axisSeats: vi.fn(() => Promise.resolve(SEATS)),
+    exportAxisSeats: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "crisis-seats.csv" })),
+    openSeat: vi.fn(() => Promise.resolve(SEAT)),
+    editSeat: vi.fn(() => Promise.resolve(SEAT)),
+    freezeSeat: vi.fn(() => Promise.resolve({ ...SEAT, status: "frozen" as const, freeze_reason: "انتهى دوره" })),
+    setAutoAttach: vi.fn(() => Promise.resolve({ ...SEATS, auto_attach: true })),
+    seatUpdates: vi.fn(() => Promise.resolve([SEAT_UPDATE])),
+    exportSeatUpdates: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "crisis-seat-updates.csv" })),
+    recordSeatUpdate: vi.fn(() => Promise.resolve(SEAT_UPDATE)),
+    archiveSeatUpdate: vi.fn(() => Promise.resolve({ ...SEAT_UPDATE, status: "archived" as const, archive_reason: "مكرّرة" })),
+    seatRoutings: vi.fn(() => Promise.resolve([])),
+    exportSeatRoutings: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "crisis-seat-routings.csv" })),
   };
 }
