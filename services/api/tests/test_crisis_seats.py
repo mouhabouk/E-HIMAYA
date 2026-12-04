@@ -197,3 +197,24 @@ async def test_seats_updates_auto_attach_and_routing(
     state = (await client.get(seats_url, headers=room(staff))).json()
     assert state["items"] == [] and state["auto_attach"] is False and state["crisis_active"] is False
     assert (await client.get(f"{BODY}/seats", headers=member(staff, subject))).json() == []
+
+
+async def test_sim_scene_of_the_demonstration(no_crisis: None) -> None:  # noqa: F811
+    """The [SIM] scene of ``python -m app.demo seed``: three representations, the reports routed, idempotent."""
+    from app.demo_crisis import AXIS_NAME, seed_crisis_seats
+
+    async with get_system_sessionmaker()() as s, s.begin():
+        await s.execute(
+            text("UPDATE crisis.axis SET status = 'closed', closed_at = now() WHERE name = :n AND status = 'open'"),
+            {"n": AXIS_NAME},
+        )
+    async with get_system_sessionmaker()() as s, s.begin():
+        first = await seed_crisis_seats(s, 51, 35.8256, 10.6360)
+    assert first["added"] is True and first["routed"] >= 2, first
+    async with get_system_sessionmaker()() as s, s.begin():
+        again = await seed_crisis_seats(s, 51, 35.8256, 10.6360)
+        n = await s.scalar(
+            text("SELECT count(*) FROM crisis.seat s JOIN crisis.axis a ON a.id = s.axis_id WHERE a.number = :n"),
+            {"n": first["axis"]},
+        )
+    assert again == {"axis": first["axis"], "added": False} and n == 3
