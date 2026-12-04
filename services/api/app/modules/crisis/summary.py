@@ -16,7 +16,7 @@ from app.core.config import get_settings
 from app.modules.analytics import domain as analytics_domain
 from app.modules.analytics import service as analytics
 from app.modules.analytics.documents import Column, Content, Section
-from app.modules.crisis import service
+from app.modules.crisis import schemas, service
 from app.modules.crisis.models import Axis, AxisEvent, AxisLesson, Directive
 
 KIND = "crisis_summary"
@@ -63,10 +63,37 @@ def _when(at: datetime | None) -> str:
     return at.astimezone(analytics_domain.TUNIS_TZ).strftime(_FMT) if at else "—"
 
 
+def _since(changes: list[str]) -> dict[str, str] | None:
+    """The figures of a closed axis are those of its closing record; what changed since is said under the table."""
+    if not changes:
+        return None
+    text = " · ".join(changes)
+    head = _l(
+        "حصيلة محضر الإغلاق. تحيين بعد الإغلاق: ",
+        "Bilan du procès-verbal de clôture. Mis à jour depuis : ",
+        "Figures of the closing record. Updated since: ",
+    )
+    return {code: head[code] + text for code in head}
+
+
 async def content(session: AsyncSession, axis: Axis, lang: str) -> Content:
     members = await service.family(session, axis)
     ids = [m.id for m in members]
-    figures = await service.figures(session, ids)
+    live = await service.figures(session, ids)
+    # Audit 2026-12-05, item 1: a closed axis shows the figures of its closing record, the same ones the partner
+    # bodies and the national memory read; a change made since the closing shows as a line of its own.
+    closed_figures = (axis.closing or {}) if axis.status == "closed" else {}
+    known = schemas.Figures.model_fields
+    figures = (
+        schemas.Figures.model_validate({k: v for k, v in closed_figures.items() if k in known})
+        if closed_figures
+        else live
+    )
+    since = [
+        f"{label[lang]}: {int(getattr(figures, key))} → {int(getattr(live, key))}"
+        for key, label in _FIGURES
+        if closed_figures and int(getattr(live, key)) != int(getattr(figures, key))
+    ]
     codes = await service.codes_of(session, axis)
     names = await analytics.gouvernorat_names(session)
     state = axis.closure if axis.status == "closed" and axis.closure else "open"
@@ -94,7 +121,8 @@ async def content(session: AsyncSession, axis: Axis, lang: str) -> Content:
         _l("الحصيلة", "Bilan chiffré", "Figures"),
         [_ITEM, Column(_l("العدد", "Nombre", "Count"), count=True)],
         [[label[lang], int(getattr(figures, key))] for key, label in _FIGURES],
-        note=_l(
+        note=_since(since)
+        or _l(
             "حصيلة المحور ومحاوره الجهوية، من بيانات المحور نفسها.",
             "Bilan de l'axe et de ses sous-axes, tiré de l'axe lui-même.",
             "The axis and its sub-axes, read from the axis itself.",

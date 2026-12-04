@@ -2,10 +2,13 @@
 card in the staff register. The account takes the card's name and phone, a change on either side reaches the other,
 and an agent on leave in the personnel file is neither offered nor accepted on a crew."""
 
+import uuid
 from datetime import date, timedelta
 
 import httpx
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.ops.models import FieldAgent
 from tests.test_crew import Staff, write
 from tests.test_field_agents import AGENTS, Agent
 from tests.test_operations import make_resource
@@ -102,3 +105,30 @@ async def test_agent_on_leave_cannot_join_a_crew(client: httpx.AsyncClient, staf
     resource = await make_resource(client, staff)
     r = await leader.post("/shifts", write(resource_id=resource["id"], crew_size=2, crew_agent_ids=[crew.row["id"]]))
     assert r.status_code == 409 and r.json()["detail"] == "agent_unavailable"
+
+
+async def test_register_import_reaches_the_account(
+    client: httpx.AsyncClient, staff: Staff, session: AsyncSession
+) -> None:
+    """Audit 2026-12-05, item 3: the bulk import of the register renames the agent in the staff app too: the crews,
+    the unit log, the securings and the shift exchange read the account's own name, not the card."""
+    from tests.test_inventory import URL as INVENTORY
+    from tests.test_inventory import _manager, _workbook
+
+    unit = await _unit(client, staff, SFAX)
+    card = await _agent(client, staff, unit)
+    agent = Agent(client, staff, "driver")
+    agent.matricule = card["matricule"]
+    row = await agent.add()
+    assert row["agent_id"] == card["id"]
+
+    rows = [[card["matricule"], "اسم من الملف", None, unit["name_ar"], "في الخدمة", "+21690111222"]]
+    r = await client.post(
+        f"{INVENTORY}/imports",
+        params={"file_name": "register.xlsx", "apply": "true", "reason": "تحيين السجل"},
+        content=_workbook([], [], rows),
+        headers=_manager(staff, SFAX),
+    )
+    assert r.status_code == 200 and r.json()["agents"]["changed"] == 1, r.text
+    account = await session.get(FieldAgent, uuid.UUID(row["id"]), populate_existing=True)
+    assert account is not None and account.name == "اسم من الملف" and account.phone == "+21690111222"

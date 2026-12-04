@@ -106,5 +106,9 @@ async def test_partial_closing_is_reopened_by_the_commander(client: httpx.AsyncC
     r = await client.post(f"{path}/close", json={**again, "final": True}, headers=commander(staff))
     assert r.status_code == 200 and r.json()["closure"] == "final" and r.json()["can_reopen"] is False
     assert r.json()["memory_id"] == memory_id
+    # Audit 2026-12-05, item 2: the national memory took the second closing as a section of its own.
+    entry = (await client.get(f"/api/v1/staff/memory/{memory_id}", headers=commander(staff))).json()
+    assert "انحسار الموجة الثانية نهائيا" in entry["summary"]["ar"]
+    assert "لا إصابات جديدة منذ أسبوعين" in entry["summary"]["ar"]
     r = await client.post(f"{path}/reopen", json=reason, headers=commander(staff))
     assert (r.status_code, r.json()["detail"]) == (409, "axis_closed_final")

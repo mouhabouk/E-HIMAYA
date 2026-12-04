@@ -200,6 +200,17 @@ describe("applyLiveEvent — incident.updated (phase 3)", () => {
     expect(after?.timeline).toBe(detail.timeline);
     expect(qc.getQueryState(queryKeys.incident("i-1"))?.isInvalidated).toBe(true);
   });
+
+  it("reloads the crisis axes, whose figures are computed from their interventions (audit item 9)", () => {
+    const qc = new QueryClient();
+    qc.setQueryData(["crisis", "axis", "a-1"], { axis: { id: "a-1" } });
+    qc.setQueryData(["crisis", "axes", "open"], []);
+    qc.setQueryData(["crisis", "lessons", "a-1"], []);
+    applyLiveEvent(qc, { type: "incident.updated", incident: makeIncident() });
+    expect(qc.getQueryState(["crisis", "axis", "a-1"])?.isInvalidated).toBe(true);
+    expect(qc.getQueryState(["crisis", "axes", "open"])?.isInvalidated).toBe(true);
+    expect(qc.getQueryState(["crisis", "lessons", "a-1"])?.isInvalidated).toBe(false);
+  });
 });
 
 describe("applyLiveEvent — org.updated (phase 4)", () => {

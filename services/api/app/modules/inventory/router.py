@@ -1455,6 +1455,8 @@ async def import_register(
             agent.version += 1
             agent.updated_at, agent.updated_by = _now(), actor
             await _set_skills(session, agent, row["skills"])
+            # Audit 2026-12-05, item 3: the import, like the card page, carries the name and phone to the staff app.
+            await cards.push_to_accounts(session, agent)
             await session.flush()
             await _revise(
                 session, principal, "agent", agent.id, code, "import", _agent_snapshot(agent, row["skills"]), why
