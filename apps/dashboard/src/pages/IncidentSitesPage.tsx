@@ -266,6 +266,11 @@ function PlaceCard({ placeKey, filter, kinds, onClose }: {
 }
 
 /** Tab «المواقع الفعلية». */
+/** Self-audit item 5: a hidden small count shows "<N", as in the decision window's comparison. */
+function count(n: number | null, floor: number | undefined, fmt: { number: (v: number) => string }): string {
+  return n === null ? `<${floor ?? ""}` : fmt.number(n);
+}
+
 export function IncidentSitesPage() {
   const { t } = useTranslation();
   const { api, mapStyleUrl } = useServices();
@@ -663,7 +668,7 @@ export function IncidentCountPage() {
                   {label(p)} · {t("sites.compare.days", { n: fmt.number(p.days) })}
                 </dt>
                 <dd className="kpi__value">
-                  {fmt.number(p.total)}
+                  {count(p.total, q.data.min_cell, fmt)}
                   {i > 0 && q.data.total.change_pct[i] !== null && (
                     <span className="muted"> ({change(q.data.total.change_pct[i] ?? null, fmt)})</span>
                   )}
@@ -695,7 +700,7 @@ export function IncidentCountPage() {
                       </th>
                       {r.counts.map((n, i) => (
                         <td key={i}>
-                          <strong>{fmt.number(n)}</strong>{" "}
+                          <strong>{count(n, q.data.min_cell, fmt)}</strong>{" "}
                           <span className="muted">
                             {pct(r.share_pct[i] ?? null, fmt)}
                             {i > 0 && ` · ${change(r.change_pct[i] ?? null, fmt)}`}
@@ -709,7 +714,7 @@ export function IncidentCountPage() {
                   <th scope="row">{t("sites.compare.total")}</th>
                   {q.data.total.counts.map((n, i) => (
                     <td key={i}>
-                      <strong>{fmt.number(n)}</strong>
+                      <strong>{count(n, q.data.min_cell, fmt)}</strong>
                       {i > 0 && <span className="muted"> {change(q.data.total.change_pct[i] ?? null, fmt)}</span>}
                     </td>
                   ))}
@@ -742,7 +747,7 @@ export function IncidentCountPage() {
                     <th scope="row">{gouvernorats.nameOf(r.gouvernorat_code) ?? r.name_ar ?? r.gouvernorat_code}</th>
                     {r.counts.map((n, i) => (
                       <td key={i}>
-                        <strong>{fmt.number(n)}</strong>{" "}
+                        <strong>{count(n, q.data.min_cell, fmt)}</strong>{" "}
                         <span className="muted">
                           {pct(r.share_pct[i] ?? null, fmt)}
                           {i > 0 && ` · ${change(r.change_pct[i] ?? null, fmt)}`}

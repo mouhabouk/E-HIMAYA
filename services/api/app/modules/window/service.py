@@ -20,8 +20,8 @@ from fastapi import HTTPException, status
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import get_settings
 from app.core.db import as_system
+from app.modules.analytics import comparison
 from app.modules.analytics import domain as analytics_domain
 from app.modules.analytics import service as analytics
 from app.modules.crisis import buildings as building_rules
@@ -49,14 +49,9 @@ EXPOSURE_FEATURE = "axes.exposure_view"
 BUILDINGS_FEATURE = "axes.buildings_view"
 
 
-def min_cell() -> int:
-    return get_settings().analytics_min_cell
-
-
-def floor(n: int | None) -> int | None:
-    if n is None:
-        return None
-    return None if 0 < n < min_cell() else n
+# Self-audit item 5: the floor of small counts is the one of every period comparison (analytics.comparison).
+min_cell = comparison.min_cell
+floor = comparison.floor
 
 
 # ---------------------------------------------------------------- the quick search
