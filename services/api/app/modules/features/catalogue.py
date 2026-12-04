@@ -2002,6 +2002,59 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /crisis/axes/{axis_id}/lessons/deposit",
             act_as=R.OPS_MANAGER,
         ),
+        # Partner bodies' seats in the crisis committee (0156): opened while crisis management is active on the axis,
+        # each scoped to its body, sub-unit and field; their structured updates; the automatic attachment of the
+        # incoming interventions (off by default) and their routing to the seat whose field covers them.
+        tab(
+            "axes.seats",
+            ("مقاعد الجهات في لجنة الأزمة", "Sièges des organismes", "Partner bodies' seats"),
+            "GET /crisis/axes/{axis_id}/seats",
+            "GET /crisis/axes/{axis_id}/seats/export",
+            "GET /crisis/axes/{axis_id}/seat-routings",
+            "GET /crisis/axes/{axis_id}/seat-routings/export",
+        ),
+        button(
+            "axes.seats_add",
+            ("فتح مقعد جهة", "Ouvrir un siège", "Open a seat"),
+            "POST /crisis/axes/{axis_id}/seats",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "axes.seats_edit",
+            ("تحيين المقعد ومجاله", "Modifier le siège", "Edit the seat"),
+            "PATCH /crisis/seats/{seat_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "axes.seats_freeze",
+            ("تجميد المقعد مع السبب", "Geler avec motif", "Freeze with a reason"),
+            "POST /crisis/seats/{seat_id}/freeze",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "axes.auto_attach",
+            ("الإلحاق الآلي للبلاغات", "Rattachement automatique", "Automatic attachment"),
+            "PUT /crisis/axes/{axis_id}/auto-attach",
+            act_as=R.OPS_MANAGER,
+        ),
+        tab(
+            "axes.seat_updates",
+            ("حيثيات الجهات", "Points des organismes", "Bodies' updates"),
+            "GET /crisis/axes/{axis_id}/seat-updates",
+            "GET /crisis/axes/{axis_id}/seat-updates/export",
+        ),
+        button(
+            "axes.seat_updates_add",
+            ("تدوين حيثيات جهة بالهاتف", "Saisir un point reçu", "Record a phoned update"),
+            "POST /crisis/seats/{seat_id}/updates",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "axes.seat_updates_archive",
+            ("أرشفة الحيثية مع السبب", "Archiver avec motif", "Archive with a reason"),
+            "POST /crisis/seat-updates/{update_id}/archive",
+            act_as=R.OPS_MANAGER,
+        ),
         tab(
             "axes.body_view",
             ("ما تستلمه كل جهة", "Ce que reçoit chaque organisme", "What each body receives"),
@@ -4005,6 +4058,25 @@ CATALOGUE: tuple[Spec, ...] = (
             ("إشعار فوري بالتعليمات الجديدة", "Notification immédiate des directives", "Instant directive alert"),
             "PUT /body/device",
             "DELETE /body/device",
+        ),
+    ),
+    # Partner bodies' seats (0156): the member's seat in the crisis committee: the interventions routed to its field
+    # (and their receipt), its structured updates and the other seats' shared ones.
+    page(
+        "partner_body_seats",
+        "field_app",
+        "",
+        ("مقعدي في لجنة الأزمة", "Mon siège au comité de crise", "My crisis committee seat"),
+        ("GET /body/seats", "GET /body/seats/{seat_id}/incidents", "GET /body/seats/{seat_id}/updates"),
+        button(
+            "partner_body_seats.receipt",
+            ("تسجيل استلام البلاغ", "Accuser réception", "Record receipt"),
+            "POST /body/seats/{seat_id}/incidents/{incident_id}/receipt",
+        ),
+        button(
+            "partner_body_seats.update",
+            ("رفع الحيثيات", "Envoyer un point", "Post an update"),
+            "POST /body/seats/{seat_id}/updates",
         ),
     ),
     # Phase 3c (0152): the body's accounts manager keeps the list of its own members on the staff app: it submits a

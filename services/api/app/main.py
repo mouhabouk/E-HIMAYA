@@ -66,6 +66,7 @@ from app.modules.content.router import router as content_router
 from app.modules.crisis.buildings_router import crew_router as buildings_crew_router
 from app.modules.crisis.buildings_router import router as buildings_router
 from app.modules.crisis.router import router as crisis_router
+from app.modules.crisis.seats_worker import seats_forever
 from app.modules.crisis.worker import crisis_forever
 from app.modules.crisis_command.router import router as crisis_command_router
 from app.modules.decision.coverage import router as coverage_router
@@ -265,6 +266,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("programmes", programmes_forever),
     ("securings-watch", securings_forever),
     ("crisis", crisis_forever),
+    ("crisis-seats", seats_forever),
     ("register", register_forever),
     ("procedures-index", procedures_forever),
     ("telephony-events", ari_events_forever),

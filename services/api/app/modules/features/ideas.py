@@ -660,6 +660,37 @@ IDEAS: tuple[Idea, ...] = (
         ),
     ),
     Idea(
+        "crisis_seats",
+        _n(
+            "مقاعد الجهات في لجنة الأزمة والإلحاق الآلي [SIM]",
+            "Sièges des organismes et rattachement automatique [SIM]",
+            "Partner bodies' seats and automatic attachment [SIM]",
+        ),
+        (),
+        "os",
+        (
+            "axes.seats",
+            "axes.seats_add",
+            "axes.seats_edit",
+            "axes.seats_freeze",
+            "axes.auto_attach",
+            "axes.seat_updates",
+            "axes.seat_updates_add",
+            "axes.seat_updates_archive",
+            "partner_body_seats",
+            "partner_body_seats.receipt",
+            "partner_body_seats.update",
+        ),
+        loops=("crisis-seats",),
+        also=(
+            _n(
+                "البلاغات تبقى مقترحة على المحور كما قبل، والمقاعد وحيثياتها محفوظة",
+                "Les incidents restent proposés ; sièges et points conservés",
+                "Interventions stay suggested; seats and updates are kept",
+            ),
+        ),
+    ),
+    Idea(
         "commander",
         _n("مساعد القائد", "Assistant du commandant", "Commander's assistant"),
         ("AI5",),
