@@ -64,3 +64,13 @@ class IncomingInstruction(Base):
     updated_by: Mapped[str | None] = mapped_column(Text)
     updated_by_name: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Self-audit item 3 (2026-12-04): the axis of its intervention, and the directive of the register it records.
+    axis_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("crisis.axis.id", ondelete="SET NULL")
+    )
+    directive_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("crisis.directive.id", ondelete="SET NULL")
+    )
+    committee_directive_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.directive.id", ondelete="SET NULL")
+    )

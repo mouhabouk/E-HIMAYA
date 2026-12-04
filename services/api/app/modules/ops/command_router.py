@@ -2,16 +2,17 @@
 
 import uuid
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import get_session
 from app.core.security import REALM_ROLES, Principal, Realm, Role, require_roles
 from app.modules.audit import service as audit
 from app.modules.crisis_command import service as crisis_command
-from app.modules.ops import committee, levels, resources, schemas
+from app.modules.ops import committee, directive_register, levels, resources, schemas
 from app.modules.reports.staff_router import READ_ROLES, _bbox
 
 router = APIRouter(prefix="/api/v1/staff", tags=["command"])
@@ -73,6 +74,31 @@ async def list_directives(
 ) -> schemas.DirectivePage:
     items, next_cursor = await committee.list_directives(session, principal, pending, limit, cursor)
     return schemas.DirectivePage(items=items, next_cursor=next_cursor)
+
+
+# Self-audit item 3: one register of the directives from above (committee page, crisis axes, written down by a room).
+@router.get("/directives/register", response_model=list[schemas.RegisterEntry])
+async def directive_register_list(
+    principal: Monitor,
+    session: Session,
+    axis_id: uuid.UUID | None = None,
+    state: Literal["standing", "all"] = "standing",
+    q: Annotated[str | None, Query(max_length=100)] = None,
+) -> list[schemas.RegisterEntry]:
+    return await directive_register.entries(session, principal, axis_id=axis_id, state=state, q=q)
+
+
+@router.get("/directives/register/export")
+async def directive_register_export(
+    principal: Monitor,
+    session: Session,
+    format: table_export.Format = "xlsx",
+    axis_id: uuid.UUID | None = None,
+    state: Literal["standing", "all"] = "standing",
+    q: Annotated[str | None, Query(max_length=100)] = None,
+) -> Response:
+    rows = await directive_register.entries(session, principal, axis_id=axis_id, state=state, q=q)
+    return table_export.respond(directive_register.book(rows), format, "directives-register")
 
 
 @router.post("/directives", response_model=schemas.DirectiveOut, status_code=status.HTTP_201_CREATED)

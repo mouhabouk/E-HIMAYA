@@ -48,6 +48,9 @@ export interface InstructionInput {
   received_at: string;
   body: string;
   read_back: boolean;
+  /** Self-audit item 3: the directive of the register written down (an axis' or the committee page's). */
+  directive_id?: string | null;
+  committee_directive_id?: string | null;
 }
 
 export interface Instruction extends InstructionInput {
@@ -62,6 +65,28 @@ export interface Instruction extends InstructionInput {
   updated_at: string;
 }
 
+/** Self-audit item 3: a directive of the one register (committee page, crisis axis, written down from a call). */
+export interface RegisterEntry {
+  id: string;
+  source: "committee" | "axis" | "recorded";
+  reference: string | null;
+  axis_id: string | null;
+  axis_number: string | null;
+  incident_id: string | null;
+  gouvernorat_codes: number[];
+  title: string | null;
+  body: string;
+  issued_by: string | null;
+  recorded_from?: SourceKind | null;
+  issued_at: string;
+  status: "issued" | "received" | "in_progress" | "done" | "failed" | "overridden" | "archived";
+  progress: string | null;
+  due_at: string | null;
+  recordings: number;
+  last_recorded_at: string | null;
+}
+export type RegisterState = "standing" | "all";
+
 const S = "/api/v1/staff";
 const enc = encodeURIComponent;
 
@@ -70,6 +95,8 @@ export const crisisCommandKeys = {
   command: (incidentId: string) => ["crisis-command", "command", incidentId] as const,
   instructions: (incidentId: string, q: string, archived: boolean) =>
     ["crisis-command", "instructions", incidentId, q, archived] as const,
+  register: (state: RegisterState, q: string, axisId: string | null) =>
+    ["crisis-command", "register", state, q, axisId] as const,
 };
 
 export function crisisCommandApi(api: ApiClient) {
@@ -97,6 +124,15 @@ export function crisisCommandApi(api: ApiClient) {
     exportInstructions: (incidentId: string, format: ExportFormat, q: string, archived: boolean): Promise<Download> =>
       fetchExport(api, `${S}/incidents/${enc(incidentId)}/instructions/export`, format, "incoming-instructions", {
         query: { q: q || undefined, archived: archived || undefined },
+      }),
+    directiveRegister: (state: RegisterState, q: string, axisId: string | null, signal?: AbortSignal) =>
+      api.request<RegisterEntry[]>(`${S}/directives/register`, {
+        signal,
+        query: { state, q: q || undefined, axis_id: axisId ?? undefined },
+      }),
+    exportDirectiveRegister: (format: ExportFormat, state: RegisterState, q: string, axisId: string | null): Promise<Download> =>
+      fetchExport(api, `${S}/directives/register/export`, format, "directives-register", {
+        query: { state, q: q || undefined, axis_id: axisId ?? undefined },
       }),
   };
 }

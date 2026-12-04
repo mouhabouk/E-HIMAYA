@@ -20,9 +20,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import table_export
 from app.core.security import Principal, Role
 from app.modules.audit import service as audit
+from app.modules.crisis.models import AxisIncident
+from app.modules.crisis.models import Directive as AxisDirective
 from app.modules.crisis_command import schemas
 from app.modules.crisis_command.models import Activation, IncomingInstruction
-from app.modules.ops.models import Incident
+from app.modules.ops.models import Directive, Incident
 from app.modules.settings import domain as settings_domain
 from app.modules.settings import service as settings_service
 
@@ -185,6 +187,9 @@ def instruction_out(row: IncomingInstruction) -> schemas.CrisisInstructionOut:
         created_at=row.created_at,
         updated_by=row.updated_by_name or row.updated_by,
         updated_at=row.updated_at,
+        axis_id=row.axis_id,
+        directive_id=row.directive_id,
+        committee_directive_id=row.committee_directive_id,
     )
 
 
@@ -207,6 +212,23 @@ async def list_instructions(
     return list(await session.scalars(query.order_by(IncomingInstruction.received_at.desc()).limit(500)))
 
 
+async def _axis_of(session: AsyncSession, incident_id: uuid.UUID) -> uuid.UUID | None:
+    """The crisis axis the intervention is attached to, if any (self-audit item 3)."""
+    return await session.scalar(
+        select(AxisIncident.axis_id).where(AxisIncident.incident_id == incident_id, AxisIncident.detached_at.is_(None))
+    )
+
+
+async def _check_links(session: AsyncSession, body: schemas.CrisisInstructionIn) -> None:
+    """The directive written down exists in the register, and only one of them is named (self-audit item 3)."""
+    if body.directive_id is not None and body.committee_directive_id is not None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "one_directive_only")
+    if body.directive_id is not None and await session.get(AxisDirective, body.directive_id) is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_directive")
+    if body.committee_directive_id is not None and await session.get(Directive, body.committee_directive_id) is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_directive")
+
+
 def _check_time(received_at: datetime) -> datetime:
     if received_at.tzinfo is None:
         received_at = received_at.replace(tzinfo=UTC)
@@ -220,7 +242,11 @@ async def add_instruction(
 ) -> IncomingInstruction:
     if incident.status != "open":
         raise HTTPException(status.HTTP_409_CONFLICT, "incident_not_open")
+    await _check_links(session, body)
     row = IncomingInstruction(
+        axis_id=await _axis_of(session, incident.id),
+        directive_id=body.directive_id,
+        committee_directive_id=body.committee_directive_id,
         incident_id=incident.id,
         gouvernorat_code=incident.gouvernorat_code,
         source_kind=body.source_kind,
@@ -261,6 +287,9 @@ async def update_instruction(
     row.source_kind, row.source_name = body.source_kind, (body.source_name or "").strip() or None
     row.given_by, row.channel, row.received_at = body.given_by.strip(), body.channel, _check_time(body.received_at)
     row.body, row.read_back = body.body.strip(), body.read_back
+    if {"directive_id", "committee_directive_id"} & body.model_fields_set:
+        await _check_links(session, body)
+        row.directive_id, row.committee_directive_id = body.directive_id, body.committee_directive_id
     row.updated_by, row.updated_by_name, row.updated_at = audit.actor_of(principal), audit.name_of(principal), _now()
     await session.flush()
     await audit.record(

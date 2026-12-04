@@ -65,6 +65,25 @@ function InstructionForm({
     ...initial,
     received_at: initial.received_at ? toLocal(initial.received_at) : localNow(),
   });
+  // Self-audit item 3: written down from a directive already in the register, it stays one directive. The register is
+  // read by the accounts that hold it; without it the choice is not offered and the instruction stands on its own.
+  const { api } = useServices();
+  const register = useQuery({
+    queryKey: crisisCommandKeys.register("standing", "", null),
+    queryFn: ({ signal }) => api.directiveRegister("standing", "", null, signal),
+    retry: false,
+  });
+  const linkable = (register.data ?? []).filter((e) => e.source !== "recorded");
+  const linked = v.directive_id ?? v.committee_directive_id ?? "";
+  const pick = (value: string) => {
+    const entry = linkable.find((e) => e.id === value);
+    setV({
+      ...v,
+      directive_id: entry?.source === "axis" ? entry.id : null,
+      committee_directive_id: entry?.source === "committee" ? entry.id : null,
+      body: entry && !v.body ? entry.body : v.body,
+    });
+  };
   const submit = (e: SyntheticEvent) => {
     e.preventDefault();
     onSave({ ...v, received_at: new Date(v.received_at).toISOString(), source_name: v.source_name?.trim() || null });
@@ -155,6 +174,19 @@ function InstructionForm({
           onChange={(e) => setV({ ...v, body: e.target.value })}
         />
       </div>
+      {linkable.length > 0 && (
+        <div className="field">
+          <label htmlFor={`${id}-dir`}>{t("directiveRegister.recordedFrom")}</label>
+          <select id={`${id}-dir`} value={linked} onChange={(e) => pick(e.target.value)}>
+            <option value="">{t("directiveRegister.noneLinked")}</option>
+            {linkable.map((e) => (
+              <option key={e.id} value={e.id}>
+                {(e.reference ? `${e.reference} · ` : "") + (e.title ?? e.body).slice(0, 80)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <label className="checkbox" htmlFor={`${id}-rb`}>
         <input
           id={`${id}-rb`}

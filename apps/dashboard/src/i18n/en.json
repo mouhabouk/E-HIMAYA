@@ -15311,5 +15311,38 @@
       "showArchived": "Show archived",
       "empty": "No incoming instruction recorded."
     }
+  },
+  "directiveRegister": {
+    "title": "Directives register",
+    "intro": "Every directive in one place: the committee's, the crisis axes' and those the room writes down from a call. One written down from an existing directive shows on it, never twice.",
+    "state": "State",
+    "standing": "Standing",
+    "all": "All",
+    "none": "No directives.",
+    "axis": "Axis",
+    "recordings_one": "Written down once from a call",
+    "recordings_other": "Written down {{count}} times from a call",
+    "col": {
+      "when": "Date",
+      "source": "Source",
+      "text": "Directive",
+      "status": "Status"
+    },
+    "source": {
+      "committee": "Committee page",
+      "axis": "Crisis axis",
+      "recorded": "Written down from a call"
+    },
+    "status": {
+      "issued": "Issued",
+      "received": "Received",
+      "in_progress": "In progress",
+      "done": "Done",
+      "failed": "Failed",
+      "overridden": "Overridden",
+      "archived": "Archived"
+    },
+    "recordedFrom": "Written down from a directive of the register",
+    "noneLinked": "A new directive (not in the register)"
   }
 }

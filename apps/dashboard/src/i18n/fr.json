@@ -15311,5 +15311,38 @@
       "showArchived": "Afficher les archivées",
       "empty": "Aucune instruction notée."
     }
+  },
+  "directiveRegister": {
+    "title": "Registre des directives",
+    "intro": "Toutes les directives en un seul lieu : celles du comité, celles des axes de crise et celles que la salle note d'un appel. Une directive notée d'une directive existante s'affiche sur celle-ci, sans doublon.",
+    "state": "État",
+    "standing": "En vigueur",
+    "all": "Toutes",
+    "none": "Aucune directive.",
+    "axis": "Axe",
+    "recordings_one": "Notée une fois d'un appel",
+    "recordings_other": "Notée {{count}} fois d'un appel",
+    "col": {
+      "when": "Date",
+      "source": "Source",
+      "text": "Directive",
+      "status": "État"
+    },
+    "source": {
+      "committee": "Page du comité",
+      "axis": "Axe de crise",
+      "recorded": "Notée d'un appel"
+    },
+    "status": {
+      "issued": "Émise",
+      "received": "Reçue",
+      "in_progress": "En cours",
+      "done": "Exécutée",
+      "failed": "Non exécutée",
+      "overridden": "Remplacée",
+      "archived": "Archivée"
+    },
+    "recordedFrom": "Notée d'une directive du registre",
+    "noneLinked": "Nouvelle directive (absente du registre)"
   }
 }

@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.events import emit
 from app.core.security import Principal, Role
 from app.modules.audit import service as audit
+from app.modules.crisis.models import Axis
 from app.modules.ops import schemas
 from app.modules.ops.levels import levels_of
 from app.modules.ops.models import Directive, DirectiveAck
@@ -64,6 +65,7 @@ async def directive_out(session: AsyncSession, directive: Directive, all_codes: 
             for a in acks
         ],
         pending_acks=[c for c in targets if c not in acked],
+        axis_id=directive.axis_id,
     )
 
 
@@ -113,7 +115,12 @@ async def issue(session: AsyncSession, principal: Principal, body: schemas.Direc
         if codes and codes != [principal.gouvernorat_code]:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "out_of_scope")
         codes = [principal.gouvernorat_code]
+    if body.axis_id is not None:
+        axis = await session.get(Axis, body.axis_id)
+        if axis is None:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_axis")
     directive = Directive(
+        axis_id=body.axis_id,
         title=body.title,
         body=body.body,
         urgency=body.urgency,

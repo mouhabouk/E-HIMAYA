@@ -2816,6 +2816,7 @@ erDiagram
         text issued_by
         text issued_by_name
         datetime issued_at
+        uuid axis_id FK
     }
     ops__directive_ack {
         uuid directive_id PK,FK
@@ -3071,6 +3072,9 @@ erDiagram
         text updated_by
         text updated_by_name
         datetime updated_at
+        uuid axis_id FK
+        uuid directive_id FK
+        uuid committee_directive_id FK
     }
     ops__level_state {
         smallint gouvernorat_code PK,FK
@@ -3298,6 +3302,9 @@ erDiagram
         datetime cost_at
     }
     aw__marker ||--o{ ops__field_drawing : "aw_marker_id"
+    crisis__axis ||--o{ ops__directive : "axis_id"
+    crisis__axis ||--o{ ops__incoming_instruction : "axis_id"
+    crisis__directive ||--o{ ops__incoming_instruction : "directive_id"
     geo__delegation ||--o{ ops__incident : "delegation_id"
     geo__delegation ||--o{ ops__saved_place : "delegation_id"
     geo__gouvernorat ||--o{ ops__directive : "issuer_scope"
@@ -3340,6 +3347,7 @@ erDiagram
     ops__callout ||--o{ ops__assignment : "callout_id"
     ops__callout ||--o{ ops__callout_target : "callout_id"
     ops__directive ||--o{ ops__directive_ack : "directive_id"
+    ops__directive ||--o{ ops__incoming_instruction : "committee_directive_id"
     ops__display_item_kind ||--o{ ops__display_item : "kind"
     ops__display_item_kind ||--o{ ops__display_kind_hidden : "kind"
     ops__display_screen ||--o{ ops__display_pairing : "screen_id"

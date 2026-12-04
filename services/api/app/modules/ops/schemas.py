@@ -387,6 +387,8 @@ class DirectiveOut(BaseModel):
     gouvernorat_codes: list[int]
     acks: list[DirectiveAckOut]
     pending_acks: list[int]
+    # Self-audit item 3: the crisis axis the directive belongs to, if any.
+    axis_id: uuid.UUID | None = None
 
 
 class DirectivePage(BaseModel):
@@ -399,6 +401,34 @@ class DirectiveIn(BaseModel):
     body: Annotated[Text, StringConstraints(min_length=1, max_length=5000)]
     urgency: Literal["normal", "urgent"] = "normal"
     gouvernorat_codes: list[int] = Field(default_factory=list, max_length=24)
+    # Self-audit item 3: names the crisis axis it belongs to (one register of directives).
+    axis_id: uuid.UUID | None = None
+
+
+class RegisterEntry(BaseModel):
+    """A directive of the one register (self-audit item 3): from the committee page, a crisis axis, or written down
+    from a call with nothing behind it."""
+
+    id: uuid.UUID
+    source: Literal["committee", "axis", "recorded"]
+    reference: str | None
+    axis_id: uuid.UUID | None
+    axis_number: str | None
+    incident_id: uuid.UUID | None
+    gouvernorat_codes: list[int]
+    title: str | None
+    body: str
+    issued_by: str | None
+    # For a directive written down from a call: who gave it (committee, governor, body...).
+    recorded_from: str | None = None
+    issued_at: datetime
+    status: Literal["issued", "received", "in_progress", "done", "failed", "overridden", "archived"]
+    # Acknowledged gouvernorats, or bodies done, out of those it names.
+    progress: str | None
+    due_at: datetime | None
+    # How many times the room wrote it down from a call.
+    recordings: int
+    last_recorded_at: datetime | None
 
 
 class AckIn(BaseModel):

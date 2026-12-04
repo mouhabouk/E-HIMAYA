@@ -131,6 +131,10 @@ class Directive(Base):
     issued_by: Mapped[str] = mapped_column(Text)
     issued_by_name: Mapped[str | None] = mapped_column(Text)
     issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Self-audit item 3 (2026-12-04): the crisis axis it belongs to, if any (one register of directives).
+    axis_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("crisis.axis.id", ondelete="SET NULL")
+    )
 
 
 class DirectiveAck(Base):

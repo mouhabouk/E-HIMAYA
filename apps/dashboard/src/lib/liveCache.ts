@@ -280,6 +280,8 @@ function applyOpsEvent(qc: QueryClient, event: LiveEvent): boolean {
       return true;
     case "directive.issued":
       void qc.invalidateQueries({ queryKey: opsKeys.directivesAll });
+      // Self-audit item 3: the one register of directives reads it too.
+      void qc.invalidateQueries({ queryKey: ["crisis-command", "register"] });
       return true;
     case "assignment.updated":
       void qc.invalidateQueries({ queryKey: queryKeys.incident(event.assignment.incident_id) });

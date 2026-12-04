@@ -61,6 +61,10 @@ class CrisisInstructionIn(BaseModel):
     received_at: datetime
     body: str = Field(min_length=2, max_length=4000)
     read_back: bool = False
+    # Self-audit item 3: the directive of the register written down (a crisis axis' or the committee page's), so the
+    # register holds it once. Left out: the instruction is a directive of the register of its own.
+    directive_id: uuid.UUID | None = None
+    committee_directive_id: uuid.UUID | None = None
 
 
 class CrisisArchiveIn(BaseModel):
@@ -86,3 +90,6 @@ class CrisisInstructionOut(BaseModel):
     created_at: datetime
     updated_by: str | None
     updated_at: datetime
+    axis_id: uuid.UUID | None = None
+    directive_id: uuid.UUID | None = None
+    committee_directive_id: uuid.UUID | None = None

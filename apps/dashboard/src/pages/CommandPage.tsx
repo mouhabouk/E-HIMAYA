@@ -14,6 +14,7 @@ import { initialBoundsFor, TUNISIA_BOUNDS } from "../lib/mapStyle";
 import { isIssuer } from "../lib/roles";
 import { DEFAULT_QUERY, registerKeys } from "../lib/register";
 import { DocumentRefs } from "../components/RegisterBits";
+import { DirectiveRegister } from "../components/DirectiveRegister";
 
 const CommandMap = lazy(() => import("../components/crisis/CommandMap").then((m) => ({ default: m.CommandMap })));
 
@@ -250,6 +251,7 @@ export function CommandPage() {
                 ))}
               </ul>
             ))}
+          {tab === "decisions" && <DirectiveRegister />}
           {tab === "plans" && (
             <>
               {plans.isLoading && <Loading />}
