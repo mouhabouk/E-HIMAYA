@@ -835,7 +835,17 @@
     "body_has_manager": "Cet organisme a un gestionnaire des comptes : c'est lui qui soumet la liste.",
     "accounts_cap_reached": "L'organisme a atteint son plafond de comptes.",
     "cap_below_used": "Le plafond est inférieur aux comptes actifs ou en attente.",
-    "no_manager": "Aucun gestionnaire des comptes pour cet organisme."
+    "no_manager": "Aucun gestionnaire des comptes pour cet organisme.",
+    "seat_taken": "Cet organisme et sa sous-unité ont déjà une représentation ouverte.",
+    "unknown_category": "Catégorie inconnue.",
+    "duplicate_category": "Catégorie en double.",
+    "delegations_required": "Choisissez au moins une délégation.",
+    "unknown_delegation": "Délégation inconnue.",
+    "account_not_of_body": "Ce compte n'appartient pas à l'organisme.",
+    "seat_frozen": "Cette représentation est gelée.",
+    "seat_not_found": "Représentation introuvable.",
+    "update_not_found": "Point introuvable.",
+    "routing_not_found": "Signalement non orienté vers cet organisme."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -6147,6 +6157,7 @@
         "unit_logs": "Journaux d'activité des unités",
         "capacity": "Capacité et hébergement",
         "lessons": "Retours d'expérience",
+        "seats": "Représentations des organismes au comité de crise",
         "memory": "Mémoire des organismes"
       }
     },
@@ -6526,6 +6537,86 @@
       "export": "Leçons et recommandations",
       "kindLabel": "Type",
       "statusLabel": "Statut"
+    },
+    "seats": {
+      "title": "Représentations des organismes au comité de crise",
+      "intro": "Quand la gestion de crise est active sur l'axe, une représentation s'ouvre pour chaque organisme requis, limitée à son organisme, sa sous-unité et son champ d'intervention ; elle remonte ses points sur son seul champ.",
+      "inactive": "La gestion de crise n'est pas active sur cet axe : aucune représentation ne s'ouvre.",
+      "auto": "Rattachement automatique des signalements",
+      "autoOn": "Rattachement automatique actif",
+      "autoOff": "Rattachement automatique désactivé",
+      "autoHint": "Une intervention dans la zone de l'axe, d'une catégorie compatible et ouverte après lui, est rattachée automatiquement puis orientée vers l'organisme dont le champ la couvre. La salle la détache avec un motif écrit.",
+      "route": {
+        "info": "Pour information",
+        "request": "Demande d'intervention"
+      },
+      "showFrozen": "Afficher les gelées",
+      "empty": "Aucune représentation ouverte.",
+      "status": {
+        "active": "Active",
+        "frozen": "Gelée"
+      },
+      "zone": {
+        "crisis_area": "Toute la zone de crise",
+        "coast": "Bande côtière",
+        "delegations": "Délégations listées",
+        "on_order": "Sur ordre seulement"
+      },
+      "zoneLabel": "Champ d'intervention",
+      "fieldText": "Description du champ",
+      "delegations": "Numéros des délégations",
+      "categories": "Catégories reçues automatiquement",
+      "allCategories": "Toutes catégories compatibles",
+      "noHolder": "Sans représentant nommé",
+      "counts": "{{updates}} points · {{routed}} signalements orientés · {{unreceived}} non reçus",
+      "lastUpdate": "Dernier point",
+      "freezeReason": "Motif du gel",
+      "recordUpdate": "Saisir un point reçu",
+      "edit": "Modifier",
+      "freeze": "Geler",
+      "add": "Ouvrir une représentation",
+      "open": "Ouvrir",
+      "preset": "Modèle proposé",
+      "body": "Organisme",
+      "subUnit": "Sous-unité",
+      "holder": "Nom du représentant",
+      "phone": "Téléphone du représentant",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "u": {
+        "done": "Réalisé",
+        "means": "Moyens engagés",
+        "needs": "Besoins",
+        "difficulties": "Difficultés",
+        "tally": "Bilan du champ",
+        "visibility": "Visibilité",
+        "channel": "Canal"
+      },
+      "means": {
+        "personnel": "Personnels",
+        "vehicles": "Véhicules",
+        "aircraft": "Aéronefs",
+        "boats": "Embarcations",
+        "machines": "Engins"
+      },
+      "vis": {
+        "shared": "Partagé",
+        "committee": "Comité seulement"
+      },
+      "channel": {
+        "system": "Plateforme",
+        "phone": "Téléphone",
+        "radio": "Radio"
+      },
+      "routings": "Signalements orientés vers les organismes",
+      "noRoutings": "Aucun signalement orienté.",
+      "received": "Reçu",
+      "notReceived": "Non reçu",
+      "updates": "Points des organismes",
+      "noUpdates": "Aucun point.",
+      "showArchived": "Afficher les archivés",
+      "archive": "Archiver",
+      "archiveReason": "Motif d'archivage"
     },
     "shares": {
       "title": "Axe clos ouvert aux organismes",

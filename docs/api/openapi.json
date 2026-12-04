@@ -5555,6 +5555,28 @@
         "title": "AuditRowOut",
         "type": "object"
       },
+      "AutoAttachIn": {
+        "properties": {
+          "auto_attach": {
+            "title": "Auto Attach",
+            "type": "boolean"
+          },
+          "auto_route": {
+            "default": "info",
+            "enum": [
+              "info",
+              "request"
+            ],
+            "title": "Auto Route",
+            "type": "string"
+          }
+        },
+        "required": [
+          "auto_attach"
+        ],
+        "title": "AutoAttachIn",
+        "type": "object"
+      },
       "AvailabilityIn": {
         "properties": {
           "available": {
@@ -8794,6 +8816,42 @@
           "version"
         ],
         "title": "BodyPatch",
+        "type": "object"
+      },
+      "BodySeatOut": {
+        "properties": {
+          "axis_id": {
+            "title": "Axis Id",
+            "type": "string"
+          },
+          "axis_name": {
+            "title": "Axis Name",
+            "type": "string"
+          },
+          "axis_number": {
+            "title": "Axis Number",
+            "type": "string"
+          },
+          "route": {
+            "enum": [
+              "info",
+              "request"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "seat": {
+            "$ref": "#/components/schemas/SeatOut"
+          }
+        },
+        "required": [
+          "seat",
+          "axis_id",
+          "axis_number",
+          "axis_name",
+          "route"
+        ],
+        "title": "BodySeatOut",
         "type": "object"
       },
       "BookingOut": {
@@ -40533,6 +40591,47 @@
         "title": "MeOut",
         "type": "object"
       },
+      "Means": {
+        "properties": {
+          "aircraft": {
+            "default": 0,
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Aircraft",
+            "type": "integer"
+          },
+          "boats": {
+            "default": 0,
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Boats",
+            "type": "integer"
+          },
+          "machines": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Machines",
+            "type": "integer"
+          },
+          "personnel": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Personnel",
+            "type": "integer"
+          },
+          "vehicles": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Vehicles",
+            "type": "integer"
+          }
+        },
+        "title": "Means",
+        "type": "object"
+      },
       "MediaLink": {
         "properties": {
           "content_type": {
@@ -50378,6 +50477,49 @@
         "title": "PresenceOut",
         "type": "object"
       },
+      "Preset": {
+        "description": "A sub-unit and its field, proposed when a seat is opened (the proposal's table); the room adjusts it.",
+        "properties": {
+          "body_hint": {
+            "title": "Body Hint",
+            "type": "string"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "sub_unit": {
+            "title": "Sub Unit",
+            "type": "string"
+          },
+          "zone": {
+            "enum": [
+              "crisis_area",
+              "coast",
+              "delegations",
+              "on_order"
+            ],
+            "title": "Zone",
+            "type": "string"
+          },
+          "zone_label": {
+            "title": "Zone Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body_hint",
+          "sub_unit",
+          "zone",
+          "zone_label",
+          "categories"
+        ],
+        "title": "Preset",
+        "type": "object"
+      },
       "PresetIn": {
         "additionalProperties": false,
         "properties": {
@@ -58450,6 +58592,161 @@
         "title": "RouteOut",
         "type": "object"
       },
+      "RoutingOut": {
+        "description": "An intervention routed to a seat: the facts only (no reporter, no title, no team position).",
+        "properties": {
+          "body_name": {
+            "title": "Body Name",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "deceased": {
+            "default": 0,
+            "title": "Deceased",
+            "type": "integer"
+          },
+          "delegation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegation"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "incident_id": {
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "incident_status": {
+            "title": "Incident Status",
+            "type": "string"
+          },
+          "injured": {
+            "default": 0,
+            "title": "Injured",
+            "type": "integer"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "mode": {
+            "enum": [
+              "info",
+              "request"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received At"
+          },
+          "received_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received By Name"
+          },
+          "rescued": {
+            "default": 0,
+            "title": "Rescued",
+            "type": "integer"
+          },
+          "routed_at": {
+            "format": "date-time",
+            "title": "Routed At",
+            "type": "string"
+          },
+          "seat_id": {
+            "title": "Seat Id",
+            "type": "string"
+          },
+          "sub_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Unit"
+          }
+        },
+        "required": [
+          "seat_id",
+          "body_name",
+          "sub_unit",
+          "incident_id",
+          "category",
+          "gouvernorat_code",
+          "delegation",
+          "lat",
+          "lon",
+          "opened_at",
+          "incident_status",
+          "mode",
+          "routed_at",
+          "received_at",
+          "received_by_name"
+        ],
+        "title": "RoutingOut",
+        "type": "object"
+      },
       "Rule": {
         "properties": {
           "every_s": {
@@ -60195,6 +60492,747 @@
           "ready"
         ],
         "title": "SearchUnit",
+        "type": "object"
+      },
+      "SeatArchiveIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "SeatArchiveIn",
+        "type": "object"
+      },
+      "SeatFreezeIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "SeatFreezeIn",
+        "type": "object"
+      },
+      "SeatIn": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "body_id": {
+            "format": "uuid",
+            "title": "Body Id",
+            "type": "string"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Categories",
+            "type": "array"
+          },
+          "delegation_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 60,
+            "title": "Delegation Ids",
+            "type": "array"
+          },
+          "holder_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder Name"
+          },
+          "holder_phone": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder Phone"
+          },
+          "sub_unit": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Unit"
+          },
+          "zone": {
+            "default": "crisis_area",
+            "enum": [
+              "crisis_area",
+              "coast",
+              "delegations",
+              "on_order"
+            ],
+            "title": "Zone",
+            "type": "string"
+          },
+          "zone_label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone Label"
+          }
+        },
+        "required": [
+          "body_id"
+        ],
+        "title": "SeatIn",
+        "type": "object"
+      },
+      "SeatOut": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "axis_id": {
+            "title": "Axis Id",
+            "type": "string"
+          },
+          "body_id": {
+            "title": "Body Id",
+            "type": "string"
+          },
+          "body_name": {
+            "title": "Body Name",
+            "type": "string"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "delegation_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Delegation Ids",
+            "type": "array"
+          },
+          "delegation_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Delegation Names",
+            "type": "array"
+          },
+          "freeze_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freeze Reason"
+          },
+          "holder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder"
+          },
+          "holder_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder Phone"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_update_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Update At"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "opened_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened By Name"
+          },
+          "routed": {
+            "default": 0,
+            "title": "Routed",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "frozen"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "sub_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Unit"
+          },
+          "unreceived": {
+            "default": 0,
+            "title": "Unreceived",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
+          },
+          "updates": {
+            "default": 0,
+            "title": "Updates",
+            "type": "integer"
+          },
+          "zone": {
+            "enum": [
+              "crisis_area",
+              "coast",
+              "delegations",
+              "on_order"
+            ],
+            "title": "Zone",
+            "type": "string"
+          },
+          "zone_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone Label"
+          }
+        },
+        "required": [
+          "id",
+          "axis_id",
+          "body_id",
+          "body_name",
+          "sub_unit",
+          "zone",
+          "zone_label",
+          "delegation_ids",
+          "delegation_names",
+          "categories",
+          "account_id",
+          "holder",
+          "holder_phone",
+          "status",
+          "freeze_reason",
+          "opened_by_name",
+          "opened_at",
+          "updated_by_name",
+          "updated_at"
+        ],
+        "title": "SeatOut",
+        "type": "object"
+      },
+      "SeatPatch": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "categories": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categories"
+          },
+          "delegation_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 60,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegation Ids"
+          },
+          "holder_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder Name"
+          },
+          "holder_phone": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder Phone"
+          },
+          "sub_unit": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Unit"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "enum": [
+                  "crisis_area",
+                  "coast",
+                  "delegations",
+                  "on_order"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone"
+          },
+          "zone_label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone Label"
+          }
+        },
+        "title": "SeatPatch",
+        "type": "object"
+      },
+      "SeatUpdateIn": {
+        "properties": {
+          "channel": {
+            "default": "phone",
+            "enum": [
+              "system",
+              "phone",
+              "radio"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "difficulties": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difficulties"
+          },
+          "done": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done"
+          },
+          "means": {
+            "$ref": "#/components/schemas/Means"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs"
+          },
+          "tally": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tally"
+          },
+          "visibility": {
+            "default": "shared",
+            "enum": [
+              "shared",
+              "committee"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "title": "SeatUpdateIn",
+        "type": "object"
+      },
+      "SeatUpdateOut": {
+        "properties": {
+          "archive_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archive Reason"
+          },
+          "axis_id": {
+            "title": "Axis Id",
+            "type": "string"
+          },
+          "body_id": {
+            "title": "Body Id",
+            "type": "string"
+          },
+          "body_name": {
+            "title": "Body Name",
+            "type": "string"
+          },
+          "channel": {
+            "enum": [
+              "system",
+              "phone",
+              "radio"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "difficulties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difficulties"
+          },
+          "done": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "means": {
+            "$ref": "#/components/schemas/Means"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs"
+          },
+          "posted_at": {
+            "format": "date-time",
+            "title": "Posted At",
+            "type": "string"
+          },
+          "posted_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted By Name"
+          },
+          "seat_id": {
+            "title": "Seat Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "sub_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Unit"
+          },
+          "tally": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tally"
+          },
+          "visibility": {
+            "enum": [
+              "shared",
+              "committee"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "seat_id",
+          "axis_id",
+          "body_id",
+          "body_name",
+          "sub_unit",
+          "done",
+          "means",
+          "needs",
+          "difficulties",
+          "tally",
+          "visibility",
+          "channel",
+          "posted_by_name",
+          "posted_at",
+          "status",
+          "archive_reason"
+        ],
+        "title": "SeatUpdateOut",
+        "type": "object"
+      },
+      "SeatsOut": {
+        "properties": {
+          "auto_attach": {
+            "title": "Auto Attach",
+            "type": "boolean"
+          },
+          "auto_route": {
+            "enum": [
+              "info",
+              "request"
+            ],
+            "title": "Auto Route",
+            "type": "string"
+          },
+          "can_manage": {
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "can_record": {
+            "title": "Can Record",
+            "type": "boolean"
+          },
+          "crisis_active": {
+            "title": "Crisis Active",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SeatOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/Preset"
+            },
+            "title": "Presets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "crisis_active",
+          "auto_attach",
+          "auto_route",
+          "can_manage",
+          "can_record",
+          "items",
+          "presets"
+        ],
+        "title": "SeatsOut",
         "type": "object"
       },
       "SecretOut": {
@@ -135846,6 +136884,251 @@
         ]
       }
     },
+    "/api/v1/staff/body/seats": {
+      "get": {
+        "description": "The member's seats on the open crisis axes: its body's, for its sub-unit, or given to it by name.",
+        "operationId": "my_seats_api_v1_staff_body_seats_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BodySeatOut"
+                  },
+                  "title": "Response My Seats Api V1 Staff Body Seats Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Seats",
+        "tags": [
+          "partner-body"
+        ]
+      }
+    },
+    "/api/v1/staff/body/seats/{seat_id}/incidents": {
+      "get": {
+        "description": "The interventions routed to the seat: the facts only (no reporter, no title, none of our teams' positions).",
+        "operationId": "seat_incidents_api_v1_staff_body_seats__seat_id__incidents_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seat_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Seat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RoutingOut"
+                  },
+                  "title": "Response Seat Incidents Api V1 Staff Body Seats  Seat Id  Incidents Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Seat Incidents",
+        "tags": [
+          "partner-body"
+        ]
+      }
+    },
+    "/api/v1/staff/body/seats/{seat_id}/incidents/{incident_id}/receipt": {
+      "post": {
+        "operationId": "seat_incident_receipt_api_v1_staff_body_seats__seat_id__incidents__incident_id__receipt_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seat_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Seat Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Seat Incident Receipt",
+        "tags": [
+          "partner-body"
+        ]
+      }
+    },
+    "/api/v1/staff/body/seats/{seat_id}/updates": {
+      "get": {
+        "description": "Its own body's updates, and the other seats' shared ones (never another body's committee-only update).",
+        "operationId": "seat_updates_api_v1_staff_body_seats__seat_id__updates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seat_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Seat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SeatUpdateOut"
+                  },
+                  "title": "Response Seat Updates Api V1 Staff Body Seats  Seat Id  Updates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Seat Updates",
+        "tags": [
+          "partner-body"
+        ]
+      },
+      "post": {
+        "description": "A structured update on the seat's own field, written by the member (channel ``system``).",
+        "operationId": "post_seat_update_api_v1_staff_body_seats__seat_id__updates_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seat_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Seat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeatUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeatUpdateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Seat Update",
+        "tags": [
+          "partner-body"
+        ]
+      }
+    },
     "/api/v1/staff/break-glass": {
       "get": {
         "operationId": "list_grants_api_v1_staff_break_glass_get",
@@ -140720,6 +142003,66 @@
         ]
       }
     },
+    "/api/v1/staff/crisis/axes/{axis_id}/auto-attach": {
+      "put": {
+        "description": "The switch of the automatic attachment (off by default) and how routed interventions reach the seats.",
+        "operationId": "set_auto_attach_api_v1_staff_crisis_axes__axis_id__auto_attach_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoAttachIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeatsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Auto Attach",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
     "/api/v1/staff/crisis/axes/{axis_id}/buildings": {
       "get": {
         "operationId": "axis_buildings_api_v1_staff_crisis_axes__axis_id__buildings_get",
@@ -142459,6 +143802,580 @@
         ]
       }
     },
+    "/api/v1/staff/crisis/axes/{axis_id}/seat-routings": {
+      "get": {
+        "operationId": "axis_seat_routings_api_v1_staff_crisis_axes__axis_id__seat_routings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "seat_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seat Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RoutingOut"
+                  },
+                  "title": "Response Axis Seat Routings Api V1 Staff Crisis Axes  Axis Id  Seat Routings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Axis Seat Routings",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/seat-routings/export": {
+      "get": {
+        "operationId": "export_axis_seat_routings_api_v1_staff_crisis_axes__axis_id__seat_routings_export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "seat_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seat Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Axis Seat Routings",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/seat-updates": {
+      "get": {
+        "operationId": "axis_seat_updates_api_v1_staff_crisis_axes__axis_id__seat_updates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archived",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "seat_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seat Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SeatUpdateOut"
+                  },
+                  "title": "Response Axis Seat Updates Api V1 Staff Crisis Axes  Axis Id  Seat Updates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Axis Seat Updates",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/seat-updates/export": {
+      "get": {
+        "operationId": "export_axis_seat_updates_api_v1_staff_crisis_axes__axis_id__seat_updates_export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archived",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "seat_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seat Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Axis Seat Updates",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/seats": {
+      "get": {
+        "operationId": "axis_seats_api_v1_staff_crisis_axes__axis_id__seats_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "frozen",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Frozen",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeatsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Axis Seats",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      },
+      "post": {
+        "operationId": "open_seat_api_v1_staff_crisis_axes__axis_id__seats_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Seat",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/seats/export": {
+      "get": {
+        "operationId": "export_axis_seats_api_v1_staff_crisis_axes__axis_id__seats_export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "frozen",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Frozen",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Axis Seats",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
     "/api/v1/staff/crisis/axes/{axis_id}/shares": {
       "get": {
         "operationId": "axis_shares_api_v1_staff_crisis_axes__axis_id__shares_get",
@@ -143856,6 +145773,244 @@
           }
         ],
         "summary": "Decide Request",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/seat-updates/{update_id}/archive": {
+      "post": {
+        "operationId": "archive_seat_update_api_v1_staff_crisis_seat_updates__update_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "update_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Update Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeatArchiveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeatUpdateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Seat Update",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/seats/{seat_id}": {
+      "patch": {
+        "operationId": "edit_seat_api_v1_staff_crisis_seats__seat_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seat_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Seat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeatPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit Seat",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/seats/{seat_id}/freeze": {
+      "post": {
+        "description": "A seat whose role is over: frozen with its reason, never deleted; its updates stay.",
+        "operationId": "freeze_seat_api_v1_staff_crisis_seats__seat_id__freeze_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seat_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Seat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeatFreezeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Freeze Seat",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/seats/{seat_id}/updates": {
+      "post": {
+        "description": "The room records the update of a body reached by phone or radio (a member writes its own from its window).",
+        "operationId": "record_seat_update_api_v1_staff_crisis_seats__seat_id__updates_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seat_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Seat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeatUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeatUpdateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Seat Update",
         "tags": [
           "staff",
           "crisis"

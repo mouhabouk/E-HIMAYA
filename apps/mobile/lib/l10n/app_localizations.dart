@@ -16780,6 +16780,168 @@ abstract class AppLocalizations {
   /// **'Not saved ({code}).'**
   String bodyMembersRefusedCode(String code);
 
+  /// No description provided for @bodySeatsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'My crisis committee representation'**
+  String get bodySeatsOpen;
+
+  /// No description provided for @bodySeatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crisis committee representation'**
+  String get bodySeatsTitle;
+
+  /// No description provided for @bodySeatsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your body\'s representation on the open crisis: the reports routed to your field, and your updates on that field only.'**
+  String get bodySeatsIntro;
+
+  /// No description provided for @bodySeatsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No representation open for you.'**
+  String get bodySeatsEmpty;
+
+  /// No description provided for @bodySeatsRouted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports routed to you'**
+  String get bodySeatsRouted;
+
+  /// No description provided for @bodySeatsNoRouted.
+  ///
+  /// In en, this message translates to:
+  /// **'No report routed yet.'**
+  String get bodySeatsNoRouted;
+
+  /// No description provided for @bodySeatsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'For information'**
+  String get bodySeatsInfo;
+
+  /// No description provided for @bodySeatsRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to intervene'**
+  String get bodySeatsRequest;
+
+  /// No description provided for @bodySeatsReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get bodySeatsReceive;
+
+  /// No description provided for @bodySeatsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt recorded'**
+  String get bodySeatsReceived;
+
+  /// No description provided for @bodySeatsUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get bodySeatsUpdates;
+
+  /// No description provided for @bodySeatsNoUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'No update yet.'**
+  String get bodySeatsNoUpdates;
+
+  /// No description provided for @bodySeatsPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Post an update'**
+  String get bodySeatsPost;
+
+  /// No description provided for @bodySeatsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get bodySeatsDone;
+
+  /// No description provided for @bodySeatsNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs'**
+  String get bodySeatsNeeds;
+
+  /// No description provided for @bodySeatsDifficulties.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulties'**
+  String get bodySeatsDifficulties;
+
+  /// No description provided for @bodySeatsTally.
+  ///
+  /// In en, this message translates to:
+  /// **'Tally in your field'**
+  String get bodySeatsTally;
+
+  /// No description provided for @bodySeatsMeans.
+  ///
+  /// In en, this message translates to:
+  /// **'Means engaged'**
+  String get bodySeatsMeans;
+
+  /// No description provided for @bodySeatsMeansPersonnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Personnel'**
+  String get bodySeatsMeansPersonnel;
+
+  /// No description provided for @bodySeatsMeansVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get bodySeatsMeansVehicles;
+
+  /// No description provided for @bodySeatsMeansAircraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Aircraft'**
+  String get bodySeatsMeansAircraft;
+
+  /// No description provided for @bodySeatsMeansBoats.
+  ///
+  /// In en, this message translates to:
+  /// **'Boats'**
+  String get bodySeatsMeansBoats;
+
+  /// No description provided for @bodySeatsMeansMachines.
+  ///
+  /// In en, this message translates to:
+  /// **'Machines'**
+  String get bodySeatsMeansMachines;
+
+  /// No description provided for @bodySeatsShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with the other bodies'**
+  String get bodySeatsShared;
+
+  /// No description provided for @bodySeatsCommittee.
+  ///
+  /// In en, this message translates to:
+  /// **'For the committee only'**
+  String get bodySeatsCommittee;
+
+  /// No description provided for @bodySeatsSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get bodySeatsSend;
+
+  /// No description provided for @bodySeatsEmptyUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Write at least one part or count one means.'**
+  String get bodySeatsEmptyUpdate;
+
   /// No description provided for @bodyMemoryOpen.
   ///
   /// In en, this message translates to:

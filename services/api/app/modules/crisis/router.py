@@ -21,7 +21,7 @@ from app.core import table_export
 from app.core.db import get_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
-from app.modules.crisis import domain, exposure, lessons, memory_share, schemas, service, targets
+from app.modules.crisis import domain, exposure, lessons, memory_share, schemas, seats, service, targets
 from app.modules.crisis.models import (
     Axis,
     AxisEvent,
@@ -1083,7 +1083,186 @@ async def deposit_axis_lessons(
     return out
 
 
-# --- A closed axis, a national memory for the partner bodies (Yamen 2026-12-04, 0156) --------------------------------
+# --- The partner bodies' seats in the crisis committee (0156) -------------------------------------------------------
+
+
+async def _seats_state(
+    session: AsyncSession, principal: Principal, axis: Axis, items: list[seats.SeatOut]
+) -> seats.SeatsOut:
+    return seats.SeatsOut(
+        crisis_active=await seats.crisis_active(session, axis),
+        auto_attach=axis.auto_attach,
+        auto_route=axis.auto_route,
+        can_manage=seats.can_manage(principal, axis) and axis.status == "open",
+        can_record=seats.can_record(principal, axis) and axis.status == "open",
+        items=items,
+        presets=list(seats.PRESETS),
+    )
+
+
+@router.get("/axes/{axis_id}/seats", response_model=seats.SeatsOut)
+async def axis_seats(
+    principal: Reader,
+    session: Session,
+    axis_id: uuid.UUID,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    frozen: bool = False,
+) -> seats.SeatsOut:
+    axis = await service.get_axis(session, axis_id)
+    items = await seats.seats_out(session, await seats.listing(session, axis, q, frozen))
+    return await _seats_state(session, principal, axis, items)
+
+
+@router.get("/axes/{axis_id}/seats/export")
+async def export_axis_seats(
+    principal: Reader,
+    session: Session,
+    axis_id: uuid.UUID,
+    format: table_export.Format = "xlsx",
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    frozen: bool = False,
+) -> Response:
+    axis = await service.get_axis(session, axis_id)
+    items = await seats.seats_out(session, await seats.listing(session, axis, q, frozen))
+    return table_export.respond(seats.seats_book(items), format, "crisis-seats")
+
+
+@router.post("/axes/{axis_id}/seats", response_model=seats.SeatOut, status_code=status.HTTP_201_CREATED)
+async def open_seat(principal: Reader, session: Session, axis_id: uuid.UUID, body: seats.SeatIn) -> seats.SeatOut:
+    axis = await service.get_axis(session, axis_id, lock=True)
+    _open(axis)
+    _require(seats.can_manage(principal, axis))
+    row = await seats.add(session, principal, axis, body)
+    (out,) = await seats.seats_out(session, [row])
+    await service.notify(session, "updated", axis, await service.codes_of(session, axis))
+    await session.commit()
+    return out
+
+
+@router.patch("/seats/{seat_id}", response_model=seats.SeatOut)
+async def edit_seat(principal: Reader, session: Session, seat_id: uuid.UUID, body: seats.SeatPatch) -> seats.SeatOut:
+    row = await seats.get(session, seat_id, lock=True)
+    axis = await service.get_axis(session, row.axis_id)
+    _open(axis)
+    _require(seats.can_manage(principal, axis))
+    row = await seats.edit(session, principal, row, body)
+    (out,) = await seats.seats_out(session, [row])
+    await session.commit()
+    return out
+
+
+@router.post("/seats/{seat_id}/freeze", response_model=seats.SeatOut)
+async def freeze_seat(
+    principal: Reader, session: Session, seat_id: uuid.UUID, body: seats.SeatFreezeIn
+) -> seats.SeatOut:
+    """A seat whose role is over: frozen with its reason, never deleted; its updates stay."""
+    row = await seats.get(session, seat_id, lock=True)
+    axis = await service.get_axis(session, row.axis_id)
+    _open(axis)
+    _require(seats.can_manage(principal, axis))
+    row = await seats.freeze(session, principal, row, body.reason)
+    (out,) = await seats.seats_out(session, [row])
+    await session.commit()
+    return out
+
+
+@router.put("/axes/{axis_id}/auto-attach", response_model=seats.SeatsOut)
+async def set_auto_attach(
+    principal: Reader, session: Session, axis_id: uuid.UUID, body: seats.AutoAttachIn
+) -> seats.SeatsOut:
+    """The switch of the automatic attachment (off by default) and how routed interventions reach the seats."""
+    axis = await service.get_axis(session, axis_id, lock=True)
+    _open(axis)
+    _require(seats.can_manage(principal, axis))
+    await seats.set_auto(session, principal, axis, body)
+    items = await seats.seats_out(session, await seats.listing(session, axis, None, False))
+    out = await _seats_state(session, principal, axis, items)
+    await session.commit()
+    return out
+
+
+@router.get("/axes/{axis_id}/seat-updates", response_model=list[seats.SeatUpdateOut])
+async def axis_seat_updates(
+    principal: Reader,
+    session: Session,
+    axis_id: uuid.UUID,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    archived: bool = False,
+    seat_id: uuid.UUID | None = None,
+) -> list[seats.SeatUpdateOut]:
+    axis = await service.get_axis(session, axis_id)
+    return await seats.updates(session, axis.id, q=q, archived=archived, seat_id=seat_id)
+
+
+@router.get("/axes/{axis_id}/seat-updates/export")
+async def export_axis_seat_updates(
+    principal: Reader,
+    session: Session,
+    axis_id: uuid.UUID,
+    format: table_export.Format = "xlsx",
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    archived: bool = False,
+    seat_id: uuid.UUID | None = None,
+) -> Response:
+    axis = await service.get_axis(session, axis_id)
+    items = await seats.updates(session, axis.id, q=q, archived=archived, seat_id=seat_id)
+    return table_export.respond(seats.updates_book(items), format, "crisis-seat-updates")
+
+
+@router.post("/seats/{seat_id}/updates", response_model=seats.SeatUpdateOut, status_code=status.HTTP_201_CREATED)
+async def record_seat_update(
+    principal: Reader, session: Session, seat_id: uuid.UUID, body: seats.SeatUpdateIn
+) -> seats.SeatUpdateOut:
+    """The room records the update of a body reached by phone or radio (a member writes its own from its window)."""
+    row = await seats.get(session, seat_id)
+    axis = await service.get_axis(session, row.axis_id)
+    _open(axis)
+    _require(seats.can_record(principal, axis))
+    channel = body.channel if body.channel != "system" else "phone"
+    update = await seats.post_update(session, principal, row, body, channel)
+    (out,) = [u for u in await seats.updates(session, axis.id, seat_id=row.id) if u.id == str(update.id)]
+    await session.commit()
+    return out
+
+
+@router.post("/seat-updates/{update_id}/archive", response_model=seats.SeatUpdateOut)
+async def archive_seat_update(
+    principal: Reader, session: Session, update_id: uuid.UUID, body: seats.SeatArchiveIn
+) -> seats.SeatUpdateOut:
+    row = await seats.get_update(session, update_id)
+    axis = await service.get_axis(session, row.axis_id)
+    _open(axis)
+    _require(seats.can_manage(principal, axis))
+    await seats.archive_update(session, principal, row, body.reason)
+    (out,) = [
+        u for u in await seats.updates(session, axis.id, archived=True, seat_id=row.seat_id) if u.id == str(row.id)
+    ]
+    await session.commit()
+    return out
+
+
+@router.get("/axes/{axis_id}/seat-routings", response_model=list[seats.RoutingOut])
+async def axis_seat_routings(
+    principal: Reader, session: Session, axis_id: uuid.UUID, seat_id: uuid.UUID | None = None
+) -> list[seats.RoutingOut]:
+    axis = await service.get_axis(session, axis_id)
+    return await seats.routings(session, axis.id, seat_id=seat_id)
+
+
+@router.get("/axes/{axis_id}/seat-routings/export")
+async def export_axis_seat_routings(
+    principal: Reader,
+    session: Session,
+    axis_id: uuid.UUID,
+    format: table_export.Format = "xlsx",
+    seat_id: uuid.UUID | None = None,
+) -> Response:
+    axis = await service.get_axis(session, axis_id)
+    items = await seats.routings(session, axis.id, seat_id=seat_id)
+    return table_export.respond(seats.routings_book(items), format, "crisis-seat-routings")
+
+
+# --- A closed axis, a national memory for the partner bodies (Yamen 2026-12-04, 0157) --------------------------------
 
 
 @router.get("/axes/{axis_id}/shares", response_model=list[memory_share.AxisShareOut])

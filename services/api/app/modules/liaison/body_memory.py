@@ -1,4 +1,4 @@
-"""The national memory in a partner body's window (Yamen 2026-12-04, 0156): the closed crisis axes the commander
+"""The national memory in a partner body's window (Yamen 2026-12-04, 0157): the closed crisis axes the commander
 opened to the body (or to all the bodies), read-only, their closing record only."""
 
 from typing import Annotated

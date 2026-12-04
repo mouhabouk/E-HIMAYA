@@ -13,6 +13,7 @@ import '../staff_controller.dart';
 import '../staff_push.dart' show bodyDirectivePushes;
 import 'partner_body_members_screen.dart';
 import 'partner_body_memory_screen.dart';
+import 'partner_body_seats_screen.dart';
 
 /// The member and the directives of its body, asked again on every pull.
 final partnerBodyProvider =
@@ -132,6 +133,23 @@ class _PartnerBodyScreenState extends ConsumerState<PartnerBodyScreen> {
                   ),
                   icon: const Icon(Icons.group_outlined),
                   label: Text(l10n.bodyMembersOpen),
+                ),
+              ),
+            // 0156: the member's representation in the crisis committee (reports routed, updates).
+            if (me != null && me.shows('partner_body_seats'))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: OutlinedButton.icon(
+                  key: const Key('body-seats-open'),
+                  onPressed: () => unawaited(
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PartnerBodySeatsScreen(me: me),
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.groups_outlined),
+                  label: Text(l10n.bodySeatsOpen),
                 ),
               ),
             // Yamen 2026-12-04: the closed axes the commander opened to the body, read-only.

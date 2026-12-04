@@ -2002,12 +2002,65 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /crisis/axes/{axis_id}/lessons/deposit",
             act_as=R.OPS_MANAGER,
         ),
+        # Partner bodies' seats in the crisis committee (0156): opened while crisis management is active on the axis,
+        # each scoped to its body, sub-unit and field; their structured updates; the automatic attachment of the
+        # incoming interventions (off by default) and their routing to the seat whose field covers them.
+        tab(
+            "axes.seats",
+            ("تمثيلية الجهات في لجنة الأزمة", "Représentation des organismes", "Partner bodies' representation"),
+            "GET /crisis/axes/{axis_id}/seats",
+            "GET /crisis/axes/{axis_id}/seats/export",
+            "GET /crisis/axes/{axis_id}/seat-routings",
+            "GET /crisis/axes/{axis_id}/seat-routings/export",
+        ),
+        button(
+            "axes.seats_add",
+            ("فتح تمثيلية جهة", "Ouvrir une représentation", "Open a representation"),
+            "POST /crisis/axes/{axis_id}/seats",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "axes.seats_edit",
+            ("تحيين التمثيلية ومجالها", "Modifier la représentation", "Edit the representation"),
+            "PATCH /crisis/seats/{seat_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "axes.seats_freeze",
+            ("تجميد التمثيلية مع السبب", "Geler avec motif", "Freeze with a reason"),
+            "POST /crisis/seats/{seat_id}/freeze",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "axes.auto_attach",
+            ("الإلحاق الآلي للبلاغات", "Rattachement automatique", "Automatic attachment"),
+            "PUT /crisis/axes/{axis_id}/auto-attach",
+            act_as=R.OPS_MANAGER,
+        ),
+        tab(
+            "axes.seat_updates",
+            ("حيثيات الجهات", "Points des organismes", "Bodies' updates"),
+            "GET /crisis/axes/{axis_id}/seat-updates",
+            "GET /crisis/axes/{axis_id}/seat-updates/export",
+        ),
+        button(
+            "axes.seat_updates_add",
+            ("تدوين حيثيات جهة بالهاتف", "Saisir un point reçu", "Record a phoned update"),
+            "POST /crisis/seats/{seat_id}/updates",
+            act_as=R.OPERATOR,
+        ),
+        button(
+            "axes.seat_updates_archive",
+            ("أرشفة الحيثية مع السبب", "Archiver avec motif", "Archive with a reason"),
+            "POST /crisis/seat-updates/{update_id}/archive",
+            act_as=R.OPS_MANAGER,
+        ),
         tab(
             "axes.body_view",
             ("ما تستلمه كل جهة", "Ce que reçoit chaque organisme", "What each body receives"),
             "GET /crisis/bodies/{body_id}/directives",
         ),
-        # Yamen 2026-12-04 (0156): a closed axis, a national memory for the partner bodies: the commander opens it,
+        # Yamen 2026-12-04 (0157): a closed axis, a national memory for the partner bodies: the commander opens it,
         # read-only, to the body that asked (or to all of them), and withdraws the opening with its reason.
         tab(
             "axes.memory",
@@ -4027,7 +4080,26 @@ CATALOGUE: tuple[Spec, ...] = (
             "DELETE /body/device",
         ),
     ),
-    # Yamen 2026-12-04 (0156): the closed crisis axes the commander opened to the body, read-only: a national memory.
+    # Partner bodies' seats (0156): the member's seat in the crisis committee: the interventions routed to its field
+    # (and their receipt), its structured updates and the other seats' shared ones.
+    page(
+        "partner_body_seats",
+        "field_app",
+        "",
+        ("تمثيليتي في لجنة الأزمة", "Ma représentation au comité de crise", "My crisis committee representation"),
+        ("GET /body/seats", "GET /body/seats/{seat_id}/incidents", "GET /body/seats/{seat_id}/updates"),
+        button(
+            "partner_body_seats.receipt",
+            ("تسجيل استلام البلاغ", "Accuser réception", "Record receipt"),
+            "POST /body/seats/{seat_id}/incidents/{incident_id}/receipt",
+        ),
+        button(
+            "partner_body_seats.update",
+            ("رفع الحيثيات", "Envoyer un point", "Post an update"),
+            "POST /body/seats/{seat_id}/updates",
+        ),
+    ),
+    # Yamen 2026-12-04 (0157): the closed crisis axes the commander opened to the body, read-only: a national memory.
     page(
         "partner_body_memory",
         "field_app",

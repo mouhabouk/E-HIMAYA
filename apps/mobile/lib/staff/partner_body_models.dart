@@ -165,6 +165,138 @@ class BodyMembers {
   bool get full => cap != null && used >= cap!;
 }
 
+/// The member's representation in the crisis committee (0156): its body, sub-unit and field on
+/// an open crisis axis, and how the reports routed to it arrive (for information or to intervene).
+class BodySeat {
+  const BodySeat({
+    required this.id,
+    required this.axisNumber,
+    required this.axisName,
+    required this.bodyName,
+    required this.zone,
+    this.subUnit,
+    this.zoneLabel,
+    this.route = 'info',
+    this.updates = 0,
+    this.routed = 0,
+    this.unreceived = 0,
+  });
+
+  factory BodySeat.fromJson(Map<String, dynamic> j) {
+    final s = j['seat'] as Map<String, dynamic>;
+    return BodySeat(
+      id: s['id'] as String,
+      axisNumber: j['axis_number'] as String,
+      axisName: j['axis_name'] as String,
+      bodyName: s['body_name'] as String,
+      subUnit: s['sub_unit'] as String?,
+      zone: s['zone'] as String,
+      zoneLabel: s['zone_label'] as String?,
+      route: j['route'] as String? ?? 'info',
+      updates: s['updates'] as int? ?? 0,
+      routed: s['routed'] as int? ?? 0,
+      unreceived: s['unreceived'] as int? ?? 0,
+    );
+  }
+
+  final String id;
+  final String axisNumber;
+  final String axisName;
+  final String bodyName;
+  final String? subUnit;
+  final String zone;
+  final String? zoneLabel;
+  final String route;
+  final int updates;
+  final int routed;
+  final int unreceived;
+}
+
+/// A report routed to the representation: the facts only (no reporter, no team position).
+class BodyRouted {
+  const BodyRouted({
+    required this.incidentId,
+    required this.category,
+    required this.openedAt,
+    required this.mode,
+    this.delegation,
+    this.injured = 0,
+    this.receivedAt,
+  });
+
+  factory BodyRouted.fromJson(Map<String, dynamic> j) => BodyRouted(
+    incidentId: j['incident_id'] as String,
+    category: j['category'] as String,
+    openedAt: DateTime.parse(j['opened_at'] as String),
+    mode: j['mode'] as String,
+    delegation: j['delegation'] as String?,
+    injured: j['injured'] as int? ?? 0,
+    receivedAt: j['received_at'] == null
+        ? null
+        : DateTime.parse(j['received_at'] as String),
+  );
+
+  final String incidentId;
+  final String category;
+  final DateTime openedAt;
+  final String mode;
+  final String? delegation;
+  final int injured;
+  final DateTime? receivedAt;
+}
+
+/// The means a representation counts in its update.
+const bodySeatMeans = [
+  'personnel',
+  'vehicles',
+  'aircraft',
+  'boats',
+  'machines',
+];
+
+/// An update of a representation: its own, or another body's shared one.
+class BodySeatUpdate {
+  const BodySeatUpdate({
+    required this.id,
+    required this.bodyName,
+    required this.postedAt,
+    required this.visibility,
+    this.subUnit,
+    this.done,
+    this.needs,
+    this.difficulties,
+    this.tally,
+    this.means = const {},
+  });
+
+  factory BodySeatUpdate.fromJson(Map<String, dynamic> j) => BodySeatUpdate(
+    id: j['id'] as String,
+    bodyName: j['body_name'] as String,
+    subUnit: j['sub_unit'] as String?,
+    postedAt: DateTime.parse(j['posted_at'] as String),
+    visibility: j['visibility'] as String,
+    done: j['done'] as String?,
+    needs: j['needs'] as String?,
+    difficulties: j['difficulties'] as String?,
+    tally: j['tally'] as String?,
+    means: {
+      for (final e in (j['means'] as Map? ?? const {}).entries)
+        e.key as String: e.value as int,
+    },
+  );
+
+  final String id;
+  final String bodyName;
+  final String? subUnit;
+  final DateTime postedAt;
+  final String visibility;
+  final String? done;
+  final String? needs;
+  final String? difficulties;
+  final String? tally;
+  final Map<String, int> means;
+}
+
 /// A closed crisis axis the commander opened to the body (Yamen 2026-12-04): its closing record only.
 class BodyMemoryAxis {
   const BodyMemoryAxis({

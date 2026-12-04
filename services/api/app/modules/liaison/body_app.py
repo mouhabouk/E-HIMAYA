@@ -21,9 +21,9 @@ from app.core import table_export
 from app.core.db import as_system, get_session
 from app.core.security import PARTNER_BODY_PREFIX, Principal, Role, require_roles
 from app.modules.crisis import schemas as crisis_schemas
+from app.modules.crisis import seats, targets
 from app.modules.crisis import service as crisis_service
-from app.modules.crisis import targets
-from app.modules.crisis.models import Axis, Directive
+from app.modules.crisis.models import Axis, Directive, Seat
 from app.modules.features import service as features
 from app.modules.liaison import body_accounts, body_push
 from app.modules.liaison.models import Body, BodyAccount
@@ -201,5 +201,85 @@ async def archive_member(
     async with as_system(session):
         manager, _ = await _accounts_manager(session, principal)
         out = await body_accounts.member_archive(session, principal, manager, account_id, body.reason)
+    await session.commit()
+    return out
+
+
+# ---------------------------------------------------------------- the body's seat in the crisis committee (0156)
+
+
+class BodySeatOut(BaseModel):
+    seat: seats.SeatOut
+    axis_id: str
+    axis_number: str
+    axis_name: str
+    route: seats.Route
+
+
+async def _own_seat(session: AsyncSession, principal: Principal, seat_id: uuid.UUID) -> Seat:
+    """A seat the member holds; any other seat does not exist for it (404)."""
+    account, _ = await _member(session, principal)
+    seat: Seat | None = await session.scalar(seats.member_seats_query(account).where(Seat.id == seat_id))
+    if seat is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "seat_not_found")
+    return seat
+
+
+@router.get("/seats", response_model=list[BodySeatOut])
+async def my_seats(principal: Member, session: Session) -> list[BodySeatOut]:
+    """The member's seats on the open crisis axes: its body's, for its sub-unit, or given to it by name."""
+    async with as_system(session):
+        account, _ = await _member(session, principal)
+        rows = list(await session.scalars(seats.member_seats_query(account).order_by(Seat.opened_at.desc())))
+        axes = {a.id: a for a in await session.scalars(select(Axis).where(Axis.id.in_({r.axis_id for r in rows})))}
+        outs = await seats.seats_out(session, rows)
+    return [
+        BodySeatOut(
+            seat=o,
+            axis_id=str(r.axis_id),
+            axis_number=axes[r.axis_id].number,
+            axis_name=axes[r.axis_id].name,
+            route=axes[r.axis_id].auto_route,
+        )
+        for r, o in zip(rows, outs, strict=True)
+    ]
+
+
+@router.get("/seats/{seat_id}/incidents", response_model=list[seats.RoutingOut])
+async def seat_incidents(principal: Member, session: Session, seat_id: uuid.UUID) -> list[seats.RoutingOut]:
+    """The interventions routed to the seat: the facts only (no reporter, no title, none of our teams' positions)."""
+    async with as_system(session):
+        seat = await _own_seat(session, principal, seat_id)
+        return await seats.routings(session, seat.axis_id, seat_id=seat.id)
+
+
+@router.post("/seats/{seat_id}/incidents/{incident_id}/receipt", status_code=status.HTTP_204_NO_CONTENT)
+async def seat_incident_receipt(
+    principal: Member, session: Session, seat_id: uuid.UUID, incident_id: uuid.UUID
+) -> Response:
+    async with as_system(session):
+        seat = await _own_seat(session, principal, seat_id)
+        await seats.receive(session, principal, seat, incident_id)
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/seats/{seat_id}/updates", response_model=list[seats.SeatUpdateOut])
+async def seat_updates(principal: Member, session: Session, seat_id: uuid.UUID) -> list[seats.SeatUpdateOut]:
+    """Its own body's updates, and the other seats' shared ones (never another body's committee-only update)."""
+    async with as_system(session):
+        seat = await _own_seat(session, principal, seat_id)
+        return await seats.updates(session, seat.axis_id, for_body=seat.body_id)
+
+
+@router.post("/seats/{seat_id}/updates", response_model=seats.SeatUpdateOut, status_code=status.HTTP_201_CREATED)
+async def post_seat_update(
+    principal: Member, session: Session, seat_id: uuid.UUID, body: seats.SeatUpdateIn
+) -> seats.SeatUpdateOut:
+    """A structured update on the seat's own field, written by the member (channel ``system``)."""
+    async with as_system(session):
+        seat = await _own_seat(session, principal, seat_id)
+        row = await seats.post_update(session, principal, seat, body, "system")
+        (out,) = [u for u in await seats.updates(session, seat.axis_id, seat_id=seat.id) if u.id == str(row.id)]
     await session.commit()
     return out

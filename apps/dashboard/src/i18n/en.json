@@ -835,7 +835,17 @@
     "body_has_manager": "This body has an accounts manager: they submit its list.",
     "accounts_cap_reached": "The body has reached its accounts cap.",
     "cap_below_used": "The cap is below the active or waiting accounts.",
-    "no_manager": "This body has no accounts manager."
+    "no_manager": "This body has no accounts manager.",
+    "seat_taken": "This body and sub-unit already have an open representation.",
+    "unknown_category": "Unknown category.",
+    "duplicate_category": "Duplicate category.",
+    "delegations_required": "Choose at least one delegation.",
+    "unknown_delegation": "Unknown delegation.",
+    "account_not_of_body": "This account is not a member of the body.",
+    "seat_frozen": "This representation is frozen.",
+    "seat_not_found": "Representation not found.",
+    "update_not_found": "Update not found.",
+    "routing_not_found": "Report not routed to this body."
   },
   "kpi": {
     "title": "Key indicators",
@@ -6147,6 +6157,7 @@
         "unit_logs": "Unit activity logs",
         "capacity": "Capacity and shelters",
         "lessons": "Lessons learned",
+        "seats": "Partner bodies' representations on the crisis committee",
         "memory": "Memory for bodies"
       }
     },
@@ -6526,6 +6537,86 @@
       "export": "Lessons and recommendations",
       "kindLabel": "Kind",
       "statusLabel": "Status"
+    },
+    "seats": {
+      "title": "Partner bodies' representations on the crisis committee",
+      "intro": "While crisis management is active on the axis, a representation opens for each body the crisis needs, scoped to its body, sub-unit and field of intervention; it posts updates on its own field only.",
+      "inactive": "Crisis management is not active on this axis: no representation opens.",
+      "auto": "Automatic attachment of reports",
+      "autoOn": "Automatic attachment on",
+      "autoOff": "Automatic attachment off",
+      "autoHint": "An intervention inside the axis area, of a fitting category and opened after it, is attached automatically, then routed to the body whose field covers it. The room detaches it with a written reason.",
+      "route": {
+        "info": "For information",
+        "request": "Request to intervene"
+      },
+      "showFrozen": "Show frozen",
+      "empty": "No representation open yet.",
+      "status": {
+        "active": "Active",
+        "frozen": "Frozen"
+      },
+      "zone": {
+        "crisis_area": "Whole crisis area",
+        "coast": "Coastal strip",
+        "delegations": "Listed delegations",
+        "on_order": "On order only"
+      },
+      "zoneLabel": "Field of intervention",
+      "fieldText": "Field description",
+      "delegations": "Delegation numbers",
+      "categories": "Categories received automatically",
+      "allCategories": "Every fitting category",
+      "noHolder": "No named representative",
+      "counts": "{{updates}} updates · {{routed}} routed · {{unreceived}} not received",
+      "lastUpdate": "Last update",
+      "freezeReason": "Reason for freezing",
+      "recordUpdate": "Record a phoned update",
+      "edit": "Edit",
+      "freeze": "Freeze",
+      "add": "Open a representation",
+      "open": "Open",
+      "preset": "Ready proposal",
+      "body": "Body",
+      "subUnit": "Sub-unit",
+      "holder": "Representative's name",
+      "phone": "Representative's phone",
+      "save": "Save",
+      "cancel": "Cancel",
+      "u": {
+        "done": "Done",
+        "means": "Means engaged",
+        "needs": "Needs",
+        "difficulties": "Difficulties",
+        "tally": "Tally in the field",
+        "visibility": "Visibility",
+        "channel": "Channel"
+      },
+      "means": {
+        "personnel": "Personnel",
+        "vehicles": "Vehicles",
+        "aircraft": "Aircraft",
+        "boats": "Boats",
+        "machines": "Machines"
+      },
+      "vis": {
+        "shared": "Shared",
+        "committee": "Committee only"
+      },
+      "channel": {
+        "system": "Platform",
+        "phone": "Phone",
+        "radio": "Radio"
+      },
+      "routings": "Reports routed to the bodies",
+      "noRoutings": "No report routed yet.",
+      "received": "Received",
+      "notReceived": "Not received",
+      "updates": "Bodies' updates",
+      "noUpdates": "No update yet.",
+      "showArchived": "Show archived",
+      "archive": "Archive",
+      "archiveReason": "Reason for archiving"
     },
     "shares": {
       "title": "Closed axis opened to bodies",

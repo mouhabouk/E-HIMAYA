@@ -54,7 +54,7 @@ _ORG_PARTS = (
 )
 _CRISIS_PARTS = (
     "axis_incident",
-    # 0156: a closed axis opened to the partner bodies, a national memory read in their window.
+    # 0157: a closed axis opened to the partner bodies, a national memory read in their window.
     "axis_share",
     "axis_lesson",
     "directive",
@@ -64,6 +64,9 @@ _CRISIS_PARTS = (
     "evacuation",
     "event",
     "need",
+    "seat",
+    "seat_routing",
+    "seat_update",
     "sitrep",
 )
 _DRILL_PARTS = ("inject", "participant", "booking", "stress_run")

@@ -13,7 +13,7 @@ import { ListSearch } from "../ListSearch";
 import { useContactBodies } from "./DirectiveBodies";
 
 /**
- * Yamen 2026-12-04 (0156): «the axis stays open until the commander closes it himself; he opens it when he is asked,
+ * Yamen 2026-12-04 (0157): «the axis stays open until the commander closes it himself; he opens it when he is asked,
  * read-only, for reference: a national memory for the bodies». The closed axis is opened to the partner body that
  * asked (or to all the bodies), with the request it answers, and the opening is withdrawn with its reason (never
  * deleted). Search, add (open) and archive (withdraw) follow قاعدة الأزرار; the axis itself is read-only.

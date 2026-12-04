@@ -21,6 +21,7 @@ import { PlanChecklist } from "../components/PlanChecklist";
 import { SearchTab } from "../components/InventorySearch";
 import { AxisLessons } from "../components/crisis/AxisLessons";
 import { AxisMemoryShares } from "../components/crisis/AxisMemoryShares";
+import { AxisSeats } from "../components/crisis/AxisSeats";
 import { inventoryKeys } from "../lib/inventory";
 import { displayName, isSimulated, simText } from "../lib/crisisText";
 import { useFormat, useGouvernorats } from "../lib/hooks";
@@ -28,7 +29,7 @@ import { initialBoundsFor } from "../lib/mapStyle";
 
 const CommandMap = lazy(() => import("../components/crisis/CommandMap").then((m) => ({ default: m.CommandMap })));
 
-type Tab = "decisions" | "tasks" | "documents" | "sitreps" | "timeline" | "resources" | "exposure" | "buildings" | "unit_logs" | "capacity" | "lessons" | "memory";
+type Tab = "decisions" | "tasks" | "documents" | "sitreps" | "timeline" | "resources" | "exposure" | "buildings" | "unit_logs" | "capacity" | "lessons" | "seats" | "memory";
 
 function useInvalidate() {
   const qc = useQueryClient();
@@ -363,7 +364,7 @@ export function AxisPage() {
   const [params] = useSearchParams();
   const [tab, setTab] = useState<Tab>(() => {
     const asked = params.get("tab");
-    return asked === "resources" || asked === "exposure" || asked === "buildings" || asked === "unit_logs" || asked === "capacity" || asked === "lessons" || asked === "memory"
+    return asked === "resources" || asked === "exposure" || asked === "buildings" || asked === "unit_logs" || asked === "capacity" || asked === "lessons" || asked === "seats" || asked === "memory"
       ? asked
       : "decisions";
   });
@@ -389,8 +390,10 @@ export function AxisPage() {
   const capacityOpen = useCan("axes.capacity", true);
   // After the crisis (0149): the lessons learned and recommendations, followed after the axis closes.
   const lessonsOpen = useCan("axes.lessons", true);
-  // 0156: the closed axis opened, read-only, to the partner bodies (a national memory); hidden with its idea.
+  // 0157: the closed axis opened, read-only, to the partner bodies (a national memory); hidden with its idea.
   const memoryAllowed = useCan("axes.memory", true);
+  // Partner bodies' representations in the crisis committee (0156), with the automatic attachment and routing.
+  const seatsOpen = useCan("axes.seats", true);
   const canRemindLeaders = useCan("incidents.unit_log_remind", true);
   const buildingsAllowed = useCan("axes.buildings_view", true);
   const buildingsOpen = buildingsAllowed && detail.data !== undefined && detail.data.axis.kind !== "health";
@@ -556,7 +559,7 @@ export function AxisPage() {
 
       <section className="ops-bottom" aria-label={t("crisis.command.follow")}>
         <div role="tablist" className="ops-tabs" aria-label={t("crisis.command.follow")}>
-          {(["decisions", "tasks", "documents", "sitreps", "timeline", "resources", "exposure", "buildings", "unit_logs", "capacity", "lessons", "memory"] as const)
+          {(["decisions", "tasks", "documents", "sitreps", "timeline", "resources", "exposure", "buildings", "unit_logs", "capacity", "seats", "lessons", "memory"] as const)
             .filter(
               (k) =>
                 (k !== "exposure" || exposureOpen) &&
@@ -564,7 +567,8 @@ export function AxisPage() {
                 (k !== "unit_logs" || unitLogsOpen) &&
                 (k !== "capacity" || capacityOpen) &&
                 (k !== "lessons" || lessonsOpen) &&
-                (k !== "memory" || (memoryAllowed && a.status === "closed" && a.parent_id === null)),
+                (k !== "memory" || (memoryAllowed && a.status === "closed" && a.parent_id === null)) &&
+                (k !== "seats" || seatsOpen),
             )
             .map((k) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} className="ops-tab" onClick={() => setTab(k)}>
@@ -599,6 +603,7 @@ export function AxisPage() {
           {tab === "capacity" && capacityOpen && <CapacityPanel axis={a} />}
           {tab === "lessons" && lessonsOpen && <AxisLessons axis={a} />}
           {tab === "memory" && memoryAllowed && <AxisMemoryShares axis={a} />}
+          {tab === "seats" && seatsOpen && <AxisSeats axis={a} />}
           {tab === "unit_logs" && unitLogsOpen && <AxisUnitLogs axisId={a.id} canRemind={a.can_manage && canRemindLeaders} />}
           {tab === "buildings" && buildingsOpen && <BuildingsPanel axis={a} selected={building} onSelect={setBuilding} />}
           {tab === "timeline" && (

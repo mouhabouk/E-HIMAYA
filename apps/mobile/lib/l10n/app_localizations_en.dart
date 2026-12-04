@@ -9489,6 +9489,89 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bodySeatsOpen => 'My crisis committee representation';
+
+  @override
+  String get bodySeatsTitle => 'Crisis committee representation';
+
+  @override
+  String get bodySeatsIntro =>
+      'Your body\'s representation on the open crisis: the reports routed to your field, and your updates on that field only.';
+
+  @override
+  String get bodySeatsEmpty => 'No representation open for you.';
+
+  @override
+  String get bodySeatsRouted => 'Reports routed to you';
+
+  @override
+  String get bodySeatsNoRouted => 'No report routed yet.';
+
+  @override
+  String get bodySeatsInfo => 'For information';
+
+  @override
+  String get bodySeatsRequest => 'Request to intervene';
+
+  @override
+  String get bodySeatsReceive => 'Received';
+
+  @override
+  String get bodySeatsReceived => 'Receipt recorded';
+
+  @override
+  String get bodySeatsUpdates => 'Updates';
+
+  @override
+  String get bodySeatsNoUpdates => 'No update yet.';
+
+  @override
+  String get bodySeatsPost => 'Post an update';
+
+  @override
+  String get bodySeatsDone => 'Done';
+
+  @override
+  String get bodySeatsNeeds => 'Needs';
+
+  @override
+  String get bodySeatsDifficulties => 'Difficulties';
+
+  @override
+  String get bodySeatsTally => 'Tally in your field';
+
+  @override
+  String get bodySeatsMeans => 'Means engaged';
+
+  @override
+  String get bodySeatsMeansPersonnel => 'Personnel';
+
+  @override
+  String get bodySeatsMeansVehicles => 'Vehicles';
+
+  @override
+  String get bodySeatsMeansAircraft => 'Aircraft';
+
+  @override
+  String get bodySeatsMeansBoats => 'Boats';
+
+  @override
+  String get bodySeatsMeansMachines => 'Machines';
+
+  @override
+  String get bodySeatsShared => 'Shared with the other bodies';
+
+  @override
+  String get bodySeatsCommittee => 'For the committee only';
+
+  @override
+  String get bodySeatsSend => 'Send';
+
+  @override
+  String get bodySeatsEmptyUpdate =>
+      'Write at least one part or count one means.';
+
+  @override
   String get bodyMemoryOpen => 'Closed axes memory';
 
   @override

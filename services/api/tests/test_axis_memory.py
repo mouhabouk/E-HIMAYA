@@ -1,4 +1,4 @@
-"""A closed crisis axis, a national memory for the partner bodies (Yamen 2026-12-04, 0156).
+"""A closed crisis axis, a national memory for the partner bodies (Yamen 2026-12-04, 0157).
 
 «The axis stays open until the commander closes it himself, and he opens it when he is asked, read-only, for
 reference: a national memory for the bodies.» The end of the national crisis leaves the axis open; once the commander

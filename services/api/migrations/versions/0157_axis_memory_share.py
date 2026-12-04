@@ -7,11 +7,8 @@ it inside its window: its figures, its closing summary and its duration, never a
 * crisis.axis_share: one opening of a closed axis to one body (body_id) or to all the bodies (body_id null), with the
   request it answers. It is withdrawn, never deleted (status 'withdrawn', a closed record: closed/rules.py).
 
-It also joins the two heads main carried (0152_agent_card's line and 0152_body_accounts_manager, both after
-0151_body_push), so «alembic upgrade head» has one head again.
-
-Revision ID: 0156_axis_memory_share
-Revises: 0155_activation_axis, 0152_body_accounts_manager
+Revision ID: 0157_axis_memory_share
+Revises: 0156_crisis_seats
 Create Date: 2026-12-04
 """
 
@@ -19,8 +16,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0156_axis_memory_share"
-down_revision: str | tuple[str, ...] | None = ("0155_activation_axis", "0152_body_accounts_manager")
+revision: str = "0157_axis_memory_share"
+down_revision: str | None = "0156_crisis_seats"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
