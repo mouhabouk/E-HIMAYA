@@ -614,6 +614,9 @@ export function crisisApi(api: ApiClient) {
       api.request<Axis>(`${axis(id)}/escalate`, { method: "POST", body: { gouvernorats, reason } }),
     closeAxis: (id: string, summary: string, final = true) =>
       api.request<Axis>(`${axis(id)}/close`, { method: "POST", body: { summary, final } }),
+    // Yamen 2026-12-04: the crisis summary through the reports engine (PDF, Excel, CSV), open or closed.
+    exportAxisSummary: (id: string, format: ExportFormat, lang: string): Promise<Download> =>
+      fetchExport(api, `${axis(id)}/summary/export`, format, "crisis-summary", { query: { lang } }),
     // 0157: the commander's order to reopen a partially closed axis.
     reopenAxis: (id: string, reason: string) => api.request<Axis>(`${axis(id)}/reopen`, { method: "POST", body: { reason } }),
     axisSuggestions: (id: string, signal?: AbortSignal) =>

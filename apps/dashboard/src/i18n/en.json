@@ -6224,7 +6224,8 @@
         "partialPill": "Partially closed",
         "reopen": "Reopen the axis",
         "reopenReason": "Reason for reopening (a new case, for example)"
-      }
+      },
+      "summaryExport": "Crisis summary"
     },
     "add": {
       "shelter": "Add a shelter",

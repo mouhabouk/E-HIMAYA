@@ -21,7 +21,7 @@ from app.core import table_export
 from app.core.db import get_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
-from app.modules.crisis import domain, exposure, lessons, memory_share, schemas, seats, service, targets
+from app.modules.crisis import domain, exposure, lessons, memory_share, schemas, seats, service, summary, targets
 from app.modules.crisis.models import (
     Axis,
     AxisEvent,
@@ -1334,3 +1334,32 @@ async def withdraw_axis_share(
     out = await memory_share.withdraw(session, principal, axis, share_id, body.reason)
     await session.commit()
     return out
+
+
+# --- The summary of a crisis, exported on demand (Yamen 2026-12-04) ---------------------------------------------------
+
+
+@router.get("/axes/{axis_id}/summary/export")
+async def export_axis_summary(
+    principal: Reader,
+    session: Session,
+    axis_id: uuid.UUID,
+    format: table_export.Format = "pdf",
+    lang: Literal["ar", "fr", "en"] = "ar",
+) -> Response:
+    """The crisis summary (card, closing record, figures, decisions, lessons, timeline) through the reports engine;
+    open or closed, read-only, audited."""
+    from app.modules.analytics import documents
+
+    axis = await service.get_axis(session, axis_id)
+    content = await summary.content(session, axis, lang)
+    data = documents.render(content, format)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="crisis.summary_exported",
+        target=f"axis:{axis.id}",
+        details={"format": format, "lang": lang, "number": axis.number},
+    )
+    await session.commit()
+    return table_export.response(data, format, f"crisis-summary-{axis.number}")
