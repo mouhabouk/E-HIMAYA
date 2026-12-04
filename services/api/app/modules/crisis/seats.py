@@ -49,7 +49,10 @@ Text = Annotated[str, StringConstraints(strip_whitespace=True)]
 LongText = Annotated[Text, StringConstraints(max_length=2000)]
 
 #: Every incident category a seat may receive (those the axes know).
-CATEGORIES: frozenset[str] = frozenset().union(*domain.COMPATIBLE.values())
+#: Not a category: every intervention with casualties (injured, dead or trapped), whatever its category; the field of
+#: the regional health directorate (Yamen, 2026-12-04), which receives the counts only, never an identity.
+CASUALTIES = "casualties"
+CATEGORIES: frozenset[str] = frozenset().union(*domain.COMPATIBLE.values()) | {CASUALTIES}
 #: The means a seat counts (persons, vehicles, aircraft, boats, machines).
 MEANS = ("personnel", "vehicles", "aircraft", "boats", "machines")
 #: A coastal intervention: within this distance of a beach of the coastal system.
@@ -111,6 +114,13 @@ PRESETS: tuple[Preset, ...] = (
         zone="crisis_area",
         zone_label="الطرقات المرقّمة والجسور ومساحة الأزمة",
         categories=["landslide", "flood"],
+    ),
+    Preset(
+        body_hint="الصحة",
+        sub_unit="الإدارة الجهوية للصحة",
+        zone="crisis_area",
+        zone_label="كامل مساحة الأزمة: مستشفيات الولاية والتنسيق مع SAMU",
+        categories=["medical", "chemical_leak", CASUALTIES],
     ),
 )
 
@@ -837,8 +847,23 @@ async def receive(session: AsyncSession, principal: Principal, seat: Seat, incid
 def _covers(seat: Seat) -> Any:
     """The SQL condition of an intervention inside the seat's field."""
     conditions: list[Any] = []
-    if seat.categories:
-        conditions.append(Incident.category.in_(seat.categories))
+    kinds = [c for c in seat.categories if c != CASUALTIES]
+    if CASUALTIES in seat.categories:
+        hurt = (
+            select(CasualtyCount.incident_id)
+            .where(
+                CasualtyCount.incident_id == Incident.id,
+                CasualtyCount.injured_light
+                + CasualtyCount.injured_serious
+                + CasualtyCount.deceased
+                + CasualtyCount.trapped
+                > 0,
+            )
+            .exists()
+        )
+        conditions.append(or_(Incident.category.in_(kinds), hurt) if kinds else hurt)
+    elif kinds:
+        conditions.append(Incident.category.in_(kinds))
     if seat.zone == "coast":
         conditions.append(
             text(

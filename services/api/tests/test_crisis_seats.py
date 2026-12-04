@@ -200,7 +200,7 @@ async def test_seats_updates_auto_attach_and_routing(
 
 
 async def test_sim_scene_of_the_demonstration(no_crisis: None) -> None:  # noqa: F811
-    """The [SIM] scene of ``python -m app.demo seed``: three representations, the reports routed, idempotent."""
+    """The [SIM] scene of ``python -m app.demo seed``: four representations (health too), reports routed, idempotent."""
     from app.demo_crisis import AXIS_NAME, seed_crisis_seats
 
     async with get_system_sessionmaker()() as s, s.begin():
@@ -217,4 +217,17 @@ async def test_sim_scene_of_the_demonstration(no_crisis: None) -> None:  # noqa:
             text("SELECT count(*) FROM crisis.seat s JOIN crisis.axis a ON a.id = s.axis_id WHERE a.number = :n"),
             {"n": first["axis"]},
         )
-    assert again == {"axis": first["axis"], "added": False} and n == 3
+        health = (
+            await s.execute(
+                text(
+                    "SELECT i.category, i.title FROM crisis.seat_routing r JOIN crisis.seat s ON s.id = r.seat_id "
+                    "JOIN crisis.axis a ON a.id = s.axis_id JOIN ops.incident i ON i.id = r.incident_id "
+                    "WHERE a.number = :n AND s.sub_unit = 'الإدارة الجهوية للصحة'"
+                ),
+                {"n": first["axis"]},
+            )
+        ).all()
+    assert again == {"axis": first["axis"], "added": False} and n == 4
+    # The regional health directorate receives the flood with casualties, not the flood without any.
+    titles = {t for _, t in health}
+    assert "[SIM] انهيار سقف منزل غمرته المياه" in titles and "[SIM] طريق مقطوع بين قريتين" not in titles, health
