@@ -6615,7 +6615,8 @@
       "noUpdates": "No update yet.",
       "showArchived": "Show archived",
       "archive": "Archive",
-      "archiveReason": "Reason for archiving"
+      "archiveReason": "Reason for archiving",
+      "casualties": "Any intervention with casualties (counts only, no identity)"
     }
   },
   "register": {

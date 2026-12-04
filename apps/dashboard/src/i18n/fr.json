@@ -6615,7 +6615,8 @@
       "noUpdates": "Aucun point.",
       "showArchived": "Afficher les archivés",
       "archive": "Archiver",
-      "archiveReason": "Motif d'archivage"
+      "archiveReason": "Motif d'archivage",
+      "casualties": "Toute intervention avec des victimes (nombre seul, sans identité)"
     }
   },
   "register": {

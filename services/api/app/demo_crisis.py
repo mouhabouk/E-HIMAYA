@@ -21,13 +21,14 @@ from app.modules.crisis import service as crisis_service
 from app.modules.crisis.models import Axis
 from app.modules.crisis_command.models import Activation
 from app.modules.liaison.models import Body
-from app.modules.ops.models import Incident
+from app.modules.ops.models import CasualtyCount, Incident
 
 AXIS_NAME = "[SIM] فيضانات تجريبية: تمثيلية الجهات في لجنة الأزمة"
 REFERENCE = "[SIM] برقية تجريبية لتشكيل خلية إدارة الأزمة"
 BODIES: tuple[tuple[str, str, str], ...] = (
     ("[SIM] الحرس الوطني", "security", "inside"),
     ("[SIM] الجيش الوطني", "security", "contacted"),
+    ("[SIM] الإدارة الجهوية للصحة", "regional", "inside"),
 )
 
 
@@ -74,7 +75,7 @@ async def seed_crisis_seats(session: AsyncSession, gouvernorat: int, lat: float,
     if existing is not None:
         return {"axis": existing.number, "added": False}
     principal = commander()
-    guard, army = [await _body(session, *b) for b in BODIES]
+    guard, army, health = [await _body(session, *b) for b in BODIES]
     first = await _incident(session, gouvernorat, lat, lon, "flood", "[SIM] فيضان حي الوادي")
     d = 0.08
     area = {
@@ -147,9 +148,25 @@ async def seed_crisis_seats(session: AsyncSession, gouvernorat: int, lat: float,
             holder_phone="+216 70 000 202",
         ),
     )
+    await seats.add(
+        session,
+        principal,
+        axis,
+        seats.SeatIn(
+            body_id=health.id,
+            sub_unit="الإدارة الجهوية للصحة",
+            zone="crisis_area",
+            zone_label="كامل مساحة الأزمة: مستشفيات الولاية والتنسيق مع SAMU",
+            categories=["medical", "chemical_leak", seats.CASUALTIES],
+            holder_name="[SIM] الطبيب ممثّل الإدارة الجهوية للصحة",
+            holder_phone="+216 70 000 303",
+        ),
+    )
     await seats.set_auto(session, principal, axis, seats.AutoAttachIn(auto_attach=True, auto_route="request"))
     await _incident(session, gouvernorat, lat + 0.02, lon + 0.01, "flood", "[SIM] طريق مقطوع بين قريتين")
     await _incident(session, gouvernorat, lat - 0.01, lon + 0.02, "drowning", "[SIM] غرق قرب الميناء")
+    hurt = await _incident(session, gouvernorat, lat + 0.01, lon - 0.02, "flood", "[SIM] انهيار سقف منزل غمرته المياه")
+    session.add(CasualtyCount(incident_id=hurt.id, injured_light=3, injured_serious=1))
     await seats.post_update(
         session,
         principal,
