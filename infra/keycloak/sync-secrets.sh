@@ -96,12 +96,24 @@ done
 
 # The e-Himaya sign-in page on every realm (Yamen, 2026-11-08): the two realm files already say "loginTheme": "ehimaya",
 # but a realm imported before keeps its theme, and the master realm (the Keycloak administration console) has
-# Keycloak's own page. Setting it again is harmless.
+# Keycloak's own page. A realm that already has it is left alone: kcadm update sends the whole realm back, and Keycloak
+# can answer that write with 409 «Realm with same name exists» while its realm cache settles after a restart (seen on
+# the master realm in CI), so the write only happens when needed, and is tried again a few times.
 for realm in master ehimaya-staff ehimaya-public; do
-  if ! "$KCADM" get "realms/$realm" --fields realm >/dev/null 2>&1; then
+  if ! theme=$("$KCADM" get "realms/$realm" --fields loginTheme --format csv --noquotes 2>/dev/null); then
     continue
   fi
-  if "$KCADM" update "realms/$realm" -s loginTheme=ehimaya >/dev/null; then
+  done_theme=false
+  [ "$theme" = ehimaya ] && done_theme=true
+  for _ in 1 2 3 4 5; do
+    $done_theme && break
+    if "$KCADM" update "realms/$realm" -s loginTheme=ehimaya >/dev/null; then
+      done_theme=true
+    else
+      sleep 3
+    fi
+  done
+  if $done_theme; then
     say "realm $realm: e-Himaya sign-in page"
   else
     say "could not set the sign-in page of realm $realm"
