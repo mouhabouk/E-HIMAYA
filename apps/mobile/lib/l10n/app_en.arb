@@ -5215,5 +5215,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "bodyMemoryPartial": "Partially closed"
 }

@@ -6216,7 +6216,15 @@
       "summary": "Bilan final (10 caractères au moins)",
       "closeConfirm": "Clôturer et créer le brouillon de mémoire",
       "closed": "Clôturé",
-      "backupOpen": "Renforts demandés : {{count}}"
+      "backupOpen": "Renforts demandés : {{count}}",
+      "closure": {
+        "label": "Type de clôture",
+        "final": "Clôture définitive (jamais rouvert)",
+        "partial": "Clôture partielle (rouvert si la crise revient)",
+        "partialPill": "Clos partiellement",
+        "reopen": "Rouvrir l'axe",
+        "reopenReason": "Motif de la réouverture (un nouveau cas, par exemple)"
+      }
     },
     "add": {
       "shelter": "Ajouter un centre",
@@ -6634,7 +6642,11 @@
         "shared": "Ouvert",
         "withdrawn": "Retiré"
       },
-      "openOnly": "L'axe s'ouvre aux organismes une fois clos."
+      "openOnly": "L'axe s'ouvre aux organismes une fois clos.",
+      "pastTitle": "Mémoire nationale : crises closes",
+      "pastHint": "Les crises closes restent en lecture seule ; le commandant y revient quand il veut depuis toute nouvelle crise.",
+      "pastEmpty": "Aucune crise close.",
+      "sameKind": "Même type"
     }
   },
   "register": {

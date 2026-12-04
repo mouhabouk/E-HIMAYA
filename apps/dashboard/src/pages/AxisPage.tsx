@@ -149,7 +149,9 @@ function Commander({ axis }: { axis: Axis }) {
   const [extra, setExtra] = useState<number[]>([]);
   const level = useMutation({ mutationFn: (l: number) => api.updateAxis(axis.id, { version: axis.version, level: l }), onSuccess: done });
   const escalate = useMutation({ mutationFn: () => api.escalateAxis(axis.id, extra, text.trim()), onSuccess: () => (setMode("none"), done()) });
-  const close = useMutation({ mutationFn: () => api.closeAxis(axis.id, text.trim()), onSuccess: () => (setMode("none"), done()) });
+  // 0157 (Yamen 2026-12-04): a partial closing may be reopened by the commander; a final one never.
+  const [final, setFinal] = useState(true);
+  const close = useMutation({ mutationFn: () => api.closeAxis(axis.id, text.trim(), final), onSuccess: () => (setMode("none"), done()) });
   const error = level.error ?? escalate.error ?? close.error;
   return (
     <div className="commander">
@@ -195,6 +197,17 @@ function Commander({ axis }: { axis: Axis }) {
                 ))}
             </fieldset>
           )}
+          {mode === "close" && (
+            <fieldset className="chips">
+              <legend>{t("crisis.axis.closure.label")}</legend>
+              {([true, false] as const).map((f) => (
+                <label key={String(f)}>
+                  <input type="radio" name={`${id}-closure`} checked={final === f} onChange={() => setFinal(f)} />
+                  {t(f ? "crisis.axis.closure.final" : "crisis.axis.closure.partial")}
+                </label>
+              ))}
+            </fieldset>
+          )}
           <label htmlFor={`${id}-t`}>{mode === "escalate" ? t("crisis.axis.reason") : t("crisis.axis.summary")}</label>
           <textarea id={`${id}-t`} rows={2} value={text} onChange={(e) => setText(e.target.value)} />
           <button type="submit" className="btn btn--primary btn--small" disabled={text.trim().length < (mode === "close" ? 10 : 5)}>
@@ -204,6 +217,35 @@ function Commander({ axis }: { axis: Axis }) {
       )}
       {error && <p role="alert" className="field__error">{t(errorMessageKey(error))}</p>}
     </div>
+  );
+}
+
+/** 0157: the commander's order to reopen a partially closed axis when the crisis comes back, with its reason. */
+function ReopenAxis({ axis }: { axis: Axis }) {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const done = useInvalidate();
+  const reopen = useMutation({ mutationFn: (reason: string) => api.reopenAxis(axis.id, reason), onSuccess: done });
+  return (
+    <>
+      <button
+        type="button"
+        className="btn btn--small"
+        data-feature="axes.edit"
+        disabled={reopen.isPending}
+        onClick={() => {
+          const reason = (window.prompt(t("crisis.axis.closure.reopenReason")) ?? "").trim();
+          if (reason) reopen.mutate(reason);
+        }}
+      >
+        {t("crisis.axis.closure.reopen")}
+      </button>
+      {reopen.isError && (
+        <span role="alert" className="field__error">
+          {t(errorMessageKey(reopen.error))}
+        </span>
+      )}
+    </>
   );
 }
 
@@ -465,7 +507,12 @@ export function AxisPage() {
             {due < 0 ? t("crisis.sitrep.late") : t("crisis.sitrep.dueIn", { h: Math.max(0, Math.round(due * 10) / 10) })}
           </span>
         )}
-        {a.status === "closed" && <span className="pill tone-slate">{t("crisis.axis.closed")}</span>}
+        {a.status === "closed" && (
+          <span className="pill tone-slate">
+            {a.closure === "partial" ? t("crisis.axis.closure.partialPill") : t("crisis.axis.closed")}
+          </span>
+        )}
+        {a.can_reopen && <ReopenAxis axis={a} />}
         <Clock />
       </header>
 
@@ -567,7 +614,7 @@ export function AxisPage() {
                 (k !== "unit_logs" || unitLogsOpen) &&
                 (k !== "capacity" || capacityOpen) &&
                 (k !== "lessons" || lessonsOpen) &&
-                (k !== "memory" || (memoryAllowed && a.status === "closed" && a.parent_id === null)) &&
+                (k !== "memory" || (memoryAllowed && a.parent_id === null)) &&
                 (k !== "seats" || seatsOpen),
             )
             .map((k) => (

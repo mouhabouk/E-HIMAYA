@@ -138,6 +138,8 @@ async def _axis_out(
         can_manage=axis.status == "open" and domain.can_manage_axis(principal, axis.gouvernorat_code),
         can_command=axis.status == "open" and domain.is_commander(principal),
         can_share=axis.status == "closed" and axis.parent_id is None and domain.is_commander(principal),
+        closure=axis.closure,
+        can_reopen=axis.closure == "partial" and axis.parent_id is None and domain.is_commander(principal),
         can_issue=axis.status == "open" and domain.can_issue(principal, axis.gouvernorat_code),
     )
 
@@ -370,7 +372,21 @@ async def escalate(
 async def close(principal: Reader, session: Session, axis_id: uuid.UUID, body: schemas.CloseIn) -> schemas.AxisOut:
     _require(domain.is_commander(principal))
     axis = await service.get_axis(session, axis_id, lock=True)
-    await service.close_axis(session, principal, axis, body.summary)
+    if axis.closure == "partial" and body.final:
+        await service.finalize_axis(session, principal, axis, body.summary)
+    else:
+        await service.close_axis(session, principal, axis, body.summary, final=body.final)
+    out = await _axis_out(session, principal, axis, await service.gouvernorat_names(session))
+    await session.commit()
+    return out
+
+
+@router.post("/axes/{axis_id}/reopen", response_model=schemas.AxisOut)
+async def reopen(principal: Reader, session: Session, axis_id: uuid.UUID, body: schemas.ReopenIn) -> schemas.AxisOut:
+    """0157: the commander reopens a partially closed axis when the crisis comes back (a final closing never)."""
+    _require(domain.is_commander(principal))
+    axis = await service.get_axis(session, axis_id, lock=True)
+    await service.reopen_axis(session, principal, axis, body.reason)
     out = await _axis_out(session, principal, axis, await service.gouvernorat_names(session))
     await session.commit()
     return out

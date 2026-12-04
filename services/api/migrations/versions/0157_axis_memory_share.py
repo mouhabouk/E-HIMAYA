@@ -4,6 +4,10 @@ The end of the national crisis no longer closes its axis: the commander closes i
 read-only, and the commander opens it to a partner body that asks for it (or to all the bodies) so the body consults
 it inside its window: its figures, its closing summary and its duration, never a name, a phone number or a victim.
 
+* crisis.axis.closure (Yamen 2026-12-04, «يغلق محور الأزمة جزئيا أو نهائيا»): a closed axis is closed partially (an
+  epidemic with no new case: the commander may order it reopened when a case appears a month or two later) or finally
+  (a large fire brought under control: never reopened). The axes closed before this revision are final. A partial
+  closing stays a closed record (read-only); only the commander's reopening order lets it through.
 * crisis.axis_share: one opening of a closed axis to one body (body_id) or to all the bodies (body_id null), with the
   request it answers. It is withdrawn, never deleted (status 'withdrawn', a closed record: closed/rules.py).
 
@@ -22,6 +26,9 @@ branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 UPGRADE = """
+ALTER TABLE crisis.axis ADD COLUMN closure text CHECK (closure IN ('partial', 'final'));
+UPDATE crisis.axis SET closure = 'final' WHERE status = 'closed';
+ALTER TABLE crisis.axis ADD CONSTRAINT axis_closure_closed CHECK ((status = 'closed') = (closure IS NOT NULL));
 CREATE TABLE crisis.axis_share (
     id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     axis_id             uuid NOT NULL REFERENCES crisis.axis(id) ON DELETE CASCADE,
@@ -48,6 +55,7 @@ CREATE POLICY axis_share_all ON crisis.axis_share
 
 DOWNGRADE = """
 DROP TABLE crisis.axis_share;
+ALTER TABLE crisis.axis DROP CONSTRAINT axis_closure_closed, DROP COLUMN closure;
 """
 
 

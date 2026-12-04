@@ -34,7 +34,7 @@ async def _gate_on() -> None:
 async def gate() -> AsyncIterator[None]:
     # Self-audit item 2: an open national axis is a national crisis; the axes other tests left open are closed first.
     async with get_system_sessionmaker()() as s, s.begin():
-        await s.execute(text("UPDATE crisis.axis SET status = 'closed', closed_at = now() WHERE status = 'open'"))
+        await s.execute(text("UPDATE crisis.axis SET status = 'closed', closure = 'final', closed_at = now() WHERE status = 'open'"))
     await _gate_on()
     yield
     async with get_system_sessionmaker()() as s, s.begin():

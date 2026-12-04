@@ -1945,6 +1945,8 @@ CATALOGUE: tuple[Spec, ...] = (
             "PATCH /crisis/axes/{axis_id}",
             "POST /crisis/axes/{axis_id}/escalate",
             "POST /crisis/axes/{axis_id}/close",
+            # 0157: the commander's order to reopen a partially closed axis.
+            "POST /crisis/axes/{axis_id}/reopen",
             act_as=R.OPS_MANAGER,
         ),
         button(

@@ -52,6 +52,8 @@ class Axis(Base):
     closed_by_name: Mapped[str | None] = mapped_column(Text)
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closing: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # 0157: a closed axis is closed partially (the commander may reopen it) or finally.
+    closure: Mapped[str | None] = mapped_column(Text)
     next_sitrep_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     memory_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     version: Mapped[int] = mapped_column(Integer, server_default="1")

@@ -306,6 +306,7 @@ class BodyMemoryAxis {
     required this.openedAt,
     required this.figures,
     this.closedAt,
+    this.closure,
     this.hours,
     this.summary,
   });
@@ -318,6 +319,7 @@ class BodyMemoryAxis {
     closedAt: j['closed_at'] == null
         ? null
         : DateTime.parse(j['closed_at'] as String),
+    closure: j['closure'] as String?,
     hours: (j['hours'] as num?)?.toDouble(),
     summary: j['summary'] as String?,
     figures: {
@@ -332,6 +334,9 @@ class BodyMemoryAxis {
   final String name;
   final DateTime openedAt;
   final DateTime? closedAt;
+
+  /// «partial» (the commander may reopen it) or «final».
+  final String? closure;
   final double? hours;
   final String? summary;
   final Map<String, int> figures;

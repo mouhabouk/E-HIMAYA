@@ -62,6 +62,15 @@ class EscalateIn(BaseModel):
 
 class CloseIn(BaseModel):
     summary: Annotated[Text, StringConstraints(min_length=10, max_length=4000)]
+    #: 0157 (Yamen 2026-12-04): a final closing (never reopened) or a partial one (the commander may reopen the axis
+    #: when the crisis comes back). A partial closing made final later takes a new call with ``final`` true.
+    final: bool = True
+
+
+class ReopenIn(BaseModel):
+    """The commander's order to reopen a partially closed axis (0157), with its reason."""
+
+    reason: Annotated[Text, StringConstraints(min_length=10, max_length=1000)]
 
 
 class Figures(BaseModel):
@@ -132,6 +141,9 @@ class AxisOut(BaseModel):
     can_command: bool = False
     #: 0157: the commander opens the closed national (or regional) root axis to the partner bodies.
     can_share: bool = False
+    #: 0157: «partial» or «final» on a closed axis.
+    closure: str | None = None
+    can_reopen: bool = False
     can_issue: bool = False
 
 

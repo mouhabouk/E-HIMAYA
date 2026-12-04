@@ -6216,7 +6216,15 @@
       "summary": "Final summary (at least 10 characters)",
       "closeConfirm": "Close and draft the national memory",
       "closed": "Closed",
-      "backupOpen": "Backup requested: {{count}}"
+      "backupOpen": "Backup requested: {{count}}",
+      "closure": {
+        "label": "Type of closing",
+        "final": "Final closing (never reopened)",
+        "partial": "Partial closing (reopened if the crisis returns)",
+        "partialPill": "Partially closed",
+        "reopen": "Reopen the axis",
+        "reopenReason": "Reason for reopening (a new case, for example)"
+      }
     },
     "add": {
       "shelter": "Add a shelter",
@@ -6634,7 +6642,11 @@
         "shared": "Opened",
         "withdrawn": "Withdrawn"
       },
-      "openOnly": "The axis opens to the bodies once closed."
+      "openOnly": "The axis opens to the bodies once closed.",
+      "pastTitle": "National memory: closed crises",
+      "pastHint": "Closed crises stay read-only; the commander goes back to them at any time from any new crisis.",
+      "pastEmpty": "No closed crisis yet.",
+      "sameKind": "Same kind"
     }
   },
   "register": {

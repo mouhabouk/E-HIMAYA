@@ -205,7 +205,7 @@ async def test_sim_scene_of_the_demonstration(no_crisis: None) -> None:  # noqa:
 
     async with get_system_sessionmaker()() as s, s.begin():
         await s.execute(
-            text("UPDATE crisis.axis SET status = 'closed', closed_at = now() WHERE name = :n AND status = 'open'"),
+            text("UPDATE crisis.axis SET status = 'closed', closure = 'final', closed_at = now() WHERE name = :n AND status = 'open'"),
             {"n": AXIS_NAME},
         )
     async with get_system_sessionmaker()() as s, s.begin():

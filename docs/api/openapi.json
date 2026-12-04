@@ -6355,6 +6355,11 @@
             "title": "Can Manage",
             "type": "boolean"
           },
+          "can_reopen": {
+            "default": false,
+            "title": "Can Reopen",
+            "type": "boolean"
+          },
           "can_share": {
             "default": false,
             "title": "Can Share",
@@ -6401,6 +6406,17 @@
               }
             ],
             "title": "Closing"
+          },
+          "closure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closure"
           },
           "figures": {
             "$ref": "#/components/schemas/app__modules__crisis__schemas__Figures"
@@ -41129,6 +41145,17 @@
             ],
             "title": "Closed At"
           },
+          "closure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closure"
+          },
           "figures": {
             "additionalProperties": true,
             "title": "Figures",
@@ -41204,6 +41231,7 @@
           "gouvernorats",
           "opened_at",
           "closed_at",
+          "closure",
           "hours",
           "summary",
           "figures",
@@ -55391,6 +55419,22 @@
           "settings"
         ],
         "title": "Reminders",
+        "type": "object"
+      },
+      "ReopenIn": {
+        "description": "The commander's order to reopen a partially closed axis (0157), with its reason.",
+        "properties": {
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReopenIn",
         "type": "object"
       },
       "RepealIn": {
@@ -82511,6 +82555,11 @@
       },
       "app__modules__crisis__schemas__CloseIn": {
         "properties": {
+          "final": {
+            "default": true,
+            "title": "Final",
+            "type": "boolean"
+          },
           "summary": {
             "maxLength": 4000,
             "minLength": 10,
@@ -143796,6 +143845,66 @@
           }
         ],
         "summary": "Need Met",
+        "tags": [
+          "staff",
+          "crisis"
+        ]
+      }
+    },
+    "/api/v1/staff/crisis/axes/{axis_id}/reopen": {
+      "post": {
+        "description": "0157: the commander reopens a partially closed axis when the crisis comes back (a final closing never).",
+        "operationId": "reopen_api_v1_staff_crisis_axes__axis_id__reopen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "axis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Axis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReopenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AxisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reopen",
         "tags": [
           "staff",
           "crisis"

@@ -89,6 +89,10 @@ class _PartnerBodyMemoryScreenState
                         '${a.number} · ${a.name}',
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
+                      if (a.closure == 'partial') ...[
+                        const SizedBox(height: 4),
+                        Pill(l10n.bodyMemoryPartial, tone: Tone.amber),
+                      ],
                       const SizedBox(height: 4),
                       Text(
                         '${_date(a.openedAt)} → '

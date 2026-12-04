@@ -2811,5 +2811,6 @@
   "bodyMemoryIntro": "محاور الأزمة التي أغلقها القائد وفتحها لجهتكم بطلبها، للقراءة فقط: ذاكرة وطنية للاستئناس.",
   "bodyMemoryEmpty": "لا محور مغلق مفتوح لجهتكم بعد.",
   "bodyMemoryFigures": "التدخلات {incidents} · الوفيات {deceased} · الإصابات {injured} · المُنقَذون {rescued} · المُجلَون {evacuated}",
-  "bodyMemoryHours": "المدة {hours} ساعة"
+  "bodyMemoryHours": "المدة {hours} ساعة",
+  "bodyMemoryPartial": "مغلق جزئيًا"
 }

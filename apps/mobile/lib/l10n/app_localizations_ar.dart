@@ -9492,4 +9492,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String bodyMemoryHours(String hours) {
     return 'المدة $hours ساعة';
   }
+
+  @override
+  String get bodyMemoryPartial => 'مغلق جزئيًا';
 }

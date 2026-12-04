@@ -64,6 +64,8 @@ class MemoryAxisOut(BaseModel):
     gouvernorats: list[int]
     opened_at: datetime
     closed_at: datetime | None
+    #: «partial» (the commander may reopen it) or «final».
+    closure: str | None
     hours: float | None
     summary: str | None
     figures: dict[str, object]
@@ -196,6 +198,7 @@ async def for_body(session: AsyncSession, body_id: uuid.UUID, q: str | None) -> 
             gouvernorats=await codes_of(session, axis),
             opened_at=axis.opened_at,
             closed_at=axis.closed_at,
+            closure=axis.closure,
             hours=hours,
             summary=summary,
             figures={k: v for k, v in closing.items() if isinstance(v, int | float)},
@@ -208,6 +211,7 @@ async def for_body(session: AsyncSession, body_id: uuid.UUID, q: str | None) -> 
     return items
 
 
+_CLOSURE_AR = {"partial": "جزئي", "final": "نهائي"}
 _STATUS_AR = {"shared": "مفتوح للجهة", "withdrawn": "مسحوب"}
 
 
@@ -231,9 +235,21 @@ def shares_book(rows: list[AxisShareOut]) -> table_export.Book:
 
 
 def memory_book(rows: list[MemoryAxisOut]) -> table_export.Book:
-    head = ["المحور", "الاسم", "النوع", "الفتح", "الإغلاق", "المدة (ساعة)", "الحوصلة"]
+    head = ["المحور", "الاسم", "النوع", "الفتح", "الإغلاق", "نوع الإغلاق", "المدة (ساعة)", "الحوصلة"]
     return table_export.single(
         "ذاكرة المحاور المغلقة",
         head,
-        [[r.number, r.name, r.kind, r.opened_at, r.closed_at or "", r.hours or "", r.summary or ""] for r in rows],
+        [
+            [
+                r.number,
+                r.name,
+                r.kind,
+                r.opened_at,
+                r.closed_at or "",
+                _CLOSURE_AR.get(r.closure or "", ""),
+                r.hours or "",
+                r.summary or "",
+            ]
+            for r in rows
+        ],
     )

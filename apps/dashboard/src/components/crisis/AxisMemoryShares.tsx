@@ -1,4 +1,5 @@
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServices } from "../../context/services";
@@ -31,6 +32,7 @@ export function AxisMemoryShares({ axis }: { axis: Axis }) {
     queryKey: crisisKeys.shares(axis.id, q.trim(), withdrawn),
     queryFn: ({ signal }) =>
       api.axisShares(axis.id, q.trim(), withdrawn, signal),
+    enabled: axis.status === "closed",
   });
   const refresh = () =>
     void qc.invalidateQueries({ queryKey: ["crisis", "shares", axis.id] });
@@ -40,8 +42,7 @@ export function AxisMemoryShares({ axis }: { axis: Axis }) {
     onSuccess: refresh,
   });
   const rows = list.data ?? [];
-  if (axis.status !== "closed")
-    return <p className="muted">{t("crisis.shares.openOnly")}</p>;
+  if (axis.status !== "closed") return <PastCrises axis={axis} />;
   return (
     <section className="axis-shares" aria-label={t("crisis.shares.title")}>
       <p className="muted">{t("crisis.shares.hint")}</p>
@@ -173,5 +174,63 @@ function ShareForm({ axisId, onDone }: { axisId: string; onDone: () => void }) {
         <p className="field__error">{t(errorMessageKey(share.error))}</p>
       )}
     </form>
+  );
+}
+
+/**
+ * Yamen 2026-12-04: «عند فتح أي أزمة جديدة تبقى الذاكرة الوطنية موجودة يتم العودة لها متى شاء». Inside an open crisis,
+ * the closed crises (the same list as the axes page, one source), those of the same kind first, each opening its
+ * closed axis read-only.
+ */
+function PastCrises({ axis }: { axis: Axis }) {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const fmt = useFormat();
+  const [q, setQ] = useState("");
+  const closed = useQuery({
+    queryKey: crisisKeys.axes("closed"),
+    queryFn: ({ signal }) => api.crisisAxes("closed", signal),
+  });
+  const rows = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return (closed.data ?? [])
+      .filter(
+        (x) =>
+          x.id !== axis.id &&
+          (!term || `${x.number} ${x.name}`.toLowerCase().includes(term)),
+      )
+      .sort(
+        (x, y) => Number(y.kind === axis.kind) - Number(x.kind === axis.kind),
+      );
+  }, [closed.data, q, axis.id, axis.kind]);
+  return (
+    <section className="axis-shares" aria-label={t("crisis.shares.pastTitle")}>
+      <p className="muted">{t("crisis.shares.pastHint")}</p>
+      <ListSearch feature="axes.search" value={q} onChange={setQ} />
+      {closed.isLoading && <Loading />}
+      {closed.isError && <ErrorBox error={closed.error} />}
+      {closed.isSuccess && rows.length === 0 && (
+        <p className="muted">{t("crisis.shares.pastEmpty")}</p>
+      )}
+      <ul className="plain-list">
+        {rows.map((x) => (
+          <li key={x.id}>
+            <Link to={`/axes/${x.id}`}>
+              {x.number} · {x.name}
+            </Link>{" "}
+            <span className="muted">
+              {t(`crisis.kind.${x.kind}`)}
+              {x.closed_at && ` · ${fmt.date(x.closed_at)}`}
+            </span>{" "}
+            {x.closure === "partial" && (
+              <Pill tone="amber">{t("crisis.axis.closure.partialPill")}</Pill>
+            )}
+            {x.kind === axis.kind && (
+              <Pill tone="navy">{t("crisis.shares.sameKind")}</Pill>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

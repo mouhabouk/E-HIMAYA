@@ -86,6 +86,9 @@ export interface Axis {
   can_command: boolean;
   /** 0157: the commander opens the closed axis to the partner bodies. */
   can_share?: boolean;
+  /** 0157: «partial» (the commander may reopen it) or «final». */
+  closure?: "partial" | "final" | null;
+  can_reopen?: boolean;
   can_issue: boolean;
   /** The plan in force on the axis, a document of the register (phase L3b). */
   plan_document?: DocRef | null;
@@ -609,8 +612,10 @@ export function crisisApi(api: ApiClient) {
       api.request<Axis>(axis(id), { method: "PATCH", body }),
     escalateAxis: (id: string, gouvernorats: number[], reason: string) =>
       api.request<Axis>(`${axis(id)}/escalate`, { method: "POST", body: { gouvernorats, reason } }),
-    closeAxis: (id: string, summary: string) =>
-      api.request<Axis>(`${axis(id)}/close`, { method: "POST", body: { summary } }),
+    closeAxis: (id: string, summary: string, final = true) =>
+      api.request<Axis>(`${axis(id)}/close`, { method: "POST", body: { summary, final } }),
+    // 0157: the commander's order to reopen a partially closed axis.
+    reopenAxis: (id: string, reason: string) => api.request<Axis>(`${axis(id)}/reopen`, { method: "POST", body: { reason } }),
     axisSuggestions: (id: string, signal?: AbortSignal) =>
       api.request<{ items: AxisIncident[] }>(`${axis(id)}/suggestions`, { signal }).then((b) => b.items),
     attachAxisIncident: (id: string, incidentId: string) =>

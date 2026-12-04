@@ -808,6 +808,7 @@ erDiagram
         text closed_by_name
         datetime closed_at
         jsonb closing
+        text closure
         datetime next_sitrep_at
         uuid memory_id
         integer version

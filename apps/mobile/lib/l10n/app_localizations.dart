@@ -16977,6 +16977,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Duration {hours} h'**
   String bodyMemoryHours(String hours);
+
+  /// No description provided for @bodyMemoryPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially closed'**
+  String get bodyMemoryPartial;
 }
 
 class _AppLocalizationsDelegate

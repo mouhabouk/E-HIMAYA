@@ -9674,4 +9674,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String bodyMemoryHours(String hours) {
     return 'Durée $hours h';
   }
+
+  @override
+  String get bodyMemoryPartial => 'Clos partiellement';
 }

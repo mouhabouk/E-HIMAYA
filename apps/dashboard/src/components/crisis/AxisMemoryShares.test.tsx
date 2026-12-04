@@ -5,14 +5,24 @@ import { fakeApi, renderApp } from "../../test/render";
 import { AxisMemoryShares } from "./AxisMemoryShares";
 
 describe("AxisMemoryShares", () => {
-  it("waits for the closing of the axis", () => {
+  it("lists the closed crises inside an open crisis, the same kind first", async () => {
+    const crisis = fakeCrisisApi();
+    const past = {
+      ...NABEUL_AXIS,
+      id: "old",
+      number: "AX-OLD",
+      name: "فيضانات 2018",
+      status: "closed" as const,
+      closure: "final" as const,
+    };
+    vi.mocked(crisis.crisisAxes).mockResolvedValue([past]);
     renderApp(<AxisMemoryShares axis={NABEUL_AXIS} />, {
-      api: fakeApi(fakeCrisisApi()),
+      api: fakeApi(crisis),
       lang: "ar",
     });
-    expect(
-      screen.getByText("يُفتح المحور للجهات بعد إغلاقه."),
-    ).toBeInTheDocument();
+    const link = await screen.findByRole("link", { name: /فيضانات 2018/ });
+    expect(link).toHaveAttribute("href", "/axes/old");
+    expect(crisis.axisShares).not.toHaveBeenCalled();
   });
 
   it("opens the closed axis to all the bodies and withdraws an opening with its reason", async () => {

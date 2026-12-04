@@ -71,3 +71,40 @@ async def test_closed_axis_opened_to_the_body_that_asked(client: httpx.AsyncClie
     assert r.status_code == 201 and r.json()["body_id"] is None
     theirs = (await client.get(f"{BODY}/memory", headers=_as(staff, health_member))).json()["items"]
     assert axis["id"] in [i["axis_id"] for i in theirs]
+
+
+async def test_partial_closing_is_reopened_by_the_commander(client: httpx.AsyncClient, staff: Staff) -> None:
+    """Yamen 2026-12-04: «يغلق محور الأزمة جزئيا أو نهائيا»: an epidemic with no new case is closed partially and
+    reopened when a case appears; a fire brought under control is closed finally and never reopened. Both are
+    read-only while closed and both can be opened to the bodies as memory."""
+    axis = await open_regional(client, staff)
+    path = f"{URL}/axes/{axis['id']}"
+    r = await client.post(
+        f"{path}/close", json={"summary": "لا إصابات جديدة منذ أسبوعين", "final": False}, headers=commander(staff)
+    )
+    assert r.status_code == 200, r.text
+    closed = r.json()
+    assert closed["status"] == "closed" and closed["closure"] == "partial" and closed["can_reopen"] is True
+    # Read-only while closed, like any closed axis.
+    r = await client.patch(
+        path, json={"name": "تعديل بعد الإغلاق", "version": closed["version"]}, headers=commander(staff)
+    )
+    assert r.status_code == 409
+    # Only the commander orders the reopening, with its reason.
+    reason = {"reason": "ظهور حالة إصابة جديدة بعد شهرين"}
+    assert (await client.post(f"{path}/reopen", json=reason, headers=room(staff))).status_code == 403
+    r = await client.post(f"{path}/reopen", json=reason, headers=commander(staff))
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "open" and r.json()["closure"] is None
+    detail = (await client.get(path, headers=commander(staff))).json()
+    assert "reopened" in [e["kind"] for e in detail["timeline"]]
+    memory_id = detail["axis"]["memory_id"]
+
+    # Closed again partially, then made final: never reopened, one memory draft kept.
+    again = {"summary": "انحسار الموجة الثانية نهائيا", "final": False}
+    assert (await client.post(f"{path}/close", json=again, headers=commander(staff))).status_code == 200
+    r = await client.post(f"{path}/close", json={**again, "final": True}, headers=commander(staff))
+    assert r.status_code == 200 and r.json()["closure"] == "final" and r.json()["can_reopen"] is False
+    assert r.json()["memory_id"] == memory_id
+    r = await client.post(f"{path}/reopen", json=reason, headers=commander(staff))
+    assert (r.status_code, r.json()["detail"]) == (409, "axis_closed_final")

@@ -2811,5 +2811,6 @@
   "bodyMemoryIntro": "Les axes de crise que le commandant a clos puis ouverts à votre organisme à sa demande, en lecture seule : une mémoire nationale à consulter.",
   "bodyMemoryEmpty": "Aucun axe clos ouvert à votre organisme.",
   "bodyMemoryFigures": "Interventions {incidents} · Décès {deceased} · Blessés {injured} · Secourus {rescued} · Évacués {evacuated}",
-  "bodyMemoryHours": "Durée {hours} h"
+  "bodyMemoryHours": "Durée {hours} h",
+  "bodyMemoryPartial": "Clos partiellement"
 }
