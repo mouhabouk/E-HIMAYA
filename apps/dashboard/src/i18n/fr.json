@@ -6146,7 +6146,8 @@
         "buildings": "Bâtiments endommagés",
         "unit_logs": "Journaux d'activité des unités",
         "capacity": "Capacité et hébergement",
-        "lessons": "Retours d'expérience"
+        "lessons": "Retours d'expérience",
+        "memory": "Mémoire des organismes"
       }
     },
     "axes": {
@@ -6525,6 +6526,24 @@
       "export": "Leçons et recommandations",
       "kindLabel": "Type",
       "statusLabel": "Statut"
+    },
+    "shares": {
+      "title": "Axe clos ouvert aux organismes",
+      "hint": "L'axe est clos et en lecture seule. Le commandant l'ouvre à l'organisme qui le demande, ou à tous, qui en lit le bilan dans sa fenêtre comme mémoire nationale.",
+      "body": "Organisme",
+      "allBodies": "Tous les organismes",
+      "request": "Demande (qui, quand, par quel moyen)",
+      "share": "Ouvrir l'axe",
+      "withdraw": "Retirer l'ouverture",
+      "withdrawReason": "Motif du retrait",
+      "showWithdrawn": "Afficher les retraits",
+      "empty": "L'axe n'est ouvert à aucun organisme.",
+      "export": "Axe ouvert aux organismes",
+      "status": {
+        "shared": "Ouvert",
+        "withdrawn": "Retiré"
+      },
+      "openOnly": "L'axe s'ouvre aux organismes une fois clos."
     }
   },
   "register": {

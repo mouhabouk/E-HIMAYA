@@ -118,6 +118,7 @@ from app.modules.layers.router import router as layers_staff_router
 from app.modules.learning.router import router as learning_router
 from app.modules.learning.worker import learning_forever
 from app.modules.liaison.body_app import router as liaison_body_app_router
+from app.modules.liaison.body_memory import router as liaison_body_memory_router
 from app.modules.liaison.exchange import exchange_forever as liaison_exchange_forever
 from app.modules.liaison.partner_router import router as liaison_partner_router
 from app.modules.liaison.router import router as liaison_router
@@ -550,6 +551,7 @@ def create_app() -> FastAPI:
         liaison_router,
         liaison_partner_router,
         liaison_body_app_router,
+        liaison_body_memory_router,
         life_router,
         life_crew_router,
         basemap_router,

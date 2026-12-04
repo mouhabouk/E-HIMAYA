@@ -2779,5 +2779,10 @@
   "bodyMembersRefused": "Refusé ou retiré",
   "bodyMembersFull": "L'organisme a atteint son plafond de comptes : l'administrateur système le relève.",
   "bodyMembersCap": "Comptes {used} sur {cap}",
-  "bodyMembersRefusedCode": "Non enregistré ({code})."
+  "bodyMembersRefusedCode": "Non enregistré ({code}).",
+  "bodyMemoryOpen": "Mémoire des axes clos",
+  "bodyMemoryIntro": "Les axes de crise que le commandant a clos puis ouverts à votre organisme à sa demande, en lecture seule : une mémoire nationale à consulter.",
+  "bodyMemoryEmpty": "Aucun axe clos ouvert à votre organisme.",
+  "bodyMemoryFigures": "Interventions {incidents} · Décès {deceased} · Blessés {injured} · Secourus {rescued} · Évacués {evacuated}",
+  "bodyMemoryHours": "Durée {hours} h"
 }

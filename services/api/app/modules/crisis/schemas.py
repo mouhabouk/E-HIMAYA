@@ -130,6 +130,8 @@ class AxisOut(BaseModel):
     # What the caller may do on this axis.
     can_manage: bool = False
     can_command: bool = False
+    #: 0156: the commander opens the closed national (or regional) root axis to the partner bodies.
+    can_share: bool = False
     can_issue: bool = False
 
 

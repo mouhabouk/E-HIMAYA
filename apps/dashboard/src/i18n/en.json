@@ -6146,7 +6146,8 @@
         "buildings": "Damaged buildings",
         "unit_logs": "Unit activity logs",
         "capacity": "Capacity and shelters",
-        "lessons": "Lessons learned"
+        "lessons": "Lessons learned",
+        "memory": "Memory for bodies"
       }
     },
     "axes": {
@@ -6525,6 +6526,24 @@
       "export": "Lessons and recommendations",
       "kindLabel": "Kind",
       "statusLabel": "Status"
+    },
+    "shares": {
+      "title": "Closed axis opened to bodies",
+      "hint": "The axis is closed and read-only. The commander opens it to the partner body that asks, or to all of them, which read its closing record in their window as a national memory.",
+      "body": "Body",
+      "allBodies": "All bodies",
+      "request": "Request (who asked, when, how)",
+      "share": "Open the axis",
+      "withdraw": "Withdraw",
+      "withdrawReason": "Reason for withdrawal",
+      "showWithdrawn": "Show withdrawn",
+      "empty": "The axis is not opened to any body.",
+      "export": "Axis opened to bodies",
+      "status": {
+        "shared": "Opened",
+        "withdrawn": "Withdrawn"
+      },
+      "openOnly": "The axis opens to the bodies once closed."
     }
   },
   "register": {

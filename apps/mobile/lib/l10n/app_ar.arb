@@ -2779,5 +2779,10 @@
   "bodyMembersRefused": "مرفوض أو مسحوب",
   "bodyMembersFull": "بلغت الجهة سقف حساباتها: يرفعه مدير النظام.",
   "bodyMembersCap": "الحسابات {used} من {cap}",
-  "bodyMembersRefusedCode": "لم يُحفظ ({code})."
+  "bodyMembersRefusedCode": "لم يُحفظ ({code}).",
+  "bodyMemoryOpen": "ذاكرة المحاور المغلقة",
+  "bodyMemoryIntro": "محاور الأزمة التي أغلقها القائد وفتحها لجهتكم بطلبها، للقراءة فقط: ذاكرة وطنية للاستئناس.",
+  "bodyMemoryEmpty": "لا محور مغلق مفتوح لجهتكم بعد.",
+  "bodyMemoryFigures": "التدخلات {incidents} · الوفيات {deceased} · الإصابات {injured} · المُنقَذون {rescued} · المُجلَون {evacuated}",
+  "bodyMemoryHours": "المدة {hours} ساعة"
 }

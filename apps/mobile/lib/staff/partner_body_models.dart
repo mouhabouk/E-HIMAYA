@@ -164,3 +164,45 @@ class BodyMembers {
 
   bool get full => cap != null && used >= cap!;
 }
+
+/// A closed crisis axis the commander opened to the body (Yamen 2026-12-04): its closing record only.
+class BodyMemoryAxis {
+  const BodyMemoryAxis({
+    required this.axisId,
+    required this.number,
+    required this.name,
+    required this.openedAt,
+    required this.figures,
+    this.closedAt,
+    this.hours,
+    this.summary,
+  });
+
+  factory BodyMemoryAxis.fromJson(Map<String, dynamic> j) => BodyMemoryAxis(
+    axisId: j['axis_id'] as String,
+    number: j['number'] as String? ?? '',
+    name: j['name'] as String? ?? '',
+    openedAt: DateTime.parse(j['opened_at'] as String),
+    closedAt: j['closed_at'] == null
+        ? null
+        : DateTime.parse(j['closed_at'] as String),
+    hours: (j['hours'] as num?)?.toDouble(),
+    summary: j['summary'] as String?,
+    figures: {
+      for (final e
+          in (j['figures'] as Map<String, dynamic>? ?? const {}).entries)
+        if (e.value is num) e.key: (e.value as num).toInt(),
+    },
+  );
+
+  final String axisId;
+  final String number;
+  final String name;
+  final DateTime openedAt;
+  final DateTime? closedAt;
+  final double? hours;
+  final String? summary;
+  final Map<String, int> figures;
+
+  int figure(String key) => figures[key] ?? 0;
+}

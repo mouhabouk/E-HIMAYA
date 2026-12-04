@@ -263,6 +263,12 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "na:التعليمات تصدرها لجنة الأزمة لا الجهة",
         "na:التعليمة لا تُحذف ولا تُعدَّل، يسجَّل استلامها فقط",
     ),
+    "partner_body_memory": (
+        "k:partner_body_memory.search",
+        "na:المحور مغلق، للقراءة فقط",
+        "na:القائد يفتح المحور للجهة من لوحة القيادة",
+        "na:القائد يسحب الفتح من لوحة القيادة",
+    ),
     "partner_body_members": (
         "k:partner_body_members.search",
         "k:partner_body_members.edit",

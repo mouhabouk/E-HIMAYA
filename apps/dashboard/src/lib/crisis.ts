@@ -84,6 +84,8 @@ export interface Axis {
   children: Axis[];
   can_manage: boolean;
   can_command: boolean;
+  /** 0156: the commander opens the closed axis to the partner bodies. */
+  can_share?: boolean;
   can_issue: boolean;
   /** The plan in force on the axis, a document of the register (phase L3b). */
   plan_document?: DocRef | null;
@@ -426,6 +428,21 @@ export interface AxisLessonPatch {
   proof?: string | null;
 }
 
+// Yamen 2026-12-04 (0156): a closed axis opened, read-only, to the partner body that asked (or to all of them).
+export interface AxisShare {
+  id: string;
+  axis_id: string;
+  body_id: string | null;
+  body_name: string | null;
+  request: string;
+  status: "shared" | "withdrawn";
+  shared_by_name: string | null;
+  shared_at: string;
+  withdrawn_by_name: string | null;
+  withdrawn_at: string | null;
+  withdraw_reason: string | null;
+}
+
 export const crisisKeys = {
   all: ["crisis"] as const,
   axes: (status: "open" | "closed") => ["crisis", "axes", status] as const,
@@ -438,6 +455,7 @@ export const crisisKeys = {
   exposure: (id: string) => ["crisis", "exposure", id] as const,
   exposureMap: ["crisis", "exposureMap"] as const,
   lessons: (id: string, q: string, dropped: boolean) => ["crisis", "lessons", id, q, dropped] as const,
+  shares: (id: string, q: string, withdrawn: boolean) => ["crisis", "shares", id, q, withdrawn] as const,
   bodyDirectives: (bodyId: string, axisId: string | null) => ["crisis", "body-directives", bodyId, axisId ?? ""] as const,
   buildings: (id: string) => ["crisis", "buildings", id] as const,
   building: (id: string, n: number) => ["crisis", "buildings", id, n] as const,
@@ -549,6 +567,15 @@ export function crisisApi(api: ApiClient) {
       api.request<AxisLesson>(`${C}/lessons/${enc(lessonId)}`, { method: "PATCH", body }),
     dropAxisLesson: (lessonId: string, reason: string) =>
       api.request<AxisLesson>(`${C}/lessons/${enc(lessonId)}/drop`, { method: "POST", body: { reason } }),
+    // Yamen 2026-12-04 (0156): the closed axis opened to the partner bodies, a national memory.
+    axisShares: (id: string, q: string, withdrawn: boolean, signal?: AbortSignal) =>
+      api.request<AxisShare[]>(`${axis(id)}/shares`, { query: { q: q || undefined, withdrawn }, signal }),
+    exportAxisShares: (id: string, q: string, withdrawn: boolean, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${axis(id)}/shares/export`, format, "crisis-axis-shares", { query: { q: q || undefined, withdrawn } }),
+    shareAxis: (id: string, body: { body_id: string | null; request: string }) =>
+      api.request<AxisShare>(`${axis(id)}/shares`, { method: "POST", body }),
+    withdrawAxisShare: (id: string, shareId: string, reason: string) =>
+      api.request<AxisShare>(`${axis(id)}/shares/${enc(shareId)}/withdraw`, { method: "POST", body: { reason } }),
     depositAxisLessons: (id: string) =>
       api.request<{ memory_id: string; deposited: number }>(`${axis(id)}/lessons/deposit`, { method: "POST", body: {} }),
   };

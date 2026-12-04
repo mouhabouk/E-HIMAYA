@@ -43,6 +43,8 @@ CLOSED: dict[str, tuple[str, tuple[str, ...]]] = {
     # Crisis management (Yamen 2026-12-02): an ended national crisis, and an archived incoming instruction.
     "crisis.command_activation": ("state", ("ended",)),
     "ops.incoming_instruction": ("state", ("archived",)),
+    # A closed axis opened to a partner body (Yamen 2026-12-04, 0156): a withdrawn opening is kept as it was.
+    "crisis.axis_share": ("status", ("withdrawn",)),
 }
 
 # A row that belongs to a closed record: (schema.table) → (parent table, the column that holds the parent's id, the

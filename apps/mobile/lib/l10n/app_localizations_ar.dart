@@ -9383,4 +9383,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String bodyMembersRefusedCode(String code) {
     return 'لم يُحفظ ($code).';
   }
+
+  @override
+  String get bodyMemoryOpen => 'ذاكرة المحاور المغلقة';
+
+  @override
+  String get bodyMemoryIntro =>
+      'محاور الأزمة التي أغلقها القائد وفتحها لجهتكم بطلبها، للقراءة فقط: ذاكرة وطنية للاستئناس.';
+
+  @override
+  String get bodyMemoryEmpty => 'لا محور مغلق مفتوح لجهتكم بعد.';
+
+  @override
+  String bodyMemoryFigures(
+    int incidents,
+    int deceased,
+    int injured,
+    int rescued,
+    int evacuated,
+  ) {
+    return 'التدخلات $incidents · الوفيات $deceased · الإصابات $injured · المُنقَذون $rescued · المُجلَون $evacuated';
+  }
+
+  @override
+  String bodyMemoryHours(String hours) {
+    return 'المدة $hours ساعة';
+  }
 }

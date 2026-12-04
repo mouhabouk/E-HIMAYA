@@ -16779,6 +16779,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not saved ({code}).'**
   String bodyMembersRefusedCode(String code);
+
+  /// No description provided for @bodyMemoryOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed axes memory'**
+  String get bodyMemoryOpen;
+
+  /// No description provided for @bodyMemoryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The crisis axes the commander closed and opened to your body at its request, read-only: a national memory for reference.'**
+  String get bodyMemoryIntro;
+
+  /// No description provided for @bodyMemoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No closed axis opened to your body yet.'**
+  String get bodyMemoryEmpty;
+
+  /// No description provided for @bodyMemoryFigures.
+  ///
+  /// In en, this message translates to:
+  /// **'Interventions {incidents} · Deaths {deceased} · Injured {injured} · Rescued {rescued} · Evacuated {evacuated}'**
+  String bodyMemoryFigures(
+    int incidents,
+    int deceased,
+    int injured,
+    int rescued,
+    int evacuated,
+  );
+
+  /// No description provided for @bodyMemoryHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration {hours} h'**
+  String bodyMemoryHours(String hours);
 }
 
 class _AppLocalizationsDelegate

@@ -9487,4 +9487,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String bodyMembersRefusedCode(String code) {
     return 'Not saved ($code).';
   }
+
+  @override
+  String get bodyMemoryOpen => 'Closed axes memory';
+
+  @override
+  String get bodyMemoryIntro =>
+      'The crisis axes the commander closed and opened to your body at its request, read-only: a national memory for reference.';
+
+  @override
+  String get bodyMemoryEmpty => 'No closed axis opened to your body yet.';
+
+  @override
+  String bodyMemoryFigures(
+    int incidents,
+    int deceased,
+    int injured,
+    int rescued,
+    int evacuated,
+  ) {
+    return 'Interventions $incidents · Deaths $deceased · Injured $injured · Rescued $rescued · Evacuated $evacuated';
+  }
+
+  @override
+  String bodyMemoryHours(String hours) {
+    return 'Duration $hours h';
+  }
 }

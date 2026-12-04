@@ -470,6 +470,21 @@ class StaffApi {
     ),
   );
 
+  /// The closed crisis axes the commander opened to the body, read-only (Yamen 2026-12-04).
+  Future<List<BodyMemoryAxis>> bodyMemory({String q = ''}) async {
+    final j = await _call(
+      'GET',
+      '/memory',
+      root: _body,
+      withDevice: false,
+      query: q.trim().isEmpty ? null : {'q': q.trim()},
+    );
+    return [
+      for (final a in j['items'] as List)
+        BodyMemoryAxis.fromJson(a as Map<String, dynamic>),
+    ];
+  }
+
   /// Phase 3c: the body's members, kept by its accounts manager (its own body only).
   Future<BodyMembers> bodyMembers({String q = ''}) async =>
       BodyMembers.fromJson(
