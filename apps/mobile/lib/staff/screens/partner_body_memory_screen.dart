@@ -6,8 +6,8 @@ import '../../core/ui/list_search.dart';
 import '../../core/ui/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../partner_body_models.dart';
-import '../staff_api.dart';
 import '../staff_chrome.dart';
+import '../staff_controller.dart';
 
 /// The closed axes opened to the body, asked again on every pull.
 final bodyMemoryProvider = FutureProvider.autoDispose<List<BodyMemoryAxis>>(
