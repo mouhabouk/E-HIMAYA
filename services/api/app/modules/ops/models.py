@@ -131,6 +131,10 @@ class Directive(Base):
     issued_by: Mapped[str] = mapped_column(Text)
     issued_by_name: Mapped[str | None] = mapped_column(Text)
     issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Self-audit item 3 (2026-12-04): the crisis axis it belongs to, if any (one register of directives).
+    axis_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("crisis.axis.id", ondelete="SET NULL")
+    )
 
 
 class DirectiveAck(Base):
@@ -464,6 +468,10 @@ class FieldAgent(Base):
     disabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     disabled_by: Mapped[str | None] = mapped_column(Text)
     disabled_reason: Mapped[str | None] = mapped_column(Text)
+    # Self-audit item 1 (2026-12-04): the person's card in the staff register (name, phone, availability, leave).
+    agent_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("inv.agent.id", ondelete="SET NULL")
+    )
 
 
 class Shift(Base):
@@ -613,6 +621,13 @@ class CrewAlert(Base):
     seen_by_name: Mapped[str | None] = mapped_column(Text)
     seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     via: Mapped[str] = mapped_column(Text, server_default="app")
+    # Self-audit item 4 (2026-12-04): the one request from the scene, whichever screen wrote it.
+    source: Mapped[str] = mapped_column(Text, server_default="alert")
+    field_report_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ops.field_report.id", ondelete="SET NULL")
+    )
+    sitrep_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("par.sitrep.id", ondelete="SET NULL"))
+    note: Mapped[str | None] = mapped_column(Text)
 
 
 class FieldAttachment(Base):

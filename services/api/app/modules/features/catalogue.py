@@ -1917,6 +1917,8 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /directives/{directive_id}/ack",
             act_as=R.OPS_MANAGER,
         ),
+        # Self-audit item 3 (2026-12-04): the search of the one register of directives.
+        button("command.search", ("البحث", "Recherche", "Search")),
     ),
     page(
         "disasters",

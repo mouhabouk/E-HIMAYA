@@ -80,9 +80,10 @@ export interface SitesBoard {
   places: SitePlace[];
 }
 
+/** Self-audit item 5: a count under the floor (min_cell) is hidden (null), as in every comparison. */
 export interface CountSeries {
-  counts: number[];
-  per_30_days: number[];
+  counts: (number | null)[];
+  per_30_days: (number | null)[];
   change_pct: (number | null)[];
 }
 
@@ -91,11 +92,12 @@ export interface CountRow extends CountSeries {
 }
 
 export interface SitesCompare {
-  periods: { from: string; to: string; days: number; total: number }[];
+  periods: { from: string; to: string; days: number; total: number | null }[];
   total: CountSeries;
   kinds: (CountRow & { kind: string })[];
   gouvernorats: (CountRow & { gouvernorat_code: number; name_ar: string | null })[];
   kind_defs: SiteKind[];
+  min_cell?: number;
 }
 
 export interface SitesFilter {

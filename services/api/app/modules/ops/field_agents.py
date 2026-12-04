@@ -4,6 +4,10 @@ The room chief adds the agents of their gouvernorat and hands each one a code th
 the staff app with their professional number; the phone is then registered to them and receives the platform's own
 tokens (``app.core.field_tokens``). A lost phone is disabled from the room: its session ends at once, its refresh
 token is refused and the app erases itself at the next call. A deleted account is hidden but its phones stay on record.
+
+Self-audit item 1 (2026-12-04): the person is one card in the staff register (``inv.agent``, ``app.modules.inventory.
+cards``). An account points at it and shows the card's name, phone and availability; a name or phone changed here is
+written on the card too, and an agent on leave in the personnel file cannot join a crew (``crew._crew_ids``).
 """
 
 import hmac
@@ -16,14 +20,17 @@ from geoalchemy2 import Geometry
 from sqlalchemy import cast, func, select
 from sqlalchemy import update as sql_update
 from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import field_tokens, sessions
-from app.core.db import system_scoped
+from app.core.db import as_system, system_scoped
 from app.core.security import Principal, Role
 from app.modules.audit import service as audit
+from app.modules.inventory import cards
+from app.modules.inventory.models import Agent, InventoryRevision
 from app.modules.ops import schemas
-from app.modules.ops.models import Assignment, CrewPosition, FieldAgent, Shift, StaffDevice
+from app.modules.ops.models import Assignment, CrewPosition, FieldAgent, Shift, StaffDevice, Unit
 from app.modules.settings import service as settings_service
 
 #: Letters and digits that cannot be mistaken for one another when read aloud or typed (no 0/O, 1/I/L).
@@ -120,16 +127,20 @@ async def _last_positions(session: AsyncSession, subjects: list[str]) -> dict[st
 
 
 def _out(
-    agent: FieldAgent, device: StaffDevice | None, position: tuple[float, float, datetime] | None, code: str | None
+    agent: FieldAgent,
+    device: StaffDevice | None,
+    position: tuple[float, float, datetime] | None,
+    code: str | None,
+    card: cards.Card | None = None,
 ) -> schemas.FieldAgentOut:
     return schemas.FieldAgentOut(
         id=agent.id,
         gouvernorat_code=agent.gouvernorat_code,
         matricule=agent.matricule,
-        name=agent.name,
+        name=card.full_name if card is not None else agent.name,
         function=agent.function,
         shift_label=agent.shift_label,
-        phone=agent.phone,
+        phone=(card.phone or agent.phone) if card is not None else agent.phone,
         status=agent.status,
         code_expires_at=agent.code_expires_at if agent.code_hash else None,
         code=code,
@@ -153,7 +164,75 @@ def _out(
         last_position=schemas.FieldPosition(lat=position[0], lon=position[1], at=position[2])
         if position is not None
         else None,
+        agent_id=card.id if card is not None else None,
+        availability=card.state if card is not None else None,
     )
+
+
+async def _card(session: AsyncSession, agent: FieldAgent) -> cards.Card | None:
+    return (await cards.cards(session, [agent.agent_id])).get(agent.agent_id) if agent.agent_id else None
+
+
+async def _link(session: AsyncSession, agent: FieldAgent, card_id: uuid.UUID) -> None:
+    """Point the account at a card of the register in its gouvernorat; one live account per card."""
+    async with as_system(session):
+        card = await session.get(Agent, card_id)
+    if card is None or card.gouvernorat_code != agent.gouvernorat_code:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_card")
+    taken = select(FieldAgent.id).where(FieldAgent.agent_id == card_id, FieldAgent.status != "deleted")
+    if agent.id is not None:
+        taken = taken.where(FieldAgent.id != agent.id)
+    other = await session.scalar(taken)
+    if other is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "card_taken")
+    agent.agent_id = card.id
+    agent.name = card.full_name
+    if card.phone:
+        agent.phone = card.phone
+
+
+async def _new_card(
+    session: AsyncSession, principal: Principal, body: schemas.FieldAgentIn, gouvernorat_code: int
+) -> Agent:
+    """Someone not yet in the register: the account makes their card in the unit the room chief names."""
+    unit = await session.get(Unit, body.unit_id)
+    if unit is None or unit.gouvernorat_code != gouvernorat_code:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_unit")
+    async with as_system(session):
+        if await session.scalar(select(Agent.id).where(Agent.matricule == body.matricule)) is not None:
+            # Numbers are unique nationwide: the card exists in another gouvernorat.
+            raise HTTPException(status.HTTP_409_CONFLICT, "matricule_other_gouvernorat")
+        card = Agent(
+            unit_id=unit.id,
+            gouvernorat_code=gouvernorat_code,
+            matricule=body.matricule,
+            full_name=body.name,
+            phone=body.phone,
+            updated_by=audit.actor_of(principal),
+        )
+        session.add(card)
+        await session.flush()
+        session.add(
+            InventoryRevision(
+                entity="agent",
+                entity_id=card.id,
+                gouvernorat_code=gouvernorat_code,
+                action="create",
+                snapshot={
+                    "unit_id": str(unit.id),
+                    "gouvernorat_code": gouvernorat_code,
+                    "matricule": card.matricule,
+                    "full_name": card.full_name,
+                    "phone": card.phone,
+                    "availability": "on_duty",
+                    "skills": [],
+                },
+                reason="أُنشئت مع حساب تطبيق الأعوان",
+                created_by=audit.actor_of(principal),
+                created_by_name=audit.name_of(principal),
+            )
+        )
+    return card
 
 
 async def list_agents(
@@ -169,7 +248,11 @@ async def list_agents(
     )
     devices = await _devices(session, [a.id for a in agents])
     positions = await _last_positions(session, [subject_of(a) for a in agents])
-    return [_out(a, devices.get(a.id), positions.get(subject_of(a)), None) for a in agents]
+    found = await cards.cards(session, [a.agent_id for a in agents if a.agent_id])
+    return [
+        _out(a, devices.get(a.id), positions.get(subject_of(a)), None, found.get(a.agent_id) if a.agent_id else None)
+        for a in agents
+    ]
 
 
 async def create(session: AsyncSession, principal: Principal, body: schemas.FieldAgentIn) -> schemas.FieldAgentOut:
@@ -192,18 +275,28 @@ async def create(session: AsyncSession, principal: Principal, body: schemas.Fiel
         phone=body.phone,
         created_by=audit.actor_of(principal),
     )
+    # One card per person: the register's card with this number, or a new one in the unit named.
+    card = await cards.by_matricule(session, body.matricule, code_of)
+    if card is None and body.unit_id is not None:
+        card = await _new_card(session, principal, body, code_of)
+    if card is not None:
+        await _link(session, agent, card.id)
     session.add(agent)
     code = await _give_code(session, agent)
-    await session.flush()
+    try:
+        async with session.begin_nested():
+            await session.flush()
+    except IntegrityError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, "card_taken") from exc
     await audit.record(
         session,
         actor=audit.actor_of(principal),
         action="field_agent.create",
         target=f"field_agent:{agent.id}",
-        details={"function": agent.function},
+        details={"function": agent.function, "card": str(agent.agent_id) if agent.agent_id else None},
         gouvernorats=[code_of],
     )
-    return _out(agent, None, None, code)
+    return _out(agent, None, None, code, await _card(session, agent))
 
 
 async def update(
@@ -211,9 +304,23 @@ async def update(
 ) -> schemas.FieldAgentOut:
     agent = await _agent(session, principal, agent_id)
     changed = body.model_dump(exclude_unset=True)
+    if changed.get("agent_id") is not None and changed["agent_id"] != agent.agent_id:
+        await _link(session, agent, changed["agent_id"])
     for name in ("name", "function", "shift_label", "phone"):
-        if name in changed:
+        if name in changed and changed[name] is not None:
             setattr(agent, name, changed[name])
+    if agent.agent_id is not None and ({"name", "phone"} & changed.keys()):
+        # The name and phone belong to the card: written there, they reach every screen that reads the register.
+        async with as_system(session):
+            card = await session.get(Agent, agent.agent_id, with_for_update=True)
+            if card is not None:
+                if changed.get("name"):
+                    card.full_name = changed["name"]
+                if changed.get("phone"):
+                    card.phone = changed["phone"]
+                card.version += 1
+                card.updated_at = _now()
+                card.updated_by = audit.actor_of(principal)
     if "function" in changed:
         # The new role reaches the phone with its next token; end the current one now.
         await sessions.revoke(subject_of(agent))
@@ -231,7 +338,7 @@ async def update(
         details={"fields": sorted(changed)},
         gouvernorats=[agent.gouvernorat_code],
     )
-    return _out(agent, device, None, None)
+    return _out(agent, device, None, None, await _card(session, agent))
 
 
 async def renew_code(session: AsyncSession, principal: Principal, agent_id: uuid.UUID) -> schemas.FieldAgentOut:
@@ -247,7 +354,7 @@ async def renew_code(session: AsyncSession, principal: Principal, agent_id: uuid
         target=f"field_agent:{agent.id}",
         gouvernorats=[agent.gouvernorat_code],
     )
-    return _out(agent, (await _devices(session, [agent.id])).get(agent.id), None, code)
+    return _out(agent, (await _devices(session, [agent.id])).get(agent.id), None, code, await _card(session, agent))
 
 
 async def _revoke_devices(session: AsyncSession, agent: FieldAgent, by: str, *, end_sessions: bool = True) -> None:
@@ -284,7 +391,7 @@ async def disable(
         reason=reason,
         gouvernorats=[agent.gouvernorat_code],
     )
-    return _out(agent, (await _devices(session, [agent.id])).get(agent.id), None, None)
+    return _out(agent, (await _devices(session, [agent.id])).get(agent.id), None, None, await _card(session, agent))
 
 
 # ---------------------------------------------------------------- the phone

@@ -956,6 +956,7 @@ erDiagram
         datetime ended_at
         text end_reason
         datetime updated_at
+        uuid axis_id FK
     }
     crisis__counter {
         integer year PK
@@ -1098,6 +1099,7 @@ erDiagram
     crisis__axis ||--o{ crisis__building_card : "axis_id"
     crisis__axis ||--o{ crisis__building_sector : "axis_id"
     crisis__axis ||--o{ crisis__checklist : "axis_id"
+    crisis__axis ||--o{ crisis__command_activation : "axis_id"
     crisis__axis ||--o{ crisis__directive : "axis_id"
     crisis__axis ||--o{ crisis__directive_event : "axis_id"
     crisis__axis ||--o{ crisis__directive_target : "axis_id"
@@ -2785,6 +2787,10 @@ erDiagram
         text seen_by_name
         datetime seen_at
         text via
+        text source
+        uuid field_report_id FK
+        bigint sitrep_id FK
+        text note
     }
     ops__crew_event {
         uuid client_id PK
@@ -2818,6 +2824,7 @@ erDiagram
         text issued_by
         text issued_by_name
         datetime issued_at
+        uuid axis_id FK
     }
     ops__directive_ack {
         uuid directive_id PK,FK
@@ -2917,6 +2924,7 @@ erDiagram
         datetime disabled_at
         text disabled_by
         text disabled_reason
+        uuid agent_id FK
     }
     ops__field_attachment {
         uuid id PK
@@ -3072,6 +3080,9 @@ erDiagram
         text updated_by
         text updated_by_name
         datetime updated_at
+        uuid axis_id FK
+        uuid directive_id FK
+        uuid committee_directive_id FK
     }
     ops__level_state {
         smallint gouvernorat_code PK,FK
@@ -3299,6 +3310,9 @@ erDiagram
         datetime cost_at
     }
     aw__marker ||--o{ ops__field_drawing : "aw_marker_id"
+    crisis__axis ||--o{ ops__directive : "axis_id"
+    crisis__axis ||--o{ ops__incoming_instruction : "axis_id"
+    crisis__directive ||--o{ ops__incoming_instruction : "directive_id"
     geo__delegation ||--o{ ops__incident : "delegation_id"
     geo__delegation ||--o{ ops__saved_place : "delegation_id"
     geo__gouvernorat ||--o{ ops__directive : "issuer_scope"
@@ -3327,6 +3341,7 @@ erDiagram
     geo__layer_feature ||--o{ ops__casualty_transport : "hospital_ref"
     identity__volunteer ||--o{ ops__assignment : "volunteer_id"
     identity__volunteer ||--o{ ops__callout_target : "volunteer_id"
+    inv__agent ||--o{ ops__field_agent : "agent_id"
     inv__category ||--o{ ops__resource : "category_key"
     ops__assignment ||--o{ ops__callout_target : "assignment_id"
     ops__assignment ||--o{ ops__casualty_transport : "assignment_id"
@@ -3340,11 +3355,13 @@ erDiagram
     ops__callout ||--o{ ops__assignment : "callout_id"
     ops__callout ||--o{ ops__callout_target : "callout_id"
     ops__directive ||--o{ ops__directive_ack : "directive_id"
+    ops__directive ||--o{ ops__incoming_instruction : "committee_directive_id"
     ops__display_item_kind ||--o{ ops__display_item : "kind"
     ops__display_item_kind ||--o{ ops__display_kind_hidden : "kind"
     ops__display_screen ||--o{ ops__display_pairing : "screen_id"
     ops__field_agent ||--o{ ops__staff_device : "agent_id"
     ops__field_drawing ||--o{ ops__field_drawing_event : "drawing_id"
+    ops__field_report ||--o{ ops__crew_alert : "field_report_id"
     ops__field_symbol ||--o{ ops__field_drawing : "symbol"
     ops__incident ||--o{ ops__assignment : "incident_id"
     ops__incident ||--o{ ops__callout : "incident_id"
@@ -3387,6 +3404,7 @@ erDiagram
     ops__unit ||--o{ ops__unit_log : "unit_id"
     ops__unit_log ||--o{ ops__unit_log_line : "log_id"
     ops__vehicle_event ||--o{ ops__reposition_order : "vehicle_event_id"
+    par__sitrep ||--o{ ops__crew_alert : "sitrep_id"
 ```
 
 ## org

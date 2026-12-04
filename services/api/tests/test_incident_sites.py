@@ -13,6 +13,7 @@ import pytest
 from sqlalchemy import text
 
 from app.core.db import get_system_sessionmaker
+from app.modules.analytics import comparison
 from app.modules.features import ideas, registry
 from app.modules.incident_sites import domain
 from tests.test_buildings import SFAX
@@ -190,7 +191,11 @@ async def test_from_the_arrival_to_the_recurring_place(client: httpx.AsyncClient
         assert r.status_code == 200 and r.content[:4].startswith(magic), (fmt, r.status_code)
 
 
-async def test_the_count_of_two_or_three_periods(client: httpx.AsyncClient, staff: Staff) -> None:
+async def test_the_count_of_two_or_three_periods(
+    client: httpx.AsyncClient, staff: Staff, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Small counts hidden as everywhere (self-audit item 5); a floor of 1 shows them all for the figures below.
+    monkeypatch.setattr(comparison, "min_cell", lambda: 1)
     await _incident(client, staff, {"lat": 34.75, "lon": 10.72}, "traffic_accident")
     today = datetime.now(TUNIS).date()
     periods = [
@@ -218,6 +223,16 @@ async def test_the_count_of_two_or_three_periods(client: httpx.AsyncClient, staf
     for fmt in ("pdf", "xlsx"):
         r = await client.get(f"{SITES}/compare/export", params={"period": periods, "format": fmt}, headers=central)
         assert r.status_code == 200, (fmt, r.text[:200])
+
+    # Self-audit item 5: the same rule as the decision window's comparison. Under the floor a count is hidden, and no
+    # share or change is computed on it; the exports print "<N".
+    monkeypatch.setattr(comparison, "min_cell", lambda: 10**6)
+    data = (await client.get(f"{SITES}/compare", params={"period": periods}, headers=central)).json()
+    road = next(k for k in data["kinds"] if k["kind"] == "road")
+    assert road["counts"][1] is None and road["share_pct"][1] is None and road["change_pct"][1] is None
+    assert data["periods"][1]["total"] is None and data["min_cell"] == 10**6
+    r = await client.get(f"{SITES}/compare/export", params={"period": periods, "format": "csv"}, headers=central)
+    assert r.status_code == 200 and "<1000000" in r.content.decode("utf-8-sig")
 
 
 async def test_the_administrator_sets_the_rules_and_stops_the_axis(client: httpx.AsyncClient, staff: Staff) -> None:

@@ -99,7 +99,7 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     "drill": ("k:drill.search", "k:drill.edit", "k:drill.add", "na:التمرين يغلق ويؤرشف (drill.edit) ولا يحذف"),
     "window": ("k:window.search", "na:نافذة قراءة وتحليل", "na:نافذة قراءة وتحليل", "na:نافذة قراءة وتحليل"),
     "command": (
-        "na:لوحة قيادة آنية",
+        "k:command.search",
         "na:التعليمة لا تعدَّل بعد إرسالها",
         "k:command.directive",
         "na:التعليمة سجل قيادة لا يحذف",

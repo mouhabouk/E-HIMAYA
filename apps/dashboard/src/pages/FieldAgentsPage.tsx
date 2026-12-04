@@ -172,6 +172,16 @@ function AgentRow({ agent, onCode }: { agent: FieldAgent; onCode: (a: FieldAgent
             {agent.disabled_reason}
           </div>
         )}
+        {/* One card per agent (self-audit item 1): availability comes from the staff register and personnel file. */}
+        <div className="cell-sub">
+          {agent.agent_id ? (
+            <span className={`chip chip--availability-${agent.availability ?? "on_duty"}`}>
+              {t(`fieldAgents.card.${agent.availability ?? "on_duty"}`)}
+            </span>
+          ) : (
+            t("fieldAgents.card.unlinked")
+          )}
+        </div>
       </td>
       <td>
         {device ? (

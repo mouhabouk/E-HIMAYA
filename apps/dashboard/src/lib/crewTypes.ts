@@ -97,6 +97,9 @@ export interface CrewAlert {
   seen_at: string | null;
   /** Phase P4d: "sms" when it came by a signed text message (no chips then). */
   via?: "app" | "sms";
+  /** Self-audit item 4: the screen that wrote it (alert buttons, situation report, headcount word). */
+  source?: "alert" | "field_report" | "par_sitrep";
+  note?: string | null;
 }
 
 /** A photo, a voice note or a short text from the scene; `url` is a short-lived link to the file. */
@@ -225,6 +228,10 @@ export interface FieldAgent {
   disabled_reason: string | null;
   device: FieldDevice | null;
   last_position: { lat: number; lon: number; at: string } | null;
+  /** The card in the staff register (self-audit item 1); null for an account not linked yet. */
+  agent_id?: string | null;
+  /** The card's availability, or "absent" when the personnel file records leave or absence today. */
+  availability?: string | null;
 }
 
 export interface FieldAgentInput {
@@ -234,4 +241,6 @@ export interface FieldAgentInput {
   shift_label?: string | null;
   phone?: string | null;
   gouvernorat_code?: number | null;
+  /** For someone not yet in the staff register: the unit in which their card is made. */
+  unit_id?: string | null;
 }

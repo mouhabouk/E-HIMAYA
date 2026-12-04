@@ -17247,6 +17247,18 @@
       "CrisisActivateIn": {
         "additionalProperties": false,
         "properties": {
+          "axis_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Id"
+          },
           "note": {
             "anyOf": [
               {
@@ -17295,6 +17307,29 @@
               }
             ],
             "title": "Activated By"
+          },
+          "axis_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Id"
+          },
+          "axis_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Number"
           },
           "end_reason": {
             "anyOf": [
@@ -17475,6 +17510,30 @@
             "title": "Channel",
             "type": "string"
           },
+          "committee_directive_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committee Directive Id"
+          },
+          "directive_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Directive Id"
+          },
           "given_by": {
             "maxLength": 200,
             "minLength": 2,
@@ -17540,6 +17599,18 @@
             ],
             "title": "Archive Reason"
           },
+          "axis_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Id"
+          },
           "body": {
             "title": "Body",
             "type": "string"
@@ -17555,10 +17626,34 @@
             "title": "Channel",
             "type": "string"
           },
+          "committee_directive_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committee Directive Id"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "directive_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Directive Id"
           },
           "given_by": {
             "title": "Given By",
@@ -27108,6 +27203,18 @@
               }
             ],
             "title": "Shift Label"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
           }
         },
         "required": [
@@ -27131,6 +27238,29 @@
               }
             ],
             "title": "Activated At"
+          },
+          "agent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id"
+          },
+          "availability": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
           },
           "charter_accepted_at": {
             "anyOf": [
@@ -27291,6 +27421,18 @@
       },
       "FieldAgentPatch": {
         "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id"
+          },
           "function": {
             "anyOf": [
               {
@@ -34404,6 +34546,18 @@
               }
             ],
             "title": "Axis Id"
+          },
+          "backup_items": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Backup Items",
+            "type": "array"
+          },
+          "backup_open": {
+            "default": 0,
+            "title": "Backup Open",
+            "type": "integer"
           },
           "category": {
             "title": "Category",
@@ -54334,6 +54488,192 @@
           "reason"
         ],
         "title": "RefuseIn",
+        "type": "object"
+      },
+      "RegisterEntry": {
+        "description": "A directive of the one register (self-audit item 3): from the committee page, a crisis axis, or written down\nfrom a call with nothing behind it.",
+        "properties": {
+          "axis_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Id"
+          },
+          "axis_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Number"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "gouvernorat_codes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Gouvernorat Codes",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "issued_at": {
+            "format": "date-time",
+            "title": "Issued At",
+            "type": "string"
+          },
+          "issued_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued By"
+          },
+          "last_recorded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Recorded At"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress"
+          },
+          "recorded_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded From"
+          },
+          "recordings": {
+            "title": "Recordings",
+            "type": "integer"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "source": {
+            "enum": [
+              "committee",
+              "axis",
+              "recorded"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "issued",
+              "received",
+              "in_progress",
+              "done",
+              "failed",
+              "overridden",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "reference",
+          "axis_id",
+          "axis_number",
+          "incident_id",
+          "gouvernorat_codes",
+          "title",
+          "body",
+          "issued_by",
+          "issued_at",
+          "status",
+          "progress",
+          "due_at",
+          "recordings",
+          "last_recorded_at"
+        ],
+        "title": "RegisterEntry",
         "type": "object"
       },
       "RegisterIn": {
@@ -81279,6 +81619,11 @@
       },
       "app__modules__crisis__schemas__Figures": {
         "properties": {
+          "backup_open": {
+            "default": 0,
+            "title": "Backup Open",
+            "type": "integer"
+          },
           "deceased": {
             "default": 0,
             "title": "Deceased",
@@ -89938,6 +90283,17 @@
             "title": "Kind",
             "type": "string"
           },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
           "resource_label": {
             "anyOf": [
               {
@@ -89971,6 +90327,16 @@
               }
             ],
             "title": "Seen By Name"
+          },
+          "source": {
+            "default": "alert",
+            "enum": [
+              "alert",
+              "field_report",
+              "par_sitrep"
+            ],
+            "title": "Source",
+            "type": "string"
           },
           "via": {
             "default": "app",
@@ -90746,6 +91112,18 @@
       },
       "app__modules__ops__schemas__DirectiveIn": {
         "properties": {
+          "axis_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Id"
+          },
           "body": {
             "maxLength": 5000,
             "minLength": 1,
@@ -90791,6 +91169,18 @@
             },
             "title": "Acks",
             "type": "array"
+          },
+          "axis_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis Id"
           },
           "body": {
             "title": "Body",
@@ -143191,6 +143581,195 @@
           }
         ],
         "summary": "Issue Directive",
+        "tags": [
+          "command"
+        ]
+      }
+    },
+    "/api/v1/staff/directives/register": {
+      "get": {
+        "operationId": "directive_register_list_api_v1_staff_directives_register_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "axis_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Axis Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "standing",
+              "enum": [
+                "standing",
+                "all"
+              ],
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RegisterEntry"
+                  },
+                  "title": "Response Directive Register List Api V1 Staff Directives Register Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Directive Register List",
+        "tags": [
+          "command"
+        ]
+      }
+    },
+    "/api/v1/staff/directives/register/export": {
+      "get": {
+        "operationId": "directive_register_export_api_v1_staff_directives_register_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "axis_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Axis Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "standing",
+              "enum": [
+                "standing",
+                "all"
+              ],
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Directive Register Export",
         "tags": [
           "command"
         ]

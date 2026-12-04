@@ -485,6 +485,14 @@ export function AxisPage() {
                   <span className="muted">
                     {t("crisis.axis.incidentFigs", { d: i.deceased, i: i.injured, r: i.resources })}
                   </span>
+                  {(i.backup_open ?? 0) > 0 && (
+                    <span className="chip chip--availability-leave">
+                      {t("crisis.axis.backupOpen", { count: i.backup_open })}
+                      {i.backup_items && i.backup_items.length > 0
+                        ? ` — ${i.backup_items.map((k) => t(`crew.backupKind.${k}`)).join("، ")}`
+                        : ""}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

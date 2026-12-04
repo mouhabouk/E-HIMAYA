@@ -30,7 +30,7 @@ from app.modules.crisis import domain as crisis_domain
 from app.modules.crisis import service as crisis_service
 from app.modules.crisis.models import Axis as CrisisAxis
 from app.modules.geo.models import Gouvernorat
-from app.modules.inventory import domain, schemas
+from app.modules.inventory import cards, domain, schemas
 from app.modules.inventory.models import (
     Agent,
     AgentSkill,
@@ -1212,6 +1212,7 @@ async def update_agent(
     agent.updated_by = audit.actor_of(principal)
     await _set_skills(session, agent, skills)
     await session.flush()
+    await cards.push_to_accounts(session, agent)
     await _revise(
         session, principal, "agent", agent.id, unit.gouvernorat_code, "update", _agent_snapshot(agent, skills), reason
     )

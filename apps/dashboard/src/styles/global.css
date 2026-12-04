@@ -5044,6 +5044,23 @@ button.nav-card:hover {
   background: var(--tone-red-tint);
   color: var(--tone-red-ink);
 }
+/* Self-audit item 1: the availability of the agent's card in the staff register. */
+.chip--availability-on_duty,
+.chip--availability-mission {
+  background: var(--tone-green-tint);
+  color: var(--tone-green-ink);
+}
+.chip--availability-rest,
+.chip--availability-training {
+  background: var(--tone-amber-tint);
+  color: var(--tone-amber-ink);
+}
+.chip--availability-leave,
+.chip--availability-sick,
+.chip--availability-absent {
+  background: var(--tone-red-tint);
+  color: var(--tone-red-ink);
+}
 .field-code__value {
   font-family: var(--mono);
   font-size: 1.75rem;

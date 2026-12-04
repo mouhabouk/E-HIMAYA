@@ -20,6 +20,7 @@ from app.core.security import Principal
 from app.modules.address_warnings import service as aw
 from app.modules.address_warnings.models import Category as AwCategory
 from app.modules.address_warnings.models import Marker
+from app.modules.analytics import comparison
 from app.modules.analytics import domain as analytics_domain
 from app.modules.audit import service as audit
 from app.modules.features import service as features
@@ -352,14 +353,6 @@ async def _counts(
     return {(str(c), cl, g): int(n) for c, cl, g, n in result.all()}
 
 
-def _pct(part: int, whole: int) -> float | None:
-    return round(part * 100.0 / whole, 1) if whole else None
-
-
-def _change(now: int, base: int) -> float | None:
-    return round((now - base) * 100.0 / base, 1) if base else None
-
-
 async def compare(
     session: AsyncSession, codes: list[int], periods: list[tuple[date, date]], kinds: frozenset[str]
 ) -> dict[str, Any]:
@@ -384,39 +377,32 @@ async def compare(
         totals.append(sum(bucket.values()))
     days = [(end - start).days + 1 for start, end in periods]
 
-    def series(values: list[int]) -> dict[str, Any]:
-        return {
-            "counts": values,
-            "per_30_days": [round(v * 30.0 / d, 1) for v, d in zip(values, days, strict=True)],
-            "change_pct": [None, *(_change(v, values[0]) for v in values[1:])],
-        }
-
+    # Self-audit item 5: the same rules as the decision window's comparison (small counts hidden, no change or share
+    # computed on a hidden count).
     kind_rows = []
     for k in shown:
         values = [sum(n for (kk, _), n in b.items() if kk == k.key) for b in per_period]
-        kind_rows.append(
-            {"kind": k.key, **series(values), "share_pct": [_pct(v, t) for v, t in zip(values, totals, strict=True)]}
-        )
+        kind_rows.append({"kind": k.key, **comparison.series(values, days, totals)})
     names = dict((await session.execute(select(Gouvernorat.code, Gouvernorat.name_ar))).all())
     gov_codes = sorted({c for b in per_period for (_, c) in b if c is not None})
-    gov_rows = []
+    ranked: list[tuple[int, dict[str, Any]]] = []
     for code in gov_codes:
         values = [sum(n for (_, c), n in b.items() if c == code) for b in per_period]
-        gov_rows.append(
-            {
-                "gouvernorat_code": code,
-                "name_ar": names.get(code),
-                **series(values),
-                "share_pct": [_pct(v, t) for v, t in zip(values, totals, strict=True)],
-            }
+        ranked.append(
+            (
+                values[0] if values else 0,
+                {"gouvernorat_code": code, "name_ar": names.get(code), **comparison.series(values, days, totals)},
+            )
         )
-    gov_rows.sort(key=lambda r: -r["counts"][0] if r["counts"] else 0)
+    gov_rows = [row for _, row in sorted(ranked, key=lambda r: -r[0])]
     return {
         "periods": [
-            {"from": s, "to": e, "days": d, "total": t} for (s, e), d, t in zip(periods, days, totals, strict=True)
+            {"from": s, "to": e, "days": d, "total": comparison.floor(t)}
+            for (s, e), d, t in zip(periods, days, totals, strict=True)
         ],
-        "total": series(totals),
+        "total": comparison.series(totals, days),
         "kinds": kind_rows,
         "gouvernorats": gov_rows,
         "kind_defs": [_kind_out(k) for k in shown],
+        "min_cell": comparison.min_cell(),
     }

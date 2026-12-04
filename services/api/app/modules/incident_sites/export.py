@@ -121,15 +121,21 @@ def _cell(v: float | None, suffix: str = "") -> str:
     return "—" if v is None else f"{v:g}{suffix}"
 
 
+def _counts(data: dict[str, Any], values: list[int | None]) -> list[int | str]:
+    """Self-audit item 5: a hidden small count prints "<N", as in every comparison of the platform."""
+    floor = data.get("min_cell", 0)
+    return [f"<{floor}" if v is None else v for v in values]
+
+
 def compare_rows(data: dict[str, Any]) -> tuple[list[str], list[list[Any]], list[list[Any]]]:
     kinds = _names(data["kind_defs"])
     header = ["", *(f"{_d(p['from'])} - {_d(p['to'])}" for p in data["periods"])]
     by_kind = []
     for row in data["kinds"]:
         name = kinds[row["kind"]]["names"]["ar"]
-        by_kind.append([name, *row["counts"]])
-    by_kind.append(["المجموع", *data["total"]["counts"]])
-    by_gov = [[r["name_ar"] or str(r["gouvernorat_code"]), *r["counts"]] for r in data["gouvernorats"]]
+        by_kind.append([name, *_counts(data, row["counts"])])
+    by_kind.append(["المجموع", *_counts(data, data["total"]["counts"])])
+    by_gov = [[r["name_ar"] or str(r["gouvernorat_code"]), *_counts(data, r["counts"])] for r in data["gouvernorats"]]
     return header, by_kind, by_gov
 
 
@@ -141,7 +147,7 @@ def compare_pdf(data: dict[str, Any], scope: str) -> bytes:
 
     def cells(row: dict[str, Any], share: bool) -> str:
         out = []
-        for i, n in enumerate(row["counts"]):
+        for i, n in enumerate(_counts(data, row["counts"])):
             extra = []
             if share and row.get("share_pct"):
                 extra.append(_cell(row["share_pct"][i], "%"))
@@ -161,7 +167,8 @@ def compare_pdf(data: dict[str, Any], scope: str) -> bytes:
     )
     body = (
         f"<table><tr><th>النوع</th>{head}</tr>{kind_rows}</table>"
-        "<p class='sub'>بين قوسين: النسبة من مجموع الفترة، والتغيّر مقارنة بالفترة الأولى.</p>"
+        "<p class='sub'>بين قوسين: النسبة من مجموع الفترة، والتغيّر مقارنة بالفترة الأولى. "
+        f"كل عدد بين 1 و{data.get('min_cell', 0) - 1} يظهر في شكل ‎<{data.get('min_cell', 0)}‎ (حماية من التعرف على الأشخاص).</p>"
         f"<h1>حسب الولاية</h1><table><tr><th>الولاية</th>{head}</tr>{gov_rows or '<tr><td>—</td></tr>'}</table>"
     )
     return mission_sheet.render_pdf(_page("التعداد العام للتدخلات: مقارنة الفترات", scope, body))

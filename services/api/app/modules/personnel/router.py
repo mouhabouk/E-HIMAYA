@@ -23,6 +23,7 @@ from sqlalchemy.orm import aliased
 from app.core.db import get_session, get_system_sessionmaker
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
+from app.modules.inventory import cards
 from app.modules.inventory.models import Agent
 from app.modules.ops.models import Unit
 from app.modules.personnel import schemas
@@ -252,6 +253,7 @@ async def update_agent(
     agent.category, agent.phone = body.category, _clean(body.phone)
     _touch(agent, principal)
     await session.flush()
+    await cards.push_to_accounts(session, agent)
     await _audit(session, principal, "agent.update", f"agent:{agent.id}", [agent.gouvernorat_code], fields=changed)
     out = _row(agent, unit, (await _absences_on(session, [agent.id], _today())).get(agent.id), True)
     await session.commit()

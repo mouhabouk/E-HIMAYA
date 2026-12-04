@@ -23,6 +23,7 @@ from app.core.security import Principal, Realm
 from app.modules.crisis import domain, service
 from app.modules.crisis.models import Axis
 from app.modules.layers import access
+from tests.test_operations import make_resource
 
 Staff = Callable[..., dict[str, str]]
 URL = "/api/v1/staff/crisis"
@@ -178,6 +179,28 @@ async def test_request_accept_suggest_attach_and_figures(
     assert (f["incidents"], f["deceased"], f["injured"], f["rescued"]) == (1, 1, 3, 12)
     assert any(e["kind"] == "incident_proposed" for e in detail["timeline"])
     assert detail["incidents"][0]["title"]  # the room reads the title
+    # Self-audit item 4: a team's backup requests on an attached intervention show on the axis, not copied.
+    assert f["backup_open"] == 0 and detail["incidents"][0]["backup_open"] == 0
+    vehicle = await make_resource(client, staff)
+    for items in (["ambulance"], ["police", "heavy_equipment"]):
+        await session.execute(
+            text(
+                "WITH a AS (INSERT INTO ops.assignment (incident_id, kind, resource_id, status, created_by) "
+                "VALUES (:i, 'resource', :r, 'released', 'test') RETURNING id) "
+                "INSERT INTO ops.crew_alert (incident_id, assignment_id, kind, items, created_by) "
+                "SELECT :i, id, 'backup', :items, 'test' FROM a"
+            ),
+            {"i": inside, "items": items, "r": vehicle["id"]},
+        )
+    await session.commit()
+    detail = (await client.get(f"{URL}/axes/{axis_id}", headers=room(staff))).json()
+    assert detail["axis"]["figures"]["backup_open"] == 2 and detail["incidents"][0]["backup_open"] == 2
+    assert detail["incidents"][0]["backup_items"] == ["ambulance", "heavy_equipment", "police"]
+    # The two missions were only the alerts' carriers: removed, so the vehicle's figures elsewhere stay as they were.
+    await session.execute(
+        text("DELETE FROM ops.assignment WHERE incident_id = :i AND created_by = 'test'"), {"i": inside}
+    )
+    await session.commit()
 
     # Shelters, evacuations, needs.
     shelter = await client.post(
@@ -263,6 +286,16 @@ async def test_directives_signed_override_and_status(
     detail = (await client.get(f"{URL}/axes/{axis_id}", headers=room(staff))).json()
     by_id = {x["id"]: x for x in detail["directives"]}
     assert by_id[d["id"]]["overridden_by"] == second.json()["id"] and not by_id[d["id"]]["can_update"]
+    # Self-audit item 3: the axis' directives are in the one register, with their axis and status.
+    reg = await client.get(
+        "/api/v1/staff/directives/register",
+        params={"axis_id": axis_id, "state": "all"},
+        headers=staff(["ops_manager"], NABEUL),
+    )
+    assert reg.status_code == 200, reg.text
+    statuses = {e["id"]: e["status"] for e in reg.json() if e["source"] == "axis"}
+    assert statuses == {d["id"]: "overridden", second.json()["id"]: "issued"}
+    assert all(e["axis_number"] == axis["number"] for e in reg.json())
     assert (
         await client.post(f"{URL}/directives/{d['id']}/status", json={"status": "received"}, headers=room(staff))
     ).status_code == 409

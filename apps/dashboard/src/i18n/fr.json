@@ -5608,6 +5608,10 @@
       "at_hospital": "À l'hôpital",
       "available": "Disponible au retour",
       "back_at_unit": "Rentré à l'unité"
+    },
+    "alertSource": {
+      "field_report": "depuis le point de situation",
+      "par_sitrep": "depuis le contrôle des effectifs"
     }
   },
   "templates": {
@@ -6199,7 +6203,8 @@
       "close": "Clôturer l’axe",
       "summary": "Bilan final (10 caractères au moins)",
       "closeConfirm": "Clôturer et créer le brouillon de mémoire",
-      "closed": "Clôturé"
+      "closed": "Clôturé",
+      "backupOpen": "Renforts demandés : {{count}}"
     },
     "add": {
       "shelter": "Ajouter un centre",
@@ -9267,7 +9272,17 @@
     "codeFor": "Code d'activation de {{name}} (matricule {{matricule}}) :",
     "codeOnce": "Remettez-le directement à l'agent : il ne s'affichera plus et ne sert qu'une fois.",
     "codeUntil": "Valable jusqu'au {{time}}.",
-    "codeHanded": "Remis"
+    "codeHanded": "Remis",
+    "card": {
+      "unlinked": "Non relié à une fiche du registre des agents",
+      "on_duty": "En service",
+      "mission": "En mission",
+      "rest": "Repos",
+      "leave": "Congé",
+      "sick": "Maladie",
+      "training": "Formation",
+      "absent": "Absent selon le dossier du personnel"
+    }
   },
   "cameras": {
     "pageTitle": "Caméras des établissements et pré-alertes",
@@ -15271,7 +15286,7 @@
     "notActive": "La gestion de crise n'est pas activée sur cette intervention. La salle note ci-dessous les instructions des comités et des partenaires.",
     "activate": "Activer la gestion de crise",
     "activateConfirm": "Activer : cette intervention devient une crise nationale",
-    "activateHelp": "Seul le chef de la salle centrale l'active, après les instructions du commandement. Les droits des comités prennent effet ; la crise prend fin quand il la termine ou à la clôture de l'intervention.",
+    "activateHelp": "Activée par le seul chef de la salle centrale sur instruction supérieure. L'activation ouvre un axe national, ou élève celui de l'intervention au niveau national ; les comités agissent tant que l'axe national est ouvert. La fin de la crise clôt son axe.",
     "end": "Terminer la crise nationale",
     "endReason": "Motif de fin",
     "reference": "Référence des instructions du commandement",
@@ -15313,6 +15328,40 @@
       "archiveReason": "Motif de l'archivage (deux caractères au moins)",
       "showArchived": "Afficher les archivées",
       "empty": "Aucune instruction notée."
-    }
+    },
+    "axis": "Axe national {{number}}"
+  },
+  "directiveRegister": {
+    "title": "Registre des directives",
+    "intro": "Toutes les directives en un seul lieu : celles du comité, celles des axes de crise et celles que la salle note d'un appel. Une directive notée d'une directive existante s'affiche sur celle-ci, sans doublon.",
+    "state": "État",
+    "standing": "En vigueur",
+    "all": "Toutes",
+    "none": "Aucune directive.",
+    "axis": "Axe",
+    "recordings_one": "Notée une fois d'un appel",
+    "recordings_other": "Notée {{count}} fois d'un appel",
+    "col": {
+      "when": "Date",
+      "source": "Source",
+      "text": "Directive",
+      "status": "État"
+    },
+    "source": {
+      "committee": "Page du comité",
+      "axis": "Axe de crise",
+      "recorded": "Notée d'un appel"
+    },
+    "status": {
+      "issued": "Émise",
+      "received": "Reçue",
+      "in_progress": "En cours",
+      "done": "Exécutée",
+      "failed": "Non exécutée",
+      "overridden": "Remplacée",
+      "archived": "Archivée"
+    },
+    "recordedFrom": "Notée d'une directive du registre",
+    "noneLinked": "Nouvelle directive (absente du registre)"
   }
 }

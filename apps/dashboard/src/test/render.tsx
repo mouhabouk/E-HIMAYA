@@ -911,6 +911,8 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     updateInstruction: vi.fn(),
     archiveInstruction: vi.fn(),
     exportInstructions: vi.fn(),
+    directiveRegister: vi.fn(() => Promise.resolve([])),
+    exportDirectiveRegister: vi.fn(),
     // OS7: crew accountability in danger zones.
     parIncidents: vi.fn(() => Promise.resolve([])),
     parBoard: vi.fn(),

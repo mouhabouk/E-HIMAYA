@@ -18,6 +18,9 @@ class CrisisActivateIn(BaseModel):
     reference: str = Field(min_length=2, max_length=200)
     reference_date: date
     note: str | None = Field(default=None, max_length=1000)
+    # Self-audit item 2: the open crisis axis the national crisis joins; left out, the axis of the intervention, or a
+    # new national axis.
+    axis_id: uuid.UUID | None = None
 
 
 class CrisisEndIn(BaseModel):
@@ -38,6 +41,8 @@ class CrisisActivationOut(BaseModel):
     ended_by: str | None
     ended_at: datetime | None
     end_reason: str | None
+    axis_id: uuid.UUID | None = None
+    axis_number: str | None = None
 
 
 class CrisisCommandOut(BaseModel):
@@ -61,6 +66,10 @@ class CrisisInstructionIn(BaseModel):
     received_at: datetime
     body: str = Field(min_length=2, max_length=4000)
     read_back: bool = False
+    # Self-audit item 3: the directive of the register written down (a crisis axis' or the committee page's), so the
+    # register holds it once. Left out: the instruction is a directive of the register of its own.
+    directive_id: uuid.UUID | None = None
+    committee_directive_id: uuid.UUID | None = None
 
 
 class CrisisArchiveIn(BaseModel):
@@ -86,3 +95,6 @@ class CrisisInstructionOut(BaseModel):
     created_at: datetime
     updated_by: str | None
     updated_at: datetime
+    axis_id: uuid.UUID | None = None
+    directive_id: uuid.UUID | None = None
+    committee_directive_id: uuid.UUID | None = None

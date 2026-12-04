@@ -140,6 +140,11 @@ async def test_a_team_in_the_danger_zone(par: httpx.AsyncClient, staff: Staff) -
         },
     )
     assert r.status_code == 200 and r.json()["last_sitrep"]["edited"] is True
+    # Self-audit item 4: the leader's call for backup is the alert the room watches on the intervention.
+    alerts = (await par.get(f"/api/v1/staff/incidents/{incident_id}", headers=room)).json()["alerts"]
+    backup = [a for a in alerts if a["source"] == "par_sitrep"]
+    assert len(backup) == 1 and backup[0]["kind"] == "backup" and backup[0]["seen_at"] is None
+    assert "الطابق الثاني" in backup[0]["note"]
 
     # The check cannot end with a team inside or a resource missing.
     r = await par.post(f"{URL}/incidents/{incident_id}/close", headers=room)

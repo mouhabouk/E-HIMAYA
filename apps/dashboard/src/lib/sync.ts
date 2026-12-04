@@ -171,7 +171,7 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   display: [["screens"]],
   shelter: [["crisis"]],
   building: [["crisis"]],
-  crisis: [["crisis"], ["active-alerts"]],
+  crisis: [["crisis"], ["active-alerts"], ["crisis-command", "register"]],
   checklist: [["checklist"], ["crisis"]],
   liaison_body: [["liaison"]],
   // OS25: the bodies informed and the team's report move the life of the report.
