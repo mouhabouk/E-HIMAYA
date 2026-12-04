@@ -6615,7 +6615,8 @@
       "noUpdates": "لا حيثيات بعد.",
       "showArchived": "إظهار المؤرشفة",
       "archive": "أرشفة",
-      "archiveReason": "سبب الأرشفة"
+      "archiveReason": "سبب الأرشفة",
+      "casualties": "كل بلاغ فيه مصابون (بالعدد دون هوية)"
     }
   },
   "register": {
