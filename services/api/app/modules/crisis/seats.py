@@ -515,7 +515,7 @@ def seats_book(items: list[SeatOut]) -> table_export.Book:
         "الحالة",
     ]
     return table_export.single(
-        "مقاعد الجهات في لجنة الأزمة",
+        "تمثيلية الجهات في لجنة الأزمة",
         head,
         [
             [

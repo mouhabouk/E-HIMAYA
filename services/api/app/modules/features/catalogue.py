@@ -2007,7 +2007,7 @@ CATALOGUE: tuple[Spec, ...] = (
         # incoming interventions (off by default) and their routing to the seat whose field covers them.
         tab(
             "axes.seats",
-            ("مقاعد الجهات في لجنة الأزمة", "Sièges des organismes", "Partner bodies' seats"),
+            ("تمثيلية الجهات في لجنة الأزمة", "Représentation des organismes", "Partner bodies' representation"),
             "GET /crisis/axes/{axis_id}/seats",
             "GET /crisis/axes/{axis_id}/seats/export",
             "GET /crisis/axes/{axis_id}/seat-routings",
@@ -2015,19 +2015,19 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         button(
             "axes.seats_add",
-            ("فتح مقعد جهة", "Ouvrir un siège", "Open a seat"),
+            ("فتح تمثيلية جهة", "Ouvrir une représentation", "Open a representation"),
             "POST /crisis/axes/{axis_id}/seats",
             act_as=R.OPS_MANAGER,
         ),
         button(
             "axes.seats_edit",
-            ("تحيين المقعد ومجاله", "Modifier le siège", "Edit the seat"),
+            ("تحيين التمثيلية ومجالها", "Modifier la représentation", "Edit the representation"),
             "PATCH /crisis/seats/{seat_id}",
             act_as=R.OPS_MANAGER,
         ),
         button(
             "axes.seats_freeze",
-            ("تجميد المقعد مع السبب", "Geler avec motif", "Freeze with a reason"),
+            ("تجميد التمثيلية مع السبب", "Geler avec motif", "Freeze with a reason"),
             "POST /crisis/seats/{seat_id}/freeze",
             act_as=R.OPS_MANAGER,
         ),
@@ -4066,7 +4066,7 @@ CATALOGUE: tuple[Spec, ...] = (
         "partner_body_seats",
         "field_app",
         "",
-        ("مقعدي في لجنة الأزمة", "Mon siège au comité de crise", "My crisis committee seat"),
+        ("تمثيليتي في لجنة الأزمة", "Ma représentation au comité de crise", "My crisis committee representation"),
         ("GET /body/seats", "GET /body/seats/{seat_id}/incidents", "GET /body/seats/{seat_id}/updates"),
         button(
             "partner_body_seats.receipt",

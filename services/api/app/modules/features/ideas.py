@@ -662,9 +662,9 @@ IDEAS: tuple[Idea, ...] = (
     Idea(
         "crisis_seats",
         _n(
-            "مقاعد الجهات في لجنة الأزمة والإلحاق الآلي [SIM]",
-            "Sièges des organismes et rattachement automatique [SIM]",
-            "Partner bodies' seats and automatic attachment [SIM]",
+            "تمثيلية الجهات في لجنة الأزمة والإلحاق الآلي [SIM]",
+            "Représentation des organismes et rattachement automatique [SIM]",
+            "Partner bodies' representation and automatic attachment [SIM]",
         ),
         (),
         "os",
@@ -684,9 +684,9 @@ IDEAS: tuple[Idea, ...] = (
         loops=("crisis-seats",),
         also=(
             _n(
-                "البلاغات تبقى مقترحة على المحور كما قبل، والمقاعد وحيثياتها محفوظة",
-                "Les incidents restent proposés ; sièges et points conservés",
-                "Interventions stay suggested; seats and updates are kept",
+                "البلاغات تبقى مقترحة على المحور كما قبل، والتمثيليات وحيثياتها محفوظة",
+                "Les incidents restent proposés ; représentations et points conservés",
+                "Interventions stay suggested; representations and updates are kept",
             ),
         ),
     ),

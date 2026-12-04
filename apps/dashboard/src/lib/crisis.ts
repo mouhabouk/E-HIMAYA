@@ -426,6 +426,122 @@ export interface AxisLessonPatch {
   proof?: string | null;
 }
 
+// Partner bodies' seats in the crisis committee (0156): each seat scoped to its body, sub-unit and field; the bodies'
+// structured updates; the automatic attachment (off by default) and the routing of attached interventions.
+export const SEAT_ZONES = ["crisis_area", "coast", "delegations", "on_order"] as const;
+export type SeatZone = (typeof SEAT_ZONES)[number];
+export type SeatRoute = "info" | "request";
+export const SEAT_MEANS = ["personnel", "vehicles", "aircraft", "boats", "machines"] as const;
+export type SeatMeans = Record<(typeof SEAT_MEANS)[number], number>;
+
+export interface Seat {
+  id: string;
+  axis_id: string;
+  body_id: string;
+  body_name: string;
+  sub_unit: string | null;
+  zone: SeatZone;
+  zone_label: string | null;
+  delegation_ids: number[];
+  delegation_names: string[];
+  categories: string[];
+  account_id: string | null;
+  holder: string | null;
+  holder_phone: string | null;
+  status: "active" | "frozen";
+  freeze_reason: string | null;
+  opened_by_name: string | null;
+  opened_at: string;
+  updated_by_name: string | null;
+  updated_at: string;
+  updates: number;
+  last_update_at: string | null;
+  routed: number;
+  unreceived: number;
+}
+
+export interface SeatPreset {
+  body_hint: string;
+  sub_unit: string;
+  zone: SeatZone;
+  zone_label: string;
+  categories: string[];
+}
+
+export interface SeatsState {
+  crisis_active: boolean;
+  auto_attach: boolean;
+  auto_route: SeatRoute;
+  can_manage: boolean;
+  can_record: boolean;
+  items: Seat[];
+  presets: SeatPreset[];
+}
+
+export interface SeatIn {
+  body_id: string;
+  sub_unit?: string | null;
+  zone: SeatZone;
+  zone_label?: string | null;
+  delegation_ids?: number[];
+  categories: string[];
+  holder_name?: string | null;
+  holder_phone?: string | null;
+}
+
+export type SeatPatch = Partial<Omit<SeatIn, "body_id">>;
+
+export interface SeatUpdate {
+  id: string;
+  seat_id: string;
+  axis_id: string;
+  body_id: string;
+  body_name: string;
+  sub_unit: string | null;
+  done: string | null;
+  means: SeatMeans;
+  needs: string | null;
+  difficulties: string | null;
+  tally: string | null;
+  visibility: "shared" | "committee";
+  channel: "system" | "phone" | "radio";
+  posted_by_name: string | null;
+  posted_at: string;
+  status: "active" | "archived";
+  archive_reason: string | null;
+}
+
+export interface SeatUpdateIn {
+  done?: string | null;
+  means?: Partial<SeatMeans>;
+  needs?: string | null;
+  difficulties?: string | null;
+  tally?: string | null;
+  visibility: "shared" | "committee";
+  channel: "phone" | "radio";
+}
+
+export interface SeatRouting {
+  seat_id: string;
+  body_name: string;
+  sub_unit: string | null;
+  incident_id: string;
+  category: string;
+  gouvernorat_code: number | null;
+  delegation: string | null;
+  lat: number | null;
+  lon: number | null;
+  opened_at: string;
+  incident_status: string;
+  injured: number;
+  deceased: number;
+  rescued: number;
+  mode: SeatRoute;
+  routed_at: string;
+  received_at: string | null;
+  received_by_name: string | null;
+}
+
 export const crisisKeys = {
   all: ["crisis"] as const,
   axes: (status: "open" | "closed") => ["crisis", "axes", status] as const,
@@ -438,6 +554,9 @@ export const crisisKeys = {
   exposure: (id: string) => ["crisis", "exposure", id] as const,
   exposureMap: ["crisis", "exposureMap"] as const,
   lessons: (id: string, q: string, dropped: boolean) => ["crisis", "lessons", id, q, dropped] as const,
+  seats: (id: string, q: string, frozen: boolean) => ["crisis", "seats", id, q, frozen] as const,
+  seatUpdates: (id: string, q: string, archived: boolean) => ["crisis", "seat-updates", id, q, archived] as const,
+  seatRoutings: (id: string) => ["crisis", "seat-routings", id] as const,
   bodyDirectives: (bodyId: string, axisId: string | null) => ["crisis", "body-directives", bodyId, axisId ?? ""] as const,
   buildings: (id: string) => ["crisis", "buildings", id] as const,
   building: (id: string, n: number) => ["crisis", "buildings", id, n] as const,
@@ -551,6 +670,35 @@ export function crisisApi(api: ApiClient) {
       api.request<AxisLesson>(`${C}/lessons/${enc(lessonId)}/drop`, { method: "POST", body: { reason } }),
     depositAxisLessons: (id: string) =>
       api.request<{ memory_id: string; deposited: number }>(`${axis(id)}/lessons/deposit`, { method: "POST", body: {} }),
+    // Partner bodies' seats (0156).
+    axisSeats: (id: string, q: string, frozen: boolean, signal?: AbortSignal) =>
+      api.request<SeatsState>(`${axis(id)}/seats`, { query: { q: q || undefined, frozen }, signal }),
+    exportAxisSeats: (id: string, q: string, frozen: boolean, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${axis(id)}/seats/export`, format, "crisis-seats", { query: { q: q || undefined, frozen } }),
+    openSeat: (id: string, body: SeatIn) => api.request<Seat>(`${axis(id)}/seats`, { method: "POST", body }),
+    editSeat: (seatId: string, body: SeatPatch) =>
+      api.request<Seat>(`${C}/seats/${enc(seatId)}`, { method: "PATCH", body }),
+    freezeSeat: (seatId: string, reason: string) =>
+      api.request<Seat>(`${C}/seats/${enc(seatId)}/freeze`, { method: "POST", body: { reason } }),
+    setAutoAttach: (id: string, autoAttach: boolean, autoRoute: SeatRoute) =>
+      api.request<SeatsState>(`${axis(id)}/auto-attach`, {
+        method: "PUT",
+        body: { auto_attach: autoAttach, auto_route: autoRoute },
+      }),
+    seatUpdates: (id: string, q: string, archived: boolean, signal?: AbortSignal) =>
+      api.request<SeatUpdate[]>(`${axis(id)}/seat-updates`, { query: { q: q || undefined, archived }, signal }),
+    exportSeatUpdates: (id: string, q: string, archived: boolean, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${axis(id)}/seat-updates/export`, format, "crisis-seat-updates", {
+        query: { q: q || undefined, archived },
+      }),
+    recordSeatUpdate: (seatId: string, body: SeatUpdateIn) =>
+      api.request<SeatUpdate>(`${C}/seats/${enc(seatId)}/updates`, { method: "POST", body }),
+    archiveSeatUpdate: (updateId: string, reason: string) =>
+      api.request<SeatUpdate>(`${C}/seat-updates/${enc(updateId)}/archive`, { method: "POST", body: { reason } }),
+    seatRoutings: (id: string, signal?: AbortSignal) =>
+      api.request<SeatRouting[]>(`${axis(id)}/seat-routings`, { signal }),
+    exportSeatRoutings: (id: string, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${axis(id)}/seat-routings/export`, format, "crisis-seat-routings"),
   };
 }
 
