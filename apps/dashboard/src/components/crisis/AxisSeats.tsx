@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServices } from "../../context/services";
@@ -41,10 +42,7 @@ const CATEGORIES = [
 ];
 
 /** «casualties» is not a report category: every intervention with casualties, whatever its category (health). */
-function categoryLabel(
-  t: (k: string, o?: { defaultValue: string }) => string,
-  c: string,
-): string {
+function categoryLabel(t: TFunction, c: string): string {
   return c === "casualties"
     ? t("crisis.seats.casualties")
     : t(`category.${c}`, { defaultValue: c });
