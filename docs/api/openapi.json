@@ -7851,6 +7851,45 @@
             "title": "Id",
             "type": "string"
           },
+          "manager": {
+            "default": false,
+            "title": "Manager",
+            "type": "boolean"
+          },
+          "manager_named_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manager Named At"
+          },
+          "manager_named_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manager Named By Name"
+          },
+          "manager_proposed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manager Proposed By"
+          },
           "phone": {
             "anyOf": [
               {
@@ -7888,6 +7927,15 @@
               }
             ],
             "title": "Requested By Name"
+          },
+          "requested_via": {
+            "default": "room",
+            "enum": [
+              "room",
+              "manager"
+            ],
+            "title": "Requested Via",
+            "type": "string"
           },
           "status": {
             "enum": [
@@ -7951,6 +7999,87 @@
           "updated_at"
         ],
         "title": "BodyAccountOut",
+        "type": "object"
+      },
+      "BodyAccountPatch": {
+        "description": "The manager keeps its members' details; the username changes only while the request waits.",
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9+ ]{3,20}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "sub_unit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Unit"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,59}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          }
+        },
+        "title": "BodyAccountPatch",
         "type": "object"
       },
       "BodyAccountReasonIn": {
@@ -8122,6 +8251,11 @@
       },
       "BodyMeOut": {
         "properties": {
+          "accounts_manager": {
+            "default": false,
+            "title": "Accounts Manager",
+            "type": "boolean"
+          },
           "body_id": {
             "title": "Body Id",
             "type": "string"
@@ -8212,6 +8346,17 @@
       },
       "BodyOut": {
         "properties": {
+          "accounts_cap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accounts Cap"
+          },
           "address": {
             "anyOf": [
               {
@@ -39331,6 +39476,35 @@
         "title": "MaintenanceOut",
         "type": "object"
       },
+      "ManagerIn": {
+        "description": "The system administrator names the body's accounts manager, proposed by the body's head, with the cap.",
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "cap": {
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Cap",
+            "type": "integer"
+          },
+          "proposed_by": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Proposed By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "cap",
+          "proposed_by"
+        ],
+        "title": "ManagerIn",
+        "type": "object"
+      },
       "ManualAssign": {
         "properties": {
           "due": {
@@ -40483,6 +40657,50 @@
           "role"
         ],
         "title": "MemberRoleIn",
+        "type": "object"
+      },
+      "MembersOut": {
+        "description": "The list a body's accounts manager keeps, with the cap the system administrator set.",
+        "properties": {
+          "body_id": {
+            "title": "Body Id",
+            "type": "string"
+          },
+          "body_name": {
+            "title": "Body Name",
+            "type": "string"
+          },
+          "cap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BodyAccountOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "body_id",
+          "body_name",
+          "cap",
+          "used",
+          "items"
+        ],
+        "title": "MembersOut",
         "type": "object"
       },
       "MenuPatch": {
@@ -134559,6 +134777,291 @@
         ]
       }
     },
+    "/api/v1/staff/body/members": {
+      "get": {
+        "description": "The body's own members (never another body's), with the cap the system administrator set.",
+        "operationId": "members_api_v1_staff_body_members_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Members",
+        "tags": [
+          "partner-body"
+        ]
+      },
+      "post": {
+        "description": "A member the manager submits; the system administrator accepts or refuses it.",
+        "operationId": "add_member_api_v1_staff_body_members_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyAccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Member",
+        "tags": [
+          "partner-body"
+        ]
+      }
+    },
+    "/api/v1/staff/body/members/export": {
+      "get": {
+        "operationId": "export_members_api_v1_staff_body_members_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": true,
+            "schema": {
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Members",
+        "tags": [
+          "partner-body"
+        ]
+      }
+    },
+    "/api/v1/staff/body/members/{account_id}": {
+      "patch": {
+        "operationId": "edit_member_api_v1_staff_body_members__account_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyAccountPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyAccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit Member",
+        "tags": [
+          "partner-body"
+        ]
+      }
+    },
+    "/api/v1/staff/body/members/{account_id}/archive": {
+      "post": {
+        "description": "Off the list, never deleted: an active member suspended, a waiting request withdrawn.",
+        "operationId": "archive_member_api_v1_staff_body_members__account_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyAccountReasonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyAccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Member",
+        "tags": [
+          "partner-body"
+        ]
+      }
+    },
     "/api/v1/staff/break-glass": {
       "get": {
         "operationId": "list_grants_api_v1_staff_break_glass_get",
@@ -158402,6 +158905,114 @@
           }
         ],
         "summary": "Request Body Account",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/bodies/{body_id}/accounts-manager": {
+      "delete": {
+        "description": "The room enters the body's list again; the member stays, and so does the cap.",
+        "operationId": "withdraw_body_accounts_manager_api_v1_staff_liaison_bodies__body_id__accounts_manager_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "body_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Body Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Body Accounts Manager",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      },
+      "put": {
+        "description": "Phase 3c (0152): the body's accounts manager, proposed by its head, and the cap on its accounts.",
+        "operationId": "name_body_accounts_manager_api_v1_staff_liaison_bodies__body_id__accounts_manager_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "body_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Body Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Name Body Accounts Manager",
         "tags": [
           "staff",
           "liaison"

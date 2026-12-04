@@ -9409,4 +9409,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String bodyAppRefused(String code) {
     return 'Not recorded ($code).';
   }
+
+  @override
+  String get bodyMembersOpen => 'Body members';
+
+  @override
+  String get bodyMembersTitle => 'Body members';
+
+  @override
+  String get bodyMembersIntro =>
+      'As your body\'s accounts manager, you submit and keep its list of members. The system administrator accepts or refuses each account.';
+
+  @override
+  String get bodyMembersEmpty => 'No members on the list.';
+
+  @override
+  String get bodyMembersAdd => 'Add';
+
+  @override
+  String get bodyMembersEdit => 'Edit';
+
+  @override
+  String get bodyMembersArchive => 'Archive';
+
+  @override
+  String get bodyMembersArchiveReason => 'Reason for archiving';
+
+  @override
+  String get bodyMembersSave => 'Save';
+
+  @override
+  String get bodyMembersCancel => 'Cancel';
+
+  @override
+  String get bodyMembersName => 'Full name';
+
+  @override
+  String get bodyMembersUsername => 'Username';
+
+  @override
+  String get bodyMembersPhone => 'Phone';
+
+  @override
+  String get bodyMembersEmail => 'Email';
+
+  @override
+  String get bodyMembersJobTitle => 'Title';
+
+  @override
+  String get bodyMembersSubUnit => 'Sub-unit';
+
+  @override
+  String get bodyMembersManager => 'Accounts manager';
+
+  @override
+  String get bodyMembersPending => 'Awaiting the administrator';
+
+  @override
+  String get bodyMembersActive => 'Active';
+
+  @override
+  String get bodyMembersSuspended => 'Suspended';
+
+  @override
+  String get bodyMembersRefused => 'Refused or withdrawn';
+
+  @override
+  String get bodyMembersFull =>
+      'The body has reached its accounts cap: the system administrator raises it.';
+
+  @override
+  String bodyMembersCap(int used, int cap) {
+    return 'Accounts $used of $cap';
+  }
+
+  @override
+  String bodyMembersRefusedCode(String code) {
+    return 'Not saved ($code).';
+  }
 }

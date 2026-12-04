@@ -830,7 +830,12 @@
     "unknown_body": "Organisme inconnu ou archivé.",
     "not_for_bodies": "Cette directive est pour les salles seulement.",
     "target_not_found": "Cet organisme n'est pas visé.",
-    "mode_unchanged": "L'organisme est déjà dans ce mode."
+    "mode_unchanged": "L'organisme est déjà dans ce mode.",
+    "body_not_inside": "Un compte n'est activé que pour un organisme dans la plateforme.",
+    "body_has_manager": "Cet organisme a un gestionnaire des comptes : c'est lui qui soumet la liste.",
+    "accounts_cap_reached": "L'organisme a atteint son plafond de comptes.",
+    "cap_below_used": "Le plafond est inférieur aux comptes actifs ou en attente.",
+    "no_manager": "Aucun gestionnaire des comptes pour cet organisme."
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -11425,7 +11430,20 @@
         "suspended": "Suspendu",
         "refused": "Refusé"
       },
-      "jobTitle": "Fonction"
+      "jobTitle": "Fonction",
+      "manager": "Gestionnaire des comptes",
+      "viaManager": "Soumis par le gestionnaire des comptes",
+      "noManager": "Pas encore nommé (la salle saisit la liste)",
+      "proposedBy": "proposé par {{name}}",
+      "proposedByLabel": "Proposé par (le responsable de l'organisme)",
+      "capUsed": "Comptes {{used}} sur {{cap}}",
+      "noCap": "Comptes {{used}}, sans plafond",
+      "cap": "Plafond de comptes",
+      "managerHint": "Le gestionnaire soumet et tient la liste des membres depuis l'application des agents ; l'administrateur système accepte ou refuse chaque compte.",
+      "nameManager": "Nommer le gestionnaire",
+      "updateManager": "Modifier le gestionnaire et le plafond",
+      "withdrawManager": "Retirer la nomination",
+      "withdrawConfirm": "Retirer le gestionnaire ? La salle saisit à nouveau la liste ; le membre et son compte restent."
     }
   },
   "par": {

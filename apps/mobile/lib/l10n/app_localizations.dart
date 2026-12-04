@@ -16635,6 +16635,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not recorded ({code}).'**
   String bodyAppRefused(String code);
+
+  /// No description provided for @bodyMembersOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Body members'**
+  String get bodyMembersOpen;
+
+  /// No description provided for @bodyMembersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Body members'**
+  String get bodyMembersTitle;
+
+  /// No description provided for @bodyMembersIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'As your body\'s accounts manager, you submit and keep its list of members. The system administrator accepts or refuses each account.'**
+  String get bodyMembersIntro;
+
+  /// No description provided for @bodyMembersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No members on the list.'**
+  String get bodyMembersEmpty;
+
+  /// No description provided for @bodyMembersAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get bodyMembersAdd;
+
+  /// No description provided for @bodyMembersEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get bodyMembersEdit;
+
+  /// No description provided for @bodyMembersArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get bodyMembersArchive;
+
+  /// No description provided for @bodyMembersArchiveReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for archiving'**
+  String get bodyMembersArchiveReason;
+
+  /// No description provided for @bodyMembersSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get bodyMembersSave;
+
+  /// No description provided for @bodyMembersCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get bodyMembersCancel;
+
+  /// No description provided for @bodyMembersName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get bodyMembersName;
+
+  /// No description provided for @bodyMembersUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get bodyMembersUsername;
+
+  /// No description provided for @bodyMembersPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get bodyMembersPhone;
+
+  /// No description provided for @bodyMembersEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get bodyMembersEmail;
+
+  /// No description provided for @bodyMembersJobTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get bodyMembersJobTitle;
+
+  /// No description provided for @bodyMembersSubUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-unit'**
+  String get bodyMembersSubUnit;
+
+  /// No description provided for @bodyMembersManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts manager'**
+  String get bodyMembersManager;
+
+  /// No description provided for @bodyMembersPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting the administrator'**
+  String get bodyMembersPending;
+
+  /// No description provided for @bodyMembersActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get bodyMembersActive;
+
+  /// No description provided for @bodyMembersSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get bodyMembersSuspended;
+
+  /// No description provided for @bodyMembersRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused or withdrawn'**
+  String get bodyMembersRefused;
+
+  /// No description provided for @bodyMembersFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The body has reached its accounts cap: the system administrator raises it.'**
+  String get bodyMembersFull;
+
+  /// No description provided for @bodyMembersCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts {used} of {cap}'**
+  String bodyMembersCap(int used, int cap);
+
+  /// No description provided for @bodyMembersRefusedCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved ({code}).'**
+  String bodyMembersRefusedCode(String code);
 }
 
 class _AppLocalizationsDelegate

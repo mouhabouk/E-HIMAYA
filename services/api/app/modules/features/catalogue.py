@@ -344,6 +344,19 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /liaison/body-accounts/{account_id}/reactivate",
             flags="national",
         ),
+        # Phase 3c (0152): the body's accounts manager, proposed by its head, and the cap on its accounts. Once named,
+        # the manager keeps the body's list from its window (partner_body_members); the room no longer enters it.
+        button(
+            "liaison.body_accounts_manager",
+            (
+                "تعيين مسؤول حسابات الجهة وسقف الحسابات",
+                "Nommer le gestionnaire des comptes",
+                "Name the accounts manager",
+            ),
+            "PUT /liaison/bodies/{body_id}/accounts-manager",
+            "DELETE /liaison/bodies/{body_id}/accounts-manager",
+            flags="national",
+        ),
         button(
             "liaison.inform",
             ("مستوى البلاغ وإبلاغ الجهات وتسجيل المكالمات", "Niveau, organismes informés, appels", "Level and calls"),
@@ -3990,6 +4003,24 @@ CATALOGUE: tuple[Spec, ...] = (
             ("إشعار فوري بالتعليمات الجديدة", "Notification immédiate des directives", "Instant directive alert"),
             "PUT /body/device",
             "DELETE /body/device",
+        ),
+    ),
+    # Phase 3c (0152): the body's accounts manager keeps the list of its own members on the staff app: it submits a
+    # member (the system administrator accepts or refuses it), corrects its details, or takes it off the list
+    # (suspended or withdrawn, never deleted), within the cap. Only the member named manager reaches it.
+    page(
+        "partner_body_members",
+        "field_app",
+        "",
+        ("أعضاء الجهة (مسؤول الحسابات)", "Membres de l'organisme", "Body members"),
+        ("* /body/members",),
+        button("partner_body_members.search", ("البحث", "Recherche", "Search")),
+        button("partner_body_members.add", ("إضافة", "Ajouter", "Add"), "POST /body/members"),
+        button("partner_body_members.edit", ("تحيين", "Modifier", "Edit"), "PATCH /body/members/{account_id}"),
+        button(
+            "partner_body_members.archive",
+            ("أرشفة", "Archiver", "Archive"),
+            "POST /body/members/{account_id}/archive",
         ),
     ),
     page(

@@ -2274,6 +2274,7 @@ erDiagram
         text mode_changed_by_name
         datetime mode_changed_at
         text mode_reason
+        smallint accounts_cap
     }
     liaison__body_account {
         uuid id PK
@@ -2296,6 +2297,11 @@ erDiagram
         text updated_by_name
         datetime updated_at
         integer version
+        boolean manager
+        text manager_proposed_by
+        text manager_named_by_name
+        datetime manager_named_at
+        text requested_via
     }
     liaison__body_device {
         text push_token PK

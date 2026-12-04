@@ -12,11 +12,12 @@ nothing through row-level security; the window runs as the system and filters to
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import as_system, get_session
 from app.core.security import PARTNER_BODY_PREFIX, Principal, Role, require_roles
 from app.modules.crisis import schemas as crisis_schemas
@@ -24,7 +25,7 @@ from app.modules.crisis import service as crisis_service
 from app.modules.crisis import targets
 from app.modules.crisis.models import Axis, Directive
 from app.modules.features import service as features
-from app.modules.liaison import body_push
+from app.modules.liaison import body_accounts, body_push
 from app.modules.liaison.models import Body, BodyAccount
 
 router = APIRouter(prefix=PARTNER_BODY_PREFIX, tags=["partner-body"])
@@ -39,6 +40,8 @@ class BodyMeOut(BaseModel):
     username: str
     sub_unit: str | None
     title: str | None
+    #: Phase 3c (0152): the member keeps its body's list of members.
+    accounts_manager: bool = False
     roles: list[str] = Field(default_factory=lambda: [Role.PARTNER_BODY.value])
     # What the system administrator hides of the window (the app hides it too; the server refuses it anyway).
     hidden_features: list[str] = Field(default_factory=list)
@@ -71,6 +74,7 @@ async def me(principal: Member, session: Session) -> BodyMeOut:
         username=account.username,
         sub_unit=account.sub_unit,
         title=account.title,
+        accounts_manager=account.manager,
         hidden_features=await features.hidden_keys(principal, ("field_app",)),
     )
 
@@ -131,3 +135,71 @@ async def record_status(
         )
     await session.commit()
     return listed[0]
+
+
+# ---------------------------------------------------------------- the body's members, kept by its manager (phase 3c)
+
+
+async def _accounts_manager(session: AsyncSession, principal: Principal) -> tuple[BodyAccount, Body]:
+    account, body = await _member(session, principal)
+    if not account.manager:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "not_accounts_manager")
+    return account, body
+
+
+@router.get("/members", response_model=body_accounts.MembersOut)
+async def members(
+    principal: Member, session: Session, q: Annotated[str | None, Query(max_length=100)] = None
+) -> body_accounts.MembersOut:
+    """The body's own members (never another body's), with the cap the system administrator set."""
+    async with as_system(session):
+        _, body = await _accounts_manager(session, principal)
+        return await body_accounts.members(session, body, q)
+
+
+@router.get("/members/export")
+async def export_members(
+    principal: Member,
+    session: Session,
+    format: table_export.Format,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+) -> Response:
+    async with as_system(session):
+        _, body = await _accounts_manager(session, principal)
+        rows = await body_accounts.listing(session, body.id, None, q)
+    return table_export.respond(body_accounts.book(rows), format, "body-members")
+
+
+@router.post("/members", response_model=body_accounts.BodyAccountOut, status_code=status.HTTP_201_CREATED)
+async def add_member(
+    principal: Member, session: Session, body: body_accounts.BodyAccountIn
+) -> body_accounts.BodyAccountOut:
+    """A member the manager submits; the system administrator accepts or refuses it."""
+    async with as_system(session):
+        manager, partner = await _accounts_manager(session, principal)
+        out = await body_accounts.member_request(session, principal, manager, partner, body)
+    await session.commit()
+    return out
+
+
+@router.patch("/members/{account_id}", response_model=body_accounts.BodyAccountOut)
+async def edit_member(
+    principal: Member, session: Session, account_id: uuid.UUID, body: body_accounts.BodyAccountPatch
+) -> body_accounts.BodyAccountOut:
+    async with as_system(session):
+        manager, _ = await _accounts_manager(session, principal)
+        out = await body_accounts.member_patch(session, principal, manager, account_id, body)
+    await session.commit()
+    return out
+
+
+@router.post("/members/{account_id}/archive", response_model=body_accounts.BodyAccountOut)
+async def archive_member(
+    principal: Member, session: Session, account_id: uuid.UUID, body: body_accounts.BodyAccountReasonIn
+) -> body_accounts.BodyAccountOut:
+    """Off the list, never deleted: an active member suspended, a waiting request withdrawn."""
+    async with as_system(session):
+        manager, _ = await _accounts_manager(session, principal)
+        out = await body_accounts.member_archive(session, principal, manager, account_id, body.reason)
+    await session.commit()
+    return out

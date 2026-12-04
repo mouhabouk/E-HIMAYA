@@ -470,6 +470,55 @@ class StaffApi {
     ),
   );
 
+  /// Phase 3c: the body's members, kept by its accounts manager (its own body only).
+  Future<BodyMembers> bodyMembers({String q = ''}) async =>
+      BodyMembers.fromJson(
+        await _call(
+          'GET',
+          '/members',
+          root: _body,
+          withDevice: false,
+          query: q.trim().isEmpty ? null : {'q': q.trim()},
+        ),
+      );
+
+  /// A member the manager submits; the system administrator accepts or refuses it.
+  Future<BodyMember> addBodyMember(Map<String, Object?> member) async =>
+      BodyMember.fromJson(
+        await _call(
+          'POST',
+          '/members',
+          root: _body,
+          withDevice: false,
+          body: member,
+        ),
+      );
+
+  Future<BodyMember> editBodyMember(
+    String id,
+    Map<String, Object?> changes,
+  ) async => BodyMember.fromJson(
+    await _call(
+      'PATCH',
+      '/members/${Uri.encodeComponent(id)}',
+      root: _body,
+      withDevice: false,
+      body: changes,
+    ),
+  );
+
+  /// Off the list, never deleted: an active member suspended, a waiting request withdrawn.
+  Future<BodyMember> archiveBodyMember(String id, String reason) async =>
+      BodyMember.fromJson(
+        await _call(
+          'POST',
+          '/members/${Uri.encodeComponent(id)}/archive',
+          root: _body,
+          withDevice: false,
+          body: {'reason': reason},
+        ),
+      );
+
   Future<List<CrewVehicle>> vehicles() async {
     final j = await _call('GET', '/resources');
     return [

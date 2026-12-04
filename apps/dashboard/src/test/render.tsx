@@ -844,6 +844,8 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     liaisonPatchBody: vi.fn(),
     liaisonArchiveBody: vi.fn(),
     liaisonBodyMode: vi.fn(),
+    liaisonNameAccountsManager: vi.fn(),
+    liaisonWithdrawAccountsManager: vi.fn(),
     liaisonBodyAccounts: vi.fn(() => Promise.resolve([])),
     liaisonRequestBodyAccount: vi.fn(),
     liaisonBodyAccountQueue: vi.fn(() => Promise.resolve([])),

@@ -263,6 +263,12 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "na:التعليمات تصدرها لجنة الأزمة لا الجهة",
         "na:التعليمة لا تُحذف ولا تُعدَّل، يسجَّل استلامها فقط",
     ),
+    "partner_body_members": (
+        "k:partner_body_members.search",
+        "k:partner_body_members.edit",
+        "k:partner_body_members.add",
+        "k:partner_body_members.archive",
+    ),
     "field_survey_app": (
         _SHORT,
         "na:الالتقاط المرسل لا يعدَّل؛ يسحب ويلتقط من جديد",

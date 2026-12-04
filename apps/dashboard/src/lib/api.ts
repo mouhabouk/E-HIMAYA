@@ -617,6 +617,12 @@ export const ERROR_CODES = [
   "body_not_found",
   "mode_unchanged",
   "directive_overridden",
+  // Partner body accounts (phase 3) and their accounts manager (phase 3c).
+  "body_not_inside",
+  "body_has_manager",
+  "accounts_cap_reached",
+  "cap_below_used",
+  "no_manager",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -655,7 +661,8 @@ function codeFromStatus(status: number): ErrorCode {
 
 export function errorCodeFrom(status: number, detail: unknown): ErrorCode {
   if (typeof detail === "string") {
-    if ((ERROR_CODES as readonly string[]).includes(detail)) return detail as ErrorCode;
+    if ((ERROR_CODES as readonly string[]).includes(detail))
+      return detail as ErrorCode;
     const alias = DETAIL_ALIASES[detail];
     if (alias) return alias;
   }
@@ -698,7 +705,13 @@ export function errorMessageKey(e: unknown): `errors.${ErrorCode}` {
   return "errors.unknown";
 }
 
-export type QueryValue = string | number | boolean | null | undefined | readonly (string | number)[];
+export type QueryValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | readonly (string | number)[];
 
 export interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -731,12 +744,19 @@ export interface ApiClient {
    * Same authentication, renewal and error mapping as `request`, but resolves with the successful raw Response
    * (binary downloads, redirects to pre-signed links).
    */
-  requestRaw(path: string, options?: RequestOptions & { accept?: string }): Promise<Response>;
+  requestRaw(
+    path: string,
+    options?: RequestOptions & { accept?: string },
+  ): Promise<Response>;
   /** The absolute address of an API path (map tiles fetched by the map library itself). */
   resolve?(path: string): string;
 }
 
-export function buildUrl(baseUrl: string, path: string, query?: Record<string, QueryValue>): string {
+export function buildUrl(
+  baseUrl: string,
+  path: string,
+  query?: Record<string, QueryValue>,
+): string {
   const url = new URL(path, baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`);
   if (query) {
     for (const [key, raw] of Object.entries(query)) {
@@ -757,13 +777,19 @@ function parseRetryAfter(value: string | null): number | null {
   const seconds = Number(value);
   if (Number.isFinite(seconds)) return seconds;
   const date = Date.parse(value);
-  return Number.isNaN(date) ? null : Math.max(0, Math.round((date - Date.now()) / 1000));
+  return Number.isNaN(date)
+    ? null
+    : Math.max(0, Math.round((date - Date.now()) / 1000));
 }
 
-async function readBody(response: Response): Promise<Record<string, unknown> | null> {
+async function readBody(
+  response: Response,
+): Promise<Record<string, unknown> | null> {
   try {
     const body: unknown = await response.json();
-    return body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
+    return body && typeof body === "object" && !Array.isArray(body)
+      ? (body as Record<string, unknown>)
+      : null;
   } catch {
     return null;
   }
@@ -779,7 +805,9 @@ export function createApiClient(
     options: RequestOptions & { accept?: string },
     token: string | null,
   ): Promise<Response> {
-    const headers: Record<string, string> = { Accept: options.accept ?? "application/json" };
+    const headers: Record<string, string> = {
+      Accept: options.accept ?? "application/json",
+    };
     if (token && !options.anonymous) headers.Authorization = `Bearer ${token}`;
     let body: string | Blob | undefined;
     if (options.rawBody !== undefined) {
@@ -790,14 +818,22 @@ export function createApiClient(
       body = JSON.stringify(options.body);
     }
     try {
-      return await fetchImpl(url, { method: options.method ?? "GET", headers, body, signal: options.signal });
+      return await fetchImpl(url, {
+        method: options.method ?? "GET",
+        headers,
+        body,
+        signal: options.signal,
+      });
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") throw e;
       throw new ApiError(0, "network_error", null);
     }
   }
 
-  async function requestRaw(path: string, options: RequestOptions & { accept?: string } = {}): Promise<Response> {
+  async function requestRaw(
+    path: string,
+    options: RequestOptions & { accept?: string } = {},
+  ): Promise<Response> {
     const url = buildUrl(baseUrl, path, options.query);
     let response = await send(url, options, tokens.getAccessToken());
     if (response.status === 401 && !options.anonymous) {
