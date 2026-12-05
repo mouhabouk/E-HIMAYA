@@ -215,7 +215,26 @@
   "languages": {
     "ar": "Arabic",
     "fr": "French",
-    "en": "English"
+    "en": "English",
+    "ar_latn": "Derja in Latin script",
+    "it": "Italian",
+    "es": "Spanish",
+    "de": "German",
+    "pt": "Portuguese",
+    "nl": "Dutch",
+    "pl": "Polish",
+    "ro": "Romanian",
+    "tr": "Turkish",
+    "ru": "Russian",
+    "uk": "Ukrainian",
+    "el": "Greek",
+    "he": "Hebrew",
+    "fa": "Persian",
+    "ur": "Urdu",
+    "hi": "Hindi",
+    "zh": "Chinese",
+    "ja": "Japanese",
+    "ko": "Korean"
   },
   "live": {
     "state": {
@@ -1077,7 +1096,8 @@
       "transcriptError": "Transcription failed: {{reason}}",
       "attempts": "Attempts: {{count}}",
       "updatedAt": "Last analysis: {{date}}",
-      "models": "Models"
+      "models": "Models",
+      "callRecording": "Phone call recording"
     },
     "components": {
       "severity": "Category severity",
@@ -1110,7 +1130,8 @@
       "transcribe": "Transcription",
       "extract": "Extraction",
       "translate": "Translation",
-      "embed": "Semantic representation"
+      "embed": "Semantic representation",
+      "formal": "Standard Arabic"
     },
     "stepState": {
       "done": "done",
@@ -1181,7 +1202,9 @@
     "visionSourceKind": {
       "stream": "live stream",
       "image": "uploaded image"
-    }
+    },
+    "formal": "Machine rendering in Modern Standard Arabic (the original prevails)",
+    "formalShort": "Standard Arabic"
   },
   "incidents": {
     "title": "Incidents",

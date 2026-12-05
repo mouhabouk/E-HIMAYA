@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_system_sessionmaker
 from app.modules.ai import pipeline
+from app.modules.ai.client import AiRejected
 from tests.conftest import FakeStore, report_body
 
 Staff = Callable[..., dict[str, str]]
@@ -53,6 +54,9 @@ class FakeAi:
         self.on_extract: Callable[[], Any] | None = None
         self.transcribe_options: dict[str, str | None] = {}
         self.tidied: str | None = None
+        # Report 21 (ص1): the language the service detects for «auto», and the standard Arabic it renders.
+        self.detected: str | None = "it"
+        self.formal_text: str | None = None
 
     def _check(self, name: str, arg: Any) -> None:
         self.calls.append((name, arg))
@@ -72,7 +76,11 @@ class FakeAi:
 
     async def translate(self, texts: list[str], source: str) -> dict[str, Any]:
         self._check("translate", (texts, source))
-        return {"texts": [f"ترجمة: {t}" for t in texts], "model": f"opus-mt-{source}-ar"}
+        if source == "auto":
+            if self.detected is None:
+                raise AiRejected("language_unknown")
+            return {"texts": [f"ترجمة: {t}" for t in texts], "model": "m2m100-test", "source": self.detected}
+        return {"texts": [f"ترجمة: {t}" for t in texts], "model": f"opus-mt-{source}-ar", "source": source}
 
     async def embed(self, texts: list[str]) -> dict[str, Any]:
         self._check("embed", texts)
@@ -87,6 +95,11 @@ class FakeAi:
     async def tidy(self, text: str, lang: str | None = None) -> dict[str, Any]:
         self._check("tidy", text)
         return {"text": self.tidied if self.tidied is not None else text, "model": "qwen3-test", "tidied": True}
+
+    async def formal(self, text: str) -> dict[str, Any]:
+        self._check("formal", text)
+        rendered = self.formal_text
+        return {"text": rendered or text, "model": "qwen3-test", "formal": rendered is not None}
 
     async def health(self) -> dict[str, Any]:
         return {"extract": {"ready": True, "model": "qwen3-test"}}

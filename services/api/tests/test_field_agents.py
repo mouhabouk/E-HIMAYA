@@ -316,6 +316,17 @@ async def test_a_spoken_word_at_every_step(
     )
     assert (await leader.post(f"{mission}/stage-message", write(text="وصلنا، حريق في مستودع"))).status_code == 200
 
+    # Report 21 (ص6): spoken in English, the language detected by the service; the text comes back in Arabic.
+    fake_ai.transcript = {"text": "Two people trapped on the second floor", "language": "en"}
+    fake_ai.tidied = None
+    fake_ai.fail.pop("tidy", None)
+    r = await client.post(f"{url}?lang=auto", content=b"audio", headers=audio)
+    assert r.status_code == 200, r.text
+    assert fake_ai.transcribe_options["language"] is None
+    english = r.json()
+    assert english["transcript"] == "Two people trapped on the second floor" and english["language"] == "en"
+    assert english["text"] == "ترجمة: Two people trapped on the second floor"
+
     r = await client.get(f"/api/v1/staff/incidents/{assignment['incident_id']}", headers=staff(["operator"]))
     stages = [(a["stage"], a["spoken"]) for a in r.json()["attachments"] if a["stage"]]
     assert stages == [("en_route", True), ("on_scene", False)]

@@ -30,6 +30,8 @@ class AiClient(Protocol):
 
     async def tidy(self, text: str, lang: str | None = None) -> dict[str, Any]: ...
 
+    async def formal(self, text: str) -> dict[str, Any]: ...
+
     async def health(self) -> dict[str, Any]: ...
 
 
@@ -72,6 +74,9 @@ class HttpAiClient:
 
     async def tidy(self, text: str, lang: str | None = None) -> dict[str, Any]:
         return await self._post("/v1/tidy", {"text": text, "lang": lang})
+
+    async def formal(self, text: str) -> dict[str, Any]:
+        return await self._post("/v1/formal", {"text": text})
 
     async def health(self) -> dict[str, Any]:
         try:

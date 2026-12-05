@@ -12,6 +12,7 @@ from app.core.db import as_system, get_session
 from app.core.events import emit
 from app.core.security import Principal, Role, require_roles
 from app.core.storage import get_store
+from app.modules.ai import pipeline
 from app.modules.ai.models import Analysis
 from app.modules.audit import service as audit
 from app.modules.audit.service import actor_of
@@ -283,7 +284,9 @@ async def _detail(
         media=media_out,
         reporter=reporter,
         allowed_transitions=sorted(TRANSITIONS[Status(report.status)]),
-        analysis=analysis_out(analysis, media) if analysis is not None else None,
+        analysis=analysis_out(analysis, [*media, *await pipeline.call_recordings_for(session, report.id)])
+        if analysis is not None
+        else None,
         organization_card=await orgs.organization_card(session, org) if org is not None else None,
         escalations=await jurisdiction.escalations_of(session, report.id),
         reporter_context=reporter_context,
@@ -310,7 +313,7 @@ def analysis_out(analysis: Analysis, media: list[Media]) -> schemas.AnalysisOut:
             translation_ar_masks=moderation.masks(m.translation_ar),
         )
         for m in media
-        if m.kind in ("audio", "video") and (m.transcript is not None or (m.analysis or {}).get("error"))
+        if m.kind in pipeline.SPEECH_KINDS and (m.transcript is not None or (m.analysis or {}).get("error"))
     ]
     return schemas.AnalysisOut(
         state=analysis.state,
@@ -362,6 +365,7 @@ async def reveal_word(
         source = report.text_original if body.field == "text" else report.text_ar
     else:
         media_list = (await service.media_for(session, [report.id]))[report.id]
+        media_list += await pipeline.call_recordings_for(session, report.id)
         media = next((m for m in media_list if m.id == body.media_id), None)
         if media is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
@@ -391,6 +395,7 @@ async def clear_text(principal: StaffReader, session: Session, report_id: uuid.U
     (``reports.print_clear``, dormant). Audited."""
     report = await _readable(session, principal, report_id)
     media = (await service.media_for(session, [report.id]))[report.id]
+    media += await pipeline.call_recordings_for(session, report.id)
     await audit.record(
         session,
         actor=actor_of(principal),
@@ -405,7 +410,7 @@ async def clear_text(principal: StaffReader, session: Session, report_id: uuid.U
         transcripts=[
             schemas.ClearTranscript(media_id=m.id, text=m.transcript, translation_ar=m.translation_ar)
             for m in media
-            if m.kind in ("audio", "video") and m.transcript is not None
+            if m.kind in pipeline.SPEECH_KINDS and m.transcript is not None
         ],
     )
 

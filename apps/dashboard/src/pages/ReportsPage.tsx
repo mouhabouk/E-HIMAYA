@@ -80,7 +80,9 @@ function TextCell({ report }: { report: StaffReport }) {
       {report.text_ar && (
         <p className="clamp text-cell__translation" lang="ar" dir="rtl">
           <span className="tag tag--translation">
-            {t("ai.translationShort")}
+            {report.text_ar_formal
+              ? t("ai.formalShort")
+              : t("ai.translationShort")}
           </span>{" "}
           <MaskedText
             text={report.text_ar}

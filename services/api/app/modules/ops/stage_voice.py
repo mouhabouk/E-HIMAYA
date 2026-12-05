@@ -106,10 +106,11 @@ async def transcribe(
 ) -> schemas.StageVoiceOut:
     _assignment, stage = await _left(session, principal, assignment_id)
     heard = await crew_flow.transcribe(session, principal, assignment_id, client, store, data, content_type, lang)
-    text, by = await tidy(client, heard.text, heard.language or lang)
+    # Report 21 (ص6): heard in English or French, the text is already its Arabic translation (tidied in Arabic).
+    text, by = await tidy(client, heard.text, "ar" if heard.heard else heard.language or lang)
     return schemas.StageVoiceOut(
         voice_id=heard.voice_id,
-        transcript=heard.text,
+        transcript=heard.heard or heard.text,
         text=text,
         tidied_by=by,
         stage=stage,

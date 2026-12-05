@@ -6,9 +6,9 @@ the models live in AI_MODELS_DIR on our own servers (NFR-10, NFR-11).
     python models/fetch_models.py --profile prod --out /models --ollama http://ollama:11434
 
 Profiles (docs/versions.md lists the models and their licences):
-    prod  GPU server: Whisper large-v3, Opus-MT fr→ar and en→ar, multilingual-e5-base, Qwen3 8B
+    prod  GPU server: Whisper large-v3, Opus-MT fr→ar and en→ar, M2M-100 418M, multilingual-e5-base, Qwen3 8B
     cpu   CPU-only server: Whisper medium, same translation and embedding models, Qwen3 4B
-    ci    automated tests: Whisper small, same translation and embedding models, Qwen3 1.7B
+    ci    automated tests: Whisper small, Opus-MT and embedding models (no M2M-100: --only multilingual), Qwen3 1.7B
 """
 
 import argparse
@@ -21,10 +21,14 @@ from typing import Any
 import httpx
 
 PROFILES: dict[str, dict[str, str]] = {
-    "prod": {"whisper": "Systran/faster-whisper-large-v3", "llm": "qwen3:8b"},
-    "cpu": {"whisper": "Systran/faster-whisper-medium", "llm": "qwen3:4b"},
-    "ci": {"whisper": "Systran/faster-whisper-small", "llm": "qwen3:1.7b"},
+    "prod": {"whisper": "Systran/faster-whisper-large-v3", "llm": "qwen3:8b", "multilingual": "yes"},
+    "cpu": {"whisper": "Systran/faster-whisper-medium", "llm": "qwen3:4b", "multilingual": "yes"},
+    "ci": {"whisper": "Systran/faster-whisper-small", "llm": "qwen3:1.7b", "multilingual": ""},
 }
+# Report 21 (ص1): the other languages of a written report. M2M-100 is MIT; NLLB-200 is not used (CC-BY-NC licence).
+MULTILINGUAL = "facebook/m2m100_418M"
+MULTILINGUAL_FILES = ["config.json", "pytorch_model.bin", "sentencepiece.bpe.model", "vocab.json",
+                      "tokenizer_config.json", "special_tokens_map.json", "generation_config.json"]  # fmt: skip
 TRANSLATION = {"opus-mt-fr-ar": "Helsinki-NLP/opus-mt-fr-ar", "opus-mt-en-ar": "Helsinki-NLP/opus-mt-en-ar"}
 EMBEDDING = "intfloat/multilingual-e5-base"
 EMBEDDING_DIM = 768  # reports.report.embedding is vector(768)
@@ -117,6 +121,32 @@ def fetch_translation(out: Path, name: str, repo: str) -> None:
     )
 
 
+def fetch_multilingual(out: Path) -> None:
+    import ctranslate2
+    import sentencepiece as spm
+    from ctranslate2.converters import TransformersConverter
+
+    if installed(out / "m2m100", MULTILINGUAL):
+        print(f"= m2m100: {MULTILINGUAL} already installed")
+        return
+    source, revision, license_ = snapshot(MULTILINGUAL, MULTILINGUAL_FILES)
+    target = fresh(out / "m2m100")
+    TransformersConverter(str(source)).convert(str(target), quantization="float16")
+    shutil.copy(source / "sentencepiece.bpe.model", target / "sentencepiece.bpe.model")
+
+    # Check: an Italian and a Turkish sentence must come out in Arabic script.
+    translator = ctranslate2.Translator(str(target), compute_type="int8")
+    pieces = spm.SentencePieceProcessor(model_file=str(target / "sentencepiece.bpe.model"))
+    for code, sample in (("it", "C'è un grande incendio nel bosco."), ("tr", "Ormanda büyük bir yangın var.")):
+        tokens = [f"__{code}__", *pieces.encode(sample, out_type=str), "</s>"]
+        hypothesis = translator.translate_batch([tokens], target_prefix=[["__ar__"]])[0].hypotheses[0]
+        result = pieces.decode([t for t in hypothesis if t != "__ar__"])
+        if not any("؀" <= ch <= "ۿ" for ch in result):
+            sys.exit(f"m2m100: conversion check failed, output {result!r}")
+        print(f"  {sample} → {result}")
+    write_manifest(target, name="m2m100_418M", source=MULTILINGUAL, revision=revision, license=license_)
+
+
 def fetch_embedding(out: Path) -> None:
     import ctranslate2
     import numpy as np
@@ -184,19 +214,22 @@ def main() -> None:
     parser.add_argument("--profile", choices=sorted(PROFILES), default="prod")
     parser.add_argument("--out", type=Path, default=Path("/models"))
     parser.add_argument("--ollama", default=None, help="Ollama base URL; the language model is skipped when absent")
-    parser.add_argument("--only", nargs="*", choices=["whisper", "translate", "embed", "llm"])
+    parser.add_argument("--only", nargs="*", choices=["whisper", "translate", "multilingual", "embed", "llm"])
     parser.add_argument("--force", action="store_true", help="download and convert again even if installed")
     args = parser.parse_args()
     global FORCE
     FORCE = args.force
     profile = PROFILES[args.profile]
-    wanted = set(args.only or ["whisper", "translate", "embed", "llm"])
+    default = ["whisper", "translate", "embed", "llm"] + (["multilingual"] if profile["multilingual"] else [])
+    wanted = set(args.only or default)
     args.out.mkdir(parents=True, exist_ok=True)
     if "whisper" in wanted:
         fetch_whisper(args.out, profile["whisper"])
     if "translate" in wanted:
         for name, repo in TRANSLATION.items():
             fetch_translation(args.out, name, repo)
+    if "multilingual" in wanted:
+        fetch_multilingual(args.out)
     if "embed" in wanted:
         fetch_embedding(args.out)
     if "llm" in wanted and args.ollama:

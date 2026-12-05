@@ -39,6 +39,9 @@ def media_server() -> Iterator[str]:
 
 def test_health_reports_every_capability_ready(client: TestClient) -> None:
     body = client.get("/v1/health", headers=AUTH).json()
+    # The multilingual model (report 21, ص1) is not fetched by the ci profile (fetch_models.py --only multilingual).
+    optional = body.pop("translate_more")
+    assert optional is None or optional["detail"] in (None, "not installed"), optional
     assert all(capability["ready"] for capability in body.values()), body
 
 

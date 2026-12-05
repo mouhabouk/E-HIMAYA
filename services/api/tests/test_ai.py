@@ -335,3 +335,115 @@ def test_credibility_bounds() -> None:
         )
     )
     assert worst["score"] == 0 and best["score"] == 100
+
+
+async def test_a_phone_call_recording_is_transcribed_with_its_report(
+    client: httpx.AsyncClient,
+    citizen: dict[str, str],
+    staff: Staff,
+    fake_ai: FakeAi,
+    fake_store: FakeStore,
+    session: AsyncSession,
+) -> None:
+    """Report 21 (ص4): after the call, its recording goes through the report's pipeline (transcribed, translated,
+    shaded for the room); the reporter never sees it among the report's media."""
+    await accept_charter(client, citizen)
+    report = await create(client, citizen, text="حريق في عمارة", lang="ar", location=spot())
+    key = f"calls/{uuid.uuid4()}.wav"
+    fake_store.objects[key] = b"RIFF"
+    media_id = await session.scalar(
+        text(
+            "INSERT INTO reports.media (kind, object_key, sha256, bytes, content_type, status) "
+            "VALUES ('call_recording', :k, :s, 4, 'audio/wav', 'stored') RETURNING id"
+        ),
+        {"k": key, "s": "0" * 64},
+    )
+    await session.execute(
+        text(
+            "INSERT INTO telephony.call (channel_id, direction, status, recording_media_id, recording_state, "
+            "report_id) VALUES (:c, 'inbound', 'ended', :m, 'done', :r)"
+        ),
+        {"c": f"sim-{uuid.uuid4().hex[:12]}", "m": media_id, "r": report["id"]},
+    )
+    await session.commit()
+    assert await analyse(report["id"], fake_ai, fake_store)
+    d = await detail(client, staff, report["id"])
+    [heard] = [t for t in d["analysis"]["transcripts"] if t["media_id"] == str(media_id)]
+    assert heard["kind"] == "call_recording" and heard["text"] == "Il y a le feu au deuxième étage."
+    assert heard["translation_ar"].startswith("ترجمة:")
+    assert str(media_id) not in {m["id"] for m in d["media"]}
+    mine = await client.get(f"/api/v1/reports/{report['id']}", headers=citizen)
+    assert str(media_id) not in mine.text
+
+
+async def test_a_report_in_another_language_is_translated_by_the_multilingual_model(
+    client: httpx.AsyncClient, citizen: dict[str, str], staff: Staff, fake_ai: FakeAi, fake_store: FakeStore
+) -> None:
+    """Report 21 (ص1): Italian (or Turkish, Russian...) is told and translated by the local multilingual model."""
+    await accept_charter(client, citizen)
+    italian = "C'è un incendio nella casa di mio padre"
+    report = await create(client, citizen, text=italian, lang="fr", location=spot())
+    assert await analyse(report["id"], fake_ai, fake_store)
+    d = await detail(client, staff, report["id"])
+    assert ("translate", ([italian], "auto")) in fake_ai.calls
+    assert d["text"] == italian and d["text_ar"] == f"ترجمة: {italian}" and d["text_ar_formal"] is False
+    assert d["analysis"]["language"] == "it" and d["analysis"]["models"]["translate_it"] == "m2m100-test"
+    assert d["analysis"]["steps"]["translate"] == "done"
+
+    # A language the model does not read is left as it is, without failing the analysis.
+    fake_ai.detected = None
+    other = await create(client, citizen, text="Ndiyo moto mkubwa", lang="fr", location=spot())
+    assert await analyse(other["id"], fake_ai, fake_store)
+    d = await detail(client, staff, other["id"])
+    assert d["text_ar"] is None and d["analysis"]["steps"]["translate"] == "skipped"
+    assert d["analysis"]["state"] == "done"
+
+
+async def test_a_dialect_report_in_standard_arabic_once_the_administrator_turns_it_on(
+    client: httpx.AsyncClient,
+    citizen: dict[str, str],
+    staff: Staff,
+    fake_ai: FakeAi,
+    fake_store: FakeStore,
+    session: AsyncSession,
+) -> None:
+    """Report 21 (ص1): the rendering in Modern Standard Arabic is optional and starts stopped (migration 0171); shown
+    by the administrator, a dialect report gets it beside the original, and a refused rendering leaves nothing."""
+    from app.modules.features import service as features
+
+    await accept_charter(client, citizen)
+    derja = "famma 7ri9 kbir w ennes 3al9in fi etabe9 3"
+    report = await create(client, citizen, text=derja, lang="ar", location=spot())
+    features.invalidate()
+    assert await analyse(report["id"], fake_ai, fake_store)
+    assert not [c for c in fake_ai.calls if c[0] == "formal"]
+    assert (await detail(client, staff, report["id"]))["text_ar"] is None
+
+    rule = await session.scalar(
+        text(
+            "UPDATE access.feature_rule SET revoked_at = now() WHERE feature_key = 'ai_settings.formal_ar' "
+            "AND target_kind = 'everyone' AND revoked_at IS NULL RETURNING id"
+        )
+    )
+    await session.commit()
+    features.invalidate()
+    try:
+        fake_ai.formal_text = "هناك حريق كبير والناس عالقون في الطابق 3."
+        await pipeline.enqueue(session, uuid.UUID(report["id"]))
+        await session.commit()
+        assert await analyse(report["id"], fake_ai, fake_store)
+        d = await detail(client, staff, report["id"])
+        assert ("formal", derja) in fake_ai.calls
+        assert d["text"] == derja and d["text_ar"] == fake_ai.formal_text and d["text_ar_formal"] is True
+        assert d["analysis"]["steps"]["formal"] == "done" and d["analysis"]["models"]["formal"] == "qwen3-test"
+        assert not [c for c in fake_ai.calls if c[0] == "translate"]
+
+        # The service refused its own rendering (a number lost): the original stays alone.
+        fake_ai.formal_text = None
+        second = await create(client, citizen, text="famma 7ri9 fi dar mta3i", lang="ar", location=spot())
+        assert await analyse(second["id"], fake_ai, fake_store)
+        assert (await detail(client, staff, second["id"]))["text_ar"] is None
+    finally:
+        await session.execute(text("UPDATE access.feature_rule SET revoked_at = NULL WHERE id = :id"), {"id": rule})
+        await session.commit()
+        features.invalidate()

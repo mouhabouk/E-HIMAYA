@@ -224,6 +224,11 @@ async def ingest_one(sessionmaker: async_sessionmaker[AsyncSession], store: Obje
             await session.flush()
         call.recording_media_id, call.recording_state, call.recording_error = media.id, "done", None
         call.updated_at = now
+        if call.report_id is not None:
+            # Report 21 (ص4): the recording of a call already linked to a report is transcribed with the report.
+            from app.modules.ai import pipeline
+
+            await pipeline.enqueue(session, call.report_id)
         await emit(
             session,
             "call.recording",
