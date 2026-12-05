@@ -2195,6 +2195,7 @@
       "national": "tout le territoire",
       "until": "jusqu’au {{time}}",
       "severity": {
+        "extreme": "Gravité maximale",
         "high": "Gravité haute",
         "medium": "Gravité moyenne",
         "low": "Gravité faible"
@@ -2425,6 +2426,7 @@
       "expired": "Expiré"
     },
     "severity": {
+      "extreme": "Violet (maximale)",
       "high": "Rouge",
       "medium": "Orange",
       "low": "Jaune"
@@ -2628,6 +2630,19 @@
       "none": "Aucune institution active dans ce rayon.",
       "draft": "Ouvrir le formulaire d’alerte ({{n}} institutions)",
       "hint": "Ouvre une alerte géographique préremplie (le cercle, le texte, l’accusé demandé aux écoles et établissements de santé). Rien n’est envoyé avant relecture et publication."
+    },
+    "revise": {
+      "title": "Mettre à jour l'alerte publiée",
+      "help": "Le texte précédent est gardé comme version, les téléphones qui l'ont reçue sont prévenus à nouveau et un message CAP « Update » est émis. La zone et le danger ne changent pas : une autre zone est une autre alerte.",
+      "open": "Mettre à jour l'alerte",
+      "headline": "Titre",
+      "text": "Texte",
+      "instruction": "Que faire",
+      "reason": "Motif de la mise à jour",
+      "submit": "Publier la mise à jour",
+      "versions": "Versions précédentes de l'alerte",
+      "version": "Version",
+      "by": "Mise à jour par"
     }
   },
   "tips": {

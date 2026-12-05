@@ -38,7 +38,7 @@ const REFRESH_MS = 30_000;
 const HOTSPOT_DAYS = 7;
 const HOTSPOT_KM = 1;
 const RING_COLOURS = ["#4DD0B8", "#FFA733", "#8FA8FF"];
-const SEVERITY_COLOURS: Record<string, string> = { high: "#FF6B6B", medium: "#FFA733", low: "#64B5F6" };
+const SEVERITY_COLOURS: Record<string, string> = { extreme: "#C77DFF", high: "#FF6B6B", medium: "#FFA733", low: "#64B5F6" };
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   const id = useId();

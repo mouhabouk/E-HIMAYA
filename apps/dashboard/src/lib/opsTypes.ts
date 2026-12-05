@@ -555,7 +555,8 @@ export const AUDIENCES = [
   "user",
 ] as const;
 export type Audience = (typeof AUDIENCES)[number];
-export const SEVERITIES = ["high", "medium", "low"] as const;
+/** Report 19 (إ4): «extreme» (قصوى, CAP Extreme) above «high». */
+export const SEVERITIES = ["extreme", "high", "medium", "low"] as const;
 export type Severity = (typeof SEVERITIES)[number];
 export const ALERT_CATEGORIES = ["weather", "climate", "hazard"] as const;
 export type AlertCategory = (typeof ALERT_CATEGORIES)[number];
@@ -584,6 +585,29 @@ export interface Localized {
   ar: string;
   fr: string;
   en: string;
+}
+
+/** Report 19 (إ4): the update of a published alert, and the version it replaced (kept). */
+export interface AlertRevisionIn {
+  title: Localized;
+  body: Localized;
+  instruction: Partial<Localized>;
+  severity: Severity;
+  expires_at: string;
+  reason: string;
+  version: number;
+}
+export interface AlertRevision {
+  id: string;
+  version: number;
+  title: Partial<Localized>;
+  body: Partial<Localized>;
+  instruction: Partial<Localized>;
+  severity: Severity;
+  expires_at: string;
+  reason: string;
+  revised_by_name: string | null;
+  revised_at: string;
 }
 
 /** GeoJSON Polygon, one ring of [lon, lat] positions, closed. */

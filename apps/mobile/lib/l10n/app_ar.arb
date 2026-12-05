@@ -269,6 +269,7 @@
   "severityHigh": "إنذار أحمر",
   "severityMedium": "إنذار برتقالي",
   "severityLow": "إنذار أصفر",
+  "severityExtreme": "إنذار أقصى",
   "hazardHeavyRain": "أمطار غزيرة",
   "hazardFlood": "فيضان",
   "hazardStorm": "عاصفة",

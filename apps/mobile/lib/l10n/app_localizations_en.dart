@@ -946,6 +946,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get severityLow => 'Yellow alert';
 
   @override
+  String get severityExtreme => 'Extreme alert';
+
+  @override
   String get hazardHeavyRain => 'Heavy rain';
 
   @override

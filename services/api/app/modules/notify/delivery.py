@@ -86,14 +86,19 @@ def _push_for(message: Message, purpose: str, token: str, platform: str, locale:
     data = {"type": message.kind, "id": str(message.id)}
     if message.severity:
         data["severity"] = message.severity
+    title = _localized(message.title, locale)
+    if purpose == "update":
+        # Report 19 (إ4): the alert was updated; the phones that showed it see the new version, marked as such.
+        data["updated"] = "1"
+        title = f"{templates.pick(templates.ALERT_UPDATED_PREFIX, locale)} {title}"
     return Push(
         token,
         platform,
-        _localized(message.title, locale),
+        title,
         _with_instruction(message, locale),
         data,
         alert=message.kind == "alert",
-        critical=message.kind == "alert" and message.severity == "high",
+        critical=message.kind == "alert" and message.severity in ("extreme", "high"),
     )
 
 

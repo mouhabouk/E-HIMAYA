@@ -375,6 +375,8 @@ NOT_SYNCED: dict[str, str] = {
     "notify.cap_alert": _LIVE,
     "notify.device": _ACCESS,
     "notify.message": _LIVE,
+    # Report 19 (إ4): the versions an update of a published alert replaced, read with the alert when opened.
+    "notify.message_revision": _HISTORY,
     "notify.org_ack": _LIVE,
     "notify.org_reminder": _LIVE,
     "ops.assignment": _LIVE,

@@ -52,7 +52,7 @@ export function OfficeMessages() {
               <li key={m.id} className={`office-message${m.ack_required && !m.acked_at ? " office-message--waiting" : ""}`}>
                 <h3 dir="auto">
                   {m.kind === "alert" && (
-                    <Badge tone={m.severity === "high" ? "danger" : "warn"}>{t("messages.alert")}</Badge>
+                    <Badge tone={m.severity === "high" || m.severity === "extreme" ? "danger" : "warn"}>{t("messages.alert")}</Badge>
                   )}{" "}
                   {pick(m.title, lang)}
                 </h3>

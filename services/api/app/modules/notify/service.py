@@ -24,7 +24,7 @@ from app.core.security import Principal, Role
 from app.modules.audit import service as audit
 from app.modules.identity.models import PHONE_CONTEXT, Account
 from app.modules.notify import cap, outbox, schemas
-from app.modules.notify.models import CapAlert, Dispatch, Message, OrgReminder
+from app.modules.notify.models import CapAlert, Dispatch, Message, MessageRevision, OrgReminder
 from app.modules.notify.org_target import ORG_ACK, ORG_TARGET
 from app.modules.ops.levels import levels_of
 from app.modules.ops.models import OpLevel
@@ -530,6 +530,68 @@ async def cancel(session: AsyncSession, principal: Principal, message: Message) 
     await cap.on_message(session, message, "Cancel")
 
 
+async def revise(
+    session: AsyncSession, principal: Principal, message: Message, body: schemas.RevisionIn
+) -> MessageRevision:
+    """Report 19 (إ4): update a published alert (its text, instruction, severity or expiry), keeping the version it
+    replaces; the phones that received it are told again and the CAP feed gets an ``Update`` referencing the earlier
+    messages. The area, the hazard and the channels stay: another area is another alert."""
+    if not can_publish(principal, message.kind):
+        raise _forbid()
+    if message.kind != "alert":
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "not_an_alert")
+    if message.status != "published":
+        raise HTTPException(status.HTTP_409_CONFLICT, "not_published")
+    if body.version != message.version:
+        raise HTTPException(status.HTTP_409_CONFLICT, "version_conflict")
+    await check_scope(session, principal, message)
+    expires = body.expires_at if body.expires_at.tzinfo else body.expires_at.replace(tzinfo=UTC)
+    max_days = await settings_service.threshold(session, "alerts.max_days")
+    if not _now() < expires <= _now() + timedelta(days=max_days):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_expiry")
+    kept = MessageRevision(
+        message_id=message.id,
+        version=message.version,
+        title=dict(message.title or {}),
+        body=dict(message.body or {}),
+        instruction=dict(message.instruction or {}),
+        severity=message.severity or "high",
+        expires_at=message.expires_at,
+        reason=body.reason,
+        revised_by=audit.actor_of(principal),
+        revised_by_name=audit.name_of(principal),
+    )
+    session.add(kept)
+    message.title, message.body = body.title.model_dump(), body.body.model_dump()
+    message.instruction = {k: v for k, v in body.instruction.model_dump().items() if v}
+    message.severity, message.expires_at = body.severity, expires
+    message.updated_by, message.updated_by_name = audit.actor_of(principal), audit.name_of(principal)
+    message.version += 1
+    if "push" in message.channels:
+        await session.execute(
+            text(
+                "INSERT INTO notify.dispatch (message_id, channel, purpose, status) VALUES (:mid, 'push', 'update', "
+                "'pending') ON CONFLICT (message_id, channel, purpose) DO UPDATE SET status = 'pending', "
+                "cursor = NULL, lease_until = NULL, started_at = NULL, finished_at = NULL, error = NULL, "
+                "sent = 0, failed = 0"
+            ),
+            {"mid": message.id},
+        )
+    await session.flush()
+    await cap.on_message(session, message, "Update")
+    out = await message_out(session, message)
+    payload = {"message": out.model_dump(mode="json"), "gouvernorat_codes": await area_codes(session, message)}
+    await emit(session, "alert.issued", payload)
+    return kept
+
+
+async def revisions(session: AsyncSession, message: Message) -> list[schemas.RevisionOut]:
+    rows = await session.scalars(
+        select(MessageRevision).where(MessageRevision.message_id == message.id).order_by(MessageRevision.version)
+    )
+    return [schemas.RevisionOut.model_validate(r, from_attributes=True) for r in rows]
+
+
 async def expire_alerts(session: AsyncSession) -> list[uuid.UUID]:
     rows = await session.scalars(
         text(
@@ -807,7 +869,8 @@ async def active_alerts(
         query = query.where(_covers(lat, lon, gouvernorat_code))
     rows = await session.scalars(
         query.order_by(
-            func.array_position(text("ARRAY['high', 'medium', 'low']"), Message.severity), Message.published_at.desc()
+            func.array_position(text("ARRAY['extreme', 'high', 'medium', 'low']"), Message.severity),
+            Message.published_at.desc(),
         )
     )
     return [

@@ -1714,6 +1714,12 @@ abstract class AppLocalizations {
   /// **'Yellow alert'**
   String get severityLow;
 
+  /// No description provided for @severityExtreme.
+  ///
+  /// In en, this message translates to:
+  /// **'Extreme alert'**
+  String get severityExtreme;
+
   /// No description provided for @hazardHeavyRain.
   ///
   /// In en, this message translates to:

@@ -269,6 +269,7 @@
   "severityHigh": "Alerte rouge",
   "severityMedium": "Alerte orange",
   "severityLow": "Alerte jaune",
+  "severityExtreme": "Alerte maximale",
   "hazardHeavyRain": "Fortes pluies",
   "hazardFlood": "Inondation",
   "hazardStorm": "Tempête",

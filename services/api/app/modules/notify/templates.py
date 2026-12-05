@@ -39,6 +39,7 @@ SAFETY_ALERT_BODY: Localized = {
 }
 
 ALERT_CANCELLED_TITLE: Localized = {"ar": "رُفع التنبيه", "fr": "Alerte levée", "en": "Alert lifted"}
+ALERT_UPDATED_PREFIX: Localized = {"ar": "تحيين:", "fr": "Mise à jour :", "en": "Update:"}
 
 VOLUNTEER_DECISION_SUBJECT: dict[str, Localized] = {
     "approve": {

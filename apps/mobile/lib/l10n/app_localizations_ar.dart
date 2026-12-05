@@ -943,6 +943,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get severityLow => 'إنذار أصفر';
 
   @override
+  String get severityExtreme => 'إنذار أقصى';
+
+  @override
   String get hazardHeavyRain => 'أمطار غزيرة';
 
   @override

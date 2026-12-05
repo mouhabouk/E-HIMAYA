@@ -187,6 +187,79 @@ describe("NotificationEditorPage", () => {
     expect(await within(section).findByText(/Second Regard/)).toBeInTheDocument();
   });
 
+  it("updates a published alert with its reason and lists the version it replaced (report 19, إ4)", async () => {
+    const published = makeMessage({
+      status: "published",
+      version: 2,
+      published_at: "2026-10-19T08:05:00Z",
+    });
+    const reviseMessage = vi.fn(() =>
+      Promise.resolve({
+        ...published,
+        severity: "extreme" as const,
+        version: 3,
+      }),
+    );
+    const messageRevisions = vi.fn(() =>
+      Promise.resolve([
+        {
+          id: "r-1",
+          version: 2,
+          title: { ar: "قديم" },
+          body: { ar: "نص" },
+          instruction: {},
+          severity: "high" as const,
+          expires_at: "2026-10-20T08:00:00Z",
+          reason: "Montée des eaux",
+          revised_by_name: "Rim Editor",
+          revised_at: "2026-10-19T09:00:00Z",
+        },
+      ]),
+    );
+    setup(
+      "/notifications/m-1",
+      { ...EDITOR, realm_access: { roles: ["central_committee"] } },
+      {
+        message: vi.fn(() => Promise.resolve(published)),
+        reviseMessage,
+        messageRevisions,
+      },
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Mettre à jour l'alerte" }),
+    );
+    const submit = screen.getByRole("button", {
+      name: "Publier la mise à jour",
+    });
+    expect(submit).toBeDisabled();
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Niveau de vigilance" }),
+      {
+        target: { value: "extreme" },
+      },
+    );
+    fireEvent.change(screen.getByLabelText(/Motif de la mise à jour/), {
+      target: { value: "Montée des eaux" },
+    });
+    fireEvent.click(submit);
+    await waitFor(() => expect(reviseMessage).toHaveBeenCalledTimes(1));
+    const [, body] = vi.mocked(reviseMessage).mock.calls[0] as unknown as [
+      string,
+      { severity: string; reason: string; version: number },
+    ];
+    expect(body).toMatchObject({
+      severity: "extreme",
+      reason: "Montée des eaux",
+      version: 2,
+    });
+    expect(
+      await screen.findByRole("heading", {
+        name: "Versions précédentes de l'alerte",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("قديم")).toBeInTheDocument();
+  });
+
   it("asks to save before publishing an edited draft and reports a version conflict", async () => {
     const updateMessage = vi.fn(() => Promise.reject(new ApiError(409, "version_conflict", "version_conflict")));
     setup("/notifications/m-1", EDITOR, { message: vi.fn(() => Promise.resolve(makeMessage())), updateMessage });

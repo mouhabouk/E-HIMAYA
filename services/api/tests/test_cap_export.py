@@ -267,3 +267,62 @@ def test_render_without_a_name_in_one_language() -> None:
     doc = valid(cap.render(draft, settings_domain.DEFAULTS[settings_domain.CAP_EXPORT]))
     assert [i["language"] for i in doc["info"]] == ["ar-TN"] and doc["sent"] == "2026-11-15T13:00:00+01:00"
     assert "parameter" not in doc["info"][0]
+
+
+async def test_an_extreme_alert_updated_keeps_its_versions_and_sends_a_cap_update(
+    client: httpx.AsyncClient, staff: Staff
+) -> None:
+    """Report 19 (إ4): «قصوى» is CAP Extreme; updating a published alert keeps the version it replaced and goes out as
+    a CAP «Update» that references the first message."""
+    from datetime import timedelta
+
+    await _set(enabled=True)
+    alert = await published(client, staff, severity="extreme", area={"polygon": SFAX_SQUARE})
+    assert alert["severity"] == "extreme"
+    local, manager = staff(["local_committee"], gouvernorat=61), staff(["ops_manager"], gouvernorat=61)
+    change = {
+        "title": {"ar": "تحيين: فيضان وشيك", "fr": "Mise à jour : crue imminente"},
+        "body": {"ar": "ارتفاع منسوب الوادي", "fr": "Le niveau de l'oued monte"},
+        "instruction": {"ar": "اصعدوا إلى الطوابق العليا"},
+        "severity": "high",
+        "expires_at": (datetime.now(UTC) + timedelta(hours=12)).isoformat(),
+        "reason": "تراجع الأمطار حسب آخر نشرة",
+        "version": alert["version"],
+    }
+    url = f"{URL}/{alert['id']}/revise"
+    assert (await client.post(url, json=change, headers=manager)).status_code == 403
+    r = await client.post(url, json={**change, "reason": "x"}, headers=local)
+    assert r.status_code == 422
+    r = await client.post(url, json=change, headers=local)
+    assert r.status_code == 200, r.text
+    updated = r.json()
+    assert updated["severity"] == "high" and updated["title"]["ar"] == "تحيين: فيضان وشيك"
+    assert [c["msg_type"] for c in updated["cap"]] == ["Alert", "Update"]
+    again = await client.post(url, json=change, headers=local)
+    assert (again.status_code, again.json()["detail"]) == (409, "version_conflict")
+
+    versions = (await client.get(f"{URL}/{alert['id']}/revisions", headers=local)).json()
+    assert [(v["version"], v["severity"], v["reason"]) for v in versions] == [
+        (alert["version"], "extreme", "تراجع الأمطار حسب آخر نشرة")
+    ]
+    assert versions[0]["title"]["ar"] == alert["title"]["ar"]
+    for fmt in ("csv", "xlsx", "pdf"):
+        exported = await client.get(f"{URL}/{alert['id']}/revisions/export", params={"format": fmt}, headers=local)
+        assert exported.status_code == 200, (fmt, exported.text)
+
+    reader = staff(["operator"], gouvernorat=61)
+    items = (await client.get(f"{URL}/{alert['id']}/cap", headers=reader)).json()["items"]
+    first, update = (valid(i["xml"]) for i in sorted(items, key=lambda i: i["sent"]))
+    assert first["info"][0]["severity"] == "Extreme"
+    assert update["msgType"] == "Update" and update["info"][0]["severity"] == "Severe"
+    assert first["identifier"] in update["references"]
+    async with get_system_sessionmaker()() as s, s.begin():
+        purposes = await s.scalars(
+            text("SELECT purpose FROM notify.dispatch WHERE message_id = :m ORDER BY purpose"), {"m": alert["id"]}
+        )
+        assert list(purposes) == ["publish", "update"]
+        await s.execute(text("UPDATE notify.dispatch SET status = 'skipped' WHERE message_id = :m"), {"m": alert["id"]})
+    # A cancelled alert is no longer updated.
+    assert (await client.post(f"{URL}/{alert['id']}/cancel", headers=local)).status_code == 200
+    r = await client.post(url, json={**change, "version": updated["version"] + 1}, headers=local)
+    assert (r.status_code, r.json()["detail"]) == (409, "not_published")

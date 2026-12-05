@@ -2195,6 +2195,7 @@
       "national": "the whole country",
       "until": "until {{time}}",
       "severity": {
+        "extreme": "Extreme severity",
         "high": "High severity",
         "medium": "Medium severity",
         "low": "Low severity"
@@ -2425,6 +2426,7 @@
       "expired": "Expired"
     },
     "severity": {
+      "extreme": "Purple (extreme)",
       "high": "Red",
       "medium": "Orange",
       "low": "Yellow"
@@ -2628,6 +2630,19 @@
       "none": "No active institution within this radius.",
       "draft": "Open the alert form ({{n}} institutions)",
       "hint": "Opens a prefilled geographic alert (the circle, the text, an acknowledgement asked of schools and health facilities). Nothing is sent before it is reviewed and published."
+    },
+    "revise": {
+      "title": "Update the published alert",
+      "help": "The previous text is kept as a version, the phones that received it are told again and a CAP «Update» message goes out. The area and the hazard stay: another area is another alert.",
+      "open": "Update the alert",
+      "headline": "Title",
+      "text": "Text",
+      "instruction": "What to do",
+      "reason": "Reason for the update",
+      "submit": "Publish the update",
+      "versions": "Earlier versions of the alert",
+      "version": "Version",
+      "by": "Updated by"
     }
   },
   "tips": {

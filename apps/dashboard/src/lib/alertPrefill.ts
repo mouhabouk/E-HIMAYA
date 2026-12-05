@@ -73,7 +73,7 @@ export function prefillFromSuggestion(s: WeatherSuggestion, now: Date = new Date
         areaMode: "gouvernorats",
         vertices: [],
         // A high-severity weather alert also goes by SMS (reaches phones without the app).
-        channels: s.severity === "high" ? ["push", "sms"] : ["push"],
+        channels: s.severity === "high" || s.severity === "extreme" ? ["push", "sms"] : ["push"],
         expiresAt: expiry(s.valid_until, now),
       },
     },

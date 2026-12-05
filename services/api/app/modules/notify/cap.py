@@ -39,7 +39,7 @@ LANGS = {"ar": "ar-TN", "fr": "fr-TN", "en": "en"}
 MAX_POINTS = 100
 TOLERANCES = (0.0, 0.0005, 0.001, 0.003, 0.01, 0.03, 0.1)
 
-SEVERITY = {"high": "Severe", "medium": "Moderate", "low": "Minor"}
+SEVERITY = {"extreme": "Extreme", "high": "Severe", "medium": "Moderate", "low": "Minor"}
 COASTAL_SEVERITY = {"red": "Severe", "yellow": "Moderate"}
 CATEGORY = {
     "heavy_rain": "Met",
@@ -394,7 +394,11 @@ async def message_draft(
     sent = (message.cancelled_at if msg_type == "Cancel" else message.published_at) or datetime.now(UTC)
     hazard = message.hazard or ""
     return Draft(
-        identifier=_identifier("A", message.id, "cancel" if msg_type == "Cancel" else "alert"),
+        identifier=_identifier(
+            "A",
+            message.id,
+            {"Cancel": "cancel", "Update": f"update-{message.version}"}.get(msg_type, "alert"),
+        ),
         msg_type=msg_type,
         status=settings["status"],
         sent=sent,
@@ -416,16 +420,17 @@ async def message_draft(
 
 
 async def on_message(session: AsyncSession, message: Message, msg_type: str) -> CapAlert | None:
-    """Called on the publication (``Alert``) and the cancellation (``Cancel``) of a message."""
+    """Called on the publication (``Alert``), the update (``Update``, report 19, إ4) and the cancellation
+    (``Cancel``) of a message."""
     settings = await _settings(session)
     if settings is None or not exportable(message):
         return None
     if (
-        msg_type == "Cancel"
+        msg_type in ("Cancel", "Update")
         and await session.scalar(select(func.count()).select_from(CapAlert).where(CapAlert.message_id == message.id))
         == 0
     ):
-        return None  # published before the export was turned on: nothing to lift
+        return None  # published before the export was turned on: nothing to lift or update
     draft = await message_draft(session, message, settings, msg_type)
     return await _keep(session, draft, settings, source="message", message_id=message.id)
 
