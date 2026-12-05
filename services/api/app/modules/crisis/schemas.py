@@ -100,6 +100,8 @@ class Figures(BaseModel):
     mean_hours_to_done: float | None = None
     # Self-audit item 4: backup requests of the teams on the axis' interventions not yet seen by the room.
     backup_open: int = 0
+    # Report 15 (ح6): the means engaged by the partner bodies' seats, apart from the Civil Protection's own vehicles.
+    partner_means: dict[str, int] = Field(default_factory=dict)
 
 
 class DocRef(BaseModel):

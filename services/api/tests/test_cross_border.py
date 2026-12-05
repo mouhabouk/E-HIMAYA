@@ -288,3 +288,9 @@ async def test_request_to_a_gouvernorat_outside_the_incident(
     assert r.json()["status"] == "approved"
     detail = await incident(client, sb_manager, incident_id)
     assert SIDI_BOUZID in detail["participating_gouvernorats"]
+    # Report 15 (ح3): the lead room sees the vehicle sent to it (type, number, unit), not the rest of that fleet.
+    lead = await incident(client, kasserine, incident_id)
+    [sent] = [a["resource"] for a in lead["assignments"] if a["resource"] and a["resource"]["id"] == engine["id"]]
+    assert sent["label"] == engine["label"] and sent["kind"] == "fire_engine" and sent["unit_name"]
+    fleet = (await client.get("/api/v1/staff/resources", params={"limit": 500}, headers=kasserine)).json()["items"]
+    assert engine["id"] not in {r["id"] for r in fleet}

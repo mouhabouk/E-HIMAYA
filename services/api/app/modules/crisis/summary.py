@@ -26,6 +26,15 @@ def _l(ar: str, fr: str, en: str) -> dict[str, str]:
     return {"ar": ar, "fr": fr, "en": en}
 
 
+_PARTNER_MEANS = {
+    "personnel": _l("الأفراد", "Personnel", "Personnel"),
+    "vehicles": _l("العربات", "Véhicules", "Vehicles"),
+    "aircraft": _l("الطائرات", "Aéronefs", "Aircraft"),
+    "boats": _l("الزوارق", "Embarcations", "Boats"),
+    "machines": _l("الآليات", "Engins", "Machines"),
+}
+
+
 _FMT = "%Y-%m-%d %H:%M"
 
 _AXIS_KINDS = {
@@ -133,6 +142,16 @@ async def content(session: AsyncSession, axis: Axis, lang: str) -> Content:
         [Column(_l("النوع", "Type", "Kind")), Column(_l("العدد", "Nombre", "Count"), count=True)],
         [[k, v] for k, v in sorted(figures.resources_by_kind.items())],
     )
+    partners = Section(
+        _l("وسائل الجهات الشريكة", "Moyens des partenaires", "Partner bodies' means"),
+        [Column(_l("الوسيلة", "Moyen", "Means")), Column(_l("العدد", "Nombre", "Count"), count=True)],
+        [[_PARTNER_MEANS[k][lang], v] for k, v in figures.partner_means.items()],
+        note=_l(
+            "آخر تحيين لكل مقعد شريك نشط في القاعة.",
+            "Dernière mise à jour de chaque siège partenaire actif.",
+            "The latest update of each active partner seat.",
+        ),
+    )
     places = Section(
         _l("الولايات", "Gouvernorats", "Governorates"),
         [Column(_l("الولاية", "Gouvernorat", "Governorate")), Column(_l("المستوى", "Niveau", "Level"))],
@@ -189,5 +208,5 @@ async def content(session: AsyncSession, axis: Axis, lang: str) -> Content:
         filters=[],
         min_cell=get_settings().analytics_min_cell,
         generated_at=datetime.now(UTC),
-        sections=[card, toll, by_kind, places, decided, learned, timeline],
+        sections=[card, toll, by_kind, partners, places, decided, learned, timeline],
     )

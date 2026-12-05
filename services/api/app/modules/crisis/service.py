@@ -15,6 +15,7 @@ from typing import Any
 from fastapi import HTTPException, status
 from geoalchemy2 import Geography, Geometry
 from sqlalchemy import cast, func, or_, select, text, update
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.events import emit
@@ -34,6 +35,8 @@ from app.modules.crisis.models import (
     Dismissal,
     Evacuation,
     Need,
+    Seat,
+    SeatUpdate,
     Shelter,
     Sitrep,
 )
@@ -201,6 +204,26 @@ async def attached_ids(session: AsyncSession, axis_ids: list[uuid.UUID]) -> list
     return list(dict.fromkeys(rows))
 
 
+PARTNER_MEANS = ("personnel", "vehicles", "aircraft", "boats", "machines")
+
+
+async def partner_means(session: AsyncSession, axis_ids: list[uuid.UUID]) -> dict[str, int]:
+    """Report 15 (ح6): the means the partner bodies' seats engage (persons, vehicles, aircraft, boats, machines), from
+    the latest update of each seat still in use (not archived): an update states what the seat has engaged now."""
+    latest = (
+        select(SeatUpdate.means)
+        .join(Seat, Seat.id == SeatUpdate.seat_id)
+        .where(SeatUpdate.axis_id.in_(axis_ids), SeatUpdate.status == "active", Seat.status == "active")
+        .order_by(SeatUpdate.seat_id, SeatUpdate.posted_at.desc())
+        .ext(distinct_on(SeatUpdate.seat_id))
+    )
+    totals = dict.fromkeys(PARTNER_MEANS, 0)
+    for means in (await session.scalars(latest)).all():
+        for key in PARTNER_MEANS:
+            totals[key] += int((means or {}).get(key, 0) or 0)
+    return {k: v for k, v in totals.items() if v}
+
+
 async def figures(session: AsyncSession, axis_ids: list[uuid.UUID]) -> schemas.Figures:
     """The live figures of one axis or a family of axes (design §2.5): computed, never typed."""
     out = schemas.Figures()
@@ -273,6 +296,7 @@ async def figures(session: AsyncSession, axis_ids: list[uuid.UUID]) -> schemas.F
     out.needs_open = int(
         await session.scalar(select(func.count()).where(Need.axis_id.in_(axis_ids), Need.status == "raised")) or 0
     )
+    out.partner_means = await partner_means(session, axis_ids)
     rows = await session.execute(
         select(Directive.kind, Directive.status, Directive.overridden_by, Directive.issued_at, Directive.done_at).where(
             Directive.axis_id.in_(axis_ids)

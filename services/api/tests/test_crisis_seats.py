@@ -152,17 +152,26 @@ async def test_seats_updates_auto_attach_and_routing(
     empty = await client.post(f"{BODY}/seats/{land_seat['id']}/updates", json={}, headers=member(staff, subject))
     assert empty.status_code == 422
 
+    # Report 15 (ح6): the partner bodies' means join the axis figures, from the latest update of each seat.
+    figures = (await client.get(f"{URL}/axes/{axis_id}", headers=room(staff))).json()["axis"]["figures"]
+    assert figures["partner_means"] == {"personnel": 30, "vehicles": 6}
+    later = {"done": "تعزيز الإجلاء", "means": {"personnel": 40, "vehicles": 6, "boats": 2}, "visibility": "shared"}
+    r = await client.post(f"{BODY}/seats/{land_seat['id']}/updates", json=later, headers=member(staff, subject))
+    assert r.status_code == 201, r.text
+    figures = (await client.get(f"{URL}/axes/{axis_id}", headers=room(staff))).json()["axis"]["figures"]
+    assert figures["partner_means"] == {"personnel": 40, "vehicles": 6, "boats": 2}
+
     # The room records the army's update by phone, for the committee only: the guard never sees it.
     secret = {"done": "فتح ممر بالهندسة", "visibility": "committee", "channel": "phone"}
     r = await client.post(f"{URL}/seats/{army_seat['id']}/updates", json=secret, headers=room(staff))
     assert r.status_code == 201 and r.json()["channel"] == "phone"
     army_update = r.json()["id"]
     seen = (await client.get(f"{BODY}/seats/{land_seat['id']}/updates", headers=member(staff, subject))).json()
-    assert [u["body_name"] for u in seen] == ["[SIM] الحرس الوطني"]
+    assert [u["body_name"] for u in seen] == ["[SIM] الحرس الوطني"] * 2
     every = (await client.get(f"{URL}/axes/{axis_id}/seat-updates", headers=governor(staff))).json()
-    assert len(every) == 2
+    assert len(every) == 3
     found = (await client.get(f"{URL}/axes/{axis_id}/seat-updates", params={"q": "زورق"}, headers=room(staff))).json()
-    assert len(found) == 1
+    assert len(found) == 1  # the first update's needs only
 
     # Archived with its reason, never deleted.
     archive = f"{URL}/seat-updates/{army_update}/archive"

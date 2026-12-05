@@ -83645,6 +83645,13 @@
             "title": "Needs Open",
             "type": "integer"
           },
+          "partner_means": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Partner Means",
+            "type": "object"
+          },
           "rescued": {
             "default": 0,
             "title": "Rescued",

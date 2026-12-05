@@ -49,6 +49,8 @@ export interface Figures {
   sheltered: number;
   resources: number;
   resources_by_kind: Record<string, number>;
+  /** Report 15 (ح6): the means the partner bodies' seats engage (personnel, vehicles, aircraft, boats, machines). */
+  partner_means?: Record<string, number>;
   volunteers: number;
   needs_open: number;
   decisions: number;

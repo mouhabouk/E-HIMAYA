@@ -170,8 +170,34 @@ async def assignments_of(session: AsyncSession, incident_id: uuid.UUID) -> list[
             .order_by(Assignment.created_at)
         )
     ).all()
-    where = await _positions(session, [row[0].id for row in rows])
-    return [_assignment_out(*row, position=where.get(row[0].id)) for row in rows]
+    filled = await _incoming_vehicles(session, [tuple(row) for row in rows])
+    where = await _positions(session, [row[0].id for row in filled])
+    return [_assignment_out(*row, position=where.get(row[0].id)) for row in filled]
+
+
+async def _incoming_vehicles(session: AsyncSession, rows: list[tuple[Any, ...]]) -> list[tuple[Any, ...]]:
+    """Report 15 (ح3): a vehicle another gouvernorat sent to the incident is shown to every room of the incident, its
+    type, number and unit, read with the system scope for this assignment only; the rest of that gouvernorat's fleet
+    stays out of sight. Rows whose resource the caller already reads are left as they are."""
+    hidden = [row[0].resource_id for row in rows if row[0].resource_id is not None and row[1] is None]
+    if not hidden:
+        return rows
+    async with as_system(session):
+        found = {
+            r.id: (r, u)
+            for r, u in (
+                await session.execute(
+                    select(Resource, Unit).join(Unit, Unit.id == Resource.unit_id).where(Resource.id.in_(hidden))
+                )
+            ).all()
+        }
+    out = []
+    for row in rows:
+        if row[0].resource_id in found and row[1] is None:
+            resource, unit = found[row[0].resource_id]
+            row = (row[0], resource, unit, *row[3:])
+        out.append(row)
+    return out
 
 
 async def _positions(session: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid.UUID, schemas.VehiclePosition]:
@@ -316,8 +342,9 @@ async def assignment_out(session: AsyncSession, assignment_id: uuid.UUID) -> sch
             .where(Assignment.id == assignment_id)
         )
     ).one()
+    [filled] = await _incoming_vehicles(session, [tuple(row)])
     where = await _positions(session, [assignment_id])
-    return _assignment_out(*row, position=where.get(assignment_id))
+    return _assignment_out(*filled, position=where.get(assignment_id))
 
 
 async def callout_out(session: AsyncSession, callout: Callout) -> schemas.CalloutOut:

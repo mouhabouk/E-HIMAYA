@@ -6240,7 +6240,8 @@
         "reopen": "Rouvrir l'axe",
         "reopenReason": "Motif de la réouverture (un nouveau cas, par exemple)"
       },
-      "summaryExport": "Synthèse de crise"
+      "summaryExport": "Synthèse de crise",
+      "partnerMeans": "Moyens des partenaires"
     },
     "add": {
       "shelter": "Ajouter un centre",

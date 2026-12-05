@@ -6240,7 +6240,8 @@
         "reopen": "Reopen the axis",
         "reopenReason": "Reason for reopening (a new case, for example)"
       },
-      "summaryExport": "Crisis summary"
+      "summaryExport": "Crisis summary",
+      "partnerMeans": "Partner bodies' means"
     },
     "add": {
       "shelter": "Add a shelter",
