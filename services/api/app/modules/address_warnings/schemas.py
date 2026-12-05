@@ -27,9 +27,19 @@ INCIDENT_KINDS = (
     "medical",
     "sos",
     "other",
+    "earthquake",
 )
 IncidentKind = Literal[
-    "fire", "chemical_leak", "landslide", "flood", "traffic_accident", "drowning", "medical", "sos", "other"
+    "fire",
+    "chemical_leak",
+    "landslide",
+    "flood",
+    "traffic_accident",
+    "drowning",
+    "medical",
+    "sos",
+    "other",
+    "earthquake",
 ]
 
 

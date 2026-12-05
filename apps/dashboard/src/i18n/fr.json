@@ -204,7 +204,8 @@
     "landslide": "Glissement de terrain",
     "chemical_leak": "Fuite chimique",
     "medical": "Urgence médicale",
-    "other": "Autre"
+    "other": "Autre",
+    "earthquake": "Séisme"
   },
   "reporterKind": {
     "citizen": "Citoyen inscrit",
@@ -2043,7 +2044,9 @@
       "trauma": "Traumatisme",
       "mass_casualty": "Nombreuses victimes",
       "other": "Autre",
-      "crop_fire": "Feu de cultures agricoles"
+      "crop_fire": "Feu de cultures agricoles",
+      "cracks": "Fissures",
+      "evacuation": "Évacuation"
     },
     "assignment": {
       "title": "Ordres d’engagement",

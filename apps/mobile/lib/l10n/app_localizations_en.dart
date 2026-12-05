@@ -286,6 +286,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryLandslide => 'Landslide';
 
   @override
+  String get categoryEarthquake => 'Earthquake';
+
+  @override
   String get categoryChemicalLeak => 'Chemical leak';
 
   @override
@@ -6661,6 +6664,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffNatureAnimal => 'Animal';
+
+  @override
+  String get staffNatureEarthquake => 'Earthquake';
 
   @override
   String get staffNatureOther => 'Other';

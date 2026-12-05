@@ -54,6 +54,7 @@ CATEGORY_KINDS: dict[str | None, tuple[str, ...]] = {
     "landslide": ("heavy_equipment", "rescue_vehicle"),
     "chemical_leak": ("fire_engine", "rescue_vehicle"),
     "medical": ("ambulance",),
+    "earthquake": ("heavy_equipment", "rescue_vehicle", "ambulance"),
 }
 ALL_KINDS = (
     "fire_engine",
@@ -76,6 +77,7 @@ DEFAULT_SERVICE_MIN: dict[str | None, float] = {
     "medical": 45.0,
     "sos": 60.0,
     "other": 60.0,
+    "earthquake": 300.0,
     None: 90.0,
 }
 # Default demand multipliers of the weather conditions (used when history cannot measure the relation).

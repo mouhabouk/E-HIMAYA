@@ -1215,6 +1215,7 @@ CrewNature = Literal[
     "chemical_leak",
     "animal",
     "other",
+    "earthquake",
 ]
 SkipStep = Literal["at_hospital", "available"]
 SkipReason = Literal["no_transport", "other_transport", "refused_transport", "not_needed", "other"]

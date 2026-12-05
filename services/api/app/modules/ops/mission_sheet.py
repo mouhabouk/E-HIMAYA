@@ -62,8 +62,11 @@ CATEGORY = {
     "chemical_leak": "تسرب مواد خطرة",
     "medical": "إسعاف",
     "other": "أخرى",
+    "earthquake": "زلزال",
 }
 CLASSIFICATION = {
+    "cracks": "تشققات",
+    "evacuation": "إجلاء",
     "forest_fire": "حريق غابات",
     "crop_fire": "حريق محاصيل زراعية",
     "residential_fire": "حريق مسكن",

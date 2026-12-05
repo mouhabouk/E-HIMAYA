@@ -204,7 +204,8 @@
     "landslide": "انزلاق أرضي",
     "chemical_leak": "تسرب كيميائي",
     "medical": "حالة صحية طارئة",
-    "other": "أخرى"
+    "other": "أخرى",
+    "earthquake": "زلزال"
   },
   "reporterKind": {
     "citizen": "مواطن مسجّل",
@@ -2043,7 +2044,9 @@
       "trauma": "إصابة رضّية",
       "mass_casualty": "إصابات جماعية",
       "other": "أخرى",
-      "crop_fire": "حريق محاصيل زراعية"
+      "crop_fire": "حريق محاصيل زراعية",
+      "cracks": "تشققات",
+      "evacuation": "إجلاء"
     },
     "assignment": {
       "title": "أوامر التكليف",

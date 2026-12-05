@@ -78,6 +78,7 @@ BASE_NEEDS: dict[str, dict[str, int]] = {
     Category.MEDICAL: {"ambulance": 1},
     Category.SOS: {"rescue_vehicle": 1, "ambulance": 1},
     Category.OTHER: {"rescue_vehicle": 1},
+    Category.EARTHQUAKE: {"heavy_equipment": 1, "rescue_vehicle": 1, "ambulance": 1},
 }
 
 # Volunteer skills worth calling out per category (none for chemical leaks: volunteers stay out of contaminated

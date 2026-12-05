@@ -46,6 +46,7 @@ CLASSIFICATIONS: dict[Category, tuple[str, ...]] = {
     Category.MEDICAL: ("cardiac", "trauma", "mass_casualty"),
     Category.SOS: (),
     Category.OTHER: (),
+    Category.EARTHQUAKE: ("building_collapse", "cracks", "evacuation"),
 }
 
 

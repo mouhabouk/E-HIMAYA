@@ -194,3 +194,29 @@ async def test_air_means_are_asked_for_registered_and_named_after_their_owner(
     bad = edit | {"version": r.json()["version"], "owner_body_id": "00000000-0000-0000-0000-000000000001"}
     r = await client.put(f"/api/v1/staff/resources/{plane['id']}", json=bad, headers=fleet)
     assert (r.status_code, r.json()["detail"]) == (422, "unknown_body")
+
+
+async def test_an_earthquake_is_reported_and_classified_under_its_own_name(
+    client: httpx.AsyncClient, staff: Staff
+) -> None:
+    """Report 16 (ز1): the citizen reports an earthquake; the intervention keeps the category and its classes."""
+    from tests.test_crew import new_report
+    from tests.test_operations import random_place
+
+    place = random_place()
+    report = await new_report(client, place, category="earthquake", text="[SIM] انهيار جزئي لعمارة بعد هزة")
+    assert report["category"] == "earthquake"
+    r = await client.post(
+        f"/api/v1/staff/reports/{report['id']}/incident",
+        json={"action": "new", "override_reason": "حادث منفصل للاختبار"},
+        headers=staff(["operator"]),
+    )
+    assert r.status_code == 200, r.text
+    incident_id = r.json()["incident_id"]
+    path = f"/api/v1/staff/incidents/{incident_id}"
+    r = await client.patch(path, json={"classification": "building_collapse"}, headers=staff(["operator"]))
+    assert r.status_code == 200 and r.json()["category"] == "earthquake"
+    r = await client.patch(path, json={"classification": "forest_fire"}, headers=staff(["operator"]))
+    assert r.json()["detail"] == "invalid_classification"
+    labels = {c["code"]: c["label"] for c in (await client.get("/api/v1/reports/categories")).json()}
+    assert labels["earthquake"] == "زلزال"

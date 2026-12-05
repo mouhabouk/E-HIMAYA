@@ -148,6 +148,7 @@ export const AW_INCIDENT_KINDS = [
   "drowning",
   "medical",
   "sos",
+  "earthquake",
   "other",
 ] as const;
 

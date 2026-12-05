@@ -39,6 +39,7 @@ NATURE_CATEGORY: dict[str, Category] = {
     "drowning": Category.DROWNING,
     "landslide": Category.LANDSLIDE,
     "chemical_leak": Category.CHEMICAL_LEAK,
+    "earthquake": Category.EARTHQUAKE,
 }
 
 #: The words of a toll or an intervention report, told to Whisper as for the commander's orders (``voice.PROMPTS``).

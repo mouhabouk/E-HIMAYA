@@ -204,7 +204,8 @@
     "landslide": "Landslide",
     "chemical_leak": "Chemical leak",
     "medical": "Medical emergency",
-    "other": "Other"
+    "other": "Other",
+    "earthquake": "Earthquake"
   },
   "reporterKind": {
     "citizen": "Registered citizen",
@@ -2043,7 +2044,9 @@
       "trauma": "Trauma",
       "mass_casualty": "Mass casualty",
       "other": "Other",
-      "crop_fire": "Crop fire"
+      "crop_fire": "Crop fire",
+      "cracks": "Cracks",
+      "evacuation": "Evacuation"
     },
     "assignment": {
       "title": "Assignment orders",

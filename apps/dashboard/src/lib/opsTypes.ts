@@ -259,6 +259,7 @@ export const CLASSIFICATIONS: Readonly<Record<string, readonly string[]>> = {
   landslide: ["landslide", "rockfall", "building_collapse"],
   chemical_leak: ["industrial_leak", "transport_leak", "gas_leak"],
   medical: ["cardiac", "trauma", "mass_casualty"],
+  earthquake: ["building_collapse", "cracks", "evacuation"],
 };
 
 export function classificationsFor(category: string): string[] {

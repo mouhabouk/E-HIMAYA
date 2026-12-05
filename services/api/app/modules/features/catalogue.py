@@ -5023,6 +5023,7 @@ _REPORT_CATEGORIES: tuple[tuple[str, Names], ...] = (
     ("landslide", ("انزلاق تربة", "Glissement de terrain", "Landslide")),
     ("chemical_leak", ("تسرب كيميائي", "Fuite chimique", "Chemical leak")),
     ("medical", ("حالة صحية", "Urgence médicale", "Medical emergency")),
+    ("earthquake", ("زلزال", "Séisme", "Earthquake")),
     ("other", ("غيرها", "Autre", "Other")),
 )
 _ORG_KINDS: tuple[tuple[str, Names], ...] = (

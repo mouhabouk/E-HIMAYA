@@ -784,7 +784,7 @@ MEMORY_TYPE = {
     "flood": "flood",
     "forest_fire": "fire",
     "storm": "flood",
-    "earthquake": "landslide",
+    "earthquake": "earthquake",
     "technological": "chemical_leak",
     "health": "medical",
     "other": "other",

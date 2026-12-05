@@ -586,6 +586,12 @@ abstract class AppLocalizations {
   /// **'Landslide'**
   String get categoryLandslide;
 
+  /// No description provided for @categoryEarthquake.
+  ///
+  /// In en, this message translates to:
+  /// **'Earthquake'**
+  String get categoryEarthquake;
+
   /// No description provided for @categoryChemicalLeak.
   ///
   /// In en, this message translates to:
@@ -11763,6 +11769,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Animal'**
   String get staffNatureAnimal;
+
+  /// No description provided for @staffNatureEarthquake.
+  ///
+  /// In en, this message translates to:
+  /// **'Earthquake'**
+  String get staffNatureEarthquake;
 
   /// No description provided for @staffNatureOther.
   ///

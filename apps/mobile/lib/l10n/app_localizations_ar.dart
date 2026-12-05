@@ -284,6 +284,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoryLandslide => 'انزلاق أرضي';
 
   @override
+  String get categoryEarthquake => 'زلزال';
+
+  @override
   String get categoryChemicalLeak => 'تسرّب مواد كيميائية';
 
   @override
@@ -6583,6 +6586,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get staffNatureAnimal => 'حيوان';
+
+  @override
+  String get staffNatureEarthquake => 'زلزال';
 
   @override
   String get staffNatureOther => 'أخرى';
