@@ -52,6 +52,10 @@ class Body(Base):
     mode_reason: Mapped[str | None] = mapped_column(Text)
     # Phase 3c (0152): the most accounts the body may hold at once (waiting or active), set by the system administrator.
     accounts_cap: Mapped[int | None] = mapped_column(SmallInteger)
+    # Self-audit item 9 (0158): the institution this body is; its address, position, feature and phone follow it.
+    org_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("org.organization.id", ondelete="SET NULL")
+    )
 
 
 class BodyAccount(Base):
