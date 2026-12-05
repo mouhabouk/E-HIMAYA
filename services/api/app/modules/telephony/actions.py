@@ -68,6 +68,11 @@ async def link(
         except HTTPException as exc:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "report_not_found") from exc
         call.report_id = report.id
+        if call.recording_media_id is not None:
+            # Report 21 (ص4): the call's recording joins the report's analysis (transcribed, masked, translated).
+            from app.modules.ai import pipeline
+
+            await pipeline.enqueue(session, report.id)
         if report.incident_id is not None:
             call.incident_id = report.incident_id
         if call.gouvernorat_code is None:

@@ -328,9 +328,13 @@ function TranscriptView({
   );
   const { t } = useTranslation();
   const fmt = useFormat();
-  const kind = isOneOf(MEDIA_KINDS, item.kind)
-    ? t(`detail.mediaKind.${item.kind}`)
-    : item.kind;
+  // Report 21 (ص4): the recording of a phone call linked to the report, transcribed after the call.
+  const kind =
+    item.kind === "call_recording"
+      ? t("ai.panel.callRecording")
+      : isOneOf(MEDIA_KINDS, item.kind)
+        ? t(`detail.mediaKind.${item.kind}`)
+        : item.kind;
   return (
     <li className="transcript">
       <p className="transcript__head">

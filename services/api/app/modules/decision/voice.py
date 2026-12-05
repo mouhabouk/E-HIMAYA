@@ -40,6 +40,8 @@ MAX_BYTES = 4 * 1024 * 1024
 MAX_SECONDS = 60.0
 
 # The words the commander's orders are made of: Whisper spells them better when it is told them (initial prompt).
+#: Report 21 (ص6): the languages an agent's voice message is translated from, to Arabic.
+TRANSLATED = ("en", "fr")
 PROMPTS = {
     "ar": (
         "أوامر قائد العمليات في الحماية المدنية بتونس: ابعثوا زوز شاحنات إطفاء، صهريج ماء، سيارة إسعاف، كميون، "
@@ -74,7 +76,7 @@ async def run_transcription(
     store: ObjectStore,
     data: bytes,
     content_type: str,
-    lang: str,
+    lang: str | None,
     prompt: str | None,
     prefix: str,
 ) -> dict[str, Any]:
@@ -117,13 +119,28 @@ async def transcribe(
     content_type: str,
     lang: str,
     prompts: dict[str, str] | None = None,
+    *,
+    to_arabic: bool = False,
 ) -> s.VoiceOut:
+    """``lang`` ``auto``: the service detects the language (report 21, ص6). ``to_arabic``: a message heard in another
+    language comes back translated to Arabic as its text, what was heard kept beside it (the agents' voice)."""
+    spoken = None if lang == "auto" else lang
     result = await run_transcription(
-        client, store, data, content_type, lang, (prompts or PROMPTS).get(lang), "command-voice"
+        client, store, data, content_type, spoken, (prompts or PROMPTS).get(spoken or ""), "command-voice"
     )
     duration = float(result.get("duration_s") or 0.0)
     text = str(result.get("text") or "").strip()[:1000]
     language = result.get("language")
+    heard: str | None = None
+    if to_arabic and client is not None and language in TRANSLATED:
+        try:
+            translated = await client.translate([text], str(language))
+            arabic = str((translated.get("texts") or [""])[0]).strip()[:1000]
+        except (AiUnavailable, AiRejected) as exc:
+            log.warning("voice.translation_unavailable", error=str(exc))
+            arabic = ""
+        if arabic:
+            heard, text = text, arabic
     row = CommandVoice(
         id=uuid.uuid4(),
         incident_id=incident.id,
@@ -135,7 +152,7 @@ async def transcribe(
     )
     session.add(row)
     await session.flush()
-    return s.VoiceOut(voice_id=row.id, text=text, language=row.lang, model=row.model, duration_s=duration)
+    return s.VoiceOut(voice_id=row.id, text=text, language=row.lang, model=row.model, duration_s=duration, heard=heard)
 
 
 async def corrected(

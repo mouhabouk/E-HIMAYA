@@ -44,7 +44,8 @@ from app.modules.weather.signals import weather_signal
 
 log = structlog.get_logger()
 
-SPEECH_KINDS = ("audio", "video")
+# Report 21 (ص4): a phone call's recording linked to the report goes through the same pipeline after the call.
+SPEECH_KINDS = ("audio", "video", "call_recording")
 TRANSLATABLE = ("fr", "en")
 _CLAIM = text(
     """
@@ -90,6 +91,20 @@ def report_texts(report: Report, media: list[Media]) -> list[str]:
 async def _stored_media(session: AsyncSession, report_id: uuid.UUID) -> list[Media]:
     rows = await session.scalars(
         select(Media).where(Media.report_id == report_id, Media.status == "stored").order_by(Media.created_at)
+    )
+    return [*rows, *await call_recordings_for(session, report_id)]
+
+
+async def call_recordings_for(session: AsyncSession, report_id: uuid.UUID) -> list[Media]:
+    """Report 21 (ص4): the stored recordings of the phone calls linked to a report. They are not the report's media
+    (the reporter never sees them); the pipeline transcribes them and the room reads their shaded transcript."""
+    from app.modules.telephony.models import Call  # telephony imports the reports, which import this module
+
+    rows = await session.scalars(
+        select(Media)
+        .join(Call, Call.recording_media_id == Media.id)
+        .where(Call.report_id == report_id, Media.status == "stored", Media.kind == "call_recording")
+        .order_by(Media.created_at)
     )
     return list(rows)
 

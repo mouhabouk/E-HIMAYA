@@ -676,7 +676,8 @@ class _SpokenTextFieldState extends ConsumerState<SpokenTextField> {
     final media = await ref.read(staffCaptureProvider).voice(context);
     if (media == null || !mounted) return;
     setState(() => _listening = true);
-    final lang = ref.read(localeCodeProvider) == 'fr' ? 'fr' : 'ar';
+    // Report 21 (ص6): in English, the platform detects the language and translates to Arabic.
+    final lang = voiceLang(ref.read(localeCodeProvider));
     final heard = await ref
         .read(staffControllerProvider.notifier)
         .transcribe(widget.missionId, media, lang);

@@ -412,7 +412,8 @@ async def mission_voice(
     _device: Device,
     request: Request,
     assignment_id: uuid.UUID,
-    lang: Annotated[Literal["ar", "fr"], Query()] = "ar",
+    # Report 21 (ص6): English, or «auto» for the service to detect the language; translated to Arabic.
+    lang: Annotated[Literal["ar", "fr", "en", "auto"], Query()] = "ar",
 ) -> VoiceOut:
     """A spoken toll or intervention report as the raw request body: transcribed, the audio deleted, the text sent
     back for the leader to correct; nothing is kept until the corrected text is sent."""
@@ -441,7 +442,8 @@ async def stage_voice_in(
     _device: Device,
     request: Request,
     assignment_id: uuid.UUID,
-    lang: Annotated[Literal["ar", "fr"], Query()] = "ar",
+    # Report 21 (ص6): English, or «auto» for the service to detect the language; translated to Arabic.
+    lang: Annotated[Literal["ar", "fr", "en", "auto"], Query()] = "ar",
 ) -> schemas.StageVoiceOut:
     """A spoken word of the scene, from «غادرت الوحدة» on: transcribed, the audio deleted, the text tidied and sent
     back for the leader to correct. Nothing reaches the room until ``/stage-message``."""

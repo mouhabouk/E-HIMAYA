@@ -1077,7 +1077,8 @@
       "transcriptError": "تعذّر التفريغ: {{reason}}",
       "attempts": "المحاولات: {{count}}",
       "updatedAt": "آخر تحليل: {{date}}",
-      "models": "النماذج"
+      "models": "النماذج",
+      "callRecording": "تسجيل المكالمة الهاتفية"
     },
     "components": {
       "severity": "خطورة الصنف",

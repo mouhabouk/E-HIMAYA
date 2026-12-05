@@ -335,3 +335,42 @@ def test_credibility_bounds() -> None:
         )
     )
     assert worst["score"] == 0 and best["score"] == 100
+
+
+async def test_a_phone_call_recording_is_transcribed_with_its_report(
+    client: httpx.AsyncClient,
+    citizen: dict[str, str],
+    staff: Staff,
+    fake_ai: FakeAi,
+    fake_store: FakeStore,
+    session: AsyncSession,
+) -> None:
+    """Report 21 (ص4): after the call, its recording goes through the report's pipeline (transcribed, translated,
+    shaded for the room); the reporter never sees it among the report's media."""
+    await accept_charter(client, citizen)
+    report = await create(client, citizen, text="حريق في عمارة", lang="ar", location=spot())
+    key = f"calls/{uuid.uuid4()}.wav"
+    fake_store.objects[key] = b"RIFF"
+    media_id = await session.scalar(
+        text(
+            "INSERT INTO reports.media (kind, object_key, sha256, bytes, content_type, status) "
+            "VALUES ('call_recording', :k, :s, 4, 'audio/wav', 'stored') RETURNING id"
+        ),
+        {"k": key, "s": "0" * 64},
+    )
+    await session.execute(
+        text(
+            "INSERT INTO telephony.call (channel_id, direction, status, recording_media_id, recording_state, "
+            "report_id) VALUES (:c, 'inbound', 'ended', :m, 'done', :r)"
+        ),
+        {"c": f"sim-{uuid.uuid4().hex[:12]}", "m": media_id, "r": report["id"]},
+    )
+    await session.commit()
+    assert await analyse(report["id"], fake_ai, fake_store)
+    d = await detail(client, staff, report["id"])
+    [heard] = [t for t in d["analysis"]["transcripts"] if t["media_id"] == str(media_id)]
+    assert heard["kind"] == "call_recording" and heard["text"] == "Il y a le feu au deuxième étage."
+    assert heard["translation_ar"].startswith("ترجمة:")
+    assert str(media_id) not in {m["id"] for m in d["media"]}
+    mine = await client.get(f"/api/v1/reports/{report['id']}", headers=citizen)
+    assert str(media_id) not in mine.text

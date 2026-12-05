@@ -127,7 +127,7 @@ async def transcribe(
     incident = await session.get(Incident, assignment.incident_id)
     assert incident is not None
     return await voice.transcribe(
-        session, principal, incident, client, store, data, content_type, lang, prompts=FIELD_PROMPTS
+        session, principal, incident, client, store, data, content_type, lang, prompts=FIELD_PROMPTS, to_arabic=True
     )
 
 

@@ -1077,7 +1077,8 @@
       "transcriptError": "Transcription failed: {{reason}}",
       "attempts": "Attempts: {{count}}",
       "updatedAt": "Last analysis: {{date}}",
-      "models": "Models"
+      "models": "Models",
+      "callRecording": "Phone call recording"
     },
     "components": {
       "severity": "Category severity",

@@ -200,6 +200,8 @@ class VoiceOut(BaseModel):
     language: str | None
     model: str
     duration_s: float
+    #: Report 21 (ص6): what was heard in English or French when ``text`` is its Arabic translation.
+    heard: str | None = None
 
 
 class CommandTextOut(BaseModel):

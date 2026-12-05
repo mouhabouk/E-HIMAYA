@@ -875,7 +875,8 @@ class _SitrepSheetState extends ConsumerState<_SitrepSheet> {
     if (media == null || !mounted) return;
     setState(() => _listening = true);
     try {
-      final lang = ref.read(localeCodeProvider) == 'fr' ? 'fr' : 'ar';
+      // Report 21 (ص6): in English, the platform detects the language and translates to Arabic.
+      final lang = voiceLang(ref.read(localeCodeProvider));
       final heard = await ref
           .read(staffApiProvider)
           .transcribe(widget.missionId, media, lang: lang);

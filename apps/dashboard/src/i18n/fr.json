@@ -1077,7 +1077,8 @@
       "transcriptError": "Transcription impossible : {{reason}}",
       "attempts": "Tentatives : {{count}}",
       "updatedAt": "Dernière analyse : {{date}}",
-      "models": "Modèles"
+      "models": "Modèles",
+      "callRecording": "Enregistrement de l'appel téléphonique"
     },
     "components": {
       "severity": "Gravité de la catégorie",

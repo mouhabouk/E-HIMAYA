@@ -79,3 +79,12 @@ final settingsProvider = NotifierProvider<SettingsController, AppSettings>(
 final localeCodeProvider = Provider<String>(
   (ref) => ref.watch(settingsProvider).locale.languageCode,
 );
+
+/// The language asked of the transcription of an agent's voice message: Arabic or French as the
+/// interface, and in English `auto` (report 21, ص6): the platform detects the language and sends
+/// the text back translated to Arabic, what was heard beside it.
+String voiceLang(String locale) => switch (locale) {
+  'fr' => 'fr',
+  'en' => 'auto',
+  _ => 'ar',
+};
