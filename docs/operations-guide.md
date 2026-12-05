@@ -333,7 +333,7 @@ EH_HOME=. .venv/bin/python tools/sim_badge.py purge --apply --by "<الاسم>" 
 | `api` لا يقلع في الإنتاج | محاكٍ مفعّل أو سر من القالب | اقرأ `docker compose logs api`، ثم القسم 8 (`17-sim-badge.sh env`) |
 | ping يجيب و `ssh` ينتهي بـ `Connection timed out` (عبر VPN) | الجدار الناري لا يسمح بالمنفذ 22 من شبكة VPN | من شاشة الآلة الافتراضية: `sudo ufw allow from <شبكة VPN> to any port 22 proto tcp` (`install-guide.md` §3.4.1) |
 | `ufw` يرفض الأمر بـ `Invalid token` | رموز اتجاه خفية نُسخت من نص عربي | اكتب الأمر بيدك |
-| `lsblk` يُظهر القرص الثاني داخل LVM مركّب على `/data` | قرص البيانات مجهّز من قبل | لا `mkfs`: اربط `/data/docker` بـ `/var/lib/docker` (`install-guide.md` §3.6 الحالة أ، أو `DATA_DIR=/data`) |
+| `lsblk` يُظهر حجم `/data` تحت قرص النظام والقرص الثاني معا | القرص الثاني أُضيف إلى مجموعة النظام عند التثبيت | لا `mkfs` على `sdb`: أصلح التركيبة قبل Docker (`install-guide.md` §3.6 الحالة د)، والتقسيم الصحيح في §2.5 |
 | OpenSearch يتوقف | `vm.max_map_count` | `01-system-prepare.sh` يضبطه؛ أو `sudo sysctl -w vm.max_map_count=262144` |
 | الهاتف لا يصل إلى الخادم | العناوين أو الشهادة | أعد البناء بـ `13-build-apk.sh` بعناوين `*_HOST` الصحيحة |
 | `docker build` يتوقف عند تنزيل الصور | حدود Docker Hub أو DNS | `DOCKER_DNS` في `02-docker-install.sh`، أو حزمة الصور دون إنترنت (`install-guide.md` §13.4) |

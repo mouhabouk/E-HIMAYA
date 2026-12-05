@@ -15,7 +15,8 @@
 #   6. إعداد النواة vm.max_map_count=262144 الذي يحتاجه OpenSearch؛
 #   7. (اختياري) قرص البيانات لـ /var/lib/docker (الدليل §3.6):
 #      - DATA_DIR=/data: حجم بيانات مركّب مسبقا (مثل LVM على /data)، يُربط /data/docker بـ /var/lib/docker دون تهيئة؛
-#      - DATA_DISK=/dev/sdX: قرص ثان فارغ يُهيأ (يمسحه، يُسأل قبله)، ويُرفض إن وُجد عليه قسم أو نظام ملفات أو LVM.
+#      - DATA_DISK=/dev/sdX: قرص ثان فارغ يصبح مجموعة LVM «ehimaya-data» على /data ثم يُربط به Docker (يمسحه، يُسأل
+#        قبله)، ويُرفض إن وُجد عليه قسم أو نظام ملفات أو LVM؛ حجم يمتد على القرصين يُصلح يدويا (الدليل §3.6 الحالة د).
 #
 # الاستعمال:
 #   ADMIN_CIDR=10.20.0.0/24 scripts/install/01-system-prepare.sh
@@ -80,6 +81,22 @@ ok "vm.max_map_count=$(sysctl -n vm.max_map_count)"
 
 step "7/7 قرص البيانات (اختياري)"
 # يجب أن يسبق تثبيت Docker، حتى تُحفظ كل الأحجام (القاعدة، الوسائط، النسخ الاحتياطية) على قرص البيانات.
+# يربط <dir>/docker بـ /var/lib/docker (الدليل §3.6 الحالة أ)، ولا يتم الربط عند الإقلاع إلا بعد تركيب <dir>.
+bind_docker() {
+  local dir=$1
+  if findmnt -n /var/lib/docker >/dev/null; then
+    ok "/var/lib/docker مركّب من قبل: $(findmnt -n -o SOURCE /var/lib/docker)"
+    return
+  fi
+  as_root mkdir -p "$dir/docker" /var/lib/docker
+  grep -qE "^$dir/docker[[:space:]]+/var/lib/docker[[:space:]]" /etc/fstab ||
+    echo "$dir/docker /var/lib/docker none bind,x-systemd.requires-mounts-for=$dir 0 0" |
+      as_root tee -a /etc/fstab >/dev/null
+  as_root systemctl daemon-reload
+  as_root mount -a
+  findmnt /var/lib/docker
+  df -h /var/lib/docker
+}
 if [ -n "${DATA_DIR:-}" ] && [ -n "${DATA_DISK:-}" ]; then
   die "DATA_DIR أو DATA_DISK، لا الاثنان"
 fi
@@ -87,38 +104,32 @@ if command -v docker >/dev/null 2>&1 && { [ -n "${DATA_DIR:-}" ] || [ -n "${DATA
   die "Docker مثبت من قبل: انقل معطياته يدويا كما في الدليل §3.6 الحالة ج"
 fi
 if [ -n "${DATA_DIR:-}" ]; then
-  # الحالة أ: حجم مركّب مسبقا (مثلا LVM ubuntu--vg-data على /data)، لا تهيئة.
+  # الحالة أ: حجم بيانات مركّب مسبقا على /data (على قرص البيانات وحده، الدليل §2.5)، لا تهيئة.
   findmnt -n "$DATA_DIR" >/dev/null || die "$DATA_DIR غير مركّب: لا أربط Docker بمجلد على قرص النظام"
-  if findmnt -n /var/lib/docker >/dev/null; then
-    ok "/var/lib/docker مركّب من قبل: $(findmnt -n -o SOURCE /var/lib/docker)"
-  else
-    as_root mkdir -p "$DATA_DIR/docker" /var/lib/docker
-    grep -qE "^$DATA_DIR/docker[[:space:]]+/var/lib/docker[[:space:]]" /etc/fstab ||
-      echo "$DATA_DIR/docker /var/lib/docker none bind,x-systemd.requires-mounts-for=$DATA_DIR 0 0" |
-        as_root tee -a /etc/fstab >/dev/null
-    as_root systemctl daemon-reload
-    as_root mount -a
-    findmnt /var/lib/docker
-    df -h /var/lib/docker
-  fi
+  bind_docker "$DATA_DIR"
 elif [ -n "${DATA_DISK:-}" ]; then
   # الحالة ب: قرص ثان فارغ.
   [ -b "$DATA_DISK" ] || die "$DATA_DISK ليس قرصًا"
   if grep -q 'LABEL=ehimaya-data' /etc/fstab; then
     ok "قرص البيانات مهيأ من قبل"
+    bind_docker /data
   else
     # يُرفض القرص الذي يحمل قسما أو نظام ملفات أو عضوية LVM: تهيئته تمحو معطيات أو تعطّل حجما (مثل /data).
     if [ "$(lsblk -n -o NAME "$DATA_DISK" | wc -l)" -gt 1 ] || [ -n "$(lsblk -n -d -o FSTYPE "$DATA_DISK" | tr -d ' ')" ]; then
       lsblk -f "$DATA_DISK"
-      die "$DATA_DISK ليس فارغا (قسم أو نظام ملفات أو LVM). إن كان جزءا من حجم مركّب على /data فاستعمل DATA_DIR=/data"
+      die "$DATA_DISK ليس فارغا (قسم أو نظام ملفات أو LVM). إن كان حجم /data يمتد عليه وعلى قرص النظام فأصلحه بالدليل §3.6 الحالة د؛ وإن كان قرص بيانات مستقلا مركّبا فاستعمل DATA_DIR=/data"
     fi
-    if confirm "سيُمسح كل ما في $DATA_DISK ويُركَّب على /var/lib/docker. أتابع؟"; then
-      as_root mkfs.ext4 -L ehimaya-data "$DATA_DISK"
-      as_root mkdir -p /var/lib/docker
-      echo 'LABEL=ehimaya-data /var/lib/docker ext4 defaults,noatime 0 2' | as_root tee -a /etc/fstab >/dev/null
+    if confirm "سيُمسح كل ما في $DATA_DISK ويصبح مجموعة LVM «ehimaya-data» على /data، ويُربط به /var/lib/docker. أتابع؟"; then
+      # مجموعة LVM مستقلة على قرص البيانات وحده (الدليل §2.5): تُكبَّر لاحقا بـ pvresize و lvextend -r.
+      as_root pvcreate "$DATA_DISK"
+      as_root vgcreate ehimaya-data "$DATA_DISK"
+      as_root lvcreate -y -n data -l 100%FREE ehimaya-data
+      as_root mkfs.ext4 -L ehimaya-data /dev/ehimaya-data/data
+      as_root mkdir -p /data
+      echo 'LABEL=ehimaya-data /data ext4 defaults,noatime 0 2' | as_root tee -a /etc/fstab >/dev/null
       as_root systemctl daemon-reload
-      as_root mount -a
-      df -h /var/lib/docker
+      as_root mount /data
+      bind_docker /data
     fi
   fi
 else
