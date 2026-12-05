@@ -730,6 +730,29 @@ async def finalize_axis(session: AsyncSession, principal: Principal, axis: Axis,
     return axis
 
 
+async def reset_levels(session: AsyncSession, principal: Principal, axis: Axis) -> list[int]:
+    """After a final closing, the gouvernorats of the axis go back to the «normal» operational level, except those an
+    other open axis still covers. Recorded like any change of level (``oplevel.change``, with the axis in the reason),
+    so the rooms, the priority and the incidents follow (``ops.levels.set_levels``)."""
+    from app.modules.ops import levels as op_levels
+    from app.modules.ops.models import OpLevel
+
+    codes = await codes_of(session, axis)
+    if not codes:
+        return []
+    still = set()
+    for other in await session.scalars(select(Axis).where(Axis.status == "open", Axis.parent_id.is_(None))):
+        still.update(await codes_of(session, other))
+    current = await op_levels.levels_of(session, [c for c in codes if c not in still])
+    back = sorted(c for c, level in current.items() if level is not OpLevel.NORMAL)
+    if back:
+        await op_levels.set_levels(
+            session, principal, back, OpLevel.NORMAL, f"انتهاء الأزمة: إغلاق المحور {axis.number} نهائيا"
+        )
+        await add_event(session, axis.id, principal, "levels_reset", {"gouvernorats": back})
+    return back
+
+
 MEMORY_TYPE = {
     "flood": "flood",
     "forest_fire": "fire",

@@ -6,7 +6,9 @@ Five places keep a lesson or a recommendation, each with its own screen and rule
 * ``securing``: a securing (``programme.securing_lesson``: the same columns);
 * ``register``: a document of the register (``register.recommendation``: who acts, deadline, status);
 * ``inspection``: an inspection report (``insp.recommendation``: detailed or general, with a priority);
-* ``exercise``: the evaluation of a virtual exercise (the evaluator's notes on each inject, and the conclusion).
+* ``exercise``: the evaluation of a virtual exercise (the evaluator's notes on each inject, and the conclusion);
+* ``incident``: the lesson written in the closing evaluation of an intervention (``ops.incident.evaluation``, 0162:
+  the connected national flood exercise found it reached neither this register nor the memory).
 
 This register reads them together, with their source, and answers one question: which lessons and recommendations
 stand, who follows them, and have they reached the national memory? Every source keeps its own table, scope (row-level
@@ -33,12 +35,13 @@ from app.modules.drill.models import Evaluation, Exercise, Inject
 from app.modules.inspections.models import Inspection
 from app.modules.inspections.models import Recommendation as InspectionRecommendation
 from app.modules.knowledge.models import LessonDeposit, MemoryEntry
+from app.modules.ops.models import Incident
 from app.modules.programmes.securing_models import Securing, SecuringLesson
 from app.modules.register.models import Document
 from app.modules.register.models import Recommendation as DocumentRecommendation
 
-Source = Literal["axis", "securing", "register", "inspection", "exercise"]
-SOURCES: tuple[Source, ...] = ("axis", "securing", "register", "inspection", "exercise")
+Source = Literal["axis", "securing", "register", "inspection", "exercise", "incident"]
+SOURCES: tuple[Source, ...] = ("axis", "securing", "register", "inspection", "exercise", "incident")
 Kind = Literal["lesson", "recommendation"]
 #: The one status every source is read in (null: a note with no follow-up, an inspection's or an exercise's).
 Status = Literal["open", "in_progress", "done", "dropped"]
@@ -301,12 +304,57 @@ async def _exercise(session: AsyncSession, parent: uuid.UUID | None) -> list[Les
     return out
 
 
+def incident_label(x: Incident) -> str:
+    return f"تدخل · {x.title or x.category}"
+
+
+async def incident_lessons(session: AsyncSession, ids: list[uuid.UUID] | None) -> list[LessonEntry]:
+    """The lessons of the closing evaluations, of every intervention (``ids`` None) or of the given ones."""
+    query = select(Incident).where(Incident.evaluation["lessons"].astext != "")
+    if ids is not None:
+        if not ids:
+            return []
+        query = query.where(Incident.id.in_(ids))
+    rows = list(await session.scalars(query.order_by(Incident.updated_at.desc()).limit(LIMIT)))
+    deposits = await _deposits(session, "incident", {x.id for x in rows})
+    out = []
+    for x in rows:
+        ev = x.evaluation or {}
+        closed = datetime.fromisoformat(ev["closed_at"]) if ev.get("closed_at") else x.updated_at
+        at, memory_id = _deposited(deposits.get(x.id), closed)
+        out.append(
+            LessonEntry(
+                id=x.id,
+                source="incident",
+                parent_id=x.id,
+                parent_label=incident_label(x),
+                kind="lesson",
+                text=str(ev.get("lessons") or ""),
+                owner=ev.get("closed_by_name") or ev.get("closed_by"),
+                due_on=None,
+                status=None,
+                proof=None,
+                overdue=False,
+                gouvernorat_code=x.gouvernorat_code,
+                at=closed,
+                deposited_at=at,
+                memory_id=memory_id,
+            )
+        )
+    return out
+
+
+async def _incident(session: AsyncSession, parent: uuid.UUID | None) -> list[LessonEntry]:
+    return await incident_lessons(session, None if parent is None else [parent])
+
+
 _READERS = {
     "axis": _axis,
     "securing": _securing,
     "register": _register,
     "inspection": _inspection,
     "exercise": _exercise,
+    "incident": _incident,
 }
 
 
@@ -344,6 +392,7 @@ _SOURCE_AR = {
     "register": "وثيقة السجل",
     "inspection": "تفقد",
     "exercise": "تمرين افتراضي",
+    "incident": "تدخل",
 }
 _STATUS_AR = {"open": "مفتوح", "in_progress": "قيد الإنجاز", "done": "منجز", "dropped": "متروك"}
 _KIND_AR = {"lesson": "درس مستفاد", "recommendation": "توصية"}
@@ -382,6 +431,10 @@ async def _parent(session: AsyncSession, source: Source, parent_id: uuid.UUID) -
         e = await session.get(Exercise, parent_id)
         if e is not None:
             return f"تمرين: {e.title}", e.started_at or e.planned_start, sorted(e.gouvernorats or [])
+    elif source == "incident":
+        n = await session.get(Incident, parent_id)
+        if n is not None:
+            return incident_label(n), n.opened_at, [n.gouvernorat_code] if n.gouvernorat_code else []
     raise HTTPException(status.HTTP_404_NOT_FOUND, "record_not_found")
 
 
@@ -459,6 +512,29 @@ async def deposit(session: AsyncSession, principal: Principal, body: DepositIn) 
         details={"memory_id": str(entry.id), "count": len(rows)},
     )
     return DepositOut(memory_id=str(entry.id), deposited=len(rows))
+
+
+async def mark_deposited(
+    session: AsyncSession,
+    principal: Principal,
+    source: Source,
+    parent_ids: list[uuid.UUID],
+    memory_id: uuid.UUID,
+    at: datetime,
+) -> None:
+    """Records that the lessons of these records went into a memory entry (the attached interventions of an axis)."""
+    for parent_id in dict.fromkeys(parent_ids):
+        record = await session.scalar(
+            select(LessonDeposit)
+            .where(LessonDeposit.source == source, LessonDeposit.parent_id == parent_id)
+            .with_for_update()
+        )
+        if record is None:
+            record = LessonDeposit(source=source, parent_id=parent_id, count=0, deposited_by="")
+            session.add(record)
+        record.memory_id, record.count = memory_id, 1
+        record.deposited_by, record.deposited_by_name = audit.actor_of(principal), audit.name_of(principal)
+        record.deposited_at = record.updated_at = at
 
 
 def book(rows: list[LessonEntry]) -> table_export.Book:

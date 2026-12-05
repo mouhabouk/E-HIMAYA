@@ -376,6 +376,8 @@ async def close(principal: Reader, session: Session, axis_id: uuid.UUID, body: s
         await service.finalize_axis(session, principal, axis, body.summary)
     else:
         await service.close_axis(session, principal, axis, body.summary, final=body.final)
+    if body.final and body.reset_levels:
+        await service.reset_levels(session, principal, axis)
     out = await _axis_out(session, principal, axis, await service.gouvernorat_names(session))
     await session.commit()
     return out

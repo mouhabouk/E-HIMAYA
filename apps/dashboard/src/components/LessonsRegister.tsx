@@ -27,6 +27,8 @@ function recordLink(e: LessonEntry): string {
       return `/inspections/records/${e.parent_id}`;
     case "exercise":
       return `/drills/${e.parent_id}`;
+    case "incident":
+      return `/incidents/${e.parent_id}`;
   }
 }
 

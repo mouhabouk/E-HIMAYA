@@ -1627,6 +1627,8 @@
   "staffBackupHazmat": "مواد خطرة",
   "staffBackupPolice": "أمن",
   "staffBackupHeavy": "معدات ثقيلة",
+  "staffBackupBoat": "زورق إنقاذ",
+  "staffBackupDivers": "غطاسون",
   "staffDangerFireSpread": "انتشار النار",
   "staffDangerCollapse": "انهيار",
   "staffDangerGas": "غاز أو مواد خطرة",

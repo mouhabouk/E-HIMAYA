@@ -338,6 +338,8 @@ const backupKinds = [
   'hazmat',
   'police',
   'heavy_equipment',
+  'boat',
+  'divers',
 ];
 
 /// Chips of "danger to the crew".

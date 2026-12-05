@@ -612,8 +612,9 @@ export function crisisApi(api: ApiClient) {
       api.request<Axis>(axis(id), { method: "PATCH", body }),
     escalateAxis: (id: string, gouvernorats: number[], reason: string) =>
       api.request<Axis>(`${axis(id)}/escalate`, { method: "POST", body: { gouvernorats, reason } }),
-    closeAxis: (id: string, summary: string, final = true) =>
-      api.request<Axis>(`${axis(id)}/close`, { method: "POST", body: { summary, final } }),
+    // A final closing brings the gouvernorats back to the «normal» level unless the commander keeps them (reset_levels).
+    closeAxis: (id: string, summary: string, final = true, resetLevels = true) =>
+      api.request<Axis>(`${axis(id)}/close`, { method: "POST", body: { summary, final, reset_levels: resetLevels } }),
     // Yamen 2026-12-04: the crisis summary through the reports engine (PDF, Excel, CSV), open or closed.
     exportAxisSummary: (id: string, format: ExportFormat, lang: string): Promise<Download> =>
       fetchExport(api, `${axis(id)}/summary/export`, format, "crisis-summary", { query: { lang } }),

@@ -108,6 +108,8 @@ BACKUP = {
     "hazmat": "مواد خطرة",
     "police": "أمن",
     "heavy_equipment": "آلية ثقيلة",
+    "boat": "زورق إنقاذ",
+    "divers": "غطاسون",
 }
 DANGER = {
     "fire_spread": "امتداد النار",

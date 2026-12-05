@@ -5533,7 +5533,9 @@
       "water_tanker": "Water tanker",
       "hazmat": "Hazardous materials",
       "police": "Security",
-      "heavy_equipment": "Heavy equipment"
+      "heavy_equipment": "Heavy equipment",
+      "boat": "Rescue boat",
+      "divers": "Divers"
     },
     "dangerKind": {
       "fire_spread": "Fire spreading",
@@ -6225,6 +6227,7 @@
         "label": "Type of closing",
         "final": "Final closing (never reopened)",
         "partial": "Partial closing (reopened if the crisis returns)",
+        "resetLevels": "Bring the gouvernorats of the axis back to the «normal» level",
         "partialPill": "Partially closed",
         "reopen": "Reopen the axis",
         "reopenReason": "Reason for reopening (a new case, for example)"
@@ -6339,7 +6342,8 @@
       "exposure": "Exposure estimate",
       "building_card": "Building assessment card",
       "building_warning": "Building at risk of collapse warning",
-      "building_sectors": "Assessment neighbourhoods"
+      "building_sectors": "Assessment neighbourhoods",
+      "levels_reset": "Gouvernorats back to the «normal» level"
     },
     "exposure": {
       "ring": "Band around the area",
@@ -15510,7 +15514,7 @@
   },
   "lessonsRegister": {
     "title": "Lessons and recommendations register",
-    "intro": "One register brings together the lessons and recommendations of the crisis axes, securings, register documents, inspections and virtual exercises, with their source and follow-up, and deposits each into the national memory. Each lesson stays where it was written and is edited there.",
+    "intro": "One register brings together the lessons and recommendations of the crisis axes, securings, register documents, inspections, virtual exercises and intervention closing evaluations, with their source and follow-up, and deposits each into the national memory. Each lesson stays where it was written and is edited there.",
     "source": "Source",
     "allSources": "All sources",
     "sources": {
@@ -15518,7 +15522,8 @@
       "securing": "Securing",
       "register": "Register document",
       "inspection": "Inspection",
-      "exercise": "Virtual exercise"
+      "exercise": "Virtual exercise",
+      "incident": "Intervention"
     },
     "state": "State",
     "standing": "Standing only",

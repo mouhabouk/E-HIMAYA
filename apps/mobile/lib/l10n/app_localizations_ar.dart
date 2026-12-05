@@ -5527,6 +5527,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get staffBackupHeavy => 'معدات ثقيلة';
 
   @override
+  String get staffBackupBoat => 'زورق إنقاذ';
+
+  @override
+  String get staffBackupDivers => 'غطاسون';
+
+  @override
   String get staffDangerFireSpread => 'انتشار النار';
 
   @override

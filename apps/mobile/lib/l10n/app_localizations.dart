@@ -9862,6 +9862,18 @@ abstract class AppLocalizations {
   /// **'Heavy equipment'**
   String get staffBackupHeavy;
 
+  /// No description provided for @staffBackupBoat.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescue boat'**
+  String get staffBackupBoat;
+
+  /// No description provided for @staffBackupDivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Divers'**
+  String get staffBackupDivers;
+
   /// No description provided for @staffDangerFireSpread.
   ///
   /// In en, this message translates to:

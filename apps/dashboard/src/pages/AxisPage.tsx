@@ -152,7 +152,11 @@ function Commander({ axis }: { axis: Axis }) {
   const escalate = useMutation({ mutationFn: () => api.escalateAxis(axis.id, extra, text.trim()), onSuccess: () => (setMode("none"), done()) });
   // 0157 (Yamen 2026-12-04): a partial closing may be reopened by the commander; a final one never.
   const [final, setFinal] = useState(true);
-  const close = useMutation({ mutationFn: () => api.closeAxis(axis.id, text.trim(), final), onSuccess: () => (setMode("none"), done()) });
+  const [resetLevels, setResetLevels] = useState(true);
+  const close = useMutation({
+    mutationFn: () => api.closeAxis(axis.id, text.trim(), final, resetLevels),
+    onSuccess: () => (setMode("none"), done()),
+  });
   const error = level.error ?? escalate.error ?? close.error;
   return (
     <div className="commander">
@@ -207,6 +211,12 @@ function Commander({ axis }: { axis: Axis }) {
                   {t(f ? "crisis.axis.closure.final" : "crisis.axis.closure.partial")}
                 </label>
               ))}
+              {final && (
+                <label>
+                  <input type="checkbox" checked={resetLevels} onChange={(e) => setResetLevels(e.target.checked)} />
+                  {t("crisis.axis.closure.resetLevels")}
+                </label>
+              )}
             </fieldset>
           )}
           <label htmlFor={`${id}-t`}>{mode === "escalate" ? t("crisis.axis.reason") : t("crisis.axis.summary")}</label>

@@ -615,7 +615,17 @@ CrewStep = Literal["en_route", "on_scene", "released"]
 COUNTERS = ("injured_light", "injured_serious", "deceased", "rescued", "trapped")
 #: Chips of "backup" and of "danger to the crew" (design §5.4).
 BackupKind = Literal[
-    "fire_engine", "ambulance", "extrication", "ladder", "water_tanker", "hazmat", "police", "heavy_equipment"
+    "fire_engine",
+    "ambulance",
+    "extrication",
+    "ladder",
+    "water_tanker",
+    "hazmat",
+    "police",
+    "heavy_equipment",
+    # A flood needs a boat and divers (connected national flood exercise, additions/43-scenario-reports, report 14).
+    "boat",
+    "divers",
 ]
 DangerKind = Literal["fire_spread", "collapse", "gas", "electricity", "violence", "traffic"]
 BACKUP_KINDS: tuple[str, ...] = BackupKind.__args__  # type: ignore[attr-defined]
@@ -947,7 +957,7 @@ class FirstReportIn(CrewWrite):
     classification: str | None = None
     severity: Severity
     backup_needed: bool = False
-    backup_kinds: list[BackupKind] = Field(default_factory=list, max_length=8)
+    backup_kinds: list[BackupKind] = Field(default_factory=list, max_length=10)
     backup_note: Annotated[Text, StringConstraints(max_length=300)] | None = None
     crew_danger: bool = False
 

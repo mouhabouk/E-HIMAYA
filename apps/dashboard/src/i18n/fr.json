@@ -5533,7 +5533,9 @@
       "water_tanker": "Citerne d'eau",
       "hazmat": "Matières dangereuses",
       "police": "Sécurité",
-      "heavy_equipment": "Engins lourds"
+      "heavy_equipment": "Engins lourds",
+      "boat": "Embarcation de sauvetage",
+      "divers": "Plongeurs"
     },
     "dangerKind": {
       "fire_spread": "Propagation du feu",
@@ -6225,6 +6227,7 @@
         "label": "Type de clôture",
         "final": "Clôture définitive (jamais rouvert)",
         "partial": "Clôture partielle (rouvert si la crise revient)",
+        "resetLevels": "Ramener le niveau opérationnel des gouvernorats de l'axe à «normal»",
         "partialPill": "Clos partiellement",
         "reopen": "Rouvrir l'axe",
         "reopenReason": "Motif de la réouverture (un nouveau cas, par exemple)"
@@ -6339,7 +6342,8 @@
       "exposure": "Estimation de la population exposée",
       "building_card": "Fiche d'évaluation d'un bâtiment",
       "building_warning": "Alerte bâtiment menaçant ruine",
-      "building_sectors": "Quartiers de l'évaluation"
+      "building_sectors": "Quartiers de l'évaluation",
+      "levels_reset": "Retour des gouvernorats au niveau «normal»"
     },
     "exposure": {
       "ring": "Bande autour de la zone",
@@ -15510,7 +15514,7 @@
   },
   "lessonsRegister": {
     "title": "Registre des enseignements et recommandations",
-    "intro": "Un seul registre réunit les enseignements et recommandations des axes de crise, sécurisations, documents du registre, inspections et exercices virtuels, avec leur source et leur suivi, et verse chacun à la mémoire nationale. Chaque enseignement reste à sa place d'origine et s'y modifie.",
+    "intro": "Un seul registre réunit les enseignements et recommandations des axes de crise, sécurisations, documents du registre, inspections, exercices virtuels et évaluations de clôture des interventions, avec leur source et leur suivi, et verse chacun à la mémoire nationale. Chaque enseignement reste à sa place d'origine et s'y modifie.",
     "source": "Source",
     "allSources": "Toutes les sources",
     "sources": {
@@ -15518,7 +15522,8 @@
       "securing": "Sécurisation",
       "register": "Document du registre",
       "inspection": "Inspection",
-      "exercise": "Exercice virtuel"
+      "exercise": "Exercice virtuel",
+      "incident": "Intervention"
     },
     "state": "État",
     "standing": "En cours seulement",
