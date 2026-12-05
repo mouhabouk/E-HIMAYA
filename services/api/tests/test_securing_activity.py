@@ -2,17 +2,25 @@
 activity in the programme that covers its day, or links the one the room programmed; the activity follows the
 securing (title, day, hours, place, status) and the programme no longer edits, removes or follows it by hand."""
 
-from datetime import datetime, time, timedelta
+import secrets
+from datetime import date, datetime, time, timedelta
 from typing import Any
 
 import httpx
 
 from app.modules.schedule.domain import TUNIS
 from tests.test_schedule import URL as SCHED
-from tests.test_schedule import add, item, monday, week
+from tests.test_schedule import add, item, week
 from tests.test_securings import URL, new_securing, room
 
 Staff = Any
+
+
+def monday() -> date:
+    """A Monday of a past year of its own (as the schedule's tests), after 1911: before it Tunis kept its local mean
+    time, an offset in seconds that an ISO time cannot carry."""
+    day = date(secrets.choice(range(1912, 1999)), secrets.choice(range(1, 13)), 10)
+    return day - timedelta(days=day.weekday())
 
 
 def _at(day: Any, hour: int) -> str:
