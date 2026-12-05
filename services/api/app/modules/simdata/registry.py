@@ -45,6 +45,8 @@ GENERATED: dict[str, str] = {
     "weather.fire_readiness.simulated": "جاهزية الحرائق محسوبة على طقس محاكى",
     "weather.rain_month.simulated": "أمطار شهرية من المحاكي",
     "weather.river_forecast.simulated": "تصريف أودية من المحاكي",
+    "weather.forecast_issue.simulated": "توقع صادر محفوظ من محاكي الطقس",
+    "weather.observed_day.simulated": "يوم مرصود من محاكي الطقس",
     "weather.spi.simulated": "مؤشر الجفاف محسوب على أمطار محاكاة",
     "snacr.dataset.simulated": "سنة أرشيف مولّدة على توزيعات 2022: تُعوَّض بملف المكتب",
     "snacr.plan.simulated": "خطة محسوبة على سنوات محاكاة",
