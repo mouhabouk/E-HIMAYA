@@ -1,0 +1,46 @@
+@startuml
+!include style.iuml
+title Cas d'utilisation : l'application « ء-حماية شريك » (concept PTN-V, [SIM])
+left to right direction
+actor "Agent d'organisme\n(profil : patrouille, SAMU,\nhôpital, tour, liaison...)" as AG
+actor "Représentant au comité\n(gouverneur, membre, ministre)" as RC
+actor "Salle d'opérations" as SO
+actor "Comité de gestion de crise" as CC
+actor "Administrateur système" as AD
+actor "Gestionnaire des comptes\nde l'organisme" as GM
+rectangle "ء-حماية شريك (socle commun, existant côté serveur)" {
+  usecase "Activer le téléphone\n(QR temporaire de l'organisme)" as U1
+  usecase "Recevoir une demande\n(sonnerie sur l'écran verrouillé, SMS de secours)" as U2
+  usecase "Répondre : reçu, accepter (moyen, heure),\nrefuser (motif), en route, sur place, terminé" as U3
+  usecase "Carte de l'incident\n(couches permises à l'organisme)" as U4
+  usecase "Messages liés à l'incident\navec la salle" as U5
+  usecase "Directives générales ou propres\nà l'organisme : réception, exécution" as U6
+}
+rectangle "Bibliothèque de chaque organisme (programmée à la convention)" {
+  usecase "Garde : route fermée, disparu,\névacuation, plages" as P1
+  usecase "Police : périmètre, circulation,\nPV sur motif écrit" as P2
+  usecase "Santé : tri START sans identité,\ncapacité hospitalière en direct" as P3
+  usecase "Comités : décision signée,\nélever la région en « crise »" as P4
+  usecase "Forêts, armée, équipement :\nfoyer, appui (moyen, heure), engins" as P5
+}
+AD --> U1 : mode « dans la plateforme »\n(un clic, organisme par organisme)
+GM --> U1
+AG --> U1
+SO --> U2
+AG --> U2
+AG --> U3
+AG --> U4
+AG --> U5
+SO --> U5
+CC --> U6
+RC --> U6
+AG --> P1
+AG --> P2
+AG --> P3
+RC --> P4
+AG --> P5
+U3 ..> U2 : <<include>>
+P1 ..> U3 : <<extend>>
+P3 ..> U3 : <<extend>>
+note bottom of U4 : le serveur impose le champ du siège\n(organisme, sous-unité, zone, catégories) : hors champ = 404
+@enduml

@@ -25,7 +25,7 @@ const pres = new pptxgen();
 // Minutes per slide (seconds, about 14 minutes): written into the notes and as each slide's "After" time with a fade, the
 // way PowerPoint writes them, so the Transitions tab can change both (lib/transitions.js). The show waits for clicks
 // until "Use Timings" is ticked.
-const MIN = [30, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60];
+const MIN = [30, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60];
 {
   const add = pres.addSlide.bind(pres);
   let n = 0;
@@ -412,7 +412,33 @@ pres.addSection({ title: 'الخطوات القادمة' });
   s.addNotes('خمس خطوات نحو الإطلاق. كل خطوة تبدأ بموافقة الديوان، والتجربة الميدانية في ولاية واحدة تسبق أي تعميم.');
 }
 
-// ---------- 14. Closing ----------
+// ---------- 14. Every body a partner (concept, Yamen 2026-12-05) ----------
+{
+  const s = content('الخطوات القادمة', 'كل جهة شريك: اليوم بالهاتف، وغدا بضغطة زر', 'تطبيق «ء-حماية شريك» في التصور العام: تصوّر لا برمجة، يُفعَّل عند الاتفاقية مع كل جهة');
+  const pts = [
+    ['الفكرة', 'الحرس والشرطة والجيش والصحة والغابات والتجهيز واللجان شركاء في المنظومة: تستلم الطلب في هاتفها وتقبل أو ترفض وتسجّل حالتها، والقاعة ولجنة الأزمة تريان ردّها في اللحظة نفسها', 'handshake', 'teal'],
+    ['التنسيق', 'القاعة تستقبل وتوجّه، لجنة إدارة الأزمة تأمر، والجهة تنفّذ وتردّ، من مصدر واحد؛ والخادم يفرض مجال كل جهة وخصوصيتها', 'hub', 'navy'],
+    ['اليوم وغدا', 'اليوم جهة اتصال بالهاتف دون اتفاقية؛ غدا بضغطة زر على البنية الأساسية المنجزة، والجزئيات تُبرمج حسب خصوصية كل جهة', 'rocket_launch', 'green'],
+  ];
+  const rx = W / 2 + 0.1, rw = W - M - rx;
+  pts.forEach(([t, d, ic, tone], i) => {
+    const y = 1.95 + i * 1.62;
+    card(s, rx, y, rw, 1.45, { name: 'ptn-' + i });
+    tile(s, rx + rw - 0.25 - 0.7, y + 0.25, 0.7, tone, ic);
+    text(s, t, { x: rx + 0.25, y: y + 0.18, w: rw - 1.3, h: 0.4, fontSize: 17, bold: true });
+    text(s, d, { x: rx + 0.25, y: y + 0.56, w: rw - 1.3, h: 0.85, fontSize: 12.5, color: HEX.muted, fit: 'shrink' });
+  });
+  const ph = 3.8, pw = ph * 390 / 844, gap = 0.2;
+  [['c2-ringing', 'طلب يرنّ'], ['p05-health-samu', 'الصحة · SAMU'], ['p07-committee-governor', 'اللجنة الجهوية']].forEach(([f, cap], i) => {
+    const x = W / 2 - 0.3 - pw - i * (pw + gap);
+    s.addImage({ path: "../../partners/shots/" + f + ".png", x, y: 2.1, w: pw, h: ph, rounding: false, altText: 'لقطة تصوّر [SIM] من «ء-حماية شريك»: ' + cap });
+    text(s, cap, { x, y: 2.1 + ph + 0.05, w: pw, h: 0.3, fontSize: 11, bold: true, align: 'center', color: HEX.muted });
+  });
+  simBadge(s, M, 1.45);
+  s.addNotes('كل جهة متدخلة شريك في المنظومة. اليوم ليست لدينا اتفاقيات، فالجهة تبقى جهة اتصال تطلبها القاعة بالهاتف. البنية الأساسية جاهزة: حسابات الجهات، الإشعار الفوري، تعليمات لجنة الأزمة ومقاعد الجهات. وغدا، عند إمضاء اتفاقية، يفعّل مدير النظام الجهة بضغطة زر، ولا تُبرمج إلا جزئياتها حسب خصوصيتها، في تطبيق واحد اسمه ء-حماية شريك. اللقطات تصوّر بمعطيات تجريبية.');
+}
+
+// ---------- 15. Closing ----------
 {
   const s = pres.addSlide({ masterName: 'DARK', sectionTitle: 'الخطوات القادمة' });
   s.addText('الخطوات المقترحة', { placeholder: 'title', ...AR });

@@ -1,0 +1,28 @@
+@startuml
+!include style.iuml
+title Séquence : aujourd'hui sans convention, demain un clic (concept PTN-V, [SIM])
+actor "Administrateur système" as AD
+participant "Tableau de bord\n(permissions, organismes)" as DB
+participant "API liaison\n(mode, comptes)" as API
+participant "Catalogue\n(features)" as CAT
+actor "Gestionnaire des comptes\nde l'organisme" as GM
+actor "Agent d'organisme\n(ء-حماية شريك)" as AG
+actor "Salle d'opérations" as SO
+== Aujourd'hui : organisme « en contact » ==
+SO -> SO : appel téléphonique (annuaire OS20)
+SO -> API : consigne réception et exécution\naprès l'appel
+== Convention signée ==
+AD -> DB : mode « dans la plateforme »
+DB -> API : PUT mode de l'organisme
+API -> CAT : révèle la bibliothèque de l'organisme\n(pages, onglets, boutons, couches)
+GM -> API : ajoute les membres (dans le plafond)
+AD -> API : accepte les comptes
+AG -> API : active le téléphone (QR : serveur, organisme, profil)
+API --> AG : écrans de son profil (lus du catalogue)
+== Première demande ==
+SO -> API : signalement dans le champ de l'organisme
+API -> AG : push « demande » (sans contenu), sonnerie
+AG -> API : accepter (moyen, heure) puis en route, sur place, terminé
+API --> SO : état (flux de synchronisation)
+note over API, CAT : rien n'est reconstruit : même code, même source,\nmême catalogue ; seules les parties propres\nà l'organisme sont programmées
+@enduml
