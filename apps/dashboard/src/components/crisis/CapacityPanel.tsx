@@ -13,6 +13,9 @@ const LEVEL_TONE: Record<string, string> = { ok: "green", warning: "amber", satu
 const ER_TONE = { normal: "green", saturated: "amber", closed: "red" } as const;
 const pct = (n: number | null) => (n === null ? "—" : `${Math.round(n * 100)}%`);
 
+/** Report 16 (ز2): the triage colours of the casualties taken to each hospital. */
+const TRIAGE_TONE: Readonly<Record<string, string>> = { red: "red", yellow: "amber", green: "green", black: "slate" };
+
 /**
  * «الطاقة والإيواء» (OS5), a tab of the crisis axis: the live capacity of the hospitals of its gouvernorats once the
  * room activates it, the casualties taken to each hospital, the shelters (and the isolation centres of a health
@@ -209,6 +212,11 @@ export function CapacityPanel({ axis }: { axis: Axis }) {
               {d.casualties.map((c) => (
                 <li key={c.feature_id}>
                   <span dir="auto">{c.hospital}</span> · <strong>{fmt.number(c.count)}</strong>
+                  {Object.entries(c.by_triage ?? {}).map(([k, n]) => (
+                    <span key={k} className={`pill tone-${TRIAGE_TONE[k] ?? "slate"}`}>
+                      {t(`crew.triageName.${k}`, k)} {fmt.number(n)}
+                    </span>
+                  ))}
                 </li>
               ))}
             </ul>

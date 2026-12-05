@@ -18,6 +18,7 @@ import {
   type GeoPoint,
   type Hospital,
   type HospitalCategory,
+  type IncomingCasualty,
   type TransportKind,
 } from "../../lib/types";
 import { parseNumber } from "../../lib/validators";
@@ -448,6 +449,7 @@ function CapacitySection({ data, beds }: { data: import("../../lib/types").Capac
       {data.next_entry_at && (
         <p className="muted">{t("hospitals.capacity.next", { at: fmt.dateTime(data.next_entry_at) })}</p>
       )}
+      <IncomingList rows={data.incoming ?? []} />
       <form className="form" onSubmit={submit}>
         <fieldset className="chips">
           <legend>{t("hospitals.capacity.er")}</legend>
@@ -538,6 +540,47 @@ function CapacitySection({ data, beds }: { data: import("../../lib/types").Capac
         </div>
       )}
       {transport && <TransportDialog hospital={h} onClose={() => setTransport(null)} />}
+    </section>
+  );
+}
+
+/** Report 16 (ز2): the casualties the crews recorded as taken to this hospital, so it prepares before they arrive. */
+function IncomingList({ rows }: { rows: IncomingCasualty[] }) {
+  const { t } = useTranslation();
+  const fmt = useFormat();
+  return (
+    <section className="incoming" aria-labelledby="cap-incoming">
+      <h3 id="cap-incoming">
+        {t("hospitals.capacity.incoming.title")} <Badge tone={rows.length ? "danger" : "neutral"}>{fmt.number(rows.length)}</Badge>
+      </h3>
+      <p className="muted">{t("hospitals.capacity.incoming.hint")}</p>
+      {rows.length === 0 ? (
+        <p className="muted">{t("hospitals.capacity.incoming.empty")}</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="table table--compact">
+            <caption className="visually-hidden">{t("hospitals.capacity.incoming.title")}</caption>
+            <thead>
+              <tr>
+                <th>{t("hospitals.capacity.incoming.at")}</th>
+                <th>{t("hospitals.capacity.incoming.triage")}</th>
+                <th>{t("hospitals.capacity.incoming.age")}</th>
+                <th>{t("hospitals.capacity.incoming.sex")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={`${r.at}-${i}`}>
+                  <td>{fmt.dateTime(r.at)}</td>
+                  <td>{t(`hospitals.capacity.incoming.triageName.${r.triage}`)}</td>
+                  <td>{t(`hospitals.capacity.incoming.ageName.${r.age_band}`, r.age_band)}</td>
+                  <td>{t(`hospitals.capacity.incoming.sexName.${r.sex}`)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }

@@ -1289,6 +1289,38 @@
         "discharges": "Sorties",
         "transfers": "Transferts",
         "staff_absent": "Personnel absent"
+      },
+      "incoming": {
+        "title": "Victimes en route vers vous",
+        "hint": "Ce que les équipes de la Protection civile ont enregistré ces dernières heures, sans nom. Mettez à jour les lits libres après leur arrivée.",
+        "empty": "Aucune victime enregistrée vers vous ces dernières heures.",
+        "at": "Heure",
+        "triage": "Tri",
+        "age": "Âge",
+        "sex": "Sexe",
+        "sexName": {
+          "female": "Femme",
+          "male": "Homme",
+          "unknown": "Inconnu"
+        },
+        "triageName": {
+          "red": "Rouge · immédiat",
+          "yellow": "Jaune · urgent",
+          "green": "Vert · léger",
+          "black": "Noir · décédé"
+        },
+        "ageName": {
+          "child": "Enfant",
+          "adult": "Adulte",
+          "elderly": "Âgé",
+          "unknown": "Âge inconnu",
+          "under_12": "Moins de 12 ans",
+          "12_17": "12–17 ans",
+          "18_29": "18–29 ans",
+          "30_44": "30–44 ans",
+          "45_59": "45–59 ans",
+          "60_plus": "60 ans et plus"
+        }
       }
     },
     "transport": {

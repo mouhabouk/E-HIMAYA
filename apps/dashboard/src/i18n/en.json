@@ -6124,7 +6124,8 @@
       "resources": "Resources engaged",
       "volunteersHint": "and {{n}} volunteers",
       "decisionsDone": "Decisions carried out",
-      "meanHours": "Mean {{h}} h to carry out"
+      "meanHours": "Mean {{h}} h to carry out",
+      "transported": "Taken to hospital"
     },
     "map": {
       "aria": "Command map: the gouvernorats and the level of their axes. The lists beside it give every value.",

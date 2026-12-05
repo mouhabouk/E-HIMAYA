@@ -83,6 +83,8 @@ class Figures(BaseModel):
     deceased: int = 0
     injured: int = 0
     injured_serious: int = 0
+    # Report 16 (ز4): the casualties the crews recorded as taken to hospital, from the one transport table.
+    transported: int = 0
     rescued: int = 0
     trapped: int = 0
     evacuated: int = 0

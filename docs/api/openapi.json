@@ -11460,6 +11460,13 @@
           "hospital": {
             "$ref": "#/components/schemas/HospitalOut"
           },
+          "incoming": {
+            "items": {
+              "$ref": "#/components/schemas/IncomingCasualty"
+            },
+            "title": "Incoming",
+            "type": "array"
+          },
           "next_entry_at": {
             "anyOf": [
               {
@@ -12191,8 +12198,15 @@
         "type": "object"
       },
       "CasualtyLine": {
-        "description": "Casualties taken to each hospital from the axis' interventions (from the crews' choices).",
+        "description": "Casualties taken to each hospital from the axis' interventions: those the crews recorded as transported, and a\nhospital a crew chose without recording the transport yet (report 16, ز2).",
         "properties": {
+          "by_triage": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Triage",
+            "type": "object"
+          },
           "count": {
             "title": "Count",
             "type": "integer"
@@ -12205,6 +12219,11 @@
           "hospital": {
             "title": "Hospital",
             "type": "string"
+          },
+          "transported": {
+            "default": 0,
+            "title": "Transported",
+            "type": "integer"
           }
         },
         "required": [
@@ -35482,6 +35501,36 @@
           "unread"
         ],
         "title": "IncidentWarnings",
+        "type": "object"
+      },
+      "IncomingCasualty": {
+        "description": "Report 16 (ز2): a casualty a crew recorded as taken to this hospital, without a name.",
+        "properties": {
+          "age_band": {
+            "title": "Age Band",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "sex": {
+            "title": "Sex",
+            "type": "string"
+          },
+          "triage": {
+            "title": "Triage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "triage",
+          "age_band",
+          "sex",
+          "at"
+        ],
+        "title": "IncomingCasualty",
         "type": "object"
       },
       "InjectIn": {
@@ -83712,6 +83761,11 @@
           "shelters": {
             "default": 0,
             "title": "Shelters",
+            "type": "integer"
+          },
+          "transported": {
+            "default": 0,
+            "title": "Transported",
             "type": "integer"
           },
           "trapped": {

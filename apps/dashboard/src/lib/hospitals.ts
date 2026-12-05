@@ -193,7 +193,14 @@ export interface AxisCapacity {
   suggestions: { source: number; source_name: string; target: number; target_name: string; source_occupancy: number; target_occupancy: number }[];
   oxygen_priority: Hospital[];
   days: { day: string; occupancy: number | null; admissions: number; discharges: number }[];
-  casualties: { hospital: string; feature_id: string; count: number }[];
+  /** Report 16 (ز2): recorded as transported (by triage), plus a choice not yet followed by a transport. */
+  casualties: {
+    hospital: string;
+    feature_id: string;
+    count: number;
+    transported?: number;
+    by_triage?: Record<string, number>;
+  }[];
   shelters: { id: string; kind: "shelter" | "isolation"; name: string; capacity: number; occupants: number; updated_at: string }[];
   transports: Transport[];
 }

@@ -313,6 +313,15 @@ class StatusIn(BaseModel):
     staff_absent: Annotated[int, Field(ge=0, le=10_000)] | None = None
 
 
+class IncomingCasualty(BaseModel):
+    """Report 16 (ز2): a casualty a crew recorded as taken to this hospital, without a name."""
+
+    triage: str
+    age_band: str
+    sex: str
+    at: datetime
+
+
 class CapacityOut(BaseModel):
     hospital: HospitalOut
     open: bool
@@ -322,6 +331,8 @@ class CapacityOut(BaseModel):
     axis_name: str | None
     history: list[LiveOut]
     next_entry_at: datetime | None
+    #: Report 16 (ز2): the casualties on their way or brought here in the last hours, from the crews' records.
+    incoming: list[IncomingCasualty] = Field(default_factory=list)
 
 
 class TransportIn(BaseModel):
@@ -408,11 +419,15 @@ class DayPoint(BaseModel):
 
 
 class CasualtyLine(BaseModel):
-    """Casualties taken to each hospital from the axis' interventions (from the crews' choices)."""
+    """Casualties taken to each hospital from the axis' interventions: those the crews recorded as transported, and a
+    hospital a crew chose without recording the transport yet (report 16, ز2)."""
 
     hospital: str
     feature_id: uuid.UUID
     count: int
+    #: Recorded as transported (the crews' transport records), by triage colour.
+    transported: int = 0
+    by_triage: dict[str, int] = Field(default_factory=dict)
 
 
 class ShelterLine(BaseModel):

@@ -56,6 +56,7 @@ _FIGURES = (
     ("deceased", _l("الوفيات", "Décès", "Deaths")),
     ("injured", _l("الإصابات", "Blessés", "Injured")),
     ("injured_serious", _l("منها إصابات خطيرة", "Dont graves", "Of which serious")),
+    ("transported", _l("المنقولون إلى المستشفى", "Transportés à l'hôpital", "Taken to hospital")),
     ("rescued", _l("المُنقَذون", "Secourus", "Rescued")),
     ("evacuated", _l("المُجلَون", "Évacués", "Evacuated")),
     ("shelters", _l("مراكز الإيواء", "Centres d'hébergement", "Shelters")),

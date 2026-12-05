@@ -298,6 +298,31 @@ async def test_accounts_card_capacity_and_crews(
     assert r.status_code == 201, r.text
     assert r.json()["in_axis"] is True and r.json()["rank"] == ranking.index(feature_id) + 1
 
+    # Report 16 (ز2, ز4): the casualties the crew records as taken there reach the hospital tab of the axis (by triage,
+    # the choice counted once), the hospital's own page (without a name) and the axis figures.
+    r = await client.post(
+        f"/api/v1/staff/crisis/axes/{axis_id}/incidents", json={"incident_id": incident_id}, headers=commander
+    )
+    assert r.status_code == 204, r.text
+    tab = (await client.get(f"/api/v1/staff/crisis/axes/{axis_id}/capacity", headers=commander)).json()
+    assert [(c["count"], c["transported"]) for c in tab["casualties"] if c["feature_id"] == feature_id] == [(1, 0)]
+    for step in ("en_route", "on_scene"):
+        assert (await leader.post(f"/missions/{assignment}/status", write(status=step))).status_code == 200
+    for triage in ("red", "red", "yellow"):
+        r = await leader.post(
+            f"/missions/{assignment}/transports",
+            write(triage=triage, age_band="30_44", sex="male", hospital_ref=feature_id),
+        )
+        assert r.status_code == 200, r.text
+    tab = (await client.get(f"/api/v1/staff/crisis/axes/{axis_id}/capacity", headers=commander)).json()
+    [line] = [c for c in tab["casualties"] if c["feature_id"] == feature_id]
+    assert (line["count"], line["transported"], line["by_triage"]) == (3, 3, {"red": 2, "yellow": 1})
+    mine = (await client.get(f"/api/v1/orgs/{org_id}/hospitals/{hid}/capacity", headers=official)).json()
+    assert sorted(c["triage"] for c in mine["incoming"]) == ["red", "red", "yellow"]
+    assert "hospital" not in mine["incoming"][0] and "incident_id" not in mine["incoming"][0]
+    figures = (await client.get(f"/api/v1/staff/crisis/axes/{axis_id}", headers=commander)).json()["axis"]["figures"]
+    assert figures["transported"] == 3
+
     # Stopped: closed again, the entries stay readable in the axis.
     r = await client.post(f"/api/v1/staff/crisis/axes/{axis_id}/capacity/stop", headers=commander)
     assert r.status_code == 200 and r.json()["activation"]["stopped_at"]

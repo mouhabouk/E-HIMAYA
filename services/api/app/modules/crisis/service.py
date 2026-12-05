@@ -44,7 +44,7 @@ from app.modules.crisis_command.models import Activation
 from app.modules.evidence.service import signing_key
 from app.modules.geo.models import Gouvernorat
 from app.modules.liaison.models import Body as LiaisonBody
-from app.modules.ops.models import Assignment, CasualtyCount, CrewAlert, Incident, Resource
+from app.modules.ops.models import Assignment, CasualtyCount, CasualtyTransport, CrewAlert, Incident, Resource
 from app.modules.register import service as register
 from app.modules.settings import service as settings
 from app.modules.settings.domain import CRISIS_SITREP_HOURS
@@ -252,6 +252,9 @@ async def figures(session: AsyncSession, axis_ids: list[uuid.UUID]) -> schemas.F
         ).one()
         out.deceased, light, out.injured_serious, out.rescued, out.trapped = (int(v) for v in c)
         out.injured = light + out.injured_serious
+        out.transported = int(
+            await session.scalar(select(func.count()).where(CasualtyTransport.incident_id.in_(incident_ids))) or 0
+        )
         kinds = await session.execute(
             select(Resource.kind, func.count(func.distinct(Assignment.resource_id)))
             .join(Resource, Resource.id == Assignment.resource_id)

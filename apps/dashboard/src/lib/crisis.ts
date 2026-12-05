@@ -41,6 +41,8 @@ export interface Figures {
   deceased: number;
   injured: number;
   injured_serious: number;
+  /** Report 16 (ز4): the casualties the crews recorded as taken to hospital. */
+  transported?: number;
   rescued: number;
   trapped: number;
   evacuated: number;

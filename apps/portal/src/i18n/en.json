@@ -1289,6 +1289,38 @@
         "discharges": "Discharges",
         "transfers": "Transfers",
         "staff_absent": "Staff absent"
+      },
+      "incoming": {
+        "title": "Casualties coming to you",
+        "hint": "What the Civil Protection crews recorded in the last hours, without names. Update the free beds once they arrive.",
+        "empty": "No casualties recorded towards you in the last hours.",
+        "at": "Time",
+        "triage": "Triage",
+        "age": "Age",
+        "sex": "Sex",
+        "sexName": {
+          "female": "Female",
+          "male": "Male",
+          "unknown": "Unknown"
+        },
+        "triageName": {
+          "red": "Red · immediate",
+          "yellow": "Yellow · urgent",
+          "green": "Green · minor",
+          "black": "Black · deceased"
+        },
+        "ageName": {
+          "child": "Child",
+          "adult": "Adult",
+          "elderly": "Elderly",
+          "unknown": "Age unknown",
+          "under_12": "Under 12",
+          "12_17": "12–17",
+          "18_29": "18–29",
+          "30_44": "30–44",
+          "45_59": "45–59",
+          "60_plus": "60 and over"
+        }
       }
     },
     "transport": {

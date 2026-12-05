@@ -6124,7 +6124,8 @@
       "resources": "Moyens engagés",
       "volunteersHint": "et {{n}} volontaires",
       "decisionsDone": "Décisions exécutées",
-      "meanHours": "Exécution moyenne {{h}} h"
+      "meanHours": "Exécution moyenne {{h}} h",
+      "transported": "Transportés à l’hôpital"
     },
     "map": {
       "aria": "Carte de commandement : les gouvernorats et le niveau de leurs axes. Les listes à côté donnent toutes les valeurs.",
