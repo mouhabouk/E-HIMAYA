@@ -38,6 +38,9 @@ from app.modules.weather.service import ACTIVE_STATUSES, suggestion_out
 log = structlog.get_logger()
 FRAME_MAX_BYTES = 2 * 1024 * 1024
 SEVERITY = {"fire": "high", "smoke": "medium"}
+#: Report 19 (ب4): the readiness level from which a detection is one step graver, and that step.
+RAISE_AT_READINESS = 4
+RAISED = {"low": "medium", "medium": "high"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -207,6 +210,12 @@ async def _suggest(
 ) -> AlertSuggestion | None:
     metric = domain.METRICS[label]
     severity = SEVERITY[label]
+    # Report 19 (ب4): where the decided fire readiness of the day is 4 or 5, a tower's detection is one step graver.
+    from app.modules.weather import readiness_service
+
+    readiness = await readiness_service.level_at(session, tower.lat, tower.lon, now)
+    if readiness is not None and readiness["level"] >= RAISE_AT_READINESS:
+        severity = RAISED.get(severity, severity)
     open_ = await session.scalars(
         select(AlertSuggestion).where(
             AlertSuggestion.metric.in_(tuple(domain.METRICS.values())),
@@ -240,6 +249,7 @@ async def _suggest(
         # Report 19 (ب2): where the fire is likely, a direction from one tower or the crossing of two.
         "estimate": domain.bearing_estimate(tower.lat, tower.lon, tower.bearing_deg, tower.fov_deg, tower.range_m),
         "max_value": round(confidence, 3),
+        "readiness_level": readiness["level"] if readiness else None,
         metric: round(confidence, 3),
     }
     suggestion = AlertSuggestion(

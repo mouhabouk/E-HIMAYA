@@ -6,7 +6,16 @@ import type { ApiClient } from "./api";
  * threshold becomes a suggestion in the alert centre; nothing reaches a citizen from here.
  */
 
-export const SENSOR_KINDS = ["rain_1h", "water_level", "temperature"] as const;
+// Report 19 (ب5): the forest sensors (air humidity, wind gust, smoke as carbon monoxide, fuel moisture).
+export const SENSOR_KINDS = [
+  "rain_1h",
+  "water_level",
+  "temperature",
+  "humidity",
+  "wind",
+  "smoke",
+  "fuel_moisture",
+] as const;
 export type SensorKind = (typeof SENSOR_KINDS)[number];
 export type SensorState = "normal" | "watch" | "alarm" | "silent" | "disabled";
 
@@ -15,7 +24,18 @@ export const KIND_RANGE: Record<SensorKind, { min: number; max: number; step: nu
   rain_1h: { min: 0, max: 300, step: 1 },
   water_level: { min: -10, max: 100, step: 0.1 },
   temperature: { min: -30, max: 60, step: 1 },
+  humidity: { min: 0, max: 100, step: 1 },
+  wind: { min: 0, max: 250, step: 1 },
+  smoke: { min: 0, max: 1000, step: 1 },
+  fuel_moisture: { min: 0, max: 100, step: 1 },
 };
+
+/** Dry air and dry fuel are dangerous as they fall: their alarm threshold is below the watch one (as the API checks). */
+export const FALLING_KINDS: ReadonlySet<SensorKind> = new Set<SensorKind>(["humidity", "fuel_moisture"]);
+
+export function thresholdsOrdered(kind: SensorKind, watch: number, alarm: number): boolean {
+  return FALLING_KINDS.has(kind) ? alarm <= watch : alarm >= watch;
+}
 
 export interface Sensor {
   id: string;

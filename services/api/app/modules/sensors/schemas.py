@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.modules.sensors.domain import MAX_BATCH, Kind, State
 
@@ -12,14 +12,9 @@ Code = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{1,39
 
 
 class _Thresholds(BaseModel):
-    watch_threshold: float = Field(ge=-30, le=300)
-    alarm_threshold: float = Field(ge=-30, le=300)
-
-    @model_validator(mode="after")
-    def _ordered(self) -> "_Thresholds":
-        if self.alarm_threshold < self.watch_threshold:
-            raise ValueError("thresholds_order")
-        return self
+    # Their order follows the kind (an alarm below the watch for humidity and fuel moisture): checked by the route.
+    watch_threshold: float = Field(ge=-30, le=1000)
+    alarm_threshold: float = Field(ge=-30, le=1000)
 
 
 class SensorIn(_Thresholds):

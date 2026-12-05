@@ -93,7 +93,7 @@ describe("SensorsPage", () => {
     fireEvent.change(within(form).getByLabelText("المزوّد"), { target: { value: "الديوان" } });
     fireEvent.change(within(form).getByRole("spinbutton", { name: /عتبة الإنذار/ }), { target: { value: "5" } });
     fireEvent.click(within(form).getByRole("button", { name: "حفظ" }));
-    expect(await within(form).findByRole("alert")).toHaveTextContent("عتبة الإنذار لا تقل عن عتبة الانتباه.");
+    expect(await within(form).findByRole("alert")).toHaveTextContent("عتبة الإنذار أبعد من عتبة الانتباه");
     expect(api.createSensor).not.toHaveBeenCalled();
   });
 

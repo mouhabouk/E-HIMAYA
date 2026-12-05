@@ -17,7 +17,16 @@ Metric = Literal["fire_danger", "wind_gust", "rain_24h", "rain_1h"]
 SuggestionMetric = (
     Metric
     | Literal[
-        "sensor_rain_1h", "sensor_water_level", "sensor_temperature", "tower_fire", "tower_smoke", "river_discharge"
+        "sensor_rain_1h",
+        "sensor_water_level",
+        "sensor_temperature",
+        "sensor_humidity",
+        "sensor_wind",
+        "sensor_smoke",
+        "sensor_fuel_moisture",
+        "tower_fire",
+        "tower_smoke",
+        "river_discharge",
     ]
 )
 Severity = Literal["high", "medium", "low"]

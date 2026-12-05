@@ -365,3 +365,24 @@ async def test_the_owner_and_keeper_of_a_tower_and_its_silence(
     await silence.sweep(session, now + timedelta(minutes=5))
     again = [e["device"]["id"] for e in await outbox_events(session, "device.silent")]
     assert again.count(tower["id"]) == 1 and again.count(str(sensor.id)) == 1
+
+
+async def test_smoke_under_readiness_four_is_one_step_graver(
+    client: httpx.AsyncClient, staff: Staff, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Report 19 (ب4): where the day's decided fire readiness is 4 or 5, a tower's smoke is suggested as high."""
+    from app.modules.weather import readiness_service
+
+    async def level_four(*_: Any, **__: Any) -> dict[str, Any]:
+        return {"level": 4, "delegation_id": 0, "proposal_id": "x", "status": "accepted"}
+
+    monkeypatch.setattr(readiness_service, "level_at", level_four)
+    created = await _create(client, staff)
+    tower, key = created["tower"], created["edge_key"]
+    smoke = _event(tower["code"], key, label="smoke", confidence="0.7", at=datetime.now(UTC) - timedelta(minutes=1))
+    assert (await client.post(INGEST, json=smoke, headers=GATEWAY)).json()["suggestion"] is True
+    raised = await session.scalar(
+        select(AlertSuggestion).where(AlertSuggestion.evidence["tower_id"].astext == tower["id"])
+    )
+    assert raised is not None and (raised.metric, raised.severity) == ("tower_smoke", "high")
+    assert raised.evidence["readiness_level"] == 4

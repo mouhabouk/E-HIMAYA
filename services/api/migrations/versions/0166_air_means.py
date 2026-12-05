@@ -42,7 +42,7 @@ INSERT INTO inv.category (key, kind, family, name, specs, levels, position) VALU
     ('helicopter', 'vehicle', 'air', '{_HELI}'::jsonb, '[]'::jsonb, 0,
      (SELECT coalesce(max(position), 0) + 2 FROM inv.category))
 ON CONFLICT (key) DO NOTHING;
-"""
+"""  # noqa: S608
 
 DOWNGRADE = f"""
 DELETE FROM inv.category WHERE key IN ('water_bomber', 'helicopter')
@@ -52,7 +52,7 @@ ALTER TABLE tracking.kind_rule ADD CONSTRAINT kind_rule_kind_check CHECK (kind I
 ALTER TABLE ops.resource DROP COLUMN owner_body_id;
 ALTER TABLE ops.resource DROP CONSTRAINT resource_kind_check;
 ALTER TABLE ops.resource ADD CONSTRAINT resource_kind_check CHECK (kind IN ({OLD}));
-"""
+"""  # noqa: S608
 
 
 def upgrade() -> None:

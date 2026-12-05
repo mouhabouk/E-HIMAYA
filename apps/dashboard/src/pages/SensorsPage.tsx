@@ -23,6 +23,7 @@ import {
   SENSOR_KINDS,
   STATE_ORDER,
   sensorKeys,
+  thresholdsOrdered,
   type Sensor,
   type SensorIn,
   type SensorKey,
@@ -175,7 +176,7 @@ function SensorForm({
       setError(t("sensors.errors.place"));
       return;
     }
-    if (form.watch_threshold === null || form.alarm_threshold === null || form.alarm_threshold < form.watch_threshold) {
+    if (form.watch_threshold === null || form.alarm_threshold === null || !thresholdsOrdered(form.kind, form.watch_threshold, form.alarm_threshold)) {
       setError(t("sensors.errors.thresholds"));
       return;
     }
@@ -205,6 +206,10 @@ function SensorForm({
                       rain_1h: [20, 40],
                       water_level: [2, 3.5],
                       temperature: [40, 45],
+                      humidity: [25, 15],
+                      wind: [60, 90],
+                      smoke: [50, 200],
+                      fuel_moisture: [15, 10],
                     };
                     setForm((f) => ({
                       ...f,

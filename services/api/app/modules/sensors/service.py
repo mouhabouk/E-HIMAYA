@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import structlog
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -99,7 +99,7 @@ async def ingest(session: AsyncSession, readings: list[RawReading], now: datetim
         if device.last_at is not None and at <= device.last_at:
             continue
         before = device.level
-        after = domain.level_of(value, device.watch_threshold, device.alarm_threshold)
+        after = domain.level_of(value, device.watch_threshold, device.alarm_threshold, Kind(device.kind))
         device.last_value, device.last_at, device.updated_at = value, at, now
         if after != before:
             device.level, device.level_since = after, now
@@ -139,6 +139,8 @@ async def _suggest(session: AsyncSession, device: SensorDevice, value: float, no
     gouvernorat = await session.get(Gouvernorat, device.gouvernorat_code)
     threshold = device.alarm_threshold if device.level == "alarm" else device.watch_threshold
     title, body = _texts(kind, device, value, gouvernorat)
+    # Report 19 (ب5): the hazard follows the sensor's place: inside a forest zone, heat and wind are a fire danger.
+    forest = await in_forest_zone(session, device.lat, device.lon)
     evidence: dict[str, Any] = {
         "source": "sensor",
         "sensor_id": str(device.id),
@@ -151,13 +153,14 @@ async def _suggest(session: AsyncSession, device: SensorDevice, value: float, no
         "unit": domain.UNITS[kind],
         "max_value": value,
         "peak_point": {"lat": device.lat, "lon": device.lon},
+        "forest_zone": forest,
         metric: value,
     }
     suggestion = AlertSuggestion(
         id=uuid.uuid4(),
         metric=metric,
         gouvernorat_codes=[device.gouvernorat_code],
-        hazard=domain.HAZARDS[kind],
+        hazard=domain.hazard_of(kind, forest),
         severity=severity,
         title=title,
         body=body,
@@ -177,6 +180,67 @@ async def _suggest(session: AsyncSession, device: SensorDevice, value: float, no
     return True
 
 
+async def in_forest_zone(session: AsyncSession, lat: float, lon: float) -> bool:
+    """A point inside the délégation of an enabled forest zone of the fire readiness (weather.fire_zone)."""
+    found = await session.scalar(
+        text(
+            "SELECT 1 FROM weather.fire_zone z JOIN geo.delegation d ON d.id = z.delegation_id "
+            "WHERE z.enabled AND d.boundary IS NOT NULL "
+            "AND ST_Contains(d.boundary, ST_SetSRID(ST_MakePoint(:lon, :lat), 4326)) LIMIT 1"
+        ),
+        {"lat": lat, "lon": lon},
+    )
+    return found is not None
+
+
+_FOREST_TEXTS: dict[Kind, tuple[dict[str, str], dict[str, str]]] = {
+    Kind.HUMIDITY: (
+        {"ar": "جفاف الهواء في الغابة", "fr": "Air très sec en forêt", "en": "Very dry air in the forest"},
+        {
+            "ar": "نزلت الرطوبة النسبية عند «{name}» إلى {value}% ({where}). الخطر مرتفع لاندلاع الحرائق: "
+            "لا تشعلوا النار في الغابة وقربها، وأبلغوا فورًا عن أي دخان على الرقم 198.",
+            "fr": "L'humidité de l'air à « {name} » est tombée à {value} % ({where_fr}). Risque d'incendie élevé : "
+            "aucun feu en forêt ni à proximité ; signalez toute fumée au 198.",
+            "en": "Air humidity at “{name}” fell to {value}% ({where_fr}). High fire risk: no fire in or near the "
+            "forest; report any smoke to 198.",
+        },
+    ),
+    Kind.FUEL_MOISTURE: (
+        {"ar": "جفاف الغطاء النباتي", "fr": "Végétation très sèche", "en": "Very dry vegetation"},
+        {
+            "ar": "نزلت رطوبة الوقود النباتي عند «{name}» إلى {value}% ({where}). النار تنتشر بسرعة: "
+            "لا تشعلوا النار ولا تتركوا مخلفات قابلة للاشتعال، وأبلغوا عن أي دخان على الرقم 198.",
+            "fr": "L'humidité du combustible végétal à « {name} » est tombée à {value} % ({where_fr}). Le feu se "
+            "propagerait vite : aucun feu ; signalez toute fumée au 198.",
+            "en": "Fuel moisture at “{name}” fell to {value}% ({where_fr}). Fire would spread fast: no fire; report "
+            "any smoke to 198.",
+        },
+    ),
+    Kind.SMOKE: (
+        {"ar": "دخان مرصود في الغابة", "fr": "Fumée détectée en forêt", "en": "Smoke detected in the forest"},
+        {
+            "ar": "رصد الحساس «{name}» أول أكسيد الكربون بتركيز {value} جزء من المليون ({where}). قد يكون حريقًا "
+            "في بدايته: ابتعدوا عن المكان وأبلغوا على الرقم 198.",
+            "fr": "Le capteur « {name} » mesure {value} ppm de monoxyde de carbone ({where_fr}). Un feu naissant est "
+            "possible : éloignez-vous et appelez le 198.",
+            "en": "The sensor “{name}” measures {value} ppm of carbon monoxide ({where_fr}). A fire may be starting: "
+            "keep away and call 198.",
+        },
+    ),
+    Kind.WIND: (
+        {"ar": "رياح قوية مقيسة", "fr": "Vent fort mesuré", "en": "Strong wind measured"},
+        {
+            "ar": "سجّل الحساس «{name}» هبّات رياح بسرعة {value} كم/س ({where}). تجنّبوا الأشجار والأعمدة، "
+            "ولا تشعلوا النار في الهواء الطلق.",
+            "fr": "Le capteur « {name} » mesure des rafales de {value} km/h ({where_fr}). Évitez les arbres et les "
+            "poteaux, n'allumez aucun feu en plein air.",
+            "en": "The sensor “{name}” measures gusts of {value} km/h ({where_fr}). Keep away from trees and poles, "
+            "light no fire outdoors.",
+        },
+    ),
+}
+
+
 def _texts(
     kind: Kind, device: SensorDevice, value: float, gouvernorat: Gouvernorat | None
 ) -> tuple[dict[str, str], dict[str, str]]:
@@ -184,6 +248,10 @@ def _texts(
     where_ar = gouvernorat.name_ar if gouvernorat else ""
     where_fr = gouvernorat.name_fr if gouvernorat else ""
     shown = f"{value:g}"
+    if kind in _FOREST_TEXTS:
+        title, body = _FOREST_TEXTS[kind]
+        fill = {"name": device.name, "value": shown, "where": where_ar, "where_fr": where_fr}
+        return dict(title), {lang: value_.format(**fill) for lang, value_ in body.items()}
     if kind is Kind.RAIN_1H:
         return (
             {"ar": "أمطار غزيرة مقيسة", "fr": "Fortes pluies mesurées", "en": "Heavy rain measured"},
