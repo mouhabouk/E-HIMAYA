@@ -31,6 +31,7 @@ import type {
   Organization,
   Page,
   PublicCertificate,
+  PublicRewardCertificate,
   Report,
   TeamMember,
   TeamMemberInput,
@@ -158,6 +159,9 @@ export function portalApi(api: ApiClient) {
       api.request<Certificate>(`${orgPath(id)}/certificates/${enc(certId)}/submit`, { method: "POST" }),
     publicCertificate: (code: string, signal?: AbortSignal) =>
       api.request<PublicCertificate>(`/api/v1/public/certificates/${enc(code)}`, { signal, anonymous: true }),
+    /** Self-audit item 7: a reward certificate (code EHR-…) is checked on the same page. */
+    publicRewardCertificate: (code: string, signal?: AbortSignal) =>
+      api.request<PublicRewardCertificate>(`/api/v1/rewards/certificates/${enc(code)}`, { signal, anonymous: true }),
 
     /** Public live location (phase B2): the token comes from the link's fragment and travels in the body only. */
     liveView: (token: string, signal?: AbortSignal) =>
@@ -311,6 +315,7 @@ export const queryKeys = {
   annual: (id: string, year: number) => ["org", id, "annual", year] as const,
   invitation: (token: string) => ["invitation", token] as const,
   publicCertificate: (code: string) => ["public-certificate", code] as const,
+  publicRewardCertificate: (code: string) => ["public-reward-certificate", code] as const,
   certificateKey: ["certificate-key"] as const,
   liveView: (token: string) => ["live-view", token] as const,
   gouvernorats: ["gouvernorats"] as const,

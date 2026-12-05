@@ -11,7 +11,7 @@ import { invalidReasons } from "../lib/certificates";
 import { useFormat, useGouvernorats } from "../lib/hooks";
 import { queryKeys } from "../lib/portalApi";
 import { sameHash, sha256Hex } from "../lib/sha256";
-import type { PublicCertificate } from "../lib/types";
+import type { PublicCertificate, PublicRewardCertificate } from "../lib/types";
 import { VerifyCodeForm } from "./LandingPage";
 import { PageTitle } from "../components/PageTitle";
 
@@ -192,17 +192,60 @@ function CertificateResult({ cert }: { cert: PublicCertificate }) {
   );
 }
 
-/** Public certificate verification (`/verify/:code`), no sign-in (contract §7). */
+/** A reward certificate: initials, distinction and date only (the full name stays on the holder's PDF). */
+function RewardResult({ cert }: { cert: PublicRewardCertificate }) {
+  const { t, i18n } = useTranslation();
+  const fmt = useFormat();
+  const label = cert.distinction_label[i18n.language] ?? cert.distinction_label.ar ?? cert.distinction;
+  return (
+    <>
+      <section className={`card verdict verdict--${cert.valid ? "valid" : "invalid"}`} aria-labelledby="verdict-title">
+        <h2 id="verdict-title">{cert.valid ? t("verify.valid") : t("verify.invalid")}</h2>
+        <p>{cert.valid ? t("verify.reward.validBody", { initials: cert.initials, distinction: label }) : t("verify.invalidBody")}</p>
+      </section>
+      <section className="card">
+        <h2>{t("verify.detailsTitle")}</h2>
+        <dl className="fields">
+          <dt>{t("verify.code")}</dt>
+          <dd className="code">{cert.code}</dd>
+          <dt>{t("verify.kind")}</dt>
+          <dd>{t("verify.kinds.reward")}</dd>
+          <dt>{t("verify.reward.holder")}</dt>
+          <dd>{cert.initials}</dd>
+          <dt>{t("verify.reward.distinction")}</dt>
+          <dd>{label}</dd>
+          <dt>{t("certificate.issuedAt")}</dt>
+          <dd>{fmt.date(cert.date)}</dd>
+        </dl>
+      </section>
+      <SigningKey />
+    </>
+  );
+}
+
+/** A reward certificate's code (EHR-…); the others are the institutions' (EHC-, EHP-). */
+const isReward = (code: string) => code.toUpperCase().startsWith("EHR-");
+
+/** Public certificate verification (`/verify/:code`), no sign-in (contract §7): the one verification page of every
+ * certificate the platform signs (self-audit item 7), whatever its kind. */
 export function VerifyPage() {
   const { t } = useTranslation();
   const { code } = useParams();
   const { api } = useServices();
-  const query = useQuery({
+  const reward = !!code && isReward(code);
+  const orgQuery = useQuery({
     queryKey: queryKeys.publicCertificate(code ?? ""),
     queryFn: ({ signal }) => api.publicCertificate(code ?? "", signal),
-    enabled: !!code,
+    enabled: !!code && !reward,
     retry: false,
   });
+  const rewardQuery = useQuery({
+    queryKey: queryKeys.publicRewardCertificate(code ?? ""),
+    queryFn: ({ signal }) => api.publicRewardCertificate(code ?? "", signal),
+    enabled: reward,
+    retry: false,
+  });
+  const query = reward ? rewardQuery : orgQuery;
 
   return (
     <div className="page page--narrow">
@@ -225,9 +268,11 @@ export function VerifyPage() {
           ) : (
             <ErrorBox error={query.error} onRetry={() => void query.refetch()} />
           )
-        ) : (
-          <CertificateResult cert={query.data} />
-        ))}
+        ) : rewardQuery.data ? (
+          <RewardResult cert={rewardQuery.data} />
+        ) : orgQuery.data ? (
+          <CertificateResult cert={orgQuery.data} />
+        ) : null)}
     </div>
   );
 }

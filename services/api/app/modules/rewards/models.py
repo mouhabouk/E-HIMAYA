@@ -166,6 +166,8 @@ class RewardCertificate(Base):
     issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     issued_by: Mapped[str] = mapped_column(Text)
     signature: Mapped[bytes] = mapped_column(LargeBinary)
+    # Self-audit item 7 (0159): the key that signed it (the platform's one signing core, rotated).
+    key_id: Mapped[str | None] = mapped_column(Text)
     pdf_object_key: Mapped[str | None] = mapped_column(Text)
     pdf_sha256: Mapped[str | None] = mapped_column(Text)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

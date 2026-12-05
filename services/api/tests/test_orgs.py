@@ -17,6 +17,7 @@ from pydantic import SecretStr
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import signing
 from app.core.config import get_settings
 from app.core.db import get_system_sessionmaker
 from app.modules.orgs import documents
@@ -662,24 +663,22 @@ async def test_signing_key_rotation(
 ) -> None:
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-    from app.modules.orgs import certificate
-
     old_seed = os.urandom(32)
     settings = get_settings()
     monkeypatch.setattr(settings, "certificate_signing_key", SecretStr(base64.b64encode(old_seed).decode()))
     cert = await _approved_certificate(client, user, staff, fake_store)
     old_public = Ed25519PrivateKey.from_private_bytes(old_seed).public_key()
-    assert cert["key_id"] == certificate.key_id_of(old_public) and len(cert["key_id"]) == 16
+    assert cert["key_id"] == signing.key_id_of(old_public) and len(cert["key_id"]) == 16
 
     # New key: the old certificate is invalid until the old public key is listed as a previous key.
     monkeypatch.setattr(settings, "certificate_signing_key", SecretStr(base64.b64encode(os.urandom(32)).decode()))
     public = (await client.get(f"/api/v1/public/certificates/{cert['code']}")).json()
     assert public["signature_valid"] is False and public["valid"] is False
-    monkeypatch.setattr(settings, "certificate_previous_public_keys", [certificate.b64(old_public)])
+    monkeypatch.setattr(settings, "certificate_previous_public_keys", [signing.b64(old_public)])
     public = (await client.get(f"/api/v1/public/certificates/{cert['code']}")).json()
     assert public["signature_valid"] is True and public["valid"] is True and public["key_id"] == cert["key_id"]
     key = (await client.get("/api/v1/public/certificate-key")).json()
-    assert key["key_id"] != cert["key_id"] and key["previous_keys"] == {cert["key_id"]: certificate.b64(old_public)}
+    assert key["key_id"] != cert["key_id"] and key["previous_keys"] == {cert["key_id"]: signing.b64(old_public)}
     assert set(key["disclaimer"]) == {"ar", "fr", "en"}
     # A certificate naming an unknown key is not valid, even if another known key would verify it.
     async with get_system_sessionmaker()() as s, s.begin():

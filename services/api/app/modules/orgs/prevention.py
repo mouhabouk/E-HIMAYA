@@ -23,6 +23,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import and_, extract, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import signing
 from app.core.config import get_settings
 from app.core.security import Principal
 from app.core.storage import get_store
@@ -480,9 +481,7 @@ async def _issue(
     now: datetime,
 ) -> Certificate:
     assert visit.declared is not None and visit.comparison is not None
-    key = certificate._private_key()
-    if key is None:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "signing_key_missing")
+    signing.require_key()
     snapshot = {
         **visit.declared,
         "generated_on": service.today().isoformat(),
@@ -511,8 +510,7 @@ async def _issue(
         reviewed_at=now,
         valid_until=valid_until,
     )
-    cert.signature = key.sign(certificate.signed_message(cert.code, cert.fingerprint, valid_until))
-    cert.key_id = certificate.key_id_of(key.public_key())
+    cert.signature, cert.key_id = signing.sign(certificate.signed_message(cert.code, cert.fingerprint, valid_until))
     await certificate._store_pdf(cert, "approved")
     session.add(cert)
     await session.flush()

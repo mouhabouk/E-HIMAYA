@@ -368,6 +368,16 @@ export interface LiveView {
   stopped_at: string | null;
 }
 
+/** A reward certificate's public view (self-audit item 7: the same verification page reads both kinds). */
+export interface PublicRewardCertificate {
+  code: string;
+  valid: boolean;
+  initials: string;
+  distinction: string;
+  distinction_label: Record<string, string>;
+  date: string;
+}
+
 export interface PublicCertificate {
   code: string;
   status: CertificateStatus;

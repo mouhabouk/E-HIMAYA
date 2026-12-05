@@ -90,7 +90,7 @@
   },
   "verify": {
     "title": "Vérification de certificat",
-    "intro": "Vérifiez un certificat de sécurité numérique délivré via e-Himaya.",
+    "intro": "Vérifiez un certificat numérique délivré via e-Himaya : certificat de sécurité d'un établissement ou certificat de reconnaissance.",
     "codeLabel": "Code du certificat",
     "check": "Vérifier",
     "valid": "Certificat valide",
@@ -135,10 +135,16 @@
     "kind": "Type de certificat",
     "kinds": {
       "safety": "Certificat de sécurité (auto-évaluation)",
-      "prevention": "Certificat de prévention après visite"
+      "prevention": "Certificat de prévention après visite",
+      "reward": "Certificat de reconnaissance (récompenses)"
     },
     "withReservations": "avis favorable avec réserves",
-    "preventionDisclaimer": "Le certificat de prévention est délivré par la protection civile après une visite sur site. Son texte et sa validité sont un modèle [SIM] en attente du texte officiel de l’Office."
+    "preventionDisclaimer": "Le certificat de prévention est délivré par la protection civile après une visite sur site. Son texte et sa validité sont un modèle [SIM] en attente du texte officiel de l’Office.",
+    "reward": {
+      "validBody": "Certificat de reconnaissance valide de {{initials}} : {{distinction}}.",
+      "holder": "Titulaire (initiales)",
+      "distinction": "Distinction"
+    }
   },
   "myOrgs": {
     "title": "Mes établissements",
