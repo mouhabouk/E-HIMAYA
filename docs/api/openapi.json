@@ -658,6 +658,97 @@
         "title": "AccountPatch",
         "type": "object"
       },
+      "AccountRequestCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "doctor",
+              "volunteer",
+              "hospital",
+              "body_member",
+              "institution"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "count"
+        ],
+        "title": "AccountRequestCount",
+        "type": "object"
+      },
+      "AccountRequestEntry": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "doctor",
+              "volunteer",
+              "hospital",
+              "body_member",
+              "institution"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "detail",
+          "gouvernorat_code",
+          "submitted_at",
+          "link"
+        ],
+        "title": "AccountRequestEntry",
+        "type": "object"
+      },
       "AccountRequestIn": {
         "properties": {
           "full_name": {
@@ -872,6 +963,30 @@
         "title": "AccountRequestOut",
         "type": "object"
       },
+      "AccountRequestQueue": {
+        "properties": {
+          "counts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountRequestCount"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AccountRequestEntry"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "counts"
+        ],
+        "title": "AccountRequestQueue",
+        "type": "object"
+      },
       "AccountRow": {
         "properties": {
           "enabled": {
@@ -935,8 +1050,8 @@
             "anyOf": [
               {
                 "enum": [
-                  "national",
-                  "gouvernorat"
+                  "gouvernorat",
+                  "national"
                 ],
                 "type": "string"
               },
@@ -1548,6 +1663,37 @@
           "created_at"
         ],
         "title": "ActivityOut",
+        "type": "object"
+      },
+      "ActivityRef": {
+        "properties": {
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "on_date": {
+            "format": "date",
+            "title": "On Date",
+            "type": "string"
+          },
+          "period_id": {
+            "format": "uuid",
+            "title": "Period Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "period_id",
+          "on_date",
+          "status"
+        ],
+        "title": "ActivityRef",
         "type": "object"
       },
       "AddedOut": {
@@ -8409,6 +8555,18 @@
             "title": "Officials",
             "type": "array"
           },
+          "org_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
+          },
           "origin_incident_id": {
             "anyOf": [
               {
@@ -8686,6 +8844,29 @@
             "title": "Officials",
             "type": "array"
           },
+          "org_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
+          },
+          "org_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Name"
+          },
           "public_phone": {
             "anyOf": [
               {
@@ -8810,6 +8991,18 @@
               }
             ],
             "title": "Name"
+          },
+          "org_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
           },
           "public_phone": {
             "anyOf": [
@@ -19090,6 +19283,50 @@
           "events"
         ],
         "title": "DelegationIn",
+        "type": "object"
+      },
+      "DepositIn": {
+        "properties": {
+          "parent_id": {
+            "format": "uuid",
+            "title": "Parent Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "axis",
+              "securing",
+              "register",
+              "inspection",
+              "exercise"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "parent_id"
+        ],
+        "title": "DepositIn",
+        "type": "object"
+      },
+      "DepositOut": {
+        "properties": {
+          "deposited": {
+            "title": "Deposited",
+            "type": "integer"
+          },
+          "memory_id": {
+            "title": "Memory Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "memory_id",
+          "deposited"
+        ],
+        "title": "DepositOut",
         "type": "object"
       },
       "DetachIn": {
@@ -37862,6 +38099,161 @@
           "items"
         ],
         "title": "LeaderboardOut",
+        "type": "object"
+      },
+      "LessonEntry": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "deposited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposited At"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "lesson",
+              "recommendation"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "memory_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memory Id"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "parent_id": {
+            "format": "uuid",
+            "title": "Parent Id",
+            "type": "string"
+          },
+          "parent_label": {
+            "title": "Parent Label",
+            "type": "string"
+          },
+          "proof": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof"
+          },
+          "source": {
+            "enum": [
+              "axis",
+              "securing",
+              "register",
+              "inspection",
+              "exercise"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "in_progress",
+                  "done",
+                  "dropped"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "parent_id",
+          "parent_label",
+          "kind",
+          "text",
+          "owner",
+          "due_on",
+          "status",
+          "proof",
+          "overdue",
+          "gouvernorat_code",
+          "at",
+          "deposited_at",
+          "memory_id"
+        ],
+        "title": "LessonEntry",
         "type": "object"
       },
       "LessonIn": {
@@ -61407,6 +61799,16 @@
       },
       "SecuringDetail": {
         "properties": {
+          "activity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivityRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "attendance": {
             "anyOf": [
               {
@@ -61958,6 +62360,18 @@
             "maxLength": 200,
             "title": "Place Name",
             "type": "string"
+          },
+          "sched_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sched Item Id"
           },
           "starts_at": {
             "format": "date-time",
@@ -102263,6 +102677,29 @@
             "title": "Responsible",
             "type": "string"
           },
+          "securing_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Securing Id"
+          },
+          "securing_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Securing Ref"
+          },
           "series_id": {
             "anyOf": [
               {
@@ -129532,7 +129969,7 @@
             "description": "Not Found"
           },
           "422": {
-            "description": "Unprocessable Entity"
+            "description": "Unprocessable Content"
           },
           "503": {
             "description": "Service Unavailable"
@@ -132690,6 +133127,175 @@
         "tags": [
           "staff",
           "address-warnings"
+        ]
+      }
+    },
+    "/api/v1/staff/admin-board/account-requests": {
+      "get": {
+        "operationId": "account_requests_api_v1_staff_admin_board_account_requests_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "doctor",
+                    "volunteer",
+                    "hospital",
+                    "body_member",
+                    "institution"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRequestQueue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Account Requests",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/staff/admin-board/account-requests/export": {
+      "get": {
+        "operationId": "account_requests_export_api_v1_staff_admin_board_account_requests_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "doctor",
+                    "volunteer",
+                    "hospital",
+                    "body_member",
+                    "institution"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Account Requests Export",
+        "tags": [
+          "accounts"
         ]
       }
     },
@@ -166429,6 +167035,273 @@
           }
         ],
         "summary": "Memory From Incident",
+        "tags": [
+          "staff",
+          "knowledge"
+        ]
+      }
+    },
+    "/api/v1/staff/memory/lessons": {
+      "get": {
+        "operationId": "lesson_register_api_v1_staff_memory_lessons_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "axis",
+                    "securing",
+                    "register",
+                    "inspection",
+                    "exercise"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parent_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Parent Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "standing",
+              "enum": [
+                "standing",
+                "all"
+              ],
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LessonEntry"
+                  },
+                  "title": "Response Lesson Register Api V1 Staff Memory Lessons Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lesson Register",
+        "tags": [
+          "staff",
+          "knowledge"
+        ]
+      }
+    },
+    "/api/v1/staff/memory/lessons/deposit": {
+      "post": {
+        "operationId": "lesson_register_deposit_api_v1_staff_memory_lessons_deposit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepositOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lesson Register Deposit",
+        "tags": [
+          "staff",
+          "knowledge"
+        ]
+      }
+    },
+    "/api/v1/staff/memory/lessons/export": {
+      "get": {
+        "operationId": "lesson_register_export_api_v1_staff_memory_lessons_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "axis",
+                    "securing",
+                    "register",
+                    "inspection",
+                    "exercise"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "standing",
+              "enum": [
+                "standing",
+                "all"
+              ],
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lesson Register Export",
         "tags": [
           "staff",
           "knowledge"

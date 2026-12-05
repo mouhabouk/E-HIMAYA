@@ -249,6 +249,12 @@ export const SCREEN_KINDS: ItemKindDef[] = (
 
 export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
   return {
+    // Self-audit items 6 and 8 (2026-12-05): the one register of lessons and the one queue of account requests.
+    lessons: vi.fn(() => Promise.resolve([])),
+    exportLessons: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "lessons-register.csv" })),
+    depositLessons: vi.fn(() => Promise.resolve({ memory_id: "m1", deposited: 0 })),
+    accountRequests: vi.fn(() => Promise.resolve({ items: [], counts: [] })),
+    exportAccountRequests: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "account-requests.csv" })),
     // Phase P5b: ratings of the mobile app (settings page).
     appFeedback: vi.fn(() =>
       Promise.resolve({ days: 90, count: 0, average: null, by_stars: {}, by_build: [], remarks: [] }),

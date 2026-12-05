@@ -197,6 +197,8 @@ JOURNAL_KINDS: dict[tuple[str, str], str] = {
     ("programme", "revision"): "programme_point",
     ("knowledge", "memory_entry"): "memory",
     ("knowledge", "memory_entry_version"): "memory",
+    # Self-audit item 6 (0161): a record's lessons deposited into the national memory.
+    ("knowledge", "lesson_deposit"): "memory",
     ("strategy", "item"): "strategy",
     ("decision_window", "synonym"): "window",
     ("decision_window", "delegation"): "window",

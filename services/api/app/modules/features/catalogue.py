@@ -3473,6 +3473,20 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPS_MANAGER,
         ),
         button("memory.search", ("البحث", "Recherche", "Search")),
+        # Self-audit item 6 (2026-12-05): one register of the lessons and recommendations of every source (crisis
+        # axis, securing, register document, inspection, virtual exercise), each deposited into the national memory.
+        tab(
+            "memory.lessons",
+            ("سجل الدروس والتوصيات", "Registre des enseignements", "Lessons register"),
+            "GET /memory/lessons",
+            "GET /memory/lessons/export",
+        ),
+        button(
+            "memory.lessons_deposit",
+            ("الإيداع في الذاكرة الوطنية", "Verser à la mémoire nationale", "Deposit into the national memory"),
+            "POST /memory/lessons/deposit",
+            act_as=R.OPS_MANAGER,
+        ),
     ),
     page(
         "library",
@@ -4008,6 +4022,15 @@ CATALOGUE: tuple[Spec, ...] = (
         "/admin",
         ("اللوحة الأم لمدير النظام", "Tableau mère de l'administrateur", "Administrator's mother board"),
         ("* /admin-board",),
+        # Self-audit item 8 (2026-12-05): one queue of the account requests of every flow (doctors, volunteers,
+        # health institutions' accounts, partner bodies' members, institutions), sorted by type; each row opens the
+        # screen where its flow decides.
+        tab(
+            "admin_board.requests",
+            ("طلبات الحسابات", "Demandes de comptes", "Account requests"),
+            "GET /admin-board/account-requests",
+            "GET /admin-board/account-requests/export",
+        ),
         flags="fixed national",
     ),
     page(

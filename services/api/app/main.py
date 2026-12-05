@@ -23,7 +23,7 @@ from app.core.events import relay_forever, start_bus, stop_bus
 from app.core.logging import configure_logging
 from app.core.security import feature_guard
 from app.modules import models as _models  # noqa: F401  (registers every table for cross-module foreign keys)
-from app.modules.access import accounts
+from app.modules.access import account_requests, accounts
 from app.modules.access.router import router as access_router
 from app.modules.access.worker import breakglass_forever
 from app.modules.address_warnings.router import crew_router as address_warnings_crew_router
@@ -579,6 +579,7 @@ def create_app() -> FastAPI:
     )
     for router in routers:
         app.include_router(router)
+    app.include_router(account_requests.router)
     app.include_router(accounts.router)
     app.include_router(features_router)
     app.include_router(feature_systems_router)

@@ -2239,6 +2239,17 @@ erDiagram
         jsonb value
         datetime updated_at
     }
+    knowledge__lesson_deposit {
+        uuid id PK
+        text source
+        uuid parent_id
+        uuid memory_id FK
+        integer count
+        text deposited_by
+        text deposited_by_name
+        datetime deposited_at
+        datetime updated_at
+    }
     knowledge__memory_entry {
         uuid id PK
         jsonb title
@@ -2301,6 +2312,7 @@ erDiagram
         boolean os_dirty
         datetime updated_at
     }
+    knowledge__memory_entry ||--o{ knowledge__lesson_deposit : "memory_id"
     knowledge__memory_entry ||--o{ knowledge__memory_entry_version : "entry_id"
 ```
 
@@ -2352,6 +2364,7 @@ erDiagram
         datetime mode_changed_at
         text mode_reason
         smallint accounts_cap
+        uuid org_id FK
     }
     liaison__body_account {
         uuid id PK
@@ -2562,6 +2575,7 @@ erDiagram
     ops__incident ||--o{ liaison__message : "incident_id"
     ops__incident ||--o{ liaison__party : "incident_id"
     ops__incident ||--o{ liaison__share : "incident_id"
+    org__organization ||--o{ liaison__body : "org_id"
     reports__report ||--o{ liaison__inbound : "report_id"
     telephony__call ||--o{ liaison__call : "telephony_call_id"
 ```
@@ -4898,6 +4912,7 @@ erDiagram
         datetime issued_at
         text issued_by
         blob signature
+        text key_id
         text pdf_object_key
         text pdf_sha256
         datetime revoked_at
@@ -5174,6 +5189,7 @@ erDiagram
         text created_by_name
         datetime created_at
         datetime updated_at
+        uuid securing_id FK
     }
     sched__period {
         uuid id PK
@@ -5258,6 +5274,7 @@ erDiagram
     ops__resource ||--o{ sched__duty_slot : "resource_id"
     ops__unit ||--o{ sched__exchange : "unit_id"
     ops__unit ||--o{ sched__item : "unit_id"
+    programme__securing ||--o{ sched__item : "securing_id"
     register__document ||--o{ sched__item : "plan_document_id"
     sched__duty_slot ||--o{ sched__attendance : "slot_id"
     sched__duty_slot ||--o{ sched__exchange : "slot_id"

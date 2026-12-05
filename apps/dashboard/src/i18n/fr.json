@@ -3728,6 +3728,10 @@
     "fromIncident": {
       "button": "Démarrer une fiche de mémoire",
       "hint": "Crée un brouillon prérempli (chronologie, chiffres, moyens, délais) pour le retour d’expérience ; rien n’est publié."
+    },
+    "tabs": {
+      "entries": "Fiches de mémoire",
+      "lessons": "Registre des enseignements"
     }
   },
   "events": {
@@ -7547,6 +7551,11 @@
         "season": "Même saison les années passées",
         "rise": "Hausse récente des interventions"
       }
+    },
+    "securing": {
+      "tag": "Sécurisation",
+      "label": "Sécurisation",
+      "follows": "Cette activité est la sécurisation elle-même : titre, jour, heures, lieu et état en viennent."
     }
   },
   "permissions": {
@@ -11583,6 +11592,12 @@
       "updateManager": "Modifier le gestionnaire et le plafond",
       "withdrawManager": "Retirer la nomination",
       "withdrawConfirm": "Retirer le gestionnaire ? La salle saisit à nouveau la liste ; le membre et son compte restent."
+    },
+    "org": {
+      "label": "Établissement lié",
+      "search": "Chercher dans le registre des établissements…",
+      "unlink": "Délier",
+      "follows": "L'adresse, la position et le numéro public viennent de la fiche de l'établissement lié et la suivent."
     }
   },
   "par": {
@@ -14259,6 +14274,11 @@
       "toggle": "Sécurisations (en cours et programmées)",
       "resource": "Ressource de sécurisation",
       "counts": "{{resources}} ressources · {{cases}} cas"
+    },
+    "activity": {
+      "label": "Dans la programmation",
+      "none": "Aucune programmation ne couvre encore ce jour",
+      "open": "Activité du {{date}} dans la programmation"
     }
   },
   "training": {
@@ -15487,5 +15507,63 @@
     },
     "recordedFrom": "Notée d'une directive du registre",
     "noneLinked": "Nouvelle directive (absente du registre)"
+  },
+  "lessonsRegister": {
+    "title": "Registre des enseignements et recommandations",
+    "intro": "Un seul registre réunit les enseignements et recommandations des axes de crise, sécurisations, documents du registre, inspections et exercices virtuels, avec leur source et leur suivi, et verse chacun à la mémoire nationale. Chaque enseignement reste à sa place d'origine et s'y modifie.",
+    "source": "Source",
+    "allSources": "Toutes les sources",
+    "sources": {
+      "axis": "Axe de crise",
+      "securing": "Sécurisation",
+      "register": "Document du registre",
+      "inspection": "Inspection",
+      "exercise": "Exercice virtuel"
+    },
+    "state": "État",
+    "standing": "En cours seulement",
+    "all": "Tout",
+    "none": "Aucun enseignement pour ce choix.",
+    "col": {
+      "source": "Source",
+      "text": "Enseignement ou recommandation",
+      "follow": "Suivi",
+      "memory": "Mémoire nationale"
+    },
+    "kind": {
+      "lesson": "Enseignement",
+      "recommendation": "Recommandation"
+    },
+    "status": {
+      "open": "Ouverte",
+      "in_progress": "En cours",
+      "done": "Réalisée",
+      "dropped": "Abandonnée"
+    },
+    "notDeposited": "Pas encore versé",
+    "deposit": "Verser à la mémoire nationale"
+  },
+  "accountRequests": {
+    "title": "Demandes de comptes",
+    "intro": "Tous les comptes en attente d'une décision, triés par type. La décision se prend sur l'écran de chaque parcours.",
+    "kind": "Type",
+    "allKinds": "Tous les types",
+    "none": "Aucune demande en attente.",
+    "open": "Ouvrir",
+    "kinds": {
+      "doctor": "Médecin",
+      "volunteer": "Bénévole",
+      "hospital": "Compte d'établissement de santé",
+      "body_member": "Membre d'un organisme partenaire",
+      "institution": "Inscription d'établissement"
+    },
+    "col": {
+      "kind": "Type",
+      "name": "Nom",
+      "detail": "Objet",
+      "gouvernorat": "Gouvernorat",
+      "at": "Date",
+      "open": "Ouvrir le parcours"
+    }
   }
 }
