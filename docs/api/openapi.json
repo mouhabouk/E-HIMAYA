@@ -19298,7 +19298,8 @@
               "securing",
               "register",
               "inspection",
-              "exercise"
+              "exercise",
+              "incident"
             ],
             "title": "Source",
             "type": "string"
@@ -29793,11 +29794,13 @@
                 "water_tanker",
                 "hazmat",
                 "police",
-                "heavy_equipment"
+                "heavy_equipment",
+                "boat",
+                "divers"
               ],
               "type": "string"
             },
-            "maxItems": 8,
+            "maxItems": 10,
             "title": "Backup Kinds",
             "type": "array"
           },
@@ -38209,7 +38212,8 @@
               "securing",
               "register",
               "inspection",
-              "exercise"
+              "exercise",
+              "incident"
             ],
             "title": "Source",
             "type": "string"
@@ -82972,6 +82976,11 @@
           "final": {
             "default": true,
             "title": "Final",
+            "type": "boolean"
+          },
+          "reset_levels": {
+            "default": true,
+            "title": "Reset Levels",
             "type": "boolean"
           },
           "summary": {
@@ -129969,7 +129978,7 @@
             "description": "Not Found"
           },
           "422": {
-            "description": "Unprocessable Entity"
+            "description": "Unprocessable Content"
           },
           "503": {
             "description": "Service Unavailable"
@@ -167057,7 +167066,8 @@
                     "securing",
                     "register",
                     "inspection",
-                    "exercise"
+                    "exercise",
+                    "incident"
                   ],
                   "type": "string"
                 },
@@ -167233,7 +167243,8 @@
                     "securing",
                     "register",
                     "inspection",
-                    "exercise"
+                    "exercise",
+                    "incident"
                   ],
                   "type": "string"
                 },
