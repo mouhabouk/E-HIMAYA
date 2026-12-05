@@ -16,6 +16,10 @@ class _Place(BaseModel):
     bearing_deg: int = Field(ge=0, le=359)
     fov_deg: int = Field(ge=5, le=360)
     range_m: int = Field(ge=100, le=50_000)
+    # Report 19 (ب1): the body that owns the tower (one of the register of bodies) and its keeper, to call.
+    owner_body_id: uuid.UUID | None = None
+    keeper_name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None = None
+    keeper_phone: Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9+ ()-]{6,30}$")] | None = None
 
 
 class TowerIn(_Place):
@@ -55,6 +59,10 @@ class TowerOut(BaseModel):
     field_of_view: list[list[float]]
     created_by_name: str | None
     updated_at: datetime
+    owner_body_id: uuid.UUID | None = None
+    owner_body_name: str | None = None
+    keeper_name: str | None = None
+    keeper_phone: str | None = None
     # Archived (قاعدة الأزرار): out of the default list and the map, kept with its history, read-only.
     archived_at: datetime | None = None
     archived_by_name: str | None = None

@@ -190,6 +190,9 @@ def _route(subject: str, payload: dict[str, Any]) -> tuple[str, Callable[[LiveCl
         return "reports", _call_scope(subject, payload)
     if subject in ("assignment.updated", "callout.updated", "resource_request.updated"):
         return "reports", _codes(payload, payload.get("gouvernorat_code"))
+    if subject == "assignment.incoming_released":
+        # Phase 2 (ح8): the lead room released a vehicle of another gouvernorat; its owner room is told.
+        return "reports", _among(payload.get("gouvernorat_codes"), everywhere_when_empty=False)
     if subject == "resource.updated":
         return "reports", _codes(payload, payload.get("resource", {}).get("gouvernorat_code"))
     if subject == "volunteer.updated":
@@ -224,8 +227,9 @@ def _route(subject: str, payload: dict[str, Any]) -> tuple[str, Callable[[LiveCl
         # OS4: a swap, an open shift or a confirmation at the start of a duty, to the rooms of its gouvernorat (the
         # event names nobody; the tab reloads what its reader may see).
         return "reports", _codes(payload, payload.get("gouvernorat_code"))
-    if subject in ("sensor.reading", "drone.telemetry", "drone.alert"):
-        # A sensor or a drone of the local network (L5b) to the rooms of its gouvernorat and the national room.
+    if subject in ("sensor.reading", "drone.telemetry", "drone.alert", "device.silent"):
+        # A sensor or a drone of the local network (L5b) to the rooms of its gouvernorat and the national room; a
+        # sensor or a tower gone silent (phase 2, ب6) the same way.
         return "reports", _in(payload.get("gouvernorat_code"))
     if subject == "fire_readiness.proposal":
         # OS13: a readiness proposal of the day, its update, reminder and decision, to the rooms of its gouvernorat.

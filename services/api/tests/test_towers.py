@@ -18,9 +18,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.main import app
 from app.modules.audit.models import AuditLog
 from app.modules.reports.models import Media, Report
+from app.modules.sensors import silence
+from app.modules.sensors.models import SensorDevice
 from app.modules.streams.models import LiveStream, StreamDetection
 from app.modules.towers import domain
 from app.modules.weather.models import AlertSuggestion
+from tests.conftest import outbox_events
 
 Staff = Callable[..., dict[str, str]]
 URL = "/api/v1/staff/towers"
@@ -300,3 +303,65 @@ async def test_two_towers_cross_and_the_room_opens_an_intervention(
     assert media is not None and str(media.report_id) == opened["report_id"]
     again = (await client.post(path, json={}, headers=room)).json()
     assert again == {**opened, "created": False}
+
+
+async def test_the_owner_and_keeper_of_a_tower_and_its_silence(
+    client: httpx.AsyncClient, staff: Staff, session: AsyncSession
+) -> None:
+    """Report 19 (ب1, ب6): a tower names its owner body and keeper; a silent tower or sensor is told once."""
+    manager = staff(["ops_manager"], gouvernorat=JENDOUBA)
+    r = await client.post(
+        "/api/v1/staff/liaison/bodies",
+        json={"category": "regional", "name": f"الإدارة الجهوية للغابات {secrets.token_hex(3)} [SIM]"},
+        headers=staff(["operator"], gouvernorat=JENDOUBA),
+    )
+    assert r.status_code == 201, r.text
+    owner = r.json()
+    keeper = {"owner_body_id": owner["id"], "keeper_name": "حارس البرج [SIM]", "keeper_phone": "+216 78 000 111"}
+    tower = (await _create(client, staff, **keeper))["tower"]
+    assert tower["owner_body_name"] == owner["name"] and tower["keeper_phone"] == "+216 78 000 111"
+    bad = {"code": _code(), "label": "x [SIM]", "lat": 36.9, "lon": 8.7, "bearing_deg": 0, "fov_deg": 90}
+    bad |= {"range_m": 5000, "owner_body_id": "00000000-0000-0000-0000-000000000001"}
+    r = await client.post(URL, json=bad, headers=manager)
+    assert r.status_code == 422 and "unknown_body" in r.text
+    assert (
+        await client.post(URL, json=bad | {"owner_body_id": None, "keeper_phone": "call me"}, headers=manager)
+    ).status_code == 422
+    edit = {"label": tower["label"], "lat": 36.78, "lon": 8.69, "bearing_deg": 90, "fov_deg": 60, "range_m": 8000}
+    r = await client.put(f"{URL}/{tower['id']}", json=edit | {"keeper_name": "حارس آخر [SIM]"}, headers=manager)
+    assert r.status_code == 200 and r.json()["owner_body_id"] is None and r.json()["keeper_name"] == "حارس آخر [SIM]"
+    r = await client.put(f"{URL}/{tower['id']}", json=edit | keeper, headers=manager)
+    assert r.status_code == 200 and r.json()["owner_body_name"] == owner["name"]
+
+    # The camera was live and stopped 40 minutes ago: told once, with the keeper to call.
+    now = datetime.now(UTC)
+    stream = await session.get(LiveStream, tower["id"])
+    assert stream is not None
+    stream.started_at, stream.ended_at, stream.status = now - timedelta(hours=2), now - timedelta(minutes=40), "ended"
+    # A sensor that sent nothing for longer than its silence delay.
+    sensor = SensorDevice(
+        code=f"SNS-{secrets.token_hex(4)}",
+        name="مقياس [SIM]",
+        kind="rain_1h",
+        gouvernorat_code=JENDOUBA,
+        lat=36.8,
+        lon=8.7,
+        provider="INM [SIM]",
+        watch_threshold=20,
+        alarm_threshold=40,
+        silent_after_min=30,
+        key_enc=b"x",
+        created_by="test",
+        last_at=now - timedelta(hours=1),
+    )
+    session.add(sensor)
+    await session.flush()
+    assert await silence.sweep(session, now) >= 2
+    told = [e["device"] for e in await outbox_events(session, "device.silent")]
+    mine = next(d for d in told if d["id"] == tower["id"])
+    assert mine["kind"] == "tower" and mine["owner_body"] == owner["name"] and mine["keeper_phone"] == "+216 78 000 111"
+    assert any(d["id"] == str(sensor.id) and d["kind"] == "sensor" for d in told)
+    # Once per silence: a second sweep says nothing new about them.
+    await silence.sweep(session, now + timedelta(minutes=5))
+    again = [e["device"]["id"] for e in await outbox_events(session, "device.silent")]
+    assert again.count(tower["id"]) == 1 and again.count(str(sensor.id)) == 1

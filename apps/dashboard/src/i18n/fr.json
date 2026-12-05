@@ -8247,7 +8247,11 @@
       "fovShort": "Ouverture",
       "range": "Portée (mètres)",
       "rangeShort": "Portée",
-      "simulated": "Tour d’essai [SIM]"
+      "simulated": "Tour d’essai [SIM]",
+      "owner": "Organisme propriétaire",
+      "ownerNone": "— non précisé —",
+      "keeper": "Gardien",
+      "keeperPhone": "Téléphone du gardien"
     },
     "form": {
       "newTitle": "Nouvelle tour",
@@ -8255,7 +8259,8 @@
     },
     "errors": {
       "label": "Le nom est obligatoire.",
-      "view": "La direction, l’ouverture et la portée sont obligatoires."
+      "view": "La direction, l’ouverture et la portée sont obligatoires.",
+      "keeperPhone": "Le numéro du gardien n'est pas valide."
     },
     "key": {
       "title": "Clés de la tour {{code}}",
@@ -15611,6 +15616,22 @@
       "gouvernorat": "Gouvernorat",
       "at": "Date",
       "open": "Ouvrir le parcours"
+    }
+  },
+  "devices": {
+    "silent": {
+      "region": "Appareils muets",
+      "title": {
+        "sensor": "Un capteur n'émet plus",
+        "tower": "La caméra d'une tour s'est arrêtée"
+      },
+      "body": "{{code}} · {{name}}, dernier signal {{since}}",
+      "owner": "Organisme propriétaire : {{body}}.",
+      "keeper": "Gardien : {{name}}",
+      "open": {
+        "sensor": "Page des capteurs",
+        "tower": "Page des tours"
+      }
     }
   }
 }

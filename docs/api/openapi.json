@@ -74689,6 +74689,30 @@
             ],
             "title": "Gouvernorat Code"
           },
+          "keeper_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeper Name"
+          },
+          "keeper_phone": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9+ ()-]{6,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeper Phone"
+          },
           "label": {
             "maxLength": 100,
             "minLength": 2,
@@ -74706,6 +74730,18 @@
             "minimum": 7.0,
             "title": "Lon",
             "type": "number"
+          },
+          "owner_body_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Body Id"
           },
           "range_m": {
             "maximum": 50000.0,
@@ -74815,6 +74851,28 @@
             "title": "Id",
             "type": "string"
           },
+          "keeper_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeper Name"
+          },
+          "keeper_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeper Phone"
+          },
           "label": {
             "title": "Label",
             "type": "string"
@@ -74836,6 +74894,29 @@
           "lon": {
             "title": "Lon",
             "type": "number"
+          },
+          "owner_body_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Body Id"
+          },
+          "owner_body_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Body Name"
           },
           "range_m": {
             "title": "Range M",
@@ -74911,6 +74992,30 @@
             "title": "Fov Deg",
             "type": "integer"
           },
+          "keeper_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeper Name"
+          },
+          "keeper_phone": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9+ ()-]{6,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeper Phone"
+          },
           "label": {
             "maxLength": 100,
             "minLength": 2,
@@ -74928,6 +75033,18 @@
             "minimum": 7.0,
             "title": "Lon",
             "type": "number"
+          },
+          "owner_body_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Body Id"
           },
           "range_m": {
             "maximum": 50000.0,

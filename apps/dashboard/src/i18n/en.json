@@ -8247,7 +8247,11 @@
       "fovShort": "Opening",
       "range": "Range (metres)",
       "rangeShort": "Range",
-      "simulated": "Trial tower [SIM]"
+      "simulated": "Trial tower [SIM]",
+      "owner": "Owner body",
+      "ownerNone": "— not set —",
+      "keeper": "Keeper",
+      "keeperPhone": "Keeper's phone"
     },
     "form": {
       "newTitle": "New tower",
@@ -8255,7 +8259,8 @@
     },
     "errors": {
       "label": "The name is required.",
-      "view": "Direction, opening and range are required."
+      "view": "Direction, opening and range are required.",
+      "keeperPhone": "The keeper's phone number is not valid."
     },
     "key": {
       "title": "Keys of tower {{code}}",
@@ -15611,6 +15616,22 @@
       "gouvernorat": "Governorate",
       "at": "Submitted",
       "open": "Open the flow"
+    }
+  },
+  "devices": {
+    "silent": {
+      "region": "Silent devices",
+      "title": {
+        "sensor": "A sensor stopped sending",
+        "tower": "A tower's camera stopped"
+      },
+      "body": "{{code}} · {{name}}, last signal {{since}}",
+      "owner": "Owner body: {{body}}.",
+      "keeper": "Keeper: {{name}}",
+      "open": {
+        "sensor": "Sensors page",
+        "tower": "Towers page"
+      }
     }
   }
 }

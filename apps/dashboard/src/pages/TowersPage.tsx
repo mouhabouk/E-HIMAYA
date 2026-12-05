@@ -30,6 +30,7 @@ import {
 } from "../lib/towers";
 import { ListSearch, matches } from "../components/ListSearch";
 import { ArchiveButton, ArchivedNote, ArchivedSwitch } from "../components/Archive";
+import { liaisonKeys } from "../lib/liaison";
 
 function EventPill({ label }: { label: TowerLabel }) {
   const { t } = useTranslation();
@@ -56,6 +57,9 @@ interface FormValues {
   fov_deg: number | null;
   range_m: number | null;
   simulated: boolean;
+  owner_body_id: string;
+  keeper_name: string;
+  keeper_phone: string;
 }
 
 function blank(own: number | null): FormValues {
@@ -69,6 +73,9 @@ function blank(own: number | null): FormValues {
     fov_deg: 60,
     range_m: 8000,
     simulated: true,
+    owner_body_id: "",
+    keeper_name: "",
+    keeper_phone: "",
   };
 }
 
@@ -83,6 +90,9 @@ function fromTower(tw: Tower): FormValues {
     fov_deg: tw.fov_deg,
     range_m: tw.range_m,
     simulated: tw.simulated,
+    owner_body_id: tw.owner_body_id ?? "",
+    keeper_name: tw.keeper_name ?? "",
+    keeper_phone: tw.keeper_phone ?? "",
   };
 }
 
@@ -106,6 +116,12 @@ function TowerForm({
   const [form, setForm] = useState<FormValues>(() => (tower ? fromTower(tower) : blank(own)));
   const [error, setError] = useState<string | null>(null);
   const set = <K extends keyof FormValues>(k: K, v: FormValues[K]) => setForm((f) => ({ ...f, [k]: v }));
+  // Report 19 (ب1): the owner is one of the register of bodies (the same list as the liaison page), never retyped.
+  const bodyGov = tower ? tower.gouvernorat_code : form.gouvernorat_code;
+  const bodies = useQuery({
+    queryKey: liaisonKeys.bodies({ gouvernorat: bodyGov }),
+    queryFn: ({ signal }) => api.liaisonBodies({ gouvernorat: bodyGov }, signal),
+  });
   const save = useMutation({
     mutationFn: async () => {
       const common = {
@@ -115,6 +131,9 @@ function TowerForm({
         bearing_deg: form.bearing_deg ?? 0,
         fov_deg: form.fov_deg ?? 60,
         range_m: form.range_m ?? 8000,
+        owner_body_id: form.owner_body_id || null,
+        keeper_name: form.keeper_name.trim() || null,
+        keeper_phone: form.keeper_phone.trim() || null,
       };
       if (tower) {
         await api.updateTower(tower.id, common);
@@ -154,6 +173,10 @@ function TowerForm({
     }
     if (form.bearing_deg === null || form.fov_deg === null || form.range_m === null) {
       setError(t("towers.errors.view"));
+      return;
+    }
+    if (form.keeper_phone.trim() && !/^[0-9+ ()-]{6,30}$/.test(form.keeper_phone.trim())) {
+      setError(t("towers.errors.keeperPhone"));
       return;
     }
     if (!tower && national && form.gouvernorat_code === null) {
@@ -288,6 +311,43 @@ function TowerForm({
             step={500}
             onChange={(v) => set("range_m", v)}
             onClear={() => set("range_m", null)}
+          />
+        </div>
+      </div>
+      <div className="filters__row">
+        <div className="field">
+          <label htmlFor={`${id}-owner`}>{t("towers.field.owner")}</label>
+          <select id={`${id}-owner`} value={form.owner_body_id} onChange={(e) => set("owner_body_id", e.target.value)}>
+            <option value="">{t("towers.field.ownerNone")}</option>
+            {tower?.owner_body_id && !bodies.data?.some((b) => b.id === tower.owner_body_id) && (
+              <option value={tower.owner_body_id}>{tower.owner_body_name ?? "—"}</option>
+            )}
+            {(bodies.data ?? []).map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor={`${id}-keeper`}>{t("towers.field.keeper")}</label>
+          <input
+            id={`${id}-keeper`}
+            value={form.keeper_name}
+            maxLength={100}
+            dir="auto"
+            onChange={(e) => set("keeper_name", e.target.value)}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`${id}-keeper-phone`}>{t("towers.field.keeperPhone")}</label>
+          <input
+            id={`${id}-keeper-phone`}
+            type="tel"
+            dir="ltr"
+            value={form.keeper_phone}
+            maxLength={30}
+            onChange={(e) => set("keeper_phone", e.target.value)}
           />
         </div>
       </div>
@@ -520,7 +580,22 @@ export function TowersPage() {
                       {tw.code}
                     </div>
                   </th>
-                  <td>{geo.nameOf(tw.gouvernorat_code)}</td>
+                  <td>
+                    {geo.nameOf(tw.gouvernorat_code)}
+                    {(tw.owner_body_name || tw.keeper_name) && (
+                      <div className="muted" dir="auto">
+                        {[tw.owner_body_name, tw.keeper_name].filter(Boolean).join(" · ")}
+                        {tw.keeper_phone && (
+                          <>
+                            {" · "}
+                            <a href={`tel:${tw.keeper_phone.replace(/[^0-9+]/g, "")}`} dir="ltr">
+                              {tw.keeper_phone}
+                            </a>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </td>
                   <td>
                     <CameraPill status={tw.stream_status} />
                   </td>

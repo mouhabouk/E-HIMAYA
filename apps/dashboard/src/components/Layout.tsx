@@ -28,6 +28,7 @@ import { SoftphoneDock } from "./Softphone";
 import { StreamAlertToasts } from "./StreamAlertToasts";
 import { ReviewReminderToast } from "./ReviewReminderToast";
 import { IncomingReleasedToast } from "./IncomingReleasedToast";
+import { DeviceSilentToast } from "./DeviceSilentToast";
 import { SyncBadge, SyncToast } from "./SyncIndicator";
 import { applyMenuOrder, MENU_ORDER_KEY, menuOrderOf } from "../lib/menuOrder";
 import { settingOf, usePlatformSettings } from "../lib/phase9";
@@ -384,6 +385,7 @@ export function Layout() {
       {canDraftMessage(identity.roles, "alert") && <AlertFollowUpToasts />}
       {canReadAddressWarnings(identity.roles) && allowed(access, "address_warnings", true) && <ReviewReminderToast />}
       {readsReports && allowed(access, "incidents.release_incoming", true) && <IncomingReleasedToast />}
+      {readsReports && (allowed(access, "sensors", true) || allowed(access, "towers", true)) && <DeviceSilentToast />}
       {allowed(access, "data_sync", true) && <SyncToast />}
       <SoftphoneDock />
     </div>
