@@ -356,8 +356,7 @@ def staff_report(
         text=moderation.shade(r.text_original),
         lang=r.lang_original,
         text_ar=moderation.shade(r.text_ar),
-        text_ar_formal=bool(r.text_ar and r.text_original)
-        and lexicon.detect_language(r.text_original) in pipeline.DIALECT,
+        text_ar_formal=bool(r.text_ar) and lexicon.detect_language(r.text_original or "") in pipeline.DIALECT,
         text_masks=moderation.masks(r.text_original),
         text_ar_masks=moderation.masks(r.text_ar),
         location=_location(row),
