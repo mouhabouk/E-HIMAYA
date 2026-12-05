@@ -214,3 +214,25 @@ class OrgDigest(Base):
     )
     fingerprint: Mapped[str] = mapped_column(Text)
     sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class MessageRevision(Base):
+    """Report 19 (إ4): the version of a published alert that an update replaced, kept with who, when and why."""
+
+    __tablename__ = "message_revision"
+    __table_args__ = _SCHEMA
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    message_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("notify.message.id", ondelete="CASCADE")
+    )
+    version: Mapped[int] = mapped_column(Integer)
+    title: Mapped[dict[str, str]] = mapped_column(JSONB)
+    body: Mapped[dict[str, str]] = mapped_column(JSONB)
+    instruction: Mapped[dict[str, str]] = mapped_column(JSONB, server_default="{}")
+    severity: Mapped[str] = mapped_column(Text)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    reason: Mapped[str] = mapped_column(Text)
+    revised_by: Mapped[str] = mapped_column(Text)
+    revised_by_name: Mapped[str | None] = mapped_column(Text)
+    revised_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

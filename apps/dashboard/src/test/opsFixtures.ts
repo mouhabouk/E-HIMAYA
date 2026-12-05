@@ -66,6 +66,9 @@ export function fakeOpsApi(): OpsApi {
     messageAcks: vi.fn(() => Promise.resolve({ targeted: 0, acked: 0, items: [] })),
     remindAcks: vi.fn(() => Promise.resolve({ reminded: 0, recent: 0 })),
     exportAcks: vi.fn(() => Promise.resolve({ blob: new Blob([]), filename: "message-acks.csv" })),
+    reviseMessage: vi.fn(),
+    messageRevisions: vi.fn(() => Promise.resolve([])),
+    exportRevisions: vi.fn(() => Promise.resolve({ blob: new Blob([]), filename: "alert-revisions.csv" })),
     reportFromTower: vi.fn(() => Promise.resolve({ report_id: "r-1", incident_id: "i-1", created: true })),
     institutionNeighbours: vi.fn(() =>
       Promise.resolve({ org_id: "o-1", org_name: "U", radius_m: 1000, hazmat: false, neighbours: [], alert_form: {} }),

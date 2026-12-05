@@ -284,6 +284,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoryLandslide => 'انزلاق أرضي';
 
   @override
+  String get categoryEarthquake => 'زلزال';
+
+  @override
   String get categoryChemicalLeak => 'تسرّب مواد كيميائية';
 
   @override
@@ -938,6 +941,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get severityLow => 'إنذار أصفر';
+
+  @override
+  String get severityExtreme => 'إنذار أقصى';
 
   @override
   String get hazardHeavyRain => 'أمطار غزيرة';
@@ -5308,6 +5314,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get staffKindBoat => 'زورق';
 
   @override
+  String get staffKindWaterBomber => 'طائرة إطفاء';
+
+  @override
+  String get staffKindHelicopter => 'مروحية';
+
+  @override
   String get staffKindCommand => 'سيارة قيادة';
 
   @override
@@ -5531,6 +5543,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get staffBackupDivers => 'غطاسون';
+
+  @override
+  String get staffBackupWaterBomber => 'طائرة إطفاء';
+
+  @override
+  String get staffBackupHelicopter => 'مروحية';
 
   @override
   String get staffDangerFireSpread => 'انتشار النار';
@@ -6571,6 +6589,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get staffNatureAnimal => 'حيوان';
+
+  @override
+  String get staffNatureEarthquake => 'زلزال';
 
   @override
   String get staffNatureOther => 'أخرى';

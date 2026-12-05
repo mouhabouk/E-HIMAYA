@@ -16,6 +16,8 @@ class Category(StrEnum):
     CHEMICAL_LEAK = "chemical_leak"
     MEDICAL = "medical"
     OTHER = "other"
+    # Report 16 (ز1): an earthquake (collapsed building, cracks, evacuation), the crisis kind's own category.
+    EARTHQUAKE = "earthquake"
 
 
 class Status(StrEnum):
@@ -51,6 +53,7 @@ CATEGORY_LABELS: dict[Category, dict[Lang, str]] = {
     Category.CHEMICAL_LEAK: {"ar": "تسرب كيميائي", "fr": "Fuite chimique", "en": "Chemical leak"},
     Category.MEDICAL: {"ar": "حالة صحية", "fr": "Urgence médicale", "en": "Medical emergency"},
     Category.OTHER: {"ar": "غيرها", "fr": "Autre", "en": "Other"},
+    Category.EARTHQUAKE: {"ar": "زلزال", "fr": "Séisme", "en": "Earthquake"},
 }
 
 # Bounding box around Tunisia including territorial waters (drownings, boats).

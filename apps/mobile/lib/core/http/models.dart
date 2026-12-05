@@ -32,7 +32,9 @@ enum ReportCategory {
   landslide,
   chemicalLeak('chemical_leak'),
   medical,
-  other;
+  other,
+  // Report 16 (ز1): the crisis kind's own category.
+  earthquake;
 
   const ReportCategory([this._wire]);
   final String? _wire;
@@ -46,6 +48,7 @@ enum ReportCategory {
     drowning,
     landslide,
     chemicalLeak,
+    earthquake,
     medical,
     other,
   ];

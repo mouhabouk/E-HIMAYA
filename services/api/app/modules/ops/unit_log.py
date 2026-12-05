@@ -110,6 +110,8 @@ BACKUP = {
     "heavy_equipment": "آلية ثقيلة",
     "boat": "زورق إنقاذ",
     "divers": "غطاسون",
+    "water_bomber": "طائرة إطفاء",
+    "helicopter": "مروحية",
 }
 DANGER = {
     "fire_spread": "امتداد النار",

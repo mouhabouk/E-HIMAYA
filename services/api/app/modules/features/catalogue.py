@@ -2631,6 +2631,19 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /notifications/{message_id}/acks/remind",
             act_as=R.OPS_MANAGER,
         ),
+        # Report 19 (إ4): a published alert updated (CAP «Update»), its earlier versions kept and exported.
+        button(
+            "notifications.revise",
+            ("تحيين إنذار منشور", "Mettre à jour une alerte publiée", "Update a published alert"),
+            "POST /notifications/{message_id}/revise",
+            act_as=R.LOCAL_COMMITTEE,
+        ),
+        tab(
+            "notifications.revisions",
+            ("نسخ الإنذار", "Versions de l'alerte", "Alert versions"),
+            "GET /notifications/{message_id}/revisions",
+            "GET /notifications/{message_id}/revisions/export",
+        ),
         button("notifications.search", ("البحث", "Recherche", "Search")),
     ),
     page(
@@ -5023,6 +5036,7 @@ _REPORT_CATEGORIES: tuple[tuple[str, Names], ...] = (
     ("landslide", ("انزلاق تربة", "Glissement de terrain", "Landslide")),
     ("chemical_leak", ("تسرب كيميائي", "Fuite chimique", "Chemical leak")),
     ("medical", ("حالة صحية", "Urgence médicale", "Medical emergency")),
+    ("earthquake", ("زلزال", "Séisme", "Earthquake")),
     ("other", ("غيرها", "Autre", "Other")),
 )
 _ORG_KINDS: tuple[tuple[str, Names], ...] = (

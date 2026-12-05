@@ -83,7 +83,13 @@ async def any_active(session: AsyncSession) -> bool:
 
 
 #: The kind of the national axis an activation opens, from the category of its intervention.
-_KIND_OF = {"flood": "flood", "drowning": "flood", "chemical_leak": "technological", "landslide": "earthquake"}
+_KIND_OF = {
+    "flood": "flood",
+    "drowning": "flood",
+    "chemical_leak": "technological",
+    "landslide": "earthquake",
+    "earthquake": "earthquake",
+}
 NATIONAL_LEVEL = 3
 
 

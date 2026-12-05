@@ -106,6 +106,8 @@ class ResourceRef(BaseModel):
     #: Report 15 (ح8): the gouvernorat owning the vehicle; another one's vehicle is a reinforcement the lead room may
     #: release.
     gouvernorat_code: int | None = None
+    #: Report 15 (ح5): the body that lent the vehicle (a foreign team, a ministry), if it is not the civil protection's.
+    owner_body_name: str | None = None
 
 
 class VolunteerRef(BaseModel):
@@ -507,6 +509,8 @@ class ResourceIn(BaseModel):
     notes: Annotated[Text, StringConstraints(max_length=500)] | None = None
     location: LatLon | None = None
     version: int | None = None
+    # Report 15 (ح1): the partner body that lent it (the air force, a private company, a foreign state).
+    owner_body_id: uuid.UUID | None = None
 
 
 class ResourceAssignmentRef(BaseModel):
@@ -528,6 +532,8 @@ class ResourceOut(BaseModel):
     # The délégation of the unit's station, from the délégation boundaries (Yamen 2026-12-05).
     delegation_id: int | None = None
     delegation_name: str | None = None
+    owner_body_id: uuid.UUID | None = None
+    owner_body_name: str | None = None
     assignment: ResourceAssignmentRef | None
     version: int
     updated_at: datetime
@@ -640,6 +646,9 @@ BackupKind = Literal[
     # A flood needs a boat and divers (connected national flood exercise, additions/43-scenario-reports, report 14).
     "boat",
     "divers",
+    # Report 15 (ح1): the air means of a large forest fire.
+    "water_bomber",
+    "helicopter",
 ]
 DangerKind = Literal["fire_spread", "collapse", "gas", "electricity", "violence", "traffic"]
 BACKUP_KINDS: tuple[str, ...] = BackupKind.__args__  # type: ignore[attr-defined]
@@ -1208,6 +1217,7 @@ CrewNature = Literal[
     "chemical_leak",
     "animal",
     "other",
+    "earthquake",
 ]
 SkipStep = Literal["at_hospital", "available"]
 SkipReason = Literal["no_transport", "other_transport", "refused_transport", "not_needed", "other"]

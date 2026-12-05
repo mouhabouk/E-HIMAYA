@@ -14,6 +14,8 @@ String vehicleKindLabel(AppLocalizations l10n, String kind) => switch (kind) {
   'large_extinguisher' => l10n.staffKindExtinguisher,
   'boat' => l10n.staffKindBoat,
   'command_vehicle' => l10n.staffKindCommand,
+  'water_bomber' => l10n.staffKindWaterBomber,
+  'helicopter' => l10n.staffKindHelicopter,
   _ => l10n.staffKindOther,
 };
 
@@ -21,7 +23,7 @@ IconData vehicleKindIcon(String kind) => switch (kind) {
   'fire_engine' || 'water_tanker' || 'large_extinguisher' => Icons.fire_truck,
   'ambulance' => Icons.emergency,
   'boat' => Icons.directions_boat,
-  'drone' => Icons.flight,
+  'drone' || 'water_bomber' || 'helicopter' => Icons.flight,
   'heavy_equipment' => Icons.construction,
   'command_vehicle' => Icons.hub,
   _ => Icons.local_shipping,
@@ -71,6 +73,8 @@ String backupLabel(AppLocalizations l10n, String kind) => switch (kind) {
   'heavy_equipment' => l10n.staffBackupHeavy,
   'boat' => l10n.staffBackupBoat,
   'divers' => l10n.staffBackupDivers,
+  'water_bomber' => l10n.staffBackupWaterBomber,
+  'helicopter' => l10n.staffBackupHelicopter,
   _ => kind,
 };
 

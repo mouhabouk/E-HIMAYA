@@ -14,6 +14,7 @@ export const OPS_CATEGORY_COLOURS: Readonly<Record<Category, string>> = {
   landslide: "#FFC933",
   chemical_leak: "#C49BE6",
   medical: "#4DD0B8",
+  earthquake: "#D9895B",
   other: "#A6AFC4",
 };
 

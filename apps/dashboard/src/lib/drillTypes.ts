@@ -21,6 +21,9 @@ export const RESOURCE_KINDS = [
   "boat",
   "command_vehicle",
   "other",
+  // Report 15 (ح1): the air means a partner body lends.
+  "water_bomber",
+  "helicopter",
 ] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 

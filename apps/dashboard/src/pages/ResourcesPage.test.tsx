@@ -88,6 +88,7 @@ describe("ResourcesPage", () => {
         notes: null,
         location: { lat: 34.75, lon: 10.77 },
         version: undefined,
+        owner_body_id: null,
       }),
     );
     await waitFor(() => expect(screen.queryByRole("form", { name: "Nouveau moyen" })).not.toBeInTheDocument());

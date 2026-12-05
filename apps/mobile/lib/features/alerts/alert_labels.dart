@@ -6,6 +6,7 @@ import '../../core/http/volunteer_models.dart';
 import '../../l10n/app_localizations.dart';
 
 String severityLabel(AppLocalizations l10n, AlertSeverity s) => switch (s) {
+  AlertSeverity.extreme => l10n.severityExtreme,
   AlertSeverity.high => l10n.severityHigh,
   AlertSeverity.medium => l10n.severityMedium,
   AlertSeverity.low => l10n.severityLow,
@@ -15,6 +16,7 @@ String severityLabel(AppLocalizations l10n, AlertSeverity s) => switch (s) {
 /// chosen for WCAG AA contrast on each.
 (Color background, Color foreground) severityColors(AlertSeverity s) =>
     switch (s) {
+      AlertSeverity.extreme => (const Color(0xFF4A148C), Colors.white),
       AlertSeverity.high => (const Color(0xFFB71C1C), Colors.white),
       AlertSeverity.medium => (const Color(0xFFE65100), Colors.white),
       AlertSeverity.low => (const Color(0xFFFBC02D), Colors.black),

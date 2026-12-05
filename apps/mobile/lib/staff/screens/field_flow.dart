@@ -33,6 +33,7 @@ const crewNatures = [
   'landslide',
   'chemical_leak',
   'animal',
+  'earthquake',
   'other',
 ];
 
@@ -68,6 +69,7 @@ String natureLabel(AppLocalizations l10n, String n) => switch (n) {
   'landslide' => l10n.staffNatureLandslide,
   'chemical_leak' => l10n.staffNatureChemical,
   'animal' => l10n.staffNatureAnimal,
+  'earthquake' => l10n.staffNatureEarthquake,
   _ => l10n.staffNatureOther,
 };
 

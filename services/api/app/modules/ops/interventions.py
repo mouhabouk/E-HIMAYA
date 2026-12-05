@@ -23,6 +23,7 @@ from app.modules.audit import service as audit
 from app.modules.geo.models import Delegation
 from app.modules.identity.models import Profile
 from app.modules.identity.service import Reporter
+from app.modules.liaison.models import Body
 from app.modules.notify import outbox
 from app.modules.ops import record_checks, resources, schemas, scope, shifts
 from app.modules.ops import service as incidents
@@ -172,7 +173,16 @@ async def assignments_of(session: AsyncSession, incident_id: uuid.UUID) -> list[
     ).all()
     filled = await _incoming_vehicles(session, [tuple(row) for row in rows])
     where = await _positions(session, [row[0].id for row in filled])
-    return [_assignment_out(*row, position=where.get(row[0].id)) for row in filled]
+    owners = await _owners(session, [row[1] for row in filled])
+    return [_assignment_out(*row, position=where.get(row[0].id), owners=owners) for row in filled]
+
+
+async def _owners(session: AsyncSession, resources: list[Resource | None]) -> dict[uuid.UUID, str]:
+    """Report 15 (ح5): the body that lent each vehicle (a foreign team, a ministry), named on its assignment."""
+    ids = {r.owner_body_id for r in resources if r is not None and r.owner_body_id is not None}
+    if not ids:
+        return {}
+    return dict((await session.execute(select(Body.id, Body.name).where(Body.id.in_(ids)))).tuples().all())
 
 
 async def _incoming_vehicles(session: AsyncSession, rows: list[tuple[Any, ...]]) -> list[tuple[Any, ...]]:
@@ -257,6 +267,7 @@ def _assignment_out(
     target_lon: float | None = None,
     *,
     position: schemas.VehiclePosition | None = None,
+    owners: dict[uuid.UUID, str] | None = None,
 ) -> schemas.AssignmentOut:
     times = {f: getattr(a, f) for f in record_checks.TIMES}
     return schemas.AssignmentOut(
@@ -273,7 +284,12 @@ def _assignment_out(
         kind=a.kind,
         resource=(
             schemas.ResourceRef(
-                id=r.id, label=r.label, kind=r.kind, unit_name=u.name_ar, gouvernorat_code=u.gouvernorat_code
+                id=r.id,
+                label=r.label,
+                kind=r.kind,
+                unit_name=u.name_ar,
+                gouvernorat_code=u.gouvernorat_code,
+                owner_body_name=(owners or {}).get(r.owner_body_id) if r.owner_body_id else None,
             )
             if r is not None and u is not None
             else None
@@ -346,7 +362,8 @@ async def assignment_out(session: AsyncSession, assignment_id: uuid.UUID) -> sch
     ).one()
     [filled] = await _incoming_vehicles(session, [tuple(row)])
     where = await _positions(session, [assignment_id])
-    return _assignment_out(*filled, position=where.get(assignment_id))
+    owners = await _owners(session, [filled[1]])
+    return _assignment_out(*filled, position=where.get(assignment_id), owners=owners)
 
 
 async def callout_out(session: AsyncSession, callout: Callout) -> schemas.CalloutOut:

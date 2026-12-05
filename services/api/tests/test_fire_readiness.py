@@ -4,7 +4,7 @@ history of each point, the proposal of each gouvernorat, its decision, the day's
 priority of a fire report, and the administrator who hides or reveals the whole idea."""
 
 from collections.abc import AsyncIterator, Callable
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
 import httpx
@@ -169,6 +169,15 @@ async def test_a_proposal_its_decision_and_the_programme(
     assert r.status_code == 422
     r = await client.post(decide, json={"decision": "edit", "levels": {"1": 5}, "reason": "[SIM] سبب"}, headers=head)
     assert r.status_code == 422 and r.json()["detail"] == "unknown_zone"
+    # Report 20 (ط2): tomorrow's forecast is level 4 in every zone (the simulated weather may be calm).
+    async with sm() as s, s.begin():
+        await s.execute(
+            text(
+                "UPDATE weather.fire_readiness SET zones = (SELECT jsonb_agg(jsonb_set(z, '{levels,1}', '4')) "
+                "FROM jsonb_array_elements(zones) z) WHERE id = :id"
+            ),
+            {"id": pid},
+        )
     r = await client.post(
         decide,
         json={"decision": "edit", "levels": {str(draham): 5}, "reason": "[SIM] رياح الشهيلي منتظرة"},
@@ -182,10 +191,24 @@ async def test_a_proposal_its_decision_and_the_programme(
     async with sm() as s:
         titles = (
             await s.scalars(
-                text("SELECT title FROM sched.item WHERE suggestion_key LIKE :k"), {"k": f"readiness:{pid}:%"}
+                text("SELECT title FROM sched.item WHERE suggestion_key LIKE :k AND suggestion_key NOT LIKE :t"),
+                {"k": f"readiness:{pid}:%", "t": f"readiness:{pid}:d1:%"},
+            )
+        ).all()
+        # Report 20 (ط2): tomorrow's forecast level prepares tomorrow's programme, as a draft.
+        tomorrow = (
+            await s.execute(
+                text(
+                    "SELECT i.on_date, p.status FROM sched.item i JOIN sched.period p ON p.id = i.period_id "
+                    "WHERE i.suggestion_key LIKE :t"
+                ),
+                {"t": f"readiness:{pid}:d1:%"},
             )
         ).all()
     assert len(titles) == out["schedule_items"] and all("[تأهب الحرائق 5]" in t for t in titles)
+    assert len(tomorrow) == out["tomorrow_items"] > 0
+    next_day = readiness_service.local_now(now).date() + timedelta(days=1)
+    assert all(row.on_date == next_day and row.status == "draft" for row in tomorrow)
     # Decided once.
     assert (await client.post(decide, json={"decision": "accept"}, headers=head)).status_code == 409
 

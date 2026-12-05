@@ -11,7 +11,8 @@ MessageStatus = Literal["draft", "published", "cancelled", "expired"]
 Channel = Literal["push", "sms", "email"]
 Topic = Literal["activity", "awareness", "training", "world_day", "other"]
 Audience = Literal["all", "volunteers", "organizations", "user"]
-Severity = Literal["high", "medium", "low"]
+# Report 19 (إ4): «extreme» (قصوى, CAP Extreme) above «high».
+Severity = Literal["extreme", "high", "medium", "low"]
 AlertCategory = Literal["weather", "climate", "hazard"]
 Hazard = Literal[
     "heavy_rain", "flood", "storm", "wind", "heat_wave", "cold_wave", "sea", "forest_fire", "chemical", "other"
@@ -226,6 +227,35 @@ class PublishIn(BaseModel):
     """Optional body of a publication: the author of an alert publishes it alone only with an emergency reason."""
 
     emergency_reason: str | None = Field(default=None, max_length=500)
+
+
+class RevisionIn(BaseModel):
+    """Report 19 (إ4): the update of a published alert: what changes, and why (the replaced version is kept)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: LocalizedTitle
+    body: LocalizedBody
+    instruction: LocalizedInstruction = Field(default_factory=LocalizedInstruction)
+    severity: Severity
+    expires_at: datetime
+    reason: Annotated[Text, StringConstraints(min_length=5, max_length=500)]
+    version: int
+
+
+class RevisionOut(BaseModel):
+    """A version of a published alert that an update replaced."""
+
+    id: uuid.UUID
+    version: int
+    title: dict[str, str]
+    body: dict[str, str]
+    instruction: dict[str, str]
+    severity: Severity
+    expires_at: datetime
+    reason: str
+    revised_by_name: str | None
+    revised_at: datetime
 
 
 class MessagePage(BaseModel):

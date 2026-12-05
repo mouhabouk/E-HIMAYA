@@ -53,7 +53,7 @@ export interface MapPolygon {
   /** GeoJSON Polygon rings of [lon, lat]. */
   coordinates: [number, number][][];
   /** Colour band of the area (alerts: their severity). */
-  tone: "high" | "medium" | "low";
+  tone: "extreme" | "high" | "medium" | "low";
   /** Explicit colour (phase 7 forecast horizons), overriding the tone. */
   colour?: string;
   /** Outline style: dashed (alerts, default) or solid (forecasts). */
@@ -185,7 +185,7 @@ const SHAPE_SOURCE = "ehimaya-shapes";
 const WEATHER_SOURCE = "ehimaya-weather";
 const ADMIN_SOURCE = "ehimaya-admin";
 const WIND_ICON = "ehimaya-wind-arrow";
-const TONE_COLOURS: Record<MapPolygon["tone"], string> = { high: "#D7141A", medium: "#C25E00", low: "#5B6478" };
+const TONE_COLOURS: Record<MapPolygon["tone"], string> = { extreme: "#6A1B9A", high: "#D7141A", medium: "#C25E00", low: "#5B6478" };
 
 /** Run `fn` now if the style is ready, otherwise once it has loaded. */
 /** Maps whose style has loaded once. `isStyleLoaded()` turns false again while any source loads (e.g. the markers

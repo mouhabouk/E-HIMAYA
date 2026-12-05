@@ -45,6 +45,8 @@ export const CATEGORIES = [
   "chemical_leak",
   "medical",
   "other",
+  // Report 16 (ز1): the crisis kind's own category.
+  "earthquake",
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 

@@ -95,10 +95,12 @@ async def _load(session: AsyncSession, sensor_id: uuid.UUID) -> SensorDevice:
     return device
 
 
-def _check_range(kind: Kind, *values: float) -> None:
+def _check_range(kind: Kind, watch: float, alarm: float) -> None:
     low, high = domain.RANGES[kind]
-    if any(not low <= v <= high for v in values):
+    if any(not low <= v <= high for v in (watch, alarm)):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "threshold_out_of_range")
+    if not domain.thresholds_ordered(kind, watch, alarm):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "thresholds_order")
 
 
 @router.get("", response_model=schemas.SensorPage)
@@ -175,7 +177,7 @@ async def update_sensor(
     device.updated_at = _now()
     if device.last_value is not None:
         # New thresholds take effect at once; a level they raise waits for the next reading to suggest an alert.
-        level = domain.level_of(device.last_value, device.watch_threshold, device.alarm_threshold)
+        level = domain.level_of(device.last_value, device.watch_threshold, device.alarm_threshold, Kind(device.kind))
         if level != device.level:
             device.level, device.level_since = level, device.updated_at
     await audit.record(

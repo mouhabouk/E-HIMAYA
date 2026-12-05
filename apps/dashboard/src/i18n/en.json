@@ -204,7 +204,8 @@
     "landslide": "Landslide",
     "chemical_leak": "Chemical leak",
     "medical": "Medical emergency",
-    "other": "Other"
+    "other": "Other",
+    "earthquake": "Earthquake"
   },
   "reporterKind": {
     "citizen": "Registered citizen",
@@ -846,7 +847,8 @@
     "seat_frozen": "This representation is frozen.",
     "seat_not_found": "Representation not found.",
     "update_not_found": "Update not found.",
-    "routing_not_found": "Report not routed to this body."
+    "routing_not_found": "Report not routed to this body.",
+    "country_required": "An international body names its country"
   },
   "kpi": {
     "title": "Key indicators",
@@ -2043,7 +2045,9 @@
       "trauma": "Trauma",
       "mass_casualty": "Mass casualty",
       "other": "Other",
-      "crop_fire": "Crop fire"
+      "crop_fire": "Crop fire",
+      "cracks": "Cracks",
+      "evacuation": "Evacuation"
     },
     "assignment": {
       "title": "Assignment orders",
@@ -2191,6 +2195,7 @@
       "national": "the whole country",
       "until": "until {{time}}",
       "severity": {
+        "extreme": "Extreme severity",
         "high": "High severity",
         "medium": "Medium severity",
         "low": "Low severity"
@@ -2236,7 +2241,9 @@
       "large_extinguisher": "Large extinguisher",
       "boat": "Boat",
       "command_vehicle": "Command vehicle",
-      "other": "Other"
+      "other": "Other",
+      "water_bomber": "Water bomber",
+      "helicopter": "Helicopter"
     },
     "status": {
       "available": "Available",
@@ -2271,7 +2278,9 @@
         "unit": "Unit",
         "advanced_post": "Forward post"
       }
-    }
+    },
+    "ownerBody": "Owner body",
+    "ownerNone": "— the Office's own —"
   },
   "volunteers": {
     "title": "Volunteers",
@@ -2417,6 +2426,7 @@
       "expired": "Expired"
     },
     "severity": {
+      "extreme": "Purple (extreme)",
       "high": "Red",
       "medium": "Orange",
       "low": "Yellow"
@@ -2620,6 +2630,19 @@
       "none": "No active institution within this radius.",
       "draft": "Open the alert form ({{n}} institutions)",
       "hint": "Opens a prefilled geographic alert (the circle, the text, an acknowledgement asked of schools and health facilities). Nothing is sent before it is reviewed and published."
+    },
+    "revise": {
+      "title": "Update the published alert",
+      "help": "The previous text is kept as a version, the phones that received it are told again and a CAP «Update» message goes out. The area and the hazard stay: another area is another alert.",
+      "open": "Update the alert",
+      "headline": "Title",
+      "text": "Text",
+      "instruction": "What to do",
+      "reason": "Reason for the update",
+      "submit": "Publish the update",
+      "versions": "Earlier versions of the alert",
+      "version": "Version",
+      "by": "Updated by"
     }
   },
   "tips": {
@@ -5614,7 +5637,9 @@
       "police": "Security",
       "heavy_equipment": "Heavy equipment",
       "boat": "Rescue boat",
-      "divers": "Divers"
+      "divers": "Divers",
+      "water_bomber": "Water bomber",
+      "helicopter": "Helicopter"
     },
     "dangerKind": {
       "fire_spread": "Fire spreading",
@@ -8188,7 +8213,11 @@
     "kind": {
       "rain_1h": "Rain gauge",
       "water_level": "Water level",
-      "temperature": "Temperature"
+      "temperature": "Temperature",
+      "humidity": "Air humidity",
+      "wind": "Wind",
+      "smoke": "Smoke (carbon monoxide)",
+      "fuel_moisture": "Fuel moisture"
     },
     "unit": {
       "rain_1h": "mm/h",
@@ -8225,7 +8254,7 @@
       "code": "The code has 2 to 40 Latin letters, digits, - or _, starting with a letter or digit.",
       "required": "Name and provider are required.",
       "place": "Position outside Tunisia: latitude between 30 and 38, longitude between 7 and 12.",
-      "thresholds": "The alarm threshold cannot be below the watch threshold.",
+      "thresholds": "The alarm threshold is beyond the watch one: above it, or below it for humidity and fuel moisture.",
       "gouvernorat": "Choose the gouvernorat."
     },
     "key": {
@@ -11353,7 +11382,8 @@
       "security": "Security and rescue",
       "ministry": "Ministries",
       "regional": "Regional and local structures",
-      "public": "Public institutions"
+      "public": "Public institutions",
+      "international": "International"
     },
     "level": {
       "legend": "Report level",
@@ -11465,7 +11495,9 @@
       "keeperCentral": "Entered in your name, kept by the central room.",
       "keeperRegional": "Entered in your name, kept by the regional room of {{gov}}.",
       "phones": "Phones",
-      "phonesHint": "One to four numbers, separated by a comma."
+      "phonesHint": "One to four numbers, separated by a comma.",
+      "country": "Country (two-letter ISO code)",
+      "diplomatic": "Diplomatic contact"
     },
     "history": {
       "report": "Report",

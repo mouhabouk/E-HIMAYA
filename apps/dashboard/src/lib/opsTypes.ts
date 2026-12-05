@@ -122,6 +122,9 @@ export const RESOURCE_KINDS = [
   "boat",
   "command_vehicle",
   "other",
+  // Report 15 (ح1): the air means a partner body lends.
+  "water_bomber",
+  "helicopter",
 ] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 
@@ -169,6 +172,9 @@ export interface Resource {
   /** The délégation of the unit's station, from the délégation boundaries (Yamen 2026-12-05). */
   delegation_id?: number | null;
   delegation_name?: string | null;
+  /** Report 15 (ح1): the partner body that lent it (the air force, a private company, a foreign state). */
+  owner_body_id?: string | null;
+  owner_body_name?: string | null;
   assignment: {
     id: string;
     incident_id: string;
@@ -186,6 +192,7 @@ export interface ResourceBody {
   notes: string | null;
   location: LatLon | null;
   version?: number;
+  owner_body_id?: string | null;
 }
 
 export interface ResourceFilters {
@@ -252,6 +259,7 @@ export const CLASSIFICATIONS: Readonly<Record<string, readonly string[]>> = {
   landslide: ["landslide", "rockfall", "building_collapse"],
   chemical_leak: ["industrial_leak", "transport_leak", "gas_leak"],
   medical: ["cardiac", "trauma", "mass_casualty"],
+  earthquake: ["building_collapse", "cracks", "evacuation"],
 };
 
 export function classificationsFor(category: string): string[] {
@@ -269,6 +277,8 @@ export interface Assignment {
     unit_name: string;
     /** Report 15 (ح8): the gouvernorat owning the vehicle; another one's is a reinforcement. */
     gouvernorat_code?: number | null;
+    /** Report 15 (ح5): the body that lent the vehicle (a foreign team, a ministry). */
+    owner_body_name?: string | null;
   } | null;
   volunteer: {
     id: string;
@@ -545,7 +555,8 @@ export const AUDIENCES = [
   "user",
 ] as const;
 export type Audience = (typeof AUDIENCES)[number];
-export const SEVERITIES = ["high", "medium", "low"] as const;
+/** Report 19 (إ4): «extreme» (قصوى, CAP Extreme) above «high». */
+export const SEVERITIES = ["extreme", "high", "medium", "low"] as const;
 export type Severity = (typeof SEVERITIES)[number];
 export const ALERT_CATEGORIES = ["weather", "climate", "hazard"] as const;
 export type AlertCategory = (typeof ALERT_CATEGORIES)[number];
@@ -574,6 +585,29 @@ export interface Localized {
   ar: string;
   fr: string;
   en: string;
+}
+
+/** Report 19 (إ4): the update of a published alert, and the version it replaced (kept). */
+export interface AlertRevisionIn {
+  title: Localized;
+  body: Localized;
+  instruction: Partial<Localized>;
+  severity: Severity;
+  expires_at: string;
+  reason: string;
+  version: number;
+}
+export interface AlertRevision {
+  id: string;
+  version: number;
+  title: Partial<Localized>;
+  body: Partial<Localized>;
+  instruction: Partial<Localized>;
+  severity: Severity;
+  expires_at: string;
+  reason: string;
+  revised_by_name: string | null;
+  revised_at: string;
 }
 
 /** GeoJSON Polygon, one ring of [lon, lat] positions, closed. */

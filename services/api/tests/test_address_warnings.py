@@ -69,7 +69,7 @@ async def test_categories_are_seeded_and_set_by_the_central_room(client: httpx.A
     r = await client.put(f"{URL}/categories/gas", json=body, headers=staff(["ops_manager"], None, name="رئيس القاعة"))
     assert r.status_code == 200, r.text
     assert r.json()["updated_by_name"] == "رئيس القاعة"
-    bad = {**body, "critical_with": ["earthquake"]}
+    bad = {**body, "critical_with": ["tsunami"]}
     assert (
         await client.put(f"{URL}/categories/gas", json=bad, headers=staff(["ops_manager"], None))
     ).status_code == 422

@@ -62,8 +62,11 @@ CATEGORY = {
     "chemical_leak": "تسرب مواد خطرة",
     "medical": "إسعاف",
     "other": "أخرى",
+    "earthquake": "زلزال",
 }
 CLASSIFICATION = {
+    "cracks": "تشققات",
+    "evacuation": "إجلاء",
     "forest_fire": "حريق غابات",
     "crop_fire": "حريق محاصيل زراعية",
     "residential_fire": "حريق مسكن",
@@ -101,6 +104,8 @@ RESOURCE = {
     "drone": "طائرة مسيّرة",
     "command_vehicle": "عربة قيادة",
     "boat": "زورق",
+    "water_bomber": "طائرة إطفاء",
+    "helicopter": "مروحية",
 }
 FEATURE = {
     "evacuation_point": "نقطة تجمع وإخلاء",

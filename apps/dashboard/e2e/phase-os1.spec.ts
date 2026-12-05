@@ -94,6 +94,8 @@ async function mockApi(page: Page) {
     if (pathname === N) return json(route, { items: [MESSAGE, INFO], next_cursor: null });
     if (pathname === `${N}/m-cap`) return json(route, MESSAGE);
     if (pathname === `${N}/m-cap/cap`) return json(route, SIDE);
+    // Report 19 (إ4): the versions an update replaced (a list): none, the alert was never updated.
+    if (pathname === `${N}/m-cap/revisions`) return json(route, []);
     if (pathname === `${N}/m-cap/audience`) return json(route, { push: 1250, sms: 0, email: 0 });
     // The ratings of the mobile app (settings page, phase P5b): none yet.
     if (pathname === "/api/v1/staff/app-feedback")

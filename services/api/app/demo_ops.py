@@ -142,6 +142,8 @@ SCENARIOS: tuple[Scenario, ...] = (
         "on_scene",
     ),
     Scenario(Category.SOS, "[SIM] نداء استغاثة دون تفاصيل، الموقع من الهاتف", (0.008, -0.04), 1),
+    # Reports 15-21 (ز1): the earthquake category, a report just received for the room to qualify.
+    Scenario(Category.EARTHQUAKE, "[SIM] هزة أرضية محسوسة وتشققات في جدار مدرسة", (0.015, -0.035), 2),
     Scenario(
         Category.OTHER,
         "[SIM] بلاغ عن دخان تبين أنه شواء في حديقة",

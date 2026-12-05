@@ -36,10 +36,10 @@ COMPATIBLE: dict[str, frozenset[str]] = {
     "flood": _ANY | {"flood", "drowning", "landslide"},
     "forest_fire": _ANY | {"fire"},
     "storm": _ANY | {"flood", "fire", "landslide", "drowning"},
-    "earthquake": _ANY | {"landslide", "fire", "chemical_leak"},
+    "earthquake": _ANY | {"earthquake", "landslide", "fire", "chemical_leak"},
     "technological": _ANY | {"chemical_leak", "fire"},
     "health": _ANY,
-    "other": _ANY | {"fire", "flood", "drowning", "landslide", "chemical_leak"},
+    "other": _ANY | {"fire", "flood", "drowning", "landslide", "chemical_leak", "earthquake"},
 }
 DEFAULT_SITREP_HOURS = {"1": 24, "2": 12, "3": 6, "4": 2}
 # Reminder before a directive's deadline (design §5).

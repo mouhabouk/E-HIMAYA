@@ -586,6 +586,12 @@ abstract class AppLocalizations {
   /// **'Landslide'**
   String get categoryLandslide;
 
+  /// No description provided for @categoryEarthquake.
+  ///
+  /// In en, this message translates to:
+  /// **'Earthquake'**
+  String get categoryEarthquake;
+
   /// No description provided for @categoryChemicalLeak.
   ///
   /// In en, this message translates to:
@@ -1707,6 +1713,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yellow alert'**
   String get severityLow;
+
+  /// No description provided for @severityExtreme.
+  ///
+  /// In en, this message translates to:
+  /// **'Extreme alert'**
+  String get severityExtreme;
 
   /// No description provided for @hazardHeavyRain.
   ///
@@ -9454,6 +9466,18 @@ abstract class AppLocalizations {
   /// **'Boat'**
   String get staffKindBoat;
 
+  /// No description provided for @staffKindWaterBomber.
+  ///
+  /// In en, this message translates to:
+  /// **'Water bomber'**
+  String get staffKindWaterBomber;
+
+  /// No description provided for @staffKindHelicopter.
+  ///
+  /// In en, this message translates to:
+  /// **'Helicopter'**
+  String get staffKindHelicopter;
+
   /// No description provided for @staffKindCommand.
   ///
   /// In en, this message translates to:
@@ -9873,6 +9897,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Divers'**
   String get staffBackupDivers;
+
+  /// No description provided for @staffBackupWaterBomber.
+  ///
+  /// In en, this message translates to:
+  /// **'Water bomber'**
+  String get staffBackupWaterBomber;
+
+  /// No description provided for @staffBackupHelicopter.
+  ///
+  /// In en, this message translates to:
+  /// **'Helicopter'**
+  String get staffBackupHelicopter;
 
   /// No description provided for @staffDangerFireSpread.
   ///
@@ -11739,6 +11775,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Animal'**
   String get staffNatureAnimal;
+
+  /// No description provided for @staffNatureEarthquake.
+  ///
+  /// In en, this message translates to:
+  /// **'Earthquake'**
+  String get staffNatureEarthquake;
 
   /// No description provided for @staffNatureOther.
   ///

@@ -769,7 +769,8 @@
     "landslide": "Landslide",
     "chemical_leak": "Chemical leak",
     "medical": "Medical emergency",
-    "other": "Other"
+    "other": "Other",
+    "earthquake": "Earthquake"
   },
   "errors": {
     "authentication_required": "Session expired. Please sign in again.",

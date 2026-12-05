@@ -15,6 +15,8 @@ export const CATEGORIES = [
   "chemical_leak",
   "medical",
   "other",
+  // Report 16 (ز1): the crisis kind's own category.
+  "earthquake",
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -542,7 +544,7 @@ export interface OrgMessage {
   id: string;
   /** Report 18 (م3): a geographic alert whose area holds the institution, beside the Office messages. */
   kind?: "info" | "alert";
-  severity?: "high" | "medium" | "low" | null;
+  severity?: "extreme" | "high" | "medium" | "low" | null;
   hazard?: string | null;
   instruction?: Partial<Record<TextLang, string>>;
   topic: string | null;

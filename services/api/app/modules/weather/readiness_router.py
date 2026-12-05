@@ -121,6 +121,8 @@ class DecideOut(BaseModel):
     proposal: ProposalOut
     schedule: Literal["added", "locked", "none", "skipped"]
     schedule_items: int
+    #: Report 20 (ط2): the activities of tomorrow's forecast level added to tomorrow's programme, as a draft.
+    tomorrow_items: int = 0
     cancelled_items: int
 
 
@@ -374,11 +376,13 @@ async def decide(principal: Decider, session: Session, proposal_id: uuid.UUID, b
             break
         ref = earlier.replaces
     outcome: Literal["added", "locked", "none", "skipped"] = "skipped"
-    added = 0
+    added = tomorrow = 0
     if p.status in readiness.DECIDED:
         settings = await svc.load_settings(session)
         added, outcome = await svc.add_to_schedule(session, p, settings, by_name, audit.actor_of(principal))  # type: ignore[assignment]
         p.schedule_items = added
+        # Report 20 (ط2): tomorrow's forecast level prepares tomorrow's programme, as a draft.
+        tomorrow, _ = await svc.add_tomorrow_to_schedule(session, p, settings, by_name, audit.actor_of(principal))
     await audit.record(
         session,
         actor=audit.actor_of(principal),
@@ -390,6 +394,7 @@ async def decide(principal: Decider, session: Session, proposal_id: uuid.UUID, b
             "levels": list(p.levels),
             "edited": p.decided_levels,
             "schedule_items": added,
+            "tomorrow_items": tomorrow,
             "cancelled_items": cancelled,
             "simulated": p.simulated,
         },
@@ -398,5 +403,9 @@ async def decide(principal: Decider, session: Session, proposal_id: uuid.UUID, b
     await emit(session, "fire_readiness.proposal", svc.proposal_event(p, "decided"))
     await session.commit()
     return DecideOut(
-        proposal=await _out(session, principal, p), schedule=outcome, schedule_items=added, cancelled_items=cancelled
+        proposal=await _out(session, principal, p),
+        schedule=outcome,
+        schedule_items=added,
+        tomorrow_items=tomorrow,
+        cancelled_items=cancelled,
     )

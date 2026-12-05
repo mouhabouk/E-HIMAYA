@@ -53,6 +53,7 @@ class PrioritySettings(BaseModel):
             Category.CHEMICAL_LEAK: 0.85,
             Category.MEDICAL: 0.7,
             Category.OTHER: 0.3,
+            Category.EARTHQUAKE: 0.9,
         }
     )
     # A category suggested by the model raises the severity only above this confidence (never lowers it).
@@ -71,6 +72,10 @@ class PrioritySettings(BaseModel):
             raise ValueError(f"weights must have exactly: {', '.join(PRIORITY_COMPONENTS)}")
         if any(not 0 <= w <= 100 for w in self.weights.values()) or sum(self.weights.values()) == 0:
             raise ValueError("weights must be between 0 and 100 and not all zero")
+        # A category added after the settings were saved (report 16, ز1: the earthquake) takes its default.
+        defaults = type(self).model_fields["category_severity"].get_default(call_default_factory=True)
+        for category in Category:
+            self.category_severity.setdefault(category, defaults[category])
         if set(self.category_severity) != set(Category):
             raise ValueError("category_severity must list every category")
         if any(not 0 <= v <= 1 for v in self.category_severity.values()):
@@ -92,6 +97,7 @@ class GroupingSettings(BaseModel):
             Category.CHEMICAL_LEAK: 1000,
             Category.MEDICAL: 100,
             Category.OTHER: 300,
+            Category.EARTHQUAKE: 3000,
         }
     )
     # ...or semantically close content within a wider area and window.
@@ -101,6 +107,10 @@ class GroupingSettings(BaseModel):
 
     @model_validator(mode="after")
     def _complete(self) -> "GroupingSettings":
+        # A category added after the settings were saved takes its default (as above).
+        defaults = type(self).model_fields["radius_m"].get_default(call_default_factory=True)
+        for category in Category:
+            self.radius_m.setdefault(category, defaults[category])
         if set(self.radius_m) != set(Category):
             raise ValueError("radius_m must list every category")
         if any(not 10 <= v <= 50_000 for v in self.radius_m.values()):

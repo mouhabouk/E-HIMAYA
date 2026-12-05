@@ -19,6 +19,7 @@ from app.core.access import Action, Ctx, authorize, require
 from app.core.events import emit
 from app.core.security import Principal
 from app.modules.geo.models import Delegation
+from app.modules.liaison.models import Body
 from app.modules.ops import schemas
 from app.modules.ops.domain import ACTIVE_ASSIGNMENT
 from app.modules.ops.models import Assignment, Resource, Unit
@@ -157,6 +158,8 @@ def _resource_select(live: bool = True) -> Any:
             active.c.status,
             UNIT_DELEGATION_ID,
             _unit_delegation(Delegation.name_ar),
+            # Report 15 (ح1): the partner body that lent the vehicle (the one register of bodies).
+            select(Body.name).where(Body.id == Resource.owner_body_id).scalar_subquery(),
         )
         .join(Unit, Unit.id == Resource.unit_id)
         .outerjoin(active, active.c.resource_id == Resource.id)
@@ -190,7 +193,7 @@ async def unit_delegation(session: AsyncSession, unit_id: uuid.UUID) -> tuple[in
 
 
 def _resource_out(row: Any) -> schemas.ResourceOut:
-    resource, unit, lat, lon, assignment_id, incident_id, assignment_status, delegation_id, delegation_name = row
+    resource, unit, lat, lon, assignment_id, incident_id, assignment_status, delegation_id, delegation_name, owner = row
     return schemas.ResourceOut(
         id=resource.id,
         unit_id=unit.id,
@@ -203,6 +206,8 @@ def _resource_out(row: Any) -> schemas.ResourceOut:
         gouvernorat_code=unit.gouvernorat_code,
         delegation_id=delegation_id,
         delegation_name=delegation_name,
+        owner_body_id=resource.owner_body_id,
+        owner_body_name=owner,
         assignment=(
             schemas.ResourceAssignmentRef(id=assignment_id, incident_id=incident_id, status=assignment_status)
             if assignment_id
@@ -304,6 +309,9 @@ async def save_resource(
         resource.version += 1
     resource.unit_id, resource.kind, resource.label, resource.notes = body.unit_id, body.kind, body.label, body.notes
     resource.location = _point_wkt(body.location) if body.location else None
+    if body.owner_body_id is not None and await session.get(Body, body.owner_body_id) is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_body")
+    resource.owner_body_id = body.owner_body_id
     resource.updated_at = datetime.now(UTC)
     try:
         await session.flush()

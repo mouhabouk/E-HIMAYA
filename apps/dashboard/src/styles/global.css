@@ -2360,6 +2360,11 @@ button.map-poi {
 .chip--severity-high {
   color: var(--prio-high);
 }
+/* Report 19 (إ4): «قصوى», above the red alert. */
+.chip--severity-extreme {
+  color: var(--tone-purple);
+  font-weight: 700;
+}
 
 .tags {
   display: flex;

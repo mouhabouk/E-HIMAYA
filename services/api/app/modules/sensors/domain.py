@@ -31,24 +31,69 @@ class Kind(StrEnum):
     RAIN_1H = "rain_1h"
     WATER_LEVEL = "water_level"
     TEMPERATURE = "temperature"
+    # Report 19 (ب5): the forest sensors: air humidity, wind gust, smoke (carbon monoxide) and fuel moisture.
+    HUMIDITY = "humidity"
+    WIND = "wind"
+    SMOKE = "smoke"
+    FUEL_MOISTURE = "fuel_moisture"
 
 
 Level = Literal["normal", "watch", "alarm"]
 State = Literal["normal", "watch", "alarm", "silent", "disabled"]
 
-UNITS: dict[Kind, str] = {Kind.RAIN_1H: "mm", Kind.WATER_LEVEL: "m", Kind.TEMPERATURE: "°C"}
+UNITS: dict[Kind, str] = {
+    Kind.RAIN_1H: "mm",
+    Kind.WATER_LEVEL: "m",
+    Kind.TEMPERATURE: "°C",
+    Kind.HUMIDITY: "%",
+    Kind.WIND: "km/h",
+    Kind.SMOKE: "ppm",
+    Kind.FUEL_MOISTURE: "%",
+}
 # The plausible range of a reading; anything outside is a fault, not an alarm.
 RANGES: dict[Kind, tuple[float, float]] = {
     Kind.RAIN_1H: (0.0, 300.0),
     Kind.WATER_LEVEL: (-10.0, 100.0),
     Kind.TEMPERATURE: (-30.0, 60.0),
+    Kind.HUMIDITY: (0.0, 100.0),
+    Kind.WIND: (0.0, 250.0),
+    Kind.SMOKE: (0.0, 1000.0),
+    Kind.FUEL_MOISTURE: (0.0, 100.0),
 }
+#: The kinds whose danger grows as the value falls (dry air, dry fuel): their alarm threshold is below the watch one.
+FALLING: frozenset[Kind] = frozenset({Kind.HUMIDITY, Kind.FUEL_MOISTURE})
 METRICS: dict[Kind, str] = {
     Kind.RAIN_1H: "sensor_rain_1h",
     Kind.WATER_LEVEL: "sensor_water_level",
     Kind.TEMPERATURE: "sensor_temperature",
+    Kind.HUMIDITY: "sensor_humidity",
+    Kind.WIND: "sensor_wind",
+    Kind.SMOKE: "sensor_smoke",
+    Kind.FUEL_MOISTURE: "sensor_fuel_moisture",
 }
-HAZARDS: dict[Kind, str] = {Kind.RAIN_1H: "heavy_rain", Kind.WATER_LEVEL: "flood", Kind.TEMPERATURE: "heat_wave"}
+HAZARDS: dict[Kind, str] = {
+    Kind.RAIN_1H: "heavy_rain",
+    Kind.WATER_LEVEL: "flood",
+    Kind.TEMPERATURE: "heat_wave",
+    Kind.HUMIDITY: "forest_fire",
+    Kind.WIND: "wind",
+    Kind.SMOKE: "forest_fire",
+    Kind.FUEL_MOISTURE: "forest_fire",
+}
+#: Report 19 (ب5): in a forest zone, heat and wind are a fire danger first.
+FOREST_HAZARDS: dict[Kind, str] = {Kind.TEMPERATURE: "forest_fire", Kind.WIND: "forest_fire"}
+
+
+def hazard_of(kind: Kind, in_forest: bool) -> str:
+    """The hazard a sensor's alarm suggests, by its kind and its place (a forest zone or not)."""
+    return FOREST_HAZARDS.get(kind, HAZARDS[kind]) if in_forest else HAZARDS[kind]
+
+
+def thresholds_ordered(kind: Kind, watch: float, alarm: float) -> bool:
+    """The alarm is beyond the watch: above it, or below it for a falling kind (humidity, fuel moisture)."""
+    return alarm <= watch if kind in FALLING else alarm >= watch
+
+
 SEVERITY: dict[str, str] = {"watch": "medium", "alarm": "high"}
 _RANK: dict[str, int] = {"normal": 0, "watch": 1, "alarm": 2}
 
@@ -98,7 +143,10 @@ def is_fresh(at: datetime, now: datetime) -> bool:
     return abs(at - now) <= CLOCK_SKEW
 
 
-def level_of(value: float, watch: float, alarm: float) -> Level:
+def level_of(value: float, watch: float, alarm: float, kind: Kind | None = None) -> Level:
+    if kind in FALLING:
+        # Dry air or dry fuel: the lower, the worse.
+        return "alarm" if value <= alarm else "watch" if value <= watch else "normal"
     if value >= alarm:
         return "alarm"
     if value >= watch:

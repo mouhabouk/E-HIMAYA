@@ -277,7 +277,13 @@ function AssignmentRow({
           <strong dir="auto">{who}</strong>
           <div className="cell-sub">
             {assignment.kind === "resource"
-              ? assignment.resource?.unit_name
+              ? [
+                  assignment.resource?.unit_name,
+                  assignment.resource?.owner_body_name &&
+                    `${t("resources.ownerBody")}: ${assignment.resource.owner_body_name}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
               : assignment.volunteer?.phone && (
                   <span dir="ltr">{assignment.volunteer.phone}</span>
                 )}

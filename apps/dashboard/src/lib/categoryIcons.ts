@@ -11,6 +11,7 @@ export const CATEGORY_TILE: Record<Category, [IconName, Tone]> = {
   chemical_leak: ["science", "purple"],
   landslide: ["landslide", "amber"],
   sos: ["crisisAlert", "red"],
+  earthquake: ["domainDisabled", "orange"],
   other: ["description", "slate"],
 };
 
@@ -37,6 +38,9 @@ export const CATEGORY_ICON_PATHS: Record<Category, string> = {
   // Flask
   chemical_leak:
     "M9 2h6v2h-1v5.2l5.6 9.3A2 2 0 0 1 17.9 22H6.1a2 2 0 0 1-1.7-3.5L10 9.2V4H9zm-.8 13-2.1 3.5c-.1.2 0 .5.3.5h11.2c.3 0 .4-.3.3-.5L15.8 15z",
+  // A building with a crack (report 16, ز1)
+  earthquake:
+    "M4 21V8l8-5 8 5v13h-6v-5l-2 3 1-5-3 3v4zm4-9v2h2v-2zm6 0v2h2v-2z",
   // Cross
   medical: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z",
   // Circle with dots

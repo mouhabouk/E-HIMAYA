@@ -252,3 +252,86 @@ async def test_an_archived_sensor_is_closed_and_its_readings_refused(client: htt
     r = await client.put(url, json=edit, headers=manager)
     assert r.status_code == 409 and r.json()["detail"] == "closed_record"
     assert (await client.post(f"{url}/key", headers=manager)).status_code == 409
+
+
+async def test_forest_sensors_fall_into_alarm_and_name_the_fire_danger_of_their_place(
+    client: httpx.AsyncClient, staff: Staff, session: AsyncSession
+) -> None:
+    """Report 19 (ب5): fuel moisture and humidity alarm as they fall; in a forest zone, heat is a fire danger."""
+    from sqlalchemy import text
+
+    place = (
+        await session.execute(
+            text(
+                "SELECT d.gouvernorat_code, ST_Y(d.label) AS lat, ST_X(d.label) AS lon FROM weather.fire_zone z "
+                "JOIN geo.delegation d ON d.id = z.delegation_id WHERE z.enabled AND d.label IS NOT NULL "
+                "AND ST_Contains(d.boundary, d.label) ORDER BY d.id LIMIT 1"
+            )
+        )
+    ).one()
+    forest = {"code": place.gouvernorat_code, "lat": place.lat, "lon": place.lon}
+    # A falling kind: the alarm below the watch.
+    body = {"kind": "fuel_moisture", "name": "رطوبة الوقود [SIM]", "watch_threshold": 12, "alarm_threshold": 20}
+    r = await client.post(
+        URL,
+        json={**body, "code": _code(), "lat": forest["lat"], "lon": forest["lon"], "provider": "DGF [SIM]"},
+        headers=staff(["ops_manager"], gouvernorat=forest["code"]),
+    )
+    assert (r.status_code, r.json()["detail"]) == (422, "thresholds_order")
+    created = await _create(
+        client,
+        staff,
+        kind="fuel_moisture",
+        code=forest["code"],
+        lat=forest["lat"],
+        lon=forest["lon"],
+        watch_threshold=20,
+        alarm_threshold=12,
+    )
+    sensor, key = created["sensor"], created["key"]
+    assert sensor["unit"] == "%"
+    r = await client.post(INGEST, json={"readings": [_reading(sensor["code"], key, "25")]}, headers=GATEWAY)
+    assert r.json()["suggestions"] == 0
+    r = await client.post(
+        INGEST,
+        json={"readings": [_reading(sensor["code"], key, "9", datetime.now(UTC) + timedelta(seconds=1))]},
+        headers=GATEWAY,
+    )
+    assert r.json()["suggestions"] == 1
+    [fuel] = (
+        await session.scalars(
+            select(AlertSuggestion).where(AlertSuggestion.evidence["sensor_id"].astext == sensor["id"])
+        )
+    ).all()
+    assert (fuel.metric, fuel.severity, fuel.hazard) == ("sensor_fuel_moisture", "high", "forest_fire")
+    assert fuel.evidence["forest_zone"] is True and "9%" in fuel.body["ar"]
+
+    # Heat inside a forest zone is a fire danger; outside it, a heat wave.
+    for where, hazard in ((forest, "forest_fire"), ({"code": GABES, "lat": 33.88, "lon": 10.1}, "heat_wave")):
+        made = await _create(
+            client,
+            staff,
+            kind="temperature",
+            code=where["code"],
+            lat=where["lat"],
+            lon=where["lon"],
+            watch_threshold=38,
+            alarm_threshold=44,
+        )
+        r = await client.post(
+            INGEST, json={"readings": [_reading(made["sensor"]["code"], made["key"], "46")]}, headers=GATEWAY
+        )
+        assert r.json()["suggestions"] == 1
+        hot = await session.scalar(
+            select(AlertSuggestion).where(AlertSuggestion.evidence["sensor_id"].astext == made["sensor"]["id"])
+        )
+        assert hot is not None and hot.hazard == hazard
+
+
+def test_falling_kinds_and_their_levels() -> None:
+    assert domain.level_of(30, 20, 12, domain.Kind.HUMIDITY) == "normal"
+    assert domain.level_of(15, 20, 12, domain.Kind.HUMIDITY) == "watch"
+    assert domain.level_of(10, 20, 12, domain.Kind.HUMIDITY) == "alarm"
+    assert domain.level_of(500, 50, 200, domain.Kind.SMOKE) == "alarm"
+    assert domain.thresholds_ordered(domain.Kind.FUEL_MOISTURE, 20, 12)
+    assert not domain.thresholds_ordered(domain.Kind.WIND, 80, 60)

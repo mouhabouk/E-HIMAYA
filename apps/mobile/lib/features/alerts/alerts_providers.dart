@@ -110,7 +110,9 @@ final currentAlertsProvider = Provider<List<ActiveAlert>>((ref) {
 final highAlertsProvider = Provider<List<ActiveAlert>>(
   (ref) => [
     for (final a in ref.watch(currentAlertsProvider))
-      if (a.severity == AlertSeverity.high) a,
+      if (a.severity == AlertSeverity.high ||
+          a.severity == AlertSeverity.extreme)
+        a,
   ],
 );
 

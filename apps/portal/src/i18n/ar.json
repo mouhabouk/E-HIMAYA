@@ -769,7 +769,8 @@
     "landslide": "انزلاق أرضي",
     "chemical_leak": "تسرّب مواد كيميائية",
     "medical": "حالة صحية طارئة",
-    "other": "أخرى"
+    "other": "أخرى",
+    "earthquake": "زلزال"
   },
   "errors": {
     "authentication_required": "انتهت الجلسة. يُرجى تسجيل الدخول من جديد.",

@@ -334,6 +334,9 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    // The counters and buttons below are brought to the middle of the screen: the longer lists of natures and backups
+    // (earthquake, air means) leave them at the bottom edge, under the bottom bar.
+    await centre(tester, 'injured_light-plus');
     for (var i = 0; i < 2; i++) {
       await tester.tap(find.byKey(const Key('injured_light-plus')));
       await tester.pumpAndSettle();
@@ -351,6 +354,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await centre(tester, 'attach-photo');
     await tester.tap(find.byKey(const Key('attach-photo')));
     await tester.pumpAndSettle();
     final photo = server.writes.last;
@@ -361,11 +365,13 @@ void main() {
     expect(photo.body, [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
     expect(find.text('Photo (1)'), findsOneWidget);
 
+    await centre(tester, 'attach-voice');
     await tester.tap(find.byKey(const Key('attach-voice')));
     await tester.pumpAndSettle();
     expect(server.writes.last.uri.queryParameters['duration_s'], '7.5');
     expect(find.text('Voice note (1)'), findsOneWidget);
 
+    await centre(tester, 'attach-text');
     await tester.tap(find.byKey(const Key('attach-text')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('note-text')), 'Roof unsafe');
@@ -381,6 +387,7 @@ void main() {
     expect(ids, hasLength(server.writes.length));
 
     // Transport: a hospital of the map, no name typed.
+    await centre(tester, 'open-transport');
     await tester.tap(find.byKey(const Key('open-transport')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('triage-red')));
@@ -875,4 +882,13 @@ void main() {
       findsNothing,
     );
   });
+}
+
+/// Scrolls the widget of [key] to the middle of its list, clear of the bars at the screen's edges.
+Future<void> centre(WidgetTester tester, String key) async {
+  await Scrollable.ensureVisible(
+    tester.element(find.byKey(Key(key))),
+    alignment: 0.5,
+  );
+  await tester.pumpAndSettle();
 }

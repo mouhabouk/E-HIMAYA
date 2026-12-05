@@ -8,7 +8,11 @@ import { BodyModeSwitch } from "../components/BodyModeSwitch";
 import { ExportButtons } from "../components/ExportButtons";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon, IconTile, Pill } from "../components/Icon";
-import { ContactForm } from "../components/LiaisonContactForm";
+import {
+  ContactForm,
+  COUNTRY,
+  CountryFields,
+} from "../components/LiaisonContactForm";
 import { ExchangeLog, Inbox } from "../components/LiaisonInbox";
 import { AgreementBox } from "../components/LiaisonLink";
 import { PageTitle } from "../components/PageTitle";
@@ -284,6 +288,12 @@ function BodyCard({
           </span>
         </div>
         <Pill tone={look.tone}>{t(`liaison.category.${body.category}`)}</Pill>
+        {body.country && (
+          <Pill tone="sky">
+            <bdi className="mono">{body.country}</bdi>
+            {body.diplomatic_contact ? ` · ${body.diplomatic_contact}` : ""}
+          </Pill>
+        )}
         <Pill tone={body.gouvernorat_code ? "navy" : "red"}>
           {body.gouvernorat_code
             ? gouvernorats.nameOf(body.gouvernorat_code)
@@ -491,6 +501,10 @@ function BodyEditForm({
   const [domain, setDomain] = useState(body.domain ?? "");
   const [address, setAddress] = useState(body.address ?? "");
   const [publicPhone, setPublicPhone] = useState(body.public_phone ?? "");
+  // Report 15 (ح4): an international body names its country and its diplomatic contact.
+  const [country, setCountry] = useState(body.country ?? "");
+  const [diplomatic, setDiplomatic] = useState(body.diplomatic_contact ?? "");
+  const abroad = category === "international";
   // Self-audit item 9: the institution this body is (its address and phone then follow the institution).
   const [org, setOrg] = useState<{ id: string; name: string } | null>(
     body.org_id ? { id: body.org_id, name: body.org_name ?? "" } : null,
@@ -506,6 +520,9 @@ function BodyEditForm({
           ? {}
           : { address: address.trim() || null, public_phone: publicPhone.trim() || null }),
         ...((org?.id ?? null) !== (body.org_id ?? null) ? { org_id: org?.id ?? null } : {}),
+        ...(abroad
+          ? { country: country.trim().toUpperCase(), diplomatic_contact: diplomatic.trim() || null }
+          : {}),
         version: body.version,
       }),
     onSuccess: () => {
@@ -515,6 +532,7 @@ function BodyEditForm({
   });
   const valid =
     name.trim().length >= 2 &&
+    (!abroad || COUNTRY.test(country.trim().toUpperCase())) &&
     (!publicPhone.trim() || PHONE.test(publicPhone.trim()));
   return (
     <form
@@ -589,6 +607,14 @@ function BodyEditForm({
             onChange={(e) => setPublicPhone(e.target.value)}
           />
         </div>
+        {abroad && (
+          <CountryFields
+            country={country}
+            diplomatic={diplomatic}
+            onCountry={setCountry}
+            onDiplomatic={setDiplomatic}
+          />
+        )}
         <BodyOrgPicker value={org} onChange={setOrg} />
       </div>
       {linked && <p className="muted">{t("liaison.org.follows")}</p>}

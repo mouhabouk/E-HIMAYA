@@ -340,6 +340,9 @@ const backupKinds = [
   'heavy_equipment',
   'boat',
   'divers',
+  // Report 15 (ح1): the air means of a large forest fire.
+  'water_bomber',
+  'helicopter',
 ];
 
 /// Chips of "danger to the crew".

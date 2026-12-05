@@ -207,6 +207,14 @@ async def test_seats_updates_auto_attach_and_routing(
     assert state["items"] == [] and state["auto_attach"] is False and state["crisis_active"] is False
     assert (await client.get(f"{BODY}/seats", headers=member(staff, subject))).json() == []
 
+    # Report 15 (ح9): the national memory names the partner bodies, the means of their last update and their receipts.
+    from app.modules.crisis.seats import memory_section
+
+    async with get_system_sessionmaker()() as s:
+        section = await memory_section(s, [uuid.UUID(axis_id)])
+    assert "| [SIM] الحرس الوطني | الحرس البري | أفراد 40، عربات 6، زوارق 2 | 0 / 0 |" in section
+    assert "| [SIM] الجيش الوطني | الهندسة | — | 0 / 0 |" in section
+
 
 async def test_sim_scene_of_the_demonstration(no_crisis: None) -> None:  # noqa: F811
     """The [SIM] scene of ``python -m app.demo seed``: four representations (health too), reports routed, idempotent."""

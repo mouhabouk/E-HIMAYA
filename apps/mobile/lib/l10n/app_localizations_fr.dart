@@ -287,6 +287,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get categoryLandslide => 'Glissement de terrain';
 
   @override
+  String get categoryEarthquake => 'Séisme';
+
+  @override
   String get categoryChemicalLeak => 'Fuite chimique';
 
   @override
@@ -945,6 +948,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get severityLow => 'Alerte jaune';
+
+  @override
+  String get severityExtreme => 'Alerte maximale';
 
   @override
   String get hazardHeavyRain => 'Fortes pluies';
@@ -5427,6 +5433,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get staffKindBoat => 'Embarcation';
 
   @override
+  String get staffKindWaterBomber => 'Bombardier d\'eau';
+
+  @override
+  String get staffKindHelicopter => 'Hélicoptère';
+
+  @override
   String get staffKindCommand => 'Poste de commandement';
 
   @override
@@ -5652,6 +5664,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get staffBackupDivers => 'Plongeurs';
+
+  @override
+  String get staffBackupWaterBomber => 'Bombardier d\'eau';
+
+  @override
+  String get staffBackupHelicopter => 'Hélicoptère';
 
   @override
   String get staffDangerFireSpread => 'Propagation du feu';
@@ -6709,6 +6727,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get staffNatureAnimal => 'Animal';
+
+  @override
+  String get staffNatureEarthquake => 'Séisme';
 
   @override
   String get staffNatureOther => 'Autre';

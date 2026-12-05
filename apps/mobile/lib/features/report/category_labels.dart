@@ -13,6 +13,7 @@ String categoryLabel(AppLocalizations l10n, ReportCategory c) => switch (c) {
   ReportCategory.chemicalLeak => l10n.categoryChemicalLeak,
   ReportCategory.medical => l10n.categoryMedical,
   ReportCategory.other => l10n.categoryOther,
+  ReportCategory.earthquake => l10n.categoryEarthquake,
 };
 
 IconData categoryIcon(ReportCategory c) => switch (c) {
@@ -25,4 +26,5 @@ IconData categoryIcon(ReportCategory c) => switch (c) {
   ReportCategory.chemicalLeak => Icons.science,
   ReportCategory.medical => Icons.medical_services,
   ReportCategory.other => Icons.report,
+  ReportCategory.earthquake => Icons.vibration,
 };

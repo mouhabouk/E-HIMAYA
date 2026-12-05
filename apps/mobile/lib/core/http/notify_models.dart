@@ -22,6 +22,8 @@ class Localized {
 }
 
 enum AlertSeverity {
+  /// Report 19 (إ4): «قصوى», CAP Extreme, above the red alert.
+  extreme,
   high,
   medium,
   low;

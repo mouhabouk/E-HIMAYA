@@ -90,6 +90,8 @@ RESOURCE_LABELS: dict[str, LabelPair] = {
     "boat": {"ar": "زورق", "fr": "Embarcation", "en": "Boat"},
     "command_vehicle": {"ar": "سيارة قيادة", "fr": "Véhicule de commandement", "en": "Command vehicle"},
     "other": {"ar": "أخرى", "fr": "Autre", "en": "Other"},
+    "water_bomber": {"ar": "طائرة إطفاء", "fr": "Bombardier d'eau", "en": "Water bomber"},
+    "helicopter": {"ar": "مروحية", "fr": "Hélicoptère", "en": "Helicopter"},
 }
 WEEKDAY_LABELS: dict[int, LabelPair] = {
     1: {"ar": "الإثنين", "fr": "Lundi", "en": "Monday"},

@@ -38,6 +38,7 @@ const CATEGORIES = [
   "chemical_leak",
   "medical",
   "other",
+  "earthquake",
   "casualties",
 ];
 

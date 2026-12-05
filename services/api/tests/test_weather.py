@@ -467,6 +467,36 @@ async def test_rules_create_suggestions_once_and_humans_decide(
     assert audit_row == "weather.suggestion.accept"
 
 
+async def test_a_gale_the_day_after_tomorrow_is_a_watch_until_it_comes_closer(
+    weather_env: None, session: AsyncSession
+) -> None:
+    """Report 20 (ط1): a rule met only 24 to 48 h ahead gives a low «watch» suggestion; it never holds back the
+    suggestion of the next 24 h once the gale comes closer."""
+    now = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+
+    def later(at: datetime) -> dict[str, Any]:
+        return _gale(at) if now + timedelta(hours=30) <= at <= now + timedelta(hours=40) else {}
+
+    assert (await refresh(ScriptedProvider(later)))["suggestions"] == 1
+    watch = (await session.execute(text("SELECT * FROM weather.alert_suggestion"))).mappings().one()
+    assert watch["metric"] == "wind_gust" and watch["severity"] == "low" and watch["evidence"]["watch"] is True
+    assert watch["title"]["ar"].startswith("يقظة: ") and watch["title"]["fr"].startswith("Vigilance : ")
+
+    # The next cycle: the same watch is not suggested again; the gale within 24 h is suggested in full.
+    await session.execute(text("UPDATE weather.grid_point SET next_fetch_at = now() - interval '1 minute'"))
+    await session.commit()
+    assert (await refresh(ScriptedProvider(later)))["suggestions"] == 0
+    await session.execute(text("UPDATE weather.grid_point SET next_fetch_at = now() - interval '1 minute'"))
+    await session.commit()
+    assert (await refresh(ScriptedProvider(_gale)))["suggestions"] == 1
+    near = (
+        (await session.execute(text("SELECT * FROM weather.alert_suggestion WHERE NOT (evidence->>'watch')::boolean")))
+        .mappings()
+        .one()
+    )
+    assert near["severity"] == "medium"
+
+
 async def test_dismiss_needs_a_reason(
     client: httpx.AsyncClient, weather_env: None, staff: Staff, session: AsyncSession
 ) -> None:

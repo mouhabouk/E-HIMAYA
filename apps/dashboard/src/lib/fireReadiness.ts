@@ -105,6 +105,8 @@ export interface DecideResult {
   proposal: ReadinessProposal;
   schedule: "added" | "locked" | "none" | "skipped";
   schedule_items: number;
+  /** Report 20 (ط2): the activities of tomorrow's forecast level put in tomorrow's programme, as a draft. */
+  tomorrow_items?: number;
   cancelled_items: number;
 }
 

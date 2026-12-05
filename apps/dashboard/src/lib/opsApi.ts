@@ -1,6 +1,8 @@
 import type { ApiClient } from "./api";
 import { bboxParam, type BBox } from "./filters";
 import type {
+  AlertRevision,
+  AlertRevisionIn,
   Assignment,
   AssignmentStatus,
   AudienceEstimate,
@@ -241,6 +243,13 @@ export function opsApi(api: ApiClient) {
     /** Report 18 (م1): the acknowledgements as CSV, Excel or PDF. */
     exportAcks: (id: string, format: ExportFormat): Promise<Download> =>
       fetchExport(api, `${messagePath(id)}/acks/export`, format, "message-acks"),
+    /** Report 19 (إ4): update a published alert (CAP «Update»); the version it replaces is kept. */
+    reviseMessage: (id: string, body: AlertRevisionIn) =>
+      api.request<Message>(`${messagePath(id)}/revise`, { method: "POST", body }),
+    messageRevisions: (id: string, signal?: AbortSignal) =>
+      api.request<AlertRevision[]>(`${messagePath(id)}/revisions`, { signal }),
+    exportRevisions: (id: string, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${messagePath(id)}/revisions/export`, format, "alert-revisions"),
     /** Phase 10 §5.1: the author of an alert publishes it alone only with an emergency reason. */
     publishMessage: (id: string, emergencyReason?: string) =>
       api.request<Message>(`${messagePath(id)}/publish`, {
@@ -293,6 +302,7 @@ export const opsKeys = {
   message: (id: string) => ["message", id] as const,
   audience: (id: string, version: number) => ["message-audience", id, version] as const,
   acks: (id: string) => ["message-acks", id] as const,
+  revisions: (id: string) => ["message-revisions", id] as const,
   activeAlerts: ["active-alerts"] as const,
   tips: ["safety-tips"] as const,
 };

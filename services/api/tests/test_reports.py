@@ -272,6 +272,7 @@ async def test_categories_are_localized(client: httpx.AsyncClient) -> None:
         "chemical_leak",
         "medical",
         "other",
+        "earthquake",
     }
     assert next(c for c in ar if c["code"] == "fire")["label"] == "حريق"
     assert next(c for c in fr if c["code"] == "fire")["label"] == "Incendie"

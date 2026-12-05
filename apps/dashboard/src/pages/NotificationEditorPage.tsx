@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useId, useMemo, useState, type ReactNode, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
+import { AlertRevise, AlertRevisions } from "../components/AlertRevisions";
 import { CapFields, MessageCapPanel } from "../components/CapPanels";
 import { DelegationArea, DelegationPicker } from "../components/DelegationPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
@@ -1045,6 +1046,8 @@ function SentMessage({ message }: { message: Message }) {
         <p className="muted">{t("notify.deliveryLive")}</p>
       </section>
       {message.ack_required && message.status !== "draft" && <OrgAcksPanel message={message} />}
+      {message.kind === "alert" && <AlertRevise key={message.version} message={message} />}
+      {message.kind === "alert" && <AlertRevisions message={message} />}
       {message.kind === "alert" && <MessageCapPanel messageId={message.id} enabled={capEnabled} />}
       {message.single_reviewer && <SecondLook message={message} />}
       {canCancel && (

@@ -23,6 +23,7 @@ const KIND_OF: Readonly<Record<string, AxisKind>> = {
   landslide: "storm",
   fire: "forest_fire",
   chemical_leak: "technological",
+  earthquake: "earthquake",
 };
 
 /** A disaster prefilled from one intervention: what the axes screen opens with (phase N, design §4). */

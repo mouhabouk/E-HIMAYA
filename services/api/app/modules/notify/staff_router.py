@@ -252,6 +252,71 @@ async def cancel_message(principal: Editor, session: Session, message_id: uuid.U
     return out
 
 
+@router.post("/notifications/{message_id}/revise", response_model=schemas.MessageOut)
+async def revise_message(
+    principal: Editor, session: Session, message_id: uuid.UUID, body: schemas.RevisionIn
+) -> schemas.MessageOut:
+    """Report 19 (إ4): update a published alert; the replaced version is kept and a CAP «Update» goes out."""
+    message = await service.get_in_scope(session, principal, message_id, lock=True)
+    kept = await service.revise(session, principal, message, body)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="alert.revise",
+        target=f"notification:{message_id}",
+        reason=body.reason,
+        details={"from_version": kept.version, "severity": message.severity},
+    )
+    await service.announce(session, message)
+    out = await service.message_out(session, message)
+    await session.commit()
+    return out
+
+
+@router.get("/notifications/{message_id}/revisions", response_model=list[schemas.RevisionOut])
+async def message_revisions(principal: Editor, session: Session, message_id: uuid.UUID) -> list[schemas.RevisionOut]:
+    """Report 19 (إ4): the versions of a published alert that its updates replaced, oldest first."""
+    return await service.revisions(session, await service.get_in_scope(session, principal, message_id))
+
+
+_SEVERITY_AR = {"extreme": "قصوى", "high": "مرتفعة", "medium": "متوسطة", "low": "منخفضة"}
+
+
+@router.get("/notifications/{message_id}/revisions/export")
+async def export_revisions(
+    principal: Editor, session: Session, message_id: uuid.UUID, format: table_export.Format = "xlsx"
+) -> Response:
+    """Report 19 (إ4): the versions of an alert as CSV, Excel or PDF (the export rule)."""
+    message = await service.get_in_scope(session, principal, message_id)
+    items = await service.revisions(session, message)
+    head = ["النسخة", "العنوان", "النص", "التعليمات", "الخطورة", "ينتهي", "سبب التحيين", "حيّنه", "تاريخ التحيين"]
+    rows = [
+        [
+            r.version,
+            r.title.get("ar", ""),
+            r.body.get("ar", ""),
+            r.instruction.get("ar", ""),
+            _SEVERITY_AR.get(r.severity, r.severity),
+            r.expires_at,
+            r.reason,
+            r.revised_by_name or "",
+            r.revised_at,
+        ]
+        for r in items
+    ]
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="alert.revisions_export",
+        target=f"notification:{message_id}",
+        details={"format": format, "count": len(rows)},
+    )
+    await session.commit()
+    title = (message.title or {}).get("ar") or ""
+    book = table_export.single("نسخ الإنذار المحيّن", head, rows, f"{title} · النسخة الحالية {message.version}")
+    return table_export.respond(book, format, f"alert-revisions-{str(message_id)[:8]}")
+
+
 @router.get("/alerts/active", response_model=list[schemas.MessageOut])
 async def staff_active_alerts(principal: AlertReader, session: Session) -> list[schemas.MessageOut]:
     items, _ = await service.staff_list(session, principal, ["alert"], ["published"], 100, None)
