@@ -48,7 +48,10 @@ import { FakeStreamSession, fakeStreamsApi } from "./streamFixtures";
 
 export function fakeAuth(claims: Record<string, unknown> | null): AuthService {
   const token = claims ? fakeJwt(claims) : null;
-  const user: AuthUser | null = token && claims ? { accessToken: token, identity: identityFromClaims(claims) } : null;
+  const user: AuthUser | null =
+    token && claims
+      ? { accessToken: token, identity: identityFromClaims(claims) }
+      : null;
   return {
     getAccessToken: () => token,
     renew: vi.fn(() => Promise.resolve(token)),
@@ -77,7 +80,9 @@ export const AUDITOR_CLAIMS = {
 /** Emergency hub editor (phase B1). */
 export function fakeGuideApi() {
   return {
-    guide: vi.fn(() => Promise.resolve({ revision: 1, topics: [], icons: [], palette: [] })),
+    guide: vi.fn(() =>
+      Promise.resolve({ revision: 1, topics: [], icons: [], palette: [] }),
+    ),
     createTopic: vi.fn(),
     updateTopic: vi.fn(),
     moveTopic: vi.fn(),
@@ -95,7 +100,14 @@ export function fakeContactApi() {
       Promise.resolve<ContactInbox>({
         items: [],
         truncated: false,
-        open_by_kind: { access_info: 0, hazard: 0, question: 0, suggestion: 0, app_problem: 0, partnership: 0 },
+        open_by_kind: {
+          access_info: 0,
+          hazard: 0,
+          question: 0,
+          suggestion: 0,
+          app_problem: 0,
+          partnership: 0,
+        },
         overdue: 0,
       }),
     ),
@@ -108,7 +120,9 @@ export function fakeContactApi() {
 export function fakeSafetyApi() {
   return {
     reportMedical: vi.fn(),
-    searchLocationHistory: vi.fn(() => Promise.resolve({ found: false, enabled: false, points: [] })),
+    searchLocationHistory: vi.fn(() =>
+      Promise.resolve({ found: false, enabled: false, points: [] }),
+    ),
   };
 }
 
@@ -118,7 +132,9 @@ export function fakeDoctorsApi() {
     doctors: vi.fn(() => Promise.resolve({ items: [], next_cursor: null })),
     doctor: vi.fn(),
     reviewDoctor: vi.fn(),
-    medicalCommittee: vi.fn(() => Promise.resolve({ members: [], max_members: 7 })),
+    medicalCommittee: vi.fn(() =>
+      Promise.resolve({ members: [], max_members: 7 }),
+    ),
     committeeCandidates: vi.fn(() => Promise.resolve([])),
     appointMember: vi.fn(),
     revokeMember: vi.fn(),
@@ -175,7 +191,9 @@ export function fakeLayersApi() {
     applyImport: vi.fn(),
     discardImport: vi.fn(),
     undoImport: vi.fn(),
-    layerFeatures: vi.fn(() => Promise.resolve({ items: [], truncated: false })),
+    layerFeatures: vi.fn(() =>
+      Promise.resolve({ items: [], truncated: false }),
+    ),
     layerPlaces: vi.fn(() => Promise.resolve({ items: [], truncated: false })),
     createFeature: vi.fn(),
     updateFeature: vi.fn(),
@@ -187,13 +205,23 @@ export function fakeLayersApi() {
     purgeLayer: vi.fn(),
     layerRevisions: vi.fn(() => Promise.resolve([])),
     restoreRevision: vi.fn(),
-    reviewQueue: vi.fn(() => Promise.resolve({ items: [], counts: {}, total: 0 })),
+    reviewQueue: vi.fn(() =>
+      Promise.resolve({ items: [], counts: {}, total: 0 }),
+    ),
     review: vi.fn(),
-    deletedFeatures: vi.fn(() => Promise.resolve({ items: [], truncated: false })),
+    deletedFeatures: vi.fn(() =>
+      Promise.resolve({ items: [], truncated: false }),
+    ),
     deleteFeature: vi.fn(),
     restoreFeature: vi.fn(),
     // Phase L1b.
-    layerShapes: vi.fn(() => Promise.resolve({ type: "FeatureCollection" as const, features: [], truncated: false })),
+    layerShapes: vi.fn(() =>
+      Promise.resolve({
+        type: "FeatureCollection" as const,
+        features: [],
+        truncated: false,
+      }),
+    ),
     // Phase UI-3b.
     createLayerGroup: vi.fn(),
     updateLayerGroup: vi.fn(),
@@ -205,7 +233,12 @@ export function fakeLayersApi() {
   };
 }
 
-const refItem = (id: string, label_ar: string, unit: RefItem["unit"] = null, code: string | null = null): RefItem => ({
+const refItem = (
+  id: string,
+  label_ar: string,
+  unit: RefItem["unit"] = null,
+  code: string | null = null,
+): RefItem => ({
   id,
   code,
   label_ar,
@@ -221,14 +254,29 @@ const refItem = (id: string, label_ar: string, unit: RefItem["unit"] = null, cod
 export const REFERENCES: RefLists = {
   can_manage: false,
   lists: [
-    { key: "forest_place", name_ar: "أماكن الحرائق الغابية", name_fr: "Lieux forestiers", name_en: "Forest places", items: [refItem("f1", "غابة", null, "1")] },
-    { key: "agri_place", name_ar: "أماكن الأضرار الفلاحية", name_fr: "Lieux agricoles", name_en: "Farm places", items: [refItem("a1", "حقل", null, "2")] },
+    {
+      key: "forest_place",
+      name_ar: "أماكن الحرائق الغابية",
+      name_fr: "Lieux forestiers",
+      name_en: "Forest places",
+      items: [refItem("f1", "غابة", null, "1")],
+    },
+    {
+      key: "agri_place",
+      name_ar: "أماكن الأضرار الفلاحية",
+      name_fr: "Lieux agricoles",
+      name_en: "Farm places",
+      items: [refItem("a1", "حقل", null, "2")],
+    },
     {
       key: "crop_loss",
       name_ar: "الخسائر الفلاحية",
       name_fr: "Pertes agricoles",
       name_en: "Crop losses",
-      items: [refItem("c1", "قمح", "ha", "1"), refItem("c5", "قرط", "bale", "5")],
+      items: [
+        refItem("c1", "قمح", "ha", "1"),
+        refItem("c5", "قرط", "bale", "5"),
+      ],
     },
   ],
 };
@@ -236,38 +284,103 @@ export const REFERENCES: RefLists = {
 /** The built-in axes of what the room writes for the screens (OS17), as the server seeds them. */
 export const SCREEN_KINDS: ItemKindDef[] = (
   [
-    ["central_directive", "توجيهات قيادية من القاعة المركزية", "ticker", "red", "crisisAlert"],
+    [
+      "central_directive",
+      "توجيهات قيادية من القاعة المركزية",
+      "ticker",
+      "red",
+      "crisisAlert",
+    ],
     ["alert", "تنبيه", "ticker", "red", "warning"],
     ["handover", "تسليم المناوبة", "ticker", "teal", "schedule"],
     ["leader_instruction", "تعليمات رئيس الفرقة", "ticker", "purple", "groups"],
-    ["director_instruction", "تعليمات المدير الجهوي", "ticker", "navy", "policy"],
+    [
+      "director_instruction",
+      "تعليمات المدير الجهوي",
+      "ticker",
+      "navy",
+      "policy",
+    ],
     ["news", "خبر", "ticker", "sky", "campaign"],
     ["info", "معلومة", "ticker", "slate", "description"],
     ["pinned", "معطى مهم", "pinned", "amber", "keep"],
   ] as const
-).map(([key, ar, place, tone, icon], i) => ({ key, name: { ar }, place, tone, icon, sort: (i + 1) * 10, active: true, builtin: true, urgent: key === "central_directive", gouvernorat_code: null, updated_by_name: null, version: 1 }));
+).map(([key, ar, place, tone, icon], i) => ({
+  key,
+  name: { ar },
+  place,
+  tone,
+  icon,
+  sort: (i + 1) * 10,
+  active: true,
+  builtin: true,
+  urgent: key === "central_directive",
+  gouvernorat_code: null,
+  updated_by_name: null,
+  version: 1,
+}));
 
 export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
   return {
+    // Choosing the délégation of a unit to assign (2026-12-05).
+    delegationsOf: vi.fn(() => Promise.resolve([])),
+    locate: vi.fn(() => Promise.resolve({ delegation: null })),
+    // The shaded words of a citizen's text (2026-12-05).
+    revealWord: vi.fn(() =>
+      Promise.resolve({ word: "", kind: "hide" as const }),
+    ),
+    clearText: vi.fn(() =>
+      Promise.resolve({ text: null, text_ar: null, transcripts: [] }),
+    ),
     // Self-audit items 6 and 8 (2026-12-05): the one register of lessons and the one queue of account requests.
     lessons: vi.fn(() => Promise.resolve([])),
-    exportLessons: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "lessons-register.csv" })),
-    depositLessons: vi.fn(() => Promise.resolve({ memory_id: "m1", deposited: 0 })),
+    exportLessons: vi.fn(() =>
+      Promise.resolve({
+        blob: new Blob(["x"]),
+        filename: "lessons-register.csv",
+      }),
+    ),
+    depositLessons: vi.fn(() =>
+      Promise.resolve({ memory_id: "m1", deposited: 0 }),
+    ),
     accountRequests: vi.fn(() => Promise.resolve({ items: [], counts: [] })),
-    exportAccountRequests: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "account-requests.csv" })),
+    exportAccountRequests: vi.fn(() =>
+      Promise.resolve({
+        blob: new Blob(["x"]),
+        filename: "account-requests.csv",
+      }),
+    ),
     // Phase P5b: ratings of the mobile app (settings page).
     appFeedback: vi.fn(() =>
-      Promise.resolve({ days: 90, count: 0, average: null, by_stars: {}, by_build: [], remarks: [] }),
+      Promise.resolve({
+        days: 90,
+        count: 0,
+        average: null,
+        by_stars: {},
+        by_build: [],
+        remarks: [],
+      }),
     ),
     kpis: vi.fn(),
     // The field layers of the interactive map (Yamen 2026-11-13): nothing placed.
-    fieldInspectionSites: vi.fn(() => Promise.resolve({ items: [], unplaced: 0 })),
+    fieldInspectionSites: vi.fn(() =>
+      Promise.resolve({ items: [], unplaced: 0 }),
+    ),
     fieldVehicles: vi.fn(() => Promise.resolve({ items: [], unplaced: 0 })),
     fieldParTeams: vi.fn(() => Promise.resolve({ items: [] })),
     // OS26: the shared intervention field map, empty by default.
     fieldDrawingMap: vi.fn((id: string) =>
       Promise.resolve({
-        incident: { id, title: null, category: "fire", status: "open", gouvernorat_code: null, centroid: null, closed_at: null, frozen: false },
+        incident: {
+          id,
+          title: null,
+          category: "fire",
+          status: "open",
+          gouvernorat_code: null,
+          centroid: null,
+          closed_at: null,
+          frozen: false,
+        },
         symbols: [],
         drawings: [],
         alerts: [],
@@ -344,13 +457,37 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     refuel: vi.fn(),
     cancelVoucher: vi.fn(),
     voucherPdf: vi.fn(),
-    fuelBoard: vi.fn(() => Promise.resolve({ rows: [], anomalies: [], litres: 0, cost: 0, price: 2.205, fuels: [] })),
+    fuelBoard: vi.fn(() =>
+      Promise.resolve({
+        rows: [],
+        anomalies: [],
+        litres: 0,
+        cost: 0,
+        price: 2.205,
+        fuels: [],
+      }),
+    ),
     // Stops outside the stations: no stop, no site, the default thresholds.
     stops: vi.fn(() => Promise.resolve([])),
     exportStops: vi.fn(),
-    stopSummary: vi.fn(() => Promise.resolve({ rows: [], tracked: 0, vehicles: 0, stops: 0, hours: 0, open: 0, interventions: 0, ratio: null, median_minutes: null, sites: 0 })),
+    stopSummary: vi.fn(() =>
+      Promise.resolve({
+        rows: [],
+        tracked: 0,
+        vehicles: 0,
+        stops: 0,
+        hours: 0,
+        open: 0,
+        interventions: 0,
+        ratio: null,
+        median_minutes: null,
+        sites: 0,
+      }),
+    ),
     exportStopSummary: vi.fn(),
-    stopMonthly: vi.fn(() => Promise.resolve({ months: [], rows: [], totals: [] })),
+    stopMonthly: vi.fn(() =>
+      Promise.resolve({ months: [], rows: [], totals: [] }),
+    ),
     exportStopMonthly: vi.fn(),
     stopHotspots: vi.fn(() => Promise.resolve([])),
     exportStopHotspots: vi.fn(),
@@ -358,7 +495,15 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     reviewStop: vi.fn(),
     scanStops: vi.fn(),
     stopSettings: vi.fn(() =>
-      Promise.resolve({ stop_min_minutes: 5, stop_radius_m: 150, stop_site_m: 500, stop_long_hours: 4, stop_alert_minutes: 15, stops_scanned_on: null, updated_by_name: null }),
+      Promise.resolve({
+        stop_min_minutes: 5,
+        stop_radius_m: 150,
+        stop_site_m: 500,
+        stop_long_hours: 4,
+        stop_alert_minutes: 15,
+        stops_scanned_on: null,
+        updated_by_name: null,
+      }),
     ),
     saveStopSettings: vi.fn(),
     stopSites: vi.fn(() => Promise.resolve([])),
@@ -428,12 +573,27 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
       }),
     ),
     forecastOverview: vi.fn(() =>
-      Promise.resolve({ hours: 48, from: "2026-11-13T00:00:00Z", simulated: false, gouvernorats: [], runs: [] }),
+      Promise.resolve({
+        hours: 48,
+        from: "2026-11-13T00:00:00Z",
+        simulated: false,
+        gouvernorats: [],
+        runs: [],
+      }),
     ),
-    citizensOverview: vi.fn(() => Promise.resolve({ days: 90, national: {}, gouvernorats: [] })),
+    citizensOverview: vi.fn(() =>
+      Promise.resolve({ days: 90, national: {}, gouvernorats: [] }),
+    ),
     adminBoardOverview: vi.fn(),
     // OS3: the fleet, the live coverage and the access profiles.
-    fleetVehicles: vi.fn(() => Promise.resolve({ items: [], can_edit: false, can_set_state: false, can_maintain: false })),
+    fleetVehicles: vi.fn(() =>
+      Promise.resolve({
+        items: [],
+        can_edit: false,
+        can_set_state: false,
+        can_maintain: false,
+      }),
+    ),
     // OS17: the large screens of the centres.
     screens: vi.fn(() => Promise.resolve([])),
     pairScreen: vi.fn(),
@@ -457,7 +617,9 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     vehicleEvents: vi.fn(() => Promise.resolve({ items: [] })),
     coverage: vi.fn(),
     // OS3 follow-ups: the orders to the crews, the cost of a stay, the monthly report.
-    repositionOrders: vi.fn(() => Promise.resolve({ items: [], ack_minutes: 2 })),
+    repositionOrders: vi.fn(() =>
+      Promise.resolve({ items: [], ack_minutes: 2 }),
+    ),
     setEventCost: vi.fn(),
     fleetReport: vi.fn(),
     featureProfiles: vi.fn(() => Promise.resolve([])),
@@ -468,7 +630,9 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     revokeProfileAssignment: vi.fn(),
     // Phase H1: personnel management.
     personnelUnits: vi.fn(() => Promise.resolve([])),
-    personnelAgents: vi.fn(() => Promise.resolve({ on: "2026-11-08", items: [], can_edit: false })),
+    personnelAgents: vi.fn(() =>
+      Promise.resolve({ on: "2026-11-08", items: [], can_edit: false }),
+    ),
     createPersonnelAgent: vi.fn(),
     updatePersonnelAgent: vi.fn(),
     agentFile: vi.fn(),
@@ -520,7 +684,14 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     agentTraining: vi.fn(),
     assignTraining: vi.fn(),
     cancelTrainingAssignment: vi.fn(),
-    absences: vi.fn(() => Promise.resolve({ start: "2026-11-01", end: "2026-11-30", items: [], can_edit: false })),
+    absences: vi.fn(() =>
+      Promise.resolve({
+        start: "2026-11-01",
+        end: "2026-11-30",
+        items: [],
+        can_edit: false,
+      }),
+    ),
     createAbsence: vi.fn(),
     updateAbsence: vi.fn(),
     cancelAbsence: vi.fn(),
@@ -558,7 +729,9 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     addReference: vi.fn(),
     changeReference: vi.fn(),
     referencesExport: vi.fn(),
-    strategyItems: vi.fn(() => Promise.resolve({ items: [], can_manage: false })),
+    strategyItems: vi.fn(() =>
+      Promise.resolve({ items: [], can_manage: false }),
+    ),
     strategyItem: vi.fn(),
     saveStrategyItem: vi.fn(),
     deleteStrategyItem: vi.fn(),
@@ -577,12 +750,20 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     org: vi.fn(),
     orgReports: vi.fn(() => Promise.resolve({ items: [], next_cursor: null })),
     orgDocumentVersions: vi.fn(() => Promise.resolve([])),
-    orgDocumentDownload: vi.fn(() => Promise.resolve({ url: "https://s3.example/doc?sig=x" })),
-    certificatePdf: vi.fn(() => Promise.resolve({ url: "https://s3.example/cert.pdf?sig=x" })),
-    orgsMap: vi.fn(() => Promise.resolve({ type: "FeatureCollection" as const, features: [] })),
+    orgDocumentDownload: vi.fn(() =>
+      Promise.resolve({ url: "https://s3.example/doc?sig=x" }),
+    ),
+    certificatePdf: vi.fn(() =>
+      Promise.resolve({ url: "https://s3.example/cert.pdf?sig=x" }),
+    ),
+    orgsMap: vi.fn(() =>
+      Promise.resolve({ type: "FeatureCollection" as const, features: [] }),
+    ),
     orgEvents: vi.fn(() => Promise.resolve([])),
     reviewOrg: vi.fn(),
-    certificates: vi.fn(() => Promise.resolve({ items: [], next_cursor: null })),
+    certificates: vi.fn(() =>
+      Promise.resolve({ items: [], next_cursor: null }),
+    ),
     reviewCertificate: vi.fn(),
     revokeCertificate: vi.fn(),
     // Phase P4a: teams on duty and the leaders' phones.
@@ -612,7 +793,15 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     ...fakeLayersApi(),
     ...fakeCoastalApi(),
     // OS1: the CAP 1.2 copies (hidden by default, so nothing asks for them).
-    messageCap: vi.fn(() => Promise.resolve({ enabled: false, public: false, exportable: false, proposed: null, items: [] })),
+    messageCap: vi.fn(() =>
+      Promise.resolve({
+        enabled: false,
+        public: false,
+        exportable: false,
+        proposed: null,
+        items: [],
+      }),
+    ),
     beachCap: vi.fn(() => Promise.resolve([])),
     capPartners: vi.fn(() => Promise.resolve([])),
     addCapPartner: vi.fn(),
@@ -653,13 +842,24 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
       }),
     ),
     fireReadinessZones: vi.fn(() =>
-      Promise.resolve({ type: "FeatureCollection" as const, day: "2026-07-15", features: [], simulated: false }),
+      Promise.resolve({
+        type: "FeatureCollection" as const,
+        day: "2026-07-15",
+        features: [],
+        simulated: false,
+      }),
     ),
     fireReadinessZone: vi.fn(),
     decideFireReadiness: vi.fn(),
     // OS23: no river point, no SPI cell, no Copernicus key.
     rivers: vi.fn(() =>
-      Promise.resolve({ items: [], attribution: "", simulated: false, probability: 0.3, horizon_days: 10 }),
+      Promise.resolve({
+        items: [],
+        attribution: "",
+        simulated: false,
+        probability: 0.3,
+        horizon_days: 10,
+      }),
     ),
     river: vi.fn(),
     setRiverEnabled: vi.fn(),
@@ -681,12 +881,25 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
       }),
     ),
     sourceKey: vi.fn((_source: string) =>
-      Promise.resolve({ has_key: false, key_hint: null, last_test_ok: null, last_test_at: null, last_test_detail: null }),
+      Promise.resolve({
+        has_key: false,
+        key_hint: null,
+        last_test_ok: null,
+        last_test_at: null,
+        last_test_detail: null,
+      }),
     ),
     saveSourceKey: vi.fn(),
     testSourceKey: vi.fn(),
     // OS6: no kit standard, no lot on any vehicle.
-    kitItems: vi.fn(() => Promise.resolve({ items: [], standards: [], warn_days: 30, can_edit_standard: false })),
+    kitItems: vi.fn(() =>
+      Promise.resolve({
+        items: [],
+        standards: [],
+        warn_days: 30,
+        can_edit_standard: false,
+      }),
+    ),
     saveKitStandard: vi.fn(),
     kitStates: vi.fn(() => Promise.resolve({ items: [] })),
     vehicleKit: vi.fn(),
@@ -708,9 +921,27 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
         can_manage: false,
       }),
     ),
-    kitAccounting: vi.fn(() => Promise.resolve({ month: "2026-07", units: [], missions: 0, distance_km: 0, without_odometer: 0, fuel_price: 2.205, fuel_l: 0, fuel_cost: 0, without_fuel: 0, incidents: [] })),
+    kitAccounting: vi.fn(() =>
+      Promise.resolve({
+        month: "2026-07",
+        units: [],
+        missions: 0,
+        distance_km: 0,
+        without_odometer: 0,
+        fuel_price: 2.205,
+        fuel_l: 0,
+        fuel_cost: 0,
+        without_fuel: 0,
+        incidents: [],
+      }),
+    ),
     kitAccountingExport: vi.fn(),
-    exportTable: vi.fn(() => Promise.resolve({ blob: new Blob(["x"]), filename: "e-himaya-table.csv" })),
+    exportTable: vi.fn(() =>
+      Promise.resolve({
+        blob: new Blob(["x"]),
+        filename: "e-himaya-table.csv",
+      }),
+    ),
     // OS4: no duty, no request; the rules are the [SIM] defaults.
     exchangeOverview: vi.fn(() =>
       Promise.resolve({
@@ -750,31 +981,56 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     exchangeAgents: vi.fn(() => Promise.resolve([])),
     saveExchangeRules: vi.fn(),
     markAttendance: vi.fn(),
-    exchangeStats: vi.fn(() => Promise.resolve({ gouvernorat_code: 61, month: "2026-07-01", rows: [] })),
+    exchangeStats: vi.fn(() =>
+      Promise.resolve({ gouvernorat_code: 61, month: "2026-07-01", rows: [] }),
+    ),
     stationCode: vi.fn(),
     crewLog: vi.fn(),
     anomalies: vi.fn(() => Promise.resolve({ enabled: true, items: [] })),
-    boundaries: vi.fn(() => Promise.resolve({ type: "FeatureCollection" as const, features: [] })),
+    boundaries: vi.fn(() =>
+      Promise.resolve({ type: "FeatureCollection" as const, features: [] }),
+    ),
     delegationCounts: vi.fn(() => Promise.resolve([])),
     places: vi.fn(() => Promise.resolve([])),
-    createPlace: vi.fn((body: { name: string; kind: "critical" | "important" | "other"; note: string | null; lat: number; lon: number }) =>
-      Promise.resolve({
-        id: "place-1",
-        ...body,
-        gouvernorat_code: 61,
-        delegation_id: 6114,
-        created_by_name: null,
-        created_at: "2026-10-30T00:00:00Z",
-        updated_by_name: null,
-        updated_at: "2026-10-30T00:00:00Z",
-      }),
+    createPlace: vi.fn(
+      (body: {
+        name: string;
+        kind: "critical" | "important" | "other";
+        note: string | null;
+        lat: number;
+        lon: number;
+      }) =>
+        Promise.resolve({
+          id: "place-1",
+          ...body,
+          gouvernorat_code: 61,
+          delegation_id: 6114,
+          created_by_name: null,
+          created_at: "2026-10-30T00:00:00Z",
+          updated_by_name: null,
+          updated_at: "2026-10-30T00:00:00Z",
+        }),
     ),
     updatePlace: vi.fn(() => Promise.reject(new Error("not used"))),
     deletePlace: vi.fn(() => Promise.resolve(undefined)),
     gouvernorats: vi.fn(() =>
       Promise.resolve([
-        { code: 11, iso_code: "TN-11", name: "تونس", name_ar: "تونس", name_fr: "Tunis", delegation_count: 21 },
-        { code: 61, iso_code: "TN-61", name: "صفاقس", name_ar: "صفاقس", name_fr: "Sfax", delegation_count: 16 },
+        {
+          code: 11,
+          iso_code: "TN-11",
+          name: "تونس",
+          name_ar: "تونس",
+          name_fr: "Tunis",
+          delegation_count: 21,
+        },
+        {
+          code: 61,
+          iso_code: "TN-61",
+          name: "صفاقس",
+          name_ar: "صفاقس",
+          name_fr: "Sfax",
+          delegation_count: 16,
+        },
       ]),
     ),
     // Phase H5: system logs and the change journal.
@@ -782,7 +1038,14 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     systemLogSummary: vi.fn(() => Promise.resolve({ hours: 24, services: [] })),
     changes: vi.fn(() => Promise.resolve({ items: [], next_cursor: null })),
     changeSummary: vi.fn(() =>
-      Promise.resolve({ hours: 24, total: 0, by_op: [], by_schema: [], by_actor_kind: [], tables: [] }),
+      Promise.resolve({
+        hours: 24,
+        total: 0,
+        by_op: [],
+        by_schema: [],
+        by_actor_kind: [],
+        tables: [],
+      }),
     ),
     // The SQL window (docs/sql/console.md).
     sqlConnections: vi.fn(() => Promise.resolve([])),
@@ -794,7 +1057,14 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     sqlHistory: vi.fn(() => Promise.resolve([])),
     sqlEditHistory: vi.fn(),
     sqlDeleteHistory: vi.fn(),
-    repoMap: vi.fn(() => Promise.resolve({ nodes: [], edges: [], routes: 0, generated_at: "2026-11-09T22:00:00Z" })),
+    repoMap: vi.fn(() =>
+      Promise.resolve({
+        nodes: [],
+        edges: [],
+        routes: 0,
+        generated_at: "2026-11-09T22:00:00Z",
+      }),
+    ),
     // OS2: guided call-taking cards.
     callCards: vi.fn(() => Promise.resolve({ cards: [] })),
     createCardDraft: vi.fn(),
@@ -812,18 +1082,39 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
         days: 30,
         since: "2026-10-14T00:00:00Z",
         room: null,
-        total: { entered: 0, with_card: 0, median_with_s: null, median_without_s: null, p90_s: null, field_checked: 0, field_confirmed: 0 },
-        national: { entered: 0, with_card: 0, median_with_s: null, median_without_s: null, p90_s: null, field_checked: 0, field_confirmed: 0 },
+        total: {
+          entered: 0,
+          with_card: 0,
+          median_with_s: null,
+          median_without_s: null,
+          p90_s: null,
+          field_checked: 0,
+          field_confirmed: 0,
+        },
+        national: {
+          entered: 0,
+          with_card: 0,
+          median_with_s: null,
+          median_without_s: null,
+          p90_s: null,
+          field_checked: 0,
+          field_confirmed: 0,
+        },
         rooms: [],
         cards: [],
       }),
     ),
-    reportCallCard: vi.fn(() => Promise.reject(new ApiError(404, "no_call_card"))),
+    reportCallCard: vi.fn(() =>
+      Promise.reject(new ApiError(404, "no_call_card")),
+    ),
     // OS8: address warnings.
     awCategories: vi.fn(() => Promise.resolve([])),
     awSaveCategory: vi.fn(),
     awMarkers: vi.fn(() =>
-      Promise.resolve({ items: [], counts: { active: 0, pending: 0, review_due: 0, personal: 0 } }),
+      Promise.resolve({
+        items: [],
+        counts: { active: 0, pending: 0, review_due: 0, personal: 0 },
+      }),
     ),
     awCreate: vi.fn(),
     awDecide: vi.fn(),
@@ -834,12 +1125,23 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
         late: [],
         soon: [],
         disputes: 0,
-        settings: { hour: 8, ahead_days: 30, manager_days: 7, central_days: 30 },
+        settings: {
+          hour: 8,
+          ahead_days: 30,
+          manager_days: 7,
+          central_days: 30,
+        },
       }),
     ),
     awRequestCheck: vi.fn(),
     awIncident: vi.fn((id: string) =>
-      Promise.resolve({ incident_id: id, incident_kind: "fire", location: null, items: [], unread: 0 }),
+      Promise.resolve({
+        incident_id: id,
+        incident_kind: "fire",
+        location: null,
+        items: [],
+        unread: 0,
+      }),
     ),
     awAck: vi.fn(),
     awReveal: vi.fn(),
@@ -866,10 +1168,18 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     liaisonRestoreBody: vi.fn(),
     liaisonRestoreOfficial: vi.fn(),
     liaisonIncident: vi.fn((id: string) =>
-      Promise.resolve({ incident_id: id, gouvernorat_code: null, level: null, parties: [], suggestions: [] }),
+      Promise.resolve({
+        incident_id: id,
+        gouvernorat_code: null,
+        level: null,
+        parties: [],
+        suggestions: [],
+      }),
     ),
     liaisonSetLevel: vi.fn(),
-    liaisonPicker: vi.fn(() => Promise.resolve({ suggestions: [], used_before: [], history: [] })),
+    liaisonPicker: vi.fn(() =>
+      Promise.resolve({ suggestions: [], used_before: [], history: [] }),
+    ),
     liaisonAddParties: vi.fn(),
     liaisonRemoveParty: vi.fn(),
     liaisonAddCall: vi.fn(),
@@ -908,7 +1218,13 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     exportLife: vi.fn(),
     // Crisis management (Yamen 2026-12-02): the national crisis of an intervention and the incoming instructions.
     nationalCrisis: vi.fn((incidentId: string) =>
-      Promise.resolve({ active: null, history: [], committee_gate: false, can_activate: false, incident_id: incidentId }),
+      Promise.resolve({
+        active: null,
+        history: [],
+        committee_gate: false,
+        can_activate: false,
+        incident_id: incidentId,
+      }),
     ),
     activateNationalCrisis: vi.fn(),
     endNationalCrisis: vi.fn(),
@@ -922,7 +1238,9 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     // OS7: crew accountability in danger zones.
     parIncidents: vi.fn(() => Promise.resolve([])),
     parBoard: vi.fn(),
-    parSetting: vi.fn(() => Promise.reject(new ApiError(404, "not_found", "Not Found"))),
+    parSetting: vi.fn(() =>
+      Promise.reject(new ApiError(404, "not_found", "Not Found")),
+    ),
     parSaveSetting: vi.fn(),
     parSetNext: vi.fn(),
     parClearNext: vi.fn(),
@@ -939,7 +1257,12 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
       Promise.resolve({
         from: "2026-10-19",
         to: "2026-11-17",
-        rules: { radius_m: 50, accuracy_max_m: 30, repeat: 3, repeat_months: 12 },
+        rules: {
+          radius_m: 50,
+          accuracy_max_m: 30,
+          repeat: 3,
+          repeat_months: 12,
+        },
         kinds: [],
         totals: { interventions: 0, places: 0, recurring: 0, approximate: 0 },
         by_kind: [],
@@ -952,12 +1275,21 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
       Promise.resolve({
         cursor: "0.0",
         items: [],
-        rule: { surface: "dashboard", mode: "live" as const, every_s: 20, on: false, pulse: true, resurvey_days: 30 },
+        rule: {
+          surface: "dashboard",
+          mode: "live" as const,
+          every_s: 20,
+          on: false,
+          pulse: true,
+          resurvey_days: 30,
+        },
         reset: true,
       }),
     ),
     syncHistory: vi.fn(() => Promise.resolve([])),
-    syncMonitor: vi.fn(() => Promise.reject(new ApiError(403, "forbidden", "Forbidden"))),
+    syncMonitor: vi.fn(() =>
+      Promise.reject(new ApiError(403, "forbidden", "Forbidden")),
+    ),
     syncLinks: vi.fn(() => Promise.resolve([])),
     setSyncLink: vi.fn(() => Promise.resolve(undefined)),
     dismissSyncLink: vi.fn(() => Promise.resolve(undefined)),
@@ -1004,9 +1336,13 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     decideTransport: vi.fn(),
     hospitalsMap: vi.fn(() => Promise.resolve([])),
     // OS21 securings: every call a mock, none answered.
-    ...(Object.fromEntries(Object.keys(securingsApi({} as ApiClient)).map((k) => [k, vi.fn()])) as unknown as ReturnType<typeof securingsApi>),
+    ...(Object.fromEntries(
+      Object.keys(securingsApi({} as ApiClient)).map((k) => [k, vi.fn()]),
+    ) as unknown as ReturnType<typeof securingsApi>),
     // FS1 field survey: every call a mock, none answered.
-    survey: Object.fromEntries(Object.keys(surveyApi({} as ApiClient)).map((k) => [k, vi.fn()])) as unknown as StaffApi["survey"],
+    survey: Object.fromEntries(
+      Object.keys(surveyApi({} as ApiClient)).map((k) => [k, vi.fn()]),
+    ) as unknown as StaffApi["survey"],
     ...overrides,
   };
 }
@@ -1024,7 +1360,9 @@ export function renderApp(
   } = {},
 ) {
   const i18n = createI18n(options.lang ?? "ar");
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
   const api = options.api ?? fakeApi();
   const auth = options.auth ?? fakeAuth(OPERATOR_CLAIMS);
   const sipEngine = options.sipEngine ?? new FakeSipEngine();
@@ -1037,7 +1375,8 @@ export function renderApp(
           liveUrl: "ws://test/api/v1/staff/live",
           createSocket: (url) => new FakeWebSocket(url),
           mapStyleUrl: null,
-          createStreamSession: options.createStreamSession ?? ((o) => new FakeStreamSession(o)),
+          createStreamSession:
+            options.createStreamSession ?? ((o) => new FakeStreamSession(o)),
           createSipEngine: () => Promise.resolve(sipEngine),
         }}
       >

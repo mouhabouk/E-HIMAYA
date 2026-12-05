@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.access import Action, Ctx, authorize, require
 from app.core.events import emit
 from app.core.security import Principal
+from app.modules.geo.models import Delegation
 from app.modules.ops import schemas
 from app.modules.ops.domain import ACTIVE_ASSIGNMENT
 from app.modules.ops.models import Assignment, Resource, Unit
@@ -154,14 +155,42 @@ def _resource_select(live: bool = True) -> Any:
             active.c.id,
             active.c.incident_id,
             active.c.status,
+            UNIT_DELEGATION_ID,
+            _unit_delegation(Delegation.name_ar),
         )
         .join(Unit, Unit.id == Resource.unit_id)
         .outerjoin(active, active.c.resource_id == Resource.id)
     )
 
 
+def _unit_delegation(column: Any) -> Any:
+    """The délégation containing the unit's station (Yamen 2026-12-05): read from the délégation boundaries, the same
+    source as an incident's délégation, never typed in. Null outside every boundary."""
+    return (
+        select(column)
+        .where(func.ST_Contains(Delegation.boundary, cast(Unit.location, Geometry)))
+        .order_by(Delegation.id)
+        .limit(1)
+        .correlate(Unit)
+        .scalar_subquery()
+    )
+
+
+UNIT_DELEGATION_ID = _unit_delegation(Delegation.id)
+
+
+async def unit_delegation(session: AsyncSession, unit_id: uuid.UUID) -> tuple[int, str] | None:
+    """``(id, name_ar)`` of the délégation of a unit's station, None when it lies outside every boundary."""
+    row = (
+        await session.execute(
+            select(_unit_delegation(Delegation.id), _unit_delegation(Delegation.name_ar)).where(Unit.id == unit_id)
+        )
+    ).first()
+    return (int(row[0]), str(row[1])) if row is not None and row[0] is not None else None
+
+
 def _resource_out(row: Any) -> schemas.ResourceOut:
-    resource, unit, lat, lon, assignment_id, incident_id, assignment_status = row
+    resource, unit, lat, lon, assignment_id, incident_id, assignment_status, delegation_id, delegation_name = row
     return schemas.ResourceOut(
         id=resource.id,
         unit_id=unit.id,
@@ -172,6 +201,8 @@ def _resource_out(row: Any) -> schemas.ResourceOut:
         notes=resource.notes,
         location=schemas.Point(lat=float(lat), lon=float(lon)) if lat is not None else None,
         gouvernorat_code=unit.gouvernorat_code,
+        delegation_id=delegation_id,
+        delegation_name=delegation_name,
         assignment=(
             schemas.ResourceAssignmentRef(id=assignment_id, incident_id=incident_id, status=assignment_status)
             if assignment_id
@@ -203,6 +234,7 @@ async def list_resources(
     gouvernorat_code: int | None,
     limit: int,
     cursor: str | None,
+    delegation_id: int | None = None,
 ) -> tuple[list[schemas.ResourceOut], str | None]:
     query = _resource_select().where(unit_scope(principal))
     if statuses:
@@ -213,6 +245,8 @@ async def list_resources(
         query = query.where(Resource.unit_id == unit_id)
     if gouvernorat_code:
         query = query.where(Unit.gouvernorat_code == gouvernorat_code)
+    if delegation_id is not None:
+        query = query.where(UNIT_DELEGATION_ID == delegation_id)
     if cursor:
         try:
             label, rid = _decode(cursor)

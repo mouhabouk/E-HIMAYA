@@ -399,6 +399,8 @@ export interface IncidentSummary {
   category: Category;
   status: IncidentStatus;
   gouvernorat_code: number | null;
+  /** The délégation containing the incident (from the boundaries): the default when choosing a unit. */
+  delegation_id?: number | null;
   centroid: { lat: number; lon: number } | null;
   /** Highest priority among its reports (0..100). */
   severity: number | null;

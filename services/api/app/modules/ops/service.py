@@ -127,6 +127,7 @@ async def summary(session: AsyncSession, incident: Incident) -> schemas.Incident
         category=Category(incident.category),
         status=incident.status,
         gouvernorat_code=incident.gouvernorat_code,
+        delegation_id=incident.delegation_id,
         lead_gouvernorat_code=incident.gouvernorat_code,
         participating_gouvernorats=sorted(participants),
         command_level=incident.command_level,

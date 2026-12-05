@@ -5648,6 +5648,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get staffBackupHeavy => 'Engins lourds';
 
   @override
+  String get staffBackupBoat => 'Embarcation de sauvetage';
+
+  @override
+  String get staffBackupDivers => 'Plongeurs';
+
+  @override
   String get staffDangerFireSpread => 'Propagation du feu';
 
   @override

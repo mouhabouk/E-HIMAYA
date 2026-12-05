@@ -503,8 +503,11 @@ async def record_directive(
     overridden: list[str],
 ) -> Document:
     """A signed recommendation or decision of an axis enters the register in force (design §4). The minister's is
-    central; the governor's is regional. The governor's decisions it overrides are repealed by it."""
-    minister = issuer_role == "minister"
+    central; the governor's is regional. The governor's decisions it overrides are repealed by it.
+
+    The national committee's, and any one issued on a national axis (no gouvernorat), are central too: the connected
+    national flood exercise (additions/43-scenario-reports, report 14) found them refused by ``ck_document_level``."""
+    central = issuer_role in ("minister", "central_committee") or gouvernorat_code is None
     issued_on = issued_at.date()
     # The reference already carries the axis number and the order; the title says what was decided.
     gist = " ".join(body.split())
@@ -515,9 +518,9 @@ async def record_directive(
         number=await next_number(session, issued_on.year),
         reference=f"{axis_number} · {number}",
         kind="decision" if kind == "decision" else "recommendation",
-        level="central" if minister else "regional",
-        gouvernorat_code=None if minister else gouvernorat_code,
-        issuer="اللجنة الوطنية" if minister else "اللجنة الجهوية",
+        level="central" if central else "regional",
+        gouvernorat_code=None if central else gouvernorat_code,
+        issuer="اللجنة الوطنية" if central else "اللجنة الجهوية",
         signatory=audit.name_of(principal) or "",
         title=title[:300],
         summary=body[:4000],

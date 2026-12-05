@@ -1627,6 +1627,8 @@
   "staffBackupHazmat": "Matières dangereuses",
   "staffBackupPolice": "Sécurité",
   "staffBackupHeavy": "Engins lourds",
+  "staffBackupBoat": "Embarcation de sauvetage",
+  "staffBackupDivers": "Plongeurs",
   "staffDangerFireSpread": "Propagation du feu",
   "staffDangerCollapse": "Effondrement",
   "staffDangerGas": "Gaz ou matières dangereuses",

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/auth";
+import { distanceM } from "../lib/fieldDrawing";
 import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { useFormat, useGouvernorats } from "../lib/hooks";
@@ -28,7 +29,13 @@ import { useCan } from "../lib/features";
 import { queryKeys } from "../lib/staffApi";
 import type { IncidentDetail } from "../lib/types";
 import { useDraft } from "../lib/drafts";
-import { CrewLine, FieldFlowLine, FieldSection, PositionLine, crewTimelineParts } from "./CrewBits";
+import {
+  CrewLine,
+  FieldFlowLine,
+  FieldSection,
+  PositionLine,
+  crewTimelineParts,
+} from "./CrewBits";
 import { MissionIndicators, MissionRecordEditor } from "./MissionRecord";
 import { Stepper } from "./Stepper";
 import { Icon } from "./Icon";
@@ -57,12 +64,20 @@ function MutationError({ error }: { error: unknown }) {
 
 export function LevelTag({ level }: { level: OpLevel }) {
   const { t } = useTranslation();
-  return <span className={`level-tag level-tag--${level}`}>{t(`levels.name.${level}`)}</span>;
+  return (
+    <span className={`level-tag level-tag--${level}`}>
+      {t(`levels.name.${level}`)}
+    </span>
+  );
 }
 
 export function AssignmentStatusChip({ status }: { status: AssignmentStatus }) {
   const { t } = useTranslation();
-  return <span className={`chip chip--assignment-${status}`}>{t(`ops.assignment.status.${status}`)}</span>;
+  return (
+    <span className={`chip chip--assignment-${status}`}>
+      {t(`ops.assignment.status.${status}`)}
+    </span>
+  );
 }
 
 /** Refetch the incident (and what derives from it) after an operations action. */
@@ -70,24 +85,36 @@ function useRefreshIncident(incidentId: string) {
   const qc = useQueryClient();
   return (updated?: IncidentDetail) => {
     if (updated) qc.setQueryData(queryKeys.incident(incidentId), updated);
-    else void qc.invalidateQueries({ queryKey: queryKeys.incident(incidentId) });
+    else
+      void qc.invalidateQueries({ queryKey: queryKeys.incident(incidentId) });
     void qc.invalidateQueries({ queryKey: queryKeys.incidentsAll });
   };
 }
 
 // ---------------------------------------------------------------- incident card
 
-function CardForm({ incident, canEdit }: { incident: IncidentDetail; canEdit: boolean }) {
+function CardForm({
+  incident,
+  canEdit,
+}: {
+  incident: IncidentDetail;
+  canEdit: boolean;
+}) {
   const { t } = useTranslation();
   const { api } = useServices();
   const refresh = useRefreshIncident(incident.id);
   const ids = { title: useId(), cls: useId() };
   const [title, setTitle] = useState(incident.title ?? "");
-  const [classification, setClassification] = useState(incident.classification ?? "");
+  const [classification, setClassification] = useState(
+    incident.classification ?? "",
+  );
   const [saved, setSaved] = useState(false);
   const mutation = useMutation({
     mutationFn: () =>
-      api.updateIncidentCard(incident.id, { title: title.trim() || null, classification: classification || null }),
+      api.updateIncidentCard(incident.id, {
+        title: title.trim() || null,
+        classification: classification || null,
+      }),
     onSuccess: (updated) => {
       refresh(updated);
       setSaved(true);
@@ -102,7 +129,9 @@ function CardForm({ incident, canEdit }: { incident: IncidentDetail; canEdit: bo
         <dd dir="auto">{incident.title || t("common.notAvailable")}</dd>
         <dt>{t("ops.card.classification")}</dt>
         <dd>
-          {incident.classification ? t(`ops.classification.${incident.classification}`) : t("common.notAvailable")}
+          {incident.classification
+            ? t(`ops.classification.${incident.classification}`)
+            : t("common.notAvailable")}
         </dd>
         <dt>{t("ops.card.level")}</dt>
         <dd>
@@ -112,7 +141,8 @@ function CardForm({ incident, canEdit }: { incident: IncidentDetail; canEdit: bo
     );
   }
   return (
-    <form data-feature="incidents.edit"
+    <form
+      data-feature="incidents.edit"
       className="ops-form"
       onSubmit={(e) => {
         e.preventDefault();
@@ -155,7 +185,11 @@ function CardForm({ incident, canEdit }: { incident: IncidentDetail; canEdit: bo
         </select>
       </div>
       <div className="actions">
-        <button type="submit" className="btn btn--primary" disabled={mutation.isPending}>
+        <button
+          type="submit"
+          className="btn btn--primary"
+          disabled={mutation.isPending}
+        >
           {mutation.isPending ? t("ops.working") : t("ops.card.save")}
         </button>
       </div>
@@ -197,7 +231,8 @@ function AssignmentRow({
   const noteId = useId();
   const [note, setNote] = useState("");
   const mutation = useMutation({
-    mutationFn: (status: AssignmentStatus) => api.updateAssignment(assignment.id, status, note),
+    mutationFn: (status: AssignmentStatus) =>
+      api.updateAssignment(assignment.id, status, note),
     onSuccess: () => {
       setNote("");
       refresh();
@@ -228,10 +263,14 @@ function AssignmentRow({
           <div className="cell-sub">
             {assignment.kind === "resource"
               ? assignment.resource?.unit_name
-              : assignment.volunteer?.phone && <span dir="ltr">{assignment.volunteer.phone}</span>}
+              : assignment.volunteer?.phone && (
+                  <span dir="ltr">{assignment.volunteer.phone}</span>
+                )}
           </div>
           {assignment.crew && <CrewLine crew={assignment.crew} />}
-          {assignment.position && <PositionLine position={assignment.position} />}
+          {assignment.position && (
+            <PositionLine position={assignment.position} />
+          )}
           <FieldFlowLine assignment={assignment} />
         </td>
         <td>
@@ -245,7 +284,8 @@ function AssignmentRow({
           {assignment.order ?? "—"}
           {assignment.contact_phone && (
             <div className="cell-sub">
-              {t("crew.contactPhone")}: <span dir="ltr">{assignment.contact_phone}</span>
+              {t("crew.contactPhone")}:{" "}
+              <span dir="ltr">{assignment.contact_phone}</span>
             </div>
           )}
         </td>
@@ -270,7 +310,10 @@ function AssignmentRow({
                   className={`btn btn--small${s === "cancelled" ? "" : " btn--primary"}`}
                   disabled={mutation.isPending}
                   onClick={() => mutation.mutate(s)}
-                  aria-label={t("ops.assignment.moveLabel", { who, status: t(`ops.assignment.status.${s}`) })}
+                  aria-label={t("ops.assignment.moveLabel", {
+                    who,
+                    status: t(`ops.assignment.status.${s}`),
+                  })}
                 >
                   {t(`ops.assignment.action.${s}`)}
                 </button>
@@ -280,11 +323,20 @@ function AssignmentRow({
           ) : (
             !recordable && <span className="muted">—</span>
           )}
-          {canEdit && onPickTarget && assignment.kind === "resource" && ACTIVE_ASSIGNMENT_STATUSES.includes(assignment.status) && (
-            <button type="button" className="btn btn--small" onClick={() => onPickTarget(assignment)}>
-              {assignment.target ? t("crew.flow.moveTarget") : t("crew.flow.pickTarget")}
-            </button>
-          )}
+          {canEdit &&
+            onPickTarget &&
+            assignment.kind === "resource" &&
+            ACTIVE_ASSIGNMENT_STATUSES.includes(assignment.status) && (
+              <button
+                type="button"
+                className="btn btn--small"
+                onClick={() => onPickTarget(assignment)}
+              >
+                {assignment.target
+                  ? t("crew.flow.moveTarget")
+                  : t("crew.flow.pickTarget")}
+              </button>
+            )}
           {canEdit && assignment.status !== "cancelled" && (
             <button
               type="button"
@@ -353,12 +405,37 @@ function AssignmentRow({
   );
 }
 
-function AssignResourceForm({ incident, preset }: { incident: IncidentDetail; preset?: AssignPreset | null }) {
+/** The room picks a délégation on the incident's map (Yamen 2026-12-05): the page calls `apply` with the click. */
+export type PickDelegation = (
+  apply: (lat: number, lon: number) => void,
+) => void;
+
+const kmFrom = (
+  from: { lat: number; lon: number } | null,
+  to: { lat: number; lon: number } | null,
+): number | null =>
+  from && to ? distanceM([from.lon, from.lat], [to.lon, to.lat]) / 1000 : null;
+
+function AssignResourceForm({
+  incident,
+  preset,
+  onPickDelegation,
+}: {
+  incident: IncidentDetail;
+  preset?: AssignPreset | null;
+  onPickDelegation?: PickDelegation;
+}) {
   const { t } = useTranslation();
   const { api } = useServices();
   const qc = useQueryClient();
   const refresh = useRefreshIncident(incident.id);
-  const ids = { resource: useId(), order: useId(), phone: useId(), phoneHint: useId() };
+  const ids = {
+    resource: useId(),
+    order: useId(),
+    phone: useId(),
+    phoneHint: useId(),
+    delegation: useId(),
+  };
   // A preset (recommendation) re-mounts this form with its values (key = nonce, see AssignmentsSection).
   const [resourceId, setResourceId] = useState(preset?.resourceId ?? "");
   const [order, setOrder] = useState(preset?.order ?? "");
@@ -372,10 +449,32 @@ function AssignResourceForm({ incident, preset }: { incident: IncidentDetail; pr
   }, [hasPreset]);
   const available = useQuery({
     queryKey: opsKeys.resources({ status: "available" }),
-    queryFn: ({ signal }) => api.resources({ status: "available" }, { limit: 200, signal }),
+    queryFn: ({ signal }) =>
+      api.resources({ status: "available" }, { limit: 200, signal }),
   });
+  // Yamen 2026-12-05: the room first chooses one of its gouvernorat's délégations (list or map), then a unit there;
+  // the incident's own délégation by default. Not every délégation has a unit: then the nearest of the others.
+  const { user: me } = useAuth();
+  const ownCode = me?.identity.gouvernoratCode ?? incident.gouvernorat_code;
+  const delegations = useQuery({
+    queryKey: ["geo", "delegations", ownCode],
+    queryFn: ({ signal }) => api.delegationsOf(ownCode ?? 0, signal),
+    enabled: ownCode !== null,
+    staleTime: Infinity,
+  });
+  // Never break the form: an unexpected answer means no délégation choice, as before.
+  const ownDelegations = Array.isArray(delegations.data) ? delegations.data : [];
+  const [delegationId, setDelegationId] = useState<number | null>(() =>
+    preset ? null : (incident.delegation_id ?? null),
+  );
+  const [pickError, setPickError] = useState(false);
+  const [pickingDelegation, setPickingDelegation] = useState(false);
+  const chosen = ownDelegations.find((d) => d.id === delegationId) ?? null;
+  // The incident's délégation outside the room's gouvernorat: all délégations.
+  const delegation = chosen ? chosen.id : null;
   const mutation = useMutation({
-    mutationFn: () => api.createAssignment(incident.id, resourceId, order, phone),
+    mutationFn: () =>
+      api.createAssignment(incident.id, resourceId, order, phone),
     onSuccess: () => {
       setResourceId("");
       setOrder("");
@@ -385,14 +484,53 @@ function AssignResourceForm({ incident, preset }: { incident: IncidentDetail; pr
       void qc.invalidateQueries({ queryKey: opsKeys.resourceSummary });
     },
   });
-  const items = available.data?.items ?? [];
+  const all = available.data?.items ?? [];
+  const inDelegation =
+    delegation === null
+      ? all
+      : all.filter((r) => r.delegation_id === delegation);
+  const nearest =
+    delegation !== null && inDelegation.length === 0
+      ? all
+          .map((r) => ({ r, km: kmFrom(incident.centroid, r.location) }))
+          .sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity))
+          .slice(0, 10)
+      : [];
+  const items =
+    delegation !== null && inDelegation.length === 0
+      ? nearest.map((n) => n.r)
+      : inDelegation;
+  const kmOf = (r: (typeof all)[number]) => {
+    const km = kmFrom(incident.centroid, r.location);
+    return km === null ? "" : ` · ${t("fleet.km", { n: km.toFixed(1) })}`;
+  };
+  const pickOnMap = () => {
+    if (!onPickDelegation) return;
+    setPickError(false);
+    setPickingDelegation(true);
+    onPickDelegation((lat, lon) => {
+      void api
+        .locate(lat, lon)
+        .then((found) => {
+          const id = found.delegation ? Number(found.delegation.id) : NaN;
+          if (ownDelegations.some((d) => d.id === id)) {
+            setDelegationId(id);
+            setResourceId("");
+          } else setPickError(true);
+        })
+        .catch(() => setPickError(true))
+        .finally(() => setPickingDelegation(false));
+    });
+  };
   // OS6: a vehicle short of its kit stays selectable; the room sees it (feature «consumables»).
   const { user } = useAuth();
   const kitOn = useCan("consumables", canReadFleet(user?.identity.roles ?? []));
   const kits = useKitStates(null, kitOn);
   const kitHint = (id: string) => {
     const k = kits?.get(id)?.state;
-    return k === "short" || k === "essential_short" ? ` · ${t(`consumables.roomHint.${k}`)}` : "";
+    return k === "short" || k === "essential_short"
+      ? ` · ${t(`consumables.roomHint.${k}`)}`
+      : "";
   };
   return (
     <form
@@ -405,9 +543,63 @@ function AssignResourceForm({ incident, preset }: { incident: IncidentDetail; pr
     >
       <h3>{t("ops.assignment.formTitle")}</h3>
       {available.isError && <MutationError error={available.error} />}
+      {ownDelegations.length > 0 && (
+        <div className="field">
+          <label htmlFor={ids.delegation}>
+            {t("ops.assignment.delegation")}
+          </label>
+          <div className="ops-row-actions">
+            <select
+              id={ids.delegation}
+              value={delegation ?? ""}
+              onChange={(e) => {
+                setDelegationId(e.target.value ? Number(e.target.value) : null);
+                setResourceId("");
+              }}
+            >
+              <option value="">{t("ops.assignment.allDelegations")}</option>
+              {ownDelegations.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+            {onPickDelegation && (
+              <button
+                type="button"
+                className="btn btn--small"
+                onClick={pickOnMap}
+                disabled={pickingDelegation}
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  map
+                </span>{" "}
+                {pickingDelegation
+                  ? t("ops.assignment.picking")
+                  : t("ops.assignment.pickOnMap")}
+              </button>
+            )}
+          </div>
+          {pickError && (
+            <p className="hint" role="alert">
+              {t("ops.assignment.outside")}
+            </p>
+          )}
+          {chosen && inDelegation.length === 0 && !available.isPending && (
+            <p className="hint" role="status">
+              {t("ops.assignment.noneInDelegation", { name: chosen.name })}
+            </p>
+          )}
+        </div>
+      )}
       <div className="field">
         <label htmlFor={ids.resource}>{t("ops.assignment.resource")}</label>
-        <select ref={selectRef} id={ids.resource} value={resourceId} onChange={(e) => setResourceId(e.target.value)}>
+        <select
+          ref={selectRef}
+          id={ids.resource}
+          value={resourceId}
+          onChange={(e) => setResourceId(e.target.value)}
+        >
           <option value="">
             {available.isPending
               ? t("common.loading")
@@ -417,14 +609,25 @@ function AssignResourceForm({ incident, preset }: { incident: IncidentDetail; pr
           </option>
           {items.map((r) => (
             <option key={r.id} value={r.id}>
-              {`${r.label} · ${t(`resources.kind.${r.kind}`)} · ${r.unit_name}${kitHint(r.id)}`}
+              {`${r.label} · ${t(`resources.kind.${r.kind}`)} · ${r.unit_name}${
+                r.delegation_name && r.delegation_id !== incident.delegation_id
+                  ? ` · ${t("ops.assignment.fromDelegation", { name: r.delegation_name })}`
+                  : ""
+              }${kmOf(r)}${kitHint(r.id)}`}
             </option>
           ))}
         </select>
       </div>
       <div className="field">
         <label htmlFor={ids.order}>{t("ops.assignment.order")}</label>
-        <textarea id={ids.order} value={order} maxLength={1000} rows={2} dir="auto" onChange={(e) => setOrder(e.target.value)} />
+        <textarea
+          id={ids.order}
+          value={order}
+          maxLength={1000}
+          rows={2}
+          dir="auto"
+          onChange={(e) => setOrder(e.target.value)}
+        />
       </div>
       <div className="field">
         <label htmlFor={ids.phone}>{t("crew.contactPhone")}</label>
@@ -443,7 +646,11 @@ function AssignResourceForm({ incident, preset }: { incident: IncidentDetail; pr
         </p>
       </div>
       <div className="actions">
-        <button type="submit" className="btn btn--primary" disabled={!resourceId || mutation.isPending}>
+        <button
+          type="submit"
+          className="btn btn--primary"
+          disabled={!resourceId || mutation.isPending}
+        >
           {mutation.isPending ? t("ops.working") : t("ops.assignment.submit")}
         </button>
       </div>
@@ -457,11 +664,13 @@ function AssignmentsSection({
   canEdit,
   preset,
   onPickTarget,
+  onPickDelegation,
 }: {
   incident: IncidentDetail;
   canEdit: boolean;
   preset?: AssignPreset | null;
   onPickTarget?: (assignment: Assignment) => void;
+  onPickDelegation?: PickDelegation;
 }) {
   const { t } = useTranslation();
   const { api } = useServices();
@@ -469,16 +678,28 @@ function AssignmentsSection({
   const assignments = incident.assignments ?? [];
   // OS12: one sheet per unit; each vehicle of the unit opens the same sheet (hidden with «incidents.unit_log»).
   const logsOn = useCan("incidents.unit_log", true);
-  const canRemind = useCan("incidents.unit_log_remind", canDispatch(user?.identity.roles ?? []));
-  const hasVehicle = assignments.some((a) => a.kind === "resource" && a.status !== "cancelled");
+  const canRemind = useCan(
+    "incidents.unit_log_remind",
+    canDispatch(user?.identity.roles ?? []),
+  );
+  const hasVehicle = assignments.some(
+    (a) => a.kind === "resource" && a.status !== "cancelled",
+  );
   const logs = useQuery({
     queryKey: unitLogKeys.incident(incident.id),
     queryFn: ({ signal }) => api.unitLogs(incident.id, signal),
     enabled: logsOn && hasVehicle,
   });
-  const logOf = (a: Assignment) => (logsOn ? logs.data : undefined)?.find((s) => s.assignment_ids.includes(a.id));
-  const active = assignments.filter((a) => ACTIVE_ASSIGNMENT_STATUSES.includes(a.status));
-  const past = assignments.filter((a) => !ACTIVE_ASSIGNMENT_STATUSES.includes(a.status));
+  const logOf = (a: Assignment) =>
+    (logsOn ? logs.data : undefined)?.find((s) =>
+      s.assignment_ids.includes(a.id),
+    );
+  const active = assignments.filter((a) =>
+    ACTIVE_ASSIGNMENT_STATUSES.includes(a.status),
+  );
+  const past = assignments.filter(
+    (a) => !ACTIVE_ASSIGNMENT_STATUSES.includes(a.status),
+  );
   const table = (rows: Assignment[], caption: string) => (
     <div className="table-wrap">
       <table className="table">
@@ -512,46 +733,83 @@ function AssignmentsSection({
       <h2 id="sec-assignments">
         {t("ops.assignment.title")} ({active.length})
       </h2>
-      {active.length === 0 ? <p className="muted">{t("ops.assignment.none")}</p> : table(active, t("ops.assignment.active"))}
+      {active.length === 0 ? (
+        <p className="muted">{t("ops.assignment.none")}</p>
+      ) : (
+        table(active, t("ops.assignment.active"))
+      )}
       {past.length > 0 && (
         <details>
           <summary>{t("ops.assignment.past", { count: past.length })}</summary>
           {table(past, t("ops.assignment.pastCaption"))}
         </details>
       )}
-      {canEdit && incident.status === "open" && <AssignResourceForm key={preset?.nonce ?? 0} incident={incident} preset={preset} />}
+      {canEdit && incident.status === "open" && (
+        <AssignResourceForm
+          key={preset?.nonce ?? 0}
+          incident={incident}
+          preset={preset}
+          onPickDelegation={onPickDelegation}
+        />
+      )}
     </section>
   );
 }
 
 // ---------------------------------------------------------------- call-outs
 
-function CalloutCard({ callout, canEdit }: { callout: Callout; canEdit: boolean }) {
+function CalloutCard({
+  callout,
+  canEdit,
+}: {
+  callout: Callout;
+  canEdit: boolean;
+}) {
   const { t } = useTranslation();
   const { api } = useServices();
   const fmt = useFormat();
   const refresh = useRefreshIncident(callout.incident_id);
-  const cancel = useMutation({ mutationFn: () => api.cancelCallout(callout.id), onSuccess: () => refresh() });
+  const cancel = useMutation({
+    mutationFn: () => api.cancelCallout(callout.id),
+    onSuccess: () => refresh(),
+  });
   const arrived = useMutation({
-    mutationFn: (volunteerId: string) => api.markArrived(callout.id, volunteerId),
+    mutationFn: (volunteerId: string) =>
+      api.markArrived(callout.id, volunteerId),
     onSuccess: () => refresh(),
   });
   const open = callout.status === "open" || callout.status === "filled";
   return (
-    <article className="callout" aria-label={t("ops.callout.label", { skill: t(`volunteers.skill.${callout.skill}`) })}>
+    <article
+      className="callout"
+      aria-label={t("ops.callout.label", {
+        skill: t(`volunteers.skill.${callout.skill}`),
+      })}
+    >
       <header className="callout__head">
         <strong>{t(`volunteers.skill.${callout.skill}`)}</strong>
-        <span className={`chip chip--callout-${callout.status}`}>{t(`ops.callout.status.${callout.status}`)}</span>
-        <span>{t("ops.callout.accepted", { accepted: fmt.number(callout.accepted), requested: fmt.number(callout.requested) })}</span>
+        <span className={`chip chip--callout-${callout.status}`}>
+          {t(`ops.callout.status.${callout.status}`)}
+        </span>
+        <span>
+          {t("ops.callout.accepted", {
+            accepted: fmt.number(callout.accepted),
+            requested: fmt.number(callout.requested),
+          })}
+        </span>
         <span className="muted">
           {t("ops.callout.radius", { km: fmt.number(callout.radius_km) })} ·{" "}
-          <time dateTime={callout.created_at}>{fmt.dateTime(callout.created_at)}</time>
+          <time dateTime={callout.created_at}>
+            {fmt.dateTime(callout.created_at)}
+          </time>
         </span>
       </header>
       {callout.message && <p dir="auto">{callout.message}</p>}
       <div className="table-wrap">
         <table className="table">
-          <caption className="visually-hidden">{t("ops.callout.targets")}</caption>
+          <caption className="visually-hidden">
+            {t("ops.callout.targets")}
+          </caption>
           <thead>
             <tr>
               <th scope="col">{t("ops.callout.volunteer")}</th>
@@ -566,7 +824,9 @@ function CalloutCard({ callout, canEdit }: { callout: Callout; canEdit: boolean 
             {callout.targets.map((target) => (
               <tr key={target.volunteer_id}>
                 <td>
-                  <span dir="auto">{target.full_name ?? t("ops.volunteer")}</span>
+                  <span dir="auto">
+                    {target.full_name ?? t("ops.volunteer")}
+                  </span>
                   {target.phone && (
                     <div className="cell-sub">
                       <a href={`tel:${target.phone}`} dir="ltr">
@@ -575,18 +835,29 @@ function CalloutCard({ callout, canEdit }: { callout: Callout; canEdit: boolean 
                     </div>
                   )}
                 </td>
-                <td>{target.distance_m === null ? "—" : fmt.meters(target.distance_m)}</td>
                 <td>
-                  <span className={`chip chip--target-${target.status}`}>{t(`ops.callout.target.${target.status}`)}</span>
+                  {target.distance_m === null
+                    ? "—"
+                    : fmt.meters(target.distance_m)}
                 </td>
                 <td>
-                  {target.eta_minutes === null ? "—" : t("ops.callout.minutes", { count: target.eta_minutes })}
+                  <span className={`chip chip--target-${target.status}`}>
+                    {t(`ops.callout.target.${target.status}`)}
+                  </span>
+                </td>
+                <td>
+                  {target.eta_minutes === null
+                    ? "—"
+                    : t("ops.callout.minutes", { count: target.eta_minutes })}
                 </td>
                 <td>
                   {target.position ? (
                     <span className="code" dir="ltr">
-                      {target.position.lat.toFixed(4)}, {target.position.lon.toFixed(4)} ·{" "}
-                      <time dateTime={target.position.at}>{fmt.time(target.position.at)}</time>
+                      {target.position.lat.toFixed(4)},{" "}
+                      {target.position.lon.toFixed(4)} ·{" "}
+                      <time dateTime={target.position.at}>
+                        {fmt.time(target.position.at)}
+                      </time>
                     </span>
                   ) : (
                     "—"
@@ -600,7 +871,9 @@ function CalloutCard({ callout, canEdit }: { callout: Callout; canEdit: boolean 
                         className="btn btn--small"
                         disabled={arrived.isPending}
                         onClick={() => arrived.mutate(target.volunteer_id)}
-                        aria-label={t("ops.callout.markArrivedLabel", { name: target.full_name ?? "" })}
+                        aria-label={t("ops.callout.markArrivedLabel", {
+                          name: target.full_name ?? "",
+                        })}
                       >
                         {t("ops.callout.markArrived")}
                       </button>
@@ -614,7 +887,12 @@ function CalloutCard({ callout, canEdit }: { callout: Callout; canEdit: boolean 
       </div>
       {canEdit && open && (
         <div className="actions">
-          <button type="button" className="btn" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
+          <button
+            type="button"
+            className="btn"
+            disabled={cancel.isPending}
+            onClick={() => cancel.mutate()}
+          >
             {t("ops.callout.cancel")}
           </button>
         </div>
@@ -629,17 +907,26 @@ function CalloutForm({ incident }: { incident: IncidentDetail }) {
   const { api } = useServices();
   const fmt = useFormat();
   const refresh = useRefreshIncident(incident.id);
-  const ids = { skill: useId(), radius: useId(), requested: useId(), message: useId(), mode: useId() };
+  const ids = {
+    skill: useId(),
+    radius: useId(),
+    requested: useId(),
+    message: useId(),
+    mode: useId(),
+  };
   const [skill, setSkill] = useState<Skill>("first_aid");
   const [radiusKm, setRadiusKm] = useState(30);
   const [requested, setRequested] = useState(2);
-  const [message, setMessage, clearMessage] = useDraft(`incident:${incident.id}:callout`);
+  const [message, setMessage, clearMessage] = useDraft(
+    `incident:${incident.id}:callout`,
+  );
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [sent, setSent] = useState(false);
 
   const suggestions = useQuery({
     queryKey: opsKeys.volunteerSuggestions(incident.id, skill, radiusKm),
-    queryFn: ({ signal }) => api.volunteerSuggestions(incident.id, { skill, radiusKm, signal }),
+    queryFn: ({ signal }) =>
+      api.volunteerSuggestions(incident.id, { skill, radiusKm, signal }),
     enabled: incident.centroid !== null,
   });
   const mutation = useMutation({
@@ -659,7 +946,8 @@ function CalloutForm({ incident }: { incident: IncidentDetail }) {
     },
   });
 
-  if (!incident.centroid) return <p className="muted">{t("errors.incident_without_location")}</p>;
+  if (!incident.centroid)
+    return <p className="muted">{t("errors.incident_without_location")}</p>;
   const toggle = (id: string) =>
     setPicked((prev) => {
       const next = new Set(prev);
@@ -674,7 +962,11 @@ function CalloutForm({ incident }: { incident: IncidentDetail }) {
     mutation.mutate();
   };
   return (
-    <form className="ops-form" aria-label={t("ops.callout.formTitle")} onSubmit={submit}>
+    <form
+      className="ops-form"
+      aria-label={t("ops.callout.formTitle")}
+      onSubmit={submit}
+    >
       <h3>{t("ops.callout.formTitle")}</h3>
       <div className="filters__row">
         <div className="field">
@@ -696,19 +988,37 @@ function CalloutForm({ incident }: { incident: IncidentDetail }) {
         </div>
         <div className="field field--number">
           <label htmlFor={ids.radius}>{t("ops.callout.radiusKm")}</label>
-          <Stepper id={ids.radius} min={1} max={100} value={radiusKm} label={t("ops.callout.radiusKm")} onChange={setRadiusKm} />
+          <Stepper
+            id={ids.radius}
+            min={1}
+            max={100}
+            value={radiusKm}
+            label={t("ops.callout.radiusKm")}
+            onChange={setRadiusKm}
+          />
         </div>
         <div className="field field--number">
           <label htmlFor={ids.requested}>{t("ops.callout.requested")}</label>
-          <Stepper id={ids.requested} min={1} max={50} value={requested} label={t("ops.callout.requested")} onChange={setRequested} />
+          <Stepper
+            id={ids.requested}
+            min={1}
+            max={50}
+            value={requested}
+            label={t("ops.callout.requested")}
+            onChange={setRequested}
+          />
         </div>
       </div>
       <fieldset className="ops-suggestions">
         <legend>{t("ops.callout.suggestions")}</legend>
         <p className="muted">{t("ops.callout.pickHelp")}</p>
-        {suggestions.isPending && <p className="muted">{t("common.loading")}</p>}
+        {suggestions.isPending && (
+          <p className="muted">{t("common.loading")}</p>
+        )}
         {suggestions.isError && <MutationError error={suggestions.error} />}
-        {suggestions.isSuccess && list.length === 0 && <p className="muted">{t("ops.callout.noSuggestion")}</p>}
+        {suggestions.isSuccess && list.length === 0 && (
+          <p className="muted">{t("ops.callout.noSuggestion")}</p>
+        )}
         {list.length > 0 && (
           <ul className="checklist">
             {list.map((s) => (
@@ -721,7 +1031,9 @@ function CalloutForm({ incident }: { incident: IncidentDetail }) {
                   />
                   <span dir="auto">{s.full_name ?? t("ops.volunteer")}</span>
                   <span className="muted"> · {fmt.meters(s.distance_m)}</span>
-                  {s.busy && <span className="tag"> {t("ops.callout.busy")}</span>}
+                  {s.busy && (
+                    <span className="tag"> {t("ops.callout.busy")}</span>
+                  )}
                 </label>
               </li>
             ))}
@@ -740,7 +1052,11 @@ function CalloutForm({ incident }: { incident: IncidentDetail }) {
         />
       </div>
       <div className="actions">
-        <button type="submit" className="btn btn--primary" disabled={mutation.isPending}>
+        <button
+          type="submit"
+          className="btn btn--primary"
+          disabled={mutation.isPending}
+        >
           {mutation.isPending
             ? t("ops.working")
             : picked.size > 0
@@ -756,17 +1072,27 @@ function CalloutForm({ incident }: { incident: IncidentDetail }) {
   );
 }
 
-function CalloutsSection({ incident, canEdit }: { incident: IncidentDetail; canEdit: boolean }) {
+function CalloutsSection({
+  incident,
+  canEdit,
+}: {
+  incident: IncidentDetail;
+  canEdit: boolean;
+}) {
   const { t } = useTranslation();
   const callouts = incident.callouts ?? [];
   return (
     <section className="card" aria-labelledby="sec-callouts">
       <h2 id="sec-callouts">{t("ops.callout.title")}</h2>
-      {callouts.length === 0 && <p className="muted">{t("ops.callout.none")}</p>}
+      {callouts.length === 0 && (
+        <p className="muted">{t("ops.callout.none")}</p>
+      )}
       {callouts.map((c) => (
         <CalloutCard key={c.id} callout={c} canEdit={canEdit} />
       ))}
-      {canEdit && incident.status === "open" && <CalloutForm incident={incident} />}
+      {canEdit && incident.status === "open" && (
+        <CalloutForm incident={incident} />
+      )}
     </section>
   );
 }
@@ -796,10 +1122,21 @@ function NoteForm({ incidentId }: { incidentId: string }) {
     >
       <div className="field">
         <label htmlFor={id}>{t("ops.note.label")}</label>
-        <textarea id={id} value={text} maxLength={2000} rows={2} dir="auto" onChange={(e) => setText(e.target.value)} />
+        <textarea
+          id={id}
+          value={text}
+          maxLength={2000}
+          rows={2}
+          dir="auto"
+          onChange={(e) => setText(e.target.value)}
+        />
       </div>
       <div className="actions">
-        <button type="submit" className="btn" disabled={!text.trim() || mutation.isPending}>
+        <button
+          type="submit"
+          className="btn"
+          disabled={!text.trim() || mutation.isPending}
+        >
           {t("ops.note.submit")}
         </button>
       </div>
@@ -808,27 +1145,48 @@ function NoteForm({ incidentId }: { incidentId: string }) {
   );
 }
 
-const ZERO: Record<CasualtyKind, number> = { rescued: 0, injured: 0, deceased: 0, evacuated: 0 };
+const ZERO: Record<CasualtyKind, number> = {
+  rescued: 0,
+  injured: 0,
+  deceased: 0,
+  evacuated: 0,
+};
 
 function CloseForm({ incident }: { incident: IncidentDetail }) {
   const { t } = useTranslation();
   const { api } = useServices();
   const refresh = useRefreshIncident(incident.id);
   const qc = useQueryClient();
-  const ids = { outcome: useId(), summary: useId(), lessons: useId(), base: useId() };
+  const ids = {
+    outcome: useId(),
+    summary: useId(),
+    lessons: useId(),
+    base: useId(),
+  };
   const [outcome, setOutcome] = useState<Outcome>("resolved");
   // Backlog G4: a live update can hide this form (an assignment becomes active again); the texts come back with it.
-  const [summary, setSummary, clearSummary] = useDraft(`incident:${incident.id}:close-summary`);
-  const [lessons, setLessons, clearLessons] = useDraft(`incident:${incident.id}:close-lessons`);
+  const [summary, setSummary, clearSummary] = useDraft(
+    `incident:${incident.id}:close-summary`,
+  );
+  const [lessons, setLessons, clearLessons] = useDraft(
+    `incident:${incident.id}:close-lessons`,
+  );
   const [casualties, setCasualties] = useState(ZERO);
   const [confirming, setConfirming] = useState(false);
   const [summaryError, setSummaryError] = useState(false);
   const active = incident.assignments
-    ? incident.assignments.filter((a) => ACTIVE_ASSIGNMENT_STATUSES.includes(a.status)).length
+    ? incident.assignments.filter((a) =>
+        ACTIVE_ASSIGNMENT_STATUSES.includes(a.status),
+      ).length
     : (incident.assignments_active ?? 0);
   const mutation = useMutation({
     mutationFn: () =>
-      api.closeIncident(incident.id, { outcome, summary: summary.trim(), casualties, lessons: lessons.trim() || null }),
+      api.closeIncident(incident.id, {
+        outcome,
+        summary: summary.trim(),
+        casualties,
+        lessons: lessons.trim() || null,
+      }),
     onSuccess: (updated) => {
       clearSummary();
       clearLessons();
@@ -838,7 +1196,12 @@ function CloseForm({ incident }: { incident: IncidentDetail }) {
     onSettled: () => setConfirming(false),
   });
 
-  if (active > 0) return <p className="alert alert--info">{t("ops.close.blocked", { count: active })}</p>;
+  if (active > 0)
+    return (
+      <p className="alert alert--info">
+        {t("ops.close.blocked", { count: active })}
+      </p>
+    );
   const submit = (e: SyntheticEvent) => {
     e.preventDefault();
     const length = summary.trim().length;
@@ -857,7 +1220,11 @@ function CloseForm({ incident }: { incident: IncidentDetail }) {
     <form className="ops-form" onSubmit={submit} noValidate>
       <div className="field">
         <label htmlFor={ids.outcome}>{t("ops.close.outcome")}</label>
-        <select id={ids.outcome} value={outcome} onChange={(e) => setOutcome(e.target.value as Outcome)}>
+        <select
+          id={ids.outcome}
+          value={outcome}
+          onChange={(e) => setOutcome(e.target.value as Outcome)}
+        >
           {OUTCOMES.map((o) => (
             <option key={o} value={o}>
               {t(`ops.close.outcomes.${o}`)}
@@ -888,14 +1255,18 @@ function CloseForm({ incident }: { incident: IncidentDetail }) {
         <div className="filters__row">
           {CASUALTY_KINDS.map((k) => (
             <div key={k} className="field field--number">
-              <label htmlFor={`${ids.base}-${k}`}>{t(`ops.close.casualty.${k}`)}</label>
+              <label htmlFor={`${ids.base}-${k}`}>
+                {t(`ops.close.casualty.${k}`)}
+              </label>
               <Stepper
                 id={`${ids.base}-${k}`}
                 min={0}
                 max={10000}
                 value={casualties[k]}
                 label={t(`ops.close.casualty.${k}`)}
-                onChange={(n) => setCasualties((c) => ({ ...c, [k]: Math.floor(n) }))}
+                onChange={(n) =>
+                  setCasualties((c) => ({ ...c, [k]: Math.floor(n) }))
+                }
               />
             </div>
           ))}
@@ -903,7 +1274,14 @@ function CloseForm({ incident }: { incident: IncidentDetail }) {
       </fieldset>
       <div className="field">
         <label htmlFor={ids.lessons}>{t("ops.close.lessons")}</label>
-        <textarea id={ids.lessons} value={lessons} rows={3} maxLength={5000} dir="auto" onChange={(e) => setLessons(e.target.value)} />
+        <textarea
+          id={ids.lessons}
+          value={lessons}
+          rows={3}
+          maxLength={5000}
+          dir="auto"
+          onChange={(e) => setLessons(e.target.value)}
+        />
       </div>
       {confirming && (
         <p className="alert alert--warn" role="alert">
@@ -911,11 +1289,23 @@ function CloseForm({ incident }: { incident: IncidentDetail }) {
         </p>
       )}
       <div className="actions">
-        <button type="submit" className="btn btn--primary" disabled={mutation.isPending}>
-          {mutation.isPending ? t("ops.working") : confirming ? t("ops.close.confirm") : t("ops.close.submit")}
+        <button
+          type="submit"
+          className="btn btn--primary"
+          disabled={mutation.isPending}
+        >
+          {mutation.isPending
+            ? t("ops.working")
+            : confirming
+              ? t("ops.close.confirm")
+              : t("ops.close.submit")}
         </button>
         {confirming && (
-          <button type="button" className="btn" onClick={() => setConfirming(false)}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setConfirming(false)}
+          >
             {t("common.cancel")}
           </button>
         )}
@@ -954,28 +1344,58 @@ function EvaluationView({ incident }: { incident: IncidentDetail }) {
       )}
       <dt>{t("ops.close.closedBy")}</dt>
       <dd>
-        {e.closed_by ?? "—"} · <time dateTime={e.closed_at}>{fmt.dateTime(e.closed_at)}</time>
+        {e.closed_by ?? "—"} ·{" "}
+        <time dateTime={e.closed_at}>{fmt.dateTime(e.closed_at)}</time>
       </dd>
     </dl>
   );
 }
 
 /** Text of a phase 5 timeline entry's payload (resource, status, skill, ETA, outcome, note text). */
-export function OpsTimelineDetails({ kind, payload }: { kind: string; payload: Record<string, unknown> }) {
+export function OpsTimelineDetails({
+  kind,
+  payload,
+}: {
+  kind: string;
+  payload: Record<string, unknown>;
+}) {
   const { t } = useTranslation();
   const gouvernorats = useGouvernorats();
   const parts: string[] = [];
-  const str = (k: string) => (typeof payload[k] === "string" ? payload[k] : null);
-  const num = (k: string) => (typeof payload[k] === "number" ? payload[k] : null);
+  const str = (k: string) =>
+    typeof payload[k] === "string" ? payload[k] : null;
+  const num = (k: string) =>
+    typeof payload[k] === "number" ? payload[k] : null;
   const resource = str("resource");
   if (resource) parts.push(resource);
+  const fromDelegation = str("from_delegation");
+  if (
+    kind === "assignment_created" &&
+    payload.reinforcement === true &&
+    fromDelegation
+  )
+    parts.push(
+      t("ops.assignment.reinforcement", {
+        from: fromDelegation,
+        to: str("to_delegation") ?? "—",
+      }),
+    );
   const status = str("status");
-  if (status && kind === "assignment_status") parts.push(t(`ops.assignment.status.${status}`));
+  if (status && kind === "assignment_status")
+    parts.push(t(`ops.assignment.status.${status}`));
   // Phase S2: a step of the mission after the arrival, and the room's corrections with their reason.
   const step = str("step");
   if (step && kind === "mission_step") parts.push(t(`record.step.${step}_at`));
-  if (kind === "record_saved" && payload.times && typeof payload.times === "object")
-    parts.push(Object.keys(payload.times).map((f) => t(`record.step.${f}`)).join("، "));
+  if (
+    kind === "record_saved" &&
+    payload.times &&
+    typeof payload.times === "object"
+  )
+    parts.push(
+      Object.keys(payload.times)
+        .map((f) => t(`record.step.${f}`))
+        .join("، "),
+    );
   const crewCount = num("crew_count");
   if (crewCount !== null && (kind === "record_saved" || kind === "team_record"))
     parts.push(t("record.crewCount", { count: crewCount }));
@@ -985,7 +1405,8 @@ export function OpsTimelineDetails({ kind, payload }: { kind: string; payload: R
   if (skill) parts.push(t(`volunteers.skill.${skill}`));
   const requested = num("requested");
   const sent = num("sent");
-  if (requested !== null) parts.push(t("ops.timeline.requested", { count: requested }));
+  if (requested !== null)
+    parts.push(t("ops.timeline.requested", { count: requested }));
   if (sent !== null) parts.push(t("ops.timeline.sent", { count: sent }));
   const eta = num("eta_minutes");
   if (eta !== null) parts.push(t("ops.callout.minutes", { count: eta }));
@@ -994,7 +1415,8 @@ export function OpsTimelineDetails({ kind, payload }: { kind: string; payload: R
   const level = str("level");
   if (level && kind === "level_changed") parts.push(t(`levels.name.${level}`));
   // Phase 9 (§5.5): gouvernorat, command level and the reason of cross-gouvernorat steps.
-  if (kind === "command_level_changed") parts.push(level ? t(`command.level.${level}`) : t("command.auto"));
+  if (kind === "command_level_changed")
+    parts.push(level ? t(`command.level.${level}`) : t("command.auto"));
   const code = num("gouvernorat_code");
   if (code !== null) parts.push(gouvernorats.nameOf(code) ?? String(code));
   const title = str("title");
@@ -1007,7 +1429,9 @@ export function OpsTimelineDetails({ kind, payload }: { kind: string; payload: R
   const text = str("text") ?? str("reason");
   return (
     <>
-      {parts.length > 0 && <span className="muted"> {parts.join(t("common.listSeparator"))}</span>}
+      {parts.length > 0 && (
+        <span className="muted"> {parts.join(t("common.listSeparator"))}</span>
+      )}
       {text && (
         <span className="ops-note" dir="auto">
           {" "}
@@ -1023,11 +1447,14 @@ export function OperationsPanel({
   incident,
   assignPreset,
   onPickTarget,
+  onPickDelegation,
 }: {
   incident: IncidentDetail;
   assignPreset?: AssignPreset | null;
   /** Phase F: the room picks on the map the point a team must reach. */
   onPickTarget?: (assignment: Assignment) => void;
+  /** The room picks on the map the délégation to take a unit from (Yamen 2026-12-05). */
+  onPickDelegation?: PickDelegation;
 }) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -1044,12 +1471,17 @@ export function OperationsPanel({
         <h2 id="sec-card">{t("ops.card.heading")}</h2>
         <CardForm incident={incident} canEdit={dispatch} />
       </section>
-      {dispatch && national && open && <p className="alert alert--info">{t("resourceRequests.centralNotice")}</p>}
+      {dispatch && national && open && (
+        <p className="alert alert--info">
+          {t("resourceRequests.centralNotice")}
+        </p>
+      )}
       <AssignmentsSection
         incident={incident}
         canEdit={fieldDispatch && open}
         preset={assignPreset}
         onPickTarget={onPickTarget}
+        onPickDelegation={onPickDelegation}
       />
       <FieldSection incident={incident} />
       <CalloutsSection incident={incident} canEdit={fieldDispatch && open} />

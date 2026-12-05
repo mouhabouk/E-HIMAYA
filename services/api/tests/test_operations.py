@@ -580,3 +580,28 @@ async def test_callout_flow(
 
     r = await client.post(f"/api/v1/staff/callouts/{callout['id']}/cancel", headers=operator)
     assert r.status_code == 200 and r.json()["status"] == "cancelled"
+
+
+async def test_units_by_delegation_and_reinforcement(client: httpx.AsyncClient, staff: Staff) -> None:
+    """Yamen 2026-12-05: the room picks a délégation of its gouvernorat, then a unit there; a vehicle from another
+    délégation than the incident's is a reinforcement on the timeline. Both from the délégation boundaries."""
+    operator = staff(["operator"])
+    resource = await make_resource(client, staff)  # the unit stands in Sfax Médina (6114)
+    assert resource["delegation_id"] == 6114 and resource["delegation_name"] == "صفاقس المدينة"
+    url = "/api/v1/staff/resources?status=available&limit=500"
+    there = (await client.get(f"{url}&delegation_id=6114", headers=operator)).json()["items"]
+    elsewhere = (await client.get(f"{url}&delegation_id=6101", headers=operator)).json()["items"]
+    assert resource["id"] in [i["id"] for i in there] and all(i["delegation_id"] == 6114 for i in there)
+    assert resource["id"] not in [i["id"] for i in elsewhere]
+
+    incident_id, _ = await new_incident(client, staff, {"lat": 34.65, "lon": 10.55, "accuracy_m": 10.0})
+    detail = (await client.get(f"/api/v1/staff/incidents/{incident_id}", headers=operator)).json()
+    assert detail["delegation_id"] == 6101  # عقارب
+    r = await client.post(
+        f"/api/v1/staff/incidents/{incident_id}/assignments", json={"resource_id": resource["id"]}, headers=operator
+    )
+    assert r.status_code == 201, r.text
+    timeline = (await client.get(f"/api/v1/staff/incidents/{incident_id}", headers=operator)).json()["timeline"]
+    created = next(e for e in timeline if e["kind"] == "assignment_created")
+    assert created["payload"]["reinforcement"] is True
+    assert created["payload"]["from_delegation"] == "صفاقس المدينة" and created["payload"]["to_delegation"] == "عقارب"

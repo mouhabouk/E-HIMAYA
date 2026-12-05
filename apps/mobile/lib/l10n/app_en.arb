@@ -2850,6 +2850,8 @@
   "staffBackupHazmat": "Hazardous materials",
   "staffBackupPolice": "Security",
   "staffBackupHeavy": "Heavy equipment",
+  "staffBackupBoat": "Rescue boat",
+  "staffBackupDivers": "Divers",
   "staffDangerFireSpread": "Fire spreading",
   "staffDangerCollapse": "Collapse",
   "staffDangerGas": "Gas or hazardous materials",

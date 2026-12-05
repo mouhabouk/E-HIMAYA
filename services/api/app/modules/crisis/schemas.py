@@ -65,6 +65,10 @@ class CloseIn(BaseModel):
     #: 0157 (Yamen 2026-12-04): a final closing (never reopened) or a partial one (the commander may reopen the axis
     #: when the crisis comes back). A partial closing made final later takes a new call with ``final`` true.
     final: bool = True
+    #: A final closing brings the operational level of the axis's gouvernorats back to «normal», unless another open
+    #: axis still covers them (connected national flood exercise, report 14: the level stayed «crisis» and the
+    #: committees, whose gate closed with the axis, could no longer lower it). The commander may keep the levels.
+    reset_levels: bool = True
 
 
 class ReopenIn(BaseModel):

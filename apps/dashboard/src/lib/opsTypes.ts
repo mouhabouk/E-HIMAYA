@@ -166,6 +166,9 @@ export interface Resource {
   notes: string | null;
   location: LatLon | null;
   gouvernorat_code: number;
+  /** The délégation of the unit's station, from the délégation boundaries (Yamen 2026-12-05). */
+  delegation_id?: number | null;
+  delegation_name?: string | null;
   assignment: {
     id: string;
     incident_id: string;
@@ -638,7 +641,13 @@ export interface Message {
   cap_urgency?: string | null;
   cap_certainty?: string | null;
   cap_response?: string | null;
-  cap?: { identifier: string; msg_type: string; status: string; sent: string; expires: string }[];
+  cap?: {
+    identifier: string;
+    msg_type: string;
+    status: string;
+    sent: string;
+    expires: string;
+  }[];
 }
 
 /** `GET /api/v1/staff/notifications/{id}/acks` (phase P2b): institutions reached and their acknowledgements. */

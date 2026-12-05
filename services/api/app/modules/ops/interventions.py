@@ -20,6 +20,7 @@ from app.core.db import as_system, system_scoped
 from app.core.events import emit
 from app.core.security import Principal
 from app.modules.audit import service as audit
+from app.modules.geo.models import Delegation
 from app.modules.identity.models import Profile
 from app.modules.identity.service import Reporter
 from app.modules.notify import outbox
@@ -473,6 +474,17 @@ async def create_assignment(
     await shifts.attach(session, assignment)
     await session.flush()
     await session.refresh(assignment)
+    # A vehicle from another délégation of the gouvernorat is a reinforcement (Yamen 2026-12-05): the timeline says
+    # from which délégation it comes, read from the délégation boundaries.
+    origin = await resources.unit_delegation(session, resource.unit_id)
+    reinforcement: dict[str, Any] = {}
+    if origin is not None and incident.delegation_id is not None and origin[0] != incident.delegation_id:
+        target = await session.get(Delegation, incident.delegation_id)
+        reinforcement = {
+            "reinforcement": True,
+            "from_delegation": origin[1],
+            "to_delegation": target.name_ar if target is not None else None,
+        }
     _timeline(
         session,
         incident.id,
@@ -481,6 +493,7 @@ async def create_assignment(
         assignment_id=str(assignment.id),
         resource=resource.label,
         resource_kind=resource.kind,
+        **reinforcement,
     )
     if first:
         await advance_reports(session, incident.id, Status.IN_PROGRESS)

@@ -36,6 +36,8 @@ class IncidentSummary(BaseModel):
     status: IncidentStatus
     # Lead gouvernorat (phase 9); ``lead_gouvernorat_code`` repeats it under its explicit name.
     gouvernorat_code: int | None
+    # The délégation containing the incident (from the boundaries): the default when choosing a unit to assign.
+    delegation_id: int | None = None
     centroid: Point | None
     # Highest priority among its reports (0..100).
     severity: int | None
@@ -514,6 +516,9 @@ class ResourceOut(BaseModel):
     notes: str | None
     location: Point | None
     gouvernorat_code: int
+    # The délégation of the unit's station, from the délégation boundaries (Yamen 2026-12-05).
+    delegation_id: int | None = None
+    delegation_name: str | None = None
     assignment: ResourceAssignmentRef | None
     version: int
     updated_at: datetime
@@ -615,7 +620,17 @@ CrewStep = Literal["en_route", "on_scene", "released"]
 COUNTERS = ("injured_light", "injured_serious", "deceased", "rescued", "trapped")
 #: Chips of "backup" and of "danger to the crew" (design §5.4).
 BackupKind = Literal[
-    "fire_engine", "ambulance", "extrication", "ladder", "water_tanker", "hazmat", "police", "heavy_equipment"
+    "fire_engine",
+    "ambulance",
+    "extrication",
+    "ladder",
+    "water_tanker",
+    "hazmat",
+    "police",
+    "heavy_equipment",
+    # A flood needs a boat and divers (connected national flood exercise, additions/43-scenario-reports, report 14).
+    "boat",
+    "divers",
 ]
 DangerKind = Literal["fire_spread", "collapse", "gas", "electricity", "violence", "traffic"]
 BACKUP_KINDS: tuple[str, ...] = BackupKind.__args__  # type: ignore[attr-defined]
@@ -947,7 +962,7 @@ class FirstReportIn(CrewWrite):
     classification: str | None = None
     severity: Severity
     backup_needed: bool = False
-    backup_kinds: list[BackupKind] = Field(default_factory=list, max_length=8)
+    backup_kinds: list[BackupKind] = Field(default_factory=list, max_length=10)
     backup_note: Annotated[Text, StringConstraints(max_length=300)] | None = None
     crew_danger: bool = False
 

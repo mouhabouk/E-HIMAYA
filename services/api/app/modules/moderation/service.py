@@ -9,6 +9,11 @@ danger writes: a frightened citizen must never be refused help because of the wo
 and insulting words of a report text are, so the staff screens show a shaded block in another colour in their place
 (``hide``), and where threats, incitement to violence or hatred and terrorism are, which stay readable but shaded red
 (``flag``): the operator must read what the citizen reported.
+
+``shade`` (Yamen 2026-12-05): the staff answers never carry the masked words themselves. Both kinds are shaded on
+screen, grey for the obscene and insulting words, red for incitement and threats, and a word is read only by a click
+of a reader the system administrator granted «كشف الكلمة المظلّلة» (``reports.reveal_word``, one word at a time,
+audited); printing keeps the shading unless he granted «الطباعة دون تظليل» (``reports.print_clear``).
 """
 
 from collections.abc import Iterable
@@ -107,6 +112,36 @@ def masks(text: str | None) -> list[tuple[int, int, MaskKind]]:
     found: list[tuple[int, int, MaskKind]] = [(s, e, "hide") for s, e in hidden]
     found += [(s, e, "flag") for s, e in flagged]
     return [(_utf16(text, s), _utf16(text, e), kind) for s, e, kind in sorted(found)]
+
+
+SHADE = "\u2022"
+
+
+def shade(text: str | None) -> str | None:
+    """``text`` with every masked word (``hide`` and ``flag``) replaced by one ``•`` per UTF-16 unit: the same length,
+    so the offsets of ``masks(text)`` still point at the shaded places, and the word never leaves the server."""
+    if not text:
+        return text
+    found = masks(text)
+    if not found:
+        return text
+    units = text.encode("utf-16-le")
+    out = bytearray()
+    at = 0
+    for start, end, _ in found:
+        out += units[2 * at : 2 * start] + (SHADE * (end - start)).encode("utf-16-le")
+        at = end
+    out += units[2 * at :]
+    return out.decode("utf-16-le")
+
+
+def word_at(text: str | None, start: int) -> tuple[str, MaskKind] | None:
+    """The masked word that begins at UTF-16 offset ``start`` of ``text``, with its kind; None when none does."""
+    for s, e, kind in masks(text):
+        if s == start:
+            units = (text or "").encode("utf-16-le")
+            return units[2 * s : 2 * e].decode("utf-16-le"), kind
+    return None
 
 
 async def check(session: AsyncSession, *texts: str | None) -> None:

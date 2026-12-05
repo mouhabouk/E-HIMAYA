@@ -352,9 +352,10 @@ def staff_report(
         tracking_code=r.tracking_code,
         category=Category(r.category),
         status=Status(r.status),
-        text=r.text_original,
+        # The masked words never leave the server (Yamen 2026-12-05): a click of a granted reader reveals one.
+        text=moderation.shade(r.text_original),
         lang=r.lang_original,
-        text_ar=r.text_ar,
+        text_ar=moderation.shade(r.text_ar),
         text_masks=moderation.masks(r.text_original),
         text_ar_masks=moderation.masks(r.text_ar),
         location=_location(row),

@@ -5595,6 +5595,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffBackupHeavy => 'Heavy equipment';
 
   @override
+  String get staffBackupBoat => 'Rescue boat';
+
+  @override
+  String get staffBackupDivers => 'Divers';
+
+  @override
   String get staffDangerFireSpread => 'Fire spreading';
 
   @override

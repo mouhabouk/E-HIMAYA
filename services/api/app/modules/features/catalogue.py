@@ -173,6 +173,20 @@ CATALOGUE: tuple[Spec, ...] = (
             act_as=R.OPERATOR,
         ),
         button("reports.search", ("البحث", "Recherche", "Search")),
+        # The shaded words of a citizen's text (Yamen 2026-12-05): the server never sends them; nobody reads one, nor
+        # prints the text without shading, until the system administrator grants it (to the room head, a group...).
+        button(
+            "reports.reveal_word",
+            ("كشف الكلمة المظلّلة", "Lire un mot masqué", "Read a shaded word"),
+            "POST /reports/{report_id}/masked-word",
+            flags="dormant",
+        ),
+        button(
+            "reports.print_clear",
+            ("الطباعة دون تظليل", "Imprimer sans masquage", "Print without shading"),
+            "POST /reports/{report_id}/clear-text",
+            flags="dormant",
+        ),
         flags="personal",
     ),
     # OS2 (Yamen 2026-11-10): the guided call-taking cards the rooms answer at intake, and the room agent's guide.

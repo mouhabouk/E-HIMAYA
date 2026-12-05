@@ -7,7 +7,7 @@ import type { Download } from "./layersApi";
 
 const S = "/api/v1/staff/memory/lessons";
 
-export const LESSON_SOURCES = ["axis", "securing", "register", "inspection", "exercise"] as const;
+export const LESSON_SOURCES = ["axis", "securing", "register", "inspection", "exercise", "incident"] as const;
 export type LessonSource = (typeof LESSON_SOURCES)[number];
 export type LessonState = "standing" | "all";
 

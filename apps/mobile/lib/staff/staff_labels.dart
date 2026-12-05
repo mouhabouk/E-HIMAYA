@@ -69,6 +69,8 @@ String backupLabel(AppLocalizations l10n, String kind) => switch (kind) {
   'hazmat' => l10n.staffBackupHazmat,
   'police' => l10n.staffBackupPolice,
   'heavy_equipment' => l10n.staffBackupHeavy,
+  'boat' => l10n.staffBackupBoat,
+  'divers' => l10n.staffBackupDivers,
   _ => kind,
 };
 

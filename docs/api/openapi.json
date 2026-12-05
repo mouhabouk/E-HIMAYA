@@ -13615,6 +13615,84 @@
         "title": "ClassificationOut",
         "type": "object"
       },
+      "ClearText": {
+        "description": "The texts of a report without shading, for printing (``reports.print_clear``).",
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "text_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Ar"
+          },
+          "transcripts": {
+            "items": {
+              "$ref": "#/components/schemas/ClearTranscript"
+            },
+            "title": "Transcripts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "text",
+          "text_ar"
+        ],
+        "title": "ClearText",
+        "type": "object"
+      },
+      "ClearTranscript": {
+        "properties": {
+          "media_id": {
+            "format": "uuid",
+            "title": "Media Id",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "translation_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation Ar"
+          }
+        },
+        "required": [
+          "media_id",
+          "text",
+          "translation_ar"
+        ],
+        "title": "ClearTranscript",
+        "type": "object"
+      },
       "ClientOut": {
         "properties": {
           "every_s": {
@@ -19298,7 +19376,8 @@
               "securing",
               "register",
               "inspection",
-              "exercise"
+              "exercise",
+              "incident"
             ],
             "title": "Source",
             "type": "string"
@@ -29793,11 +29872,13 @@
                 "water_tanker",
                 "hazmat",
                 "police",
-                "heavy_equipment"
+                "heavy_equipment",
+                "boat",
+                "divers"
               ],
               "type": "string"
             },
-            "maxItems": 8,
+            "maxItems": 10,
             "title": "Backup Kinds",
             "type": "array"
           },
@@ -34468,6 +34549,17 @@
             "title": "Command Level Manual",
             "type": "boolean"
           },
+          "delegation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegation Id"
+          },
           "evaluation": {
             "anyOf": [
               {
@@ -35219,6 +35311,17 @@
             "default": false,
             "title": "Command Level Manual",
             "type": "boolean"
+          },
+          "delegation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegation Id"
           },
           "gouvernorat_code": {
             "anyOf": [
@@ -38209,7 +38312,8 @@
               "securing",
               "register",
               "inspection",
-              "exercise"
+              "exercise",
+              "incident"
             ],
             "title": "Source",
             "type": "string"
@@ -40954,6 +41058,66 @@
           }
         },
         "title": "MarkerPatch",
+        "type": "object"
+      },
+      "MaskedWordIn": {
+        "description": "One shaded word to read (Yamen 2026-12-05): the field, the recording for a transcript, and where it begins\n(``start`` of its mask, UTF-16 units).",
+        "properties": {
+          "field": {
+            "enum": [
+              "text",
+              "text_ar",
+              "transcript",
+              "translation_ar"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Id"
+          },
+          "start": {
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "field",
+          "start"
+        ],
+        "title": "MaskedWordIn",
+        "type": "object"
+      },
+      "MaskedWordOut": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "hide",
+              "flag"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "word": {
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "kind"
+        ],
+        "title": "MaskedWordOut",
         "type": "object"
       },
       "MeOut": {
@@ -82974,6 +83138,11 @@
             "title": "Final",
             "type": "boolean"
           },
+          "reset_levels": {
+            "default": true,
+            "title": "Reset Levels",
+            "type": "boolean"
+          },
           "summary": {
             "maxLength": 4000,
             "minLength": 10,
@@ -93755,6 +93924,28 @@
                 "type": "null"
               }
             ]
+          },
+          "delegation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegation Id"
+          },
+          "delegation_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegation Name"
           },
           "gouvernorat_code": {
             "title": "Gouvernorat Code",
@@ -167057,7 +167248,8 @@
                     "securing",
                     "register",
                     "inspection",
-                    "exercise"
+                    "exercise",
+                    "incident"
                   ],
                   "type": "string"
                 },
@@ -167233,7 +167425,8 @@
                     "securing",
                     "register",
                     "inspection",
-                    "exercise"
+                    "exercise",
+                    "incident"
                   ],
                   "type": "string"
                 },
@@ -175561,6 +175754,55 @@
         ]
       }
     },
+    "/api/v1/staff/reports/{report_id}/clear-text": {
+      "post": {
+        "description": "The report's texts without shading, for printing, to a reader granted «الطباعة دون تظليل»\n(``reports.print_clear``, dormant). Audited.",
+        "operationId": "clear_text_api_v1_staff_reports__report_id__clear_text_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClearText"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Clear Text",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
     "/api/v1/staff/reports/{report_id}/geo-verify": {
       "post": {
         "operationId": "geo_verify_api_v1_staff_reports__report_id__geo_verify_post",
@@ -175825,6 +176067,65 @@
         "summary": "Put Label",
         "tags": [
           "learning"
+        ]
+      }
+    },
+    "/api/v1/staff/reports/{report_id}/masked-word": {
+      "post": {
+        "description": "One shaded word of a report, for a reader the system administrator granted «كشف الكلمة المظلّلة»\n(``reports.reveal_word``, dormant: the catalogue refuses this route to everyone else). Audited without the word.",
+        "operationId": "reveal_word_api_v1_staff_reports__report_id__masked_word_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaskedWordIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskedWordOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reveal Word",
+        "tags": [
+          "staff"
         ]
       }
     },
@@ -176588,6 +176889,22 @@
                 }
               ],
               "title": "Gouvernorat Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "delegation_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Delegation Id"
             }
           },
           {

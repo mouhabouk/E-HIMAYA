@@ -184,12 +184,23 @@ async def deposit(session: AsyncSession, principal: Principal, axis: Axis) -> Ax
     if axis.memory_id is None:
         raise conflict("no_memory_draft")
     rows = [r for r in await listing(session, axis, None, dropped=False)]
-    if not rows:
+    # 0162: the lessons written when its attached interventions were closed go with the axis's own (report 14, gap 4).
+    from app.modules.knowledge import lessons as register
+
+    attached = await register.incident_lessons(session, await _attached(session, axis))
+    if not rows and not attached:
         raise error(status.HTTP_422_UNPROCESSABLE_CONTENT, "no_lessons")
     entry = await session.get(MemoryEntry, axis.memory_id)
     if entry is None:
         raise conflict("no_memory_draft")
-    lessons = _section([r for r in rows if r.kind == "lesson"])
+    lessons = "\n".join(
+        part
+        for part in (
+            _section([r for r in rows if r.kind == "lesson"]),
+            "\n".join(f"- {r.text} ({r.parent_label})" for r in attached),
+        )
+        if part
+    )
     recommendations = _section([r for r in rows if r.kind == "recommendation"])
     await memory.update(
         session,
@@ -206,15 +217,29 @@ async def deposit(session: AsyncSession, principal: Principal, axis: Axis) -> Ax
     at = now()
     for r in rows:
         r.deposited_at = at
+    await register.mark_deposited(session, principal, "incident", [r.parent_id for r in attached], entry.id, at)
     await session.flush()
     await audit.record(
         session,
         actor=audit.actor_of(principal),
         action="crisis.lessons_deposited",
         target=f"axis:{axis.id}",
-        details={"memory_id": str(entry.id), "count": len(rows)},
+        details={"memory_id": str(entry.id), "count": len(rows), "incidents": len(attached)},
     )
-    return AxisLessonsDepositOut(memory_id=str(entry.id), deposited=len(rows))
+    return AxisLessonsDepositOut(memory_id=str(entry.id), deposited=len(rows) + len(attached))
+
+
+async def _attached(session: AsyncSession, axis: Axis) -> list[uuid.UUID]:
+    """The interventions attached (and not detached) to the axis and, for a national root, to its sub-axes."""
+    from app.modules.crisis.models import AxisIncident
+    from app.modules.crisis.service import family
+
+    ids = [a.id for a in await family(session, axis)]
+    return list(
+        await session.scalars(
+            select(AxisIncident.incident_id).where(AxisIncident.axis_id.in_(ids), AxisIncident.detached_at.is_(None))
+        )
+    )
 
 
 def book(rows: list[AxisLesson]) -> table_export.Book:
