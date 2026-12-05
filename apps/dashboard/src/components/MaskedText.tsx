@@ -70,7 +70,7 @@ function onDocument(event: MouseEvent): void {
     setRevealed(null);
 }
 
-function onKey(event: KeyboardEvent): void {
+function onKey(event: globalThis.KeyboardEvent): void {
   if (event.key === "Escape") setRevealed(null);
 }
 

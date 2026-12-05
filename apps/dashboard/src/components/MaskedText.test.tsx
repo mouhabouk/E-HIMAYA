@@ -70,8 +70,8 @@ describe("MaskedText (Yamen 2026-12-05)", () => {
     const revealWord = vi.fn((_: string, body: { start: number }) =>
       Promise.resolve(
         body.start === 0
-          ? { word: "يا كلب", kind: "hide" }
-          : { word: "باش نقتلك", kind: "flag" },
+          ? { word: "يا كلب", kind: "hide" as const }
+          : { word: "باش نقتلك", kind: "flag" as const },
       ),
     );
     const api = fakeApi({
