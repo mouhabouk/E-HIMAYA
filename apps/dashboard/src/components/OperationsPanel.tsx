@@ -462,7 +462,8 @@ function AssignResourceForm({
     enabled: ownCode !== null,
     staleTime: Infinity,
   });
-  const ownDelegations = delegations.data ?? [];
+  // Never break the form: an unexpected answer means no délégation choice, as before.
+  const ownDelegations = Array.isArray(delegations.data) ? delegations.data : [];
   const [delegationId, setDelegationId] = useState<number | null>(() =>
     preset ? null : (incident.delegation_id ?? null),
   );
