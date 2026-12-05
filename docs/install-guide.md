@@ -5,8 +5,8 @@
 
 | البند | القيمة |
 |---|---|
-| الإصدار | 1.0 (مرحلة الجاهزية للتجربة، 2026-10-25) |
-| يعتمد على | الفرع `main` بعد دمج طلب الدمج #77 (تطبيق الهاتف 0.9.0، 43 ترحيلا) |
+| الإصدار | 1.1 (2026-12-05: تقسيم الأقراص عند التثبيت، الجدار الناري عبر VPN، قرص البيانات، بعد أول تنصيب فعلي على خادم افتراضي) |
+| يعتمد على | الفرع `main` بعد دمج طلب الدمج #372 (تطبيق الهاتف 0.22.0، 172 ترحيلا) |
 | الجمهور | مهندس النظم الذي يجهّز الخادم، والمطوّر الذي يجهّز جهازه |
 | المرجع الأعلى للإصدارات | [`docs/versions.md`](versions.md): إذا اختلف رقم هنا عن رقم هناك فالمعتمد ما في `versions.md` |
 
@@ -101,12 +101,44 @@ sudo dd if=ubuntu-24.04.x-live-server-amd64.iso of=/dev/sdX bs=4M status=progres
 | اللغة ولوحة المفاتيح | English (لسهولة قراءة رسائل الخطأ)، لوحة مفاتيح حسب الجهاز |
 | نوع التثبيت | Ubuntu Server (ليس minimized) |
 | الشبكة | عنوان IP ثابت للخادم (من مسؤول الشبكة)، و DNS الداخلي |
-| التخزين | القرص كاملا مع LVM؛ إن وُجد قرص ثان فاتركه للبيانات (القسم 3.6) |
+| التخزين | قرص النظام وحده مع LVM، والقرص الثاني لا يُلمس: القسم 2.5 |
 | الحساب | مستخدم إداري باسم وظيفي (مثلا `ehimaya`)، وليس `root` |
 | SSH | **Install OpenSSH server**، واستيراد المفتاح العام إن وُجد |
 | Featured snaps | **لا تختر docker** ولا أي شيء آخر: Docker يُثبَّت من مستودعه الرسمي في القسم 5 (نسخة snap لا تدعم ما يحتاجه المشروع) |
 
 بعد انتهاء التثبيت أزل المفتاح وأعد التشغيل، ثم ادخل بـ SSH من جهاز الإدارة: `ssh ehimaya@<عنوان الخادم>`.
+
+### 2.5 تقسيم الأقراص (شاشة Storage configuration)
+
+التركيبة المعتمدة: **قرص للنظام وقرص للبيانات، لكلٍّ منهما مجموعة LVM مستقلة**. لا يُجمع القرصان في مجموعة واحدة ولا
+يُوزَّع حجم واحد عليهما: تعطّل أحدهما يُسقط حينها الحجم كله، ولا يمكن تكبير البيانات أو نقلها وحدها.
+
+| القرص | الحجم المقترح (خادم التجربة) | التركيبة | التركيب |
+|---|---|---|---|
+| الأول (`sda`) | 100 إلى 150 GB | قسم الإقلاع، `/boot` بـ 2 GB، ومجموعة `ubuntu-vg` فيها `ubuntu-lv` بـ 100 GB، والباقي حرّ | `/` |
+| الثاني (`sdb`) | 500 GB (القسم 1)، قابل للتكبير | مجموعة `ehimaya-data` فيها حجم `data` بكل المساحة | `/data`، ويُربط به `/var/lib/docker` (القسم 3.6) |
+
+على خادم افتراضي اطلب من مسؤول المحطة قرصين افتراضيين منفصلين بهذين الحجمين، ويُستحسن أن يكون قرص البيانات على تخزين
+مكرّر (RAID أو SAN).
+
+**الطريقة الموصى بها (الأبسط):** في شاشة التخزين اختر **Use an entire disk**، وحدّد **القرص الأول فقط** (`sda`)،
+وأبقِ **Set up this disk as an LVM group** مفعّلا. المثبّت ينشئ `ubuntu-vg` و `/` على `sda` ولا يلمس `sdb`. في
+شاشة الملخّص (Storage configuration) تأكد أن `sdb` يظهر في **AVAILABLE DEVICES** دون أي قسم، وأن `ubuntu-lv` لا
+يتجاوز حجم `sda`. قرص البيانات يُجهَّز بعد التثبيت بأوامر القسم 3.6، الحالة ب.
+
+**أو من المثبّت مباشرة (Custom storage layout):**
+
+1. اختر **Custom storage layout** ثم Done.
+2. على `sda`: **Use As Boot Device** (ينشئ قسم الإقلاع)، ثم **Add GPT Partition** بحجم 2G، Format `ext4`، Mount `/boot`.
+3. **Create volume group (LVM)**: الاسم `ubuntu-vg`، والجهاز: المساحة الحرة الباقية من `sda` فقط.
+4. على المساحة الحرة لـ `ubuntu-vg`: **Create Logical Volume**: الاسم `ubuntu-lv`، الحجم `100G`، Format `ext4`، Mount `/`.
+5. **Create volume group (LVM)** ثانية: الاسم `ehimaya-data`، والجهاز: `sdb` وحده.
+6. على المساحة الحرة لـ `ehimaya-data`: **Create Logical Volume**: الاسم `data`، الحجم كامل المساحة، Format `ext4`،
+   Mount: Other، ثم `/data`.
+7. راجع الملخّص: `/` على `ubuntu-vg`، و `/data` على `ehimaya-data`، ولا حجم يمتد على القرصين. ثم Done و Continue.
+
+بعد التثبيت يكفي ربط Docker بـ `/data` (القسم 3.6، الحالة أ). وإن اكتشفت بعد التثبيت أن حجما واحدا يمتد على القرصين
+(`lsblk` يُظهر الحجم نفسه تحت `sda3` و `sdb`) فأصلحه بالقسم 3.6، الحالة د، قبل تثبيت Docker.
 
 ## 3. تهيئة النظام
 
@@ -140,14 +172,54 @@ sudo systemctl restart ssh
 
 ### 3.4 الجدار الناري (مرحلة التطوير)
 
+قبل التفعيل اعرف **كل** الشبكات التي ستدخل منها إلى الخادم بـ SSH: شبكة الإدارة المحلية، **وشبكة VPN** إن كنت تتصل
+عن بعد. عنوان جهازك عبر VPN ليس من شبكة الخادم: شغّل `ipconfig` (Windows) أو `ip -4 addr` (Linux) وأنت متصل، وانظر
+عنوان محوّل VPN (مثلا `10.1.3.115`، فالشبكة `10.1.3.0/24`). اسأل مدير VPN عن مجال العناوين الممنوح للمتصلين، لأن
+العنوان الأخير قد يتغيّر من اتصال إلى آخر.
+
 ```bash
 sudo ufw default deny incoming && sudo ufw default allow outgoing
 sudo ufw allow from <شبكة الإدارة>/24 to any port 22 proto tcp
-sudo ufw enable && sudo ufw status verbose
+sudo ufw allow from <شبكة VPN>/24 to any port 22 proto tcp        # إن كنت تدخل عبر VPN
+sudo ufw enable && sudo ufw status numbered
 ```
+
+- **اكتب أوامر `ufw` بيدك أو انسخها من ملف نصي**، لا من صفحة أو رسالة بالعربية: النسخ منها يُدخل رموز اتجاه خفية حول
+  العناوين، فيرفض `ufw` الأمر برسالة `ERROR: Invalid token`.
+- قاعدة شبكة VPN تفتح المنفذ 22 لكل مستعملي VPN، وهذا مقبول لأن الدخول بالمفتاح فقط (القسم 3.3). لحصره في جهاز
+  واحد اطلب من مدير VPN عنوانا ثابتا لحسابك، وضع العنوان وحده بدل الشبكة.
+- السكربت `01-system-prepare.sh` يقبل عدة شبكات مفصولة بفاصلة: `ADMIN_CIDR=172.20.10.0/24,10.1.3.0/24`.
 
 منافذ الإنتاج تُفتح في القسم 11.3. تنبيه: Docker يكتب قواعده في iptables مباشرة ولا يمر بـ ufw، لذلك المشروع يربط كل
 منافذ التطوير بـ `127.0.0.1` فقط، وفي الإنتاج لا يُنشر إلا Caddy ومنافذ الوسائط والهاتف.
+
+#### 3.4.1 إصلاح: ping يجيب و SSH ينتهي بـ `Connection timed out`
+
+العَرَض: `ping <عنوان الخادم>` ينجح (وقد يظهر `TTL=63`، أي أن الطلب مرّ بموجّه مثل بوابة VPN)، و
+`ssh ehimaya@<عنوان الخادم>` ينتهي بـ `connect to host ... port 22: Connection timed out`. السبب في الغالب أن
+الجدار الناري لا يسمح بالمنفذ 22 من الشبكة التي تتصل منها، فيُسقط الطلب بصمت. **لا تعطّل الجدار الناري**؛ صحّح القاعدة:
+
+1. ادخل من شاشة الآلة الافتراضية مباشرة (console في لوحة المحطة: VMware، Proxmox، Hyper-V)، لا عبر SSH.
+2. شخّص:
+
+   ```bash
+   sudo ufw status numbered                          # من أي شبكة يُسمح بالمنفذ 22؟
+   systemctl status ssh --no-pager | head -5         # الخدمة active (running)؟
+   sudo fail2ban-client status sshd 2>/dev/null      # لا شيء إن لم يكن fail2ban مثبتا
+   ```
+
+3. على جهازك: `ipconfig` وانظر عنوان IPv4 تحت محوّل VPN. إن لم يكن ضمن شبكة مسموح بها في `ufw status`، أضفها
+   (بيدك، لا بالنسخ):
+
+   ```bash
+   sudo ufw allow from 10.1.3.0/24 to any port 22 proto tcp     # مثال: شبكة VPN
+   sudo ufw status numbered
+   ```
+
+4. أعد `ssh`. إن بقي `timed out` فبوابة VPN تغيّر عنوانك (NAT) قبل وصوله: شغّل على الخادم
+   `sudo tcpdump -ni any tcp port 22` وأعد المحاولة، فيظهر العنوان الذي يصل فعلا، واسمح به هو.
+5. إن ظهر عنوانك محظورا في fail2ban: `sudo fail2ban-client set sshd unbanip <عنوانك>`.
+6. لحذف قاعدة خاطئة: `sudo ufw delete <رقمها في status numbered>`.
 
 ### 3.5 إعدادات النواة لـ OpenSearch
 
@@ -158,15 +230,102 @@ sudo sysctl --system
 
 ### 3.6 قرص البيانات (اختياري، موصى به في الإنتاج)
 
+الهدف أن يحفظ Docker كل معطياته (قاعدة البيانات، الوسائط، النسخ الاحتياطية) في `/var/lib/docker` على قرص البيانات لا
+على قرص النظام. نفّذ هذا **قبل تثبيت Docker** (القسم 5). ابدأ دائما بالفحص، ولا تنفّذ `mkfs` قبله:
+
 ```bash
-lsblk                                               # مثلا /dev/sdb
-sudo mkfs.ext4 -L ehimaya-data /dev/sdb
-sudo mkdir -p /var/lib/docker
-echo 'LABEL=ehimaya-data /var/lib/docker ext4 defaults,noatime 0 2' | sudo tee -a /etc/fstab
-sudo mount -a && df -h /var/lib/docker
+lsblk -f                                            # الأقراص والأقسام وأنظمة الملفات و LVM
+findmnt /data; grep -E '/data|docker' /etc/fstab    # هل يوجد حجم بيانات مركّب مسبقا؟
+docker info 2>/dev/null | grep -i 'root dir'        # هل Docker مثبت ويحفظ معطيات؟
 ```
 
-نفّذ هذا قبل تثبيت Docker حتى تُحفظ كل الأحجام (قاعدة البيانات، الوسائط، النسخ) على قرص البيانات.
+| ما يظهر في الفحص | الحالة |
+|---|---|
+| `/data` مركّب على قرص البيانات وحده (حجم LVM مثل `ehimaya--data-data`، أو قسم جاهز) | أ: ربط `/data` |
+| `/data` مركّب على حجم يظهر في `lsblk` تحت القرصين معا (مثل `ubuntu--vg-data` تحت `sda3` و `sdb`) | د: إصلاح التركيبة، ثم ب و أ |
+| قرص ثان فارغ تماما: لا قسم تحته، و `FSTYPE` فارغ، وغير مركّب | ب: تهيئة القرص |
+| Docker مثبت من قبل وفيه معطيات | ج: النقل، ثم أ أو ب |
+
+**تحذير:** لا تنفّذ `mkfs` على قرص يحمل قسما أو نظام ملفات أو يظهر `LVM2_member`: يُمحى ما عليه، وإن كان جزءا من
+حجم LVM (مثل `/data`) يتعطّل الحجم كله.
+
+#### الحالة أ: حجم بيانات مركّب مسبقا على `/data` (ربط bind)
+
+لا تهيئة: يُربط المجلد `/data/docker` بـ `/var/lib/docker`.
+
+```bash
+sudo mkdir -p /data/docker /var/lib/docker
+echo '/data/docker /var/lib/docker none bind,x-systemd.requires-mounts-for=/data 0 0' | sudo tee -a /etc/fstab
+sudo systemctl daemon-reload && sudo mount -a
+findmnt /var/lib/docker                             # المصدر: .../ubuntu--vg-data[/docker]
+df -h /var/lib/docker                               # حجم /data لا حجم قرص النظام
+```
+
+الخيار `x-systemd.requires-mounts-for=/data` يضمن ألا يتم الربط إلا بعد تركيب `/data` عند الإقلاع. تحقّق بإعادة
+تشغيل واحدة (`sudo reboot` ثم `findmnt /var/lib/docker`). بالسكربت: `DATA_DIR=/data scripts/install/01-system-prepare.sh`.
+
+#### الحالة ب: قرص ثان فارغ
+
+يُجهَّز القرص مجموعة LVM مستقلة (تسمح بتكبيره لاحقا دون إعادة تهيئة)، ثم يُربط به Docker كما في الحالة أ:
+
+```bash
+lsblk -f /dev/sdb                                   # تأكد: لا أقسام، FSTYPE فارغ
+sudo pvcreate /dev/sdb                              # يمحو القرص
+sudo vgcreate ehimaya-data /dev/sdb
+sudo lvcreate -n data -l 100%FREE ehimaya-data
+sudo mkfs.ext4 -L ehimaya-data /dev/ehimaya-data/data
+sudo mkdir -p /data
+echo 'LABEL=ehimaya-data /data ext4 defaults,noatime 0 2' | sudo tee -a /etc/fstab
+sudo systemctl daemon-reload && sudo mount /data && df -h /data
+```
+
+ثم أوامر الحالة أ (ربط `/data/docker` بـ `/var/lib/docker`). بالسكربت، الخطوتان معا:
+`DATA_DISK=/dev/sdb scripts/install/01-system-prepare.sh` (يرفض القرص إن وجد عليه قسما أو نظام ملفات أو LVM).
+
+**تكبير قرص البيانات لاحقا:** بعد أن يكبّر مسؤول المحطة القرص الافتراضي:
+`sudo pvresize /dev/sdb && sudo lvextend -r -l +100%FREE ehimaya-data/data` (دون إيقاف ولا إعادة تهيئة).
+
+#### الحالة ج: Docker مثبت من قبل
+
+```bash
+sudo systemctl stop docker docker.socket
+sudo rsync -aHAX /var/lib/docker/ /data/docker/     # أو إلى القرص الجديد بعد تركيبه مؤقتا
+sudo mv /var/lib/docker /var/lib/docker.old && sudo mkdir /var/lib/docker
+# ثم سطر fstab للحالة أ أو ب، و mount -a، ثم:
+sudo systemctl start docker && docker info | grep -i 'root dir'
+# بعد التأكد أن المنظومة تعمل: sudo rm -rf /var/lib/docker.old
+```
+
+#### الحالة د: حجم بيانات يمتد على القرصين (إصلاح التركيبة)
+
+العَرَض: `lsblk` يُظهر حجم البيانات (مثلا `ubuntu--vg-data` على `/data`) تحت `sda3` وتحت `sdb` معا، أي أن القرص
+الثاني أُضيف إلى مجموعة النظام. الإصلاح يحذف حجم البيانات ويعيد إنشاءه على `sdb` وحده، فلا يُنفَّذ إلا و**`/data`
+فارغ وDocker غير مثبت** (وإلا انقل المعطيات أولا كما في الحالة ج). خذ لقطة (snapshot) للآلة الافتراضية قبله.
+
+```bash
+# 1. فحص: sdb لا يحمل إلا حجم البيانات، و /data فارغ (أو فيه docker/ فارغ فقط)
+sudo pvs && sudo lvs -a -o +devices
+ls -A /data /data/docker
+
+# 2. فكّ التركيب وحذف السطرين من fstab (مع نسخة احتياطية)
+sudo umount /var/lib/docker 2>/dev/null; sudo umount /data
+sudo cp /etc/fstab /etc/fstab.bak
+sudo sed -i -e '\#[[:space:]]/data[[:space:]]#d' -e '\#[[:space:]]/var/lib/docker[[:space:]]#d' /etc/fstab
+
+# 3. حذف حجم البيانات وإخراج sdb من مجموعة النظام
+sudo lvremove ubuntu-vg/data
+sudo vgreduce ubuntu-vg /dev/sdb
+sudo pvremove /dev/sdb
+sudo pvs                                            # ubuntu-vg على sda3 وحده، و sdb خارج كل مجموعة
+```
+
+ثم أوامر الحالة ب (مجموعة `ehimaya-data` على `sdb`)، ثم الحالة أ (ربط Docker)، ثم `sudo reboot` والتحقق:
+`lsblk` يُظهر `ehimaya--data-data` تحت `sdb` وحده، و `findmnt /data /var/lib/docker` يُظهر الاثنين.
+المساحة التي تحرّرت في `ubuntu-vg` تبقى حرة لتوسيع النظام عند الحاجة: `sudo lvextend -r -L +20G ubuntu-vg/ubuntu-lv`.
+
+**التكرار:** حجم LVM الموزّع على قرصين دون RAID (مثل `ubuntu--vg-data` على `sda3` و `sdb`) يفقد معطياته كلها إن
+تعطّل أحد القرصين. في هذه الحالة النسخ الاحتياطي اليومي إلى موقع ثان (القسم 13.1) إلزامي، أو اطلب من مسؤول المحطة
+أقراصا افتراضية على تخزين مكرّر.
 
 ## 4. Git و OpenSSL
 
@@ -1007,7 +1166,8 @@ JDK 21 و Maven 3.9، ثم `mvn -f infra/keycloak/providers/phone-otp/pom.xml ve
 
 ## 18. قائمة التحقق النهائية
 
-- [ ] Ubuntu 24.04 محدّث، الوقت متزامن، SSH بالمفاتيح فقط، الجدار الناري مفعّل.
+- [ ] Ubuntu 24.04 محدّث، الوقت متزامن، SSH بالمفاتيح فقط، الجدار الناري مفعّل ويسمح بـ SSH من شبكة الإدارة وشبكة VPN.
+- [ ] `findmnt /var/lib/docker` يُظهر قرص البيانات بعد إعادة التشغيل (إن وُجد قرص بيانات، القسم 3.6).
 - [ ] `docker compose version` ≥ 2.24، و `hello-world` يعمل.
 - [ ] `.env` بصلاحية 600، ولا قيمة `change-me` (ولا قيمة لمحاكي في الإنتاج)، والأسرار الثلاثة محفوظة خارج الخادم.
 - [ ] `smoke_test.py` ناجح.

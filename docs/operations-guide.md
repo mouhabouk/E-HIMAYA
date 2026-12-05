@@ -114,7 +114,7 @@
 
 ```bash
 # 1. الخادم (مرة واحدة)
-ADMIN_CIDR=10.20.0.0/24 scripts/install/01-system-prepare.sh && sudo reboot
+ADMIN_CIDR=10.20.0.0/24 scripts/install/01-system-prepare.sh && sudo reboot   # أضف شبكة VPN بفاصلة إن وُجدت، و DATA_DIR=/data إن كان /data مركّبا
 scripts/install/02-docker-install.sh                 # ثم اخرج وادخل من جديد (مجموعة docker)
 
 # 2. المشروع والإعدادات
@@ -331,6 +331,9 @@ EH_HOME=. .venv/bin/python tools/sim_badge.py purge --apply --by "<الاسم>" 
 | العَرَض | السبب الغالب | الحل |
 |---|---|---|
 | `api` لا يقلع في الإنتاج | محاكٍ مفعّل أو سر من القالب | اقرأ `docker compose logs api`، ثم القسم 8 (`17-sim-badge.sh env`) |
+| ping يجيب و `ssh` ينتهي بـ `Connection timed out` (عبر VPN) | الجدار الناري لا يسمح بالمنفذ 22 من شبكة VPN | من شاشة الآلة الافتراضية: `sudo ufw allow from <شبكة VPN> to any port 22 proto tcp` (`install-guide.md` §3.4.1) |
+| `ufw` يرفض الأمر بـ `Invalid token` | رموز اتجاه خفية نُسخت من نص عربي | اكتب الأمر بيدك |
+| `lsblk` يُظهر حجم `/data` تحت قرص النظام والقرص الثاني معا | القرص الثاني أُضيف إلى مجموعة النظام عند التثبيت | لا `mkfs` على `sdb`: أصلح التركيبة قبل Docker (`install-guide.md` §3.6 الحالة د)، والتقسيم الصحيح في §2.5 |
 | OpenSearch يتوقف | `vm.max_map_count` | `01-system-prepare.sh` يضبطه؛ أو `sudo sysctl -w vm.max_map_count=262144` |
 | الهاتف لا يصل إلى الخادم | العناوين أو الشهادة | أعد البناء بـ `13-build-apk.sh` بعناوين `*_HOST` الصحيحة |
 | `docker build` يتوقف عند تنزيل الصور | حدود Docker Hub أو DNS | `DOCKER_DNS` في `02-docker-install.sh`، أو حزمة الصور دون إنترنت (`install-guide.md` §13.4) |
