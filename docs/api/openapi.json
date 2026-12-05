@@ -46849,6 +46849,23 @@
             "format": "uuid",
             "title": "Org Id",
             "type": "string"
+          },
+          "reminded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminded At"
+          },
+          "reminders": {
+            "default": 0,
+            "title": "Reminders",
+            "type": "integer"
           }
         },
         "required": [
@@ -47561,6 +47578,42 @@
           "my_role"
         ],
         "title": "OrgOut",
+        "type": "object"
+      },
+      "OrgRemindIn": {
+        "additionalProperties": false,
+        "description": "Only these institutions (empty: every one still waiting).",
+        "properties": {
+          "org_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Org Ids",
+            "type": "array"
+          }
+        },
+        "title": "OrgRemindIn",
+        "type": "object"
+      },
+      "OrgRemindOut": {
+        "description": "Report 18 (م2): institutions reminded now, and those skipped for a reminder a moment ago.",
+        "properties": {
+          "recent": {
+            "title": "Recent",
+            "type": "integer"
+          },
+          "reminded": {
+            "title": "Reminded",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reminded",
+          "recent"
+        ],
+        "title": "OrgRemindOut",
         "type": "object"
       },
       "OrgReport": {
@@ -168693,6 +168746,134 @@
           }
         ],
         "summary": "Message Acks",
+        "tags": [
+          "staff-notifications"
+        ]
+      }
+    },
+    "/api/v1/staff/notifications/{message_id}/acks/export": {
+      "get": {
+        "description": "Report 18 (م1): the acknowledgements of a message as CSV, Excel or PDF (the export rule).",
+        "operationId": "export_acks_api_v1_staff_notifications__message_id__acks_export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Acks",
+        "tags": [
+          "staff-notifications"
+        ]
+      }
+    },
+    "/api/v1/staff/notifications/{message_id}/acks/remind": {
+      "post": {
+        "description": "Report 18 (م2): remind the institutions that have not confirmed reading the message yet.",
+        "operationId": "remind_acks_api_v1_staff_notifications__message_id__acks_remind_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/OrgRemindIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgRemindOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remind Acks",
         "tags": [
           "staff-notifications"
         ]

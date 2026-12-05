@@ -5,6 +5,7 @@ import type {
   AssignmentStatus,
   AudienceEstimate,
   OrgAcks,
+  OrgRemindOut,
   NeighboursOut,
   Callout,
   CalloutBody,
@@ -41,6 +42,7 @@ import type {
 import type { IncidentDetail, Page, TimelineEntry } from "./types";
 import type { RecordBody, TimeSuggestion } from "./missionRecord";
 import type { Download } from "./layersApi";
+import { fetchExport, type ExportFormat } from "./exports";
 
 const enc = encodeURIComponent;
 const incidentPath = (id: string) => `/api/v1/staff/incidents/${enc(id)}`;
@@ -233,6 +235,12 @@ export function opsApi(api: ApiClient) {
       }),
     /** Phase P2b: institutions reached by an "organizations" message and their read acknowledgements. */
     messageAcks: (id: string, signal?: AbortSignal) => api.request<OrgAcks>(`${messagePath(id)}/acks`, { signal }),
+    /** Report 18 (م2): remind the institutions still waiting (all, or those named). */
+    remindAcks: (id: string, orgIds: string[] = []) =>
+      api.request<OrgRemindOut>(`${messagePath(id)}/acks/remind`, { method: "POST", body: { org_ids: orgIds } }),
+    /** Report 18 (م1): the acknowledgements as CSV, Excel or PDF. */
+    exportAcks: (id: string, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${messagePath(id)}/acks/export`, format, "message-acks"),
     /** Phase 10 §5.1: the author of an alert publishes it alone only with an emergency reason. */
     publishMessage: (id: string, emergencyReason?: string) =>
       api.request<Message>(`${messagePath(id)}/publish`, {

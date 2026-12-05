@@ -660,6 +660,15 @@ export interface OrgAckRow {
   gouvernorat_code: number | null;
   acked_at: string | null;
   acked_by: string | null;
+  /** Report 18 (م2): how many times it was reminded, and when last. */
+  reminders?: number;
+  reminded_at?: string | null;
+}
+
+/** Report 18 (م2): institutions reminded now, and those skipped for a reminder a moment ago. */
+export interface OrgRemindOut {
+  reminded: number;
+  recent: number;
 }
 
 /** Report 18 (م5): the institutions around one on fire, and the alert form prefilled for them. */

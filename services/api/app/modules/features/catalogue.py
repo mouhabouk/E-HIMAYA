@@ -2618,6 +2618,19 @@ CATALOGUE: tuple[Spec, ...] = (
             "GET /notifications/neighbours/{org_id}",
             act_as=R.OPS_MANAGER,
         ),
+        # Report 18 (م1, م2): the acknowledgements of a message exported, and a reminder to those still waiting.
+        button(
+            "notifications.acks_export",
+            ("تصدير تأكيدات الاطلاع", "Exporter les accusés de lecture", "Export the read confirmations"),
+            "GET /notifications/{message_id}/acks/export",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "notifications.acks_remind",
+            ("تذكير من لم يؤكد", "Relancer ceux qui n'ont pas confirmé", "Remind those who have not confirmed"),
+            "POST /notifications/{message_id}/acks/remind",
+            act_as=R.OPS_MANAGER,
+        ),
         button("notifications.search", ("البحث", "Recherche", "Search")),
     ),
     page(

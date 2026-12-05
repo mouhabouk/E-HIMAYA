@@ -2601,7 +2601,11 @@
       "gouvernorat": "Gouvernorat",
       "status": "État",
       "acked": "Lu le {{at}} ({{by}})",
-      "waiting": "En attente"
+      "waiting": "En attente",
+      "remind": "Relancer ceux qui n'ont pas confirmé ({{count}})",
+      "export": "Exporter les accusés de lecture",
+      "reminded": "{{reminded}} institution(s) relancée(s) ; {{recent}} relancée(s) il y a peu, non relancée(s) à nouveau.",
+      "reminders": "Relancée {{count}} fois, la dernière {{at}}"
     },
     "alertInOrgSpace": "L’alerte apparaît aussi dans l’espace de chaque institution de sa zone (portail et application).",
     "alertAck": "Demander un accusé aux institutions sensibles",
@@ -8207,6 +8211,12 @@
       "alarm": "Capteur : alarme",
       "silent": "Capteur : muet ou arrêté",
       "noReading": "Aucune mesure"
+    },
+    "export": {
+      "label": "Exporter les capteurs",
+      "value": "Dernière valeur",
+      "at": "Dernière lecture",
+      "state": "État"
     }
   },
   "towers": {
@@ -8295,7 +8305,10 @@
     "joinIntervention": "s’y rattacher",
     "estimate": "Lieu estimé",
     "estimateCross": "Croisement des vues de {{towers}} (± {{r}} m)",
-    "estimateBearing": "Direction d’une seule tour : milieu du champ de vue (± {{r}} m)"
+    "estimateBearing": "Direction d’une seule tour : milieu du champ de vue (± {{r}} m)",
+    "export": {
+      "label": "Exporter les tours"
+    }
   },
   "drones": {
     "title": "Drones",

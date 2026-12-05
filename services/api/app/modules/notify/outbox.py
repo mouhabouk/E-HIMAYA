@@ -47,6 +47,8 @@ PUSH_DATA_KEYS = frozenset(
         "rev",
         # Crisis management, phase 3b: the directive a partner body's phone fetches over its window.
         "directive_id",
+        # Report 18 (م2): the Office message an institution is reminded to confirm.
+        "message_id",
     }
 )
 _CODE = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")

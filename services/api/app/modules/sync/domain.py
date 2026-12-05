@@ -376,6 +376,7 @@ NOT_SYNCED: dict[str, str] = {
     "notify.device": _ACCESS,
     "notify.message": _LIVE,
     "notify.org_ack": _LIVE,
+    "notify.org_reminder": _LIVE,
     "ops.assignment": _LIVE,
     "ops.callout": _LIVE,
     "ops.callout_target": _LIVE,

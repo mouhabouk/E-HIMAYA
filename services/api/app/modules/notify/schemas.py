@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, EmailStr, Field, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator
 
 from app.modules.orgs.domain import OrgKind
 
@@ -194,6 +194,24 @@ class OrgAckRow(BaseModel):
     gouvernorat_code: int | None
     acked_at: datetime | None
     acked_by: str | None
+    # Report 18 (م2): how many times it was reminded, and when last.
+    reminders: int = 0
+    reminded_at: datetime | None = None
+
+
+class OrgRemindIn(BaseModel):
+    """Only these institutions (empty: every one still waiting)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    org_ids: list[uuid.UUID] = Field(default_factory=list, max_length=500)
+
+
+class OrgRemindOut(BaseModel):
+    """Report 18 (م2): institutions reminded now, and those skipped for a reminder a moment ago."""
+
+    reminded: int
+    recent: int
 
 
 class OrgAcks(BaseModel):

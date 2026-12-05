@@ -525,6 +525,10 @@ async def _recipients(session: AsyncSession, org_id: uuid.UUID) -> list[uuid.UUI
     )
 
 
+# The administrators and safety officers of an institution, who are told what concerns it (a reminder too, م2).
+recipients = _recipients
+
+
 async def _tell(
     session: AsyncSession,
     org_id: uuid.UUID,

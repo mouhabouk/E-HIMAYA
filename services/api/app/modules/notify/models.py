@@ -146,6 +146,23 @@ class OrgAck(Base):
     acked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class OrgReminder(Base):
+    """Report 18 (م2): an institution reminded to confirm reading a message, how many times and when last."""
+
+    __tablename__ = "org_reminder"
+    __table_args__ = _SCHEMA
+
+    message_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("notify.message.id", ondelete="CASCADE"), primary_key=True
+    )
+    org_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("org.organization.id", ondelete="CASCADE"), primary_key=True
+    )
+    reminders: Mapped[int] = mapped_column(SmallInteger, server_default="1")
+    reminded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    reminded_by_name: Mapped[str | None] = mapped_column(Text)
+
+
 class Dispatch(Base):
     """Fan-out of one message on one channel, resumable from its cursor."""
 

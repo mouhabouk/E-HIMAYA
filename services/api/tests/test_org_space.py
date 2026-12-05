@@ -346,3 +346,41 @@ async def test_maintenance_with_a_photo(
     digest = hashlib.sha256(JPEG).hexdigest()
     versions = (await client.get(f"{base}/documents/{photo['id']}/versions", headers=admin)).json()
     assert versions[0]["sha256"] == digest and versions[0]["content_type"] == "image/jpeg"
+
+
+async def test_remind_those_who_have_not_confirmed_and_export_the_confirmations(
+    client: httpx.AsyncClient, user: User, staff: Staff
+) -> None:
+    """Report 18 (م1, م2): the institutions still waiting are reminded (once per gap), and the confirmations export."""
+    admin = user()
+    hospital = await active_org(client, staff, admin, kind="health", name="Clinique du Rappel [SIM]")
+    editor = staff(["content_editor"], gouvernorat=None)
+    asked = await publish(client, staff, audience="organizations", org_kinds=["health"], ack_required=True)
+    plain = await publish(client, staff, audience="organizations", topic="training")
+    remind = f"/api/v1/staff/notifications/{asked}/acks/remind"
+    r = await client.post(remind, json={"org_ids": [hospital]}, headers=editor)
+    assert r.status_code == 200, r.text
+    assert r.json() == {"reminded": 1, "recent": 0}
+    # A second press a moment later does not ring it again.
+    assert (await client.post(remind, json={"org_ids": [hospital]}, headers=editor)).json() == {
+        "reminded": 0,
+        "recent": 1,
+    }
+    rows = {
+        x["org_id"]: x
+        for x in (await client.get(f"/api/v1/staff/notifications/{asked}/acks", headers=editor)).json()["items"]
+    }
+    assert rows[hospital]["reminders"] == 1 and rows[hospital]["reminded_at"]
+    r = await client.post(f"/api/v1/staff/notifications/{plain}/acks/remind", headers=editor)
+    assert (r.status_code, r.json()["detail"]) == (409, "nothing_to_remind")
+    # Once it confirmed, it is no longer reminded.
+    assert (await client.post(f"/api/v1/orgs/{hospital}/messages/{asked}/ack", headers=admin)).status_code == 200
+    r = await client.post(remind, json={"org_ids": [hospital]}, headers=editor)
+    assert r.json() == {"reminded": 0, "recent": 0}
+    # The export rule: CSV, Excel and PDF of the same table.
+    export = f"/api/v1/staff/notifications/{asked}/acks/export"
+    csv = await client.get(export, params={"format": "csv"}, headers=editor)
+    assert csv.status_code == 200 and "Clinique du Rappel [SIM]" in csv.text and "أكّدت الاطلاع" in csv.text
+    for fmt, magic in (("xlsx", b"PK"), ("pdf", b"%PDF-")):
+        r = await client.get(export, params={"format": fmt}, headers=editor)
+        assert r.status_code == 200 and r.content.startswith(magic)

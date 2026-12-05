@@ -2601,7 +2601,11 @@
       "gouvernorat": "Gouvernorat",
       "status": "Status",
       "acked": "Read on {{at}} ({{by}})",
-      "waiting": "Waiting"
+      "waiting": "Waiting",
+      "remind": "Remind those who have not confirmed ({{count}})",
+      "export": "Export the read confirmations",
+      "reminded": "{{reminded}} institution(s) reminded; {{recent}} reminded a moment ago, not again.",
+      "reminders": "Reminded {{count}} time(s), last {{at}}"
     },
     "alertInOrgSpace": "The alert also shows in the space of every institution inside its area (portal and app).",
     "alertAck": "Ask sensitive institutions to acknowledge",
@@ -8207,6 +8211,12 @@
       "alarm": "Sensor: alarm",
       "silent": "Sensor: silent or off",
       "noReading": "No reading yet"
+    },
+    "export": {
+      "label": "Export the sensors",
+      "value": "Last value",
+      "at": "Last reading",
+      "state": "State"
     }
   },
   "towers": {
@@ -8295,7 +8305,10 @@
     "joinIntervention": "join it",
     "estimate": "Estimated place",
     "estimateCross": "Crossing of the views of {{towers}} (± {{r}} m)",
-    "estimateBearing": "One tower's direction: middle of its view (± {{r}} m)"
+    "estimateBearing": "One tower's direction: middle of its view (± {{r}} m)",
+    "export": {
+      "label": "Export the towers"
+    }
   },
   "drones": {
     "title": "Drones",

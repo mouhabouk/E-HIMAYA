@@ -43,6 +43,8 @@ import { canDraftMessage, canPublishMessage } from "../lib/roles";
 import { ORG_KINDS } from "../lib/types";
 import { MessageKindTag, MessageStatusTag, StatsText, TargetText } from "./NotificationsPage";
 import { PageTitle } from "../components/PageTitle";
+import { ExportButtons } from "../components/ExportButtons";
+import { useCan } from "../lib/features";
 
 const LANGS = TIP_LANGUAGES;
 const LANG_DIR = { ar: "rtl", fr: "ltr", en: "ltr" } as const;
@@ -285,13 +287,51 @@ function OrgAcksPanel({ message }: { message: Message }) {
   const { api } = useServices();
   const fmt = useFormat();
   const gouvernorats = useGouvernorats();
+  const qc = useQueryClient();
   const acks = useQuery({
     queryKey: opsKeys.acks(message.id),
     queryFn: ({ signal }) => api.messageAcks(message.id, signal),
   });
+  // Report 18 (م1, م2): export the confirmations; remind the institutions still waiting (held by catalogue keys).
+  const exporter = useCan("notifications.acks_export", true);
+  const reminder = useCan("notifications.acks_remind", true);
+  const remind = useMutation({
+    mutationFn: () => api.remindAcks(message.id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: opsKeys.acks(message.id) }),
+  });
+  const waiting = acks.data ? acks.data.targeted - acks.data.acked : 0;
   return (
     <section className="card" aria-labelledby="sec-acks">
       <h2 id="sec-acks">{t("notify.acks.title")}</h2>
+      <div className="actions">
+        {reminder && message.status === "published" && (
+          <button
+            type="button"
+            className="btn btn--small"
+            disabled={waiting === 0 || remind.isPending}
+            onClick={() => remind.mutate()}
+          >
+            {t("notify.acks.remind", { count: waiting })}
+          </button>
+        )}
+        {exporter && (
+          <ExportButtons
+            label={t("notify.acks.export")}
+            disabled={!acks.data || acks.data.items.length === 0}
+            file={(format) => api.exportAcks(message.id, format)}
+          />
+        )}
+      </div>
+      {remind.data && (
+        <p className="alert alert--info" role="status">
+          {t("notify.acks.reminded", { reminded: remind.data.reminded, recent: remind.data.recent })}
+        </p>
+      )}
+      {remind.isError && (
+        <p className="alert alert--error" role="alert">
+          {t(errorMessageKey(remind.error))}
+        </p>
+      )}
       {acks.isPending && <Loading />}
       {acks.isError && <ErrorBox error={acks.error} onRetry={() => void acks.refetch()} />}
       {acks.data && (
@@ -328,6 +368,14 @@ function OrgAcksPanel({ message }: { message: Message }) {
                           </span>
                         ) : (
                           <span className="tag tag--level-warn">{t("notify.acks.waiting")}</span>
+                        )}
+                        {!!row.reminders && (
+                          <div className="muted">
+                            {t("notify.acks.reminders", {
+                              count: row.reminders,
+                              at: row.reminded_at ? fmt.dateTime(row.reminded_at) : "—",
+                            })}
+                          </div>
                         )}
                       </td>
                     </tr>

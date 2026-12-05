@@ -31,6 +31,8 @@ import {
 import { ListSearch, matches } from "../components/ListSearch";
 import { ArchiveButton, ArchivedNote, ArchivedSwitch } from "../components/Archive";
 import { liaisonKeys } from "../lib/liaison";
+import { ExportButtons } from "../components/ExportButtons";
+import { oneSheet } from "../lib/exports";
 
 function EventPill({ label }: { label: TowerLabel }) {
   const { t } = useTranslation();
@@ -538,6 +540,39 @@ export function TowersPage() {
       </p>
       <ListSearch feature="towers.search" value={listQ} onChange={setListQ} />
       <ArchivedSwitch value={archived} onChange={setArchived} />
+      {/* Report 21 (ب7): the list as it is shown, in the three formats (the export rule). */}
+      <ExportButtons
+        label={t("towers.export.label")}
+        disabled={itemsShown.length === 0}
+        table={() =>
+          oneSheet(
+            "towers",
+            t("towers.title"),
+            [
+              t("sensors.field.code"),
+              t("sensors.field.name"),
+              t("filters.gouvernorat"),
+              t("towers.field.owner"),
+              t("towers.field.keeper"),
+              t("towers.field.keeperPhone"),
+              t("towers.col.camera"),
+              t("towers.col.last"),
+              "SIM",
+            ],
+            itemsShown.map((tw) => [
+              tw.code,
+              tw.label,
+              geo.nameOf(tw.gouvernorat_code) ?? "",
+              tw.owner_body_name ?? "",
+              tw.keeper_name ?? "",
+              tw.keeper_phone ?? "",
+              t(tw.stream_status === "live" ? "towers.camera.live" : "towers.camera.off"),
+              tw.last_event ? `${t(`towers.label.${tw.last_event.label}`)} · ${fmt.dateTime(tw.last_event.at)}` : "",
+              tw.simulated ? "[SIM]" : "",
+            ]),
+          )
+        }
+      />
       {shown && <SecretsPanel shown={shown} onClose={() => setShown(null)} />}
       {(rotate.error ?? archive.error) && (
         <p className="alert alert--error" role="alert">
