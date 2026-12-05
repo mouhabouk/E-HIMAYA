@@ -5,6 +5,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon } from "../components/Icon";
 import { PageTitle } from "../components/PageTitle";
@@ -104,7 +105,8 @@ function ActivityChip({ item, onOpen, compact }: { item: ScheduleItem; onOpen: (
         <bdi>{time}</bdi>
       </span>
       <span className="sched-chip__title" dir="auto">
-        {item.suggested && <span className="tag tag--ai">{t("schedule.suggest.ai")}</span>} {item.title}
+        {item.suggested && <span className="tag tag--ai">{t("schedule.suggest.ai")}</span>}
+        {item.securing_ref && <span className="tag">{t("schedule.securing.tag")}</span>} {item.title}
       </span>
       {!compact && (
         <span className="sched-chip__meta">
@@ -235,6 +237,8 @@ function ItemForm({
   const refresh = useRefresh();
   const id = useId();
   const p = detail.period;
+  // Self-audit item 10: a securing's activity follows the securing (title, day, hours and place come from it).
+  const followed = Boolean(existing?.securing_id);
   const options = useQuery({
     queryKey: scheduleKeys.options(p.gouvernorat_code),
     queryFn: ({ signal }) => api.scheduleOptions(p.gouvernorat_code, signal),
@@ -280,7 +284,7 @@ function ItemForm({
       <div className="form-grid">
         <div className="field">
           <label htmlFor={`${id}-a`}>{t("schedule.item.activity")}</label>
-          <select id={`${id}-a`} value={f.activity} onChange={(e) => set({ activity: e.target.value as ItemBody["activity"] })}>
+          <select id={`${id}-a`} value={f.activity} disabled={followed} onChange={(e) => set({ activity: e.target.value as ItemBody["activity"] })}>
             {ACTIVITY_KEYS.map((k) => (
               <option key={k} value={k}>
                 {t(`schedule.activity.${k}`)}
@@ -290,7 +294,7 @@ function ItemForm({
         </div>
         <div className="field field--wide">
           <label htmlFor={`${id}-t`}>{t("schedule.item.title")}</label>
-          <input id={`${id}-t`} dir="auto" required minLength={2} maxLength={300} value={f.title} onChange={(e) => set({ title: e.target.value })} />
+          <input id={`${id}-t`} dir="auto" required minLength={2} maxLength={300} value={f.title} readOnly={followed} onChange={(e) => set({ title: e.target.value })} />
         </div>
       </div>
       <div className="form-grid">
@@ -303,6 +307,7 @@ function ItemForm({
             min={p.starts_on}
             max={p.ends_on}
             value={f.on_date}
+            readOnly={followed}
             onChange={(e) => set({ on_date: e.target.value })}
           />
         </div>
@@ -310,6 +315,7 @@ function ItemForm({
           <input
             type="checkbox"
             checked={allDay}
+            disabled={followed}
             onChange={(e) => set(e.target.checked ? { starts_at: null, ends_at: null } : { starts_at: "08:00", ends_at: "16:00" })}
           />
           {t("schedule.allDay")}
@@ -318,11 +324,11 @@ function ItemForm({
           <>
             <div className="field">
               <label htmlFor={`${id}-s`}>{t("schedule.item.starts")}</label>
-              <input id={`${id}-s`} type="time" value={f.starts_at ?? ""} onChange={(e) => set({ starts_at: e.target.value || null })} />
+              <input id={`${id}-s`} type="time" value={f.starts_at ?? ""} readOnly={followed} onChange={(e) => set({ starts_at: e.target.value || null })} />
             </div>
             <div className="field">
               <label htmlFor={`${id}-e`}>{t("schedule.item.ends")}</label>
-              <input id={`${id}-e`} type="time" value={f.ends_at ?? ""} onChange={(e) => set({ ends_at: e.target.value || null })} />
+              <input id={`${id}-e`} type="time" value={f.ends_at ?? ""} readOnly={followed} onChange={(e) => set({ ends_at: e.target.value || null })} />
             </div>
           </>
         )}
@@ -353,7 +359,7 @@ function ItemForm({
         </div>
         <div className="field">
           <label htmlFor={`${id}-pl`}>{t("schedule.item.place")}</label>
-          <input id={`${id}-pl`} dir="auto" maxLength={300} value={f.place} onChange={(e) => set({ place: e.target.value })} />
+          <input id={`${id}-pl`} dir="auto" maxLength={300} value={f.place} readOnly={followed} onChange={(e) => set({ place: e.target.value })} />
         </div>
         <div className="field">
           <label htmlFor={`${id}-re`}>{t("schedule.item.responsible")}</label>
@@ -512,6 +518,17 @@ function ItemPanel({
           )}
           {item.series_id && <> · {t("schedule.item.inSeries")}</>}
         </dd>
+        {item.securing_id && (
+          <>
+            <dt>{t("schedule.securing.label")}</dt>
+            <dd>
+              <Link to={`/programmes/securings?open=${item.securing_id}`}>
+                <bdi>{item.securing_ref}</bdi>
+              </Link>{" "}
+              <span className="muted">· {t("schedule.securing.follows")}</span>
+            </dd>
+          </>
+        )}
         {item.unit_name && (
           <>
             <dt>{t("schedule.item.unit")}</dt>
@@ -572,7 +589,7 @@ function ItemPanel({
           </>
         )}
       </dl>
-      {detail.can_follow_up && (
+      {detail.can_follow_up && !item.securing_id && (
         <div className="sched-panel__follow">
           <div className="field">
             <label htmlFor={`${id}-why`}>{t("schedule.item.reason")}</label>
@@ -610,9 +627,11 @@ function ItemPanel({
           <button data-feature="schedule.edit" type="button" className="btn" onClick={onEdit}>
             {t("schedule.item.edit")}
           </button>
-          <button data-feature="schedule.delete" type="button" className="btn btn--ghost" disabled={remove.isPending} onClick={() => remove.mutate(false)}>
-            {t("schedule.item.remove")}
-          </button>
+          {!item.securing_id && (
+            <button data-feature="schedule.delete" type="button" className="btn btn--ghost" disabled={remove.isPending} onClick={() => remove.mutate(false)}>
+              {t("schedule.item.remove")}
+            </button>
+          )}
           {item.series_id && (
             <button data-feature="schedule.delete" type="button" className="btn btn--ghost" disabled={remove.isPending} onClick={() => remove.mutate(true)}>
               {t("schedule.item.removeSeries")}

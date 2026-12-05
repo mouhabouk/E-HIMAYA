@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.events import emit
 from app.core.security import Principal
+from app.core.signing import key_id_of
 from app.modules.analytics.domain import TUNIS_TZ
 from app.modules.audit import service as audit
 from app.modules.crisis import domain, schemas
@@ -41,7 +42,6 @@ from app.modules.evidence.service import signing_key
 from app.modules.geo.models import Gouvernorat
 from app.modules.liaison.models import Body as LiaisonBody
 from app.modules.ops.models import Assignment, CasualtyCount, CrewAlert, Incident, Resource
-from app.modules.orgs.certificate import key_id_of
 from app.modules.register import service as register
 from app.modules.settings import service as settings
 from app.modules.settings.domain import CRISIS_SITREP_HOURS

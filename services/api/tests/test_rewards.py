@@ -344,7 +344,8 @@ async def test_badges_confirmation_and_certificate(
     assert r.status_code == 201, r.text
     cert = r.json()
     assert cert["initials"] == "A. B." and cert["distinction"] == "gold"
-    assert cert["verify_url"].endswith(f"/api/v1/rewards/certificates/{cert['code']}")
+    # Self-audit item 7: the QR opens the one verification page of every certificate (the portal's /verify).
+    assert cert["verify_url"].endswith(f"/verify/{cert['code']}")
     duplicate = await client.post(
         "/api/v1/staff/rewards/certificates", json={"badge_award_id": gold["id"]}, headers=manager
     )

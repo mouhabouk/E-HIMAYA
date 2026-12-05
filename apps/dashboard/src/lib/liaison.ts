@@ -79,6 +79,9 @@ export interface ContactBody {
   mode_changed_at?: string | null;
   /** Phase 3c (0152): the most accounts the body may hold at once, set with its accounts manager. */
   accounts_cap?: number | null;
+  /** Self-audit item 9: the institution this body is; its address, position and phone follow the institution. */
+  org_id?: string | null;
+  org_name?: string | null;
 }
 
 export type BodyMode = "contacted" | "inside";
@@ -103,6 +106,7 @@ export interface ContactBodyIn {
   public_phone?: string | null;
   officials?: OfficialBody[];
   origin_incident_id?: string | null;
+  org_id?: string | null;
 }
 
 /** An official's edit: `updated_at` is the last update the screen read (another edit since answers 409). */
@@ -121,6 +125,8 @@ export interface ContactBodyPatch {
   domain?: string | null;
   address?: string | null;
   public_phone?: string | null;
+  /** Self-audit item 9: link the body to its institution, or unlink it (null). */
+  org_id?: string | null;
   version: number;
 }
 

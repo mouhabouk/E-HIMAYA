@@ -196,6 +196,8 @@ export interface SecuringDetail extends SecuringSummary {
   cancel_reason: string | null;
   pending_reason: string | null;
   pending_count: number;
+  /** Self-audit item 10: the programme's activity this securing is (null: no programme covers its day yet). */
+  activity?: { item_id: string; period_id: string; on_date: string; status: string } | null;
   can: { edit: boolean; upgrade: boolean; close: boolean; review: boolean; lessons: boolean };
 }
 

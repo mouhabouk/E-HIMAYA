@@ -12,12 +12,13 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.config import get_settings
 from app.core.db import get_session
 from app.core.ratelimit import enforce, opaque
 from app.core.security import Principal, require_roles
 from app.modules.analytics.domain import READ_ROLES as ANALYTICS_ROLES
-from app.modules.knowledge import calendar, items, memory, search
+from app.modules.knowledge import calendar, items, lessons, memory, search
 from app.modules.knowledge import schemas as s
 from app.modules.knowledge.domain import AUTHOR_ROLES, LIBRARY_ROLES, REVIEW_ROLES, Kind
 from app.modules.reports.domain import Category
@@ -86,6 +87,41 @@ async def list_memory(
         limit=limit,
         cursor=cursor,
     )
+
+
+# Self-audit item 6: one register of the lessons and recommendations of every source, deposited into the memory.
+@router.get("/memory/lessons", response_model=list[lessons.LessonEntry])
+async def lesson_register(
+    principal: Reader,
+    session: Session,
+    source: lessons.Source | None = None,
+    parent_id: uuid.UUID | None = None,
+    state: Literal["standing", "all"] = "standing",
+    q: Annotated[str | None, Query(max_length=100)] = None,
+) -> list[lessons.LessonEntry]:
+    return await lessons.entries(session, principal, source=source, parent_id=parent_id, state=state, q=q)
+
+
+@router.get("/memory/lessons/export")
+async def lesson_register_export(
+    principal: Reader,
+    session: Session,
+    format: table_export.Format = "xlsx",
+    source: lessons.Source | None = None,
+    state: Literal["standing", "all"] = "standing",
+    q: Annotated[str | None, Query(max_length=100)] = None,
+) -> Response:
+    rows = await lessons.entries(session, principal, source=source, state=state, q=q)
+    return table_export.respond(lessons.book(rows), format, "lessons-register")
+
+
+@router.post("/memory/lessons/deposit", response_model=lessons.DepositOut)
+async def lesson_register_deposit(principal: Author, session: Session, body: lessons.DepositIn) -> lessons.DepositOut:
+    if not principal.roles & frozenset(AUTHOR_ROLES):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "insufficient_role")
+    out = await lessons.deposit(session, principal, body)
+    await session.commit()
+    return out
 
 
 @router.post("/memory", response_model=s.EntryOut, status_code=status.HTTP_201_CREATED)

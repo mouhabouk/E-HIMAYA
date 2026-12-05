@@ -136,3 +136,23 @@ class IndexState(Base):
     key: Mapped[str] = mapped_column(Text, primary_key=True)
     value: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class LessonDeposit(Base):
+    """Self-audit item 6 (0161): the lessons and recommendations of one record (a securing, a register document, an
+    inspection, an exercise) deposited into a national memory draft. The crisis axis keeps its own draft."""
+
+    __tablename__ = "lesson_deposit"
+    __table_args__ = (UniqueConstraint("source", "parent_id", name="uq_lesson_deposit"), {"schema": "knowledge"})
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    source: Mapped[str] = mapped_column(Text)
+    parent_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    memory_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("knowledge.memory_entry.id", ondelete="SET NULL")
+    )
+    count: Mapped[int] = mapped_column(Integer)
+    deposited_by: Mapped[str] = mapped_column(Text)
+    deposited_by_name: Mapped[str | None] = mapped_column(Text)
+    deposited_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

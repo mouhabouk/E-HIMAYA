@@ -21,16 +21,11 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-import segno
-from anyio import to_thread
-from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
-from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from fastapi import HTTPException, status
 from sqlalchemy import and_, delete, func, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import print_footer
+from app.core import signing
 from app.core.config import get_settings
 from app.core.events import emit
 from app.core.storage import get_store
@@ -38,48 +33,13 @@ from app.modules.orgs import domain, schemas, service
 from app.modules.orgs.models import Certificate, CertificateStamp, Organization
 
 TUNIS_TZ = ZoneInfo("Africa/Tunis")
-PDF_TYPE = "application/pdf"
+PDF_TYPE = signing.PDF_TYPE
 SIGNED_MESSAGE = "<code>|<fingerprint>|<valid_until ISO date>, UTF-8"
 
 
 # ---------------------------------------------------------------- signing key
-
-
-def _private_key() -> Ed25519PrivateKey | None:
-    secret = get_settings().certificate_signing_key
-    if secret is None:
-        return None
-    return Ed25519PrivateKey.from_private_bytes(base64.b64decode(secret.get_secret_value()))
-
-
-def _raw(public: Ed25519PublicKey) -> bytes:
-    return public.public_bytes(Encoding.Raw, PublicFormat.Raw)
-
-
-def key_id_of(public: Ed25519PublicKey) -> str:
-    """First 16 hex characters of the SHA-256 of the raw public key."""
-    return hashlib.sha256(_raw(public)).hexdigest()[:16]
-
-
-def b64(public: Ed25519PublicKey) -> str:
-    return base64.b64encode(_raw(public)).decode()
-
-
-def current_key_id() -> str | None:
-    key = _private_key()
-    return key_id_of(key.public_key()) if key is not None else None
-
-
-def known_public_keys() -> dict[str, Ed25519PublicKey]:
-    """Every key whose signatures are still accepted: the current one and the previous ones, by key id."""
-    keys: dict[str, Ed25519PublicKey] = {}
-    for raw in get_settings().certificate_previous_public_keys:
-        public = Ed25519PublicKey.from_public_bytes(base64.b64decode(raw))
-        keys[key_id_of(public)] = public
-    current = _private_key()
-    if current is not None:
-        keys[key_id_of(current.public_key())] = current.public_key()
-    return keys
+# The key, its rotation, the signature check, the QR code and the PDF are the platform's one signing core
+# (app/core/signing.py, self-audit item 7), shared with the reward certificates.
 
 
 def signed_message(code: str, fingerprint: str, valid_until: date) -> bytes:
@@ -87,20 +47,10 @@ def signed_message(code: str, fingerprint: str, valid_until: date) -> bytes:
 
 
 def signature_valid(cert: Certificate) -> bool:
-    """The signature checks out with the key named by ``key_id`` (an unknown key id is not valid). Certificates signed
-    before key ids existed are checked against every known key."""
-    if cert.signature is None or cert.valid_until is None:
+    """The signature checks out with the key named by ``key_id`` (app/core/signing.py)."""
+    if cert.valid_until is None:
         return False
-    keys = known_public_keys()
-    candidates = [keys[cert.key_id]] if cert.key_id in keys else [] if cert.key_id else list(keys.values())
-    message = signed_message(cert.code, cert.fingerprint, cert.valid_until)
-    for public in candidates:
-        try:
-            public.verify(cert.signature, message)
-        except InvalidSignature:
-            continue
-        return True
-    return False
+    return signing.verify(cert.signature, signed_message(cert.code, cert.fingerprint, cert.valid_until), cert.key_id)
 
 
 # ---------------------------------------------------------------- snapshot
@@ -286,7 +236,7 @@ def render_html(cert: Certificate, verify_url: str) -> str:
     kind_ar, kind_fr = _pair(_KIND, org["kind"])
     fam_ar, fam_fr = _pair(_FAMILY, cls["family"])
     category = f" — {cls['category']}" if cls.get("category") else ""
-    qr = segno.make(verify_url, error="m").svg_data_uri(scale=4, border=1)
+    qr = signing.qr_data_uri(verify_url)
     approved = cert.status in ("approved", "revoked") and cert.valid_until is not None
 
     approved_on = cert.reviewed_at.astimezone(TUNIS_TZ).date() if cert.reviewed_at else None
@@ -435,13 +385,8 @@ def seal_html(cert: Certificate, approved_on: date | None) -> str:
 SEAL_NOTE = "نموذج ختم في انتظار الختم الرسمي للديوان / Modèle de cachet, en attente du cachet officiel"
 
 
-def _render_pdf_sync(document: str) -> bytes:
-    from weasyprint import HTML
-
-    pdf: bytes = HTML(
-        string=print_footer.apply(document, ["منصة ء-حماية · الديوان الوطني للحماية المدنية", "وثيقة المؤسسة"])
-    ).write_pdf()
-    return pdf
+#: The label printed in the footer of the institution's documents.
+LABEL = "وثيقة المؤسسة"
 
 
 async def render_pdf(cert: Certificate) -> bytes:
@@ -451,23 +396,21 @@ async def render_pdf(cert: Certificate) -> bytes:
         document = prevention.render_certificate_html(cert, verify_url(cert.code))
     else:
         document = render_html(cert, verify_url(cert.code))
-    return await to_thread.run_sync(_render_pdf_sync, document)
+    return await signing.render_pdf(document, LABEL)
 
 
 async def render_document_pdf(document: str) -> bytes:
-    return await to_thread.run_sync(_render_pdf_sync, document)
+    return await signing.render_pdf(document, LABEL)
 
 
 def verify_url(code: str) -> str:
-    return f"{get_settings().portal_public_url}/verify/{code}"
+    return signing.verify_url(code)
 
 
 async def _store_pdf(cert: Certificate, name: str) -> None:
-    data = await render_pdf(cert)
     key = f"certificates/{cert.id}/{name}.pdf"
-    await get_store().put(key, data, PDF_TYPE)
+    cert.pdf_sha256 = await signing.store_pdf(key, await render_pdf(cert))
     cert.pdf_object_key = key
-    cert.pdf_sha256 = hashlib.sha256(data).hexdigest()
 
 
 # ---------------------------------------------------------------- lifecycle
@@ -603,9 +546,7 @@ async def review(session: AsyncSession, cert: Certificate, body: schemas.Certifi
         cert.status = "rejected"
     else:
         valid_until = check_valid_until(body.valid_until)
-        key = _private_key()
-        if key is None:
-            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "signing_key_missing")
+        signing.require_key()
         org = await session.get(Organization, cert.org_id)
         assert org is not None
         if org.status != domain.OrgStatus.ACTIVE:
@@ -613,8 +554,7 @@ async def review(session: AsyncSession, cert: Certificate, body: schemas.Certifi
         cert.status = "approved"
         cert.valid_until = valid_until
         cert.reviewed_at = now
-        cert.signature = key.sign(signed_message(cert.code, cert.fingerprint, valid_until))
-        cert.key_id = key_id_of(key.public_key())
+        cert.signature, cert.key_id = signing.sign(signed_message(cert.code, cert.fingerprint, valid_until))
         stale.append(cert.pdf_object_key)
         await _store_pdf(cert, "approved")
         await session.execute(
@@ -638,13 +578,7 @@ async def review(session: AsyncSession, cert: Certificate, body: schemas.Certifi
 async def revoke(session: AsyncSession, cert: Certificate, reason: str | None, actor: str) -> list[str]:
     """Revoke an approved certificate (granted in error, or the institution no longer meets it). Returns the object
     keys to delete after commit: the PDF is rendered again with the revocation."""
-    reason = reason.strip() if reason else None
-    if not reason:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "reason_required")
-    if cert.status == "revoked":
-        raise HTTPException(status.HTTP_409_CONFLICT, "already_revoked")
-    if cert.status != "approved":
-        raise HTTPException(status.HTTP_409_CONFLICT, "invalid_transition")
+    reason = signing.check_revocable(revoked=cert.status == "revoked", reason=reason, live=cert.status == "approved")
     cert.status = "revoked"
     cert.revoked_at = datetime.now(UTC)
     cert.revoked_by = actor

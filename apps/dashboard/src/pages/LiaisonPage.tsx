@@ -17,6 +17,7 @@ import { useServices } from "../context/services";
 import { oneSheet, type ExportTable } from "../lib/exports";
 import { allowed, useCan, useMyFeatures } from "../lib/features";
 import { useDebounced, useFormat, useGouvernorats } from "../lib/hooks";
+import { DEFAULT_ORG_FILTERS } from "../lib/orgs";
 import {
   CALL_RESULTS,
   LIAISON_CATEGORIES,
@@ -296,6 +297,13 @@ function BodyCard({
             <Icon name="inventory2" size={14} /> {t("liaison.archive.badge")}
           </Pill>
         )}
+        {body.org_id && body.org_name && (
+          <Link to={`/orgs/${body.org_id}`}>
+            <Pill tone="teal">
+              <Icon name="apartment" size={14} /> {body.org_name}
+            </Pill>
+          </Link>
+        )}
         <BodyModeSwitch body={body} />
       </header>
       {editing ? (
@@ -346,14 +354,14 @@ function BodyCard({
                       <span className="actions">
                         <button
                           type="button"
-                          className="btn btn--small"
+                          className="btn btn--smallall"
                           onClick={() => setEditingOfficial(o.id)}
                         >
                           <Icon name="edit" size={16} /> {t("liaison.edit")}
                         </button>
                         <button
                           type="button"
-                          className="btn btn--small btn--ghost"
+                          className="btn btn--smallall btn--ghost"
                           title={t("liaison.archive.officialHint")}
                           disabled={drop.isPending}
                           onClick={() => drop.mutate(o.id)}
@@ -388,7 +396,7 @@ function BodyCard({
                 {keep && (
                   <button
                     type="button"
-                    className="btn btn--small"
+                    className="btn btn--smallall"
                     disabled={bringBack.isPending}
                     onClick={() => bringBack.mutate(o.id)}
                   >
@@ -412,7 +420,7 @@ function BodyCard({
           <span className="actions">
             <button
               type="button"
-              className="btn btn--small"
+              className="btn btn--smallall"
               aria-pressed={editing}
               onClick={() => setEditing((v) => !v)}
             >
@@ -420,7 +428,7 @@ function BodyCard({
             </button>
             <button
               type="button"
-              className="btn btn--small"
+              className="btn btn--smallall"
               onClick={() => setAdding((v) => !v)}
             >
               {t("liaison.addOfficial")}
@@ -428,7 +436,7 @@ function BodyCard({
             {body.kind !== "internal" && (
               <button
                 type="button"
-                className="btn btn--small btn--ghost"
+                className="btn btn--smallall btn--ghost"
                 title={t("liaison.archive.bodyHint")}
                 disabled={archive.isPending}
                 onClick={() => archive.mutate()}
@@ -440,7 +448,7 @@ function BodyCard({
         ) : !active && canWrite && body.editable ? (
           <button
             type="button"
-            className="btn btn--small btn--primary"
+            className="btn btn--smallall btn--primary"
             disabled={restore.isPending}
             onClick={() => restore.mutate()}
           >
@@ -483,14 +491,21 @@ function BodyEditForm({
   const [domain, setDomain] = useState(body.domain ?? "");
   const [address, setAddress] = useState(body.address ?? "");
   const [publicPhone, setPublicPhone] = useState(body.public_phone ?? "");
+  // Self-audit item 9: the institution this body is (its address and phone then follow the institution).
+  const [org, setOrg] = useState<{ id: string; name: string } | null>(
+    body.org_id ? { id: body.org_id, name: body.org_name ?? "" } : null,
+  );
+  const linked = org !== null;
   const save = useMutation({
     mutationFn: () =>
       api.liaisonPatchBody(body.id, {
         category,
         name: name.trim(),
         domain: domain.trim() || null,
-        address: address.trim() || null,
-        public_phone: publicPhone.trim() || null,
+        ...(linked
+          ? {}
+          : { address: address.trim() || null, public_phone: publicPhone.trim() || null }),
+        ...((org?.id ?? null) !== (body.org_id ?? null) ? { org_id: org?.id ?? null } : {}),
         version: body.version,
       }),
     onSuccess: () => {
@@ -553,6 +568,7 @@ function BodyEditForm({
             id={`${base}-addr`}
             value={address}
             maxLength={200}
+            readOnly={linked}
             onChange={(e) => setAddress(e.target.value)}
             dir="auto"
           />
@@ -566,13 +582,16 @@ function BodyEditForm({
             inputMode="tel"
             value={publicPhone}
             maxLength={20}
+            readOnly={linked}
             aria-invalid={
               Boolean(publicPhone.trim()) && !PHONE.test(publicPhone.trim())
             }
             onChange={(e) => setPublicPhone(e.target.value)}
           />
         </div>
+        <BodyOrgPicker value={org} onChange={setOrg} />
       </div>
+      {linked && <p className="muted">{t("liaison.org.follows")}</p>}
       {save.isError && <ErrorBox error={save.error} />}
       <div className="actions">
         <button type="button" className="btn" onClick={onDone}>
@@ -587,6 +606,69 @@ function BodyEditForm({
         </button>
       </div>
     </form>
+  );
+}
+
+/** Self-audit item 9: the institution a body is, picked from the register of institutions (one place, two uses). */
+function BodyOrgPicker({
+  value,
+  onChange,
+}: {
+  value: { id: string; name: string } | null;
+  onChange: (next: { id: string; name: string } | null) => void;
+}) {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const id = useId();
+  const [q, setQ] = useState("");
+  const term = useDebounced(q.trim(), 300);
+  const found = useQuery({
+    queryKey: ["orgs", "body-picker", term],
+    queryFn: ({ signal }) =>
+      api.orgs({ ...DEFAULT_ORG_FILTERS, status: "active", q: term }, { limit: 10, signal }),
+    enabled: value === null && term.length >= 2,
+  });
+  return (
+    <div className="field">
+      <label htmlFor={id}>{t("liaison.org.label")}</label>
+      {value ? (
+        <div className="actions">
+          <Pill tone="teal">
+            <Icon name="apartment" size={14} /> {value.name}
+          </Pill>
+          <button type="button" className="btn btn--small" onClick={() => onChange(null)}>
+            {t("liaison.org.unlink")}
+          </button>
+        </div>
+      ) : (
+        <>
+          <input
+            id={id}
+            type="search"
+            value={q}
+            maxLength={100}
+            placeholder={t("liaison.org.search")}
+            onChange={(e) => setQ(e.target.value)}
+            dir="auto"
+          />
+          {(found.data?.items ?? []).length > 0 && (
+            <ul className="plain-list">
+              {(found.data?.items ?? []).map((o) => (
+                <li key={o.id}>
+                  <button
+                    type="button"
+                    className="btn btn--small"
+                    onClick={() => onChange({ id: o.id, name: o.name })}
+                  >
+                    {o.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 
@@ -685,13 +767,13 @@ function OfficialEditRow({
         <span className="actions">
           <button
             type="button"
-            className="btn btn--small btn--primary"
+            className="btn btn--smallall btn--primary"
             disabled={!valid || save.isPending}
             onClick={() => save.mutate()}
           >
             {t("liaison.saveEdit")}
           </button>
-          <button type="button" className="btn btn--small" onClick={onDone}>
+          <button type="button" className="btn btn--smallall" onClick={onDone}>
             {t("common.cancel")}
           </button>
         </span>
@@ -1113,7 +1195,7 @@ function FollowUps() {
             {canWrite && (
               <button
                 type="button"
-                className="btn btn--small"
+                className="btn btn--smallall"
                 disabled={done.isPending}
                 onClick={() => done.mutate(c.id)}
               >

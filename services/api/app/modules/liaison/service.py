@@ -33,6 +33,7 @@ from app.modules.features import service as features
 from app.modules.liaison import body_accounts, links, schemas
 from app.modules.liaison.models import Body, Call, IncidentLevel, Official, Party
 from app.modules.ops.models import Incident, OpLevel
+from app.modules.orgs.models import Organization
 from app.modules.telephony.models import Call as PhoneCall
 
 #: Priority from which the central room is suggested even at the normal level (the committee rule of the engine).
@@ -127,6 +128,7 @@ def _body_out(
         mode_changed_by_name=b.mode_changed_by_name,
         mode_changed_at=b.mode_changed_at,
         accounts_cap=b.accounts_cap,
+        org_id=b.org_id,
         editable=editable(principal, b.gouvernorat_code),
         officials=[_official_out(o) for o in officials],
     )
@@ -154,11 +156,26 @@ async def _outs(session: AsyncSession, principal: Principal, query: Select[Any])
     officials = await _officials(session, ids)
     archived = await _officials(session, ids, "archived")
     out = []
+    org_names = await _org_names(session, {r[0].org_id for r in rows if r[0].org_id})
     for b, lat, lon in rows:
         one = _body_out(principal, b, lat, lon, officials.get(b.id, []))
         one.archived_officials = [_official_out(o) for o in archived.get(b.id, [])]
+        one.org_name = org_names.get(b.org_id) if b.org_id else None
         out.append(one)
     return out
+
+
+async def _org_names(session: AsyncSession, ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """Self-audit item 9: the names of the institutions the bodies are."""
+    if not ids:
+        return {}
+    rows = await session.execute(select(Organization.id, Organization.name).where(Organization.id.in_(ids)))
+    return {r[0]: r[1] for r in rows.all()}
+
+
+async def _check_org(session: AsyncSession, org_id: uuid.UUID | None) -> None:
+    if org_id is not None and not await _org_names(session, {org_id}):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "org_not_found")
 
 
 async def list_bodies(
@@ -245,8 +262,10 @@ async def create_body(session: AsyncSession, principal: Principal, data: schemas
         from app.modules.ops import service as incidents
 
         await incidents.get_in_scope(session, principal, data.origin_incident_id)
+    await _check_org(session, data.org_id)
     name = _name(principal)
     body = Body(
+        org_id=data.org_id,
         gouvernorat_code=code,
         category=data.category,
         kind=data.kind,
@@ -265,6 +284,8 @@ async def create_body(session: AsyncSession, principal: Principal, data: schemas
     for o in data.officials:
         session.add(_new_official(body.id, o, name))
     await session.flush()
+    # Self-audit item 9: the database wrote the institution's place on a linked body.
+    await session.refresh(body)
     await _record(
         session,
         principal,
@@ -286,6 +307,8 @@ async def patch_body(
     if body.version != data.version:
         raise HTTPException(status.HTTP_409_CONFLICT, "version_conflict")
     changed = data.model_dump(exclude_unset=True, exclude={"version", "location"})
+    if "org_id" in changed:
+        await _check_org(session, data.org_id)
     for key, value in changed.items():
         setattr(body, key, value)
     if "location" in data.model_fields_set:

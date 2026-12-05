@@ -22,11 +22,11 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 from sqlalchemy import exists, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import signing
 from app.core.config import get_settings
 from app.modules.audit.models import AuditLog
 from app.modules.evidence import merkle, tsa
 from app.modules.evidence.models import Anchor, Leaf
-from app.modules.orgs import certificate
 from app.modules.reports.models import Media
 
 log = structlog.get_logger()
@@ -51,10 +51,10 @@ def signing_key() -> Ed25519PrivateKey | None:
 
 def known_public_keys() -> dict[str, Ed25519PublicKey]:
     """Keys whose anchor signatures are accepted: the evidence key and every certificate key, by key id."""
-    keys = certificate.known_public_keys()
+    keys = signing.known_public_keys()
     current = signing_key()
     if current is not None:
-        keys[certificate.key_id_of(current.public_key())] = current.public_key()
+        keys[signing.key_id_of(current.public_key())] = current.public_key()
     return keys
 
 
@@ -138,7 +138,7 @@ async def seal(session: AsyncSession) -> Anchor | None:
     key = signing_key()
     if key is not None:
         anchor.signature = base64.b64encode(key.sign(anchor.anchor_hash.encode())).decode()
-        anchor.key_id = certificate.key_id_of(key.public_key())
+        anchor.key_id = signing.key_id_of(key.public_key())
     else:
         log.warning("evidence.unsigned_anchor", seq=anchor.seq)
     session.add(anchor)
@@ -216,7 +216,7 @@ async def proof_of(session: AsyncSession, media_id: uuid.UUID) -> dict[str, Any]
         "path": merkle.proof(hashes, leaf.idx),
         "anchor": anchor_out(anchor),
         "anchor_line": canonical(anchor),
-        "public_key": certificate.b64(public) if public is not None else None,
+        "public_key": signing.b64(public) if public is not None else None,
         "method": {
             "leaf": "sha256(0x00 || media_id[16] || sha256[32])",
             "node": "sha256(0x01 || left || right), odd last node goes up unchanged",

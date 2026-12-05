@@ -17257,3 +17257,9 @@ body::after {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
   gap: 16px;
 }
+
+/* Self-audit item 6: a recommendation past its deadline in the one register of lessons. */
+.cell-sub--late {
+  color: var(--tone-red-ink);
+  font-weight: 600;
+}

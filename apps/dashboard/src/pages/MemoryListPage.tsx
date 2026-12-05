@@ -12,6 +12,8 @@ import { p8Keys } from "../lib/phase8Api";
 import { MEMORY_ACCESS, MEMORY_STATUSES, type MemoryAccess, type MemoryListQuery, type MemoryStatus } from "../lib/phase8Types";
 import { canAuthorMemory } from "../lib/roles";
 import { PageTitle } from "../components/PageTitle";
+import { LessonsRegister } from "../components/LessonsRegister";
+import { useCan } from "../lib/features";
 
 export function MemoryStatusTag({ status }: { status: MemoryStatus }) {
   const { t } = useTranslation();
@@ -39,6 +41,21 @@ export function MemoryListPage() {
   });
   const rows = list.data?.pages.flatMap((p) => p.items) ?? [];
   const set = (patch: Partial<typeof filters>) => setFilters((f) => ({ ...f, ...patch }));
+  // Self-audit item 6: the one register of lessons and recommendations, a tab of the national memory.
+  const author = canAuthorMemory(user?.identity.roles ?? []);
+  const lessonsTab = useCan("memory.lessons", true);
+  const [tab, setTab] = useState<"entries" | "lessons">("entries");
+  if (tab === "lessons" && lessonsTab) {
+    return (
+      <div className="page">
+        <div className="page__head">
+          <PageTitle print icon="historyEdu" tone="purple">{t("memory.title")}</PageTitle>
+        </div>
+        <MemoryTabs tab={tab} onTab={setTab} />
+        <LessonsRegister canDeposit={author} />
+      </div>
+    );
+  }
   return (
     <div className="page">
       <div className="page__head">
@@ -49,6 +66,7 @@ export function MemoryListPage() {
           </Link></span>
         )}
       </div>
+      {lessonsTab && <MemoryTabs tab={tab} onTab={setTab} />}
       <p className="muted">{t("memory.intro")}</p>
       <div className="filters" role="group" aria-label={t("memory.filters")}>
         <div className="filters__row">
@@ -145,6 +163,28 @@ export function MemoryListPage() {
         </div>
       )}
       <LoadMore hasNext={list.hasNextPage} loading={list.isFetchingNextPage} onMore={() => void list.fetchNextPage()} />
+    </div>
+  );
+}
+
+/** The national memory's tabs: its entries, and the one register of lessons and recommendations (self-audit item 6). */
+function MemoryTabs({ tab, onTab }: { tab: "entries" | "lessons"; onTab: (t: "entries" | "lessons") => void }) {
+  const { t } = useTranslation();
+  return (
+    <div role="tablist" aria-label={t("memory.title")} className="tabs">
+      {(["entries", "lessons"] as const).map((k) => (
+        <button
+          key={k}
+          type="button"
+          role="tab"
+          data-feature={k === "lessons" ? "memory.lessons" : undefined}
+          aria-selected={tab === k}
+          className={`tabs__tab${tab === k ? " tabs__tab--active" : ""}`}
+          onClick={() => onTab(k)}
+        >
+          {t(`memory.tabs.${k}`)}
+        </button>
+      ))}
     </div>
   );
 }

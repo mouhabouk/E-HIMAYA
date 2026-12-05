@@ -39,6 +39,8 @@ import { addressWarningsApi } from "./addressWarnings";
 import { liaisonApi } from "./liaison";
 import { lifeApi } from "./life";
 import { crisisCommandApi } from "./crisisCommand";
+import { lessonsApi } from "./lessons";
+import { accountRequestsApi } from "./accountRequests";
 import { parApi } from "./par";
 import { callCardsApi, type CallCardBody } from "./callCards";
 import { layersApi } from "./layersApi";
@@ -349,6 +351,8 @@ export function staffApi(api: ApiClient) {
     ...liaisonApi(api),
     ...lifeApi(api),
     ...crisisCommandApi(api),
+    ...lessonsApi(api),
+    ...accountRequestsApi(api),
     ...parApi(api),
     ...preventionApi(api),
     ...contactApi(api),

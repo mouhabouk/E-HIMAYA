@@ -9,6 +9,7 @@ import structlog
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import signing
 from app.core.db import get_session
 from app.core.ratelimit import enforce, opaque
 from app.core.storage import get_store
@@ -598,8 +599,8 @@ async def submit_certificate(
 @router.get("/public/certificate-key", response_model=schemas.SigningKeyOut, tags=["public"])
 async def signing_key() -> schemas.SigningKeyOut:
     """Public key that signs approved certificates, for independent verification."""
-    current = certificate.current_key_id()
-    keys = {key_id: certificate.b64(public) for key_id, public in certificate.known_public_keys().items()}
+    current = signing.current_key_id()
+    keys = {key_id: signing.b64(public) for key_id, public in signing.known_public_keys().items()}
     return schemas.SigningKeyOut(
         algorithm="Ed25519",
         public_key=keys.get(current) if current else None,

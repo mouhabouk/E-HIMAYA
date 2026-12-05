@@ -75,6 +75,8 @@ class BodyIn(BaseModel):
     officials: list[OfficialIn] = Field(default_factory=list, max_length=10)
     #: The report from which a missing body was added.
     origin_incident_id: uuid.UUID | None = None
+    #: Self-audit item 9: the institution this body is (its place follows the institution).
+    org_id: uuid.UUID | None = None
 
 
 class BodyPatch(BaseModel):
@@ -84,6 +86,8 @@ class BodyPatch(BaseModel):
     address: Short | None = None
     location: Point | None = None
     public_phone: Phone | None = None
+    #: Self-audit item 9: link the body to its institution, or unlink it (null).
+    org_id: uuid.UUID | None = None
     version: int
 
 
@@ -111,6 +115,9 @@ class BodyOut(BaseModel):
     mode_changed_at: datetime | None = None
     #: Phase 3c (0152): the most accounts the body may hold at once, set with its accounts manager.
     accounts_cap: int | None = None
+    #: Self-audit item 9: the institution this body is, if linked (its address, position and phone come from it).
+    org_id: uuid.UUID | None = None
+    org_name: str | None = None
     #: The caller's room keeps this body (regional: its gouvernorat; central: the national bodies).
     editable: bool
     officials: list[OfficialOut]

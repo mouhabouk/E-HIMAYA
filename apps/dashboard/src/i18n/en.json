@@ -3728,6 +3728,10 @@
     "fromIncident": {
       "button": "Start a memory entry",
       "hint": "Creates a prefilled draft (timeline, figures, resources, delays) for the after-action review; nothing is published."
+    },
+    "tabs": {
+      "entries": "Memory entries",
+      "lessons": "Lessons register"
     }
   },
   "events": {
@@ -7547,6 +7551,11 @@
         "season": "Same season in past years",
         "rise": "Recent rise in interventions"
       }
+    },
+    "securing": {
+      "tag": "Securing",
+      "label": "Securing",
+      "follows": "This activity is the securing itself: its title, day, hours, place and status come from it."
     }
   },
   "permissions": {
@@ -11583,6 +11592,12 @@
       "updateManager": "Update the manager and cap",
       "withdrawManager": "Withdraw",
       "withdrawConfirm": "Withdraw the accounts manager? The room enters the list again; the member and their account stay."
+    },
+    "org": {
+      "label": "Linked institution",
+      "search": "Search the institutions register…",
+      "unlink": "Unlink",
+      "follows": "The address, position and public number come from the linked institution's card and follow it."
     }
   },
   "par": {
@@ -14259,6 +14274,11 @@
       "toggle": "Securings (running and planned)",
       "resource": "Securing resource",
       "counts": "{{resources}} resources · {{cases}} cases"
+    },
+    "activity": {
+      "label": "In the programme",
+      "none": "No programme covers this day yet",
+      "open": "Activity of {{date}} in the programme"
     }
   },
   "training": {
@@ -15487,5 +15507,63 @@
     },
     "recordedFrom": "Written down from a directive of the register",
     "noneLinked": "A new directive (not in the register)"
+  },
+  "lessonsRegister": {
+    "title": "Lessons and recommendations register",
+    "intro": "One register brings together the lessons and recommendations of the crisis axes, securings, register documents, inspections and virtual exercises, with their source and follow-up, and deposits each into the national memory. Each lesson stays where it was written and is edited there.",
+    "source": "Source",
+    "allSources": "All sources",
+    "sources": {
+      "axis": "Crisis axis",
+      "securing": "Securing",
+      "register": "Register document",
+      "inspection": "Inspection",
+      "exercise": "Virtual exercise"
+    },
+    "state": "State",
+    "standing": "Standing only",
+    "all": "All",
+    "none": "No lessons for this choice.",
+    "col": {
+      "source": "Source",
+      "text": "Lesson or recommendation",
+      "follow": "Follow-up",
+      "memory": "National memory"
+    },
+    "kind": {
+      "lesson": "Lesson",
+      "recommendation": "Recommendation"
+    },
+    "status": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "done": "Done",
+      "dropped": "Dropped"
+    },
+    "notDeposited": "Not deposited yet",
+    "deposit": "Deposit into the national memory"
+  },
+  "accountRequests": {
+    "title": "Account requests",
+    "intro": "Every account waiting for a decision, sorted by type. The decision is taken on each flow's screen.",
+    "kind": "Type",
+    "allKinds": "All types",
+    "none": "No request is waiting.",
+    "open": "Open",
+    "kinds": {
+      "doctor": "Doctor",
+      "volunteer": "Volunteer",
+      "hospital": "Health institution account",
+      "body_member": "Partner body member",
+      "institution": "Institution registration"
+    },
+    "col": {
+      "kind": "Type",
+      "name": "Name",
+      "detail": "Subject",
+      "gouvernorat": "Governorate",
+      "at": "Submitted",
+      "open": "Open the flow"
+    }
   }
 }

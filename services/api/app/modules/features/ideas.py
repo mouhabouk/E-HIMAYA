@@ -747,7 +747,8 @@ IDEAS: tuple[Idea, ...] = (
         _n("الذاكرة الوطنية ومكتبة الأحداث", "Mémoire nationale et bibliothèque", "National memory and library"),
         ("8",),
         "core",
-        ("memory", "library"),
+        # Self-audit item 6: the one register of lessons and recommendations, deposited into the memory.
+        ("memory", "library", "memory.lessons", "memory.lessons_deposit"),
     ),
     # ---------------------------------------------------------------- vision and streams
     Idea(

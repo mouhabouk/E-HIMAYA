@@ -90,7 +90,7 @@
   },
   "verify": {
     "title": "Certificate verification",
-    "intro": "Check a digital safety certificate issued through e-Himaya.",
+    "intro": "Check a digital certificate issued through e-Himaya: an institution's safety certificate or a recognition certificate.",
     "codeLabel": "Certificate code",
     "check": "Verify",
     "valid": "Valid certificate",
@@ -135,10 +135,16 @@
     "kind": "Certificate type",
     "kinds": {
       "safety": "Safety certificate (self-assessment)",
-      "prevention": "Prevention certificate after a visit"
+      "prevention": "Prevention certificate after a visit",
+      "reward": "Recognition certificate (rewards)"
     },
     "withReservations": "approved with reservations",
-    "preventionDisclaimer": "The prevention certificate is issued by civil protection after an on-site visit. Its text and validity are a model [SIM] until the Office’s official text."
+    "preventionDisclaimer": "The prevention certificate is issued by civil protection after an on-site visit. Its text and validity are a model [SIM] until the Office’s official text.",
+    "reward": {
+      "validBody": "Valid recognition certificate of {{initials}}: {{distinction}}.",
+      "holder": "Holder (initials)",
+      "distinction": "Distinction"
+    }
   },
   "myOrgs": {
     "title": "My institutions",

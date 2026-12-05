@@ -5,10 +5,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { AccountRequestsQueue } from "../components/AccountRequestsQueue";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { PageTitle } from "../components/PageTitle";
 import { SimTag, SimulationBand } from "../components/StreamBits";
 import { useServices } from "../context/services";
+import { useCan } from "../lib/features";
 import { boardsKeys, type DangerLevel, type ServiceState } from "../lib/boardsApi";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { localized } from "../lib/localized";
@@ -380,6 +382,7 @@ export function AdminBoardPage() {
   });
   const data = query.data;
   const weekTotal = data ? Object.values(data.accounts_week).reduce((s, v) => s + v, 0) : 0;
+  const requests = useCan("admin_board.requests", true);
   return (
     <div className="page boards-page">
       <PageTitle icon="dashboard" tone="slate">
@@ -413,6 +416,7 @@ export function AdminBoardPage() {
             · <Link to="/permissions">{t("nav.permissions")}</Link> · <Link to="/accounts">{t("nav.accounts")}</Link> ·{" "}
             <Link to="/settings">{t("nav.settings")}</Link>
           </p>
+          {requests && <AccountRequestsQueue />}
           <h2>{t("boards.admin.systems")}</h2>
           {data.systems.length === 0 ? (
             <p className="empty">{t("boards.admin.noSystemRules")}</p>
