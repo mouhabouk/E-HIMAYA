@@ -228,6 +228,8 @@ class PublicAlert(BaseModel):
     hazard: Hazard | None
     title: dict[str, str]
     body: dict[str, str]
+    # «What to do» (report 17, إ2): the action asked of the citizen, by language; empty when none.
+    instruction: dict[str, str] = Field(default_factory=dict)
     area: Area
     published_at: datetime
     expires_at: datetime
@@ -240,6 +242,8 @@ class InboxItem(BaseModel):
     severity: Severity | None
     title: dict[str, str]
     body: dict[str, str]
+    # «What to do» (report 17, إ2): the action asked of the citizen, by language; empty when none.
+    instruction: dict[str, str] = Field(default_factory=dict)
     published_at: datetime
     expires_at: datetime | None
     active: bool

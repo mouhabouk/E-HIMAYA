@@ -455,6 +455,8 @@ async def test_rules_create_suggestions_once_and_humans_decide(
     form = MessageIn.model_validate(accepted["alert_form"])
     assert form.kind == "alert" and form.category == "weather" and form.hazard == "wind"
     assert form.area.gouvernorat_codes == [61]  # a local editor's alert covers their gouvernorat only
+    # Report 17 (إ1): its text names Sfax only, not the other gouvernorats of the suggestion.
+    assert "صفاقس" in form.body.ar and "تونس" not in form.body.ar and "Tunis" not in form.body.fr
     # Nothing was sent: no alert exists until the editor creates and publishes it.
     assert await session.scalar(messages) == before
     assert (await client.post(f"{url}/accept", headers=national)).status_code == 409

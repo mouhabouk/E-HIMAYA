@@ -116,6 +116,19 @@ void main() {
       expect(alert.isAlert, isTrue);
       expect(alert.severity, AlertSeverity.medium);
     });
+
+    test('«what to do» is read with the alert and the inbox item (report 17)', () {
+      final instruction = {'ar': 'ابتعدوا عن الأودية', 'fr': 'Éloignez-vous des oueds'};
+      final a = ActiveAlert.fromJson({...alertJson(), 'instruction': instruction});
+      expect(a.instruction.of('fr'), 'Éloignez-vous des oueds');
+      expect(a.instruction.of('en'), 'ابتعدوا عن الأودية');
+      expect(ActiveAlert.fromJson(alertJson()).instruction.of('ar'), isEmpty);
+      final item = InboxItem.fromJson({
+        ...inboxItemJson('i3', kind: 'alert'),
+        'instruction': instruction,
+      });
+      expect(item.instruction.of('ar'), 'ابتعدوا عن الأودية');
+    });
   });
 
   group('safety tips', () {

@@ -430,6 +430,11 @@ async def _targets_disaster(session: AsyncSession, message: Message) -> bool:
 EMERGENCY_REASON_MIN = 10
 
 
+def _order_to_institutions(message: Message) -> bool:
+    """A message to the institutions that they must acknowledge: an order (evacuate, shelter), never «non-essential»."""
+    return message.audience == "organizations" and bool(message.ack_required)
+
+
 async def _four_eyes(
     session: AsyncSession, principal: Principal, message: Message, emergency_reason: str | None
 ) -> str | None:
@@ -457,8 +462,9 @@ async def publish(
     if message.status != "draft":
         raise HTTPException(status.HTTP_409_CONFLICT, "not_draft")
     await check_scope(session, principal, message)
-    if message.kind == "info" and await _targets_disaster(session, message):
-        # Requirements §6.4: non-essential functions are suspended at disaster level; alerts are not.
+    if message.kind == "info" and not _order_to_institutions(message) and await _targets_disaster(session, message):
+        # Requirements §6.4: non-essential functions are suspended at disaster level; alerts are not, nor an order to
+        # the institutions that asks them to acknowledge it (report 18, م4: «evacuate the schools now»).
         raise HTTPException(status.HTTP_409_CONFLICT, "suspended_by_level")
     if message.kind == "alert" and (message.expires_at is None or message.expires_at <= _now()):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_expiry")
@@ -750,6 +756,7 @@ async def active_alerts(
             hazard=m.hazard,
             title=m.title,
             body=m.body,
+            instruction=dict(m.instruction or {}),
             area=await _area(session, m),
             published_at=m.published_at,
             expires_at=m.expires_at,
@@ -799,6 +806,7 @@ async def inbox(
             severity=m.severity,
             title=m.title,
             body=m.body,
+            instruction=dict(m.instruction or {}),
             published_at=m.published_at,
             expires_at=m.expires_at,
             active=m.kind == "alert" and m.status == "published" and (m.expires_at or now) > now,

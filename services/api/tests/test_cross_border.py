@@ -262,3 +262,29 @@ async def test_live_payload_carries_gouvernorat_codes(
     mine = [e for e in events if e.get("incident", {}).get("id") == incident_id]
     assert mine, events[-3:]
     assert set(mine[-1]["gouvernorat_codes"]) >= {KASSERINE, SIDI_BOUZID}
+
+
+async def test_request_to_a_gouvernorat_outside_the_incident(
+    client: httpx.AsyncClient, staff: Staff, session: AsyncSession
+) -> None:
+    """Report 15 (ح2): a room asks a gouvernorat that is not yet part of the incident. The owning region approves
+    without first being added by hand, and joins the incident."""
+    k_point, s_point = await border_points(session)
+    report = await new_report(client, k_point, category="fire")
+    kasserine = staff(gouvernorat=KASSERINE)
+    r = await group(client, kasserine, report["id"], action="new")
+    assert r.status_code == 200, r.text
+    incident_id = r.json()["incident_id"]
+    engine = await unit_with_resource(client, staff, SIDI_BOUZID, s_point)
+    sb_manager = staff(["ops_manager"], gouvernorat=SIDI_BOUZID)
+    # Sidi Bouzid does not read the incident before the request.
+    assert (await client.get(f"/api/v1/staff/incidents/{incident_id}", headers=sb_manager)).status_code == 404
+    body = {"to_gouvernorat_code": SIDI_BOUZID, "resource_kind": "fire_engine", "quantity": 1, "reason": REASON}
+    r = await client.post(f"/api/v1/staff/incidents/{incident_id}/resource-requests", json=body, headers=kasserine)
+    assert r.status_code == 201, r.text
+    approve = f"/api/v1/staff/resource-requests/{r.json()['id']}/approve"
+    r = await client.post(approve, json={"resource_ids": [engine["id"]], "note": "en route"}, headers=sb_manager)
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "approved"
+    detail = await incident(client, sb_manager, incident_id)
+    assert SIDI_BOUZID in detail["participating_gouvernorats"]

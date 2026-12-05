@@ -16,11 +16,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
+from app.modules.geo.models import Gouvernorat
 from app.modules.notify import service as notify
 from app.modules.notify.schemas import MessageIn
 from app.modules.reports.domain import LAT_MAX, LAT_MIN, LON_MAX, LON_MIN
 from app.modules.reports.staff_router import READ_ROLES
-from app.modules.weather import schemas, service
+from app.modules.weather import schemas, service, texts
 from app.modules.weather.models import AlertSuggestion, Rule
 
 router = APIRouter(prefix="/api/v1/staff/weather", tags=["staff", "weather"])
@@ -134,6 +135,24 @@ async def _pending(session: AsyncSession, principal: Principal, suggestion_id: u
     return suggestion
 
 
+async def _texts_for(
+    session: AsyncSession, suggestion: AlertSuggestion, codes: list[int]
+) -> tuple[dict[str, str], dict[str, str]]:
+    """The suggestion's title and body written again for ``codes`` only (the area the alert really covers)."""
+    names = {g.code: g for g in await session.scalars(select(Gouvernorat).where(Gouvernorat.code.in_(codes)))}
+    per = (suggestion.evidence or {}).get("per_gouvernorat") or {}
+    values = [float(per[str(c)]["max_value"]) for c in codes if str(c) in per]
+    value = max(values) if values else float((suggestion.evidence or {}).get("max_value") or 0)
+    return texts.suggestion_texts(
+        suggestion.metric,
+        value,
+        [names[c].name_ar for c in codes if c in names],
+        [names[c].name_fr for c in codes if c in names],
+        suggestion.valid_from,
+        suggestion.valid_until,
+    )
+
+
 @router.post("/suggestions/{suggestion_id}/accept", response_model=schemas.AcceptOut)
 async def accept(principal: Editor, session: Session, suggestion_id: uuid.UUID) -> schemas.AcceptOut:
     suggestion = await _pending(session, principal, suggestion_id)
@@ -144,11 +163,15 @@ async def accept(principal: Editor, session: Session, suggestion_id: uuid.UUID) 
     if not principal.is_national:
         # A local editor's alert covers their own gouvernorat only (the alert endpoint enforces it again).
         codes = [c for c in codes if c == principal.gouvernorat_code]
+    title, body = suggestion.title, suggestion.body
+    if codes and sorted(codes) != sorted(suggestion.gouvernorat_codes):
+        # Report 17 (إ1): the text names only the gouvernorats the alert covers, with their own peak value.
+        title, body = await _texts_for(session, suggestion, codes)
     form = MessageIn.model_validate(
         {
             "kind": "alert",
-            "title": suggestion.title,
-            "body": suggestion.body,
+            "title": title,
+            "body": body,
             "channels": ["push"],
             "severity": suggestion.severity,
             "category": "weather",

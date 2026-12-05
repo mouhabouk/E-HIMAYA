@@ -208,6 +208,8 @@ class _InboxTile extends StatelessWidget {
         childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
         children: [
           Text(item.body.of(lang)),
+          if (item.instruction.of(lang).trim().isNotEmpty)
+            _WhatToDo(item.instruction.of(lang)),
           if (item.isAlert && item.active)
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -373,7 +375,48 @@ String alertSpokenText(AppLocalizations l10n, ActiveAlert a, String lang) => [
   '${severityLabel(l10n, a.severity)}, ${hazardLabel(l10n, a.hazard)}',
   a.title.of(lang),
   a.body.of(lang),
+  if (a.instruction.of(lang).trim().isNotEmpty)
+    '${l10n.simpleWhatToDo} ${a.instruction.of(lang)}',
 ].join('\n');
+
+/// «What to do» under an alert (report 17): the action asked of the citizen, set apart from the text.
+class _WhatToDo extends StatelessWidget {
+  const _WhatToDo(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      key: const Key('alert-what-to-do'),
+      margin: const EdgeInsets.only(top: 12),
+      color: theme.colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.simpleWhatToDo,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.onSecondaryContainer,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              text,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: theme.colorScheme.onSecondaryContainer,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _AlertDetail extends StatelessWidget {
   const _AlertDetail({
@@ -427,6 +470,8 @@ class _AlertDetail extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(alert.body.of(lang), style: theme.textTheme.bodyLarge),
+        if (alert.instruction.of(lang).trim().isNotEmpty)
+          _WhatToDo(alert.instruction.of(lang)),
         const SizedBox(height: 16),
         ListTile(
           contentPadding: EdgeInsets.zero,

@@ -17,6 +17,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.access import Action, Ctx, room_code
+from app.core.db import as_system
 from app.core.events import emit
 from app.core.security import Principal
 from app.modules.audit import service as audit
@@ -235,7 +236,8 @@ async def get_visible(
 async def _decidable(session: AsyncSession, principal: Principal, row: ResourceRequest) -> Incident:
     """Owning region (ops manager, local committee), or the central committee at central command level."""
     incident = await session.get(Incident, row.incident_id, with_for_update=True)
-    assert incident is not None
+    if incident is None:
+        raise scope.not_found()
     requester = room_code(row.from_room)
     ctx = Ctx(
         lead=row.to_gouvernorat_code,
@@ -261,6 +263,15 @@ async def approve(
     session: AsyncSession, principal: Principal, request_id: uuid.UUID, body: schemas.ApproveIn
 ) -> ResourceRequest:
     row = await get_visible(session, principal, request_id, lock=True)
+    # Report 15 (ح2): the owning region decides a request for an incident it does not read yet (it joins it by
+    # approving). Its right comes from the request (``_decidable``), so the incident is read with the system scope.
+    async with as_system(session):
+        return await _approve(session, principal, row, body)
+
+
+async def _approve(
+    session: AsyncSession, principal: Principal, row: ResourceRequest, body: schemas.ApproveIn
+) -> ResourceRequest:
     incident = await _decidable(session, principal, row)
     if incident.status != "open":
         raise HTTPException(status.HTTP_409_CONFLICT, "incident_not_open")
@@ -330,6 +341,11 @@ async def approve(
 
 async def refuse(session: AsyncSession, principal: Principal, request_id: uuid.UUID, reason: str) -> ResourceRequest:
     row = await get_visible(session, principal, request_id, lock=True)
+    async with as_system(session):
+        return await _refuse(session, principal, row, reason)
+
+
+async def _refuse(session: AsyncSession, principal: Principal, row: ResourceRequest, reason: str) -> ResourceRequest:
     incident = await _decidable(session, principal, row)
     _decide(row, principal, "refused", reason)
     incidents.add_timeline(

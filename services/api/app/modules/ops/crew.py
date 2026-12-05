@@ -562,6 +562,14 @@ async def _mission(session: AsyncSession, principal: Principal, assignment_id: u
     return assignment, shift
 
 
+async def _not_closed(session: AsyncSession, assignment: Assignment) -> None:
+    """Report 16 (ز5, قاعدة الغلق): the casualties and transports of a closed, merged or dissolved intervention are its
+    closing figures; nobody changes them from the phone afterwards (409 ``closed_record``)."""
+    incident = await session.get(Incident, assignment.incident_id)
+    if incident is not None and incident.status != "open":
+        raise HTTPException(status.HTTP_409_CONFLICT, "closed_record")
+
+
 async def _seen(session: AsyncSession, client_id: uuid.UUID) -> CrewEvent | None:
     return await session.get(CrewEvent, client_id)
 
@@ -839,6 +847,7 @@ async def casualties(
     assignment, _ = await _mission(session, principal, assignment_id)
     if await _seen(session, body.client_id) is not None:
         return assignment
+    await _not_closed(session, assignment)
     deltas = {k: getattr(body, k) for k in schemas.COUNTERS if getattr(body, k)}
     _event(session, principal, body, "casualties", assignment, deltas)
     if not deltas:
@@ -868,6 +877,7 @@ async def transport(
     assignment, _ = await _mission(session, principal, assignment_id)
     if await _seen(session, body.client_id) is not None:
         return assignment
+    await _not_closed(session, assignment)
     if assignment.status not in ("on_scene", "released"):
         raise HTTPException(status.HTTP_409_CONFLICT, "not_on_scene")
     hospital = body.hospital
