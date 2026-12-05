@@ -1,0 +1,18 @@
+@startuml
+!include style.iuml
+title Séquence : alerte « extrême » publiée puis mise à jour (EX3, CAP Update)
+actor "Rédacteur" as R
+actor "Validateur (quatre yeux)" as V
+participant "API notifications" as API
+database "notify.message\nnotify.message_revision" as DB
+participant "Flux CAP 1.2" as CAP
+actor "Citoyen (application)" as C
+R -> API : alerte (sévérité extreme, consigne « que faire »)
+V -> API : validation
+API -> CAP : msgType Alert
+API -> C : push + carte « ماذا أفعل؟ »
+R -> API : POST /notifications/{id}/revise
+API -> DB : version précédente conservée
+API -> CAP : msgType Update (références)
+API -> C : push de la mise à jour
+@enduml

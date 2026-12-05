@@ -1,0 +1,72 @@
+@startuml
+!include style.iuml
+title Diagramme de classes : axe de crise, organismes et représentations (CR)
+class Axis <<crisis.axis>> {
+  code ; nom ; type ; niveau 1 à 4
+  status : open | closed
+  closure : partial | final
+  auto_attach ; auto_route
+  closing (chiffres, heures, résumé)
+}
+class CommandActivation <<crisis.command_activation>> {
+  incident ; axe ; activée par ; fin
+}
+class IncomingInstruction <<ops.incoming_instruction>> {
+  source ; texte ; relu ; archivée
+}
+class Directive <<crisis.directive>> {
+  texte ; émetteur (comité national)
+}
+class DirectiveTarget <<crisis.directive_target>> {
+  scope : rooms | all | listed
+  sous-unité ; réception ; exécution
+}
+class Body <<liaison.body>> {
+  catégorie (dont international, pays)
+  mode : contacted | inside
+  accounts_cap ; org_id
+}
+class BodyAccount <<liaison.body_account>> {
+  identifiant ; statut ; manager
+  requested_via : room | manager
+}
+class BodyDevice <<liaison.body_device>> {
+  jeton push (serveur seul)
+}
+class Seat <<crisis.seat>> {
+  sous-unité ; champ (zone, côte,\ndélégations, casualties, sur ordre)
+  catégories reçues ; gelée (motif)
+}
+class SeatUpdate <<crisis.seat_update>> {
+  fait ; moyens ; besoins ; difficultés ; bilan
+  partagé | comité seul
+}
+class SeatRouting <<crisis.seat_routing>> {
+  intervention ; info | demande ; réception
+}
+class AxisLesson <<crisis.axis_lesson>> {
+  leçon | recommandation ; responsable
+  échéance ; statut ; preuve
+}
+class LessonDeposit <<knowledge.lesson_deposit>> {
+  source : axe, couverture, registre,\ninspection, exercice, intervention
+}
+class AxisShare <<crisis.axis_share>> {
+  organisme | tous ; demande ; retiré (motif)
+}
+Axis "1" -- "0..1" CommandActivation
+Axis "1" -- "*" Directive
+Directive "1" -- "*" DirectiveTarget
+DirectiveTarget "*" -- "0..1" Body
+Body "1" -- "*" BodyAccount
+BodyAccount "1" -- "0..1" BodyDevice
+Axis "1" -- "*" Seat
+Seat "*" -- "1" Body
+Seat "1" -- "*" SeatUpdate
+Seat "1" -- "*" SeatRouting
+Axis "1" -- "*" AxisLesson
+AxisLesson ..> LessonDeposit : dépôt
+Axis "1" -- "*" AxisShare
+AxisShare "*" -- "0..1" Body
+CommandActivation ..> IncomingInstruction
+@enduml

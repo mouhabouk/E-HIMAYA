@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ء-حماية | تقرير نهاية مرحلة إدارة الأزمة وتوصيات التمارين</title>
+<style>
+:root{--bg:#f7f8fa;--paper:#fff;--ink:#1b2430;--muted:#5b6675;--line:#dfe3e8;--accent:#b3261e;--accent2:#0b5cad;--ok:#1e7d3a;--warn:#a15c00;--chip:#eef1f5;--head:#f1f3f6;--navy:#1f3d99;--orange:#e07b00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--paper:#161b22;--ink:#e6eaef;--muted:#9aa5b1;--line:#2a313b;--accent:#ff6b5e;--accent2:#5aa9ff;--ok:#5cc97a;--warn:#e0a24a;--chip:#1f2630;--head:#1c222b;--navy:#8fa8ff;--orange:#ffb35c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+header.cover{background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:10px;padding:28px 24px;margin-bottom:20px}
+header.cover h1{margin:0 0 6px;font-size:30px}
+header.cover .sub{color:var(--muted);margin:0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:16px}
+.meta div{background:var(--chip);border-radius:6px;padding:8px 12px;font-size:14px}
+.meta b{display:block;color:var(--muted);font-weight:600;font-size:12px}
+a{color:var(--accent2);text-decoration:none}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:20px}
+h2{margin-top:0;font-size:23px;border-bottom:2px solid var(--line);padding-bottom:8px}
+h3{font-size:18px;margin:18px 0 8px}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:start;vertical-align:top}
+th{background:var(--head);font-weight:700;white-space:nowrap}
+code{direction:ltr;unicode-bidi:isolate;background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{direction:ltr;text-align:left;background:var(--chip);padding:10px 12px;border-radius:6px;overflow-x:auto;font-size:13px;margin:6px 0}
+.note{border-inline-start:4px solid var(--accent2);background:var(--chip);padding:10px 14px;border-radius:6px;margin:12px 0}
+.warn{border-inline-start:4px solid var(--warn)}
+.sim{display:inline-block;background:#ffb300;color:#1f1300;font-weight:700;font-size:12px;padding:1px 8px;border-radius:999px;margin-inline-end:6px}
+.simbox{border:2px dashed #ffb300;background:rgba(255,179,0,.10);border-radius:8px;padding:12px 16px;margin:12px 0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+ul,ol{padding-inline-start:22px}
+.bar{height:10px;background:var(--chip);border-radius:6px;overflow:hidden;min-width:90px}
+.bar span{display:block;height:100%;background:var(--ok)}
+.pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.pipeline div{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);font-weight:600}
+.pipeline div.now{border-color:var(--accent);background:rgba(179,38,30,.08)}
+.pipeline i{color:var(--muted);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .v{color:var(--muted);font-size:13px;margin:0 0 6px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0;font-size:14px}
+.card dt{color:var(--muted);font-weight:600}
+.card dd{margin:0}
+.prio{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}
+.p1{background:#b3261e}.p2{background:#a15c00}.p3{background:#0b5cad}.p4{background:#5b6675}
+footer{color:var(--muted);text-align:center;font-size:13px}
+@media print{body{background:#fff}section,header.cover,.card{border:none;break-inside:avoid-page}}
+</style>
+<style>.shot{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="cover">
+  <h1>ء-حماية <span class="ltr">e-Himaya</span></h1>
+  <p class="sub">تقرير نهاية مرحلة إدارة الأزمة وتوصيات التمارين (من 2026-11-29 إلى 2026-12-05): تحديث مرجع التصميم ومخططات UML والوصف والمواصفات V38 والعرض للمسؤولين والمراجع الحيّة</p>
+  <div class="meta">
+    <div><b>المرجع</b>الفرع main بعد #374 (365ea98)</div>
+    <div><b>طلبات الدمج المغطاة</b>#325 إلى #374</div>
+    <div><b>الترحيلات</b>0142 إلى 0171 (173 ملفا)</div>
+    <div><b>الواجهة البرمجية</b>1261 مسارا، 1473 عملية</div>
+    <div><b>قاعدة البيانات</b>386 جدولا، 46 مخططا، 695 علاقة</div>
+    <div><b>بيد مدير النظام</b>64 فكرة، 130 صفحة في جدول الأزرار (<code>GAPS = 1</code>)</div>
+  </div>
+</header>
+
+<section>
+<h2>1. ما أُنجز منذ V37</h2>
+<p>ست عشرة مرحلة، كلها مدموجة في main. كل فكرة في <code>features/ideas.py</code> يكشفها مدير النظام أو يحجبها، وجداولها في المزامنة، وسجلاتها المغلقة مقفلة (38 جدولا)، وكل جدول يُصدَّر بالصيغ الثلاث، ولكل صفحة أزرارها الأربعة. وكل طلب دمج ذكر نتيجة فحص عدم التكرار.</p>
+<div class="tbl"><table><tr><th>المرحلة</th><th>المحتوى</th><th>الترحيل</th><th>المتطلب في V38</th><th>طلب الدمج</th></tr>
+<tr><td>FU</td><td>الوقود والمحاسبة التحليلية: التوقفات خارج الثكنات، شهر الوقود، أنواع الوقود، التقرير الرسمي، بطاقات Agilis</td><td class="ltr">0142 إلى 0146</td><td>F-DSH-179، F-STF-26</td><td class="ltr">#330 إلى #338</td></tr>
+<tr><td>—</td><td>«تطبيق التدخل الميداني» بدل «تطبيق الأعوان»، الدليل الشامل وأداة وسم [SIM]، الأطلس بالفرنسية والإنجليزية</td><td class="ltr">—</td><td>F-SRV-73</td><td class="ltr">#328، #351، #352، #355</td></tr>
+<tr><td>SA</td><td>ء-حماية المستقلة: منصة ومتجر موقّع، النواة 1.3.1 وعشرون نظاما</td><td class="ltr">—</td><td>F-SRV-74</td><td class="ltr">#353، #354</td></tr>
+<tr><td>CR1</td><td>تفعيل إدارة الأزمة، بوابة اللجان، التعليمات الواردة</td><td class="ltr">0147</td><td>F-DSH-172</td><td class="ltr">#356</td></tr>
+<tr><td>CR2</td><td>وضع الجهة، التعليمات الموجّهة للجهات ووحداتها، الدروس والتوصيات</td><td class="ltr">0148، 0149</td><td>F-DSH-173، F-DSH-174</td><td class="ltr">#357، #358</td></tr>
+<tr><td>CR3</td><td>حسابات الجهات، الإشعار الفوري، مسؤول الحسابات بسقف</td><td class="ltr">0150 إلى 0152</td><td>F-DSH-175، F-STF-25</td><td class="ltr">#359 إلى #361</td></tr>
+<tr><td>CR4</td><td>تمثيلية الجهات في لجنة الأزمة والإلحاق الآلي والتوجيه <span class="sim">SIM</span>، تمثيلية الصحة</td><td class="ltr">0156</td><td>F-DSH-176</td><td class="ltr">#364، #365</td></tr>
+<tr><td>CR5</td><td>غلق المحور بيد القائد جزئيا أو نهائيا، إعادة الفتح، ذاكرة المحاور للجهات، حوصلة الأزمة PDF وExcel وCSV</td><td class="ltr">0157</td><td>F-DSH-177، F-DSH-178</td><td class="ltr">#363، #366</td></tr>
+<tr><td>AUD</td><td>التدقيق الذاتي في التكرار (عشرة بنود) وإصلاحات المزامنة</td><td class="ltr">0152 إلى 0155، 0158 إلى 0161</td><td>F-DSH-180، F-SRV-71</td><td class="ltr">#362، #367، #368</td></tr>
+<tr><td>EX0</td><td>التمرين الوطني المتصل للفيضان <span class="sim">SIM</span> وثغراته الأربع، إخفاء الألفاظ</td><td class="ltr">0162</td><td>F-DSH-181</td><td class="ltr">#369</td></tr>
+<tr><td>EX1</td><td>توصيات التمارين 15 إلى 21، المرحلة 1</td><td class="ltr">—</td><td>F-DSH-182، F-APP-153</td><td class="ltr">#370</td></tr>
+<tr><td>EX2</td><td>المرحلة 2: التعزيز القادم، المصابون المنقولون، التنبيه الجغرافي للمؤسسات، الأبراج والحساسات الصامتة، نجاعة التنبؤ</td><td class="ltr">0163 إلى 0165</td><td>F-DSH-183، F-POR-17</td><td class="ltr">#371</td></tr>
+<tr><td>EX3</td><td>المرحلة 3: الوسائل الجوية، الزلزال، الجهة الدولية، «قصوى» وتحيين التنبيه، المراقبة 48 ساعة، حساسات الغابة</td><td class="ltr">0166 إلى 0170</td><td>F-DSH-184</td><td class="ltr">#372</td></tr>
+<tr><td>EX4</td><td>المرحلة 4: تسجيل المكالمات، الإنجليزية، اللغات الأخرى (M2M-100)، الفصحى</td><td class="ltr">0171</td><td>F-SRV-72</td><td class="ltr">#373</td></tr>
+<tr><td>—</td><td>دليل التنصيب 1.1</td><td class="ltr">—</td><td>—</td><td class="ltr">#374</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>2. محور الأزمة: ما أُنجز وما بقي مفتوحا</h2>
+<div class="pipeline"><div>تفعيل الأزمة</div><i>←</i><div>تعليمات اللجنة للجهات</div><i>←</i><div>تمثيلية الجهات والإلحاق الآلي</div><i>←</i><div>الدروس</div><i>←</i><div>غلق جزئي أو نهائي</div><i>←</i><div class="now">ذاكرة وطنية وحوصلة</div></div>
+<p>دورة الأزمة كاملة داخل المنظومة: يفعّلها رئيس القاعة المركزية، وتصدر لجنة الأزمة تعليماتها للقاعات أو للجهات فتصل هاتف عضو الجهة بإشعار بلا محتوى، ولكل جهة تمثيلية تنشر فيها تحييناتها، والبلاغات الداخلة في حيّز الأزمة تُلحق وتُوجَّه بالوقائع وحدها. والقائد وحده يغلق المحور، جزئيا فيعيد فتحه إن عادت الأزمة، أو نهائيا فترجع الولايات إلى «عادي»، ويصير المحور المغلق ذاكرة وطنية تقرؤها الجهات.</p>
+<div class="note warn"><b>نقاط مفتوحة من خيط «اقتراح دور الجهات الشريكة في المنظومة» (منتظرة، غير منجزة):</b>
+<div class="tbl"><table><tr><th>المعرّف</th><th>المسألة</th><th>الافتراض المعمول به اليوم</th><th>الحالة</th></tr>
+<tr><td>PTN-01</td><td>هل تطلب الجهة جهة أخرى مباشرة</td><td>الطلب يمر بالقاعة</td><td>ينتظر القرار</td></tr>
+<tr><td>PTN-03</td><td>هل ترى الجهة موقع فرقنا الحيّ</td><td>لا تراه</td><td>ينتظر القرار</td></tr>
+<tr><td>PTN-04</td><td>أول جهة للتجربة الفعلية</td><td>جهات تجريبية <span class="sim">SIM</span></td><td>ينتظر اتفاقية ممضاة</td></tr>
+<tr><td>PTN-05</td><td>المنظومة المستقلة للجهات: مكتبات الجهات الثماني، أساس <code>interop</code>، الجسور، تطبيق «ء-حماية شريك» المستقل</td><td>نافذة الجهة داخل تطبيق التدخل الميداني</td><td>مؤجل حتى اتفاقية أولى</td></tr>
+<tr><td>PTN-02</td><td>من يمثّل الصحة جهويا</td><td>الإدارة الجهوية للصحة</td><td>حُسم في 2026-12-04 (#365)</td></tr>
+</table></div>
+مسجّلة في الوصف V38 (الفقرة 12.2) وفي <code>docs/backlog.md</code> (3.22).</div>
+</section>
+
+<section>
+<h2>3. التسليمات المحدّثة</h2>
+<div class="tbl"><table><tr><th>التسليم</th><th>ما تغيّر</th><th>الملف في ملفات المشروع</th></tr>
+<tr><td>وصف المشروع والمواصفات</td><td>V38: المتطلبات F-DSH-172 إلى 184 وF-STF-25 إلى 27 وF-APP-153 وF-POR-17 وF-SRV-70 إلى 74؛ دور عضو الجهة الشريكة؛ القاعدتان BR-22 وBR-23؛ القرارات المنتظرة PTN-01 إلى PTN-05؛ الأعداد؛ خارطة الطريق CR وAUD-EX وFU-SA؛ مدخلان جديدان من الديوان؛ أربعة مصطلحات</td><td><code>spec/e-Himaya_Description_V38.docx</code> و<code>.pdf</code></td></tr>
+<tr><td>مخططات UML</td><td>8 مخططات جديدة: حالات استعمال إدارة الأزمة والجهات؛ أصناف المحور والجهات والتمثيليات؛ تسلسل التعليمة إلى الجهة والإلحاق الآلي وذاكرة المحاور وتسجيل المكالمات واللغات وتحيين التنبيه؛ حالات المحور بالغلق الجزئي والنهائي</td><td><code>diagrams/e-Himaya_Diagrammes_UML.docx</code> و<code>.pdf</code> و<code>e-Himaya_UML_sources.zip</code></td></tr>
+<tr><td>العرض للمسؤولين</td><td>103 مراحل مكتملة، المحاور الخمسة، الاختبارات (أكثر من 3500)، ما يحتاجه المشروع من الديوان (اتفاقية أول جهة شريكة، بطاقات Agilis)</td><td><code>presentation/e-Himaya_Presentation.pptx</code> و<code>.pdf</code></td></tr>
+<tr><td>مرجع التصميم</td><td>84 أيقونة في اللوحة والبوابة (كانت 83)، 356 أيقونة في التطبيق (كانت 351)؛ إصلاح قراءة ألوان رموز الخريطة بعد إعادة تنسيق <code>global.css</code></td><td><code>docs/design-reference.html</code></td></tr>
+<tr><td>المراجع الحيّة</td><td>سجل الطلبات والخرائط الذهنية (البنود 110 إلى 122)، جدول الواجهات، النموذج العلائقي (386 جدولا)، الشبكة، دليل [SIM]، الدليل المعتمد، والأطلس وكتابه</td><td><code>tracking/</code> و<code>guides/</code> و<code>database/model/</code> و<code>atlas/</code></td></tr>
+<tr><td>دليل المعطيات التجريبية</td><td>بند جديد S40: نجاعة التنبؤ على طقس محاكى</td><td><code>docs/sql/sim-guide.md</code></td></tr>
+<tr><td>جدول الأزرار</td><td>أربع صفحات جديدة للجهة الشريكة صارت في «تطبيق التدخل الميداني» (كانت تُعدّ خطأ في تطبيق المواطن)، و<code>GAPS</code> باقٍ 1</td><td><code>buttons-audit/</code></td></tr>
+<tr><td>خريطة المنظومة</td><td>أعيد توليدها من المستودع</td><td><code>services/api/app/modules/devtools/repo_map.json</code></td></tr>
+</table></div>
+<div class="note">إصلاحات صغيرة في أدوات التوليد: جدول الواجهات يقرأ المصفوفات المكتوبة في سطر واحد في ملفات الترجمة (دليل القاعة)، ومرجع التصميم يقرأ ألوان رموز الخريطة بعد إعادة التنسيق، وجدول الأزرار يضع صفحات الجهة الشريكة في تطبيق التدخل الميداني.</div>
+</section>
+
+<section>
+<h2>4. الاختبارات الآلية</h2>
+<div class="tbl"><table><tr><th>المكوّن</th><th>V37</th><th>V38</th></tr>
+<tr><td>الخلفية (pytest)</td><td>1543</td><td>1621</td></tr>
+<tr><td>لوحة القيادة (vitest)</td><td>854</td><td>883</td></tr>
+<tr><td>البوابة (vitest)</td><td>123</td><td>123</td></tr>
+<tr><td>تطبيق الهاتف (flutter test)</td><td>666</td><td>666 (آخر عدّ كامل، Flutter غير متاح هنا)</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>5. المعطيات التجريبية <span class="sim">SIM</span></h2>
+<div class="simbox">ما زالت [SIM] في هذه المرحلة: الجهات الشريكة وتمثيلياتها في لجنة الأزمة والإلحاق الآلي حتى اتفاقية أول جهة (PTN-04)، والتمرين الوطني للفيضان وتقارير التمارين 15 إلى 21، ونجاعة التنبؤ على طقس محاكى (S40)، وأسعار الوقود غير الغازوال.</div>
+</section>
+
+<section>
+<h2>6. ما ينتظره المشروع من الديوان</h2>
+<ul>
+<li>اتفاقية ممضاة مع أول جهة شريكة وقائمة ممثليها (PTN-04)، والقرار في PTN-01 وPTN-03.</li>
+<li>معطيات بطاقات Agilis والميزانية الشهرية للوقود لكل إدارة جهوية.</li>
+<li>ما بقي من V37: اتفاقيات الربط الآلي، خادم Traccar، المحتوى المعياري للوسائل، مفتاح GloFAS.</li>
+</ul>
+</section>
+
+<footer>e-Himaya · تقرير نهاية المرحلة · 2026-12-05</footer>
+</div>
+</body>
+</html>

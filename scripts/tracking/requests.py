@@ -178,14 +178,14 @@ r("add","إ8.13","البند 8.13 من مرجع SOS Alert","إضافة","رفض�
 r("add","إ-صور","أفكار من لقطات تطبيقات أخرى","مبدأ","تُعتمد الفكرة ويُعاد تصميمها بهوية ء-حماية، دون نسخ شعار أو تصميم","done","S",2,"2026-10-23","additions/additions.md")
 
 # ---- 10. Deliverables
-r("deliv","DESC","وصف المشروع (Cahier des charges)","وثيقة","من V2 إلى V36؛ آخر نسخة قبل OS20","approved","L",4,"2026-11-12","spec/e-Himaya_Description_V36")
+r("deliv","DESC","وصف المشروع (Cahier des charges)","وثيقة","من V2 إلى V38؛ V38 بعد إدارة الأزمة وتوصيات التمارين","approved","L",4,"2026-12-05","spec/e-Himaya_Description_V38")
 r("deliv","CDC","كراس الشروط","وثيقة","نسخة المرحلة T","approved","L",3,"2026-10-31","spec/e-Himaya_Cahier_des_charges")
-r("deliv","UML","مخططات UML","مخططات","السياق والبنية والاستعمال والأصناف والتتابع والحالات، أكثر من 100 مخطط","approved","L",3,"2026-11-12","diagrams/e-Himaya_Diagrammes_UML")
+r("deliv","UML","مخططات UML","مخططات","السياق والبنية والاستعمال والأصناف والتتابع والحالات، أكثر من 100 مخطط","approved","L",3,"2026-12-05","diagrams/e-Himaya_Diagrammes_UML")
 r("deliv","BPMN","مخططات BPMN","مخططات","من البلاغ إلى القرار، والتنبيه المسبق للمؤسسة","approved","M",2,"2026-10-31","diagrams/bpmn")
 r("deliv","DICT","قاموس البيانات وschema.sql","وثيقة","قاموس 2.0 بـ223 جدولا","approved","L",3,"2026-10-31","database/")
 r("deliv","MREL","النموذج العلائقي","وثيقة","DBML وdrawio وWord وPDF","approved","L",3,"2026-11-08","database/model/")
 r("deliv","FLOW","المخطط الانسيابي والنموذج العلائقي الإبداعي للعرض","وثيقة","مسار البلاغ بالقرارات، وخريطة المخططات الأربعين وعلاقاتها","done","M",3,"2026-11-13","tracking/")
-r("deliv","PRES","العرض لكبار المسؤولين (14 شريحة)","عرض","يُحدَّث في نهاية كل مرحلة","approved","M",4,"2026-11-12","presentation/e-Himaya_Presentation")
+r("deliv","PRES","العرض لكبار المسؤولين (14 شريحة)","عرض","يُحدَّث في نهاية كل مرحلة","approved","M",4,"2026-12-05","presentation/e-Himaya_Presentation")
 r("deliv","COM","عرض اللجنة بأسلوب Prezi","عرض","إعداد عرضي اللجنة والمسؤول الأول","done","M",3,"2026-10-31","presentation/e-Himaya_Presentation_Comite")
 r("deliv","SOUT","عرض المناقشة (Soutenance)","عرض","عرض مناقشة ختم الدروس","approved","M",4,"2026-10-31","presentation/e-Himaya_Soutenance")
 r("deliv","PFE","تقرير مشروع ختم الدروس (PFE)","وثيقة","بالعربية ثم الترجمة؛ الهيكل وSWOT جاهزان، ينتظر اسم المؤسسة الجامعية واسمي المؤطرين","external","XL",4,"2026-11-10","خيط «صياغة تقرير PFE»")

@@ -1,0 +1,21 @@
+@startuml
+!include style.iuml
+title Séquence : enregistrement d'appel, langues et arabe littéral (EX4)
+participant "Téléphonie\n(Asterisk)" as T
+participant "API reports" as API
+participant "Service IA local" as AI
+database "reports.media" as DB
+actor "Salle" as S
+T -> API : appel lié à un signalement\n(enregistrement disponible)
+API -> AI : transcription (Whisper)
+AI --> API : texte + langue détectée
+alt autre langue (it, es, de, tr, ru, zh...)
+  API -> AI : /v1/translate (M2M-100 418M)
+else dialecte
+  API -> AI : /v1/formal (arabe littéral ; refus si un nombre se perd)
+end
+API -> DB : text_ar / translation_ar\n(mots offensants masqués)
+S -> API : lire le signalement
+API --> S : original + rendu arabe\n« صياغة آلية بالعربية الفصحى (الأصل هو المرجع) »
+note right of AI : tout reste sur nos serveurs ;\nl'arabe littéral est masqué\njusqu'à ce que l'administrateur le révèle
+@enduml

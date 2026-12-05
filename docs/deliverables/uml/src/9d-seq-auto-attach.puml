@@ -1,0 +1,18 @@
+@startuml
+!include style.iuml
+title Séquence : rattachement automatique et routage vers les représentations [SIM] (CR4)
+participant "Intake (signalement)" as IN
+participant "API crisis" as API
+database "crisis.axis\ncrisis.seat" as DB
+participant "Salle" as S
+actor "Représentation\n(organisme)" as R
+IN -> API : intervention ouverte
+API -> DB : axe ouvert couvrant le lieu ?\nauto_attach activé ? catégorie du type ?\nouverte après l'axe ? jamais détachée ?
+DB --> API : axe trouvé
+API -> DB : rattacher à l'axe
+API -> DB : représentations actives dont le champ couvre\n(zone, côte, délégations, « casualties » pour la santé)
+API -> DB : seat_routing (info ou demande d'intervenir)
+API --> R : faits seulement (catégorie, lieu, bilan chiffré)
+R -> API : réception
+S -> API : détacher (jamais rattachée à nouveau)
+@enduml

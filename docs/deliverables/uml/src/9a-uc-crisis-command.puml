@@ -1,0 +1,47 @@
+@startuml
+!include style.iuml
+title Cas d'utilisation : gestion de crise et organismes partenaires (CR1 à CR5)
+left to right direction
+actor "Chef de la salle centrale" as SC
+actor "Commandant de l'axe" as CMD
+actor "Comité national de crise" as CN
+actor "Agent de salle" as AG
+actor "Administrateur système" as AD
+actor "Membre d'organisme\n(ء-حماية شريك)" as PB
+actor "Gestionnaire des comptes\nde l'organisme" as GM
+rectangle "e-Himaya" {
+  usecase "Activer la gestion de crise\nsur une intervention" as U1
+  usecase "Consigner les instructions reçues\n(relecture)" as U2
+  usecase "Émettre une directive\n(salles, tous, organismes ciblés)" as U3
+  usecase "Accuser réception et exécution" as U4
+  usecase "Représentation de l'organisme\ndans le comité [SIM]" as U5
+  usecase "Rattachement automatique\net routage des signalements" as U6
+  usecase "Leçons et recommandations\n(dépôt en mémoire nationale)" as U7
+  usecase "Clôturer l'axe\n(partielle ou finale) et rouvrir" as U8
+  usecase "Ouvrir l'axe clôturé\ncomme mémoire aux organismes" as U9
+  usecase "Exporter la synthèse\nPDF · Excel · CSV" as U10
+  usecase "Mode de l'organisme\n(contact ou dans la plateforme)" as U11
+  usecase "Accepter ou refuser\nun compte d'organisme" as U12
+  usecase "Tenir la liste des membres\n(dans un plafond)" as U13
+}
+SC --> U1
+AG --> U2
+CN --> U3
+CMD --> U3
+PB --> U4
+AG --> U4
+CMD --> U5
+PB --> U5
+CMD --> U6
+CMD --> U7
+CMD --> U8
+CMD --> U9
+CMD --> U10
+AD --> U11
+AD --> U12
+GM --> U13
+U6 ..> U5 : <<include>>
+U8 ..> U7 : <<include>>
+U9 ..> U8 : <<extend>>
+note right of U6 : interrupteur de l'axe, désactivé par défaut ;\nl'organisme ne voit que les faits :\nni déclarant, ni adresse, ni position de nos équipes
+@enduml

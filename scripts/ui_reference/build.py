@@ -95,8 +95,17 @@ def json_strings(path: Path) -> dict[str, tuple[str, int]]:
                 stack.append(key)
                 kinds.append("a")
                 arrays.append([0])
-            elif rest.startswith("{") or rest.startswith("["):
-                continue  # one-line object or array: not used for UI text
+            elif rest.startswith("["):
+                # One-line array (the room guide's items): each string keeps the line it is written on.
+                try:
+                    items = json.loads(rest.rstrip(","))
+                except json.JSONDecodeError:
+                    continue
+                for n, item in enumerate(items):
+                    if isinstance(item, str):
+                        out[".".join([*stack, key, str(n)])] = (item, i)
+            elif rest.startswith("{"):
+                continue  # one-line object: not used for UI text
             else:
                 value = json.loads(rest)
                 if isinstance(value, str):

@@ -250,4 +250,11 @@ ITEMS: list[dict] = [
          steps=[("keep", "الدفعة التجريبية تبقى [SIM] وتُحذف من الفضاء؛ كل دفعة تُرفع بمرجع الموافقة حقيقية")],
          tables=["ai.archive_batch"],
          count="SELECT count(*) FROM ai.archive_batch WHERE simulated"),
+    dict(id="S40", title="نجاعة التنبؤ محسوبة على طقس محاكى (ما تنبّأ به كل تحيين وما رُصد، طلب الدمج #371)",
+         where="لوحة: مقترحات الطقس ← «نجاعة التنبؤ»",
+         real="الطقس الحقيقي بعد S08: كل تحيين وكل رصد جديد حقيقي", mode="auto",
+         steps=[("auto", "بعد S08 (`WEATHER_PROVIDER=open-meteo`): حلقة الطقس تكتب كل يوم ما تنبّأت به وما رُصد دون علامة [SIM]"),
+                ("keep", "الأيام المحاكاة تبقى معلَّمة وتُستبعد بأداة الوسم (`app/modules/simdata`، الأمر purge) عند الحاجة")],
+         tables=["weather.forecast_issue", "weather.observed_day"],
+         count="SELECT count(*) FROM weather.forecast_issue WHERE simulated"),
 ]

@@ -1,0 +1,21 @@
+@startuml
+!include style.iuml
+title Séquence : une directive du comité de crise atteint l'organisme (CR2, CR3)
+actor "Comité national" as CN
+participant "Tableau de bord\n(fenêtre de l'axe)" as DB
+participant "API crisis" as API
+participant "body_push" as BP
+participant "FCM" as F
+actor "Membre d'organisme\n(application)" as M
+CN -> DB : directive (tous, organismes listés,\nsous-unité)
+DB -> API : POST /crisis/axes/{id}/directives
+API -> API : crise active ? (sinon 409 crisis_inactive)
+API -> BP : membres actifs visés
+BP -> F : push sans contenu\n(type body_directive, directive_id)
+F -> M : notification
+M -> API : GET /body/directives
+API --> M : directives pour tous + les siennes\n(filtrées par le serveur)
+M -> API : réception, puis exécution
+API --> DB : état de la directive (flux de synchronisation)
+note over API : un organisme « en contact » :\nla salle consigne réception et exécution\naprès l'appel
+@enduml
