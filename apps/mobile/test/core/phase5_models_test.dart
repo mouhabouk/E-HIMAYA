@@ -117,17 +117,21 @@ void main() {
       expect(alert.severity, AlertSeverity.medium);
     });
 
-    test('«what to do» is read with the alert and the inbox item (report 17)', () {
-      final instruction = {'ar': 'ابتعدوا عن الأودية', 'fr': 'Éloignez-vous des oueds'};
-      final a = ActiveAlert.fromJson({...alertJson(), 'instruction': instruction});
-      expect(a.instruction.of('fr'), 'Éloignez-vous des oueds');
-      expect(a.instruction.of('en'), 'ابتعدوا عن الأودية');
-      expect(ActiveAlert.fromJson(alertJson()).instruction.of('ar'), isEmpty);
+    test('«what to do» with the alert and the inbox (report 17)', () {
+      const ar = 'ابتعدوا عن الأودية';
+      const fr = 'Éloignez-vous des oueds';
+      const instruction = {'ar': ar, 'fr': fr};
+      final json = {...alertJson(), 'instruction': instruction};
+      final a = ActiveAlert.fromJson(json);
+      expect(a.instruction.of('fr'), fr);
+      expect(a.instruction.of('en'), ar);
+      final none = ActiveAlert.fromJson(alertJson());
+      expect(none.instruction.of('ar'), isEmpty);
       final item = InboxItem.fromJson({
         ...inboxItemJson('i3', kind: 'alert'),
         'instruction': instruction,
       });
-      expect(item.instruction.of('ar'), 'ابتعدوا عن الأودية');
+      expect(item.instruction.of('ar'), ar);
     });
   });
 
