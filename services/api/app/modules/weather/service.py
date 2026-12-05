@@ -305,11 +305,24 @@ def _value(metric: str, row: Any) -> float | None:
 
 
 async def evaluate_rules(session: AsyncSession, now: datetime, *, source: str, simulated: bool) -> int:
-    """Create suggested alerts for the gouvernorats where a rule is met in the next 24 h. Returns how many."""
+    """Create suggested alerts for the gouvernorats where a rule is met in the next 24 h, and (report 20, ط1) watch
+    suggestions, at low severity, where it is met only between 24 and 48 h ahead. Returns how many."""
     locked = await session.scalar(text("SELECT pg_try_advisory_xact_lock(:k)"), {"k": _EVALUATE_LOCK})
     if not locked:
         return 0
     start = _hour(now)
+    created = await _evaluate_window(session, now, start, source=source, simulated=simulated, watch=False)
+    created += await _evaluate_window(session, now, start + RULE_WINDOW, source=source, simulated=simulated, watch=True)
+    return created
+
+
+#: Report 20 (ط1): a watch, 24 to 48 h ahead, is a low suggestion whose title says it is a watch.
+WATCH_PREFIX = {"ar": "يقظة: ", "fr": "Vigilance : ", "en": "Watch: "}
+
+
+async def _evaluate_window(
+    session: AsyncSession, now: datetime, start: datetime, *, source: str, simulated: bool, watch: bool
+) -> int:
     rows = (
         await session.execute(
             select(
@@ -349,14 +362,27 @@ async def evaluate_rules(session: AsyncSession, now: datetime, *, source: str, s
         return 0
     active = (
         await session.execute(
-            select(AlertSuggestion.metric, AlertSuggestion.gouvernorat_codes).where(
-                AlertSuggestion.status.in_(ACTIVE_STATUSES), AlertSuggestion.valid_until > now
-            )
+            select(
+                AlertSuggestion.metric,
+                AlertSuggestion.gouvernorat_codes,
+                AlertSuggestion.evidence["watch"].as_boolean(),
+            ).where(AlertSuggestion.status.in_(ACTIVE_STATUSES), AlertSuggestion.valid_until > now)
         )
     ).all()
-    covered = {(m, code) for m, codes in active for code in codes}
+    # A watch never holds back the suggestion of the next 24 h (the danger came closer); any suggestion holds a watch.
+    covered = {(m, code) for m, codes, was_watch in active if watch or not was_watch for code in codes}
     names = {g.code: g for g in await session.scalars(select(Gouvernorat))}
     created = 0
+    if watch:
+        # One watch per metric, at low severity, whatever the severity of the rules met.
+        merged: dict[tuple[str, str], dict[int, list[tuple[float, datetime, float, float, float | None]]]] = (
+            defaultdict(lambda: defaultdict(list))
+        )
+        for (metric, severity), by_code in hits.items():
+            for code, found in by_code.items():
+                merged[(metric, "low")][code].extend(found)
+                rule_of[(metric, "low")][code] = rule_of[(metric, severity)][code]
+        hits = merged
     for (metric, severity), by_code in sorted(hits.items()):
         codes = sorted(code for code in by_code if (metric, code) not in covered)
         if not codes:
@@ -383,6 +409,7 @@ async def evaluate_rules(session: AsyncSession, now: datetime, *, source: str, s
             "points_over_threshold": len({(h[2], h[3]) for h in exceed}),
             "hours_over_threshold": len({h[1] for h in exceed}),
             "window": {"from": start.isoformat(), "to": (start + RULE_WINDOW).isoformat()},
+            "watch": watch,
             "per_gouvernorat": {str(c): {"max_value": round(max(h[0] for h in by_code[c]), 1)} for c in codes},
             "source": source,
             metric: round(peak[0], 1),  # flat metric → value, as the dashboard also reads it
@@ -390,6 +417,8 @@ async def evaluate_rules(session: AsyncSession, now: datetime, *, source: str, s
         if metric == "fire_danger":
             evidence["max_value_label"] = texts.DANGER_LABELS[list(fwi.FireDanger)[int(peak[0])]]["en"]
             evidence["max_fwi"] = round(max(h[4] or 0.0 for h in exceed), 1)
+        if watch:
+            title = {lang: f"{WATCH_PREFIX[lang]}{value}" for lang, value in title.items()}
         suggestion = AlertSuggestion(
             id=uuid.uuid4(),
             metric=metric,

@@ -332,8 +332,47 @@ async def add_to_schedule(
     """The activities of an accepted level in the day's programme of the gouvernorat, as a draft.
 
     Returns (activities added, what happened): ``added``, ``locked`` (the programme waits for or has its approval:
-    the room adds the lines by hand), ``none`` (level 1 asks nothing)."""
-    levels = decided_levels(p)
+    the room adds the lines by hand), ``none`` (level 1 asks nothing). The lines that yesterday's decision put in
+    today's programme from its forecast for tomorrow (report 20, ط2) give way to today's decided level: they are
+    marked cancelled, never deleted."""
+    replaced = list(
+        await session.scalars(
+            select(Item).where(
+                Item.gouvernorat_code == p.gouvernorat_code,
+                Item.on_date == p.day,
+                Item.suggestion_key.like("readiness:%:d1:%"),
+                Item.status == "planned",
+            )
+        )
+    )
+    now = datetime.now(UTC)
+    for i in replaced:
+        i.status, i.status_reason, i.status_manual = "cancelled", "OS13: حلّ محلها مستوى اليوم المقرّر", True
+        i.status_by_name, i.status_at = by_name, now
+    return await _add_lines(session, p, settings, decided_levels(p), p.day, "", by_name, created_by)
+
+
+async def add_tomorrow_to_schedule(
+    session: AsyncSession, p: FireReadiness, settings: readiness.Settings, by_name: str, created_by: str
+) -> tuple[int, str]:
+    """Report 20 (ط2): accepting today's level also puts the activities of tomorrow's forecast level in tomorrow's
+    programme, as a draft, so the preparation starts the day before; tomorrow's own decision replaces them."""
+    levels = {
+        z["delegation_id"]: z["levels"][1] for z in p.zones if len(z["levels"]) > 1 and z["levels"][1] is not None
+    }
+    return await _add_lines(session, p, settings, levels, p.day + timedelta(days=1), "d1:", by_name, created_by)
+
+
+async def _add_lines(
+    session: AsyncSession,
+    p: FireReadiness,
+    settings: readiness.Settings,
+    levels: dict[int, int],
+    day: date,
+    prefix: str,
+    by_name: str,
+    created_by: str,
+) -> tuple[int, str]:
     if not levels:
         return 0, "none"
     top = max(levels.values())
@@ -344,7 +383,7 @@ async def add_to_schedule(
     period = (
         await session.scalars(
             select(Period).where(
-                Period.gouvernorat_code == p.gouvernorat_code, Period.span == "day", Period.starts_on == p.day
+                Period.gouvernorat_code == p.gouvernorat_code, Period.span == "day", Period.starts_on == day
             )
         )
     ).first()
@@ -352,8 +391,8 @@ async def add_to_schedule(
         period = Period(
             gouvernorat_code=p.gouvernorat_code,
             span="day",
-            starts_on=p.day,
-            ends_on=p.day,
+            starts_on=day,
+            ends_on=day,
             status="draft",
             created_by=created_by,
             created_by_name=by_name,
@@ -363,7 +402,8 @@ async def add_to_schedule(
         await session.flush()
     elif period.status not in sched_domain.EDITABLE:
         return 0, "locked"
-    note = f"OS13 · {p.id}" + (" · [SIM]" if settings.actions_simulated or p.simulated else "")
+    note = f"OS13 · {p.id}" + (" · توقع الغد" if prefix else "")
+    note += " · [SIM]" if settings.actions_simulated or p.simulated else ""
     for line in lines:
         session.add(
             Item(
@@ -371,11 +411,11 @@ async def add_to_schedule(
                 gouvernorat_code=p.gouvernorat_code,
                 activity=line.activity,
                 title=line.title,
-                on_date=p.day,
+                on_date=day,
                 starts_at=line.starts_at,
                 ends_at=line.ends_at,
                 notes=note,
-                suggestion_key=f"readiness:{p.id}:{line.key}",
+                suggestion_key=f"readiness:{p.id}:{prefix}{line.key}",
                 status="planned",
                 resources=[],
                 created_by_name=by_name,
