@@ -1,6 +1,6 @@
 key = "par"
-version = "2.0.0"
-min_platform = "1.3.0"
+version = "2.0.1"
+min_platform = "1.4.0"
 sequence = 3
 block = "operational"
 category = "الأنظمة العملياتية"
@@ -46,3 +46,7 @@ function = "tick"
 model = "opscentres.incident"
 event = "state"
 function = "incident_moved"
+
+# what this system touches beyond its own tables and those of the systems it depends on (ehimaya.guard)
+[access]
+read = ["opscentres_hr.crew"]  # the crew of an assignment, when the bridge is installed

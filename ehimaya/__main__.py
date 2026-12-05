@@ -69,7 +69,7 @@ def main(argv=None):
     p = sub.add_parser("purge"); p.add_argument("key", nargs="?"); p.add_argument("--keep", type=int, default=1); p.add_argument("--backups-days", type=int, default=30); p.add_argument("--by", default=by)
     p = sub.add_parser("prune"); p.add_argument("--keep", type=int, default=3)
     p = sub.add_parser("platform-check"); p.add_argument("--download", action="store_true")
-    sub.add_parser("reveal"); sub.add_parser("backup"); sub.add_parser("status")
+    sub.add_parser("reveal"); sub.add_parser("backup"); sub.add_parser("status"); sub.add_parser("isolation")
     a = ap.parse_args(argv)
 
     if a.cmd == "keygen":
@@ -119,6 +119,9 @@ def main(argv=None):
         return out(P.data_impact(a.key))
     if a.cmd == "rollback":
         return out(P.rollback(a.key, by=a.by, to=a.to, force=a.force))
+    if a.cmd == "isolation":  # what each installed system may touch in the database (ehimaya.guard)
+        from ehimaya import guard
+        return out({"mode": guard.mode(P), "systems": guard.report(P)})
     if a.cmd == "versions":
         return out(P.versions(a.key))
     if a.cmd == "purge":

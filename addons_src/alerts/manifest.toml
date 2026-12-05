@@ -1,6 +1,6 @@
 key = "alerts"
-version = "2.0.0"
-min_platform = "1.3.1"
+version = "2.0.1"
+min_platform = "1.4.0"
 sequence = 18
 block = "partnerSpaces"
 category = "فضاءات الشركاء"
@@ -53,3 +53,7 @@ name = "tick"
 string = "توزيع الرسائل وانتهاء التنبيهات"
 every = 60
 function = "tick"
+
+# what this system touches beyond its own tables and those of the systems it depends on (ehimaya.guard)
+[access]
+read = ["citizens.volunteer", "citizens.doctor"]  # the citizens an alert reaches, when that system is installed
