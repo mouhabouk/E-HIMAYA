@@ -142,7 +142,7 @@ describe("alert prefill", () => {
     const state = prefillFromAction(
       {
         title: { ar: "عنوان" },
-        severity: "extreme",
+        severity: "catastrophic",
         category: "hazard",
         area: { polygon: { type: "Polygon", coordinates: [ring] } },
       },

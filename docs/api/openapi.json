@@ -8492,10 +8492,35 @@
               "security",
               "ministry",
               "regional",
-              "public"
+              "public",
+              "international"
             ],
             "title": "Category",
             "type": "string"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "diplomatic_contact": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diplomatic Contact"
           },
           "domain": {
             "anyOf": [
@@ -8745,6 +8770,17 @@
             "title": "Channel",
             "type": "string"
           },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
           "created_by_name": {
             "anyOf": [
               {
@@ -8755,6 +8791,17 @@
               }
             ],
             "title": "Created By Name"
+          },
+          "diplomatic_contact": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diplomatic Contact"
           },
           "domain": {
             "anyOf": [
@@ -8947,7 +8994,8 @@
                   "security",
                   "ministry",
                   "regional",
-                  "public"
+                  "public",
+                  "international"
                 ],
                 "type": "string"
               },
@@ -8956,6 +9004,30 @@
               }
             ],
             "title": "Category"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "diplomatic_contact": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diplomatic Contact"
           },
           "domain": {
             "anyOf": [
@@ -12265,7 +12337,8 @@
           "landslide",
           "chemical_leak",
           "medical",
-          "other"
+          "other",
+          "earthquake"
         ],
         "title": "Category",
         "type": "string"
@@ -17636,7 +17709,9 @@
               "large_extinguisher",
               "boat",
               "command_vehicle",
-              "other"
+              "other",
+              "water_bomber",
+              "helicopter"
             ],
             "title": "Kind",
             "type": "string"
@@ -18950,6 +19025,11 @@
           },
           "schedule_items": {
             "title": "Schedule Items",
+            "type": "integer"
+          },
+          "tomorrow_items": {
+            "default": 0,
+            "title": "Tomorrow Items",
             "type": "integer"
           }
         },
@@ -29893,7 +29973,9 @@
                 "police",
                 "heavy_equipment",
                 "boat",
-                "divers"
+                "divers",
+                "water_bomber",
+                "helicopter"
               ],
               "type": "string"
             },
@@ -35643,7 +35725,9 @@
                 "large_extinguisher",
                 "boat",
                 "command_vehicle",
-                "other"
+                "other",
+                "water_bomber",
+                "helicopter"
               ]
             },
             "title": "Needs",
@@ -37320,7 +37404,11 @@
         "enum": [
           "rain_1h",
           "water_level",
-          "temperature"
+          "temperature",
+          "humidity",
+          "wind",
+          "smoke",
+          "fuel_moisture"
         ],
         "title": "Kind",
         "type": "string"
@@ -44036,7 +44124,8 @@
               "landslide",
               "chemical_leak",
               "animal",
-              "other"
+              "other",
+              "earthquake"
             ],
             "title": "Nature",
             "type": "string"
@@ -46294,7 +46383,8 @@
               "landslide",
               "chemical_leak",
               "animal",
-              "other"
+              "other",
+              "earthquake"
             ],
             "title": "Nature",
             "type": "string"
@@ -52844,6 +52934,7 @@
           },
           "severity": {
             "enum": [
+              "extreme",
               "high",
               "medium",
               "low"
@@ -57387,7 +57478,9 @@
               "large_extinguisher",
               "boat",
               "command_vehicle",
-              "other"
+              "other",
+              "water_bomber",
+              "helicopter"
             ],
             "title": "Kind",
             "type": "string"
@@ -57395,6 +57488,17 @@
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "owner_body_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Body Name"
           },
           "unit_name": {
             "title": "Unit Name",
@@ -57450,7 +57554,9 @@
                   "large_extinguisher",
                   "boat",
                   "command_vehicle",
-                  "other"
+                  "other",
+                  "water_bomber",
+                  "helicopter"
                 ],
                 "type": "string"
               },
@@ -58456,6 +58562,56 @@
           "changes"
         ],
         "title": "Revision",
+        "type": "object"
+      },
+      "RevisionIn": {
+        "additionalProperties": false,
+        "description": "Report 19 (إ4): the update of a published alert: what changes, and why (the replaced version is kept).",
+        "properties": {
+          "body": {
+            "$ref": "#/components/schemas/LocalizedBody"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "instruction": {
+            "$ref": "#/components/schemas/LocalizedInstruction"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "extreme",
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedTitle"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "body",
+          "severity",
+          "expires_at",
+          "reason",
+          "version"
+        ],
+        "title": "RevisionIn",
         "type": "object"
       },
       "RevocationIn": {
@@ -63476,7 +63632,7 @@
         "additionalProperties": false,
         "properties": {
           "alarm_threshold": {
-            "maximum": 300.0,
+            "maximum": 1000.0,
             "minimum": -30.0,
             "title": "Alarm Threshold",
             "type": "number"
@@ -63539,7 +63695,7 @@
             "type": "boolean"
           },
           "watch_threshold": {
-            "maximum": 300.0,
+            "maximum": 1000.0,
             "minimum": -30.0,
             "title": "Watch Threshold",
             "type": "number"
@@ -63770,7 +63926,7 @@
         "additionalProperties": false,
         "properties": {
           "alarm_threshold": {
-            "maximum": 300.0,
+            "maximum": 1000.0,
             "minimum": -30.0,
             "title": "Alarm Threshold",
             "type": "number"
@@ -63810,7 +63966,7 @@
             "type": "integer"
           },
           "watch_threshold": {
-            "maximum": 300.0,
+            "maximum": 1000.0,
             "minimum": -30.0,
             "title": "Watch Threshold",
             "type": "number"
@@ -80192,11 +80348,12 @@
                 "drowning",
                 "medical",
                 "sos",
-                "other"
+                "other",
+                "earthquake"
               ],
               "type": "string"
             },
-            "maxItems": 9,
+            "maxItems": 10,
             "title": "Critical With",
             "type": "array"
           },
@@ -91919,6 +92076,7 @@
             "anyOf": [
               {
                 "enum": [
+                  "extreme",
                   "high",
                   "medium",
                   "low"
@@ -92173,6 +92331,7 @@
             "anyOf": [
               {
                 "enum": [
+                  "extreme",
                   "high",
                   "medium",
                   "low"
@@ -92511,6 +92670,7 @@
             "anyOf": [
               {
                 "enum": [
+                  "extreme",
                   "high",
                   "medium",
                   "low"
@@ -92641,6 +92801,90 @@
           }
         },
         "title": "PublishIn",
+        "type": "object"
+      },
+      "app__modules__notify__schemas__RevisionOut": {
+        "description": "A version of a published alert that an update replaced.",
+        "properties": {
+          "body": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Body",
+            "type": "object"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "instruction": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Instruction",
+            "type": "object"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "revised_at": {
+            "format": "date-time",
+            "title": "Revised At",
+            "type": "string"
+          },
+          "revised_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revised By Name"
+          },
+          "severity": {
+            "enum": [
+              "extreme",
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "body",
+          "instruction",
+          "severity",
+          "expires_at",
+          "reason",
+          "revised_by_name",
+          "revised_at"
+        ],
+        "title": "RevisionOut",
         "type": "object"
       },
       "app__modules__ops__field_map__Point": {
@@ -94499,7 +94743,9 @@
               "large_extinguisher",
               "boat",
               "command_vehicle",
-              "other"
+              "other",
+              "water_bomber",
+              "helicopter"
             ],
             "title": "Kind",
             "type": "string"
@@ -94531,6 +94777,18 @@
               }
             ],
             "title": "Notes"
+          },
+          "owner_body_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Body Id"
           },
           "status": {
             "default": "available",
@@ -94620,7 +94878,9 @@
               "large_extinguisher",
               "boat",
               "command_vehicle",
-              "other"
+              "other",
+              "water_bomber",
+              "helicopter"
             ],
             "title": "Kind",
             "type": "string"
@@ -94649,6 +94909,29 @@
               }
             ],
             "title": "Notes"
+          },
+          "owner_body_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Body Id"
+          },
+          "owner_body_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Body Name"
           },
           "status": {
             "enum": [
@@ -104299,7 +104582,11 @@
         "enum": [
           "rain_1h",
           "water_level",
-          "temperature"
+          "temperature",
+          "humidity",
+          "wind",
+          "smoke",
+          "fuel_moisture"
         ],
         "title": "Kind",
         "type": "string"
@@ -110765,6 +111052,10 @@
                   "sensor_rain_1h",
                   "sensor_water_level",
                   "sensor_temperature",
+                  "sensor_humidity",
+                  "sensor_wind",
+                  "sensor_smoke",
+                  "sensor_fuel_moisture",
                   "tower_fire",
                   "tower_smoke",
                   "river_discharge"
@@ -163712,7 +164003,8 @@
                     "security",
                     "ministry",
                     "regional",
-                    "public"
+                    "public",
+                    "international"
                   ],
                   "type": "string"
                 },
@@ -169337,6 +169629,180 @@
           }
         ],
         "summary": "Publish Message",
+        "tags": [
+          "staff-notifications"
+        ]
+      }
+    },
+    "/api/v1/staff/notifications/{message_id}/revise": {
+      "post": {
+        "description": "Report 19 (إ4): update a published alert; the replaced version is kept and a CAP «Update» goes out.",
+        "operationId": "revise_message_api_v1_staff_notifications__message_id__revise_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__notify__schemas__MessageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revise Message",
+        "tags": [
+          "staff-notifications"
+        ]
+      }
+    },
+    "/api/v1/staff/notifications/{message_id}/revisions": {
+      "get": {
+        "description": "Report 19 (إ4): the versions of a published alert that its updates replaced, oldest first.",
+        "operationId": "message_revisions_api_v1_staff_notifications__message_id__revisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/app__modules__notify__schemas__RevisionOut"
+                  },
+                  "title": "Response Message Revisions Api V1 Staff Notifications  Message Id  Revisions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Message Revisions",
+        "tags": [
+          "staff-notifications"
+        ]
+      }
+    },
+    "/api/v1/staff/notifications/{message_id}/revisions/export": {
+      "get": {
+        "description": "Report 19 (إ4): the versions of an alert as CSV, Excel or PDF (the export rule).",
+        "operationId": "export_revisions_api_v1_staff_notifications__message_id__revisions_export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Revisions",
         "tags": [
           "staff-notifications"
         ]

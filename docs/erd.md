@@ -2360,6 +2360,8 @@ erDiagram
         text updated_by_name
         integer version
         text mode
+        text country
+        text diplomatic_contact
         text mode_changed_by_name
         datetime mode_changed_at
         text mode_reason
@@ -2739,6 +2741,20 @@ erDiagram
         text cap_response
         jsonb instruction
     }
+    notify__message_revision {
+        uuid id PK
+        uuid message_id FK
+        integer version
+        jsonb title
+        jsonb body
+        jsonb instruction
+        text severity
+        datetime expires_at
+        text reason
+        text revised_by
+        text revised_by_name
+        datetime revised_at
+    }
     notify__org_ack {
         uuid message_id PK,FK
         uuid org_id PK,FK
@@ -2775,6 +2791,7 @@ erDiagram
     identity__account ||--o{ notify__outbox : "user_id"
     notify__message ||--o{ notify__cap_alert : "message_id"
     notify__message ||--o{ notify__dispatch : "message_id"
+    notify__message ||--o{ notify__message_revision : "message_id"
     notify__message ||--o{ notify__org_ack : "message_id"
     notify__message ||--o{ notify__org_reminder : "message_id"
     org__organization ||--o{ notify__org_ack : "org_id"
@@ -3247,6 +3264,7 @@ erDiagram
         text code
         smallint year
         text out_reason
+        uuid owner_body_id FK
         text updated_by
         text plate
         integer odometer_km
@@ -3441,6 +3459,7 @@ erDiagram
     identity__volunteer ||--o{ ops__callout_target : "volunteer_id"
     inv__agent ||--o{ ops__field_agent : "agent_id"
     inv__category ||--o{ ops__resource : "category_key"
+    liaison__body ||--o{ ops__resource : "owner_body_id"
     ops__assignment ||--o{ ops__callout_target : "assignment_id"
     ops__assignment ||--o{ ops__casualty_transport : "assignment_id"
     ops__assignment ||--o{ ops__crew_alert : "assignment_id"
