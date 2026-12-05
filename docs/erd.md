@@ -2746,6 +2746,13 @@ erDiagram
         text acked_by_name
         datetime acked_at
     }
+    notify__org_reminder {
+        uuid message_id PK,FK
+        uuid org_id PK,FK
+        smallint reminders
+        datetime reminded_at
+        text reminded_by_name
+    }
     notify__outbox {
         bigint id PK
         text channel
@@ -2769,7 +2776,9 @@ erDiagram
     notify__message ||--o{ notify__cap_alert : "message_id"
     notify__message ||--o{ notify__dispatch : "message_id"
     notify__message ||--o{ notify__org_ack : "message_id"
+    notify__message ||--o{ notify__org_reminder : "message_id"
     org__organization ||--o{ notify__org_ack : "org_id"
+    org__organization ||--o{ notify__org_reminder : "org_id"
 ```
 
 ## ops
@@ -4607,6 +4616,10 @@ erDiagram
         datetime created_at
         datetime updated_at
         text state
+        uuid owner_body_id FK
+        text keeper_name
+        text keeper_phone
+        datetime silence_alerted_at
         datetime archived_at
         text archived_by_name
     }
@@ -4852,6 +4865,7 @@ erDiagram
     geo__sector ||--o{ reports__report : "sector_code"
     identity__account ||--o{ reports__live_stream : "user_id"
     identity__account ||--o{ reports__report : "user_id"
+    liaison__body ||--o{ reports__camera_tower : "owner_body_id"
     ops__assignment ||--o{ reports__live_stream : "assignment_id"
     ops__incident ||--o{ reports__live_stream : "incident_id"
     ops__incident ||--o{ reports__report : "incident_id"
@@ -5317,6 +5331,7 @@ erDiagram
         text state
         datetime archived_at
         text archived_by_name
+        datetime silence_alerted_at
     }
     sensor__reading {
         bigint id PK
@@ -6338,6 +6353,15 @@ erDiagram
         smallint forest_areas
         boolean enabled
     }
+    weather__forecast_issue {
+        smallint gouvernorat_code PK,FK
+        text metric PK
+        date valid_day PK
+        date issued_on PK
+        float value
+        datetime issued_at
+        boolean simulated
+    }
     weather__fwi_climate {
         integer point_id PK,FK
         smallint month PK
@@ -6386,6 +6410,14 @@ erDiagram
         text fire_danger
         text heavy_rain
         boolean forecast
+    }
+    weather__observed_day {
+        smallint gouvernorat_code PK,FK
+        text metric PK
+        date day PK
+        float value
+        datetime updated_at
+        boolean simulated
     }
     weather__rain_month {
         integer point_id PK,FK
@@ -6468,7 +6500,9 @@ erDiagram
     geo__delegation ||--o{ weather__fire_zone : "delegation_id"
     geo__gouvernorat ||--o{ weather__fire_readiness : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__fire_zone : "gouvernorat_code"
+    geo__gouvernorat ||--o{ weather__forecast_issue : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__grid_point : "gouvernorat_code"
+    geo__gouvernorat ||--o{ weather__observed_day : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__river_point : "gouvernorat_code"
     geo__gouvernorat ||--o{ weather__rule : "gouvernorat_code"
     weather__fire_readiness ||--o{ weather__fire_readiness : "replaces"
