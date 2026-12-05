@@ -14,7 +14,7 @@ from app.core.security import Principal
 from app.modules.audit import service as audit
 from app.modules.crisis import schemas
 from app.modules.crisis.models import Axis, Directive, DirectiveEvent, DirectiveTarget
-from app.modules.crisis.service import codes_of, conflict, error, not_found, now
+from app.modules.crisis.service import codes_of, conflict, error, not_found, now, set_directive_status
 from app.modules.liaison.models import Body
 
 
@@ -88,6 +88,22 @@ async def record(
         target=str(directive.id),
         details={"body_id": str(body_id), "status": body.status, "channel": body.channel},
     )
+    await _done_by_all(session, axis, directive)
+
+
+async def _done_by_all(session: AsyncSession, axis: Axis, directive: Directive) -> None:
+    """A decision addressed to listed bodies is carried out once every one of them recorded «done» (Yamen
+    2026-12-05, Greater Tunis exercise: the bodies had done everything and the crisis summary still read «0 / 2»).
+    The directive moves to «done» as the system, on its own timeline, the register and the figures following."""
+    if directive.bodies_audience != "listed" or directive.status in ("done", "failed"):
+        return
+    statuses = list(
+        await session.scalars(
+            select(DirectiveTarget.status).where(DirectiveTarget.directive_id == directive.id, DirectiveTarget.listed)
+        )
+    )
+    if statuses and all(s == "done" for s in statuses):
+        await set_directive_status(session, None, axis, directive, "done", "نفّذته كل الجهات الموجّه إليها")
 
 
 def concerns(gouvernorat_code: int | None) -> ColumnElement[bool]:

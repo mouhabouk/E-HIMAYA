@@ -219,12 +219,16 @@ async def test_a_directive_for_a_sub_unit_is_its_members_and_the_whole_body(
     assert r.status_code == 200, r.text
     r = await client.post(f"{BODY}/directives/{directive}/status", json={"status": "received"}, headers=land)
     assert r.status_code == 404
-    targets = next(
+    issued = next(
         d
         for d in (await client.get(f"{URL}/axes/{root}", headers=commander(staff))).json()["directives"]
         if d["id"] == directive
-    )["targets"]
-    assert [t["status"] for t in targets] == ["done"]
+    )
+    assert [t["status"] for t in issued["targets"]] == ["done"]
+    # Every listed body carried it out: the decision is done, and the crisis figures count it (Yamen 2026-12-05).
+    assert issued["status"] == "done"
+    figures = (await client.get(f"{URL}/axes/{root}", headers=commander(staff))).json()["axis"]["figures"]
+    assert (figures["decisions_done"], figures["decisions"]) == (1, 1)
     await client.post(f"{URL}/axes/{root}/close", json={"summary": "انتهاء الفيضانات [SIM]"}, headers=commander(staff))
 
 
