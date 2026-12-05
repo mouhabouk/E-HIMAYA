@@ -334,6 +334,13 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    // The counters are brought to the middle of the screen: the longer lists of natures and backups (earthquake, air
+    // means) leave them at the bottom edge, under the bottom bar.
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const Key('injured_light-plus'))),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
     for (var i = 0; i < 2; i++) {
       await tester.tap(find.byKey(const Key('injured_light-plus')));
       await tester.pumpAndSettle();
