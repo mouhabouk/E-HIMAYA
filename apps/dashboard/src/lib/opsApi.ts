@@ -5,6 +5,8 @@ import type {
   AssignmentStatus,
   AudienceEstimate,
   OrgAcks,
+  OrgRemindOut,
+  NeighboursOut,
   Callout,
   CalloutBody,
   CloseBody,
@@ -40,6 +42,7 @@ import type {
 import type { IncidentDetail, Page, TimelineEntry } from "./types";
 import type { RecordBody, TimeSuggestion } from "./missionRecord";
 import type { Download } from "./layersApi";
+import { fetchExport, type ExportFormat } from "./exports";
 
 const enc = encodeURIComponent;
 const incidentPath = (id: string) => `/api/v1/staff/incidents/${enc(id)}`;
@@ -138,6 +141,12 @@ export function opsApi(api: ApiClient) {
         method: "POST",
         body: note?.trim() ? { status, note: note.trim() } : { status },
       }),
+    /** Report 15 (ح8): the lead room ends an incoming vehicle's mission; its owning room is told. */
+    releaseIncoming: (id: string, note?: string | null) =>
+      api.request<Assignment>(`/api/v1/staff/assignments/${enc(id)}/release-incoming`, {
+        method: "POST",
+        body: note?.trim() ? { note: note.trim() } : {},
+      }),
     saveMissionRecord: (id: string, body: RecordBody) =>
       api.request<Assignment>(`/api/v1/staff/assignments/${enc(id)}/record`, { method: "PUT", body }),
     suggestMissionTimes: (id: string, text: string) =>
@@ -212,8 +221,26 @@ export function opsApi(api: ApiClient) {
     deleteMessage: (id: string) => api.request<undefined>(messagePath(id), { method: "DELETE" }),
     messageAudience: (id: string, signal?: AbortSignal) =>
       api.request<AudienceEstimate>(`${messagePath(id)}/audience`, { signal }),
+    /** Report 19 (ب3): a watch tower's suggestion opens an intervention (or joins one open nearby). */
+    reportFromTower: (suggestionId: string, incidentId: string | null) =>
+      api.request<{ report_id: string; incident_id: string; created: boolean }>(
+        `/api/v1/staff/reports/from-tower/${enc(suggestionId)}`,
+        { method: "POST", body: incidentId ? { incident_id: incidentId } : {} },
+      ),
+    /** Report 18 (م5): the institutions around one on fire, and the alert form prefilled for them. */
+    institutionNeighbours: (orgId: string, radius: number, signal?: AbortSignal) =>
+      api.request<NeighboursOut>(`/api/v1/staff/notifications/neighbours/${enc(orgId)}`, {
+        query: { radius_m: radius },
+        signal,
+      }),
     /** Phase P2b: institutions reached by an "organizations" message and their read acknowledgements. */
     messageAcks: (id: string, signal?: AbortSignal) => api.request<OrgAcks>(`${messagePath(id)}/acks`, { signal }),
+    /** Report 18 (م2): remind the institutions still waiting (all, or those named). */
+    remindAcks: (id: string, orgIds: string[] = []) =>
+      api.request<OrgRemindOut>(`${messagePath(id)}/acks/remind`, { method: "POST", body: { org_ids: orgIds } }),
+    /** Report 18 (م1): the acknowledgements as CSV, Excel or PDF. */
+    exportAcks: (id: string, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, `${messagePath(id)}/acks/export`, format, "message-acks"),
     /** Phase 10 §5.1: the author of an alert publishes it alone only with an emergency reason. */
     publishMessage: (id: string, emergencyReason?: string) =>
       api.request<Message>(`${messagePath(id)}/publish`, {

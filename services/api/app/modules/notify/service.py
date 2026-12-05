@@ -15,6 +15,7 @@ from typing import Any
 
 from fastapi import HTTPException, status
 from sqlalchemy import and_, any_, case, func, or_, select, text
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import get_cipher
@@ -22,11 +23,13 @@ from app.core.events import emit
 from app.core.security import Principal, Role
 from app.modules.audit import service as audit
 from app.modules.identity.models import PHONE_CONTEXT, Account
-from app.modules.notify import cap, schemas
-from app.modules.notify.models import CapAlert, Dispatch, Message
-from app.modules.notify.org_target import ORG_TARGET
+from app.modules.notify import cap, outbox, schemas
+from app.modules.notify.models import CapAlert, Dispatch, Message, OrgReminder
+from app.modules.notify.org_target import ORG_ACK, ORG_TARGET
 from app.modules.ops.levels import levels_of
 from app.modules.ops.models import OpLevel
+from app.modules.orgs.cameras import recipients as org_recipients
+from app.modules.orgs.models import Organization
 from app.modules.reports.domain import LAT_MAX, LAT_MIN, LON_MAX, LON_MIN
 from app.modules.settings import domain as settings_domain
 from app.modules.settings import service as settings_service
@@ -173,11 +176,13 @@ async def _apply(session: AsyncSession, message: Message, body: schemas.MessageI
         message.instruction = {k: v for k, v in body.instruction.model_dump().items() if v}
         message.cap_urgency, message.cap_certainty = body.cap_urgency, body.cap_certainty
         message.cap_response = body.cap_response
-        if body.org_kinds or body.ack_required:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "org_target_requires_organizations")
+        # Report 18 (م3): the institutions inside the area see the alert in their space; it may ask some kinds of
+        # them (schools, hospitals...) to acknowledge it. Kinds alone, without the acknowledgement, mean nothing.
+        if body.org_kinds and not body.ack_required:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "org_kinds_need_ack")
         message.topic = message.audience = None
         message.user_id = None
-        message.org_kinds, message.ack_required = [], False
+        message.org_kinds, message.ack_required = list(body.org_kinds), body.ack_required
         delegations = sorted(set(body.area.delegation_ids))
         message.delegation_ids = delegations
         if delegations:
@@ -659,10 +664,13 @@ async def org_acks(session: AsyncSession, message: Message) -> schemas.OrgAcks:
     rows = (
         await session.execute(
             text(
-                "SELECT o.id, o.name, o.kind, o.gouvernorat_code, a.acked_at, a.acked_by_name "  # noqa: S608 (constant SQL fragments, values are bound)
+                "SELECT o.id, o.name, o.kind, o.gouvernorat_code, a.acked_at, a.acked_by_name, "  # noqa: S608 (constant SQL fragments, values are bound)
+                "r.reminders, r.reminded_at "
                 "FROM org.organization o JOIN notify.message m ON m.id = :mid "
                 "LEFT JOIN notify.org_ack a ON a.message_id = m.id AND a.org_id = o.id "
-                f"WHERE {ORG_TARGET} ORDER BY a.acked_at IS NOT NULL, a.acked_at DESC, o.name, o.id"
+                "LEFT JOIN notify.org_reminder r ON r.message_id = m.id AND r.org_id = o.id "
+                f"WHERE {ORG_TARGET} AND ({ORG_ACK} OR NOT m.ack_required) "
+                "ORDER BY a.acked_at IS NOT NULL, a.acked_at DESC, o.name, o.id"
             ),
             {"mid": message.id},
         )
@@ -675,10 +683,64 @@ async def org_acks(session: AsyncSession, message: Message) -> schemas.OrgAcks:
             gouvernorat_code=r.gouvernorat_code,
             acked_at=r.acked_at,
             acked_by=r.acked_by_name,
+            reminders=r.reminders or 0,
+            reminded_at=r.reminded_at,
         )
         for r in rows
     ]
     return schemas.OrgAcks(targeted=len(items), acked=sum(1 for i in items if i.acked_at), items=items)
+
+
+# Report 18 (م2): a second press within this many minutes does not ring the same institution again.
+REMIND_GAP_MIN = 30
+_REMIND_TITLE = outbox.localized(
+    "ء-حماية: رسالة تنتظر تأكيد الاطلاع",
+    "e-Himaya : un message attend votre accusé de lecture",
+    "e-Himaya: a message awaits your read confirmation",
+)
+
+
+async def remind_orgs(
+    session: AsyncSession, principal: Principal, message: Message, org_ids: list[uuid.UUID] | None = None
+) -> schemas.OrgRemindOut:
+    """Remind the institutions that have not confirmed reading a published message (report 18, م2).
+
+    Each waiting institution (or those named) is told in its space (a push to its administrators and safety officers)
+    and at its contact e-mail; the count and the time are kept for the acknowledgements panel.
+    """
+    if not message.ack_required or message.status != "published":
+        raise HTTPException(status.HTTP_409_CONFLICT, "nothing_to_remind")
+    acks = await org_acks(session, message)
+    now = _now()
+    waiting = [i for i in acks.items if i.acked_at is None and (not org_ids or i.org_id in org_ids)]
+    fresh = [i for i in waiting if i.reminded_at is None or i.reminded_at < now - timedelta(minutes=REMIND_GAP_MIN)]
+    title_ar = (message.title or {}).get("ar") or next(iter((message.title or {}).values()), "")
+    body = outbox.localized(
+        f"لم تؤكد مؤسستكم بعد الاطلاع على: «{title_ar}». افتح فضاء المؤسسة وأكّد الاطلاع.",
+        f"Votre institution n'a pas encore confirmé la lecture de « {title_ar} ». Ouvrez son espace.",
+        f"Your institution has not yet confirmed reading “{title_ar}”. Open its space and confirm.",
+    )
+    by = audit.name_of(principal)
+    for item in fresh:
+        await session.execute(
+            pg_insert(OrgReminder)
+            .values(message_id=message.id, org_id=item.org_id, reminded_by_name=by)
+            .on_conflict_do_update(
+                index_elements=[OrgReminder.message_id, OrgReminder.org_id],
+                set_={
+                    "reminders": func.least(OrgReminder.reminders + 1, 100),
+                    "reminded_at": func.now(),
+                    "reminded_by_name": by,
+                },
+            )
+        )
+        data = {"org_id": str(item.org_id), "message_id": str(message.id)}
+        for user_id in await org_recipients(session, item.org_id):
+            outbox.push(session, user_id, "org_ack_reminder", data, alert=True, title=_REMIND_TITLE, body=body)
+        contact = await session.scalar(select(Organization.contact_email).where(Organization.id == item.org_id))
+        if contact:
+            outbox.email(session, contact, _REMIND_TITLE["ar"], f"{item.name}\n\n{body['ar']}\n\n{body['fr']}")
+    return schemas.OrgRemindOut(reminded=len(fresh), recent=len(waiting) - len(fresh))
 
 
 def profiles_sql(channel: str) -> str:

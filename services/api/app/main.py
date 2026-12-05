@@ -195,6 +195,7 @@ from app.modules.screens.router import device_router as screen_device_router
 from app.modules.screens.router import staff_router as screens_router
 from app.modules.sensors.router import internal_router as sensors_internal_router
 from app.modules.sensors.router import router as sensors_router
+from app.modules.sensors.silence import silence_forever
 from app.modules.settings import service as platform_settings
 from app.modules.settings.router import router as settings_router
 from app.modules.snacr.router import router as snacr_router
@@ -294,6 +295,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("tracking-traccar", traccar_forever),
     ("tracking-stops", stops_forever),
     ("liaison-exchange", liaison_exchange_forever),
+    ("device-silence", silence_forever),
 ]
 # Paths a worker-role process still serves: probes and the metrics scrape, never SOS traffic.
 _WORKER_PATHS = ("/health/", "/metrics")

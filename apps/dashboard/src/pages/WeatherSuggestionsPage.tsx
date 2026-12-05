@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { TowerInterventionButton } from "../components/TowerInterventionButton";
 import { Link, useNavigate } from "react-router";
 import { AnomalyList } from "../components/AnomalyList";
 import { ErrorBox, Loading } from "../components/Feedback";
@@ -53,7 +54,7 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
 /** A suggestion raised by a device of the local network (L5b): a sensor's reading or a watch tower's detection. */
-function DeviceEvidence({ evidence }: { evidence: Record<string, unknown> }) {
+function DeviceEvidence({ evidence, suggestionId }: { evidence: Record<string, unknown>; suggestionId?: string }) {
   const { t } = useTranslation();
   const fmt = useFormat();
   const point = evidence.peak_point as { lat?: unknown; lon?: unknown } | undefined;
@@ -66,6 +67,18 @@ function DeviceEvidence({ evidence }: { evidence: Record<string, unknown> }) {
   );
   if (evidence.source === "tower") {
     const label = str(evidence.label) === "smoke" ? "smoke" : "fire";
+    // Report 19 (ب2): the estimated place, from one tower's direction or the crossing of two views.
+    const e = (evidence.estimate ?? null) as Record<string, unknown> | null;
+    const estimate =
+      e && num(e.lat) !== null && num(e.lon) !== null
+        ? {
+            lat: num(e.lat) ?? 0,
+            lon: num(e.lon) ?? 0,
+            radius: num(e.radius_m) ?? 0,
+            cross: e.method === "cross",
+            towers: Array.isArray(e.towers) ? e.towers.filter((x) => typeof x === "string").join(" · ") : "",
+          }
+        : null;
     const bearing = num(evidence.bearing_deg) ?? 0;
     return (
       <dl className="fields">
@@ -93,6 +106,29 @@ function DeviceEvidence({ evidence }: { evidence: Record<string, unknown> }) {
         </dd>
         {place && <dt>{t("weather.suggestions.where")}</dt>}
         {place}
+        {estimate && (
+          <>
+            <dt>{t("towers.estimate")}</dt>
+            <dd>
+              <span className="code" dir="ltr">
+                {estimate.lat.toFixed(4)}, {estimate.lon.toFixed(4)}
+              </span>{" "}
+              ·{" "}
+              {estimate.cross
+                ? t("towers.estimateCross", { towers: estimate.towers, r: fmt.number(estimate.radius) })
+                : t("towers.estimateBearing", { r: fmt.number(estimate.radius) })}
+            </dd>
+          </>
+        )}
+        {suggestionId && (
+          <dd>
+            {typeof evidence.incident_id === "string" ? (
+              <Link to={`/incidents/${encodeURIComponent(evidence.incident_id)}`}>{t("towers.nearbyOpen")}</Link>
+            ) : (
+              <TowerInterventionButton suggestionId={suggestionId} />
+            )}
+          </dd>
+        )}
       </dl>
     );
   }
@@ -130,7 +166,8 @@ function Evidence({ suggestion }: { suggestion: WeatherSuggestion }) {
   const fmt = useFormat();
   const gouvernorats = useGouvernorats();
   const ev = suggestion.evidence;
-  if (!Array.isArray(ev) && (ev.source === "sensor" || ev.source === "tower")) return <DeviceEvidence evidence={ev} />;
+  if (!Array.isArray(ev) && (ev.source === "sensor" || ev.source === "tower"))
+    return <DeviceEvidence evidence={ev} suggestionId={suggestion.id} />;
   const rows = evidenceRows(suggestion.evidence);
   if (rows.length === 0) return <p className="muted">{t("weather.suggestions.noEvidence")}</p>;
   const metric = (m: string) =>

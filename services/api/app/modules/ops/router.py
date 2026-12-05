@@ -458,6 +458,24 @@ async def update_assignment(
     return await interventions.assignment_out(session, assignment_id)
 
 
+@router.post("/assignments/{assignment_id}/release-incoming", response_model=schemas.AssignmentOut)
+async def release_incoming(
+    principal: StaffWriter, session: Session, assignment_id: uuid.UUID, body: schemas.ReleaseIncomingIn
+) -> schemas.AssignmentOut:
+    """Report 15 (ح8): the lead room ends the mission of a vehicle another gouvernorat sent; the owning room is told."""
+    assignment, owner = await interventions.release_incoming(session, principal, assignment_id, body.note)
+    await _incident_audit(
+        session,
+        principal,
+        "assignment.incoming_released",
+        assignment.incident_id,
+        body.note,
+        {"assignment_id": str(assignment_id), "owner_gouvernorat": owner},
+    )
+    await session.commit()
+    return await interventions.assignment_out(session, assignment_id)
+
+
 @router.post("/incidents/{incident_id}/close", response_model=schemas.IncidentDetail)
 async def close_incident(
     principal: Closer, session: Session, incident_id: uuid.UUID, body: schemas.CloseIn

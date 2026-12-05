@@ -123,7 +123,8 @@
     "consumables": "Consommables et péremption",
     "forecastSources": "Débit des oueds et sécheresse",
     "auditor": "Fenêtre de l'auditeur",
-    "dataSync": "Synchronisation des données"
+    "dataSync": "Synchronisation des données",
+    "forecastSkill": "Fiabilité de la prévision"
   },
   "header": {
     "scope": "Périmètre géographique",
@@ -1250,7 +1251,8 @@
       "command_decision": "Décision du commandant",
       "mission_step": "Étape de la mission",
       "record_saved": "Relevé de mission modifié",
-      "team_record": "Équipage et ressources (équipe)"
+      "team_record": "Équipage et ressources (équipe)",
+      "incoming_released": "Renfort reçu libéré"
     },
     "via": {
       "suggestion": "(suggestion confirmée)",
@@ -2082,7 +2084,16 @@
       "noneInDelegation": "Aucune unité disponible dans la délégation {{name}}. Les plus proches des autres délégations :",
       "fromDelegation": "Délégation {{name}}",
       "reinforcement": "Renfort de la délégation {{from}} vers la délégation {{to}}",
-      "outside": "Le point est hors des délégations du gouvernorat"
+      "outside": "Le point est hors des délégations du gouvernorat",
+      "releaseIncoming": "Libérer le renfort reçu",
+      "releaseIncomingLabel": "Libérer {{who}} et prévenir sa salle",
+      "releaseIncomingHint": "Moyen d’un autre gouvernorat : ses étapes relèvent de sa salle ; votre salle pilote peut mettre fin à sa mission, sa salle est prévenue aussitôt.",
+      "incomingToast": {
+        "title": "Mission de votre renfort terminée",
+        "body": "{{resource}} ({{unit}}) sur « {{incident}} » : mission terminée par {{by}}, salle pilote.",
+        "open": "Ouvrir l’intervention",
+        "region": "Avis sur les renforts envoyés"
+      }
     },
     "callout": {
       "title": "Appel aux volontaires",
@@ -2553,7 +2564,8 @@
     },
     "prefilled": {
       "weather_suggestion": "Formulaire prérempli à partir d’une alerte météo suggérée. Vérifiez chaque champ : rien n’est envoyé avant votre publication.",
-      "recommendation": "Formulaire prérempli à partir d’une recommandation. Vérifiez chaque champ : rien n’est envoyé avant votre publication."
+      "recommendation": "Formulaire prérempli à partir d’une recommandation. Vérifiez chaque champ : rien n’est envoyé avant votre publication.",
+      "neighbours": "Formulaire prérempli pour alerter le voisinage d’une institution en feu. Relisez chaque champ : rien n’est envoyé avant votre publication."
     },
     "fourEyes": {
       "explain": "Vous avez rédigé ou modifié en dernier cette alerte : un second responsable la publie (principe des quatre yeux). En urgence, si aucun second responsable n’est joignable, indiquez le motif pour la publier seul : il est inscrit au journal d’audit et un second responsable devra la revoir après publication.",
@@ -2590,7 +2602,24 @@
       "gouvernorat": "Gouvernorat",
       "status": "État",
       "acked": "Lu le {{at}} ({{by}})",
-      "waiting": "En attente"
+      "waiting": "En attente",
+      "remind": "Relancer ceux qui n'ont pas confirmé ({{count}})",
+      "export": "Exporter les accusés de lecture",
+      "reminded": "{{reminded}} institution(s) relancée(s) ; {{recent}} relancée(s) il y a peu, non relancée(s) à nouveau.",
+      "reminders": "Relancée {{count}} fois, la dernière {{at}}"
+    },
+    "alertInOrgSpace": "L’alerte apparaît aussi dans l’espace de chaque institution de sa zone (portail et application).",
+    "alertAck": "Demander un accusé aux institutions sensibles",
+    "alertAckKinds": "Types appelés à accuser réception",
+    "alertAckKindsHint": "Sans choix : toutes les institutions de la zone. Les autres la lisent sans accusé.",
+    "neighbours": {
+      "open": "Alerter les institutions voisines",
+      "title": "Institutions voisines",
+      "radius": "Rayon",
+      "meters": "{{n}} m",
+      "none": "Aucune institution active dans ce rayon.",
+      "draft": "Ouvrir le formulaire d’alerte ({{n}} institutions)",
+      "hint": "Ouvre une alerte géographique préremplie (le cercle, le texte, l’accusé demandé aux écoles et établissements de santé). Rien n’est envoyé avant relecture et publication."
     }
   },
   "tips": {
@@ -3067,6 +3096,48 @@
         "high": "Élevée",
         "medium": "Moyenne",
         "low": "Faible"
+      }
+    },
+    "skill": {
+      "title": "Fiabilité de la prévision",
+      "intro": "Chaque mise à jour météo garde ce qu'elle prévoyait pour les jours suivants ; on le compare à ce qui a été observé, selon le seuil de chaque gouvernorat, et chaque suggestion à ce qui l'a suivie.",
+      "month": "Mois",
+      "export": "Exporter le rapport de fiabilité",
+      "scores": "Prévu et observé",
+      "noScores": "Pas encore de jours prévus et observés pour ce mois.",
+      "metric": "Aléa",
+      "days": "Jours",
+      "hits": "Détections",
+      "misses": "Manqués",
+      "falseAlarms": "Fausses alertes",
+      "pod": "Taux de détection",
+      "far": "Taux de fausses alertes",
+      "lead": "Délai (jours)",
+      "suggestions": "Suite des suggestions",
+      "noSuggestions": "Aucune suggestion ce mois-ci.",
+      "at": "Date",
+      "status": "État",
+      "after": "Ce qui a suivi",
+      "notMeasured": "Non mesuré (pas de catégorie pour le vent)",
+      "nothingAfter": "Aucune intervention",
+      "incidentsAfter": "{{count}} intervention(s), la première après {{hours}} h",
+      "incidents": "Interventions météo",
+      "incidentsSummary": "{{warned}} intervention(s) météo sur {{total}} précédée(s) d'une alerte.",
+      "category": "Catégorie",
+      "warned": "Alerte avant ?",
+      "warnedBefore": "Oui, {{hours}} h avant",
+      "unwarned": "Sans alerte",
+      "metricName": {
+        "fire_danger": "Danger d'incendie",
+        "wind_gust": "Rafales",
+        "rain_24h": "Pluie 24 h",
+        "rain_1h": "Pluie 1 h"
+      },
+      "state": {
+        "pending": "En attente",
+        "accepted": "Acceptée",
+        "dismissed": "Écartée",
+        "expired": "Expirée"
       }
     }
   },
@@ -6114,7 +6185,8 @@
       "resources": "Moyens engagés",
       "volunteersHint": "et {{n}} volontaires",
       "decisionsDone": "Décisions exécutées",
-      "meanHours": "Exécution moyenne {{h}} h"
+      "meanHours": "Exécution moyenne {{h}} h",
+      "transported": "Transportés à l’hôpital"
     },
     "map": {
       "aria": "Carte de commandement : les gouvernorats et le niveau de leurs axes. Les listes à côté donnent toutes les valeurs.",
@@ -6240,7 +6312,8 @@
         "reopen": "Rouvrir l'axe",
         "reopenReason": "Motif de la réouverture (un nouveau cas, par exemple)"
       },
-      "summaryExport": "Synthèse de crise"
+      "summaryExport": "Synthèse de crise",
+      "partnerMeans": "Moyens des partenaires"
     },
     "add": {
       "shelter": "Ajouter un centre",
@@ -8181,6 +8254,12 @@
       "alarm": "Capteur : alarme",
       "silent": "Capteur : muet ou arrêté",
       "noReading": "Aucune mesure"
+    },
+    "export": {
+      "label": "Exporter les capteurs",
+      "value": "Dernière valeur",
+      "at": "Dernière lecture",
+      "state": "État"
     }
   },
   "towers": {
@@ -8221,7 +8300,11 @@
       "fovShort": "Ouverture",
       "range": "Portée (mètres)",
       "rangeShort": "Portée",
-      "simulated": "Tour d’essai [SIM]"
+      "simulated": "Tour d’essai [SIM]",
+      "owner": "Organisme propriétaire",
+      "ownerNone": "— non précisé —",
+      "keeper": "Gardien",
+      "keeperPhone": "Téléphone du gardien"
     },
     "form": {
       "newTitle": "Nouvelle tour",
@@ -8229,7 +8312,8 @@
     },
     "errors": {
       "label": "Le nom est obligatoire.",
-      "view": "La direction, l’ouverture et la portée sont obligatoires."
+      "view": "La direction, l’ouverture et la portée sont obligatoires.",
+      "keeperPhone": "Le numéro du gardien n'est pas valide."
     },
     "key": {
       "title": "Clés de la tour {{code}}",
@@ -8257,6 +8341,16 @@
       "tower": "Tour de guet",
       "alert": "Tour : feu ou fumée dans l’heure",
       "view": "Champ de vision d’une tour"
+    },
+    "openIntervention": "Ouvrir une intervention",
+    "nearbyIntervention": "Une intervention est ouverte près du lieu estimé :",
+    "nearbyOpen": "la voir",
+    "joinIntervention": "s’y rattacher",
+    "estimate": "Lieu estimé",
+    "estimateCross": "Croisement des vues de {{towers}} (± {{r}} m)",
+    "estimateBearing": "Direction d’une seule tour : milieu du champ de vue (± {{r}} m)",
+    "export": {
+      "label": "Exporter les tours"
     }
   },
   "drones": {
@@ -15578,6 +15672,22 @@
       "gouvernorat": "Gouvernorat",
       "at": "Date",
       "open": "Ouvrir le parcours"
+    }
+  },
+  "devices": {
+    "silent": {
+      "region": "Appareils muets",
+      "title": {
+        "sensor": "Un capteur n'émet plus",
+        "tower": "La caméra d'une tour s'est arrêtée"
+      },
+      "body": "{{code}} · {{name}}, dernier signal {{since}}",
+      "owner": "Organisme propriétaire : {{body}}.",
+      "keeper": "Gardien : {{name}}",
+      "open": {
+        "sensor": "Page des capteurs",
+        "tower": "Page des tours"
+      }
     }
   }
 }

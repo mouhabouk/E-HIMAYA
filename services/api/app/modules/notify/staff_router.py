@@ -6,11 +6,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import get_session
 from app.core.ratelimit import enforce, opaque
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
-from app.modules.notify import schemas, service
+from app.modules.notify import neighbours, schemas, service
+from app.modules.register.service import gouvernorat_names
 from app.modules.reports.staff_router import READ_ROLES
 
 router = APIRouter(prefix="/api/v1/staff", tags=["staff-notifications"])
@@ -87,6 +89,23 @@ async def lookup_user(principal: UserLookup, session: Session, body: schemas.Use
     return found
 
 
+@router.get("/notifications/neighbours/{org_id}", response_model=neighbours.NeighboursOut)
+async def institution_neighbours(
+    principal: Editor, session: Session, org_id: uuid.UUID, radius_m: int = 1000
+) -> neighbours.NeighboursOut:
+    """Report 18 (م5): the institutions around one on fire, and the alert form prefilled for them (nothing is sent)."""
+    out = await neighbours.neighbours(session, org_id, radius_m)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="notification.neighbours",
+        target=f"org:{org_id}",
+        details={"radius_m": radius_m, "neighbours": len(out.neighbours)},
+    )
+    await session.commit()
+    return out
+
+
 @router.get("/notifications/{message_id}", response_model=schemas.MessageOut)
 async def get_message(principal: Editor, session: Session, message_id: uuid.UUID) -> schemas.MessageOut:
     return await service.message_out(session, await service.get_in_scope(session, principal, message_id))
@@ -120,6 +139,60 @@ async def message_audience(principal: Editor, session: Session, message_id: uuid
 async def message_acks(principal: Editor, session: Session, message_id: uuid.UUID) -> schemas.OrgAcks:
     """Institutions reached by an "organizations" message and their read acknowledgements (phase P2b)."""
     return await service.org_acks(session, await service.get_in_scope(session, principal, message_id))
+
+
+@router.get("/notifications/{message_id}/acks/export")
+async def export_acks(
+    principal: Editor, session: Session, message_id: uuid.UUID, format: table_export.Format = "xlsx"
+) -> Response:
+    """Report 18 (م1): the acknowledgements of a message as CSV, Excel or PDF (the export rule)."""
+    message = await service.get_in_scope(session, principal, message_id)
+    acks = await service.org_acks(session, message)
+    names = await gouvernorat_names(session)
+    title = (message.title or {}).get("ar") or next(iter((message.title or {}).values()), "")
+    head = ["المؤسسة", "الصنف", "الولاية", "الحالة", "تاريخ التأكيد", "أكّده", "عدد التذكيرات", "آخر تذكير"]
+    rows = [
+        [
+            i.name,
+            i.kind,
+            names.get(i.gouvernorat_code or 0, "—"),
+            "أكّدت الاطلاع" if i.acked_at else "في الانتظار",
+            i.acked_at,
+            i.acked_by or "",
+            i.reminders,
+            i.reminded_at,
+        ]
+        for i in acks.items
+    ]
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="notification.acks_export",
+        target=f"notification:{message_id}",
+        details={"format": format, "count": len(rows)},
+    )
+    await session.commit()
+    subtitle = f"{title} · أكّدت {acks.acked} من {acks.targeted}"
+    book = table_export.single("تأكيدات الاطلاع على الرسالة", head, rows, subtitle)
+    return table_export.respond(book, format, f"message-acks-{str(message_id)[:8]}")
+
+
+@router.post("/notifications/{message_id}/acks/remind", response_model=schemas.OrgRemindOut)
+async def remind_acks(
+    principal: Editor, session: Session, message_id: uuid.UUID, body: schemas.OrgRemindIn | None = None
+) -> schemas.OrgRemindOut:
+    """Report 18 (م2): remind the institutions that have not confirmed reading the message yet."""
+    message = await service.get_in_scope(session, principal, message_id, lock=True)
+    out = await service.remind_orgs(session, principal, message, body.org_ids if body else None)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="notification.acks_remind",
+        target=f"notification:{message_id}",
+        details={"reminded": out.reminded, "recent": out.recent},
+    )
+    await session.commit()
+    return out
 
 
 @router.post("/notifications/{message_id}/publish", response_model=schemas.MessageOut)

@@ -152,6 +152,7 @@ import { VolunteersPage } from "./pages/VolunteersPage";
 import { WeatherSuggestionsPage } from "./pages/WeatherSuggestionsPage";
 import { FireReadinessPage } from "./pages/FireReadinessPage";
 import { ForecastSourcesPage } from "./pages/ForecastSourcesPage";
+import { ForecastSkillPage } from "./pages/ForecastSkillPage";
 import { MenuOrderPage } from "./pages/MenuOrderPage";
 import { SyncPage } from "./pages/SyncPage";
 import { SystemsPage } from "./pages/SystemsPage";
@@ -670,6 +671,15 @@ export function AppRoutes() {
           element={
             <Gate allow={canReadForecastSources}>
               <ForecastSourcesPage />
+            </Gate>
+          }
+        />
+        {/* Report 20 (ط3, ط4): the skill of the forecast, a tab of the weather suggestions. */}
+        <Route
+          path="weather/suggestions/skill"
+          element={
+            <Gate allow={(r) => canReviewWeatherSuggestions(r) || canReadForecastSources(r)}>
+              <ForecastSkillPage />
             </Gate>
           }
         />

@@ -43,6 +43,8 @@ import { canDraftMessage, canPublishMessage } from "../lib/roles";
 import { ORG_KINDS } from "../lib/types";
 import { MessageKindTag, MessageStatusTag, StatsText, TargetText } from "./NotificationsPage";
 import { PageTitle } from "../components/PageTitle";
+import { ExportButtons } from "../components/ExportButtons";
+import { useCan } from "../lib/features";
 
 const LANGS = TIP_LANGUAGES;
 const LANG_DIR = { ar: "rtl", fr: "ltr", en: "ltr" } as const;
@@ -222,10 +224,42 @@ function GouvernoratTargets({ form, setForm }: { form: MessageForm; setForm: (pa
 }
 
 /** Phase P2b: an "organizations" message for some kinds only, and whether each institution confirms reading it. */
-function OrgTargets({ form, setForm }: { form: MessageForm; setForm: (patch: Partial<MessageForm>) => void }) {
+function OrgTargets({
+  form,
+  setForm,
+  alert = false,
+}: {
+  form: MessageForm;
+  setForm: (patch: Partial<MessageForm>) => void;
+  /** Report 18 (م3): an alert reaches every institution in its area; the kinds picked are asked to acknowledge it. */
+  alert?: boolean;
+}) {
   const { t } = useTranslation();
   const toggle = (kind: (typeof ORG_KINDS)[number], on: boolean) =>
     setForm({ orgKinds: on ? [...form.orgKinds, kind] : form.orgKinds.filter((k) => k !== kind) });
+  const kinds = (
+    <fieldset className="chips">
+      <legend>{t(alert ? "notify.alertAckKinds" : "notify.orgKinds")}</legend>
+      <p className="muted">{t(alert ? "notify.alertAckKindsHint" : "notify.orgKindsHint")}</p>
+      {ORG_KINDS.map((k) => (
+        <label key={k} className="chip-toggle">
+          <input type="checkbox" checked={form.orgKinds.includes(k)} onChange={(e) => toggle(k, e.target.checked)} />
+          <span>{t(`orgs.kind.${k}`)}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+  if (alert)
+    return (
+      <>
+        <p className="muted">{t("notify.alertInOrgSpace")}</p>
+        <label className="checkbox">
+          <input type="checkbox" checked={form.ackRequired} onChange={(e) => setForm({ ackRequired: e.target.checked })} />
+          <span>{t("notify.alertAck")}</span>
+        </label>
+        {form.ackRequired && kinds}
+      </>
+    );
   return (
     <>
       <fieldset className="chips">
@@ -253,13 +287,51 @@ function OrgAcksPanel({ message }: { message: Message }) {
   const { api } = useServices();
   const fmt = useFormat();
   const gouvernorats = useGouvernorats();
+  const qc = useQueryClient();
   const acks = useQuery({
     queryKey: opsKeys.acks(message.id),
     queryFn: ({ signal }) => api.messageAcks(message.id, signal),
   });
+  // Report 18 (م1, م2): export the confirmations; remind the institutions still waiting (held by catalogue keys).
+  const exporter = useCan("notifications.acks_export", true);
+  const reminder = useCan("notifications.acks_remind", true);
+  const remind = useMutation({
+    mutationFn: () => api.remindAcks(message.id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: opsKeys.acks(message.id) }),
+  });
+  const waiting = acks.data ? acks.data.targeted - acks.data.acked : 0;
   return (
     <section className="card" aria-labelledby="sec-acks">
       <h2 id="sec-acks">{t("notify.acks.title")}</h2>
+      <div className="actions">
+        {reminder && message.status === "published" && (
+          <button
+            type="button"
+            className="btn btn--small"
+            disabled={waiting === 0 || remind.isPending}
+            onClick={() => remind.mutate()}
+          >
+            {t("notify.acks.remind", { count: waiting })}
+          </button>
+        )}
+        {exporter && (
+          <ExportButtons
+            label={t("notify.acks.export")}
+            disabled={!acks.data || acks.data.items.length === 0}
+            file={(format) => api.exportAcks(message.id, format)}
+          />
+        )}
+      </div>
+      {remind.data && (
+        <p className="alert alert--info" role="status">
+          {t("notify.acks.reminded", { reminded: remind.data.reminded, recent: remind.data.recent })}
+        </p>
+      )}
+      {remind.isError && (
+        <p className="alert alert--error" role="alert">
+          {t(errorMessageKey(remind.error))}
+        </p>
+      )}
       {acks.isPending && <Loading />}
       {acks.isError && <ErrorBox error={acks.error} onRetry={() => void acks.refetch()} />}
       {acks.data && (
@@ -296,6 +368,14 @@ function OrgAcksPanel({ message }: { message: Message }) {
                           </span>
                         ) : (
                           <span className="tag tag--level-warn">{t("notify.acks.waiting")}</span>
+                        )}
+                        {!!row.reminders && (
+                          <div className="muted">
+                            {t("notify.acks.reminders", {
+                              count: row.reminders,
+                              at: row.reminded_at ? fmt.dateTime(row.reminded_at) : "—",
+                            })}
+                          </div>
                         )}
                       </td>
                     </tr>
@@ -647,6 +727,7 @@ function Composer({ message, kind }: { message: Message | null; kind: MessageKin
           form.audience !== "user" && <GouvernoratTargets form={form} setForm={setForm} />
         )}
         {kind === "info" && form.audience === "organizations" && <OrgTargets form={form} setForm={setForm} />}
+        {kind === "alert" && <OrgTargets form={form} setForm={setForm} alert />}
 
         <fieldset className="chips">
           <legend>{t("notify.fields.channels")}</legend>
@@ -903,9 +984,9 @@ function SentMessage({ message }: { message: Message }) {
                 </dd>
               </>
             )}
-            {message.audience === "organizations" && (
+            {(message.audience === "organizations" || (message.kind === "alert" && message.ack_required)) && (
               <>
-                <dt>{t("notify.orgKinds")}</dt>
+                <dt>{t(message.kind === "alert" ? "notify.alertAckKinds" : "notify.orgKinds")}</dt>
                 <dd>
                   {message.org_kinds?.length
                     ? message.org_kinds.map((k) => t(`orgs.kind.${k}`)).join(t("common.listSeparator"))

@@ -25,6 +25,11 @@ export interface Tower {
   last_event: { at: string; label: TowerLabel; confidence: number } | null;
   /** Closed GeoJSON ring of [lon, lat]. */
   field_of_view: [number, number][];
+  /** Report 19 (ب1): the body owning the tower (register of bodies) and its keeper on site, to call. */
+  owner_body_id?: string | null;
+  owner_body_name?: string | null;
+  keeper_name?: string | null;
+  keeper_phone?: string | null;
   created_by_name: string | null;
   updated_at: string;
   archived_at?: string | null;
@@ -43,6 +48,9 @@ export interface TowerUpdate {
   bearing_deg: number;
   fov_deg: number;
   range_m: number;
+  owner_body_id?: string | null;
+  keeper_name?: string | null;
+  keeper_phone?: string | null;
 }
 
 export interface TowerIn extends TowerUpdate {

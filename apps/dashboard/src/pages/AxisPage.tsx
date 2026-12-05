@@ -468,6 +468,8 @@ export function AxisPage() {
   const bounds = areaBounds([...family.map((x) => x.area), ...d.evacuations.map((e) => e.area)]) ?? initialBoundsFor(a.gouvernorat_code);
   const due = hoursUntil(a.next_sitrep_at);
   const kinds = Object.entries(f.resources_by_kind).map(([k, v]) => ({ label: t(`resources.kind.${k}`, { defaultValue: k }), value: v }));
+  // Report 15 (ح6): the partner bodies' means, apart from the Civil Protection's own vehicles.
+  const partners = Object.entries(f.partner_means ?? {}).map(([k, v]) => ({ label: t(`crisis.seats.means.${k}`, { defaultValue: k }), value: v }));
   const levels = Object.fromEntries(family.filter((x) => x.gouvernorat_code).map((x) => [x.gouvernorat_code as number, x.level]));
   return (
     <div className="ops-room">
@@ -578,6 +580,12 @@ export function AxisPage() {
       <div className="ops-side ops-side--end">
         <Panel title={t("crisis.command.resources")}>
           {kinds.length ? <Bars items={kinds} /> : <p className="ops-empty">{t("crisis.command.noResources")}</p>}
+          {partners.length > 0 && (
+            <>
+              <h3 className="ops-subtitle">{t("crisis.axis.partnerMeans")}</h3>
+              <Bars items={partners} />
+            </>
+          )}
         </Panel>
         <Panel title={t("crisis.axis.shelters", { n: d.shelters.length })}>
           <ul className="shelter-list">

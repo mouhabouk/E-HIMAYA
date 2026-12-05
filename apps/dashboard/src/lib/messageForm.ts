@@ -186,6 +186,9 @@ export function toMessageBody(form: MessageForm, version?: number): MessageBody 
     cap_urgency: form.capUrgency || null,
     cap_certainty: form.capCertainty || null,
     cap_response: form.capResponse || null,
+    // Report 18 (م3): the institutions in the area see the alert; the kinds named are asked to acknowledge it.
+    org_kinds: form.ackRequired ? [...form.orgKinds].sort() : [],
+    ack_required: form.ackRequired,
     area:
       form.areaMode === "polygon"
         ? { gouvernorat_codes: [], polygon: toPolygon(form.vertices) }

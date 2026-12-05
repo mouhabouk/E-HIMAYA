@@ -231,6 +231,53 @@ describe("OperationsPanel", () => {
     );
   });
 
+  it("lets the lead room end an incoming vehicle's mission, not move its steps (report 15, ح8)", async () => {
+    const incoming = makeAssignment({
+      status: "on_scene",
+      resource: {
+        id: "res-9",
+        label: "FPT-SB",
+        kind: "fire_engine",
+        unit_name: "وحدة سيدي بوزيد",
+        gouvernorat_code: 43,
+      },
+    });
+    const api = fakeApi({
+      releaseIncoming: vi.fn(() =>
+        Promise.resolve({ ...incoming, status: "released" as const }),
+      ),
+    });
+    renderApp(
+      <OperationsPanel
+        incident={makeIncidentDetail({
+          gouvernorat_code: 61,
+          assignments: [incoming],
+          callouts: [],
+        })}
+      />,
+      { api, lang: "fr" },
+    );
+    const table = screen.getByRole("table", { name: "Engagements actifs" });
+    expect(
+      within(table).queryByRole("button", { name: /Terminé$/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.change(
+      await within(table).findByLabelText("Note (facultative)"),
+      { target: { value: "Fin du besoin" } },
+    );
+    fireEvent.click(
+      within(table).getByRole("button", {
+        name: "Libérer FPT-SB · Fourgon d’incendie et prévenir sa salle",
+      }),
+    );
+    await waitFor(() =>
+      expect(api.releaseIncoming).toHaveBeenCalledWith(
+        incoming.id,
+        "Fin du besoin",
+      ),
+    );
+  });
+
   it("prints the mission sheet the team takes to the scene", async () => {
     const createObjectURL = vi.fn(() => "blob:sheet");
     Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });

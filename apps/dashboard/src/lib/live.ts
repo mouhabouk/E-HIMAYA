@@ -20,6 +20,34 @@ import type { CertificateEvent, IncidentSummary, Media, StaffOrg, StaffReport } 
 import type { SyncItem } from "./sync";
 import type { WeatherSuggestion } from "./weatherTypes";
 
+/** Report 15 (ح8): what the owning room is told when the lead room ends its vehicle's mission. */
+export interface IncomingReleased {
+  id: string;
+  incident_id: string;
+  incident_title: string | null;
+  resource: string;
+  resource_kind: string;
+  unit_name: string;
+  lead_gouvernorat_code: number;
+  by: string;
+  status: "released" | "cancelled";
+  note: string | null;
+}
+
+/** Report 21 (ب6): a sensor or a tower that stopped sending, with who keeps it on site. */
+export interface SilentDevice {
+  kind: "sensor" | "tower";
+  id: string;
+  code: string;
+  name: string;
+  since: string | null;
+  gouvernorat_code: number | null;
+  simulated: boolean;
+  owner_body: string | null;
+  keeper_name: string | null;
+  keeper_phone: string | null;
+}
+
 export type LiveEvent =
   | { type: "report.created"; report: StaffReport }
   | { type: "report.status_changed"; report: StaffReport }
@@ -64,6 +92,8 @@ export type LiveEvent =
       simulated?: boolean;
       media_id?: string | null;
       at?: string | null;
+      /** Report 19 (ب3): the tower's suggestion, from which the room opens an intervention. */
+      suggestion_id?: string | null;
     }
   | { type: "stream.recording"; stream_id: string; media_id: string; report_id?: string | null }
   // Phase 7, normalised by parsePhase7Event (the contract names the events, not their payload).
@@ -92,6 +122,14 @@ export type LiveEvent =
       gouvernorat_code: number | null;
       simulated: boolean;
     }
+  /** Report 15 (ح8): the lead room ended the mission of a vehicle this room sent it. */
+  | {
+      type: "assignment.incoming_released";
+      assignment: IncomingReleased;
+      gouvernorat_codes: number[];
+    }
+  /** Report 21 (ب6): a sensor or a tower went silent (once per silence). */
+  | { type: "device.silent"; device: SilentDevice; gouvernorat_code: number | null }
   /** OS8-3: the morning review reminder of the address warnings of a gouvernorat (once a day, from 08:00). */
   | {
       type: "address_warnings.review_reminder";
@@ -348,6 +386,18 @@ function parseEvent(raw: unknown): LiveEvent | { type: "ready" } | null {
         typeof m.score === "number"
         ? (m as unknown as LiveEvent)
         : null;
+    case "assignment.incoming_released": {
+      const a = m.assignment as { id?: unknown; incident_id?: unknown } | undefined;
+      return a && typeof a === "object" && typeof a.id === "string" && typeof a.incident_id === "string"
+        ? (m as unknown as LiveEvent)
+        : null;
+    }
+    case "device.silent": {
+      const d = m.device as { id?: unknown; kind?: unknown } | undefined;
+      return d && typeof d === "object" && typeof d.id === "string" && (d.kind === "sensor" || d.kind === "tower")
+        ? (m as unknown as LiveEvent)
+        : null;
+    }
     case "address_warnings.review_reminder":
       return typeof m.day === "string" && typeof m.late === "number" && typeof m.soon === "number"
         ? (m as unknown as LiveEvent)

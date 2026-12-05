@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_session, get_system_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
+from app.modules.liaison.models import Body
 from app.modules.reports.staff_router import READ_ROLES
 from app.modules.sensors.gateway import Gateway
 from app.modules.streams import mediamtx
@@ -45,7 +46,7 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
-def _out(tower: CameraTower, stream: LiveStream, last: TowerEvent | None) -> schemas.TowerOut:
+def _out(tower: CameraTower, stream: LiveStream, last: TowerEvent | None, owner: str | None = None) -> schemas.TowerOut:
     return schemas.TowerOut(
         id=tower.stream_id,
         code=tower.code,
@@ -62,9 +63,31 @@ def _out(tower: CameraTower, stream: LiveStream, last: TowerEvent | None) -> sch
         field_of_view=domain.wedge(tower.lat, tower.lon, tower.bearing_deg, tower.fov_deg, tower.range_m),
         created_by_name=tower.created_by_name,
         updated_at=tower.updated_at,
+        owner_body_id=tower.owner_body_id,
+        owner_body_name=owner,
+        keeper_name=tower.keeper_name,
+        keeper_phone=tower.keeper_phone,
         archived_at=tower.archived_at,
         archived_by_name=tower.archived_by_name,
     )
+
+
+async def _owners(session: AsyncSession, towers: list[CameraTower]) -> dict[uuid.UUID, str]:
+    """Report 19 (ب1): the names of the bodies owning the towers (national bodies, read by every room)."""
+    ids = {t.owner_body_id for t in towers if t.owner_body_id is not None}
+    if not ids:
+        return {}
+    return dict((await session.execute(select(Body.id, Body.name).where(Body.id.in_(ids)))).tuples().all())
+
+
+async def _owner(session: AsyncSession, body_id: uuid.UUID | None) -> str | None:
+    """The owning body must exist in the register of bodies (422 otherwise); its name."""
+    if body_id is None:
+        return None
+    name = await session.scalar(select(Body.name).where(Body.id == body_id))
+    if name is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown_body")
+    return name
 
 
 async def _last_event(session: AsyncSession, tower_id: uuid.UUID) -> TowerEvent | None:
@@ -119,8 +142,12 @@ async def list_towers(principal: Reader, session: Session, archived: bool = Fals
             .order_by(TowerEvent.stream_id, TowerEvent.at.desc())
         )
     }
+    owners = await _owners(session, [t for t, _ in rows])
     return schemas.TowerPage(
-        items=[_out(t, s, last.get(t.stream_id)) for t, s in rows], can_manage=_can_manage(principal)
+        items=[
+            _out(t, s, last.get(t.stream_id), owners.get(t.owner_body_id) if t.owner_body_id else None) for t, s in rows
+        ],
+        can_manage=_can_manage(principal),
     )
 
 
@@ -136,6 +163,7 @@ async def create_tower(principal: Manager, session: Session, body: schemas.Tower
     stream, token = await streams.register_fixed(
         session, streams.FixedSource(Source.CAMERA, body.label, code, body.lat, body.lon), actor
     )
+    owner = await _owner(session, body.owner_body_id)
     key = domain.new_key()
     tower = CameraTower(
         stream_id=stream.id,
@@ -147,6 +175,9 @@ async def create_tower(principal: Manager, session: Session, body: schemas.Tower
         fov_deg=body.fov_deg,
         range_m=body.range_m,
         simulated=body.simulated,
+        owner_body_id=body.owner_body_id,
+        keeper_name=body.keeper_name or None,
+        keeper_phone=body.keeper_phone or None,
         key_enc=service.seal_key(key),
         created_by=actor,
         created_by_name=audit.name_of(principal),
@@ -166,7 +197,7 @@ async def create_tower(principal: Manager, session: Session, body: schemas.Tower
         gouvernorats=[code],
     )
     out = schemas.TowerCreated(
-        tower=_out(tower, stream, None),
+        tower=_out(tower, stream, None, owner),
         edge_key=key,
         publish_token=token,
         publish_url_rtsp=streams.rtsp_publish_url(stream),
@@ -184,9 +215,11 @@ async def update_tower(
     if not _can_manage(principal, tower.gouvernorat_code):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "out_of_scope")
     before = {"bearing_deg": tower.bearing_deg, "fov_deg": tower.fov_deg, "range_m": tower.range_m}
+    owner = await _owner(session, body.owner_body_id)
     stream.label = body.label
-    for field in ("lat", "lon", "bearing_deg", "fov_deg", "range_m"):
+    for field in ("lat", "lon", "bearing_deg", "fov_deg", "range_m", "owner_body_id"):
         setattr(tower, field, getattr(body, field))
+    tower.keeper_name, tower.keeper_phone = body.keeper_name or None, body.keeper_phone or None
     tower.updated_at = _now()
     await audit.record(
         session,
@@ -199,7 +232,7 @@ async def update_tower(
         },
         gouvernorats=[tower.gouvernorat_code],
     )
-    out = _out(tower, stream, await _last_event(session, tower.stream_id))
+    out = _out(tower, stream, await _last_event(session, tower.stream_id), owner)
     await session.commit()
     return out
 
@@ -225,7 +258,7 @@ async def archive_tower(principal: Manager, session: Session, tower_id: uuid.UUI
         details={"code": tower.code},
         gouvernorats=[tower.gouvernorat_code],
     )
-    out = _out(tower, stream, await _last_event(session, tower.stream_id))
+    out = _out(tower, stream, await _last_event(session, tower.stream_id), await _owner(session, tower.owner_body_id))
     await session.commit()
     if kick:
         await mediamtx.kick(stream.path)
@@ -248,7 +281,8 @@ async def rotate_key(principal: Manager, session: Session, tower_id: uuid.UUID) 
         details={"code": tower.code, "key_version": tower.key_version},
         gouvernorats=[tower.gouvernorat_code],
     )
-    out = schemas.TowerKeyOut(tower=_out(tower, stream, await _last_event(session, tower.stream_id)), edge_key=key)
+    last = await _last_event(session, tower.stream_id)
+    out = schemas.TowerKeyOut(tower=_out(tower, stream, last, await _owner(session, tower.owner_body_id)), edge_key=key)
     await session.commit()
     return out
 

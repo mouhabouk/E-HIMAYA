@@ -600,6 +600,8 @@ IDEAS: tuple[Idea, ...] = (
         "map",
         ("sensors",),
         layers=("sensors",),
+        # Report 19 (ب6): a sensor or a tower fallen silent is told to its room.
+        loops=("device-silence",),
     ),
     Idea(
         "towers",

@@ -131,6 +131,13 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /reports",
             act_as=R.OPERATOR,
         ),
+        # Report 19 (ب3): a watch tower's suggestion opens an intervention at the estimated place.
+        button(
+            "reports.from_tower",
+            ("فتح تدخل من اقتراح برج", "Ouvrir une intervention (tour)", "Open an intervention from a tower"),
+            "POST /reports/from-tower/{suggestion_id}",
+            act_as=R.OPERATOR,
+        ),
         button(
             "reports.status",
             ("تغيير حالة البلاغ", "Changer le statut", "Change the status"),
@@ -575,6 +582,13 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /assignments/{assignment_id}/status",
             "PUT /assignments/{assignment_id}/target",
             "POST /incidents/{incident_id}/hospitals",
+            act_as=R.OPERATOR,
+        ),
+        # Report 15 (ح8): the lead room ends the mission of a vehicle another gouvernorat sent it.
+        button(
+            "incidents.release_incoming",
+            ("إنهاء مهمة وسيلة وافدة", "Libérer un renfort reçu", "Release an incoming vehicle"),
+            "POST /assignments/{assignment_id}/release-incoming",
             act_as=R.OPERATOR,
         ),
         button(
@@ -2597,6 +2611,26 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /notifications/{message_id}/acknowledge",
             act_as=R.OPS_MANAGER,
         ),
+        # Report 18 (م5): from an institution on fire, its neighbours and the alert form prefilled for them.
+        button(
+            "notifications.neighbours",
+            ("إنذار المؤسسات المجاورة", "Alerter les institutions voisines", "Alert the neighbouring institutions"),
+            "GET /notifications/neighbours/{org_id}",
+            act_as=R.OPS_MANAGER,
+        ),
+        # Report 18 (م1, م2): the acknowledgements of a message exported, and a reminder to those still waiting.
+        button(
+            "notifications.acks_export",
+            ("تصدير تأكيدات الاطلاع", "Exporter les accusés de lecture", "Export the read confirmations"),
+            "GET /notifications/{message_id}/acks/export",
+            act_as=R.OPS_MANAGER,
+        ),
+        button(
+            "notifications.acks_remind",
+            ("تذكير من لم يؤكد", "Relancer ceux qui n'ont pas confirmé", "Remind those who have not confirmed"),
+            "POST /notifications/{message_id}/acks/remind",
+            act_as=R.OPS_MANAGER,
+        ),
         button("notifications.search", ("البحث", "Recherche", "Search")),
     ),
     page(
@@ -2617,6 +2651,13 @@ CATALOGUE: tuple[Spec, ...] = (
             ("قواعد الطقس", "Règles météo", "Weather rules"),
             "PUT /weather/rules",
             act_as=R.OPS_MANAGER,
+        ),
+        # Report 20 (ط3, ط4): the forecast against what was observed, and what followed each suggestion.
+        tab(
+            "weather.skill",
+            ("نجاعة التنبؤ", "Fiabilité de la prévision", "Forecast skill"),
+            "GET /weather/skill",
+            "GET /weather/skill/export",
         ),
     ),
     # OS13 (Yamen 2026-11-15): the daily fire readiness level; the administrator reveals or hides the whole idea here.

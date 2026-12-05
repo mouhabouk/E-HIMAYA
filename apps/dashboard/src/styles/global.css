@@ -17733,3 +17733,11 @@ body::after {
   color: var(--tone-red-ink);
   font-weight: 600;
 }
+
+/* Report 15 (ح6): the partner bodies' means under the Civil Protection's own, in the resources panel of an axis. */
+.ops-subtitle {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}

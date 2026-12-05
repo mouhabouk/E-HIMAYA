@@ -374,6 +374,7 @@ export const TIMELINE_KINDS = [
   "note",
   "assignment_created",
   "assignment_status",
+  "incoming_released",
   "callout_sent",
   "callout_accepted",
   "callout_declined",

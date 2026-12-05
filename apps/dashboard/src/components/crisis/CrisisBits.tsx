@@ -111,6 +111,7 @@ export function FigureTiles({ f }: { f: Figures }) {
       <Kpi label={t("crisis.fig.incidentsOpen")} value={`${fmt.number(f.incidents_open)} / ${fmt.number(f.incidents)}`} tone="red" />
       <Kpi label={t("crisis.fig.deceased")} value={fmt.number(f.deceased)} tone="slate" hint={t("crisis.fig.injuredHint", { n: f.injured })} />
       <Kpi label={t("crisis.fig.rescued")} value={fmt.number(f.rescued)} tone="green" />
+      <Kpi label={t("crisis.fig.transported")} value={fmt.number(f.transported ?? 0)} tone="orange" />
       <Kpi label={t("crisis.fig.evacuated")} value={fmt.number(f.evacuated)} tone="teal" />
       <Kpi label={t("crisis.fig.sheltered")} value={`${fmt.number(f.sheltered)} / ${fmt.number(f.shelter_capacity)}`} tone="sky" share={shelter} />
       <Kpi label={t("crisis.fig.resources")} value={fmt.number(f.resources)} tone="amber" hint={t("crisis.fig.volunteersHint", { n: f.volunteers })} />

@@ -123,7 +123,8 @@
     "consumables": "Consumables and expiry",
     "forecastSources": "River flow and drought",
     "auditor": "Auditor's window",
-    "dataSync": "Data sync"
+    "dataSync": "Data sync",
+    "forecastSkill": "Forecast skill"
   },
   "header": {
     "scope": "Geographic scope",
@@ -1250,7 +1251,8 @@
       "command_decision": "Commander's decision",
       "mission_step": "Mission step",
       "record_saved": "Mission record changed",
-      "team_record": "Crew and resources from the team"
+      "team_record": "Crew and resources from the team",
+      "incoming_released": "Incoming vehicle released"
     },
     "via": {
       "suggestion": "(suggestion confirmed)",
@@ -2082,7 +2084,16 @@
       "noneInDelegation": "No unit available in {{name}} delegation. The nearest from the other delegations:",
       "fromDelegation": "{{name}} delegation",
       "reinforcement": "Reinforcement from {{from}} delegation to {{to}} delegation",
-      "outside": "The point is outside the gouvernorat's delegations"
+      "outside": "The point is outside the gouvernorat's delegations",
+      "releaseIncoming": "Release the incoming vehicle",
+      "releaseIncomingLabel": "Release {{who}} and tell its room",
+      "releaseIncomingHint": "A vehicle from another gouvernorat: its steps belong to its room; your lead room may end its mission, and its room is told at once.",
+      "incomingToast": {
+        "title": "Your reinforcement's mission has ended",
+        "body": "{{resource}} ({{unit}}) on “{{incident}}”: ended by {{by}}, lead room.",
+        "open": "Open the intervention",
+        "region": "Notices on vehicles sent"
+      }
     },
     "callout": {
       "title": "Volunteer call-out",
@@ -2553,7 +2564,8 @@
     },
     "prefilled": {
       "weather_suggestion": "Form prefilled from a suggested weather alert. Check every field: nothing is sent before you publish.",
-      "recommendation": "Form prefilled from a recommendation. Check every field: nothing is sent before you publish."
+      "recommendation": "Form prefilled from a recommendation. Check every field: nothing is sent before you publish.",
+      "neighbours": "Prefilled to alert the neighbours of an institution on fire. Review every field: nothing is sent until you publish it."
     },
     "fourEyes": {
       "explain": "You wrote or last edited this alert, so a second person publishes it (four-eyes principle). In an emergency, when no second person can be reached, give the reason to publish it alone: it is written to the audit log and a second person must review it afterwards.",
@@ -2590,7 +2602,24 @@
       "gouvernorat": "Gouvernorat",
       "status": "Status",
       "acked": "Read on {{at}} ({{by}})",
-      "waiting": "Waiting"
+      "waiting": "Waiting",
+      "remind": "Remind those who have not confirmed ({{count}})",
+      "export": "Export the read confirmations",
+      "reminded": "{{reminded}} institution(s) reminded; {{recent}} reminded a moment ago, not again.",
+      "reminders": "Reminded {{count}} time(s), last {{at}}"
+    },
+    "alertInOrgSpace": "The alert also shows in the space of every institution inside its area (portal and app).",
+    "alertAck": "Ask sensitive institutions to acknowledge",
+    "alertAckKinds": "Kinds asked to acknowledge",
+    "alertAckKindsHint": "None picked: every institution in the area. The others read it without acknowledging.",
+    "neighbours": {
+      "open": "Alert the neighbouring institutions",
+      "title": "Neighbouring institutions",
+      "radius": "Radius",
+      "meters": "{{n}} m",
+      "none": "No active institution within this radius.",
+      "draft": "Open the alert form ({{n}} institutions)",
+      "hint": "Opens a prefilled geographic alert (the circle, the text, an acknowledgement asked of schools and health facilities). Nothing is sent before it is reviewed and published."
     }
   },
   "tips": {
@@ -3067,6 +3096,48 @@
         "high": "High",
         "medium": "Medium",
         "low": "Low"
+      }
+    },
+    "skill": {
+      "title": "Forecast skill",
+      "intro": "Each weather refresh keeps what it forecast for the coming days; it is compared with what was observed against each gouvernorat's threshold, and each suggestion with what followed it.",
+      "month": "Month",
+      "export": "Export the skill report",
+      "scores": "Forecast against observed",
+      "noScores": "No forecast and observed days yet for this month.",
+      "metric": "Hazard",
+      "days": "Days",
+      "hits": "Hits",
+      "misses": "Misses",
+      "falseAlarms": "False alarms",
+      "pod": "Detection rate",
+      "far": "False alarm ratio",
+      "lead": "Lead (days)",
+      "suggestions": "What followed the suggestions",
+      "noSuggestions": "No suggestions this month.",
+      "at": "Date",
+      "status": "Status",
+      "after": "What followed",
+      "notMeasured": "Not measured (no report category for wind)",
+      "nothingAfter": "No incident after",
+      "incidentsAfter": "{{count}} incident(s), the first {{hours}} h after",
+      "incidents": "Weather incidents",
+      "incidentsSummary": "{{warned}} of {{total}} weather incidents were warned of.",
+      "category": "Category",
+      "warned": "Warned before?",
+      "warnedBefore": "Yes, {{hours}} h before",
+      "unwarned": "No warning",
+      "metricName": {
+        "fire_danger": "Fire danger",
+        "wind_gust": "Wind gusts",
+        "rain_24h": "Rain 24 h",
+        "rain_1h": "Rain 1 h"
+      },
+      "state": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "dismissed": "Dismissed",
+        "expired": "Expired"
       }
     }
   },
@@ -6114,7 +6185,8 @@
       "resources": "Resources engaged",
       "volunteersHint": "and {{n}} volunteers",
       "decisionsDone": "Decisions carried out",
-      "meanHours": "Mean {{h}} h to carry out"
+      "meanHours": "Mean {{h}} h to carry out",
+      "transported": "Taken to hospital"
     },
     "map": {
       "aria": "Command map: the gouvernorats and the level of their axes. The lists beside it give every value.",
@@ -6240,7 +6312,8 @@
         "reopen": "Reopen the axis",
         "reopenReason": "Reason for reopening (a new case, for example)"
       },
-      "summaryExport": "Crisis summary"
+      "summaryExport": "Crisis summary",
+      "partnerMeans": "Partner bodies' means"
     },
     "add": {
       "shelter": "Add a shelter",
@@ -8181,6 +8254,12 @@
       "alarm": "Sensor: alarm",
       "silent": "Sensor: silent or off",
       "noReading": "No reading yet"
+    },
+    "export": {
+      "label": "Export the sensors",
+      "value": "Last value",
+      "at": "Last reading",
+      "state": "State"
     }
   },
   "towers": {
@@ -8221,7 +8300,11 @@
       "fovShort": "Opening",
       "range": "Range (metres)",
       "rangeShort": "Range",
-      "simulated": "Trial tower [SIM]"
+      "simulated": "Trial tower [SIM]",
+      "owner": "Owner body",
+      "ownerNone": "— not set —",
+      "keeper": "Keeper",
+      "keeperPhone": "Keeper's phone"
     },
     "form": {
       "newTitle": "New tower",
@@ -8229,7 +8312,8 @@
     },
     "errors": {
       "label": "The name is required.",
-      "view": "Direction, opening and range are required."
+      "view": "Direction, opening and range are required.",
+      "keeperPhone": "The keeper's phone number is not valid."
     },
     "key": {
       "title": "Keys of tower {{code}}",
@@ -8257,6 +8341,16 @@
       "tower": "Watch tower",
       "alert": "Tower: fire or smoke in the last hour",
       "view": "A tower’s field of view"
+    },
+    "openIntervention": "Open an intervention",
+    "nearbyIntervention": "An intervention is open near the estimated place:",
+    "nearbyOpen": "view it",
+    "joinIntervention": "join it",
+    "estimate": "Estimated place",
+    "estimateCross": "Crossing of the views of {{towers}} (± {{r}} m)",
+    "estimateBearing": "One tower's direction: middle of its view (± {{r}} m)",
+    "export": {
+      "label": "Export the towers"
     }
   },
   "drones": {
@@ -15578,6 +15672,22 @@
       "gouvernorat": "Governorate",
       "at": "Submitted",
       "open": "Open the flow"
+    }
+  },
+  "devices": {
+    "silent": {
+      "region": "Silent devices",
+      "title": {
+        "sensor": "A sensor stopped sending",
+        "tower": "A tower's camera stopped"
+      },
+      "body": "{{code}} · {{name}}, last signal {{since}}",
+      "owner": "Owner body: {{body}}.",
+      "keeper": "Keeper: {{name}}",
+      "open": {
+        "sensor": "Sensors page",
+        "tower": "Towers page"
+      }
     }
   }
 }

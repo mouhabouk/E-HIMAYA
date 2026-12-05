@@ -170,8 +170,34 @@ async def assignments_of(session: AsyncSession, incident_id: uuid.UUID) -> list[
             .order_by(Assignment.created_at)
         )
     ).all()
-    where = await _positions(session, [row[0].id for row in rows])
-    return [_assignment_out(*row, position=where.get(row[0].id)) for row in rows]
+    filled = await _incoming_vehicles(session, [tuple(row) for row in rows])
+    where = await _positions(session, [row[0].id for row in filled])
+    return [_assignment_out(*row, position=where.get(row[0].id)) for row in filled]
+
+
+async def _incoming_vehicles(session: AsyncSession, rows: list[tuple[Any, ...]]) -> list[tuple[Any, ...]]:
+    """Report 15 (ح3): a vehicle another gouvernorat sent to the incident is shown to every room of the incident, its
+    type, number and unit, read with the system scope for this assignment only; the rest of that gouvernorat's fleet
+    stays out of sight. Rows whose resource the caller already reads are left as they are."""
+    hidden = [row[0].resource_id for row in rows if row[0].resource_id is not None and row[1] is None]
+    if not hidden:
+        return rows
+    async with as_system(session):
+        found = {
+            r.id: (r, u)
+            for r, u in (
+                await session.execute(
+                    select(Resource, Unit).join(Unit, Unit.id == Resource.unit_id).where(Resource.id.in_(hidden))
+                )
+            ).all()
+        }
+    out = []
+    for row in rows:
+        if row[0].resource_id in found and row[1] is None:
+            resource, unit = found[row[0].resource_id]
+            row = (row[0], resource, unit, *row[3:])
+        out.append(row)
+    return out
 
 
 async def _positions(session: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid.UUID, schemas.VehiclePosition]:
@@ -246,7 +272,9 @@ def _assignment_out(
         incident_id=a.incident_id,
         kind=a.kind,
         resource=(
-            schemas.ResourceRef(id=r.id, label=r.label, kind=r.kind, unit_name=u.name_ar)
+            schemas.ResourceRef(
+                id=r.id, label=r.label, kind=r.kind, unit_name=u.name_ar, gouvernorat_code=u.gouvernorat_code
+            )
             if r is not None and u is not None
             else None
         ),
@@ -316,8 +344,9 @@ async def assignment_out(session: AsyncSession, assignment_id: uuid.UUID) -> sch
             .where(Assignment.id == assignment_id)
         )
     ).one()
+    [filled] = await _incoming_vehicles(session, [tuple(row)])
     where = await _positions(session, [assignment_id])
-    return _assignment_out(*row, position=where.get(assignment_id))
+    return _assignment_out(*filled, position=where.get(assignment_id))
 
 
 async def callout_out(session: AsyncSession, callout: Callout) -> schemas.CalloutOut:
@@ -575,6 +604,70 @@ async def update_assignment(
         await resources.announce(session, assignment.resource_id)
     await announce_incident(session, incident)
     return assignment
+
+
+async def release_incoming(
+    session: AsyncSession, principal: Principal, assignment_id: uuid.UUID, note: str | None
+) -> tuple[Assignment, int]:
+    """Report 15 (ح8): the room leading the incident ends the mission of a vehicle another gouvernorat sent it, without
+    waiting for the owning room; the vehicle is available again at home and the owning room is told at once (a notice
+    on its screen, the timeline and the audit log). Any other step of that vehicle stays with its owning room."""
+    assignment = await session.get(Assignment, assignment_id, with_for_update=True)
+    if assignment is None or assignment.resource_id is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
+    incident = await incidents.get_in_scope(session, principal, assignment.incident_id)
+    own = scope.regional_only(principal)
+    await scope.check_incident(session, principal, incident, Action.ASSIGNMENT_STATUS)
+    if incident.gouvernorat_code != own:
+        raise scope.forbidden("not_lead_room")
+    async with as_system(session):
+        resource = await session.get(Resource, assignment.resource_id)
+        unit = await session.get(Unit, resource.unit_id) if resource is not None else None
+    if resource is None or unit is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
+    if unit.gouvernorat_code == own:
+        raise HTTPException(status.HTTP_409_CONFLICT, "not_incoming")
+    # On the scene the mission ends (released); still on its way, the order is cancelled; either way it goes home.
+    target = "released" if assignment.status == "on_scene" else "cancelled"
+    async with as_system(session):
+        await _set_assignment_status(session, assignment, target, _who(principal))
+    _timeline(
+        session,
+        incident.id,
+        "incoming_released",
+        _who(principal),
+        assignment_id=str(assignment.id),
+        resource=resource.label,
+        resource_kind=resource.kind,
+        owner_gouvernorat=unit.gouvernorat_code,
+        status=target,
+        **({"text": note} if note else {}),
+    )
+    await session.flush()
+    await emit(
+        session,
+        "assignment.incoming_released",
+        {
+            "assignment": {
+                "id": str(assignment.id),
+                "incident_id": str(incident.id),
+                "incident_title": incident.title,
+                "resource": resource.label,
+                "resource_kind": resource.kind,
+                "unit_name": unit.name_ar,
+                "lead_gouvernorat_code": own,
+                "by": _who(principal),
+                "status": target,
+                "note": note,
+            },
+            "gouvernorat_codes": [unit.gouvernorat_code],
+        },
+    )
+    await announce_assignment(session, assignment)
+    async with as_system(session):
+        await resources.announce(session, resource.id)
+    await announce_incident(session, incident)
+    return assignment, unit.gouvernorat_code
 
 
 # ---------------------------------------------------------------- volunteer call-outs (UC-05)

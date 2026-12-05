@@ -61,6 +61,9 @@ EXCLUDED: frozenset[str] = frozenset(
         "weather.rain_month",
         "weather.spi",
         "weather.source_key",
+        # Report 20 (ط3): the forecasts issued and the days observed, derived from the observations at each refresh.
+        "weather.forecast_issue",
+        "weather.observed_day",
         # OS16: an attempt is itself the record of a quiz (who, when, the answers, the score), never updated; the
         # phones' sync is telemetry (the revision each phone last fetched).
         "training.attempt",

@@ -30,6 +30,8 @@ import {
   type SensorState,
 } from "../lib/sensors";
 import { ListSearch, matches } from "../components/ListSearch";
+import { ExportButtons } from "../components/ExportButtons";
+import { oneSheet } from "../lib/exports";
 import { ArchiveButton, ArchivedNote, ArchivedSwitch } from "../components/Archive";
 
 const STATE_TONE: Record<SensorState, string> = {
@@ -518,6 +520,37 @@ export function SensorsPage() {
       </p>
       <ListSearch feature="sensors.search" value={listQ} onChange={setListQ} />
       <ArchivedSwitch value={archived} onChange={setArchived} />
+      {/* Report 21 (ب7): the list as it is shown, in the three formats (the export rule). */}
+      <ExportButtons
+        label={t("sensors.export.label")}
+        disabled={itemsShown.length === 0}
+        table={() =>
+          oneSheet(
+            "sensors",
+            t("sensors.title"),
+            [
+              t("sensors.field.code"),
+              t("sensors.field.name"),
+              t("filters.gouvernorat"),
+              t("sensors.field.provider"),
+              t("sensors.export.value"),
+              t("sensors.export.at"),
+              t("sensors.export.state"),
+              "SIM",
+            ],
+            itemsShown.map((s) => [
+              s.code,
+              s.name,
+              geo.nameOf(s.gouvernorat_code) ?? "",
+              s.provider,
+              s.last_value === null ? "" : `${s.last_value} ${s.unit}`,
+              s.last_at ? fmt.dateTime(s.last_at) : "",
+              t(`sensors.state.${s.state}`),
+              s.simulated ? "[SIM]" : "",
+            ]),
+          )
+        }
+      />
       {shown && <KeyPanel shown={shown} onClose={() => setShown(null)} />}
       {(rotate.error ?? archive.error) && (
         <p className="alert alert--error" role="alert">

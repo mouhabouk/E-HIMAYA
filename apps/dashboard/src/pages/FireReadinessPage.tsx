@@ -48,7 +48,9 @@ export function WeatherTabs() {
   const alerts = useCan("weather", canReviewWeatherSuggestions(roles));
   // OS23: the extra forecasting sources are a third tab.
   const rivers = useCan("forecast_sources", canReadForecastSources(roles));
-  if ([readiness, alerts, rivers].filter(Boolean).length < 2) return null;
+  // Report 20 (ط3, ط4): the skill of the forecast and of its suggestions.
+  const skill = useCan("weather.skill", canReviewWeatherSuggestions(roles) || canReadForecastSources(roles));
+  if ([readiness, alerts, rivers, skill].filter(Boolean).length < 2) return null;
   const cls = ({ isActive }: { isActive: boolean }) => `tabs__tab${isActive ? " tabs__tab--active" : ""}`;
   return (
     <nav className="tabs" aria-label={t("fireReadiness.tabs")}>
@@ -65,6 +67,11 @@ export function WeatherTabs() {
       {rivers && (
         <NavLink to="/weather/suggestions/rivers" className={cls}>
           {t("nav.forecastSources")}
+        </NavLink>
+      )}
+      {skill && (
+        <NavLink to="/weather/suggestions/skill" className={cls}>
+          {t("nav.forecastSkill")}
         </NavLink>
       )}
     </nav>

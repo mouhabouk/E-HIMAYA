@@ -43,6 +43,8 @@ class SensorDevice(Base):
     state: Mapped[str] = mapped_column(Text, server_default="active")
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     archived_by_name: Mapped[str | None] = mapped_column(Text)
+    # Report 19 (ب6, migration 0163): when the room was last told this sensor went silent (once per silence).
+    silence_alerted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class SensorReading(Base):

@@ -62,6 +62,9 @@ describe("TowersPage", () => {
     const bearing = within(form).getByRole("spinbutton", { name: /اتجاه الكاميرا/ });
     fireEvent.change(bearing, { target: { value: "180" } });
     expect(within(form).getByText("جنوبا")).toBeInTheDocument();
+    // Report 19 (ب1): the keeper on site, to call when the camera stops.
+    fireEvent.change(within(form).getByLabelText("الحارس"), { target: { value: "حارس الغابة" } });
+    fireEvent.change(within(form).getByLabelText("هاتف الحارس"), { target: { value: "+216 78 000 111" } });
     fireEvent.click(within(form).getByRole("button", { name: "حفظ" }));
     await waitFor(() =>
       expect(api.createTower).toHaveBeenCalledWith({
@@ -73,6 +76,9 @@ describe("TowersPage", () => {
         bearing_deg: 180,
         fov_deg: 60,
         range_m: 8000,
+        owner_body_id: null,
+        keeper_name: "حارس الغابة",
+        keeper_phone: "+216 78 000 111",
         simulated: true,
       }),
     );

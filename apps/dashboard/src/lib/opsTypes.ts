@@ -267,6 +267,8 @@ export interface Assignment {
     label: string;
     kind: ResourceKind;
     unit_name: string;
+    /** Report 15 (ح8): the gouvernorat owning the vehicle; another one's is a reinforcement. */
+    gouvernorat_code?: number | null;
   } | null;
   volunteer: {
     id: string;
@@ -658,6 +660,25 @@ export interface OrgAckRow {
   gouvernorat_code: number | null;
   acked_at: string | null;
   acked_by: string | null;
+  /** Report 18 (م2): how many times it was reminded, and when last. */
+  reminders?: number;
+  reminded_at?: string | null;
+}
+
+/** Report 18 (م2): institutions reminded now, and those skipped for a reminder a moment ago. */
+export interface OrgRemindOut {
+  reminded: number;
+  recent: number;
+}
+
+/** Report 18 (م5): the institutions around one on fire, and the alert form prefilled for them. */
+export interface NeighboursOut {
+  org_id: string;
+  org_name: string;
+  radius_m: number;
+  hazmat: boolean;
+  neighbours: { id: string; name: string; kind: string; distance_m: number }[];
+  alert_form: Record<string, unknown>;
 }
 
 export interface OrgAcks {

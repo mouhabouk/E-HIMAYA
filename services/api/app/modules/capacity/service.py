@@ -38,7 +38,7 @@ from app.modules.geo.models import Gouvernorat, Layer, LayerFeature
 from app.modules.layers.service import point as wkt_point
 from app.modules.notify import outbox
 from app.modules.ops.crew import HOSPITAL_ICONS
-from app.modules.ops.models import Assignment
+from app.modules.ops.models import Assignment, CasualtyTransport
 from app.modules.orgs.domain import OrgKind
 from app.modules.orgs.models import Member, Organization
 from app.modules.orgs.schemas import Point
@@ -47,6 +47,8 @@ from app.modules.orgs.service import PortalUser
 TUNIS = ZoneInfo("Africa/Tunis")
 BASE_LIMIT = 200
 HISTORY_LIMIT = 60
+# Report 16 (ز2): how far back the hospital sees the casualties brought to it.
+INCOMING_HOURS = 12
 
 PUSH_TITLE = outbox.localized(
     "ء-حماية: طاقة المستشفيات", "e-Himaya : capacité hospitalière", "e-Himaya: hospital capacity"
@@ -977,6 +979,7 @@ async def capacity(session: AsyncSession, hospital: Hospital) -> schemas.Capacit
         axis_name=axis.name if axis else None,
         history=history,
         next_entry_at=next_entry(activation, history[0].at if history else None, now()),
+        incoming=await incoming(session, hospital),
     )
 
 
@@ -1338,21 +1341,66 @@ async def _days(session: AsyncSession, activation: Activation, rows: Sequence[Ho
 
 
 async def _casualties(session: AsyncSession, axis: Axis) -> list[schemas.CasualtyLine]:
+    """Report 16 (ز2): per hospital, the casualties the crews recorded as transported there (the one transport
+    table), plus a crew's choice of that hospital whose transport is not recorded yet."""
     ids = [axis.id, *await session.scalars(select(Axis.id).where(Axis.parent_id == axis.id))]
-    rows = (
+    incidents = select(AxisIncident.incident_id).where(AxisIncident.axis_id.in_(ids))
+    moved = (
+        await session.execute(
+            select(CasualtyTransport.hospital_ref, CasualtyTransport.triage, func.count())
+            .where(CasualtyTransport.incident_id.in_(incidents), CasualtyTransport.hospital_ref.isnot(None))
+            .group_by(CasualtyTransport.hospital_ref, CasualtyTransport.triage)
+        )
+    ).all()
+    recorded = select(CasualtyTransport.id).where(
+        CasualtyTransport.assignment_id == Choice.assignment_id, CasualtyTransport.hospital_ref == Choice.feature_id
+    )
+    chosen = (
         await session.execute(
             select(Choice.feature_id, func.count())
             .join(Assignment, Assignment.id == Choice.assignment_id)
-            .join(AxisIncident, AxisIncident.incident_id == Assignment.incident_id)
-            .where(AxisIncident.axis_id.in_(ids))
+            .where(Assignment.incident_id.in_(incidents), ~recorded.exists())
             .group_by(Choice.feature_id)
         )
     ).all()
-    places = await _places(session, [f for f, _ in rows])
+    triage: dict[uuid.UUID, dict[str, int]] = defaultdict(dict)
+    for f, colour, n in moved:
+        if f is not None:
+            triage[f][colour] = int(n)
+    pending = {f: int(n) for f, n in chosen}
+    features = set(triage) | set(pending)
+    places = await _places(session, list(features))
     return sorted(
-        (schemas.CasualtyLine(hospital=places[f][0].name, feature_id=f, count=int(n)) for f, n in rows if f in places),
+        (
+            schemas.CasualtyLine(
+                hospital=places[f][0].name,
+                feature_id=f,
+                count=sum(triage[f].values()) + pending.get(f, 0),
+                transported=sum(triage[f].values()),
+                by_triage=dict(triage[f]),
+            )
+            for f in features
+            if f in places
+        ),
         key=lambda c: -c.count,
     )
+
+
+async def incoming(session: AsyncSession, hospital: Hospital) -> list[schemas.IncomingCasualty]:
+    """Report 16 (ز2): what the crews recorded as taken to this hospital in the last hours, without a name. Read with
+    the system scope for this hospital's place only: the portal never reads the interventions themselves."""
+    since = now() - timedelta(hours=INCOMING_HOURS)
+    async with as_system(session):
+        rows = await session.scalars(
+            select(CasualtyTransport)
+            .where(CasualtyTransport.hospital_ref == hospital.feature_id, CasualtyTransport.created_at >= since)
+            .order_by(CasualtyTransport.created_at.desc())
+            .limit(BASE_LIMIT)
+        )
+        return [
+            schemas.IncomingCasualty(triage=r.triage, age_band=r.age_band, sex=r.sex, at=r.device_at or r.created_at)
+            for r in rows
+        ]
 
 
 async def shelters(session: AsyncSession, axis: Axis) -> list[schemas.ShelterLine]:

@@ -8,11 +8,14 @@ import { useFormat } from "../lib/hooks";
 import { findCachedStream } from "../lib/streamsCache";
 import type { AlertLabel, StaffStream } from "../lib/streamTypes";
 import { SimTag, streamTitle } from "./StreamBits";
+import { TowerInterventionButton } from "./TowerInterventionButton";
 
 interface Toast {
   key: string;
   streamId: string;
   reportId: string | null;
+  /** Report 19 (ب3): a watch tower's suggestion, from which the room opens an intervention. */
+  suggestionId: string | null;
   label: AlertLabel;
   confidence: number;
   stream: StaffStream | null;
@@ -67,6 +70,7 @@ export function StreamAlertToasts() {
         key,
         streamId: event.stream_id,
         reportId: event.report_id,
+        suggestionId: event.suggestion_id ?? null,
         label: event.label,
         confidence: event.confidence,
         stream,
@@ -114,6 +118,7 @@ export function StreamAlertToasts() {
               <Link className="btn btn--small btn--primary" to={`/streams/${encodeURIComponent(toast.streamId)}`}>
                 {t("streams.alerts.watch")}
               </Link>
+              {!toast.reportId && toast.suggestionId && <TowerInterventionButton suggestionId={toast.suggestionId} />}
               {toast.reportId && (
                 <Link className="btn btn--small" to={`/reports/${encodeURIComponent(toast.reportId)}`}>
                   {t("streams.alerts.openReport")}

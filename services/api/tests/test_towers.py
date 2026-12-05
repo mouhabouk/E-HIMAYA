@@ -18,9 +18,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.main import app
 from app.modules.audit.models import AuditLog
 from app.modules.reports.models import Media, Report
+from app.modules.sensors import silence
+from app.modules.sensors.models import SensorDevice
 from app.modules.streams.models import LiveStream, StreamDetection
 from app.modules.towers import domain
 from app.modules.weather.models import AlertSuggestion
+from tests.conftest import outbox_events
 
 Staff = Callable[..., dict[str, str]]
 URL = "/api/v1/staff/towers"
@@ -250,3 +253,115 @@ async def test_an_archived_tower_is_closed_and_its_camera_retired(
     edit = {"label": "x [SIM]", "lat": 36.78, "lon": 8.69, "bearing_deg": 0, "fov_deg": 60, "range_m": 8000}
     r = await client.put(url, json=edit, headers=manager)
     assert r.status_code == 409 and r.json()["detail"] == "closed_record"
+
+
+async def test_two_towers_cross_and_the_room_opens_an_intervention(
+    client: httpx.AsyncClient, staff: Staff, session: AsyncSession
+) -> None:
+    """Report 19 (ب2, ب3): one tower gives a direction; a second tower seeing the fire within minutes gives the
+    crossing of the two views, on both suggestions. The room opens an intervention from the suggestion at that place,
+    with the frame; pressing again answers with the same intervention."""
+    lat, lon = 36.5 + secrets.randbelow(300) / 1000, 8.5 + secrets.randbelow(300) / 1000
+    west = await _create(client, staff, lat=lat, lon=lon, bearing_deg=90, fov_deg=60, range_m=8000)
+    north = await _create(client, staff, lat=lat + 0.05, lon=lon + 0.05, bearing_deg=180, fov_deg=60, range_m=8000)
+    now = datetime.now(UTC)
+    smoke = _event(
+        west["tower"]["code"], west["edge_key"], label="smoke", confidence="0.7", at=now - timedelta(minutes=3)
+    )
+    assert (await client.post(INGEST, json=smoke, headers=GATEWAY)).json()["suggestion"] is True
+    fire = _event(north["tower"]["code"], north["edge_key"], at=now - timedelta(minutes=1))
+    assert (await client.post(INGEST, json=fire, headers=GATEWAY)).json()["suggestion"] is True
+
+    async def suggestion_of(tower: dict[str, Any]) -> AlertSuggestion:
+        found = await session.scalar(
+            select(AlertSuggestion)
+            .where(AlertSuggestion.evidence["tower_id"].astext == tower["tower"]["id"])
+            .execution_options(populate_existing=True)
+        )
+        assert found is not None
+        return found
+
+    first, second = await suggestion_of(west), await suggestion_of(north)
+    estimate = second.evidence["estimate"]
+    assert estimate["method"] == "cross" and first.evidence["estimate"] == estimate
+    assert estimate["towers"] == [west["tower"]["code"], north["tower"]["code"]]
+    assert lat < estimate["lat"] < lat + 0.05 and lon < estimate["lon"] < lon + 0.08 and estimate["radius_m"] > 0
+
+    room = staff(["operator"], gouvernorat=JENDOUBA)
+    path = f"/api/v1/staff/reports/from-tower/{second.id}"
+    assert (
+        await client.post(path, json={}, headers=staff(["content_editor"], gouvernorat=JENDOUBA))
+    ).status_code == 403
+    r = await client.post(path, json={}, headers=room)
+    assert r.status_code == 200, r.text
+    opened = r.json()
+    assert opened["created"] is True
+    report = await session.get(Report, opened["report_id"])
+    assert report is not None and report.incident_id is not None and str(report.incident_id) == opened["incident_id"]
+    assert report.category == "fire" and report.source == "room" and "تقاطع" in (report.text_original or "")
+    media = await session.get(Media, second.evidence["media_id"])
+    assert media is not None and str(media.report_id) == opened["report_id"]
+    again = (await client.post(path, json={}, headers=room)).json()
+    assert again == {**opened, "created": False}
+
+
+async def test_the_owner_and_keeper_of_a_tower_and_its_silence(
+    client: httpx.AsyncClient, staff: Staff, session: AsyncSession
+) -> None:
+    """Report 19 (ب1, ب6): a tower names its owner body and keeper; a silent tower or sensor is told once."""
+    manager = staff(["ops_manager"], gouvernorat=JENDOUBA)
+    r = await client.post(
+        "/api/v1/staff/liaison/bodies",
+        json={"category": "regional", "name": f"الإدارة الجهوية للغابات {secrets.token_hex(3)} [SIM]"},
+        headers=staff(["operator"], gouvernorat=JENDOUBA),
+    )
+    assert r.status_code == 201, r.text
+    owner = r.json()
+    keeper = {"owner_body_id": owner["id"], "keeper_name": "حارس البرج [SIM]", "keeper_phone": "+216 78 000 111"}
+    tower = (await _create(client, staff, **keeper))["tower"]
+    assert tower["owner_body_name"] == owner["name"] and tower["keeper_phone"] == "+216 78 000 111"
+    bad = {"code": _code(), "label": "x [SIM]", "lat": 36.9, "lon": 8.7, "bearing_deg": 0, "fov_deg": 90}
+    bad |= {"range_m": 5000, "owner_body_id": "00000000-0000-0000-0000-000000000001"}
+    r = await client.post(URL, json=bad, headers=manager)
+    assert r.status_code == 422 and "unknown_body" in r.text
+    assert (
+        await client.post(URL, json=bad | {"owner_body_id": None, "keeper_phone": "call me"}, headers=manager)
+    ).status_code == 422
+    edit = {"label": tower["label"], "lat": 36.78, "lon": 8.69, "bearing_deg": 90, "fov_deg": 60, "range_m": 8000}
+    r = await client.put(f"{URL}/{tower['id']}", json=edit | {"keeper_name": "حارس آخر [SIM]"}, headers=manager)
+    assert r.status_code == 200 and r.json()["owner_body_id"] is None and r.json()["keeper_name"] == "حارس آخر [SIM]"
+    r = await client.put(f"{URL}/{tower['id']}", json=edit | keeper, headers=manager)
+    assert r.status_code == 200 and r.json()["owner_body_name"] == owner["name"]
+
+    # The camera was live and stopped 40 minutes ago: told once, with the keeper to call.
+    now = datetime.now(UTC)
+    stream = await session.get(LiveStream, tower["id"])
+    assert stream is not None
+    stream.started_at, stream.ended_at, stream.status = now - timedelta(hours=2), now - timedelta(minutes=40), "ended"
+    # A sensor that sent nothing for longer than its silence delay.
+    sensor = SensorDevice(
+        code=f"SNS-{secrets.token_hex(4)}",
+        name="مقياس [SIM]",
+        kind="rain_1h",
+        gouvernorat_code=JENDOUBA,
+        lat=36.8,
+        lon=8.7,
+        provider="INM [SIM]",
+        watch_threshold=20,
+        alarm_threshold=40,
+        silent_after_min=30,
+        key_enc=b"x",
+        created_by="test",
+        last_at=now - timedelta(hours=1),
+    )
+    session.add(sensor)
+    await session.flush()
+    assert await silence.sweep(session, now) >= 2
+    told = [e["device"] for e in await outbox_events(session, "device.silent")]
+    mine = next(d for d in told if d["id"] == tower["id"])
+    assert mine["kind"] == "tower" and mine["owner_body"] == owner["name"] and mine["keeper_phone"] == "+216 78 000 111"
+    assert any(d["id"] == str(sensor.id) and d["kind"] == "sensor" for d in told)
+    # Once per silence: a second sweep says nothing new about them.
+    await silence.sweep(session, now + timedelta(minutes=5))
+    again = [e["device"]["id"] for e in await outbox_events(session, "device.silent")]
+    assert again.count(tower["id"]) == 1 and again.count(str(sensor.id)) == 1

@@ -83,6 +83,8 @@ class Figures(BaseModel):
     deceased: int = 0
     injured: int = 0
     injured_serious: int = 0
+    # Report 16 (ز4): the casualties the crews recorded as taken to hospital, from the one transport table.
+    transported: int = 0
     rescued: int = 0
     trapped: int = 0
     evacuated: int = 0
@@ -100,6 +102,8 @@ class Figures(BaseModel):
     mean_hours_to_done: float | None = None
     # Self-audit item 4: backup requests of the teams on the axis' interventions not yet seen by the room.
     backup_open: int = 0
+    # Report 15 (ح6): the means engaged by the partner bodies' seats, apart from the Civil Protection's own vehicles.
+    partner_means: dict[str, int] = Field(default_factory=dict)
 
 
 class DocRef(BaseModel):

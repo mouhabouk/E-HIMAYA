@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeFireForecast, makeSuggestion } from "../test/phase7Fixtures";
-import { prefillFromAction, prefillFromSuggestion, isAlertPrefillState } from "./alertPrefill";
+import { prefillFromAction, prefillFromNeighbours, prefillFromSuggestion, isAlertPrefillState } from "./alertPrefill";
 import { bilingual, forecastBounds, forecastMapPolygons, inputText } from "./forecast";
 import { parsePhase7Event } from "./live";
 import { phase7Api } from "./phase7Api";
@@ -152,6 +152,42 @@ describe("alert prefill", () => {
     expect(state.alertPrefill.form.vertices).toHaveLength(3);
     expect(state.alertPrefill.form.title).toEqual({ ar: "عنوان", fr: "", en: "" });
     expect(isAlertPrefillState({ alertPrefill: null })).toBe(false);
+  });
+
+  it("prefills the alert to the neighbours of an institution on fire (report 18, م5)", () => {
+    const now = new Date("2026-12-05T10:00:00Z");
+    const ring: [number, number][] = [
+      [10.7, 34.7],
+      [10.71, 34.7],
+      [10.71, 34.71],
+      [10.7, 34.7],
+    ];
+    const state = prefillFromNeighbours(
+      {
+        org_id: "org-1",
+        alert_form: {
+          title: { ar: "حريق" },
+          instruction: { ar: "أغلقوا النوافذ" },
+          severity: "high",
+          category: "hazard",
+          hazard: "chemical",
+          channels: ["push", "sms", "fax"],
+          org_kinds: ["education", "health", "nope"],
+          ack_required: true,
+          area: { polygon: { type: "Polygon", coordinates: [ring] } },
+        },
+      },
+      now,
+    );
+    expect(state.alertPrefill).toMatchObject({ source: "neighbours", sourceId: "org-1" });
+    expect(state.alertPrefill.form).toMatchObject({
+      areaMode: "polygon",
+      ackRequired: true,
+      orgKinds: ["education", "health"],
+      channels: ["push", "sms"],
+      hazard: "chemical",
+    });
+    expect(state.alertPrefill.form.instruction).toEqual({ ar: "أغلقوا النوافذ", fr: "", en: "" });
   });
 });
 

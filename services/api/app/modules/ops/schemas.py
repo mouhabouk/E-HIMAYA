@@ -103,6 +103,9 @@ class ResourceRef(BaseModel):
     label: str
     kind: ResourceKind
     unit_name: str
+    #: Report 15 (ح8): the gouvernorat owning the vehicle; another one's vehicle is a reinforcement the lead room may
+    #: release.
+    gouvernorat_code: int | None = None
 
 
 class VolunteerRef(BaseModel):
@@ -282,6 +285,12 @@ class AssignmentIn(BaseModel):
 
 class AssignmentStatusIn(BaseModel):
     status: AssignmentStatus
+    note: Annotated[Text, StringConstraints(max_length=500)] | None = None
+
+
+class ReleaseIncomingIn(BaseModel):
+    """Report 15 (ح8): why the lead room ends the incoming vehicle's mission (optional, shown to the owning room)."""
+
     note: Annotated[Text, StringConstraints(max_length=500)] | None = None
 
 

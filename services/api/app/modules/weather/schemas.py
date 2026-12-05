@@ -159,3 +159,53 @@ class RuleOut(BaseModel):
     enabled: bool
     updated_by: str | None
     updated_at: datetime
+
+
+class SkillScore(BaseModel):
+    """Report 20 (ط3): a gouvernorat's forecast of one metric against what was observed, over a month."""
+
+    gouvernorat_code: int
+    metric: str
+    threshold: float
+    days: int
+    hits: int
+    misses: int
+    false_alarms: int
+    pod: float | None
+    far: float | None
+    lead_days: float | None
+    simulated: bool
+
+
+class SkillSuggestion(BaseModel):
+    """Report 20 (ط4): a suggestion and what happened after it."""
+
+    id: uuid.UUID
+    metric: str
+    severity: str
+    status: str
+    gouvernorat_codes: list[int]
+    created_at: datetime
+    valid_until: datetime
+    incidents: int
+    first_after_h: float | None
+    measured: bool
+    simulated: bool
+
+
+class SkillIncident(BaseModel):
+    """Report 20 (ط4): a weather incident and whether a suggestion warned of it, how long before."""
+
+    incident_id: uuid.UUID
+    category: str
+    gouvernorat_code: int | None
+    opened_at: datetime
+    warned: bool
+    lead_h: float | None
+
+
+class SkillOut(BaseModel):
+    month: str
+    scores: list[SkillScore]
+    suggestions: list[SkillSuggestion]
+    incidents: list[SkillIncident]

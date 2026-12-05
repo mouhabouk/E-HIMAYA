@@ -540,6 +540,11 @@ export function isOneOf<T extends string>(list: readonly T[], v: unknown): v is 
 /** An Office message addressed to the institution, with its read acknowledgement. */
 export interface OrgMessage {
   id: string;
+  /** Report 18 (م3): a geographic alert whose area holds the institution, beside the Office messages. */
+  kind?: "info" | "alert";
+  severity?: "high" | "medium" | "low" | null;
+  hazard?: string | null;
+  instruction?: Partial<Record<TextLang, string>>;
   topic: string | null;
   title: Partial<Record<TextLang, string>>;
   body: Partial<Record<TextLang, string>>;
@@ -723,6 +728,13 @@ export interface CapacityInput {
   staff_absent?: number;
 }
 
+export interface IncomingCasualty {
+  triage: "red" | "yellow" | "green" | "black";
+  age_band: string;
+  sex: "female" | "male" | "unknown";
+  at: string;
+}
+
 export interface Capacity {
   hospital: Hospital;
   open: boolean;
@@ -732,6 +744,8 @@ export interface Capacity {
   axis_name: string | null;
   history: LiveStatus[];
   next_entry_at: string | null;
+  /** Report 16 (ز2): the casualties the crews recorded as taken here in the last hours, without names. */
+  incoming?: IncomingCasualty[];
 }
 
 export interface HospitalProposal {

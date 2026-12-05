@@ -372,7 +372,8 @@ describe("NotificationEditorPage", () => {
         ],
       }),
     );
-    setup("/notifications/m-1", EDITOR, { message: vi.fn(() => Promise.resolve(published)), messageAcks });
+    const remindAcks = vi.fn(() => Promise.resolve({ reminded: 1, recent: 0 }));
+    setup("/notifications/m-1", EDITOR, { message: vi.fn(() => Promise.resolve(published)), messageAcks, remindAcks });
     const acks = await screen.findByRole("region", { name: "Accusés de lecture" });
     expect(await within(acks).findByText("1 établissement(s) sur 2 ont confirmé la lecture.")).toBeInTheDocument();
     const read = within(acks).getByRole("row", { name: /Clinique Ennour/ });
@@ -381,6 +382,11 @@ describe("NotificationEditorPage", () => {
     expect(within(waiting).getByText("En attente")).toHaveClass("tag--level-warn");
     expect(within(acks).getByRole("link", { name: "Clinique Ennour" })).toHaveAttribute("href", "/orgs/o-1");
     expect(messageAcks).toHaveBeenCalledWith("m-1", expect.anything());
+    // Report 18 (م1, م2): the three export buttons, and a reminder to the one still waiting.
+    expect(within(acks).getByRole("group", { name: "Exporter les accusés de lecture" })).toBeInTheDocument();
+    fireEvent.click(within(acks).getByRole("button", { name: "Relancer ceux qui n'ont pas confirmé (1)" }));
+    await waitFor(() => expect(remindAcks).toHaveBeenCalledWith("m-1"));
+    expect(await within(acks).findByText(/1 institution\(s\) relancée\(s\)/)).toBeInTheDocument();
   });
 
   it("shows a published alert's delivery per channel and cancels it after confirmation", async () => {

@@ -36,6 +36,14 @@ class CameraTower(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     # Archived (migration 0140): out of the lists and the map, history kept, the row closed (closed/rules.py).
     state: Mapped[str] = mapped_column(Text, server_default="active")
+    # Report 19 (ب1, migration 0163): the body that owns the tower (the forests administration, from the one register
+    # of bodies) and its keeper; ب6: when the room was last told the camera went silent.
+    owner_body_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("liaison.body.id", ondelete="SET NULL")
+    )
+    keeper_name: Mapped[str | None] = mapped_column(Text)
+    keeper_phone: Mapped[str | None] = mapped_column(Text)
+    silence_alerted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     archived_by_name: Mapped[str | None] = mapped_column(Text)
 

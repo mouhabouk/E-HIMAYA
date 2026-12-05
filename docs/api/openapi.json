@@ -2056,7 +2056,7 @@
           },
           "skills": {
             "items": {
-              "$ref": "#/components/schemas/SkillOut"
+              "$ref": "#/components/schemas/app__modules__inventory__schemas__SkillOut"
             },
             "title": "Skills",
             "type": "array"
@@ -11460,6 +11460,13 @@
           "hospital": {
             "$ref": "#/components/schemas/HospitalOut"
           },
+          "incoming": {
+            "items": {
+              "$ref": "#/components/schemas/IncomingCasualty"
+            },
+            "title": "Incoming",
+            "type": "array"
+          },
           "next_entry_at": {
             "anyOf": [
               {
@@ -12191,8 +12198,15 @@
         "type": "object"
       },
       "CasualtyLine": {
-        "description": "Casualties taken to each hospital from the axis' interventions (from the crews' choices).",
+        "description": "Casualties taken to each hospital from the axis' interventions: those the crews recorded as transported, and a\nhospital a crew chose without recording the transport yet (report 16, ز2).",
         "properties": {
+          "by_triage": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Triage",
+            "type": "object"
+          },
           "count": {
             "title": "Count",
             "type": "integer"
@@ -12205,6 +12219,11 @@
           "hospital": {
             "title": "Hospital",
             "type": "string"
+          },
+          "transported": {
+            "default": 0,
+            "title": "Transported",
+            "type": "integer"
           }
         },
         "required": [
@@ -30685,6 +30704,61 @@
         "title": "FreeResource",
         "type": "object"
       },
+      "FromTowerIn": {
+        "description": "``incident_id``: an intervention already open nearby to join (after 409 possible_duplicate);\n``override_reason``: why a new one is opened next to it anyway.",
+        "properties": {
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "override_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override Reason"
+          }
+        },
+        "title": "FromTowerIn",
+        "type": "object"
+      },
+      "FromTowerOut": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "boolean"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_id",
+          "incident_id",
+          "created"
+        ],
+        "title": "FromTowerOut",
+        "type": "object"
+      },
       "FuelName": {
         "additionalProperties": false,
         "properties": {
@@ -35482,6 +35556,36 @@
           "unread"
         ],
         "title": "IncidentWarnings",
+        "type": "object"
+      },
+      "IncomingCasualty": {
+        "description": "Report 16 (ز2): a casualty a crew recorded as taken to this hospital, without a name.",
+        "properties": {
+          "age_band": {
+            "title": "Age Band",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "sex": {
+            "title": "Sex",
+            "type": "string"
+          },
+          "triage": {
+            "title": "Triage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "triage",
+          "age_band",
+          "sex",
+          "at"
+        ],
+        "title": "IncomingCasualty",
         "type": "object"
       },
       "InjectIn": {
@@ -44202,6 +44306,78 @@
         "title": "NeedOut",
         "type": "object"
       },
+      "Neighbour": {
+        "properties": {
+          "distance_m": {
+            "title": "Distance M",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "distance_m"
+        ],
+        "title": "Neighbour",
+        "type": "object"
+      },
+      "NeighboursOut": {
+        "properties": {
+          "alert_form": {
+            "additionalProperties": true,
+            "title": "Alert Form",
+            "type": "object"
+          },
+          "hazmat": {
+            "title": "Hazmat",
+            "type": "boolean"
+          },
+          "neighbours": {
+            "items": {
+              "$ref": "#/components/schemas/Neighbour"
+            },
+            "title": "Neighbours",
+            "type": "array"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "org_name": {
+            "title": "Org Name",
+            "type": "string"
+          },
+          "radius_m": {
+            "title": "Radius M",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "org_id",
+          "org_name",
+          "radius_m",
+          "hazmat",
+          "neighbours",
+          "alert_form"
+        ],
+        "title": "NeighboursOut",
+        "type": "object"
+      },
       "NextBadge": {
         "properties": {
           "level": {
@@ -46673,6 +46849,23 @@
             "format": "uuid",
             "title": "Org Id",
             "type": "string"
+          },
+          "reminded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminded At"
+          },
+          "reminders": {
+            "default": 0,
+            "title": "Reminders",
+            "type": "integer"
           }
         },
         "required": [
@@ -47032,7 +47225,7 @@
         "type": "string"
       },
       "OrgMessage": {
-        "description": "An Office message addressed to the institution, with its acknowledgement.",
+        "description": "An Office message addressed to the institution, with its acknowledgement; report 18 (م3): also a geographic\nalert whose area holds the institution (``kind`` alert, its severity, hazard and «what to do»).",
         "properties": {
           "ack_required": {
             "title": "Ack Required",
@@ -47068,15 +47261,49 @@
             "title": "Body",
             "type": "object"
           },
+          "hazard": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hazard"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "instruction": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Instruction",
+            "type": "object"
+          },
+          "kind": {
+            "default": "info",
+            "title": "Kind",
             "type": "string"
           },
           "published_at": {
             "format": "date-time",
             "title": "Published At",
             "type": "string"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
           },
           "title": {
             "additionalProperties": {
@@ -47351,6 +47578,42 @@
           "my_role"
         ],
         "title": "OrgOut",
+        "type": "object"
+      },
+      "OrgRemindIn": {
+        "additionalProperties": false,
+        "description": "Only these institutions (empty: every one still waiting).",
+        "properties": {
+          "org_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Org Ids",
+            "type": "array"
+          }
+        },
+        "title": "OrgRemindIn",
+        "type": "object"
+      },
+      "OrgRemindOut": {
+        "description": "Report 18 (م2): institutions reminded now, and those skipped for a reminder a moment ago.",
+        "properties": {
+          "recent": {
+            "title": "Recent",
+            "type": "integer"
+          },
+          "reminded": {
+            "title": "Reminded",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reminded",
+          "recent"
+        ],
+        "title": "OrgRemindOut",
         "type": "object"
       },
       "OrgReport": {
@@ -55819,6 +56082,25 @@
         "title": "ReleaseIn",
         "type": "object"
       },
+      "ReleaseIncomingIn": {
+        "description": "Report 15 (ح8): why the lead room ends the incoming vehicle's mission (optional, shown to the owning room).",
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "ReleaseIncomingIn",
+        "type": "object"
+      },
       "ReleaseNotesOut": {
         "properties": {
           "ar": {
@@ -57078,6 +57360,17 @@
       },
       "ResourceRef": {
         "properties": {
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -65108,42 +65401,221 @@
         "title": "SkillIn",
         "type": "object"
       },
-      "SkillOut": {
+      "SkillIncident": {
+        "description": "Report 20 (ط4): a weather incident and whether a suggestion warned of it, how long before.",
         "properties": {
-          "cert_expires": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "gouvernorat_code": {
             "anyOf": [
               {
-                "format": "date",
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Cert Expires"
+            "title": "Gouvernorat Code"
           },
-          "expired": {
-            "title": "Expired",
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "lead_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead H"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "warned": {
+            "title": "Warned",
             "type": "boolean"
-          },
-          "level": {
-            "default": 0,
-            "maximum": 5.0,
-            "minimum": 0.0,
-            "title": "Level",
+          }
+        },
+        "required": [
+          "incident_id",
+          "category",
+          "gouvernorat_code",
+          "opened_at",
+          "warned",
+          "lead_h"
+        ],
+        "title": "SkillIncident",
+        "type": "object"
+      },
+      "SkillScore": {
+        "description": "Report 20 (ط3): a gouvernorat's forecast of one metric against what was observed, over a month.",
+        "properties": {
+          "days": {
+            "title": "Days",
             "type": "integer"
           },
-          "skill_key": {
-            "maxLength": 40,
-            "title": "Skill Key",
+          "false_alarms": {
+            "title": "False Alarms",
+            "type": "integer"
+          },
+          "far": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Far"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "hits": {
+            "title": "Hits",
+            "type": "integer"
+          },
+          "lead_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Days"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "misses": {
+            "title": "Misses",
+            "type": "integer"
+          },
+          "pod": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pod"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "threshold": {
+            "title": "Threshold",
+            "type": "number"
+          }
+        },
+        "required": [
+          "gouvernorat_code",
+          "metric",
+          "threshold",
+          "days",
+          "hits",
+          "misses",
+          "false_alarms",
+          "pod",
+          "far",
+          "lead_days",
+          "simulated"
+        ],
+        "title": "SkillScore",
+        "type": "object"
+      },
+      "SkillSuggestion": {
+        "description": "Report 20 (ط4): a suggestion and what happened after it.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "first_after_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First After H"
+          },
+          "gouvernorat_codes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Gouvernorat Codes",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incidents": {
+            "title": "Incidents",
+            "type": "integer"
+          },
+          "measured": {
+            "title": "Measured",
+            "type": "boolean"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "valid_until": {
+            "format": "date-time",
+            "title": "Valid Until",
             "type": "string"
           }
         },
         "required": [
-          "skill_key",
-          "expired"
+          "id",
+          "metric",
+          "severity",
+          "status",
+          "gouvernorat_codes",
+          "created_at",
+          "valid_until",
+          "incidents",
+          "first_after_h",
+          "measured",
+          "simulated"
         ],
-        "title": "SkillOut",
+        "title": "SkillSuggestion",
         "type": "object"
       },
       "SkillTotal": {
@@ -74449,6 +74921,30 @@
             ],
             "title": "Gouvernorat Code"
           },
+          "keeper_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeper Name"
+          },
+          "keeper_phone": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9+ ()-]{6,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeper Phone"
+          },
           "label": {
             "maxLength": 100,
             "minLength": 2,
@@ -74466,6 +74962,18 @@
             "minimum": 7.0,
             "title": "Lon",
             "type": "number"
+          },
+          "owner_body_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Body Id"
           },
           "range_m": {
             "maximum": 50000.0,
@@ -74575,6 +75083,28 @@
             "title": "Id",
             "type": "string"
           },
+          "keeper_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeper Name"
+          },
+          "keeper_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeper Phone"
+          },
           "label": {
             "title": "Label",
             "type": "string"
@@ -74596,6 +75126,29 @@
           "lon": {
             "title": "Lon",
             "type": "number"
+          },
+          "owner_body_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Body Id"
+          },
+          "owner_body_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Body Name"
           },
           "range_m": {
             "title": "Range M",
@@ -74671,6 +75224,30 @@
             "title": "Fov Deg",
             "type": "integer"
           },
+          "keeper_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeper Name"
+          },
+          "keeper_phone": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9+ ()-]{6,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keeper Phone"
+          },
           "label": {
             "maxLength": 100,
             "minLength": 2,
@@ -74688,6 +75265,18 @@
             "minimum": 7.0,
             "title": "Lon",
             "type": "number"
+          },
+          "owner_body_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Body Id"
           },
           "range_m": {
             "maximum": 50000.0,
@@ -83645,6 +84234,13 @@
             "title": "Needs Open",
             "type": "integer"
           },
+          "partner_means": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Partner Means",
+            "type": "object"
+          },
           "rescued": {
             "default": 0,
             "title": "Rescued",
@@ -83675,6 +84271,11 @@
           "shelters": {
             "default": 0,
             "title": "Shelters",
+            "type": "integer"
+          },
+          "transported": {
+            "default": 0,
+            "title": "Transported",
             "type": "integer"
           },
           "trapped": {
@@ -88281,6 +88882,44 @@
           "gouvernorats"
         ],
         "title": "SearchOut",
+        "type": "object"
+      },
+      "app__modules__inventory__schemas__SkillOut": {
+        "properties": {
+          "cert_expires": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cert Expires"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "boolean"
+          },
+          "level": {
+            "default": 0,
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "skill_key": {
+            "maxLength": 40,
+            "title": "Skill Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill_key",
+          "expired"
+        ],
+        "title": "SkillOut",
         "type": "object"
       },
       "app__modules__inventory__schemas__UnitRow": {
@@ -109997,6 +110636,43 @@
           "updated_at"
         ],
         "title": "RuleOut",
+        "type": "object"
+      },
+      "app__modules__weather__schemas__SkillOut": {
+        "properties": {
+          "incidents": {
+            "items": {
+              "$ref": "#/components/schemas/SkillIncident"
+            },
+            "title": "Incidents",
+            "type": "array"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/SkillScore"
+            },
+            "title": "Scores",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SkillSuggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "month",
+          "scores",
+          "suggestions",
+          "incidents"
+        ],
+        "title": "SkillOut",
         "type": "object"
       },
       "app__modules__weather__schemas__SuggestionOut": {
@@ -135622,6 +136298,65 @@
           }
         ],
         "summary": "Suggest Record Times",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/api/v1/staff/assignments/{assignment_id}/release-incoming": {
+      "post": {
+        "description": "Report 15 (ح8): the lead room ends the mission of a vehicle another gouvernorat sent; the owning room is told.",
+        "operationId": "release_incoming_api_v1_staff_assignments__assignment_id__release_incoming_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseIncomingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__ops__schemas__AssignmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Release Incoming",
         "tags": [
           "incidents"
         ]
@@ -167970,6 +168705,65 @@
         ]
       }
     },
+    "/api/v1/staff/notifications/neighbours/{org_id}": {
+      "get": {
+        "description": "Report 18 (م5): the institutions around one on fire, and the alert form prefilled for them (nothing is sent).",
+        "operationId": "institution_neighbours_api_v1_staff_notifications_neighbours__org_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "radius_m",
+            "required": false,
+            "schema": {
+              "default": 1000,
+              "title": "Radius M",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NeighboursOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Institution Neighbours",
+        "tags": [
+          "staff-notifications"
+        ]
+      }
+    },
     "/api/v1/staff/notifications/{message_id}": {
       "delete": {
         "operationId": "delete_message_api_v1_staff_notifications__message_id__delete",
@@ -168206,6 +169000,134 @@
           }
         ],
         "summary": "Message Acks",
+        "tags": [
+          "staff-notifications"
+        ]
+      }
+    },
+    "/api/v1/staff/notifications/{message_id}/acks/export": {
+      "get": {
+        "description": "Report 18 (م1): the acknowledgements of a message as CSV, Excel or PDF (the export rule).",
+        "operationId": "export_acks_api_v1_staff_notifications__message_id__acks_export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Acks",
+        "tags": [
+          "staff-notifications"
+        ]
+      }
+    },
+    "/api/v1/staff/notifications/{message_id}/acks/remind": {
+      "post": {
+        "description": "Report 18 (م2): remind the institutions that have not confirmed reading the message yet.",
+        "operationId": "remind_acks_api_v1_staff_notifications__message_id__acks_remind_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/OrgRemindIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgRemindOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remind Acks",
         "tags": [
           "staff-notifications"
         ]
@@ -175413,6 +176335,65 @@
         "tags": [
           "staff",
           "reports-library"
+        ]
+      }
+    },
+    "/api/v1/staff/reports/from-tower/{suggestion_id}": {
+      "post": {
+        "description": "Report 19 (ب3): a watch tower's suggestion opens an intervention at the estimated place, with its frame.",
+        "operationId": "report_from_tower_api_v1_staff_reports_from_tower__suggestion_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FromTowerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FromTowerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report From Tower",
+        "tags": [
+          "staff"
         ]
       }
     },
@@ -198272,6 +199253,133 @@
           }
         ],
         "summary": "Set Rules",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      }
+    },
+    "/api/v1/staff/weather/skill": {
+      "get": {
+        "description": "Report 20 (ط3, ط4): the month's forecast against what was observed, and what followed each suggestion.",
+        "operationId": "forecast_skill_api_v1_staff_weather_skill_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__weather__schemas__SkillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Forecast Skill",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      }
+    },
+    "/api/v1/staff/weather/skill/export": {
+      "get": {
+        "description": "Report 20: the skill report as CSV, Excel or PDF (three sheets; the export rule).",
+        "operationId": "export_skill_api_v1_staff_weather_skill_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Skill",
         "tags": [
           "staff",
           "weather"
