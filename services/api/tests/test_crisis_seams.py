@@ -178,7 +178,11 @@ async def test_air_means_are_asked_for_registered_and_named_after_their_owner(
     jendouba = staff(["operator"], gouvernorat=32)
     body = await client.post(
         "/api/v1/staff/liaison/bodies",
-        json={"category": "security", "name": f"جيش الطيران {secrets.token_hex(3)} [SIM]"},
+        json={
+            "category": "international",
+            "name": f"الحماية المدنية الجزائرية {secrets.token_hex(3)} [SIM]",
+            "country": "DZ",
+        },
         headers=jendouba,
     )
     assert body.status_code == 201, body.text
@@ -194,6 +198,22 @@ async def test_air_means_are_asked_for_registered_and_named_after_their_owner(
     bad = edit | {"version": r.json()["version"], "owner_body_id": "00000000-0000-0000-0000-000000000001"}
     r = await client.put(f"/api/v1/staff/resources/{plane['id']}", json=bad, headers=fleet)
     assert (r.status_code, r.json()["detail"]) == (422, "unknown_body")
+    # Report 15 (ح5): the foreign team's vehicle, sent to an intervention, names its owner on the assignment.
+    from tests.test_crew import new_report
+
+    report = await new_report(client, {"lat": 36.5 + secrets.randbelow(500) / 100_000, "lon": 8.78, "accuracy_m": 10.0})
+    r = await client.post(
+        f"{STAFF}/reports/{report['id']}/incident",
+        json={"action": "new", "override_reason": "حادث منفصل للاختبار"},
+        headers=jendouba,
+    )
+    assert r.status_code == 200, r.text
+    incident_id = r.json()["incident_id"]
+    r = await client.post(
+        f"{STAFF}/incidents/{incident_id}/assignments", json={"resource_id": plane["id"]}, headers=jendouba
+    )
+    assert r.status_code == 201, r.text
+    assert r.json()["resource"]["owner_body_name"] == body.json()["name"]
 
 
 async def test_an_earthquake_is_reported_and_classified_under_its_own_name(

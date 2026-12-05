@@ -316,3 +316,33 @@ async def test_the_central_room_adds_a_missing_body_from_a_report(client: httpx.
     # The internal bodies: the central room is suggested when the priority is high.
     view = (await client.get(f"{URL}/incidents/{incident_id}", headers=central)).json()
     assert all(s["kind"] in ("internal", "external") for s in view["suggestions"])
+
+
+async def test_an_international_body_names_its_country(client: httpx.AsyncClient, staff: Staff) -> None:
+    """Report 15 (ح4): a foreign team is a partner body of its own category, with its country and its contact."""
+    central = staff(["operator"], None)
+    r = await client.post(
+        f"{URL}/bodies", json={"category": "international", "name": f"فريق إنقاذ {_tag()}"}, headers=central
+    )
+    assert r.status_code == 422 and r.json()["detail"] == "country_required"
+    team = await _body(
+        client,
+        central,
+        category="international",
+        name=f"فريق الإنقاذ الجزائري {_tag()}",
+        country="DZ",
+        diplomatic_contact="وزارة الشؤون الخارجية، خلية الأزمات",
+        officials=[],
+    )
+    assert team["country"] == "DZ" and team["diplomatic_contact"].startswith("وزارة")
+    r = await client.patch(
+        f"{URL}/bodies/{team['id']}", json={"country": "IT", "version": team["version"]}, headers=central
+    )
+    assert r.status_code == 200 and r.json()["country"] == "IT"
+    # A country belongs to an international body only.
+    local = await _body(client, central, category="ministry", name=f"وزارة {_tag()}", country="FR", officials=[])
+    assert local["country"] is None
+    r = await client.post(
+        f"{URL}/bodies", json={"category": "international", "name": "x y", "country": "dz"}, headers=central
+    )
+    assert r.status_code == 422

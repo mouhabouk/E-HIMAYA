@@ -14,13 +14,15 @@ export type LiaisonCategory =
   | "security"
   | "ministry"
   | "regional"
-  | "public";
+  | "public"
+  | "international";
 export const LIAISON_CATEGORIES: readonly LiaisonCategory[] = [
   "civil",
   "security",
   "ministry",
   "regional",
   "public",
+  "international",
 ];
 export type CallResult = "answered" | "no_answer" | "busy" | "wrong_number";
 export const CALL_RESULTS: readonly CallResult[] = [
@@ -82,6 +84,9 @@ export interface ContactBody {
   /** Self-audit item 9: the institution this body is; its address, position and phone follow the institution. */
   org_id?: string | null;
   org_name?: string | null;
+  /** Report 15 (ح4): an international body's country (ISO alpha-2) and its diplomatic contact. */
+  country?: string | null;
+  diplomatic_contact?: string | null;
 }
 
 export type BodyMode = "contacted" | "inside";
@@ -107,6 +112,8 @@ export interface ContactBodyIn {
   officials?: OfficialBody[];
   origin_incident_id?: string | null;
   org_id?: string | null;
+  country?: string | null;
+  diplomatic_contact?: string | null;
 }
 
 /** An official's edit: `updated_at` is the last update the screen read (another edit since answers 409). */
@@ -127,6 +134,8 @@ export interface ContactBodyPatch {
   public_phone?: string | null;
   /** Self-audit item 9: link the body to its institution, or unlink it (null). */
   org_id?: string | null;
+  country?: string | null;
+  diplomatic_contact?: string | null;
   version: number;
 }
 
@@ -273,6 +282,7 @@ const CATEGORY_LOOK: Record<LiaisonCategory, { icon: IconName; tone: Tone }> = {
   ministry: { icon: "apartment", tone: "purple" },
   regional: { icon: "hub", tone: "teal" },
   public: { icon: "groups", tone: "amber" },
+  international: { icon: "public", tone: "sky" },
 };
 
 export function categoryLook(category: LiaisonCategory | null | undefined): {

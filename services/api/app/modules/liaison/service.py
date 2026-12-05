@@ -129,6 +129,8 @@ def _body_out(
         mode_changed_at=b.mode_changed_at,
         accounts_cap=b.accounts_cap,
         org_id=b.org_id,
+        country=b.country,
+        diplomatic_contact=b.diplomatic_contact,
         editable=editable(principal, b.gouvernorat_code),
         officials=[_official_out(o) for o in officials],
     )
@@ -276,6 +278,8 @@ async def create_body(session: AsyncSession, principal: Principal, data: schemas
         location=_point(data.location) if data.location else None,
         public_phone=data.public_phone,
         origin_incident_id=data.origin_incident_id,
+        country=_country(data.category, data.country),
+        diplomatic_contact=data.diplomatic_contact,
         created_by_name=name,
         updated_by_name=name,
     )
@@ -298,6 +302,15 @@ async def create_body(session: AsyncSession, principal: Principal, data: schemas
     return await get_body(session, principal, body.id)
 
 
+def _country(category: str, country: str | None) -> str | None:
+    """Report 15 (ح4): a country belongs to an international body only, which names one."""
+    if category != "international":
+        return None
+    if not country:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "country_required")
+    return country
+
+
 async def patch_body(
     session: AsyncSession, principal: Principal, body_id: uuid.UUID, data: schemas.BodyPatch
 ) -> schemas.BodyOut:
@@ -311,6 +324,7 @@ async def patch_body(
         await _check_org(session, data.org_id)
     for key, value in changed.items():
         setattr(body, key, value)
+    body.country = _country(body.category, body.country)
     if "location" in data.model_fields_set:
         body.location = _point(data.location) if data.location else None
     body.version += 1

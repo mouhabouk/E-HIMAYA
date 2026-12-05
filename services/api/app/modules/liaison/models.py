@@ -47,6 +47,8 @@ class Body(Base):
     version: Mapped[int] = mapped_column(Integer, server_default="1")
     # Crisis management (0148): "contacted" (the default, by phone) or "inside" the platform; the sysadmin decides.
     mode: Mapped[str] = mapped_column(Text, server_default="contacted")
+    country: Mapped[str | None] = mapped_column(Text)
+    diplomatic_contact: Mapped[str | None] = mapped_column(Text)
     mode_changed_by_name: Mapped[str | None] = mapped_column(Text)
     mode_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     mode_reason: Mapped[str | None] = mapped_column(Text)

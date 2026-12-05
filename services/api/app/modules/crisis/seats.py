@@ -982,3 +982,48 @@ def member_seats_query(account: BodyAccount) -> Any:
             or_(Seat.account_id == account.id, and_(Seat.account_id.is_(None), own_sub)),
         )
     )
+
+
+async def memory_section(session: AsyncSession, ids: list[uuid.UUID]) -> str:
+    """Report 15 (ح9): the partner bodies of the closing in the national memory: each seat with its body (and the
+    country of a foreign team), its sub-unit, the means of its last update and the receipt of the decisions addressed
+    to it. Names of bodies only, no person."""
+    from app.modules.crisis.models import DirectiveTarget
+
+    seats = (
+        await session.execute(
+            select(Seat, Body.name, Body.country)
+            .join(Body, Body.id == Seat.body_id)
+            .where(Seat.axis_id.in_(ids))
+            .order_by(Seat.opened_at)
+        )
+    ).all()
+    if not seats:
+        return ""
+    last = {
+        u.seat_id: u
+        for u in await session.scalars(
+            select(SeatUpdate)
+            .where(SeatUpdate.axis_id.in_(ids), SeatUpdate.status == "active")
+            .order_by(SeatUpdate.posted_at)
+        )
+    }
+    receipts: dict[uuid.UUID, tuple[int, int]] = {}
+    for body_id, total, received in await session.execute(
+        select(
+            DirectiveTarget.body_id,
+            func.count(),
+            func.count().filter(DirectiveTarget.status != "issued"),
+        )
+        .where(DirectiveTarget.axis_id.in_(ids))
+        .group_by(DirectiveTarget.body_id)
+    ):
+        receipts[body_id] = (int(total), int(received))
+    lines = ["| الجهة | الوحدة | الوسائل المسخّرة | القرارات المستلمة |", "|---|---|---|---|"]
+    for seat, name, country in seats:
+        update = last.get(seat.id)
+        means = _means_text(Means.model_validate(update.means or {})) if update else ""
+        total, received = receipts.get(seat.body_id, (0, 0))
+        who = (f"{name} ({country})" if country else name).replace("|", "/")
+        lines.append(f"| {who} | {seat.sub_unit or '—'} | {means or '—'} | {received} / {total} |")
+    return "\n".join(lines)

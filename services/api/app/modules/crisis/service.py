@@ -888,6 +888,12 @@ async def _memory_tables(
         ("المدة (ساعة)", hours),
     ]
     table = "| المؤشر | القيمة |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows)
+    # Report 15 (ح9): the partner bodies' seats, their means and the receipt of their decisions.
+    from app.modules.crisis.seats import memory_section
+
+    partners = await memory_section(session, ids)
+    if partners:
+        table = f"{table}\n\n#### الجهات الشريكة\n\n{partners}"
     timeline = "| الوقت | الحدث |\n|---|---|\n" + "\n".join(f"| {e.at:%Y-%m-%d %H:%M} | {e.kind} |" for e in events)
     return table, timeline
 

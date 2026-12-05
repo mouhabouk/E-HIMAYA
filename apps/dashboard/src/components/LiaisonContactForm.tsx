@@ -13,6 +13,52 @@ import {
 import { ErrorBox } from "./Feedback";
 
 const PHONE = /^[0-9+ ]{3,20}$/;
+/** Report 15 (ح4): an ISO 3166-1 alpha-2 country code. */
+export const COUNTRY = /^[A-Z]{2}$/;
+
+/** Report 15 (ح4): the country and the diplomatic contact of an international body (the add and edit forms). */
+export function CountryFields({
+  country,
+  diplomatic,
+  onCountry,
+  onDiplomatic,
+}: {
+  country: string;
+  diplomatic: string;
+  onCountry: (next: string) => void;
+  onDiplomatic: (next: string) => void;
+}) {
+  const { t } = useTranslation();
+  const base = useId();
+  return (
+    <>
+      <div className="field">
+        <label htmlFor={`${base}-country`}>
+          {t("liaison.form.country")} <span className="required">*</span>
+        </label>
+        <input
+          id={`${base}-country`}
+          className="mono"
+          dir="ltr"
+          value={country}
+          maxLength={2}
+          aria-invalid={!COUNTRY.test(country.trim().toUpperCase())}
+          onChange={(e) => onCountry(e.target.value.toUpperCase())}
+        />
+      </div>
+      <div className="field">
+        <label htmlFor={`${base}-dip`}>{t("liaison.form.diplomatic")}</label>
+        <input
+          id={`${base}-dip`}
+          value={diplomatic}
+          maxLength={300}
+          onChange={(e) => onDiplomatic(e.target.value)}
+          dir="auto"
+        />
+      </div>
+    </>
+  );
+}
 
 /**
  * Adds a body and its first official to the contact system (OS20), from the contact system page or from a report
@@ -51,6 +97,10 @@ export function ContactForm({
   const [domain, setDomain] = useState("");
   const [address, setAddress] = useState("");
   const [publicPhone, setPublicPhone] = useState("");
+  // Report 15 (ح4): an international body names its country and its diplomatic contact.
+  const [country, setCountry] = useState("");
+  const [diplomatic, setDiplomatic] = useState("");
+  const abroad = category === "international";
   const [person, setPerson] = useState("");
   const [role, setRole] = useState("");
   const [phone, setPhone] = useState("");
@@ -81,6 +131,12 @@ export function ContactForm({
         domain: domain.trim() || null,
         address: address.trim() || null,
         public_phone: publicPhone.trim() || null,
+        ...(abroad
+          ? {
+              country: country.trim().toUpperCase(),
+              diplomatic_contact: diplomatic.trim() || null,
+            }
+          : {}),
         officials: official ? [official] : [],
         origin_incident_id: originIncidentId ?? null,
       });
@@ -97,6 +153,7 @@ export function ContactForm({
     ? person.trim().length >= 2 && PHONE.test(phone.trim())
     : name.trim().length >= 2 &&
       phoneOk &&
+      (!abroad || COUNTRY.test(country.trim().toUpperCase())) &&
       (!publicPhone.trim() || PHONE.test(publicPhone.trim()));
   const keeper = central
     ? gov === null
@@ -219,6 +276,14 @@ export function ContactForm({
                 onChange={(e) => setPublicPhone(e.target.value)}
               />
             </div>
+            {abroad && (
+              <CountryFields
+                country={country}
+                diplomatic={diplomatic}
+                onCountry={setCountry}
+                onDiplomatic={setDiplomatic}
+              />
+            )}
           </>
         )}
         <div className="field">

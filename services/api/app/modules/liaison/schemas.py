@@ -13,7 +13,10 @@ Short = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 Text500 = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
 Phone = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9+ ]{3,20}$")]
 Agency = Annotated[str, StringConstraints(pattern=r"^[a-z_]{2,30}$")]
-Category = Literal["civil", "security", "ministry", "regional", "public"]
+# Report 15 (ح4): "international", a foreign team with its country and its diplomatic contact.
+Category = Literal["civil", "security", "ministry", "regional", "public", "international"]
+Country = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")]
+Diplomatic = Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)]
 Kind = Literal["internal", "external"]
 Result = Literal["answered", "no_answer", "busy", "wrong_number"]
 Via = Literal["softphone", "manual"]
@@ -77,6 +80,9 @@ class BodyIn(BaseModel):
     origin_incident_id: uuid.UUID | None = None
     #: Self-audit item 9: the institution this body is (its place follows the institution).
     org_id: uuid.UUID | None = None
+    #: Report 15 (ح4): an international body's country (ISO 3166-1 alpha-2) and its diplomatic contact.
+    country: Country | None = None
+    diplomatic_contact: Diplomatic | None = None
 
 
 class BodyPatch(BaseModel):
@@ -88,6 +94,8 @@ class BodyPatch(BaseModel):
     public_phone: Phone | None = None
     #: Self-audit item 9: link the body to its institution, or unlink it (null).
     org_id: uuid.UUID | None = None
+    country: Country | None = None
+    diplomatic_contact: Diplomatic | None = None
     version: int
 
 
@@ -118,6 +126,8 @@ class BodyOut(BaseModel):
     #: Self-audit item 9: the institution this body is, if linked (its address, position and phone come from it).
     org_id: uuid.UUID | None = None
     org_name: str | None = None
+    country: str | None = None
+    diplomatic_contact: str | None = None
     #: The caller's room keeps this body (regional: its gouvernorat; central: the national bodies).
     editable: bool
     officials: list[OfficialOut]

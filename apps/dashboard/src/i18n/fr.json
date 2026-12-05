@@ -847,7 +847,8 @@
     "seat_frozen": "Cette représentation est gelée.",
     "seat_not_found": "Représentation introuvable.",
     "update_not_found": "Point introuvable.",
-    "routing_not_found": "Signalement non orienté vers cet organisme."
+    "routing_not_found": "Signalement non orienté vers cet organisme.",
+    "country_required": "Un organisme international indique son pays"
   },
   "kpi": {
     "title": "Indicateurs clés",
@@ -11362,7 +11363,8 @@
       "security": "Sécurité et secours",
       "ministry": "Ministères",
       "regional": "Structures régionales et locales",
-      "public": "Établissements publics"
+      "public": "Établissements publics",
+      "international": "Internationale"
     },
     "level": {
       "legend": "Niveau du signalement",
@@ -11474,7 +11476,9 @@
       "keeperCentral": "Saisi à votre nom, tenu par la salle centrale.",
       "keeperRegional": "Saisi à votre nom, tenu par la salle régionale de {{gov}}.",
       "phones": "Téléphones",
-      "phonesHint": "Un à quatre numéros, séparés par une virgule."
+      "phonesHint": "Un à quatre numéros, séparés par une virgule.",
+      "country": "Pays (code ISO à deux lettres)",
+      "diplomatic": "Contact diplomatique"
     },
     "history": {
       "report": "Signalement",

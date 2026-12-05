@@ -277,6 +277,8 @@ export interface Assignment {
     unit_name: string;
     /** Report 15 (ح8): the gouvernorat owning the vehicle; another one's is a reinforcement. */
     gouvernorat_code?: number | null;
+    /** Report 15 (ح5): the body that lent the vehicle (a foreign team, a ministry). */
+    owner_body_name?: string | null;
   } | null;
   volunteer: {
     id: string;

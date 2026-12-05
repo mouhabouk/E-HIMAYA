@@ -106,6 +106,8 @@ class ResourceRef(BaseModel):
     #: Report 15 (ح8): the gouvernorat owning the vehicle; another one's vehicle is a reinforcement the lead room may
     #: release.
     gouvernorat_code: int | None = None
+    #: Report 15 (ح5): the body that lent the vehicle (a foreign team, a ministry), if it is not the civil protection's.
+    owner_body_name: str | None = None
 
 
 class VolunteerRef(BaseModel):

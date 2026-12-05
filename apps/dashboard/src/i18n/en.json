@@ -847,7 +847,8 @@
     "seat_frozen": "This representation is frozen.",
     "seat_not_found": "Representation not found.",
     "update_not_found": "Update not found.",
-    "routing_not_found": "Report not routed to this body."
+    "routing_not_found": "Report not routed to this body.",
+    "country_required": "An international body names its country"
   },
   "kpi": {
     "title": "Key indicators",
@@ -11362,7 +11363,8 @@
       "security": "Security and rescue",
       "ministry": "Ministries",
       "regional": "Regional and local structures",
-      "public": "Public institutions"
+      "public": "Public institutions",
+      "international": "International"
     },
     "level": {
       "legend": "Report level",
@@ -11474,7 +11476,9 @@
       "keeperCentral": "Entered in your name, kept by the central room.",
       "keeperRegional": "Entered in your name, kept by the regional room of {{gov}}.",
       "phones": "Phones",
-      "phonesHint": "One to four numbers, separated by a comma."
+      "phonesHint": "One to four numbers, separated by a comma.",
+      "country": "Country (two-letter ISO code)",
+      "diplomatic": "Diplomatic contact"
     },
     "history": {
       "report": "Report",
