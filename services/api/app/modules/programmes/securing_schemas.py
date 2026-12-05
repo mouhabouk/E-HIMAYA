@@ -103,6 +103,8 @@ class SecuringIn(BaseModel):
     commander_name: Text120 | None = None
     fields: dict[str, Any] = Field(default_factory=dict)
     case_threshold: int = Field(default=5, ge=1, le=500)
+    # Self-audit item 10: the programme's activity this securing is (left out: found or made by the server).
+    sched_item_id: uuid.UUID | None = None
 
 
 class SecuringPatch(BaseModel):
@@ -369,6 +371,15 @@ class SecuringDetail(SecuringSummary):
     pending_reason: str | None
     pending_count: int
     can: Can
+    #: Self-audit item 10: the programme's activity this securing is (null: no programme covers its day yet).
+    activity: "ActivityRef | None" = None
+
+
+class ActivityRef(BaseModel):
+    item_id: uuid.UUID
+    period_id: uuid.UUID
+    on_date: date
+    status: str
 
 
 class ScopeOut(BaseModel):

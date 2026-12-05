@@ -23,6 +23,7 @@ from app.modules.features import service as features
 from app.modules.geo.models import Gouvernorat
 from app.modules.inventory.models import Agent, Category
 from app.modules.ops.models import Unit
+from app.modules.programmes import securing_activity
 from app.modules.register import service as register
 from app.modules.register.models import Document
 from app.modules.reports.staff_router import READ_ROLES
@@ -228,6 +229,7 @@ async def _detail(session: AsyncSession, p: Principal, period: Period) -> schema
     now = _now()
     states = {i.id: _status(i, period, now) for i in items}
     crews = await _crews(session, [i.id for i in items if i.activity == "duty"])
+    refs = await securing_activity.securing_refs(session, {i.securing_id for i in items if i.securing_id})
     # The administrator's rules on each button (L4 §8): None = hidden, or the account with the role a grant lends.
     pe, ps, pa, pf = [
         await features.as_for(p, k) for k in ("schedule.edit", "schedule.submit", "schedule.approve", "schedule.follow")
@@ -264,6 +266,8 @@ async def _detail(session: AsyncSession, p: Principal, period: Period) -> schema
                 status_at=i.status_at,
                 suggested=i.suggestion_key is not None,
                 crew=crews.get(i.id, []),
+                securing_id=i.securing_id,
+                securing_ref=refs.get(i.securing_id) if i.securing_id else None,
             )
             for i in items
         ],
@@ -635,6 +639,8 @@ def _snapshot(items: list[Item], start: date) -> list[dict[str, Any]]:
             "notes": i.notes,
         }
         for i in items
+        # Self-audit item 10: a securing's activity belongs to that securing, it is not copied to another programme.
+        if i.securing_id is None
     ]
 
 
@@ -918,6 +924,10 @@ async def update_item(
     item, period = await _item(session, item_id)
     _require_edit(principal, period)
     await _check_item(session, principal, period, body)
+    if item.securing_id is not None:
+        # Self-audit item 10: the securing is the source of what it shares with its activity.
+        if any(getattr(body, f) != getattr(item, f) for f in securing_activity.FOLLOWED):
+            raise securing_activity.follows_securing()
     _apply(item, body)
     item.updated_at = _now()
     await _changed(session, principal, period, "item_updated", item=str(item.id), title=body.title)
@@ -932,6 +942,8 @@ async def delete_item(
     """Removes an activity, or every activity of its series."""
     item, period = await _item(session, item_id)
     _require_edit(principal, period)
+    if item.securing_id is not None:
+        raise securing_activity.follows_securing()
     title = item.title
     if series and item.series_id:
         result = await session.execute(
@@ -954,6 +966,8 @@ async def item_status(
     """The follow-up of an approved programme by hand (docs/phase-l/design-l4.md §6): in progress or done, not done,
     postponed, refused or cancelled with the reason, or planned again (back to the clock for an activity with hours)."""
     item, period = await _item(session, item_id)
+    if item.securing_id is not None:
+        raise securing_activity.follows_securing()
     if period.status != "approved":
         raise HTTPException(status.HTTP_409_CONFLICT, "period_not_approved")
     if not writes(principal, period.gouvernorat_code):

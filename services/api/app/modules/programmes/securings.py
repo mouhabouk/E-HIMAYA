@@ -37,6 +37,7 @@ from app.modules.features import service as features
 from app.modules.layers.service import point as wkt_point
 from app.modules.ops.models import FieldAgent, Resource, Shift, StaffDevice, Unit
 from app.modules.orgs.models import Activity, Organization
+from app.modules.programmes import securing_activity
 from app.modules.programmes import securing_schemas as s
 from app.modules.programmes.securing_models import (
     Securing,
@@ -656,6 +657,7 @@ async def detail(
         )
     ).all()
     writable = can_write(principal, x) and not commander
+    item = await securing_activity.linked(session, x.id)
     return s.SecuringDetail(
         **base.model_dump(),
         description=x.description,
@@ -701,6 +703,9 @@ async def detail(
             review=writable and x.status in OPEN,
             lessons=writable,
         ),
+        activity=s.ActivityRef(item_id=item.id, period_id=item.period_id, on_date=item.on_date, status=item.status)
+        if item is not None
+        else None,
     )
 
 
@@ -790,6 +795,8 @@ async def create(session: AsyncSession, principal: Principal, body: s.SecuringIn
     )
     session.add(x)
     await session.flush()
+    # Self-audit item 10: the securing is its activity in the programme (linked or created, never a second one).
+    await securing_activity.attach(session, x, t, body.sched_item_id, by=audit.name_of(principal))
     await _audit(session, principal, "securing.create", x, type=t.key)
     return x
 
@@ -842,6 +849,7 @@ async def patch(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "dates_reversed")
     x.updated_at = _now()
     await session.flush()
+    await securing_activity.follow(session, x, t, by=audit.name_of(principal))
     await _audit(session, principal, "securing.update", x, fields=sorted([*changes, *(["location"] if lat else [])]))
 
 
@@ -873,6 +881,13 @@ async def set_level(session: AsyncSession, principal: Principal, x: Securing, t:
     await _audit(session, principal, "securing.level", x, level=body.level, reasons=list(body.reasons))
 
 
+async def _follow(session: AsyncSession, x: Securing, principal: Principal | None) -> None:
+    """Self-audit item 10: the programme's activity follows the securing's status."""
+    t = await session.get(SecuringType, x.type_id)
+    if t is not None:
+        await securing_activity.follow(session, x, t, by=audit.name_of(principal) if principal else None)
+
+
 async def _status_line(session: AsyncSession, x: Securing, text: str, principal: Principal | None) -> None:
     session.add(
         SecuringLog(
@@ -894,6 +909,7 @@ async def start(session: AsyncSession, principal: Principal, x: Securing) -> Non
     x.status, x.started_at = "running", _now()
     await _status_line(session, x, "بدأ التأمين", principal)
     await session.flush()
+    await _follow(session, x, principal)
     await _audit(session, principal, "securing.start", x)
 
 
@@ -903,6 +919,7 @@ async def cancel(session: AsyncSession, principal: Principal, x: Securing, reaso
         raise HTTPException(status.HTTP_409_CONFLICT, "securing_not_planned")
     x.status, x.cancel_reason = "cancelled", reason
     await session.flush()
+    await _follow(session, x, principal)
     await _audit(session, principal, "securing.cancel", x, reason=reason)
 
 
@@ -1418,7 +1435,9 @@ async def close(session: AsyncSession, principal: Principal, x: Securing, t: Sec
     docs = (await session.scalars(select(SecuringDocument).where(SecuringDocument.securing_id == x.id))).all()
     now = _now()
     snapshot: dict[str, Any] = {
-        "securing": current.model_dump(mode="json", exclude={"can", "status", "closure_digest", "closed_at"}),
+        "securing": current.model_dump(
+            mode="json", exclude={"can", "status", "closure_digest", "closed_at", "activity"}
+        ),
         "summary": body.summary,
         "documents": [{"name": d.name, "digest": d.digest, "size": d.size} for d in docs],
         "report_digest": report.digest if report else None,
@@ -1436,6 +1455,7 @@ async def close(session: AsyncSession, principal: Principal, x: Securing, t: Sec
     )
     x.closure, x.closure_digest = snapshot, digest_of(snapshot)
     await session.flush()
+    await securing_activity.follow(session, x, t, by=audit.name_of(principal))
     await _audit(
         session,
         principal,

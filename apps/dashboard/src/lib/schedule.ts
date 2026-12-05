@@ -91,6 +91,9 @@ export interface ScheduleItem {
   status_at: string | null;
   /** Accepted from a suggestion (AI3): it keeps the AI label. */
   suggested?: boolean;
+  /** Self-audit item 10: the securing this activity is (it follows the securing). */
+  securing_id?: string | null;
+  securing_ref?: string | null;
   /** OS4: the named crew of a duty, as it stands after the swaps. */
   crew?: { post: string; agent_name: string | null; changed_kind: string | null }[];
 }

@@ -102,6 +102,10 @@ class Item(Base):
     created_by_name: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Self-audit item 10 (0160): the securing this activity is; the activity follows it.
+    securing_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("programme.securing.id", ondelete="SET NULL")
+    )
 
 
 class SuggestionDismissal(Base):

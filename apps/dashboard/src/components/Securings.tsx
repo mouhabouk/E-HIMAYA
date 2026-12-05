@@ -941,6 +941,17 @@ function Head({ s }: { s: SecuringDetail }) {
           {t("securings.close.pendingClosed", { n: fmt.number(s.pending_count), reason: s.pending_reason ?? "—" })}
         </p>
       )}
+      {/* Self-audit item 10: the securing is its activity in the programme, never a second one. */}
+      {(s.activity || s.family !== "special") && (
+        <p className="muted" data-testid="securing-activity">
+          {t("securings.activity.label")}:{" "}
+          {s.activity ? (
+            <Link to="/schedule">{t("securings.activity.open", { date: fmt.date(s.activity.on_date) })}</Link>
+          ) : (
+            t("securings.activity.none")
+          )}
+        </p>
+      )}
       {s.closure_digest && (
         <p className="digest" dir="ltr">
           SHA-256 {s.closure_digest}

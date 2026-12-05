@@ -121,6 +121,9 @@ class ItemOut(BaseModel):
     suggested: bool = False
     # OS4: the named crew of a duty, as it stands after the swaps.
     crew: list["CrewMember"] = Field(default_factory=list)
+    # Self-audit item 10: the securing this activity is (it follows the securing; the programme does not edit it).
+    securing_id: uuid.UUID | None = None
+    securing_ref: str | None = None
 
 
 class CrewMember(BaseModel):
