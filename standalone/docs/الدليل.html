@@ -110,7 +110,7 @@ blockquote{border-right:4px solid #c9a24a;margin:1em 0;padding:4px 12px;backgrou
 <li><a href="#البنية-المعمارية" id="toc-البنية-المعمارية">3. البنية
 المعمارية</a>
 <ul>
-<li><a href="#قدرات-النواة-1.3.1-يستعملها-كل-نظام" id="toc-قدرات-النواة-1.3.1-يستعملها-كل-نظام">3.1 قدرات النواة 1.3.1
+<li><a href="#قدرات-النواة-1.4.0-يستعملها-كل-نظام" id="toc-قدرات-النواة-1.4.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.4.0
 (يستعملها كل نظام)</a></li>
 </ul></li>
 <li><a href="#الأنظمة" id="toc-الأنظمة">4. الأنظمة</a>
@@ -169,6 +169,8 @@ blockquote{border-right:4px solid #c9a24a;margin:1em 0;padding:4px 12px;backgrou
 الجسور</a></li>
 <li><a href="#تقرير-التقاطعات" id="toc-تقرير-التقاطعات">5.6 تقرير
 التقاطعات</a></li>
+<li><a href="#عزل-الأنظمة-في-قاعدة-البيانات-النواة-1.4.0" id="toc-عزل-الأنظمة-في-قاعدة-البيانات-النواة-1.4.0">5.7 عزل الأنظمة في
+قاعدة البيانات (النواة 1.4.0)</a></li>
 </ul></li>
 <li><a href="#الموقع-والخريطة-والتحليل" id="toc-الموقع-والخريطة-والتحليل">6. الموقع والخريطة والتحليل</a></li>
 <li><a href="#الدخول-وتأكيد-النفاذ" id="toc-الدخول-وتأكيد-النفاذ">7.
@@ -431,7 +433,7 @@ Odoo):</p>
 </tr>
 </tbody>
 </table>
-<h2 id="قدرات-النواة-1.3.1-يستعملها-كل-نظام">3.1 قدرات النواة 1.3.1
+<h2 id="قدرات-النواة-1.4.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.4.0
 (يستعملها كل نظام)</h2>
 <p>أُضيفت إلى النواة عند نقل عمق البلاغات، مرة واحدة، فتخدم كل نظام بعده
 دون أن يكتبها من جديد:</p>
@@ -542,6 +544,14 @@ Odoo):</p>
 <td>إزالة نظام أو تحديثه بحذف بياناته يضع الخط الزمني والمرفقات جانبا مع
 الأرشيف (<code>~&lt;التاريخ&gt;~&lt;النموذج&gt;</code>)، فلا تظهر على
 سجلات تثبيت لاحق تأخذ الأرقام نفسها</td>
+</tr>
+<tr class="odd">
+<td><strong>عزل الأنظمة في قاعدة البيانات</strong> (منذ 1.4.0)</td>
+<td><code>[access] read, write</code> في <code>manifest.toml</code> لما
+زاد على جداوله وتبعياته</td>
+<td>كل شيفرة نظام تعمل باسمه: البيئة وقاعدة البيانات (دور لكل نظام في
+PostgreSQL، ومُخوِّل في SQLite) ترفضان ما لم يُصرَّح به، وفحص الشيفرة يرفض ما
+يخرج عن هذه الحدود قبل التحميل (القسم 5.7)</td>
 </tr>
 </tbody>
 </table>
@@ -2559,6 +2569,84 @@ SQLite لجهاز تجربة. الكود نفسه يعمل على الاثنتي
 جدولا للأنظمة و11 للنواة، 212 مفتاحا أجنبيا (98 داخل الأنظمة و114 عابرة:
 90 نحو النواة و24 بين أنظمة)، كلها مصرّح بها.</strong> يُعاد توليده عند كل
 نشر (<code>scripts/02-store-publish.sh</code>).</p>
+<h2 id="عزل-الأنظمة-في-قاعدة-البيانات-النواة-1.4.0">5.7 عزل الأنظمة في
+قاعدة البيانات (النواة 1.4.0)</h2>
+<p>القاعدة واحدة، لكن <strong>كل نظام لا يرى فيها إلا جداوله وما صُرِّح له
+به</strong>. كل شيفرة نظام (أزراره، وخطافاته، ومهامه الدورية، وتنبيهاته
+بين الأنظمة، وخطاف تنصيبه) تعمل <strong>باسم ذلك النظام</strong>،
+وتحرسها ثلاث طبقات:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الطبقة</th>
+<th>ما تفعله</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>البيئة</strong> (<code>env</code>)</td>
+<td>ترفض بوضوح قراءة نموذج أو تعديله إن لم يكن من حق النظام: «عزل
+الأنظمة: النظام «citizens» لا يملك حق قراءة «fleet.vehicle»» (403)</td>
+</tr>
+<tr class="even">
+<td><strong>قاعدة البيانات نفسها</strong></td>
+<td>ترفض ما لا يحق للنظام <strong>حتى لو كتب استعلامه بنفسه</strong>
+متجاوزا البيئة. في <strong>PostgreSQL</strong> لكل نظام دور خاص
+(<code>ehs_&lt;النظام&gt;</code>) لا يملك إلا جداوله، وتأخذه المعاملة بـ
+<code>SET LOCAL ROLE</code> ما دامت شيفرة النظام تعمل. وفي
+<strong>SQLite</strong> يفحص «مُخوِّل» الاتصال كل جدول وكل عمود يلمسه
+الاستعلام</td>
+</tr>
+<tr class="odd">
+<td><strong>فحص الشيفرة قبل التحميل</strong>
+(<code>ehimaya/codecheck.py</code>)</td>
+<td>يقرأ <code>models.py</code> و<code>hooks.py</code> دون تشغيلهما،
+ويرفض ما يخرج عن هذه الحدود: SQL مكتوب نصا، وتغيير الدور أو الجلسة،
+والوصول إلى المحرك أو إلى اتصال المشغّل، وفتح الملفات وتشغيل البرامج،
+ووحدات خارج قائمة قصيرة. يُطبَّق عند النشر في المتجر وعند التحميل في
+المنصة</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ما يحق للنظام:</strong></p>
+<ul>
+<li><p>قراءة جداوله وتعديلها؛</p></li>
+<li><p>قراءة الجداول المرجعية للنواة (الولايات والمعتمديات والعمادات
+والوحدات) وجداول الأنظمة التي يعتمد عليها (<code>depends</code>، وهو
+تصريح موقّع ومراجَع في المتجر)؛</p></li>
+<li><p>ما زاد على ذلك <strong>بتصريح في ملف تعريفه</strong>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[access]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">read</span> <span class="op">=</span> <span class="op">[</span><span class="st">&quot;citizens.volunteer&quot;</span><span class="op">,</span> <span class="st">&quot;citizens.doctor&quot;</span><span class="op">]</span>   <span class="co"># نموذج، أو نظام كامل: &quot;citizens&quot;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">write</span> <span class="op">=</span> <span class="op">[</span><span class="st">&quot;opscentres.assignment&quot;</span><span class="op">,</span> <span class="st">&quot;fleet.vehicle&quot;</span><span class="op">]</span></span></code></pre></div></li>
+<li><p>من جداول النواة: قراءة الإعدادات والمراجع والخطوط الزمنية،
+والإضافة إلى الخطوط الزمنية، وقراءة الأعمدة غير الحساسة من الحسابات
+(الاسم، اسم الدخول، التطبيقات، الغرفة). <strong>لا يقرأ أي نظام كلمة
+المرور ولا الهاتف ولا الجلسات ولا رموز النفاذ.</strong> أنظمة المنصة
+الثلاثة وحدها تلمس أكثر من ذلك: الإدارة (مراجعة الحسابات وتعطيلها)،
+والإعدادات (العتبات).</p></li>
+</ul>
+<p><strong>التصريحات الحالية:</strong> التنبيهات تقرأ المتطوعين والأطباء
+لتبلغهم، وتفقد الأعوان يقرأ طاقم التكليف، وجسر الأسطول يعدّل التكليف
+والوسيلة، وجسر الموارد البشرية يعدّل التكليف. كل الأنظمة الأخرى لا تحتاج
+تصريحا.</p>
+<p><strong>الرفض يُسجَّل</strong> في سجل المنصة
+(<code>isolation_denied</code>: أي نظام، وأي جدول) ولو أُلغيت المعاملة.
+والأمر <code>./eh isolation</code> أو
+<code>GET /api/store/isolation</code> (للمدير) يعرض طريقة العزل وما
+يلمسه كل نظام مثبت. وإن لم يملك حساب PostgreSQL للمنصة حق إنشاء الأدوار
+(<code>CREATEROLE</code>) تبقى طبقتا البيئة وفحص الشيفرة وتعرض الصفحة
+الطريقة «environment»، فيُمنح الحساب ذلك الحق في الإنتاج.</p>
+<p><strong>حدود هذا العزل:</strong> شيفرة الأنظمة تعمل داخل عملية المنصة
+نفسها، وفحص الشيفرة يقرأ الكود ولا يحبسه. فالعزل يوقف خطأ النظام
+والاستعمال المباشر، ويجعل التجاوز المتعمّد يحتاج كسر فحص الشيفرة ومراجعة
+المتجر وتوقيعه معا. أما تشغيل كل نظام في عملية منفصلة فخطوة لاحقة إن
+احتيج إليها. ترحيلات الأنظمة (<code>migrations/</code>) لا يشملها الفحص:
+تغيّر البنية، ولا تعمل إلا في تحديث وافق عليه المدير بعد نسخة من
+القاعدة.</p>
 <h1 id="الموقع-والخريطة-والتحليل">6. الموقع والخريطة والتحليل</h1>
 <ul>
 <li><strong>النواة تحمل الحدود:</strong> 24 ولاية، 279 معتمدية، 2083
@@ -2610,9 +2698,9 @@ SQLite لجهاز تجربة. الكود نفسه يعمل على الاثنتي
 </ol>
 <h1 id="المتجر">8. المتجر</h1>
 <h2 id="النشر-فريق-التطوير">8.1 النشر (فريق التطوير)</h2>
-<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> keygen          <span class="co"># مرة واحدة، على جهاز النشر: keys/store-signing.key (سرّي) و keys/store.pub</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> check           <span class="co"># عقد الاستقلالية لكل الأنظمة</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> publish         <span class="co"># حزم الأنظمة، الفهرس، التوقيع</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> keygen          <span class="co"># مرة واحدة، على جهاز النشر: keys/store-signing.key (سرّي) و keys/store.pub</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> check           <span class="co"># عقد الاستقلالية لكل الأنظمة</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> publish         <span class="co"># حزم الأنظمة، الفهرس، التوقيع</span></span></code></pre></div>
 <ul>
 <li>كل نظام يُحزم في
 <code>store/packages/&lt;نظام&gt;-&lt;إصدار&gt;.zip</code> (حزمة ثابتة
@@ -2878,10 +2966,10 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <li><strong>على الخادم:</strong> زر «حذف النسخ القديمة» في المتجر،
 أو:</li>
 </ul>
-<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> versions fleet                  <span class="co"># المثبت، المحفوظ هنا، ما في المتجر</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> purge                           <span class="co"># يُبقي أحدث نسخة محفوظة لكل نظام، ويحذف نسخ القاعدة الأقدم من 30 يوما</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> purge fleet <span class="at">--keep</span> 0            <span class="co"># لا يُبقي أي نسخة سابقة للأسطول (لا رجوع بعدها إلا بالجلب من المتجر)</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> purge <span class="at">--keep</span> 2 <span class="at">--backups-days</span> 90</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> versions fleet                  <span class="co"># المثبت، المحفوظ هنا، ما في المتجر</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> purge                           <span class="co"># يُبقي أحدث نسخة محفوظة لكل نظام، ويحذف نسخ القاعدة الأقدم من 30 يوما</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> purge fleet <span class="at">--keep</span> 0            <span class="co"># لا يُبقي أي نسخة سابقة للأسطول (لا رجوع بعدها إلا بالجلب من المتجر)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> purge <span class="at">--keep</span> 2 <span class="at">--backups-days</span> 90</span></code></pre></div>
 <p>الإصدار المثبت لا يُمس أبدا، وكل حذف يُسجَّل في السجل («purge»). *
 <strong>في المتجر (فريق التطوير):</strong>
 <code>./eh prune --keep 3</code> ثم <code>./eh publish</code>: لا يبقى
@@ -2891,8 +2979,8 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 (النواة)</h3>
 <p>يحمل الفهرس الموقَّع إصدار المنصة (<code>platform</code>) وبصمته. على
 الخادم:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> platform-check                          <span class="co"># المشغَّل والمعروض في المتجر</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/06-platform-update.sh</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> platform-check                          <span class="co"># المشغَّل والمعروض في المتجر</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/06-platform-update.sh</span></code></pre></div>
 <p>ما يفعله السكريبت: يتحقق من الإصدار في الفهرس الموقَّع ويجلبه إلى
 <code>var/platform/</code> ويطابق بصمته؛ ينسخ القاعدة والأنظمة
 (<code>04-backup.sh</code>)؛ يفك الإصدار الجديد في مجلد مؤقت (يرفض أي
@@ -2904,10 +2992,10 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <code>/opt/ehimaya-failed-&lt;إصدار&gt;/</code> للفريق. يُبقي آخر نسختين
 (<code>EH_KEEP_PLATFORM=2</code>).</p>
 <p>الرجوع اليدوي وحذف النسخ القديمة:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh <span class="at">--list</span>       <span class="co"># المشغَّل والمحفوظ</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh              <span class="co"># إلى أحدث نسخة محفوظة</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh 1.0.0        <span class="co"># إلى نسخة بعينها</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh <span class="at">--purge</span> 1    <span class="co"># حذف كل النسخ القديمة إلا الأحدث</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh <span class="at">--list</span>       <span class="co"># المشغَّل والمحفوظ</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh              <span class="co"># إلى أحدث نسخة محفوظة</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh 1.0.0        <span class="co"># إلى نسخة بعينها</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/ehimaya/scripts/07-platform-rollback.sh <span class="at">--purge</span> 1    <span class="co"># حذف كل النسخ القديمة إلا الأحدث</span></span></code></pre></div>
 <p>الأنظمة المثبتة والقاعدة مشتركة بين النسختين؛ النواة لا تضيف إلا
 جداول وأعمدة، فتعمل النسخة القديمة عليها كما هي.</p>
 <h3 id="هـ.-القاعدة-العامة">هـ. القاعدة العامة</h3>
@@ -3052,9 +3140,9 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 </table>
 <h1 id="التنصيب-خطوة-بخطوة">11. التنصيب خطوة بخطوة</h1>
 <h2 id="أ-جهاز-تجربة-خمس-دقائق">11.أ جهاز تجربة (خمس دقائق)</h2>
-<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">&quot;بناء منظومة ء-حماية المستقلة&quot;</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/00-dev-setup.sh</span>        <span class="co"># بيئة Python، مفتاح المتجر، الفحص، النشر، الاختبارات</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="va">EH_DEV</span><span class="op">=</span>1 <span class="ex">./eh</span> serve              <span class="co"># ثم افتح http://localhost:8069</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">&quot;بناء منظومة ء-حماية المستقلة&quot;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/00-dev-setup.sh</span>        <span class="co"># بيئة Python، مفتاح المتجر، الفحص، النشر، الاختبارات</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="va">EH_DEV</span><span class="op">=</span>1 <span class="ex">./eh</span> serve              <span class="co"># ثم افتح http://localhost:8069</span></span></code></pre></div>
 <p>ما ستراه: <code>ok: true</code> من الفحص، ثم
 <code>&quot;systems&quot;: 24</code> من النشر، ثم
 <code>23 passed, 16 skipped</code> من الاختبارات (اختبارات PostgreSQL
@@ -3160,9 +3248,9 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 بـ HTTPS (شهادة مؤقتة ذاتية التوقيع إن لم توجد شهادة). إعادة تشغيله لا
 تغيّر ما هو صحيح.</p>
 <h2 id="ج-بالحاويات-docker">11.ج بالحاويات (Docker)</h2>
-<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">EH_DB_PASSWORD</span><span class="op">=</span><span class="va">$(</span><span class="ex">openssl</span> rand <span class="at">-hex</span> 24<span class="va">)</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> deploy/compose.yml up <span class="at">-d</span> <span class="at">--build</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ثم nginx أو أي وكيل HTTPS أمام 127.0.0.1:8069</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">EH_DB_PASSWORD</span><span class="op">=</span><span class="va">$(</span><span class="ex">openssl</span> rand <span class="at">-hex</span> 24<span class="va">)</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> deploy/compose.yml up <span class="at">-d</span> <span class="at">--build</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ثم nginx أو أي وكيل HTTPS أمام 127.0.0.1:8069</span></span></code></pre></div>
 <h2 id="د-منصة-دون-إنترنت">11.د منصة دون إنترنت</h2>
 <p>على جهاز النشر:
 <code>./scripts/03-store-mirror.sh /media/usb/ehimaya-store</code>، ثم
@@ -3171,7 +3259,7 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 التوقيع والبصمات هو نفسه.</p>
 <h2 id="هـ-إنشاء-المدير-من-سطر-الأوامر-بدل-الشاشة-الأولى">11.هـ إنشاء
 المدير من سطر الأوامر (بدل الشاشة الأولى)</h2>
-<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> <span class="at">-u</span> ehimaya bash <span class="at">-c</span> <span class="st">&#39;set -a; . /etc/ehimaya/ehimaya.env; cd /opt/ehimaya; ./eh create-admin&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> <span class="at">-u</span> ehimaya bash <span class="at">-c</span> <span class="st">&#39;set -a; . /etc/ehimaya/ehimaya.env; cd /opt/ehimaya; ./eh create-admin&#39;</span></span></code></pre></div>
 <h1 id="مرجع-الأوامر">12. مرجع الأوامر</h1>
 <h2 id="سطر-الأوامر-.eh">12.1 سطر الأوامر <code>./eh</code></h2>
 <table>
@@ -3298,6 +3386,11 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td><code>./eh status</code></td>
 <td>الخادم</td>
 <td>المثبت، الكشف، آخر العمليات</td>
+</tr>
+<tr class="odd">
+<td><code>./eh isolation</code></td>
+<td>الخادم</td>
+<td>طريقة عزل الأنظمة وما يلمسه كل نظام مثبت (القسم 5.7)</td>
 </tr>
 </tbody>
 </table>
@@ -3503,11 +3596,15 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td>إصدارات نظام، وإصدار المنصة المعروض</td>
 </tr>
 <tr class="odd">
+<td><code>GET /api/store/isolation</code></td>
+<td>طريقة عزل الأنظمة وما يلمسه كل نظام (للمدير، القسم 5.7)</td>
+</tr>
+<tr class="even">
 <td><code>GET /api/admin/state</code>،
 <code>POST /api/admin/reveal</code></td>
 <td>اللوحة الأم (المدير)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET/POST /api/users</code>،
 <code>PUT /api/users/&lt;id&gt;</code></td>
 <td>الحسابات والأنظمة الممنوحة (المدير)</td>
@@ -3523,12 +3620,12 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <code>./eh scaffold tunnels &quot;الأنفاق والمنشآت تحت الأرض&quot;</code> ينشئ
 <code>addons_src/tunnels/</code> بمثال جاهز.</p></li>
 <li><p><strong>النماذج:</strong> في <code>models.py</code>:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Tunnel(Model):</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    _name <span class="op">=</span> <span class="st">&quot;tunnels.tunnel&quot;</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    _description <span class="op">=</span> <span class="st">&quot;نفق&quot;</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> Char(<span class="st">&quot;النفق&quot;</span>, required<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    length_m <span class="op">=</span> Float(<span class="st">&quot;الطول (م)&quot;</span>)</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    governorate_id <span class="op">=</span> Many2one(<span class="st">&quot;base.governorate&quot;</span>, <span class="st">&quot;الولاية&quot;</span>)</span></code></pre></div></li>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Tunnel(Model):</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    _name <span class="op">=</span> <span class="st">&quot;tunnels.tunnel&quot;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    _description <span class="op">=</span> <span class="st">&quot;نفق&quot;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> Char(<span class="st">&quot;النفق&quot;</span>, required<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    length_m <span class="op">=</span> Float(<span class="st">&quot;الطول (م)&quot;</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    governorate_id <span class="op">=</span> Many2one(<span class="st">&quot;base.governorate&quot;</span>, <span class="st">&quot;الولاية&quot;</span>)</span></code></pre></div></li>
 <li><p><strong>البيان:</strong> في <code>manifest.toml</code> الاسم
 بالعربية والفرنسية والإنجليزية، <code>depends</code>، اللون
 (<code>tone</code>: red, navy, teal, sky, purple, amber, green, slate)،
@@ -3542,9 +3639,9 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 حقلا أو نموذجا)، <strong>ارفع <code>version</code></strong> في
 <code>manifest.toml</code> (مثلا 1.0.0 إلى 1.1.0)، واكتب ما الجديد في
 <code>CHANGES.toml</code>:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[&quot;</span><span class="dt">1.1.0&quot;</span><span class="kw">]</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="dt">ar</span> <span class="op">=</span> <span class="st">&quot;حقل جهاز التتبع لكل وسيلة&quot;</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="dt">fr</span> <span class="op">=</span> <span class="st">&quot;Champ du traceur GPS de chaque véhicule&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[&quot;</span><span class="dt">1.1.0&quot;</span><span class="kw">]</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="dt">ar</span> <span class="op">=</span> <span class="st">&quot;حقل جهاز التتبع لكل وسيلة&quot;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="dt">fr</span> <span class="op">=</span> <span class="st">&quot;Champ du traceur GPS de chaque véhicule&quot;</span></span></code></pre></div>
 <p>ولتحويل بيانات قديمة، أضف <code>migrations/1.1.0.py</code> فيه دالة
 <code>migrate(connection)</code>. ثم انشر. على المنصة يظهر التحديث في
 المتجر بملاحظاته، ولا يُطبَّق قبل موافقة المدير.</p></li>
@@ -3554,9 +3651,9 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <code>addons_src/reports_fleet/</code>.</p></li>
 </ol>
 <h1 id="الاختبارات">14. الاختبارات</h1>
-<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
-<p>النتيجة في 2026-12-02: <strong>233 اختبارا و1329 حالة فرعية، ناجحة
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
+<p>النتيجة في 2026-12-05: <strong>253 اختبارا و1371 حالة فرعية، ناجحة
 على SQLite وعلى PostgreSQL 16.</strong></p>
 <table>
 <colgroup>
@@ -3742,13 +3839,21 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 التحديث من 1.0.0</td>
 </tr>
 <tr class="odd">
+<td><code>tests/test_isolation.py</code></td>
+<td>ما يحق لكل نظام (جداوله، تبعياته، المرجع، تصريحاته، أعمدة الحسابات)؛
+رفض البيئة ورفض قاعدة البيانات لاستعلام كتبه النظام بنفسه؛ الأنظمة
+المتداخلة والعودة إلى النواة؛ تسجيل الرفض؛ المهام الدورية باسم نظامها؛
+أخطاء التصريح؛ فحص الشيفرة ورفض المتجر والمنصة لها؛ أدوار
+PostgreSQL</td>
+</tr>
+<tr class="even">
 <td><code>tests/test_coastal.py</code></td>
 <td>القواعد المعلنة وعواملها ورياح البحر دون رياح البر؛ الخطر المحسوب
 وتنبيه اليوم مرة واحدة وإعادة فتحه بالأحمر؛ الراية وسببها؛ موسم الحراسة
 وإعادة الحساب؛ الإنقاذ والغرق في الحالات السابقة؛ القواعد للمركزية
 وفحصها وإعادة الحساب؛ حدود الولاية؛ التحديث من 1.0.0</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>tests/test_geo.py</code></td>
 <td>24 ولاية و279 معتمدية و2083 عمادة؛ أماكن معروفة في ولاياتها؛ النقطة
 المرجعية لكل معتمدية داخلها؛ البحر خارج كل عمادة؛ الملء الآلي للبلاغ؛

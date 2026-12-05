@@ -1,3 +1,8 @@
+["1.0.1"]
+ar = "عزل الأنظمة: يصرّح النظام في ملف تعريفه بما يقرؤه أو يعدّله خارج جداوله ([access])، ويتطلب المنصة 1.4.0"
+fr = "Isolation des systèmes : le système déclare dans son manifeste ce qu'il lit ou modifie hors de ses tables ([access]) ; plateforme 1.4.0 requise"
+en = "System isolation: the system declares in its manifest what it reads or changes beyond its own tables ([access]); needs platform 1.4.0"
+
 ["1.0.0"]
 ar = "طاقم كل تكليف من أعوان التدخل الحاضرين اليوم: رئيس الفريق والسائق والأعوان، لا يُضَمّ عون غائب ولا عون في تكليف جارٍ آخر، عدد الأعوان وهاتف رئيس الفريق في التكليف آليا، ويتحرر الطاقم عند تحرير التكليف أو إلغائه"
 fr = "Équipage de chaque engagement, parmi les agents d'intervention présents du jour : chef d'agrès, conducteur et équipiers ; ni agent absent ni agent déjà engagé ailleurs ; effectif et téléphone du chef reportés sur l'engagement ; équipage libéré avec l'engagement"

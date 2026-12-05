@@ -1,3 +1,8 @@
+["1.0.2"]
+ar = "عزل الأنظمة: يصرّح النظام في ملف تعريفه بما يقرؤه أو يعدّله خارج جداوله ([access])، ويتطلب المنصة 1.4.0"
+fr = "Isolation des systèmes : le système déclare dans son manifeste ce qu'il lit ou modifie hors de ses tables ([access]) ; plateforme 1.4.0 requise"
+en = "System isolation: the system declares in its manifest what it reads or changes beyond its own tables ([access]); needs platform 1.4.0"
+
 ["1.0.1"]
 ar = "تسمية «وسيلة» بدل «مركبة» في كل الشاشات والرسائل، دون أي تغيير في البيانات"
 fr = "Libellé « moyen » au lieu de « véhicule » dans tous les écrans et messages, sans changement des données"

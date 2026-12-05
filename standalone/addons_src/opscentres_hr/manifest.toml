@@ -1,6 +1,6 @@
 key = "opscentres_hr"
-version = "1.0.0"
-min_platform = "1.3.0"
+version = "1.0.1"
+min_platform = "1.4.0"
 sequence = 92
 block = "bridge"
 category = "الجسور"
@@ -27,3 +27,7 @@ model = "opscentres_hr.crew"
 model = "opscentres.assignment"
 event = "state"
 function = "assignment_moved"
+
+# what this system touches beyond its own tables and those of the systems it depends on (ehimaya.guard)
+[access]
+write = ["opscentres.assignment"]  # the crew of an assignment
