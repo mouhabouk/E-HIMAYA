@@ -123,7 +123,8 @@
     "consumables": "Consumables and expiry",
     "forecastSources": "River flow and drought",
     "auditor": "Auditor's window",
-    "dataSync": "Data sync"
+    "dataSync": "Data sync",
+    "forecastSkill": "Forecast skill"
   },
   "header": {
     "scope": "Geographic scope",
@@ -3095,6 +3096,48 @@
         "high": "High",
         "medium": "Medium",
         "low": "Low"
+      }
+    },
+    "skill": {
+      "title": "Forecast skill",
+      "intro": "Each weather refresh keeps what it forecast for the coming days; it is compared with what was observed against each gouvernorat's threshold, and each suggestion with what followed it.",
+      "month": "Month",
+      "export": "Export the skill report",
+      "scores": "Forecast against observed",
+      "noScores": "No forecast and observed days yet for this month.",
+      "metric": "Hazard",
+      "days": "Days",
+      "hits": "Hits",
+      "misses": "Misses",
+      "falseAlarms": "False alarms",
+      "pod": "Detection rate",
+      "far": "False alarm ratio",
+      "lead": "Lead (days)",
+      "suggestions": "What followed the suggestions",
+      "noSuggestions": "No suggestions this month.",
+      "at": "Date",
+      "status": "Status",
+      "after": "What followed",
+      "notMeasured": "Not measured (no report category for wind)",
+      "nothingAfter": "No incident after",
+      "incidentsAfter": "{{count}} incident(s), the first {{hours}} h after",
+      "incidents": "Weather incidents",
+      "incidentsSummary": "{{warned}} of {{total}} weather incidents were warned of.",
+      "category": "Category",
+      "warned": "Warned before?",
+      "warnedBefore": "Yes, {{hours}} h before",
+      "unwarned": "No warning",
+      "metricName": {
+        "fire_danger": "Fire danger",
+        "wind_gust": "Wind gusts",
+        "rain_24h": "Rain 24 h",
+        "rain_1h": "Rain 1 h"
+      },
+      "state": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "dismissed": "Dismissed",
+        "expired": "Expired"
       }
     }
   },

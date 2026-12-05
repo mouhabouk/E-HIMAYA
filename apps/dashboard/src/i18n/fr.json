@@ -123,7 +123,8 @@
     "consumables": "Consommables et péremption",
     "forecastSources": "Débit des oueds et sécheresse",
     "auditor": "Fenêtre de l'auditeur",
-    "dataSync": "Synchronisation des données"
+    "dataSync": "Synchronisation des données",
+    "forecastSkill": "Fiabilité de la prévision"
   },
   "header": {
     "scope": "Périmètre géographique",
@@ -3095,6 +3096,48 @@
         "high": "Élevée",
         "medium": "Moyenne",
         "low": "Faible"
+      }
+    },
+    "skill": {
+      "title": "Fiabilité de la prévision",
+      "intro": "Chaque mise à jour météo garde ce qu'elle prévoyait pour les jours suivants ; on le compare à ce qui a été observé, selon le seuil de chaque gouvernorat, et chaque suggestion à ce qui l'a suivie.",
+      "month": "Mois",
+      "export": "Exporter le rapport de fiabilité",
+      "scores": "Prévu et observé",
+      "noScores": "Pas encore de jours prévus et observés pour ce mois.",
+      "metric": "Aléa",
+      "days": "Jours",
+      "hits": "Détections",
+      "misses": "Manqués",
+      "falseAlarms": "Fausses alertes",
+      "pod": "Taux de détection",
+      "far": "Taux de fausses alertes",
+      "lead": "Délai (jours)",
+      "suggestions": "Suite des suggestions",
+      "noSuggestions": "Aucune suggestion ce mois-ci.",
+      "at": "Date",
+      "status": "État",
+      "after": "Ce qui a suivi",
+      "notMeasured": "Non mesuré (pas de catégorie pour le vent)",
+      "nothingAfter": "Aucune intervention",
+      "incidentsAfter": "{{count}} intervention(s), la première après {{hours}} h",
+      "incidents": "Interventions météo",
+      "incidentsSummary": "{{warned}} intervention(s) météo sur {{total}} précédée(s) d'une alerte.",
+      "category": "Catégorie",
+      "warned": "Alerte avant ?",
+      "warnedBefore": "Oui, {{hours}} h avant",
+      "unwarned": "Sans alerte",
+      "metricName": {
+        "fire_danger": "Danger d'incendie",
+        "wind_gust": "Rafales",
+        "rain_24h": "Pluie 24 h",
+        "rain_1h": "Pluie 1 h"
+      },
+      "state": {
+        "pending": "En attente",
+        "accepted": "Acceptée",
+        "dismissed": "Écartée",
+        "expired": "Expirée"
       }
     }
   },

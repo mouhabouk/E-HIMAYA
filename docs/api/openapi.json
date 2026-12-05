@@ -2056,7 +2056,7 @@
           },
           "skills": {
             "items": {
-              "$ref": "#/components/schemas/SkillOut"
+              "$ref": "#/components/schemas/app__modules__inventory__schemas__SkillOut"
             },
             "title": "Skills",
             "type": "array"
@@ -65401,42 +65401,221 @@
         "title": "SkillIn",
         "type": "object"
       },
-      "SkillOut": {
+      "SkillIncident": {
+        "description": "Report 20 (ط4): a weather incident and whether a suggestion warned of it, how long before.",
         "properties": {
-          "cert_expires": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "gouvernorat_code": {
             "anyOf": [
               {
-                "format": "date",
-                "type": "string"
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Cert Expires"
+            "title": "Gouvernorat Code"
           },
-          "expired": {
-            "title": "Expired",
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "lead_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead H"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "warned": {
+            "title": "Warned",
             "type": "boolean"
-          },
-          "level": {
-            "default": 0,
-            "maximum": 5.0,
-            "minimum": 0.0,
-            "title": "Level",
+          }
+        },
+        "required": [
+          "incident_id",
+          "category",
+          "gouvernorat_code",
+          "opened_at",
+          "warned",
+          "lead_h"
+        ],
+        "title": "SkillIncident",
+        "type": "object"
+      },
+      "SkillScore": {
+        "description": "Report 20 (ط3): a gouvernorat's forecast of one metric against what was observed, over a month.",
+        "properties": {
+          "days": {
+            "title": "Days",
             "type": "integer"
           },
-          "skill_key": {
-            "maxLength": 40,
-            "title": "Skill Key",
+          "false_alarms": {
+            "title": "False Alarms",
+            "type": "integer"
+          },
+          "far": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Far"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "hits": {
+            "title": "Hits",
+            "type": "integer"
+          },
+          "lead_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Days"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "misses": {
+            "title": "Misses",
+            "type": "integer"
+          },
+          "pod": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pod"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "threshold": {
+            "title": "Threshold",
+            "type": "number"
+          }
+        },
+        "required": [
+          "gouvernorat_code",
+          "metric",
+          "threshold",
+          "days",
+          "hits",
+          "misses",
+          "false_alarms",
+          "pod",
+          "far",
+          "lead_days",
+          "simulated"
+        ],
+        "title": "SkillScore",
+        "type": "object"
+      },
+      "SkillSuggestion": {
+        "description": "Report 20 (ط4): a suggestion and what happened after it.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "first_after_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First After H"
+          },
+          "gouvernorat_codes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Gouvernorat Codes",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incidents": {
+            "title": "Incidents",
+            "type": "integer"
+          },
+          "measured": {
+            "title": "Measured",
+            "type": "boolean"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "valid_until": {
+            "format": "date-time",
+            "title": "Valid Until",
             "type": "string"
           }
         },
         "required": [
-          "skill_key",
-          "expired"
+          "id",
+          "metric",
+          "severity",
+          "status",
+          "gouvernorat_codes",
+          "created_at",
+          "valid_until",
+          "incidents",
+          "first_after_h",
+          "measured",
+          "simulated"
         ],
-        "title": "SkillOut",
+        "title": "SkillSuggestion",
         "type": "object"
       },
       "SkillTotal": {
@@ -88705,6 +88884,44 @@
         "title": "SearchOut",
         "type": "object"
       },
+      "app__modules__inventory__schemas__SkillOut": {
+        "properties": {
+          "cert_expires": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cert Expires"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "boolean"
+          },
+          "level": {
+            "default": 0,
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "skill_key": {
+            "maxLength": 40,
+            "title": "Skill Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill_key",
+          "expired"
+        ],
+        "title": "SkillOut",
+        "type": "object"
+      },
       "app__modules__inventory__schemas__UnitRow": {
         "properties": {
           "agents": {
@@ -110419,6 +110636,43 @@
           "updated_at"
         ],
         "title": "RuleOut",
+        "type": "object"
+      },
+      "app__modules__weather__schemas__SkillOut": {
+        "properties": {
+          "incidents": {
+            "items": {
+              "$ref": "#/components/schemas/SkillIncident"
+            },
+            "title": "Incidents",
+            "type": "array"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/SkillScore"
+            },
+            "title": "Scores",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SkillSuggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "month",
+          "scores",
+          "suggestions",
+          "incidents"
+        ],
+        "title": "SkillOut",
         "type": "object"
       },
       "app__modules__weather__schemas__SuggestionOut": {
@@ -198999,6 +199253,133 @@
           }
         ],
         "summary": "Set Rules",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      }
+    },
+    "/api/v1/staff/weather/skill": {
+      "get": {
+        "description": "Report 20 (ط3, ط4): the month's forecast against what was observed, and what followed each suggestion.",
+        "operationId": "forecast_skill_api_v1_staff_weather_skill_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__weather__schemas__SkillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Forecast Skill",
+        "tags": [
+          "staff",
+          "weather"
+        ]
+      }
+    },
+    "/api/v1/staff/weather/skill/export": {
+      "get": {
+        "description": "Report 20: the skill report as CSV, Excel or PDF (three sheets; the export rule).",
+        "operationId": "export_skill_api_v1_staff_weather_skill_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Skill",
         "tags": [
           "staff",
           "weather"

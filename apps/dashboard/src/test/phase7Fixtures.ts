@@ -227,6 +227,8 @@ export function fakePhase7Api(): Phase7Api {
     weatherGrid: vi.fn(() => Promise.resolve(makeGrid())),
     weatherAt: vi.fn(() => Promise.resolve(makePointDetail())),
     weatherSuggestions: vi.fn(() => Promise.resolve([])),
+    weatherSkill: vi.fn(() => Promise.resolve({ month: "2026-12", scores: [], suggestions: [], incidents: [] })),
+    weatherSkillExport: vi.fn(() => Promise.resolve({ blob: new Blob([]), filename: "forecast-skill.csv" })),
     acceptWeatherSuggestion: vi.fn(() => Promise.resolve({})),
     dismissWeatherSuggestion: vi.fn(() => Promise.resolve({})),
     fireForecast: vi.fn(() => Promise.resolve(makeFireForecast())),

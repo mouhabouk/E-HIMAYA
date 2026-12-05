@@ -25,7 +25,9 @@ import type {
   StaffCall,
 } from "./telephonyTypes";
 import type { Page } from "./types";
-import type { WeatherGrid, WeatherPointDetail, WeatherSuggestion } from "./weatherTypes";
+import type { ForecastSkill, WeatherGrid, WeatherPointDetail, WeatherSuggestion } from "./weatherTypes";
+import { fetchExport, type ExportFormat } from "./exports";
+import type { Download } from "./layersApi";
 import type { Language } from "../i18n";
 
 const enc = encodeURIComponent;
@@ -85,6 +87,11 @@ export function phase7Api(api: ApiClient) {
         signal,
       }),
 
+    /** Report 20 (ط3, ط4): the month's forecast against what was observed, and what followed each suggestion. */
+    weatherSkill: (month: string | undefined, signal?: AbortSignal) =>
+      api.request<ForecastSkill>("/api/v1/staff/weather/skill", { query: { month }, signal }),
+    weatherSkillExport: (month: string | undefined, format: ExportFormat): Promise<Download> =>
+      fetchExport(api, "/api/v1/staff/weather/skill/export", format, "forecast-skill", { query: { month } }),
     weatherSuggestions: async (signal?: AbortSignal) =>
       items(
         await api.request<Page<WeatherSuggestion> | WeatherSuggestion[]>("/api/v1/staff/weather/suggestions", {
@@ -230,6 +237,7 @@ export type Phase7Api = ReturnType<typeof phase7Api>;
 
 export const p7Keys = {
   weatherGridAll: ["weather-grid"] as const,
+  weatherSkill: (month: string) => ["weather-skill", month] as const,
   weatherGrid: (bbox: BBox, hour: number) => ["weather-grid", bbox.map((n) => Number(n.toFixed(2))), hour] as const,
   weatherAt: (lat: number, lon: number) => ["weather-at", lat.toFixed(3), lon.toFixed(3)] as const,
   suggestions: ["weather-suggestions"] as const,

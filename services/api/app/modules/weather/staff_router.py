@@ -6,22 +6,24 @@ and the alert goes out only through the existing alert endpoints after human rev
 """
 
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import table_export
 from app.core.db import get_session
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
 from app.modules.geo.models import Gouvernorat
 from app.modules.notify import service as notify
 from app.modules.notify.schemas import MessageIn
+from app.modules.register.service import gouvernorat_names
 from app.modules.reports.domain import LAT_MAX, LAT_MIN, LON_MAX, LON_MIN
 from app.modules.reports.staff_router import READ_ROLES
-from app.modules.weather import schemas, service, texts
+from app.modules.weather import schemas, service, skill, texts
 from app.modules.weather.models import AlertSuggestion, Rule
 
 router = APIRouter(prefix="/api/v1/staff/weather", tags=["staff", "weather"])
@@ -271,3 +273,165 @@ async def set_rules(principal: RuleEditor, session: Session, body: schemas.Rules
     out = [_rule_out(r) for r in await service.rules_list(session, principal)]
     await session.commit()
     return out
+
+
+# ---------------------------------------------------------------- report 20 (ط3, ط4): the skill of the forecast
+
+Month = Annotated[str, Query(pattern=r"^20[0-9]{2}-(0[1-9]|1[0-2])$")]
+
+
+async def _skill(session: AsyncSession, principal: Principal, month: str | None) -> schemas.SkillOut:
+    first = date.fromisoformat(f"{month}-01") if month else skill.local_day(datetime.now(UTC)).replace(day=1)
+    own = None if principal.is_national else principal.gouvernorat_code
+    rules = await service.effective_rules(session)
+    thresholds = {code: {m: r.threshold for m, r in by.items() if r.enabled} for code, by in rules.items()}
+    scores = await skill.scores(session, first, thresholds, own)
+    after, covers = await skill.outcomes(session, first, own)
+    return schemas.SkillOut(
+        month=first.strftime("%Y-%m"),
+        scores=[
+            schemas.SkillScore(
+                gouvernorat_code=s.gouvernorat_code,
+                metric=s.metric,
+                threshold=s.threshold,
+                days=s.days,
+                hits=s.hits,
+                misses=s.misses,
+                false_alarms=s.false_alarms,
+                pod=s.pod,
+                far=s.far,
+                lead_days=s.lead_days,
+                simulated=s.simulated,
+            )
+            for s in scores
+        ],
+        suggestions=[
+            schemas.SkillSuggestion(
+                id=o.suggestion.id,
+                metric=o.suggestion.metric,
+                severity=o.suggestion.severity,
+                status=o.suggestion.status,
+                gouvernorat_codes=list(o.suggestion.gouvernorat_codes),
+                created_at=o.suggestion.created_at,
+                valid_until=o.suggestion.valid_until,
+                incidents=o.incidents,
+                first_after_h=o.first_after_h,
+                measured=bool(skill.CATEGORIES.get(o.suggestion.metric)),
+                simulated=o.suggestion.simulated,
+            )
+            for o in after
+        ],
+        incidents=[
+            schemas.SkillIncident(
+                incident_id=uuid.UUID(c.incident_id),
+                category=c.category,
+                gouvernorat_code=c.gouvernorat_code,
+                opened_at=c.opened_at,
+                warned=c.warned,
+                lead_h=c.lead_h,
+            )
+            for c in covers
+        ],
+    )
+
+
+@router.get("/skill", response_model=schemas.SkillOut)
+async def forecast_skill(principal: StaffReader, session: Session, month: Month | None = None) -> schemas.SkillOut:
+    """Report 20 (ط3, ط4): the month's forecast against what was observed, and what followed each suggestion."""
+    return await _skill(session, principal, month)
+
+
+_METRIC_AR = {
+    "fire_danger": "خطر الحرائق",
+    "wind_gust": "هبات الرياح",
+    "rain_24h": "أمطار 24 ساعة",
+    "rain_1h": "أمطار ساعة",
+}
+_CATEGORY_AR = {"fire": "حريق", "flood": "فيضان", "landslide": "انزلاق أرضي"}
+
+
+def _pct(v: float | None) -> str:
+    return "—" if v is None else f"{round(v * 100)}%"
+
+
+@router.get("/skill/export")
+async def export_skill(
+    principal: StaffReader, session: Session, month: Month | None = None, format: table_export.Format = "xlsx"
+) -> Response:
+    """Report 20: the skill report as CSV, Excel or PDF (three sheets; the export rule)."""
+    out = await _skill(session, principal, month)
+    names = await gouvernorat_names(session)
+    sim = any(s.simulated for s in out.scores) or any(s.simulated for s in out.suggestions)
+    book = table_export.Book(
+        f"نجاعة التنبؤ ومقترحات الطقس {out.month}" + (" [SIM]" if sim else ""),
+        [
+            table_export.Sheet(
+                "نجاعة التنبؤ",
+                [
+                    "الولاية",
+                    "الخطر",
+                    "العتبة",
+                    "الأيام",
+                    "إصابة",
+                    "إخفاق",
+                    "إنذار كاذب",
+                    "نسبة الكشف",
+                    "نسبة الإنذار الكاذب",
+                    "المهلة (أيام)",
+                ],
+                [
+                    [
+                        names.get(s.gouvernorat_code, ""),
+                        _METRIC_AR.get(s.metric, s.metric),
+                        s.threshold,
+                        s.days,
+                        s.hits,
+                        s.misses,
+                        s.false_alarms,
+                        _pct(s.pod),
+                        _pct(s.far),
+                        s.lead_days if s.lead_days is not None else "—",
+                    ]
+                    for s in out.scores
+                ],
+            ),
+            table_export.Sheet(
+                "مآل المقترحات",
+                ["التاريخ", "الخطر", "الولايات", "الحالة", "التدخلات بعده", "أول تدخل بعد (ساعات)"],
+                [
+                    [
+                        s.created_at,
+                        _METRIC_AR.get(s.metric, s.metric),
+                        "، ".join(names.get(c, str(c)) for c in s.gouvernorat_codes),
+                        s.status,
+                        s.incidents if s.measured else "غير مقيس",
+                        s.first_after_h if s.first_after_h is not None else "—",
+                    ]
+                    for s in out.suggestions
+                ],
+            ),
+            table_export.Sheet(
+                "التدخلات الجوية",
+                ["التاريخ", "الصنف", "الولاية", "سبقه إنذار", "المهلة (ساعات)"],
+                [
+                    [
+                        c.opened_at,
+                        _CATEGORY_AR.get(c.category, c.category),
+                        names.get(c.gouvernorat_code or 0, ""),
+                        "نعم" if c.warned else "لا",
+                        c.lead_h if c.lead_h is not None else "—",
+                    ]
+                    for c in out.incidents
+                ],
+            ),
+        ],
+    )
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="weather.skill_export",
+        target=f"weather-skill:{out.month}",
+        details={"format": format},
+    )
+    await session.commit()
+    return table_export.respond(book, format, f"forecast-skill-{out.month}")

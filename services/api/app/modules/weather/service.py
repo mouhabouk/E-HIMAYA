@@ -22,7 +22,7 @@ from app.core.config import get_settings
 from app.core.events import emit
 from app.core.security import Principal
 from app.modules.geo.models import Gouvernorat
-from app.modules.weather import fwi, indices, schemas, texts
+from app.modules.weather import fwi, indices, schemas, skill, texts
 from app.modules.weather.models import AlertSuggestion, GridPoint, Observation, Rule
 from app.modules.weather.provider import (
     SIM_ATTRIBUTION,
@@ -264,6 +264,8 @@ async def refresh(
         await session.execute(delete(Observation).where(Observation.at < now - PRUNE_AFTER))
         if fetched:
             created = await evaluate_rules(session, now, source=provider.name, simulated=provider.simulated)
+            # Report 20 (ط3): what this refresh forecast for the coming days is kept, and what was observed.
+            await skill.record(session, now)
         await expire_suggestions(session, now)
     if claimed:
         log.info(

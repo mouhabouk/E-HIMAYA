@@ -95,3 +95,42 @@ export interface WeatherSuggestion {
   created_at?: string | null;
   simulated?: boolean;
 }
+
+/** Report 20 (ط3, ط4): `GET /api/v1/staff/weather/skill`. */
+export interface ForecastSkill {
+  month: string;
+  scores: {
+    gouvernorat_code: number;
+    metric: string;
+    threshold: number;
+    days: number;
+    hits: number;
+    misses: number;
+    false_alarms: number;
+    pod: number | null;
+    far: number | null;
+    lead_days: number | null;
+    simulated: boolean;
+  }[];
+  suggestions: {
+    id: string;
+    metric: string;
+    severity: string;
+    status: string;
+    gouvernorat_codes: number[];
+    created_at: string;
+    valid_until: string;
+    incidents: number;
+    first_after_h: number | null;
+    measured: boolean;
+    simulated: boolean;
+  }[];
+  incidents: {
+    incident_id: string;
+    category: string;
+    gouvernorat_code: number | null;
+    opened_at: string;
+    warned: boolean;
+    lead_h: number | null;
+  }[];
+}

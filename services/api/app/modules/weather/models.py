@@ -271,3 +271,32 @@ class SourceKey(Base):
     last_test_detail: Mapped[str | None] = mapped_column(Text)
     updated_by: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ForecastIssue(Base):
+    """Report 20 (ط3): the highest value a day's forecast gave a gouvernorat for a coming day, kept as issued."""
+
+    __tablename__ = "forecast_issue"
+    __table_args__ = {"schema": "weather"}
+
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"), primary_key=True)
+    metric: Mapped[str] = mapped_column(Text, primary_key=True)
+    valid_day: Mapped[date] = mapped_column(Date, primary_key=True)
+    issued_on: Mapped[date] = mapped_column(Date, primary_key=True)
+    value: Mapped[float] = mapped_column(Float(precision=24))
+    issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    simulated: Mapped[bool] = mapped_column(Boolean, server_default="false")
+
+
+class ObservedDay(Base):
+    """Report 20 (ط3): the highest value observed on a day in a gouvernorat."""
+
+    __tablename__ = "observed_day"
+    __table_args__ = {"schema": "weather"}
+
+    gouvernorat_code: Mapped[int] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"), primary_key=True)
+    metric: Mapped[str] = mapped_column(Text, primary_key=True)
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    value: Mapped[float] = mapped_column(Float(precision=24))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    simulated: Mapped[bool] = mapped_column(Boolean, server_default="false")

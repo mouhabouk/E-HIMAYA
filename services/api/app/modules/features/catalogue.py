@@ -2652,6 +2652,13 @@ CATALOGUE: tuple[Spec, ...] = (
             "PUT /weather/rules",
             act_as=R.OPS_MANAGER,
         ),
+        # Report 20 (ط3, ط4): the forecast against what was observed, and what followed each suggestion.
+        tab(
+            "weather.skill",
+            ("نجاعة التنبؤ", "Fiabilité de la prévision", "Forecast skill"),
+            "GET /weather/skill",
+            "GET /weather/skill/export",
+        ),
     ),
     # OS13 (Yamen 2026-11-15): the daily fire readiness level; the administrator reveals or hides the whole idea here.
     page(
