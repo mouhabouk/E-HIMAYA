@@ -192,7 +192,8 @@ async def test_alert_lifecycle(
 
     # The operations manager drafts; a committee publishes.
     manager = staff(["ops_manager"], gouvernorat=61)
-    r = await client.post("/api/v1/staff/notifications", json=alert_body(), headers=manager)
+    what = {"ar": "ابتعدوا عن الأودية ولا تعبروا الطرق المغمورة", "fr": "Ne traversez pas les routes inondées"}
+    r = await client.post("/api/v1/staff/notifications", json=alert_body(instruction=what), headers=manager)
     assert r.status_code == 201, r.text
     alert = r.json()
     assert alert["status"] == "draft" and alert["area"]["gouvernorat_codes"] == [61]
@@ -211,6 +212,8 @@ async def test_alert_lifecycle(
     await drain()
     [push] = pushes_to(channels.push, sfax_token, alert["id"])
     assert push.alert and push.title == "Alerte pluies abondantes" and push.data["severity"] == "high"
+    # Report 17 (إ2): «what to do» follows the text in the notification, in the active alert and in the inbox.
+    assert push.body == "Évitez les oueds\nNe traversez pas les routes inondées"
     assert pushes_to(channels.push, tunis_token, alert["id"]) == []
     async with get_system_sessionmaker()() as s:
         assert await s.scalar(text("SELECT count(*) FROM notify.device WHERE token = :t"), {"t": stale_token}) == 0
@@ -226,6 +229,9 @@ async def test_alert_lifecycle(
 
     inbox = await inbox_ids(client, sfax_citizen)
     assert inbox[alert["id"]]["active"] is True
+    assert inbox[alert["id"]]["instruction"]["ar"] == what["ar"]
+    public = (await client.get("/api/v1/alerts/active", params={"gouvernorat_code": 61})).json()
+    assert next(a for a in public if a["id"] == alert["id"])["instruction"]["fr"] == what["fr"]
     assert alert["id"] not in await inbox_ids(client, tunis_citizen)
 
     r = await client.post(f"/api/v1/staff/notifications/{alert['id']}/cancel", headers=local)
@@ -476,6 +482,23 @@ async def test_disaster_level_suspends_information_not_alerts(client: httpx.Asyn
         info = (await client.post("/api/v1/staff/notifications", json=info_body(area=area), headers=editor)).json()
         r = await client.post(f"/api/v1/staff/notifications/{info['id']}/publish", headers=editor)
         assert (r.status_code, r.json()["detail"]) == (409, "suspended_by_level")
+
+    # Report 18 (م4): an order to the institutions, to acknowledge, is not suspended (evacuate the schools now).
+    order = info_body(
+        audience="organizations",
+        org_kinds=["education"],
+        ack_required=True,
+        area={"gouvernorat_codes": [61]},
+        title={"ar": "أمر عاجل: إخلاء المدارس فورا", "fr": "Évacuez les écoles"},
+    )
+    order_id = (await client.post("/api/v1/staff/notifications", json=order, headers=editor)).json()["id"]
+    r = await client.post(f"/api/v1/staff/notifications/{order_id}/publish", headers=editor)
+    assert r.status_code == 200, r.text
+    # The same message to the institutions without acknowledgement stays suspended.
+    plain = {**order, "ack_required": False}
+    plain_id = (await client.post("/api/v1/staff/notifications", json=plain, headers=editor)).json()["id"]
+    r = await client.post(f"/api/v1/staff/notifications/{plain_id}/publish", headers=editor)
+    assert (r.status_code, r.json()["detail"]) == (409, "suspended_by_level")
 
     elsewhere = (
         await client.post(

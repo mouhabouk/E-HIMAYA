@@ -116,6 +116,23 @@ void main() {
       expect(alert.isAlert, isTrue);
       expect(alert.severity, AlertSeverity.medium);
     });
+
+    test('«what to do» with the alert and the inbox (report 17)', () {
+      const ar = 'ابتعدوا عن الأودية';
+      const fr = 'Éloignez-vous des oueds';
+      const instruction = {'ar': ar, 'fr': fr};
+      final json = {...alertJson(), 'instruction': instruction};
+      final a = ActiveAlert.fromJson(json);
+      expect(a.instruction.of('fr'), fr);
+      expect(a.instruction.of('en'), ar);
+      final none = ActiveAlert.fromJson(alertJson());
+      expect(none.instruction.of('ar'), isEmpty);
+      final item = InboxItem.fromJson({
+        ...inboxItemJson('i3', kind: 'alert'),
+        'instruction': instruction,
+      });
+      expect(item.instruction.of('ar'), ar);
+    });
   });
 
   group('safety tips', () {

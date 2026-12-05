@@ -250,6 +250,17 @@ async def test_mission_steps_report_and_casualties(
         "crew.transport",
     } <= set(actions)
 
+    # Report 16 (ز5, قاعدة الغلق): once the intervention is closed, its figures change no more from the phone.
+    close = {"outcome": "resolved", "summary": "أُخمد الحريق", "casualties": {"rescued": 1}}
+    r = await client.post(
+        f"/api/v1/staff/incidents/{incident_id}/close", json=close, headers=staff(["field_commander"])
+    )
+    assert r.status_code == 200, r.text
+    late = await leader.post(f"{path}/casualties", write(injured_light=1))
+    assert (late.status_code, late.json()["detail"]) == (409, "closed_record")
+    late = await leader.post(f"{path}/transports", write(triage="red", age_band="30_44", sex="male", hospital="x"))
+    assert (late.status_code, late.json()["detail"]) == (409, "closed_record")
+
 
 async def test_missions_belong_to_the_vehicle_on_shift(client: httpx.AsyncClient, staff: Staff) -> None:
     leader, _ = await _on_shift(client, staff)

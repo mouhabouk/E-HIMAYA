@@ -90,11 +90,18 @@ def _push_for(message: Message, purpose: str, token: str, platform: str, locale:
         token,
         platform,
         _localized(message.title, locale),
-        _localized(message.body, locale),
+        _with_instruction(message, locale),
         data,
         alert=message.kind == "alert",
         critical=message.kind == "alert" and message.severity == "high",
     )
+
+
+def _with_instruction(message: Message, locale: str) -> str:
+    """The body, then «what to do» (report 17, إ2): the action asked of the citizen, in the expanded notification."""
+    body = _localized(message.body, locale)
+    instruction = _localized(message.instruction or {}, locale).strip()
+    return f"{body}\n{instruction}" if instruction else body
 
 
 def _count_failures(channel: str, results: list[Result]) -> None:
@@ -155,7 +162,7 @@ async def _batch(
     else:
         for address, locale, _secret in rows:
             lang = locale if locale in ("ar", "fr", "en") else "ar"
-            body = f"{_localized(message.body, lang)}\n\n{templates.pick(templates.SIGNATURE, lang)}"
+            body = f"{_with_instruction(message, lang)}\n\n{templates.pick(templates.SIGNATURE, lang)}"
             calls.append(partial(providers.email.send, address, _localized(message.title, lang), body))
     results = await _gather(calls)
     _count_failures(job.channel, results)

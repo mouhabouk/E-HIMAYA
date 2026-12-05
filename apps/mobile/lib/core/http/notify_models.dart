@@ -86,6 +86,7 @@ class ActiveAlert {
     required this.hasPolygon,
     required this.publishedAt,
     required this.expiresAt,
+    this.instruction = const Localized({}),
     this.source = const {},
   });
 
@@ -95,6 +96,9 @@ class ActiveAlert {
   final AlertHazard hazard;
   final Localized title;
   final Localized body;
+
+  /// «What to do» (report 17): the action asked of the citizen; empty when none.
+  final Localized instruction;
 
   /// Empty with no polygon: the whole country.
   final List<int> gouvernoratCodes;
@@ -118,6 +122,7 @@ class ActiveAlert {
       hazard: AlertHazard.fromWire(json['hazard'] as String?),
       title: Localized.fromJson(json['title']),
       body: Localized.fromJson(json['body']),
+      instruction: Localized.fromJson(json['instruction']),
       gouvernoratCodes: [
         if (area is Map)
           for (final c in (area['gouvernorat_codes'] as List? ?? const []))
@@ -143,6 +148,7 @@ class InboxItem {
     this.topic,
     this.severity,
     this.expiresAt,
+    this.instruction = const Localized({}),
   });
 
   final String id;
@@ -151,6 +157,9 @@ class InboxItem {
   final AlertSeverity? severity;
   final Localized title;
   final Localized body;
+
+  /// «What to do» (report 17): the action asked of the citizen; empty when none.
+  final Localized instruction;
   final DateTime publishedAt;
   final DateTime? expiresAt;
 
@@ -166,6 +175,7 @@ class InboxItem {
         : AlertSeverity.fromWire(json['severity'] as String?),
     title: Localized.fromJson(json['title']),
     body: Localized.fromJson(json['body']),
+    instruction: Localized.fromJson(json['instruction']),
     publishedAt: _date(json['published_at']) ?? DateTime(1970),
     expiresAt: _date(json['expires_at']),
     active: json['active'] == true,

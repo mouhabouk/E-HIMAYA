@@ -52567,6 +52567,13 @@
             "title": "Id",
             "type": "string"
           },
+          "instruction": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Instruction",
+            "type": "object"
+          },
           "published_at": {
             "format": "date-time",
             "title": "Published At",
@@ -91248,6 +91255,13 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "instruction": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Instruction",
+            "type": "object"
           },
           "kind": {
             "enum": [

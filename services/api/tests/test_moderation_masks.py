@@ -39,6 +39,9 @@ def _shown(text: str) -> str:
         ("el afar9a barra, a7r9ouhom", "⟦el afar9a barra⟧, ⟦a7r9ouhom⟧"),
         ("brûlez-les tous", "⟦brûlez-les⟧ tous"),
         ("فما واحد لابس حزام ناسف قدّام البنك", "فما واحد لابس ⟦حزام ناسف⟧ قدّام البنك"),
+        # Report 21 (ص2): the standard Arabic of a translated transcript is flagged as the dialect is.
+        ("قال لي سأقتلك غدا", "قال لي ⟦سأقتلك⟧ غدا"),
+        ("احرقوا الكل يا جماعة", "⟦احرقوا الكل⟧ يا جماعة"),
         # A word both hidden and flagged is hidden.
         ("يا كلب نذبحك", "■ ⟦نذبحك⟧"),
     ],
