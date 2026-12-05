@@ -80,7 +80,7 @@ export interface Axis {
   opened_at: string;
   closed_by_name: string | null;
   closed_at: string | null;
-  closing: (Figures & { hours: number; summary?: string }) | null;
+  closing: (Figures & { hours: number; summary?: string; part?: boolean }) | null;
   next_sitrep_at: string | null;
   memory_id: string | null;
   version: number;

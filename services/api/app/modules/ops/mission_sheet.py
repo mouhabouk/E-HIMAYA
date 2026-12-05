@@ -92,7 +92,7 @@ CLASSIFICATION = {
     "trauma": "إصابة",
     "mass_casualty": "إصابات جماعية",
 }
-LEVEL = {"normal": "عادي", "crisis": "أزمة", "disaster": "كارثة"}
+LEVEL = {"normal": "عادي", "crisis": "أهمية قصوى", "disaster": "كارثة"}
 KIND = {"citizen": "مواطن", "organization": "مؤسسة", "anonymous": "مجهول الهوية"}
 ROLE = {"volunteer": "متطوّع معتمد", "doctor": "طبيب معتمد"}
 RESOURCE = {

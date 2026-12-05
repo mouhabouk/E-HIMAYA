@@ -23,7 +23,7 @@ from app.core.security import PARTNER_BODY_PREFIX, Principal, Role, require_role
 from app.modules.crisis import schemas as crisis_schemas
 from app.modules.crisis import seats, targets
 from app.modules.crisis import service as crisis_service
-from app.modules.crisis.models import Axis, Directive, Seat
+from app.modules.crisis.models import Axis, Directive, DirectiveTarget, Seat
 from app.modules.features import service as features
 from app.modules.liaison import body_accounts, body_push
 from app.modules.liaison.models import Body, BodyAccount
@@ -103,13 +103,28 @@ async def forget_device(principal: Member, session: Session, body: BodyDeviceIn)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+async def _reaches_member(session: AsyncSession, directive: Directive, account: BodyAccount) -> bool:
+    """A directive that names a sub-unit of the body is for that sub-unit's members and the members of the whole body,
+    the same rule as its push (Greater Tunis exercise, 2026-12-05: a land guard officer read, and answered for the
+    body, a decision addressed to the maritime guard)."""
+    if directive.bodies_audience != "listed":
+        return True
+    target = await session.get(DirectiveTarget, (directive.id, account.body_id))
+    return target is None or body_push.reaches(target.sub_unit, account.sub_unit)
+
+
 @router.get("/directives", response_model=crisis_schemas.DirectiveList)
 async def directives(principal: Member, session: Session) -> crisis_schemas.DirectiveList:
     """The body's directives, newest first, on the open axes and the closed ones."""
     async with as_system(session):
-        _, body = await _member(session, principal)
-        query = select(Directive).where(targets.for_body(body.id)).order_by(Directive.issued_at.desc()).limit(200)
-        found = list(await session.scalars(query))
+        account, body = await _member(session, principal)
+        query = (
+            select(Directive)
+            .where(targets.for_body(body.id, body.gouvernorat_code))
+            .order_by(Directive.issued_at.desc())
+            .limit(200)
+        )
+        found = [d for d in await session.scalars(query) if await _reaches_member(session, d, account)]
         axes = {a.id: a for a in await session.scalars(select(Axis).where(Axis.id.in_({d.axis_id for d in found})))}
         items = await crisis_service.directives_out(session, found, principal, axes, only_body=body.id)
     return crisis_schemas.DirectiveList(items=items)
@@ -121,11 +136,13 @@ async def record_status(
 ) -> crisis_schemas.DirectiveOut:
     """The body records its own receipt or execution (channel ``system``); the directive itself never changes."""
     async with as_system(session):
-        _, partner = await _member(session, principal)
+        account, partner = await _member(session, principal)
         directive = await session.scalar(
-            select(Directive).where(Directive.id == directive_id, targets.for_body(partner.id)).with_for_update()
+            select(Directive)
+            .where(Directive.id == directive_id, targets.for_body(partner.id, partner.gouvernorat_code))
+            .with_for_update()
         )
-        if directive is None:
+        if directive is None or not await _reaches_member(session, directive, account):
             raise HTTPException(status.HTTP_404_NOT_FOUND, "directive_not_found")
         axis = await crisis_service.get_axis(session, directive.axis_id)
         own = body.model_copy(update={"channel": "system"})

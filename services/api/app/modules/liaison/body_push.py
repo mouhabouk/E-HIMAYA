@@ -15,12 +15,12 @@ from collections import defaultdict
 from datetime import UTC, datetime
 
 import structlog
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import as_system
 from app.core.security import Principal, Realm, Role
-from app.modules.crisis.models import Directive, DirectiveTarget
+from app.modules.crisis.models import Axis, Directive, DirectiveTarget
 from app.modules.features import service as features
 from app.modules.liaison.models import Body, BodyAccount, BodyDevice
 from app.modules.notify import outbox
@@ -102,6 +102,14 @@ async def notify_directive(session: AsyncSession, directive: Directive) -> int:
             if not sub_units:
                 return 0
             query = query.where(BodyAccount.body_id.in_(sub_units))
+        else:
+            # For all the bodies the crisis concerns: the national ones and the regional ones of the axis's
+            # gouvernorats (Greater Tunis exercise, 2026-12-05), never another gouvernorat's directorate.
+            from app.modules.crisis.service import codes_of
+
+            axis = await session.get(Axis, directive.axis_id)
+            codes = await codes_of(session, axis) if axis is not None else []
+            query = query.where(or_(Body.gouvernorat_code.is_(None), Body.gouvernorat_code.in_(codes or [-1])))
         members = [
             a
             for a in await session.scalars(query)

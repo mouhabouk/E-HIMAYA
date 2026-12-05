@@ -6358,7 +6358,11 @@
         "resetLevels": "Ramener le niveau opérationnel des gouvernorats de l'axe à «normal»",
         "partialPill": "Clos partiellement",
         "reopen": "Rouvrir l'axe",
-        "reopenReason": "Motif de la réouverture (un nouveau cas, par exemple)"
+        "reopenReason": "Motif de la réouverture (un nouveau cas, par exemple)",
+        "closePart": "Clore la part du gouvernorat",
+        "partHint": "Le gouvernorat sort seul de la crise, qui continue ailleurs ; le commandant peut l'y ramener à tout moment.",
+        "partPill": "Sorti de la crise",
+        "reopenPart": "Ramener le gouvernorat dans la crise"
       },
       "summaryExport": "Synthèse de crise",
       "partnerMeans": "Moyens des partenaires"
@@ -6472,7 +6476,15 @@
       "building_card": "Fiche d'évaluation d'un bâtiment",
       "building_warning": "Alerte bâtiment menaçant ruine",
       "building_sectors": "Quartiers de l'évaluation",
-      "levels_reset": "Retour des gouvernorats au niveau «normal»"
+      "levels_reset": "Retour des gouvernorats au niveau «normal»",
+      "reopened": "Réouverture de l'axe",
+      "finalized": "Clôture définitive",
+      "part_closed": "Sortie d'un gouvernorat de la crise",
+      "part_reopened": "Retour d'un gouvernorat dans la crise",
+      "seat_opened": "Siège d'un organisme partenaire au comité",
+      "seat_frozen": "Siège d'un organisme gelé",
+      "seat_routed": "Interventions orientées vers un siège",
+      "auto_attach": "Rattachement automatique"
     },
     "exposure": {
       "ring": "Bande autour de la zone",

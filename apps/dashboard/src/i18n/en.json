@@ -6358,7 +6358,11 @@
         "resetLevels": "Bring the gouvernorats of the axis back to the «normal» level",
         "partialPill": "Partially closed",
         "reopen": "Reopen the axis",
-        "reopenReason": "Reason for reopening (a new case, for example)"
+        "reopenReason": "Reason for reopening (a new case, for example)",
+        "closePart": "Close the gouvernorat's part",
+        "partHint": "The gouvernorat alone leaves the crisis, which goes on elsewhere; the commander can bring it back at any time.",
+        "partPill": "Out of the crisis",
+        "reopenPart": "Bring the gouvernorat back into the crisis"
       },
       "summaryExport": "Crisis summary",
       "partnerMeans": "Partner bodies' means"
@@ -6472,7 +6476,15 @@
       "building_card": "Building assessment card",
       "building_warning": "Building at risk of collapse warning",
       "building_sectors": "Assessment neighbourhoods",
-      "levels_reset": "Gouvernorats back to the «normal» level"
+      "levels_reset": "Gouvernorats back to the «normal» level",
+      "reopened": "Axis reopened",
+      "finalized": "Final closing",
+      "part_closed": "A gouvernorat left the crisis",
+      "part_reopened": "A gouvernorat back in the crisis",
+      "seat_opened": "Partner body seat on the committee",
+      "seat_frozen": "Partner body seat frozen",
+      "seat_routed": "Interventions routed to a seat",
+      "auto_attach": "Automatic attachment"
     },
     "exposure": {
       "ring": "Band around the area",

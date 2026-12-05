@@ -400,12 +400,13 @@ async def test_escalate_sitrep_worker_and_close(client: httpx.AsyncClient, staff
     assert mine["role"] == "governor" and {g["code"] for g in mine["gouvernorats"]} == {NABEUL}
     assert (await client.get(f"{URL}/boundaries", headers=minister(staff))).json()["features"]
 
-    # Closing: the national root only, by the commander, with figures and a memory draft.
+    # Closing: by the commander, with figures and a memory draft. A sub-axis alone is a gouvernorat's part, closed
+    # by the commander only (Greater Tunis exercise, tests/test_greater_tunis_seams.py).
     assert (
         await client.post(
-            f"{URL}/axes/{axis_id}/close", json={"summary": "انتهت الأزمة وعادت المياه"}, headers=commander(staff)
+            f"{URL}/axes/{axis_id}/close", json={"summary": "انتهت الأزمة وعادت المياه"}, headers=room(staff)
         )
-    ).status_code == 409
+    ).status_code == 403
     closed = await client.post(
         f"{URL}/axes/{r['id']}/close", json={"summary": "انتهت الأزمة وعادت المياه"}, headers=commander(staff)
     )

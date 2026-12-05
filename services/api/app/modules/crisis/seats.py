@@ -920,17 +920,36 @@ async def _auto_attach(session: AsyncSession, axis: Axis) -> int:
         query = query.where(or_(func.ST_Intersects(Incident.centroid, area), func.ST_Intersects(Incident.area, area)))
     else:
         query = query.where(Incident.gouvernorat_code.in_(await codes_of(session, axis) or [-1]))
-    ids = list(await session.scalars(query.order_by(Incident.opened_at).limit(AUTO_BATCH)))
+    if axis.gouvernorat_code is not None:
+        # Greater Tunis exercise (2026-12-05): a gouvernorat's sub-axis keeps the root's wide area, so its area also
+        # covers the neighbouring gouvernorats; it takes its own interventions only (attach() refuses the others, and
+        # the refusal stopped the whole loop for every axis).
+        query = query.where(
+            or_(Incident.gouvernorat_code.is_(None), Incident.gouvernorat_code == axis.gouvernorat_code)
+        )
+    # A national root attaches an intervention to the open sub-axis of its gouvernorat, where that room works on it;
+    # a gouvernorat whose part was closed on its own has left the crisis, its new interventions stay out.
+    parts = list(await session.scalars(select(Axis).where(Axis.parent_id == axis.id)))
+    children = {a.gouvernorat_code: a for a in parts if a.status == "open"}
+    left = [a.gouvernorat_code for a in parts if a.status != "open" and a.gouvernorat_code is not None]
+    if left:
+        query = query.where(or_(Incident.gouvernorat_code.is_(None), Incident.gouvernorat_code.not_in(left)))
+    rows = (
+        await session.execute(
+            query.add_columns(Incident.gouvernorat_code).order_by(Incident.opened_at).limit(AUTO_BATCH)
+        )
+    ).all()
     count = 0
-    for incident_id in ids:
-        if await attach(session, None, axis, incident_id):
+    for incident_id, code in rows:
+        target = children.get(code, axis)
+        if await attach(session, None, target, incident_id):
             count += 1
             await audit.record(
                 session,
                 actor=audit.actor_of(None),
                 action="crisis.incident_auto_attached",
-                target=str(axis.id),
-                details={"number": axis.number, "incident_id": str(incident_id)},
+                target=str(target.id),
+                details={"number": target.number, "incident_id": str(incident_id)},
             )
     return count
 

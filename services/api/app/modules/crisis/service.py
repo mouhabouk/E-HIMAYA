@@ -407,8 +407,8 @@ async def suggestions(session: AsyncSession, axis: Axis, principal: Principal) -
                 func.ST_Intersects(Incident.area, select(Axis.area).where(Axis.id == axis.id).scalar_subquery()),
             )
         )
-    else:
-        query = query.where(Incident.gouvernorat_code == axis.gouvernorat_code)
+    # Its own gouvernorat only, even inside a wide drawn area (attach() refuses another gouvernorat's intervention).
+    query = query.where(or_(Incident.gouvernorat_code.is_(None), Incident.gouvernorat_code == axis.gouvernorat_code))
     ids = list(await session.scalars(query.order_by(Incident.opened_at.desc()).limit(SUGGESTIONS_LIMIT)))
     return await incidents_out(session, [axis.id], principal, ids=ids)
 
@@ -634,7 +634,7 @@ async def close_axis(
     if axis.status != "open":
         raise conflict("axis_closed")
     if axis.parent_id is not None:
-        raise conflict("close_the_national_axis")
+        return await close_part(session, principal, axis, summary)
     # Self-audit item 2: the national crisis of the head of the central room ends with its axis.
     closing_at = now()
     for activation in await session.scalars(
@@ -650,6 +650,14 @@ async def close_axis(
     hours = round((closed - axis.opened_at).total_seconds() / 3600, 1)
     closing = {**totals.model_dump(), "hours": hours, "summary": summary}
     for member in members:
+        if member.status == "closed":
+            # A gouvernorat's part closed earlier (close_part): it keeps its own closing record; a final closing of
+            # the crisis makes it final too (its lock passed for this order only).
+            if final and member.closure != "final":
+                await _unlock(session, [member])
+                member.closure, member.version, member.updated_at = "final", member.version + 1, closed
+                await add_event(session, member.id, principal, "finalized", {"summary": summary})
+            continue
         member.status = "closed"
         member.closure = "final" if final else "partial"
         member.closed_by, member.closed_by_name, member.closed_at = (
@@ -683,6 +691,77 @@ async def close_axis(
     return axis
 
 
+async def close_part(session: AsyncSession, principal: Principal, axis: Axis, summary: str) -> Axis:
+    """Greater Tunis exercise (Yamen 2026-12-05): a gouvernorat that recovered first leaves the crisis while it goes on
+    elsewhere. Its sub-axis is closed with its own record (partial, so the commander may bring it back while the crisis
+    is open); the national root stays open, and its final closing makes the part final and writes the one memory."""
+    root = await get_axis(session, axis.parent_id) if axis.parent_id else None
+    if root is None or root.status != "open":
+        raise conflict("close_the_national_axis")
+    closed = now()
+    totals = await figures(session, [axis.id])
+    hours = round((closed - axis.opened_at).total_seconds() / 3600, 1)
+    axis.status, axis.closure = "closed", "partial"
+    axis.closed_by, axis.closed_by_name, axis.closed_at = audit.actor_of(principal), audit.name_of(principal), closed
+    axis.closing = {**totals.model_dump(), "hours": hours, "summary": summary, "part": True}
+    axis.next_sitrep_at = None
+    axis.version += 1
+    axis.updated_at = closed
+    await add_event(session, axis.id, principal, "closed", {"hours": hours, "closure": "partial", "part": True})
+    await add_event(
+        session, root.id, principal, "part_closed", {"gouvernorat": axis.gouvernorat_code, "summary": summary}
+    )
+    codes = await codes_of(session, axis)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="crisis.axis_part_closed",
+        target=str(axis.id),
+        reason=summary,
+        details={"number": axis.number, "root": root.number},
+        gouvernorats=codes,
+    )
+    await notify(session, "closed", axis, codes)
+    return axis
+
+
+async def reopen_part(session: AsyncSession, principal: Principal, axis: Axis, reason: str) -> Axis:
+    """A gouvernorat's closed part brought back into the open crisis (the water came back there)."""
+    root = await get_axis(session, axis.parent_id) if axis.parent_id else None
+    if root is None or root.status != "open":
+        raise conflict("close_the_national_axis")
+    if axis.closure != "partial":
+        raise conflict("axis_closed_final")
+    await _unlock(session, [axis])
+    await add_event(session, axis.id, principal, "reopened", {"reason": reason, "closing": axis.closing})
+    axis.status, axis.closure = "open", None
+    axis.closed_by = axis.closed_by_name = axis.closed_at = None
+    axis.closing = None
+    axis.version += 1
+    axis.updated_at = now()
+    await add_event(
+        session, root.id, principal, "part_reopened", {"gouvernorat": axis.gouvernorat_code, "reason": reason}
+    )
+    await session.flush()
+    codes = await codes_of(session, axis)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="crisis.axis_reopened",
+        target=str(axis.id),
+        reason=reason,
+        details={"number": axis.number},
+        gouvernorats=codes,
+    )
+    await notify(session, "reopened", axis, codes)
+    return axis
+
+
+def part_closed(axis: Axis) -> bool:
+    """A sub-axis closed on its own while its crisis went on (close_part)."""
+    return bool(axis.parent_id) and bool((axis.closing or {}).get("part"))
+
+
 async def _unlock(session: AsyncSession, members: list[Axis]) -> None:
     """The commander's order on a closed axis passes the closed-record lock in this transaction only (0133's
     ``ehimaya.closing``, as for the closing itself); the API checked the order first."""
@@ -702,10 +781,11 @@ async def reopen_axis(session: AsyncSession, principal: Principal, axis: Axis, r
     if axis.status != "closed":
         raise conflict("axis_open")
     if axis.parent_id is not None:
-        raise conflict("close_the_national_axis")
+        return await reopen_part(session, principal, axis, reason)
     if axis.closure != "partial":
         raise conflict("axis_closed_final")
-    members = await family(session, axis)
+    # A gouvernorat's part closed before the crisis was (close_part) stays closed: it had recovered.
+    members = [m for m in await family(session, axis) if not part_closed(m)]
     await _unlock(session, members)
     at = now()
     for member in members:
@@ -768,8 +848,11 @@ async def reset_levels(session: AsyncSession, principal: Principal, axis: Axis) 
     if not codes:
         return []
     still = set()
-    for other in await session.scalars(select(Axis).where(Axis.status == "open", Axis.parent_id.is_(None))):
-        still.update(await codes_of(session, other))
+    # The gouvernorats an open axis still covers: an open root or region, and the open parts of an open root (a part
+    # closed on its own no longer holds its gouvernorat in the crisis).
+    for other in await session.scalars(select(Axis).where(Axis.status == "open", Axis.id != axis.id)):
+        if other.gouvernorat_code is not None:
+            still.add(other.gouvernorat_code)
     current = await op_levels.levels_of(session, [c for c in codes if c not in still])
     back = sorted(c for c, level in current.items() if level is not OpLevel.NORMAL)
     if back:
@@ -819,7 +902,8 @@ async def memory_draft(
                 "geometry": json.loads(area) if area else None,
                 "incident_ids": incident_ids,
                 "summary": {
-                    "ar": f"{summary}\n\n### الحصيلة\n\n{table}\n\n### الخط الزمني\n\n{timeline}",
+                    "ar": f"{summary}\n\n{await _gouvernorats_line(session, codes)}### الحصيلة\n\n{table}\n\n"
+                    f"### الخط الزمني\n\n{timeline}",
                     "fr": "",
                 },
                 "access": "national",
@@ -830,6 +914,16 @@ async def memory_draft(
         return None
     await session.flush()
     return entry.id
+
+
+async def _gouvernorats_line(session: AsyncSession, codes: list[int]) -> str:
+    """The gouvernorats the crisis covered, by name (the entry's own field keeps the codes)."""
+    if not codes:
+        return ""
+    names = dict(
+        (await session.execute(select(Gouvernorat.code, Gouvernorat.name_ar).where(Gouvernorat.code.in_(codes)))).all()
+    )
+    return "**الولايات المعنية:** " + "، ".join(names.get(c, str(c)) for c in sorted(codes)) + "\n\n"
 
 
 async def memory_reclosed(
@@ -894,8 +988,57 @@ async def _memory_tables(
     partners = await memory_section(session, ids)
     if partners:
         table = f"{table}\n\n#### الجهات الشريكة\n\n{partners}"
-    timeline = "| الوقت | الحدث |\n|---|---|\n" + "\n".join(f"| {e.at:%Y-%m-%d %H:%M} | {e.kind} |" for e in events)
+    reinforcements = await _reinforcements(session, ids)
+    if reinforcements:
+        table = f"{table}\n\n#### التعزيزات بين الولايات\n\n{reinforcements}"
+    # In words and in Tunis time, like the closing's own heading (Greater Tunis exercise, 2026-12-05).
+    timeline = "| الوقت | الحدث |\n|---|---|\n" + "\n".join(
+        f"| {e.at.astimezone(TUNIS_TZ):%Y-%m-%d %H:%M} | {domain.event_ar(e.kind, e.payload)} |" for e in events
+    )
     return table, timeline
+
+
+async def _reinforcements(session: AsyncSession, ids: list[uuid.UUID]) -> str:
+    """The resources the rooms asked of one another for the attached interventions: who asked, who was asked, what,
+    and the answer (Greater Tunis exercise, 2026-12-05: the memory of a six-gouvernorat flood kept no trace of the
+    boats Ben Arous and Bizerte sent to Nabeul)."""
+    from app.modules.ops.models import ResourceRequest
+
+    incident_ids = await attached_ids(session, ids)
+    if not incident_ids:
+        return ""
+    rows = list(
+        await session.scalars(
+            select(ResourceRequest)
+            .where(ResourceRequest.incident_id.in_(incident_ids))
+            .order_by(ResourceRequest.requested_at)
+        )
+    )
+    if not rows:
+        return ""
+    codes = {r.to_gouvernorat_code for r in rows} | {
+        int(r.from_room[2:]) for r in rows if r.from_room.startswith("g:") and r.from_room[2:].isdigit()
+    }
+    names = dict(
+        (await session.execute(select(Gouvernorat.code, Gouvernorat.name_ar).where(Gouvernorat.code.in_(codes)))).all()
+    )
+
+    def room(value: str) -> str:
+        if value.startswith("g:") and value[2:].isdigit():
+            return names.get(int(value[2:]), value)
+        return "القاعة المركزية" if value == "central" else value
+
+    from app.modules.ops.mission_sheet import RESOURCE
+    from app.modules.ops.unit_log import BACKUP
+
+    kinds = {**BACKUP, **RESOURCE, "rescue_vehicle": RESOURCE.get("rescue", "rescue_vehicle")}
+    answer = {"pending": "في الانتظار", "approved": "مقبول", "refused": "مرفوض", "cancelled": "ملغى"}
+    lines = [
+        f"| {room(r.from_room)} | {names.get(r.to_gouvernorat_code, r.to_gouvernorat_code)} "
+        f"| {kinds.get(r.resource_kind, r.resource_kind)} × {r.quantity} | {answer.get(r.status, r.status)} |"
+        for r in rows
+    ]
+    return "| من | إلى | الوسيلة | الردّ |\n|---|---|---|---|\n" + "\n".join(lines)
 
 
 # --- Requests -------------------------------------------------------------------------------------------------------
