@@ -1,0 +1,16 @@
+@startuml
+!include style.iuml
+title Diagramme d'états : axe de crise, clôture partielle ou finale et réouverture (CR5)
+[*] --> Ouvert : le commandant ouvre l'axe
+state Ouvert {
+  [*] --> SansCrise
+  SansCrise --> CriseActive : activation (chef de salle centrale)
+  CriseActive --> SansCrise : fin de la crise nationale\n(l'axe reste ouvert)
+}
+Ouvert --> ClosPartiel : clôture partielle (commandant)
+Ouvert --> ClosFinal : clôture finale (commandant)\nniveaux remis à « normal » sauf reset_levels = non
+ClosPartiel --> Ouvert : réouverture par ordre motivé\n(nouvelle vague)
+ClosPartiel --> ClosFinal : clôture rendue finale
+ClosFinal --> [*]
+note right of ClosFinal : lecture seule (verrou des enregistrements clos) ;\nréouverture refusée : 409 axis_closed_final ;\nmémoire nationale pour les organismes (axis_share)
+@enduml

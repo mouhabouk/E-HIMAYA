@@ -74,7 +74,7 @@ def t_marker():
   css=open('apps/dashboard/src/styles/global.css').read()
   names={'sos':'نجدة','fire':'حريق','flood':'فيضان','traffic_accident':'حادث مرور','drowning':'غرق','landslide':'انزلاق تربة','chemical_leak':'تسرّب كيميائي','medical':'إسعاف','other':'آخر'}
   rows=''
-  for k,top,bot in re.findall(r'\.map-marker--(\w+) \{ --glass-top: (#[0-9a-fA-F]{6}); --glass-bottom: (#[0-9a-fA-F]{6});',css):
+  for k,top,bot in re.findall(r'\.map-marker--(\w+)\s*\{\s*--glass-top:\s*(#[0-9a-fA-F]{6});\s*--glass-bottom:\s*(#[0-9a-fA-F]{6});',css):
     rows+=f'<tr><td><span style="display:inline-block;width:26px;height:30px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,{top},{bot})"></span></td><td>{names.get(k,k)}</td><td class="ltr"><code>{top} → {bot}</code></td></tr>'
   return rows
 def t_place():

@@ -1,0 +1,16 @@
+@startuml
+!include style.iuml
+title Séquence : l'axe clôturé devient mémoire nationale pour les organismes (CR5)
+actor "Organisme" as O
+actor "Commandant" as C
+participant "API crisis" as API
+database "crisis.axis_share" as SH
+actor "Membre d'organisme\n(application)" as M
+O -> C : demande de consultation
+C -> API : POST ouvrir l'axe (organisme ou tous,\ndemande à laquelle il répond)
+API -> SH : ouverture
+M -> API : GET /body/memory
+API --> M : fiche de clôture seulement\n(chiffres, durée, résumé, dates ;\nni nom, ni téléphone, ni victime)
+M -> API : /body/memory/export (CSV · Excel · PDF)
+C -> API : retirer (motif) : rien n'est supprimé
+@enduml
