@@ -3,11 +3,22 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useId, useMemo, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
-import { IncidentStatusChip, PriorityBadge, ReportMarkers } from "../components/AiBadges";
+import {
+  IncidentStatusChip,
+  PriorityBadge,
+  ReportMarkers,
+} from "../components/AiBadges";
 import { CategoryLabel } from "../components/CategoryIcon";
 import { ErrorBox, Loading } from "../components/Feedback";
-import { CommanderPanel, useCommandBoard, useCommanderOff } from "../components/CommanderPanel";
-import { CommandLevelTag, IncidentCommandPanel } from "../components/IncidentCommand";
+import {
+  CommanderPanel,
+  useCommandBoard,
+  useCommanderOff,
+} from "../components/CommanderPanel";
+import {
+  CommandLevelTag,
+  IncidentCommandPanel,
+} from "../components/IncidentCommand";
 import { MemoryFromIncidentButton } from "../components/MemoryFromIncident";
 import { ResourceRequestsPanel } from "../components/ResourceRequests";
 import {
@@ -19,7 +30,12 @@ import {
   type ForecastState,
 } from "../components/IncidentDecision";
 import { LazyMapView } from "../components/LazyMap";
-import { LevelTag, OperationsPanel, OpsTimelineDetails, type AssignPreset } from "../components/OperationsPanel";
+import {
+  LevelTag,
+  OperationsPanel,
+  OpsTimelineDetails,
+  type AssignPreset,
+} from "../components/OperationsPanel";
 import type { MapLine, MapMarker, MapPolygon } from "../components/MapView";
 import { SimTag } from "../components/StreamBits";
 import { StatusChip } from "../components/StatusChip";
@@ -30,7 +46,12 @@ import { errorMessageKey, isApiError } from "../lib/api";
 import type { RouteProfile } from "../lib/decisionTypes";
 import type { Assignment } from "../lib/opsTypes";
 import type { BBox } from "../lib/filters";
-import { bilingual, boundsOfPositions, forecastBounds, forecastMapPolygons } from "../lib/forecast";
+import {
+  bilingual,
+  boundsOfPositions,
+  forecastBounds,
+  forecastMapPolygons,
+} from "../lib/forecast";
 import { p7Keys } from "../lib/phase7Api";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { canManageIncidents } from "../lib/roles";
@@ -42,7 +63,11 @@ import { LiaisonPanel } from "../components/LiaisonPanel";
 import { CrisisCommandPanel } from "../components/CrisisCommandPanel";
 import { FieldMapPanel } from "../components/FieldMapPanel";
 import { queryKeys } from "../lib/staffApi";
-import { TIMELINE_KINDS, type IncidentDetail, type TimelineEntry } from "../lib/types";
+import {
+  TIMELINE_KINDS,
+  type IncidentDetail,
+  type TimelineEntry,
+} from "../lib/types";
 import { PageTitle } from "../components/PageTitle";
 import { IncidentGallerySection } from "../components/IncidentGallery";
 
@@ -50,21 +75,42 @@ const VIA = ["suggestion", "manual", "new", "auto"] as const;
 
 /** Bounds around the centroid and every member report (at least ~1 km wide). */
 export function incidentBounds(incident: IncidentDetail): BBox | null {
-  const points = incident.reports.map((r) => [r.location.lon, r.location.lat] as const);
-  if (incident.centroid) points.push([incident.centroid.lon, incident.centroid.lat]);
+  const points = incident.reports.map(
+    (r) => [r.location.lon, r.location.lat] as const,
+  );
+  if (incident.centroid)
+    points.push([incident.centroid.lon, incident.centroid.lat]);
   if (points.length === 0) return null;
   const lons = points.map((p) => p[0]);
   const lats = points.map((p) => p[1]);
   const pad = 0.005;
-  return [Math.min(...lons) - pad, Math.min(...lats) - pad, Math.max(...lons) + pad, Math.max(...lats) + pad];
+  return [
+    Math.min(...lons) - pad,
+    Math.min(...lats) - pad,
+    Math.max(...lons) + pad,
+    Math.max(...lats) + pad,
+  ];
 }
 
-function TimelineItem({ entry, incident }: { entry: TimelineEntry; incident: IncidentDetail }) {
+function TimelineItem({
+  entry,
+  incident,
+}: {
+  entry: TimelineEntry;
+  incident: IncidentDetail;
+}) {
   const { t } = useTranslation();
   const fmt = useFormat();
-  const { report_id: reportId, incident_id: otherId, via, reports } = entry.payload;
+  const {
+    report_id: reportId,
+    incident_id: otherId,
+    via,
+    reports,
+  } = entry.payload;
   const tracking =
-    typeof reportId === "string" ? (incident.reports.find((r) => r.id === reportId)?.tracking_code ?? null) : null;
+    typeof reportId === "string"
+      ? (incident.reports.find((r) => r.id === reportId)?.tracking_code ?? null)
+      : null;
   return (
     <li>
       <strong>
@@ -73,38 +119,63 @@ function TimelineItem({ entry, incident }: { entry: TimelineEntry; incident: Inc
           : t("incidents.timeline.other")}
       </strong>
       <time dateTime={entry.at}>{fmt.dateTime(entry.at)}</time>
-      {entry.actor && <span className="muted">{t("detail.historyBy", { actor: entry.actor })}</span>}
+      {entry.actor && (
+        <span className="muted">
+          {t("detail.historyBy", { actor: entry.actor })}
+        </span>
+      )}
       <p className="timeline__note">
         {typeof reportId === "string" && (
-          <Link to={`/reports/${encodeURIComponent(reportId)}`} className={tracking ? "code" : undefined} dir="ltr">
+          <Link
+            to={`/reports/${encodeURIComponent(reportId)}`}
+            className={tracking ? "code" : undefined}
+            dir="ltr"
+          >
             {tracking ?? t("incidents.detail.timelineReport")}
           </Link>
         )}
-        {typeof via === "string" && (VIA as readonly string[]).includes(via) && (
-          <span className="muted"> {t(`incidents.via.${via}`)}</span>
-        )}
+        {typeof via === "string" &&
+          (VIA as readonly string[]).includes(via) && (
+            <span className="muted"> {t(`incidents.via.${via}`)}</span>
+          )}
         {typeof otherId === "string" && (
-          <Link to={`/incidents/${encodeURIComponent(otherId)}`}>{t("incidents.detail.timelineIncident")}</Link>
+          <Link to={`/incidents/${encodeURIComponent(otherId)}`}>
+            {t("incidents.detail.timelineIncident")}
+          </Link>
         )}
         {typeof reports === "number" && (
-          <span className="muted"> {t("incidents.detail.timelineReports", { count: reports })}</span>
+          <span className="muted">
+            {" "}
+            {t("incidents.detail.timelineReports", { count: reports })}
+          </span>
         )}
         <OpsTimelineDetails kind={entry.kind} payload={entry.payload} />
-        {entry.kind === "command_decision" && <CommandDecisionNote payload={entry.payload} />}
+        {entry.kind === "command_decision" && (
+          <CommandDecisionNote payload={entry.payload} />
+        )}
       </p>
     </li>
   );
 }
 
 /** AI5a: what the commander decided on a proposal, in the timeline. */
-function CommandDecisionNote({ payload }: { payload: Record<string, unknown> }) {
+function CommandDecisionNote({
+  payload,
+}: {
+  payload: Record<string, unknown>;
+}) {
   const { t } = useTranslation();
   const lang = useLanguage();
   const verdict = typeof payload.verdict === "string" ? payload.verdict : null;
-  const title = typeof payload.title === "object" ? bilingual(payload.title, lang) : "";
+  const title =
+    typeof payload.title === "object" ? bilingual(payload.title, lang) : "";
   return (
     <span dir="auto">
-      {verdict && <span className="muted">{t(`commander.status.${verdict}`, { defaultValue: verdict })}: </span>}
+      {verdict && (
+        <span className="muted">
+          {t(`commander.status.${verdict}`, { defaultValue: verdict })}:{" "}
+        </span>
+      )}
       {title}
     </span>
   );
@@ -123,7 +194,8 @@ function MergeForm({ incident }: { incident: IncidentDetail }) {
 
   const candidates = useQuery({
     queryKey: queryKeys.mergeCandidates,
-    queryFn: ({ signal }) => api.incidents({ status: "open", limit: 200, signal }),
+    queryFn: ({ signal }) =>
+      api.incidents({ status: "open", limit: 200, signal }),
     select: (page) => page.items.filter((i) => i.id !== incident.id),
   });
 
@@ -158,8 +230,15 @@ function MergeForm({ incident }: { incident: IncidentDetail }) {
     <form className="merge-form" onSubmit={submit}>
       <p className="muted">{t("incidents.detail.mergeHelp")}</p>
       {candidates.isPending && <Loading />}
-      {candidates.isError && <ErrorBox error={candidates.error} onRetry={() => void candidates.refetch()} />}
-      {candidates.isSuccess && list.length === 0 && <p className="muted">{t("incidents.detail.mergeNoCandidate")}</p>}
+      {candidates.isError && (
+        <ErrorBox
+          error={candidates.error}
+          onRetry={() => void candidates.refetch()}
+        />
+      )}
+      {candidates.isSuccess && list.length === 0 && (
+        <p className="muted">{t("incidents.detail.mergeNoCandidate")}</p>
+      )}
       {list.length > 0 && (
         <>
           <div className="field">
@@ -191,7 +270,11 @@ function MergeForm({ incident }: { incident: IncidentDetail }) {
             </p>
           )}
           <div className="actions">
-            <button type="submit" className="btn btn--primary" disabled={!other || mutation.isPending}>
+            <button
+              type="submit"
+              className="btn btn--primary"
+              disabled={!other || mutation.isPending}
+            >
               {mutation.isPending
                 ? t("ai.grouping.working")
                 : confirming
@@ -199,7 +282,11 @@ function MergeForm({ incident }: { incident: IncidentDetail }) {
                   : t("incidents.detail.mergeAction")}
             </button>
             {confirming && (
-              <button type="button" className="btn" onClick={() => setConfirming(false)}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setConfirming(false)}
+              >
                 {t("common.cancel")}
               </button>
             )}
@@ -207,7 +294,9 @@ function MergeForm({ incident }: { incident: IncidentDetail }) {
         </>
       )}
       <div aria-live="polite" role="status">
-        {done && !mutation.isPending && <p className="alert alert--ok">{t("incidents.detail.merged")}</p>}
+        {done && !mutation.isPending && (
+          <p className="alert alert--ok">{t("incidents.detail.merged")}</p>
+        )}
       </div>
       {mutation.isError && (
         <p className="alert alert--error" role="alert">
@@ -247,6 +336,10 @@ export function IncidentDetailPage() {
   const [assignPreset, setAssignPreset] = useState<AssignPreset | null>(null);
   // Phase F: the team whose point the room is picking on the map.
   const [picking, setPicking] = useState<Assignment | null>(null);
+  // The room picks the délégation to take a unit from on this map (Yamen 2026-12-05).
+  const [delegationPick, setDelegationPick] = useState<
+    ((lat: number, lon: number) => void) | null
+  >(null);
   const [targetNote, setTargetNote] = useState("");
   const targetNoteId = useId();
   const qcTarget = useQueryClient();
@@ -270,15 +363,32 @@ export function IncidentDetailPage() {
     enabled: routeRequest !== null,
     queryFn: ({ signal }) => {
       if (!routeRequest) throw new Error("no route");
-      return api.route(routeRequest.from, routeRequest.to, routeRequest.profile, signal);
+      return api.route(
+        routeRequest.from,
+        routeRequest.to,
+        routeRequest.profile,
+        signal,
+      );
     },
   });
   const forecastPolygons = useMemo<MapPolygon[]>(
-    () => (forecast && forecastShown ? forecastMapPolygons(forecast.kind, forecast.run) : []),
+    () =>
+      forecast && forecastShown
+        ? forecastMapPolygons(forecast.kind, forecast.run)
+        : [],
     [forecast, forecastShown],
   );
   const routeLines = useMemo<MapLine[]>(
-    () => (route.data ? [{ id: "route", coordinates: route.data.geometry.coordinates, colour: "#1d4ed8" }] : []),
+    () =>
+      route.data
+        ? [
+            {
+              id: "route",
+              coordinates: route.data.geometry.coordinates,
+              colour: "#1d4ed8",
+            },
+          ]
+        : [],
     [route.data],
   );
   const focusBounds = useMemo<BBox | null>(() => {
@@ -290,7 +400,8 @@ export function IncidentDetailPage() {
   const query = useQuery({
     queryKey: queryKeys.incident(id),
     queryFn: ({ signal }) => api.incident(id, signal),
-    retry: (count, error) => !(isApiError(error) && [403, 404].includes(error.status)) && count < 2,
+    retry: (count, error) =>
+      !(isApiError(error) && [403, 404].includes(error.status)) && count < 2,
   });
 
   const incident = query.data;
@@ -328,8 +439,14 @@ export function IncidentDetailPage() {
         <Link to="/incidents">{t("incidents.detail.back")}</Link>
       </p>
       <div className="page__head">
-        <PageTitle print icon="localFireDepartment" tone="red" id="incident-title">
-          {t("incidents.detail.title")} · <CategoryLabel category={incident.category} />
+        <PageTitle
+          print
+          icon="localFireDepartment"
+          tone="red"
+          id="incident-title"
+        >
+          {t("incidents.detail.title")} ·{" "}
+          <CategoryLabel category={incident.category} />
           {incident.title && (
             <>
               {" · "}
@@ -339,15 +456,23 @@ export function IncidentDetailPage() {
         </PageTitle>
         <IncidentStatusChip status={incident.status} />
         <PriorityBadge score={incident.severity} />
-        {incident.op_level && incident.op_level !== "normal" && <LevelTag level={incident.op_level} />}
-        <CommandLevelTag level={incident.command_level} />
-        {incident.status !== "dissolved" && <MemoryFromIncidentButton incidentId={incident.id} />}
-        {/* Phase N (docs/phase-n/design-n.md §4): the room manager promotes an intervention to a disaster. */}
-        {incident.status === "open" && (user?.identity.roles ?? []).includes("ops_manager") && (
-          <Link className="btn btn--small btn--danger" to={promoteLink(incident)}>
-            {t("disasters.promote")}
-          </Link>
+        {incident.op_level && incident.op_level !== "normal" && (
+          <LevelTag level={incident.op_level} />
         )}
+        <CommandLevelTag level={incident.command_level} />
+        {incident.status !== "dissolved" && (
+          <MemoryFromIncidentButton incidentId={incident.id} />
+        )}
+        {/* Phase N (docs/phase-n/design-n.md §4): the room manager promotes an intervention to a disaster. */}
+        {incident.status === "open" &&
+          (user?.identity.roles ?? []).includes("ops_manager") && (
+            <Link
+              className="btn btn--small btn--danger"
+              to={promoteLink(incident)}
+            >
+              {t("disasters.promote")}
+            </Link>
+          )}
       </div>
 
       {/* OS8: the marks on dangerous addresses around the incident, first in the file. */}
@@ -363,7 +488,9 @@ export function IncidentDetailPage() {
       {crisisOpen && (
         <CrisisCommandPanel
           incident={incident}
-          canWrite={(user?.identity.roles ?? []).some((r) => r === "operator" || r === "ops_manager")}
+          canWrite={(user?.identity.roles ?? []).some(
+            (r) => r === "operator" || r === "ops_manager",
+          )}
         />
       )}
 
@@ -380,7 +507,10 @@ export function IncidentDetailPage() {
               <PriorityBadge score={incident.severity} />
             </dd>
             <dt>{t("incidents.columns.gouvernorat")}</dt>
-            <dd>{gouvernorats.nameOf(incident.gouvernorat_code) ?? t("common.notAvailable")}</dd>
+            <dd>
+              {gouvernorats.nameOf(incident.gouvernorat_code) ??
+                t("common.notAvailable")}
+            </dd>
             <dt>{t("incidents.columns.reports")}</dt>
             <dd>{fmt.number(incident.report_count)}</dd>
             <dt>{t("incidents.columns.reporters")}</dt>
@@ -399,7 +529,9 @@ export function IncidentDetailPage() {
               <>
                 <dt>{t("incidents.detail.mergedInto")}</dt>
                 <dd>
-                  <Link to={`/incidents/${encodeURIComponent(incident.merged_into)}`}>
+                  <Link
+                    to={`/incidents/${encodeURIComponent(incident.merged_into)}`}
+                  >
                     {t("incidents.detail.openMerged")}
                   </Link>
                 </dd>
@@ -409,7 +541,8 @@ export function IncidentDetailPage() {
               <>
                 <dt>{t("incidents.detail.centroid")}</dt>
                 <dd dir="ltr" className="code">
-                  {incident.centroid.lat.toFixed(5)}, {incident.centroid.lon.toFixed(5)}
+                  {incident.centroid.lat.toFixed(5)},{" "}
+                  {incident.centroid.lon.toFixed(5)}
                 </dd>
               </>
             )}
@@ -422,7 +555,11 @@ export function IncidentDetailPage() {
           <h2 id="sec-incident-map">{t("detail.location")}</h2>
           {picking && (
             <div className="alert alert--info" role="status">
-              <p>{t("crew.flow.pickHint", { who: picking.resource?.label ?? "" })}</p>
+              <p>
+                {t("crew.flow.pickHint", {
+                  who: picking.resource?.label ?? "",
+                })}
+              </p>
               <label htmlFor={targetNoteId}>{t("crew.flow.targetNote")}</label>{" "}
               <input
                 id={targetNoteId}
@@ -431,7 +568,11 @@ export function IncidentDetailPage() {
                 dir="auto"
                 onChange={(e) => setTargetNote(e.target.value)}
               />{" "}
-              <button type="button" className="btn btn--small" onClick={() => setPicking(null)}>
+              <button
+                type="button"
+                className="btn btn--small"
+                onClick={() => setPicking(null)}
+              >
                 {t("common.cancel")}
               </button>
               {target.isError && <ErrorBox error={target.error} />}
@@ -440,7 +581,11 @@ export function IncidentDetailPage() {
           {bounds ? (
             <Suspense fallback={<Loading />}>
               <LazyMapView
-                className={forecast || routeRequest ? "map map--incident" : "map map--mini"}
+                className={
+                  forecast || routeRequest
+                    ? "map map--incident"
+                    : "map map--mini"
+                }
                 polygons={forecastPolygons}
                 lines={routeLines}
                 focusBounds={focusBounds}
@@ -451,11 +596,21 @@ export function IncidentDetailPage() {
                 styleUrl={mapStyleUrl}
                 dir={directionOf(lang)}
                 onMapClick={
-                  picking ? (lon, lat) => target.mutate({ id: picking.id, lat, lon }) : undefined
+                  picking
+                    ? (lon, lat) => target.mutate({ id: picking.id, lat, lon })
+                    : delegationPick
+                      ? (lon, lat) => {
+                          delegationPick(lat, lon);
+                          setDelegationPick(null);
+                        }
+                      : undefined
                 }
                 centroid={
                   incident.centroid
-                    ? { ...incident.centroid, label: t("incidents.detail.centroidMarker") }
+                    ? {
+                        ...incident.centroid,
+                        label: t("incidents.detail.centroidMarker"),
+                      }
                     : null
                 }
               />
@@ -468,7 +623,12 @@ export function IncidentDetailPage() {
             <div className="route-summary" aria-live="polite">
               <h3>{t("route.title")}</h3>
               {route.isPending && <Loading />}
-              {route.isError && <ErrorBox error={route.error} onRetry={() => void route.refetch()} />}
+              {route.isError && (
+                <ErrorBox
+                  error={route.error}
+                  onRetry={() => void route.refetch()}
+                />
+              )}
               {route.data && (
                 <>
                   <p>
@@ -477,18 +637,29 @@ export function IncidentDetailPage() {
                       distance: fmt.meters(route.data.distance_m),
                       duration: fmt.duration(route.data.duration_s),
                     })}{" "}
-                    · {t(`route.profile.${routeRequest.profile}`)} {route.data.simulated && <SimTag />}
+                    · {t(`route.profile.${routeRequest.profile}`)}{" "}
+                    {route.data.simulated && <SimTag />}
                   </p>
-                  {route.data.engine === "fallback" && <p className="alert alert--warn">{t("route.fallback")}</p>}
+                  {route.data.engine === "fallback" && (
+                    <p className="alert alert--warn">{t("route.fallback")}</p>
+                  )}
                   <p className="muted">
                     {t("route.engine", { engine: route.data.engine })} ·{" "}
-                    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+                    <a
+                      href="https://www.openstreetmap.org/copyright"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       {t("route.attribution")}
                     </a>
                   </p>
                 </>
               )}
-              <button type="button" className="btn btn--small" onClick={() => setRouteRequest(null)}>
+              <button
+                type="button"
+                className="btn btn--small"
+                onClick={() => setRouteRequest(null)}
+              >
                 {t("route.clear")}
               </button>
             </div>
@@ -496,18 +667,27 @@ export function IncidentDetailPage() {
         </section>
       </div>
 
-      {fieldMapOpen && <FieldMapPanel incidentId={incident.id} styleUrl={mapStyleUrl} dir={directionOf(lang)} />}
+      {fieldMapOpen && (
+        <FieldMapPanel
+          incidentId={incident.id}
+          styleUrl={mapStyleUrl}
+          dir={directionOf(lang)}
+        />
+      )}
 
       <section className="card" aria-labelledby="sec-members">
         <h2 id="sec-members">
-          {t("incidents.detail.reports")} ({fmt.number(incident.reports.length)})
+          {t("incidents.detail.reports")} ({fmt.number(incident.reports.length)}
+          )
         </h2>
         {incident.reports.length === 0 ? (
           <p className="muted">{t("incidents.detail.noReports")}</p>
         ) : (
           <div className="table-wrap">
             <table className="table">
-              <caption className="visually-hidden">{t("incidents.detail.reports")}</caption>
+              <caption className="visually-hidden">
+                {t("incidents.detail.reports")}
+              </caption>
               <thead>
                 <tr>
                   <th scope="col">{t("reports.columns.priority")}</th>
@@ -524,7 +704,11 @@ export function IncidentDetailPage() {
                       <PriorityBadge score={r.priority_score} />
                     </td>
                     <td>
-                      <Link to={`/reports/${encodeURIComponent(r.id)}`} className="code" dir="ltr">
+                      <Link
+                        to={`/reports/${encodeURIComponent(r.id)}`}
+                        className="code"
+                        dir="ltr"
+                      >
                         {r.tracking_code}
                       </Link>
                       <ReportMarkers report={{ ...r, incident_id: null }} />
@@ -536,7 +720,9 @@ export function IncidentDetailPage() {
                       <StatusChip status={r.status} />
                     </td>
                     <td>
-                      <time dateTime={r.received_at}>{fmt.dateTime(r.received_at)}</time>
+                      <time dateTime={r.received_at}>
+                        {fmt.dateTime(r.received_at)}
+                      </time>
                     </td>
                   </tr>
                 ))}
@@ -556,8 +742,12 @@ export function IncidentDetailPage() {
         />
         <CommanderPanel
           incident={incident}
-          onAssign={(resourceId, order) => setAssignPreset({ resourceId, order, nonce: Date.now() })}
-          onRoute={(from, to, profile) => setRouteRequest({ from, to, profile })}
+          onAssign={(resourceId, order) =>
+            setAssignPreset({ resourceId, order, nonce: Date.now() })
+          }
+          onRoute={(from, to, profile) =>
+            setRouteRequest({ from, to, profile })
+          }
         />
       </div>
 
@@ -571,16 +761,32 @@ export function IncidentDetailPage() {
         assignPreset={assignPreset}
         onPickTarget={(a) => {
           setPicking(a);
-          document.getElementById("sec-incident-map")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          document
+            .getElementById("sec-incident-map")
+            ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }}
+        onPickDelegation={(apply) => {
+          setDelegationPick(() => apply);
+          document
+            .getElementById("sec-incident-map")
+            ?.scrollIntoView({ behavior: "smooth", block: "center" });
         }}
       />
 
       <div className="detail__grid">
-        <RespondersPanel incident={incident} onRoute={(from, to, profile) => setRouteRequest({ from, to, profile })} />
+        <RespondersPanel
+          incident={incident}
+          onRoute={(from, to, profile) =>
+            setRouteRequest({ from, to, profile })
+          }
+        />
         <ConferencePanel incident={incident} />
       </div>
 
-      <NearHospitals incident={incident} onRoute={(from, to, profile) => setRouteRequest({ from, to, profile })} />
+      <NearHospitals
+        incident={incident}
+        onRoute={(from, to, profile) => setRouteRequest({ from, to, profile })}
+      />
 
       {/* The commander's assistant answers questions in its own box; the classic assistant stays when it is off. */}
       {commanderOff && <AssistantPanel incident={incident} />}
@@ -593,7 +799,11 @@ export function IncidentDetailPage() {
           ) : (
             <ol className="timeline">
               {incident.timeline.map((e, i) => (
-                <TimelineItem key={`${e.at}-${i}`} entry={e} incident={incident} />
+                <TimelineItem
+                  key={`${e.at}-${i}`}
+                  entry={e}
+                  incident={incident}
+                />
               ))}
             </ol>
           )}

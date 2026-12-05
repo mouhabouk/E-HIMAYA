@@ -322,6 +322,9 @@ export const SCREEN_KINDS: ItemKindDef[] = (
 
 export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
   return {
+    // Choosing the délégation of a unit to assign (2026-12-05).
+    delegationsOf: vi.fn(() => Promise.resolve([])),
+    locate: vi.fn(() => Promise.resolve({ delegation: null })),
     // The shaded words of a citizen's text (2026-12-05).
     revealWord: vi.fn(() =>
       Promise.resolve({ word: "", kind: "hide" as const }),

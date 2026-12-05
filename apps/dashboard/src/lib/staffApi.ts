@@ -155,6 +155,15 @@ export interface RoomReportBody {
   call_id?: string;
 }
 
+export interface GeoDelegation {
+  id: number;
+  code: string;
+  gouvernorat_code: number;
+  name: string;
+  name_ar: string;
+  name_fr: string;
+}
+
 export type MaskedField = "text" | "text_ar" | "transcript" | "translation_ar";
 
 export interface ClearText {
@@ -428,6 +437,21 @@ export function staffApi(api: ApiClient) {
           body: { reason },
         },
       ),
+
+    /** The délégations of a gouvernorat (the boundaries the map shows), for choosing where to take a unit from. */
+    delegationsOf: (code: number, signal?: AbortSignal) =>
+      api.request<GeoDelegation[]>(
+        `/api/v1/geo/gouvernorats/${code}/delegations`,
+        { query: { lang: "ar" }, signal },
+      ),
+    /** The délégation, imada and municipality containing a point (a click on the map). */
+    locate: (lat: number, lon: number, signal?: AbortSignal) =>
+      api.request<{
+        delegation: { id: string; name_ar: string; name_fr: string } | null;
+      }>("/api/v1/geo/locate", {
+        query: { lat, lon },
+        signal,
+      }),
 
     gouvernorats: (signal?: AbortSignal) =>
       api.request<Gouvernorat[]>("/api/v1/geo/gouvernorats", {

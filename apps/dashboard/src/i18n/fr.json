@@ -2074,7 +2074,15 @@
       "noResource": "Aucun moyen disponible dans votre périmètre",
       "submit": "Émettre l’ordre",
       "sheet": "Imprimer l’ordre de mission",
-      "sheetLabel": "Imprimer l’ordre de mission et le compte rendu d’intervention de {{who}}"
+      "sheetLabel": "Imprimer l’ordre de mission et le compte rendu d’intervention de {{who}}",
+      "delegation": "Délégation",
+      "allDelegations": "Toutes les délégations du gouvernorat",
+      "pickOnMap": "Choisir la délégation sur la carte",
+      "picking": "Cliquez sur la carte dans la délégation…",
+      "noneInDelegation": "Aucune unité disponible dans la délégation {{name}}. Les plus proches des autres délégations :",
+      "fromDelegation": "Délégation {{name}}",
+      "reinforcement": "Renfort de la délégation {{from}} vers la délégation {{to}}",
+      "outside": "Le point est hors des délégations du gouvernorat"
     },
     "callout": {
       "title": "Appel aux volontaires",

@@ -2074,7 +2074,15 @@
       "noResource": "No resource available in your scope",
       "submit": "Issue the order",
       "sheet": "Print mission sheet",
-      "sheetLabel": "Print the mission sheet and intervention report form for {{who}}"
+      "sheetLabel": "Print the mission sheet and intervention report form for {{who}}",
+      "delegation": "Delegation",
+      "allDelegations": "All delegations of the gouvernorat",
+      "pickOnMap": "Choose the delegation on the map",
+      "picking": "Click on the map inside the delegation…",
+      "noneInDelegation": "No unit available in {{name}} delegation. The nearest from the other delegations:",
+      "fromDelegation": "{{name}} delegation",
+      "reinforcement": "Reinforcement from {{from}} delegation to {{to}} delegation",
+      "outside": "The point is outside the gouvernorat's delegations"
     },
     "callout": {
       "title": "Volunteer call-out",

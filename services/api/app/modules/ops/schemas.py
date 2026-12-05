@@ -36,6 +36,8 @@ class IncidentSummary(BaseModel):
     status: IncidentStatus
     # Lead gouvernorat (phase 9); ``lead_gouvernorat_code`` repeats it under its explicit name.
     gouvernorat_code: int | None
+    # The délégation containing the incident (from the boundaries): the default when choosing a unit to assign.
+    delegation_id: int | None = None
     centroid: Point | None
     # Highest priority among its reports (0..100).
     severity: int | None
@@ -514,6 +516,9 @@ class ResourceOut(BaseModel):
     notes: str | None
     location: Point | None
     gouvernorat_code: int
+    # The délégation of the unit's station, from the délégation boundaries (Yamen 2026-12-05).
+    delegation_id: int | None = None
+    delegation_name: str | None = None
     assignment: ResourceAssignmentRef | None
     version: int
     updated_at: datetime

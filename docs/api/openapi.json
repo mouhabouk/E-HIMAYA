@@ -34549,6 +34549,17 @@
             "title": "Command Level Manual",
             "type": "boolean"
           },
+          "delegation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegation Id"
+          },
           "evaluation": {
             "anyOf": [
               {
@@ -35300,6 +35311,17 @@
             "default": false,
             "title": "Command Level Manual",
             "type": "boolean"
+          },
+          "delegation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegation Id"
           },
           "gouvernorat_code": {
             "anyOf": [
@@ -93902,6 +93924,28 @@
                 "type": "null"
               }
             ]
+          },
+          "delegation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegation Id"
+          },
+          "delegation_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegation Name"
           },
           "gouvernorat_code": {
             "title": "Gouvernorat Code",
@@ -176845,6 +176889,22 @@
                 }
               ],
               "title": "Gouvernorat Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "delegation_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Delegation Id"
             }
           },
           {

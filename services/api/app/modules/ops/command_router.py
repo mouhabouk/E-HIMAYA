@@ -174,6 +174,8 @@ async def list_resources(
     kind: str | None = None,
     unit_id: uuid.UUID | None = None,
     gouvernorat_code: int | None = None,
+    # The units of one délégation (Yamen 2026-12-05): chosen from the list or on the map when assigning.
+    delegation_id: int | None = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
     cursor: str | None = None,
 ) -> schemas.ResourcePage:
@@ -186,6 +188,7 @@ async def list_resources(
         gouvernorat_code=gouvernorat_code,
         limit=limit,
         cursor=cursor,
+        delegation_id=delegation_id,
     )
     return schemas.ResourcePage(items=items, next_cursor=next_cursor)
 
