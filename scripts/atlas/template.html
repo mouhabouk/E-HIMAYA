@@ -217,7 +217,7 @@ function render(i){cur=(i+D.screens.length)%D.screens.length;const s=D.screens[c
   document.querySelector('.shotbox').classList.toggle('phone',!!s.phone);
   if(link){$('lfunc').innerHTML=s.functional.map(t=>`<li>${esc(t)}</li>`).join('');$('ltech').innerHTML=s.technical.map(t=>`<li>${esc(t)}</li>`).join('');
     const ls=a=>a.map(x=>`<li><a href="#${esc(x.id)}">${esc(x.label)}</a></li>`).join('')||'<li>—</li>';$('lapp').innerHTML=ls(s.appScreens);$('lboard').innerHTML=ls(s.boardScreens)}
-  $('hint').textContent=app?(s.phone?'لقطة حقيقية من التطبيق (شاشة هاتف) بمعطيات [SIM] من اختبارات الواجهة.':'لقطة حقيقية من البوابة بمعطيات [SIM]، بحساب مواطن مسؤول عن مؤسسة.'):'لقطة حقيقية من المنظومة بمعطيات [SIM]، بحساب مدير النظام.';
+  $('hint').textContent=s.concept?'تصوّر [SIM]: لقطة تصميم لشاشة لم تُبرمج بعد، تُفعَّل عند الاتفاقية مع الجهة.':app?(s.phone?'لقطة حقيقية من التطبيق (شاشة هاتف) بمعطيات [SIM] من اختبارات الواجهة.':'لقطة حقيقية من البوابة بمعطيات [SIM]، بحساب مواطن مسؤول عن مؤسسة.'):'لقطة حقيقية من المنظومة بمعطيات [SIM]، بحساب مدير النظام.';
   if(app){$('apurpose').textContent=s.purpose;$('avalue').textContent='القيمة المضافة: '+s.value;
     $('asteps').innerHTML=s.steps.map(t=>`<li>${esc(t)}</li>`).join('');$('afrom').innerHTML=linkList(s.from);$('anext').innerHTML=linkList(s.next);
     $('awho').innerHTML=s.who.map(w=>`<li>${esc(w)}</li>`).join('');
