@@ -27,6 +27,7 @@ from app.modules.reports import intake, jurisdiction, schemas, service
 from app.modules.reports.domain import TRANSITIONS, Category, Status
 from app.modules.reports.models import Media, MedicalAttachment, Report, ReporterContext
 from app.modules.reports.uploads import media_url
+from app.modules.towers import intervention as tower_intervention
 
 router = APIRouter(prefix="/api/v1/staff", tags=["staff"])
 
@@ -496,6 +497,16 @@ async def enter_report(principal: RoomAgent, session: Session, body: schemas.Roo
     report_id = await intake.create(session, principal, body)
     await session.commit()
     return await detail_of(session, principal, report_id)
+
+
+@router.post("/reports/from-tower/{suggestion_id}", response_model=tower_intervention.FromTowerOut)
+async def report_from_tower(
+    principal: RoomAgent, session: Session, suggestion_id: uuid.UUID, body: tower_intervention.FromTowerIn
+) -> tower_intervention.FromTowerOut:
+    """Report 19 (ب3): a watch tower's suggestion opens an intervention at the estimated place, with its frame."""
+    out = await tower_intervention.open_intervention(session, principal, suggestion_id, body)
+    await session.commit()
+    return out
 
 
 # ---------------------------------------------------------------- claim, referral, geo-verification (phase 9 §4)

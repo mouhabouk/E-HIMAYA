@@ -8283,7 +8283,14 @@
       "tower": "Tour de guet",
       "alert": "Tour : feu ou fumée dans l’heure",
       "view": "Champ de vision d’une tour"
-    }
+    },
+    "openIntervention": "Ouvrir une intervention",
+    "nearbyIntervention": "Une intervention est ouverte près du lieu estimé :",
+    "nearbyOpen": "la voir",
+    "joinIntervention": "s’y rattacher",
+    "estimate": "Lieu estimé",
+    "estimateCross": "Croisement des vues de {{towers}} (± {{r}} m)",
+    "estimateBearing": "Direction d’une seule tour : milieu du champ de vue (± {{r}} m)"
   },
   "drones": {
     "title": "Drones",

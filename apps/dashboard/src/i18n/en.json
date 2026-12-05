@@ -8283,7 +8283,14 @@
       "tower": "Watch tower",
       "alert": "Tower: fire or smoke in the last hour",
       "view": "A tower’s field of view"
-    }
+    },
+    "openIntervention": "Open an intervention",
+    "nearbyIntervention": "An intervention is open near the estimated place:",
+    "nearbyOpen": "view it",
+    "joinIntervention": "join it",
+    "estimate": "Estimated place",
+    "estimateCross": "Crossing of the views of {{towers}} (± {{r}} m)",
+    "estimateBearing": "One tower's direction: middle of its view (± {{r}} m)"
   },
   "drones": {
     "title": "Drones",

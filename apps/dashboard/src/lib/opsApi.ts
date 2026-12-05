@@ -219,6 +219,12 @@ export function opsApi(api: ApiClient) {
     deleteMessage: (id: string) => api.request<undefined>(messagePath(id), { method: "DELETE" }),
     messageAudience: (id: string, signal?: AbortSignal) =>
       api.request<AudienceEstimate>(`${messagePath(id)}/audience`, { signal }),
+    /** Report 19 (ب3): a watch tower's suggestion opens an intervention (or joins one open nearby). */
+    reportFromTower: (suggestionId: string, incidentId: string | null) =>
+      api.request<{ report_id: string; incident_id: string; created: boolean }>(
+        `/api/v1/staff/reports/from-tower/${enc(suggestionId)}`,
+        { method: "POST", body: incidentId ? { incident_id: incidentId } : {} },
+      ),
     /** Report 18 (م5): the institutions around one on fire, and the alert form prefilled for them. */
     institutionNeighbours: (orgId: string, radius: number, signal?: AbortSignal) =>
       api.request<NeighboursOut>(`/api/v1/staff/notifications/neighbours/${enc(orgId)}`, {

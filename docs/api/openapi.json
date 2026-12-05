@@ -30704,6 +30704,61 @@
         "title": "FreeResource",
         "type": "object"
       },
+      "FromTowerIn": {
+        "description": "``incident_id``: an intervention already open nearby to join (after 409 possible_duplicate);\n``override_reason``: why a new one is opened next to it anyway.",
+        "properties": {
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "override_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override Reason"
+          }
+        },
+        "title": "FromTowerIn",
+        "type": "object"
+      },
+      "FromTowerOut": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "boolean"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_id",
+          "incident_id",
+          "created"
+        ],
+        "title": "FromTowerOut",
+        "type": "object"
+      },
       "FuelName": {
         "additionalProperties": false,
         "properties": {
@@ -175728,6 +175783,65 @@
         "tags": [
           "staff",
           "reports-library"
+        ]
+      }
+    },
+    "/api/v1/staff/reports/from-tower/{suggestion_id}": {
+      "post": {
+        "description": "Report 19 (ب3): a watch tower's suggestion opens an intervention at the estimated place, with its frame.",
+        "operationId": "report_from_tower_api_v1_staff_reports_from_tower__suggestion_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FromTowerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FromTowerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report From Tower",
+        "tags": [
+          "staff"
         ]
       }
     },

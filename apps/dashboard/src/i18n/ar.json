@@ -8283,7 +8283,14 @@
       "tower": "برج مراقبة",
       "alert": "برج: نار أو دخان في الساعة الأخيرة",
       "view": "مجال رؤية برج"
-    }
+    },
+    "openIntervention": "فتح تدخل",
+    "nearbyIntervention": "تدخل مفتوح قريب من الموقع التقديري:",
+    "nearbyOpen": "عرضه",
+    "joinIntervention": "الإلحاق به",
+    "estimate": "الموقع التقديري",
+    "estimateCross": "تقاطع رؤية {{towers}} (± {{r}} م)",
+    "estimateBearing": "اتجاه برج واحد: منتصف مجال الرؤية (± {{r}} م)"
   },
   "drones": {
     "title": "الدرون",

@@ -9,13 +9,16 @@ replay). An accepted one is kept with its frame beside the camera's stream (``re
 import base64
 import binascii
 import hashlib
+import json
+import math
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import structlog
-from sqlalchemy import select
+from geoalchemy2 import Geography
+from sqlalchemy import cast, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -162,6 +165,8 @@ async def ingest(session: AsyncSession, raw: RawEvent, now: datetime | None = No
                 "media_id": str(media.id) if media else None,
                 "simulated": tower.simulated,
                 "at": at.isoformat(),
+                # Report 19 (ب3): the room opens an intervention from the notice itself.
+                "suggestion_id": str(suggestion.id),
             },
         )
     log.info("tower.event", tower=tower.code, label=raw.label, suggestion=suggestion is not None)
@@ -232,6 +237,8 @@ async def _suggest(
         "fov_deg": tower.fov_deg,
         "range_m": tower.range_m,
         "peak_point": {"lat": tower.lat, "lon": tower.lon},
+        # Report 19 (ب2): where the fire is likely, a direction from one tower or the crossing of two.
+        "estimate": domain.bearing_estimate(tower.lat, tower.lon, tower.bearing_deg, tower.fov_deg, tower.range_m),
         "max_value": round(confidence, 3),
         metric: round(confidence, 3),
     }
@@ -250,13 +257,71 @@ async def _suggest(
     )
     session.add(suggestion)
     await session.flush()
+    await _cross(session, tower, suggestion, now)
     await session.refresh(suggestion)
+    await _announce(session, suggestion)
+    return suggestion
+
+
+async def _announce(session: AsyncSession, suggestion: AlertSuggestion) -> None:
     await emit(
         session,
         "weather.suggestion",
         {"suggestion_id": str(suggestion.id), "suggestion": suggestion_out(suggestion).model_dump(mode="json")},
     )
-    return suggestion
+
+
+def _wedge_sql(t: CameraTower) -> Any:
+    ring = domain.wedge(t.lat, t.lon, t.bearing_deg, t.fov_deg, t.range_m)
+    return func.ST_SetSRID(func.ST_GeomFromGeoJSON(json.dumps({"type": "Polygon", "coordinates": [ring]})), 4326)
+
+
+async def _cross(session: AsyncSession, tower: CameraTower, suggestion: AlertSuggestion, now: datetime) -> None:
+    """Report 19 (ب2): another tower saw smoke or fire in the last minutes and the two views cross: the fire is
+    likely inside the crossing. Its centre and a circle of the same area become the estimate of both suggestions."""
+    since = now - timedelta(minutes=domain.CROSS_WINDOW_MIN)
+    others = (
+        await session.scalars(
+            select(AlertSuggestion).where(
+                AlertSuggestion.id != suggestion.id,
+                AlertSuggestion.metric.in_(tuple(domain.METRICS.values())),
+                AlertSuggestion.status.in_(ACTIVE_STATUSES),
+                AlertSuggestion.valid_from >= since,
+                AlertSuggestion.evidence["source"].astext == "tower",
+                AlertSuggestion.evidence["tower_id"].astext != str(tower.stream_id),
+            )
+        )
+    ).all()
+    for other in sorted(others, key=lambda o: o.valid_from, reverse=True):
+        peer = await session.get(CameraTower, uuid.UUID(other.evidence["tower_id"]))
+        if peer is None:
+            continue
+        crossing = func.ST_Intersection(_wedge_sql(tower), _wedge_sql(peer))
+        centre = func.ST_Centroid(crossing)
+        row = (
+            await session.execute(
+                select(
+                    func.ST_IsEmpty(crossing),
+                    func.ST_Y(centre),
+                    func.ST_X(centre),
+                    func.ST_Area(cast(crossing, Geography)),
+                )
+            )
+        ).one()
+        if row[0] or row[1] is None:
+            continue
+        estimate = {
+            "lat": round(float(row[1]), 6),
+            "lon": round(float(row[2]), 6),
+            "radius_m": max(50, int(math.sqrt(float(row[3]) / math.pi))),
+            "method": "cross",
+            "towers": [other.evidence.get("tower_code"), tower.code],
+        }
+        suggestion.evidence = {**suggestion.evidence, "estimate": estimate}
+        other.evidence = {**other.evidence, "estimate": estimate}
+        await session.flush()
+        await _announce(session, other)
+        return
 
 
 def _texts(label: str, name: str, gouvernorat: Gouvernorat | None) -> tuple[dict[str, str], dict[str, str]]:

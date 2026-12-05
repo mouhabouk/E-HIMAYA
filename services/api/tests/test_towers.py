@@ -250,3 +250,53 @@ async def test_an_archived_tower_is_closed_and_its_camera_retired(
     edit = {"label": "x [SIM]", "lat": 36.78, "lon": 8.69, "bearing_deg": 0, "fov_deg": 60, "range_m": 8000}
     r = await client.put(url, json=edit, headers=manager)
     assert r.status_code == 409 and r.json()["detail"] == "closed_record"
+
+
+async def test_two_towers_cross_and_the_room_opens_an_intervention(
+    client: httpx.AsyncClient, staff: Staff, session: AsyncSession
+) -> None:
+    """Report 19 (ب2, ب3): one tower gives a direction; a second tower seeing the fire within minutes gives the
+    crossing of the two views, on both suggestions. The room opens an intervention from the suggestion at that place,
+    with the frame; pressing again answers with the same intervention."""
+    lat, lon = 36.5 + secrets.randbelow(300) / 1000, 8.5 + secrets.randbelow(300) / 1000
+    west = await _create(client, staff, lat=lat, lon=lon, bearing_deg=90, fov_deg=60, range_m=8000)
+    north = await _create(client, staff, lat=lat + 0.05, lon=lon + 0.05, bearing_deg=180, fov_deg=60, range_m=8000)
+    now = datetime.now(UTC)
+    smoke = _event(
+        west["tower"]["code"], west["edge_key"], label="smoke", confidence="0.7", at=now - timedelta(minutes=3)
+    )
+    assert (await client.post(INGEST, json=smoke, headers=GATEWAY)).json()["suggestion"] is True
+    fire = _event(north["tower"]["code"], north["edge_key"], at=now - timedelta(minutes=1))
+    assert (await client.post(INGEST, json=fire, headers=GATEWAY)).json()["suggestion"] is True
+
+    async def suggestion_of(tower: dict[str, Any]) -> AlertSuggestion:
+        found = await session.scalar(
+            select(AlertSuggestion)
+            .where(AlertSuggestion.evidence["tower_id"].astext == tower["tower"]["id"])
+            .execution_options(populate_existing=True)
+        )
+        assert found is not None
+        return found
+
+    first, second = await suggestion_of(west), await suggestion_of(north)
+    estimate = second.evidence["estimate"]
+    assert estimate["method"] == "cross" and first.evidence["estimate"] == estimate
+    assert estimate["towers"] == [west["tower"]["code"], north["tower"]["code"]]
+    assert lat < estimate["lat"] < lat + 0.05 and lon < estimate["lon"] < lon + 0.08 and estimate["radius_m"] > 0
+
+    room = staff(["operator"], gouvernorat=JENDOUBA)
+    path = f"/api/v1/staff/reports/from-tower/{second.id}"
+    assert (
+        await client.post(path, json={}, headers=staff(["content_editor"], gouvernorat=JENDOUBA))
+    ).status_code == 403
+    r = await client.post(path, json={}, headers=room)
+    assert r.status_code == 200, r.text
+    opened = r.json()
+    assert opened["created"] is True
+    report = await session.get(Report, opened["report_id"])
+    assert report is not None and report.incident_id is not None and str(report.incident_id) == opened["incident_id"]
+    assert report.category == "fire" and report.source == "room" and "تقاطع" in (report.text_original or "")
+    media = await session.get(Media, second.evidence["media_id"])
+    assert media is not None and str(media.report_id) == opened["report_id"]
+    again = (await client.post(path, json={}, headers=room)).json()
+    assert again == {**opened, "created": False}

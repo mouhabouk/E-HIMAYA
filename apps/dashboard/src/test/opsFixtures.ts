@@ -64,6 +64,7 @@ export function fakeOpsApi(): OpsApi {
     deleteMessage: vi.fn(() => Promise.resolve(undefined)),
     messageAudience: vi.fn(() => Promise.resolve({ push: 0, sms: 0, email: 0 })),
     messageAcks: vi.fn(() => Promise.resolve({ targeted: 0, acked: 0, items: [] })),
+    reportFromTower: vi.fn(() => Promise.resolve({ report_id: "r-1", incident_id: "i-1", created: true })),
     institutionNeighbours: vi.fn(() =>
       Promise.resolve({ org_id: "o-1", org_name: "U", radius_m: 1000, hazmat: false, neighbours: [], alert_form: {} }),
     ),

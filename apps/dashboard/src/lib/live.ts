@@ -78,6 +78,8 @@ export type LiveEvent =
       simulated?: boolean;
       media_id?: string | null;
       at?: string | null;
+      /** Report 19 (ب3): the tower's suggestion, from which the room opens an intervention. */
+      suggestion_id?: string | null;
     }
   | { type: "stream.recording"; stream_id: string; media_id: string; report_id?: string | null }
   // Phase 7, normalised by parsePhase7Event (the contract names the events, not their payload).

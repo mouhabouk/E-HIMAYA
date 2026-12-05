@@ -131,6 +131,13 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /reports",
             act_as=R.OPERATOR,
         ),
+        # Report 19 (ب3): a watch tower's suggestion opens an intervention at the estimated place.
+        button(
+            "reports.from_tower",
+            ("فتح تدخل من اقتراح برج", "Ouvrir une intervention (tour)", "Open an intervention from a tower"),
+            "POST /reports/from-tower/{suggestion_id}",
+            act_as=R.OPERATOR,
+        ),
         button(
             "reports.status",
             ("تغيير حالة البلاغ", "Changer le statut", "Change the status"),

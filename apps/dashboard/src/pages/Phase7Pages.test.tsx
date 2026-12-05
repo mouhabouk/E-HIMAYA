@@ -103,6 +103,7 @@ describe("WeatherSuggestionsPage", () => {
         fov_deg: 60,
         range_m: 8000,
         peak_point: { lat: 36.78, lon: 8.69 },
+        estimate: { lat: 36.79, lon: 8.74, radius_m: 900, method: "cross", towers: ["JND-TWR-01", "JND-TWR-02"] },
       },
     });
     setup({ weatherSuggestions: vi.fn(() => Promise.resolve([sensor, tower])) });
@@ -117,6 +118,10 @@ describe("WeatherSuggestionsPage", () => {
     expect(fire).toHaveTextContent("4 sur 5");
     expect(fire).toHaveTextContent("Est (90°), ouverture 60°, portée 8 km");
     expect(within(fire).getByRole("link", { name: "Page des tours" })).toHaveAttribute("href", "/towers");
+    // Report 19 (ب2, ب3): the crossing of two towers; the editor reads it, the room opens the intervention.
+    expect(fire).toHaveTextContent("36.7900, 8.7400");
+    expect(fire).toHaveTextContent("Croisement des vues de JND-TWR-01 · JND-TWR-02 (± 900 m)");
+    expect(within(fire).queryByRole("button", { name: "Ouvrir une intervention" })).not.toBeInTheDocument();
   });
 
   it("shows the evidence and opens the alert form prefilled on accept (nothing is sent)", async () => {

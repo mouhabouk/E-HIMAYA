@@ -15,6 +15,7 @@ import hashlib
 import hmac
 import math
 import re
+from typing import Any
 
 from app.modules.sensors.domain import CLOCK_SKEW, new_key, parse_at
 from app.modules.streams.domain import CONFIRM_FRAMES, CONFIRM_HITS
@@ -83,3 +84,28 @@ def wedge(
         ring.append([round(math.degrees(lon2), 6), round(math.degrees(lat2), 6)])
     ring.append(ring[0])
     return ring
+
+
+#: Report 19 (ب2): two towers seeing smoke or fire within this time are taken to see the same fire.
+CROSS_WINDOW_MIN = 10
+
+
+def destination(lat: float, lon: float, bearing_deg: float, distance_m: float) -> tuple[float, float]:
+    """The point ``distance_m`` away from (lat, lon) towards ``bearing_deg`` (great circle), as (lat, lon)."""
+    earth = 6_371_000.0
+    d, angle = distance_m / earth, math.radians(bearing_deg)
+    lat1, lon1 = math.radians(lat), math.radians(lon)
+    lat2 = math.asin(math.sin(lat1) * math.cos(d) + math.cos(lat1) * math.sin(d) * math.cos(angle))
+    lon2 = lon1 + math.atan2(
+        math.sin(angle) * math.sin(d) * math.cos(lat1), math.cos(d) - math.sin(lat1) * math.sin(lat2)
+    )
+    return round(math.degrees(lat2), 6), round(math.degrees(lon2), 6)
+
+
+def bearing_estimate(lat: float, lon: float, bearing_deg: float, fov_deg: float, range_m: float) -> dict[str, Any]:
+    """Report 19 (ب2): one tower knows a direction, not a point: the middle of its view, half its range away, with
+    a circle as wide as half the range (a camera turning all round: the tower itself, the whole range)."""
+    if fov_deg >= 360:
+        return {"lat": lat, "lon": lon, "radius_m": int(range_m), "method": "bearing"}
+    at = destination(lat, lon, bearing_deg, range_m / 2)
+    return {"lat": at[0], "lon": at[1], "radius_m": int(range_m / 2), "method": "bearing"}
