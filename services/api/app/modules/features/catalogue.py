@@ -3793,6 +3793,17 @@ CATALOGUE: tuple[Spec, ...] = (
             flags="national",
             act_as=R.CENTRAL_COMMITTEE,
         ),
+        # Report 21 (ص1): two steps of the analysis pipeline, stopped for everyone from the permissions page.
+        tab(
+            "ai_settings.more_languages",
+            ("ترجمة اللغات الأخرى إلى العربية", "Traduction des autres langues", "Other languages translated"),
+            flags="national",
+        ),
+        tab(
+            "ai_settings.formal_ar",
+            ("صياغة اللهجة بالعربية الفصحى", "Dialecte rendu en arabe standard", "Dialect in standard Arabic"),
+            flags="national",
+        ),
     ),
     page(
         "ai_models",

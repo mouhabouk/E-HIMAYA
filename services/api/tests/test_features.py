@@ -112,7 +112,14 @@ async def test_a_hidden_page_and_a_granted_button(client: httpx.AsyncClient, sta
     # Only the dormant features (the dry run, the inspections in progress) stay hidden until granted.
     # So does the CAP export, its axis stopped until the administrator shows it (2026-11-16).
     # And the shaded words of a citizen's text: read or printed clear only once granted (2026-12-05).
-    stopped = {"inspection_results.live", "notifications.cap", "reports.reveal_word", "reports.print_clear"}
+    # And the rendering of a dialect report in standard Arabic, optional (report 21, ص1).
+    stopped = {
+        "inspection_results.live",
+        "notifications.cap",
+        "reports.reveal_word",
+        "reports.print_clear",
+        "ai_settings.formal_ar",
+    }
     # The auditor's window (AU1) is dormant too, held by nobody until granted.
     assert all(key.split(".")[0] in ("drill", "auditor") or key in stopped for key in mine.pop("hidden"))
     assert mine == {

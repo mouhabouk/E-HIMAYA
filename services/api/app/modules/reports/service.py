@@ -20,7 +20,7 @@ from app.core.config import get_settings
 from app.core.db import as_system
 from app.core.events import emit
 from app.core.security import Principal
-from app.modules.ai import pipeline
+from app.modules.ai import lexicon, pipeline
 from app.modules.ai.models import Analysis
 from app.modules.geo.models import Gouvernorat
 from app.modules.geo.service import admin_address
@@ -356,6 +356,8 @@ def staff_report(
         text=moderation.shade(r.text_original),
         lang=r.lang_original,
         text_ar=moderation.shade(r.text_ar),
+        text_ar_formal=bool(r.text_ar and r.text_original)
+        and lexicon.detect_language(r.text_original) in pipeline.DIALECT,
         text_masks=moderation.masks(r.text_original),
         text_ar_masks=moderation.masks(r.text_ar),
         location=_location(row),

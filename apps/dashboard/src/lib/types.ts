@@ -138,6 +138,8 @@ export interface StaffReport {
   // AI layer 1 (phase 3): suggestions for the operator, never applied automatically (BR-06, BR-11).
   /** Arabic translation of a French or English text (FR-A-045); null for Arabic. */
   text_ar: string | null;
+  // Report 21 (ص1): text_ar is the rendering of a dialect text in standard Arabic, not a translation.
+  text_ar_formal?: boolean;
   /** Words to hide (`hide`) or to shade red (`flag`) on screen, [start, end, kind] in UTF-16 units; absent from older payloads. */
   text_masks?: [number, number, "hide" | "flag"][];
   text_ar_masks?: [number, number, "hide" | "flag"][];
@@ -260,6 +262,7 @@ export const ANALYSIS_STEPS = [
   "transcribe",
   "extract",
   "translate",
+  "formal",
   "embed",
 ] as const;
 export type AnalysisStep = (typeof ANALYSIS_STEPS)[number];

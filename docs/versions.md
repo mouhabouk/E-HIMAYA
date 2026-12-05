@@ -84,6 +84,7 @@ ruff 0.17.1، mypy 2.4.0. التحويل إلى الإرسال الحقيقي م
 |---|---|---|---|---|---|
 | تحويل الصوت إلى نص | Whisper large-v3 (`Systran/faster-whisper-large-v3`) | Whisper medium | Whisper small | MIT | <https://huggingface.co/Systran> |
 | الترجمة fr→ar و en→ar | Opus-MT (`Helsinki-NLP/opus-mt-fr-ar`، `opus-mt-en-ar`) | نفسه | نفسه | Apache-2.0 / CC-BY-4.0 | <https://huggingface.co/Helsinki-NLP> |
+| ترجمة اللغات الأخرى إلى العربية (التقرير 21، ص1) | M2M-100 418M (`facebook/m2m100_418M`) | نفسه | — (`--only multilingual`) | MIT | <https://huggingface.co/facebook/m2m100_418M> |
 | التضمين الدلالي (768 بعدا) | `intfloat/multilingual-e5-base` | نفسه | نفسه | MIT | <https://huggingface.co/intfloat/multilingual-e5-base> |
 | القراءة المهيكلة للبلاغ | Qwen3 8B (`qwen3:8b`) | Qwen3 4B | Qwen3 1.7B | Apache-2.0 | <https://ollama.com/library/qwen3> |
 
@@ -93,7 +94,7 @@ ruff 0.17.1، mypy 2.4.0. التحويل إلى الإرسال الحقيقي م
 |---|---|---|
 | faster-whisper | 1.2.1 | تحويل الصوت (مع كشف الصمت VAD) |
 | PyAV (av) | 17.0.0 | فك ترميز الصوت لـ faster-whisper (الإصدار 19 أزال معاملا يستعمله faster-whisper 1.2.1) |
-| ctranslate2 | 4.8.3 | تشغيل Whisper و Opus-MT و e5 بسرعة على المعالج أو GPU |
+| ctranslate2 | 4.8.3 | تشغيل Whisper و Opus-MT و M2M-100 و e5 بسرعة على المعالج أو GPU |
 | sentencepiece / tokenizers | 0.2.2 / 0.23.3 | تقطيع النصوص |
 | numpy | 2.5.4 | تجميع المتجهات |
 | تحويل النماذج فقط: transformers / torch (CPU) / huggingface-hub | 5.20.1 / 2.14.1 / 2.2.0 | لا تُثبت في صورة التشغيل |

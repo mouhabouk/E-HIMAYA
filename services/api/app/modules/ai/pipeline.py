@@ -3,7 +3,8 @@
     report created ──► baseline: rules-only priority, credibility, grouping suggestion (same transaction)
           │
           └──► ai.analysis queued ──► worker: transcribe audio/video ─► extract (language model)
-                                       ─► translate fr/en → ar ─► embed ─► rules again ─► report.enriched
+                                       ─► translate fr/en (and other languages) → ar ─► dialect → standard Arabic
+                                       ─► embed ─► rules again ─► report.enriched
 
 The queue is a table, written in the same transaction as the report or media that needs analysis, so a
 model or bus outage never loses work: the report stays visible as "awaiting analysis" and is retried
@@ -33,6 +34,7 @@ from app.modules.ai import grouping, lexicon, scoring
 from app.modules.ai import settings as ai_settings
 from app.modules.ai.client import AiClient, AiRejected, AiUnavailable, get_ai_client
 from app.modules.ai.models import Analysis
+from app.modules.features import service as features
 from app.modules.identity.models import Account
 from app.modules.ops import levels
 from app.modules.orgs import sites
@@ -47,6 +49,13 @@ log = structlog.get_logger()
 # Report 21 (ص4): a phone call's recording linked to the report goes through the same pipeline after the call.
 SPEECH_KINDS = ("audio", "video", "call_recording")
 TRANSLATABLE = ("fr", "en")
+# Report 21 (ص1): a text in another language is translated by the service's multilingual model, which tells its
+# language («auto»); a dialect text (Arabic or Latin script) is rendered in Modern Standard Arabic beside the original.
+# Each one is a tab of the AI settings page: the system administrator stops it for everyone from the permissions page
+# (the rendering starts stopped, migration 0171).
+MORE_LANGUAGES = "ai_settings.more_languages"
+FORMAL_AR = "ai_settings.formal_ar"
+DIALECT = ("ar", "ar_latn")
 _CLAIM = text(
     """
     UPDATE ai.analysis SET state = 'running', attempts = attempts + 1, updated_at = now(),
@@ -314,7 +323,6 @@ async def _run_models(client: AiClient, store: ObjectStore, snap: Snapshot) -> O
         for step in ("extract", "translate", "embed"):
             out.mark(step, "skipped")
         return out
-    out.language = max(pieces, key=lambda p: len(p[1]))[2]
     combined = "\n".join(body for _, body, _ in pieces)[:8000]
 
     try:
@@ -327,24 +335,49 @@ async def _run_models(client: AiClient, store: ObjectStore, snap: Snapshot) -> O
     except AiRejected as exc:
         out.mark("extract", "failed", exc.code)
 
-    for owner, body, language in pieces:
-        if language not in TRANSLATABLE:
+    more_languages = not await features.off(MORE_LANGUAGES)
+    for index, (owner, body, language) in enumerate(pieces):
+        if language in TRANSLATABLE:
+            source = language
+        elif language == "other" and more_languages:
+            source = "auto"
+        else:
             continue
         try:
-            translated = await client.translate([body], language)
+            translated = await client.translate([body], source)
         except AiUnavailable as exc:
             out.mark("translate", "unavailable", str(exc))
             continue
         except AiRejected as exc:
-            out.mark("translate", "failed", exc.code)
+            if exc.code != "language_unknown":  # a language the multilingual model does not read: left as it is
+                out.mark("translate", "failed", exc.code)
             continue
-        out.models[f"translate_{language}"] = str(translated.get("model"))
+        found = str(translated.get("source") or source)
+        if found != "auto":
+            pieces[index] = (owner, body, found)
+        out.models[f"translate_{found}"] = str(translated.get("model"))
         out.mark("translate", "done")
-        if owner == "report":
-            out.text_ar = translated["texts"][0]
-        else:
-            out.transcripts.setdefault(uuid.UUID(owner), {})["translation_ar"] = translated["texts"][0]
+        _keep_arabic(out, owner, translated["texts"][0])
     out.mark("translate", "skipped")
+    out.language = max(pieces, key=lambda p: len(p[1]))[2]
+
+    if any(language in DIALECT for _, _, language in pieces) and not await features.off(FORMAL_AR):
+        for owner, body, language in pieces:
+            if language not in DIALECT:
+                continue
+            try:
+                rendered = await client.formal(body)
+            except AiUnavailable as exc:
+                out.mark("formal", "unavailable", str(exc))
+                continue
+            except AiRejected as exc:
+                out.mark("formal", "failed", exc.code)
+                continue
+            out.models["formal"] = str(rendered.get("model"))
+            out.mark("formal", "done")
+            if rendered.get("formal"):  # refused by the service's check (a number lost...): no rendering
+                _keep_arabic(out, owner, str(rendered["text"]))
+        out.mark("formal", "skipped")
 
     try:
         embedded = await client.embed([combined])
@@ -359,6 +392,15 @@ async def _run_models(client: AiClient, store: ObjectStore, snap: Snapshot) -> O
     except AiRejected as exc:
         out.mark("embed", "failed", exc.code)
     return out
+
+
+def _keep_arabic(out: Outcome, owner: str, arabic: str) -> None:
+    """The Arabic of a piece (a translation, or the standard Arabic of a dialect text): the report's ``text_ar`` or
+    the recording's ``translation_ar``, shaded and searched like any translation."""
+    if owner == "report":
+        out.text_ar = arabic
+    else:
+        out.transcripts.setdefault(uuid.UUID(owner), {})["translation_ar"] = arabic
 
 
 async def _snapshot(session: AsyncSession, report_id: uuid.UUID) -> Snapshot | None:

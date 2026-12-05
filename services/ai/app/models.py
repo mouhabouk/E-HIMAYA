@@ -234,6 +234,91 @@ def mean_pool(hidden: np.ndarray, lengths: list[int], dim: int) -> np.ndarray:
     return result
 
 
+# ---------------------------------------------------------------- more languages (report 21, ص1)
+
+#: Languages of a written report the multilingual model translates into Arabic (M2M-100 418M, MIT licence). French and
+#: English keep their own Opus-MT models; Arabic, in Arabic or Latin script, is never translated.
+MULTILINGUAL_LANGUAGES = (
+    "it", "es", "de", "pt", "nl", "pl", "ro", "tr", "ru", "uk", "el", "he", "fa", "ur", "hi", "zh", "ja", "ko",
+)  # fmt: skip
+
+_SCRIPTS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("uk", re.compile(r"[іїєґІЇЄҐ]")),
+    ("ru", re.compile(r"[\u0400-\u04FF]")),
+    ("el", re.compile(r"[\u0370-\u03FF]")),
+    ("he", re.compile(r"[\u0590-\u05FF]")),
+    ("hi", re.compile(r"[\u0900-\u097F]")),
+    ("ja", re.compile(r"[\u3040-\u30FF]")),
+    ("ko", re.compile(r"[\uAC00-\uD7AF]")),
+    ("zh", re.compile(r"[\u4E00-\u9FFF]")),
+)
+# Short words that only one of the Latin-script languages uses often (stop words), to tell them apart.
+_STOP_WORDS: dict[str, frozenset[str]] = {
+    "it": frozenset("il della degli sono non che una per con nella questo c'è aiuto incendio fuoco casa".split()),
+    "es": frozenset("el los las una por con está hay del muy fuego ayuda casa incendio nosotros".split()),
+    "de": frozenset("der die das und ist nicht ein eine mit bitte hilfe feuer brand haus wir".split()),
+    "pt": frozenset("não uma com está há muito fogo ajuda casa incêndio nós são os".split()),
+    "nl": frozenset("het een niet van met is zijn wij brand vuur hulp huis er".split()),
+    "pl": frozenset("nie jest się na że pożar ogień pomoc dom jak tak".split()),
+    "ro": frozenset("și este nu un o cu foc ajutor casă incendiu sunt".split()),
+    "tr": frozenset("ve bir bu için yangın yardım ev var değil çok ile".split()),
+}
+_WORD = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)?")
+
+
+def detect_text_language(text: str) -> str | None:
+    """The language of a written text among ``MULTILINGUAL_LANGUAGES``, or None when it cannot be told.
+
+    A script names its language (Cyrillic, Greek, Hebrew, Devanagari, kana, Hangul, Han); a Latin-script text is told
+    by its stop words, two at least. Persian and Urdu share the Arabic script: they are only translated when named.
+    """
+    for code, pattern in _SCRIPTS:
+        # Ukrainian before Russian (its own letters), kana before Han (Japanese writes both).
+        if len(pattern.findall(text)) >= (1 if code == "uk" else 2):
+            return code
+    words = [w.lower() for w in _WORD.findall(text)]
+    counts = {code: sum(w in stop for w in words) for code, stop in _STOP_WORDS.items()}
+    best = max(counts, key=lambda code: counts[code])
+    return best if counts[best] >= 2 else None
+
+
+class Multilingual(_Lazy[tuple[Any, Any]]):
+    """M2M-100 converted to CTranslate2: one model for many languages, the source and target named by a token."""
+
+    def load(self) -> tuple[Any, Any]:
+        import ctranslate2
+        import sentencepiece as spm
+
+        manifest = read_manifest(self.directory)
+        device, compute = _device()
+        try:
+            translator = ctranslate2.Translator(str(manifest.path), device=device, compute_type=compute)
+            pieces = spm.SentencePieceProcessor(model_file=str(manifest.path / "sentencepiece.bpe.model"))
+        except Exception as exc:
+            raise ModelUnavailable(f"{self.directory}: {exc}") from exc
+        return translator, pieces
+
+    def translate(self, texts: list[str], source: str) -> list[str]:
+        translator, pieces = self.get()
+        batch: list[list[str]] = []
+        owners: list[int] = []
+        for index, text in enumerate(texts):
+            for sentence in split_sentences(text):
+                tokens = pieces.encode(sentence, out_type=str)[:_MAX_SOURCE_TOKENS]
+                batch.append([f"__{source}__", *tokens, "</s>"])
+                owners.append(index)
+        prefix = [["__ar__"]] * len(batch)
+        results = []
+        if batch:
+            results = translator.translate_batch(batch, target_prefix=prefix, beam_size=4, max_batch_size=16)
+        joined: list[list[str]] = [[] for _ in texts]
+        for owner, result in zip(owners, results, strict=True):
+            tokens = [t for t in result.hypotheses[0] if t != "__ar__"]
+            joined[owner].append(pieces.decode(tokens))
+        return [" ".join(parts).strip() for parts in joined]
+
+
 whisper = Whisper("whisper")
 translators = {"fr": Translator("opus-mt-fr-ar"), "en": Translator("opus-mt-en-ar")}
+multilingual = Multilingual("m2m100")
 embedder = Embedder("embed")

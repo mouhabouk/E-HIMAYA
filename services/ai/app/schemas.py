@@ -38,12 +38,16 @@ class TranscribeOut(BaseModel):
 
 class TranslateIn(BaseModel):
     texts: list[str] = Field(min_length=1, max_length=32)
-    source: Literal["fr", "en"]
+    # French and English (Opus-MT), the languages of the multilingual model (report 21, ص1), or «auto»: the service
+    # tells the language of the texts among the multilingual ones (422 language_unknown when it cannot).
+    source: str = Field(pattern=r"^(fr|en|auto|[a-z]{2})$")
 
 
 class TranslateOut(BaseModel):
     texts: list[str]
     model: str
+    # The language translated from (the detected one for «auto»).
+    source: str | None = None
 
 
 class EmbedIn(BaseModel):
@@ -98,9 +102,21 @@ class CapabilityHealth(BaseModel):
     detail: str | None = None
 
 
+class FormalIn(BaseModel):
+    text: str = Field(min_length=1, max_length=5000)
+
+
+class FormalOut(BaseModel):
+    text: str
+    model: str
+    #: False when the model's answer was refused (a number lost, too short or too long): the text as it was.
+    formal: bool
+
+
 class HealthOut(BaseModel):
     transcribe: CapabilityHealth
     translate_fr: CapabilityHealth
     translate_en: CapabilityHealth
+    translate_more: CapabilityHealth | None = None
     embed: CapabilityHealth
     extract: CapabilityHealth

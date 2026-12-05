@@ -29,7 +29,30 @@ const CREDIBILITY_COMPONENTS = [
   "organization",
 ] as const;
 const LIVES_SOURCES = ["model", "keywords", "category"] as const;
-const TEXT_LANGS = ["ar", "fr", "en"] as const;
+const TEXT_LANGS = [
+  "ar",
+  "fr",
+  "en",
+  "ar_latn",
+  "it",
+  "es",
+  "de",
+  "pt",
+  "nl",
+  "pl",
+  "ro",
+  "tr",
+  "ru",
+  "uk",
+  "el",
+  "he",
+  "fa",
+  "ur",
+  "hi",
+  "zh",
+  "ja",
+  "ko",
+] as const;
 const MEDIA_KINDS = ["image", "video", "audio"] as const;
 const TRANSCRIPT_ERRORS = [
   "media_undecodable",
@@ -378,7 +401,10 @@ function TranscriptView({
           )}
           {item.translation_ar && (
             <>
-              <p className="muted translation-label">{t("ai.translation")}</p>
+              <p className="muted translation-label">
+                {/* Report 21 (ص1): an Arabic recording comes back in standard Arabic, not translated. */}
+                {item.language === "ar" ? t("ai.formal") : t("ai.translation")}
+              </p>
               <blockquote
                 className="report-text report-text--translation"
                 lang="ar"

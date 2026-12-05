@@ -68088,6 +68088,11 @@
             ],
             "title": "Text Ar"
           },
+          "text_ar_formal": {
+            "default": false,
+            "title": "Text Ar Formal",
+            "type": "boolean"
+          },
           "text_ar_masks": {
             "items": {
               "maxItems": 3,
@@ -68575,6 +68580,11 @@
               }
             ],
             "title": "Text Ar"
+          },
+          "text_ar_formal": {
+            "default": false,
+            "title": "Text Ar Formal",
+            "type": "boolean"
           },
           "text_ar_masks": {
             "items": {
@@ -78845,6 +78855,17 @@
           "duration_s": {
             "title": "Duration S",
             "type": "number"
+          },
+          "heard": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heard"
           },
           "language": {
             "anyOf": [
@@ -117956,7 +117977,9 @@
               "default": "ar",
               "enum": [
                 "ar",
-                "fr"
+                "fr",
+                "en",
+                "auto"
               ],
               "title": "Lang",
               "type": "string"
@@ -118652,7 +118675,9 @@
               "default": "ar",
               "enum": [
                 "ar",
-                "fr"
+                "fr",
+                "en",
+                "auto"
               ],
               "title": "Lang",
               "type": "string"

@@ -1,8 +1,9 @@
 """ء-حماية / e-Himaya — internal AI inference service.
 
 Called only by the core API (bearer service token). Stateless: the API owns the data and the analysis
-pipeline; this service turns audio into text, translates French and English into Arabic, embeds text and
-asks the local language model for a structured reading of a report.
+pipeline; this service turns audio into text, translates French, English and the multilingual model's languages into
+Arabic, embeds text, asks the local language model for a structured reading of a report and, when the administrator
+turns it on, renders a dialect text in Modern Standard Arabic.
 """
 
 import hmac
@@ -29,6 +30,8 @@ from app.schemas import (
     EmbedOut,
     ExtractIn,
     ExtractOut,
+    FormalIn,
+    FormalOut,
     HealthOut,
     Segment,
     TidyIn,
@@ -99,6 +102,7 @@ async def health(request: Request, _: Authorized) -> HealthOut:
         transcribe=capability(models.whisper),
         translate_fr=capability(models.translators["fr"]),
         translate_en=capability(models.translators["en"]),
+        translate_more=capability(models.multilingual),
         embed=capability(models.embedder),
         extract=CapabilityHealth(ready=ready, model=get_settings().llm_model, detail=detail),
     )
@@ -130,10 +134,24 @@ async def transcribe(request: Request, body: TranscribeIn, _: Authorized) -> Tra
 
 @app.post("/v1/translate", response_model=TranslateOut)
 async def translate(request: Request, body: TranslateIn, _: Authorized) -> TranslateOut:
-    translator = models.translators[body.source]
     texts = [t[:5000] for t in body.texts]
-    result = await _run(request, "translate", translator.translate, texts)
-    return TranslateOut(texts=result, model=translator.manifest_name() or translator.directory)
+    source = body.source
+    if source == "auto":
+        found = models.detect_text_language(" ".join(texts))
+        if found is None:
+            raise HTTPException(422, "language_unknown")
+        source = found
+    if source in models.translators:
+        translator = models.translators[source]
+        result = await _run(request, "translate", translator.translate, texts)
+        return TranslateOut(texts=result, model=translator.manifest_name() or translator.directory, source=source)
+    # Report 21 (ص1): the other languages through the local multilingual model.
+    if source not in models.MULTILINGUAL_LANGUAGES:
+        raise HTTPException(422, "language_unsupported")
+    result = await _run(request, "translate", models.multilingual.translate, texts, source)
+    return TranslateOut(
+        texts=result, model=models.multilingual.manifest_name() or models.multilingual.directory, source=source
+    )
 
 
 @app.post("/v1/embed", response_model=EmbedOut)
@@ -162,3 +180,12 @@ async def tidy(request: Request, body: TidyIn, _: Authorized) -> TidyOut:
     async with request.app.state.limits["llm"]:
         text, model, tidied = await tidier.tidy(body.text, body.lang, request.app.state.http)
     return TidyOut(text=text, model=model, tidied=tidied)
+
+
+@app.post("/v1/formal", response_model=FormalOut)
+async def formal(request: Request, body: FormalIn, _: Authorized) -> FormalOut:
+    """Report 21 (ص1): a report or a transcript in Tunisian dialect (Arabic or Latin script) rendered in Modern Standard
+    Arabic, beside the original; facts untouched, otherwise the text comes back as it was."""
+    async with request.app.state.limits["llm"]:
+        text, model, rendered = await tidier.formal(body.text, request.app.state.http)
+    return FormalOut(text=text, model=model, formal=rendered)

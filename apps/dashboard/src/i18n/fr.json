@@ -215,7 +215,26 @@
   "languages": {
     "ar": "arabe",
     "fr": "français",
-    "en": "anglais"
+    "en": "anglais",
+    "ar_latn": "darja en lettres latines",
+    "it": "italien",
+    "es": "espagnol",
+    "de": "allemand",
+    "pt": "portugais",
+    "nl": "néerlandais",
+    "pl": "polonais",
+    "ro": "roumain",
+    "tr": "turc",
+    "ru": "russe",
+    "uk": "ukrainien",
+    "el": "grec",
+    "he": "hébreu",
+    "fa": "persan",
+    "ur": "ourdou",
+    "hi": "hindi",
+    "zh": "chinois",
+    "ja": "japonais",
+    "ko": "coréen"
   },
   "live": {
     "state": {
@@ -1111,7 +1130,8 @@
       "transcribe": "Transcription",
       "extract": "Extraction",
       "translate": "Traduction",
-      "embed": "Représentation sémantique"
+      "embed": "Représentation sémantique",
+      "formal": "Arabe standard"
     },
     "stepState": {
       "done": "terminé",
@@ -1182,7 +1202,9 @@
     "visionSourceKind": {
       "stream": "diffusion en direct",
       "image": "image envoyée"
-    }
+    },
+    "formal": "Rendu automatique en arabe standard (l'original fait foi)",
+    "formalShort": "Arabe standard"
   },
   "incidents": {
     "title": "Incidents",

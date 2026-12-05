@@ -143,9 +143,10 @@ internal object store, the only URL prefix it accepts). All models run locally (
 | endpoint | body → answer |
 |---|---|
 | `POST /v1/transcribe` | `{"url", "language": null, "prompt": null}` (`prompt`: vocabulary hint of the caller, ≤ 800 characters; null = the default Arabic hint) → `{"text", "language", "language_probability", "duration_s", "segments": [{start, end, text}], "model"}` |
-| `POST /v1/translate` | `{"texts": [...], "source": "fr"\|"en"}` → `{"texts": [...arabic], "model"}` |
+| `POST /v1/translate` | `{"texts": [...], "source": "fr"\|"en"\|"auto"\|<code>}` → `{"texts": [...arabic], "model", "source"}`; fr and en through Opus-MT, the other languages (it, es, de, pt, nl, pl, ro, tr, ru, uk, el, he, fa, ur, hi, zh, ja, ko) through M2M-100; `auto` tells the language (`422 language_unknown`, `422 language_unsupported`) (report 21, ص1) |
 | `POST /v1/embed` | `{"texts": [...]}` → `{"vectors": [[768 floats]], "dim": 768, "model"}` |
 | `POST /v1/extract` | `{"text", "reported_category"}` → extraction (§2) + `"model"` |
+| `POST /v1/formal` | `{"text"}` (dialect, Arabic or Latin script) → `{"text", "model", "formal"}`: the text in Modern Standard Arabic, or the text as it was with `formal: false` when the answer lost a number or changed length too much (report 21, ص1; the pipeline calls it only while the tab `ai_settings.formal_ar` is shown) |
 | `GET /v1/health` | readiness of each capability |
 
 Errors: `401 invalid_service_token`, `503 model_unavailable` (retry), `422 media_url_not_allowed`,

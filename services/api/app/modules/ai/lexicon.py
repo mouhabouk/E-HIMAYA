@@ -44,6 +44,16 @@ _FRENCH = {
     "du",
 }
 _ENGLISH = {"the", "is", "are", "a", "an", "in", "on", "and", "of", "there", "to", "near", "with", "people", "help"}
+# Report 21 (ص1): words of the other Latin-script languages (Italian, Spanish, German, Portuguese, Turkish), none of them
+# French or English, so that their accents are not read as French: such a text is «other», told and translated by the
+# AI service's multilingual model.
+_OTHER_LATIN = set(
+    "di della nella sono non che una per con mio mia casa aiuto incendio fuoco c'è questo "
+    "hay los las por está del muy fuego ayuda "
+    "der die das und ist nicht ein eine mit bitte hilfe feuer haus wir brennt "
+    "não há fogo incêndio muito "
+    "ve bir bu yangın yardım ev evde var değil çok lütfen".split()
+)
 
 
 _AR_FORMS = str.maketrans("أإآىة", "ااايه")
@@ -63,12 +73,16 @@ def detect_language(text: str) -> str:
         return "other"
     if arabic >= latin:
         return "ar"
-    words = re.findall(r"[a-zà-ÿ0-9']+", text.lower())
+    words = re.findall(r"[^\W_]+(?:'[^\W_]+)?", text.lower())
     arabizi = len(_ARABIZI_WORD.findall(text.lower())) + sum(w in _ARABIZI_COMMON for w in words)
     if arabizi >= 2:
         return "ar_latn"
-    french = sum(w in _FRENCH for w in words) + 2 * len(re.findall(r"[éèêàçùôî]", text.lower()))
+    french_words = sum(w in _FRENCH for w in words)
     english = sum(w in _ENGLISH for w in words)
+    other = sum(w in _OTHER_LATIN for w in words)
+    if other >= 2 and other > french_words + english:
+        return "other"
+    french = french_words + 2 * len(re.findall(r"[éèêàçùôî]", text.lower()))
     if french == english == 0:
         return "other"
     return "fr" if french >= english else "en"

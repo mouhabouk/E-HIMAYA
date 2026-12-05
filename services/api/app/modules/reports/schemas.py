@@ -171,8 +171,10 @@ class StaffReport(BaseModel):
     status: Status
     text: str | None
     lang: str | None
-    # Arabic translation of a French or English text (FR-A-045); null for Arabic texts.
+    # Arabic translation of a text in another language (FR-A-045, report 21 ص1); for a text in dialect, its rendering
+    # in Modern Standard Arabic when the administrator turned it on (``text_ar_formal``); null otherwise.
     text_ar: str | None = None
+    text_ar_formal: bool = False
     # Words to hide ("hide": obscene, insulting) or to shade red ("flag": threats, incitement, terrorism) on screen
     # (moderation.masks): [start, end, kind], end excluded, in UTF-16 code units.
     text_masks: list[tuple[int, int, MaskKind]] = Field(default_factory=list)

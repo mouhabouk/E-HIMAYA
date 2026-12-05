@@ -513,7 +513,7 @@ export function ReportDetailPage() {
               {r.text_ar && (
                 <>
                   <p className="muted translation-label">
-                    {t("ai.translation")}
+                    {r.text_ar_formal ? t("ai.formal") : t("ai.translation")}
                   </p>
                   <blockquote
                     className="report-text report-text--translation"

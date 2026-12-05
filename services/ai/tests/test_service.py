@@ -6,8 +6,9 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from app import models
 from app.main import app
-from app.models import mean_pool, split_sentences
+from app.models import detect_text_language, mean_pool, split_sentences
 from tests.conftest import AUTH
 
 VALID = {
@@ -234,3 +235,71 @@ def test_tidy_when_ollama_is_down(client: TestClient) -> None:
 
     ollama(handler)
     assert client.post("/v1/tidy", json={"text": "x"}, headers=AUTH).status_code == 503
+
+
+@pytest.mark.parametrize(
+    ("text", "language"),
+    [
+        ("C'è un incendio nella casa di mio padre, aiuto!", "it"),
+        ("Hay un incendio en la casa, por favor ayuda", "es"),
+        ("Es brennt, bitte Hilfe, das Haus ist voll Rauch", "de"),
+        ("Evde yangın var, yardım edin lütfen", "tr"),
+        ("Пожар в доме, помогите", "ru"),
+        ("Пожежа в будинку, допоможіть", "uk"),
+        ("家里着火了", "zh"),
+        ("家で火事です", "ja"),
+        ("Fire!", None),
+    ],
+)
+def test_the_language_of_a_written_report_is_told(text: str, language: str | None) -> None:
+    assert detect_text_language(text) == language
+
+
+def test_other_languages_go_to_the_multilingual_model(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Report 21 (ص1): Italian, Turkish... reach Arabic through the local multilingual model; French keeps Opus-MT."""
+    seen: list[tuple[list[str], str]] = []
+
+    def translate(texts: list[str], source: str) -> list[str]:
+        seen.append((texts, source))
+        return ["حريق في المنزل"]
+
+    monkeypatch.setattr(models.multilingual, "translate", translate)
+    monkeypatch.setattr(models.multilingual, "manifest_name", lambda: "m2m100_418M")
+    r = client.post(
+        "/v1/translate", json={"texts": ["C'è un incendio nella casa, aiuto"], "source": "auto"}, headers=AUTH
+    )
+    assert r.status_code == 200, r.text
+    assert r.json() == {"texts": ["حريق في المنزل"], "model": "m2m100_418M", "source": "it"}
+    assert seen == [(["C'è un incendio nella casa, aiuto"], "it")]
+    r = client.post("/v1/translate", json={"texts": ["Yangın var"], "source": "tr"}, headers=AUTH)
+    assert r.json()["source"] == "tr"
+    unknown = client.post("/v1/translate", json={"texts": ["ok ok"], "source": "auto"}, headers=AUTH)
+    assert unknown.status_code == 422 and unknown.json()["detail"] == "language_unknown"
+    assert client.post("/v1/translate", json={"texts": ["x"], "source": "xx"}, headers=AUTH).status_code == 422
+    # French still goes to its own model (not installed here: 503).
+    assert client.post("/v1/translate", json={"texts": ["Bonjour"], "source": "fr"}, headers=AUTH).status_code == 503
+
+
+def test_a_dialect_report_is_rendered_in_standard_arabic(client: TestClient) -> None:
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        return httpx.Response(
+            200, json={"message": {"content": json.dumps({"text": "هناك حريق والناس عالقون في الطابق 3."})}}
+        )
+
+    ollama(handler)
+    r = client.post("/v1/formal", json={"text": "famma 7ri9 w ennes 3al9in fi etabe9 3"}, headers=AUTH)
+    assert r.status_code == 200, r.text
+    # The digits inside the Arabizi words are letters: only the floor number must be kept.
+    assert r.json() == {"text": "هناك حريق والناس عالقون في الطابق 3.", "model": "qwen3:8b", "formal": True}
+    assert "<message>" in seen[0]["messages"][1]["content"]
+    assert "الفصحى" in seen[0]["messages"][0]["content"]
+
+
+def test_a_rendering_that_loses_a_number_is_refused(client: TestClient) -> None:
+    ollama(_tidy_answer("هناك حريق والناس عالقون."))
+    source = "famma 7ri9 w ennes 3al9in fi etabe9 3"
+    r = client.post("/v1/formal", json={"text": source}, headers=AUTH)
+    assert r.json() == {"text": source, "model": "qwen3:8b", "formal": False}
