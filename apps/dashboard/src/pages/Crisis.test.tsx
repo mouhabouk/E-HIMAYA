@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { canOpenAxes, canOpenCommand, landingPath } from "../lib/roles";
 import { areaBounds } from "../lib/crisis";
 import { displayName, isSimulated } from "../lib/crisisText";
-import { fakeCrisisApi, NABEUL_AREA, overview } from "../test/crisisFixtures";
+import { fakeCrisisApi, NABEUL_AREA, NABEUL_DETAIL, overview } from "../test/crisisFixtures";
 import { fakeApi, fakeAuth, renderApp } from "../test/render";
 import { AxesPage } from "./AxesPage";
 import { AxisPage } from "./AxisPage";
@@ -142,6 +142,20 @@ describe("AxisPage exposure (OS14)", () => {
 });
 
 describe("AxesPage", () => {
+  it("lets the commander close a recovered gouvernorat's part while the crisis goes on (Greater Tunis exercise)", async () => {
+    const api = fakeCrisisApi();
+    const part = { ...NABEUL_DETAIL, axis: { ...NABEUL_DETAIL.axis, parent_id: "ax-root", can_command: true } };
+    vi.mocked(api.crisisAxis).mockResolvedValue(part);
+    renderApp(<AxisPage />, { api: fakeApi(api), auth: fakeAuth(claims(["ops_manager"])), lang: "ar", path: "/axes/ax-nabeul", route: "/axes/:id" });
+    fireEvent.click(await screen.findByRole("button", { name: "إغلاق جزء الولاية" }));
+    expect(screen.getByText(/تخرج الولاية وحدها من الأزمة/)).toBeInTheDocument();
+    expect(screen.queryByText("نوع الإغلاق")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/الحصيلة النهائية/), { target: { value: "انحسار المياه في الولاية" } });
+    const confirm = screen.getAllByRole("button", { name: "إغلاق جزء الولاية" }).at(-1);
+    if (confirm) fireEvent.click(confirm);
+    await waitFor(() => expect(api.closeAxis).toHaveBeenCalledWith("ax-nabeul", "انحسار المياه في الولاية", true, true));
+  });
+
   it("lets the commander accept a declaration request", async () => {
     const api = fakeCrisisApi();
     renderApp(<AxesPage />, { api: fakeApi(api), auth: fakeAuth(claims(["ops_manager"])), lang: "ar" });

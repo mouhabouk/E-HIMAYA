@@ -222,3 +222,59 @@ def execution_figures(directives: Iterable[Mapping[str, Any]]) -> dict[str, Any]
         "done_share": round(len(done) / len(decisions), 3) if decisions else None,
         "mean_hours_to_done": round(sum(durations) / len(durations), 1) if durations else None,
     }
+
+
+# --- The axis timeline in words (Greater Tunis exercise, 2026-12-05) -----------------------------------------------
+
+#: The national memory and the printed documents name each event of the axis in Arabic, as the dashboard does
+#: (``crisis.event`` in its ar.json); the exercise found the memory listing «opened», «seat_routed»... as written in
+#: the code. An event missing here keeps its code, never an empty cell.
+EVENT_AR: dict[str, str] = {
+    "opened": "فتح المحور",
+    "escalated": "تصعيد إلى محور وطني",
+    "updated": "تحديث المحور",
+    "closed": "إغلاق المحور",
+    "reopened": "إعادة فتح المحور",
+    "finalized": "إغلاق نهائي",
+    "part_closed": "خروج ولاية من الأزمة (إغلاق جزئها)",
+    "part_reopened": "عودة ولاية إلى الأزمة",
+    "incident_attached": "إلحاق تدخل",
+    "incident_detached": "فصل تدخل",
+    "incident_proposed": "اقتراح إلحاق تدخل",
+    "shelter_opened": "فتح مركز إيواء",
+    "shelter_updated": "تحديث مركز إيواء",
+    "evacuation_ordered": "منطقة إخلاء",
+    "evacuation_updated": "تحديث الإخلاء",
+    "need_raised": "رفع نقص",
+    "need_met": "تلبية نقص",
+    "directive_issued": "صدور توصية أو قرار",
+    "directive_received": "استلام قرار",
+    "directive_in_progress": "بدء تنفيذ قرار",
+    "directive_done": "تنفيذ قرار",
+    "directive_failed": "تعذّر تنفيذ قرار",
+    "directive_overdue": "فوات أجل قرار",
+    "sitrep_drafted": "مسودة تقرير وضع",
+    "sitrep_sent": "إرسال تقرير وضع",
+    "exposure": "تقدير المعرّضين للخطر",
+    "building_card": "بطاقة تقييم مبنى",
+    "building_warning": "تحذير مبنى آيل للسقوط",
+    "building_sectors": "تحديد أحياء التقييم",
+    "levels_reset": "إعادة مستوى الولايات إلى «عادي»",
+    "seat_opened": "مقعد جهة شريكة في لجنة الأزمة",
+    "seat_frozen": "تجميد مقعد جهة شريكة",
+    "seat_routed": "توجيه تدخلات إلى مقعد جهة شريكة",
+    "auto_attach": "الإلحاق الآلي للتدخلات",
+    "capacity_activated": "تفعيل طاقة استيعاب المستشفيات",
+    "capacity_stopped": "إيقاف طاقة استيعاب المستشفيات",
+}
+
+
+def event_ar(kind: str, payload: Mapping[str, Any] | None = None) -> str:
+    """An axis event in words, with what names it (the body of a seat, the number of a decision)."""
+    label = EVENT_AR.get(kind, kind)
+    p = payload or {}
+    if p.get("body"):
+        label = f"{label}: {p['body']}" + (f" ({p['sub']})" if p.get("sub") else "")
+    elif p.get("number") and kind.startswith("directive_"):
+        label = f"{label} رقم {p['number']}"
+    return label

@@ -7,14 +7,14 @@ each). The server filters: a body is given the directives for all and its own, n
 import uuid
 
 from fastapi import status
-from sqlalchemy import ColumnElement, exists, or_, select
+from sqlalchemy import ColumnElement, and_, exists, func, literal, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import Principal
 from app.modules.audit import service as audit
 from app.modules.crisis import schemas
 from app.modules.crisis.models import Axis, Directive, DirectiveEvent, DirectiveTarget
-from app.modules.crisis.service import conflict, error, not_found, now
+from app.modules.crisis.service import codes_of, conflict, error, not_found, now, set_directive_status
 from app.modules.liaison.models import Body
 
 
@@ -57,6 +57,8 @@ async def record(
     if target is None:
         if directive.bodies_audience == "listed":
             raise not_found("target_not_found")
+        if partner.gouvernorat_code is not None and partner.gouvernorat_code not in await codes_of(session, axis):
+            raise not_found("target_not_found")
         target = DirectiveTarget(directive_id=directive.id, body_id=body_id, axis_id=axis.id, listed=False)
         session.add(target)
     at = now()
@@ -86,9 +88,35 @@ async def record(
         target=str(directive.id),
         details={"body_id": str(body_id), "status": body.status, "channel": body.channel},
     )
+    await _done_by_all(session, axis, directive)
 
 
-def for_body(body_id: uuid.UUID) -> ColumnElement[bool]:
-    """The directives a body is given: those for all the bodies, and those that list it."""
+async def _done_by_all(session: AsyncSession, axis: Axis, directive: Directive) -> None:
+    """A decision addressed to listed bodies is carried out once every one of them recorded «done» (Yamen
+    2026-12-05, Greater Tunis exercise: the bodies had done everything and the crisis summary still read «0 / 2»).
+    The directive moves to «done» as the system, on its own timeline, the register and the figures following."""
+    if directive.bodies_audience != "listed" or directive.status in ("done", "failed"):
+        return
+    statuses = list(
+        await session.scalars(
+            select(DirectiveTarget.status).where(DirectiveTarget.directive_id == directive.id, DirectiveTarget.listed)
+        )
+    )
+    if statuses and all(s == "done" for s in statuses):
+        await set_directive_status(session, None, axis, directive, "done", "نفّذته كل الجهات الموجّه إليها")
+
+
+def concerns(gouvernorat_code: int | None) -> ColumnElement[bool]:
+    """A directive for all the bodies is for the bodies the crisis concerns: the national bodies, and the regional
+    bodies of the gouvernorats of its axis (its own, or its sub-axes' for a national root). Greater Tunis exercise
+    (2026-12-05): the regional health directorate of Sfax was rung, and given the decisions, of a flood in Greater
+    Tunis it has no part in."""
+    if gouvernorat_code is None:
+        return true()
+    return literal(gouvernorat_code) == func.any(func.crisis.axis_gouvernorats(Directive.axis_id))
+
+
+def for_body(body_id: uuid.UUID, gouvernorat_code: int | None = None) -> ColumnElement[bool]:
+    """The directives a body is given: those for all the bodies its crisis concerns, and those that list it."""
     listed = exists().where(DirectiveTarget.directive_id == Directive.id, DirectiveTarget.body_id == body_id)
-    return or_(Directive.bodies_audience == "all", listed)
+    return or_(and_(Directive.bodies_audience == "all", concerns(gouvernorat_code)), listed)

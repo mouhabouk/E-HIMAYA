@@ -171,11 +171,10 @@ function Commander({ axis }: { axis: Axis }) {
       <button data-feature="axes.edit" type="button" className="btn btn--small" onClick={() => setMode(mode === "escalate" ? "none" : "escalate")}>
         {axis.scope === "national" ? t("crisis.axis.addGouvernorats") : t("crisis.axis.escalate")}
       </button>
-      {!axis.parent_id && (
-        <button data-feature="axes.edit" type="button" className="btn btn--small btn--danger" onClick={() => setMode(mode === "close" ? "none" : "close")}>
-          {t("crisis.axis.close")}
-        </button>
-      )}
+      {/* Greater Tunis exercise (Yamen 2026-12-05): a gouvernorat that recovered closes its part on its own. */}
+      <button data-feature="axes.edit" type="button" className="btn btn--small btn--danger" onClick={() => setMode(mode === "close" ? "none" : "close")}>
+        {axis.parent_id ? t("crisis.axis.closure.closePart") : t("crisis.axis.close")}
+      </button>
       {mode !== "none" && (
         <form
           className="ops-form"
@@ -202,7 +201,16 @@ function Commander({ axis }: { axis: Axis }) {
                 ))}
             </fieldset>
           )}
-          {mode === "close" && (
+          {mode === "close" && axis.parent_id && (
+            <fieldset className="chips">
+              <legend>{t("crisis.axis.closure.partHint")}</legend>
+              <label>
+                <input type="checkbox" checked={resetLevels} onChange={(e) => setResetLevels(e.target.checked)} />
+                {t("crisis.axis.closure.resetLevels")}
+              </label>
+            </fieldset>
+          )}
+          {mode === "close" && !axis.parent_id && (
             <fieldset className="chips">
               <legend>{t("crisis.axis.closure.label")}</legend>
               {([true, false] as const).map((f) => (
@@ -222,7 +230,11 @@ function Commander({ axis }: { axis: Axis }) {
           <label htmlFor={`${id}-t`}>{mode === "escalate" ? t("crisis.axis.reason") : t("crisis.axis.summary")}</label>
           <textarea id={`${id}-t`} rows={2} value={text} onChange={(e) => setText(e.target.value)} />
           <button type="submit" className="btn btn--primary btn--small" disabled={text.trim().length < (mode === "close" ? 10 : 5)}>
-            {mode === "escalate" ? t("crisis.axis.escalateConfirm") : t("crisis.axis.closeConfirm")}
+            {mode === "escalate"
+              ? t("crisis.axis.escalateConfirm")
+              : axis.parent_id
+                ? t("crisis.axis.closure.closePart")
+                : t("crisis.axis.closeConfirm")}
           </button>
         </form>
       )}
@@ -249,7 +261,7 @@ function ReopenAxis({ axis }: { axis: Axis }) {
           if (reason) reopen.mutate(reason);
         }}
       >
-        {t("crisis.axis.closure.reopen")}
+        {axis.parent_id ? t("crisis.axis.closure.reopenPart") : t("crisis.axis.closure.reopen")}
       </button>
       {reopen.isError && (
         <span role="alert" className="field__error">
@@ -524,7 +536,11 @@ export function AxisPage() {
         )}
         {a.status === "closed" && (
           <span className="pill tone-slate">
-            {a.closure === "partial" ? t("crisis.axis.closure.partialPill") : t("crisis.axis.closed")}
+            {a.parent_id && a.closing?.part
+              ? t("crisis.axis.closure.partPill")
+              : a.closure === "partial"
+                ? t("crisis.axis.closure.partialPill")
+                : t("crisis.axis.closed")}
           </span>
         )}
         {a.can_reopen && <ReopenAxis axis={a} />}

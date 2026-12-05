@@ -36,6 +36,7 @@ from app.modules.crisis_command import service as crisis_command
 from app.modules.features import service as features
 from app.modules.geo.models import Gouvernorat
 from app.modules.layers.service import point as wkt_point
+from app.modules.liaison.models import Body
 from app.modules.register import plans as register_plans
 from app.modules.register import service as register
 from app.modules.register.models import Document as RegisterDocument
@@ -139,7 +140,9 @@ async def _axis_out(
         can_command=axis.status == "open" and domain.is_commander(principal),
         can_share=axis.status == "closed" and axis.parent_id is None and domain.is_commander(principal),
         closure=axis.closure,
-        can_reopen=axis.closure == "partial" and axis.parent_id is None and domain.is_commander(principal),
+        can_reopen=axis.closure == "partial"
+        and (axis.parent_id is None or service.part_closed(axis))
+        and domain.is_commander(principal),
         can_issue=axis.status == "open" and domain.can_issue(principal, axis.gouvernorat_code),
     )
 
@@ -376,7 +379,8 @@ async def close(principal: Reader, session: Session, axis_id: uuid.UUID, body: s
         await service.finalize_axis(session, principal, axis, body.summary)
     else:
         await service.close_axis(session, principal, axis, body.summary, final=body.final)
-    if body.final and body.reset_levels:
+    # A gouvernorat's part closing on its own (Greater Tunis exercise) brings its level back like a final closing.
+    if (body.final or axis.parent_id is not None) and body.reset_levels:
         await service.reset_levels(session, principal, axis)
     out = await _axis_out(session, principal, axis, await service.gouvernorat_names(session))
     await session.commit()
@@ -1014,7 +1018,8 @@ async def body_directives(
 ) -> schemas.DirectiveList:
     """What one body is given, filtered by the server: the directives for all the bodies and those that list it, with
     its own receipt only. The room reads it to the body on the phone."""
-    query = select(Directive).where(targets.for_body(body_id))
+    partner = await session.get(Body, body_id)
+    query = select(Directive).where(targets.for_body(body_id, partner.gouvernorat_code if partner else None))
     if axis_id is not None:
         query = query.where(Directive.axis_id == axis_id)
     directives = list(await session.scalars(query.order_by(Directive.issued_at.desc()).limit(200)))
