@@ -2563,7 +2563,8 @@
     },
     "prefilled": {
       "weather_suggestion": "Form prefilled from a suggested weather alert. Check every field: nothing is sent before you publish.",
-      "recommendation": "Form prefilled from a recommendation. Check every field: nothing is sent before you publish."
+      "recommendation": "Form prefilled from a recommendation. Check every field: nothing is sent before you publish.",
+      "neighbours": "Prefilled to alert the neighbours of an institution on fire. Review every field: nothing is sent until you publish it."
     },
     "fourEyes": {
       "explain": "You wrote or last edited this alert, so a second person publishes it (four-eyes principle). In an emergency, when no second person can be reached, give the reason to publish it alone: it is written to the audit log and a second person must review it afterwards.",
@@ -2601,6 +2602,19 @@
       "status": "Status",
       "acked": "Read on {{at}} ({{by}})",
       "waiting": "Waiting"
+    },
+    "alertInOrgSpace": "The alert also shows in the space of every institution inside its area (portal and app).",
+    "alertAck": "Ask sensitive institutions to acknowledge",
+    "alertAckKinds": "Kinds asked to acknowledge",
+    "alertAckKindsHint": "None picked: every institution in the area. The others read it without acknowledging.",
+    "neighbours": {
+      "open": "Alert the neighbouring institutions",
+      "title": "Neighbouring institutions",
+      "radius": "Radius",
+      "meters": "{{n}} m",
+      "none": "No active institution within this radius.",
+      "draft": "Open the alert form ({{n}} institutions)",
+      "hint": "Opens a prefilled geographic alert (the circle, the text, an acknowledgement asked of schools and health facilities). Nothing is sent before it is reviewed and published."
     }
   },
   "tips": {

@@ -29,7 +29,7 @@ from app.modules.identity.email import confirmed_email
 from app.modules.identity.models import Account
 from app.modules.identity.service import Reporter, resolve_reporter
 from app.modules.notify import outbox, templates
-from app.modules.notify.org_target import ORG_TARGET
+from app.modules.notify.org_target import ORG_ACK, ORG_TARGET
 from app.modules.orgs import domain, schemas
 from app.modules.orgs.domain import OrgRole, OrgStatus
 from app.modules.orgs.models import (
@@ -1007,7 +1007,7 @@ ORG_MESSAGES = f"""
 
 async def messages_pending(session: AsyncSession, org_id: uuid.UUID) -> int:
     count = await session.scalar(
-        text(f"SELECT count(*) {ORG_MESSAGES} AND m.ack_required AND a.org_id IS NULL"),
+        text(f"SELECT count(*) {ORG_MESSAGES} AND {ORG_ACK} AND a.org_id IS NULL"),
         {"oid": org_id},
     )
     return int(count or 0)

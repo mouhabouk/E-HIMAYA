@@ -4,6 +4,7 @@ maintenance log with a photo (docs/phase-p2/design-institutions-app.md §5)."""
 
 import hashlib
 import os
+import random
 import uuid
 from collections.abc import Callable
 from datetime import date, timedelta
@@ -15,8 +16,9 @@ import pytest
 from app.core.db import get_system_sessionmaker
 from app.modules.orgs import documents
 from tests.conftest import HOOK_AUTH, FakeStore, TokenFactory, bearer
-from tests.test_notifications import info_body, tip_content
-from tests.test_orgs import HOOK, _hook, _upload, active_org, add_member
+from tests.test_notifications import SFAX_SQUARE, alert_body, info_body, tip_content
+from tests.test_orgs import HOOK, TUNIS, _hook, _upload, active_org, add_member, register
+from tests.test_orgs import SFAX as SFAX_ORG
 
 Staff = Callable[..., dict[str, str]]
 User = Callable[..., dict[str, str]]
@@ -96,6 +98,80 @@ async def test_office_message_to_some_kinds_with_acknowledgement(
     assert hospital in rows and shop not in rows
     assert rows[hospital]["acked_at"] == first["acked_at"] and rows[hospital]["kind"] == "health"
     assert acks["acked"] >= 1 and acks["targeted"] >= acks["acked"]
+
+
+async def test_geographic_alert_in_the_institution_space(client: httpx.AsyncClient, user: User, staff: Staff) -> None:
+    """Report 18 (م3): a geographic alert reaches the space of the institutions inside its area; the kinds it names
+    (here the hospitals) are asked to acknowledge it, the others read it only."""
+    hospital_admin, shop_admin, tunis_admin = user(), user(), user()
+    hospital = await active_org(client, staff, hospital_admin, kind="health", name="Clinique du Port [SIM]")
+    shop = await active_org(client, staff, shop_admin)
+    tunis = (await register(client, tunis_admin, location=TUNIS, address="Avenue de Paris"))["id"]
+    review = {"decision": "approve"}
+    auditor = staff(["org_auditor"], gouvernorat=11)
+    assert (await client.post(f"/api/v1/staff/orgs/{tunis}/review", json=review, headers=auditor)).status_code == 200
+    manager, local = staff(["ops_manager"], gouvernorat=61), staff(["local_committee"], gouvernorat=61)
+
+    kinds_alone = alert_body(org_kinds=["health"])
+    r = await client.post("/api/v1/staff/notifications", json=kinds_alone, headers=manager)
+    assert (r.status_code, r.json()["detail"]) == (422, "org_kinds_need_ack")
+
+    ids = []
+    for area in ({"gouvernorat_codes": [61]}, {"polygon": SFAX_SQUARE}):
+        body = alert_body(hazard="flood", area=area, org_kinds=["health"], ack_required=True)
+        r = await client.post("/api/v1/staff/notifications", json=body, headers=manager)
+        assert r.status_code == 201, r.text
+        assert (await client.post(f"/api/v1/staff/notifications/{r.json()['id']}/publish", headers=local)).status_code
+        ids.append(r.json()["id"])
+
+    for alert_id in ids:
+        seen = {
+            m["id"]: m for m in (await client.get(f"/api/v1/orgs/{hospital}/messages", headers=hospital_admin)).json()
+        }
+        assert seen[alert_id]["kind"] == "alert" and seen[alert_id]["ack_required"] is True
+        assert seen[alert_id]["severity"] == "high" and seen[alert_id]["hazard"] == "flood"
+        shop_seen = {m["id"]: m for m in (await client.get(f"/api/v1/orgs/{shop}/messages", headers=shop_admin)).json()}
+        assert shop_seen[alert_id]["ack_required"] is False
+        far = (await client.get(f"/api/v1/orgs/{tunis}/messages", headers=tunis_admin)).json()
+        assert alert_id not in {m["id"] for m in far}
+
+    first = ids[0]
+    assert (
+        await client.post(f"/api/v1/orgs/{hospital}/messages/{first}/ack", headers=hospital_admin)
+    ).status_code == 200
+    r = await client.post(f"/api/v1/orgs/{shop}/messages/{first}/ack", headers=shop_admin)
+    assert (r.status_code, r.json()["detail"]) == (409, "ack_not_required")
+    acks = (await client.get(f"/api/v1/staff/notifications/{first}/acks", headers=local)).json()
+    assert {i["kind"] for i in acks["items"]} == {"health"} and hospital in {i["org_id"] for i in acks["items"]}
+    assert shop not in {i["org_id"] for i in acks["items"]}
+
+
+async def test_neighbours_of_an_institution_on_fire(client: httpx.AsyncClient, user: User, staff: Staff) -> None:
+    """Report 18 (م5): the room sees the institutions around a factory on fire and opens the alert form prefilled
+    (the circle, a ready text, the acknowledgement asked of the sensitive kinds); nothing is sent."""
+    spot = {
+        "lat": SFAX_ORG["lat"] - 0.03 + random.random() / 100,
+        "lon": SFAX_ORG["lon"] - 0.02 + random.random() / 100,
+    }
+    near = {"lat": spot["lat"] + 0.004, "lon": spot["lon"]}  # about 450 m north
+    factory = await active_org(client, staff, user(), kind="industrial", name="Usine chimique [SIM]", location=spot)
+    school = await active_org(client, staff, user(), kind="education", name="Lycée voisin [SIM]", location=near)
+    manager = staff(["ops_manager"], gouvernorat=61)
+    path = f"/api/v1/staff/notifications/neighbours/{factory}"
+    assert (await client.get(path, params={"radius_m": 123}, headers=manager)).status_code == 422
+    assert (await client.get(path, headers=staff(["operator"]))).status_code == 403
+    r = await client.get(path, params={"radius_m": 1000}, headers=manager)
+    assert r.status_code == 200, r.text
+    out = r.json()
+    found = {n["id"]: n for n in out["neighbours"]}
+    assert school in found and factory not in found and 400 <= found[school]["distance_m"] <= 500
+    form = out["alert_form"]
+    assert form["kind"] == "alert" and form["ack_required"] is True and "education" in form["org_kinds"]
+    assert form["area"]["polygon"]["type"] == "Polygon" and "Usine chimique [SIM]" in form["title"]["fr"]
+    # The form is a real alert body: the editor creates it as it is, the school will see it in its space.
+    r = await client.post("/api/v1/staff/notifications", json=form, headers=manager)
+    assert r.status_code == 201, r.text
+    assert (await client.get(path, params={"radius_m": 500}, headers=manager)).json()["radius_m"] == 500
 
 
 async def test_awareness_by_kind(client: httpx.AsyncClient, user: User, staff: Staff) -> None:

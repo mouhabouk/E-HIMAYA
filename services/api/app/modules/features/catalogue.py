@@ -2604,6 +2604,13 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /notifications/{message_id}/acknowledge",
             act_as=R.OPS_MANAGER,
         ),
+        # Report 18 (م5): from an institution on fire, its neighbours and the alert form prefilled for them.
+        button(
+            "notifications.neighbours",
+            ("إنذار المؤسسات المجاورة", "Alerter les institutions voisines", "Alert the neighbouring institutions"),
+            "GET /notifications/neighbours/{org_id}",
+            act_as=R.OPS_MANAGER,
+        ),
         button("notifications.search", ("البحث", "Recherche", "Search")),
     ),
     page(

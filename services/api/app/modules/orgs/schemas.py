@@ -456,9 +456,14 @@ class OrgSummary(BaseModel):
 
 
 class OrgMessage(BaseModel):
-    """An Office message addressed to the institution, with its acknowledgement."""
+    """An Office message addressed to the institution, with its acknowledgement; report 18 (م3): also a geographic
+    alert whose area holds the institution (``kind`` alert, its severity, hazard and «what to do»)."""
 
     id: uuid.UUID
+    kind: str = "info"
+    severity: str | None = None
+    hazard: str | None = None
+    instruction: dict[str, str] = Field(default_factory=dict)
     topic: str | None
     title: dict[str, str]
     body: dict[str, str]

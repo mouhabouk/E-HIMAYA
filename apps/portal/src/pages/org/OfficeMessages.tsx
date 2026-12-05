@@ -50,9 +50,19 @@ export function OfficeMessages() {
           <ul className="office-messages">
             {messages.data.map((m) => (
               <li key={m.id} className={`office-message${m.ack_required && !m.acked_at ? " office-message--waiting" : ""}`}>
-                <h3 dir="auto">{pick(m.title, lang)}</h3>
+                <h3 dir="auto">
+                  {m.kind === "alert" && (
+                    <Badge tone={m.severity === "high" ? "danger" : "warn"}>{t("messages.alert")}</Badge>
+                  )}{" "}
+                  {pick(m.title, lang)}
+                </h3>
                 <p className="muted">{fmt.dateTime(m.published_at)}</p>
                 <p dir="auto">{pick(m.body, lang)}</p>
+                {m.kind === "alert" && m.instruction && pick(m.instruction, lang) && (
+                  <p dir="auto">
+                    <strong>{t("messages.whatToDo")}</strong> {pick(m.instruction, lang)}
+                  </p>
+                )}
                 {m.ack_required && (
                   <div className="actions">
                     {m.acked_at ? (

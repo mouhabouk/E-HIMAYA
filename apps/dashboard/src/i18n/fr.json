@@ -2563,7 +2563,8 @@
     },
     "prefilled": {
       "weather_suggestion": "Formulaire prérempli à partir d’une alerte météo suggérée. Vérifiez chaque champ : rien n’est envoyé avant votre publication.",
-      "recommendation": "Formulaire prérempli à partir d’une recommandation. Vérifiez chaque champ : rien n’est envoyé avant votre publication."
+      "recommendation": "Formulaire prérempli à partir d’une recommandation. Vérifiez chaque champ : rien n’est envoyé avant votre publication.",
+      "neighbours": "Formulaire prérempli pour alerter le voisinage d’une institution en feu. Relisez chaque champ : rien n’est envoyé avant votre publication."
     },
     "fourEyes": {
       "explain": "Vous avez rédigé ou modifié en dernier cette alerte : un second responsable la publie (principe des quatre yeux). En urgence, si aucun second responsable n’est joignable, indiquez le motif pour la publier seul : il est inscrit au journal d’audit et un second responsable devra la revoir après publication.",
@@ -2601,6 +2602,19 @@
       "status": "État",
       "acked": "Lu le {{at}} ({{by}})",
       "waiting": "En attente"
+    },
+    "alertInOrgSpace": "L’alerte apparaît aussi dans l’espace de chaque institution de sa zone (portail et application).",
+    "alertAck": "Demander un accusé aux institutions sensibles",
+    "alertAckKinds": "Types appelés à accuser réception",
+    "alertAckKindsHint": "Sans choix : toutes les institutions de la zone. Les autres la lisent sans accusé.",
+    "neighbours": {
+      "open": "Alerter les institutions voisines",
+      "title": "Institutions voisines",
+      "radius": "Rayon",
+      "meters": "{{n}} m",
+      "none": "Aucune institution active dans ce rayon.",
+      "draft": "Ouvrir le formulaire d’alerte ({{n}} institutions)",
+      "hint": "Ouvre une alerte géographique préremplie (le cercle, le texte, l’accusé demandé aux écoles et établissements de santé). Rien n’est envoyé avant relecture et publication."
     }
   },
   "tips": {

@@ -24,7 +24,7 @@ from app.modules.audit import service as audit
 from app.modules.identity.models import PHONE_CONTEXT, Account
 from app.modules.notify import cap, schemas
 from app.modules.notify.models import CapAlert, Dispatch, Message
-from app.modules.notify.org_target import ORG_TARGET
+from app.modules.notify.org_target import ORG_ACK, ORG_TARGET
 from app.modules.ops.levels import levels_of
 from app.modules.ops.models import OpLevel
 from app.modules.reports.domain import LAT_MAX, LAT_MIN, LON_MAX, LON_MIN
@@ -173,11 +173,13 @@ async def _apply(session: AsyncSession, message: Message, body: schemas.MessageI
         message.instruction = {k: v for k, v in body.instruction.model_dump().items() if v}
         message.cap_urgency, message.cap_certainty = body.cap_urgency, body.cap_certainty
         message.cap_response = body.cap_response
-        if body.org_kinds or body.ack_required:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "org_target_requires_organizations")
+        # Report 18 (م3): the institutions inside the area see the alert in their space; it may ask some kinds of
+        # them (schools, hospitals...) to acknowledge it. Kinds alone, without the acknowledgement, mean nothing.
+        if body.org_kinds and not body.ack_required:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "org_kinds_need_ack")
         message.topic = message.audience = None
         message.user_id = None
-        message.org_kinds, message.ack_required = [], False
+        message.org_kinds, message.ack_required = list(body.org_kinds), body.ack_required
         delegations = sorted(set(body.area.delegation_ids))
         message.delegation_ids = delegations
         if delegations:
@@ -662,7 +664,8 @@ async def org_acks(session: AsyncSession, message: Message) -> schemas.OrgAcks:
                 "SELECT o.id, o.name, o.kind, o.gouvernorat_code, a.acked_at, a.acked_by_name "  # noqa: S608 (constant SQL fragments, values are bound)
                 "FROM org.organization o JOIN notify.message m ON m.id = :mid "
                 "LEFT JOIN notify.org_ack a ON a.message_id = m.id AND a.org_id = o.id "
-                f"WHERE {ORG_TARGET} ORDER BY a.acked_at IS NOT NULL, a.acked_at DESC, o.name, o.id"
+                f"WHERE {ORG_TARGET} AND ({ORG_ACK} OR NOT m.ack_required) "
+                "ORDER BY a.acked_at IS NOT NULL, a.acked_at DESC, o.name, o.id"
             ),
             {"mid": message.id},
         )

@@ -222,10 +222,42 @@ function GouvernoratTargets({ form, setForm }: { form: MessageForm; setForm: (pa
 }
 
 /** Phase P2b: an "organizations" message for some kinds only, and whether each institution confirms reading it. */
-function OrgTargets({ form, setForm }: { form: MessageForm; setForm: (patch: Partial<MessageForm>) => void }) {
+function OrgTargets({
+  form,
+  setForm,
+  alert = false,
+}: {
+  form: MessageForm;
+  setForm: (patch: Partial<MessageForm>) => void;
+  /** Report 18 (م3): an alert reaches every institution in its area; the kinds picked are asked to acknowledge it. */
+  alert?: boolean;
+}) {
   const { t } = useTranslation();
   const toggle = (kind: (typeof ORG_KINDS)[number], on: boolean) =>
     setForm({ orgKinds: on ? [...form.orgKinds, kind] : form.orgKinds.filter((k) => k !== kind) });
+  const kinds = (
+    <fieldset className="chips">
+      <legend>{t(alert ? "notify.alertAckKinds" : "notify.orgKinds")}</legend>
+      <p className="muted">{t(alert ? "notify.alertAckKindsHint" : "notify.orgKindsHint")}</p>
+      {ORG_KINDS.map((k) => (
+        <label key={k} className="chip-toggle">
+          <input type="checkbox" checked={form.orgKinds.includes(k)} onChange={(e) => toggle(k, e.target.checked)} />
+          <span>{t(`orgs.kind.${k}`)}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+  if (alert)
+    return (
+      <>
+        <p className="muted">{t("notify.alertInOrgSpace")}</p>
+        <label className="checkbox">
+          <input type="checkbox" checked={form.ackRequired} onChange={(e) => setForm({ ackRequired: e.target.checked })} />
+          <span>{t("notify.alertAck")}</span>
+        </label>
+        {form.ackRequired && kinds}
+      </>
+    );
   return (
     <>
       <fieldset className="chips">
@@ -647,6 +679,7 @@ function Composer({ message, kind }: { message: Message | null; kind: MessageKin
           form.audience !== "user" && <GouvernoratTargets form={form} setForm={setForm} />
         )}
         {kind === "info" && form.audience === "organizations" && <OrgTargets form={form} setForm={setForm} />}
+        {kind === "alert" && <OrgTargets form={form} setForm={setForm} alert />}
 
         <fieldset className="chips">
           <legend>{t("notify.fields.channels")}</legend>
@@ -903,9 +936,9 @@ function SentMessage({ message }: { message: Message }) {
                 </dd>
               </>
             )}
-            {message.audience === "organizations" && (
+            {(message.audience === "organizations" || (message.kind === "alert" && message.ack_required)) && (
               <>
-                <dt>{t("notify.orgKinds")}</dt>
+                <dt>{t(message.kind === "alert" ? "notify.alertAckKinds" : "notify.orgKinds")}</dt>
                 <dd>
                   {message.org_kinds?.length
                     ? message.org_kinds.map((k) => t(`orgs.kind.${k}`)).join(t("common.listSeparator"))

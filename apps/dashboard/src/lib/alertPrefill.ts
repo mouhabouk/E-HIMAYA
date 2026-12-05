@@ -6,6 +6,8 @@
 import { MAX_ALERT_DAYS, toLocalInput, type MessageForm } from "./messageForm";
 import {
   ALERT_CATEGORIES,
+  CHANNELS,
+  type Channel,
   HAZARDS,
   SEVERITIES,
   type AlertCategory,
@@ -14,9 +16,10 @@ import {
   type Severity,
 } from "./opsTypes";
 import { fromPolygon } from "./polygon";
+import { ORG_KINDS, type OrgKind } from "./types";
 import type { WeatherSuggestion } from "./weatherTypes";
 
-export type PrefillSource = "weather_suggestion" | "recommendation";
+export type PrefillSource = "weather_suggestion" | "recommendation" | "neighbours";
 
 /** Router state of `/notifications/new?kind=alert`. */
 export interface AlertPrefillState {
@@ -102,4 +105,25 @@ export function prefillFromAction(
     expiresAt: expiry(p.expires_at, now),
   };
   return { alertPrefill: { source: "recommendation", sourceId: null, form } };
+}
+
+const isOrgKind = (k: unknown): k is OrgKind => (ORG_KINDS as readonly unknown[]).includes(k);
+const isChannel = (c: unknown): c is Channel => (CHANNELS as readonly unknown[]).includes(c);
+
+/** Report 18 (م5): the alert to the institutions around one on fire (circle, ready text, acknowledgement asked). */
+export function prefillFromNeighbours(
+  out: { org_id: string; alert_form: Record<string, unknown> },
+  now: Date = new Date(),
+): AlertPrefillState {
+  const f = out.alert_form;
+  const kinds = Array.isArray(f.org_kinds) ? f.org_kinds.filter(isOrgKind) : [];
+  const channels = Array.isArray(f.channels) ? f.channels.filter(isChannel) : [];
+  const form: Partial<MessageForm> = {
+    ...prefillFromAction(f, now).alertPrefill.form,
+    instruction: localized(f.instruction),
+    orgKinds: kinds,
+    ackRequired: f.ack_required === true,
+    ...(channels.length ? { channels } : {}),
+  };
+  return { alertPrefill: { source: "neighbours", sourceId: out.org_id, form } };
 }

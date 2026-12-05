@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useFormat } from "../lib/hooks";
 import type { OrganizationCard } from "../lib/types";
+import { NeighboursAlert } from "./NeighboursAlert";
 import { classificationText, featureKindLabel, hazmatQuantity, InlineIcon, KindFieldsList, orgKindLabel } from "./OrgBits";
 
 /**
@@ -116,6 +117,7 @@ export function OrganizationCardPanel({ card }: { card: OrganizationCard }) {
           </ul>
         </>
       )}
+      <NeighboursAlert orgId={card.id} />
       <p>
         <Link to={`/orgs/${encodeURIComponent(card.id)}`}>{t("orgs.card.open")}</Link>
       </p>

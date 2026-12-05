@@ -44251,6 +44251,78 @@
         "title": "NeedOut",
         "type": "object"
       },
+      "Neighbour": {
+        "properties": {
+          "distance_m": {
+            "title": "Distance M",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "distance_m"
+        ],
+        "title": "Neighbour",
+        "type": "object"
+      },
+      "NeighboursOut": {
+        "properties": {
+          "alert_form": {
+            "additionalProperties": true,
+            "title": "Alert Form",
+            "type": "object"
+          },
+          "hazmat": {
+            "title": "Hazmat",
+            "type": "boolean"
+          },
+          "neighbours": {
+            "items": {
+              "$ref": "#/components/schemas/Neighbour"
+            },
+            "title": "Neighbours",
+            "type": "array"
+          },
+          "org_id": {
+            "format": "uuid",
+            "title": "Org Id",
+            "type": "string"
+          },
+          "org_name": {
+            "title": "Org Name",
+            "type": "string"
+          },
+          "radius_m": {
+            "title": "Radius M",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "org_id",
+          "org_name",
+          "radius_m",
+          "hazmat",
+          "neighbours",
+          "alert_form"
+        ],
+        "title": "NeighboursOut",
+        "type": "object"
+      },
       "NextBadge": {
         "properties": {
           "level": {
@@ -47081,7 +47153,7 @@
         "type": "string"
       },
       "OrgMessage": {
-        "description": "An Office message addressed to the institution, with its acknowledgement.",
+        "description": "An Office message addressed to the institution, with its acknowledgement; report 18 (م3): also a geographic\nalert whose area holds the institution (``kind`` alert, its severity, hazard and «what to do»).",
         "properties": {
           "ack_required": {
             "title": "Ack Required",
@@ -47117,15 +47189,49 @@
             "title": "Body",
             "type": "object"
           },
+          "hazard": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hazard"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "instruction": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Instruction",
+            "type": "object"
+          },
+          "kind": {
+            "default": "info",
+            "title": "Kind",
             "type": "string"
           },
           "published_at": {
             "format": "date-time",
             "title": "Published At",
             "type": "string"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
           },
           "title": {
             "additionalProperties": {
@@ -168115,6 +168221,65 @@
           }
         ],
         "summary": "Create Message",
+        "tags": [
+          "staff-notifications"
+        ]
+      }
+    },
+    "/api/v1/staff/notifications/neighbours/{org_id}": {
+      "get": {
+        "description": "Report 18 (م5): the institutions around one on fire, and the alert form prefilled for them (nothing is sent).",
+        "operationId": "institution_neighbours_api_v1_staff_notifications_neighbours__org_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "radius_m",
+            "required": false,
+            "schema": {
+              "default": 1000,
+              "title": "Radius M",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NeighboursOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Institution Neighbours",
         "tags": [
           "staff-notifications"
         ]

@@ -662,6 +662,16 @@ export interface OrgAckRow {
   acked_by: string | null;
 }
 
+/** Report 18 (م5): the institutions around one on fire, and the alert form prefilled for them. */
+export interface NeighboursOut {
+  org_id: string;
+  org_name: string;
+  radius_m: number;
+  hazmat: boolean;
+  neighbours: { id: string; name: string; kind: string; distance_m: number }[];
+  alert_form: Record<string, unknown>;
+}
+
 export interface OrgAcks {
   targeted: number;
   acked: number;

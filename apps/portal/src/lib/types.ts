@@ -540,6 +540,11 @@ export function isOneOf<T extends string>(list: readonly T[], v: unknown): v is 
 /** An Office message addressed to the institution, with its read acknowledgement. */
 export interface OrgMessage {
   id: string;
+  /** Report 18 (م3): a geographic alert whose area holds the institution, beside the Office messages. */
+  kind?: "info" | "alert";
+  severity?: "high" | "medium" | "low" | null;
+  hazard?: string | null;
+  instruction?: Partial<Record<TextLang, string>>;
   topic: string | null;
   title: Partial<Record<TextLang, string>>;
   body: Partial<Record<TextLang, string>>;

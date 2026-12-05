@@ -18,6 +18,7 @@ from app.core.db import get_session
 from app.modules.audit import service as audit
 from app.modules.content.models import SafetyTip
 from app.modules.notify.models import OrgAck
+from app.modules.notify.org_target import ORG_ACK
 from app.modules.orgs import schemas, service
 from app.modules.orgs.domain import OrgRole
 from app.modules.orgs.models import Activity, Document, DocumentVersion, Equipment, Maintenance, Organization
@@ -47,7 +48,8 @@ async def org_messages(
     rows = (
         await session.execute(
             text(
-                "SELECT m.id, m.topic, m.title, m.body, m.published_at, m.ack_required, a.acked_at, a.acked_by_name "
+                "SELECT m.id, m.kind, m.severity, m.hazard, m.instruction, m.topic, m.title, m.body, m.published_at, "
+                f"{ORG_ACK} AS ack_required, a.acked_at, a.acked_by_name "
                 f"{service.ORG_MESSAGES}{where} ORDER BY m.published_at DESC, m.id DESC LIMIT :limit"
             ),
             {"oid": org_id, "mid": message_id, "limit": MESSAGES_LIMIT},
@@ -56,6 +58,10 @@ async def org_messages(
     return [
         schemas.OrgMessage(
             id=r.id,
+            kind=r.kind,
+            severity=r.severity,
+            hazard=r.hazard,
+            instruction=r.instruction or {},
             topic=r.topic,
             title=r.title,
             body=r.body,

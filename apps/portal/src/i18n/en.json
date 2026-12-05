@@ -932,7 +932,9 @@
     "waitingCount": "Awaiting acknowledgement: {{count}}",
     "waiting": "Acknowledgement requested",
     "ack": "I have read it",
-    "acked": "Acknowledged on {{at}} ({{by}})"
+    "acked": "Acknowledged on {{at}} ({{by}})",
+    "alert": "Alert in your area",
+    "whatToDo": "What to do:"
   },
   "activities": {
     "title": "Drills and events",

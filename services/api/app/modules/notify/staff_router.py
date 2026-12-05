@@ -10,7 +10,7 @@ from app.core.db import get_session
 from app.core.ratelimit import enforce, opaque
 from app.core.security import Principal, Role, require_roles
 from app.modules.audit import service as audit
-from app.modules.notify import schemas, service
+from app.modules.notify import neighbours, schemas, service
 from app.modules.reports.staff_router import READ_ROLES
 
 router = APIRouter(prefix="/api/v1/staff", tags=["staff-notifications"])
@@ -85,6 +85,23 @@ async def lookup_user(principal: UserLookup, session: Session, body: schemas.Use
     )
     await session.commit()
     return found
+
+
+@router.get("/notifications/neighbours/{org_id}", response_model=neighbours.NeighboursOut)
+async def institution_neighbours(
+    principal: Editor, session: Session, org_id: uuid.UUID, radius_m: int = 1000
+) -> neighbours.NeighboursOut:
+    """Report 18 (م5): the institutions around one on fire, and the alert form prefilled for them (nothing is sent)."""
+    out = await neighbours.neighbours(session, org_id, radius_m)
+    await audit.record(
+        session,
+        actor=audit.actor_of(principal),
+        action="notification.neighbours",
+        target=f"org:{org_id}",
+        details={"radius_m": radius_m, "neighbours": len(out.neighbours)},
+    )
+    await session.commit()
+    return out
 
 
 @router.get("/notifications/{message_id}", response_model=schemas.MessageOut)

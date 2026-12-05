@@ -5,6 +5,7 @@ import type {
   AssignmentStatus,
   AudienceEstimate,
   OrgAcks,
+  NeighboursOut,
   Callout,
   CalloutBody,
   CloseBody,
@@ -218,6 +219,12 @@ export function opsApi(api: ApiClient) {
     deleteMessage: (id: string) => api.request<undefined>(messagePath(id), { method: "DELETE" }),
     messageAudience: (id: string, signal?: AbortSignal) =>
       api.request<AudienceEstimate>(`${messagePath(id)}/audience`, { signal }),
+    /** Report 18 (م5): the institutions around one on fire, and the alert form prefilled for them. */
+    institutionNeighbours: (orgId: string, radius: number, signal?: AbortSignal) =>
+      api.request<NeighboursOut>(`/api/v1/staff/notifications/neighbours/${enc(orgId)}`, {
+        query: { radius_m: radius },
+        signal,
+      }),
     /** Phase P2b: institutions reached by an "organizations" message and their read acknowledgements. */
     messageAcks: (id: string, signal?: AbortSignal) => api.request<OrgAcks>(`${messagePath(id)}/acks`, { signal }),
     /** Phase 10 §5.1: the author of an alert publishes it alone only with an emergency reason. */

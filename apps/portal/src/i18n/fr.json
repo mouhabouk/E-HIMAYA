@@ -932,7 +932,9 @@
     "waitingCount": "En attente d’accusé : {{count}}",
     "waiting": "Accusé de lecture demandé",
     "ack": "J’en ai pris connaissance",
-    "acked": "Lecture confirmée le {{at}} ({{by}})"
+    "acked": "Lecture confirmée le {{at}} ({{by}})",
+    "alert": "Alerte dans votre zone",
+    "whatToDo": "Que faire :"
   },
   "activities": {
     "title": "Exercices et événements",
