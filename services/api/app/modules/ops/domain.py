@@ -16,6 +16,9 @@ ResourceKind = Literal[
     "boat",
     "command_vehicle",
     "other",
+    # Report 15 (ح1): the air means a partner body lends (the air force, a private company, a foreign state).
+    "water_bomber",
+    "helicopter",
 ]
 ResourceStatus = Literal["available", "assigned", "out_of_service"]
 AssignmentStatus = Literal["ordered", "en_route", "on_scene", "released", "cancelled"]

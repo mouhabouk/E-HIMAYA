@@ -44,6 +44,8 @@ export const BACKUP_KINDS = [
   "heavy_equipment",
   "boat",
   "divers",
+  "water_bomber",
+  "helicopter",
 ] as const;
 export const DANGER_KINDS = ["fire_spread", "collapse", "gas", "electricity", "violence", "traffic"] as const;
 

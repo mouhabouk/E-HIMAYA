@@ -122,6 +122,9 @@ export const RESOURCE_KINDS = [
   "boat",
   "command_vehicle",
   "other",
+  // Report 15 (ح1): the air means a partner body lends.
+  "water_bomber",
+  "helicopter",
 ] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 
@@ -169,6 +172,9 @@ export interface Resource {
   /** The délégation of the unit's station, from the délégation boundaries (Yamen 2026-12-05). */
   delegation_id?: number | null;
   delegation_name?: string | null;
+  /** Report 15 (ح1): the partner body that lent it (the air force, a private company, a foreign state). */
+  owner_body_id?: string | null;
+  owner_body_name?: string | null;
   assignment: {
     id: string;
     incident_id: string;
@@ -186,6 +192,7 @@ export interface ResourceBody {
   notes: string | null;
   location: LatLon | null;
   version?: number;
+  owner_body_id?: string | null;
 }
 
 export interface ResourceFilters {

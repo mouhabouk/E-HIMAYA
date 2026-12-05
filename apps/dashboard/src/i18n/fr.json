@@ -2236,7 +2236,9 @@
       "large_extinguisher": "Grand extincteur",
       "boat": "Embarcation",
       "command_vehicle": "Véhicule de commandement",
-      "other": "Autre"
+      "other": "Autre",
+      "water_bomber": "Bombardier d'eau",
+      "helicopter": "Hélicoptère"
     },
     "status": {
       "available": "Disponible",
@@ -2271,7 +2273,9 @@
         "unit": "Unité",
         "advanced_post": "Poste avancé"
       }
-    }
+    },
+    "ownerBody": "Organisme propriétaire",
+    "ownerNone": "— moyens de l'Office —"
   },
   "volunteers": {
     "title": "Volontaires",
@@ -5614,7 +5618,9 @@
       "police": "Sécurité",
       "heavy_equipment": "Engins lourds",
       "boat": "Embarcation de sauvetage",
-      "divers": "Plongeurs"
+      "divers": "Plongeurs",
+      "water_bomber": "Bombardier d'eau",
+      "helicopter": "Hélicoptère"
     },
     "dangerKind": {
       "fire_spread": "Propagation du feu",

@@ -10,6 +10,7 @@
    lessons of its attached interventions into its national memory draft.
 """
 
+import secrets
 import uuid
 
 import httpx
@@ -17,6 +18,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_system_sessionmaker
+from tests.scopehelpers import unit_with_resource
 from tests.test_crew import Staff, write
 from tests.test_crew_field import _mission
 from tests.test_crisis import NABEUL, SOUSSE, URL, commander, incident, open_regional, room
@@ -161,3 +163,34 @@ async def test_incident_lessons_reach_the_register_and_the_axis_memory(
         f"{STAFF}/memory/lessons/deposit", json={"source": "incident", "parent_id": lone}, headers=reader
     )
     assert r.status_code == 200 and r.json()["deposited"] == 1, r.text
+
+
+async def test_air_means_are_asked_for_registered_and_named_after_their_owner(
+    client: httpx.AsyncClient, staff: Staff
+) -> None:
+    """Report 15 (ح1): a crew asks for a water bomber and a helicopter; the fleet registers them, lent by a body."""
+    leader, path, _, _ = await _mission(client, staff)
+    r = await leader.post(
+        f"{path}/situation", write(category="fire", severity=4, backup_kinds=["water_bomber", "helicopter"])
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["field_report"]["backup_kinds"] == ["water_bomber", "helicopter"]
+    jendouba = staff(["operator"], gouvernorat=32)
+    body = await client.post(
+        "/api/v1/staff/liaison/bodies",
+        json={"category": "security", "name": f"جيش الطيران {secrets.token_hex(3)} [SIM]"},
+        headers=jendouba,
+    )
+    assert body.status_code == 201, body.text
+    plane = await unit_with_resource(client, staff, 32, {"lat": 36.5, "lon": 8.78}, kind="water_bomber")
+    assert plane["kind"] == "water_bomber" and plane["owner_body_id"] is None
+    fleet = staff(["maintenance_officer"], gouvernorat=32)
+    edit = {k: plane[k] for k in ("unit_id", "kind", "label", "status")} | {"version": plane["version"]}
+    r = await client.put(
+        f"/api/v1/staff/resources/{plane['id']}", json=edit | {"owner_body_id": body.json()["id"]}, headers=fleet
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["owner_body_name"] == body.json()["name"]
+    bad = edit | {"version": r.json()["version"], "owner_body_id": "00000000-0000-0000-0000-000000000001"}
+    r = await client.put(f"/api/v1/staff/resources/{plane['id']}", json=bad, headers=fleet)
+    assert (r.status_code, r.json()["detail"]) == (422, "unknown_body")

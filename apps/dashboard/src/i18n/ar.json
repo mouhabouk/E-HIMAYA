@@ -2236,7 +2236,9 @@
       "large_extinguisher": "مطفأة كبيرة",
       "boat": "زورق",
       "command_vehicle": "سيارة قيادة",
-      "other": "أخرى"
+      "other": "أخرى",
+      "water_bomber": "طائرة إطفاء",
+      "helicopter": "مروحية"
     },
     "status": {
       "available": "متاح",
@@ -2271,7 +2273,9 @@
         "unit": "وحدة",
         "advanced_post": "مركز متقدم"
       }
-    }
+    },
+    "ownerBody": "الجهة المالكة",
+    "ownerNone": "— وسائل الديوان —"
   },
   "volunteers": {
     "title": "المتطوعون",
@@ -5614,7 +5618,9 @@
       "police": "أمن",
       "heavy_equipment": "معدات ثقيلة",
       "boat": "زورق إنقاذ",
-      "divers": "غطاسون"
+      "divers": "غطاسون",
+      "water_bomber": "طائرة إطفاء",
+      "helicopter": "مروحية"
     },
     "dangerKind": {
       "fire_spread": "انتشار النار",

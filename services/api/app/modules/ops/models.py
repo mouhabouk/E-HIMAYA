@@ -195,6 +195,7 @@ class Resource(Base):
     code: Mapped[str | None] = mapped_column(Text)
     year: Mapped[int | None] = mapped_column(SmallInteger)
     out_reason: Mapped[str | None] = mapped_column(Text)
+    owner_body_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("liaison.body.id"))
     updated_by: Mapped[str | None] = mapped_column(Text)
     # OS3 (migration 0102): the card of the maintenance department, the reinforcement host, the fault declared by the
     # room, the maintenance in progress and the decommissioning decision.

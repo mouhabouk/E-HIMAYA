@@ -5427,6 +5427,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get staffKindBoat => 'Embarcation';
 
   @override
+  String get staffKindWaterBomber => 'Bombardier d\'eau';
+
+  @override
+  String get staffKindHelicopter => 'Hélicoptère';
+
+  @override
   String get staffKindCommand => 'Poste de commandement';
 
   @override
@@ -5652,6 +5658,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get staffBackupDivers => 'Plongeurs';
+
+  @override
+  String get staffBackupWaterBomber => 'Bombardier d\'eau';
+
+  @override
+  String get staffBackupHelicopter => 'Hélicoptère';
 
   @override
   String get staffDangerFireSpread => 'Propagation du feu';

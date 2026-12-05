@@ -101,6 +101,8 @@ RESOURCE = {
     "drone": "طائرة مسيّرة",
     "command_vehicle": "عربة قيادة",
     "boat": "زورق",
+    "water_bomber": "طائرة إطفاء",
+    "helicopter": "مروحية",
 }
 FEATURE = {
     "evacuation_point": "نقطة تجمع وإخلاء",

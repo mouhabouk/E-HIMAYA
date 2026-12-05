@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type SyntheticEvent } from "react";
+import { liaisonKeys } from "../lib/liaison";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ErrorBox, Loading } from "../components/Feedback";
@@ -126,6 +127,12 @@ function ResourceForm({ units, resource, onDone }: { units: Unit[]; resource: Re
     resource?.status === "out_of_service" ? "out_of_service" : "available",
   );
   const [notes, setNotes] = useState(resource?.notes ?? "");
+  // Report 15 (ح1): a vehicle lent by a partner body names it, from the one register of bodies.
+  const [owner, setOwner] = useState(resource?.owner_body_id ?? "");
+  const bodies = useQuery({
+    queryKey: liaisonKeys.bodies({}),
+    queryFn: ({ signal }) => api.liaisonBodies({}, signal),
+  });
   const [lat, setLat] = useState(resource?.location ? String(resource.location.lat) : "");
   const [lon, setLon] = useState(resource?.location ? String(resource.location.lon) : "");
   const [invalid, setInvalid] = useState(false);
@@ -160,6 +167,7 @@ function ResourceForm({ units, resource, onDone }: { units: Unit[]; resource: Re
       notes: notes.trim() || null,
       location: la !== null && lo !== null ? { lat: la, lon: lo } : null,
       version: resource?.version,
+      owner_body_id: owner || null,
     });
   };
 
@@ -229,6 +237,20 @@ function ResourceForm({ units, resource, onDone }: { units: Unit[]; resource: Re
         </div>
       </div>
       <p className="muted">{t("resources.form.locationHelp")}</p>
+      <div className="field">
+        <label htmlFor={`${ids.notes}-owner`}>{t("resources.ownerBody")}</label>
+        <select id={`${ids.notes}-owner`} value={owner} onChange={(e) => setOwner(e.target.value)}>
+          <option value="">{t("resources.ownerNone")}</option>
+          {resource?.owner_body_id && !bodies.data?.some((b) => b.id === resource.owner_body_id) && (
+            <option value={resource.owner_body_id}>{resource.owner_body_name ?? "—"}</option>
+          )}
+          {(bodies.data ?? []).map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+      </div>
       <div className="field">
         <label htmlFor={ids.notes}>{t("resources.columns.notes")}</label>
         <textarea id={ids.notes} value={notes} maxLength={500} rows={2} dir="auto" onChange={(e) => setNotes(e.target.value)} />
@@ -401,7 +423,10 @@ function ResourcesList({ units, canManage, national }: { units: Unit[]; canManag
                       </div>
                     )}
                   </td>
-                  <td dir="auto">{r.notes ?? "—"}</td>
+                  <td dir="auto">
+                    {r.notes ?? "—"}
+                    {r.owner_body_name && <div className="muted">{r.owner_body_name}</div>}
+                  </td>
                   {canManage && (
                     <td>
                       <span className="ops-row-actions">

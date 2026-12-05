@@ -59,7 +59,9 @@ Family = Literal["medical", "road", "fire", "rescue"]
 FAMILY_KINDS: dict[str, frozenset[str]] = {
     "medical": frozenset({"ambulance"}),
     "road": frozenset({"rescue_vehicle"}),
-    "fire": frozenset({"fire_engine", "water_tanker", "large_extinguisher", "aerial_ladder"}),
+    "fire": frozenset(
+        {"fire_engine", "water_tanker", "large_extinguisher", "aerial_ladder", "water_bomber", "helicopter"}
+    ),
     "rescue": frozenset({"rescue_vehicle", "hazmat_vehicle", "boat"}),
 }
 CACHE_S = 600

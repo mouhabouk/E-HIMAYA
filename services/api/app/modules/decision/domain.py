@@ -49,6 +49,8 @@ RESOURCE_LABELS: dict[str, Bilingual] = {
     "boat": {"ar": "قارب", "fr": "embarcation", "en": "boat"},
     "command_vehicle": {"ar": "سيارة قيادة", "fr": "véhicule de commandement", "en": "command vehicle"},
     "other": {"ar": "وسيلة أخرى", "fr": "autre moyen", "en": "other resource"},
+    "water_bomber": {"ar": "طائرة إطفاء", "fr": "bombardier d'eau", "en": "water bomber"},
+    "helicopter": {"ar": "مروحية", "fr": "hélicoptère", "en": "helicopter"},
 }
 
 SKILL_LABELS: dict[str, Bilingual] = {

@@ -2236,7 +2236,9 @@
       "large_extinguisher": "Large extinguisher",
       "boat": "Boat",
       "command_vehicle": "Command vehicle",
-      "other": "Other"
+      "other": "Other",
+      "water_bomber": "Water bomber",
+      "helicopter": "Helicopter"
     },
     "status": {
       "available": "Available",
@@ -2271,7 +2273,9 @@
         "unit": "Unit",
         "advanced_post": "Forward post"
       }
-    }
+    },
+    "ownerBody": "Owner body",
+    "ownerNone": "— the Office's own —"
   },
   "volunteers": {
     "title": "Volunteers",
@@ -5614,7 +5618,9 @@
       "police": "Security",
       "heavy_equipment": "Heavy equipment",
       "boat": "Rescue boat",
-      "divers": "Divers"
+      "divers": "Divers",
+      "water_bomber": "Water bomber",
+      "helicopter": "Helicopter"
     },
     "dangerKind": {
       "fire_spread": "Fire spreading",

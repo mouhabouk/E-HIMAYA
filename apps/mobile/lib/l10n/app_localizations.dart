@@ -9454,6 +9454,18 @@ abstract class AppLocalizations {
   /// **'Boat'**
   String get staffKindBoat;
 
+  /// No description provided for @staffKindWaterBomber.
+  ///
+  /// In en, this message translates to:
+  /// **'Water bomber'**
+  String get staffKindWaterBomber;
+
+  /// No description provided for @staffKindHelicopter.
+  ///
+  /// In en, this message translates to:
+  /// **'Helicopter'**
+  String get staffKindHelicopter;
+
   /// No description provided for @staffKindCommand.
   ///
   /// In en, this message translates to:
@@ -9873,6 +9885,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Divers'**
   String get staffBackupDivers;
+
+  /// No description provided for @staffBackupWaterBomber.
+  ///
+  /// In en, this message translates to:
+  /// **'Water bomber'**
+  String get staffBackupWaterBomber;
+
+  /// No description provided for @staffBackupHelicopter.
+  ///
+  /// In en, this message translates to:
+  /// **'Helicopter'**
+  String get staffBackupHelicopter;
 
   /// No description provided for @staffDangerFireSpread.
   ///
