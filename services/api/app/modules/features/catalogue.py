@@ -577,6 +577,13 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /incidents/{incident_id}/hospitals",
             act_as=R.OPERATOR,
         ),
+        # Report 15 (ح8): the lead room ends the mission of a vehicle another gouvernorat sent it.
+        button(
+            "incidents.release_incoming",
+            ("إنهاء مهمة وسيلة وافدة", "Libérer un renfort reçu", "Release an incoming vehicle"),
+            "POST /assignments/{assignment_id}/release-incoming",
+            act_as=R.OPERATOR,
+        ),
         button(
             "incidents.record",
             ("سجل تواقيت المهمة وأعوانها ومواردها", "Relevé de la mission", "Mission record"),

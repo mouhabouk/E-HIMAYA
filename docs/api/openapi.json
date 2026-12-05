@@ -55819,6 +55819,25 @@
         "title": "ReleaseIn",
         "type": "object"
       },
+      "ReleaseIncomingIn": {
+        "description": "Report 15 (ح8): why the lead room ends the incoming vehicle's mission (optional, shown to the owning room).",
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "ReleaseIncomingIn",
+        "type": "object"
+      },
       "ReleaseNotesOut": {
         "properties": {
           "ar": {
@@ -57078,6 +57097,17 @@
       },
       "ResourceRef": {
         "properties": {
+          "gouvernorat_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gouvernorat Code"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -135629,6 +135659,65 @@
           }
         ],
         "summary": "Suggest Record Times",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/api/v1/staff/assignments/{assignment_id}/release-incoming": {
+      "post": {
+        "description": "Report 15 (ح8): the lead room ends the mission of a vehicle another gouvernorat sent; the owning room is told.",
+        "operationId": "release_incoming_api_v1_staff_assignments__assignment_id__release_incoming_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseIncomingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__ops__schemas__AssignmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Release Incoming",
         "tags": [
           "incidents"
         ]

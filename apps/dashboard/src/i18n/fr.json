@@ -1250,7 +1250,8 @@
       "command_decision": "Décision du commandant",
       "mission_step": "Étape de la mission",
       "record_saved": "Relevé de mission modifié",
-      "team_record": "Équipage et ressources (équipe)"
+      "team_record": "Équipage et ressources (équipe)",
+      "incoming_released": "Renfort reçu libéré"
     },
     "via": {
       "suggestion": "(suggestion confirmée)",
@@ -2082,7 +2083,16 @@
       "noneInDelegation": "Aucune unité disponible dans la délégation {{name}}. Les plus proches des autres délégations :",
       "fromDelegation": "Délégation {{name}}",
       "reinforcement": "Renfort de la délégation {{from}} vers la délégation {{to}}",
-      "outside": "Le point est hors des délégations du gouvernorat"
+      "outside": "Le point est hors des délégations du gouvernorat",
+      "releaseIncoming": "Libérer le renfort reçu",
+      "releaseIncomingLabel": "Libérer {{who}} et prévenir sa salle",
+      "releaseIncomingHint": "Moyen d’un autre gouvernorat : ses étapes relèvent de sa salle ; votre salle pilote peut mettre fin à sa mission, sa salle est prévenue aussitôt.",
+      "incomingToast": {
+        "title": "Mission de votre renfort terminée",
+        "body": "{{resource}} ({{unit}}) sur « {{incident}} » : mission terminée par {{by}}, salle pilote.",
+        "open": "Ouvrir l’intervention",
+        "region": "Avis sur les renforts envoyés"
+      }
     },
     "callout": {
       "title": "Appel aux volontaires",

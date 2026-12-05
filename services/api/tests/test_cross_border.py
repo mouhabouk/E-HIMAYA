@@ -294,3 +294,27 @@ async def test_request_to_a_gouvernorat_outside_the_incident(
     assert sent["label"] == engine["label"] and sent["kind"] == "fire_engine" and sent["unit_name"]
     fleet = (await client.get("/api/v1/staff/resources", params={"limit": 500}, headers=kasserine)).json()["items"]
     assert engine["id"] not in {r["id"] for r in fleet}
+    assert sent["gouvernorat_code"] == SIDI_BOUZID
+
+    # Report 15 (ح8): the lead room ends the incoming vehicle's mission; the owning room is told, the vehicle is free.
+    [mission] = [a for a in lead["assignments"] if a["resource"] and a["resource"]["id"] == engine["id"]]
+    release = f"/api/v1/staff/assignments/{mission['id']}/release-incoming"
+    arrived = {"status": "on_scene"}
+    r = await client.post(f"/api/v1/staff/assignments/{mission['id']}/status", json=arrived, headers=sb_manager)
+    assert r.status_code == 200, r.text
+    r = await client.post(release, json={"note": "انتهت الحاجة"}, headers=sb_manager)
+    assert (r.status_code, r.json()["detail"]) == (403, "not_lead_room")
+    r = await client.post(release, json={"note": "انتهت الحاجة"}, headers=kasserine)
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "released" and r.json()["released_at"]
+    told = [
+        e
+        for e in await outbox_events(session, "assignment.incoming_released")
+        if e["assignment"]["id"] == mission["id"]
+    ]
+    assert told and told[-1]["gouvernorat_codes"] == [SIDI_BOUZID] and told[-1]["assignment"]["note"] == "انتهت الحاجة"
+    home = (await client.get("/api/v1/staff/resources", params={"limit": 500}, headers=sb_manager)).json()["items"]
+    assert [r["status"] for r in home if r["id"] == engine["id"]] == ["available"]
+    timeline = (await incident(client, kasserine, incident_id))["timeline"]
+    assert any(e["kind"] == "incoming_released" for e in timeline)
+    assert (await client.post(release, json={}, headers=kasserine)).status_code == 409  # already released

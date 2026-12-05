@@ -267,6 +267,8 @@ export interface Assignment {
     label: string;
     kind: ResourceKind;
     unit_name: string;
+    /** Report 15 (ح8): the gouvernorat owning the vehicle; another one's is a reinforcement. */
+    gouvernorat_code?: number | null;
   } | null;
   volunteer: {
     id: string;

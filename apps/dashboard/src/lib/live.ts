@@ -20,6 +20,20 @@ import type { CertificateEvent, IncidentSummary, Media, StaffOrg, StaffReport } 
 import type { SyncItem } from "./sync";
 import type { WeatherSuggestion } from "./weatherTypes";
 
+/** Report 15 (ح8): what the owning room is told when the lead room ends its vehicle's mission. */
+export interface IncomingReleased {
+  id: string;
+  incident_id: string;
+  incident_title: string | null;
+  resource: string;
+  resource_kind: string;
+  unit_name: string;
+  lead_gouvernorat_code: number;
+  by: string;
+  status: "released" | "cancelled";
+  note: string | null;
+}
+
 export type LiveEvent =
   | { type: "report.created"; report: StaffReport }
   | { type: "report.status_changed"; report: StaffReport }
@@ -91,6 +105,12 @@ export type LiveEvent =
       day: string;
       gouvernorat_code: number | null;
       simulated: boolean;
+    }
+  /** Report 15 (ح8): the lead room ended the mission of a vehicle this room sent it. */
+  | {
+      type: "assignment.incoming_released";
+      assignment: IncomingReleased;
+      gouvernorat_codes: number[];
     }
   /** OS8-3: the morning review reminder of the address warnings of a gouvernorat (once a day, from 08:00). */
   | {
@@ -348,6 +368,12 @@ function parseEvent(raw: unknown): LiveEvent | { type: "ready" } | null {
         typeof m.score === "number"
         ? (m as unknown as LiveEvent)
         : null;
+    case "assignment.incoming_released": {
+      const a = m.assignment as { id?: unknown; incident_id?: unknown } | undefined;
+      return a && typeof a === "object" && typeof a.id === "string" && typeof a.incident_id === "string"
+        ? (m as unknown as LiveEvent)
+        : null;
+    }
     case "address_warnings.review_reminder":
       return typeof m.day === "string" && typeof m.late === "number" && typeof m.soon === "number"
         ? (m as unknown as LiveEvent)

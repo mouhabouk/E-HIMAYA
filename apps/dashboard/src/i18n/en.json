@@ -1250,7 +1250,8 @@
       "command_decision": "Commander's decision",
       "mission_step": "Mission step",
       "record_saved": "Mission record changed",
-      "team_record": "Crew and resources from the team"
+      "team_record": "Crew and resources from the team",
+      "incoming_released": "Incoming vehicle released"
     },
     "via": {
       "suggestion": "(suggestion confirmed)",
@@ -2082,7 +2083,16 @@
       "noneInDelegation": "No unit available in {{name}} delegation. The nearest from the other delegations:",
       "fromDelegation": "{{name}} delegation",
       "reinforcement": "Reinforcement from {{from}} delegation to {{to}} delegation",
-      "outside": "The point is outside the gouvernorat's delegations"
+      "outside": "The point is outside the gouvernorat's delegations",
+      "releaseIncoming": "Release the incoming vehicle",
+      "releaseIncomingLabel": "Release {{who}} and tell its room",
+      "releaseIncomingHint": "A vehicle from another gouvernorat: its steps belong to its room; your lead room may end its mission, and its room is told at once.",
+      "incomingToast": {
+        "title": "Your reinforcement's mission has ended",
+        "body": "{{resource}} ({{unit}}) on “{{incident}}”: ended by {{by}}, lead room.",
+        "open": "Open the intervention",
+        "region": "Notices on vehicles sent"
+      }
     },
     "callout": {
       "title": "Volunteer call-out",

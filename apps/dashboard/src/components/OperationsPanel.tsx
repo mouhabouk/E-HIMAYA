@@ -210,9 +210,15 @@ function AssignmentRow({
   onPickTarget,
   unitLog,
   canRemind = false,
+  incoming = false,
+  canReleaseIncoming = false,
 }: {
   assignment: Assignment;
   canEdit: boolean;
+  /** Report 15 (ح8): a vehicle another gouvernorat sent; its steps stay with the owning room. */
+  incoming?: boolean;
+  /** The lead room may end the incoming vehicle's mission («incidents.release_incoming»). */
+  canReleaseIncoming?: boolean;
   calledAt?: string | null;
   onPickTarget?: (assignment: Assignment) => void;
   /** OS12: the sheet of this vehicle's unit, when the room may read it. */
@@ -239,11 +245,20 @@ function AssignmentRow({
       void qc.invalidateQueries({ queryKey: opsKeys.resourcesAll });
     },
   });
+  const release = useMutation({
+    mutationFn: () => api.releaseIncoming(assignment.id, note),
+    onSuccess: () => {
+      setNote("");
+      refresh();
+    },
+  });
   const sheet = useMutation({
     mutationFn: () => api.missionSheet(assignment.id),
     onSuccess: saveDownload,
   });
-  const next = ASSIGNMENT_TRANSITIONS[assignment.status];
+  const next = incoming ? [] : ASSIGNMENT_TRANSITIONS[assignment.status];
+  const releasable =
+    incoming && canReleaseIncoming && ACTIVE_ASSIGNMENT_STATUSES.includes(assignment.status);
   const who =
     assignment.kind === "resource"
       ? `${assignment.resource?.label ?? ""} · ${assignment.resource ? t(`resources.kind.${assignment.resource.kind}`) : ""}`
@@ -319,6 +334,31 @@ function AssignmentRow({
                 </button>
               ))}
               <MutationError error={mutation.error} />
+            </div>
+          ) : releasable ? (
+            <div className="ops-row-actions">
+              <label className="visually-hidden" htmlFor={noteId}>
+                {t("ops.assignment.note")}
+              </label>
+              <input
+                id={noteId}
+                value={note}
+                maxLength={500}
+                placeholder={t("ops.assignment.note")}
+                dir="auto"
+                onChange={(e) => setNote(e.target.value)}
+              />
+              <button
+                type="button"
+                className="btn btn--small btn--primary"
+                disabled={release.isPending}
+                onClick={() => release.mutate()}
+                aria-label={t("ops.assignment.releaseIncomingLabel", { who })}
+              >
+                {t("ops.assignment.releaseIncoming")}
+              </button>
+              <p className="hint">{t("ops.assignment.releaseIncomingHint")}</p>
+              <MutationError error={release.error} />
             </div>
           ) : (
             !recordable && <span className="muted">—</span>
@@ -690,6 +730,15 @@ function AssignmentsSection({
     queryFn: ({ signal }) => api.unitLogs(incident.id, signal),
     enabled: logsOn && hasVehicle,
   });
+  // Report 15 (ح8): another gouvernorat's vehicle is a reinforcement; the lead room may end its mission.
+  const ownCode = user?.identity.gouvernoratCode ?? null;
+  const releaseOn = useCan("incidents.release_incoming", true);
+  const canReleaseIncoming = canEdit && releaseOn && ownCode !== null && incident.gouvernorat_code === ownCode;
+  const isIncoming = (a: Assignment) =>
+    a.kind === "resource" &&
+    ownCode !== null &&
+    a.resource?.gouvernorat_code != null &&
+    a.resource.gouvernorat_code !== ownCode;
   const logOf = (a: Assignment) =>
     (logsOn ? logs.data : undefined)?.find((s) =>
       s.assignment_ids.includes(a.id),
@@ -722,6 +771,8 @@ function AssignmentsSection({
               onPickTarget={onPickTarget}
               unitLog={logOf(a)}
               canRemind={canEdit && canRemind}
+              incoming={isIncoming(a)}
+              canReleaseIncoming={canReleaseIncoming}
             />
           ))}
         </tbody>

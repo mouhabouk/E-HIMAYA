@@ -138,6 +138,12 @@ export function opsApi(api: ApiClient) {
         method: "POST",
         body: note?.trim() ? { status, note: note.trim() } : { status },
       }),
+    /** Report 15 (ح8): the lead room ends an incoming vehicle's mission; its owning room is told. */
+    releaseIncoming: (id: string, note?: string | null) =>
+      api.request<Assignment>(`/api/v1/staff/assignments/${enc(id)}/release-incoming`, {
+        method: "POST",
+        body: note?.trim() ? { note: note.trim() } : {},
+      }),
     saveMissionRecord: (id: string, body: RecordBody) =>
       api.request<Assignment>(`/api/v1/staff/assignments/${enc(id)}/record`, { method: "PUT", body }),
     suggestMissionTimes: (id: string, text: string) =>
