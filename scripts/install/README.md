@@ -27,7 +27,7 @@
 ## المسار الكامل لخادم التجربة الميدانية
 
 ```bash
-ADMIN_CIDR=10.20.0.0/24 scripts/install/01-system-prepare.sh && sudo reboot
+ADMIN_CIDR=10.20.0.0/24 scripts/install/01-system-prepare.sh && sudo reboot   # أضف شبكة VPN بفاصلة إن وُجدت، و DATA_DIR=/data إن كان /data مركّبا
 scripts/install/02-docker-install.sh                        # ثم اخرج وادخل من جديد
 WEATHER=open-meteo scripts/install/03-project-fetch.sh
 scripts/install/04-stack-start.sh

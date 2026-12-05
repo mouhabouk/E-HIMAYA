@@ -10,13 +10,18 @@
 #   3. ضبط المنطقة الزمنية Africa/Tunis (القاعدة تعمل بـ UTC داخليًا، والوقت الصحيح ضروري لسلسلة التدقيق ورموز TOTP)؛
 #   4. تقوية SSH: منع الدخول بكلمة المرور ومنع root — فقط إن كان لحسابك مفتاح في ~/.ssh/authorized_keys،
 #      وإلا يتجاوز الخطوة حتى لا تُغلق الباب على نفسك؛
-#   5. الجدار الناري لمرحلة التطوير: كل الوارد ممنوع إلا SSH من شبكة الإدارة (المتغير ADMIN_CIDR)؛
+#   5. الجدار الناري لمرحلة التطوير: كل الوارد ممنوع إلا SSH من شبكة الإدارة (المتغير ADMIN_CIDR، ويقبل عدة شبكات
+#      مفصولة بفاصلة: أضف شبكة VPN إن كنت تدخل عن بعد، وإلا ينقطع SSH بـ «Connection timed out»، الدليل §3.4.1)؛
 #   6. إعداد النواة vm.max_map_count=262144 الذي يحتاجه OpenSearch؛
-#   7. (اختياري) تهيئة قرص بيانات منفصل لـ /var/lib/docker، فقط إن مرّرت DATA_DISK=/dev/sdX. يمسح القرص: يُسأل قبله.
+#   7. (اختياري) قرص البيانات لـ /var/lib/docker (الدليل §3.6):
+#      - DATA_DIR=/data: حجم بيانات مركّب مسبقا (مثل LVM على /data)، يُربط /data/docker بـ /var/lib/docker دون تهيئة؛
+#      - DATA_DISK=/dev/sdX: قرص ثان فارغ يُهيأ (يمسحه، يُسأل قبله)، ويُرفض إن وُجد عليه قسم أو نظام ملفات أو LVM.
 #
 # الاستعمال:
 #   ADMIN_CIDR=10.20.0.0/24 scripts/install/01-system-prepare.sh
-#   ADMIN_CIDR=10.20.0.0/24 DATA_DISK=/dev/sdb scripts/install/01-system-prepare.sh     # مع قرص البيانات
+#   ADMIN_CIDR=10.20.0.0/24,10.1.3.0/24 scripts/install/01-system-prepare.sh            # شبكة الإدارة وشبكة VPN
+#   ADMIN_CIDR=10.20.0.0/24 DATA_DIR=/data scripts/install/01-system-prepare.sh         # حجم /data مركّب مسبقا
+#   ADMIN_CIDR=10.20.0.0/24 DATA_DISK=/dev/sdb scripts/install/01-system-prepare.sh     # قرص ثان فارغ
 # بعده: أعد تشغيل الخادم إن طلب ذلك (/var/run/reboot-required)، ثم 02-docker-install.sh.
 source "$(dirname "$0")/00-common.sh"
 
@@ -58,9 +63,12 @@ step "5/7 الجدار الناري (مرحلة التطوير)"
 if [ -n "${ADMIN_CIDR:-}" ]; then
   as_root ufw default deny incoming
   as_root ufw default allow outgoing
-  as_root ufw allow from "$ADMIN_CIDR" to any port 22 proto tcp
+  for cidr in $(printf '%s' "$ADMIN_CIDR" | tr ',' ' '); do
+    as_root ufw allow from "$cidr" to any port 22 proto tcp
+  done
   as_root ufw --force enable
-  as_root ufw status verbose
+  as_root ufw status numbered
+  ok "إن كنت تدخل عبر VPN فشبكته يجب أن تكون في ADMIN_CIDR (ipconfig على جهازك)؛ الإصلاح في الدليل §3.4.1"
 else
   warn "ADMIN_CIDR غير محدد (مثلا 10.20.0.0/24): لم أفعّل الجدار الناري حتى لا ينقطع اتصال SSH الحالي"
 fi
@@ -71,20 +79,50 @@ as_root sysctl --system >/dev/null
 ok "vm.max_map_count=$(sysctl -n vm.max_map_count)"
 
 step "7/7 قرص البيانات (اختياري)"
-if [ -n "${DATA_DISK:-}" ]; then
-  # يجب أن يسبق تثبيت Docker، حتى تُحفظ كل الأحجام (القاعدة، الوسائط، النسخ الاحتياطية) على هذا القرص.
+# يجب أن يسبق تثبيت Docker، حتى تُحفظ كل الأحجام (القاعدة، الوسائط، النسخ الاحتياطية) على قرص البيانات.
+if [ -n "${DATA_DIR:-}" ] && [ -n "${DATA_DISK:-}" ]; then
+  die "DATA_DIR أو DATA_DISK، لا الاثنان"
+fi
+if command -v docker >/dev/null 2>&1 && { [ -n "${DATA_DIR:-}" ] || [ -n "${DATA_DISK:-}" ]; }; then
+  die "Docker مثبت من قبل: انقل معطياته يدويا كما في الدليل §3.6 الحالة ج"
+fi
+if [ -n "${DATA_DIR:-}" ]; then
+  # الحالة أ: حجم مركّب مسبقا (مثلا LVM ubuntu--vg-data على /data)، لا تهيئة.
+  findmnt -n "$DATA_DIR" >/dev/null || die "$DATA_DIR غير مركّب: لا أربط Docker بمجلد على قرص النظام"
+  if findmnt -n /var/lib/docker >/dev/null; then
+    ok "/var/lib/docker مركّب من قبل: $(findmnt -n -o SOURCE /var/lib/docker)"
+  else
+    as_root mkdir -p "$DATA_DIR/docker" /var/lib/docker
+    grep -qE "^$DATA_DIR/docker[[:space:]]+/var/lib/docker[[:space:]]" /etc/fstab ||
+      echo "$DATA_DIR/docker /var/lib/docker none bind,x-systemd.requires-mounts-for=$DATA_DIR 0 0" |
+        as_root tee -a /etc/fstab >/dev/null
+    as_root systemctl daemon-reload
+    as_root mount -a
+    findmnt /var/lib/docker
+    df -h /var/lib/docker
+  fi
+elif [ -n "${DATA_DISK:-}" ]; then
+  # الحالة ب: قرص ثان فارغ.
   [ -b "$DATA_DISK" ] || die "$DATA_DISK ليس قرصًا"
   if grep -q 'LABEL=ehimaya-data' /etc/fstab; then
     ok "قرص البيانات مهيأ من قبل"
-  elif confirm "سيُمسح كل ما في $DATA_DISK ويُركَّب على /var/lib/docker. أتابع؟"; then
-    as_root mkfs.ext4 -L ehimaya-data "$DATA_DISK"
-    as_root mkdir -p /var/lib/docker
-    echo 'LABEL=ehimaya-data /var/lib/docker ext4 defaults,noatime 0 2' | as_root tee -a /etc/fstab >/dev/null
-    as_root mount -a
-    df -h /var/lib/docker
+  else
+    # يُرفض القرص الذي يحمل قسما أو نظام ملفات أو عضوية LVM: تهيئته تمحو معطيات أو تعطّل حجما (مثل /data).
+    if [ "$(lsblk -n -o NAME "$DATA_DISK" | wc -l)" -gt 1 ] || [ -n "$(lsblk -n -d -o FSTYPE "$DATA_DISK" | tr -d ' ')" ]; then
+      lsblk -f "$DATA_DISK"
+      die "$DATA_DISK ليس فارغا (قسم أو نظام ملفات أو LVM). إن كان جزءا من حجم مركّب على /data فاستعمل DATA_DIR=/data"
+    fi
+    if confirm "سيُمسح كل ما في $DATA_DISK ويُركَّب على /var/lib/docker. أتابع؟"; then
+      as_root mkfs.ext4 -L ehimaya-data "$DATA_DISK"
+      as_root mkdir -p /var/lib/docker
+      echo 'LABEL=ehimaya-data /var/lib/docker ext4 defaults,noatime 0 2' | as_root tee -a /etc/fstab >/dev/null
+      as_root systemctl daemon-reload
+      as_root mount -a
+      df -h /var/lib/docker
+    fi
   fi
 else
-  ok "لا قرص بيانات منفصل (DATA_DISK غير محدد)"
+  ok "لا قرص بيانات منفصل (DATA_DIR و DATA_DISK غير محددين)"
 fi
 
 [ -f /var/run/reboot-required ] && warn "النظام يطلب إعادة التشغيل: sudo reboot ثم 02-docker-install.sh"
