@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.events import emit
 from app.core.security import Principal
+from app.modules.analytics.domain import TUNIS_TZ
 from app.modules.audit import service as audit
 from app.modules.crisis import domain, schemas
 from app.modules.crisis.models import (
@@ -639,6 +640,10 @@ async def close_axis(
     codes = await codes_of(session, axis)
     if axis.memory_id is None:
         axis.memory_id = await memory_draft(session, principal, axis, ids, totals, hours, summary, codes)
+    else:
+        # Audit 2026-12-05, item 2: closed again after a reopening, the national memory takes the new figures as a
+        # section of its own (what the reviewers wrote stays), and goes back to review like any edit.
+        await memory_reclosed(session, principal, axis, ids, totals, hours, summary)
     await audit.record(
         session,
         actor=audit.actor_of(principal),
@@ -750,21 +755,7 @@ async def memory_draft(
     from app.modules.knowledge import memory
     from app.modules.knowledge import schemas as ks
 
-    events = list(await session.scalars(select(AxisEvent).where(AxisEvent.axis_id.in_(ids)).order_by(AxisEvent.at)))
-    rows = [
-        ("التدخلات الملحقة", totals.incidents),
-        ("الوفيات", totals.deceased),
-        ("الإصابات", totals.injured),
-        ("المُنقَذون", totals.rescued),
-        ("المُجلَون", totals.evacuated),
-        ("طاقة الإيواء", totals.shelter_capacity),
-        ("الموارد المسخّرة", totals.resources),
-        ("القرارات المنفّذة", f"{totals.decisions_done} / {totals.decisions}"),
-        ("متوسط زمن التنفيذ (ساعة)", totals.mean_hours_to_done if totals.mean_hours_to_done is not None else "—"),
-        ("المدة (ساعة)", hours),
-    ]
-    table = "| المؤشر | القيمة |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows)
-    timeline = "| الوقت | الحدث |\n|---|---|\n" + "\n".join(f"| {e.at:%Y-%m-%d %H:%M} | {e.kind} |" for e in events)
+    table, timeline = await _memory_tables(session, ids, totals, hours)
     incident_ids = (await attached_ids(session, ids))[:50]
     area = await session.scalar(select(geojson_of(Axis.area)).where(Axis.id == axis.id, Axis.area.isnot(None)))
     try:
@@ -789,6 +780,66 @@ async def memory_draft(
         return None
     await session.flush()
     return entry.id
+
+
+async def memory_reclosed(
+    session: AsyncSession,
+    principal: Principal,
+    axis: Axis,
+    ids: list[uuid.UUID],
+    totals: schemas.Figures,
+    hours: float,
+    summary: str,
+) -> None:
+    """The axis closed again after a reopening: its memory entry gets the figures and timeline of this closing as a
+    new section and the new end date; an entry in review or archived is left as it is (its reviewers decide)."""
+    from app.modules.knowledge import memory
+    from app.modules.knowledge import schemas as ks
+    from app.modules.knowledge.models import MemoryEntry
+
+    entry = await session.get(MemoryEntry, axis.memory_id)
+    if entry is None:
+        return
+    table, timeline = await _memory_tables(session, ids, totals, hours)
+    current = await memory.snapshot_of(session, entry)
+    text_ar = (current.get("summary") or {}).get("ar") or ""
+    when = (axis.closed_at or now()).astimezone(TUNIS_TZ).strftime("%Y-%m-%d %H:%M")
+    section = f"### الإغلاق بتاريخ {when}\n\n{summary}\n\n#### الحصيلة\n\n{table}\n\n#### الخط الزمني\n\n{timeline}"
+    try:
+        patch = ks.EntryPatch.model_validate(
+            {
+                "version": entry.version,
+                "ended_at": axis.closed_at,
+                "incident_ids": (await attached_ids(session, ids))[:50],
+                "summary": {**(current.get("summary") or {}), "ar": f"{text_ar}\n\n{section}".strip()},
+            }
+        )
+        await memory.update(session, principal, entry.id, patch)
+    except HTTPException:
+        return
+    await session.flush()
+
+
+async def _memory_tables(
+    session: AsyncSession, ids: list[uuid.UUID], totals: schemas.Figures, hours: float
+) -> tuple[str, str]:
+    """The figures and the timeline of a closing, as the national memory shows them."""
+    events = list(await session.scalars(select(AxisEvent).where(AxisEvent.axis_id.in_(ids)).order_by(AxisEvent.at)))
+    rows = [
+        ("التدخلات الملحقة", totals.incidents),
+        ("الوفيات", totals.deceased),
+        ("الإصابات", totals.injured),
+        ("المُنقَذون", totals.rescued),
+        ("المُجلَون", totals.evacuated),
+        ("طاقة الإيواء", totals.shelter_capacity),
+        ("الموارد المسخّرة", totals.resources),
+        ("القرارات المنفّذة", f"{totals.decisions_done} / {totals.decisions}"),
+        ("متوسط زمن التنفيذ (ساعة)", totals.mean_hours_to_done if totals.mean_hours_to_done is not None else "—"),
+        ("المدة (ساعة)", hours),
+    ]
+    table = "| المؤشر | القيمة |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows)
+    timeline = "| الوقت | الحدث |\n|---|---|\n" + "\n".join(f"| {e.at:%Y-%m-%d %H:%M} | {e.kind} |" for e in events)
+    return table, timeline
 
 
 # --- Requests -------------------------------------------------------------------------------------------------------

@@ -355,6 +355,10 @@ export function applyLiveEvent(qc: QueryClient, event: LiveEvent, now: number = 
     applyIncidentUpdate(qc, event.incident);
     void qc.invalidateQueries({ queryKey: lifeKeys.all });
     void qc.invalidateQueries({ queryKey: callCardKeys.reportAll });
+    // Audit 2026-12-05, item 9: a crisis axis computes its figures from its interventions; one changed, the axes
+    // shown read them again at once instead of waiting for their 30-second refresh.
+    void qc.invalidateQueries({ queryKey: ["crisis", "axis"] });
+    void qc.invalidateQueries({ queryKey: ["crisis", "axes"] });
     return;
   }
   if (event.type === "org.updated") {
