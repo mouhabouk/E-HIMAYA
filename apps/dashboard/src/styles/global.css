@@ -3,7 +3,9 @@
 
 :root {
   color-scheme: light;
-  --font: "IBM Plex Sans Arabic", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font:
+    "IBM Plex Sans Arabic", "Segoe UI", system-ui, -apple-system,
+    "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --bg: #f3f5fa;
   --surface: #ffffff;
@@ -571,7 +573,10 @@ a {
  * Phase A, rule 2: a required field shows a red asterisk after its label. Screen readers already hear "required"
  * from `required` / `aria-required` on the control; the asterisk is decoration for sighted users.
  */
-.field:has(> :is(input, select, textarea):is([required], [aria-required="true"])) > label::after {
+.field:has(
+    > :is(input, select, textarea):is([required], [aria-required="true"])
+  )
+  > label::after {
   content: " *";
   color: var(--error-text);
   font-weight: 700;
@@ -741,7 +746,6 @@ legend {
   font-size: 0.85rem;
 }
 
-
 .chip-toggle input:checked + span {
   background: var(--surface-2);
   border-color: var(--text);
@@ -755,12 +759,24 @@ legend {
   outline-offset: 2px;
 }
 
-.chip-toggle.chip--received > span .chip__dot { background: var(--status-received); }
-.chip-toggle.chip--in_progress > span .chip__dot { background: var(--status-in_progress); }
-.chip-toggle.chip--intervened > span .chip__dot { background: var(--status-intervened); }
-.chip-toggle.chip--ongoing > span .chip__dot { background: var(--status-ongoing); }
-.chip-toggle.chip--closed > span .chip__dot { background: var(--status-closed); }
-.chip-toggle.chip--rejected > span .chip__dot { background: var(--status-rejected); }
+.chip-toggle.chip--received > span .chip__dot {
+  background: var(--status-received);
+}
+.chip-toggle.chip--in_progress > span .chip__dot {
+  background: var(--status-in_progress);
+}
+.chip-toggle.chip--intervened > span .chip__dot {
+  background: var(--status-intervened);
+}
+.chip-toggle.chip--ongoing > span .chip__dot {
+  background: var(--status-ongoing);
+}
+.chip-toggle.chip--closed > span .chip__dot {
+  background: var(--status-closed);
+}
+.chip-toggle.chip--rejected > span .chip__dot {
+  background: var(--status-rejected);
+}
 
 .segmented {
   display: inline-flex;
@@ -833,9 +849,15 @@ legend {
   border-inline-start: 5px solid var(--border);
 }
 
-.kpi--received { border-inline-start-color: var(--status-received); }
-.kpi--in_progress { border-inline-start-color: var(--status-in_progress); }
-.kpi--closed { border-inline-start-color: var(--status-closed); }
+.kpi--received {
+  border-inline-start-color: var(--status-received);
+}
+.kpi--in_progress {
+  border-inline-start-color: var(--status-in_progress);
+}
+.kpi--closed {
+  border-inline-start-color: var(--status-closed);
+}
 
 .kpi__label {
   color: var(--muted);
@@ -915,12 +937,24 @@ legend {
   background: var(--link);
 }
 
-.bar--received { background: var(--status-received); }
-.bar--in_progress { background: var(--status-in_progress); }
-.bar--intervened { background: var(--status-intervened); }
-.bar--ongoing { background: var(--status-ongoing); }
-.bar--closed { background: var(--status-closed); }
-.bar--rejected { background: var(--status-rejected); }
+.bar--received {
+  background: var(--status-received);
+}
+.bar--in_progress {
+  background: var(--status-in_progress);
+}
+.bar--intervened {
+  background: var(--status-intervened);
+}
+.bar--ongoing {
+  background: var(--status-ongoing);
+}
+.bar--closed {
+  background: var(--status-closed);
+}
+.bar--rejected {
+  background: var(--status-rejected);
+}
 
 .bars__value {
   text-align: end;
@@ -1171,7 +1205,8 @@ legend {
   border: 0;
   background: none;
   cursor: pointer;
-  filter: drop-shadow(0 2px 3px rgb(14 20 38 / 45%)) drop-shadow(0 0 6px var(--glass-glow, transparent));
+  filter: drop-shadow(0 2px 3px rgb(14 20 38 / 45%))
+    drop-shadow(0 0 6px var(--glass-glow, transparent));
 }
 
 /* MapLibre places the marker with its own transform: the hover lift is on the ring inside. */
@@ -1204,7 +1239,11 @@ legend {
   content: "";
   position: absolute;
   inset: 0 0 52% 0;
-  background: linear-gradient(180deg, rgb(255 255 255 / 55%), rgb(255 255 255 / 0%));
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 55%),
+    rgb(255 255 255 / 0%)
+  );
   pointer-events: none;
 }
 
@@ -1216,26 +1255,72 @@ legend {
 }
 
 /* Incident types (docs/design-system.md §2.3 hues). */
-.map-marker--sos { --glass-top: #f0494e; --glass-bottom: #a10e13; --glass-glow: rgb(215 20 26 / 45%); }
-.map-marker--fire { --glass-top: #f08c00; --glass-bottom: #d7141a; --glass-glow: rgb(240 140 0 / 55%); }
-.map-marker--flood { --glass-top: #4fa3e8; --glass-bottom: #1976d2; --glass-glow: rgb(25 118 210 / 45%); }
-.map-marker--traffic_accident { --glass-top: #f5a524; --glass-bottom: #c25e00; --glass-glow: rgb(194 94 0 / 45%); }
-.map-marker--drowning { --glass-top: #26a69a; --glass-bottom: #00806a; --glass-glow: rgb(0 128 106 / 45%); }
-.map-marker--landslide { --glass-top: #ffd24d; --glass-bottom: #f5b400; --glyph: #182038; --glass-glow: rgb(245 180 0 / 50%); }
-.map-marker--chemical_leak { --glass-top: #a066c8; --glass-bottom: #7838a0; --glass-glow: rgb(120 56 160 / 45%); }
-.map-marker--medical { --glass-top: #34a853; --glass-bottom: #188038; --glass-glow: rgb(24 128 56 / 45%); }
-.map-marker--other { --glass-top: #7a8396; --glass-bottom: #5b6478; }
+.map-marker--sos {
+  --glass-top: #f0494e;
+  --glass-bottom: #a10e13;
+  --glass-glow: rgb(215 20 26 / 45%);
+}
+.map-marker--fire {
+  --glass-top: #f08c00;
+  --glass-bottom: #d7141a;
+  --glass-glow: rgb(240 140 0 / 55%);
+}
+.map-marker--flood {
+  --glass-top: #4fa3e8;
+  --glass-bottom: #1976d2;
+  --glass-glow: rgb(25 118 210 / 45%);
+}
+.map-marker--traffic_accident {
+  --glass-top: #f5a524;
+  --glass-bottom: #c25e00;
+  --glass-glow: rgb(194 94 0 / 45%);
+}
+.map-marker--drowning {
+  --glass-top: #26a69a;
+  --glass-bottom: #00806a;
+  --glass-glow: rgb(0 128 106 / 45%);
+}
+.map-marker--landslide {
+  --glass-top: #ffd24d;
+  --glass-bottom: #f5b400;
+  --glyph: #182038;
+  --glass-glow: rgb(245 180 0 / 50%);
+}
+.map-marker--chemical_leak {
+  --glass-top: #a066c8;
+  --glass-bottom: #7838a0;
+  --glass-glow: rgb(120 56 160 / 45%);
+}
+.map-marker--medical {
+  --glass-top: #34a853;
+  --glass-bottom: #188038;
+  --glass-glow: rgb(24 128 56 / 45%);
+}
+.map-marker--other {
+  --glass-top: #7a8396;
+  --glass-bottom: #5b6478;
+}
 
 /* A new report keeps a navy halo after three pulses. */
 .map-marker--new {
-  filter: drop-shadow(0 2px 3px rgb(14 20 38 / 45%)) drop-shadow(0 0 7px var(--primary));
+  filter: drop-shadow(0 2px 3px rgb(14 20 38 / 45%))
+    drop-shadow(0 0 7px var(--primary));
   animation: map-marker-pulse 1.6s ease-out 3;
 }
 
 @keyframes map-marker-pulse {
-  0% { filter: drop-shadow(0 2px 3px rgb(14 20 38 / 45%)) drop-shadow(0 0 0 var(--primary)); }
-  50% { filter: drop-shadow(0 2px 3px rgb(14 20 38 / 45%)) drop-shadow(0 0 10px var(--primary)); }
-  100% { filter: drop-shadow(0 2px 3px rgb(14 20 38 / 45%)) drop-shadow(0 0 0 var(--primary)); }
+  0% {
+    filter: drop-shadow(0 2px 3px rgb(14 20 38 / 45%))
+      drop-shadow(0 0 0 var(--primary));
+  }
+  50% {
+    filter: drop-shadow(0 2px 3px rgb(14 20 38 / 45%))
+      drop-shadow(0 0 10px var(--primary));
+  }
+  100% {
+    filter: drop-shadow(0 2px 3px rgb(14 20 38 / 45%))
+      drop-shadow(0 0 0 var(--primary));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3773,7 +3858,11 @@ button.map-poi {
   background: var(--chart-capacity);
 }
 .swatch--dashed {
-  background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px);
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 4px,
+    transparent 4px 7px
+  );
   block-size: 3px;
   border: none;
 }
@@ -4567,16 +4656,66 @@ h3 {
   --tile: 3.25rem;
 }
 
-.tone-red { --tone-fill: var(--tone-red); --tone-on: var(--tone-red-on); --tone-tint: var(--tone-red-tint); --tone-ink: var(--tone-red-ink); }
-.tone-navy { --tone-fill: var(--tone-navy); --tone-on: var(--tone-navy-on); --tone-tint: var(--tone-navy-tint); --tone-ink: var(--tone-navy-ink); }
-.tone-purple { --tone-fill: var(--tone-purple); --tone-on: var(--tone-purple-on); --tone-tint: var(--tone-purple-tint); --tone-ink: var(--tone-purple-ink); }
-.tone-green { --tone-fill: var(--tone-green); --tone-on: var(--tone-green-on); --tone-tint: var(--tone-green-tint); --tone-ink: var(--tone-green-ink); }
-.tone-amber { --tone-fill: var(--tone-amber); --tone-on: var(--tone-amber-on); --tone-tint: var(--tone-amber-tint); --tone-ink: var(--tone-amber-ink); }
-.tone-teal { --tone-fill: var(--tone-teal); --tone-on: var(--tone-teal-on); --tone-tint: var(--tone-teal-tint); --tone-ink: var(--tone-teal-ink); }
-.tone-slate { --tone-fill: var(--tone-slate); --tone-on: var(--tone-slate-on); --tone-tint: var(--tone-slate-tint); --tone-ink: var(--tone-slate-ink); }
-.tone-pink { --tone-fill: var(--tone-pink); --tone-on: var(--tone-pink-on); --tone-tint: var(--tone-pink-tint); --tone-ink: var(--tone-pink-ink); }
-.tone-sky { --tone-fill: var(--tone-sky); --tone-on: var(--tone-sky-on); --tone-tint: var(--tone-sky-tint); --tone-ink: var(--tone-sky-ink); }
-.tone-orange { --tone-fill: var(--tone-orange); --tone-on: var(--tone-orange-on); --tone-tint: var(--tone-orange-tint); --tone-ink: var(--tone-orange-ink); }
+.tone-red {
+  --tone-fill: var(--tone-red);
+  --tone-on: var(--tone-red-on);
+  --tone-tint: var(--tone-red-tint);
+  --tone-ink: var(--tone-red-ink);
+}
+.tone-navy {
+  --tone-fill: var(--tone-navy);
+  --tone-on: var(--tone-navy-on);
+  --tone-tint: var(--tone-navy-tint);
+  --tone-ink: var(--tone-navy-ink);
+}
+.tone-purple {
+  --tone-fill: var(--tone-purple);
+  --tone-on: var(--tone-purple-on);
+  --tone-tint: var(--tone-purple-tint);
+  --tone-ink: var(--tone-purple-ink);
+}
+.tone-green {
+  --tone-fill: var(--tone-green);
+  --tone-on: var(--tone-green-on);
+  --tone-tint: var(--tone-green-tint);
+  --tone-ink: var(--tone-green-ink);
+}
+.tone-amber {
+  --tone-fill: var(--tone-amber);
+  --tone-on: var(--tone-amber-on);
+  --tone-tint: var(--tone-amber-tint);
+  --tone-ink: var(--tone-amber-ink);
+}
+.tone-teal {
+  --tone-fill: var(--tone-teal);
+  --tone-on: var(--tone-teal-on);
+  --tone-tint: var(--tone-teal-tint);
+  --tone-ink: var(--tone-teal-ink);
+}
+.tone-slate {
+  --tone-fill: var(--tone-slate);
+  --tone-on: var(--tone-slate-on);
+  --tone-tint: var(--tone-slate-tint);
+  --tone-ink: var(--tone-slate-ink);
+}
+.tone-pink {
+  --tone-fill: var(--tone-pink);
+  --tone-on: var(--tone-pink-on);
+  --tone-tint: var(--tone-pink-tint);
+  --tone-ink: var(--tone-pink-ink);
+}
+.tone-sky {
+  --tone-fill: var(--tone-sky);
+  --tone-on: var(--tone-sky-on);
+  --tone-tint: var(--tone-sky-tint);
+  --tone-ink: var(--tone-sky-ink);
+}
+.tone-orange {
+  --tone-fill: var(--tone-orange);
+  --tone-on: var(--tone-orange-on);
+  --tone-tint: var(--tone-orange-tint);
+  --tone-ink: var(--tone-orange-ink);
+}
 
 /* Card row: icon tile, bold title, muted subtitle, chevron at the end. */
 .nav-card {
@@ -5101,14 +5240,38 @@ button.nav-card:hover {
   display: grid;
   gap: 0.5rem;
 }
-.chip--severity-1 { background: var(--tone-green-tint); color: var(--tone-green-ink); }
-.chip--severity-2 { background: var(--tone-amber-tint); color: var(--tone-amber-ink); }
-.chip--severity-3 { background: var(--tone-orange-tint); color: var(--tone-orange-ink); }
-.chip--severity-4 { background: var(--tone-red-tint); color: var(--tone-red-ink); }
-.chip--triage-red { background: var(--tone-red); color: var(--tone-red-on); }
-.chip--triage-yellow { background: var(--tone-amber-tint); color: var(--tone-amber-ink); }
-.chip--triage-green { background: var(--tone-green-tint); color: var(--tone-green-ink); }
-.chip--triage-black { background: var(--text); color: var(--surface); }
+.chip--severity-1 {
+  background: var(--tone-green-tint);
+  color: var(--tone-green-ink);
+}
+.chip--severity-2 {
+  background: var(--tone-amber-tint);
+  color: var(--tone-amber-ink);
+}
+.chip--severity-3 {
+  background: var(--tone-orange-tint);
+  color: var(--tone-orange-ink);
+}
+.chip--severity-4 {
+  background: var(--tone-red-tint);
+  color: var(--tone-red-ink);
+}
+.chip--triage-red {
+  background: var(--tone-red);
+  color: var(--tone-red-on);
+}
+.chip--triage-yellow {
+  background: var(--tone-amber-tint);
+  color: var(--tone-amber-ink);
+}
+.chip--triage-green {
+  background: var(--tone-green-tint);
+  color: var(--tone-green-ink);
+}
+.chip--triage-black {
+  background: var(--text);
+  color: var(--surface);
+}
 
 /* Phase P4b: what the team leaders send from the scene (design-staff §5.9) and the report templates. */
 .crew-alerts {
@@ -5192,9 +5355,18 @@ button.nav-card:hover {
 .template-card__head h3 {
   margin: 0;
 }
-.chip--template-draft { background: var(--tone-amber-tint); color: var(--tone-amber-ink); }
-.chip--template-approved { background: var(--tone-green-tint); color: var(--tone-green-ink); }
-.chip--template-retired { background: var(--tone-slate-tint); color: var(--muted); }
+.chip--template-draft {
+  background: var(--tone-amber-tint);
+  color: var(--tone-amber-ink);
+}
+.chip--template-approved {
+  background: var(--tone-green-tint);
+  color: var(--tone-green-ink);
+}
+.chip--template-retired {
+  background: var(--tone-slate-tint);
+  color: var(--muted);
+}
 .template-editor {
   display: grid;
   grid-template-columns: minmax(16rem, 22rem) 1fr;
@@ -5339,10 +5511,18 @@ button.nav-card:hover {
   gap: 0.75rem;
 }
 
-.kpi--risk-red { border-inline-start-color: var(--tone-red); }
-.kpi--risk-yellow { border-inline-start-color: var(--tone-amber); }
-.kpi--risk-green { border-inline-start-color: var(--tone-green); }
-.bars__bar--risk { background: var(--tone-red); }
+.kpi--risk-red {
+  border-inline-start-color: var(--tone-red);
+}
+.kpi--risk-yellow {
+  border-inline-start-color: var(--tone-amber);
+}
+.kpi--risk-green {
+  border-inline-start-color: var(--tone-green);
+}
+.bars__bar--risk {
+  background: var(--tone-red);
+}
 
 .coastal-actions {
   display: flex;
@@ -5464,8 +5644,10 @@ button.nav-card:hover {
   block-size: 28rem;
 }
 
-.programmes-page :is(input:not([type="checkbox"], [type="file"], [type="radio"]), select),
-.programme-page :is(input:not([type="checkbox"], [type="file"], [type="radio"]), select) {
+.programmes-page
+  :is(input:not([type="checkbox"], [type="file"], [type="radio"]), select),
+.programme-page
+  :is(input:not([type="checkbox"], [type="file"], [type="radio"]), select) {
   font: inherit;
   color: var(--text);
   background: var(--surface);
@@ -5803,7 +5985,9 @@ button.nav-card:hover {
   stroke: var(--tone-fill);
   stroke-width: 5;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--tone-fill) 55%, transparent));
+  filter: drop-shadow(
+    0 0 3px color-mix(in srgb, var(--tone-fill) 55%, transparent)
+  );
 }
 
 .ring__text {
@@ -6446,10 +6630,18 @@ button.nav-card:hover {
   border-radius: 50%;
 }
 
-.legend-dot--l1 { background: var(--tone-sky); }
-.legend-dot--l2 { background: var(--tone-amber); }
-.legend-dot--l3 { background: var(--tone-orange); }
-.legend-dot--l4 { background: var(--tone-red); }
+.legend-dot--l1 {
+  background: var(--tone-sky);
+}
+.legend-dot--l2 {
+  background: var(--tone-amber);
+}
+.legend-dot--l3 {
+  background: var(--tone-orange);
+}
+.legend-dot--l4 {
+  background: var(--tone-red);
+}
 
 .ops-room .command-map__controls {
   inset-block-start: 84px;
@@ -6508,7 +6700,11 @@ button.nav-card:hover {
 }
 
 .layer-toggle[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--primary) 26%, var(--glass, var(--surface)));
+  background: color-mix(
+    in srgb,
+    var(--primary) 26%,
+    var(--glass, var(--surface))
+  );
   border-color: color-mix(in srgb, var(--primary) 55%, transparent);
 }
 
@@ -6537,12 +6733,24 @@ button.nav-card:hover {
   box-shadow: 0 0 8px var(--sw, transparent);
 }
 
-.layer-toggle--gouvernorats { --sw: var(--tone-navy); }
-.layer-toggle--axes { --sw: var(--tone-orange); }
-.layer-toggle--incidents { --sw: var(--tone-red); }
-.layer-toggle--shelters { --sw: var(--tone-teal); }
-.layer-toggle--evacuations { --sw: var(--tone-green); }
-.layer-toggle--decisions { --sw: var(--tone-purple); }
+.layer-toggle--gouvernorats {
+  --sw: var(--tone-navy);
+}
+.layer-toggle--axes {
+  --sw: var(--tone-orange);
+}
+.layer-toggle--incidents {
+  --sw: var(--tone-red);
+}
+.layer-toggle--shelters {
+  --sw: var(--tone-teal);
+}
+.layer-toggle--evacuations {
+  --sw: var(--tone-green);
+}
+.layer-toggle--decisions {
+  --sw: var(--tone-purple);
+}
 
 .ops-room .maplibregl-ctrl-attrib {
   opacity: 0.7;
@@ -6829,7 +7037,8 @@ button.nav-card:hover {
   --chrome-glass: color-mix(in srgb, #0b1224 80%, transparent);
   --chrome-panel: color-mix(in srgb, #0f1830 97%, transparent);
   --chrome-edge: rgb(143 168 255 / 24%);
-  --chrome-shadow: 0 0 0 1px rgb(143 168 255 / 6%), 0 14px 44px rgb(0 0 0 / 50%);
+  --chrome-shadow:
+    0 0 0 1px rgb(143 168 255 / 6%), 0 14px 44px rgb(0 0 0 / 50%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -6837,7 +7046,8 @@ button.nav-card:hover {
     --chrome-glass: color-mix(in srgb, #0b1224 80%, transparent);
     --chrome-panel: color-mix(in srgb, #0f1830 97%, transparent);
     --chrome-edge: rgb(143 168 255 / 24%);
-    --chrome-shadow: 0 0 0 1px rgb(143 168 255 / 6%), 0 14px 44px rgb(0 0 0 / 50%);
+    --chrome-shadow:
+      0 0 0 1px rgb(143 168 255 / 6%), 0 14px 44px rgb(0 0 0 / 50%);
   }
 }
 
@@ -6981,16 +7191,29 @@ button.nav-card:hover {
   gap: 0.5rem 0.9rem;
 }
 
-.nav-block__panel--2 { --nav-cols: 2; }
-.nav-block__panel--3 { --nav-cols: 3; }
-.nav-block__panel--4 { --nav-cols: 4; }
+.nav-block__panel--2 {
+  --nav-cols: 2;
+}
+.nav-block__panel--3 {
+  --nav-cols: 3;
+}
+.nav-block__panel--4 {
+  --nav-cols: 4;
+}
 
 @media (max-width: 1100px) {
-  .nav-block__systems { grid-template-columns: repeat(min(var(--nav-cols, 1), 2), minmax(12rem, 1fr)); }
+  .nav-block__systems {
+    grid-template-columns: repeat(
+      min(var(--nav-cols, 1), 2),
+      minmax(12rem, 1fr)
+    );
+  }
 }
 
 @media (max-width: 720px) {
-  .nav-block__systems { grid-template-columns: 1fr; }
+  .nav-block__systems {
+    grid-template-columns: 1fr;
+  }
 }
 
 .nav-system {
@@ -7598,8 +7821,10 @@ button.nav-card:hover {
 }
 
 /* Phase R1: resources register (docs/phase-r/design-resources.md §2). */
-.inventory-page :is(input:not([type="radio"], [type="checkbox"], [type="file"])),
-.basemap-settings :is(input:not([type="radio"], [type="checkbox"], [type="file"])) {
+.inventory-page
+  :is(input:not([type="radio"], [type="checkbox"], [type="file"])),
+.basemap-settings
+  :is(input:not([type="radio"], [type="checkbox"], [type="file"])) {
   font: inherit;
   color: var(--text);
   background: var(--surface);
@@ -7754,7 +7979,13 @@ button.nav-card:hover {
 }
 /* The decision window and the permissions page (L4), the dry run (L5a), the field agents (F): text, date and number fields drawn like the others. */
 :is(.win-page, .perm-page, .drills-page, .drill-page, .field-agents-page)
-  :is(input:not([type]), input[type="text"], input[type="date"], input[type="datetime-local"], input[type="number"]) {
+  :is(
+    input:not([type]),
+    input[type="text"],
+    input[type="date"],
+    input[type="datetime-local"],
+    input[type="number"]
+  ) {
   font: inherit;
   color: var(--text);
   background: var(--surface);
@@ -8423,7 +8654,13 @@ button.nav-card:hover {
   align-items: start;
 }
 .win-bar--hidden {
-  background: repeating-linear-gradient(45deg, var(--border), var(--border) 3px, transparent 3px, transparent 6px);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--border),
+    var(--border) 3px,
+    transparent 3px,
+    transparent 6px
+  );
 }
 .win-quick {
   display: flex;
@@ -9031,26 +9268,61 @@ button.nav-card:hover {
   background: var(--surface-2);
 }
 
-/* Respectful language (rule 4): a hidden obscene or insulting word in a citizen's text. Purple tint, never the word.
-   A threat, incitement or terrorism stays readable, red tint (the operator must read it). */
-.masked-word {
+/* Respectful language (rule 4, Yamen 2026-12-05): the words of a citizen's text the API never sends. An obscene or
+   insulting word is shaded grey, a threat, incitement or terrorism red; a granted reader clicks one to read it alone,
+   and printing keeps it shaded unless the reader may print clear. */
+.shaded-word {
   display: inline-block;
   padding: 0 0.35em;
   border-radius: 4px;
-  border: 1px dashed var(--tone-purple-ink);
-  background: var(--tone-purple-tint);
-  color: var(--tone-purple-ink);
   letter-spacing: 0.1em;
   user-select: none;
   cursor: help;
 }
-
-.flagged-word {
-  padding: 0 0.2em;
-  border-radius: 4px;
-  border-bottom: 2px solid var(--tone-red-ink);
+.shaded-word--hide {
+  border: 1px dashed var(--tone-slate-ink);
+  background: var(--tone-slate-tint);
+  color: var(--tone-slate-ink);
+}
+.shaded-word--flag {
+  border: 1px dashed var(--tone-red-ink);
   background: var(--tone-red-tint);
   color: var(--tone-red-ink);
+}
+.shaded-word[role="button"] {
+  cursor: pointer;
+}
+.shaded-word[role="button"]:focus-visible {
+  outline: 2px solid var(--focus, var(--tone-red-ink));
+  outline-offset: 1px;
+}
+.shaded-word--open {
+  border-style: solid;
+  letter-spacing: normal;
+  user-select: text;
+}
+.shaded-word--open .shaded-word__dots,
+.shaded-word__print {
+  display: none;
+}
+@media print {
+  .shaded-word__word {
+    display: none !important;
+  }
+  .shaded-word--open .shaded-word__dots {
+    display: inline;
+  }
+  .shaded-word--printable {
+    border: none;
+    background: none;
+    letter-spacing: normal;
+  }
+  .shaded-word--printable .shaded-word__dots {
+    display: none;
+  }
+  .shaded-word--printable .shaded-word__print {
+    display: inline;
+  }
 }
 
 /* ------------------------------------------------------------------ training centre (docs/learning.md) */
@@ -9167,7 +9439,8 @@ button.nav-card:hover {
   max-inline-size: 44rem;
 }
 
-.archive__form :is(input:not([type="radio"], [type="checkbox"], [type="file"])) {
+.archive__form
+  :is(input:not([type="radio"], [type="checkbox"], [type="file"])) {
   min-block-size: 2.25rem;
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--border);
@@ -9308,7 +9581,9 @@ button.nav-card:hover {
 }
 
 .map--focused {
-  box-shadow: 0 0 0 2px #8fa8ff, 0 8px 30px rgb(31 63 160 / 35%);
+  box-shadow:
+    0 0 0 2px #8fa8ff,
+    0 8px 30px rgb(31 63 160 / 35%);
 }
 
 .map-focus-exit {
@@ -9390,7 +9665,9 @@ button.nav-card:hover {
 /* A saved place: a glass bookmark in the colour of its kind. */
 .map-poi--place {
   border: 2px solid rgb(255 255 255 / 85%);
-  box-shadow: 0 2px 6px rgb(14 20 38 / 40%), inset 0 1px 0 rgb(255 255 255 / 45%);
+  box-shadow:
+    0 2px 6px rgb(14 20 38 / 40%),
+    inset 0 1px 0 rgb(255 255 255 / 45%);
 }
 
 /* Phase N (docs/phase-n/design-n.md §3): the disaster view, the list of disasters beside their map. */
@@ -9700,7 +9977,11 @@ button.nav-card:hover {
   block-size: 1.4rem;
   border: 1px solid var(--surface);
   /* The share of the busiest hour, from transparent to the red of the fire family. */
-  background: color-mix(in srgb, var(--tone-red) calc(var(--heat, 0) * 100%), transparent);
+  background: color-mix(
+    in srgb,
+    var(--tone-red) calc(var(--heat, 0) * 100%),
+    transparent
+  );
 }
 
 /* Phase S2: the record of a mission (times in order, crew, resources) and its durations. */
@@ -10002,11 +10283,24 @@ button.nav-card:hover {
 }
 
 /* Cross-tabulations (analytics): a rise is the error tone, a fall the ok tone (fewer interventions is better). */
-.cross td { white-space: nowrap; }
-.cross__up { color: var(--error-text); font-weight: 600; }
-.cross__down { color: var(--ok-text); font-weight: 600; }
-.cross__findings { margin: 0 0 12px; padding-inline-start: 1.2em; }
-.cross__findings li { margin-bottom: 4px; }
+.cross td {
+  white-space: nowrap;
+}
+.cross__up {
+  color: var(--error-text);
+  font-weight: 600;
+}
+.cross__down {
+  color: var(--ok-text);
+  font-weight: 600;
+}
+.cross__findings {
+  margin: 0 0 12px;
+  padding-inline-start: 1.2em;
+}
+.cross__findings li {
+  margin-bottom: 4px;
+}
 
 /* SNACR studies (the Office's six tables): units span their délégations, subtotals and totals stand out. */
 .snacr-study th[scope="rowgroup"] {
@@ -10326,9 +10620,15 @@ button.nav-card:hover {
   background: var(--tone-red-tint);
   color: var(--tone-red-ink);
 }
-.kpi--op-I { border-inline-start-color: var(--tone-green); }
-.kpi--op-U { border-inline-start-color: var(--tone-navy); }
-.kpi--op-D { border-inline-start-color: var(--tone-red); }
+.kpi--op-I {
+  border-inline-start-color: var(--tone-green);
+}
+.kpi--op-U {
+  border-inline-start-color: var(--tone-navy);
+}
+.kpi--op-D {
+  border-inline-start-color: var(--tone-red);
+}
 .change-columns {
   list-style: none;
   margin: 0;
@@ -10485,11 +10785,21 @@ body::after {
 }
 
 .brand-coin--red {
-  background: radial-gradient(circle at 35% 30%, #c8394c 0%, #9b1b2c 55%, #5e0f1a 100%);
+  background: radial-gradient(
+    circle at 35% 30%,
+    #c8394c 0%,
+    #9b1b2c 55%,
+    #5e0f1a 100%
+  );
 }
 
 .brand-coin--blue {
-  background: radial-gradient(circle at 35% 30%, #4a6ad0 0%, #1f3fa0 55%, #0e2160 100%);
+  background: radial-gradient(
+    circle at 35% 30%,
+    #4a6ad0 0%,
+    #1f3fa0 55%,
+    #0e2160 100%
+  );
 }
 
 .brand-coin:focus-visible {
@@ -10575,9 +10885,15 @@ body::after {
   animation: ops-room-pulse 2s infinite;
 }
 @keyframes ops-room-pulse {
-  0% { box-shadow: 0 0 0 0 rgb(76 199 114 / 60%); }
-  70% { box-shadow: 0 0 0 8px rgb(76 199 114 / 0%); }
-  100% { box-shadow: 0 0 0 0 rgb(76 199 114 / 0%); }
+  0% {
+    box-shadow: 0 0 0 0 rgb(76 199 114 / 60%);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgb(76 199 114 / 0%);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(76 199 114 / 0%);
+  }
 }
 .ops-room__clock {
   color: var(--or-muted);
@@ -10995,7 +11311,10 @@ body::after {
 }
 .sql-connection__fields {
   display: grid;
-  grid-template-columns: minmax(11rem, 1.3fr) minmax(9rem, 1.2fr) minmax(5rem, 0.6fr) repeat(3, minmax(7rem, 1fr)) minmax(9rem, 1fr) auto;
+  grid-template-columns: minmax(11rem, 1.3fr) minmax(9rem, 1.2fr) minmax(
+      5rem,
+      0.6fr
+    ) repeat(3, minmax(7rem, 1fr)) minmax(9rem, 1fr) auto;
   gap: 0.6rem;
   align-items: end;
 }
@@ -11049,7 +11368,10 @@ body::after {
 }
 .sql-console__grid {
   display: grid;
-  grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr) minmax(15rem, 20rem);
+  grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr) minmax(
+      15rem,
+      20rem
+    );
   gap: 1rem;
   align-items: start;
 }
@@ -12441,9 +12763,15 @@ body::after {
 .aw-kpis {
   margin-block-end: 1rem;
 }
-.aw-kpi--pending { border-inline-start-color: var(--tone-orange); }
-.aw-kpi--due { border-inline-start-color: var(--tone-amber); }
-.aw-kpi--personal { border-inline-start-color: var(--tone-green); }
+.aw-kpi--pending {
+  border-inline-start-color: var(--tone-orange);
+}
+.aw-kpi--due {
+  border-inline-start-color: var(--tone-amber);
+}
+.aw-kpi--personal {
+  border-inline-start-color: var(--tone-green);
+}
 .aw-queue {
   margin-block-end: 1rem;
 }
@@ -12601,10 +12929,18 @@ body::after {
   border-radius: 4px 4px 0 0;
   min-block-size: 2px;
 }
-.fleet-report__bar.tone-red span[aria-hidden] { background: var(--tone-red); }
-.fleet-report__bar.tone-amber span[aria-hidden] { background: var(--tone-amber); }
-.fleet-report__bar.tone-green span[aria-hidden] { background: var(--tone-green); }
-.fleet-report__bar.tone-slate span[aria-hidden] { background: var(--tone-slate); }
+.fleet-report__bar.tone-red span[aria-hidden] {
+  background: var(--tone-red);
+}
+.fleet-report__bar.tone-amber span[aria-hidden] {
+  background: var(--tone-amber);
+}
+.fleet-report__bar.tone-green span[aria-hidden] {
+  background: var(--tone-green);
+}
+.fleet-report__bar.tone-slate span[aria-hidden] {
+  background: var(--tone-slate);
+}
 .fleet-map-layers {
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -12655,23 +12991,66 @@ body::after {
   overflow-x: auto;
   max-inline-size: 100%;
 }
-.fleet-parts table { inline-size: 100%; }
-.fleet-parts caption { text-align: start; font-weight: 600; }
-.fleet-parts input { inline-size: 100%; min-inline-size: 5rem; }
+.fleet-parts table {
+  inline-size: 100%;
+}
+.fleet-parts caption {
+  text-align: start;
+  font-weight: 600;
+}
+.fleet-parts input {
+  inline-size: 100%;
+  min-inline-size: 5rem;
+}
 
 /* Phase I2: the periodic inspections (docs/phase-i/design-i.md); tones follow docs/design-system.md. */
-.chip--insp-green { color: var(--tone-green-ink); background: var(--tone-green-tint); }
-.chip--insp-amber { color: var(--tone-amber-ink); background: var(--tone-amber-tint); }
-.chip--insp-red { color: var(--tone-red-ink); background: var(--tone-red-tint); }
-.chip--insp-slate { color: var(--tone-slate-ink); background: var(--tone-slate-tint); }
-.chip--insp-mission-planned { color: var(--tone-sky-ink); background: var(--tone-sky-tint); }
-.chip--insp-mission-live { color: var(--tone-amber-ink); background: var(--tone-amber-tint); }
-.chip--insp-mission-done { color: var(--tone-green-ink); background: var(--tone-green-tint); }
-.chip--insp-mission-cancelled { color: var(--tone-slate-ink); background: var(--tone-slate-tint); }
-.chip--insp-prio-high { color: var(--tone-red-ink); background: var(--tone-red-tint); }
-.chip--insp-prio-medium { color: var(--tone-amber-ink); background: var(--tone-amber-tint); }
-.chip--insp-prio-low { color: var(--tone-slate-ink); background: var(--tone-slate-tint); }
-.kpi--insp { border-inline-start-color: var(--tone-navy); }
+.chip--insp-green {
+  color: var(--tone-green-ink);
+  background: var(--tone-green-tint);
+}
+.chip--insp-amber {
+  color: var(--tone-amber-ink);
+  background: var(--tone-amber-tint);
+}
+.chip--insp-red {
+  color: var(--tone-red-ink);
+  background: var(--tone-red-tint);
+}
+.chip--insp-slate {
+  color: var(--tone-slate-ink);
+  background: var(--tone-slate-tint);
+}
+.chip--insp-mission-planned {
+  color: var(--tone-sky-ink);
+  background: var(--tone-sky-tint);
+}
+.chip--insp-mission-live {
+  color: var(--tone-amber-ink);
+  background: var(--tone-amber-tint);
+}
+.chip--insp-mission-done {
+  color: var(--tone-green-ink);
+  background: var(--tone-green-tint);
+}
+.chip--insp-mission-cancelled {
+  color: var(--tone-slate-ink);
+  background: var(--tone-slate-tint);
+}
+.chip--insp-prio-high {
+  color: var(--tone-red-ink);
+  background: var(--tone-red-tint);
+}
+.chip--insp-prio-medium {
+  color: var(--tone-amber-ink);
+  background: var(--tone-amber-tint);
+}
+.chip--insp-prio-low {
+  color: var(--tone-slate-ink);
+  background: var(--tone-slate-tint);
+}
+.kpi--insp {
+  border-inline-start-color: var(--tone-navy);
+}
 
 .inspections-head {
   display: flex;
@@ -12681,7 +13060,9 @@ body::after {
   gap: 0.5rem;
   margin-block-end: 0.75rem;
 }
-.inspections-head h2 { margin: 0; }
+.inspections-head h2 {
+  margin: 0;
+}
 
 .inspections-levels,
 .inspections-sites,
@@ -12695,11 +13076,18 @@ body::after {
   list-style: none;
 }
 .inspections-answers,
-.inspections-recs { flex-direction: column; }
-.inspections-recs { gap: 0.25rem; }
+.inspections-recs {
+  flex-direction: column;
+}
+.inspections-recs {
+  gap: 0.25rem;
+}
 
 .inspections-mission,
-.inspections-account { display: grid; gap: 0.5rem; }
+.inspections-account {
+  display: grid;
+  gap: 0.5rem;
+}
 
 .inspections-inline {
   display: flex;
@@ -12709,7 +13097,10 @@ body::after {
 }
 
 .inspections-form,
-.inspections-sitesform { display: grid; gap: 0.75rem; }
+.inspections-sitesform {
+  display: grid;
+  gap: 0.75rem;
+}
 .inspections-site {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
@@ -12734,13 +13125,23 @@ body::after {
   gap: 0.5rem 1rem;
   margin: 0;
 }
-.facts dt { color: var(--muted); font-size: 0.85rem; }
-.facts dd { margin: 0; font-weight: 600; }
+.facts dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+}
 
 @media print {
   .inspections-page .tabs,
-  .inspections-inline { display: none; }
-  .inspections-site { background: none; }
+  .inspections-inline {
+    display: none;
+  }
+  .inspections-site {
+    background: none;
+  }
 }
 
 /* ---------- Informing the partner bodies by phone (OS20, docs/phase-os20/design-os20.md) ---------- */
@@ -13040,7 +13441,8 @@ body::after {
   padding: 0.4rem 0.6rem;
   min-block-size: 2.75rem;
 }
-:is(.liaison-panel, .liaison-form, .liaison-filters, .liaison-picker) :is(input[type="search"], select) {
+:is(.liaison-panel, .liaison-form, .liaison-filters, .liaison-picker)
+  :is(input[type="search"], select) {
   min-block-size: 2.75rem;
 }
 :is(.liaison-panel, .liaison-form) .required {
@@ -13129,11 +13531,21 @@ body::after {
   flex-direction: column;
   gap: 0.5rem;
 }
-.par-team--green { border-inline-start-color: var(--tone-green); }
-.par-team--amber { border-inline-start-color: var(--tone-amber); }
-.par-team--red { border-inline-start-color: var(--tone-red); }
-.par-team--slate { border-inline-start-color: var(--tone-slate, #5b6478); }
-.par-team--navy { border-inline-start-color: var(--tone-navy); }
+.par-team--green {
+  border-inline-start-color: var(--tone-green);
+}
+.par-team--amber {
+  border-inline-start-color: var(--tone-amber);
+}
+.par-team--red {
+  border-inline-start-color: var(--tone-red);
+}
+.par-team--slate {
+  border-inline-start-color: var(--tone-slate, #5b6478);
+}
+.par-team--navy {
+  border-inline-start-color: var(--tone-navy);
+}
 .par-team__head {
   display: flex;
   gap: 0.75rem;
@@ -13161,7 +13573,9 @@ body::after {
   direction: ltr;
   text-align: end;
 }
-.par-team--red .par-timer__value { color: var(--tone-red-ink); }
+.par-team--red .par-timer__value {
+  color: var(--tone-red-ink);
+}
 .par-timer__bar {
   display: block;
   block-size: 6px;
@@ -13174,8 +13588,12 @@ body::after {
   block-size: 100%;
   background: var(--tone-green);
 }
-.par-team--amber .par-timer__bar > span { background: var(--tone-amber); }
-.par-team--red .par-timer__bar > span { background: var(--tone-red); }
+.par-team--amber .par-timer__bar > span {
+  background: var(--tone-amber);
+}
+.par-team--red .par-timer__bar > span {
+  background: var(--tone-red);
+}
 .par-members {
   display: flex;
   flex-wrap: wrap;
@@ -13426,15 +13844,33 @@ body::after {
 }
 
 /* OS2-3 and OS2-4 (Yamen 2026-11-13): statistics and review of the call-taking cards. */
-.cc-tone-green { background: var(--tone-green); }
-.cc-tone-teal { background: var(--tone-teal); }
-.cc-tone-amber { background: var(--tone-amber); }
-.cc-tone-red { background: var(--tone-red); }
-.cc-tone-purple { background: var(--tone-purple); }
-.cc-tone-orange { background: var(--tone-orange); }
-.cc-tone-slate { background: var(--tone-slate); }
-.cc-tone-navy { background: var(--tone-navy); }
-.cc-tone-navy-soft { background: color-mix(in srgb, var(--tone-navy) 45%, var(--surface)); }
+.cc-tone-green {
+  background: var(--tone-green);
+}
+.cc-tone-teal {
+  background: var(--tone-teal);
+}
+.cc-tone-amber {
+  background: var(--tone-amber);
+}
+.cc-tone-red {
+  background: var(--tone-red);
+}
+.cc-tone-purple {
+  background: var(--tone-purple);
+}
+.cc-tone-orange {
+  background: var(--tone-orange);
+}
+.cc-tone-slate {
+  background: var(--tone-slate);
+}
+.cc-tone-navy {
+  background: var(--tone-navy);
+}
+.cc-tone-navy-soft {
+  background: color-mix(in srgb, var(--tone-navy) 45%, var(--surface));
+}
 .cc-stats,
 .cc-review {
   display: grid;
@@ -13565,7 +14001,10 @@ body::after {
   inline-size: 64px;
   block-size: 64px;
   border-radius: 50%;
-  background: conic-gradient(var(--tone-green) 0 var(--p), var(--surface-2) var(--p) 100%);
+  background: conic-gradient(
+    var(--tone-green) 0 var(--p),
+    var(--surface-2) var(--p) 100%
+  );
   display: grid;
   place-items: center;
   flex: none;
@@ -13733,7 +14172,9 @@ body::after {
 }
 
 /* OS14: people and places exposed, the tab of the crisis axis (components/crisis/ExposurePanel.tsx). */
-.layer-toggle--exposure { --sw: #c78f00; }
+.layer-toggle--exposure {
+  --sw: #c78f00;
+}
 /* The axis page also carries the dark wall's .ops-room ink: the panel keeps the page ink. */
 .exposure {
   color: var(--text);
@@ -13800,7 +14241,9 @@ body::after {
 }
 
 /* OS15: the building damage cards of a crisis axis (components/crisis/BuildingsPanel.tsx). */
-.layer-toggle--buildings { --sw: var(--tone-red); }
+.layer-toggle--buildings {
+  --sw: var(--tone-red);
+}
 .bld {
   color: var(--text);
 }
@@ -14290,7 +14733,13 @@ body::after {
   margin: 0;
 }
 :is(.fleet-page, .record-odometer)
-  :is(input:not([type]), input[type="text"], input[type="date"], input[type="month"], input[type="number"]) {
+  :is(
+    input:not([type]),
+    input[type="text"],
+    input[type="date"],
+    input[type="month"],
+    input[type="number"]
+  ) {
   font: inherit;
   color: var(--text);
   background: var(--surface);
@@ -14407,7 +14856,12 @@ body::after {
 }
 /* OS4: the rules, the crew editor and the crew log draw their text, date and number fields like the others. */
 :is(.exchange-view, .exchange-log__form, .exchange-rules)
-  :is(input:not([type]), input[type="text"], input[type="date"], input[type="number"]) {
+  :is(
+    input:not([type]),
+    input[type="text"],
+    input[type="date"],
+    input[type="number"]
+  ) {
   font: inherit;
   color: var(--text);
   background: var(--surface);
@@ -15930,12 +16384,24 @@ body::after {
 
 /* The thumbnail shows the view the chip switches to. */
 .map-controls__chip--satellite {
-  background: radial-gradient(circle at 30% 30%, #6f7d3e, #4b5a2a 40%, #8a7a52 70%, #1d3a5c 71%);
+  background: radial-gradient(
+    circle at 30% 30%,
+    #6f7d3e,
+    #4b5a2a 40%,
+    #8a7a52 70%,
+    #1d3a5c 71%
+  );
 }
 
 .map-controls__chip--map {
   background:
-    linear-gradient(20deg, transparent 45%, #f5b400 46%, #f5b400 50%, transparent 51%),
+    linear-gradient(
+      20deg,
+      transparent 45%,
+      #f5b400 46%,
+      #f5b400 50%,
+      transparent 51%
+    ),
     linear-gradient(135deg, #f2efe9 60%, #aad3df 60%);
 }
 
@@ -16592,8 +17058,13 @@ body::after {
 .tabs--sub {
   margin-block-start: -0.25rem;
 }
-.training-page :is(input:not([type="checkbox"], [type="file"], [type="radio"], [type="range"]), select),
-.training-agent :is(input:not([type="checkbox"], [type="file"], [type="radio"]), select) {
+.training-page
+  :is(
+    input:not([type="checkbox"], [type="file"], [type="radio"], [type="range"]),
+    select
+  ),
+.training-agent
+  :is(input:not([type="checkbox"], [type="file"], [type="radio"]), select) {
   font: inherit;
   color: var(--text);
   background: var(--surface);
@@ -16927,7 +17398,6 @@ body::after {
   flex-basis: 4.5rem;
   min-inline-size: 4.5rem;
 }
-
 
 /* OS11 package B: the odometer, the oil, the fuel vouchers and the costs of the vehicles. */
 .stepper--wide > input.stepper__value[type="number"] {

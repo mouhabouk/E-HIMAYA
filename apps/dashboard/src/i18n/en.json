@@ -8533,7 +8533,8 @@
   },
   "moderation": {
     "masked": "Offensive word hidden",
-    "flagged": "Threat, incitement or violence"
+    "flagged": "Threat, incitement or violence",
+    "clickToRead": "Click to read the word: {{what}}"
   },
   "learning": {
     "title": "Training centre",

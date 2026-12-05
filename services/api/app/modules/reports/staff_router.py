@@ -25,7 +25,7 @@ from app.modules.orgs import service as orgs
 from app.modules.orgs.models import Organization
 from app.modules.reports import intake, jurisdiction, schemas, service
 from app.modules.reports.domain import TRANSITIONS, Category, Status
-from app.modules.reports.models import Media, MedicalAttachment, ReporterContext
+from app.modules.reports.models import Media, MedicalAttachment, Report, ReporterContext
 from app.modules.reports.uploads import media_url
 
 router = APIRouter(prefix="/api/v1/staff", tags=["staff"])
@@ -298,11 +298,11 @@ def analysis_out(analysis: Analysis, media: list[Media]) -> schemas.AnalysisOut:
         schemas.Transcript(
             media_id=m.id,
             kind=m.kind,
-            text=m.transcript,
+            text=moderation.shade(m.transcript),
             language=(m.analysis or {}).get("language"),
             language_probability=(m.analysis or {}).get("language_probability"),
             duration_s=m.duration_s,
-            translation_ar=m.translation_ar,
+            translation_ar=moderation.shade(m.translation_ar),
             error=(m.analysis or {}).get("error"),
             model=(m.analysis or {}).get("model"),
             text_masks=moderation.masks(m.transcript),
@@ -339,6 +339,74 @@ async def get_report(principal: StaffReader, session: Session, report_id: uuid.U
     )
     await session.commit()
     return detail
+
+
+async def _readable(session: AsyncSession, principal: Principal, report_id: uuid.UUID) -> Report:
+    found = await service.staff_summary(session, report_id)
+    if found is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
+    _, report = found
+    require(await authorize(session, principal, Action.REPORT_READ, await service.report_ctx(session, report)))
+    return report
+
+
+@router.post("/reports/{report_id}/masked-word", response_model=schemas.MaskedWordOut)
+async def reveal_word(
+    principal: StaffReader, session: Session, report_id: uuid.UUID, body: schemas.MaskedWordIn
+) -> schemas.MaskedWordOut:
+    """One shaded word of a report, for a reader the system administrator granted «كشف الكلمة المظلّلة»
+    (``reports.reveal_word``, dormant: the catalogue refuses this route to everyone else). Audited without the word."""
+    report = await _readable(session, principal, report_id)
+    if body.field in ("text", "text_ar"):
+        source = report.text_original if body.field == "text" else report.text_ar
+    else:
+        media_list = (await service.media_for(session, [report.id]))[report.id]
+        media = next((m for m in media_list if m.id == body.media_id), None)
+        if media is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "not_found")
+        source = media.transcript if body.field == "transcript" else media.translation_ar
+    found = moderation.word_at(source, body.start)
+    if found is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no_masked_word")
+    word, kind = found
+    details: dict[str, str | int] = {"field": body.field, "start": body.start, "kind": kind}
+    if body.media_id is not None:
+        details["media_id"] = str(body.media_id)
+    await audit.record(
+        session,
+        actor=actor_of(principal),
+        action="report.reveal_word",
+        target=f"report:{report.id}",
+        details=details,
+        gouvernorats=await service.gouvernorat_codes(session, report),
+    )
+    await session.commit()
+    return schemas.MaskedWordOut(word=word, kind=kind)
+
+
+@router.post("/reports/{report_id}/clear-text", response_model=schemas.ClearText)
+async def clear_text(principal: StaffReader, session: Session, report_id: uuid.UUID) -> schemas.ClearText:
+    """The report's texts without shading, for printing, to a reader granted «الطباعة دون تظليل»
+    (``reports.print_clear``, dormant). Audited."""
+    report = await _readable(session, principal, report_id)
+    media = (await service.media_for(session, [report.id]))[report.id]
+    await audit.record(
+        session,
+        actor=actor_of(principal),
+        action="report.print_clear",
+        target=f"report:{report.id}",
+        gouvernorats=await service.gouvernorat_codes(session, report),
+    )
+    await session.commit()
+    return schemas.ClearText(
+        text=report.text_original,
+        text_ar=report.text_ar,
+        transcripts=[
+            schemas.ClearTranscript(media_id=m.id, text=m.transcript, translation_ar=m.translation_ar)
+            for m in media
+            if m.kind in ("audio", "video") and m.transcript is not None
+        ],
+    )
 
 
 @router.get("/reports/{report_id}/medical", response_model=schemas.MedicalOut)

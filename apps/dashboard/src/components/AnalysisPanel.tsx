@@ -15,7 +15,7 @@ import {
 } from "../lib/types";
 import { AnalysisChip, PriorityBadge } from "./AiBadges";
 import { CategoryLabel } from "./CategoryIcon";
-import { MaskedText } from "./MaskedText";
+import { MaskedText, useClearText } from "./MaskedText";
 
 const CREDIBILITY_COMPONENTS = [
   "base",
@@ -46,13 +46,25 @@ function isOneOf<T extends string>(list: readonly T[], v: unknown): v is T {
 }
 
 /** Translated label for a machine key, with a translated fallback for keys added later by the API. */
-function labelOf(t: TFunction, prefix: string, known: readonly string[], key: string): string {
-  return isOneOf(known, key) ? t(`${prefix}.${key}`) : t("ai.componentOther", { key });
+function labelOf(
+  t: TFunction,
+  prefix: string,
+  known: readonly string[],
+  key: string,
+): string {
+  return isOneOf(known, key)
+    ? t(`${prefix}.${key}`)
+    : t("ai.componentOther", { key });
 }
 
-export function languageLabel(t: TFunction, code: string | null | undefined): string {
+export function languageLabel(
+  t: TFunction,
+  code: string | null | undefined,
+): string {
   if (!code) return t("common.notAvailable");
-  return isOneOf(TEXT_LANGS, code) ? t(`languages.${code}`) : code.toUpperCase();
+  return isOneOf(TEXT_LANGS, code)
+    ? t(`languages.${code}`)
+    : code.toUpperCase();
 }
 
 /**
@@ -62,8 +74,15 @@ export function languageLabel(t: TFunction, code: string | null | undefined): st
 function SensitiveSite({ component }: { component: ScoreComponent }) {
   const { t } = useTranslation();
   const fmt = useFormat();
-  const { org_id: orgId, name, distance_m: distance, reason, counted } = component.detail;
-  if (reason === "no_site_nearby") return <span className="muted score-source">{t("ai.sensitive.none")}</span>;
+  const {
+    org_id: orgId,
+    name,
+    distance_m: distance,
+    reason,
+    counted,
+  } = component.detail;
+  if (reason === "no_site_nearby")
+    return <span className="muted score-source">{t("ai.sensitive.none")}</span>;
   if (component.value === null || component.value === undefined) return null;
   if (typeof orgId !== "string" || typeof name !== "string") {
     return <span className="muted score-source">{t("ai.sensitive.none")}</span>;
@@ -73,7 +92,9 @@ function SensitiveSite({ component }: { component: ScoreComponent }) {
       <Link to={`/orgs/${encodeURIComponent(orgId)}`} dir="auto">
         {name}
       </Link>
-      {typeof distance === "number" && <> · {t("ai.sensitive.site", { distance: fmt.meters(distance) })}</>}
+      {typeof distance === "number" && (
+        <> · {t("ai.sensitive.site", { distance: fmt.meters(distance) })}</>
+      )}
       {typeof reason === "string" && (
         <>
           {" · "}
@@ -92,10 +113,17 @@ function VisionSource({ component }: { component: ScoreComponent }) {
   const { t } = useTranslation();
   const { label, source } = component.detail;
   if (component.value === null || component.value === undefined) return null;
-  if ((label !== "fire" && label !== "smoke") || (source !== "stream" && source !== "image")) return null;
+  if (
+    (label !== "fire" && label !== "smoke") ||
+    (source !== "stream" && source !== "image")
+  )
+    return null;
   return (
     <span className="muted score-source">
-      {t("ai.visionSource", { label: t(`streams.label.${label}`), source: t(`ai.visionSourceKind.${source}`) })}
+      {t("ai.visionSource", {
+        label: t(`streams.label.${label}`),
+        source: t(`ai.visionSourceKind.${source}`),
+      })}
     </span>
   );
 }
@@ -104,7 +132,8 @@ function PriorityBreakdown({ score }: { score: ExplainedScore }) {
   const { t } = useTranslation();
   const fmt = useFormat();
   const value = (c: ScoreComponent) => {
-    if (c.value === null || c.value === undefined) return <span className="muted">{t("ai.panel.noDataYet")}</span>;
+    if (c.value === null || c.value === undefined)
+      return <span className="muted">{t("ai.panel.noDataYet")}</span>;
     const v = Math.min(1, Math.max(0, c.value));
     return (
       <span className="meter-cell">
@@ -121,7 +150,9 @@ function PriorityBreakdown({ score }: { score: ExplainedScore }) {
         {t("ai.panel.priority")} <PriorityBadge score={score.score} />
       </h3>
       <table className="score-table">
-        <caption className="visually-hidden">{t("ai.panel.priorityCaption")}</caption>
+        <caption className="visually-hidden">
+          {t("ai.panel.priorityCaption")}
+        </caption>
         <thead>
           <tr>
             <th scope="col">{t("ai.panel.component")}</th>
@@ -135,22 +166,39 @@ function PriorityBreakdown({ score }: { score: ExplainedScore }) {
           {score.components.map((c) => {
             const source = c.detail.source;
             return (
-              <tr key={c.key} className={c.value === null || c.value === undefined ? "score-row--nodata" : undefined}>
+              <tr
+                key={c.key}
+                className={
+                  c.value === null || c.value === undefined
+                    ? "score-row--nodata"
+                    : undefined
+                }
+              >
                 <th scope="row">
                   {labelOf(t, "ai.components", PRIORITY_COMPONENTS, c.key)}
                   {typeof c.weight === "number" && (
-                    <span className="muted score-weight">{t("ai.panel.weight", { weight: fmt.number(c.weight) })}</span>
+                    <span className="muted score-weight">
+                      {t("ai.panel.weight", { weight: fmt.number(c.weight) })}
+                    </span>
                   )}
                   {c.key === "lives" && isOneOf(LIVES_SOURCES, source) && (
                     <span className="muted score-source">
-                      {t("ai.panel.livesSource", { source: t(`ai.livesSource.${source}`) })}
+                      {t("ai.panel.livesSource", {
+                        source: t(`ai.livesSource.${source}`),
+                      })}
                     </span>
                   )}
-                  {c.key === "sensitive_sites" && <SensitiveSite component={c} />}
+                  {c.key === "sensitive_sites" && (
+                    <SensitiveSite component={c} />
+                  )}
                   {c.key === "vision_fire" && <VisionSource component={c} />}
                 </th>
                 <td>{value(c)}</td>
-                <td className="num">{c.value === null || c.value === undefined ? "—" : fmt.decimal(c.points)}</td>
+                <td className="num">
+                  {c.value === null || c.value === undefined
+                    ? "—"
+                    : fmt.decimal(c.points)}
+                </td>
               </tr>
             );
           })}
@@ -167,15 +215,24 @@ function CredibilityBreakdown({ score }: { score: ExplainedScore }) {
     <div className="ai-score">
       <h3>
         {t("ai.panel.credibility")}{" "}
-        <span className="score-total">{t("ai.panel.outOf", { score: fmt.number(score.score) })}</span>
+        <span className="score-total">
+          {t("ai.panel.outOf", { score: fmt.number(score.score) })}
+        </span>
       </h3>
       <table className="score-table">
-        <caption className="visually-hidden">{t("ai.panel.credibilityCaption")}</caption>
+        <caption className="visually-hidden">
+          {t("ai.panel.credibilityCaption")}
+        </caption>
         <tbody>
           {score.components.map((c) => (
             <tr key={c.key}>
-              <th scope="row">{labelOf(t, "ai.credibility", CREDIBILITY_COMPONENTS, c.key)}</th>
-              <td className={`num points ${c.points < 0 ? "points--neg" : "points--pos"}`} dir="ltr">
+              <th scope="row">
+                {labelOf(t, "ai.credibility", CREDIBILITY_COMPONENTS, c.key)}
+              </th>
+              <td
+                className={`num points ${c.points < 0 ? "points--neg" : "points--pos"}`}
+                dir="ltr"
+              >
                 {fmt.signed(c.points)}
               </td>
             </tr>
@@ -186,7 +243,13 @@ function CredibilityBreakdown({ score }: { score: ExplainedScore }) {
   );
 }
 
-function ExtractionView({ extraction, reported }: { extraction: Extraction; reported: StaffReportDetail["category"] }) {
+function ExtractionView({
+  extraction,
+  reported,
+}: {
+  extraction: Extraction;
+  reported: StaffReportDetail["category"];
+}) {
   const { t } = useTranslation();
   const fmt = useFormat();
   const differs = extraction.category !== reported;
@@ -198,16 +261,26 @@ function ExtractionView({ extraction, reported }: { extraction: Extraction; repo
         <dt>{t("ai.panel.suggestedCategory")}</dt>
         <dd className={differs ? "suggested suggested--differs" : "suggested"}>
           <CategoryLabel category={extraction.category} />
-          {differs && <span className="tag tag--differs">{t("ai.panel.differsFromReported")}</span>}
+          {differs && (
+            <span className="tag tag--differs">
+              {t("ai.panel.differsFromReported")}
+            </span>
+          )}
         </dd>
         <dt>{t("ai.livesAtRisk")}</dt>
-        <dd className={extraction.lives_at_risk ? "flag--danger" : undefined}>{yesNo(extraction.lives_at_risk)}</dd>
+        <dd className={extraction.lives_at_risk ? "flag--danger" : undefined}>
+          {yesNo(extraction.lives_at_risk)}
+        </dd>
         <dt>{t("ai.panel.peopleTrapped")}</dt>
-        <dd className={extraction.people_trapped ? "flag--danger" : undefined}>{yesNo(extraction.people_trapped)}</dd>
+        <dd className={extraction.people_trapped ? "flag--danger" : undefined}>
+          {yesNo(extraction.people_trapped)}
+        </dd>
         <dt>{t("ai.panel.injured")}</dt>
         <dd>{fmt.number(extraction.injured_count)}</dd>
         <dt>{t("ai.panel.deaths")}</dt>
-        <dd className={extraction.deaths_reported ? "flag--danger" : undefined}>{yesNo(extraction.deaths_reported)}</dd>
+        <dd className={extraction.deaths_reported ? "flag--danger" : undefined}>
+          {yesNo(extraction.deaths_reported)}
+        </dd>
         <dt>{t("ai.panel.hazards")}</dt>
         <dd>
           {extraction.hazards.length === 0
@@ -243,10 +316,21 @@ function ExtractionView({ extraction, reported }: { extraction: Extraction; repo
   );
 }
 
-function TranscriptView({ item }: { item: Transcript }) {
+function TranscriptView({
+  item,
+  reportId,
+}: {
+  item: Transcript;
+  reportId: string;
+}) {
+  const clear = useClearText(reportId)?.transcripts.find(
+    (c) => c.media_id === item.media_id,
+  );
   const { t } = useTranslation();
   const fmt = useFormat();
-  const kind = isOneOf(MEDIA_KINDS, item.kind) ? t(`detail.mediaKind.${item.kind}`) : item.kind;
+  const kind = isOneOf(MEDIA_KINDS, item.kind)
+    ? t(`detail.mediaKind.${item.kind}`)
+    : item.kind;
   return (
     <li className="transcript">
       <p className="transcript__head">
@@ -271,15 +355,41 @@ function TranscriptView({ item }: { item: Transcript }) {
       ) : (
         <>
           {item.text && (
-            <blockquote className="report-text" lang={item.language ?? undefined} dir="auto">
-              <MaskedText text={item.text} masks={item.text_masks} />
+            <blockquote
+              className="report-text"
+              lang={item.language ?? undefined}
+              dir="auto"
+            >
+              <MaskedText
+                text={item.text}
+                masks={item.text_masks}
+                source={{
+                  reportId,
+                  field: "transcript",
+                  mediaId: item.media_id,
+                }}
+                clear={clear?.text}
+              />
             </blockquote>
           )}
           {item.translation_ar && (
             <>
               <p className="muted translation-label">{t("ai.translation")}</p>
-              <blockquote className="report-text report-text--translation" lang="ar" dir="rtl">
-                <MaskedText text={item.translation_ar} masks={item.translation_ar_masks} />
+              <blockquote
+                className="report-text report-text--translation"
+                lang="ar"
+                dir="rtl"
+              >
+                <MaskedText
+                  text={item.translation_ar}
+                  masks={item.translation_ar_masks}
+                  source={{
+                    reportId,
+                    field: "translation_ar",
+                    mediaId: item.media_id,
+                  }}
+                  clear={clear?.translation_ar}
+                />
               </blockquote>
             </>
           )}
@@ -289,14 +399,21 @@ function TranscriptView({ item }: { item: Transcript }) {
   );
 }
 
-function AnalysisFooter({ analysis }: { analysis: NonNullable<StaffReportDetail["analysis"]> }) {
+function AnalysisFooter({
+  analysis,
+}: {
+  analysis: NonNullable<StaffReportDetail["analysis"]>;
+}) {
   const { t } = useTranslation();
   const fmt = useFormat();
-  const models = Object.entries(analysis.models).filter((e): e is [string, string] => typeof e[1] === "string");
+  const models = Object.entries(analysis.models).filter(
+    (e): e is [string, string] => typeof e[1] === "string",
+  );
   return (
     <footer className="ai-footer">
       <p>
-        {t(`ai.state.${analysis.state}`)} · {t("ai.panel.attempts", { count: analysis.attempts })} ·{" "}
+        {t(`ai.state.${analysis.state}`)} ·{" "}
+        {t("ai.panel.attempts", { count: analysis.attempts })} ·{" "}
         {t("ai.panel.updatedAt", { date: fmt.dateTime(analysis.updated_at) })}
       </p>
       <ul className="ai-steps">
@@ -306,7 +423,9 @@ function AnalysisFooter({ analysis }: { analysis: NonNullable<StaffReportDetail[
           return (
             <li key={step}>
               {t(`ai.steps.${step}`)}:{" "}
-              {isOneOf(STEP_STATES, state) ? t(`ai.stepState.${state}`) : t("common.notAvailable")}
+              {isOneOf(STEP_STATES, state)
+                ? t(`ai.stepState.${state}`)
+                : t("common.notAvailable")}
             </li>
           );
         })}
@@ -356,7 +475,9 @@ export function AnalysisPanel({ report }: { report: StaffReportDetail }) {
             <dd>
               {report.credibility_score === null
                 ? "—"
-                : t("ai.panel.outOf", { score: fmt.number(report.credibility_score) })}
+                : t("ai.panel.outOf", {
+                    score: fmt.number(report.credibility_score),
+                  })}
             </dd>
           </dl>
           <p className="muted">{t("ai.panel.noAnalysis")}</p>
@@ -369,15 +490,26 @@ export function AnalysisPanel({ report }: { report: StaffReportDetail }) {
             ) : (
               <p className="muted">{t("ai.panel.noPriority")}</p>
             )}
-            {analysis.credibility && <CredibilityBreakdown score={analysis.credibility} />}
+            {analysis.credibility && (
+              <CredibilityBreakdown score={analysis.credibility} />
+            )}
           </div>
-          {analysis.extraction && <ExtractionView extraction={analysis.extraction} reported={report.category} />}
+          {analysis.extraction && (
+            <ExtractionView
+              extraction={analysis.extraction}
+              reported={report.category}
+            />
+          )}
           {analysis.transcripts.length > 0 && (
             <div>
               <h3>{t("ai.panel.transcripts")}</h3>
               <ul className="transcripts">
                 {analysis.transcripts.map((tr) => (
-                  <TranscriptView key={tr.media_id} item={tr} />
+                  <TranscriptView
+                    key={tr.media_id}
+                    item={tr}
+                    reportId={report.id}
+                  />
                 ))}
               </ul>
             </div>

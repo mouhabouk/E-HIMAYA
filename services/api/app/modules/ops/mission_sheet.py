@@ -39,9 +39,11 @@ from app.core.access import Action, authorize
 from app.core.security import Principal
 from app.modules.ai.models import Analysis
 from app.modules.decision import routing
+from app.modules.features import service as features
 from app.modules.geo import service as geo_service
 from app.modules.geo.models import Gouvernorat
 from app.modules.identity.models import Profile
+from app.modules.moderation import service as moderation
 from app.modules.ops.models import Assignment, Incident, Resource, Shift, Unit
 from app.modules.orgs import service as orgs
 from app.modules.orgs.models import Organization
@@ -245,6 +247,7 @@ async def gather(session: AsyncSession, principal: Principal, assignment: Assign
     from app.modules.reports import callcards_router
 
     card = await callcards_router.mission_card(session, incident.id)
+    clear = await features.granted(principal, "reports.print_clear")
     return Sheet(
         number=f"{now.astimezone(TUNIS):%Y%m%d}-{str(assignment.id)[:8].upper()}",
         issued_at=assignment.created_at,
@@ -268,7 +271,12 @@ async def gather(session: AsyncSession, principal: Principal, assignment: Assign
         reporter_phone=phone,
         reporter_masked=masked,
         report_count=len(members),
-        texts=[(m.text_ar or m.text_original or "").strip() for m in members if (m.text_ar or m.text_original)][:5],
+        # A printed sheet keeps the shaded words shaded, unless the administrator granted printing clear (2026-12-05).
+        texts=[
+            (t if clear else moderation.shade(t) or "").strip()
+            for t in (m.text_ar or m.text_original for m in members)
+            if t
+        ][:5],
         lives_at_risk=lives,
         unit=unit.name_ar if unit else None,
         unit_phone=unit.phone if unit else None,

@@ -305,6 +305,37 @@ class Transcript(BaseModel):
     translation_ar_masks: list[tuple[int, int, MaskKind]] = Field(default_factory=list)
 
 
+MaskedField = Literal["text", "text_ar", "transcript", "translation_ar"]
+
+
+class MaskedWordIn(BaseModel):
+    """One shaded word to read (Yamen 2026-12-05): the field, the recording for a transcript, and where it begins
+    (``start`` of its mask, UTF-16 units)."""
+
+    field: MaskedField
+    media_id: uuid.UUID | None = None
+    start: Annotated[int, Field(ge=0)]
+
+
+class MaskedWordOut(BaseModel):
+    word: str
+    kind: MaskKind
+
+
+class ClearTranscript(BaseModel):
+    media_id: uuid.UUID
+    text: str | None
+    translation_ar: str | None
+
+
+class ClearText(BaseModel):
+    """The texts of a report without shading, for printing (``reports.print_clear``)."""
+
+    text: str | None
+    text_ar: str | None
+    transcripts: list[ClearTranscript] = Field(default_factory=list)
+
+
 class AnalysisOut(BaseModel):
     state: AnalysisState
     attempts: int

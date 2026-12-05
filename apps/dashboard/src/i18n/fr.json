@@ -8533,7 +8533,8 @@
   },
   "moderation": {
     "masked": "Mot grossier masqué",
-    "flagged": "Menace, incitation ou violence"
+    "flagged": "Menace, incitation ou violence",
+    "clickToRead": "Cliquer pour lire le mot : {{what}}"
   },
   "learning": {
     "title": "Centre d'entraînement",

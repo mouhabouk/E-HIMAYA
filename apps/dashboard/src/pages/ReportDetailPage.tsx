@@ -5,19 +5,37 @@ import { Link, useNavigate, useParams } from "react-router";
 import { PriorityBadge, VerificationBadge } from "../components/AiBadges";
 import { AnalysisPanel } from "../components/AnalysisPanel";
 import { ReporterSection } from "../components/BreakGlass";
-import { LocationHistorySearch, MedicalSection } from "../components/SafetyReportBits";
+import {
+  LocationHistorySearch,
+  MedicalSection,
+} from "../components/SafetyReportBits";
 import { CategoryLabel } from "../components/CategoryIcon";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { GroupingSection } from "../components/GroupingSection";
 import { LazyMapView } from "../components/LazyMap";
 import { LinkedStreams } from "../components/LinkedStreams";
-import { VisionImage, VisionSummary, visionDetections } from "../components/VisionResults";
+import {
+  VisionImage,
+  VisionSummary,
+  visionDetections,
+} from "../components/VisionResults";
 import { OrganizationCardPanel } from "../components/OrganizationCardPanel";
-import { ClaimBadge, EscalationTag, GeoStateTag } from "../components/Phase9Bits";
+import {
+  ClaimBadge,
+  EscalationTag,
+  GeoStateTag,
+} from "../components/Phase9Bits";
 import { ReportHandling } from "../components/ReportHandling";
 import { ReportCallCard } from "../components/ReportCallCard";
 import { LearningLabelSection } from "../components/LearningLabel";
-import { featureKindLabel, MapLegend, orgKindLabel, orgPois, pointsBounds, useLegendItems } from "../components/OrgBits";
+import {
+  featureKindLabel,
+  MapLegend,
+  orgKindLabel,
+  orgPois,
+  pointsBounds,
+  useLegendItems,
+} from "../components/OrgBits";
 import { StatusChip } from "../components/StatusChip";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
@@ -32,10 +50,16 @@ import { queryKeys } from "../lib/staffApi";
 import type { Media, ReportStatus, StaffReportDetail } from "../lib/types";
 import { useDraft } from "../lib/drafts";
 import { PageTitle } from "../components/PageTitle";
-import { MaskedText } from "../components/MaskedText";
+import { MaskedText, useClearText } from "../components/MaskedText";
 import { DictatedTextarea } from "../components/Dictation";
 
-function MediaItem({ media, onBroken }: { media: Media; onBroken: () => void }) {
+function MediaItem({
+  media,
+  onBroken,
+}: {
+  media: Media;
+  onBroken: () => void;
+}) {
   const { t } = useTranslation();
   const fmt = useFormat();
   const label = t(`detail.mediaKind.${media.kind}`);
@@ -44,18 +68,45 @@ function MediaItem({ media, onBroken }: { media: Media; onBroken: () => void }) 
     <li className="media card">
       <div className="media__preview">
         {playable && media.kind === "image" && (
-          <a href={media.url ?? undefined} target="_blank" rel="noopener noreferrer">
-            <VisionImage src={media.url ?? ""} alt={label} detections={visionDetections(media.analysis)} onError={onBroken} />
+          <a
+            href={media.url ?? undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <VisionImage
+              src={media.url ?? ""}
+              alt={label}
+              detections={visionDetections(media.analysis)}
+              onError={onBroken}
+            />
           </a>
         )}
         {playable && (media.kind === "video" || media.kind === "recording") && (
-          <video controls preload="metadata" aria-label={label} onError={onBroken}>
-            <source src={media.url ?? undefined} type={media.content_type ?? undefined} onError={onBroken} />
+          <video
+            controls
+            preload="metadata"
+            aria-label={label}
+            onError={onBroken}
+          >
+            <source
+              src={media.url ?? undefined}
+              type={media.content_type ?? undefined}
+              onError={onBroken}
+            />
           </video>
         )}
         {playable && media.kind === "audio" && (
-          <audio controls preload="metadata" aria-label={label} onError={onBroken}>
-            <source src={media.url ?? undefined} type={media.content_type ?? undefined} onError={onBroken} />
+          <audio
+            controls
+            preload="metadata"
+            aria-label={label}
+            onError={onBroken}
+          >
+            <source
+              src={media.url ?? undefined}
+              type={media.content_type ?? undefined}
+              onError={onBroken}
+            />
           </audio>
         )}
         {!playable && media.status === "quarantined" && (
@@ -68,14 +119,18 @@ function MediaItem({ media, onBroken }: { media: Media; onBroken: () => void }) 
             )}
           </>
         )}
-        {!playable && media.status !== "quarantined" && <p className="muted">{t("detail.mediaUnavailable")}</p>}
+        {!playable && media.status !== "quarantined" && (
+          <p className="muted">{t("detail.mediaUnavailable")}</p>
+        )}
       </div>
       <dl className="media__meta">
         <dt>{t("detail.mediaType")}</dt>
         <dd>{label}</dd>
         <dt>{t("detail.mediaStatusLabel")}</dt>
         <dd>
-          <span className={`tag tag--media-${media.status}`}>{t(`detail.mediaStatus.${media.status}`)}</span>
+          <span className={`tag tag--media-${media.status}`}>
+            {t(`detail.mediaStatus.${media.status}`)}
+          </span>
         </dd>
         {media.rejection_reason && (
           <>
@@ -84,7 +139,11 @@ function MediaItem({ media, onBroken }: { media: Media; onBroken: () => void }) 
           </>
         )}
         <dt>{t("detail.size")}</dt>
-        <dd>{media.bytes === null ? t("common.notAvailable") : fmt.bytes(media.bytes)}</dd>
+        <dd>
+          {media.bytes === null
+            ? t("common.notAvailable")
+            : fmt.bytes(media.bytes)}
+        </dd>
         {typeof media.duration_s === "number" && (
           <>
             <dt>{t("streams.columns.duration")}</dt>
@@ -95,7 +154,9 @@ function MediaItem({ media, onBroken }: { media: Media; onBroken: () => void }) 
           <>
             <dt>{t("streams.report.stream")}</dt>
             <dd>
-              <Link to={`/streams/${encodeURIComponent(media.stream_id)}`}>{t("streams.report.openStream")}</Link>
+              <Link to={`/streams/${encodeURIComponent(media.stream_id)}`}>
+                {t("streams.report.openStream")}
+              </Link>
             </dd>
           </>
         )}
@@ -117,7 +178,9 @@ function StatusChangeForm({ report }: { report: StaffReportDetail }) {
   const roles = user?.identity.roles ?? [];
   const options = statusChoices(report, roles);
   const [next, setNext] = useState<ReportStatus | "">("");
-  const [note, setNote, clearNote] = useDraft(`report:${report.id}:status-note`);
+  const [note, setNote, clearNote] = useDraft(
+    `report:${report.id}:status-note`,
+  );
   const [done, setDone] = useState(false);
   // Backlog G4: the status this operator was looking at when they started writing; a live change shows a notice.
   const [seenStatus, setSeenStatus] = useState(report.status);
@@ -126,7 +189,8 @@ function StatusChangeForm({ report }: { report: StaffReportDetail }) {
   const key = queryKeys.report(report.id);
 
   const mutation = useMutation({
-    mutationFn: (v: { status: ReportStatus; note: string }) => api.changeStatus(report.id, v.status, v.note),
+    mutationFn: (v: { status: ReportStatus; note: string }) =>
+      api.changeStatus(report.id, v.status, v.note),
     onMutate: async (v) => {
       await qc.cancelQueries({ queryKey: key });
       const previous = qc.getQueryData<StaffReportDetail>(key);
@@ -137,7 +201,12 @@ function StatusChangeForm({ report }: { report: StaffReportDetail }) {
           allowed_transitions: [...TRANSITIONS[v.status]],
           history: [
             ...previous.history,
-            { status: v.status, at: new Date().toISOString(), actor: null, note: v.note || null },
+            {
+              status: v.status,
+              at: new Date().toISOString(),
+              actor: null,
+              note: v.note || null,
+            },
           ],
         });
       }
@@ -146,7 +215,8 @@ function StatusChangeForm({ report }: { report: StaffReportDetail }) {
     onError: (error, _v, context) => {
       // Roll back the optimistic status; on 409 someone else changed it first — fetch the truth.
       if (context?.previous) qc.setQueryData(key, context.previous);
-      if (isApiError(error) && error.status === 409) void qc.invalidateQueries({ queryKey: key });
+      if (isApiError(error) && error.status === 409)
+        void qc.invalidateQueries({ queryKey: key });
     },
     onSuccess: (updated) => {
       qc.setQueryData(key, updated);
@@ -159,9 +229,11 @@ function StatusChangeForm({ report }: { report: StaffReportDetail }) {
     },
   });
   // The optimistic update changes the status while the request runs; only a change from elsewhere counts.
-  const changedUnderneath = !mutation.isPending && note.trim() !== "" && report.status !== seenStatus;
+  const changedUnderneath =
+    !mutation.isPending && note.trim() !== "" && report.status !== seenStatus;
 
-  if (!canChangeStatus(roles)) return <p className="muted">{t("detail.readOnly")}</p>;
+  if (!canChangeStatus(roles))
+    return <p className="muted">{t("detail.readOnly")}</p>;
   if (options.length === 0) return <p className="muted">{t("detail.final")}</p>;
 
   const submit = (e: SyntheticEvent) => {
@@ -172,11 +244,23 @@ function StatusChangeForm({ report }: { report: StaffReportDetail }) {
   };
 
   return (
-    <form data-feature="reports.status" className="status-form" onSubmit={submit}>
+    <form
+      data-feature="reports.status"
+      className="status-form"
+      onSubmit={submit}
+    >
       {changedUnderneath && (
-        <div className="alert alert--warn" role="status" data-testid="draft-changed">
+        <div
+          className="alert alert--warn"
+          role="status"
+          data-testid="draft-changed"
+        >
           <p>{t("drafts.changedWhileTyping")}</p>
-          <button type="button" className="btn" onClick={() => setSeenStatus(report.status)}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setSeenStatus(report.status)}
+          >
             {t("drafts.acknowledge")}
           </button>
         </div>
@@ -209,11 +293,17 @@ function StatusChangeForm({ report }: { report: StaffReportDetail }) {
           disabled={mutation.isPending}
         />
       </div>
-      <button type="submit" className="btn btn--primary" disabled={!next || mutation.isPending}>
+      <button
+        type="submit"
+        className="btn btn--primary"
+        disabled={!next || mutation.isPending}
+      >
         {mutation.isPending ? t("detail.applying") : t("detail.apply")}
       </button>
       <div aria-live="polite" role="status">
-        {done && !mutation.isPending && <p className="alert alert--ok">{t("detail.changed")}</p>}
+        {done && !mutation.isPending && (
+          <p className="alert alert--ok">{t("detail.changed")}</p>
+        )}
       </div>
       {mutation.isError && (
         <p className="alert alert--error" role="alert">
@@ -227,6 +317,7 @@ function StatusChangeForm({ report }: { report: StaffReportDetail }) {
 /** FR-C-02 (detail): every field of a report, its media, history, the status control and the AI analysis. */
 export function ReportDetailPage() {
   const { id = "" } = useParams();
+  const clear = useClearText(id || undefined);
   const { t } = useTranslation();
   const { api, mapStyleUrl } = useServices();
   const fmt = useFormat();
@@ -240,7 +331,8 @@ export function ReportDetailPage() {
     // Media URLs are pre-signed for 10 minutes: keep them fresh while the page is open.
     staleTime: 60_000,
     refetchInterval: 8 * 60_000,
-    retry: (count, error) => !(isApiError(error) && [403, 404].includes(error.status)) && count < 2,
+    retry: (count, error) =>
+      !(isApiError(error) && [403, 404].includes(error.status)) && count < 2,
   });
 
   // Institution and its features (evacuation points, water points, alarms) drawn on the report's map.
@@ -248,8 +340,16 @@ export function ReportDetailPage() {
   const pois = useMemo(
     () =>
       card
-        ? orgPois(card, card.hazmat.length > 0, card.features, (f) => f.label ?? featureKindLabel(t, f.kind), orgKindLabel(t, card.kind)).map(
-            (p) => (p.id === card.id ? { ...p, href: `/orgs/${encodeURIComponent(card.id)}` } : p),
+        ? orgPois(
+            card,
+            card.hazmat.length > 0,
+            card.features,
+            (f) => f.label ?? featureKindLabel(t, f.kind),
+            orgKindLabel(t, card.kind),
+          ).map((p) =>
+            p.id === card.id
+              ? { ...p, href: `/orgs/${encodeURIComponent(card.id)}` }
+              : p,
           )
         : [],
     [card, t],
@@ -269,7 +369,10 @@ export function ReportDetailPage() {
   const { lon, lat, accuracy_m } = r.location;
   const delta = 0.01;
   const withOrg = pointsBounds([{ lon, lat }, ...pois], 0.004);
-  const bounds = withOrg && pois.length > 0 ? withOrg : ([lon - delta, lat - delta, lon + delta, lat + delta] as const);
+  const bounds =
+    withOrg && pois.length > 0
+      ? withOrg
+      : ([lon - delta, lat - delta, lon + delta, lat + delta] as const);
 
   return (
     <article className="page detail" aria-labelledby="detail-title">
@@ -278,7 +381,10 @@ export function ReportDetailPage() {
       </p>
       <div className="page__head">
         <PageTitle print icon="description" tone="red" id="detail-title">
-          {t("detail.title")} <span dir="ltr" className="code">{r.tracking_code}</span>
+          {t("detail.title")}{" "}
+          <span dir="ltr" className="code">
+            {r.tracking_code}
+          </span>
         </PageTitle>
         <StatusChip status={r.status} />
         <PriorityBadge score={r.priority_score} />
@@ -287,7 +393,10 @@ export function ReportDetailPage() {
         <EscalationTag state={r.escalation_state} />
         <GeoStateTag state={r.geo_state} />
         {r.organization && (
-          <Link to={`/orgs/${encodeURIComponent(r.organization.id)}`} className="tag tag--org">
+          <Link
+            to={`/orgs/${encodeURIComponent(r.organization.id)}`}
+            className="tag tag--org"
+          >
             {t("orgs.reportOnBehalf", { name: r.organization.name })}
           </Link>
         )}
@@ -308,14 +417,27 @@ export function ReportDetailPage() {
             <dt>{t("detail.fields.updatedAt")}</dt>
             <dd>{fmt.dateTime(r.updated_at)}</dd>
             <dt>{t("detail.fields.gouvernorat")}</dt>
-            <dd>{gouvernorats.nameOf(r.gouvernorat_code) ?? t("common.notAvailable")}</dd>
+            <dd>
+              {gouvernorats.nameOf(r.gouvernorat_code) ??
+                t("common.notAvailable")}
+            </dd>
             <dt>{t("detail.fields.delegation")}</dt>
-            <dd dir="auto">{r.address?.delegation ? localizedName(r.address.delegation, lang) : t("common.notAvailable")}</dd>
+            <dd dir="auto">
+              {r.address?.delegation
+                ? localizedName(r.address.delegation, lang)
+                : t("common.notAvailable")}
+            </dd>
             <dt>{t("detail.fields.sector")}</dt>
-            <dd dir="auto">{r.address?.sector ? localizedName(r.address.sector, lang) : t("common.notAvailable")}</dd>
+            <dd dir="auto">
+              {r.address?.sector
+                ? localizedName(r.address.sector, lang)
+                : t("common.notAvailable")}
+            </dd>
             <dt>{t("detail.fields.municipality")}</dt>
             <dd dir="auto">
-              {r.address?.municipality ? localizedName(r.address.municipality, lang) : t("common.notAvailable")}
+              {r.address?.municipality
+                ? localizedName(r.address.municipality, lang)
+                : t("common.notAvailable")}
             </dd>
             <dt>{t("detail.fields.reporterKind")}</dt>
             <dd>
@@ -326,7 +448,8 @@ export function ReportDetailPage() {
             <dt>{t("detail.fields.coordinates")}</dt>
             <dd dir="ltr" className="code">
               {lat.toFixed(5)}, {lon.toFixed(5)}
-              {typeof accuracy_m === "number" && ` (± ${fmt.meters(accuracy_m)})`}
+              {typeof accuracy_m === "number" &&
+                ` (± ${fmt.meters(accuracy_m)})`}
             </dd>
           </dl>
         </section>
@@ -360,23 +483,49 @@ export function ReportDetailPage() {
           {pois.length > 0 && <MapLegend items={legend} />}
         </section>
 
-        {r.organization_card && <OrganizationCardPanel card={r.organization_card} />}
+        {r.organization_card && (
+          <OrganizationCardPanel card={r.organization_card} />
+        )}
 
         <section className="card" aria-labelledby="sec-text">
           <h2 id="sec-text">{t("detail.text")}</h2>
           {r.text ? (
             <>
               <p className="muted">
-                {t("detail.textLang", { lang: r.lang ? t(`languages.${r.lang}`) : t("common.notAvailable") })}
+                {t("detail.textLang", {
+                  lang: r.lang
+                    ? t(`languages.${r.lang}`)
+                    : t("common.notAvailable"),
+                })}
               </p>
-              <blockquote className="report-text" lang={r.lang ?? undefined} dir="auto">
-                <MaskedText text={r.text} masks={r.text_masks} />
+              <blockquote
+                className="report-text"
+                lang={r.lang ?? undefined}
+                dir="auto"
+              >
+                <MaskedText
+                  text={r.text}
+                  masks={r.text_masks}
+                  source={{ reportId: r.id, field: "text" }}
+                  clear={clear?.text}
+                />
               </blockquote>
               {r.text_ar && (
                 <>
-                  <p className="muted translation-label">{t("ai.translation")}</p>
-                  <blockquote className="report-text report-text--translation" lang="ar" dir="rtl">
-                    <MaskedText text={r.text_ar} masks={r.text_ar_masks} />
+                  <p className="muted translation-label">
+                    {t("ai.translation")}
+                  </p>
+                  <blockquote
+                    className="report-text report-text--translation"
+                    lang="ar"
+                    dir="rtl"
+                  >
+                    <MaskedText
+                      text={r.text_ar}
+                      masks={r.text_ar_masks}
+                      source={{ reportId: r.id, field: "text_ar" }}
+                      clear={clear?.text_ar}
+                    />
                   </blockquote>
                 </>
               )}
@@ -448,7 +597,8 @@ export function ReportDetailPage() {
                 media={m}
                 onBroken={() => {
                   // An expired pre-signed URL: fetch fresh ones, at most once a minute.
-                  if (Date.now() - query.dataUpdatedAt > 60_000) void query.refetch();
+                  if (Date.now() - query.dataUpdatedAt > 60_000)
+                    void query.refetch();
                 }}
               />
             ))}

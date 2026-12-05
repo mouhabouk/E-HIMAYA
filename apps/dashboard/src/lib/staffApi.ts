@@ -1,6 +1,11 @@
 import type { ApiClient } from "./api";
 import { exportsApi } from "./exports";
-import { bboxParam, filtersToQuery, type BBox, type ReportFilters } from "./filters";
+import {
+  bboxParam,
+  filtersToQuery,
+  type BBox,
+  type ReportFilters,
+} from "./filters";
 import { appFeedbackApi } from "./appFeedback";
 import { boardsApi } from "./boardsApi";
 import { coastalApi } from "./coastalApi";
@@ -53,7 +58,11 @@ import { sqlApi } from "./sqlApi";
 import { repoMapApi } from "./repoMap";
 import { safetyApi } from "./safetyApi";
 import { streamsApi } from "./streamsApi";
-import { normalizeOrgFilters, orgFiltersToQuery, type OrgFilters } from "./orgs";
+import {
+  normalizeOrgFilters,
+  orgFiltersToQuery,
+  type OrgFilters,
+} from "./orgs";
 import { doctorsApi } from "./doctorsApi";
 import { inspectionsApi } from "./inspectionsApi";
 import { personnelApi } from "./personnelApi";
@@ -109,10 +118,13 @@ export type ReportSort = "received" | "priority";
 /** `status` of the incidents list: one status or "all". */
 export type IncidentStatusFilter = IncidentStatus | "all";
 
-const reportPath = (id: string) => `/api/v1/staff/reports/${encodeURIComponent(id)}`;
-const incidentPath = (id: string) => `/api/v1/staff/incidents/${encodeURIComponent(id)}`;
+const reportPath = (id: string) =>
+  `/api/v1/staff/reports/${encodeURIComponent(id)}`;
+const incidentPath = (id: string) =>
+  `/api/v1/staff/incidents/${encodeURIComponent(id)}`;
 const orgPath = (id: string) => `/api/v1/staff/orgs/${encodeURIComponent(id)}`;
-const docPath = (orgId: string, docId: string) => `${orgPath(orgId)}/documents/${encodeURIComponent(docId)}`;
+const docPath = (orgId: string, docId: string) =>
+  `${orgPath(orgId)}/documents/${encodeURIComponent(docId)}`;
 
 /**
  * Typed calls for contract section 5 (phase 2), sections 2–4 (phase 3), section 9 (phase 4), the geo reference
@@ -121,7 +133,12 @@ const docPath = (orgId: string, docId: string) => `${orgPath(orgId)}/documents/$
  * (analytics, reports library, national memory, events library, rewards: see phase8Api.ts) and phase 9 (central
  * and regional rooms, national settings, break-glass, accounts, scoped audit: see phase9Api.ts).
  */
-export const INTAKE_CHANNELS = ["phone", "radio", "in_person", "other"] as const;
+export const INTAKE_CHANNELS = [
+  "phone",
+  "radio",
+  "in_person",
+  "other",
+] as const;
 export type IntakeChannel = (typeof INTAKE_CHANNELS)[number];
 
 export interface RoomReportBody {
@@ -138,8 +155,36 @@ export interface RoomReportBody {
   call_id?: string;
 }
 
+export type MaskedField = "text" | "text_ar" | "transcript" | "translation_ar";
+
+export interface ClearText {
+  text: string | null;
+  text_ar: string | null;
+  transcripts: {
+    media_id: string;
+    text: string | null;
+    translation_ar: string | null;
+  }[];
+}
+
 export function staffApi(api: ApiClient) {
   return {
+    /** One shaded word of a report (Yamen 2026-12-05), to a reader granted `reports.reveal_word`; audited. */
+    revealWord: (
+      reportId: string,
+      body: { field: MaskedField; media_id?: string | null; start: number },
+    ) =>
+      api.request<{ word: string; kind: "hide" | "flag" }>(
+        `/api/v1/staff/reports/${encodeURIComponent(reportId)}/masked-word`,
+        { method: "POST", body },
+      ),
+    /** The report's texts without shading, for printing, to a reader granted `reports.print_clear`; audited. */
+    clearText: (reportId: string) =>
+      api.request<ClearText>(
+        `/api/v1/staff/reports/${encodeURIComponent(reportId)}/clear-text`,
+        { method: "POST" },
+      ),
+
     kpis: (since: string, signal?: AbortSignal) =>
       api.request<Kpis>("/api/v1/staff/kpis", { query: { since }, signal }),
 
@@ -156,7 +201,11 @@ export function staffApi(api: ApiClient) {
     ) =>
       api.request<Page<StaffReport>>("/api/v1/staff/reports", {
         query: {
-          ...filtersToQuery(filters, { cursor: opts.cursor, bbox: opts.bbox, limit: opts.limit }),
+          ...filtersToQuery(filters, {
+            cursor: opts.cursor,
+            bbox: opts.bbox,
+            limit: opts.limit,
+          }),
           // "received" is the server default: only send the parameter when it changes something.
           sort: opts.sort === "priority" ? "priority" : undefined,
           incident_id: opts.incidentId ?? undefined,
@@ -164,11 +213,15 @@ export function staffApi(api: ApiClient) {
         signal: opts.signal,
       }),
 
-    report: (id: string, signal?: AbortSignal) => api.request<StaffReportDetail>(reportPath(id), { signal }),
+    report: (id: string, signal?: AbortSignal) =>
+      api.request<StaffReportDetail>(reportPath(id), { signal }),
 
     /** A report the room writes down from a call, the radio or a visit (phase N, design §5). */
     enterReport: (body: RoomReportBody) =>
-      api.request<StaffReportDetail>("/api/v1/staff/reports", { method: "POST", body }),
+      api.request<StaffReportDetail>("/api/v1/staff/reports", {
+        method: "POST",
+        body,
+      }),
 
     changeStatus: (id: string, status: ReportStatus, note?: string) =>
       api.request<StaffReportDetail>(`${reportPath(id)}/status`, {
@@ -177,24 +230,42 @@ export function staffApi(api: ApiClient) {
       }),
 
     incidents: (
-      opts: { status?: IncidentStatusFilter; cursor?: string | null; limit?: number; signal?: AbortSignal } = {},
+      opts: {
+        status?: IncidentStatusFilter;
+        cursor?: string | null;
+        limit?: number;
+        signal?: AbortSignal;
+      } = {},
     ) =>
       api.request<Page<IncidentSummary>>("/api/v1/staff/incidents", {
-        query: { status: opts.status ?? "open", limit: opts.limit ?? 50, cursor: opts.cursor ?? undefined },
+        query: {
+          status: opts.status ?? "open",
+          limit: opts.limit ?? 50,
+          cursor: opts.cursor ?? undefined,
+        },
         signal: opts.signal,
       }),
 
-    incident: (id: string, signal?: AbortSignal) => api.request<IncidentDetail>(incidentPath(id), { signal }),
+    incident: (id: string, signal?: AbortSignal) =>
+      api.request<IncidentDetail>(incidentPath(id), { signal }),
 
     /** accept_suggestion / link / new (BR-11: grouping is always confirmed by an operator). */
     linkIncident: (reportId: string, body: IncidentLinkBody) =>
-      api.request<StaffReportDetail>(`${reportPath(reportId)}/incident`, { method: "POST", body }),
+      api.request<StaffReportDetail>(`${reportPath(reportId)}/incident`, {
+        method: "POST",
+        body,
+      }),
 
     detachIncident: (reportId: string) =>
-      api.request<StaffReportDetail>(`${reportPath(reportId)}/incident`, { method: "DELETE" }),
+      api.request<StaffReportDetail>(`${reportPath(reportId)}/incident`, {
+        method: "DELETE",
+      }),
 
     dismissSuggestion: (reportId: string) =>
-      api.request<StaffReportDetail>(`${reportPath(reportId)}/suggestion/dismiss`, { method: "POST" }),
+      api.request<StaffReportDetail>(
+        `${reportPath(reportId)}/suggestion/dismiss`,
+        { method: "POST" },
+      ),
 
     /** Move the reports of `otherId` into `targetId`; answers the target incident. */
     mergeIncident: (targetId: string, otherId: string) =>
@@ -203,28 +274,49 @@ export function staffApi(api: ApiClient) {
         body: { incident_id: otherId },
       }),
 
-    aiSettings: (signal?: AbortSignal) => api.request<AiSettings>("/api/v1/staff/ai/settings", { signal }),
+    aiSettings: (signal?: AbortSignal) =>
+      api.request<AiSettings>("/api/v1/staff/ai/settings", { signal }),
 
     saveAiSettings: (settings: AiSettings) =>
-      api.request<AiSettings>("/api/v1/staff/ai/settings", { method: "PUT", body: settings }),
+      api.request<AiSettings>("/api/v1/staff/ai/settings", {
+        method: "PUT",
+        body: settings,
+      }),
 
-    aiStatus: (signal?: AbortSignal) => api.request<AiStatus>("/api/v1/staff/ai/status", { signal }),
+    aiStatus: (signal?: AbortSignal) =>
+      api.request<AiStatus>("/api/v1/staff/ai/status", { signal }),
 
     /** Backlog G3: which environment strip to show (public endpoint, null in production). */
-    environment: (signal?: AbortSignal) => api.request<EnvironmentInfo>("/api/v1/app/environment", { signal }),
+    environment: (signal?: AbortSignal) =>
+      api.request<EnvironmentInfo>("/api/v1/app/environment", { signal }),
 
     // ---------- Institutions (phase 4 §9) ----------
 
-    orgs: (filters: OrgFilters, opts: { cursor?: string | null; limit?: number; signal?: AbortSignal } = {}) =>
+    orgs: (
+      filters: OrgFilters,
+      opts: {
+        cursor?: string | null;
+        limit?: number;
+        signal?: AbortSignal;
+      } = {},
+    ) =>
       api.request<Page<StaffOrg>>("/api/v1/staff/orgs", {
         query: orgFiltersToQuery(filters, opts),
         signal: opts.signal,
       }),
 
     /** Opening a staff institution detail is written to the audit log: fetch it only when shown. */
-    org: (id: string, signal?: AbortSignal) => api.request<StaffOrgDetail>(orgPath(id), { signal }),
+    org: (id: string, signal?: AbortSignal) =>
+      api.request<StaffOrgDetail>(orgPath(id), { signal }),
 
-    orgReports: (id: string, opts: { cursor?: string | null; limit?: number; signal?: AbortSignal } = {}) =>
+    orgReports: (
+      id: string,
+      opts: {
+        cursor?: string | null;
+        limit?: number;
+        signal?: AbortSignal;
+      } = {},
+    ) =>
       api.request<Page<StaffReport>>(`${orgPath(id)}/reports`, {
         query: { limit: opts.limit ?? 50, cursor: opts.cursor ?? undefined },
         signal: opts.signal,
@@ -235,56 +327,88 @@ export function staffApi(api: ApiClient) {
      * (`GET /api/v1/orgs/{id}/documents/{doc_id}/versions`) under `/api/v1/staff/orgs`.
      */
     orgDocumentVersions: (orgId: string, docId: string, signal?: AbortSignal) =>
-      api.request<DocumentVersion[]>(`${docPath(orgId, docId)}/versions`, { signal }),
+      api.request<DocumentVersion[]>(`${docPath(orgId, docId)}/versions`, {
+        signal,
+      }),
 
     /** Pre-signed download link (10 minutes) of one version of a document. */
     orgDocumentDownload: (orgId: string, docId: string, version: number) =>
-      api.request<DownloadLink>(`${docPath(orgId, docId)}/versions/${encodeURIComponent(String(version))}/download`),
+      api.request<DownloadLink>(
+        `${docPath(orgId, docId)}/versions/${encodeURIComponent(String(version))}/download`,
+      ),
 
     /** Phase P2b: public events declared by institutions in scope, not over yet. */
     orgEvents: (limit = 50, signal?: AbortSignal) =>
-      api.request<StaffOrgEvent[]>("/api/v1/staff/org-events", { query: { limit }, signal }),
+      api.request<StaffOrgEvent[]>("/api/v1/staff/org-events", {
+        query: { limit },
+        signal,
+      }),
 
     /** Pre-signed link (10 minutes) to a certificate's PDF. */
     certificatePdf: (orgId: string, certId: string) =>
-      api.request<DownloadLink>(`${orgPath(orgId)}/certificates/${encodeURIComponent(certId)}/pdf`),
+      api.request<DownloadLink>(
+        `${orgPath(orgId)}/certificates/${encodeURIComponent(certId)}/pdf`,
+      ),
 
     /** Active institutions in scope inside `bbox` (map layer «المؤسسات»). */
     orgsMap: (bbox: BBox, signal?: AbortSignal) =>
-      api.request<OrgMapCollection>("/api/v1/staff/orgs/map", { query: { bbox: bboxParam(bbox) }, signal }),
+      api.request<OrgMapCollection>("/api/v1/staff/orgs/map", {
+        query: { bbox: bboxParam(bbox) },
+        signal,
+      }),
 
     /** Registration review (`org_auditor`): approve / reject / suspend / reinstate. */
     reviewOrg: (id: string, body: OrgReviewBody) =>
       api.request<StaffOrgDetail>(`${orgPath(id)}/review`, {
         method: "POST",
-        body: body.reason?.trim() ? { decision: body.decision, reason: body.reason.trim() } : { decision: body.decision },
+        body: body.reason?.trim()
+          ? { decision: body.decision, reason: body.reason.trim() }
+          : { decision: body.decision },
       }),
 
     /** Certificate review queue, oldest submission first. */
     certificates: (
-      opts: { status?: CertificateStatus; cursor?: string | null; limit?: number; signal?: AbortSignal } = {},
+      opts: {
+        status?: CertificateStatus;
+        cursor?: string | null;
+        limit?: number;
+        signal?: AbortSignal;
+      } = {},
     ) =>
       api.request<Page<QueueCertificate>>("/api/v1/staff/certificates", {
-        query: { status: opts.status ?? "submitted", limit: opts.limit ?? 50, cursor: opts.cursor ?? undefined },
+        query: {
+          status: opts.status ?? "submitted",
+          limit: opts.limit ?? 50,
+          cursor: opts.cursor ?? undefined,
+        },
         signal: opts.signal,
       }),
 
     /** Certificate review (`org_auditor`): approve with `valid_until`, or reject with a reason. */
     reviewCertificate: (certId: string, body: CertificateReviewBody) =>
-      api.request<Certificate>(`/api/v1/staff/certificates/${encodeURIComponent(certId)}/review`, {
-        method: "POST",
-        body,
-      }),
+      api.request<Certificate>(
+        `/api/v1/staff/certificates/${encodeURIComponent(certId)}/review`,
+        {
+          method: "POST",
+          body,
+        },
+      ),
 
     /** Phase P3a: the certificate shown at the counter, by its code or the verification URL of its QR code. */
     certificateLookup: (code: string, signal?: AbortSignal) =>
-      api.request<CounterView>("/api/v1/staff/certificates/lookup", { query: { code }, signal }),
+      api.request<CounterView>("/api/v1/staff/certificates/lookup", {
+        query: { code },
+        signal,
+      }),
     /** Record the stamp put by hand on the paper certificate (`org_auditor`). */
     addStamp: (certId: string, body: StampBody) =>
-      api.request<CertificateStamp>(`/api/v1/staff/certificates/${encodeURIComponent(certId)}/stamps`, {
-        method: "POST",
-        body,
-      }),
+      api.request<CertificateStamp>(
+        `/api/v1/staff/certificates/${encodeURIComponent(certId)}/stamps`,
+        {
+          method: "POST",
+          body,
+        },
+      ),
     /** The photo of the stamped paper, sent as it is (JPEG or PNG, 5 MB at most). */
     putStampPhoto: (certId: string, stampId: string, file: Blob) =>
       api.request<CertificateStamp>(
@@ -297,13 +421,19 @@ export function staffApi(api: ApiClient) {
       ),
     /** Revoke an approved certificate (`org_auditor`, phase 10 §4.1); the reason stays internal. */
     revokeCertificate: (certId: string, reason: string) =>
-      api.request<Certificate>(`/api/v1/staff/certificates/${encodeURIComponent(certId)}/revoke`, {
-        method: "POST",
-        body: { reason },
-      }),
+      api.request<Certificate>(
+        `/api/v1/staff/certificates/${encodeURIComponent(certId)}/revoke`,
+        {
+          method: "POST",
+          body: { reason },
+        },
+      ),
 
     gouvernorats: (signal?: AbortSignal) =>
-      api.request<Gouvernorat[]>("/api/v1/geo/gouvernorats", { query: { lang: "ar" }, signal }),
+      api.request<Gouvernorat[]>("/api/v1/geo/gouvernorats", {
+        query: { lang: "ar" },
+        signal,
+      }),
 
     ...opsApi(api),
     ...crewApi(api),
@@ -393,7 +523,8 @@ export const queryKeys = {
   reportsAll: ["reports"] as const,
   reports: (key: readonly unknown[]) => ["reports", ...key] as const,
   mapReportsAll: ["map-reports"] as const,
-  mapReports: (key: readonly unknown[], bbox: string) => ["map-reports", ...key, bbox] as const,
+  mapReports: (key: readonly unknown[], bbox: string) =>
+    ["map-reports", ...key, bbox] as const,
   report: (id: string) => ["report", id] as const,
   incidentsAll: ["incidents"] as const,
   incidents: (status: IncidentStatusFilter) => ["incidents", status] as const,
@@ -407,15 +538,19 @@ export const queryKeys = {
   gouvernorats: ["gouvernorats"] as const,
   // Institutions (phase 4). "org" (one detail, audited) and "orgs" (lists) are distinct key roots.
   orgsAll: ["orgs"] as const,
-  orgs: (filters: OrgFilters) => ["orgs", normalizeOrgFilters(filters)] as const,
+  orgs: (filters: OrgFilters) =>
+    ["orgs", normalizeOrgFilters(filters)] as const,
   orgAll: ["org"] as const,
   org: (id: string) => ["org", id] as const,
   orgReportsAll: ["org-reports"] as const,
   orgReports: (id: string) => ["org-reports", id] as const,
-  orgDocumentVersions: (orgId: string, docId: string) => ["org-document-versions", orgId, docId] as const,
+  orgDocumentVersions: (orgId: string, docId: string) =>
+    ["org-document-versions", orgId, docId] as const,
   orgEvents: ["org-events"] as const,
   orgsMapAll: ["orgs-map"] as const,
-  orgsMap: (bbox: BBox) => ["orgs-map", bbox.map((n) => Number(n.toFixed(3)))] as const,
+  orgsMap: (bbox: BBox) =>
+    ["orgs-map", bbox.map((n) => Number(n.toFixed(3)))] as const,
   certificatesAll: ["certificates"] as const,
-  certificates: (status: CertificateStatus) => ["certificates", status] as const,
+  certificates: (status: CertificateStatus) =>
+    ["certificates", status] as const,
 };
