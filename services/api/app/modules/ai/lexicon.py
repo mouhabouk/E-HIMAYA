@@ -44,9 +44,9 @@ _FRENCH = {
     "du",
 }
 _ENGLISH = {"the", "is", "are", "a", "an", "in", "on", "and", "of", "there", "to", "near", "with", "people", "help"}
-# Report 21 (ص1): words of the other Latin-script languages (Italian, Spanish, German, Portuguese, Turkish), none of them
-# French or English, so that their accents are not read as French: such a text is «other», told and translated by the
-# AI service's multilingual model.
+# Report 21 (ص1): words of the other Latin-script languages (Italian, Spanish, German, Portuguese, Turkish), none of
+# them French or English, so that their accents are not read as French: such a text is «other», told and translated by
+# the AI service's multilingual model.
 _OTHER_LATIN = set(
     "di della nella sono non che una per con mio mia casa aiuto incendio fuoco c'è questo "
     "hay los las por está del muy fuego ayuda "
