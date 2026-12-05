@@ -225,7 +225,7 @@ class AlertsTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("alerts", "2.0.0", "Yamen")
+        P.approve("alerts", "2.0.1", "Yamen")
         P.update("alerts", "t")
         r = {x["title"]: x for x in self.records("message")}
         self.assertEqual((r["حملة الوقاية من الحرائق"]["status"], r["حملة الوقاية من الحرائق"]["channels"], r["حملة الوقاية من الحرائق"]["area"]),

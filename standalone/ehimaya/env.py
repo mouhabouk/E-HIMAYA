@@ -40,13 +40,30 @@ class Env:
 
     # ------------------------------------------------------------------ reading
     def table(self, model: str) -> sa.Table:
+        from ehimaya import guard
+        guard.check_read(self.P, self.c, model)
         return self.P.tables[model]
+
+    def _hook(self, model: str, fn, *args):
+        """Call a hook of the system that owns ``model``, as that system (ehimaya.guard)."""
+        from ehimaya import guard
+        return guard.run_hook(self.P, self.c, model, fn, *args)
+
+    def _listeners(self, model: str, event: str, *args):
+        from ehimaya import guard
+        for addon, fn in self.P.listeners(model, event, with_addon=True):
+            with guard.running(self.P, self.c, addon):
+                fn(self, *args)
+
+    def _check_write(self, model: str):
+        from ehimaya import guard
+        guard.check_write(self.P, self.c, model)
 
     def model(self, model: str):
         return self.P.models[model]
 
     def scoped(self, model: str, stmt):
-        cond = self.model(model).scope(self)
+        cond = self._hook(model, self.model(model).scope, self)
         return stmt if cond is None else stmt.where(cond)
 
     def get(self, model: str, rid: int, scoped: bool = False) -> dict | None:
@@ -91,11 +108,12 @@ class Env:
 
     def create(self, model: str, vals: dict) -> dict:
         cls = self.model(model)
+        self._check_write(model)
         vals = dict(vals)
         for f in cls._fields.values():
             if f.default is not None and vals.get(f.name) is None:
-                vals[f.name] = f.default(self) if callable(f.default) else f.default
-        vals = cls.on_create(self, vals) or vals
+                vals[f.name] = self._hook(model, f.default, self) if callable(f.default) else f.default
+        vals = self._hook(model, cls.on_create, self, vals) or vals
         missing = [f.string for f in cls._fields.values() if f.required and vals.get(f.name) in (None, "")]
         if missing:
             raise UserError("مطلوب: " + "، ".join(missing))
@@ -105,31 +123,31 @@ class Env:
         rec = self.get(model, rid)
         if cls._workflow:
             self.post(model, rid, "create", None, {"state": rec.get(cls._workflow)})
-        cls.after_create(self, rec)
-        for fn in self.P.listeners(model, "create"):
-            fn(self, self.get(model, rid))
+        self._hook(model, cls.after_create, self, rec)
+        self._listeners(model, "create", self.get(model, rid))
         return rec
 
     def write(self, model: str, rid: int, vals: dict, hooks: bool = True) -> dict:
         cls = self.model(model)
+        self._check_write(model)
         rec = self.get(model, rid)
         if rec is None:
             raise UserError("السجل غير موجود", 404)
         if hooks:
-            vals = cls.on_write(self, rec, dict(vals)) or vals
+            vals = self._hook(model, cls.on_write, self, rec, dict(vals)) or vals
         vals = self._complete(cls, dict(vals))
         if vals:
             t = self.table(model)
             self.c.execute(sa.update(t).where(t.c.id == rid).values(**vals, write_date=self.now))
         if hooks and vals:
-            cls.after_write(self, self.get(model, rid), rec)
-            for fn in self.P.listeners(model, "write"):
-                fn(self, self.get(model, rid), rec)
+            self._hook(model, cls.after_write, self, self.get(model, rid), rec)
+            self._listeners(model, "write", self.get(model, rid), rec)
         return {**rec, **vals}
 
     def set_state(self, model: str, rid: int, new: str, note: str | None = None, check: bool = True) -> dict:
         """Move the workflow field, checked against its transitions, recorded on the record's timeline."""
         cls = self.model(model)
+        self._check_write(model)
         fname = cls._workflow
         f = cls._fields[fname]
         rec = self.get(model, rid)
@@ -139,16 +157,17 @@ class Env:
         if check and old is not None and new not in (f.transitions or {}).get(old, []):
             labels = dict(f.options)
             raise UserError(f"لا يمكن الانتقال من «{labels.get(old, old)}» إلى «{labels.get(new, new)}»", 409)
-        extra = cls.on_state(self, rec, old, new, note) or {}
+        extra = self._hook(model, cls.on_state, self, rec, old, new, note) or {}
         rec = self.write(model, rid, {fname: new, **extra}, hooks=False)
         labels = dict(f.options)
         self.post(model, rid, "state", note, {"from": old, "to": new, "from_label": labels.get(old), "to_label": labels.get(new)})
-        for fn in self.P.listeners(model, "state"):
-            fn(self, self.get(model, rid), old, new, note)
+        self._listeners(model, "state", self.get(model, rid), old, new, note)
         return rec
 
     def post(self, model: str, rid: int, kind: str, body: str | None = None, data: dict | None = None) -> None:
         """One line on the record's timeline (Odoo's chatter): who, when, what."""
+        from ehimaya import guard
+        guard.check_read(self.P, self.c, model)  # a system writes on the timelines of the records it may read
         self.c.execute(sa.insert(self.P.ir_message).values(
             res_model=model, res_id=rid, at=self.now, kind=kind, body=body,
             data=json.dumps(data or {}, ensure_ascii=False), author_id=self.user.id, author=self.user.name))
