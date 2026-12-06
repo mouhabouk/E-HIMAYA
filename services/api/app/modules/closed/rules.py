@@ -48,6 +48,8 @@ CLOSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "crisis.seat_update": ("status", ("archived",)),
     # A closed axis opened to a partner body (Yamen 2026-12-04, 0157): a withdrawn opening is kept as it was.
     "crisis.axis_share": ("status", ("withdrawn",)),
+    # A call's transcript approved by the operator (0176, «تفريغ مكالمات 198»): the text is the record of the call.
+    "telephony.call_transcript": ("status", ("final",)),
 }
 
 # A row that belongs to a closed record: (schema.table) → (parent table, the column that holds the parent's id, the
@@ -70,6 +72,7 @@ CHILDREN: dict[str, tuple[str, str, str]] = {
     "register.reply": ("register.dispatch", "dispatch_id", "uuid"),
     "register.attachment": ("register.dispatch", "dispatch_id", "uuid"),
     "tracking.fuel_line": ("tracking.fuel_month", "month_id", "uuid"),
+    "telephony.call_transcript_segment": ("telephony.call_transcript", "transcript_id", "uuid"),
 }
 
 # Locked by a trigger of their own, as strict (no bypass): (schema.table) → where. They count as locked.

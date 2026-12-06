@@ -506,6 +506,14 @@ IDEAS: tuple[Idea, ...] = (
         "os",
         ("calls",),
     ),
+    Idea(
+        "call_transcription",
+        _n("تفريغ المكالمات", "Transcription des appels", "Call transcription"),
+        ("CALL2",),
+        "os",
+        ("calls.transcript", "calls.transcript_edit", "calls.transcript_approve", "calls.line"),
+        loops=("call-transcripts",),
+    ),
     # ---------------------------------------------------------------- map, crisis and decision (map)
     Idea(
         "coastal",

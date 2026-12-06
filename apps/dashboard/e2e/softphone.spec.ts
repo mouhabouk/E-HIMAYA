@@ -309,6 +309,21 @@ async function mockApi(page: Page, creds: SipCredentials) {
       m.transfers.push("call-7");
       return json(route, callRow({ status: "transferred", transferred_to: "198" }));
     }
+    // Call transcription (Yamen 2026-12-06): the live pieces of the call in progress.
+    if (verb === "GET" && pathname === "/api/v1/staff/calls/call-7/transcript") {
+      return json(route, {
+        call_id: "call-7",
+        status: "live",
+        text: null,
+        draft_source: null,
+        language: null,
+        model: null,
+        edited_at: null,
+        approved_by: null,
+        approved_at: null,
+        segments: [{ seq: 0, source: "external_media", offset_s: 2, duration_s: 6, text: "Il y a le feu", language: "fr" }],
+      });
+    }
     if (verb === "GET" && pathname === "/api/v1/staff/reports") return json(route, { items: [], next_cursor: null });
     // Incident page (conference).
     if (verb === "GET" && pathname === "/api/v1/staff/incidents/i-1") {

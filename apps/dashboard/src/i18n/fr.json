@@ -15792,5 +15792,40 @@
         "tower": "Page des tours"
       }
     }
+  },
+  "transcript": {
+    "title": "Transcription de l'appel",
+    "none": "Pas encore de texte pour cet appel.",
+    "listening": "À l'écoute… le texte apparaît dans quelques secondes.",
+    "text": "Texte de l'appel",
+    "edit": "Corriger le texte",
+    "approve": "Valider le texte",
+    "closed": "Validé : lecture seule",
+    "show": "Texte",
+    "hide": "Masquer",
+    "status": {
+      "live": "En direct",
+      "draft": "Brouillon",
+      "final": "Validé"
+    },
+    "source": {
+      "recording": "Source : l'enregistrement complet de l'appel",
+      "live": "Source : les extraits en direct"
+    },
+    "line": {
+      "open": "Appel sur la ligne fixe",
+      "title": "Appel sur la ligne fixe",
+      "intro": "Pour les appels du 198 reçus sur le poste du bureau : choisissez l'entrée audio branchée à l'adaptateur du combiné ou au boîtier de ligne, puis démarrez au décroché.",
+      "device": "Entrée audio",
+      "defaultDevice": "Entrée par défaut",
+      "deviceN": "Entrée audio {{n}}",
+      "number": "Numéro de l'appelant (s'il s'affiche)",
+      "start": "Démarrer l'appel",
+      "end": "Terminer l'appel",
+      "close": "Fermer",
+      "listening": "Appel en cours, transcription en direct",
+      "level": "Niveau sonore",
+      "noDevice": "Impossible d'ouvrir l'entrée audio : vérifiez l'adaptateur et l'autorisation du micro."
+    }
   }
 }

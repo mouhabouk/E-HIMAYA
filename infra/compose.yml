@@ -367,6 +367,14 @@ services:
       # Calls are recorded after the recorded-call notice (legal point L04). Production: false until the processing is
       # declared to the INPDP; keep the same value as the telephony service.
       TELEPHONY_RECORDING_ENABLED: ${TELEPHONY_RECORDING_ENABLED:-true}
+      # Live call transcription (Yamen 2026-12-06, «تفريغ مكالمات 198»): Asterisk sends a copy of each answered call's
+      # audio (ExternalMedia, RTP) to the background loops' audio port, transcribed by the local model. Off until Civil
+      # Protection approves recording and transcribing calls. TELEPHONY_LIVE_HOST: where the loops run (api in
+      # development, worker in production), never published outside the internal network.
+      TELEPHONY_LIVE_TRANSCRIPTION: ${TELEPHONY_LIVE_TRANSCRIPTION:-false}
+      TELEPHONY_LIVE_HOST: ${TELEPHONY_LIVE_HOST:-api:40100}
+      TELEPHONY_LIVE_PORT: ${TELEPHONY_LIVE_PORT:-40100}
+      TELEPHONY_LIVE_CHUNK_S: ${TELEPHONY_LIVE_CHUNK_S:-6}
       # Call metadata and recordings: at most 2 years (L04).
       RETENTION_CALL_DAYS: ${RETENTION_CALL_DAYS:-730}
       # SIMULATION: token of the smoke test for /internal/sim/calls. PRODUCTION: empty (refused).

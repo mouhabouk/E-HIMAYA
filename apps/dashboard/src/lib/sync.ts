@@ -10,7 +10,13 @@ import type { ApiClient } from "./api";
 export const SYNC_SETTING = "sync.data";
 const S = "/api/v1/staff/sync";
 
-export type SyncSurface = "dashboard" | "centre_screen" | "staff_app" | "survey_app" | "portal" | "citizen_app";
+export type SyncSurface =
+  | "dashboard"
+  | "centre_screen"
+  | "staff_app"
+  | "survey_app"
+  | "portal"
+  | "citizen_app";
 export const SYNC_SURFACES: readonly SyncSurface[] = [
   "dashboard",
   "centre_screen",
@@ -105,18 +111,33 @@ export const DEFAULT_SYNC: SyncSettings = {
 };
 
 const num = (v: unknown, min: number, max: number, fallback: number): number =>
-  typeof v === "number" && Number.isInteger(v) && v >= min && v <= max ? v : fallback;
+  typeof v === "number" && Number.isInteger(v) && v >= min && v <= max
+    ? v
+    : fallback;
 
 /** The stored value, every field checked; what is missing or out of range takes its default. */
 export function syncSettingsOf(value: unknown): SyncSettings {
-  const v = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
-  const stored = v.surfaces && typeof v.surfaces === "object" ? (v.surfaces as Record<string, unknown>) : {};
+  const v =
+    value && typeof value === "object"
+      ? (value as Record<string, unknown>)
+      : {};
+  const stored =
+    v.surfaces && typeof v.surfaces === "object"
+      ? (v.surfaces as Record<string, unknown>)
+      : {};
   const surfaces = { ...DEFAULT_RULES };
   for (const s of SYNC_SURFACES) {
-    const r = stored[s] && typeof stored[s] === "object" ? (stored[s] as Record<string, unknown>) : {};
+    const r =
+      stored[s] && typeof stored[s] === "object"
+        ? (stored[s] as Record<string, unknown>)
+        : {};
     surfaces[s] = {
-      mode: r.mode === "live" || r.mode === "poll" ? r.mode : DEFAULT_RULES[s].mode,
-      every_s: r.every_s === null ? null : num(r.every_s, 5, 300, DEFAULT_RULES[s].every_s ?? 0) || null,
+      mode:
+        r.mode === "live" || r.mode === "poll" ? r.mode : DEFAULT_RULES[s].mode,
+      every_s:
+        r.every_s === null
+          ? null
+          : num(r.every_s, 5, 300, DEFAULT_RULES[s].every_s ?? 0) || null,
       on: typeof r.on === "boolean" ? r.on : true,
     };
   }
@@ -135,16 +156,24 @@ export function everyS(settings: SyncSettings, surface: SyncSurface): number {
 
 /** A setting the server would refuse, as a key of `sync.error.*`, or null. */
 export function checkSyncSettings(s: SyncSettings): string | null {
-  const bad = (n: number | null) => n !== null && (!Number.isInteger(n) || n < 5 || n > 300);
-  if (bad(s.default_s) || SYNC_SURFACES.some((k) => bad(s.surfaces[k].every_s))) return "period";
-  if (!Number.isInteger(s.resurvey_days) || s.resurvey_days < 0 || s.resurvey_days > 365) return "days";
+  const bad = (n: number | null) =>
+    n !== null && (!Number.isInteger(n) || n < 5 || n > 300);
+  if (bad(s.default_s) || SYNC_SURFACES.some((k) => bad(s.surfaces[k].every_s)))
+    return "period";
+  if (
+    !Number.isInteger(s.resurvey_days) ||
+    s.resurvey_days < 0 ||
+    s.resurvey_days > 365
+  )
+    return "days";
   return null;
 }
 
 export const syncKeys = {
   all: ["sync"] as const,
   monitor: ["sync", "monitor"] as const,
-  links: (kind: LinkKind, state: LinkState) => ["sync", "links", kind, state] as const,
+  links: (kind: LinkKind, state: LinkState) =>
+    ["sync", "links", kind, state] as const,
   history: (kind: string, id: string) => ["sync", "history", kind, id] as const,
 };
 
@@ -156,10 +185,20 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   layer_feature: [["layers"], ["map-layer"]],
   layer: [["layers"], ["map-layer"]],
   basemap: [["basemap"]],
+  call_transcript: [["call-transcript"]],
   survey_point: [["survey"]],
   survey_layer: [["survey"]],
   aw_marker: [["address-warnings"]],
-  org: [["orgs"], ["org"], ["orgs-map"], ["org-visits"], ["prevention-visits"], ["hospital-accounts"], ["certificates"], ["account-requests"]],
+  org: [
+    ["orgs"],
+    ["org"],
+    ["orgs-map"],
+    ["org-visits"],
+    ["prevention-visits"],
+    ["hospital-accounts"],
+    ["certificates"],
+    ["account-requests"],
+  ],
   org_kinds: [["org-kinds"]],
   incident_site: [["incident-sites"]],
   unit: [["units"], ["resources-map"], ["inventory"]],
@@ -171,7 +210,12 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   display: [["screens"]],
   shelter: [["crisis"]],
   building: [["crisis"]],
-  crisis: [["crisis"], ["active-alerts"], ["crisis-command", "register"], ["memory", "lessons"]],
+  crisis: [
+    ["crisis"],
+    ["active-alerts"],
+    ["crisis-command", "register"],
+    ["memory", "lessons"],
+  ],
   checklist: [["checklist"], ["crisis"]],
   // Self-audit item 8: the one queue of account requests reads the partner bodies' members too.
   liaison_body: [["liaison"], ["account-requests"]],
@@ -195,7 +239,13 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   resource_request: [["resource-requests"]],
   shift_exchange: [["shift-exchange"]],
   roster: [["schedule"], ["crew"]],
-  inspection: [["inspections"], ["inspection-results"], ["inspection-admin"], ["field-map"], ["memory", "lessons"]],
+  inspection: [
+    ["inspections"],
+    ["inspection-results"],
+    ["inspection-admin"],
+    ["field-map"],
+    ["memory", "lessons"],
+  ],
   kit: [["consumables"]],
   stock: [["inventory"], ["consumables"]],
   agent: [["inventory"], ["personnel"], ["schedule"]],
@@ -222,7 +272,13 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
   cap_partner: [["cap"]],
   call_card: [["call-cards"]],
   rewards: [["reward-rules"], ["reward-settings"]],
-  ai: [["ai-settings"], ["ai-status"], ["learning"], ["model-cards"], ["anomalies"]],
+  ai: [
+    ["ai-settings"],
+    ["ai-status"],
+    ["learning"],
+    ["model-cards"],
+    ["anomalies"],
+  ],
   sync_link: [["sync"]],
   // Self-audit items 6 and 10: the one register of lessons and the programme read the securings too.
   securing: [["securings"], ["memory", "lessons"], ["schedule"]],
@@ -251,24 +307,36 @@ export const SYNC_KINDS: readonly string[] = Object.keys(STALE);
  * named yet (a table added after this build: the server names it «schema.table») reloads every query on screen, so a
  * new idea follows the sync the day it ships (Yamen 2026-11-18, «the sync principle applies automatically»).
  */
-export function applySyncItems(qc: QueryClient, items: readonly SyncItem[]): void {
+export function applySyncItems(
+  qc: QueryClient,
+  items: readonly SyncItem[],
+): void {
   const roots = new Map<string, QueryKey>();
   let unknown = false;
   for (const item of items) {
     const keys = STALE[item.kind];
     if (keys === undefined) unknown = true;
     for (const key of keys ?? []) roots.set(JSON.stringify(key), key);
-    roots.set(JSON.stringify(syncKeys.history(item.kind, item.id)), syncKeys.history(item.kind, item.id));
+    roots.set(
+      JSON.stringify(syncKeys.history(item.kind, item.id)),
+      syncKeys.history(item.kind, item.id),
+    );
   }
   if (unknown) {
     void qc.invalidateQueries({ refetchType: "active" });
     return;
   }
-  for (const key of roots.values()) void qc.invalidateQueries({ queryKey: key });
+  for (const key of roots.values())
+    void qc.invalidateQueries({ queryKey: key });
 }
 
 /** Step 3 (Yamen 2026-11-18): the places kept twice, linked to their map feature. */
-export const LINK_KINDS = ["shelter", "liaison_body", "programme_point", "org"] as const;
+export const LINK_KINDS = [
+  "shelter",
+  "liaison_body",
+  "programme_point",
+  "org",
+] as const;
 export type LinkKind = (typeof LINK_KINDS)[number];
 export const LINK_STATES = ["suggested", "unlinked", "linked"] as const;
 export type LinkState = (typeof LINK_STATES)[number];
@@ -305,7 +373,8 @@ export function syncApi(api: ApiClient) {
         query: { kind, id },
         signal,
       }),
-    syncMonitor: (signal?: AbortSignal) => api.request<SyncMonitor>(`${S}/monitor`, { signal }),
+    syncMonitor: (signal?: AbortSignal) =>
+      api.request<SyncMonitor>(`${S}/monitor`, { signal }),
     syncLinks: (kind: LinkKind, state: LinkState, signal?: AbortSignal) =>
       api.request<LinkRow[]>(`${S}/links`, { query: { kind, state }, signal }),
     setSyncLink: (kind: LinkKind, id: string, featureId: string | null) =>
@@ -314,9 +383,12 @@ export function syncApi(api: ApiClient) {
         body: { feature_id: featureId },
       }),
     dismissSyncLink: (kind: LinkKind, id: string, featureId: string) =>
-      api.request<undefined>(`${S}/links/${kind}/${encodeURIComponent(id)}/dismiss`, {
-        method: "POST",
-        body: { feature_id: featureId },
-      }),
+      api.request<undefined>(
+        `${S}/links/${kind}/${encodeURIComponent(id)}/dismiss`,
+        {
+          method: "POST",
+          body: { feature_id: featureId },
+        },
+      ),
   };
 }

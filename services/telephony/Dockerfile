@@ -46,7 +46,7 @@ RUN ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --libdir=/u
       --enable app_stack --enable app_verbose --enable app_senddtmf --enable app_exec \
       --enable bridge_simple --enable bridge_native_rtp --enable bridge_softmix --enable bridge_holding \
       --enable bridge_builtin_features --enable bridge_builtin_interval_features \
-      --enable chan_pjsip --enable chan_bridge_media \
+      --enable chan_pjsip --enable chan_bridge_media --enable chan_rtp \
       --enable codec_ulaw --enable codec_alaw --enable codec_a_mu --enable codec_g722 --enable codec_resample \
       --enable format_wav --enable format_pcm --enable format_sln \
       --enable func_channel --enable func_callerid --enable func_strings --enable func_logic --enable func_env \

@@ -74,7 +74,12 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     "sensors": ("k:sensors.search", "k:sensors.edit", "k:sensors.add", "k:sensors.delete"),
     "towers": ("k:towers.search", "k:towers.edit", "k:towers.add", "k:towers.delete"),
     "drones": ("k:drones.search", "k:drones.edit", "k:drones.register", "k:drones.delete"),
-    "calls": ("k:calls.search", "na:سجل المكالمات لا يعدَّل؛ الربط ببلاغ بزر calls.link", "k:calls.dial", _LOG),
+    "calls": (
+        "k:calls.search",
+        "na:سجل المكالمات لا يعدَّل؛ الربط ببلاغ بزر calls.link، ونص التفريغ بزر calls.transcript_edit",
+        "k:calls.dial",
+        _LOG,
+    ),
     "resource_requests": (
         "k:resource_requests.search",
         "na:الطلب يقرَّر بالقبول أو الرفض (resource_requests.decide)",
