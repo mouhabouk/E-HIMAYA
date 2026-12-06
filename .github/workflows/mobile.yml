@@ -100,3 +100,7 @@ jobs:
       - name: Build debug APK (staff)
         # Phase P4d: the field app is its own Android flavor (tn.ehimaya.staff).
         run: flutter build apk --debug --flavor staff -t lib/main_staff.dart
+
+      - name: Build debug APK (partners)
+        # PTN-V phase 1: «ء-حماية شريك», the partner bodies' own flavor (tn.ehimaya.partners).
+        run: flutter build apk --debug --flavor partners -t lib/main_partners.dart

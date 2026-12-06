@@ -9644,4 +9644,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookletsWord => 'Word';
+
+  @override
+  String get partnerAppTitle => 'e-Himaya Partner';
+
+  @override
+  String get partnerTabRequests => 'Requests';
+
+  @override
+  String get partnerTabMap => 'Map';
+
+  @override
+  String get partnerTabDirectives => 'Directives';
+
+  @override
+  String get partnerTabAccount => 'My account';
+
+  @override
+  String get partnerMapIntro =>
+      'Only the interventions routed to your body. Team positions show only on a request addressed to your body.';
+
+  @override
+  String get partnerMapEmpty =>
+      'No intervention routed to your body right now.';
+
+  @override
+  String get partnerOnlyTitle => 'This app is for partner bodies';
+
+  @override
+  String get partnerOnlyBody =>
+      'Your account is not a partner body member\'s. Use the e-Himaya Field Response app.';
+
+  @override
+  String get partnerNoTabs =>
+      'The system administrator has hidden every tab from your account.';
+
+  @override
+  String get partnerAccountBody => 'Body';
+
+  @override
+  String get partnerAccountMember => 'Member';
 }

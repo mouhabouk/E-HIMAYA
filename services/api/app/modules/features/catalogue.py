@@ -4236,6 +4236,20 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /body/members/{account_id}/archive",
         ),
     ),
+    # «ء-حماية شريك» (Yamen 2026-12-06, PTN-V phase 1): the partner body's own app (flavor ``partners``), the same
+    # account and the same /body routes as the window above, laid out in four tabs. The tabs read what the pages
+    # above already serve (one source): hiding a tab hides it in the app, hiding its page refuses its routes.
+    page(
+        "partner_app",
+        "field_app",
+        "",
+        ("تطبيق ء-حماية شريك", "Application e-Himaya Partenaire", "e-Himaya Partner app"),
+        (),
+        tab("partner_app.requests", ("الطلبات", "Demandes", "Requests")),
+        tab("partner_app.map", ("الخريطة", "Carte", "Map")),
+        tab("partner_app.directives", ("التعليمات", "Directives", "Directives")),
+        tab("partner_app.account", ("حسابي", "Mon compte", "My account")),
+    ),
     page(
         "field_roster",
         "field_app",

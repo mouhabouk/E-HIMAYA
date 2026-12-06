@@ -9722,4 +9722,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bookletsWord => 'Word';
+
+  @override
+  String get partnerAppTitle => 'e-Himaya Partenaire';
+
+  @override
+  String get partnerTabRequests => 'Demandes';
+
+  @override
+  String get partnerTabMap => 'Carte';
+
+  @override
+  String get partnerTabDirectives => 'Directives';
+
+  @override
+  String get partnerTabAccount => 'Mon compte';
+
+  @override
+  String get partnerMapIntro =>
+      'Seules les interventions adressées à votre organisme. Les positions des équipes ne s\'affichent que sur une demande adressée à votre organisme.';
+
+  @override
+  String get partnerMapEmpty =>
+      'Aucune intervention adressée à votre organisme.';
+
+  @override
+  String get partnerOnlyTitle =>
+      'Cette application est réservée aux organismes partenaires';
+
+  @override
+  String get partnerOnlyBody =>
+      'Votre compte n\'est pas celui d\'un membre d\'organisme partenaire. Utilisez l\'application e-Himaya Intervention.';
+
+  @override
+  String get partnerNoTabs =>
+      'L\'administrateur a masqué tous les onglets pour votre compte.';
+
+  @override
+  String get partnerAccountBody => 'Organisme';
+
+  @override
+  String get partnerAccountMember => 'Membre';
 }

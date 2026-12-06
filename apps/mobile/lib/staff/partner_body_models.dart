@@ -222,6 +222,8 @@ class BodyRouted {
     this.delegation,
     this.injured = 0,
     this.receivedAt,
+    this.lat,
+    this.lon,
   });
 
   factory BodyRouted.fromJson(Map<String, dynamic> j) => BodyRouted(
@@ -234,6 +236,8 @@ class BodyRouted {
     receivedAt: j['received_at'] == null
         ? null
         : DateTime.parse(j['received_at'] as String),
+    lat: (j['lat'] as num?)?.toDouble(),
+    lon: (j['lon'] as num?)?.toDouble(),
   );
 
   final String incidentId;
@@ -243,6 +247,10 @@ class BodyRouted {
   final String? delegation;
   final int injured;
   final DateTime? receivedAt;
+
+  /// Where the routed intervention is (the partner app's map tab); null when it has no place yet.
+  final double? lat;
+  final double? lon;
 }
 
 /// The means a representation counts in its update.

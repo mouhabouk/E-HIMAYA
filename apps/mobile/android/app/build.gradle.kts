@@ -47,7 +47,8 @@ android {
     // Phase P4d (design-staff §9.5): two apps from one code base. `citizen` is the public app
     // (`flutter build apk --flavor citizen`, lib/main.dart); `staff` is the field app of the team
     // leaders and inspectors (`flutter build apk --flavor staff -t lib/main_staff.dart`), installed
-    // next to it under its own id and name, and allowed to open a mission over the lock screen.
+    // next to it under its own id and name, and allowed to open a mission over the lock screen;
+    // `partners` is the partner bodies' app («ء-حماية شريك», tn.ehimaya.partners).
     flavorDimensions += "app"
     productFlavors {
         create("citizen") {
@@ -63,6 +64,15 @@ android {
             // The staff app signs in through the browser (device grant); the scheme stays its own.
             manifestPlaceholders["appAuthRedirectScheme"] = "tn.ehimaya.staff"
             // A mission rings full screen on a locked phone; the app's own PIN still guards it.
+            manifestPlaceholders["showWhenLocked"] = "true"
+        }
+        // «ء-حماية شريك» (PTN-V, phase 1): the partner body's own app (`flutter build apk --flavor partners
+        // -t lib/main_partners.dart`): the same /body account and screens as the body's window of the staff
+        // app, in four tabs, installed under its own id; a request rings over the lock screen like a mission.
+        create("partners") {
+            dimension = "app"
+            applicationId = "tn.ehimaya.partners"
+            manifestPlaceholders["appAuthRedirectScheme"] = "tn.ehimaya.partners"
             manifestPlaceholders["showWhenLocked"] = "true"
         }
     }

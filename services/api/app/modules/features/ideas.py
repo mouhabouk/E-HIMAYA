@@ -668,6 +668,26 @@ IDEAS: tuple[Idea, ...] = (
         ),
     ),
     Idea(
+        "partner_app",
+        _n("تطبيق ء-حماية شريك", "Application e-Himaya Partenaire", "e-Himaya Partner app"),
+        (),
+        "os",
+        (
+            "partner_app",
+            "partner_app.requests",
+            "partner_app.map",
+            "partner_app.directives",
+            "partner_app.account",
+        ),
+        also=(
+            _n(
+                "نافذة الجهة في تطبيق الأعوان تبقى كما هي، والمعطيات محفوظة",
+                "La fenêtre de l'organisme dans l'app des agents reste ; données conservées",
+                "The body's window in the staff app stays; data is kept",
+            ),
+        ),
+    ),
+    Idea(
         "crisis_seats",
         _n(
             "تمثيلية الجهات في لجنة الأزمة والإلحاق الآلي [SIM]",

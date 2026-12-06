@@ -1480,6 +1480,7 @@ Future<void> pumpStaffApp(
   LivePublisher? publisher,
   Directory? sheetDir,
   List<String>? opened,
+  bool partner = false,
 }) async {
   // A tall phone: the forms fit without scrolling.
   tester.view.physicalSize = const Size(1080, 2400);
@@ -1546,7 +1547,7 @@ Future<void> pumpStaffApp(
           () => publisher ?? FakeLivePublisher(),
         ),
       ],
-      child: StaffApp(clock: (clock ?? TestClock()).call),
+      child: StaffApp(clock: (clock ?? TestClock()).call, partner: partner),
     ),
   );
   await tester.pumpAndSettle();
