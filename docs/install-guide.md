@@ -640,7 +640,7 @@ Authenticator).
 |---|---|---|---|
 | `ai` | خدمة الذكاء الاصطناعي و Ollama | تفريغ المكالمات الصوتية، الترجمة، القراءة المهيكلة للبلاغ، البحث الدلالي | نحو 6 GB نماذج في ملف `cpu`، تُنزَّل مرة واحدة |
 | `vision` | خدمة الرؤية (YOLOX، ONNX Runtime) | كشف الحريق والدخان والأشخاص في الصور والبث | معالج فقط |
-| `search` | OpenSearch 2.19.6 | البحث في مكتبة الأحداث والذاكرة الوطنية (دائم في الإنتاج) | 1 إلى 2 GB ذاكرة |
+| `search` | OpenSearch 3.10.0 | البحث في مكتبة الأحداث والذاكرة الوطنية (دائم في الإنتاج) | 1 إلى 2 GB ذاكرة |
 | `routing` | Valhalla 3.9.1 + خريطة تونس (Geofabrik) | حساب المسارات والوقت إلى الموقع | تنزيل الخريطة وبناؤها مرة واحدة |
 | `terrain` | نموذج التضاريس Copernicus GLO-90 | انتشار الحرائق واتجاه الجريان | نحو 115 MB |
 | `sim` **[SIM]** | محاكيات البث والمكالمات | العروض والتجارب فقط | — |
@@ -651,6 +651,16 @@ docker compose --env-file .env -f infra/compose.yml --profile ai up -d
 docker compose --env-file .env -f infra/compose.yml --profile vision up -d
 docker compose --env-file .env -f infra/compose.yml --profile search --profile routing --profile terrain up -d
 docker compose --env-file .env -f infra/compose.yml --profile sim up -d          # [SIM] للتجربة فقط
+```
+
+**ربط البحث بـ api:** دون الإنتاج يبقى `OPENSEARCH_URL` فارغا في `.env` (في الإنتاج يضبطه `compose.prod.yml`)، فتبقى
+`api` على بحث PostgreSQL رغم أن OpenSearch يعمل. السكربت `06-optional-profiles.sh search` يضبطه؛ ويدويا:
+
+```bash
+sed -i 's#^OPENSEARCH_URL=$#OPENSEARCH_URL=https://opensearch:9200#' .env
+docker compose --env-file .env -f infra/compose.yml --profile search up -d
+docker compose --env-file .env -f infra/compose.yml exec api python -m app.modules.knowledge.cli backfill   # فهرسة المكتبة
+docker compose --env-file .env -f infra/compose.yml exec api python -m app.modules.knowledge.cli status
 ```
 
 النماذج وأصولها ورخصها في `docs/versions.md` (طبقة الذكاء الاصطناعي، الرؤية الحاسوبية). كل النماذج تعمل على خوادمنا ولا

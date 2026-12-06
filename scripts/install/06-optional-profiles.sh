@@ -39,6 +39,11 @@ if [[ " $* " == *" sensors "* ]] && [ -z "$(env_value SENSOR_GATEWAY_TOKEN)" ]; 
   set_env SENSOR_GATEWAY_TOKEN "$(openssl rand -hex 24)"
   ok "SENSOR_GATEWAY_TOKEN وُلّد"
 fi
+# دون الإنتاج يبقى OPENSEARCH_URL فارغًا في .env (compose.prod.yml يضبطه)، فتبقى api على بحث PostgreSQL رغم تشغيل OpenSearch.
+if [[ " $* " == *" search "* ]] && [ "${PROD:-0}" != 1 ] && [ -z "$(env_value OPENSEARCH_URL)" ]; then
+  set_env OPENSEARCH_URL https://opensearch:9200
+  ok "OPENSEARCH_URL=https://opensearch:9200 (بعد التشغيل: فهرسة المكتبة، الدليل §9)"
+fi
 if [[ " $* " == *" vision "* ]] && [ -f "$ROOT/services/vision/models/fetch_models.py" ]; then
   step "التحقق من بصمة نموذج النار والدخان"
   python3 "$ROOT/services/vision/models/fetch_models.py" || warn "تعذّر التحقق من النموذج؛ خدمة vision-models تنزّله عند الإقلاع"
