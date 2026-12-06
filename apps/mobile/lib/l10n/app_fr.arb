@@ -2821,5 +2821,10 @@
   "bodyMemoryEmpty": "Aucun axe clos ouvert à votre organisme.",
   "bodyMemoryFigures": "Interventions {incidents} · Décès {deceased} · Blessés {injured} · Secourus {rescued} · Évacués {evacuated}",
   "bodyMemoryHours": "Durée {hours} h",
-  "bodyMemoryPartial": "Clos partiellement"
+  "bodyMemoryPartial": "Clos partiellement",
+  "bookletsTitle": "Livrets de sensibilisation",
+  "bookletsIntro": "Livrets à imprimer et à distribuer : la participation communautaire à la prévention et à la sécurité, et le guide de l’animateur des séances.",
+  "bookletsMeta": "{pages} pages · {size} Mo · PDF",
+  "bookletsOpenFailed": "Impossible d’ouvrir le livret.",
+  "bookletsWord": "Word"
 }

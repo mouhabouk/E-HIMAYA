@@ -9704,4 +9704,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bodyMemoryPartial => 'Clos partiellement';
+
+  @override
+  String get bookletsTitle => 'Livrets de sensibilisation';
+
+  @override
+  String get bookletsIntro =>
+      'Livrets à imprimer et à distribuer : la participation communautaire à la prévention et à la sécurité, et le guide de l’animateur des séances.';
+
+  @override
+  String bookletsMeta(int pages, String size) {
+    return '$pages pages · $size Mo · PDF';
+  }
+
+  @override
+  String get bookletsOpenFailed => 'Impossible d’ouvrir le livret.';
+
+  @override
+  String get bookletsWord => 'Word';
 }

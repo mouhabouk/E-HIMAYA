@@ -1384,5 +1384,11 @@
     "noInternet": "Hors ligne",
     "placeNames": "Noms des lieux",
     "lost": "Internet coupé : la carte revient au plan"
+  },
+  "booklets": {
+    "title": "Livrets de sensibilisation",
+    "help": "À imprimer et à distribuer au personnel et aux visiteurs : « Partenaires de la prévention » (son unité 4 dit quoi faire face à un accident, son unité 6 porte sur la prévention et la sécurité dans les établissements) et le « Guide de l’animateur » des séances.",
+    "meta": "{{pages}} pages · {{size}} · PDF",
+    "word": "Version Word ({{size}})"
   }
 }

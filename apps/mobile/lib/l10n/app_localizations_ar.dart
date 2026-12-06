@@ -9522,4 +9522,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bodyMemoryPartial => 'مغلق جزئيًا';
+
+  @override
+  String get bookletsTitle => 'كتيّبات التوعية';
+
+  @override
+  String get bookletsIntro =>
+      'كتيّبات للطباعة والتوزيع: المشاركة المجتمعية في الوقاية والسلامة، ودليل الميسّر لحصص التحسيس.';
+
+  @override
+  String bookletsMeta(int pages, String size) {
+    return '$pages صفحة · $size م.ب · PDF';
+  }
+
+  @override
+  String get bookletsOpenFailed => 'تعذّر فتح الكتيّب.';
+
+  @override
+  String get bookletsWord => 'Word';
 }

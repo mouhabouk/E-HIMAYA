@@ -874,6 +874,20 @@ IDEAS: tuple[Idea, ...] = (
         "citizen",
         ("citizen_guide", "safety_tips", "emergency_guide"),
     ),
+    Idea(
+        "awareness_booklets",
+        _n("كتيّبات التوعية والمشاركة المجتمعية", "Livrets de sensibilisation", "Awareness booklets"),
+        ("CB1",),
+        "citizen",
+        ("citizen_booklets",),
+        also=(
+            _n(
+                "قسم الكتيّبات في مركز الطوارئ وفي فضاء المؤسسات",
+                "Section des livrets (centre d'urgence, espace des établissements)",
+                "Booklets section (emergency centre, institutions' space)",
+            ),
+        ),
+    ),
 )
 
 # What never stops: the security ceiling (Yamen 2026-10-28), people's lives and the protection of data. A tracker

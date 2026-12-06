@@ -189,6 +189,40 @@ describe("drills and events (P2b)", () => {
     await waitFor(() => expect(calls("DELETE /api/v1/orgs/o-1/activities/a-1")).toHaveLength(1));
   });
 
+  it("offers the awareness booklets the server lists, next to the drills (Yamen 2026-12-06)", async () => {
+    const booklet = (key: string, title: string) => ({
+      key,
+      title: { ar: title, fr: title, en: title },
+      summary: { ar: "", fr: "", en: "" },
+      audience: { ar: "", fr: "", en: "Everyone" },
+      pages: 35,
+      size_bytes: 600_000,
+      url: `/api/v1/booklets/${key}`,
+      word_size_bytes: 400_000,
+      word_url: `/api/v1/booklets/${key}?format=docx`,
+    });
+    open("/orgs/o-1/activities", { my_role: "member" }, {
+      "GET /api/v1/orgs/o-1/activities": { body: [] },
+      // The facilitator's guide is hidden for this caller: the server leaves it out of the list.
+      "GET /api/v1/booklets": { body: { items: [booklet("community", "Partners in prevention")] } },
+    });
+    const link = await screen.findByRole("link", { name: "Partners in prevention" });
+    expect(link.getAttribute("href")).toMatch(/\/api\/v1\/booklets\/community$/);
+    const word = screen.getByRole("link", { name: /Word edition/ });
+    expect(word.getAttribute("href")).toMatch(/\/api\/v1\/booklets\/community\?format=docx$/);
+    expect(screen.getByRole("heading", { name: "Awareness booklets" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Facilitator guide" })).not.toBeInTheDocument();
+  });
+
+  it("leaves the booklets card out when the axis is stopped", async () => {
+    open("/orgs/o-1/activities", { my_role: "member" }, {
+      "GET /api/v1/orgs/o-1/activities": { body: [] },
+      "GET /api/v1/booklets": { status: 403, body: { detail: "feature_hidden" } },
+    });
+    expect(await screen.findByRole("heading", { name: "Drills and events" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Awareness booklets" })).not.toBeInTheDocument();
+  });
+
   it("corrects an entry in place and finds it by a word (قاعدة الأزرار)", async () => {
     const DRILL = {
       id: "a-1",

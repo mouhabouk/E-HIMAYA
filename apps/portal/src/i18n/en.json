@@ -1384,5 +1384,11 @@
     "noInternet": "Offline",
     "placeNames": "Place names",
     "lost": "Internet lost: the map is back to the street view"
+  },
+  "booklets": {
+    "title": "Awareness booklets",
+    "help": "To print and share with staff and visitors: «Partners in prevention» (its unit 4 is what to do in an accident, its unit 6 prevention and safety in institutions) and the «Facilitator's guide» for awareness sessions.",
+    "meta": "{{pages}} pages · {{size}} · PDF",
+    "word": "Word edition ({{size}})"
   }
 }

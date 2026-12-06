@@ -318,6 +318,12 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "na:الدليل يحرَّر من اللوحة",
         "na:الدليل يحرَّر من اللوحة",
     ),
+    "citizen_booklets": (
+        "na:قائمة قصيرة من كتيّبين",
+        "na:وثيقة مطبوعة؛ طبعة جديدة تنشر بملف جديد (docs/booklets)",
+        "na:وثيقة مطبوعة؛ كتيّب جديد يضاف بملفه (docs/booklets)",
+        "na:وثيقة مطبوعة؛ يحجبها مدير النظام بزرّها (citizen_booklets.community، citizen_booklets.facilitator)",
+    ),
     "app_map_satellite": ("na:خلفية خريطة", "na:خلفية خريطة", "na:خلفية خريطة", "na:خلفية خريطة"),
     "citizen_contact": (
         _SHORT,

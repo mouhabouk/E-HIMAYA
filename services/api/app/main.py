@@ -61,6 +61,7 @@ from app.modules.coastal.router import router as coastal_staff_router
 from app.modules.coastal.worker import coastal_forever
 from app.modules.contact.router import router as contact_router
 from app.modules.contact.router import staff_router as contact_staff_router
+from app.modules.content.booklets import router as booklets_router
 from app.modules.content.guide import router as guide_router
 from app.modules.content.router import router as content_router
 from app.modules.crisis.buildings_router import crew_router as buildings_crew_router
@@ -453,6 +454,7 @@ def create_app() -> FastAPI:
         cap_staff_router,
         content_router,
         guide_router,
+        booklets_router,
         contact_router,
         contact_staff_router,
         safety_router,

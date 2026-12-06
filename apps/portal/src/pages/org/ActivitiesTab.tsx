@@ -10,6 +10,7 @@ import { useFormat } from "../../lib/hooks";
 import { queryKeys } from "../../lib/portalApi";
 import { ACTIVITY_KINDS, type ActivityInput, type ActivityKind, type OrgActivity } from "../../lib/types";
 import { isIntInRange, parseNumber } from "../../lib/validators";
+import { BookletsCard } from "./BookletsCard";
 import { BlockedNote, useOrg } from "./OrgWorkspace";
 import { describedBy, Field, RequiredNote } from "./RegisterParts";
 
@@ -190,99 +191,102 @@ export function ActivitiesTab() {
   const rows = list.data.filter((a) => matches(q, a.title, a.notes, t(`activities.kinds.${a.kind}`), a.created_by));
 
   return (
-    <section className="card" aria-labelledby="activities-title">
-      <div className="section-head">
-        <h2 id="activities-title">{t("activities.title")}</h2>
-        {editable && (
-          <button type="button" className="btn btn--primary" data-feature="portal_activities.add" onClick={() => setAdding(true)}>
-            {t("activities.add")}
-          </button>
-        )}
-      </div>
-      <p className="muted">{t("activities.help")}</p>
-      <BlockedNote action="editActivities" />
-      <ListSearch feature="portal_activities.search" value={q} onChange={setQ} />
-      {list.data.length === 0 ? (
-        <p className="empty">{t("activities.empty")}</p>
-      ) : rows.length === 0 ? (
-        <p className="empty">{t("common.noMatch")}</p>
-      ) : (
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th scope="col">{t("activities.titleLabel")}</th>
-                <th scope="col">{t("activities.kind")}</th>
-                <th scope="col">{t("activities.dates")}</th>
-                <th scope="col" className="num">
-                  {t("activities.participants")}
-                </th>
-                <th scope="col">{t("activities.createdBy")}</th>
-                {editable && <th scope="col">{t("common.actions")}</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((a) => (
-                <tr key={a.id}>
-                  <th scope="row" dir="auto">
-                    {a.title}
-                    {a.notes && <span className="muted cell-sub">{a.notes}</span>}
-                  </th>
-                  <td>
-                    <Badge tone={a.kind === "event" ? "info" : "warn"}>{t(`activities.kinds.${a.kind}`)}</Badge>
-                  </td>
-                  <td>
-                    {fmt.date(a.starts_on)}
-                    {a.ends_on && ` – ${fmt.date(a.ends_on)}`}
-                  </td>
-                  <td className="num">{a.participants !== null ? fmt.number(a.participants) : "—"}</td>
-                  <td>{a.created_by ?? "—"}</td>
-                  {editable && (
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn--small"
-                        data-feature="portal_activities.edit"
-                        aria-label={t("common.editNamed", { name: a.title })}
-                        onClick={() => setEditing(a)}
-                      >
-                        {t("common.edit")}
-                      </button>{" "}
-                      <button
-                        type="button"
-                        className="btn btn--small"
-                        data-feature="portal_activities.delete"
-                        aria-label={t("activities.deleteOne", { title: a.title })}
-                        onClick={() => setDeleting(a)}
-                      >
-                        {t("common.delete")}
-                      </button>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <>
+      <section className="card" aria-labelledby="activities-title">
+        <div className="section-head">
+          <h2 id="activities-title">{t("activities.title")}</h2>
+          {editable && (
+            <button type="button" className="btn btn--primary" data-feature="portal_activities.add" onClick={() => setAdding(true)}>
+              {t("activities.add")}
+            </button>
+          )}
         </div>
-      )}
-      {adding && <ActivityDialog onClose={() => setAdding(false)} />}
-      {editing && <ActivityDialog activity={editing} onClose={() => setEditing(null)} />}
-      {deleting && (
-        <ConfirmDialog
-          title={t("activities.deleteTitle")}
-          body={t("activities.deleteBody", { title: deleting.title })}
-          confirmLabel={t("common.delete")}
-          danger
-          busy={remove.isPending}
-          onConfirm={() => remove.mutate(deleting.id)}
-          onClose={() => {
-            remove.reset();
-            setDeleting(null);
-          }}
-        >
-          {remove.isError && <ErrorBox error={remove.error} />}
-        </ConfirmDialog>
-      )}
-    </section>
+        <p className="muted">{t("activities.help")}</p>
+        <BlockedNote action="editActivities" />
+        <ListSearch feature="portal_activities.search" value={q} onChange={setQ} />
+        {list.data.length === 0 ? (
+          <p className="empty">{t("activities.empty")}</p>
+        ) : rows.length === 0 ? (
+          <p className="empty">{t("common.noMatch")}</p>
+        ) : (
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th scope="col">{t("activities.titleLabel")}</th>
+                  <th scope="col">{t("activities.kind")}</th>
+                  <th scope="col">{t("activities.dates")}</th>
+                  <th scope="col" className="num">
+                    {t("activities.participants")}
+                  </th>
+                  <th scope="col">{t("activities.createdBy")}</th>
+                  {editable && <th scope="col">{t("common.actions")}</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((a) => (
+                  <tr key={a.id}>
+                    <th scope="row" dir="auto">
+                      {a.title}
+                      {a.notes && <span className="muted cell-sub">{a.notes}</span>}
+                    </th>
+                    <td>
+                      <Badge tone={a.kind === "event" ? "info" : "warn"}>{t(`activities.kinds.${a.kind}`)}</Badge>
+                    </td>
+                    <td>
+                      {fmt.date(a.starts_on)}
+                      {a.ends_on && ` – ${fmt.date(a.ends_on)}`}
+                    </td>
+                    <td className="num">{a.participants !== null ? fmt.number(a.participants) : "—"}</td>
+                    <td>{a.created_by ?? "—"}</td>
+                    {editable && (
+                      <td>
+                        <button
+                          type="button"
+                          className="btn btn--small"
+                          data-feature="portal_activities.edit"
+                          aria-label={t("common.editNamed", { name: a.title })}
+                          onClick={() => setEditing(a)}
+                        >
+                          {t("common.edit")}
+                        </button>{" "}
+                        <button
+                          type="button"
+                          className="btn btn--small"
+                          data-feature="portal_activities.delete"
+                          aria-label={t("activities.deleteOne", { title: a.title })}
+                          onClick={() => setDeleting(a)}
+                        >
+                          {t("common.delete")}
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {adding && <ActivityDialog onClose={() => setAdding(false)} />}
+        {editing && <ActivityDialog activity={editing} onClose={() => setEditing(null)} />}
+        {deleting && (
+          <ConfirmDialog
+            title={t("activities.deleteTitle")}
+            body={t("activities.deleteBody", { title: deleting.title })}
+            confirmLabel={t("common.delete")}
+            danger
+            busy={remove.isPending}
+            onConfirm={() => remove.mutate(deleting.id)}
+            onClose={() => {
+              remove.reset();
+              setDeleting(null);
+            }}
+          >
+            {remove.isError && <ErrorBox error={remove.error} />}
+          </ConfirmDialog>
+        )}
+      </section>
+      <BookletsCard />
+    </>
   );
 }

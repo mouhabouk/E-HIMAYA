@@ -76,6 +76,8 @@ export function portalApi(api: ApiClient) {
     /** Phase 5: the windows the system administrator closed, and their message. */
     adminFeatures: (signal?: AbortSignal) =>
       api.request<AdminFeatures>("/api/v1/app/features", { query: { surface: "portal" }, signal }),
+    /** Awareness booklets (Yamen 2026-12-06): the printed booklets the caller may open; the server leaves out the hidden. */
+    booklets: (signal?: AbortSignal) => api.request<BookletList>("/api/v1/booklets", { signal }),
     /** The satellite background of the maps (Yamen 2026-11-17): the open imagery and the place names. */
     mapBackground: (signal?: AbortSignal) => api.request<MapBackground>("/api/v1/map-background/portal", { signal }),
 
@@ -282,6 +284,26 @@ export interface AdminFeatures {
   announcement: { tone: "info" | "warn"; ar: string; fr: string; en: string } | null;
 }
 
+/**
+ * An awareness booklet: its texts by language, and its two editions under the API, the printed PDF (A5) and the Word
+ * file built from the same source.
+ */
+export interface Booklet {
+  key: string;
+  title: Record<string, string>;
+  summary: Record<string, string>;
+  audience: Record<string, string>;
+  pages: number;
+  size_bytes: number;
+  url: string;
+  word_size_bytes: number;
+  word_url: string;
+}
+
+export interface BookletList {
+  items: Booklet[];
+}
+
 /** One change of the sync feed: what and when only; the portal reloads the card through its own endpoint. */
 export interface SyncItem {
   kind: string;
@@ -298,6 +320,7 @@ export interface SyncChanges {
 export const queryKeys = {
   environment: ["environment"] as const,
   adminFeatures: ["admin-features"] as const,
+  booklets: ["booklets"] as const,
   mapBackground: ["map-background"] as const,
   myOrgs: ["orgs", "mine"] as const,
   org: (id: string) => ["org", id] as const,

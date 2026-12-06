@@ -11,6 +11,7 @@ import '../../core/ui/sim_banner.dart';
 import '../../l10n/app_localizations.dart';
 import '../emergency/dialer.dart';
 import '../emergency/emergency_numbers.dart';
+import 'booklets_section.dart';
 import 'guide_models.dart';
 import 'guide_providers.dart';
 
@@ -58,6 +59,7 @@ class GuideTopicsScreen extends ConsumerWidget {
                     onTap: () => context.push(Routes.guideTopic(topic.key)),
                   ),
                 ),
+              const BookletsSection(),
             ],
           ),
         ),
