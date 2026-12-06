@@ -54,7 +54,8 @@ ok "أُسند"
 fi
 
 step "4/4 كلمة المرور المؤقتة"
-password=$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)
+# سياسة كلمات المرور في الفضاء (length 8، رقم، حرف كبير، رمز خاص): اللاحقة تضمن الثلاثة.
+password="$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)-Aa7"
 kcadm set-password -r "$REALM" --username "$ADMIN_USER" --new-password "$password" --temporary >/dev/null
 echo
 echo "  المستخدم: $ADMIN_USER"
