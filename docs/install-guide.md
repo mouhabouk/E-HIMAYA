@@ -720,6 +720,7 @@ docker compose --env-file .env -f infra/compose.yml ps routing api              
 | `status` يُظهر `unembedded` لكل العناصر | البحث الدلالي يحتاج خدمة `ai` | طبيعي قبل تشغيل الملف `ai`؛ بعده `backfill` من جديد |
 | `couldn't find env file: /home/ehimaya/.env` | الأمر نُفّذ من المجلد الرئيسي | `cd /opt/ehimaya` أولا: كل أوامر compose تُنفَّذ من هناك |
 | `up -d` يقف عند `Starting` لمهام `*-init` و `Ctrl+C` لا يستجيب | العرض وحده واقف؛ الحاويات تعمل. في Windows Terminal يصير `Ctrl+C` نسخا إن كان نص محدَّد | نافذة ثانية (`Ctrl+b` ثم `c` في `tmux`، أو `ssh` جديد) و `ps -a`: المهام `Exited (0)` والخدمات `healthy` |
+| `routing-prepare` يطبع عشرات `WARN ... is degenerate and will be skipped` (الجزائر، ليبيا) و `ERROR sqlite3_step() ... admin_access.admin_id` | ملف تونس يحوي حدود الجيران ناقصة، وجدول الدول لخريطة العالم | طبيعي، يقول المحرّك نفسه «Ignore if not using a planet extract». المهم آخر سطر: `routing graph ready: <البصمة>` |
 | `routing-prepare` يرفض: `ROUTING_OSM_SHA256 must be 64 lowercase hex characters` أو `checksum mismatch` | البصمة غائبة أو منسوخة ناقصة، أو الملف تغيّر | أعد `sha256sum` وانسخ الحروف الـ64 كاملة؛ ملف `curl` بـ `404`: اختر تاريخا أحدث من صفحة Geofabrik |
 
 ### بيانات الطبقات (أماكن الخدمات على الخريطة)
