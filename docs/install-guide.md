@@ -360,7 +360,7 @@ sudo pvs                                            # ubuntu-vg على sda3 وح
 | العَرَض | السبب | الحل |
 |---|---|---|
 | قرص النظام ممتلئ أكثر من المتوقع (`df -h /` نحو 22G) رغم ربط `/var/lib/docker` | Docker 29 يحفظ الصور في `/var/lib/containerd` (نحو 10G)، وهو على قرص النظام. الفحص: `sudo du -xhd1 /var \| sort -h` ثم `docker info \| grep -i driver-type` (`io.containerd.snapshotter.v1`) | انقل `/var/lib/containerd` إلى `/data/containerd` بأوامر الحالة ج، وأضف سطره في fstab (الحالة أ). المنتظر: `/` ينزل نحو 10G |
-| `docker compose up -d` يقف عند «up 11/16» بعد النقل | خدمات تنتظر أن تصبح القاعدة أو api في حالة healthy (أول تشغيل بعد التوقف) | انتظر حتى 5 دقائق، ثم `Ctrl+C` (آمن، الحاويات تبقى تعمل)، و `docker compose --env-file .env -f infra/compose.yml ps -a` لرؤية الخدمة المتأخرة وسجلّها بـ `logs <الخدمة>` |
+| `docker compose up -d` يقف عند «up 11/16» بعد النقل | العرض وحده توقف، والحاويات تعمل | `Ctrl+C` (آمن، الحاويات تبقى تعمل)، ثم من `/opt/ehimaya`: `docker compose --env-file .env -f infra/compose.yml ps -a`. الخدمات الدائمة `Up`، والمهام التي تعمل مرة واحدة (migrate، db-roles، keycloak-sync، `*-init`) `Exited (0)`: هذه حالتها الطبيعية. خدمة `unhealthy` أو `Exited (1)`: `logs <الخدمة>` |
 | بعد إعادة التشغيل `/data` غير مركّب، و `grep -E '/data\|docker' /etc/fstab` لا يُظهر شيئا | أسطر fstab حُذفت: غالبا أعيد أمر `sed -i` للحالة د من سجل الأوامر | `ls -l /etc/fstab*` (تاريخ التعديل، والنسخة `fstab.bak`)، ثم أعد الأسطر: `LABEL=ehimaya-data /data ext4 defaults,noatime 0 2` وسطرا الربط (الحالة أ)، ثم `sudo findmnt --verify` (0 أخطاء) و `sudo systemctl daemon-reload && sudo mount -a` |
 
 ## 4. Git و OpenSSL
