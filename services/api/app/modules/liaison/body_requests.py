@@ -37,6 +37,7 @@ from app.modules.ops.models import Assignment, Incident, Resource
 
 ROOM = "القاعة"
 TEAMS = "partner_body_requests.teams"
+HANDOVER = "partner_body_requests.handover"
 #: The fields of a shared report the app shows (the photos and the reporter stay in the room's channel).
 SHOWN = ("kind", "location", "time", "casualties", "description")
 OPEN_STEPS = ("pending", "received", "accepted", "en_route", "on_scene")
@@ -69,7 +70,14 @@ class BodyRequestOut(BaseModel):
     to_name: str
     #: The member who asked (a request), or the room agent who shared.
     by_name: str | None
-    nature: Literal["incident", "support"]
+    #: ``handover``: a mission handed over (0175), by the room on a share or by a body on its request.
+    nature: Literal["incident", "support", "handover"]
+    #: Hand-over: what is handed over, and the request it hands over (an id of this list, the giver's).
+    handover_what: schemas.HandoverWhat | None = None
+    handover_of: uuid.UUID | None = None
+    #: On the request handed over: to whom, and the receiver's step (one record, read from the hand-over).
+    handed_to: str | None = None
+    handed_state: str | None = None
     category: str | None
     title: str
     description: str | None
@@ -93,7 +101,10 @@ class BodyRequestOut(BaseModel):
 class BodyRequestIn(BaseModel):
     #: The body asked; empty: the room.
     to_body_id: uuid.UUID | None = None
-    nature: Literal["incident", "support"] = "support"
+    nature: Literal["incident", "support", "handover"] = "support"
+    #: A hand-over names the request handed over (its report and place go with it) and what is handed over.
+    handover_of: uuid.UUID | None = None
+    handover_what: schemas.HandoverWhat | None = None
     category: Annotated[str, StringConstraints(pattern=r"^[a-z_]{2,40}$")] | None = None
     title: Text200
     description: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] | None = None
@@ -174,6 +185,19 @@ async def _teams(session: AsyncSession, principal: Principal, incident_id: uuid.
     ]
 
 
+async def _handed(session: AsyncSession, request_id: uuid.UUID) -> tuple[str | None, str | None]:
+    """To whom a request was handed over, and the receiver's step: read from the hand-over itself (one record)."""
+    found = await session.scalar(
+        select(Inbound).where(Inbound.handover_of == request_id).order_by(Inbound.received_at.desc()).limit(1)
+    )
+    if found is None:
+        return None, None
+    if found.to_body_id is None:
+        return ROOM, found.state
+    to = await session.get(Body, found.to_body_id)
+    return (to.name if to is not None else None), found.answer_state or "pending"
+
+
 async def _share_out(session: AsyncSession, principal: Principal, share: Share, body: Body) -> BodyRequestOut:
     incident = await session.get(Incident, share.incident_id)
     assert incident is not None
@@ -183,6 +207,7 @@ async def _share_out(session: AsyncSession, principal: Principal, share: Share, 
     kind = data.get("kind") or {}
     closed = incident.status in exchange.CLOSED_INCIDENT or share.state == "declined"
     messages = list(await session.scalars(select(Message).where(Message.share_id == share.id).order_by(Message.at)))
+    handed_to, handed_state = await _handed(session, share.id)
     return BodyRequestOut(
         id=share.id,
         kind="share",
@@ -190,7 +215,10 @@ async def _share_out(session: AsyncSession, principal: Principal, share: Share, 
         from_name=ROOM,
         to_name=body.name,
         by_name=share.by_name,
-        nature="incident",
+        nature="handover" if share.purpose == "handover" else "incident",
+        handover_what=share.handover_what,
+        handed_to=handed_to,
+        handed_state=handed_state,
         category=kind.get("category"),
         title=incident.title or "—",
         description=data.get("description"),
@@ -237,6 +265,7 @@ async def _request_out(
         else list(await session.scalars(select(Message).where(Message.inbound_id == inbound.id).order_by(Message.at)))
     )
     asked = inbound.to_body_id == mine
+    handed_to, handed_state = await _handed(session, inbound.id)
     return BodyRequestOut(
         id=inbound.id,
         kind="request",
@@ -245,6 +274,10 @@ async def _request_out(
         to_name=ROOM if to is None else to.name,
         by_name=inbound.from_name,
         nature=inbound.kind,
+        handover_what=inbound.handover_what,
+        handover_of=inbound.handover_of,
+        handed_to=handed_to,
+        handed_state=handed_state,
         category=inbound.category,
         title=inbound.title,
         description=inbound.description,
@@ -324,9 +357,23 @@ async def ask(
         "lat": data.lat,
         "lon": data.lon,
     }
+    parent: Share | Inbound | None = None
+    if data.nature == "handover":
+        parent = await _handover_parent(session, principal, body, data)
+        given = (
+            await _share_out(session, principal, parent, body)
+            if isinstance(parent, Share)
+            else await _request_out(session, principal, parent, body.id)
+        )
+        # The hand-over carries the report and the place of the request handed over.
+        payload |= {"category": given.category, "lat": given.lat, "lon": given.lon}
+        payload["address"] = data.address or given.address
     inbound = await exchange._offer(session, body, None, data.nature, payload, {}, _now(), simulated=False)
     inbound.to_body_id = to.id if to is not None else None
     inbound.from_name = account.full_name[:200]
+    if parent is not None:
+        inbound.handover_of, inbound.handover_what = parent.id, data.handover_what
+        inbound.incident_id = parent.incident_id
     await session.flush()
     if to is not None:
         await body_push.notify_request(session, to.id, inbound.id)
@@ -339,6 +386,33 @@ async def ask(
         to_body_id=str(to.id) if to is not None else None,
     )
     return await _request_out(session, principal, inbound, body.id)
+
+
+async def _handover_parent(
+    session: AsyncSession, principal: Principal, body: Body, data: BodyRequestIn
+) -> Share | Inbound:
+    """The request a body hands over: one of its own (asked of it, or its own), open, not handed over already."""
+    if await features.withheld(principal, HANDOVER):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "feature_hidden")
+    if data.handover_of is None or data.handover_what is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "handover_required")
+    parent = await _find(session, body, data.handover_of)
+    if parent.incident_id is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "no_report")
+    incident = await session.get(Incident, parent.incident_id)
+    declined = (parent.state if isinstance(parent, Share) else parent.answer_state) == "declined"
+    if declined or incident is None or incident.status in exchange.CLOSED_INCIDENT:
+        raise HTTPException(status.HTTP_409_CONFLICT, "closed_record")
+    pending = await session.scalar(
+        select(Inbound.id).where(
+            Inbound.handover_of == parent.id,
+            Inbound.state != "declined",
+            or_(Inbound.answer_state.is_(None), Inbound.answer_state != "declined"),
+        )
+    )
+    if pending is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "already_handed_over")
+    return parent
 
 
 async def _find(session: AsyncSession, body: Body, request_id: uuid.UUID) -> Share | Inbound:

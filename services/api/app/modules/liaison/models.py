@@ -273,6 +273,10 @@ class Share(Base):
     call_bar_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     simulated: Mapped[bool] = mapped_column(Boolean, server_default="false")
     by_name: Mapped[str | None] = mapped_column(Text)
+    # Hand-over (0175): the room hands the report over to the body (``handover``), what, and when.
+    purpose: Mapped[str] = mapped_column(Text, server_default="inform")
+    handover_what: Mapped[str | None] = mapped_column(Text)
+    handed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -376,3 +380,6 @@ class Inbound(Base):
     answer_eta_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     answer_reason: Mapped[str | None] = mapped_column(Text)
     answered_by_name: Mapped[str | None] = mapped_column(Text)
+    # Hand-over (0175): the request this one hands over (a share or an offer), and what it hands over.
+    handover_of: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    handover_what: Mapped[str | None] = mapped_column(Text)

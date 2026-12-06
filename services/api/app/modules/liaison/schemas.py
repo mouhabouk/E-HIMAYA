@@ -362,12 +362,23 @@ class KeyOut(BaseModel):
     agreement: AgreementOut
 
 
+#: Hand-over (0175): what a body or the room hands over to another on a report.
+HandoverWhat = Literal["injured", "fire", "scene", "other"]
+
+
+class HandoverIn(BaseModel):
+    what: HandoverWhat
+
+
 class ShareIn(BaseModel):
     fields: list[ShareField] = Field(min_length=3, max_length=9)
     #: Required when a field the profile sends only with a reason is chosen (photos, the reporter).
     reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=300)] | None = None
     #: The short description the agent writes.
     note: Text500 | None = None
+    #: Hand-over (0175): ``handover`` hands the report over to the body (what is required then).
+    purpose: Literal["inform", "handover"] = "inform"
+    handover_what: HandoverWhat | None = None
 
 
 class MessageIn(BaseModel):
@@ -405,6 +416,9 @@ class ShareOut(BaseModel):
     simulated: bool
     by_name: str | None
     messages: list[MessageOut]
+    purpose: Literal["inform", "handover"] = "inform"
+    handover_what: HandoverWhat | None = None
+    handed_at: datetime | None = None
 
 
 class ShareOffer(BaseModel):
@@ -421,7 +435,7 @@ class InboundOut(BaseModel):
     body_id: uuid.UUID
     body_name: str
     channel: str
-    kind: Literal["incident", "support"]
+    kind: Literal["incident", "support", "handover"]
     category: str | None
     title: str
     description: str | None
@@ -452,6 +466,8 @@ class InboundOut(BaseModel):
     answer_reason: str | None = None
     answered_by_name: str | None = None
     messages: list[MessageOut] = Field(default_factory=list)
+    #: Hand-over (0175): what the body hands over, on a request of kind ``handover``.
+    handover_what: HandoverWhat | None = None
 
 
 class LinkIn(BaseModel):

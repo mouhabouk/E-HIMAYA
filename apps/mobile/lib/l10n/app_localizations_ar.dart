@@ -9706,4 +9706,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bodySmsSend => 'أرسل بالـ SMS';
+
+  @override
+  String get bodyHandoverOpen => 'تسليم المهمة';
+
+  @override
+  String get bodyHandoverWhat => 'ما يُسلَّم';
+
+  @override
+  String get bodyHandoverSend => 'سلّم';
+
+  @override
+  String get bodyHandoverInjured => 'تسليم المصاب';
+
+  @override
+  String get bodyHandoverFire => 'تسليم الحريق';
+
+  @override
+  String get bodyHandoverScene => 'تسليم مكان التدخل';
+
+  @override
+  String get bodyHandoverOther => 'تسليم المهمة';
+
+  @override
+  String bodyHandedTo(String to, String step) {
+    return 'سُلّمت إلى $to: $step';
+  }
 }

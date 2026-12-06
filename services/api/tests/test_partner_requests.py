@@ -314,3 +314,80 @@ async def test_a_body_answers_by_short_sms_without_internet(client: httpx.AsyncC
         assert (await client.post(f"{BODY}/sms-key", headers=nurse)).status_code == 403
     finally:
         await revoke(client, staff, r.json()["id"])
+
+
+# ---------------------------------------------------------------- hand-over between bodies, on one record
+
+
+async def test_a_mission_is_handed_over_between_bodies(client: httpx.AsyncClient, staff: Staff) -> None:
+    room = staff(["operator"], SFAX)
+    health, nurse = await _inside(client, room, staff, "الصحة")
+    forest, ranger = await _inside(client, room, staff, "الغابات")
+    incident_id, _ = await new_incident(client, staff, _place())
+    r = await client.post(
+        f"{URL}/incidents/{incident_id}/parties",
+        json={"parties": [{"body_id": health}, {"body_id": forest}]},
+        headers=room,
+    )
+    parties = {p["body_id"]: p for p in r.json()["parties"]}
+
+    # The room hands the injured over to health on the share it sent.
+    share_url = f"{URL}/incidents/{incident_id}/parties/{parties[health]['id']}/share"
+    r = await client.post(share_url, json={"fields": ["kind", "location", "time"]}, headers=room)
+    assert r.status_code == 201, r.text
+    assert r.json()["purpose"] == "inform"
+    r = await client.post(f"{share_url}/handover", json={"what": "injured"}, headers=room)
+    assert r.status_code == 200, r.text
+    assert (r.json()["purpose"], r.json()["handover_what"]) == ("handover", "injured")
+    assert (await client.post(f"{share_url}/handover", json={"what": "injured"}, headers=room)).status_code == 409
+    mine = await _mine(client, nurse, r.json()["id"])
+    assert (mine["nature"], mine["handover_what"]) == ("handover", "injured")
+
+    # The forests were asked too; they hand the fire over to health: the report and the place go with it.
+    r = await client.post(
+        f"{URL}/incidents/{incident_id}/parties/{parties[forest]['id']}/share",
+        json={"fields": ["kind", "location", "time"]},
+        headers=room,
+    )
+    forest_share = r.json()["id"]
+    hand = {
+        "to_body_id": health,
+        "nature": "handover",
+        "handover_of": forest_share,
+        "handover_what": "fire",
+        "title": "[SIM] تسليم الحريق",
+    }
+    assert (
+        await client.post(f"{BODY}/requests", json={**hand, "handover_what": None}, headers=ranger)
+    ).status_code == 422
+    r = await client.post(f"{BODY}/requests", json=hand, headers=ranger)
+    assert r.status_code == 201, r.text
+    given = r.json()
+    assert (given["nature"], given["handover_of"], given["lat"] is not None) == ("handover", forest_share, True)
+    # Once only, while open.
+    r = await client.post(f"{BODY}/requests", json=hand, headers=ranger)
+    assert (r.status_code, r.json()["detail"]) == (409, "already_handed_over")
+
+    # Health takes it over with the same steps; the forests read it on the request they handed over.
+    r = await client.post(f"{BODY}/requests/{given['id']}/answer", json={"state": "on_scene"}, headers=nurse)
+    assert r.status_code == 200, r.text
+    handed = await _mine(client, ranger, forest_share)
+    assert (handed["handed_to"], handed["handed_state"]) == (given["to_name"], "on_scene")
+    # The room follows it in its inbox, on the report.
+    rows = (await client.get(f"{URL}/inbox", params={"between": True}, headers=room)).json()
+    row = next(x for x in rows if x["id"] == given["id"])
+    assert (row["kind"], row["handover_what"]) == ("handover", "fire")
+
+    # The administrator withholds the hand-over.
+    r = await rule(
+        client, staff, feature_key="partner_body_requests.handover", effect="hide", target_kind="everyone", target="*"
+    )
+    assert r.status_code == 201, r.text
+    stop = r.json()["id"]
+    try:
+        r = await client.post(
+            f"{BODY}/requests", json={**hand, "handover_of": mine["id"], "to_body_id": forest}, headers=nurse
+        )
+        assert r.status_code == 403, r.text
+    finally:
+        await revoke(client, staff, stop)

@@ -2877,5 +2877,13 @@
   "bodyRequestReason": "Motif : {reason}",
   "bodySmsTitle": "Répondre par SMS court",
   "bodySmsOffer": "Pas de connexion internet. Votre réponse « {step} » part en code court ({code}) dans un message signé vers le numéro de la plateforme ; appuyez sur Envoyer dans l'app Messages.",
-  "bodySmsSend": "Envoyer par SMS"
+  "bodySmsSend": "Envoyer par SMS",
+  "bodyHandoverOpen": "Passer la mission",
+  "bodyHandoverWhat": "Ce qui est passé",
+  "bodyHandoverSend": "Passer",
+  "bodyHandoverInjured": "Blessé passé",
+  "bodyHandoverFire": "Feu passé",
+  "bodyHandoverScene": "Site passé",
+  "bodyHandoverOther": "Mission passée",
+  "bodyHandedTo": "Passée à {to} : {step}"
 }
