@@ -13,11 +13,15 @@
 # حسابات المواطنين لا تُنشأ هنا: يسجّلون من التطبيق برقم الهاتف في الفضاء ehimaya-public.
 #
 # الاستعمال: ADMIN_USER=yamen ADMIN_EMAIL=yamen@example.tn scripts/install/05-first-admin.sh
+#   الاسم يُحفظ بحروف صغيرة (Keycloak). إعادة التشغيل تُكمل ما نقص (الدور)؛ RESET_PASSWORD=1 يعطي كلمة مرور مؤقتة جديدة.
 # بعده: الملفات الاختيارية 06-optional-profiles.sh، أو النشر في الإنتاج 09-production-deploy.sh.
 source "$(dirname "$0")/00-common.sh"
 require_env_file
 
 ADMIN_USER=${ADMIN_USER:-sysadmin}
+# Keycloak يحفظ اسم المستخدم بحروف صغيرة: «BoukhrisMohamed» يصبح «boukhrismohamed»، والبحث بالاسم الأصلي يفشل
+# بعد الإنشاء («User not found for username»). لذلك يُحوَّل الاسم إلى حروف صغيرة من البداية.
+ADMIN_USER=${ADMIN_USER,,}
 ADMIN_EMAIL=${ADMIN_EMAIL:-$ADMIN_USER@ehimaya.local}
 REALM=ehimaya-staff
 
@@ -32,9 +36,11 @@ user_id() { kcadm get users -r "$REALM" -q "username=$ADMIN_USER" -q exact=true 
 
 step "2/4 المستخدم $ADMIN_USER"
 if [ -n "$(user_id)" ]; then
-  ok "موجود من قبل؛ لن أغيّر كلمة مروره"
-  exit 0
-fi
+  # تشغيل سابق أنشأ المستخدم ثم توقف قبل الدور: يُسند الدور (لا ضرر في إعادته) دون لمس كلمة المرور.
+  kcadm add-roles -r "$REALM" --uusername "$ADMIN_USER" --rolename sysadmin >/dev/null
+  ok "موجود من قبل؛ الدور sysadmin مُسند، ولن أغيّر كلمة مروره (لكلمة مرور مؤقتة جديدة: RESET_PASSWORD=1)"
+  [ "${RESET_PASSWORD:-}" = 1 ] || exit 0
+else
 if [ -n "${GOUVERNORAT:-}" ]; then scope=(-s "attributes.gouvernorat_code=[\"$GOUVERNORAT\"]"); else
   scope=(-s 'attributes.scope_level=["national"]')
 fi
@@ -45,6 +51,7 @@ ok "أُنشئ"
 step "3/4 الدور sysadmin"
 kcadm add-roles -r "$REALM" --uusername "$ADMIN_USER" --rolename sysadmin >/dev/null
 ok "أُسند"
+fi
 
 step "4/4 كلمة المرور المؤقتة"
 password=$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)
