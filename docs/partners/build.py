@@ -227,6 +227,16 @@ add("c4-directives", "تعليمات لجنة إدارة الأزمة: عامة 
 <div class="cap">دعوة: ممثل الجهة · بالصوت والصورة</div></div>{pill('أؤكد الحضور', 'navy')}</div></div>
 {foot('الخادم يفرز: التعليمة الخاصة بجهة أخرى لا تصل هذا الهاتف أصلا')}""", nav="dir"))
 
+add("c5-request-any", "طلب في كل الاتجاهات: جهة إلى جهة أو إلى القاعة", page("طلب جديد", "من: الصحة · طاقم SAMU", f"""
+<div class="card"><div class="ct">إلى من؟</div><div class="cap" style="margin-bottom:8px">الطلب يتمّ في كل الاتجاهات: بين الجهات، وبين الجهة والقاعة</div>
+<div class="row" style="gap:6px;flex-wrap:wrap">{pill('القاعة الجهوية بسوسة', 'slate')}{pill('الحرس الوطني ✓', 'navy')}{pill('التجهيز', 'slate')}{pill('الغابات', 'slate')}</div></div>
+<div class="card"><div class="ct">الطلب</div><div style="border:1.5px solid #E3E7EF;border-radius:12px;padding:10px;font:500 14px Plex;margin-top:6px;height:64px">فتح ممرّ لسيارة الإسعاف على A1 · كلم 54</div>
+<div class="row" style="gap:6px;margin-top:8px">{pill('الأولوية: عاجل', 'red')}{pill('مربوط بالحادثة #N-3110', 'navy')}</div></div>
+<div class="card row" style="background:#E0F3EF;border-color:#E0F3EF">{tile('location_on', 'teal')}<div class="tx"><div class="ct">موقع فريق الحماية</div><div class="cap">يظهر للجهة المطلوبة في هذا الطلب فقط، ويُحجب عند غلقه</div></div>{pill('لهذا الطلب', 'teal')}</div>
+<div class="card row">{tile('visibility_off', 'slate', True)}<div class="tx"><div class="ct">خارج الطلب</div><div class="cap">لا ترى أي جهة مواقع فرقنا</div></div></div>
+<div class="btn p big">إرسال الطلب</div>
+{foot('القاعة ترى كل طلب بين الجهات وتتابعه، دون أن يمرّ بها')}""", nav="inbox"))
+
 # ---------------------------------------------------------------- the twelve profiles (proposal part 3)
 PROFILES = [
     ("p01-guard-patrol", "الحرس الوطني", "رئيس دورية", "navy", "shield", f"""
@@ -365,7 +375,7 @@ DIAGRAMS = {
  <div class="cap">محور الأزمة، نافذة القرار، الخريطة التفاعلية، طلبات التدخل والموارد: نفس المعلومة في اللوحة وفي كل تطبيق</div></div></div></div>
 </div>
 <div style="display:flex;flex-direction:column;gap:10px">{''.join(body_chip(*b) for b in BODIES[4:])}</div></div>
-<div class="row" style="gap:10px;justify-content:center">{pill('طلب تدخل ← استلمت ← أقبل ← في الطريق ← في المكان ← انتهى', 'navy')}{pill('الخادم يفرض مجال كل جهة: ما خارجه غير موجود', 'slate')}{pill('مدير النظام يكشف ويحجب كل جزء', 'amber')}</div>""")),
+<div class="row" style="gap:10px;justify-content:center">{pill('طلب تدخل ← استلمت ← أقبل ← في الطريق ← في المكان ← انتهى', 'navy')}{pill('الطلب في كل الاتجاهات: جهة ↔ جهة ↔ القاعة', 'teal')}{pill('الخادم يفرض مجال كل جهة: ما خارجه غير موجود', 'slate')}{pill('مدير النظام يكشف ويحجب كل جزء', 'amber')}</div>""")),
     "d2-today-tomorrow": ("اليوم بلا اتفاقية، وغدا بضغطة زر", sheet(
         "اليوم بلا اتفاقية، وغدا بضغطة زر",
         "البنية الأساسية جاهزة في المنظومة؛ عند إمضاء الاتفاقية يفعّل مدير النظام الجهة، ثم تُبرمج الجزئيات حسب خصوصيتها",
