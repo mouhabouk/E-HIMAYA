@@ -57,6 +57,8 @@ class Platform:
             def _fk_on(dbapi_conn, _rec):  # SQLite checks foreign keys only when asked, on every connection
                 dbapi_conn.execute("PRAGMA foreign_keys=ON")
         self.store = store
+        from ehimaya import guard
+        guard.attach(self)  # a refusal of the database is an IsolationError where the query runs
         from ehimaya import crypto
         crypto.configure(self.var)  # the data key of the encrypted fields and files
         self.modules: dict[str, object] = {}  # "reports" -> its models.py module (periodic jobs)
@@ -70,7 +72,13 @@ class Platform:
         self._upgrade_ir()
         for row in self.q(sa.select(self.ir_module).where(self.ir_module.c.state == "installed")):
             if (self.addons_dir / row.key).exists():
-                self._load(row.key)
+                try:
+                    self._load(row.key)
+                except PlatformError as e:  # a system the code check refuses does not start; the others do
+                    with self.engine.begin() as c:
+                        self.log(c, "code_refused", row.key, None, None, "system", str(e)[:2000])
+        from ehimaya import guard
+        guard.sync_roles(self)  # each system a role of its own on PostgreSQL (ehimaya.guard)
 
     # ------------------------------------------------------------------ kernel tables
     def _define_ir(self):
@@ -156,6 +164,10 @@ class Platform:
             raise PlatformError(f"the folder {key} holds the manifest of {man.get('key')}")
         for name in [n for n, a in self.model_addon.items() if a == key]:
             self._unregister(name)
+        from ehimaya import codecheck
+        refused = codecheck.check_addon(path, key, FIXED)
+        if refused:  # read before it is ever run (ehimaya.codecheck)
+            raise PlatformError(f"{key}: the code check refuses: " + "; ".join(refused[:10]))
         found = []
         if (path / "models.py").exists():
             modname = f"ehimaya_addons.{key}"
@@ -203,7 +215,8 @@ class Platform:
                     elif target not in allowed:
                         errors.append(f"{name}.{f.name} points to {f.comodel} of {target}, "
                                       f"which is not in the depends of {key}")
-        return errors
+        from ehimaya import guard
+        return errors + guard.access_errors(self, key)
 
     # ------------------------------------------------------------------ the store
     def catalogue(self) -> dict:
@@ -325,6 +338,8 @@ class Platform:
                         ctype = col.type.compile(dialect=self.engine.dialect)
                         c.execute(sa.text(f'ALTER TABLE "{t.name}" ADD COLUMN "{col.name}" {ctype}'))
                         added.append(f"{t.name}.{col.name}")
+        from ehimaya import guard
+        guard.sync_roles(self)  # the new tables reach the roles of the systems that may touch them
         return added
 
     def _load_data(self, key: str):
@@ -364,7 +379,8 @@ class Platform:
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         if hasattr(mod, name):
-            with self.engine.begin() as c:
+            from ehimaya import guard
+            with self.engine.begin() as c, guard.running(self, c, key):
                 getattr(mod, name)(self, c)
 
     # ------------------------------------------------------------------ updates
@@ -646,6 +662,8 @@ class Platform:
         for n in names:
             self._unregister(n)
         self.manifests.pop(key, None)
+        from ehimaya import guard
+        guard.sync_roles(self)  # the role of the removed system keeps no right on its archived tables
         dest = self.var / "addons_removed" / f"{key}-{inst[key]}-{stamp}"
         shutil.move(str(self.addons_dir / key), dest)
         return {"system": key, "archived": archived}
@@ -672,7 +690,7 @@ class Platform:
                             "function": cr["function"], "string": cr.get("string", cr["name"])})
         return out
 
-    def listeners(self, model: str, event: str) -> list:
+    def listeners(self, model: str, event: str, with_addon: bool = False) -> list:
         """The functions other systems attached to a model's changes: ``[[on]] model, event, function`` in a manifest
         (event: create, write or state), the function in that system's models.py. This is how a bridge follows the
         records of the two systems it joins, without either of them knowing it (like Odoo's inheritance)."""
@@ -682,7 +700,7 @@ class Platform:
                 if on.get("model") == model and on.get("event") == event:
                     fn = getattr(self.modules.get(key), on["function"], None)
                     if fn is not None:
-                        out.append(fn)
+                        out.append((key, fn) if with_addon else fn)
         return out
 
     def run_crons(self, now=None, force: bool = False) -> dict:
@@ -701,7 +719,8 @@ class Platform:
             if fn is None:
                 continue
             try:
-                with self.engine.begin() as c:
+                from ehimaya import guard
+                with self.engine.begin() as c, guard.running(self, c, cr["addon"]):
                     result = fn(Env(self, c, now=now))
                 res = json.dumps(result, ensure_ascii=False, default=str)
             except Exception as e:  # one failing job never stops the others

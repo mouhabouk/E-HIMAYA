@@ -28,6 +28,10 @@ def publish(root: Path, channel: str = "stable", days: int = 30) -> dict:
     new = []
     for d in sorted(p for p in src.iterdir() if (p / "manifest.toml").exists()):
         man = tomllib.loads((d / "manifest.toml").read_text())
+        from ehimaya import codecheck
+        refused = codecheck.check_addon(d, man["key"])
+        if refused:  # the store signs only code the platform would load (ehimaya.codecheck)
+            raise SystemExit(f"{man['key']}: the code check refuses:\n  " + "\n  ".join(refused))
         f = pk / f"{man['key']}-{man['version']}.zip"
         data = zip_addon(d)
         if f.exists() and f.read_bytes() != data:

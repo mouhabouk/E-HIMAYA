@@ -1,3 +1,8 @@
+["2.0.1"]
+ar = "عزل الأنظمة: يصرّح النظام في ملف تعريفه بما يقرؤه أو يعدّله خارج جداوله ([access])، ويتطلب المنصة 1.4.0"
+fr = "Isolation des systèmes : le système déclare dans son manifeste ce qu'il lit ou modifie hors de ses tables ([access]) ; plateforme 1.4.0 requise"
+en = "System isolation: the system declares in its manifest what it reads or changes beyond its own tables ([access]); needs platform 1.4.0"
+
 ["2.0.0"]
 ar = "عمق تفقد الأعوان: الفريق يدخل المنطقة الساخنة أو الدافئة لتكليف جارٍ، وأعوانه من طاقم التكليف، وعدّاد بمدد كل ولاية؛ تأكيد الحضور من رئيس الفريق أو باللاسلكي، حالة التفقد (في الوقت، قريبا، متأخر، إنذار، موقوف، خرج) تحسبها مهمة كل ربع دقيقة والإنذار يُسجَّل مرة في الحادث؛ الخروج المؤقت والعودة، ورئيس الفريق لا يغادر؛ الخروج كاملا فقط؛ التوقيت الخاص والإيقاف والاستئناف والتفقد العام الفوري؛ الموارد المفقودة وبديلها واسترجاعها؛ ردّ الخبر؛ نهاية التفقد بحصيلتها، آليا بغلق الحادث. كل شيء في الخط الزمني للحادث. نداءات الإصدار الأول تبقى مقروءة."
 fr = "Profondeur du contrôle des agents : l'équipe entre en zone chaude ou tiède pour un engagement en cours, ses membres viennent de l'équipage, minuterie aux durées du gouvernorat ; confirmation de présence par le chef d'agrès ou par radio, état du contrôle (à l'heure, bientôt, en retard, alarme, suspendu, sorti) tenu chaque quart de minute et alarme notée une fois sur l'incident ; sortie temporaire et retour, le chef ne quitte pas son équipe ; sortie seulement au complet ; heure spéciale, suspension, reprise et contrôle général immédiat ; ressources perdues, remplacement et récupération ; compte rendu ; fin du contrôle avec son bilan, automatique à la clôture de l'incident. Tout sur la chronologie de l'incident. Les appels de la première version restent lisibles."

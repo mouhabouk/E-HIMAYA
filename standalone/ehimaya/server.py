@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from ehimaya import auth, crypto, geo, sniff
 from ehimaya.env import Env, UserError
 from ehimaya.orm import Many2one, applies
+from ehimaya import guard
 from ehimaya.platform import FIXED, PlatformError, from_env
 from ehimaya.store import StoreError
 
@@ -191,7 +192,7 @@ def serialise(c, cls, rows):
 
 
 def scoped(env, model, stmt):
-    cond = P.models[model].scope(env)
+    cond = guard.run_hook(P, env.c, model, P.models[model].scope, env)
     return stmt if cond is None else stmt.where(cond)
 
 
@@ -464,7 +465,8 @@ async def do(model: str, rid: int, name: str, request: Request, u=Depends(user))
         env, rec = one(c, u, model, rid)
         if (meta["states"] and rec.get(cls._workflow) not in meta["states"]) or not applies(meta["when"], rec):
             raise HTTPException(409, "this button does not apply in this state")
-        result = fn(cls, env, rec, **params)
+        with guard.running(P, c, P.model_addon.get(model)):
+            result = fn(cls, env, rec, **params)
         env.post(model, rid, "action", None, {"action": name, "string": meta["string"],
                                                **{k: v for k, v in params.items() if v not in (None, "")}})
     return {"ok": True, "result": result}
@@ -630,6 +632,12 @@ async def rollback(request: Request, u=Depends(admin)):
 async def purge(request: Request, u=Depends(admin)):
     b = await request.json()
     return P.purge(u.login, b.get("key"), int(b.get("keep", 1)), int(b.get("backups_days", 30)))
+
+
+@app.get("/api/store/isolation")
+def isolation(_=Depends(admin)):
+    """What each installed system may touch in the database, and how the database holds it (ehimaya.guard)."""
+    return {"mode": guard.mode(P), "systems": guard.report(P)}
 
 
 @app.get("/api/store/platform")

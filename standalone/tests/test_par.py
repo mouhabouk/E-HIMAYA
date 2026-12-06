@@ -62,7 +62,7 @@ class ParTest(unittest.TestCase):
 
     # ------------------------------------------------------------------
     def test_enter_with_the_crew_and_the_timer(self):
-        self.assertEqual(self.P.installed().get("opscentres_hr"), "1.0.0")
+        self.assertEqual(self.P.installed().get("opscentres_hr"), "1.0.1")
         self.assertEqual(self.raw("SELECT count(*), min(hot_s), min(warm_s) FROM par_setting")[0], (24, 600, 900))
         self.scene()
         r = self.enter()
@@ -184,7 +184,7 @@ class ParTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("par", "2.0.0", "Yamen")
+        P.approve("par", "2.0.1", "Yamen")
         P.update("par", "t")
         self.assertEqual(self.raw("SELECT label, watch FROM par_roll_call"), [("تمرين الإخلاء", "out")])
         self.assertEqual(self.raw("SELECT status FROM par_roll_line"), [("out",)])

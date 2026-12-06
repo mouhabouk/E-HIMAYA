@@ -180,7 +180,7 @@ class HrTest(unittest.TestCase):
         self.assertEqual(self.c.get("/api/m/hr.strength").json()["records"], [])
 
     def test_bridge_crew_of_an_assignment(self):
-        self.assertEqual(self.P.installed().get("opscentres_hr"), "1.0.0")  # the bridge came with both systems
+        self.assertEqual(self.P.installed().get("opscentres_hr"), "1.0.1")  # the bridge came with both systems
         lead, drv, sick, clerk = self.agent("PC-1"), self.agent("PC-2", name="سامي الطرابلسي"), self.agent("PC-3"), \
             self.agent("PC-4", category="admin")
         self.absence(sick, "sick", 0, 1)
