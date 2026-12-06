@@ -5,7 +5,7 @@
 
 | البند | القيمة |
 |---|---|
-| الإصدار | 1.1 (2026-12-05: تقسيم الأقراص عند التثبيت، الجدار الناري عبر VPN، قرص البيانات، بعد أول تنصيب فعلي على خادم افتراضي) |
+| الإصدار | 1.2 (2026-12-06: فقرات «دعم تقني» في كل مرحلة من أول تنصيب فعلي على خادم افتراضي؛ 1.1: تقسيم الأقراص، الجدار الناري عبر VPN، قرص البيانات) |
 | يعتمد على | الفرع `main` بعد دمج طلب الدمج #374 (تطبيق الهاتف 0.22.0، 173 ترحيلا حتى `0171_formal_arabic`) |
 | الجمهور | مهندس النظم الذي يجهّز الخادم، والمطوّر الذي يجهّز جهازه |
 | المرجع الأعلى للإصدارات | [`docs/versions.md`](versions.md): إذا اختلف رقم هنا عن رقم هناك فالمعتمد ما في `versions.md` |
@@ -41,6 +41,20 @@
 
 كل خطوة من هذه الخطوات لها سكريبت مرقّم بالأولوية نفسها في [`scripts/install/`](../scripts/install/README.md)، من
 `01-system-prepare.sh` إلى `16-final-verify.sh`، مع شرح ما يفعله في أول كل سكريبت.
+
+### 0.1 دعم تقني: قواعد تنفيذ الأوامر
+
+في آخر كل قسم فقرة **«دعم تقني»** تجمع المشاكل التي ظهرت في التنصيب الفعلي وحلولها. تُضاف إليها كل مشكلة جديدة
+وحلها حين تُحلّ، فيبقى الدليل مطابقا لما يحدث على الخادم. وهذه قواعد عامة تمنع أكثر الأخطاء تكرارا:
+
+| القاعدة | لماذا |
+|---|---|
+| **تحقّق من السطر قبل الأمر**: يجب أن يبدأ بـ `ehimaya@srv-...:~$` لا بـ `PS C:\Users\...>` | أوامر Linux على PowerShell (Windows) ترجع `Sudo est désactivé` أو `n'est pas reconnu`. ادخل أولا بـ `ssh ehimaya@<عنوان الخادم>` |
+| **اكتب الأوامر بيدك، أو انسخها من هذا الملف**، لا من رسالة أو صفحة عربية | النسخ من نص عربي يُدخل رموز اتجاه خفية، فيرفض البرنامج الأمر (مثلا `ufw`: `Invalid token`) |
+| **سطر واحد ثم Enter**، خصوصا بعد أمر يفتح شاشة جديدة (`tmux`، `ssh`) | لصق عدة أسطر معا يجعل ما بعد السطر الأول يضيع في الشاشة الجديدة |
+| **الأوامر الطويلة داخل `tmux`**: `tmux new -s install`، والعودة بعد انقطاع: `tmux attach -t install`، والخروج دون إيقاف: `Ctrl+b` ثم `d` | انقطاع SSH لا يوقف ما يجري داخل `tmux`. الشاشة تحتفظ بالأسطر القديمة: رسالة خطأ قديمة ظاهرة فيها ليست خطأ جديدا (امسحها بـ `clear`) |
+| **لا تُرسَل قيمة سرية** (كلمة مرور، مفتاح، محتوى `.env`) في رسالة أو تذكرة أو بريد | تُرسَل أسطر الحالة فقط (✔ ⚠ ✖)، بعد حذف أي قيمة طويلة تشبه كلمة مرور |
+| **لقطة (snapshot) للآلة الافتراضية** قبل أي تغيير على الأقراص أو الشبكة، وتُحذف بعد التأكد (يوم أو يومين) | تراجع كامل إن ساء شيء؛ واللقطات القديمة تكبر وتبطّئ القرص |
 
 ## 1. العتاد
 
@@ -390,6 +404,25 @@ DOCKER_DNS=10.0.0.1,1.1.1.1 DOCKER_DNS_CHECK=api.ehimaya.lan scripts/install/02-
 التحقق: `docker run --rm busybox:1.37 nslookup api.ehimaya.lan` (يحتاج صورة busybox، تُجلب مرة أو تُحمَّل من الأرشيف
 دون إنترنت).
 
+#### دعم تقني (القسم 5)
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| السكربت `02-docker-install.sh` غير موجود بعد | المشروع يُجلب في القسم 6، بعد Docker | اكتب `daemon.json` يدويا (أسفله)، أو عد إلى السكربت بعد القسم 6 |
+| لا أعرف هل أحتاج `dns` في `daemon.json` | — | اختبر قبل الكتابة: `resolvectl status \| grep -i 'dns servers'` ثم `docker run --rm busybox:1.37 nslookup github.com`. إن ظهر عنوان لـ github.com فالحاويات تصل وحدها: **لا `dns`**، حدود السجلات فقط |
+
+كتابة الملف يدويا عندما لا يوجد (`cat /etc/docker/daemon.json` يجيب `No such file`):
+
+```bash
+echo '{ "log-driver": "json-file", "log-opts": { "max-size": "50m", "max-file": "3" } }' | sudo tee /etc/docker/daemon.json
+sudo dockerd --validate --config-file /etc/docker/daemon.json      # configuration OK
+sudo systemctl restart docker
+docker info | grep -iE 'logging driver|root dir'                   # json-file و /var/lib/docker
+```
+
+يُضاف `"dns": ["<خادم DNS الداخلي>"]` لاحقا فقط إن صارت للمنظومة أسماء داخلية (مثل `api.ehimaya.lan`) لا يعرفها خادم
+DNS الشبكة.
+
 ## 6. جلب المشروع وإعداد `.env`
 
 ```bash
@@ -400,6 +433,27 @@ cp .env.example .env && chmod 600 .env
 ```
 
 المستودع خاص: يحتاج المستعمل حساب GitHub له صلاحية القراءة، أو مفتاح نشر (Deploy key) للقراءة فقط على الخادم.
+
+#### دعم تقني: مفتاح النشر للقراءة فقط (المستودع خاص)
+
+```bash
+ssh-keygen -t ed25519 -C "srv-ehimaya deploy" -f ~/.ssh/ehimaya_deploy -N ""
+cat ~/.ssh/ehimaya_deploy.pub                       # السطر العام فقط يُنسخ
+```
+
+في GitHub: المستودع ← **Settings ← Deploy keys ← Add deploy key**، العنوان `srv-ehimaya`، والصق السطر، و**دون** Allow write
+access. ثم على الخادم:
+
+```bash
+printf 'Host github.com\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/ehimaya_deploy\n  IdentitiesOnly yes\n' >> ~/.ssh/config
+chmod 600 ~/.ssh/config
+ssh -T git@github.com                               # Hi mouhabouk/E-HIMAYA! You've successfully authenticated
+git clone git@github.com:mouhabouk/E-HIMAYA.git /opt/ehimaya
+cd /opt/ehimaya && WEATHER=open-meteo scripts/install/03-project-fetch.sh
+```
+
+إن انتهى `ssh -T` بـ `Connection timed out` فالشبكة تمنع المنفذ 22 نحو الخارج: أضف إلى `~/.ssh/config` السطرين
+`HostName ssh.github.com` و `Port 443` بدل `HostName github.com`.
 
 ### 6.1 توليد الأسرار
 
@@ -443,6 +497,14 @@ grep -n 'change-me' .env | grep -v '_SIM_\|STREAM_SIM' || echo "لا قيمة م
 
 انسخ هذه الأسرار الثلاثة إلى خزنة خارج الخادم (مظروف مختوم أو مدير أسرار) قبل أي بيانات حقيقية.
 
+#### دعم تقني (القسم 6)
+
+- **«انسخ الأسرار الثلاثة إلى خزنة خارج الخادم»** معناه نسخة ثانية في مكان غير الخادم: إن تعطّل الخادم أو مُسح `.env`
+  يصبح ما شُفّر بـ `FIELD_ENCRYPTION_KEY` غير قابل للقراءة إلى الأبد، حتى من نسخة احتياطية للقاعدة. اعرضها بـ
+  `grep -E '^(FIELD|CERT|ANON)' /opt/ehimaya/.env`، وانسخها إلى مدير كلمات مرور (Bitwarden، KeePass...) أو ورقة في
+  مظروف مختوم في خزنة المؤسسة. لا بريد ولا رسالة ولا GitHub ولا ملف نصي على الحاسوب.
+- النتيجة السليمة للسكربت: `25 سرًا جديدًا`، `Open-Meteo يجيب`، `لا قيمة مثال متبقية`.
+
 ## 7. تشغيل المنظومة الأساسية
 
 ```bash
@@ -453,7 +515,7 @@ python3 infra/smoke/smoke_test.py                            # بلاغ مجهو
 ```
 
 البناء الأول يستغرق من 10 إلى 30 دقيقة (صورة قاعدة البيانات مع PostGIS و pgvector، مزود Keycloak بـ Maven، الواجهة
-البرمجية). تطبّق الخلفية الترحيلات الـ 43 آليا، ويستورد Keycloak الفضاءين `ehimaya-public` و `ehimaya-staff`.
+البرمجية). تطبّق الخدمة `migrate` كل ترحيلات القاعدة آليا (172 في 2026-12)، ويستورد Keycloak الفضاءين `ehimaya-public` و `ehimaya-staff`.
 
 | الخدمة | العنوان المحلي (على الخادم نفسه) |
 |---|---|
@@ -480,6 +542,36 @@ python3 infra/smoke/smoke_test.py                            # بلاغ مجهو
 | MediaMTX 1.21.2 | البث المباشر WHIP/WHEP و RTSP و RTMP و HLS |
 | Asterisk 22.11 | المقسم الهاتفي (يتصل بالمشغّل في القسم 12) |
 
+#### دعم تقني (القسم 7)
+
+شغّل `04-stack-start.sh` داخل `tmux` (القسم 0.1): البناء الأول طويل.
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| `✖ لم تصبح جاهزة في 10 دقائق` (أو 20 في النسخ الحالية) في الإقلاع الأول | ترحيلات القاعدة كلها وتهيئة Keycloak تتجاوز المهلة؛ المنظومة تكمل الإقلاع بعدها | افحص كما في الأسفل؛ إن كانت `api` بحالة `healthy` أعد `scripts/install/04-stack-start.sh` (سريع هذه المرة) فيكمل اختبار الدخان |
+| خدمات بحالة `Exited (0)` | خدمات تهيئة تعمل مرة واحدة (`migrate`، `db-roles`، `keycloak-sync`، `*-init`) | طبيعي: `0` = نجاح. الخطأ هو `Exited (1)` أو `Restarting` |
+| `glofas.fetch_failed ... http_429` في السجل | خدمة توقعات الفيضان تطلب التمهّل | تحذير عادي؛ النقاط الناقصة تُجلب في الدورة التالية آليا |
+
+الفحص:
+
+```bash
+cd /opt/ehimaya
+docker compose --env-file .env -f infra/compose.yml ps -a --format 'table {{.Service}}\t{{.Status}}'
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8000/health/ready      # HTTP 200 و "status":"ok"
+docker compose --env-file .env -f infra/compose.yml logs --tail 40 migrate api db-roles 2>&1 | grep -iE 'error|fail|fatal|exception' | tail -30
+python3 infra/smoke/smoke_test.py                                            # smoke test passed
+```
+
+**رؤية نتائج الاختبار قبل لوحة القيادة** (اللوحة تظهر بعد النشر، القسم 11): من PowerShell على جهاز الإدارة
+`ssh -L 8000:localhost:8000 -L 8090:localhost:8090 -L 8025:localhost:8025 -L 8080:localhost:8080 ehimaya@<عنوان الخادم>`
+واترك النافذة مفتوحة، ثم في المتصفح: `localhost:8090` (الإشعارات والرسائل المحاكاة [SIM])، `localhost:8000/docs`
+(الواجهة البرمجية)، `localhost:8025` (البريد التجريبي)، `localhost:8080/admin` (Keycloak). والبلاغ التجريبي في القاعدة:
+
+```bash
+docker compose --env-file .env -f infra/compose.yml exec postgres psql -U ehimaya -d ehimaya \
+  -c "select tracking_code, category, status, created_at from reports.report order by created_at desc limit 5;"
+```
+
 ## 8. أول مستخدم إداري
 
 1. ادخل إلى http://localhost:8080/admin بحساب `KEYCLOAK_ADMIN` وكلمة مروره من `.env`.
@@ -491,6 +583,32 @@ python3 infra/smoke/smoke_test.py                            # بلاغ مجهو
    Authenticator).
 
 لا تُنشأ حسابات المواطنين يدويا: يسجّلون من التطبيق برقم الهاتف في الفضاء `ehimaya-public`.
+
+#### دعم تقني (القسم 8)
+
+بالسكربت: `ADMIN_USER=<الاسم> ADMIN_EMAIL=<البريد> scripts/install/05-first-admin.sh`. يطبع كلمة مرور مؤقتة مرة واحدة: تُحفظ
+ولا تُرسل.
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| `Created new user` ثم `User not found for username: BoukhrisMohamed...` | Keycloak يحفظ الاسم بحروف صغيرة؛ نسخ السكربت قبل 2026-12-06 بحثت بالاسم الأصلي | النسخة الحالية تحوّل الاسم إلى حروف صغيرة؛ إعادة تشغيلها تكمل الدور، و `RESET_PASSWORD=1` يعطي كلمة مرور مؤقتة. أو يدويا كما في الأسفل |
+| `invalidPasswordMinSpecialCharsMessage` (أو نص عربي مشوّه) | سياسة الفضاء: 8 أحرف، رقم، حرف كبير، رمز خاص | كلمة المرور تنتهي بـ `-Aa7` كما في الأسفل |
+
+الإكمال يدويا (الاسم **بحروف صغيرة**):
+
+```bash
+cd /opt/ehimaya
+KC="docker compose --env-file .env -f infra/compose.yml exec -T keycloak /opt/keycloak/bin/kcadm.sh"
+$KC config credentials --server http://localhost:8080 --realm master \
+  --user "$(grep ^KEYCLOAK_ADMIN= .env | cut -d= -f2)" --password "$(grep ^KEYCLOAK_ADMIN_PASSWORD= .env | cut -d= -f2)"
+$KC add-roles -r ehimaya-staff --uusername <الاسم> --rolename sysadmin
+P="$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)-Aa7"
+$KC set-password -r ehimaya-staff --username <الاسم> --new-password "$P" --temporary && echo "TEMP PASSWORD: $P"
+```
+
+**أول دخول قبل لوحة القيادة:** نفق `ssh -L 8080:localhost:8080 ehimaya@<عنوان الخادم>`، ثم
+`http://localhost:8080/realms/ehimaya-staff/account`: كلمة مرور جديدة، ثم رمز QR في تطبيق المصادقة (Google أو Microsoft
+Authenticator).
 
 ## 9. الملفات الاختيارية
 
@@ -867,6 +985,20 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml up
 
 الرجوع إلى إصدار سابق: `git checkout <وسم>` ثم البناء والتشغيل؛ والترحيلات قابلة للتراجع
 (`run --rm migrate alembic downgrade <revision>`)، لكن جرّب ذلك على نسخة قبل الإنتاج. عند حادث: `docs/runbooks/incident-response.md`.
+
+#### دعم تقني: التحيين قبل النشر في الإنتاج
+
+`12-upgrade.sh` والأوامر أعلاه لخادم منشور (القسم 11): تستعمل `compose.prod.yml` وتفحص العنوان العام. قبل النشر:
+
+```bash
+cd /opt/ehimaya
+git pull --ff-only                                  # يرفض إن وُجدت تعديلات محلية على الخادم
+docker compose --env-file .env -f infra/compose.yml up -d --build     # migrate يطبّق الترحيلات الجديدة قبل api
+python3 infra/smoke/smoke_test.py
+```
+
+لا يُعدَّل أي ملف على الخادم مباشرة (إلا `.env`): كل تعديل عبر GitHub ثم `git pull`. والتحيين يجلب ما دُمج في `main`
+فقط؛ وبعد التجربة يأخذ الخادم وسما معتمدا (`REF=v1.x.y`) بدل آخر `main`.
 
 ### 13.4 نقل المنظومة وأدوات الذكاء الاصطناعي إلى بيئة أخرى
 

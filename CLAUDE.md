@@ -50,6 +50,10 @@
 - Secrets never reach GitHub (Yamen, 2026-11-24, standing rule): no `.env` file of any kind (`.env`, `.env.demo`,
   `.env.local`...), key or password is committed or pushed; only the `*.env.example` templates with empty values.
   `.gitignore` holds them back; check `git status` before every commit.
+- Installation support lives in the guide (Yamen, 2026-12-06, standing rule: «أعتمدك هنا ولم أعتمد الدليل»): every problem
+  met while installing a server, and its fix, joins the «دعم تقني» paragraph at the end of its section of
+  `docs/install-guide.md` (general rules in §0.1), and the install scripts are fixed with it, in the same pull request.
+  The thread that answers the question updates the guide; the guide stays the one written answer.
 - Never merge pull requests; the owner merges.
 - GitHub visibility (Yamen, 2026-10-25): the repository stays public while work and CI run, to shorten CI time.
   At the end of every step, tell Yamen in so many words "اجعل الجيت هيب عام" (before pushing or while CI must

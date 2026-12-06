@@ -8,7 +8,7 @@
 #   2. يبني الصور ويشغّل الخدمات الأساسية: PostgreSQL (PostGIS و pgvector)، Valkey، NATS، SeaweedFS، tusd، Keycloak،
 #      الواجهة البرمجية والعامل، MediaMTX، Asterisk. البناء الأول يستغرق من 10 إلى 30 دقيقة؛
 #      ترتيب الإقلاع يضبطه compose نفسه: postgres ثم db-roles ثم migrate (ترحيلات القاعدة آليًا) ثم api؛
-#   3. ينتظر حتى تجيب /health/ready (حتى 10 دقائق) ثم يعرض حالة الحاويات؛
+#   3. ينتظر حتى تجيب /health/ready (حتى 20 دقيقة) ثم يعرض حالة الحاويات؛
 #   4. يشغّل اختبار الدخان infra/smoke/smoke_test.py: بلاغ مجهول، رفع ملف بالاستئناف، والتحقق من البصمة.
 #
 # الاستعمال: scripts/install/04-stack-start.sh
@@ -27,11 +27,12 @@ step "1/3 البناء والتشغيل (المرة الأولى طويلة)"
 "${COMPOSE[@]}" "${args[@]}" up -d --build
 
 step "2/3 انتظار الجاهزية"
-if wait_http http://localhost:8000/health/ready 600; then
+# الإقلاع الأول يطبّق كل الترحيلات ويهيئ Keycloak: 10 دقائق لم تكف على خادم التجربة (2026-12-05)، فالمهلة 20 دقيقة.
+if wait_http http://localhost:8000/health/ready 1200; then
   ok "الواجهة البرمجية جاهزة"
 else
   "${COMPOSE[@]}" ps
-  die "لم تصبح جاهزة في 10 دقائق؛ اقرأ السجل: docker compose --env-file .env -f infra/compose.yml logs --tail 100 api migrate"
+  die "لم تصبح جاهزة في 20 دقيقة؛ اقرأ السجل: docker compose --env-file .env -f infra/compose.yml logs --tail 100 api migrate"
 fi
 "${COMPOSE[@]}" ps --format 'table {{.Service}}\t{{.State}}\t{{.Health}}'
 
