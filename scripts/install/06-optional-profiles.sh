@@ -44,6 +44,15 @@ if [[ " $* " == *" search "* ]] && [ "${PROD:-0}" != 1 ] && [ -z "$(env_value OP
   set_env OPENSEARCH_URL https://opensearch:9200
   ok "OPENSEARCH_URL=https://opensearch:9200 (بعد التشغيل: فهرسة المكتبة، الدليل §9)"
 fi
+# عناوين خدمات الذكاء والرؤية فارغة في .env.example: دونها لا تستعملها api رغم تشغيلها.
+if [[ " $* " == *" ai "* ]]; then
+  [ -n "$(env_value AI_SERVICE_URL)" ] || { set_env AI_SERVICE_URL http://ai:8100; ok "AI_SERVICE_URL=http://ai:8100"; }
+  [ -n "$(env_value OLLAMA_URL)" ] || { set_env OLLAMA_URL http://ollama:11434; ok "OLLAMA_URL=http://ollama:11434"; }
+fi
+if [[ " $* " == *" vision "* ]] && [ -z "$(env_value VISION_SERVICE_URL)" ]; then
+  set_env VISION_SERVICE_URL http://vision:8100
+  ok "VISION_SERVICE_URL=http://vision:8100"
+fi
 if [[ " $* " == *" vision "* ]] && [ -f "$ROOT/services/vision/models/fetch_models.py" ]; then
   step "التحقق من بصمة نموذج النار والدخان"
   python3 "$ROOT/services/vision/models/fetch_models.py" || warn "تعذّر التحقق من النموذج؛ خدمة vision-models تنزّله عند الإقلاع"
