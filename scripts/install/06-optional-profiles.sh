@@ -59,7 +59,9 @@ if [[ " $* " == *" vision "* ]] && [ -f "$ROOT/services/vision/models/fetch_mode
 fi
 
 step "تشغيل: $*"
-"${cmd[@]}" "${args[@]}" up -d --build
+# خدمات هذه الملفات وحدها: up --build دون أسماء يعيد بناء كل الصور (Asterisk و postgres)، فيطول دقائق كثيرة بلا داع.
+mapfile -t svc < <(comm -13 <("${cmd[@]}" config --services | sort) <("${cmd[@]}" "${args[@]}" config --services | sort))
+"${cmd[@]}" "${args[@]}" up -d --build "${svc[@]}"
 "${cmd[@]}" "${args[@]}" ps --format 'table {{.Service}}\t{{.State}}\t{{.Health}}'
 [[ " $* " == *" ai "* ]] && warn "تنزيل نماذج الذكاء الاصطناعي يأخذ وقتًا في المرة الأولى؛ تابع: docker compose ... logs -f ai-models"
 ok "التالي: scripts/install/07-data-load.sh"
