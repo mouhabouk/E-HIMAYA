@@ -680,6 +680,16 @@ docker compose --env-file .env -f infra/compose.yml --profile terrain run --rm t
 docker compose --env-file .env -f infra/compose.yml --profile sim up -d          # [SIM] للتجربة فقط
 ```
 
+**ربط الذكاء والرؤية بـ api:** العناوين `AI_SERVICE_URL` و `OLLAMA_URL` و `VISION_SERVICE_URL` فارغة في `.env.example`،
+فلا تستعمل `api` الخدمتين رغم تشغيلهما. السكربت `06-optional-profiles.sh ai vision` يضبطها؛ ويدويا:
+
+```bash
+sed -i -e 's#^AI_SERVICE_URL=$#AI_SERVICE_URL=http://ai:8100#' -e 's#^OLLAMA_URL=$#OLLAMA_URL=http://ollama:11434#' \
+  -e 's#^VISION_SERVICE_URL=$#VISION_SERVICE_URL=http://vision:8100#' .env
+docker compose --env-file .env -f infra/compose.yml --profile ai --profile vision up -d --build   # 20 إلى 40 دقيقة أول مرة
+docker compose --env-file .env -f infra/compose.yml logs -f ai-models                             # تنزيل النماذج
+```
+
 **ربط البحث بـ api:** دون الإنتاج يبقى `OPENSEARCH_URL` فارغا في `.env` (في الإنتاج يضبطه `compose.prod.yml`)، فتبقى
 `api` على بحث PostgreSQL رغم أن OpenSearch يعمل. السكربت `06-optional-profiles.sh search` يضبطه؛ ويدويا:
 
