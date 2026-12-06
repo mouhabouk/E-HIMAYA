@@ -1546,7 +1546,7 @@ ssh -L 8000:localhost:8000 -L 8080:localhost:8080 -L 8090:localhost:8090 ehimaya
 | `Sudo est désactivé...` أو `n'est pas reconnu comme nom d'applet` | أمر Linux كُتب في PowerShell (Windows) | `ssh ehimaya@<عنوان الخادم>` أولا، ثم الأمر (القسم 0.1) |
 | `couldn't find env file: /home/ehimaya/.env` أو `no configuration file provided: not found` | أمر compose نُفّذ من المجلد الخطأ | `cd /opt/ehimaya` ثم أعد الأمر؛ `pwd` يجب أن يطبع `/opt/ehimaya` |
 | `Invalid token` (ufw) أو `unrecognized option` لأمر صحيح | رموز اتجاه خفية نُسخت من نص عربي | اكتب الأمر بيدك، أو انسخه من ملف الدليل نفسه |
-| `permission denied while trying to connect to the Docker daemon socket` | المستخدم ليس في مجموعة `docker` بعد، أو لم يُعِد الدخول | `sudo usermod -aG docker $USER` ثم `exit` وادخل من جديد؛ `groups` يُظهر `docker` |
+| `permission denied while trying to connect to the Docker daemon socket` | المستخدم ليس في مجموعة `docker` بعد، أو لم يُعِد الدخول (المجموعة تُقرأ عند الدخول فقط) | `sudo usermod -aG docker $USER` ثم `exit` وادخل من جديد؛ `groups` يُظهر `docker`. على WSL: `wsl --shutdown` من PowerShell ثم افتح Ubuntu من جديد، أو `newgrp docker` للنافذة الحالية وحدها |
 | `Permission denied` على سكربت في `scripts/install/` | صلاحية التنفيذ غائبة | `bash scripts/install/<السكربت>.sh`، أو `chmod +x scripts/install/*.sh` |
 | `findmnt /data /var/lib/docker` لا يطبع شيئا رغم أن كليهما مركّب | `findmnt` بمعاملين يبحث عن **مصدر وهدف** معا، لا عن مجلدين | مجلد واحد في كل أمر: `findmnt /data` ثم `findmnt /var/lib/docker` (القسم 0.2، السطر 6) |
 | بعد لصق عدة أسطر لم يُنفَّذ إلا الأول | السطر الأول فتح شاشة جديدة (`tmux`، `ssh`) | سطر واحد ثم Enter (القسم 0.1) |
@@ -1621,10 +1621,11 @@ $DC exec api printenv OPENSEARCH_URL                     # افحص إعدادا
 
 | الحاجة | الأمر |
 |---|---|
-| تحديث الشيفرة كلها (بعد `git pull`) | `$DC up -d --build`، داخل `tmux` (القسم 13.3) |
+| تحديث الشيفرة كلها (بعد `git pull`) | `$DC up -d --build`، داخل `tmux` (القسم 13.3). يعيد بناء كل صورة محلية، ومنها `postgres` و `telephony` (Asterisk) وهي الأطول |
 | تغيّرت خدمة واحدة | `$DC up -d --build api worker` |
 | تغيّر `.env` فقط | `$DC up -d` دون `--build` (الحالة 19.3.4) |
-| البناء يفشل في تنزيل الصور (`TLS handshake timeout`، `i/o timeout`، `toomanyrequests`) | DNS الحاويات أو حدود Docker Hub: الحالة 19.4.2، أو حزمة الصور دون إنترنت (القسم 13.4) |
+| البناء يفشل في تنزيل الصور (`TLS handshake timeout`، `i/o timeout`) | DNS الحاويات: الحالة 19.4.2، أو حزمة الصور دون إنترنت (القسم 13.4) |
+| البناء يفشل بـ `429 Too Many Requests` أو `toomanyrequests` من `docker.io` (مثلا صورة `infra/postgres`) | حد التنزيل المجاني لـ Docker Hub لكل عنوان: انتظر ساعة، أو `docker login` بحساب مجاني (الحد يرتفع)، أو مرآة سجل داخلية، أو حزمة الصور (القسم 13.4) |
 
 #### 19.3.6 القرص ممتلئ (`no space left on device`)
 
@@ -1951,7 +1952,14 @@ Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\LocalMach
 | `ai` و `vision` و `ollama` بحالة `healthy` و `api` لا تستعملها | `$DC exec api printenv AI_SERVICE_URL VISION_SERVICE_URL OLLAMA_URL` | أسطر فارغة | `api` أُنشئت قبل إضافة العناوين إلى `.env`: `$DC up -d api worker` ثم أعد `printenv` (19.3.4) |
 | خدمة `ai` لا تبدأ | `$DC --profile ai logs --tail 50 ai` | تنزيل النماذج جارٍ | انتظر (عدة GB أول مرة، القسم 9) |
 
-### 19.8 دعم تقني (القسم 19): كيف يُغذّى هذا القسم
+### 19.8 جهاز المطوّر والمنظومة المستقلة
+
+| السؤال | الفحص | إذا كانت النتيجة | فافعل |
+|---|---|---|---|
+| اختبارات الواجهة البرمجية محليا (دون Docker) تفشل في الحجب: `test_buildings` يجيب `200` بدل `403` أو `404` | `psql "$DATABASE_URL" -c "select current_user"` | `ehimaya` (مالك القاعدة، يتجاوز أمان مستوى الصفوف) | `DATABASE_URL` على الدور `ehimaya_app`، و `MIGRATION_DATABASE_URL` على المالك `ehimaya`، كما في `.github/workflows/ci.yml`. القاعدة المحلية: `postgresql-16` و `postgresql-16-postgis-3` و `postgresql-16-pgvector`، ثم `initdb` و `infra/postgres/initdb/20-ehimaya.sh` |
+| عطل في المنظومة المستقلة (`./eh`، المتجر، الحزم، سجل التدقيق) | — | — | `standalone/docs/الدليل.md` §16 (نفس الصيغة) |
+
+### 19.9 دعم تقني (القسم 19): كيف يُغذّى هذا القسم
 
 هذا القسم سجل حيّ (Yamen، 2026-12-07، قاعدة ثابتة): كل عطل يُعترض في أي عمل على المنظومة (تنصيب، تحديث، نشر، تجربة)
 ويستحق تدخلا فنيا يُضاف إليه، فلا يُحلّ العطل نفسه مرتين.
