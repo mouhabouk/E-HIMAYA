@@ -11,7 +11,9 @@ checks, before showing anything and again before installing:
 4. that the channel is the one this platform follows (``test`` or ``stable``);
 5. that each package it fetches has the SHA-256 written in the catalogue.
 
-The store may be a folder (an offline mirror on a USB disk or a shared drive) or an HTTPS address.
+The store may be a folder (an offline mirror on a USB disk or a shared drive) or an HTTPS address; plain HTTP only to
+this machine itself (a local mirror), so that nobody on the way can hold back a newer catalogue unseen. What is read
+from the store is capped (``MAX_BYTES``), and a package is unpacked only within the limits of ``check_package``.
 """
 
 import base64
@@ -19,11 +21,15 @@ import datetime as dt
 import hashlib
 import io
 import json
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
 
 SCHEMA = 1
+MAX_BYTES = 64 * 1024 * 1024        # a catalogue or a package read from the store
+MAX_UNPACKED = 256 * 1024 * 1024    # a package once unpacked
+MAX_ENTRIES = 5000
 
 
 def canonical(doc: dict) -> bytes:
@@ -98,6 +104,26 @@ class StoreError(Exception):
     pass
 
 
+def check_package(z: zipfile.ZipFile) -> None:
+    """Refuse a package that would write outside its folder, holds links or special files, or unpacks too big."""
+    import stat
+    infos = z.infolist()
+    if len(infos) > MAX_ENTRIES:
+        raise StoreError(f"too many files in the package ({len(infos)})")
+    total = 0
+    for i in infos:
+        n = i.filename
+        parts = Path(n.replace("\\", "/")).parts
+        if n.startswith(("/", "\\")) or "\\" in n or ".." in parts or (parts and ":" in parts[0]):
+            raise StoreError(f"unsafe path in the package: {n}")
+        mode = (i.external_attr >> 16) & 0o170000
+        if mode and mode not in (stat.S_IFREG, stat.S_IFDIR):
+            raise StoreError(f"a link or special file in the package: {n}")
+        total += i.file_size
+        if total > MAX_UNPACKED:
+            raise StoreError(f"the package unpacks to more than {MAX_UNPACKED // 2**20} MB")
+
+
 class Store:
     """The platform's view of the store: a folder or an HTTPS address, and the public key it trusts."""
 
@@ -105,10 +131,19 @@ class Store:
         self.source, self.pubkey, self.channel = source.rstrip("/"), pubkey, channel
 
     def _get(self, rel: str) -> bytes:
+        if self.source.startswith("http://") and urllib.parse.urlsplit(self.source).hostname not in ("localhost", "127.0.0.1", "::1"):
+            raise StoreError("the store is read over HTTPS (plain HTTP only from this machine itself)")
         if self.source.startswith(("https://", "http://")):
             with urllib.request.urlopen(f"{self.source}/{rel}", timeout=30) as r:  # noqa: S310 (address set by the admin)
-                return r.read()
-        return (Path(self.source) / rel).read_bytes()
+                data = r.read(MAX_BYTES + 1)
+        else:
+            p = Path(self.source) / rel
+            if p.stat().st_size > MAX_BYTES:
+                raise StoreError(f"{rel} is larger than {MAX_BYTES // 2**20} MB")
+            data = p.read_bytes()
+        if len(data) > MAX_BYTES:
+            raise StoreError(f"{rel} is larger than {MAX_BYTES // 2**20} MB")
+        return data
 
     def catalogue(self, last_sequence: int = 0) -> dict:
         try:

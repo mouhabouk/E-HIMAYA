@@ -48,6 +48,9 @@ async def _guard(request: Request, call_next):
     if request.method not in ("GET", "HEAD") and request.url.path.startswith("/api/") and request.headers.get("x-eh") != "1":
         return JSONResponse({"error": "missing X-EH header"}, status_code=403)
     audit.ip_var.set(client(request)[0])  # the address the audit log writes for the changes of this request
+    if request.url.path.startswith("/api/"):
+        from starlette.concurrency import run_in_threadpool
+        await run_in_threadpool(P.follow)  # what another server process installed or removed reaches this one
     resp = await call_next(request)
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["Referrer-Policy"] = "same-origin"
@@ -988,6 +991,7 @@ def _cron_loop():
         while True:
             time.sleep(int(os.environ.get("EH_CRON_EVERY", "30")))
             try:
+                P.follow(every=0)  # the jobs of a system another process installed
                 P.run_crons()
             except Exception:  # noqa: BLE001 (the loop must outlive one bad run)
                 pass
