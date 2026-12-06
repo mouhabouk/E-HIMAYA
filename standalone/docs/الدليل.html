@@ -110,7 +110,7 @@ blockquote{border-right:4px solid #c9a24a;margin:1em 0;padding:4px 12px;backgrou
 <li><a href="#البنية-المعمارية" id="toc-البنية-المعمارية">3. البنية
 المعمارية</a>
 <ul>
-<li><a href="#قدرات-النواة-1.7.0-يستعملها-كل-نظام" id="toc-قدرات-النواة-1.7.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.7.0
+<li><a href="#قدرات-النواة-1.8.0-يستعملها-كل-نظام" id="toc-قدرات-النواة-1.8.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.8.0
 (يستعملها كل نظام)</a></li>
 </ul></li>
 <li><a href="#الأنظمة" id="toc-الأنظمة">4. الأنظمة</a>
@@ -178,7 +178,11 @@ blockquote{border-right:4px solid #c9a24a;margin:1em 0;padding:4px 12px;backgrou
 </ul></li>
 <li><a href="#الموقع-والخريطة-والتحليل" id="toc-الموقع-والخريطة-والتحليل">6. الموقع والخريطة والتحليل</a></li>
 <li><a href="#الدخول-وتأكيد-النفاذ" id="toc-الدخول-وتأكيد-النفاذ">7.
-الدخول وتأكيد النفاذ</a></li>
+الدخول وتأكيد النفاذ</a>
+<ul>
+<li><a href="#الدخول-الاستثنائي-المؤقت-النواة-1.8.0" id="toc-الدخول-الاستثنائي-المؤقت-النواة-1.8.0">7.1 الدخول الاستثنائي
+المؤقت (النواة 1.8.0)</a></li>
+</ul></li>
 <li><a href="#المتجر" id="toc-المتجر">8. المتجر</a>
 <ul>
 <li><a href="#النشر-فريق-التطوير" id="toc-النشر-فريق-التطوير">8.1 النشر
@@ -437,7 +441,7 @@ Odoo):</p>
 </tr>
 </tbody>
 </table>
-<h2 id="قدرات-النواة-1.7.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.7.0
+<h2 id="قدرات-النواة-1.8.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.8.0
 (يستعملها كل نظام)</h2>
 <p>أُضيفت إلى النواة عند نقل عمق البلاغات، مرة واحدة، فتخدم كل نظام بعده
 دون أن يكتبها من جديد:</p>
@@ -576,6 +580,12 @@ PostgreSQL، ومُخوِّل في SQLite) ترفضان ما لم يُصرَّح
 <td>لا شيء: التغذية مبنية على سجل التدقيق</td>
 <td>تغذية مرتبة واحدة لكل ما تغيّر في نطاق الحساب، ونسخ سجلات المنصة
 المندمجة لا يغيّرها إلا الجسر (القسم 5.9)</td>
+</tr>
+<tr class="odd">
+<td><strong>الدخول الاستثنائي المؤقت</strong> (منذ 1.8.0)</td>
+<td>لا شيء: يمنحه المدير من «الأمن والدخول»</td>
+<td>أنظمة (وغرفة) لحساب لبضع ساعات بسبب مكتوب، تُفتح فورا وتنتهي وحدها أو
+بالسحب، وكل خطوة في سجل التدقيق (القسم 7.1)</td>
 </tr>
 </tbody>
 </table>
@@ -2914,6 +2924,63 @@ Keycloak أو أي مزوّد يتبع OpenID Connect. يكتب المدير ع�
 (الإعدادات › الحسابات). الخادم يرفض غيرها، والواجهة لا تُظهرها. وقبل أن
 يكشف المدير اللوحة الأم لا يرى المستعملون إلا «المنصة قيد الإعداد».</li>
 </ol>
+<h2 id="الدخول-الاستثنائي-المؤقت-النواة-1.8.0">7.1 الدخول الاستثنائي
+المؤقت (النواة 1.8.0)</h2>
+<p>في كارثة أو غياب، قد يحتاج حساب إلى نظام لا يملكه، أو إلى غرفة غير
+غرفته، لساعات فقط. لا يغيّر المدير الحساب نفسه، بل يمنحه <strong>دخولا
+استثنائيا مؤقتا</strong> من «الإعدادات › الأمن والدخول»:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>البند</th>
+<th>القاعدة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>ما يُمنح</strong></td>
+<td>أنظمة مثبّتة، و/أو غرفة (المركزية أو ولاية)، تُضاف إلى ما يملكه
+الحساب. أنظمة الحساب وغرفته الأصلية لا تتغير</td>
+</tr>
+<tr class="even">
+<td><strong>المدة</strong></td>
+<td>من ربع ساعة إلى 72 ساعة؛ بعدها يُغلق الدخول وحده، دون أي تدخل</td>
+</tr>
+<tr class="odd">
+<td><strong>السبب</strong></td>
+<td>مكتوب وإجباري (عشرة أحرف على الأقل)، ويبقى في القائمة وفي سجل
+التدقيق</td>
+</tr>
+<tr class="even">
+<td><strong>فوري</strong></td>
+<td>يُفتح في الجلسة الجارية دون خروج ودخول، ويُغلق كذلك عند السحب أو
+الانتهاء</td>
+</tr>
+<tr class="odd">
+<td><strong>ما يراه الحساب</strong></td>
+<td>شريط في شاشته الأولى: الأنظمة الممنوحة، والغرفة، وحتى متى (UTC)</td>
+</tr>
+<tr class="even">
+<td><strong>السحب</strong></td>
+<td>زر «سحب» في القائمة يُغلقه فورا. الدخول المنتهي أو المسحوب لا يُسحب
+مرة ثانية</td>
+</tr>
+<tr class="odd">
+<td><strong>الأثر</strong></td>
+<td>كل منح وسحب سطر <code>account</code> في سجل التدقيق (القسم 5.8) باسم
+المدير، والقائمة تحفظ من منح ومن سحب</td>
+</tr>
+<tr class="even">
+<td><strong>حدود</strong></td>
+<td>لا يُمنح للمدير (يملك كل شيء)، ولا لحساب غير نشط، ولا نظام غير مثبّت.
+لا يقرأ أي نظام جدول <code>ir_grant</code> (القسم 5.7)</td>
+</tr>
+</tbody>
+</table>
 <h1 id="المتجر">8. المتجر</h1>
 <h2 id="النشر-فريق-التطوير">8.1 النشر (فريق التطوير)</h2>
 <div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> keygen          <span class="co"># مرة واحدة، على جهاز النشر: keys/store-signing.key (سرّي) و keys/store.pub</span></span>
@@ -3832,85 +3899,93 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td>فك القفل وإعادة تهيئة المصادقة (المدير)</td>
 </tr>
 <tr class="even">
+<td><code>GET /api/security/grants</code>،
+<code>POST /api/security/grants</code>،
+<code>POST /api/security/grants/&lt;id&gt;/revoke</code></td>
+<td>الدخول الاستثنائي المؤقت: القائمة، والمنح (<code>user_id</code>،
+<code>apps</code>، <code>room</code>، <code>hours</code>،
+<code>reason</code>)، والسحب (المدير)</td>
+</tr>
+<tr class="odd">
 <td><code>GET /api/audit?model=&amp;res_id=&amp;login=&amp;addon=&amp;op=&amp;since=&amp;until=&amp;limit=&amp;offset=</code></td>
 <td>سجل التدقيق مصفّى (المدير)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/audit/verify</code>،
 <code>GET /api/audit/export.csv</code></td>
 <td>التحقق من السلسلة، وتنزيل السجل CSV (المدير)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/sync/feed?since=&amp;limit=</code></td>
 <td>تغذية التزامن: ما تغيّر بعد المؤشر في نطاق الحساب (القسم 5.9)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>PUT /api/sync/link/&lt;model&gt;/integrated/&lt;ext_id&gt;</code></td>
 <td>الجسر: إنشاء نسخة سجل من المنصة المندمجة أو تحيينها (المدير)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/apps</code></td>
 <td>أيقونات الأنظمة الممنوحة وقوائمها</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/m/&lt;نموذج&gt;</code>،
 <code>GET /api/m/&lt;نموذج&gt;/&lt;id&gt;</code></td>
 <td>البحث والقراءة</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>POST /api/m/&lt;نموذج&gt;</code>،
 <code>PUT /api/m/&lt;نموذج&gt;/&lt;id&gt;</code>،
 <code>DELETE /api/m/&lt;نموذج&gt;/&lt;id&gt;</code></td>
 <td>الإنشاء والتعديل والحذف</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/m/&lt;نموذج&gt;/fields</code>،
 <code>GET /api/m/&lt;نموذج&gt;/names</code></td>
 <td>وصف الحقول، والأسماء للقوائم المنسدلة</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/geo/locate?lat=&amp;lon=</code></td>
 <td>الولاية والمعتمدية والعمادة لنقطة</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/geo/shapes?level=&amp;parent=</code></td>
 <td>حدود الخريطة</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/map/&lt;نموذج&gt;?level=&amp;parent=</code></td>
 <td>الأعداد حسب المنطقة ونقاط السجلات</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/pivot/&lt;نموذج&gt;?level=&amp;parent=&amp;col=&amp;via=</code></td>
 <td>جدول التحليل (مثلا التدخلات حسب الصنف:
 <code>via=report_id&amp;col=kind</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/store</code>،
 <code>POST /api/store/{plan,install,approve,update,rollback,uninstall,purge}</code></td>
 <td>المتجر (المدير)؛ <code>update</code> يقبل <code>version</code>،
 و<code>rollback</code> يقبل <code>to</code> و<code>force</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/store/impact/&lt;نظام&gt;</code></td>
 <td>السجلات التي يحذفها خيار الحذف؛ و<code>update</code> يقبل
 <code>data</code>: <code>keep</code> أو <code>delete</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/store/versions/&lt;نظام&gt;</code>،
 <code>GET /api/store/platform</code></td>
 <td>إصدارات نظام، وإصدار المنصة المعروض</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/store/isolation</code></td>
 <td>طريقة عزل الأنظمة وما يلمسه كل نظام (للمدير، القسم 5.7)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/admin/state</code>،
 <code>POST /api/admin/reveal</code></td>
 <td>اللوحة الأم (المدير)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET/POST /api/users</code>،
 <code>PUT /api/users/&lt;id&gt;</code></td>
 <td>الحسابات والأنظمة الممنوحة (المدير)</td>
@@ -3959,7 +4034,7 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <h1 id="الاختبارات">14. الاختبارات</h1>
 <div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
-<p>النتيجة في 2026-12-06: <strong>285 اختبارا و1371 حالة فرعية، ناجحة
+<p>النتيجة في 2026-12-06: <strong>287 اختبارا و1371 حالة فرعية، ناجحة
 على SQLite وعلى PostgreSQL 16.</strong></p>
 <table>
 <colgroup>
@@ -4176,13 +4251,20 @@ SQLite وPostgreSQL</td>
 نظام الروابط؛ على SQLite وPostgreSQL</td>
 </tr>
 <tr class="odd">
+<td><code>tests/test_grants.py</code></td>
+<td>الدخول الاستثنائي: يُرفض دون سبب، أو فوق 72 ساعة، أو لنظام أو غرفة
+غير معروفين، أو للمدير؛ يُفتح فورا في الجلسة والغرفة تتغير وأنظمة الحساب
+الأصلية لا تتغير؛ السحب يُغلق فورا ولا يتكرر؛ ينتهي وحده؛ كل خطوة في سجل
+التدقيق؛ للمدير وحده ولا يقرؤه أي نظام؛ على SQLite وPostgreSQL</td>
+</tr>
+<tr class="even">
 <td><code>tests/test_coastal.py</code></td>
 <td>القواعد المعلنة وعواملها ورياح البحر دون رياح البر؛ الخطر المحسوب
 وتنبيه اليوم مرة واحدة وإعادة فتحه بالأحمر؛ الراية وسببها؛ موسم الحراسة
 وإعادة الحساب؛ الإنقاذ والغرق في الحالات السابقة؛ القواعد للمركزية
 وفحصها وإعادة الحساب؛ حدود الولاية؛ التحديث من 1.0.0</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>tests/test_geo.py</code></td>
 <td>24 ولاية و279 معتمدية و2083 عمادة؛ أماكن معروفة في ولاياتها؛ النقطة
 المرجعية لكل معتمدية داخلها؛ البحر خارج كل عمادة؛ الملء الآلي للبلاغ؛
@@ -4656,23 +4738,29 @@ SQLite وPostgreSQL</td>
 المندمجة»، والخط الزمني محلي [SIM]</td>
 </tr>
 <tr class="even">
+<td><code>149-exceptional-access.png</code>،
+<code>150-exceptional-banner.png</code></td>
+<td>الدخول الاستثنائي المؤقت في «الأمن والدخول»، وشريطه في الشاشة الأولى
+للحساب الممنوح [SIM]</td>
+</tr>
+<tr class="odd">
 <td><code>21-report-form-located.png</code></td>
 <td>بلاغ بولايته ومعتمديته وعمادته المحددة آليا</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>26-store-versions.png</code>،
 <code>27-versions-dialog.png</code>،
 <code>28-purge-dialog.png</code></td>
 <td>زر «الإصدارات» لكل نظام، نافذة الرجوع إلى إصدار بعينه، حذف النسخ
 القديمة</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>29-update-data-choice.png</code>،
 <code>30-update-delete-data.png</code></td>
 <td>نافذة التحديث: الإبقاء على البيانات أو حذفها، مع عدد السجلات
 والتأكيد</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>22</code> إلى <code>25</code></td>
 <td>تحديث الأسطول من 1.0.0 إلى 1.1.0: التحديث متاح بملاحظاته، الموافقة،
 التحديث، الوسيلة بحقلها الجديد وبياناتها كما هي</td>

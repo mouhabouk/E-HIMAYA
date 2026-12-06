@@ -77,6 +77,12 @@ def define(p):
                           sa.Column("result", sa.String(16)), sa.Column("ip", sa.String(64)),
                           sa.Column("agent", sa.String(255)), sa.Column("detail", sa.String(255)))
     # a sign-in sent to the identity provider, until it comes back (state, nonce, PKCE verifier)
+    # exceptional access: systems (and a room) given to an account for a few hours, with its reason; it ends by itself
+    p.ir_grant = sa.Table("ir_grant", m, sa.Column("id", sa.Integer, primary_key=True),
+                          sa.Column("user_id", sa.Integer, index=True, nullable=False), sa.Column("apps", sa.Text),
+                          sa.Column("room", sa.String(16)), sa.Column("reason", sa.Text), sa.Column("by_login", sa.String(128)),
+                          sa.Column("start", sa.DateTime), sa.Column("until", sa.DateTime, index=True),
+                          sa.Column("revoked_at", sa.DateTime), sa.Column("revoked_by", sa.String(128)))
     p.ir_oidc = sa.Table("ir_oidc", m, sa.Column("state", sa.String(64), primary_key=True), sa.Column("nonce", sa.String(64)),
                          sa.Column("verifier", sa.String(128)), sa.Column("expires", sa.DateTime))
 
@@ -362,7 +368,7 @@ def session_info(p, sid: str | None):
     r = p.q(sa.select(p.ir_user, p.ir_session.c.scope.label("session_scope"))
             .join(p.ir_session, p.ir_session.c.user_id == p.ir_user.c.id)
             .where((p.ir_session.c.token == _sha(sid)) & (p.ir_session.c.expires > _now()) & p.ir_user.c.active))
-    return (r[0], r[0].session_scope or "full") if r else (None, None)
+    return (with_grants(p, r[0]), r[0].session_scope or "full") if r else (None, None)
 
 
 def session_user(p, sid: str | None):
@@ -433,6 +439,99 @@ def unlock(p, uid: int, by) -> None:
         c.execute(sa.update(p.ir_user).where(p.ir_user.c.id == uid).values(failed=0, locked_until=None))
         p.log(c, "account_unlocked", "base", None, None, by.login, u.login)
         audit.record(p, c, "account", "ir_user", uid, {"locked": [True, False]}, by, addon="base")
+
+
+# ------------------------------------------------------------------ exceptional access
+MAX_HOURS = 72
+
+
+def active_grants(p, uid: int, c=None) -> list[dict]:
+    t = p.ir_grant
+    stmt = sa.select(t).where(t.c.user_id == uid, t.c.revoked_at.is_(None), t.c.start <= _now(), t.c.until > _now()).order_by(t.c.id)
+    rows = c.execute(stmt) if c is not None else p.q(stmt)
+    return [dict(r._mapping) for r in rows]
+
+
+def with_grants(p, row):
+    """The account as it acts now: its own systems, and those of its exceptional access still running (its room too,
+    the last one given)."""
+    from types import SimpleNamespace
+    u = SimpleNamespace(**dict(row._mapping)) if hasattr(row, "_mapping") else row
+    u.grants = [] if u.is_admin else active_grants(p, u.id)
+    if u.grants:
+        apps = json.loads(u.apps or "[]")
+        for g in u.grants:
+            apps += [a for a in json.loads(g["apps"] or "[]") if a not in apps]
+        u.own_apps, u.own_room = u.apps, u.room
+        u.apps = json.dumps(apps)
+        rooms = [g["room"] for g in u.grants if g["room"]]
+        if rooms:
+            u.room = rooms[-1]
+    return u
+
+
+def grant(p, uid: int, apps: list[str], hours: float, reason: str, by, room: str | None = None) -> dict:
+    """Give an account systems (and a room) for ``hours`` (at most 72), for a written reason; logged and audited."""
+    reason = (reason or "").strip()
+    if len(reason) < 10:
+        raise AuthError("اكتب سبب الدخول الاستثنائي (عشرة أحرف على الأقل)")
+    try:
+        hours = float(hours)
+    except (TypeError, ValueError):
+        raise AuthError("المدة بالساعات") from None
+    if not 0 < hours <= MAX_HOURS:
+        raise AuthError(f"المدة من دقائق إلى {MAX_HOURS} ساعة")
+    apps = sorted({str(a) for a in apps or []})
+    unknown = [a for a in apps if a not in p.installed()]
+    if unknown:
+        raise AuthError("أنظمة غير مثبّتة: " + "، ".join(unknown))
+    room = (room or "").strip() or None
+    if not apps and not room:
+        raise AuthError("اختر نظاما أو غرفة")
+    with p.engine.begin() as c:
+        u = c.execute(sa.select(p.ir_user).where(p.ir_user.c.id == uid)).first()
+        if not u or not u.active:
+            raise AuthError("الحساب غير موجود أو غير نشط")
+        if u.is_admin:
+            raise AuthError("المدير يملك كل الأنظمة")
+        if room and room != "central":
+            g = p.tables.get("base.governorate")
+            if g is None or not c.execute(sa.select(g.c.id).where(g.c.code == room)).first():
+                raise AuthError("غرفة غير معروفة")
+        start = _now()
+        until = start + dt.timedelta(hours=hours)
+        gid = c.execute(sa.insert(p.ir_grant).values(user_id=uid, apps=json.dumps(apps), room=room, reason=reason[:1000],
+                                                     by_login=by.login, start=start, until=until)).inserted_primary_key[0]
+        p.log(c, "access_granted", "base", None, None, by.login, f"{u.login}: {', '.join(apps)} {room or ''} → {until:%Y-%m-%d %H:%M}")
+        audit.record(p, c, "account", "ir_grant", gid, {"user": [None, u.login], "apps": [None, apps], "room": [None, room],
+                                                        "until": [None, until.isoformat(sep=" ")], "reason": [None, reason[:500]]},
+                     by, addon="base")
+    return {"id": gid, "until": until}
+
+
+def revoke(p, gid: int, by) -> None:
+    with p.engine.begin() as c:
+        t = p.ir_grant
+        g = c.execute(sa.select(t).where(t.c.id == gid)).first()
+        if not g:
+            raise AuthError("لا دخول استثنائي بهذا الرقم")
+        if g.revoked_at or g.until <= _now():
+            raise AuthError("انتهى هذا الدخول من قبل")
+        c.execute(sa.update(t).where(t.c.id == gid).values(revoked_at=_now(), revoked_by=by.login))
+        audit.record(p, c, "account", "ir_grant", gid, {"revoked": [False, True]}, by, addon="base")
+
+
+def grants(p, limit: int = 100) -> list[dict]:
+    t, u = p.ir_grant, p.ir_user
+    rows = p.q(sa.select(t, u.c.login, u.c.name).join(u, u.c.id == t.c.user_id).order_by(t.c.id.desc()).limit(limit))
+    now = _now()
+    out = []
+    for r in rows:
+        d = dict(r._mapping)
+        d["apps"] = json.loads(d["apps"] or "[]")
+        d["state"] = "revoked" if d["revoked_at"] else "ended" if d["until"] <= now else "active"
+        out.append(d)
+    return out
 
 
 def logins(p, limit: int = 200, user_id: int | None = None) -> list[dict]:
