@@ -836,6 +836,44 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.gpu.yml --p
 | `auth.ehimaya.tn` | Keycloak |
 | `media.ehimaya.tn` | البث المباشر |
 
+#### دعم تقني: الأسماء الخمسة على خادم DNS في Active Directory (شبكة داخلية)
+
+حين تكون التجربة على شبكة المؤسسة وحدها، تكفي منطقة DNS داخلية على خادم AD. لا يُغيَّر **اسم نطاق AD** نفسه أبدا؛
+تُنشأ منطقة مستقلة للمنظومة. ويُتجنَّب `.local` (محجوز لـ mDNS ويُربك حلّ الأسماء على Linux): مثلا `site.himaya`.
+
+1. **المنطقة والسجلات** (DNS Manager على خادم AD): Forward Lookup Zones ← New Zone ← Primary، مخزّنة في AD، مكرّرة على
+   كل خوادم DNS في النطاق، الاسم `site.himaya`، **دون** تحديثات ديناميكية. ثم خمسة New Host (A): `api` و `dashboard` و
+   `portal` و `auth` و `media` إلى عنوان الخادم، **دون** PTR ودون «Autoriser tout utilisateur identifié à mettre à jour».
+2. **الأسماء الخارجية** (GitHub، Docker Hub، Open-Meteo): خادم AD بلا مخرج إلى الإنترنت يجيب `SERVFAIL` أو ينتهي
+   `timed out`. يُمرّرها إلى خادم DNS الشبكة الذي يعمل (PowerShell كمسؤول على خادم AD):
+
+   ```powershell
+   Resolve-DnsName github.com -Server <DNS الشبكة>        # الطريق سليم؟
+   Set-DnsServerForwarder -IPAddress <DNS الشبكة>
+   Clear-DnsServerCache -Force
+   Resolve-DnsName github.com -Server 127.0.0.1           # يجيب بعنوان
+   ```
+
+   لا يُضاف `8.8.8.8` إن لم يكن لخادم AD مخرج: كل طلب ينتظر مهلته قبل الانتقال.
+3. **التحقق من خادم Ubuntu قبل أي تغيير** (إن فشل أحدهما فلا تغيير):
+   `nslookup api.site.himaya <AD_IP>` (عنوان الخادم) و `nslookup github.com <AD_IP>` (أي عنوان).
+4. **خادم Ubuntu يستعمل خادم AD** (netplan، لا `/etc/resolv.conf` الذي يُعاد كتابته):
+
+   ```bash
+   sudo cp /etc/netplan/*.yaml ~/                          # نسخة للرجوع: sudo cp ~/<الملف>.yaml /etc/netplan/ && sudo netplan apply
+   sudo nano /etc/netplan/*.yaml                           # nameservers: addresses: [<AD_IP>]، search: [site.himaya]
+   sudo netplan try                                        # Enter للتأكيد؛ يرجع وحده بعد 120 ثانية إن انقطع SSH
+   resolvectl status | grep -i 'dns servers'               # <AD_IP>
+   nslookup api.site.himaya && nslookup github.com
+   sudo systemctl restart docker                           # الحاويات تأخذ DNS الجديد
+   ```
+
+   يُحذف من `nameservers` كل خادم عام (`8.8.8.8`): لا يعرف الأسماء الداخلية، فيجيب أحيانا «الاسم غير موجود».
+5. **جهاز الإدارة خارج النطاق** (عبر VPN): `nslookup api.site.himaya <AD_IP>`؛ ولفتح اللوحة بالأسماء: أن يدفع خادم VPN
+   عنوان DNS الخاص بـ AD، أو سطر واحد في `C:\Windows\System32\drivers\etc\hosts` (Notepad كمسؤول) بالأسماء الخمسة.
+6. **الشهادات:** أسماء داخلية لا تأخذ شهادة Let's Encrypt: `CADDY_TLS=internal` (القسم 11.2)، أو شهادة من سلطة
+   الشهادات الداخلية للمؤسسة.
+
 ### 11.2 إعدادات `.env` الإضافية
 
 ```dotenv
