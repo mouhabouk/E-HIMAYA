@@ -9695,4 +9695,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String bodyRequestReason(String reason) {
     return 'السبب: $reason';
   }
+
+  @override
+  String get bodySmsTitle => 'رد برسالة قصيرة';
+
+  @override
+  String bodySmsOffer(String code, String step) {
+    return 'لا يوجد اتصال بالإنترنت. نجهّز جوابك «$step» برمز قصير ($code) في رسالة موقّعة إلى رقم المنظومة، ثم تضغط «إرسال» في تطبيق الرسائل.';
+  }
+
+  @override
+  String get bodySmsSend => 'أرسل بالـ SMS';
 }

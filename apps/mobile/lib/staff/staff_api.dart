@@ -566,6 +566,11 @@ class StaffApi {
         ),
       );
 
+  /// The member's key for its short SMS answers, made on the first call (`partner_body_requests.sms`).
+  Future<BodySmsKey> bodySmsKey() async => BodySmsKey.fromJson(
+    await _call('POST', '/sms-key', root: _body, withDevice: false),
+  );
+
   /// The body's answer to a request asked of it.
   Future<BodyRequest> answerBodyRequest(
     String requestId,

@@ -9,6 +9,7 @@ from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, LargeBinary
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.crypto import EncryptedText
 from app.core.db import Base
 
 _SCHEMA = {"schema": "liaison"}
@@ -96,6 +97,9 @@ class BodyAccount(Base):
     manager_named_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # "room" (entered by the room) or "manager" (submitted by the body's accounts manager).
     requested_via: Mapped[str] = mapped_column(Text, server_default="room")
+    # Partner app (0174): the member's key for its signed EH4 text messages, and the last one applied (replays).
+    sms_key: Mapped[str | None] = mapped_column("sms_key_enc", EncryptedText("liaison.body_account.sms_key"))
+    sms_last_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class BodyDevice(Base):

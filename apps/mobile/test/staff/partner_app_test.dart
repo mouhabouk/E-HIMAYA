@@ -1,4 +1,5 @@
 import 'package:ehimaya/core/ui/tokens.dart';
+import 'package:ehimaya/staff/body_sms.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -176,6 +177,84 @@ void requestsTests() {
     await tester.tap(find.byKey(const Key('request-sh-1-send')));
     await tester.pumpAndSettle();
     expect(find.text('Sami Garde: On arrive'), findsOneWidget);
+  });
+
+  testWidgets('short SMS codes: without internet the answer goes as a signed '
+      'EH4 message', (tester) async {
+    final server = FakeCrewServer()
+      ..partnerBody = true
+      ..bodyAnswersDown = true
+      ..bodyRequests.add(_shared());
+    final store = await signedInStore();
+    await store.write('staff_roles_v1', 'partner_body');
+    final launched = <Uri>[];
+    await pumpStaffApp(
+      tester,
+      server,
+      store: store,
+      partner: true,
+      smsNumber: '+21671000198',
+      launched: launched,
+    );
+    await enterPin(tester, '123456');
+    await enterPin(tester, '123456');
+    await tester.pumpAndSettle();
+    // The key is asked once while there is network, kept for when there is none.
+    expect(server.bodySmsKeyCalls, 1);
+
+    await tester.tap(find.byKey(const Key('request-sh-1-received')));
+    await tester.pumpAndSettle();
+    expect(server.bodyAnswers, isEmpty);
+    await tester.tap(find.byKey(const Key('request-sms-send')));
+    await tester.pumpAndSettle();
+    final uri = launched.single;
+    expect(uri.scheme, 'sms');
+    expect(uri.path, '+21671000198');
+    final words = Uri.decodeComponent(uri.query.substring(5)).split(' ');
+    // EH4 <member> <request> <code> <eta> <time> <signature>: «R», received.
+    expect(words.length, 7);
+    expect(words.take(2), ['EH4', '0f0e0d0c0b0a09080706050403020100']);
+    expect((words[3], words[4]), ('R', '0'));
+    expect(
+      words.join(' '),
+      eh4Body(
+        key: 'body-sms-key',
+        memberId: '0f0e0d0c-0b0a-0908-0706-050403020100',
+        requestId: 'sh-1',
+        step: 'received',
+        at: DateTime.fromMillisecondsSinceEpoch(int.parse(words[5]) * 1000),
+      ),
+    );
+  });
+
+  testWidgets('short SMS codes: the administrator withholds them', (
+    tester,
+  ) async {
+    final server = FakeCrewServer()
+      ..partnerBody = true
+      ..bodyAnswersDown = true
+      ..hiddenFeatures = ['partner_body_requests.sms']
+      ..bodyRequests.add(_shared());
+    final store = await signedInStore();
+    await store.write('staff_roles_v1', 'partner_body');
+    final launched = <Uri>[];
+    await pumpStaffApp(
+      tester,
+      server,
+      store: store,
+      partner: true,
+      smsNumber: '+21671000198',
+      launched: launched,
+    );
+    await enterPin(tester, '123456');
+    await enterPin(tester, '123456');
+    await tester.pumpAndSettle();
+    expect(server.bodySmsKeyCalls, 0);
+    await tester.tap(find.byKey(const Key('request-sh-1-received')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('request-sms-send')), findsNothing);
+    expect(find.byKey(const Key('request-error')), findsOneWidget);
+    expect(launched, isEmpty);
   });
 
   testWidgets('PTN-V phase 2: the body asks the room; the administrator '
