@@ -6,6 +6,7 @@ the room follows it in its inbox and cannot decline it in their place. A body as
 its inbox as before. Our teams' positions only inside a request addressed to the body, gone once its report closes."""
 
 import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -242,3 +243,74 @@ async def test_the_body_colour_inside_the_royal_frame(client: httpx.AsyncClient,
         f"{URL}/bodies/{body_id}", json={"colour": "red", "version": r.json()["version"]}, headers=room
     )
     assert r.status_code == 422
+
+
+# ---------------------------------------------------------------- short SMS codes: an answer without internet
+
+
+def _eh4(key: str, member: str, request: str, code: str, eta: int = 0, at: datetime | None = None) -> str:
+    """The message the partner app writes (apps/mobile/lib/staff/body_sms.dart)."""
+    from app.modules.liaison import body_sms
+
+    ts = str(int((at or datetime.now(UTC)).timestamp()))
+    m, r = member.replace("-", ""), request.replace("-", "")
+    signed = "|".join(("EH4", m, r, code, str(eta), ts))
+    return f"EH4 {m} {r} {code} {eta} {ts} {body_sms.sign(key, signed)}"
+
+
+async def test_a_body_answers_by_short_sms_without_internet(client: httpx.AsyncClient, staff: Staff) -> None:
+    from tests.test_crew_offline import _sms
+
+    room = staff(["operator"], SFAX)
+    health, nurse = await _inside(client, room, staff, "الصحة")
+    incident_id, _ = await new_incident(client, staff, _place())
+    r = await client.post(
+        f"{URL}/incidents/{incident_id}/parties", json={"parties": [{"body_id": health}]}, headers=room
+    )
+    party = next(p for p in r.json()["parties"] if p["body_id"] == health)
+    r = await client.post(
+        f"{URL}/incidents/{incident_id}/parties/{party['id']}/share",
+        json={"fields": ["kind", "location", "time"]},
+        headers=room,
+    )
+    assert r.status_code == 201, r.text
+    share = r.json()["id"]
+
+    key = (await client.post(f"{BODY}/sms-key", headers=nurse)).json()
+    assert (await client.post(f"{BODY}/sms-key", headers=nurse)).json() == key  # made once, kept on the phone
+    member = str(key["member_id"])
+
+    # A wrong key: ignored. «A 9»: accepted, arriving in nine minutes; the room reads it as from the app.
+    assert (await _sms(client, _eh4("0" * 32, member, share, "A", 9)))["reason"] == "invalid_signature"
+    accepted = _eh4(key["key"], member, share, "A", 9, datetime.now(UTC) - timedelta(seconds=30))
+    assert (await _sms(client, accepted))["status"] == "applied"
+    assert (await _mine(client, nurse, share))["state"] == "accepted"
+    # A replay is ignored; a step back is refused as in the app; «S»: on scene.
+    assert (await _sms(client, accepted))["reason"] == "replayed"
+    back = _eh4(key["key"], member, share, "R", at=datetime.now(UTC) - timedelta(seconds=20))
+    assert (await _sms(client, back))["reason"] == "answer_refused"
+    assert (await _sms(client, _eh4(key["key"], member, share, "S")))["status"] == "applied"
+    assert (await _mine(client, nurse, share))["state"] == "on_scene"
+    async with get_system_sessionmaker()() as s:
+        via = (
+            await s.scalars(
+                text(
+                    "SELECT details->>'via' FROM audit.log WHERE action = 'liaison.body_share_answer' "
+                    "AND target = :t ORDER BY at"
+                ),
+                {"t": f"incident:{incident_id}"},
+            )
+        ).all()
+    assert via == ["sms", "sms"]
+
+    # The administrator withholds the short codes: the next message is ignored.
+    r = await rule(
+        client, staff, feature_key="partner_body_requests.sms", effect="hide", target_kind="everyone", target="*"
+    )
+    assert r.status_code == 201, r.text
+    try:
+        later = _eh4(key["key"], member, share, "D", at=datetime.now(UTC) + timedelta(seconds=5))
+        assert (await _sms(client, later))["reason"] == "feature_hidden"
+        assert (await client.post(f"{BODY}/sms-key", headers=nurse)).status_code == 403
+    finally:
+        await revoke(client, staff, r.json()["id"])

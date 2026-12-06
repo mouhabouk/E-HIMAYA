@@ -17355,6 +17355,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reason: {reason}'**
   String bodyRequestReason(String reason);
+
+  /// No description provided for @bodySmsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer by short SMS'**
+  String get bodySmsTitle;
+
+  /// No description provided for @bodySmsOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Your answer «{step}» goes as a short code ({code}) in a signed message to the platform\'s number; press Send in the messages app.'**
+  String bodySmsOffer(String code, String step);
+
+  /// No description provided for @bodySmsSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send by SMS'**
+  String get bodySmsSend;
 }
 
 class _AppLocalizationsDelegate

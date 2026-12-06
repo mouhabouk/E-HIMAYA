@@ -528,3 +528,14 @@ class BodyPeer {
   final String id;
   final String name;
 }
+
+/// The member's key for its signed EH4 short SMS answers (`POST /body/sms-key`, body_sms.dart).
+class BodySmsKey {
+  const BodySmsKey(this.key, this.memberId);
+
+  factory BodySmsKey.fromJson(Map<String, dynamic> j) =>
+      BodySmsKey(j['key'] as String, j['member_id'] as String);
+
+  final String key;
+  final String memberId;
+}

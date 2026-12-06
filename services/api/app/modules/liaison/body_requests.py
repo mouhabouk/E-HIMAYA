@@ -364,8 +364,11 @@ async def answer(
     body: Body,
     request_id: uuid.UUID,
     data: BodyAnswerIn,
+    via: str = "app",
 ) -> BodyRequestOut:
-    """The asked body's answer: the steps of a share, never back, never once the request or its report closed."""
+    """The asked body's answer: the steps of a share, never back, never once the request or its report closed.
+
+    ``via``: "app", or "sms" for a short SMS (``body_sms``), kept on the record."""
     found = await _find(session, body, request_id)
     now = _now()
     if data.state == "declined" and not data.reason:
@@ -390,6 +393,7 @@ async def answer(
             f"incident:{found.incident_id}",
             found.gouvernorat_code,
             state=data.state,
+            via=via,
         )
         await session.flush()
         return await _share_out(session, principal, found, body)
@@ -418,6 +422,7 @@ async def answer(
         f"liaison_inbound:{inbound.id}",
         inbound.gouvernorat_code,
         state=data.state,
+        via=via,
     )
     return await _request_out(session, principal, inbound, body.id)
 

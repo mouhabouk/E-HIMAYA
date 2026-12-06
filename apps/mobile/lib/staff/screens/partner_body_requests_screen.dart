@@ -7,9 +7,12 @@ import '../../core/location/location_service.dart';
 import '../../core/ui/components.dart';
 import '../../core/ui/list_search.dart';
 import '../../core/ui/tokens.dart';
+import '../../features/report/sms_fallback.dart' show smsUri;
 import '../../l10n/app_localizations.dart';
+import '../body_sms.dart';
 import '../partner_body_models.dart';
 import '../staff_api.dart';
+import '../staff_app.dart' show staffLauncherProvider;
 import '../staff_chrome.dart';
 import '../staff_controller.dart';
 import '../staff_push.dart' show bodyDirectivePushes;
@@ -76,12 +79,67 @@ class _PartnerBodyRequestsScreenState
     _pushes = bodyDirectivePushes.stream.listen(
       (_) => ref.invalidate(bodyRequestsProvider),
     );
+    // The key for the short SMS answers is asked while there is network, kept for when there is none.
+    if (_smsShown) unawaited(ref.read(bodySmsKeyProvider.future));
   }
+
+  bool get _smsShown =>
+      widget.me.shows('partner_body_requests.sms') &&
+      ref.read(bodySmsNumberProvider) != null;
 
   @override
   void dispose() {
     unawaited(_pushes?.cancel());
     super.dispose();
+  }
+
+  /// No internet: the answer as a signed short SMS (R, A 9, E, S, D) in the SMS app, to the
+  /// platform's number; the member presses Send. The server applies it as the app's answer.
+  Future<void> _offerSms(BodyRequest r, String step, int? eta) async {
+    final number = ref.read(bodySmsNumberProvider);
+    final key = await ref.read(bodySmsKeyProvider.future);
+    if (number == null || key == null || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final send = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.bodySmsTitle),
+        content: Text(
+          l10n.bodySmsOffer(bodySmsShort(step, eta), bodyStepLabel(l10n, step)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.actionCancel),
+          ),
+          FilledButton.icon(
+            key: const Key('request-sms-send'),
+            onPressed: () => Navigator.pop(context, true),
+            icon: const Icon(Icons.sms_outlined),
+            label: Text(l10n.bodySmsSend),
+          ),
+        ],
+      ),
+    );
+    if (send != true || !mounted) return;
+    final body = eh4Body(
+      key: key.key,
+      memberId: key.memberId,
+      requestId: r.id,
+      step: step,
+      eta: eta,
+      at: DateTime.now(),
+    );
+    final opened = await ref.read(staffLauncherProvider)(smsUri(number, body));
+    if (opened && mounted) {
+      setState(() => _error = null);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(l10n.staffSmsOpened),
+          duration: const Duration(seconds: 8),
+        ),
+      );
+    }
   }
 
   Future<void> _run(String id, Future<void> Function(StaffApi api) call) async {
@@ -129,6 +187,9 @@ class _PartnerBodyRequestsScreenState
         reason: reason,
       ),
     );
+    if (_error == 'network' && _smsShown && mounted) {
+      await _offerSms(r, step, eta);
+    }
   }
 
   Future<void> _ask() async {

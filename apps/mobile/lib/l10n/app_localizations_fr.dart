@@ -9880,4 +9880,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String bodyRequestReason(String reason) {
     return 'Motif : $reason';
   }
+
+  @override
+  String get bodySmsTitle => 'Répondre par SMS court';
+
+  @override
+  String bodySmsOffer(String code, String step) {
+    return 'Pas de connexion internet. Votre réponse « $step » part en code court ($code) dans un message signé vers le numéro de la plateforme ; appuyez sur Envoyer dans l\'app Messages.';
+  }
+
+  @override
+  String get bodySmsSend => 'Envoyer par SMS';
 }

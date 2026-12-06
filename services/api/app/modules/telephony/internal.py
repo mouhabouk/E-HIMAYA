@@ -1,8 +1,9 @@
 """Internal endpoints of telephony, never routed by Caddy (``/internal/*`` answers 404 at the edge).
 
 * ``POST /internal/sms/inbound`` — SMS gateway webhook (FR-A-048, and since phase P4d the staff app's signed ``EH2``
-  messages, ``ops.crew_sms``). Signed: ``X-Timestamp`` (unix seconds, at most
-  5 minutes old) and ``X-Signature: sha256=<hex>`` = HMAC-SHA256(SMS_INBOUND_SECRET, "<timestamp>.<raw body>").
+  messages, ``ops.crew_sms``; ``EH3`` volunteers; ``EH4`` partner body members, ``liaison.body_sms``).
+  Signed: ``X-Timestamp`` (unix seconds, at most 5 minutes old) and ``X-Signature: sha256=<hex>`` =
+  HMAC-SHA256(SMS_INBOUND_SECRET, "<timestamp>.<raw body>").
   Answers 404 while SMS_INBOUND_SECRET is unset, 401 on a bad signature, and 200 with the outcome otherwise (a
   malformed SMS is "ignored", never an error the gateway would retry forever).
 * SIMULATION ``GET /internal/sim/calls`` — the latest source=sim calls (smoke test), ``X-Sim-Token``; 404 unless
@@ -23,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import ratelimit
 from app.core.config import get_settings
 from app.core.db import get_system_session
+from app.modules.liaison import body_sms
 from app.modules.notify.providers import get_providers
 from app.modules.ops import crew_sms
 from app.modules.streams.internal import _secret_matches
@@ -91,6 +93,14 @@ async def _receive(session: AsyncSession, message: schemas.SmsInboundIn) -> sche
         await session.commit()
         log.info("callout_sms.inbound", outcome=answer.status, reason=answer.reason)
         return schemas.SmsInboundOut(status=answer.status, reason=answer.reason)
+    if body_sms.is_body_sms(message.text):
+        verdict = await ratelimit.check(f"body-sms-in:{sender_key}", CREW_SMS_PER_SENDER_PER_HOUR, 3600)
+        if verdict.exceeded:
+            return schemas.SmsInboundOut(status="ignored", reason="rate_limited")
+        body_answer = await body_sms.receive(session, message.text)
+        await session.commit()
+        log.info("body_sms.inbound", outcome=body_answer.status, reason=body_answer.reason)
+        return schemas.SmsInboundOut(status=body_answer.status, reason=body_answer.reason)
     if crew_sms.is_crew_sms(message.text):
         verdict = await ratelimit.check(f"crew-sms-in:{sender_key}", CREW_SMS_PER_SENDER_PER_HOUR, 3600)
         if verdict.exceeded:

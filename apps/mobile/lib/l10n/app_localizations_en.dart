@@ -9801,4 +9801,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String bodyRequestReason(String reason) {
     return 'Reason: $reason';
   }
+
+  @override
+  String get bodySmsTitle => 'Answer by short SMS';
+
+  @override
+  String bodySmsOffer(String code, String step) {
+    return 'No internet connection. Your answer «$step» goes as a short code ($code) in a signed message to the platform\'s number; press Send in the messages app.';
+  }
+
+  @override
+  String get bodySmsSend => 'Send by SMS';
 }

@@ -5288,5 +5288,9 @@
   "bodyRequestEta": "Expected arrival: {time}",
   "@bodyRequestEta": {"placeholders": {"time": {"type": "String"}}},
   "bodyRequestReason": "Reason: {reason}",
-  "@bodyRequestReason": {"placeholders": {"reason": {"type": "String"}}}
+  "@bodyRequestReason": {"placeholders": {"reason": {"type": "String"}}},
+  "bodySmsTitle": "Answer by short SMS",
+  "bodySmsOffer": "No internet connection. Your answer «{step}» goes as a short code ({code}) in a signed message to the platform's number; press Send in the messages app.",
+  "@bodySmsOffer": {"placeholders": {"code": {"type": "String"}, "step": {"type": "String"}}},
+  "bodySmsSend": "Send by SMS"
 }

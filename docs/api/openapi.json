@@ -9581,6 +9581,25 @@
         "title": "BodySeatOut",
         "type": "object"
       },
+      "BodySmsKeyOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "member_id"
+        ],
+        "title": "BodySmsKeyOut",
+        "type": "object"
+      },
       "BodyTeamOut": {
         "description": "One of our means on the report, where it is: inside a request addressed to the body only (PTN-03).",
         "properties": {
@@ -140178,6 +140197,33 @@
           }
         ],
         "summary": "Post Seat Update",
+        "tags": [
+          "partner-body"
+        ]
+      }
+    },
+    "/api/v1/staff/body/sms-key": {
+      "post": {
+        "description": "The member's key for its signed EH4 short SMS answers, made on the first call while online (body_sms).",
+        "operationId": "sms_key_api_v1_staff_body_sms_key_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodySmsKeyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sms Key",
         "tags": [
           "partner-body"
         ]

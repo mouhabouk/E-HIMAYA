@@ -20,12 +20,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import table_export
 from app.core.db import as_system, get_session
 from app.core.security import PARTNER_BODY_PREFIX, Principal, Role, require_roles
+from app.modules.audit import service as audit
 from app.modules.crisis import schemas as crisis_schemas
 from app.modules.crisis import seats, targets
 from app.modules.crisis import service as crisis_service
 from app.modules.crisis.models import Axis, Directive, DirectiveTarget, Seat
 from app.modules.features import service as features
-from app.modules.liaison import body_accounts, body_push, body_requests
+from app.modules.liaison import body_accounts, body_push, body_requests, body_sms
 from app.modules.liaison import schemas as liaison_schemas
 from app.modules.liaison.models import Body, BodyAccount
 
@@ -358,6 +359,30 @@ async def answer(
     async with as_system(session):
         account, partner = await _member(session, principal)
         out = await body_requests.answer(session, principal, account, partner, request_id, body)
+    await session.commit()
+    return out
+
+
+class BodySmsKeyOut(BaseModel):
+    key: str
+    member_id: uuid.UUID
+
+
+@router.post("/sms-key", response_model=BodySmsKeyOut)
+async def sms_key(principal: Member, session: Session) -> BodySmsKeyOut:
+    """The member's key for its signed EH4 short SMS answers, made on the first call while online (body_sms)."""
+    async with as_system(session):
+        account, _ = await _member(session, principal)
+        if account.sms_key is None:
+            account.sms_key = body_sms.new_key()
+            await audit.record(
+                session,
+                actor=audit.actor_of(principal),
+                action="liaison.body_sms_key",
+                target=f"body_account:{account.id}",
+                gouvernorats=[account.gouvernorat_code] if account.gouvernorat_code else None,
+            )
+        out = BodySmsKeyOut(key=account.sms_key, member_id=account.id)
     await session.commit()
     return out
 

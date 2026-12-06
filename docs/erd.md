@@ -2395,6 +2395,8 @@ erDiagram
         text manager_named_by_name
         datetime manager_named_at
         text requested_via
+        blob sms_key_enc
+        datetime sms_last_at
     }
     liaison__body_device {
         text push_token PK

@@ -4260,6 +4260,12 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         button("partner_body_requests.teams", ("مواقع فرقنا داخل الطلب", "Positions des équipes", "Team positions")),
         button("partner_body_requests.push", ("إشعار فوري بالطلبات", "Notification des demandes", "Request alert")),
+        # Short SMS codes (Yamen 2026-12-06): R/A/E/S/D answer a request without internet, signed EH4 (body_sms).
+        button(
+            "partner_body_requests.sms",
+            ("الرد برموز SMS قصيرة", "Réponse par SMS court", "Answer by short SMS"),
+            "POST /body/sms-key",
+        ),
     ),
     # «ء-حماية شريك» (Yamen 2026-12-06, PTN-V phase 1): the partner body's own app (flavor ``partners``), the same
     # account and the same /body routes as the window above, laid out in four tabs. The tabs read what the pages

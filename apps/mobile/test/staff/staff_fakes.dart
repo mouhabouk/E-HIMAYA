@@ -183,6 +183,10 @@ class FakeCrewServer {
 
   /// Partner app (0173): the body's colour inside the royal frame.
   String? bodyColour;
+
+  /// Short SMS codes: the answers fail as without internet; the member's key for EH4.
+  bool bodyAnswersDown = false;
+  int bodySmsKeyCalls = 0;
   Map<String, dynamic>? announcement;
 
   Dio dio() => Dio()..httpClientAdapter = adapter;
@@ -401,6 +405,7 @@ class FakeCrewServer {
     final row = bodyRequests.firstWhere((x) => x['id'] == m.group(1));
     final body = r.json! as Map<String, dynamic>;
     if (m.group(2) == 'answer') {
+      if (bodyAnswersDown) return const FakeResponse.network();
       bodyAnswers.add({'id': m.group(1), ...body});
       row['state'] = body['state'];
       if (body['means'] != null) row['means'] = body['means'];
@@ -483,6 +488,16 @@ class FakeCrewServer {
     if (sub.startsWith('/seats')) return _seats(r, sub);
     if (sub == '/peers') return FakeResponse(200, json: bodyPeers);
     if (sub.startsWith('/requests')) return _requests(r, sub);
+    if (r.method == 'POST' && sub == '/sms-key') {
+      bodySmsKeyCalls++;
+      return const FakeResponse(
+        200,
+        json: {
+          'key': 'body-sms-key',
+          'member_id': '0f0e0d0c-0b0a-0908-0706-050403020100',
+        },
+      );
+    }
     if (sub == '/device' && (r.method == 'PUT' || r.method == 'DELETE')) {
       bodyDeviceCalls++;
       if (hiddenFeatures.contains('partner_body_app.push')) {
