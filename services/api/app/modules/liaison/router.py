@@ -423,8 +423,9 @@ async def inbox(
     state: schemas.InboundState | None = None,
     q: Annotated[str | None, Query(max_length=100)] = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 200,
+    between: bool | None = None,
 ) -> list[schemas.InboundOut]:
-    return await links.inbox(session, state=state, q=q, limit=limit)
+    return await links.inbox(session, state=state, q=q, limit=limit, between=between)
 
 
 @router.post("/inbox/{inbound_id}/create", response_model=schemas.InboundOut)

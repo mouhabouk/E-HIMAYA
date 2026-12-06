@@ -89,6 +89,12 @@ class FakeCrewServer {
   final bodySeatPosts = <Map<String, dynamic>>[];
   final bodyReceipts = <String>[];
 
+  /// «ء-حماية شريك» phase 2: the body's requests, the bodies it may ask, and what it sent.
+  final bodyRequests = <Map<String, dynamic>>[];
+  final bodyPeers = <Map<String, dynamic>>[];
+  final bodyAsked = <Map<String, dynamic>>[];
+  final bodyAnswers = <Map<String, dynamic>>[];
+
   /// OS8: the address warnings every mission shows, their reading and the marks proposed from the scene.
   final addressWarnings = <Map<String, dynamic>>[];
 
@@ -363,6 +369,53 @@ class FakeCrewServer {
     return const FakeResponse(404);
   }
 
+  FakeResponse _requests(SeenRequest r, String sub) {
+    if (r.method == 'GET' && sub == '/requests') {
+      return FakeResponse(200, json: bodyRequests);
+    }
+    if (r.method == 'POST' && sub == '/requests') {
+      final asked = r.json! as Map<String, dynamic>;
+      bodyAsked.add(asked);
+      final row = <String, dynamic>{
+        'id': 'q-${bodyRequests.length + 1}',
+        'kind': 'request',
+        'direction': 'out',
+        'from_name': 'Garde nationale',
+        'to_name': asked['to_body_id'] == null ? 'القاعة' : 'Santé',
+        'nature': asked['nature'] ?? 'support',
+        'title': asked['title'],
+        'at': '2026-12-06T21:00:00Z',
+        'state': asked['to_body_id'] == null ? 'new' : 'pending',
+        'closed': false,
+        'can_answer': false,
+        'can_message': asked['to_body_id'] != null,
+      };
+      bodyRequests.insert(0, row);
+      return FakeResponse(201, json: row);
+    }
+    final m = RegExp(r'^/requests/([^/]+)/(answer|messages)$').firstMatch(sub);
+    if (m == null || r.method != 'POST') return const FakeResponse(404);
+    final row = bodyRequests.firstWhere((x) => x['id'] == m.group(1));
+    final body = r.json! as Map<String, dynamic>;
+    if (m.group(2) == 'answer') {
+      bodyAnswers.add({'id': m.group(1), ...body});
+      row['state'] = body['state'];
+      if (body['means'] != null) row['means'] = body['means'];
+      return FakeResponse(200, json: row);
+    }
+    row['messages'] = [
+      ...(row['messages'] as List? ?? const []),
+      {
+        'id': 'msg-${bodyAnswers.length}',
+        'direction': 'in',
+        'text': body['text'],
+        'by_name': 'Sami Garde',
+        'at': '2026-12-06T21:05:00Z',
+      },
+    ];
+    return FakeResponse(200, json: row);
+  }
+
   FakeResponse _seats(SeenRequest r, String sub) {
     if (r.method == 'GET' && sub == '/seats') {
       return FakeResponse(200, json: bodySeats);
@@ -424,6 +477,8 @@ class FakeCrewServer {
     }
     if (sub.startsWith('/members')) return _members(r, sub);
     if (sub.startsWith('/seats')) return _seats(r, sub);
+    if (sub == '/peers') return FakeResponse(200, json: bodyPeers);
+    if (sub.startsWith('/requests')) return _requests(r, sub);
     if (sub == '/device' && (r.method == 'PUT' || r.method == 'DELETE')) {
       bodyDeviceCalls++;
       if (hiddenFeatures.contains('partner_body_app.push')) {

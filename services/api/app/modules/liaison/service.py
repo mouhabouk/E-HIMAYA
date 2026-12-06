@@ -31,6 +31,7 @@ from app.modules.decision.context import NoEnvironment, gather
 from app.modules.decision.schemas import Bilingual
 from app.modules.features import service as features
 from app.modules.liaison import body_accounts, links, schemas
+from app.modules.liaison import exchange as exchange_link
 from app.modules.liaison.models import Body, Call, IncidentLevel, Official, Party
 from app.modules.ops.models import Incident, OpLevel
 from app.modules.orgs.models import Organization
@@ -650,7 +651,7 @@ async def _parties(
                 removed_at=p.removed_at,
                 last_result=mine[-1].result if mine else None,
                 calls=[_call_out(c, p.body_name, now) for c in mine],
-                channel=(b.channel or "phone") if exchange else "phone",
+                channel=exchange_link.channel_of(b) if exchange else "phone",
                 share=shares.get(p.id),
             )
         )

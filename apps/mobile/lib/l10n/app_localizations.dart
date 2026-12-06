@@ -17139,6 +17139,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Member'**
   String get partnerAccountMember;
+
+  /// No description provided for @bodyRequestsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Body requests'**
+  String get bodyRequestsOpen;
+
+  /// No description provided for @bodyRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get bodyRequestsTitle;
+
+  /// No description provided for @bodyRequestsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The reports the room shared with your body, the requests another body asked of it, and your own. Answer step by step; the room follows every request.'**
+  String get bodyRequestsIntro;
+
+  /// No description provided for @bodyRequestsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No request right now.'**
+  String get bodyRequestsEmpty;
+
+  /// No description provided for @bodyRequestsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'New request'**
+  String get bodyRequestsAdd;
+
+  /// No description provided for @bodyRequestIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming'**
+  String get bodyRequestIn;
+
+  /// No description provided for @bodyRequestOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgoing'**
+  String get bodyRequestOut;
+
+  /// No description provided for @bodyRequestPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not received'**
+  String get bodyRequestPending;
+
+  /// No description provided for @bodyRequestReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get bodyRequestReceived;
+
+  /// No description provided for @bodyRequestAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get bodyRequestAccepted;
+
+  /// No description provided for @bodyRequestEnRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'En route'**
+  String get bodyRequestEnRoute;
+
+  /// No description provided for @bodyRequestOnScene.
+  ///
+  /// In en, this message translates to:
+  /// **'On scene'**
+  String get bodyRequestOnScene;
+
+  /// No description provided for @bodyRequestDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get bodyRequestDeclined;
+
+  /// No description provided for @bodyRequestRoomNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the room'**
+  String get bodyRequestRoomNew;
+
+  /// No description provided for @bodyRequestRoomCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'The room opened a report'**
+  String get bodyRequestRoomCreated;
+
+  /// No description provided for @bodyRequestRoomLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked by the room'**
+  String get bodyRequestRoomLinked;
+
+  /// No description provided for @bodyRequestClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get bodyRequestClosed;
+
+  /// No description provided for @bodyRequestTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'Our teams on the report'**
+  String get bodyRequestTeams;
+
+  /// No description provided for @bodyRequestMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short message'**
+  String get bodyRequestMessageHint;
+
+  /// No description provided for @bodyRequestSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get bodyRequestSend;
+
+  /// No description provided for @bodyRequestTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get bodyRequestTo;
+
+  /// No description provided for @bodyRequestToRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'The room'**
+  String get bodyRequestToRoom;
+
+  /// No description provided for @bodyRequestNature.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get bodyRequestNature;
+
+  /// No description provided for @bodyRequestSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support request'**
+  String get bodyRequestSupport;
+
+  /// No description provided for @bodyRequestIncident.
+  ///
+  /// In en, this message translates to:
+  /// **'Incident report'**
+  String get bodyRequestIncident;
+
+  /// No description provided for @bodyRequestTitleField.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get bodyRequestTitleField;
+
+  /// No description provided for @bodyRequestDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get bodyRequestDescription;
+
+  /// No description provided for @bodyRequestAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get bodyRequestAddress;
+
+  /// No description provided for @bodyRequestHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach my position'**
+  String get bodyRequestHere;
+
+  /// No description provided for @bodyRequestMeansField.
+  ///
+  /// In en, this message translates to:
+  /// **'Means'**
+  String get bodyRequestMeansField;
+
+  /// No description provided for @bodyRequestEtaField.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival in (minutes)'**
+  String get bodyRequestEtaField;
+
+  /// No description provided for @bodyRequestReasonField.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get bodyRequestReasonField;
+
+  /// No description provided for @bodyRequestFromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String bodyRequestFromTo(String from, String to);
+
+  /// No description provided for @bodyRequestMeans.
+  ///
+  /// In en, this message translates to:
+  /// **'Means: {means}'**
+  String bodyRequestMeans(String means);
+
+  /// No description provided for @bodyRequestEta.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected arrival: {time}'**
+  String bodyRequestEta(String time);
+
+  /// No description provided for @bodyRequestReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String bodyRequestReason(String reason);
 }
 
 class _AppLocalizationsDelegate

@@ -9763,4 +9763,121 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get partnerAccountMember => 'Membre';
+
+  @override
+  String get bodyRequestsOpen => 'Demandes de l\'organisme';
+
+  @override
+  String get bodyRequestsTitle => 'Demandes';
+
+  @override
+  String get bodyRequestsIntro =>
+      'Les interventions que la salle a partagées avec votre organisme, les demandes d\'un autre organisme et les vôtres. Répondez par étapes ; la salle suit chaque demande.';
+
+  @override
+  String get bodyRequestsEmpty => 'Aucune demande pour l\'instant.';
+
+  @override
+  String get bodyRequestsAdd => 'Nouvelle demande';
+
+  @override
+  String get bodyRequestIn => 'Reçue';
+
+  @override
+  String get bodyRequestOut => 'Envoyée';
+
+  @override
+  String get bodyRequestPending => 'Non reçue';
+
+  @override
+  String get bodyRequestReceived => 'Reçue';
+
+  @override
+  String get bodyRequestAccepted => 'Acceptée';
+
+  @override
+  String get bodyRequestEnRoute => 'En route';
+
+  @override
+  String get bodyRequestOnScene => 'Sur place';
+
+  @override
+  String get bodyRequestDeclined => 'Refusée';
+
+  @override
+  String get bodyRequestRoomNew => 'En attente de la salle';
+
+  @override
+  String get bodyRequestRoomCreated => 'La salle a ouvert une intervention';
+
+  @override
+  String get bodyRequestRoomLinked => 'Rattachée par la salle';
+
+  @override
+  String get bodyRequestClosed => 'Clos';
+
+  @override
+  String get bodyRequestTeams => 'Nos équipes sur l\'intervention';
+
+  @override
+  String get bodyRequestMessageHint => 'Message court';
+
+  @override
+  String get bodyRequestSend => 'Envoyer';
+
+  @override
+  String get bodyRequestTo => 'À';
+
+  @override
+  String get bodyRequestToRoom => 'La salle';
+
+  @override
+  String get bodyRequestNature => 'Type';
+
+  @override
+  String get bodyRequestSupport => 'Demande de renfort';
+
+  @override
+  String get bodyRequestIncident => 'Signalement';
+
+  @override
+  String get bodyRequestTitleField => 'Objet';
+
+  @override
+  String get bodyRequestDescription => 'Détails';
+
+  @override
+  String get bodyRequestAddress => 'Adresse';
+
+  @override
+  String get bodyRequestHere => 'Joindre ma position';
+
+  @override
+  String get bodyRequestMeansField => 'Moyens';
+
+  @override
+  String get bodyRequestEtaField => 'Arrivée dans (minutes)';
+
+  @override
+  String get bodyRequestReasonField => 'Motif du refus';
+
+  @override
+  String bodyRequestFromTo(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String bodyRequestMeans(String means) {
+    return 'Moyens : $means';
+  }
+
+  @override
+  String bodyRequestEta(String time) {
+    return 'Arrivée prévue : $time';
+  }
+
+  @override
+  String bodyRequestReason(String reason) {
+    return 'Motif : $reason';
+  }
 }

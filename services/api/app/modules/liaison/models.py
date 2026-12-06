@@ -277,11 +277,18 @@ class Message(Base):
     __table_args__ = _SCHEMA
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
-    share_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("liaison.share.id", ondelete="CASCADE"))
-    incident_id: Mapped[uuid.UUID] = mapped_column(
+    # A share's message, or (0172) a request's between two bodies: one of the two.
+    share_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("liaison.share.id", ondelete="CASCADE")
+    )
+    inbound_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("liaison.inbound.id", ondelete="CASCADE")
+    )
+    incident_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("ops.incident.id", ondelete="CASCADE")
     )
     gouvernorat_code: Mapped[int | None] = mapped_column(SmallInteger, ForeignKey("geo.gouvernorat.code"))
+    # A share: out from the room, in from the body. A request: in from the body that asked, out from the asked side.
     direction: Mapped[str] = mapped_column(Text)
     text: Mapped[str] = mapped_column(Text)
     by_name: Mapped[str | None] = mapped_column(Text)
@@ -353,3 +360,13 @@ class Inbound(Base):
     )
     decline_reason: Mapped[str | None] = mapped_column(Text)
     simulated: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    # «ء-حماية شريك» phase 2 (0172): the body asked (empty: the room) and the member who asked; the asked body's answer
+    # with the steps of a share. The room follows a request between two bodies; its own decision stays ``state``.
+    to_body_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("liaison.body.id"))
+    from_name: Mapped[str | None] = mapped_column(Text)
+    answer_state: Mapped[str | None] = mapped_column(Text)
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    answer_means: Mapped[str | None] = mapped_column(Text)
+    answer_eta_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    answer_reason: Mapped[str | None] = mapped_column(Text)
+    answered_by_name: Mapped[str | None] = mapped_column(Text)

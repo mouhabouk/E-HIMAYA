@@ -529,6 +529,77 @@ class StaffApi {
     ),
   );
 
+  /// «ء-حماية شريك» phase 2: the reports the room shared with the body, the requests another
+  /// body asked of it, and its own.
+  Future<List<BodyRequest>> bodyRequests({String q = ''}) async {
+    final j = await _call(
+      'GET',
+      '/requests',
+      root: _body,
+      withDevice: false,
+      query: q.trim().isEmpty ? null : {'q': q.trim()},
+    );
+    return [
+      for (final r in j['items'] as List)
+        BodyRequest.fromJson(r as Map<String, dynamic>),
+    ];
+  }
+
+  /// The other bodies inside the platform a request may be addressed to.
+  Future<List<BodyPeer>> bodyPeers() async {
+    final j = await _call('GET', '/peers', root: _body, withDevice: false);
+    return [
+      for (final p in j['items'] as List)
+        BodyPeer.fromJson(p as Map<String, dynamic>),
+    ];
+  }
+
+  /// A request of the body: to the room (no [toBodyId]) or to another body.
+  Future<BodyRequest> askBody(Map<String, Object?> request) async =>
+      BodyRequest.fromJson(
+        await _call(
+          'POST',
+          '/requests',
+          root: _body,
+          withDevice: false,
+          body: request,
+        ),
+      );
+
+  /// The body's answer to a request asked of it.
+  Future<BodyRequest> answerBodyRequest(
+    String requestId,
+    String state, {
+    String? means,
+    int? etaMin,
+    String? reason,
+  }) async => BodyRequest.fromJson(
+    await _call(
+      'POST',
+      '/requests/${Uri.encodeComponent(requestId)}/answer',
+      root: _body,
+      withDevice: false,
+      body: {
+        'state': state,
+        'means': ?means,
+        'eta_min': ?etaMin,
+        'reason': ?reason,
+      },
+    ),
+  );
+
+  /// A short message on a request.
+  Future<BodyRequest> messageBodyRequest(String requestId, String text) async =>
+      BodyRequest.fromJson(
+        await _call(
+          'POST',
+          '/requests/${Uri.encodeComponent(requestId)}/messages',
+          root: _body,
+          withDevice: false,
+          body: {'text': text},
+        ),
+      );
+
   /// The closed crisis axes the commander opened to the body, read-only (Yamen 2026-12-04).
   Future<List<BodyMemoryAxis>> bodyMemory({String q = ''}) async {
     final j = await _call(

@@ -117,26 +117,87 @@ async def notify_directive(session: AsyncSession, directive: Directive) -> int:
         ]
         if not members:
             return 0
-        rung = [a for a in members if not await features.withheld(member_principal(a), FEATURE)]
-        by_account: dict[str, list[BodyDevice]] = defaultdict(list)
-        if rung:
-            devices = await session.scalars(
-                select(BodyDevice).where(BodyDevice.account_id.in_([a.account_id for a in rung]))
-            )
-            for d in devices:
-                by_account[d.account_id].append(d)
-        sent = 0
-        for account in rung:
-            for device in by_account.get(account.account_id or "", []):
-                outbox.staff_push(
-                    session,
-                    device.push_token,
-                    device.platform,
-                    PUSH_TYPE,
-                    {"directive_id": str(directive.id)},
-                    title=TITLE,
-                    body=_BODY.get(directive.kind, _BODY["decision"]),
+        rung, sent = await _ring(
+            session,
+            members,
+            FEATURE,
+            PUSH_TYPE,
+            {"directive_id": str(directive.id)},
+            TITLE,
+            _BODY.get(directive.kind, _BODY["decision"]),
+        )
+    log.info("body_directive_push", directive=str(directive.id), members=rung, phones=sent)
+    return sent
+
+
+async def _ring(
+    session: AsyncSession,
+    members: list[BodyAccount],
+    feature: str,
+    push_type: str,
+    data: dict[str, str],
+    title: dict[str, str],
+    body: dict[str, str],
+) -> tuple[int, int]:
+    """A content-free push to the phones of the members the feature is not withheld from: (members, phones)."""
+    rung = [a for a in members if not await features.withheld(member_principal(a), feature)]
+    by_account: dict[str, list[BodyDevice]] = defaultdict(list)
+    if rung:
+        devices = await session.scalars(
+            select(BodyDevice).where(BodyDevice.account_id.in_([a.account_id for a in rung]))
+        )
+        for d in devices:
+            by_account[d.account_id].append(d)
+    sent = 0
+    for account in rung:
+        for device in by_account.get(account.account_id or "", []):
+            outbox.staff_push(session, device.push_token, device.platform, push_type, data, title=title, body=body)
+            sent += 1
+    return len(rung), sent
+
+
+# «ء-حماية شريك» phase 2 (0172): a request for the body (a report the room shares, a request of another body, an
+# answer or a message on one of its own) rings its members' phones; the phone fetches it over its window.
+REQUEST_FEATURE = "partner_body_requests.push"
+REQUEST_PUSH_TYPE = "body_request"
+REQUEST_TITLE = outbox.localized(
+    "طلب جديد لجهتكم", "Nouvelle demande pour votre organisme", "New request for your body"
+)
+REQUEST_BODY = outbox.localized(
+    "افتح تطبيق ء-حماية شريك لقراءة الطلب والإجابة عنه",
+    "Ouvrez e-Himaya Partenaire pour lire la demande et y répondre",
+    "Open e-Himaya Partner to read the request and answer it",
+)
+
+
+async def notify_request(session: AsyncSession, body_id: uuid.UUID, request_id: uuid.UUID) -> int:
+    """Ring the active members of a body inside the platform about one of its requests; the number of phones rung."""
+    if await features.off(REQUEST_FEATURE):
+        return 0
+    async with as_system(session):
+        members = list(
+            await session.scalars(
+                select(BodyAccount)
+                .join(Body, Body.id == BodyAccount.body_id)
+                .where(
+                    BodyAccount.body_id == body_id,
+                    BodyAccount.status == "active",
+                    BodyAccount.account_id.is_not(None),
+                    Body.status == "active",
+                    Body.mode == "inside",
                 )
-                sent += 1
-    log.info("body_directive_push", directive=str(directive.id), members=len(rung), phones=sent)
+            )
+        )
+        if not members:
+            return 0
+        rung, sent = await _ring(
+            session,
+            members,
+            REQUEST_FEATURE,
+            REQUEST_PUSH_TYPE,
+            {"request_id": str(request_id)},
+            REQUEST_TITLE,
+            REQUEST_BODY,
+        )
+    log.info("body_request_push", request=str(request_id), members=rung, phones=sent)
     return sent

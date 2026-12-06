@@ -1,0 +1,225 @@
+"""«ء-حماية شريك», phase 2 (0172): a request in every direction, the room following every one.
+
+The room shares a report with a body inside the platform: the body reads it in its app (channel ``app``), answers it
+with the steps of a share and writes short messages. A body asks another body: the asked body answers, the two write,
+the room follows it in its inbox and cannot decline it in their place. A body asks the room: the room decides it in
+its inbox as before. Our teams' positions only inside a request addressed to the body, gone once its report closes."""
+
+import uuid
+from typing import Any
+
+import httpx
+from sqlalchemy import text
+
+from app.core.db import get_system_sessionmaker
+from tests.test_features import revoke, rule
+from tests.test_liaison import SFAX, URL, Staff, _body, _place
+from tests.test_operations import make_resource, new_incident
+
+BODY = "/api/v1/staff/body"
+
+
+async def _inside(
+    client: httpx.AsyncClient, room: dict[str, str], staff: Staff, name: str
+) -> tuple[str, dict[str, str]]:
+    """A body inside the platform and one active member of it (its account id is the token's subject)."""
+    body = await _body(client, room, name=f"[SIM] {name} {uuid.uuid4().hex[:4]}")
+    sub = f"member-{uuid.uuid4().hex[:8]}"
+    async with get_system_sessionmaker()() as s, s.begin():
+        await s.execute(text("UPDATE liaison.body SET mode = 'inside' WHERE id = :id"), {"id": body["id"]})
+        await s.execute(
+            text(
+                "INSERT INTO liaison.body_account (body_id, full_name, username, status, account_id, requested_by, decided_at) "
+                "VALUES (:b, :n, :u, 'active', :sub, 'test', now())"
+            ),
+            {"b": body["id"], "n": f"عضو {name}", "u": sub, "sub": sub},
+        )
+    return body["id"], staff(["partner_body"], gouvernorat=None, sub=sub, name=f"عضو {name}")
+
+
+async def _mine(client: httpx.AsyncClient, member: dict[str, str], request_id: str) -> dict[str, Any]:
+    r = await client.get(f"{BODY}/requests", headers=member)
+    assert r.status_code == 200, r.text
+    return next(x for x in r.json() if x["id"] == request_id)  # type: ignore[no-any-return]
+
+
+async def test_the_room_shares_a_report_and_the_body_answers_from_its_app(
+    client: httpx.AsyncClient, staff: Staff
+) -> None:
+    room = staff(["operator"], SFAX, name="عون صفاقس")
+    health, nurse = await _inside(client, room, staff, "الصحة")
+    incident_id, _ = await new_incident(client, staff, _place())
+    assert (
+        await client.put(f"{URL}/incidents/{incident_id}/level", json={"level": 2}, headers=room)
+    ).status_code == 200
+    r = await client.post(
+        f"{URL}/incidents/{incident_id}/parties", json={"parties": [{"body_id": health}]}, headers=room
+    )
+    party = next(p for p in r.json()["parties"] if p["body_id"] == health)
+    assert party["channel"] == "app"
+    offer = (await client.get(f"{URL}/incidents/{incident_id}/parties/{party['id']}/share", headers=room)).json()
+    assert offer["channel"] == "app"
+
+    r = await client.post(
+        f"{URL}/incidents/{incident_id}/parties/{party['id']}/share",
+        json={"fields": ["kind", "location", "time"], "note": "مصابون في الطريق"},
+        headers=room,
+    )
+    assert r.status_code == 201, r.text
+    share = r.json()
+    # Kept in the server for the app: received by the server at once, pending until the body reads it.
+    assert share["channel"] == "app" and share["state"] == "pending" and not share["call_now"]
+
+    mine = await _mine(client, nurse, share["id"])
+    assert (mine["kind"], mine["direction"], mine["from_name"], mine["state"]) == ("share", "in", "القاعة", "pending")
+    assert mine["can_answer"] and mine["can_message"] and mine["lat"] is not None
+
+    answer = f"{BODY}/requests/{share['id']}/answer"
+    r = await client.post(answer, json={"state": "accepted", "means": "سيارة إسعاف", "eta_min": 9}, headers=nurse)
+    assert r.status_code == 200, r.text
+    assert r.json()["state"] == "accepted" and r.json()["means"] == "سيارة إسعاف"
+    # Never back.
+    r = await client.post(answer, json={"state": "received"}, headers=nurse)
+    assert (r.status_code, r.json()["detail"]) == (409, "answer_refused")
+    # A refusal says why.
+    r = await client.post(answer, json={"state": "declined"}, headers=nurse)
+    assert (r.status_code, r.json()["detail"]) == (422, "reason_required")
+
+    r = await client.post(f"{BODY}/requests/{share['id']}/messages", json={"text": "نصل بعد تسع دقائق"}, headers=nurse)
+    assert r.status_code == 200, r.text
+    r = await client.post(
+        f"{URL}/incidents/{incident_id}/parties/{party['id']}/messages", json={"text": "المدخل من الشمال"}, headers=room
+    )
+    assert r.status_code == 200, r.text
+    view = (await client.get(f"{URL}/incidents/{incident_id}", headers=room)).json()
+    seen = next(p for p in view["parties"] if p["id"] == party["id"])["share"]
+    assert seen["state"] == "accepted" and seen["means"] == "سيارة إسعاف"
+    assert [(m["direction"], m["text"]) for m in seen["messages"]] == [
+        ("in", "نصل بعد تسع دقائق"),
+        ("out", "المدخل من الشمال"),
+    ]
+    mine = await _mine(client, nurse, share["id"])
+    assert [m["direction"] for m in mine["messages"]] == ["in", "out"]
+
+    # PTN-03: our means on the report reach the body inside this request only, gone once it closes or is withheld.
+    resource = await make_resource(client, staff)
+    async with get_system_sessionmaker()() as s, s.begin():
+        await s.execute(
+            text(
+                "UPDATE ops.resource SET location = ST_GeogFromText('POINT(10.76 34.74)'), location_at = now() WHERE id = :id"
+            ),
+            {"id": resource["id"]},
+        )
+    r = await client.post(
+        f"/api/v1/staff/incidents/{incident_id}/assignments", json={"resource_id": resource["id"]}, headers=room
+    )
+    assert r.status_code == 201, r.text
+    teams = (await _mine(client, nurse, share["id"]))["teams"]
+    assert [(t["label"], round(t["lat"], 2)) for t in teams] == [(resource["label"], 34.74)]
+    r = await rule(
+        client, staff, feature_key="partner_body_requests.teams", effect="hide", target_kind="everyone", target="*"
+    )
+    stop = r.json()["id"]
+    try:
+        assert (await _mine(client, nurse, share["id"]))["teams"] == []
+    finally:
+        await revoke(client, staff, stop)
+    async with get_system_sessionmaker()() as s, s.begin():
+        await s.execute(text("UPDATE ops.incident SET status = 'closed' WHERE id = :id"), {"id": incident_id})
+    closed = await _mine(client, nurse, share["id"])
+    assert closed["closed"] and closed["teams"] == [] and not closed["can_answer"]
+
+
+async def test_a_body_asks_another_body_and_the_room_follows(client: httpx.AsyncClient, staff: Staff) -> None:
+    room = staff(["operator"], SFAX, name="عون صفاقس")
+    forests, ranger = await _inside(client, room, staff, "الغابات")
+    equipment, engineer = await _inside(client, room, staff, "التجهيز")
+
+    peers = (await client.get(f"{BODY}/peers", headers=ranger)).json()
+    assert equipment in {p["id"] for p in peers} and forests not in {p["id"] for p in peers}
+
+    place = _place()
+    ask = {
+        "to_body_id": equipment,
+        "nature": "support",
+        "title": "[SIM] جرافة لفتح مسلك نحو الحريق",
+        "lat": place["lat"],
+        "lon": place["lon"],
+    }
+    r = await client.post(f"{BODY}/requests", json=ask, headers=ranger)
+    assert r.status_code == 201, r.text
+    asked = r.json()
+    assert (asked["direction"], asked["state"], asked["can_answer"]) == ("out", "pending", False)
+    rid = asked["id"]
+
+    theirs = await _mine(client, engineer, rid)
+    assert theirs["direction"] == "in" and theirs["can_answer"] and theirs["by_name"] == "عضو الغابات"
+    # The asking body does not answer its own request.
+    r = await client.post(f"{BODY}/requests/{rid}/answer", json={"state": "received"}, headers=ranger)
+    assert (r.status_code, r.json()["detail"]) == (403, "not_asked")
+    r = await client.post(
+        f"{BODY}/requests/{rid}/answer", json={"state": "en_route", "means": "جرافة", "eta_min": 30}, headers=engineer
+    )
+    assert r.status_code == 200 and r.json()["state"] == "en_route"
+    for who, words in ((ranger, "المسلك من الجهة الغربية"), (engineer, "مفهوم")):
+        assert (
+            await client.post(f"{BODY}/requests/{rid}/messages", json={"text": words}, headers=who)
+        ).status_code == 200
+    mine = await _mine(client, ranger, rid)
+    assert mine["state"] == "en_route" and [m["direction"] for m in mine["messages"]] == ["in", "out"]
+
+    # The room follows it, and does not decline it in the asked body's place.
+    keeper = staff(["ops_manager"], None, name="القاعة المركزية")
+    between = (await client.get(f"{URL}/inbox", params={"between": "true"}, headers=keeper)).json()
+    row = next(x for x in between if x["id"] == rid)
+    assert row["to_body_id"] == equipment and row["answer_state"] == "en_route" and len(row["messages"]) == 2
+    r = await client.post(f"{URL}/inbox/{rid}/decline", json={"reason": "خارج الاختصاص"}, headers=keeper)
+    assert (r.status_code, r.json()["detail"]) == (409, "between_bodies")
+    to_room = (await client.get(f"{URL}/inbox", params={"between": "false"}, headers=keeper)).json()
+    assert rid not in {x["id"] for x in to_room}
+
+    # A body that is not inside is not asked.
+    outside = await _body(client, room)
+    r = await client.post(f"{BODY}/requests", json={**ask, "to_body_id": outside["id"]}, headers=ranger)
+    assert (r.status_code, r.json()["detail"]) == (404, "body_not_found")
+
+
+async def test_a_body_asks_the_room(client: httpx.AsyncClient, staff: Staff) -> None:
+    room = staff(["operator"], SFAX, name="عون صفاقس")
+    _, officer = await _inside(client, room, staff, "الحرس")
+    r = await client.post(
+        f"{BODY}/requests", json={"nature": "incident", "title": "[SIM] غريق قرب الميناء", **_coords()}, headers=officer
+    )
+    assert r.status_code == 201, r.text
+    rid = r.json()["id"]
+    assert r.json()["to_name"] == "القاعة" and r.json()["state"] == "new" and not r.json()["can_message"]
+    r = await client.post(f"{URL}/inbox/{rid}/decline", json={"reason": "بلاغ مكرر"}, headers=room)
+    assert r.status_code == 200, r.text
+    mine = await _mine(client, officer, rid)
+    assert mine["state"] == "declined" and mine["closed"] and mine["reason"] == "بلاغ مكرر"
+    r = await client.get(f"{BODY}/requests", params={"q": "غريق"}, headers=officer)
+    assert [x["id"] for x in r.json()] == [rid]
+    for fmt in ("csv", "xlsx", "pdf"):
+        r = await client.get(f"{BODY}/requests/export", params={"format": fmt}, headers=officer)
+        assert r.status_code == 200, (fmt, r.text)
+
+
+async def test_the_administrator_withholds_a_new_request(client: httpx.AsyncClient, staff: Staff) -> None:
+    room = staff(["operator"], SFAX)
+    _, member = await _inside(client, room, staff, "الشرطة")
+    r = await rule(
+        client, staff, feature_key="partner_body_requests.add", effect="hide", target_kind="everyone", target="*"
+    )
+    assert r.status_code == 201, r.text
+    stop = r.json()["id"]
+    try:
+        r = await client.post(f"{BODY}/requests", json={"title": "[SIM] دعم", **_coords()}, headers=member)
+        assert r.status_code == 403, r.text
+        assert (await client.get(f"{BODY}/requests", headers=member)).status_code == 200
+    finally:
+        await revoke(client, staff, stop)
+
+
+def _coords() -> dict[str, float]:
+    place = _place()
+    return {"lat": place["lat"], "lon": place["lon"]}

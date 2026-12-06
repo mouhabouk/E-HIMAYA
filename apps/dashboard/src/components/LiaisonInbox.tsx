@@ -101,6 +101,7 @@ export function Inbox() {
               [
                 t("liaison.inbox.col.received"),
                 t("liaison.inbox.col.body"),
+                t("liaison.inbox.col.to"),
                 t("liaison.inbox.col.kind"),
                 t("liaison.inbox.col.title"),
                 t("liaison.inbox.col.state"),
@@ -110,9 +111,12 @@ export function Inbox() {
               rows.map((r) => [
                 fmt.dateTime(r.received_at),
                 r.body_name,
+                r.to_body_name ?? t("liaison.inbox.room"),
                 t(`liaison.inbox.kind.${r.kind}`),
                 `${r.simulated ? "[SIM] " : ""}${r.title}`,
-                t(`liaison.inbox.states.${r.state}`),
+                r.to_body_id
+                  ? t(`liaison.inbox.answer.${r.answer_state ?? "pending"}`)
+                  : t(`liaison.inbox.states.${r.state}`),
                 r.decided_by_name,
                 r.decline_reason,
               ]),
@@ -170,6 +174,9 @@ function InboundCard({
     onSuccess: done,
   });
   const open = item.state === "new" && canDecide;
+  // «ء-حماية شريك» (0172): a request between two bodies; the asked body answers it, the room follows it and may
+  // open a report from it, never decline it in that body's place.
+  const between = Boolean(item.to_body_id);
   const error = create.error ?? link.error ?? decline.error;
   return (
     <li className={`card liaison-inbound liaison-inbound--${item.state}`}>
@@ -184,8 +191,14 @@ function InboundCard({
         {item.simulated && <span className="tag tag--sim">[SIM]</span>}
       </header>
       <p className="muted">
-        <Pill tone={CHANNEL_TONE[item.channel]}>{item.body_name}</Pill> ·{" "}
-        <span className="mono">{fmt.dateTime(item.received_at)}</span>
+        <Pill tone={CHANNEL_TONE[item.channel]}>{item.body_name}</Pill>
+        {between && (
+          <>
+            {" → "}
+            <Pill tone="navy">{item.to_body_name}</Pill>
+          </>
+        )}{" "}
+        · <span className="mono">{fmt.dateTime(item.received_at)}</span>
         {item.their_ref && (
           <>
             {" · "}
@@ -197,6 +210,25 @@ function InboundCard({
         {item.address && ` · ${item.address}`}
       </p>
       {item.description && <p dir="auto">{item.description}</p>}
+      {between && (
+        <div className="liaison-inbound__between">
+          <p>
+            <Pill tone={item.answer_state === "declined" ? "slate" : "teal"}>
+              {t(`liaison.inbox.answer.${item.answer_state ?? "pending"}`)}
+            </Pill>{" "}
+            {item.from_name && `${item.from_name} · `}
+            {item.answered_by_name && `${item.answered_by_name} · `}
+            {item.answer_means}
+            {item.answer_reason && ` · ${item.answer_reason}`}
+          </p>
+          {(item.messages ?? []).map((m) => (
+            <p key={m.id} className="muted" dir="auto">
+              {m.by_name ? `${m.by_name}: ` : ""}
+              {m.text}
+            </p>
+          ))}
+        </div>
+      )}
       {item.state === "new" && item.nearby_incident_id && (
         <p className="liaison-inbound__nearby">
           <Icon name="warning" size={16} />{" "}
@@ -242,13 +274,15 @@ function InboundCard({
           >
             {t("liaison.inbox.link")}
           </button>
-          <button
-            type="button"
-            className="btn btn--small btn--ghost"
-            onClick={() => setMode("decline")}
-          >
-            {t("liaison.inbox.decline")}
-          </button>
+          {!between && (
+            <button
+              type="button"
+              className="btn btn--small btn--ghost"
+              onClick={() => setMode("decline")}
+            >
+              {t("liaison.inbox.decline")}
+            </button>
+          )}
         </div>
       )}
       {open && mode === "link" && (

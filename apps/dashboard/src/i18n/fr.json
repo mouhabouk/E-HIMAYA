@@ -11580,7 +11580,8 @@
       "two_way": "Liaison automatique bidirectionnelle",
       "notify": "Notification automatique seule",
       "trial": "Canal d'essai",
-      "phone": "Téléphone"
+      "phone": "Téléphone",
+      "app": "App e-Himaya Partenaire"
     },
     "field": {
       "kind": "Type d'incident",
@@ -11679,7 +11680,8 @@
         "title": "Titre",
         "state": "État",
         "by": "Décidé par",
-        "reason": "Motif du refus"
+        "reason": "Motif du refus",
+        "to": "À"
       },
       "nearby": "Rapport ouvert proche : {{title}} à {{m}} m — le rattacher évite un doublon.",
       "decided": "Décision : {{name}} · {{date}}",
@@ -11689,7 +11691,16 @@
       "decline": "Refuser",
       "incident": "Identifiant du rapport",
       "reason": "Motif du refus",
-      "noTrial": "Aucun organisme sur le canal d'essai : choisissez-le dans sa convention."
+      "noTrial": "Aucun organisme sur le canal d'essai : choisissez-le dans sa convention.",
+      "room": "La salle",
+      "answer": {
+        "pending": "Non reçue",
+        "received": "Reçue par l'organisme",
+        "accepted": "Acceptée",
+        "en_route": "En route",
+        "on_scene": "Sur place",
+        "declined": "Refusée par l'organisme"
+      }
     },
     "exchange": {
       "col": {

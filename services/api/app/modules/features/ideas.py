@@ -678,6 +678,13 @@ IDEAS: tuple[Idea, ...] = (
             "partner_app.map",
             "partner_app.directives",
             "partner_app.account",
+            "partner_body_requests",
+            "partner_body_requests.search",
+            "partner_body_requests.add",
+            "partner_body_requests.answer",
+            "partner_body_requests.message",
+            "partner_body_requests.teams",
+            "partner_body_requests.push",
         ),
         also=(
             _n(
