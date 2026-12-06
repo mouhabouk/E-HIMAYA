@@ -208,12 +208,16 @@ scripts/install/11-backup-check.sh check # النسخ الاحتياطي
 cd apps/mobile && flutter pub get
 flutter build apk --flavor citizen --release --dart-define=API_BASE_URL=https://API_HOST ...
 flutter build apk --flavor staff -t lib/main_staff.dart --release --dart-define=API_BASE_URL=https://API_HOST ...
+flutter build apk --flavor partners -t lib/main_partners.dart --release --dart-define=API_BASE_URL=https://API_HOST ...
 # لوحة القيادة والبوابة تُبنيان داخل صورهما في الإنتاج (compose.prod.yml)؛ للتطوير:
 cd apps/dashboard && npm ci && npm run dev
 ```
 
 القيم الكاملة لـ `--dart-define` ومفتاح التوقيع في [`docs/install-guide.md`](install-guide.md) §14. يمكن البناء من
-GitHub Actions دون تثبيت (`.github/workflows/apk.yml`).
+GitHub Actions دون تثبيت (`.github/workflows/apk.yml`: Actions ← APK ← Run workflow)، فتُبنى التطبيقات الثلاثة موقّعة من أسرار
+المستودع: `FIREBASE_API_KEY` و`FIREBASE_MESSAGING_SENDER_ID` و`FIREBASE_PROJECT_ID`، ومعرّف كل تطبيق في Firebase
+(`FIREBASE_APP_ID` للمواطن، `FIREBASE_STAFF_APP_ID` للتدخل الميداني، `FIREBASE_PARTNERS_APP_ID` لـ«ء-حماية شريك»)، ومفتاح
+التوقيع (`ANDROID_KEYSTORE_BASE64` و`ANDROID_KEYSTORE_PASSWORD` و`ANDROID_KEY_ALIAS` و`ANDROID_KEY_PASSWORD`).
 
 ## 5. التطوير والجودة (المسار أ)
 
