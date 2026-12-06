@@ -73,6 +73,9 @@ def main(argv=None):
     p = sub.add_parser("logins"); p.add_argument("--limit", type=int, default=50)
     p = sub.add_parser("unlock"); p.add_argument("login")
     p = sub.add_parser("reset-2fa"); p.add_argument("login")
+    p = sub.add_parser("audit"); p.add_argument("--model"); p.add_argument("--login"); p.add_argument("--addon")
+    p.add_argument("--limit", type=int, default=50)
+    sub.add_parser("audit-verify")
     a = ap.parse_args(argv)
 
     if a.cmd == "keygen":
@@ -125,6 +128,13 @@ def main(argv=None):
     if a.cmd == "isolation":  # what each installed system may touch in the database (ehimaya.guard)
         from ehimaya import guard
         return out({"mode": guard.mode(P), "systems": guard.report(P)})
+    if a.cmd in ("audit", "audit-verify"):  # the audit log of the changes and its chain (ehimaya.audit)
+        from ehimaya import audit
+        if a.cmd == "audit-verify":
+            res = audit.verify(P)
+            out(res)
+            return None if res["ok"] else sys.exit(1)
+        return out([{**r, "at": str(r["at"])} for r in audit.search(P, a.model, None, a.login, a.addon, limit=a.limit)["lines"]])
     if a.cmd in ("logins", "unlock", "reset-2fa"):  # sign-in log and the rescue of an account from the server's shell
         import types
 

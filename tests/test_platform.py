@@ -259,6 +259,11 @@ class KernelTest(unittest.TestCase):
         self.assertEqual(self.count("fleet.vehicle"), 0)
         self.assertTrue(Path(res["backup"]).exists())  # the old records are in the copy taken first
         self.assertEqual(self.P.history(1)[0]["action"], "update")
+        from ehimaya import audit  # the wipe is in the audit log too, with the count of each table and the copy taken
+        wipe = audit.search(self.P, op="wipe")["lines"][0]
+        self.assertEqual((wipe["addon"], wipe["login"], wipe["changes"]["fleet_vehicle"]), ("fleet", "t", [1, 0]))
+        self.assertEqual(wipe["changes"]["backup"][1], Path(res["backup"]).name)
+        self.assertTrue(audit.verify(self.P)["ok"])
         # keep (the default): the records stay
         with self.P.engine.begin() as c:
             c.execute(sa.insert(self.P.tables["fleet.vehicle"]).values(plate="2 تونس 2", km=7))

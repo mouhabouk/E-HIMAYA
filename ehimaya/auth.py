@@ -33,10 +33,11 @@ import secrets
 import smtplib
 import urllib.request
 from email.message import EmailMessage
+from types import SimpleNamespace
 
 import sqlalchemy as sa
 
-from ehimaya import crypto, totp
+from ehimaya import audit, crypto, totp
 
 CODE_TTL = dt.timedelta(minutes=5)
 SESSION_TTL = dt.timedelta(hours=12)
@@ -116,16 +117,20 @@ def check_strength(pw: str):
         raise AuthError("كلمة المرور: 10 أحرف على الأقل، فيها حروف وأرقام")
 
 
-def create_user(p, name, login, phone, password, is_admin=False, channel="email", apps=None, lang="ar") -> int:
+def create_user(p, name, login, phone, password, is_admin=False, channel="email", apps=None, lang="ar", by=None) -> int:
     check_strength(password)
     if channel not in ("email", "phone"):
         raise AuthError("قناة التأكيد: email أو phone")
     with p.engine.begin() as c:
         if c.execute(sa.select(p.ir_user.c.id).where(p.ir_user.c.login == login.lower())).first():
             raise AuthError("هذا البريد مسجل")
-        return c.execute(sa.insert(p.ir_user).values(
-            name=name, login=login.lower(), phone=phone, password=hash_password(password), is_admin=is_admin,
-            channel=channel, apps=json.dumps(apps or []), active=True, lang=lang, create_date=_now())).inserted_primary_key[0]
+        vals = dict(name=name, login=login.lower(), phone=phone, is_admin=is_admin, channel=channel,
+                    apps=json.dumps(apps or []), active=True, lang=lang)
+        uid = c.execute(sa.insert(p.ir_user).values(**vals, password=hash_password(password), create_date=_now())
+                        ).inserted_primary_key[0]
+        audit.record(p, c, "account", "ir_user", uid, audit.diff(p, "ir_user", None, vals),
+                     by or SimpleNamespace(id=uid, login=login.lower()))
+        return uid
 
 
 def send(p, user, text: str) -> str:
@@ -191,10 +196,13 @@ def set_policy(p, vals: dict, by: str) -> dict:
         cur[k] = v
     if cur["oidc_enabled"] and not (cur["oidc_issuer"] and cur["oidc_client_id"] and os.environ.get("EH_OIDC_CLIENT_SECRET")):
         raise AuthError("مزوّد الهوية: العنوان ومعرّف المنظومة في الإعدادات، والسر في EH_OIDC_CLIENT_SECRET على الخادم")
+    before = policy(p)
     for k, v in cur.items():
         p.set_setting(f"auth.{k}", v)
     with p.engine.begin() as c:
         p.log(c, "auth_policy", "base", None, None, by, json.dumps(vals, ensure_ascii=False))
+        audit.record(p, c, "account", "auth.policy", None, audit.diff(p, "auth.policy", before, cur),
+                     SimpleNamespace(id=None, login=by), addon="base")
     return cur
 
 
@@ -396,6 +404,7 @@ def totp_confirm(p, u, sid: str, code: str, ip=None, agent=None) -> list[str]:
             recovery=json.dumps([totp.recovery_hash(x) for x in codes])))
         c.execute(sa.update(p.ir_session).where(p.ir_session.c.token == _sha(sid)).values(scope="full"))
         log_login(p, c, u.login, u.id, "enroll", "ok", ip, agent)
+        audit.record(p, c, "account", "ir_user", u.id, {"second_factor": [u.channel, "totp"]}, u, addon="base")
     return codes
 
 
@@ -412,6 +421,8 @@ def reset_second_factor(p, uid: int, by) -> None:
             channel="phone" if (u.channel == "totp" and u.phone) else ("email" if u.channel == "totp" else u.channel)))
         c.execute(sa.delete(p.ir_session).where(p.ir_session.c.user_id == uid))
         p.log(c, "second_factor_reset", "base", None, None, by.login, u.login)
+        audit.record(p, c, "account", "ir_user", uid, {"second_factor": [u.channel, "reset"], "sessions": ["open", "closed"]},
+                     by, addon="base")
 
 
 def unlock(p, uid: int, by) -> None:
@@ -421,6 +432,7 @@ def unlock(p, uid: int, by) -> None:
             raise AuthError("الحساب غير موجود")
         c.execute(sa.update(p.ir_user).where(p.ir_user.c.id == uid).values(failed=0, locked_until=None))
         p.log(c, "account_unlocked", "base", None, None, by.login, u.login)
+        audit.record(p, c, "account", "ir_user", uid, {"locked": [True, False]}, by, addon="base")
 
 
 def logins(p, limit: int = 200, user_id: int | None = None) -> list[dict]:
