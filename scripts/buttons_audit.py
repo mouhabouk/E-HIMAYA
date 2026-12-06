@@ -39,7 +39,7 @@ def surface(spec: Spec) -> str:
         return "dashboard"
     if spec.key.startswith(("data_sync_", "app_map")):
         return "base" if spec.key.startswith("data_sync_") else "citizen"
-    if spec.key.startswith(("field_", "partner_body_")):
+    if spec.key.startswith(("field_", "partner_body_", "partner_app")):
         # The partner body's window («ء-حماية شريك») lives in the field app (catalogue surface field_app).
         return "field"
     if spec.key.startswith("portal_"):

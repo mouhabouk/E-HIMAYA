@@ -34,7 +34,11 @@ const _tones = {
 /// Crisis management, phase 3: a partner body's member reads the directives given to its body
 /// (for all the bodies, or listing it) and records their receipt and execution itself.
 class PartnerBodyScreen extends ConsumerStatefulWidget {
-  const PartnerBodyScreen({super.key});
+  const PartnerBodyScreen({super.key, this.links = true});
+
+  /// The buttons to the members, the representations and the memory; the partner app («ء-حماية
+  /// شريك») shows them as its own tabs instead.
+  final bool links;
 
   @override
   ConsumerState<PartnerBodyScreen> createState() => _PartnerBodyScreenState();
@@ -117,7 +121,8 @@ class _PartnerBodyScreenState extends ConsumerState<PartnerBodyScreen> {
             ),
             const SizedBox(height: 12),
             // Phase 3c: the member named accounts manager keeps the body's list of members.
-            if (me != null &&
+            if (widget.links &&
+                me != null &&
                 me.accountsManager &&
                 me.shows('partner_body_members'))
               Padding(
@@ -136,7 +141,7 @@ class _PartnerBodyScreenState extends ConsumerState<PartnerBodyScreen> {
                 ),
               ),
             // 0156: the member's representation in the crisis committee (reports routed, updates).
-            if (me != null && me.shows('partner_body_seats'))
+            if (widget.links && me != null && me.shows('partner_body_seats'))
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: OutlinedButton.icon(
@@ -153,7 +158,7 @@ class _PartnerBodyScreenState extends ConsumerState<PartnerBodyScreen> {
                 ),
               ),
             // Yamen 2026-12-04: the closed axes the commander opened to the body, read-only.
-            if (me != null && me.shows('partner_body_memory'))
+            if (widget.links && me != null && me.shows('partner_body_memory'))
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: OutlinedButton.icon(

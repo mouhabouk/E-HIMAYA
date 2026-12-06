@@ -17067,6 +17067,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Word'**
   String get bookletsWord;
+
+  /// No description provided for @partnerAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'e-Himaya Partner'**
+  String get partnerAppTitle;
+
+  /// No description provided for @partnerTabRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get partnerTabRequests;
+
+  /// No description provided for @partnerTabMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get partnerTabMap;
+
+  /// No description provided for @partnerTabDirectives.
+  ///
+  /// In en, this message translates to:
+  /// **'Directives'**
+  String get partnerTabDirectives;
+
+  /// No description provided for @partnerTabAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get partnerTabAccount;
+
+  /// No description provided for @partnerMapIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the interventions routed to your body. Team positions show only on a request addressed to your body.'**
+  String get partnerMapIntro;
+
+  /// No description provided for @partnerMapEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No intervention routed to your body right now.'**
+  String get partnerMapEmpty;
+
+  /// No description provided for @partnerOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is for partner bodies'**
+  String get partnerOnlyTitle;
+
+  /// No description provided for @partnerOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not a partner body member\'s. Use the e-Himaya Field Response app.'**
+  String get partnerOnlyBody;
+
+  /// No description provided for @partnerNoTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'The system administrator has hidden every tab from your account.'**
+  String get partnerNoTabs;
+
+  /// No description provided for @partnerAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Body'**
+  String get partnerAccountBody;
+
+  /// No description provided for @partnerAccountMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get partnerAccountMember;
 }
 
 class _AppLocalizationsDelegate

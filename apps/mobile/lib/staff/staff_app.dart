@@ -12,6 +12,7 @@ import '../core/ui/components.dart';
 import '../core/ui/theme.dart';
 import '../core/ui/tokens.dart';
 import '../l10n/app_localizations.dart';
+import '../partner/partner_app.dart';
 import 'inspect/inspect_screens.dart';
 import 'prevention/visits_screen.dart';
 import 'screens/field_flow.dart';
@@ -32,9 +33,13 @@ final staffLauncherProvider = Provider<Future<bool> Function(Uri)>(
 /// Staff app of the civil protection's team leaders (phase P4a, F-STF-01..05) and of the
 /// prevention inspectors (phase P4c, F-STF-06).
 class StaffApp extends ConsumerStatefulWidget {
-  const StaffApp({super.key, this.clock = DateTime.now});
+  const StaffApp({super.key, this.clock = DateTime.now, this.partner = false});
 
   final DateTime Function() clock;
+
+  /// «ء-حماية شريك» (PTN-V phase 1): the same app, sign-in and PIN for the partner bodies' own
+  /// flavor (lib/main_partners.dart); its home is the body's four tabs ([PartnerHome]).
+  final bool partner;
 
   @override
   ConsumerState<StaffApp> createState() => _StaffAppState();
@@ -77,7 +82,9 @@ class _StaffAppState extends ConsumerState<StaffApp>
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     return MaterialApp(
-      onGenerateTitle: (context) => AppLocalizations.of(context).staffAppTitle,
+      onGenerateTitle: (context) => widget.partner
+          ? AppLocalizations.of(context).partnerAppTitle
+          : AppLocalizations.of(context).staffAppTitle,
       debugShowCheckedModeBanner: false,
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -89,7 +96,7 @@ class _StaffAppState extends ConsumerState<StaffApp>
         palette: settings.palette,
         child: child ?? const SizedBox.shrink(),
       ),
-      home: const StaffHome(),
+      home: widget.partner ? const PartnerHome() : const StaffHome(),
     );
   }
 }
@@ -130,7 +137,11 @@ class StaffHome extends ConsumerWidget {
 /// F-STF-01: the leader signs in on the phone's browser with password and second factor; the
 /// app only shows the code and waits.
 class SignInScreen extends ConsumerWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({super.key, this.partner = false});
+
+  /// The partner app: a body's member signs in with its account only (no agent activation, no
+  /// inspector).
+  final bool partner;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -146,7 +157,9 @@ class SignInScreen extends ConsumerWidget {
       SignOutReason.none => s.offline ? l10n.staffOffline : null,
     };
     return Scaffold(
-      appBar: StaffAppBar(title: l10n.staffAppTitle),
+      appBar: StaffAppBar(
+        title: partner ? l10n.partnerAppTitle : l10n.staffAppTitle,
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         scrollCacheExtent: const ScrollCacheExtent.pixels(2000),
@@ -172,8 +185,10 @@ class SignInScreen extends ConsumerWidget {
           if (code == null) ...[
             // Phase F: agents activate the phone with their number and the room chief's code;
             // officers with an account of the identity provider sign in on the browser.
-            const ActivationCard(),
-            const SizedBox(height: 16),
+            if (!partner) ...[
+              const ActivationCard(),
+              const SizedBox(height: 16),
+            ],
             Text(l10n.staffSignInAccount, textAlign: TextAlign.center),
             const SizedBox(height: 8),
             OutlinedButton.icon(
@@ -186,16 +201,18 @@ class SignInScreen extends ConsumerWidget {
               label: Text(l10n.staffSignIn),
             ),
             // Phase I3: the inspectors of the general inspectorate have their own account.
-            const SizedBox(height: 24),
-            const Divider(),
-            ListTile(
-              key: const Key('open-inspector'),
-              leading: const IconTile(Icons.verified, tone: Tone.navy),
-              title: Text(l10n.inspOpen),
-              subtitle: Text(l10n.inspOpenHelp),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => openInspector(context),
-            ),
+            if (!partner) ...[
+              const SizedBox(height: 24),
+              const Divider(),
+              ListTile(
+                key: const Key('open-inspector'),
+                leading: const IconTile(Icons.verified, tone: Tone.navy),
+                title: Text(l10n.inspOpen),
+                subtitle: Text(l10n.inspOpenHelp),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openInspector(context),
+              ),
+            ],
           ] else ...[
             Text(l10n.staffCodeIntro, textAlign: TextAlign.center),
             const SizedBox(height: 12),

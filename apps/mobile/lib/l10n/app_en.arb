@@ -5236,5 +5236,17 @@
       "pages": {"type": "int"},
       "size": {"type": "String"}
     }
-  }
+  },
+  "partnerAppTitle": "e-Himaya Partner",
+  "partnerTabRequests": "Requests",
+  "partnerTabMap": "Map",
+  "partnerTabDirectives": "Directives",
+  "partnerTabAccount": "My account",
+  "partnerMapIntro": "Only the interventions routed to your body. Team positions show only on a request addressed to your body.",
+  "partnerMapEmpty": "No intervention routed to your body right now.",
+  "partnerOnlyTitle": "This app is for partner bodies",
+  "partnerOnlyBody": "Your account is not a partner body member's. Use the e-Himaya Field Response app.",
+  "partnerNoTabs": "The system administrator has hidden every tab from your account.",
+  "partnerAccountBody": "Body",
+  "partnerAccountMember": "Member"
 }

@@ -9540,4 +9540,42 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bookletsWord => 'Word';
+
+  @override
+  String get partnerAppTitle => 'ء-حماية شريك';
+
+  @override
+  String get partnerTabRequests => 'الطلبات';
+
+  @override
+  String get partnerTabMap => 'الخريطة';
+
+  @override
+  String get partnerTabDirectives => 'التعليمات';
+
+  @override
+  String get partnerTabAccount => 'حسابي';
+
+  @override
+  String get partnerMapIntro =>
+      'البلاغات الموجّهة إلى جهتك فقط. مواقع الأعوان والوسائل لا تظهر إلا عند طلب موجّه إلى جهتك.';
+
+  @override
+  String get partnerMapEmpty => 'لا بلاغ موجّه إلى جهتك الآن.';
+
+  @override
+  String get partnerOnlyTitle => 'هذا التطبيق للجهات الشريكة';
+
+  @override
+  String get partnerOnlyBody =>
+      'حسابك ليس حساب عضو في جهة شريكة. استعمل تطبيق ء-حماية التدخل الميداني.';
+
+  @override
+  String get partnerNoTabs => 'أخفى مدير النظام كل تبويبات التطبيق عن حسابك.';
+
+  @override
+  String get partnerAccountBody => 'الجهة';
+
+  @override
+  String get partnerAccountMember => 'العضو';
 }

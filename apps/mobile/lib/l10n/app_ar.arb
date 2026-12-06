@@ -2826,5 +2826,17 @@
   "bookletsIntro": "كتيّبات للطباعة والتوزيع: المشاركة المجتمعية في الوقاية والسلامة، ودليل الميسّر لحصص التحسيس.",
   "bookletsMeta": "{pages} صفحة · {size} م.ب · PDF",
   "bookletsOpenFailed": "تعذّر فتح الكتيّب.",
-  "bookletsWord": "Word"
+  "bookletsWord": "Word",
+  "partnerAppTitle": "ء-حماية شريك",
+  "partnerTabRequests": "الطلبات",
+  "partnerTabMap": "الخريطة",
+  "partnerTabDirectives": "التعليمات",
+  "partnerTabAccount": "حسابي",
+  "partnerMapIntro": "البلاغات الموجّهة إلى جهتك فقط. مواقع الأعوان والوسائل لا تظهر إلا عند طلب موجّه إلى جهتك.",
+  "partnerMapEmpty": "لا بلاغ موجّه إلى جهتك الآن.",
+  "partnerOnlyTitle": "هذا التطبيق للجهات الشريكة",
+  "partnerOnlyBody": "حسابك ليس حساب عضو في جهة شريكة. استعمل تطبيق ء-حماية التدخل الميداني.",
+  "partnerNoTabs": "أخفى مدير النظام كل تبويبات التطبيق عن حسابك.",
+  "partnerAccountBody": "الجهة",
+  "partnerAccountMember": "العضو"
 }

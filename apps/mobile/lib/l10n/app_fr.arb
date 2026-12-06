@@ -2826,5 +2826,17 @@
   "bookletsIntro": "Livrets à imprimer et à distribuer : la participation communautaire à la prévention et à la sécurité, et le guide de l’animateur des séances.",
   "bookletsMeta": "{pages} pages · {size} Mo · PDF",
   "bookletsOpenFailed": "Impossible d’ouvrir le livret.",
-  "bookletsWord": "Word"
+  "bookletsWord": "Word",
+  "partnerAppTitle": "e-Himaya Partenaire",
+  "partnerTabRequests": "Demandes",
+  "partnerTabMap": "Carte",
+  "partnerTabDirectives": "Directives",
+  "partnerTabAccount": "Mon compte",
+  "partnerMapIntro": "Seules les interventions adressées à votre organisme. Les positions des équipes ne s'affichent que sur une demande adressée à votre organisme.",
+  "partnerMapEmpty": "Aucune intervention adressée à votre organisme.",
+  "partnerOnlyTitle": "Cette application est réservée aux organismes partenaires",
+  "partnerOnlyBody": "Votre compte n'est pas celui d'un membre d'organisme partenaire. Utilisez l'application e-Himaya Intervention.",
+  "partnerNoTabs": "L'administrateur a masqué tous les onglets pour votre compte.",
+  "partnerAccountBody": "Organisme",
+  "partnerAccountMember": "Membre"
 }

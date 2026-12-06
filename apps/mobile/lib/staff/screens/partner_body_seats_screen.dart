@@ -31,7 +31,8 @@ final bodySeatDetailProvider = FutureProvider.autoDispose
       );
     });
 
-String _category(AppLocalizations l10n, String wire) {
+/// The category of a routed intervention in the member's language (the seats and the partner app's map).
+String bodyCategoryLabel(AppLocalizations l10n, String wire) {
   for (final c in ReportCategory.values) {
     if (c.wire == wire) return categoryLabel(l10n, c);
   }
@@ -230,7 +231,7 @@ class _SeatCardState extends ConsumerState<_SeatCard> {
               contentPadding: EdgeInsets.zero,
               title: Text(
                 [
-                  _category(l10n, r.category),
+                  bodyCategoryLabel(l10n, r.category),
                   if (r.delegation != null) r.delegation!,
                 ].join(' · '),
               ),

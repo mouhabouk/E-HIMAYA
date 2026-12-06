@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PTN-V phase 1: the partner bodies' flavor's name next to the citizen and staff apps. -->
+<resources>
+    <string name="app_name">e-Himaya Partner</string>
+</resources>

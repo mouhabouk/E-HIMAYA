@@ -281,6 +281,13 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "k:partner_body_members.add",
         "k:partner_body_members.archive",
     ),
+    # «ء-حماية شريك»: the frame of four tabs; each tab's buttons are those of its own page (partner_body_*).
+    "partner_app": (
+        "na:إطار تبويبات؛ البحث في صفحة كل تبويب",
+        "na:إطار تبويبات؛ التحيين في صفحة كل تبويب",
+        "na:إطار تبويبات؛ الإضافة في صفحة كل تبويب",
+        "na:إطار تبويبات؛ الأرشفة في صفحة كل تبويب",
+    ),
     "field_survey_app": (
         _SHORT,
         "na:الالتقاط المرسل لا يعدَّل؛ يسحب ويلتقط من جديد",
