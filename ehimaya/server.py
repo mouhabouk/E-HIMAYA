@@ -98,7 +98,9 @@ def session(request: Request):
             "sso": pol["oidc_label"] if pol["oidc_enabled"] else None,
             "enroll": scope == "enroll" or None,
             "user": u and scope == "full" and {"id": u.id, "name": u.name, "login": u.login, "is_admin": u.is_admin, "lang": u.lang,
-                                               "room": u.room or "central", "second_factor": auth.second_factor_state(u)}}
+                                               "room": u.room or "central", "second_factor": auth.second_factor_state(u),
+                                               "grants": [{"apps": json.loads(g["apps"] or "[]"), "room": g["room"],
+                                                           "until": jsonable(g["until"])} for g in getattr(u, "grants", [])]}}
 
 
 def client(request: Request) -> tuple[str | None, str | None]:
@@ -244,6 +246,28 @@ def security_unlock(uid: int, u=Depends(admin)):
 @app.post("/api/security/accounts/{uid}/reset")
 def security_reset(uid: int, u=Depends(admin)):
     auth.reset_second_factor(P, uid, u)
+    return {"ok": True}
+
+
+@app.get("/api/security/grants")
+def security_grants(_=Depends(admin)):
+    return [{k: jsonable(v) for k, v in g.items()} for g in auth.grants(P)]
+
+
+@app.post("/api/security/grants")
+async def security_grant(request: Request, u=Depends(admin)):
+    b = await request.json()
+    try:
+        uid = int(b.get("user_id"))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "user_id") from None
+    g = auth.grant(P, uid, b.get("apps") or [], b.get("hours"), b.get("reason"), u, b.get("room"))
+    return {"id": g["id"], "until": jsonable(g["until"])}
+
+
+@app.post("/api/security/grants/{gid}/revoke")
+def security_revoke(gid: int, u=Depends(admin)):
+    auth.revoke(P, gid, u)
     return {"ok": True}
 
 
