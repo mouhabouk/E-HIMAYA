@@ -691,8 +691,10 @@ docker compose --env-file .env -f infra/compose.yml --profile sim up -d         
 ```bash
 sed -i -e 's#^AI_SERVICE_URL=$#AI_SERVICE_URL=http://ai:8100#' -e 's#^OLLAMA_URL=$#OLLAMA_URL=http://ollama:11434#' \
   -e 's#^VISION_SERVICE_URL=$#VISION_SERVICE_URL=http://vision:8100#' .env
-docker compose --env-file .env -f infra/compose.yml --profile ai --profile vision up -d --build   # 20 إلى 40 دقيقة أول مرة
+docker compose --env-file .env -f infra/compose.yml --profile ai --profile vision up -d --build \
+  ollama ai-models ai vision-models vision                                       # 20 إلى 40 دقيقة أول مرة
 docker compose --env-file .env -f infra/compose.yml logs -f ai-models                             # تنزيل النماذج
+docker compose --env-file .env -f infra/compose.yml up -d api                                     # لتقرأ api العناوين الجديدة
 ```
 
 **ربط البحث بـ api:** دون الإنتاج يبقى `OPENSEARCH_URL` فارغا في `.env` (في الإنتاج يضبطه `compose.prod.yml`)، فتبقى
@@ -738,6 +740,8 @@ docker compose --env-file .env -f infra/compose.yml ps routing api              
 | `couldn't find env file: /home/ehimaya/.env` | الأمر نُفّذ من المجلد الرئيسي | `cd /opt/ehimaya` أولا: كل أوامر compose تُنفَّذ من هناك |
 | `up -d` يقف عند `Starting` لمهام `*-init` و `Ctrl+C` لا يستجيب | العرض وحده واقف؛ الحاويات تعمل. في Windows Terminal يصير `Ctrl+C` نسخا إن كان نص محدَّد | نافذة ثانية (`Ctrl+b` ثم `c` في `tmux`، أو `ssh` جديد) و `ps -a`: المهام `Exited (0)` والخدمات `healthy` |
 | نموذج التضاريس مثبّت (`terrain: installed 9600x6000 cells`) لكن التوقعات تقول «الانحدار 0» | `api` تفحص النموذج مرة واحدة عند تشغيلها | `docker compose --env-file .env -f infra/compose.yml restart api` (و `worker` في الإنتاج) |
+| `up -d --build` يبني Asterisk (`libhttp-message-perl`...) أو postgres بدل `ai` و `vision`، ثم يبدو واقفا | `--build` دون أسماء خدمات يعيد بناء كل الصور القابلة للبناء | أوقفه (`Ctrl+C`) وسمِّ الخدمات: `up -d --build ollama ai-models ai vision-models vision`؛ السكربت 06 يسمّيها آليا |
+| `ai` و `vision` في حالة `healthy` لكن `api` لا تستعملهما (`printenv AI_SERVICE_URL` فارغ) | `api` شُغّلت قبل إضافة العناوين إلى `.env`، وتسمية الخدمات في `up` لا تعيد إنشاءها | `up -d api` (يعيد إنشاءها بـ `.env` الجديد)؛ السكربت 06 يفعله آليا |
 | `routing-prepare` يطبع عشرات `WARN ... is degenerate and will be skipped` (الجزائر، ليبيا) و `ERROR sqlite3_step() ... admin_access.admin_id` | ملف تونس يحوي حدود الجيران ناقصة، وجدول الدول لخريطة العالم | طبيعي، يقول المحرّك نفسه «Ignore if not using a planet extract». المهم آخر سطر: `routing graph ready: <البصمة>` |
 | `routing-prepare` يرفض: `ROUTING_OSM_SHA256 must be 64 lowercase hex characters` أو `checksum mismatch` | البصمة غائبة أو منسوخة ناقصة، أو الملف تغيّر | أعد `sha256sum` وانسخ الحروف الـ64 كاملة؛ ملف `curl` بـ `404`: اختر تاريخا أحدث من صفحة Geofabrik |
 
