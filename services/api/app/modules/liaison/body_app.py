@@ -43,6 +43,8 @@ class BodyMeOut(BaseModel):
     title: str | None
     #: Phase 3c (0152): the member keeps its body's list of members.
     accounts_manager: bool = False
+    #: «ء-حماية شريك» (0173): the body's tone inside the royal frame, or none.
+    colour: str | None = None
     roles: list[str] = Field(default_factory=lambda: [Role.PARTNER_BODY.value])
     # What the system administrator hides of the window (the app hides it too; the server refuses it anyway).
     hidden_features: list[str] = Field(default_factory=list)
@@ -76,6 +78,7 @@ async def me(principal: Member, session: Session) -> BodyMeOut:
         sub_unit=account.sub_unit,
         title=account.title,
         accounts_manager=account.manager,
+        colour=body.colour,
         hidden_features=await features.hidden_keys(principal, ("field_app",)),
     )
 

@@ -77,6 +77,8 @@ export interface ContactBody {
   channel?: Channel;
   /** Crisis management (0148): contacted by phone (the default) or working inside the platform; the sysadmin sets it. */
   mode?: BodyMode;
+  /** Partner app (0173): the body's own colour inside the royal frame of «ء-حماية شريك»; null keeps the frame's navy. */
+  colour?: BodyColour | null;
   mode_changed_by_name?: string | null;
   mode_changed_at?: string | null;
   /** Phase 3c (0152): the most accounts the body may hold at once, set with its accounts manager. */
@@ -136,8 +138,13 @@ export interface ContactBodyPatch {
   org_id?: string | null;
   country?: string | null;
   diplomatic_contact?: string | null;
+  colour?: BodyColour | null;
   version: number;
 }
+
+/** Partner app (0173): the colours a body may take, the same list as the server's check. */
+export const BODY_COLOURS = ["navy", "teal", "green", "amber", "purple", "sky", "orange", "pink", "slate"] as const;
+export type BodyColour = (typeof BODY_COLOURS)[number];
 
 export interface LiaisonCall {
   id: string;

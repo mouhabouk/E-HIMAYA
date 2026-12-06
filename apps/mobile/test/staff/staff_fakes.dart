@@ -180,6 +180,9 @@ class FakeCrewServer {
 
   /// Phase 5: the buttons the administrator hid, and their message.
   List<String> hiddenFeatures = [];
+
+  /// Partner app (0173): the body's colour inside the royal frame.
+  String? bodyColour;
   Map<String, dynamic>? announcement;
 
   Dio dio() => Dio()..httpClientAdapter = adapter;
@@ -469,6 +472,7 @@ class FakeCrewServer {
           'roles': ['partner_body'],
           'accounts_manager': accountsManager,
           'hidden_features': hiddenFeatures,
+          'colour': bodyColour,
         },
       );
     }

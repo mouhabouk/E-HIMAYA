@@ -18,6 +18,8 @@ Category = Literal["civil", "security", "ministry", "regional", "public", "inter
 Country = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")]
 Diplomatic = Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)]
 Kind = Literal["internal", "external"]
+#: «ء-حماية شريك» (0173): a body's tone inside the royal frame; never the emergency red (198, SOS, alerts).
+BodyColour = Literal["navy", "teal", "green", "amber", "purple", "sky", "orange", "pink", "slate"]
 Result = Literal["answered", "no_answer", "busy", "wrong_number"]
 Via = Literal["softphone", "manual"]
 
@@ -83,6 +85,7 @@ class BodyIn(BaseModel):
     #: Report 15 (ح4): an international body's country (ISO 3166-1 alpha-2) and its diplomatic contact.
     country: Country | None = None
     diplomatic_contact: Diplomatic | None = None
+    colour: BodyColour | None = None
 
 
 class BodyPatch(BaseModel):
@@ -96,6 +99,8 @@ class BodyPatch(BaseModel):
     org_id: uuid.UUID | None = None
     country: Country | None = None
     diplomatic_contact: Diplomatic | None = None
+    #: The body's tone in its app, or none (null).
+    colour: BodyColour | None = None
     version: int
 
 
@@ -128,6 +133,8 @@ class BodyOut(BaseModel):
     org_name: str | None = None
     country: str | None = None
     diplomatic_contact: str | None = None
+    #: «ء-حماية شريك» (0173): the body's tone inside the royal frame, or none.
+    colour: str | None = None
     #: The caller's room keeps this body (regional: its gouvernorat; central: the national bodies).
     editable: bool
     officials: list[OfficialOut]

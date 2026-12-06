@@ -11783,6 +11783,19 @@
       "search": "Chercher dans le registre des établissements…",
       "unlink": "Délier",
       "follows": "L'adresse, la position et le numéro public viennent de la fiche de l'établissement lié et la suivent."
+    },
+    "colour": {
+      "label": "Couleur de l'organisme dans l'app partenaire",
+      "none": "Aucune (bleu royal)",
+      "navy": "Bleu marine",
+      "teal": "Sarcelle",
+      "green": "Vert",
+      "amber": "Ambre",
+      "purple": "Violet",
+      "sky": "Ciel",
+      "orange": "Orange",
+      "pink": "Rose",
+      "slate": "Ardoise"
     }
   },
   "par": {

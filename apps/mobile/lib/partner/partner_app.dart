@@ -173,7 +173,26 @@ class _PartnerShellState extends ConsumerState<PartnerShell> {
       PartnerTab.account => PartnerAccountScreen(me: me),
     };
     return Scaffold(
-      body: body,
+      body: Column(
+        children: [
+          // The body's own colour, a band under the royal frame: the frame stays the platform's, the band says whose app it is.
+          SafeArea(
+            bottom: false,
+            child: Container(
+              key: const Key('partner-colour-band'),
+              height: 6,
+              color: me.tone.colors(context).fill,
+            ),
+          ),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: body,
+            ),
+          ),
+        ],
+      ),
       bottomNavigationBar: tabs.length < 2
           ? null
           : NavigationBar(

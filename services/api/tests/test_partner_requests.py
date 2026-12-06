@@ -225,3 +225,20 @@ async def test_the_administrator_withholds_a_new_request(client: httpx.AsyncClie
 def _coords() -> dict[str, float]:
     place = _place()
     return {"lat": place["lat"], "lon": place["lon"]}
+
+
+async def test_the_body_colour_inside_the_royal_frame(client: httpx.AsyncClient, staff: Staff) -> None:
+    room = staff(["operator"], SFAX)
+    body_id, member = await _inside(client, room, staff, "التجهيز")
+    assert (await client.get(f"{BODY}/me", headers=member)).json()["colour"] is None
+    current = (await client.get(f"{URL}/bodies/{body_id}", headers=room)).json()
+    r = await client.patch(
+        f"{URL}/bodies/{body_id}", json={"colour": "amber", "version": current["version"]}, headers=room
+    )
+    assert r.status_code == 200 and r.json()["colour"] == "amber", r.text
+    assert (await client.get(f"{BODY}/me", headers=member)).json()["colour"] == "amber"
+    # Never the emergency red.
+    r = await client.patch(
+        f"{URL}/bodies/{body_id}", json={"colour": "red", "version": r.json()["version"]}, headers=room
+    )
+    assert r.status_code == 422

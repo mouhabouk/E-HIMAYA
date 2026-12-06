@@ -1,3 +1,4 @@
+import 'package:ehimaya/core/ui/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,8 +38,10 @@ Future<FakeCrewServer> _open(
   WidgetTester tester, {
   bool partnerBody = true,
   List<String> hidden = const [],
+  String? colour,
 }) async {
   final server = FakeCrewServer()
+    ..bodyColour = colour
     ..partnerBody = partnerBody
     ..hiddenFeatures = hidden
     ..bodySeats.add(_seat())
@@ -203,5 +206,27 @@ void requestsTests() {
       'title': '[SIM] Need a boat',
     });
     expect(find.byKey(const Key('request-q-2')), findsOneWidget);
+  });
+
+  testWidgets('PTN-C: the body\'s colour, a band under the royal frame', (
+    tester,
+  ) async {
+    await _open(tester, colour: 'green');
+    final band = tester.widget<Container>(
+      find.byKey(const Key('partner-colour-band')),
+    );
+    final context = tester.element(find.byKey(const Key('partner-tabs')));
+    expect(band.color, Tone.green.colors(context).fill);
+  });
+
+  testWidgets('PTN-C: without a colour the band keeps the royal navy', (
+    tester,
+  ) async {
+    await _open(tester);
+    final band = tester.widget<Container>(
+      find.byKey(const Key('partner-colour-band')),
+    );
+    final context = tester.element(find.byKey(const Key('partner-tabs')));
+    expect(band.color, Tone.navy.colors(context).fill);
   });
 }

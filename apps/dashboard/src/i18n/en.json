@@ -11783,6 +11783,19 @@
       "search": "Search the institutions register…",
       "unlink": "Unlink",
       "follows": "The address, position and public number come from the linked institution's card and follow it."
+    },
+    "colour": {
+      "label": "Body colour in the partner app",
+      "none": "None (royal navy)",
+      "navy": "Navy",
+      "teal": "Teal",
+      "green": "Green",
+      "amber": "Amber",
+      "purple": "Purple",
+      "sky": "Sky",
+      "orange": "Orange",
+      "pink": "Pink",
+      "slate": "Slate"
     }
   },
   "par": {
