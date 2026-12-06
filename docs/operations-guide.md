@@ -342,4 +342,4 @@ EH_HOME=. .venv/bin/python tools/sim_badge.py purge --apply --by "<الاسم>" 
 | المسار ب: «signature» عند التثبيت | الفهرس لا يطابق `store.pub` | أعد النشر بالمفتاح الصحيح (`02-store-publish.sh`) |
 | المسار ب: الرمز لا يصل | `EH_SMTP_*` أو `EH_SMS_*` فارغة | اضبطها؛ دونها يُكتب الرمز في `var/outbox.log` [SIM] |
 
-قسم الأعطال الكامل: `docs/install-guide.md` وقسم 16 من دليل المنظومة المستقلة.
+قسم الأعطال الكامل: `docs/install-guide.md` §19 (سؤال، أوامر، جدول قرار: الدخول، compose، DNS، رموز HTTP من 000 إلى 504، الشهادات) وقسم 16 من دليل المنظومة المستقلة.

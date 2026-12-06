@@ -5,7 +5,7 @@
 
 | البند | القيمة |
 |---|---|
-| الإصدار | 1.3 (2026-12-06: «المسار الثابت» §0.2، ربط `/var/lib/containerd` بقرص البيانات، البحث والمسارات في §9، وفقرتا «دعم تقني» للقسمين 3.6 و 9؛ 1.2: فقرات «دعم تقني» في كل مرحلة من أول تنصيب فعلي على خادم افتراضي؛ 1.1: تقسيم الأقراص، الجدار الناري عبر VPN، قرص البيانات) |
+| الإصدار | 1.4 (2026-12-06: القسم 19 «دليل استكشاف الأعطال»: سؤال، أوامر، جدول قرار، من الدخول إلى رموز HTTP والشهادات؛ 1.3: «المسار الثابت» §0.2، ربط `/var/lib/containerd` بقرص البيانات، البحث والمسارات في §9، وفقرتا «دعم تقني» للقسمين 3.6 و 9؛ 1.2: فقرات «دعم تقني» في كل مرحلة من أول تنصيب فعلي على خادم افتراضي؛ 1.1: تقسيم الأقراص، الجدار الناري عبر VPN، قرص البيانات) |
 | يعتمد على | الفرع `main` بعد دمج طلب الدمج #374 (تطبيق الهاتف 0.22.0، 173 ترحيلا حتى `0171_formal_arabic`) |
 | الجمهور | مهندس النظم الذي يجهّز الخادم، والمطوّر الذي يجهّز جهازه |
 | المرجع الأعلى للإصدارات | [`docs/versions.md`](versions.md): إذا اختلف رقم هنا عن رقم هناك فالمعتمد ما في `versions.md` |
@@ -39,7 +39,9 @@
 
 **قبل البدء:** اقرأ §0.1 (قواعد تنفيذ الأوامر) و§0.2 (المسار الثابت، خلاصة أول تنصيب فعلي).
 
-القسم 17 يلخّص المتطلبات الوظيفية (الأدوار والمكونات)، والقسم 18 قائمة التحقق النهائية.
+**عند أي عطل:** ابدأ بالقسم 19 (الفحص بالطبقات §19.0، ثم السؤال الذي يطابق ما تراه: رسالة، أو رمز HTTP مثل 200 و 401 و 502، أو شهادة).
+
+القسم 17 يلخّص المتطلبات الوظيفية (الأدوار والمكونات)، والقسم 18 قائمة التحقق النهائية، والقسم 19 دليل استكشاف الأعطال.
 
 كل خطوة من هذه الخطوات لها سكريبت مرقّم بالأولوية نفسها في [`scripts/install/`](../scripts/install/README.md)، من
 `01-system-prepare.sh` إلى `16-final-verify.sh`، مع شرح ما يفعله في أول كل سكريبت.
@@ -80,6 +82,7 @@
 | 13 | المسارات | ملف خريطة مؤرَّخ وبصمته في `.env` مع `ROUTING_URL`، ثم `routing-prepare` | رفض البناء دون بصمة | 9 |
 | 14 | الأسماء | منطقة DNS مستقلة على خادم AD (مثل `onpc.himaya`، لا `.local`)، وموجّه (forwarder) إن لم يكن له إنترنت | NXDOMAIN و SERVFAIL | 11.1 |
 | 15 | التحديث | قبل النشر: `git pull --ff-only` ثم `up -d --build` ثم اختبار الدخان (`12-upgrade.sh` لخادم الإنتاج فقط)؛ لا يُعدَّل على الخادم إلا `.env` | خادم لا يطابق المستودع | 13.3 |
+| 16 | عند أي عطل | الطبقات بالترتيب (§19.0): الطرفية، الشبكة، الأسماء، المنفذ، الحاويات، الواجهة البرمجية، المتصفح؛ تُصلَح أول طبقة تفشل | إعادة أوامر عشوائيا، و `restart` بدل `up -d` بعد تغيير `.env` | 19 |
 
 ## 1. العتاد
 
@@ -1454,3 +1457,499 @@ JDK 21 و Maven 3.9، ثم `mvn -f infra/keycloak/providers/phone-otp/pom.xml ve
 - [ ] تمرين الاستعادة `DRILL PASSED`.
 - [ ] ملف APK موقّع بعناوين الخادم ومثبت على هاتف تجربة، وبلاغ تجريبي وصل إلى اللوحة.
 - [ ] `scripts/ci-local.sh` و `infra/security/zap/run.sh` دون فشل.
+
+## 19. دليل استكشاف الأعطال: من السؤال إلى القرار
+
+كل حالة هنا **سؤال** كما يطرحه من أمام الشاشة، ثم **الأوامر** التي تُنفَّذ أو تُفحص، ثم **جدول قرار**: إذا كانت النتيجة
+كذا فالمعنى كذا وتفعل كذا. الحالات مأخوذة من أول تنصيب فعلي (ديسمبر 2026) ومن طريقة عمل المنظومة (`infra/caddy/Caddyfile`،
+`infra/compose.yml`، `/health/ready`). هذا القسم لا يكرر فقرات «دعم تقني»: حين يكون الحل مفصّلا هناك يُحال إليه.
+
+**اختصار يُستعمل في كل هذا القسم** (يُكتب مرة واحدة في كل جلسة SSH، من `/opt/ehimaya`):
+
+```bash
+cd /opt/ehimaya
+DC="docker compose --env-file .env -f infra/compose.yml"                                   # التطوير والتجربة
+DC="docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml"         # الإنتاج (Caddy و HTTPS)
+```
+
+إن كان الخادم يشغّل ملفات اختيارية (`--profile search`، `routing`، `ai`...) فأضفها إلى `DC`، وإلا لا تظهر خدماتها (الحالة 19.3.2).
+
+### 19.0 من أين أبدأ؟ الفحص بالطبقات
+
+الطلب يمرّ بسبع طبقات بالترتيب. افحصها من الأولى، وتوقّف عند أول طبقة تفشل: هي مكان العطل، وما بعدها نتيجة له.
+
+| # | الطبقة | السؤال | الأمر | السليم | القسم |
+|---|---|---|---|---|---|
+| 1 | الطرفية | هل أنا على الخادم؟ | انظر بداية السطر | `ehimaya@srv-...:~$` | 19.2 |
+| 2 | الشبكة | هل يصل جهازي إلى الخادم؟ | `ping <عنوان الخادم>` ثم `Test-NetConnection <عنوان الخادم> -Port 22` | `TcpTestSucceeded : True` | 19.1 |
+| 3 | الأسماء | هل يتحول الاسم إلى العنوان الصحيح؟ | `nslookup api.site.himaya` | عنوان الخادم | 19.4 |
+| 4 | المنفذ | هل يستمع شيء على المنفذ؟ | `sudo ss -ltnp` | `127.0.0.1:8000` (تطوير) أو `*:443` (إنتاج) | 19.4.3 |
+| 5 | الحاويات | هل الخدمات تعمل؟ | `$DC ps -a` | `Up (healthy)`، والمهام `Exited (0)` | 19.3 |
+| 6 | التطبيق | ماذا تجيب الواجهة البرمجية؟ | `curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8000/health/ready` | `HTTP 200` و `"status":"ok"` | 19.5 |
+| 7 | المتصفح | ما الرمز الذي يظهر؟ | F12 ثم Network، أو `curl -sI https://<الاسم>/` | `200` | 19.5، 19.6 |
+
+**فحص الدقيقة الواحدة** على الخادم، ونتيجته تكفي غالبا لمعرفة الطبقة:
+
+```bash
+cd /opt/ehimaya
+hostname; whoami; pwd                                    # srv-ehimaya، ehimaya، /opt/ehimaya
+df -h / /data                                            # لا قرص فوق 85%
+free -h                                                  # الذاكرة المتاحة (available) فوق 2G
+sudo ss -ltnp | grep -E ':(22|80|443|8000|8080)\b'       # ما يستمع وعلى أي عنوان
+docker compose --env-file .env -f infra/compose.yml ps -a --format 'table {{.Service}}\t{{.Status}}'
+curl -sS -m 5 -w '\nHTTP %{http_code}\n' http://127.0.0.1:8000/health/ready
+```
+
+**ما يُرسَل لطلب الدعم:** ناتج هذه الأوامر، والأسطر الأخيرة من سجل الخدمة المعنية، ورمز HTTP. لا يُرسَل `.env` ولا كلمة مرور
+ولا مفتاح ولا رمز دخول (token)، ويُحذف من السجل كل سطر فيه قيمة طويلة تشبه سرا (القسم 0.1).
+
+### 19.1 الوصول إلى الخادم
+
+#### 19.1.1 لا أستطيع الدخول بـ `ssh`: ما الرسالة؟
+
+```powershell
+ping <عنوان الخادم>
+Test-NetConnection <عنوان الخادم> -Port 22
+ssh -v ehimaya@<عنوان الخادم>          # -v يطبع مراحل الاتصال؛ آخر سطر قبل الخطأ هو المهم
+ipconfig                                # عنوان جهازك (تحت محوّل VPN إن كنت عبر VPN)
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `ping` لا يجيب، و `Test-NetConnection` يقول `False` | الخادم مطفأ، أو عنوان خاطئ، أو VPN غير متصل | تحقق من VPN، ثم من شاشة الآلة الافتراضية (console) أن الخادم يعمل: `ip -br a` يُظهر العنوان |
+| `ping` يجيب، و `ssh` ينتهي بـ `Connection timed out` | الجدار الناري لا يسمح بالمنفذ 22 من شبكتك (غالبا شبكة VPN) | القسم 3.4.1: من console الخادم `sudo ufw status numbered`، ثم قاعدة لشبكة VPN تُكتب باليد |
+| `Connection refused` | الخادم يصل، وخدمة SSH متوقفة | من console: `sudo systemctl status ssh --no-pager`، ثم `sudo systemctl enable --now ssh` |
+| `Permission denied (publickey)` | المفتاح غير مقبول: الدخول بكلمة المرور ممنوع (القسم 3.3) | `ssh -i <مسار المفتاح> ...`؛ أو من console أضف المفتاح العام إلى `~/.ssh/authorized_keys` (صلاحية 600) |
+| `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED` | الخادم أعيد تثبيته فتغيّرت بصمته، أو العنوان صار لجهاز آخر | إن كنت متأكدا أنه خادمك أعيد تثبيته: `ssh-keygen -R <عنوان الخادم>`؛ وإلا فلا تدخل واسأل مسؤول الشبكة |
+| `Could not resolve hostname` | استعملت اسما لا يعرفه DNS جهازك | استعمل العنوان، أو القسم 19.4 |
+| `Connection reset` أو `Broken pipe` بعد مدة | الاتصال انقطع (VPN أو خمول) | أعد الدخول ثم `tmux attach -t install`؛ ما كان داخل `tmux` لم يتوقف (القسم 0.1) |
+
+#### 19.1.2 الدخول ناجح لكن الصفحات (`localhost:8000`، `localhost:8080`) لا تفتح من حاسوبي
+
+الخدمات تستمع على `127.0.0.1` في الخادم فقط (مقصود). الطريق إليها نفق SSH يُفتح **من الحاسوب**:
+
+```powershell
+ssh -L 8000:localhost:8000 -L 8080:localhost:8080 -L 8090:localhost:8090 ehimaya@<عنوان الخادم>
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| السطر قبل الأمر `ehimaya@srv-...$` | النفق فُتح من الخادم إلى نفسه | اخرج (`exit`) واكتبه في `PS C:\...>` (القسم 7، «دعم تقني») |
+| `bind [127.0.0.1]:8000: Address already in use` | منفذ 8000 مستعمل على الحاسوب (نفق قديم أو برنامج آخر) | أغلق نافذة النفق القديمة، أو استعمل منفذا آخر: `-L 18000:localhost:8000` ثم `localhost:18000` |
+| النفق مفتوح والمتصفح `ERR_CONNECTION_REFUSED` | الخدمة لا تستمع على الخادم | على الخادم: `sudo ss -ltnp` و `$DC ps -a` (القسم 19.3) |
+| الصفحة تفتح ثم تتوقف حين أغلق النافذة | النفق يعيش ما دامت النافذة مفتوحة | اترك نافذة النفق مفتوحة طول العمل |
+
+### 19.2 أين أنا؟ الأمر يُرفض قبل أن يبدأ
+
+| الرسالة | المعنى | ما تفعله |
+|---|---|---|
+| `Sudo est désactivé...` أو `n'est pas reconnu comme nom d'applet` | أمر Linux كُتب في PowerShell (Windows) | `ssh ehimaya@<عنوان الخادم>` أولا، ثم الأمر (القسم 0.1) |
+| `couldn't find env file: /home/ehimaya/.env` أو `no configuration file provided: not found` | أمر compose نُفّذ من المجلد الخطأ | `cd /opt/ehimaya` ثم أعد الأمر؛ `pwd` يجب أن يطبع `/opt/ehimaya` |
+| `Invalid token` (ufw) أو `unrecognized option` لأمر صحيح | رموز اتجاه خفية نُسخت من نص عربي | اكتب الأمر بيدك، أو انسخه من ملف الدليل نفسه |
+| `permission denied while trying to connect to the Docker daemon socket` | المستخدم ليس في مجموعة `docker` بعد، أو لم يُعِد الدخول | `sudo usermod -aG docker $USER` ثم `exit` وادخل من جديد؛ `groups` يُظهر `docker` |
+| `Permission denied` على سكربت في `scripts/install/` | صلاحية التنفيذ غائبة | `bash scripts/install/<السكربت>.sh`، أو `chmod +x scripts/install/*.sh` |
+| `findmnt /data /var/lib/docker` لا يطبع شيئا رغم أن كليهما مركّب | `findmnt` بمعاملين يبحث عن **مصدر وهدف** معا، لا عن مجلدين | مجلد واحد في كل أمر: `findmnt /data` ثم `findmnt /var/lib/docker` (القسم 0.2، السطر 6) |
+| بعد لصق عدة أسطر لم يُنفَّذ إلا الأول | السطر الأول فتح شاشة جديدة (`tmux`، `ssh`) | سطر واحد ثم Enter (القسم 0.1) |
+
+### 19.3 Docker و compose
+
+#### 19.3.1 `up -d` واقف (مثلا عند `11/16` أو `Starting`) منذ دقائق: هل تعطّل شيء؟
+
+العرض قد يقف والحاويات تعمل. لا تُعِد الأمر قبل الفحص. من نافذة ثانية (`Ctrl+b` ثم `c` داخل `tmux`، أو `ssh` جديد):
+
+```bash
+cd /opt/ehimaya
+docker compose --env-file .env -f infra/compose.yml ps -a --format 'table {{.Service}}\t{{.Status}}'
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| الخدمات `Up (healthy)` والمهام (`migrate`، `db-roles`، `keycloak-sync`، `*-init`) `Exited (0)` | كل شيء انتهى، العرض وحده واقف | `Ctrl+C` في النافذة الأولى (آمن، الحاويات تبقى)، ثم اختبار الدخان |
+| خدمة `Up (health: starting)` منذ أقل من 20 دقيقة | أول إقلاع (الترحيلات، Keycloak) | انتظر؛ تابع بـ `$DC logs -f --tail 20 <الخدمة>` |
+| خدمة `unhealthy` أو `Restarting` | الخدمة تفشل في الإقلاع | `$DC logs --tail 80 <الخدمة>` ثم الحالة 19.3.3 |
+| مهمة `Exited (1)` أو رقم غير 0 | المهمة فشلت، والخدمات التي تنتظرها لن تبدأ | `$DC logs <المهمة>`؛ غالبا `migrate` (القاعدة) أو `keycloak-sync` (Keycloak لم يجهز بعد: أعد `up -d`) |
+| `Ctrl+C` لا يستجيب | في Windows Terminal يصير `Ctrl+C` نسخا إن كان نص محدَّد | انقر في النافذة دون تحديد ثم `Ctrl+C`، أو أغلقها: الحاويات تبقى تعمل |
+
+#### 19.3.2 `ps` فارغ، أو الخدمة التي شغّلتها لا تظهر
+
+```bash
+docker ps --filter label=com.docker.compose.project=ehimaya --format 'table {{.Names}}\t{{.Status}}'
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `docker ps` يُظهرها و `$DC ps` لا يُظهرها | خدمة من ملف اختياري (`--profile search`، `routing`، `ai`...): compose لا يعرضها دون ملفها | أضف الملف: `$DC --profile search ps -a` |
+| لا شيء في الأمرين | المنظومة لم تبدأ، أو أُوقفت (`down`) | `$DC up -d` (والملفات الاختيارية بـ `--profile`) |
+| تظهر في `ps -a` فقط | الحاوية متوقفة | الحالة 19.3.3 |
+| `$DC ps` يعرض خدمات غير التي أعرفها | أمر compose بغير `-f infra/compose.prod.yml` أو العكس | استعمل نفس ملفات `-f` التي شُغّلت بها المنظومة |
+
+#### 19.3.3 خدمة `unhealthy` أو `Exited (1)` أو `Restarting`: ماذا يقول السجل؟
+
+```bash
+$DC logs --tail 80 <الخدمة> 2>&1 | grep -iE 'error|fatal|exception|refused|denied|no such|missing|timeout' | tail -20
+```
+
+| ما يظهر في السجل | المعنى | ما تفعله |
+|---|---|---|
+| `connection refused` إلى `postgres` أو `keycloak` | الخدمة التي تعتمد عليها لم تجهز | `$DC ps postgres keycloak`؛ إن كانت `healthy` الآن: `$DC up -d <الخدمة>` |
+| `password authentication failed` | كلمة مرور في `.env` لا تطابق القاعدة الموجودة (غُيّرت بعد أول إقلاع) | لا تغيّر كلمات مرور القاعدة في `.env` بعد أول إقلاع؛ أرجع القيمة القديمة من نسختك الاحتياطية |
+| `must be set` أو `change-me` أو `placeholder` (اسم الإعداد ظاهر) | سر ناقص أو قيمة مثال (الإنتاج يرفضها) | املأ الإعداد المسمّى في `.env`، ثم `$DC up -d <الخدمة>` (لا `restart`: الحالة 19.3.4) |
+| `simulator enabled in production` | محاكٍ مفعّل مع `APP_ENV=production` | `scripts/install/17-sim-badge.sh env` ثم عطّل المحاكي المسمّى |
+| `max virtual memory areas vm.max_map_count` (OpenSearch) | إعداد النواة | `sudo sysctl -w vm.max_map_count=262144` (القسم 3.5) |
+| `no space left on device` | قرص ممتلئ | الحالة 19.3.6 |
+| `OOMKilled` في `docker inspect <الحاوية> --format '{{.State.OOMKilled}}'` = `true` | نفدت الذاكرة | `free -h`؛ أوقف الملفات الاختيارية الثقيلة (`ai`، `vision`) أو زد ذاكرة الآلة |
+| `Traceback` في `api` | خطأ في الشيفرة أو في المعطيات | انسخ آخر 30 سطرا (دون أسرار) واطلب الدعم؛ الحالة 19.5.12 |
+
+#### 19.3.4 غيّرت قيمة في `.env` ولم يتغير شيء
+
+القيم تُقرأ عند **إنشاء** الحاوية، لا عند إعادة تشغيلها. `restart` يعيد تشغيل نفس الحاوية بقيمها القديمة.
+
+```bash
+$DC up -d api worker                                     # يعيد إنشاء ما تغيّر إعداده
+$DC exec api printenv OPENSEARCH_URL                     # افحص إعدادا غير سري فقط، لا تطبع الأسرار
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `printenv` يطبع القيمة الجديدة | الحاوية أخذت القيمة | تابع |
+| يطبع القيمة القديمة أو فراغا | الحاوية لم يُعَد إنشاؤها، أو الإعداد غير ممرَّر لهذه الخدمة في `infra/compose.yml` | `$DC up -d --force-recreate api`؛ إن بقي فارغا: `grep -n OPENSEARCH_URL infra/compose.yml` لمعرفة الخدمة التي تستقبله |
+| القيمة صحيحة والسلوك لم يتغير | الإعداد يُقرأ عند بناء الصورة (لوحة القيادة والبوابة: عناوين `*_HOST`) | `$DC up -d --build dashboard portal` |
+
+#### 19.3.5 `up -d --build` يعيد بناء كل الصور ويطول
+
+`--build` دون اسم خدمة يبني كل صورة مبنية محليا. الذاكرة المؤقتة تجعل ما لم يتغير سريعا، لكن الأول بعد `git pull` قد يطول.
+
+| الحاجة | الأمر |
+|---|---|
+| تحديث الشيفرة كلها (بعد `git pull`) | `$DC up -d --build`، داخل `tmux` (القسم 13.3) |
+| تغيّرت خدمة واحدة | `$DC up -d --build api worker` |
+| تغيّر `.env` فقط | `$DC up -d` دون `--build` (الحالة 19.3.4) |
+| البناء يفشل في تنزيل الصور (`TLS handshake timeout`، `i/o timeout`، `toomanyrequests`) | DNS الحاويات أو حدود Docker Hub: الحالة 19.4.2، أو حزمة الصور دون إنترنت (القسم 13.4) |
+
+#### 19.3.6 القرص ممتلئ (`no space left on device`)
+
+```bash
+df -h / /data
+docker system df
+sudo du -xhd1 /var 2>/dev/null | sort -h | tail -5
+findmnt /var/lib/docker
+findmnt /var/lib/containerd
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `/` ممتلئ و `findmnt /var/lib/containerd` لا يطبع شيئا | صور Docker 29 على قرص النظام | انقل `/var/lib/containerd` إلى `/data` (القسم 3.6 الحالة ج) |
+| `/data` ممتلئ و `docker system df` يُظهر `Build Cache` كبيرا | بقايا البناء | `docker builder prune -f` (آمن: لا يمس المعطيات) |
+| `Images` كبير مع `RECLAIMABLE` | صور قديمة غير مستعملة | `docker image prune -f` (آمن). **لا** `docker volume prune` ولا `system prune --volumes`: يحذفان قاعدة البيانات |
+| `/var/log` كبير | سجلات النظام | `sudo journalctl --vacuum-size=500M` |
+| `/data` ممتلئ بالمعطيات نفسها | حان التكبير | تكبير قرص البيانات (القسم 3.6 الحالة ب) |
+
+### 19.4 الشبكة والأسماء (DNS)
+
+#### 19.4.1 الاسم لا يُحلّ، أو يُحلّ إلى عنوان خاطئ
+
+على الخادم:
+
+```bash
+resolvectl status | grep -i 'dns servers'
+nslookup api.site.himaya
+nslookup api.site.himaya <AD_IP>                         # نفس السؤال لخادم AD مباشرة
+nslookup github.com
+dig +short api.site.himaya                               # بديل أقصر إن كان dig مثبتا (dnsutils)
+```
+
+وعلى حاسوب Windows:
+
+```powershell
+nslookup api.site.himaya
+Resolve-DnsName api.site.himaya
+ipconfig /flushdns                                       # بعد كل تصحيح في DNS أو في ملف hosts
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `NXDOMAIN` أو `Non-existent domain` | الخادم المسؤول يقول إن الاسم غير موجود | السجل A غائب في منطقة `site.himaya`، أو السؤال ذهب إلى خادم عام (`8.8.8.8`) لا يعرف المنطقة: احذف الخوادم العامة من netplan (القسم 11.1، الخطوة 4) |
+| ينجح مع `<AD_IP>` ويفشل دونه | الجهاز لا يسأل خادم AD | الخادم: netplan (القسم 11.1). الحاسوب عبر VPN: DNS الذي يدفعه VPN، أو سطر في ملف `hosts` (القسم 11.1، الخطوة 5) |
+| `SERVFAIL` أو `timed out` لأسماء خارجية (`github.com`) | خادم AD بلا مخرج إلى الإنترنت ولا موجّه | `Set-DnsServerForwarder` على خادم AD (القسم 11.1، الخطوة 2) |
+| يجيب بعنوان قديم | ذاكرة مؤقتة | `ipconfig /flushdns` على الحاسوب، `Clear-DnsServerCache -Force` على AD، `sudo resolvectl flush-caches` على الخادم |
+| يجيب بالعنوان الصحيح والمتصفح لا يفتح | الأسماء سليمة، المشكلة بعدها | الحالة 19.4.3 ثم 19.5 |
+
+#### 19.4.2 الخادم يحلّ الأسماء، والحاويات لا
+
+```bash
+docker run --rm busybox:1.37 nslookup github.com
+$DC exec api python -c "import socket; print(socket.gethostbyname('postgres'))"
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `busybox` يجيب بعنوان | DNS الحاويات سليم | لا `dns` في `daemon.json` (القسم 5) |
+| `busybox` ينتهي بـ `timed out` | Docker لا يصل إلى DNS المضيف (غالبا `127.0.0.53`) | أضف `"dns": ["<DNS الداخلي>"]` إلى `daemon.json` (القسم 5، `DOCKER_DNS`)، ثم `sudo systemctl restart docker` |
+| `python` يطبع عنوانا (`172.x`) | الحاويات تجد بعضها | سليم |
+| `Name or service not known` لـ `postgres` | الحاويتان ليستا في نفس المشروع (`-f` مختلفة) | شغّل كل شيء بنفس `$DC` |
+
+#### 19.4.3 الاسم صحيح، لكن الاتصال لا يتم
+
+على الخادم:
+
+```bash
+sudo ss -ltnp | grep -E ':(80|443|8000)\b'
+sudo ufw status numbered
+```
+
+ومن الحاسوب:
+
+```powershell
+Test-NetConnection api.site.himaya -Port 443
+curl.exe -sv https://api.site.himaya/health/ready        # curl.exe في PowerShell، لا curl (اسم مستعار لأمر آخر)
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `ss` لا يُظهر `:443` | Caddy لا يعمل: المنظومة شُغّلت دون `compose.prod.yml` | `$DC ps caddy` بملفات الإنتاج (القسم 11.4) |
+| `ss` يُظهر `127.0.0.1:8000` فقط | وضع التطوير: الواجهة البرمجية للخادم نفسه فقط | نفق SSH (19.1.2)، أو النشر بـ Caddy (القسم 11) |
+| `ss` يُظهر `:443` و `TcpTestSucceeded : False` | الجدار الناري يحجب 80/443 | `sudo ufw allow 80/tcp && sudo ufw allow 443/tcp` (القسم 11.3) |
+| `TcpTestSucceeded : True` | الطريق مفتوح | انتقل إلى رمز HTTP (19.5) أو الشهادة (19.6) |
+
+### 19.5 رموز HTTP: ماذا يعني الرقم في المتصفح أو في `curl`؟
+
+الرمز يقول **من** أجاب، وهذا يحدد أين تبحث. اقرأه من المتصفح (F12 ثم Network ثم عمود Status)، أو بـ:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' <العنوان>          # الرمز وحده
+curl -sS -i <العنوان> | head -20                            # الرمز والرؤوس وأول الجواب
+curl -sSIL <العنوان>                                       # يتبع التحويلات ويُظهر كل قفزة
+```
+
+| الرمز | من أجاب | المعنى المختصر | الحالة |
+|---|---|---|---|
+| `000` (في curl) | لا أحد | لا اتصال: اسم، شبكة، منفذ، أو شهادة | 19.5.1 |
+| `200` | الخدمة | نجاح | 19.5.2 |
+| `301` `302` `307` `308` | Caddy أو Keycloak | تحويل إلى عنوان آخر | 19.5.3 |
+| `400` | Keycloak غالبا | طلب مرفوض لشكله | 19.5.4 |
+| `401` | الواجهة البرمجية | لا هوية، أو رمز الدخول منتهٍ | 19.5.5 |
+| `403` | الواجهة البرمجية أو Caddy | الهوية معروفة والطلب ممنوع | 19.5.6 |
+| `404` | Caddy أو الواجهة البرمجية | مسار غير موجود، أو مخفي عمدا | 19.5.7 |
+| `405` | Caddy | طريقة (POST، PUT) غير مسموحة على هذا المسار | 19.5.8 |
+| `409` | الواجهة البرمجية | تعارض: سجل مغلق، أو اسم محجوز | 19.5.9 |
+| `413` | الواجهة البرمجية أو tusd أو Caddy | الملف أكبر من الحد | 19.5.10 |
+| `429` | الواجهة البرمجية أو مزوّد خارجي | طلبات كثيرة في وقت قصير | 19.5.11 |
+| `500` | الواجهة البرمجية | خطأ داخلي | 19.5.12 |
+| `502` | Caddy | الخدمة خلفه لا تجيب | 19.5.13 |
+| `503` | الواجهة البرمجية أو Keycloak | غير جاهز (القاعدة، أو إقلاع) | 19.5.14 |
+| `504` | Caddy | الخدمة خلفه بطيئة جدا | 19.5.15 |
+
+#### 19.5.1 `000` أو `ERR_CONNECTION_REFUSED` أو `ERR_CONNECTION_TIMED_OUT`
+
+`curl` يطبع `000` حين لا يصل جواب أصلا. اقرأ رسالته الكاملة بـ `curl -sS -v <العنوان>`:
+
+| رسالة curl أو المتصفح | المعنى | ما تفعله |
+|---|---|---|
+| `Could not resolve host` أو `ERR_NAME_NOT_RESOLVED` | الاسم | 19.4.1 |
+| `Connection refused` أو `ERR_CONNECTION_REFUSED` | الجهاز يصل، ولا شيء يستمع على المنفذ | 19.4.3 (`ss`)، ثم `$DC ps -a` |
+| `Connection timed out` أو `ERR_CONNECTION_TIMED_OUT` | جدار ناري يُسقط الطلب، أو عنوان خاطئ | `sudo ufw status numbered` (3.4، 11.3)، `Test-NetConnection` |
+| `SSL certificate problem` (curl: 60) | الشهادة غير موثوقة | 19.6 |
+| `Empty reply from server` | الخدمة قبلت الاتصال ثم أغلقته (تعيد الإقلاع) | `$DC ps -a` و `logs` للخدمة |
+
+#### 19.5.2 `200`: نجاح، لكن هل كل شيء سليم؟
+
+`/health/ready` يجيب `200` ما دامت القاعدة تعمل، حتى لو تعطّل غيرها. اقرأ الجواب:
+
+```bash
+curl -sS http://127.0.0.1:8000/health/ready ; echo
+```
+
+| الجواب | المعنى | ما تفعله |
+|---|---|---|
+| `"status":"ok"` | كل الفحوص سليمة | لا شيء |
+| `"status":"degraded"` و `"valkey":"error: ..."` | Valkey متوقف: حدود الطلبات تعمل محليا، والبلاغات تمر | `$DC ps valkey` و `$DC up -d valkey` |
+| `"nats":"error: ..."` | ناقل الأحداث متوقف: الأحداث تنتظر في الصندوق الصادر ولا تضيع | `$DC up -d nats` |
+| `"rate_limiter":"degraded: in-process fallback"` | نتيجة لتوقف Valkey | أصلح Valkey |
+| الصفحة `200` وبيضاء في المتصفح (اللوحة) | ملفات الواجهة لم تُحمَّل أو خطأ JavaScript | F12 ثم Console؛ غالبا عنوان الخادم المبني في الصورة لا يطابق `*_HOST` (19.3.4، السطر الأخير) |
+
+#### 19.5.3 `301` `302` `307` `308`: تحويل، أو حلقة تحويل (`ERR_TOO_MANY_REDIRECTS`)
+
+```bash
+curl -sSIL http://api.site.himaya/health/ready | grep -iE '^(HTTP|location)'
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `308` من `http://` إلى `https://` ثم `200` | Caddy يحوّل إلى HTTPS: سليم | استعمل `https://` مباشرة |
+| `302` من اللوحة إلى `auth.../realms/ehimaya-staff/...` | تحويل إلى صفحة الدخول: سليم | ادخل |
+| التحويل إلى `http://localhost:8080/...` | Keycloak لا يعرف اسمه العام (`KC_HOSTNAME`) | شغّل بملفات الإنتاج، و `AUTH_HOST` في `.env` (القسم 11.2)، ثم `$DC up -d keycloak` |
+| نفس العنوانين يتكرران (حلقة) | الاسم في المتصفح يختلف عن `*_HOST` (عنوان IP بدل الاسم، أو اسم آخر) | افتح اللوحة باسمها في `DASHBOARD_HOST` حرفيا؛ امسح ملفات الارتباط (cookies) للموقع |
+
+#### 19.5.4 `400`، و `Invalid parameter: redirect_uri` على صفحة Keycloak
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `Invalid parameter: redirect_uri` | عنوان اللوحة أو البوابة غير مسجّل في عميل Keycloak | Keycloak، الفضاء `ehimaya-staff` (والبوابة `ehimaya-public`)، Clients، عميل اللوحة: Valid redirect URIs = `https://<DASHBOARD_HOST>/*` و Web origins = `https://<DASHBOARD_HOST>` (`docs/deploy-production.md`) |
+| `400` من الواجهة البرمجية مع `detail` | معطيات ناقصة أو بصيغة خاطئة | اقرأ `detail`: يسمّي الحقل |
+
+#### 19.5.5 `401 Unauthorized`
+
+```bash
+timedatectl | grep -E 'synchronized|Time zone'            # على الخادم
+$DC logs --tail 50 api 2>&1 | grep -iE 'token|jwt|issuer|audience|expired'
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `System clock synchronized: no` | الوقت منحرف: الرموز تبدو منتهية أو «من المستقبل» | القسم 3.2 (`chrony`)؛ وتحقق من وقت الهاتف والحاسوب أيضا |
+| `expired` | الجلسة انتهت | اخرج وادخل من جديد |
+| `issuer` أو `iss` | الرمز صادر عن عنوان Keycloak غير الذي تنتظره الواجهة البرمجية (`localhost:8080` مقابل `auth...`) | نفس الأسماء في `.env` لكل الخدمات، بملفات الإنتاج؛ ثم `$DC up -d api worker` |
+| `audience` | الرمز لا يحمل الجمهور `ehimaya-api` | في Keycloak، عميل اللوحة أو التطبيق، Client scopes: الـ mapper `audience-ehimaya-api` موجود (كما في `infra/keycloak/realms/`) |
+| `401` على `/docs` أو `/health` | لا يحدث: هذان لا يطلبان هوية | تحقق من العنوان (قد يكون Keycloak لا الواجهة البرمجية) |
+
+#### 19.5.6 `403 Forbidden`
+
+اقرأ الجواب، فالواجهة البرمجية تسمّي السبب: في المتصفح F12 ثم Network، انقر الطلب الأحمر، ثم تبويب Response (لا تنسخ
+رأس `Authorization`: فيه رمز الدخول). وعلى الخادم:
+
+```bash
+$DC logs --since 10m api 2>&1 | grep -E 'feature_hidden|forbidden|403' | tail -5
+```
+
+| الجواب | المعنى | ما تفعله |
+|---|---|---|
+| `{"detail":"feature_hidden"}` | مدير النظام حجب هذه الفكرة أو الصفحة أو الزر عن هذا الحساب أو دوره | صفحة الصلاحيات في اللوحة (مدير النظام): اكشفها للدور أو المجموعة أو الحساب. ليس عطلا |
+| `{"detail":"national_scope_required"}` | العملية للنطاق الوطني، والحساب جهوي | السمة `scope_level = national` في Keycloak (القسم 8)، إن كان ذلك مقصودا |
+| صفحة فارغة `403` على `auth.../admin` | Caddy يمنع لوحة إدارة Keycloak من خارج `KEYCLOAK_ADMIN_ALLOW` (الشبكات الخاصة افتراضا) | ادخل من شبكة الإدارة أو VPN، أو نفق SSH إلى `localhost:8080` |
+| الرفع من اللوحة يفشل و Console يقول `CORS` | أصل اللوحة غير مسموح في tusd: `TUSD_CORS_ORIGIN_REGEX` | القسم 11.2؛ ثم `$DC up -d tusd` |
+| `403` على عملية يملكها دور آخر | الدور لا يملك الصلاحية | أسند الدور المناسب في Keycloak (القسم 17.1) |
+
+#### 19.5.7 `404 Not Found`
+
+| العنوان | المعنى | ما تفعله |
+|---|---|---|
+| `https://api.../docs` في الإنتاج | الوثائق مخفية عمدا في الإنتاج | سليم (القسم 11.5)؛ للاطلاع: نفق إلى `localhost:8000/docs` على خادم تطوير |
+| `/metrics` و `/internal/*` من الخارج | يحجبها Caddy عمدا | سليم |
+| `/internal/sms/inbound` يجيب `404` | لا سر لبوابة الرسائل (`SMS_INBOUND_SECRET` فارغ) | سليم حتى توقيع الاتفاقية (القسم 12) |
+| `/live/<...>` | البث غير موجود أو انتهى | ابدأ البث من التطبيق ثم أعد |
+| مسار `/api/v1/...` صحيح الكتابة | الواجهة البرمجية أقدم من التطبيق (الخادم لم يُحدَّث) | `git log -1 --oneline` على الخادم مقابل GitHub؛ التحديث في القسم 13.3 |
+| صفحة من اللوحة بعد التحديث | ذاكرة المتصفح | `Ctrl+F5` |
+
+#### 19.5.8 `405 Method Not Allowed`
+
+يجيب به Caddy عمدا على كل كتابة (POST، PUT، DELETE) في عنوان الوسائط `MEDIA_HOST` وفي `/maps/*`: الرفع يمر عبر tusd
+(`/api/v1/uploads/`) فقط. إن ظهر من تطبيق: التطبيق مبني بعنوان رفع خاطئ (أعد بناءه بالقسم 14.2).
+
+#### 19.5.9 `409 Conflict`
+
+| الجواب | المعنى | ما تفعله |
+|---|---|---|
+| `closed_record` | السجل مغلق (برنامج منتهٍ، تأمين مغلق...) فلا يُعدَّل من أي واجهة | سليم (قاعدة الغلق). إن كان الإغلاق خطأ: يُعاد فتحه من صاحب الصلاحية، لا بتعديل القاعدة |
+| `feature_profile_taken` أو `..._taken` | الاسم مستعمل | اختر اسما آخر |
+
+#### 19.5.10 `413 Content Too Large`
+
+| أين | الحد | ما تفعله |
+|---|---|---|
+| رفع وسائط عبر tusd (`/api/v1/uploads/`) | 300 MB للملف (`-max-size=314572800` في `infra/compose.yml`) | قسّم الفيديو أو اخفض جودته؛ رفع الحد قرار أمني يُناقش أولا |
+| `media_too_large` أو `file_too_large` من الواجهة البرمجية | حد الوحدة (إملاء صوتي، وسائط الطاقم، ملفات SNACR) | ملف أصغر |
+| `/internal/sms/inbound` | 16 KB في Caddy | سليم: رسالة قصيرة لا تتجاوزه |
+
+#### 19.5.11 `429 Too Many Requests`
+
+| أين | المعنى | ما تفعله |
+|---|---|---|
+| من الواجهة البرمجية للمستعمل | حد الطلبات (يحمي البلاغ المجهول من الإغراق) | انتظر دقيقة ثم أعد؛ إن أصاب كل أجهزة شبكة واحدة معا فأبلغ عنه مع الوقت والشبكة (الحد يُحسب لكل جهاز عبر Caddy، `EDGE_PROXY_IP`) |
+| في السجل: `glofas.fetch_failed ... http_429` | مزوّد خارجي يطلب التمهّل | تحذير عادي، يُعاد في الدورة التالية (القسم 7) |
+| `toomanyrequests` عند `docker pull` | حد Docker Hub | انتظر، أو حزمة الصور (القسم 13.4) |
+
+#### 19.5.12 `500 Internal Server Error`
+
+```bash
+$DC logs --tail 200 api 2>&1 | grep -B2 -A25 'Traceback' | tail -40
+$DC logs --tail 20 migrate
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `UndefinedTable` أو `UndefinedColumn` | الترحيلات لم تُطبَّق (القاعدة أقدم من الشيفرة) | `$DC up -d migrate` ثم `$DC logs migrate` (ينتهي بـ `Exited (0)`) ثم `$DC up -d api worker` |
+| `ConnectionRefused` إلى خدمة | خدمة تابعة متوقفة | `$DC ps -a` و `up -d` لها |
+| غير ذلك | خلل في الشيفرة | آخر 40 سطرا (دون أسرار)، مع الوقت والصفحة، إلى الدعم |
+
+#### 19.5.13 `502 Bad Gateway`
+
+Caddy حيّ، والخدمة التي يمرّر إليها لا تجيب.
+
+```bash
+$DC logs --tail 100 caddy 2>&1 | grep -iE 'dial|upstream|no such host|refused' | tail -10
+$DC ps -a
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `dial tcp: lookup maps ... no such host` على `/maps/*` | الملف `maps` غير مشغّل: سليم، والتطبيقات تعود إلى الخريطة المضبوطة | شغّله إن احتجته (القسم 12.1) |
+| `lookup <الخدمة>: no such host` لغير `maps` | الخدمة غير موجودة أو متوقفة | `$DC up -d <الخدمة>` (`api`، `dashboard`، `portal`، `keycloak`، `tusd`) |
+| `connection refused` | الخدمة تعيد الإقلاع | `$DC logs <الخدمة>` (19.3.3) |
+| الأمر بعد `up -d` مباشرة، ويزول خلال دقائق | الخدمات لم تجهز بعد | انتظر حتى `healthy` |
+
+#### 19.5.14 `503 Service Unavailable`
+
+| أين | المعنى | ما تفعله |
+|---|---|---|
+| `/health/ready` و `"database":"error: ..."` | القاعدة لا تجيب: الواجهة البرمجية تُخرج نفسها من الخدمة | `$DC ps postgres` و `$DC logs --tail 50 postgres`؛ وقرص ممتلئ؟ (19.3.6) |
+| Keycloak بعد إعادة التشغيل | لا يزال يقلع | انتظر دقيقتين حتى `healthy` |
+
+#### 19.5.15 `504 Gateway Timeout`
+
+الخدمة خلف Caddy لم تجب في الوقت. غالبا تقرير ثقيل أو تصدير كبير أو قاعدة مثقلة.
+
+```bash
+docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}'
+$DC logs --tail 50 api 2>&1 | grep -iE 'timeout|slow|cancel'
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `postgres` أو `api` قرب 100% CPU | ضغط مؤقت (فهرسة، `backfill`، تصدير) | انتظر انتهاء العملية؛ شغّل الأعمال الثقيلة خارج أوقات الذروة |
+| `MemUsage` قرب الحد | ذاكرة | 19.3.3 (`OOMKilled`) |
+| يتكرر على صفحة واحدة دائما | استعلام بطيء | أبلغ عنه مع اسم الصفحة والمرشحات |
+
+### 19.6 الشهادات (TLS)
+
+```bash
+curl -sSv https://api.site.himaya/health/ready -o /dev/null 2>&1 | grep -iE 'subject|issuer|expire|SSL|certificate'
+$DC logs --tail 100 caddy 2>&1 | grep -iE 'tls|acme|certificate|challenge' | tail -10
+```
+
+| النتيجة أو رسالة المتصفح | المعنى | ما تفعله |
+|---|---|---|
+| `NET::ERR_CERT_AUTHORITY_INVALID` و `issuer: Caddy Local Authority` | `CADDY_TLS=internal`: الشهادة من سلطة Caddy المحلية، والجهاز لا يثق بها | ثبّت جذرها على أجهزة العرض (أسفله) |
+| `ERR_CERT_COMMON_NAME_INVALID` | فتحت بعنوان IP أو اسم غير الأسماء الخمسة | افتح بالاسم المضبوط في `*_HOST` |
+| `ERR_CERT_DATE_INVALID` | وقت الجهاز أو الخادم خاطئ | صحح الوقت (القسم 3.2، والجهاز) |
+| في سجل Caddy: `challenge failed` أو `no such host` مع ACME | Let's Encrypt لا يصل إلى الاسم: اسم داخلي، أو 80/443 مغلقان من الإنترنت | أسماء داخلية: `CADDY_TLS=internal` أو شهادة المؤسسة (القسم 11.1، الخطوة 6)؛ أسماء عامة: DNS العام والجدار الناري (11.3) |
+| `curl: (60) SSL certificate problem` في اختبار على الخادم | curl لا يعرف الجذر المحلي | `curl --cacert root.crt ...` |
+| التطبيق على الهاتف لا يتصل والمتصفح يتصل | الهاتف لا يثق بالجذر المحلي | للتجربة: شهادة من سلطة المؤسسة أو أسماء عامة بشهادة ACME؛ والعناوين المبنية في التطبيق (القسم 14.2) |
+
+تثبيت جذر Caddy المحلي على حاسوب Windows للعرض:
+
+```bash
+$DC cp caddy:/data/caddy/pki/authorities/local/root.crt ./caddy-root.crt     # على الخادم
+```
+
+```powershell
+scp ehimaya@<عنوان الخادم>:/opt/ehimaya/caddy-root.crt .
+Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\LocalMachine\Root     # PowerShell كمسؤول
+```
+
+ثم أعد فتح المتصفح. الملف شهادة عامة لا سر فيها، لكنه يمنح الثقة لكل ما توقّعه هذه السلطة: لا يُثبَّت إلا على أجهزة
+التجربة، ويُحذف بعدها.
+
+### 19.7 الخدمات الاختيارية: الأعراض الشائعة
+
+| السؤال | الفحص | إذا كانت النتيجة | فافعل |
+|---|---|---|---|
+| البحث لا يستعمل OpenSearch | `$DC run --rm worker python -m app.modules.knowledge.cli status` | `"backend": "postgres"` | `OPENSEARCH_URL` في `.env` ثم `$DC up -d api worker` (19.3.4، والقسم 9) |
+| `backfill` يتوقف بـ `KeyError: <Kind.REGISTER ...>` | `git log -1 --oneline` | شيفرة أقدم من PR 386 | حدّث (13.3)، أو `--kinds` كما في «دعم تقني» القسم 9 |
+| `routing-prepare` يرفض البصمة | `sha256sum /tmp/tunisia-*.osm.pbf` | لا تطابق `ROUTING_OSM_SHA256` | انسخ الحروف الـ64 كاملة (القسم 9) |
+| التضاريس مثبّتة والانحدار 0 | `$DC logs api 2>&1` وابحث عن `terrain.absent` | السطر موجود بتاريخ أقدم من التثبيت | `$DC restart api` (والقسم 9): `api` تفحص النموذج عند إقلاعها فقط |
+| خدمة `ai` لا تبدأ | `$DC --profile ai logs --tail 50 ai` | تنزيل النماذج جارٍ | انتظر (عدة GB أول مرة، القسم 9) |
+
+### 19.8 دعم تقني (القسم 19)
+
+تُضاف هنا كل حالة جديدة لا يغطيها جدول أعلاه، بصيغة: السؤال، الأوامر، ثم جدول القرار. وحين تمسّ خطوة من خطوات التنصيب
+يُضاف سطرها أيضا في «دعم تقني» القسم المعني و، إن غيّرت طريقة تنفيذ الخطوة، في §0.2.
