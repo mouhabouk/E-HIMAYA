@@ -30,6 +30,8 @@ if [ ! -f "$ETC/ehimaya.env" ]; then
   echo "   $ETC/ehimaya.env written: set EH_SMTP_* and EH_SMS_* there before the first sign-in"
 fi
 [ -f "$ETC/store.pub" ] || cp "$DEST/keys/store.pub" "$ETC/store.pub"
+# the backup key of the store (it signs only if the signing key is lost or stolen: guide 8.4)
+[ -f "$ETC/store-backup.pub" ] || [ ! -f "$DEST/keys/store-backup.pub" ] || cp "$DEST/keys/store-backup.pub" "$ETC/store-backup.pub"
 echo "== service"
 cp "$DEST/deploy/ehimaya.service" /etc/systemd/system/ehimaya.service
 systemctl daemon-reload

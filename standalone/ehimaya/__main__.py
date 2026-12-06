@@ -1,8 +1,12 @@
 """The command line of the platform: ``python -m ehimaya <command>`` (or ``./eh <command>``).
 
 Development team (publishing machine):
-  keygen                         create the store signing key (keys/store-signing.key, keys/store.pub)
+  keygen [--backup]              create the store signing key (keys/store-signing.key, keys/store.pub), or the
+                                 backup key kept offline apart from it (keys/store-backup.key, keys/store-backup.pub),
+                                 then publish the catalogue that introduces it to every platform
   publish [--channel stable]     package addons_src/ into store/ and sign the catalogue
+  rotate --stolen ID             one of the two store keys is lost or stolen: the other revokes it and endorses
+                                 its replacement (made in the same files), and the catalogue tells every platform
   prune [--keep 3]               delete the store packages older than the 3 newest versions (then publish again)
   scaffold <key> "<name>"        create a new independent system in addons_src/<key>
   check                          check every system of addons_src/ against the independence contract
@@ -49,8 +53,9 @@ def out(x):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="ehimaya", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("keygen")
+    sub.add_parser("keygen").add_argument("--backup", action="store_true")
     p = sub.add_parser("publish"); p.add_argument("--channel", default="stable"); p.add_argument("--days", type=int, default=30)
+    p = sub.add_parser("rotate"); p.add_argument("--stolen", required=True); p.add_argument("--channel", default="stable")
     p = sub.add_parser("scaffold"); p.add_argument("key"); p.add_argument("name"); p.add_argument("--tone", default="navy"); p.add_argument("--depends", default="base")
     sub.add_parser("check")
     p = sub.add_parser("serve"); p.add_argument("--host", default="0.0.0.0"); p.add_argument("--port", type=int, default=8069)
@@ -80,12 +85,19 @@ def main(argv=None):
 
     if a.cmd == "keygen":
         from ehimaya.store import keygen
-        if (ROOT / "keys" / "store-signing.key").exists():
-            sys.exit("keys/store-signing.key exists already: keep it (a new key would make every platform refuse the store)")
+        name = "store-backup.key" if a.backup else "store-signing.key"
+        if (ROOT / "keys" / name).exists():
+            sys.exit(f"keys/{name} exists already: keep it (a new key would make every platform refuse the store)")
+        if a.backup:  # made, then introduced to every platform by the signing key in the next catalogue
+            from ehimaya.publish import add_backup
+            return out(add_backup(ROOT))
         return out(keygen(ROOT / "keys"))
     if a.cmd == "publish":
         from ehimaya.publish import publish
         return out(publish(ROOT, a.channel, a.days))
+    if a.cmd == "rotate":
+        from ehimaya.publish import rotate
+        return out(rotate(ROOT, a.stolen, a.channel))
     if a.cmd == "prune":
         from ehimaya.publish import prune
         return out(prune(ROOT, a.keep))

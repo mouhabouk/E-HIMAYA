@@ -9,5 +9,6 @@ mkdir -p "$DEST/packages"
 cp store/catalogue.json store/catalogue.sig "$DEST/"
 cp -n store/packages/*.zip "$DEST/packages/"
 cp keys/store.pub "$DEST/store.pub"
+[ ! -f keys/store-backup.pub ] || cp keys/store-backup.pub "$DEST/store-backup.pub"
 ( cd "$DEST" && sha256sum catalogue.json catalogue.sig packages/*.zip > SHA256SUMS )
 echo "store copied to $DEST ($(ls "$DEST/packages" | wc -l) packages)"
