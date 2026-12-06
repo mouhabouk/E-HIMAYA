@@ -2,7 +2,8 @@ const fs = require('fs');
 const d = require('docx');
 const { S, blocks } = require('./content.js');
 const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, AlignmentType,
-  HeadingLevel, PageBreak, TableOfContents, Footer, Header, PageNumber, BorderStyle, LevelFormat, VerticalAlign } = d;
+  HeadingLevel, PageBreak, TableOfContents, Footer, Header, PageNumber, BorderStyle, LevelFormat, VerticalAlign, ImageRun } = d;
+const path = require('path');
 
 const FONT = 'Arial';
 const NAVY = '1F3D99', ORANGE = 'E07B00', GREY = '5B6675';
@@ -61,6 +62,14 @@ for (const [kind, v] of blocks) {
     case 'ul': for (const it of v) out.push(para(it, { numbering: { reference: 'bullets', level: 0 }, after: 60 })); break;
     case 'chain': out.push(para([run(v.join('  ←  '), { bold: true, color: NAVY, size: 24 })], { align: AlignmentType.CENTER, after: 200 })); break;
     case 'table': out.push(table(v.widths, v.head, v.rows)); out.push(para('', { after: 60 })); break;
+    case 'img': { // a PNG next to this file (v.file), v.width in points, with its caption under it
+      const b = fs.readFileSync(path.join(__dirname, v.file)), w = b.readUInt32BE(16), h = b.readUInt32BE(20);
+      const width = Math.min(v.width || 460, 480);
+      out.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120, after: 40 },
+        children: [new ImageRun({ type: 'png', data: b, transformation: { width, height: Math.round(width * h / w) } })] }));
+      out.push(para(v.caption, { size: 18, color: GREY, align: AlignmentType.CENTER, after: 160 }));
+      break;
+    }
     case 'req': {
       const rows = v.map(r => [r[0], r[1], r[2], S[r[3]], r[4]]);
       out.push(table([1250, 5288, 700, 1300, 1100], ['المعرف', 'المتطلب', 'الأولوية', 'الحالة', 'المرحلة'], rows,
@@ -73,7 +82,7 @@ for (const [kind, v] of blocks) {
 console.log(counts, total);
 
 const doc = new Document({
-  creator: 'e-Himaya', title: 'e-Himaya: الملف الوصفي V23', description: 'الملف الوصفي للمشروع، الإصدار الثالث والعشرون',
+  creator: 'e-Himaya', title: 'e-Himaya: الملف الوصفي V39', description: 'الملف الوصفي للمشروع، الإصدار التاسع والثلاثون',
   styles: {
     default: { document: { run: { font: FONT, size: 22, rightToLeft: true } } },
     paragraphStyles: [
@@ -87,7 +96,7 @@ const doc = new Document({
   features: { updateFields: true },
   sections: [{
     properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } },
-    headers: { default: new Header({ children: [para('ء-حماية e-Himaya · الملف الوصفي V23', { size: 16, color: GREY, align: AlignmentType.END })] }) },
+    headers: { default: new Header({ children: [para('ء-حماية e-Himaya · الملف الوصفي V39', { size: 16, color: GREY, align: AlignmentType.END })] }) },
     footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 18, color: GREY })] })] }) },
     children: out,
   }],

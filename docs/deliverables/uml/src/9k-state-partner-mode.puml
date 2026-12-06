@@ -1,0 +1,15 @@
+@startuml
+!include style.iuml
+title États : le mode d'un organisme partenaire (concept PTN-V, [SIM])
+[*] --> EnContact
+state "En contact\n(défaut, sans convention)" as EnContact : annuaire OS20, appel téléphonique,\nla salle consigne réception et exécution
+state "Dans la plateforme\n(socle commun)" as Socle : comptes, push, directives,\nsiège au comité, réponses dans l'application
+state "Bibliothèque active\n(parties propres)" as Lib : écrans du profil de l'organisme\n(révélés dans le catalogue)
+state "Pont interop\n(organisme doté d'un système)" as Pont : échange EDXL et CAP 1.2
+EnContact --> Socle : convention signée,\nun clic de l'administrateur
+Socle --> Lib : bibliothèque programmée\net révélée
+Lib --> Pont : système propre de l'organisme
+Socle --> EnContact : retour au contact\n(données gardées)
+Lib --> Socle : bibliothèque masquée\n(données gardées)
+Pont --> Lib : pont arrêté
+@enduml

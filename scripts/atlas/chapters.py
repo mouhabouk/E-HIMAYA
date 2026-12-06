@@ -99,6 +99,22 @@ CHAPTERS: list[dict] = [
             "app": ["citizen:emergency", "citizen:institution", "staff:mission"], "board": ["gis", "vision", "coastal"],
         },
     },
+    {
+        # A concept (designed, not built): its cards have no route or table, so it stays out of the noise filter below.
+        "key": "partner", "title": "7. ء-حماية شريك: كل جهة شريك (تصوّر [SIM])", "concept": True,
+        "members": [("partner", "vision"), ("partner", "core"), ("partner", "bodies")],
+        "link": {
+            "title": "الترابط: الجهات الشريكة ↔ القاعة ولجنة إدارة الأزمة",
+            "functional": [
+                "اليوم كل جهة «جهة اتصال»: القاعة تطلبها بالهاتف من دليل الاتصال وتدوّن الاستلام والتنفيذ.",
+                "بعد الاتفاقية يحوّلها مدير النظام بضغطة إلى «داخل المنظومة»: حساباتها، إشعارها الفوري، مقعدها في لجنة الأزمة.",
+                "البلاغ في مجال الجهة يُلحق بمحور الأزمة ويتوجّه إليها، فيرنّ هاتف عونها في «ء-حماية شريك».",
+                "تعليمات لجنة إدارة الأزمة تُكتب في اللوحة وحدها، والخادم يرسل الخاصة إلى الجهة المعنية فقط.",
+                "ردّ الجهة (أقبل، في الطريق، في المكان، انتهى) يصل اللوحة والقاعة من المصدر نفسه عبر المزامنة.",
+            ],
+            "app": ["partner"], "board": ["partners", "disasters"],
+        },
+    },
 ]
 
 
@@ -129,6 +145,8 @@ def link_cards(cards: list[dict]) -> list[dict]:
     # A table every chapter "shares" comes from a route matched too widely (a generic path), not from a real link.
     every = None
     for ch in CHAPTERS:
+        if ch.get("concept"):
+            continue
         ln = ch["link"]
         a = {t for c in cards if _side_matches(c, ln["app"], False) for x in c["api"] for t in x["tables"]}
         b = {t for c in cards if _side_matches(c, ln["board"], True) for x in c["api"] for t in x["tables"]}

@@ -1,4 +1,4 @@
-// Graduation project defence deck (Arabic, right to left, 30 slides), in the style of a strategy-consulting deck:
+// Graduation project defence deck (Arabic, right to left, 31 slides), in the style of a strategy-consulting deck:
 // every title is the slide's conclusion, a section tracker on top, the source of each figure at the bottom.
 //   cd docs/deliverables/presentation && node prep.js && SCREENS=<dir> node build-thesis.js e-Himaya_Soutenance.pptx
 // SCREENS: the unzipped e-Himaya_Interfaces_images.zip (project files, screens/), with mobile/, dash/ and portal/.
@@ -32,7 +32,7 @@ const img = n => 'img/' + n;
 const shadow = () => ({ type: 'outer', color: HEX.ink, opacity: 0.08, blur: 6, offset: 2, angle: 90 });
 
 // The talk's time plan (seconds per slide, about 23 minutes), stored as each slide's "After" time and in its notes.
-const MIN = [40, 70, 35, 15, 45, 45, 55, 15, 45, 60, 50, 55, 50, 15, 45, 55, 55, 50, 50, 50, 55, 50, 55, 50, 15, 60, 45, 50, 55, 40];
+const MIN = [40, 70, 35, 15, 45, 45, 55, 15, 45, 60, 50, 55, 50, 15, 45, 55, 55, 50, 50, 50, 55, 50, 55, 50, 15, 60, 45, 50, 55, 55, 40];
 const SECTIONS = ['الوضع الحالي', 'الرؤية والقيمة المضافة', 'حياة البلاغ', 'الثقة والنتائج', 'الآفاق'];
 
 const pres = new pptxgen();
@@ -647,6 +647,23 @@ notes(divider(3, 'ما يضمن الثقة: القانون، الأمن المق
     bullets(s, list, x, 5.1, cw2, 1.5, 14);
   });
   notes(s, 'المسار واضح والحدود معروفة: ما ينتظر قرارا من الديوان، وما يبقى تقنيا وقانونيا قبل الإطلاق.');
+}
+{
+  // Every body a partner (concept, Yamen 2026-12-05): «ء-حماية شريك» in the general vision, mockups [SIM].
+  const s = content(4, 'كل جهة شريك: اليوم جهة اتصال، وغدا بضغطة زر',
+    'المصدر: مقترح دور الجهات (الأجزاء 3 إلى 5)؛ docs/partners/vision.md؛ لقطات تصوّر [SIM] لتطبيق «ء-حماية شريك» غير المبرمج');
+  const shots = [['c2-ringing', 'طلب يرنّ'], ['p01-guard-patrol', 'الحرس الوطني'], ['p05-health-samu', 'الصحة · SAMU'], ['p11-army-liaison', 'الجيش الوطني']];
+  let x = M;
+  shots.slice().reverse().forEach(([f, cap]) => { x += phone(s, '../../../partners/shots/' + f + '.png', x, 1.95, 3.55, cap, 'لقطة تصوّر [SIM]: ' + cap) + 0.28; });
+  const bx = x + 0.1, bw = W - M - bx;
+  bullets(s, [
+    'الحرس والشرطة والجيش والصحة والغابات والتجهيز واللجان شركاء: تستلم الطلب وتقبل أو ترفض وتسجّل حالتها في تطبيق واحد',
+    'التنسيق من مصدر واحد: القاعة تستقبل وتوجّه، لجنة إدارة الأزمة تأمر، والجهة تنفّذ وتردّ؛ والخادم يفرض مجال كل جهة وخصوصيتها',
+    'البنية الأساسية منجزة: حسابات الجهات، الإشعار الفوري، تعليمات اللجنة، مقاعد الجهات، الإلحاق الآلي [SIM]',
+    'عند الاتفاقية يفعّل مدير النظام الجهة بضغطة زر، ولا تُبرمج إلا جزئياتها (12 ملفا في 8 جهات)',
+  ], bx, 1.95, bw, 3.9, 14);
+  takeaway(s, 'لا يُعاد البناء لكل جهة: نفس الشيفرة ونفس المصدر ونفس الكتالوج، والاتفاقية وحدها تفتح الباب.');
+  notes(s, 'كل جهة متدخلة شريك. اليوم ليست لدينا اتفاقيات، فالجهة جهة اتصال بالهاتف. البنية الأساسية جاهزة، وعند الاتفاقية تُفعَّل الجهة بضغطة زر وتُبرمج جزئياتها فقط. اللقطات تصوّر بمعطيات تجريبية.');
 }
 {
   const s = newSlide('غلاف', 'الخاتمة');

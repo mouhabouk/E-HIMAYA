@@ -23,6 +23,7 @@ sys.path.insert(0, str(HERE))
 from apps import screens as app_screens  # noqa: E402
 from apps_content import SURFACES  # noqa: E402
 from chapters import CHAPTERS, chapter_of, link_cards  # noqa: E402
+from concepts import SURFACE as CONCEPT_SURFACE, SURFACE_NAME as CONCEPT_NAME, screens as concept_screens  # noqa: E402
 from content import GROUP_VALUE, SCREENS  # noqa: E402
 
 KIND_AR = {"menu": "القائمة", "title": "الصفحة", "lead": "الغرض", "tabs": "التبويبات", "map": "الخريطة",
@@ -161,6 +162,7 @@ def main() -> None:
         screens += kept
         print(f"{len(kept)} cards kept from the previous atlas")
     screens += app_screens(args.portal, args.mobile, args.backend, out)
+    screens += concept_screens(out)  # designed, not built: «ء-حماية شريك» [SIM] (concepts.py)
     # Chapters (Yamen's order): each card joins its chapter, in the order of the chapter's members, then the link card.
     for c in screens:
         c.setdefault("surface", "dashboard")
@@ -178,7 +180,7 @@ def main() -> None:
         final += [c for c in screens if c["chap"] == ch["key"]] + [x for x in links if x["chap"] == ch["key"]]
     screens = final
     meta = {"built": date.today().isoformat(), "personas": cap["personas"], "count": len(screens),
-            "surface": "لوحة القيادة (مدير النظام)", "surfaces": {**SURFACES, "link": "الترابط"},
+            "surface": "لوحة القيادة (مدير النظام)", "surfaces": {**SURFACES, CONCEPT_SURFACE: CONCEPT_NAME, "link": "الترابط"},
             "chapters": {c["key"]: c["title"] for c in CHAPTERS}}
     tpl = (HERE / "template.html").read_text(encoding="utf-8")
     out.mkdir(parents=True, exist_ok=True)
