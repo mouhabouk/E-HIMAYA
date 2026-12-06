@@ -29,7 +29,8 @@ async def _inside(
         await s.execute(text("UPDATE liaison.body SET mode = 'inside' WHERE id = :id"), {"id": body["id"]})
         await s.execute(
             text(
-                "INSERT INTO liaison.body_account (body_id, full_name, username, status, account_id, requested_by, decided_at) "
+                "INSERT INTO liaison.body_account "
+                "(body_id, full_name, username, status, account_id, requested_by, decided_at) "
                 "VALUES (:b, :n, :u, 'active', :sub, 'test', now())"
             ),
             {"b": body["id"], "n": f"عضو {name}", "u": sub, "sub": sub},
@@ -106,7 +107,8 @@ async def test_the_room_shares_a_report_and_the_body_answers_from_its_app(
     async with get_system_sessionmaker()() as s, s.begin():
         await s.execute(
             text(
-                "UPDATE ops.resource SET location = ST_GeogFromText('POINT(10.76 34.74)'), location_at = now() WHERE id = :id"
+                "UPDATE ops.resource SET location = ST_GeogFromText('POINT(10.76 34.74)'), location_at = now() "
+                "WHERE id = :id"
             ),
             {"id": resource["id"]},
         )
