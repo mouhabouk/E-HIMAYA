@@ -116,9 +116,10 @@ class Platform:
                                       sa.Column("author_id", sa.Integer), sa.Column("author", sa.String(128)))
         self.ir_cron = sa.Table("ir_cron", m, sa.Column("name", sa.String(128), primary_key=True),
                                 sa.Column("last_run", sa.DateTime()), sa.Column("last_result", sa.Text()))
-        from ehimaya import audit, auth
+        from ehimaya import audit, auth, links
         auth.define(self)
         audit.define(self)
+        links.define(self)
 
     def _upgrade_ir(self):
         """Add the kernel columns a newer platform brings to an existing database (never drop anything)."""

@@ -30,7 +30,8 @@ What a system may do:
 
 A refusal is an ``IsolationError`` (HTTP 403), and is recorded in the history as ``isolation_denied``.
 
-No system touches the sign-in log (``ir_login``) or the audit log of the changes (``ir_audit``): the kernel writes the
+No system touches the sign-in log (``ir_login``), the audit log of the changes (``ir_audit``) or the links to the integrated
+platform (``ir_link``): the kernel writes the
 audit line of a change made inside a system's code as the kernel (``kernel``), then gives the system its role back.
 """
 
