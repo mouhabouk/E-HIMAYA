@@ -70,6 +70,9 @@ def main(argv=None):
     p = sub.add_parser("prune"); p.add_argument("--keep", type=int, default=3)
     p = sub.add_parser("platform-check"); p.add_argument("--download", action="store_true")
     sub.add_parser("reveal"); sub.add_parser("backup"); sub.add_parser("status"); sub.add_parser("isolation")
+    p = sub.add_parser("logins"); p.add_argument("--limit", type=int, default=50)
+    p = sub.add_parser("unlock"); p.add_argument("login")
+    p = sub.add_parser("reset-2fa"); p.add_argument("login")
     a = ap.parse_args(argv)
 
     if a.cmd == "keygen":
@@ -122,6 +125,21 @@ def main(argv=None):
     if a.cmd == "isolation":  # what each installed system may touch in the database (ehimaya.guard)
         from ehimaya import guard
         return out({"mode": guard.mode(P), "systems": guard.report(P)})
+    if a.cmd in ("logins", "unlock", "reset-2fa"):  # sign-in log and the rescue of an account from the server's shell
+        import types
+
+        import sqlalchemy as sa
+
+        from ehimaya import auth
+        if a.cmd == "logins":
+            return out([{k: str(v) if v is not None else None for k, v in r.items()} for r in auth.logins(P, a.limit)])
+        rows = P.q(sa.select(P.ir_user.c.id).where(P.ir_user.c.login == a.login.strip().lower()))
+        row = rows[0] if rows else None
+        if not row:
+            sys.exit(f"no account {a.login}")
+        cli = types.SimpleNamespace(id=0, login="cli")
+        (auth.unlock if a.cmd == "unlock" else auth.reset_second_factor)(P, row.id, cli)
+        return out({"ok": True, a.cmd: a.login})
     if a.cmd == "versions":
         return out(P.versions(a.key))
     if a.cmd == "purge":

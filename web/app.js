@@ -58,6 +58,33 @@
     quarantined: 'Quarantined: type not confirmed', note: 'Note (optional)', room: 'Operations room', central: 'Central room', encrypted: 'Encrypted at rest',
     outcome: 'Call card outcome', means: 'Suggested means', flags: 'Flags', instr: 'Instructions read to the caller', yesA: 'Yes', noA: 'No', unknownA: "Doesn't know",
     created: 'Created', late: 'Late', moveTo: 'Move to', noCard: 'No approved card', level: 'Level', settingsT: 'System settings', jobs: 'Periodic jobs', runNow: 'Run now', lastRun: 'Last run' });
+  Object.assign(W.ar, { appCode: 'أدخل الرمز الظاهر الآن في تطبيق المصادقة على هاتفك', useRecovery: 'استعمال رمز احتياطي', recoveryCode: 'الرمز الاحتياطي (مثل ABCD-EF23)',
+    sso: 'الدخول عبر', or: 'أو', enrollT: 'تفعيل تطبيق المصادقة', enrollSub: 'حسابك يتطلب رمزا من تطبيق على الهاتف (Google Authenticator أو Microsoft Authenticator أو FreeOTP). امسح الرمز بالتطبيق، ثم أدخل الرقم الذي يظهر فيه.',
+    secretKey: 'أو اكتب هذا المفتاح في التطبيق', recoveryT: 'الرموز الاحتياطية', recoverySub: 'احفظها في مكان آمن خارج الهاتف: كل رمز يُستعمل مرة واحدة إن ضاع الهاتف. لن تظهر مرة أخرى.',
+    savedThem: 'حفظتها، متابعة', security: 'الأمان والدخول', policy: 'سياسة الدخول', totpReq: 'تطبيق المصادقة إلزامي لـ', m_staff: 'المدير وحسابات الغرف', m_all: 'كل الحسابات',
+    m_admins: 'المدير وحده', m_off: 'لا أحد', maxFail: 'المحاولات الخاطئة قبل الإيقاف', lockMin: 'مدة الإيقاف (دقيقة)', idp: 'مزوّد الهوية الخارجي (OIDC)', idpOn: 'تفعيل الدخول عبر مزوّد الهوية',
+    idpIssuer: 'عنوان المزوّد (issuer)', idpClient: 'معرّف المنظومة لدى المزوّد', idpLabel: 'اسمه على شاشة الدخول', idpSecret: 'السر على الخادم (EH_OIDC_CLIENT_SECRET)', idpRedirect: 'عنوان العودة',
+    idpNote: 'عند التفعيل يدخل كل الحسابات عبر المزوّد، ويبقى للمدير الدخول بكلمة المرور والتطبيق إن تعطل المزوّد.', present: 'موجود', absent: 'غير موجود',
+    sf: 'المصادقة', sf_app: 'التطبيق', sf_none: 'لم يُفعَّل', sf_pending: 'قيد التفعيل', required: 'إلزامي', locked: 'موقوف', unlock: 'فتح', reset2: 'إعادة تهيئة التطبيق', recLeft: 'رموز احتياطية',
+    reset2Q: 'يعود الحساب إلى الرمز بالبريد أو الرسائل، ثم يُفعّل تطبيقا جديدا إن كان إلزاميا. تُغلق جلساته.', logins: 'سجل الدخول', step: 'المرحلة', result: 'النتيجة', ip: 'العنوان', method: 'الطريقة' });
+  Object.assign(W.fr, { appCode: "Saisissez le code affiché par l'application d'authentification", useRecovery: 'Utiliser un code de secours', recoveryCode: 'Code de secours (ex. ABCD-EF23)',
+    sso: 'Se connecter via', or: 'ou', enrollT: "Activer l'application d'authentification", enrollSub: "Votre compte exige un code d'une application sur le téléphone (Google Authenticator, Microsoft Authenticator, FreeOTP). Scannez le code, puis saisissez le nombre affiché.",
+    secretKey: "Ou saisissez cette clé dans l'application", recoveryT: 'Codes de secours', recoverySub: "Gardez-les en lieu sûr, hors du téléphone : chacun sert une fois si le téléphone est perdu. Ils ne s'afficheront plus.",
+    savedThem: "C'est noté, continuer", security: 'Sécurité et connexion', policy: 'Politique de connexion', totpReq: "Application d'authentification obligatoire pour", m_staff: 'Administrateurs et salles', m_all: 'Tous les comptes',
+    m_admins: 'Administrateurs seulement', m_off: 'Personne', maxFail: 'Essais erronés avant blocage', lockMin: 'Durée du blocage (min)', idp: "Fournisseur d'identité (OIDC)", idpOn: 'Activer la connexion via le fournisseur',
+    idpIssuer: 'Adresse (issuer)', idpClient: 'Identifiant client', idpLabel: "Nom sur l'écran de connexion", idpSecret: 'Secret sur le serveur (EH_OIDC_CLIENT_SECRET)', idpRedirect: 'Adresse de retour',
+    idpNote: "Une fois activé, tous les comptes passent par le fournisseur ; l'administrateur garde son mot de passe et l'application en cas de panne.", present: 'présent', absent: 'absent',
+    sf: 'Authentification', sf_app: 'Application', sf_none: 'Non activée', sf_pending: 'En cours', required: 'Obligatoire', locked: 'Bloqué', unlock: 'Débloquer', reset2: "Réinitialiser l'application", recLeft: 'Codes de secours',
+    reset2Q: "Le compte revient au code par e-mail ou SMS, puis active une nouvelle application si elle est obligatoire. Ses sessions sont fermées.", logins: 'Journal des connexions', step: 'Étape', result: 'Résultat', ip: 'Adresse', method: 'Méthode' });
+  Object.assign(W.en, { appCode: 'Enter the code shown now in your authenticator app', useRecovery: 'Use a recovery code', recoveryCode: 'Recovery code (e.g. ABCD-EF23)',
+    sso: 'Sign in with', or: 'or', enrollT: 'Set up the authenticator app', enrollSub: 'Your account needs a code from an app on your phone (Google Authenticator, Microsoft Authenticator, FreeOTP). Scan the code with the app, then enter the number it shows.',
+    secretKey: 'Or type this key in the app', recoveryT: 'Recovery codes', recoverySub: 'Keep them somewhere safe, away from the phone: each works once if the phone is lost. They will not be shown again.',
+    savedThem: 'Saved them, continue', security: 'Security and sign-in', policy: 'Sign-in policy', totpReq: 'Authenticator app required for', m_staff: 'Administrators and rooms', m_all: 'Every account',
+    m_admins: 'Administrators only', m_off: 'Nobody', maxFail: 'Wrong attempts before locking', lockMin: 'Lock length (minutes)', idp: 'External identity provider (OIDC)', idpOn: 'Sign in through the provider',
+    idpIssuer: 'Issuer address', idpClient: 'Client id at the provider', idpLabel: 'Name on the sign-in screen', idpSecret: 'Secret on the server (EH_OIDC_CLIENT_SECRET)', idpRedirect: 'Return address',
+    idpNote: 'Once on, every account signs in through the provider; the administrator keeps the password and the app for when the provider is down.', present: 'present', absent: 'missing',
+    sf: 'Second factor', sf_app: 'App', sf_none: 'Not set', sf_pending: 'Pending', required: 'Required', locked: 'Locked', unlock: 'Unlock', reset2: 'Reset the app', recLeft: 'Recovery codes',
+    reset2Q: 'The account goes back to the code by e-mail or SMS, then sets up a new app if it must. Its sessions are closed.', logins: 'Sign-in log', step: 'Step', result: 'Result', ip: 'Address', method: 'Method' });
   const t = (k) => (W[S.lang] || W.ar)[k] || W.ar[k] || k;
   const nm = (o) => (o && (o[S.lang] || o.ar)) || '';
 
@@ -147,10 +174,14 @@
       <label class="f">${t('email')}<input name="login" type="email" required autocomplete="username" dir="ltr"></label>
       <label class="f">${t('password')}<input name="password" type="password" required autocomplete="current-password"></label>
       <p class="err" id="e" role="alert"></p><button class="btn primary">${t('next')}</button>
+      ${S.session.sso ? `<a class="btn" href="/api/auth/oidc/start">${t('sso')} ${esc(S.session.sso)}</a>` : ''}
       <div style="display:flex;gap:8px;justify-content:center"><button type="button" class="btn" id="langB">${{ ar: 'Français', fr: 'English', en: 'العربية' }[S.lang]}</button>
       <button type="button" class="btn" id="themeB" aria-label="${t('theme')}">${svg(document.documentElement.classList.contains('light') ? I.moon : I.sun).replace('<svg', '<svg width="18" height="18" fill="currentColor"')}</button></div></form></div></div>`;
     $('#langB').onclick = () => setLang({ ar: 'fr', fr: 'en', en: 'ar' }[S.lang]);
     $('#themeB').onclick = () => { const l = document.documentElement.classList.toggle('light'); try { localStorage.setItem('eh.theme', l ? 'light' : 'dark'); } catch (e) {} viewLogin(); };
+    const q = new URLSearchParams(location.hash.split('?')[1] || '');
+    if (q.get('sso')) $('#e').textContent = q.get('sso');
+    if (q.get('challenge')) { history.replaceState(null, '', '#/login'); return viewCode({ challenge: q.get('challenge'), channel: q.get('channel'), to: q.get('to'), dev_code: q.get('dev_code') }); }
     $('#f').onsubmit = async (ev) => {
       ev.preventDefault();
       try { const r = await api('/api/auth/login', { method: 'POST', body: Object.fromEntries(new FormData(ev.target)), quiet: true }); viewCode(r); }
@@ -159,12 +190,15 @@
   }
   function viewCode(ch) {
     const f = $('#f');
+    const app = ch.channel === 'totp';
     f.innerHTML = `<div class="steps"><span class="on"></span><span class="on"></span></div><h1>${t('confirm')}</h1>
-      <p class="sub">${t('codeSent')} <bdi dir="ltr"><b>${esc(ch.to)}</b></bdi></p>
+      <p class="sub">${app ? t('appCode') : `${t('codeSent')} <bdi dir="ltr"><b>${esc(ch.to)}</b></bdi>`}</p>
       ${ch.dev_code ? `<p><span class="sim">[SIM]</span> ${t('code')}: <bdi dir="ltr"><b>${esc(ch.dev_code)}</b></bdi></p>` : ''}
       <div class="otp">${Array.from({ length: 6 }, (_, i) => `<input inputmode="numeric" maxlength="1" aria-label="${t('code')} ${i + 1}" ${i ? '' : 'autocomplete="one-time-code"'}>`).join('')}</div>
+      ${app ? `<p><a href="#" id="recL">${t('useRecovery')}</a></p><label class="f" id="recF" hidden>${t('recoveryCode')}<input id="rec" dir="ltr" autocomplete="off"></label>` : ''}
       <p class="err" id="e" role="alert"></p><button class="btn primary">${t('confirm')}</button><button type="button" class="btn" id="bk">${t('back')}</button>`;
     const boxes = [...f.querySelectorAll('.otp input')];
+    $('#recL')?.addEventListener('click', (e) => { e.preventDefault(); $('#recF').hidden = false; f.querySelector('.otp').hidden = true; $('#rec').focus(); });
     boxes.forEach((b, i) => {
       b.oninput = () => { const v = b.value.replace(/\D/g, ''); if (v.length > 1) { v.split('').slice(0, 6).forEach((d, j) => boxes[j] && (boxes[j].value = d)); boxes[5].focus(); } else { b.value = v; if (v && boxes[i + 1]) boxes[i + 1].focus(); } };
       b.onkeydown = (e) => { if (e.key === 'Backspace' && !b.value && boxes[i - 1]) boxes[i - 1].focus(); };
@@ -173,8 +207,35 @@
     $('#bk').onclick = viewLogin;
     f.onsubmit = async (ev) => {
       ev.preventDefault();
-      try { await api('/api/auth/verify', { method: 'POST', body: { challenge: ch.challenge, code: boxes.map((b) => b.value).join('') }, quiet: true }); await boot(); location.hash = '#/home'; }
-      catch (e) { $('#e').textContent = e.message; }
+      const rec = $('#rec')?.value.trim();
+      try {
+        const r = await api('/api/auth/verify', { method: 'POST', body: { challenge: ch.challenge, code: rec || boxes.map((b) => b.value).join('') }, quiet: true });
+        if (r.enroll) return viewEnroll();
+        await boot(); location.hash = '#/home';
+      } catch (e) { $('#e').textContent = e.message; }
+    };
+  }
+  // the enrollment of the authenticator app: a session that opens nothing else until it is done
+  async function viewEnroll() {
+    const st = await api('/api/auth/totp/start', { method: 'POST', quiet: true });
+    root.innerHTML = `<div class="auth"><div class="box card">${brandPanel()}<form id="f">
+      <h1>${t('enrollT')}</h1><p class="sub">${t('enrollSub')}</p>
+      <div class="qr" style="background:#fff;border-radius:12px;padding:8px;width:max-content;margin:0 auto">${st.svg}</div>
+      <p class="sub" style="text-align:center">${t('secretKey')}<br><bdi dir="ltr"><code>${esc(st.secret)}</code></bdi></p>
+      <div class="otp">${Array.from({ length: 6 }, (_, i) => `<input inputmode="numeric" maxlength="1" aria-label="${t('code')} ${i + 1}">`).join('')}</div>
+      <p class="err" id="e" role="alert"></p><button class="btn primary">${t('confirm')}</button></form></div></div>`;
+    const boxes = [...root.querySelectorAll('.otp input')];
+    boxes.forEach((b, i) => { b.oninput = () => { b.value = b.value.replace(/\D/g, '').slice(0, 1); if (b.value && boxes[i + 1]) boxes[i + 1].focus(); }; });
+    boxes[0].focus();
+    $('#f').onsubmit = async (ev) => {
+      ev.preventDefault();
+      try {
+        const r = await api('/api/auth/totp/confirm', { method: 'POST', body: { code: boxes.map((b) => b.value).join('') }, quiet: true });
+        $('#f').innerHTML = `<h1>${t('recoveryT')}</h1><p class="sub">${t('recoverySub')}</p>
+          <ol dir="ltr" style="columns:2;font-family:monospace;font-size:1.05rem">${r.recovery.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
+          <button class="btn primary" id="done" type="button">${t('savedThem')}</button>`;
+        $('#done').onclick = async () => { await boot(); location.hash = '#/home'; };
+      } catch (e) { $('#e').textContent = e.message; }
     };
   }
 
@@ -293,6 +354,7 @@
     const m = [{ href: `#/app/${app.key}`, label: t('overview'), on: !cur }];
     app.menus.forEach((x) => m.push({ href: `#/app/${app.key}/${x.model}`, label: nm(x.name), on: cur === x.model }));
     if (app.key === 'settings') m.push({ href: '#/users', label: t('users'), on: cur === '_users' });
+    if (app.key === 'settings') m.push({ href: '#/security', label: t('security'), on: cur === '_security' });
     return m;
   }
   async function viewApp(key, model, rid) {
@@ -588,15 +650,56 @@
     main.querySelectorAll('tr[data-id]').forEach((tr) => (tr.onclick = () => { const u = users.find((x) => x.id === +tr.dataset.id); if (!u.is_admin) edit(u); }));
   }
 
+  // ------------------------------------------------------------------ security and sign-in (settings)
+  async function viewSecurity() {
+    S.apps = await api('/api/apps');
+    const app = S.apps.find((a) => a.key === 'settings');
+    root.innerHTML = topbar({ app, menus: appMenus(app, '_security') }) + '<main></main>'; wireTop();
+    const [st, log] = await Promise.all([api('/api/security'), api('/api/security/logins?limit=200')]);
+    const p = st.policy, main = $('main');
+    const sf = (a) => (a.second_factor === 'app' ? `<span class="pill ok">${t('sf_app')}</span>` : `<span class="pill${a.required ? ' warn' : ''}">${t('sf_' + a.second_factor)}${a.required ? ' · ' + t('required') : ''}</span>`);
+    main.innerHTML = `<div class="cp"><div class="crumbs">${t('security')}</div></div>
+      <form class="card pad" id="pol" style="margin-bottom:14px"><h2>${t('policy')}</h2>
+        <label class="f">${t('totpReq')}<select name="totp_required">${['staff', 'all', 'admins', 'off'].map((m) => `<option value="${m}" ${p.totp_required === m ? 'selected' : ''}>${t('m_' + m)}</option>`).join('')}</select></label>
+        <label class="f">${t('maxFail')}<input name="max_failures" type="number" min="3" max="20" value="${esc(p.max_failures)}"></label>
+        <label class="f">${t('lockMin')}<input name="lock_minutes" type="number" min="1" max="1440" value="${esc(p.lock_minutes)}"></label>
+        <h2>${t('idp')}</h2><p class="sub">${t('idpNote')}</p>
+        <label class="f">${t('idpIssuer')}<input name="oidc_issuer" dir="ltr" value="${esc(p.oidc_issuer)}" placeholder="https://…/realms/…"></label>
+        <label class="f">${t('idpClient')}<input name="oidc_client_id" dir="ltr" value="${esc(p.oidc_client_id)}"></label>
+        <label class="f">${t('idpLabel')}<input name="oidc_label" value="${esc(p.oidc_label)}"></label>
+        <p class="sub">${t('idpSecret')}: <b>${st.oidc_secret ? t('present') : t('absent')}</b> · ${t('idpRedirect')}: <bdi dir="ltr"><code>${esc(st.redirect_uri)}</code></bdi></p>
+        <label><input type="checkbox" name="oidc_enabled" ${p.oidc_enabled ? 'checked' : ''}> ${t('idpOn')}</label>
+        <p class="err" id="pe"></p><div class="row"><button class="btn primary">${t('save')}</button></div></form>
+      <h2>${t('users')}</h2><div class="card scroll" style="margin-bottom:14px"><table class="tbl"><thead><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('sf')}</th><th>${t('recLeft')}</th><th></th></tr></thead><tbody>
+      ${st.accounts.map((a) => `<tr><td>${esc(a.name)} ${a.is_admin ? `<span class="pill fix">${t('admin')}</span>` : ''}</td><td dir="ltr">${esc(a.login)}</td><td>${sf(a)} ${a.locked ? `<span class="pill bad">${t('locked')} · ${a.locked}′</span>` : ''}</td>
+        <td>${a.second_factor === 'app' ? a.recovery_left : '—'}</td><td style="white-space:nowrap">${a.locked ? `<button class="btn" data-unlock="${a.id}">${t('unlock')}</button>` : ''}
+        ${a.second_factor !== 'none' && a.id !== S.session.user.id ? `<button class="btn danger" data-reset="${a.id}">${t('reset2')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+      <h2>${t('logins')}</h2><div class="card scroll"><table class="tbl"><thead><tr><th>⌚</th><th>${t('email')}</th><th>${t('method')}</th><th>${t('step')}</th><th>${t('result')}</th><th>${t('ip')}</th></tr></thead><tbody>
+      ${log.map((r) => `<tr><td dir="ltr">${esc(String(r.at).replace('T', ' ').slice(0, 19))}</td><td dir="ltr">${esc(r.login)}</td><td>${esc(r.method)}</td><td>${esc(r.step)}</td>
+        <td><span class="pill ${r.result === 'ok' ? 'ok' : r.result === 'locked' || r.result === 'refused' ? 'bad' : 'warn'}">${esc(r.result)}</span></td><td dir="ltr" title="${esc(r.agent || '')}">${esc(r.ip || '')}</td></tr>`).join('')}</tbody></table></div>`;
+    $('#pol').onsubmit = async (ev) => {
+      ev.preventDefault(); const fd = new FormData(ev.target); const body = Object.fromEntries(fd);
+      body.oidc_enabled = fd.has('oidc_enabled'); body.max_failures = +body.max_failures; body.lock_minutes = +body.lock_minutes;
+      try { await api('/api/security', { method: 'PUT', body }); toast(t('saved')); viewSecurity(); } catch (e) { $('#pe').textContent = e.message; }
+    };
+    main.querySelectorAll('[data-unlock]').forEach((b) => (b.onclick = () => busy(b, async () => { await api(`/api/security/accounts/${b.dataset.unlock}/unlock`, { method: 'POST' }); toast(t('saved')); viewSecurity(); })));
+    main.querySelectorAll('[data-reset]').forEach((b) => (b.onclick = () => busy(b, async () => {
+      if (!(await ask(t('reset2'), `<p>${t('reset2Q')}</p>`, t('reset2'), true))) return;
+      await api(`/api/security/accounts/${b.dataset.reset}/reset`, { method: 'POST' }); toast(t('saved')); viewSecurity();
+    })));
+  }
+
   // ------------------------------------------------------------------ routing
   async function route() {
-    const h = location.hash.replace(/^#\/?/, '').split('/');
+    const h = location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
     if (!S.session) return;
     if (S.session.setup) return viewSetup();
+    if (S.session.enroll) return viewEnroll();
     if (!S.session.user || h[0] === 'login') { if (S.session.user && h[0] === 'login') { location.hash = '#/home'; return; } return viewLogin(); }
     try {
       if (h[0] === 'store') return await viewStore();
       if (h[0] === 'users') return await viewUsers();
+      if (h[0] === 'security') return await viewSecurity();
       if (h[0] === 'app') return await viewApp(h[1], h[2], h[3]);
       return await viewHome();
     } catch (e) { if (e.message !== '401') toast(e.message, true); }

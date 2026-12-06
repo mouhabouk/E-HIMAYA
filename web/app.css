@@ -207,3 +207,5 @@ textarea.mono { min-height: 180px; }
 .qq legend { font-weight: 600; padding: 0 4px; }
 .qq label { display: inline-flex; gap: 6px; align-items: center; margin-inline-end: 14px; }
 .qq input { width: auto; min-height: 0; }
+.pill.warn { background: color-mix(in srgb, var(--amber) 16%, var(--card)); color: var(--amber); }
+.pill.bad { background: color-mix(in srgb, var(--red) 12%, var(--card)); color: var(--red); }

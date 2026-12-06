@@ -10,14 +10,15 @@ and, before the administrator reveals the mother panel, everything but the admin
 import datetime as dt
 import json
 import os
+import urllib.parse
 from pathlib import Path
 
 import sqlalchemy as sa
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from ehimaya import auth, crypto, geo, sniff
+from ehimaya import auth, crypto, geo, oidc, sniff
 from ehimaya.env import Env, UserError
 from ehimaya.orm import Many2one, applies
 from ehimaya import guard
@@ -89,11 +90,25 @@ def _name(man: dict, lang: str) -> str:
 # ------------------------------------------------------------------ setup and sign-in
 @app.get("/api/session")
 def session(request: Request):
-    u = auth.session_user(P, request.cookies.get(COOKIE))
+    u, scope = auth.session_info(P, request.cookies.get(COOKIE))
+    pol = auth.policy(P)
     return {"setup": auth.needs_setup(P), "revealed": P.setting("platform.revealed", False),
             "dev": os.environ.get("EH_DEV") == "1", "store": bool(P.store),
-            "user": u and {"id": u.id, "name": u.name, "login": u.login, "is_admin": u.is_admin, "lang": u.lang,
-                           "room": u.room or "central"}}
+            "sso": pol["oidc_label"] if pol["oidc_enabled"] else None,
+            "enroll": scope == "enroll" or None,
+            "user": u and scope == "full" and {"id": u.id, "name": u.name, "login": u.login, "is_admin": u.is_admin, "lang": u.lang,
+                                               "room": u.room or "central", "second_factor": auth.second_factor_state(u)}}
+
+
+def client(request: Request) -> tuple[str | None, str | None]:
+    """The address and the browser of a request, for the sign-in log (behind the proxy: its X-Forwarded-For)."""
+    fwd = request.headers.get("x-forwarded-for", "").split(",")[0].strip() if os.environ.get("EH_BEHIND_PROXY") == "1" else ""
+    return fwd or (request.client.host if request.client else None), request.headers.get("user-agent")
+
+
+def set_session_cookie(request: Request, response: Response, sid: str):
+    response.set_cookie(COOKIE, sid, httponly=True, samesite="strict", secure=request.url.scheme == "https",
+                        max_age=int(auth.SESSION_TTL.total_seconds()))
 
 
 @app.post("/api/setup")
@@ -110,15 +125,124 @@ async def setup(request: Request):
 @app.post("/api/auth/login")
 async def login(request: Request):
     b = await request.json()
-    return auth.login(P, b.get("login", ""), b.get("password", ""))
+    return auth.login(P, b.get("login", ""), b.get("password", ""), *client(request))
 
 
 @app.post("/api/auth/verify")
 async def verify(request: Request, response: Response):
     b = await request.json()
-    sid = auth.verify(P, b.get("challenge", ""), b.get("code", ""))
-    response.set_cookie(COOKIE, sid, httponly=True, samesite="strict", secure=request.url.scheme == "https",
-                        max_age=int(auth.SESSION_TTL.total_seconds()))
+    sid, scope = auth.verify(P, b.get("challenge", ""), b.get("code", ""), *client(request))
+    set_session_cookie(request, response, sid)
+    return {"ok": True, "enroll": scope == "enroll"}
+
+
+# ------------------------------------------------------------------ the authenticator app (enrollment)
+def enrolling(request: Request):
+    """A session that may enroll: a full one, or the enrollment session of an account that must enroll."""
+    u, scope = auth.session_info(P, request.cookies.get(COOKIE))
+    if not u:
+        raise HTTPException(401, "sign in first")
+    return u
+
+
+@app.post("/api/auth/totp/start")
+def totp_start(u=Depends(enrolling)):
+    return auth.totp_start(P, u)
+
+
+@app.post("/api/auth/totp/confirm")
+async def totp_confirm(request: Request, u=Depends(enrolling)):
+    b = await request.json()
+    codes = auth.totp_confirm(P, u, request.cookies.get(COOKIE), b.get("code", ""), *client(request))
+    return {"ok": True, "recovery": codes}
+
+
+# ------------------------------------------------------------------ the identity provider (OpenID Connect)
+def _redirect_uri(request: Request) -> str:
+    return os.environ.get("EH_PUBLIC_URL", str(request.base_url)).rstrip("/") + "/api/auth/oidc/callback"
+
+
+@app.get("/api/auth/oidc/start")
+def oidc_start(request: Request):
+    pol = auth.policy(P)
+    if not pol["oidc_enabled"]:
+        raise HTTPException(404, "no identity provider")
+    url, kept = oidc.start(pol["oidc_issuer"], pol["oidc_client_id"], _redirect_uri(request))
+    with P.engine.begin() as c:
+        c.execute(sa.delete(P.ir_oidc).where(P.ir_oidc.c.expires < auth._now()))
+        c.execute(sa.insert(P.ir_oidc).values(state=kept["state"], nonce=kept["nonce"], verifier=kept["verifier"],
+                                              expires=auth._now() + dt.timedelta(seconds=oidc.STATE_TTL)))
+    return RedirectResponse(url, status_code=302)
+
+
+@app.get("/api/auth/oidc/callback")
+def oidc_callback(request: Request, code: str = "", state: str = ""):
+    pol = auth.policy(P)
+    ip, agent = client(request)
+    with P.engine.begin() as c:
+        kept = c.execute(sa.select(P.ir_oidc).where(P.ir_oidc.c.state == state)).first()
+        c.execute(sa.delete(P.ir_oidc).where(P.ir_oidc.c.state == state))  # once
+    fail = lambda why: RedirectResponse("/#/login?sso=" + urllib.parse.quote(why), status_code=302)  # noqa: E731
+    if not pol["oidc_enabled"] or not kept or kept.expires < auth._now() or not code:
+        return fail("انتهت محاولة الدخول، أعد المحاولة")
+    try:
+        claims = oidc.finish(pol["oidc_issuer"], pol["oidc_client_id"], os.environ.get("EH_OIDC_CLIENT_SECRET", ""),
+                             _redirect_uri(request), code, {"nonce": kept.nonce, "verifier": kept.verifier})
+    except (oidc.OidcError, OSError, ValueError) as e:
+        with P.engine.begin() as c:
+            auth.log_login(P, c, "", None, "sso", "fail", ip, agent, str(e), "oidc")
+        return fail("تعذّر الدخول عبر مزوّد الهوية")
+    email = (claims.get("email") or "").lower()
+    u = P.q(sa.select(P.ir_user).where(P.ir_user.c.login == email)) if email and claims.get("email_verified", True) else []
+    if not u or not u[0].active or auth._locked(u[0]):
+        with P.engine.begin() as c:
+            auth.log_login(P, c, email, u[0].id if u else None, "sso", "refused", ip, agent,
+                           "no account" if not u else "inactive or locked", "oidc")
+        return fail("لا حساب نشط بهذا البريد في المنظومة: يطلبه صاحبه من مدير النظام")
+    u = u[0]
+    with P.engine.begin() as c:
+        auth.log_login(P, c, u.login, u.id, "sso", "ok", ip, agent, ",".join(claims.get("amr") or []) or None, "oidc")
+    if oidc.asked_second_factor(claims):  # the provider asked its second factor: the session opens
+        resp = RedirectResponse("/#/home", status_code=302)
+        set_session_cookie(request, resp, auth.open_session(P, u, ip))
+        return resp
+    ch = auth.second_step(P, u, "oidc")
+    return RedirectResponse("/#/login?challenge=" + urllib.parse.quote(ch["challenge"]) + "&channel=" + ch["channel"]
+                            + "&to=" + urllib.parse.quote(ch["to"]) + ("&dev_code=" + ch["dev_code"] if ch.get("dev_code") else ""),
+                            status_code=302)
+
+
+# ------------------------------------------------------------------ the security page of the administrator
+@app.get("/api/security")
+def security(_=Depends(admin)):
+    users = P.q(sa.select(P.ir_user).order_by(P.ir_user.c.id))
+    return {"policy": auth.policy(P), "oidc_secret": bool(os.environ.get("EH_OIDC_CLIENT_SECRET")),
+            "redirect_uri": os.environ.get("EH_PUBLIC_URL", "").rstrip("/") + "/api/auth/oidc/callback",
+            "accounts": [{"id": u.id, "name": u.name, "login": u.login, "is_admin": u.is_admin, "staff": auth.is_staff(u),
+                          "second_factor": auth.second_factor_state(u), "required": auth.totp_required(P, u),
+                          "recovery_left": len(json.loads(u.recovery or "[]")), "locked": auth._locked(u),
+                          "failed": u.failed or 0} for u in users]}
+
+
+@app.put("/api/security")
+async def set_security(request: Request, u=Depends(admin)):
+    return {"policy": auth.set_policy(P, await request.json(), u.login)}
+
+
+@app.get("/api/security/logins")
+def security_logins(limit: int = 200, user_id: int | None = None, _=Depends(admin)):
+    return [{k: jsonable(v) for k, v in r.items()} for r in auth.logins(P, limit, user_id)]
+
+
+@app.post("/api/security/accounts/{uid}/unlock")
+def security_unlock(uid: int, u=Depends(admin)):
+    auth.unlock(P, uid, u)
+    return {"ok": True}
+
+
+@app.post("/api/security/accounts/{uid}/reset")
+def security_reset(uid: int, u=Depends(admin)):
+    auth.reset_second_factor(P, uid, u)
     return {"ok": True}
 
 
@@ -692,6 +816,11 @@ def room_of(v) -> str:
 async def edit_user(uid: int, request: Request, _=Depends(admin)):
     b = await request.json()
     vals = {k: b[k] for k in ("name", "phone", "channel", "active", "is_admin") if k in b}
+    if "channel" in vals:  # an account with its authenticator app keeps it; the administrator resets it instead
+        if vals["channel"] not in ("email", "phone"):
+            raise HTTPException(400, "channel: email or phone")
+        if P.q(sa.select(P.ir_user.c.id).where((P.ir_user.c.id == uid) & P.ir_user.c.totp_secret.isnot(None))):
+            vals.pop("channel")
     if "room" in b:
         vals["room"] = room_of(b["room"])
     if "apps" in b:
