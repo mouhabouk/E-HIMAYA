@@ -70,3 +70,81 @@ class StoreSecurityTest(unittest.TestCase):
             self.assertFalse((P.addons_dir.parent / "x.py").exists())
         finally:
             w.close()
+
+
+class BackupKeyTest(unittest.TestCase):
+    """Two store keys, always two (platform 1.9.0, Yamen: «لدينا مفتاحين في الحالات»): a stolen key is revoked and
+    replaced; a new key is accepted only in place of a revoked one; a platform offline meanwhile catches up."""
+
+    def test_a_stolen_key_is_revoked_and_replaced(self):
+        import json
+        import shutil
+
+        from ehimaya.publish import add_backup, publish, rotate
+        from ehimaya.store import endorse, key_id, keygen, sign
+        from ehimaya.platform import Platform
+        w, w2 = World("sqlite"), World("sqlite")
+        try:
+            keys, cat_dir = w.dev / "keys", w.dev / "store"
+            # two platforms installed with the first store.pub only (as /etc/ehimaya/store.pub): P follows every
+            # catalogue, «late» stays offline through both rotations; each has its own database
+            for name in ("p", "late"):
+                (w.tmp / name).mkdir()
+                shutil.copy(keys / "store.pub", w.tmp / name / "store.pub")
+            P = Platform(w.home, w.db_url, store=Store(str(cat_dir), w.tmp / "p" / "store.pub"))
+            late = Platform(w2.home, w2.db_url, store=Store(str(cat_dir), w.tmp / "late" / "store.pub"))
+            late.catalogue()
+            first = key_id((keys / "store.pub").read_bytes())
+            # the backup key: made and introduced by the signing key; P learns it from the catalogue alone
+            b1 = add_backup(w.dev)["backup_key"]
+            P.catalogue()
+            # the signing key is stolen: the backup revokes it and endorses its replacement
+            shutil.copy(keys / "store-signing.key", w.tmp / "stolen.key")
+            r = rotate(w.dev, first)
+            self.assertEqual((r["signed_by"], r["revoked"]), ("backup", first))
+            self.assertNotEqual(r["new_key"], first)
+            self.assertTrue((keys / "revoked" / f"{first}-store-signing.key").exists())
+            P.catalogue()
+            self.assertEqual(P.setting("store.revoked_keys"), [first])
+            # the new signing key signs the next catalogues
+            publish(w.dev)
+            self.assertTrue(P.catalogue())
+            # the thief signs a newer catalogue with the stolen key: refused, whatever its sequence
+            real = {n: (cat_dir / n).read_text() for n in ("catalogue.json", "catalogue.sig")}
+            doc = json.loads(real["catalogue.json"])
+            forged = {k: v for k, v in doc.items() if k != "key_events"} | {"sequence": doc["sequence"] + 100}
+            (cat_dir / "catalogue.json").write_text(json.dumps(forged))
+            (cat_dir / "catalogue.sig").write_text(json.dumps(sign(forged, (w.tmp / "stolen.key").read_bytes())))
+            with self.assertRaisesRegex(Exception, "revoked"):
+                P.catalogue()
+            # nor can the thief bring a third key with it, nor can anyone add a key without revoking one
+            third = keygen(w.tmp / "third")
+            grab = dict(doc, key_events=doc["key_events"] + [endorse((w.tmp / "third" / "store.pub").read_bytes(), (keys / "store-signing.key").read_bytes())])
+            (cat_dir / "catalogue.json").write_text(json.dumps(grab))
+            (cat_dir / "catalogue.sig").write_text(json.dumps(sign(grab, (keys / "store-signing.key").read_bytes())))
+            with self.assertRaisesRegex(Exception, "only replaces a revoked one"):
+                P.catalogue()
+            self.assertTrue(third["key_id"])
+            for n, text in real.items():
+                (cat_dir / n).write_text(text)
+            # then the backup key is stolen in turn: the new signing key revokes it and endorses a new backup
+            r2 = rotate(w.dev, b1)
+            self.assertEqual(r2["signed_by"], "signing")
+            self.assertTrue(P.catalogue())
+            self.assertEqual(sorted(P.setting("store.revoked_keys")), sorted([first, b1]))
+            # the platform offline through both rotations catches up from the events, in order
+            self.assertTrue(late.catalogue())
+            self.assertEqual(sorted(late.setting("store.revoked_keys")), sorted([first, b1]))
+            # a platform installed after the rotations, with the keys of that day, reads the same catalogue
+            self.assertTrue(w.platform().catalogue())
+            # a key the platform does not know is refused
+            doc = json.loads((cat_dir / "catalogue.json").read_text())
+            (cat_dir / "catalogue.sig").write_text(json.dumps(sign(doc, (w.tmp / "third" / "store-signing.key").read_bytes())))
+            with self.assertRaisesRegex(Exception, "another key"):
+                P.catalogue()
+        finally:
+            for x in ("P", "late"):
+                if x in locals():
+                    locals()[x].engine.dispose()
+            w2.close()
+            w.close()

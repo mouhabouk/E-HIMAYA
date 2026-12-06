@@ -267,8 +267,12 @@ class Platform:
     def catalogue(self) -> dict:
         if not self.store:
             raise PlatformError("no store is connected (EH_STORE)")
-        cat = self.store.catalogue(self.setting("store.last_sequence", 0))
+        revoked = set(self.setting("store.revoked_keys", []))
+        cat = self.store.catalogue(self.setting("store.last_sequence", 0), revoked)
+        gone = cat.pop("_revoked")
         self.set_setting("store.last_sequence", cat["sequence"])
+        if set(gone) != revoked:  # kept for ever: a revoked key never signs again here
+            self.set_setting("store.revoked_keys", gone)
         return cat
 
     def store_view(self) -> list[dict]:
@@ -816,7 +820,8 @@ def from_env(home: Path | None = None) -> Platform:
     src = os.environ.get("EH_STORE", str(home / "store"))
     pub = Path(os.environ.get("EH_STORE_PUBKEY", home / "keys" / "store.pub"))
     if pub.exists():
-        store = Store(src, pub, os.environ.get("EH_CHANNEL", "stable"))
+        backup = os.environ.get("EH_STORE_BACKUP_PUBKEY")
+        store = Store(src, pub, os.environ.get("EH_CHANNEL", "stable"), Path(backup) if backup else None)
     return Platform(home, os.environ.get("EH_DATABASE_URL"), store)
 
 
