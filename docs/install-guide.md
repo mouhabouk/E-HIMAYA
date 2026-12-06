@@ -5,7 +5,7 @@
 
 | البند | القيمة |
 |---|---|
-| الإصدار | 1.2 (2026-12-06: فقرات «دعم تقني» في كل مرحلة من أول تنصيب فعلي على خادم افتراضي؛ 1.1: تقسيم الأقراص، الجدار الناري عبر VPN، قرص البيانات) |
+| الإصدار | 1.3 (2026-12-06: «المسار الثابت» §0.2، ربط `/var/lib/containerd` بقرص البيانات، البحث والمسارات في §9، وفقرتا «دعم تقني» للقسمين 3.6 و 9؛ 1.2: فقرات «دعم تقني» في كل مرحلة من أول تنصيب فعلي على خادم افتراضي؛ 1.1: تقسيم الأقراص، الجدار الناري عبر VPN، قرص البيانات) |
 | يعتمد على | الفرع `main` بعد دمج طلب الدمج #374 (تطبيق الهاتف 0.22.0، 173 ترحيلا حتى `0171_formal_arabic`) |
 | الجمهور | مهندس النظم الذي يجهّز الخادم، والمطوّر الذي يجهّز جهازه |
 | المرجع الأعلى للإصدارات | [`docs/versions.md`](versions.md): إذا اختلف رقم هنا عن رقم هناك فالمعتمد ما في `versions.md` |
@@ -37,6 +37,8 @@
 | 15 | أدوات التطوير: Python و uv، Node.js، Flutter | للمطوّر فقط | جهاز المطوّر | 15 |
 | 16 | فحوص الجودة والأمن محليا (CI، ZAP، k6) | قبل كل إصدار | جهاز المطوّر | 16 |
 
+**قبل البدء:** اقرأ §0.1 (قواعد تنفيذ الأوامر) و§0.2 (المسار الثابت، خلاصة أول تنصيب فعلي).
+
 القسم 17 يلخّص المتطلبات الوظيفية (الأدوار والمكونات)، والقسم 18 قائمة التحقق النهائية.
 
 كل خطوة من هذه الخطوات لها سكريبت مرقّم بالأولوية نفسها في [`scripts/install/`](../scripts/install/README.md)، من
@@ -55,6 +57,29 @@
 | **الأوامر الطويلة داخل `tmux`**: `tmux new -s install`، والعودة بعد انقطاع: `tmux attach -t install`، والخروج دون إيقاف: `Ctrl+b` ثم `d` | انقطاع SSH لا يوقف ما يجري داخل `tmux`. الشاشة تحتفظ بالأسطر القديمة: رسالة خطأ قديمة ظاهرة فيها ليست خطأ جديدا (امسحها بـ `clear`) |
 | **لا تُرسَل قيمة سرية** (كلمة مرور، مفتاح، محتوى `.env`) في رسالة أو تذكرة أو بريد | تُرسَل أسطر الحالة فقط (✔ ⚠ ✖)، بعد حذف أي قيمة طويلة تشبه كلمة مرور |
 | **لقطة (snapshot) للآلة الافتراضية** قبل أي تغيير على الأقراص أو الشبكة، وتُحذف بعد التأكد (يوم أو يومين) | تراجع كامل إن ساء شيء؛ واللقطات القديمة تكبر وتبطّئ القرص |
+
+### 0.2 المسار الثابت: الخطوات المجرّبة دون إشكال
+
+خلاصة أول تنصيب فعلي (خادم افتراضي، ديسمبر 2026). كل سطر يمنع مشكلة وقعت، والتفصيل في القسم المذكور وفقرة «دعم تقني»
+فيه. تُحدَّث هذه القائمة مع كل مشكلة جديدة تُحلّ.
+
+| # | الخطوة | ما يجب فعله بالضبط | ما تمنعه | القسم |
+|---|---|---|---|---|
+| 1 | قبل التثبيت | قرصان افتراضيان (نظام وبيانات)، ولقطة (snapshot) قبل كل تغيير على الأقراص أو الشبكة | فقدان العمل عند خطأ | 1، 0.1 |
+| 2 | مثبّت Ubuntu | «Custom storage layout»: مجموعة LVM لكل قرص (`ubuntu-vg` على قرص النظام، `ehimaya-data` على قرص البيانات)، لا تُضِف القرص الثاني إلى مجموعة النظام | حجم `/data` يمتد على القرصين (الحالة د) | 2.5 |
+| 3 | الدخول | من PowerShell: `ssh ehimaya@<العنوان>`، والسطر يبدأ بـ `ehimaya@srv-...:~$` قبل أي أمر | أوامر Linux على Windows | 0.1 |
+| 4 | الجدار الناري | `ADMIN_CIDR=<شبكة الإدارة>,<شبكة VPN> scripts/install/01-system-prepare.sh`؛ الأوامر تُكتب باليد لا تُنسخ من نص عربي | SSH ينقطع عبر VPN، و `Invalid token` | 3.4 |
+| 5 | قرص البيانات | `DATA_DIR=/data` (مركّب) أو `DATA_DISK=/dev/sdb` (فارغ) **قبل Docker**؛ السكربت يربط `/var/lib/docker` و `/var/lib/containerd` معا | الصور (10G) على قرص النظام | 3.6 |
+| 6 | التحقق من الأقراص | بعد `sudo reboot`: `findmnt /data` ثم `findmnt /var/lib/docker` ثم `findmnt /var/lib/containerd` (مجلد واحد في كل أمر)، كلها من `ehimaya--data-data`؛ وأوامر الحالة د لا تُعاد من سجل الأوامر | أسطر fstab مفقودة بعد الإقلاع | 3.6 |
+| 7 | Docker | `daemon.json` بحدود السجلات فقط؛ `dns` فقط إن فشل `docker run --rm busybox:1.37 nslookup github.com` | بطء البناء، امتلاء القرص بالسجلات | 5 |
+| 8 | المستودع | مفتاح نشر للقراءة فقط (`~/.ssh/ehimaya_deploy`)، ولا يُرسَل `.env` ولا كلمة مرور في أي رسالة | تسريب الأسرار | 6، 0.1 |
+| 9 | التشغيل | داخل `tmux`، ومن `/opt/ehimaya` دائما؛ أول إقلاع حتى 20 دقيقة؛ العرض الواقف ليس عطلا: نافذة ثانية و `ps -a` | مهلة أول إقلاع، `couldn't find env file` | 7، 9 |
+| 10 | الاختبار | `python3 infra/smoke/smoke_test.py` بعد كل تشغيل أو نقل، وقبل حذف أي نسخة `.old` | حذف معطيات قبل التأكد | 7 |
+| 11 | المدير الأول | `ADMIN_USER` بأحرف صغيرة (Keycloak يحفظه هكذا)؛ إعادة السكربت آمنة، و `RESET_PASSWORD=1` لكلمة مرور جديدة | `User not found`، سياسة كلمة المرور | 8 |
+| 12 | البحث | `06-optional-profiles.sh search` ثم `knowledge.cli backfill` و `status`: `"backend": "opensearch"` | api تبقى على PostgreSQL | 9 |
+| 13 | المسارات | ملف خريطة مؤرَّخ وبصمته في `.env` مع `ROUTING_URL`، ثم `routing-prepare` | رفض البناء دون بصمة | 9 |
+| 14 | الأسماء | منطقة DNS مستقلة على خادم AD (مثل `onpc.himaya`، لا `.local`)، وموجّه (forwarder) إن لم يكن له إنترنت | NXDOMAIN و SERVFAIL | 11.1 |
+| 15 | التحديث | قبل النشر: `git pull --ff-only` ثم `up -d --build` ثم اختبار الدخان (`12-upgrade.sh` لخادم الإنتاج فقط)؛ لا يُعدَّل على الخادم إلا `.env` | خادم لا يطابق المستودع | 13.3 |
 
 ## 1. العتاد
 
@@ -244,12 +269,13 @@ sudo sysctl --system
 
 ### 3.6 قرص البيانات (اختياري، موصى به في الإنتاج)
 
-الهدف أن يحفظ Docker كل معطياته (قاعدة البيانات، الوسائط، النسخ الاحتياطية) في `/var/lib/docker` على قرص البيانات لا
-على قرص النظام. نفّذ هذا **قبل تثبيت Docker** (القسم 5). ابدأ دائما بالفحص، ولا تنفّذ `mkfs` قبله:
+الهدف أن يحفظ Docker كل معطياته على قرص البيانات لا على قرص النظام، وهي في مجلدين: `/var/lib/docker` (الأحجام:
+قاعدة البيانات، الوسائط، النسخ الاحتياطية) و `/var/lib/containerd` (الصور والحاويات، نحو 10G: Docker 29 وما بعده يحفظها
+في مخزن containerd، و`docker info` يُظهر `driver-type: io.containerd.snapshotter.v1`). يُربط المجلدان معا. نفّذ هذا **قبل تثبيت Docker** (القسم 5). ابدأ دائما بالفحص، ولا تنفّذ `mkfs` قبله:
 
 ```bash
 lsblk -f                                            # الأقراص والأقسام وأنظمة الملفات و LVM
-findmnt /data; grep -E '/data|docker' /etc/fstab    # هل يوجد حجم بيانات مركّب مسبقا؟
+findmnt /data; grep -E '/data|docker|containerd' /etc/fstab   # هل يوجد حجم بيانات مركّب مسبقا؟
 docker info 2>/dev/null | grep -i 'root dir'        # هل Docker مثبت ويحفظ معطيات؟
 ```
 
@@ -265,18 +291,19 @@ docker info 2>/dev/null | grep -i 'root dir'        # هل Docker مثبت وي�
 
 #### الحالة أ: حجم بيانات مركّب مسبقا على `/data` (ربط bind)
 
-لا تهيئة: يُربط المجلد `/data/docker` بـ `/var/lib/docker`.
+لا تهيئة: يُربط `/data/docker` بـ `/var/lib/docker`، و `/data/containerd` بـ `/var/lib/containerd`.
 
 ```bash
-sudo mkdir -p /data/docker /var/lib/docker
+sudo mkdir -p /data/docker /var/lib/docker /data/containerd /var/lib/containerd
 echo '/data/docker /var/lib/docker none bind,x-systemd.requires-mounts-for=/data 0 0' | sudo tee -a /etc/fstab
+echo '/data/containerd /var/lib/containerd none bind,x-systemd.requires-mounts-for=/data 0 0' | sudo tee -a /etc/fstab
 sudo systemctl daemon-reload && sudo mount -a
-findmnt /var/lib/docker                             # المصدر: .../ubuntu--vg-data[/docker]
-df -h /var/lib/docker                               # حجم /data لا حجم قرص النظام
+findmnt -l -o TARGET,SOURCE | grep -E '^(/data|/var/lib/docker|/var/lib/containerd) '   # ثلاثة أسطر: [/docker] و [/containerd]
+df -h /var/lib/docker /var/lib/containerd           # حجم /data لا حجم قرص النظام
 ```
 
 الخيار `x-systemd.requires-mounts-for=/data` يضمن ألا يتم الربط إلا بعد تركيب `/data` عند الإقلاع. تحقّق بإعادة
-تشغيل واحدة (`sudo reboot` ثم `findmnt /var/lib/docker`). بالسكربت: `DATA_DIR=/data scripts/install/01-system-prepare.sh`.
+تشغيل واحدة (`sudo reboot` ثم `findmnt -l -o TARGET,SOURCE | grep -E '^(/data|/var/lib/docker|/var/lib/containerd) '`، والمنتظر ثلاثة أسطر). بالسكربت: `DATA_DIR=/data scripts/install/01-system-prepare.sh`.
 
 #### الحالة ب: قرص ثان فارغ
 
@@ -293,7 +320,7 @@ echo 'LABEL=ehimaya-data /data ext4 defaults,noatime 0 2' | sudo tee -a /etc/fst
 sudo systemctl daemon-reload && sudo mount /data && df -h /data
 ```
 
-ثم أوامر الحالة أ (ربط `/data/docker` بـ `/var/lib/docker`). بالسكربت، الخطوتان معا:
+ثم أوامر الحالة أ (ربط `/data/docker` و `/data/containerd`). بالسكربت، الخطوتان معا:
 `DATA_DISK=/dev/sdb scripts/install/01-system-prepare.sh` (يرفض القرص إن وجد عليه قسما أو نظام ملفات أو LVM).
 
 **تكبير قرص البيانات لاحقا:** بعد أن يكبّر مسؤول المحطة القرص الافتراضي:
@@ -301,14 +328,22 @@ sudo systemctl daemon-reload && sudo mount /data && df -h /data
 
 #### الحالة ج: Docker مثبت من قبل
 
+المنظومة تتوقف بضع دقائق. يُنقل المجلدان كلاهما (نفّذ داخل `tmux`، سطرا سطرا):
+
 ```bash
-sudo systemctl stop docker docker.socket
-sudo rsync -aHAX /var/lib/docker/ /data/docker/     # أو إلى القرص الجديد بعد تركيبه مؤقتا
+sudo systemctl stop docker docker.socket containerd
+sudo mkdir -p /data/docker /data/containerd
+sudo rsync -aHAX /var/lib/docker/ /data/docker/
+sudo rsync -aHAX /var/lib/containerd/ /data/containerd/
 sudo mv /var/lib/docker /var/lib/docker.old && sudo mkdir /var/lib/docker
-# ثم سطر fstab للحالة أ أو ب، و mount -a، ثم:
-sudo systemctl start docker && docker info | grep -i 'root dir'
-# بعد التأكد أن المنظومة تعمل: sudo rm -rf /var/lib/docker.old
+sudo mv /var/lib/containerd /var/lib/containerd.old && sudo mkdir /var/lib/containerd
+# ثم سطرا fstab للحالة أ، و daemon-reload و mount -a، ثم:
+sudo systemctl start containerd docker && docker info | grep -i 'root dir'
+cd /opt/ehimaya && docker compose --env-file .env -f infra/compose.yml up -d
+# بعد أن ينجح اختبار الدخان (القسم 7): sudo rm -rf /var/lib/docker.old /var/lib/containerd.old
 ```
+
+إن كان `/var/lib/docker` مربوطا من قبل ولم يبق على قرص النظام إلا `/var/lib/containerd`، فانقل هذا وحده بالأوامر نفسها.
 
 #### الحالة د: حجم بيانات يمتد على القرصين (إصلاح التركيبة)
 
@@ -316,15 +351,19 @@ sudo systemctl start docker && docker info | grep -i 'root dir'
 الثاني أُضيف إلى مجموعة النظام. الإصلاح يحذف حجم البيانات ويعيد إنشاءه على `sdb` وحده، فلا يُنفَّذ إلا و**`/data`
 فارغ وDocker غير مثبت** (وإلا انقل المعطيات أولا كما في الحالة ج). خذ لقطة (snapshot) للآلة الافتراضية قبله.
 
+**أوامر هذه الحالة تُنفَّذ مرة واحدة.** السطر `sed -i ... /etc/fstab` في الخطوة 2 يحذف أسطر `/data` والربط: إن أُعيد
+لاحقا من سجل الأوامر (السهم ↑ أو `Ctrl+r`) يمحو أسطر التركيبة الصحيحة، ولا يظهر الأثر إلا بعد إعادة التشغيل (انظر
+«دعم تقني» أسفله).
+
 ```bash
 # 1. فحص: sdb لا يحمل إلا حجم البيانات، و /data فارغ (أو فيه docker/ فارغ فقط)
 sudo pvs && sudo lvs -a -o +devices
 ls -A /data /data/docker
 
 # 2. فكّ التركيب وحذف السطرين من fstab (مع نسخة احتياطية)
-sudo umount /var/lib/docker 2>/dev/null; sudo umount /data
+sudo umount /var/lib/containerd /var/lib/docker 2>/dev/null; sudo umount /data
 sudo cp /etc/fstab /etc/fstab.bak
-sudo sed -i -e '\#[[:space:]]/data[[:space:]]#d' -e '\#[[:space:]]/var/lib/docker[[:space:]]#d' /etc/fstab
+sudo sed -i -e '\#[[:space:]]/data[[:space:]]#d' -e '\#[[:space:]]/var/lib/docker[[:space:]]#d' -e '\#[[:space:]]/var/lib/containerd[[:space:]]#d' /etc/fstab
 
 # 3. حذف حجم البيانات وإخراج sdb من مجموعة النظام
 sudo lvremove ubuntu-vg/data
@@ -334,12 +373,20 @@ sudo pvs                                            # ubuntu-vg على sda3 وح
 ```
 
 ثم أوامر الحالة ب (مجموعة `ehimaya-data` على `sdb`)، ثم الحالة أ (ربط Docker)، ثم `sudo reboot` والتحقق:
-`lsblk` يُظهر `ehimaya--data-data` تحت `sdb` وحده، و `findmnt /data /var/lib/docker` يُظهر الاثنين.
+`lsblk` يُظهر `ehimaya--data-data` تحت `sdb` وحده، و `findmnt -l -o TARGET,SOURCE | grep -E '^(/data|/var/lib/docker|/var/lib/containerd) '` يُظهر الثلاثة. (`findmnt` يقبل مجلدا واحدا: مجلدان في سطر واحد يُفهمان مصدرا ووجهة، فلا يظهر شيء.)
 المساحة التي تحرّرت في `ubuntu-vg` تبقى حرة لتوسيع النظام عند الحاجة: `sudo lvextend -r -L +20G ubuntu-vg/ubuntu-lv`.
 
 **التكرار:** حجم LVM الموزّع على قرصين دون RAID (مثل `ubuntu--vg-data` على `sda3` و `sdb`) يفقد معطياته كلها إن
 تعطّل أحد القرصين. في هذه الحالة النسخ الاحتياطي اليومي إلى موقع ثان (القسم 13.1) إلزامي، أو اطلب من مسؤول المحطة
 أقراصا افتراضية على تخزين مكرّر.
+
+#### دعم تقني (القسم 3.6)
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| قرص النظام ممتلئ أكثر من المتوقع (`df -h /` نحو 22G) رغم ربط `/var/lib/docker` | Docker 29 يحفظ الصور في `/var/lib/containerd` (نحو 10G)، وهو على قرص النظام. الفحص: `sudo du -xhd1 /var \| sort -h` ثم `docker info \| grep -i driver-type` (`io.containerd.snapshotter.v1`) | انقل `/var/lib/containerd` إلى `/data/containerd` بأوامر الحالة ج، وأضف سطره في fstab (الحالة أ). المنتظر: `/` ينزل نحو 10G |
+| `docker compose up -d` يقف عند «up 11/16» بعد النقل | العرض وحده توقف، والحاويات تعمل | `Ctrl+C` (آمن، الحاويات تبقى تعمل)، ثم من `/opt/ehimaya`: `docker compose --env-file .env -f infra/compose.yml ps -a`. الخدمات الدائمة `Up`، والمهام التي تعمل مرة واحدة (migrate، db-roles، keycloak-sync، `*-init`) `Exited (0)`: هذه حالتها الطبيعية. خدمة `unhealthy` أو `Exited (1)`: `logs <الخدمة>` |
+| بعد إعادة التشغيل `/data` غير مركّب، و `grep -E '/data\|docker' /etc/fstab` لا يُظهر شيئا | أسطر fstab حُذفت: غالبا أعيد أمر `sed -i` للحالة د من سجل الأوامر | `ls -l /etc/fstab*` (تاريخ التعديل، والنسخة `fstab.bak`)، ثم أعد الأسطر: `LABEL=ehimaya-data /data ext4 defaults,noatime 0 2` وسطرا الربط (الحالة أ)، ثم `sudo findmnt --verify` (0 أخطاء) و `sudo systemctl daemon-reload && sudo mount -a` |
 
 ## 4. Git و OpenSSL
 
@@ -618,7 +665,7 @@ Authenticator).
 |---|---|---|---|
 | `ai` | خدمة الذكاء الاصطناعي و Ollama | تفريغ المكالمات الصوتية، الترجمة، القراءة المهيكلة للبلاغ، البحث الدلالي | نحو 6 GB نماذج في ملف `cpu`، تُنزَّل مرة واحدة |
 | `vision` | خدمة الرؤية (YOLOX، ONNX Runtime) | كشف الحريق والدخان والأشخاص في الصور والبث | معالج فقط |
-| `search` | OpenSearch 2.19.6 | البحث في مكتبة الأحداث والذاكرة الوطنية (دائم في الإنتاج) | 1 إلى 2 GB ذاكرة |
+| `search` | OpenSearch 3.10.0 | البحث في مكتبة الأحداث والذاكرة الوطنية (دائم في الإنتاج) | 1 إلى 2 GB ذاكرة |
 | `routing` | Valhalla 3.9.1 + خريطة تونس (Geofabrik) | حساب المسارات والوقت إلى الموقع | تنزيل الخريطة وبناؤها مرة واحدة |
 | `terrain` | نموذج التضاريس Copernicus GLO-90 | انتشار الحرائق واتجاه الجريان | نحو 115 MB |
 | `sim` **[SIM]** | محاكيات البث والمكالمات | العروض والتجارب فقط | — |
@@ -631,8 +678,50 @@ docker compose --env-file .env -f infra/compose.yml --profile search --profile r
 docker compose --env-file .env -f infra/compose.yml --profile sim up -d          # [SIM] للتجربة فقط
 ```
 
+**ربط البحث بـ api:** دون الإنتاج يبقى `OPENSEARCH_URL` فارغا في `.env` (في الإنتاج يضبطه `compose.prod.yml`)، فتبقى
+`api` على بحث PostgreSQL رغم أن OpenSearch يعمل. السكربت `06-optional-profiles.sh search` يضبطه؛ ويدويا:
+
+```bash
+sed -i 's#^OPENSEARCH_URL=$#OPENSEARCH_URL=https://opensearch:9200#' .env
+docker compose --env-file .env -f infra/compose.yml --profile search up -d
+docker compose --env-file .env -f infra/compose.yml exec api python -m app.modules.knowledge.cli backfill   # فهرسة المكتبة
+docker compose --env-file .env -f infra/compose.yml exec api python -m app.modules.knowledge.cli status
+```
+
 النماذج وأصولها ورخصها في `docs/versions.md` (طبقة الذكاء الاصطناعي، الرؤية الحاسوبية). كل النماذج تعمل على خوادمنا ولا
 تُرسل أي معطيات إلى خدمة خارجية.
+
+### المسارات (`routing`): بصمة الخريطة أولا
+
+المحرّك لا يُبنى دون بصمة SHA-256 لملف خريطة تونس المؤرَّخ (لا `tunisia-latest`)، حتى لا تُبنى المسارات على ملف غير الذي
+اختير. التفاصيل في `docs/decision-support.md`. أمرا أمرا:
+
+```bash
+cd /tmp && curl -fLO https://download.geofabrik.de/africa/tunisia-260901.osm.pbf     # نحو 100 MB
+sha256sum tunisia-260901.osm.pbf                                                  # البصمة: 64 حرفا (ليست سرا)
+cd /opt/ehimaya
+sed -i 's#^ROUTING_OSM_SHA256=$#ROUTING_OSM_SHA256=<البصمة>#' .env
+sed -i 's#^ROUTING_URL=$#ROUTING_URL=http://routing:8002#' .env
+grep -E '^ROUTING_(URL|OSM_SHA256)=' .env                                         # السطران بقيمتيهما
+docker compose --env-file .env -f infra/compose.yml --profile routing run --rm routing-prepare   # بضع دقائق، 2 GB ذاكرة
+docker compose --env-file .env -f infra/compose.yml --profile routing up -d
+docker compose --env-file .env -f infra/compose.yml ps routing api                # الاثنان healthy
+```
+
+دون `ROUTING_URL` تعمل المنظومة بتقدير خط مستقيم (`"engine":"fallback"`). لتحديث الخريطة: ملف مؤرَّخ أحدث، وبصمته، ثم
+`routing-prepare` من جديد.
+
+#### دعم تقني (القسم 9)
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| OpenSearch `healthy` لكن `knowledge.cli status` يُظهر `"backend": "postgres"` | `OPENSEARCH_URL` فارغ في `.env` خارج الإنتاج | الأوامر أعلاه (ربط البحث بـ api)، أو `06-optional-profiles.sh search` |
+| `knowledge.cli backfill` يتوقف بـ `KeyError: <Kind.REGISTER: 'register'>` | خلل في الكود قبل PR 386: نوع «المخططات والتعليمات» بلا استعلام | بعد التحديث يعمل الأمر كاملا. قبله: `backfill --kinds memory,report_doc,incident,report,transcript,procedure` |
+| `status` يُظهر `unembedded` لكل العناصر | البحث الدلالي يحتاج خدمة `ai` | طبيعي قبل تشغيل الملف `ai`؛ بعده `backfill` من جديد |
+| `couldn't find env file: /home/ehimaya/.env` | الأمر نُفّذ من المجلد الرئيسي | `cd /opt/ehimaya` أولا: كل أوامر compose تُنفَّذ من هناك |
+| `up -d` يقف عند `Starting` لمهام `*-init` و `Ctrl+C` لا يستجيب | العرض وحده واقف؛ الحاويات تعمل. في Windows Terminal يصير `Ctrl+C` نسخا إن كان نص محدَّد | نافذة ثانية (`Ctrl+b` ثم `c` في `tmux`، أو `ssh` جديد) و `ps -a`: المهام `Exited (0)` والخدمات `healthy` |
+| `routing-prepare` يطبع عشرات `WARN ... is degenerate and will be skipped` (الجزائر، ليبيا) و `ERROR sqlite3_step() ... admin_access.admin_id` | ملف تونس يحوي حدود الجيران ناقصة، وجدول الدول لخريطة العالم | طبيعي، يقول المحرّك نفسه «Ignore if not using a planet extract». المهم آخر سطر: `routing graph ready: <البصمة>` |
+| `routing-prepare` يرفض: `ROUTING_OSM_SHA256 must be 64 lowercase hex characters` أو `checksum mismatch` | البصمة غائبة أو منسوخة ناقصة، أو الملف تغيّر | أعد `sha256sum` وانسخ الحروف الـ64 كاملة؛ ملف `curl` بـ `404`: اختر تاريخا أحدث من صفحة Geofabrik |
 
 ### بيانات الطبقات (أماكن الخدمات على الخريطة)
 

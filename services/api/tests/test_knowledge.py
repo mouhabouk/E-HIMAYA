@@ -779,6 +779,18 @@ async def test_backfill_command_rebuilds_rows(client: httpx.AsyncClient, staff: 
         assert await documents.find_row(s, "memory", eid) is not None
 
 
+def test_backfill_lists_every_kind() -> None:
+    """The backfill command reads every kind (the register was missing: KeyError on a fresh server, 2026-12-06)."""
+    assert set(indexer._ALL) == set(Kind)
+    assert set(indexer._ALL) == set(documents._BUILDERS)
+
+
+async def test_backfill_all_kinds_runs(client: httpx.AsyncClient, staff: Staff) -> None:
+    await publish(client, staff, entry_body(unique_word()))
+    counts = await indexer.backfill(get_system_sessionmaker())
+    assert counts["upserted"] + counts["unchanged"] >= 1
+
+
 # ---------------------------------------------------------------- OpenSearch (only with a real server)
 
 OPENSEARCH_URL = os.environ.get("OPENSEARCH_URL")

@@ -424,6 +424,8 @@ _ALL: dict[Kind, str] = {
     Kind.REPORT: "SELECT id::text AS id FROM reports.report WHERE anonymised_at IS NULL AND status <> 'rejected'",
     Kind.TRANSCRIPT: "SELECT id::text AS id FROM reports.media WHERE transcript_enc IS NOT NULL AND status = 'stored'",
     Kind.PROCEDURE: "SELECT id FROM decision.procedure_chunk",
+    # Drafts and command/restricted documents are left to documents._register, which returns None for them.
+    Kind.REGISTER: "SELECT id::text AS id FROM register.document WHERE status <> 'draft'",
 }
 
 

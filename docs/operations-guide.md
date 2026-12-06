@@ -334,6 +334,8 @@ EH_HOME=. .venv/bin/python tools/sim_badge.py purge --apply --by "<الاسم>" 
 | ping يجيب و `ssh` ينتهي بـ `Connection timed out` (عبر VPN) | الجدار الناري لا يسمح بالمنفذ 22 من شبكة VPN | من شاشة الآلة الافتراضية: `sudo ufw allow from <شبكة VPN> to any port 22 proto tcp` (`install-guide.md` §3.4.1) |
 | `ufw` يرفض الأمر بـ `Invalid token` | رموز اتجاه خفية نُسخت من نص عربي | اكتب الأمر بيدك |
 | `lsblk` يُظهر حجم `/data` تحت قرص النظام والقرص الثاني معا | القرص الثاني أُضيف إلى مجموعة النظام عند التثبيت | لا `mkfs` على `sdb`: أصلح التركيبة قبل Docker (`install-guide.md` §3.6 الحالة د)، والتقسيم الصحيح في §2.5 |
+| `df -h /` يبقى مرتفعا (نحو 22G) رغم ربط `/var/lib/docker` بـ `/data` | Docker 29 يحفظ الصور في `/var/lib/containerd` على قرص النظام | انقله إلى `/data/containerd` وأضف سطر ربطه في fstab (`install-guide.md` §3.6 الحالة ج و«دعم تقني») |
+| بعد إعادة التشغيل `/data` غير مركّب وأسطره غائبة من `/etc/fstab` | أمر `sed -i` للحالة د أُعيد من سجل الأوامر | أعد الأسطر الثلاثة، ثم `sudo findmnt --verify` و `mount -a` (`install-guide.md` §3.6 «دعم تقني») |
 | OpenSearch يتوقف | `vm.max_map_count` | `01-system-prepare.sh` يضبطه؛ أو `sudo sysctl -w vm.max_map_count=262144` |
 | الهاتف لا يصل إلى الخادم | العناوين أو الشهادة | أعد البناء بـ `13-build-apk.sh` بعناوين `*_HOST` الصحيحة |
 | `docker build` يتوقف عند تنزيل الصور | حدود Docker Hub أو DNS | `DOCKER_DNS` في `02-docker-install.sh`، أو حزمة الصور دون إنترنت (`install-guide.md` §13.4) |
