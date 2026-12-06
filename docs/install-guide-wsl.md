@@ -298,6 +298,27 @@ $ npx playwright install --with-deps chromium                                   
 
 لا تثبّت Node.js أو Python على Windows لهذا المشروع: كل شيء داخل WSL، عدا تطبيق الهاتف.
 
+#### دعم تقني: أدوات المراجع الحية (`scripts/refresh-all.sh` ومخططات UML)
+
+ظهر في 2026-12-06 عند أول إعادة بناء للمراجع على حاسوب تطوير: توقّف التشغيل لغياب أربع أدوات.
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| `permission denied` على `/var/run/docker.sock` | حساب Ubuntu (مثلا `ehimaya`) خارج مجموعة `docker` | `sudo usermod -aG docker $USER`، ثم في PowerShell `wsl --shutdown` وافتح Ubuntu من جديد |
+| Docker Desktop يتوقف بعد تشغيله مباشرة | ينتظر قبول شاشة الرخصة | استعمل Docker Engine داخل Ubuntu (§5.1)، أو اقبل الرخصة مرة وفعّل WSL Integration لتوزيعة Ubuntu |
+| مخططات UML لا تُرسم | PlantUML وJava غير مثبتين | `sudo apt install -y plantuml default-jre-headless` |
+| النموذج العلائقي لا يُولَّد | Graphviz غير مثبت | `sudo apt install -y graphviz` |
+| ملفات Word لا تتحول إلى PDF | LibreOffice غير مثبت | `sudo apt install -y libreoffice-writer-nogui` |
+
+الأمر الواحد قبل أول تشغيل لـ `refresh-all.sh`:
+
+```bash
+$ sudo usermod -aG docker $USER && sudo apt update \
+    && sudo apt install -y graphviz plantuml default-jre-headless libreoffice-writer-nogui
+```
+
+ثم `wsl --shutdown` في PowerShell حتى تسري عضوية المجموعة.
+
 ## 10. تطبيق الهاتف (على Windows)
 
 **التوصية:** Flutter و Android Studio على Windows لا داخل WSL. محاكي أندرويد يحتاج تسريع العتاد الذي يوفره Windows، والهاتف

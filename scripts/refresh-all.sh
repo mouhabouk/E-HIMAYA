@@ -43,6 +43,17 @@ PY="$ROOT/services/api/.venv/bin/python"
 DB=${MIGRATION_DATABASE_URL:-${DATABASE_URL:?DATABASE_URL is needed}}
 DB=${DB/+asyncpg/}
 
+# Tools checked first, with the one-line fix (docs/install-guide-wsl.md §9, «دعم تقني: أدوات المراجع الحية»).
+missing=""
+command -v dot >/dev/null || missing="$missing graphviz"
+command -v node >/dev/null || missing="$missing node(nvm install 22)"
+command -v soffice >/dev/null || echo "note: LibreOffice missing, the Word files will not be turned into PDF (sudo apt install -y libreoffice-writer-nogui)"
+command -v plantuml >/dev/null || echo "note: PlantUML missing, the UML diagrams (docs/deliverables/uml) cannot be rendered (sudo apt install -y plantuml default-jre-headless)"
+if [ -n "$missing" ]; then
+  echo "missing:$missing — see docs/install-guide-wsl.md §9 «دعم تقني»: sudo apt install -y graphviz plantuml default-jre-headless libreoffice-writer-nogui" >&2
+  exit 1
+fi
+
 echo "0/6 menu: one source, every screen reached"
 python3 "$ROOT/scripts/menu/sync.py" --check
 python3 "$ROOT/scripts/menu/check.py"
