@@ -23,11 +23,13 @@ import { allowed, useCan, useMyFeatures } from "../lib/features";
 import { useDebounced, useFormat, useGouvernorats } from "../lib/hooks";
 import { DEFAULT_ORG_FILTERS } from "../lib/orgs";
 import {
+  BODY_COLOURS,
   CALL_RESULTS,
   LIAISON_CATEGORIES,
   RESULT_TONE,
   categoryLook,
   liaisonKeys,
+  type BodyColour,
   type CallResult,
   type ContactBody,
   type HistoryRow,
@@ -288,6 +290,11 @@ function BodyCard({
           </span>
         </div>
         <Pill tone={look.tone}>{t(`liaison.category.${body.category}`)}</Pill>
+        {body.colour && (
+          <Pill tone={body.colour}>
+            {t(`liaison.colour.${body.colour}`)}
+          </Pill>
+        )}
         {body.country && (
           <Pill tone="sky">
             <bdi className="mono">{body.country}</bdi>
@@ -505,6 +512,7 @@ function BodyEditForm({
   const [country, setCountry] = useState(body.country ?? "");
   const [diplomatic, setDiplomatic] = useState(body.diplomatic_contact ?? "");
   const abroad = category === "international";
+  const [colour, setColour] = useState<BodyColour | "">(body.colour ?? "");
   // Self-audit item 9: the institution this body is (its address and phone then follow the institution).
   const [org, setOrg] = useState<{ id: string; name: string } | null>(
     body.org_id ? { id: body.org_id, name: body.org_name ?? "" } : null,
@@ -523,6 +531,7 @@ function BodyEditForm({
         ...(abroad
           ? { country: country.trim().toUpperCase(), diplomatic_contact: diplomatic.trim() || null }
           : {}),
+        ...((colour || null) !== (body.colour ?? null) ? { colour: colour || null } : {}),
         version: body.version,
       }),
     onSuccess: () => {
@@ -615,6 +624,21 @@ function BodyEditForm({
             onDiplomatic={setDiplomatic}
           />
         )}
+        <div className="field">
+          <label htmlFor={`${base}-colour`}>{t("liaison.colour.label")}</label>
+          <select
+            id={`${base}-colour`}
+            value={colour}
+            onChange={(e) => setColour(e.target.value as BodyColour | "")}
+          >
+            <option value="">{t("liaison.colour.none")}</option>
+            {BODY_COLOURS.map((c) => (
+              <option key={c} value={c}>
+                {t(`liaison.colour.${c}`)}
+              </option>
+            ))}
+          </select>
+        </div>
         <BodyOrgPicker value={org} onChange={setOrg} />
       </div>
       {linked && <p className="muted">{t("liaison.org.follows")}</p>}

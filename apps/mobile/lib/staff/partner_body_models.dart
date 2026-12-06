@@ -2,6 +2,8 @@
 /// the crisis committee and the authorities give its body (`/api/v1/staff/body`).
 library;
 
+import '../core/ui/tokens.dart';
+
 /// The member and its body, with what the system administrator hides of the window.
 class BodyMe {
   const BodyMe({
@@ -12,6 +14,7 @@ class BodyMe {
     this.title,
     this.accountsManager = false,
     this.hiddenFeatures = const {},
+    this.colour,
   });
 
   factory BodyMe.fromJson(Map<String, dynamic> j) => BodyMe(
@@ -24,6 +27,7 @@ class BodyMe {
     hiddenFeatures: {
       for (final k in j['hidden_features'] as List? ?? const []) k as String,
     },
+    colour: j['colour'] as String?,
   );
 
   final String bodyId;
@@ -35,6 +39,12 @@ class BodyMe {
   /// Phase 3c: the member the system administrator named to keep the body's list of members.
   final bool accountsManager;
   final Set<String> hiddenFeatures;
+
+  /// Partner app (0173): the body's own colour, one of the design tones; null keeps the royal navy.
+  final String? colour;
+
+  /// The body's tone inside the royal frame: its own colour when the room set one, the navy otherwise.
+  Tone get tone => Tone.values.asNameMap()[colour] ?? Tone.navy;
 
   /// False when the administrator hid [key] or its page; the server refuses it anyway.
   bool shows(String key) =>

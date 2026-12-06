@@ -126,6 +126,7 @@ def _body_out(
         version=b.version,
         channel=b.channel or "phone",
         mode="inside" if b.mode == "inside" else "contacted",
+        colour=b.colour,
         mode_changed_by_name=b.mode_changed_by_name,
         mode_changed_at=b.mode_changed_at,
         accounts_cap=b.accounts_cap,
@@ -281,6 +282,7 @@ async def create_body(session: AsyncSession, principal: Principal, data: schemas
         origin_incident_id=data.origin_incident_id,
         country=_country(data.category, data.country),
         diplomatic_contact=data.diplomatic_contact,
+        colour=data.colour,
         created_by_name=name,
         updated_by_name=name,
     )

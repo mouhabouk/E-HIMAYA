@@ -2360,6 +2360,7 @@ erDiagram
         text updated_by_name
         integer version
         text mode
+        text colour
         text country
         text diplomatic_contact
         text mode_changed_by_name

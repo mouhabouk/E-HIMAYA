@@ -8556,6 +8556,28 @@
             "title": "Category",
             "type": "string"
           },
+          "colour": {
+            "anyOf": [
+              {
+                "enum": [
+                  "navy",
+                  "teal",
+                  "green",
+                  "amber",
+                  "purple",
+                  "sky",
+                  "orange",
+                  "pink",
+                  "slate"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          },
           "country": {
             "anyOf": [
               {
@@ -8697,6 +8719,17 @@
             "title": "Body Name",
             "type": "string"
           },
+          "colour": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          },
           "full_name": {
             "title": "Full Name",
             "type": "string"
@@ -8827,6 +8860,17 @@
             "default": "phone",
             "title": "Channel",
             "type": "string"
+          },
+          "colour": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
           },
           "country": {
             "anyOf": [
@@ -9062,6 +9106,28 @@
               }
             ],
             "title": "Category"
+          },
+          "colour": {
+            "anyOf": [
+              {
+                "enum": [
+                  "navy",
+                  "teal",
+                  "green",
+                  "amber",
+                  "purple",
+                  "sky",
+                  "orange",
+                  "pink",
+                  "slate"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
           },
           "country": {
             "anyOf": [

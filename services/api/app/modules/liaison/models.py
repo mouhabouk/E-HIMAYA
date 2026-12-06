@@ -47,6 +47,8 @@ class Body(Base):
     version: Mapped[int] = mapped_column(Integer, server_default="1")
     # Crisis management (0148): "contacted" (the default, by phone) or "inside" the platform; the sysadmin decides.
     mode: Mapped[str] = mapped_column(Text, server_default="contacted")
+    # «ء-حماية شريك» (0173): the body's tone inside the royal frame (empty: the royal colour alone).
+    colour: Mapped[str | None] = mapped_column(Text)
     country: Mapped[str | None] = mapped_column(Text)
     diplomatic_contact: Mapped[str | None] = mapped_column(Text)
     mode_changed_by_name: Mapped[str | None] = mapped_column(Text)
