@@ -257,6 +257,48 @@ void requestsTests() {
     expect(launched, isEmpty);
   });
 
+  testWidgets('hand-over: the body hands the mission over on one record', (
+    tester,
+  ) async {
+    final server = FakeCrewServer()
+      ..partnerBody = true
+      ..bodyRequests.add({..._shared(), 'state': 'accepted'})
+      ..bodyRequests.add({
+        ..._shared(),
+        'id': 'sh-2',
+        'state': 'on_scene',
+        'handed_to': 'Santé',
+        'handed_state': 'en_route',
+      });
+    final store = await signedInStore();
+    await store.write('staff_roles_v1', 'partner_body');
+    await pumpStaffApp(tester, server, store: store, partner: true);
+    await enterPin(tester, '123456');
+    await enterPin(tester, '123456');
+    await tester.pumpAndSettle();
+
+    // Handed over already: who took it and their step, no second hand-over.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('request-sh-2-handed')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('request-sh-2-handed')), findsOneWidget);
+    expect(find.byKey(const Key('request-sh-2-handover')), findsNothing);
+
+    await tester.ensureVisible(find.byKey(const Key('request-sh-1-handover')));
+    await tester.tap(find.byKey(const Key('request-sh-1-handover')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('handover-ok')));
+    await tester.pumpAndSettle();
+    expect(server.bodyAsked.last, {
+      'nature': 'handover',
+      'handover_of': 'sh-1',
+      'handover_what': 'injured',
+      'title': server.bodyAsked.last['title'],
+    });
+  });
+
   testWidgets('PTN-V phase 2: the body asks the room; the administrator '
       'withholds the answer', (tester) async {
     final server = FakeCrewServer()

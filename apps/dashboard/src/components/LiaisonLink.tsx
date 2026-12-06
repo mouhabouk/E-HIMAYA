@@ -10,6 +10,7 @@ import {
   ALWAYS_FIELDS,
   CHANNELS,
   CHANNEL_TONE,
+  HANDOVER_WHATS,
   TALKING,
   PERSONAL_FIELDS,
   SHARE_FIELDS,
@@ -18,6 +19,7 @@ import {
   type AgreementIn,
   type Channel,
   type ContactBody,
+  type HandoverWhat,
   type IncidentLiaison,
   type Party,
   type Rule,
@@ -322,8 +324,25 @@ function ShareView({
     },
   });
   const talks = TALKING.includes(share.channel);
+  // Hand-over (Yamen 2026-12-06): the room hands the report over to the body (the injured to health ...).
+  const canHandOver = useCan("liaison.handover", write);
+  const [what, setWhat] = useState<HandoverWhat>("injured");
+  const handOver = useMutation({
+    mutationFn: () => api.liaisonHandOver(incidentId, party.id, what),
+    onSuccess: saved,
+  });
+  const handed = share.purpose === "handover";
   return (
     <div className="liaison-share-view">
+      {handed && (
+        <p className="liaison-share-view__handover">
+          <Pill tone="purple">
+            {t(`liaison.handover.what.${share.handover_what ?? "other"}`)}
+          </Pill>{" "}
+          {share.handed_at &&
+            t("liaison.handover.at", { time: fmt.time(share.handed_at) })}
+        </p>
+      )}
       <StageTrack
         steps={shareStages(share, t)}
         label={t("liaison.share.track", { body: party.body_name })}
@@ -426,10 +445,36 @@ function ShareView({
           >
             <Icon name="sync" size={16} /> {t("liaison.share.update")}
           </button>
+          {canHandOver && !handed && share.state !== "declined" && (
+            <span className="liaison-handover">
+              <label htmlFor={`${base}-what`} className="visually-hidden">
+                {t("liaison.handover.whatLabel")}
+              </label>
+              <select
+                id={`${base}-what`}
+                value={what}
+                onChange={(e) => setWhat(e.target.value as HandoverWhat)}
+              >
+                {HANDOVER_WHATS.map((w) => (
+                  <option key={w} value={w}>
+                    {t(`liaison.handover.what.${w}`)}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="btn btn--small"
+                disabled={handOver.isPending}
+                onClick={() => handOver.mutate()}
+              >
+                {t("liaison.handover.button", { body: party.body_name })}
+              </button>
+            </span>
+          )}
         </div>
       )}
-      {(update.isError || message.isError) && (
-        <ErrorBox error={update.error ?? message.error} />
+      {(update.isError || message.isError || handOver.isError) && (
+        <ErrorBox error={update.error ?? message.error ?? handOver.error} />
       )}
     </div>
   );

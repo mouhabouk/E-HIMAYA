@@ -11671,7 +11671,8 @@
       "empty": "Rien de reçu.",
       "kind": {
         "incident": "Incident",
-        "support": "Demande de renfort"
+        "support": "Demande de renfort",
+        "handover": "Mission passée"
       },
       "col": {
         "received": "Reçu",
@@ -11796,6 +11797,17 @@
       "orange": "Orange",
       "pink": "Rose",
       "slate": "Ardoise"
+    },
+    "handover": {
+      "button": "Passer à {{body}}",
+      "whatLabel": "Ce qui est passé",
+      "at": "Passée à {{time}}",
+      "what": {
+        "injured": "Blessé passé",
+        "fire": "Feu passé",
+        "scene": "Site passé",
+        "other": "Mission passée"
+      }
     }
   },
   "par": {

@@ -208,6 +208,9 @@ async def share_out(session: AsyncSession, share: Share, now: datetime) -> schem
         simulated=share.simulated,
         by_name=share.by_name,
         messages=[_message_out(m) for m in messages],
+        purpose=share.purpose,
+        handover_what=share.handover_what,
+        handed_at=share.handed_at,
     )
 
 
@@ -244,9 +247,15 @@ async def share(
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "field_not_allowed")
     if any(profile[f] == "reason" for f in fields) and not data.reason:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "reason_required")
+    handover = data.purpose == "handover"
+    if handover and data.handover_what is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "handover_what_required")
     now = _now()
     name = audit.name_of(principal)
     row = Share(
+        purpose=data.purpose,
+        handover_what=data.handover_what if handover else None,
+        handed_at=now if handover else None,
         party_id=party.id,
         incident_id=incident.id,
         gouvernorat_code=incident.gouvernorat_code,
@@ -328,6 +337,30 @@ async def update_share(
     row.updated_at = now
     await _record(session, principal, "share_update", f"incident:{incident.id}", incident.gouvernorat_code)
     return await share_out(session, row, _now())
+
+
+async def hand_over(
+    session: AsyncSession, principal: Principal, incident: Incident, party_id: uuid.UUID, data: schemas.HandoverIn
+) -> schemas.ShareOut:
+    """The room hands a report it shared over to the body (the injured to health ...), on the same share: the body
+    reads it as a hand-over in its app, and answers it with the same steps."""
+    exchange.require_open(incident)
+    row, body = await _share(session, incident, party_id)
+    if row.state == "declined":
+        raise HTTPException(status.HTTP_409_CONFLICT, "closed_record")
+    if row.purpose == "handover":
+        raise HTTPException(status.HTTP_409_CONFLICT, "already_handed_over")
+    now = _now()
+    row.purpose, row.handover_what, row.handed_at, row.updated_at = "handover", data.what, now, now
+    await session.flush()
+    if row.channel == exchange.APP:
+        from app.modules.liaison import body_push
+
+        await body_push.notify_request(session, body.id, row.id)
+    await _record(
+        session, principal, "share_handover", f"incident:{incident.id}", incident.gouvernorat_code, what=data.what
+    )
+    return await share_out(session, row, now)
 
 
 async def send_message(
@@ -413,6 +446,7 @@ async def _inbound_out(session: AsyncSession, inbound: Inbound, body: Body) -> s
         body_name=body.name,
         channel=exchange.channel_of(body),
         kind=inbound.kind,
+        handover_what=inbound.handover_what,
         category=inbound.category,
         title=inbound.title,
         description=inbound.description,

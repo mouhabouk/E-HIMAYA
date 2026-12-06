@@ -1194,6 +1194,7 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     liaisonShareOffer: vi.fn(),
     liaisonShare: vi.fn(),
     liaisonShareUpdate: vi.fn(),
+    liaisonHandOver: vi.fn(),
     liaisonMessage: vi.fn(),
     liaisonInbox: vi.fn(() => Promise.resolve([])),
     liaisonInboxCreate: vi.fn(),

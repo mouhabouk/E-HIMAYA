@@ -2476,6 +2476,8 @@ erDiagram
         datetime answer_eta_at
         text answer_reason
         text answered_by_name
+        uuid handover_of
+        text handover_what
     }
     liaison__incident_level {
         uuid incident_id PK,FK
@@ -2552,6 +2554,9 @@ erDiagram
         datetime call_bar_at
         boolean simulated
         text by_name
+        text purpose
+        text handover_what
+        datetime handed_at
         datetime updated_at
     }
     geo__gouvernorat ||--o{ liaison__agreement : "gouvernorat_code"

@@ -404,6 +404,13 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /liaison/incidents/{incident_id}/parties/{party_id}/messages",
             act_as=R.OPERATOR,
         ),
+        # «ء-حماية شريك» (Yamen 2026-12-06): the room hands a shared report over to the body (the injured to health).
+        button(
+            "liaison.handover",
+            ("تسليم المهمة إلى الجهة", "Passation à l'organisme", "Hand over to the body"),
+            "POST /liaison/incidents/{incident_id}/parties/{party_id}/share/handover",
+            act_as=R.OPERATOR,
+        ),
         tab(
             "liaison.inbox",
             ("الوارد من الجهات", "Reçu des organismes", "Inbox from the bodies"),
@@ -4288,6 +4295,8 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         button("partner_body_requests.teams", ("مواقع فرقنا داخل الطلب", "Positions des équipes", "Team positions")),
         button("partner_body_requests.push", ("إشعار فوري بالطلبات", "Notification des demandes", "Request alert")),
+        # Hand-over between bodies (Yamen 2026-12-06): a request of nature handover, on the request handed over.
+        button("partner_body_requests.handover", ("تسليم المهمة", "Passation de la mission", "Hand the mission over")),
         # Short SMS codes (Yamen 2026-12-06): R/A/E/S/D answer a request without internet, signed EH4 (body_sms).
         button(
             "partner_body_requests.sms",

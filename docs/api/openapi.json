@@ -9280,6 +9280,35 @@
             ],
             "title": "Description"
           },
+          "handover_of": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handover Of"
+          },
+          "handover_what": {
+            "anyOf": [
+              {
+                "enum": [
+                  "injured",
+                  "fire",
+                  "scene",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handover What"
+          },
           "lat": {
             "anyOf": [
               {
@@ -9310,7 +9339,8 @@
             "default": "support",
             "enum": [
               "incident",
-              "support"
+              "support",
+              "handover"
             ],
             "title": "Nature",
             "type": "string"
@@ -9427,6 +9457,57 @@
             "title": "From Name",
             "type": "string"
           },
+          "handed_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handed State"
+          },
+          "handed_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handed To"
+          },
+          "handover_of": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handover Of"
+          },
+          "handover_what": {
+            "anyOf": [
+              {
+                "enum": [
+                  "injured",
+                  "fire",
+                  "scene",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handover What"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -9483,7 +9564,8 @@
           "nature": {
             "enum": [
               "incident",
-              "support"
+              "support",
+              "handover"
             ],
             "title": "Nature",
             "type": "string"
@@ -32879,6 +32961,25 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HandoverIn": {
+        "properties": {
+          "what": {
+            "enum": [
+              "injured",
+              "fire",
+              "scene",
+              "other"
+            ],
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "what"
+        ],
+        "title": "HandoverIn",
+        "type": "object"
+      },
       "HazardIn": {
         "properties": {
           "active": {
@@ -35004,6 +35105,23 @@
             ],
             "title": "From Name"
           },
+          "handover_what": {
+            "anyOf": [
+              {
+                "enum": [
+                  "injured",
+                  "fire",
+                  "scene",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handover What"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -35024,7 +35142,8 @@
           "kind": {
             "enum": [
               "incident",
-              "support"
+              "support",
+              "handover"
             ],
             "title": "Kind",
             "type": "string"
@@ -65057,6 +65176,35 @@
             "title": "Fields",
             "type": "array"
           },
+          "handed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handed At"
+          },
+          "handover_what": {
+            "anyOf": [
+              {
+                "enum": [
+                  "injured",
+                  "fire",
+                  "scene",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handover What"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -65102,6 +65250,15 @@
               }
             ],
             "title": "On Scene At"
+          },
+          "purpose": {
+            "default": "inform",
+            "enum": [
+              "inform",
+              "handover"
+            ],
+            "title": "Purpose",
+            "type": "string"
           },
           "reason": {
             "anyOf": [
@@ -92461,6 +92618,23 @@
             "title": "Fields",
             "type": "array"
           },
+          "handover_what": {
+            "anyOf": [
+              {
+                "enum": [
+                  "injured",
+                  "fire",
+                  "scene",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handover What"
+          },
           "note": {
             "anyOf": [
               {
@@ -92472,6 +92646,15 @@
               }
             ],
             "title": "Note"
+          },
+          "purpose": {
+            "default": "inform",
+            "enum": [
+              "inform",
+              "handover"
+            ],
+            "title": "Purpose",
+            "type": "string"
           },
           "reason": {
             "anyOf": [
@@ -168536,6 +168719,76 @@
           }
         ],
         "summary": "Share",
+        "tags": [
+          "staff",
+          "liaison"
+        ]
+      }
+    },
+    "/api/v1/staff/liaison/incidents/{incident_id}/parties/{party_id}/share/handover": {
+      "post": {
+        "description": "The room hands the report over to the body it shared it with (0175).",
+        "operationId": "hand_over_api_v1_staff_liaison_incidents__incident_id__parties__party_id__share_handover_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "party_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Party Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoverIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hand Over",
         "tags": [
           "staff",
           "liaison"

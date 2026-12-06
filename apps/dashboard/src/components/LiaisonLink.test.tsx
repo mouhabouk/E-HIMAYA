@@ -90,6 +90,15 @@ function setup(p: Party, status: string = "open") {
     ),
     liaisonShare: vi.fn(() => Promise.resolve(share({ state: "received" }))),
     liaisonMessage: vi.fn(() => Promise.resolve(share())),
+    liaisonHandOver: vi.fn(() =>
+      Promise.resolve(
+        share({
+          purpose: "handover",
+          handover_what: "fire",
+          handed_at: "2026-11-19T08:20:00Z",
+        }),
+      ),
+    ),
   });
   return {
     ...renderApp(<LiaisonPanel incident={incident} />, { api }),
@@ -143,6 +152,31 @@ describe("PartyLink", () => {
         "الطريق مغلق شمالا",
       ),
     );
+  });
+
+  it("hands the report over to the body, once", async () => {
+    const { api, incident } = setup(party({ share: share() }));
+    fireEvent.change(await screen.findByLabelText("ما يُسلَّم"), {
+      target: { value: "fire" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "سلّم المهمة إلى الحرس الوطني بصفاقس" }),
+    );
+    await waitFor(() =>
+      expect(api.liaisonHandOver).toHaveBeenCalledWith(incident.id, "p1", "fire"),
+    );
+  });
+
+  it("shows a handed-over report without the hand-over button", async () => {
+    setup(
+      party({
+        share: share({ purpose: "handover", handover_what: "injured" }),
+      }),
+    );
+    expect(await screen.findByText("تسليم المصاب")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /سلّم المهمة إلى/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("raises the red bar without a receipt and opens the call", async () => {

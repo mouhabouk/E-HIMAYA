@@ -192,6 +192,34 @@ class _PartnerBodyRequestsScreenState
     }
   }
 
+  /// Hand-over (Yamen 2026-12-06): the mission goes to another body or to the room, on one
+  /// record; the report and the place of this request go with it.
+  Future<void> _handOver(BodyRequest r) async {
+    final peers = await ref
+        .read(staffApiProvider)
+        .bodyPeers()
+        .then<List<BodyPeer>>((p) => p, onError: (_) => const <BodyPeer>[]);
+    if (!mounted) return;
+    final values = await showDialog<(String?, String)>(
+      context: context,
+      builder: (_) => _HandoverDialog(peers: peers),
+    );
+    if (values == null || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    await _run(
+      r.id,
+      (api) => api.askBody({
+        'to_body_id': ?values.$1,
+        'nature': 'handover',
+        'handover_of': r.id,
+        'handover_what': values.$2,
+        'title': '${bodyHandoverLabel(l10n, values.$2)} · ${r.title}'.characters
+            .take(200)
+            .toString(),
+      }),
+    );
+  }
+
   Future<void> _ask() async {
     final peers = await ref
         .read(staffApiProvider)
@@ -292,6 +320,9 @@ class _PartnerBodyRequestsScreenState
                   onAnswer: (step) => unawaited(_answer(r, step)),
                   onMessage: (text) =>
                       _run(r.id, (api) => api.messageBodyRequest(r.id, text)),
+                  onHandOver: me.shows('partner_body_requests.handover')
+                      ? () => unawaited(_handOver(r))
+                      : null,
                 ),
               ),
           ],
@@ -309,12 +340,16 @@ class _RequestCard extends StatefulWidget {
     required this.canMessage,
     required this.onAnswer,
     required this.onMessage,
+    this.onHandOver,
   });
 
   final BodyRequest request;
   final bool busy;
   final bool canAnswer;
   final bool canMessage;
+
+  /// Hand the mission over (`partner_body_requests.handover`); null hides the button.
+  final VoidCallback? onHandOver;
   final void Function(String step) onAnswer;
   final Future<void> Function(String text) onMessage;
 
@@ -360,6 +395,12 @@ class _RequestCardState extends State<_RequestCard> {
                 bodyStepLabel(l10n, r.state),
                 tone: _stepTones[r.state] ?? Tone.slate,
               ),
+              if (r.nature == 'handover')
+                Pill(
+                  bodyHandoverLabel(l10n, r.handoverWhat),
+                  tone: Tone.purple,
+                  icon: Icons.handshake_outlined,
+                ),
               if (r.closed)
                 Pill(
                   l10n.bodyRequestClosed,
@@ -385,6 +426,15 @@ class _RequestCardState extends State<_RequestCard> {
           if (r.means != null) Text(l10n.bodyRequestMeans(r.means!)),
           if (r.etaAt != null) Text(l10n.bodyRequestEta(_time(r.etaAt!))),
           if (r.reason != null) Text(l10n.bodyRequestReason(r.reason!)),
+          if (r.handedTo != null)
+            Text(
+              l10n.bodyHandedTo(
+                r.handedTo!,
+                bodyStepLabel(l10n, r.handedState ?? 'pending'),
+              ),
+              key: Key('request-${r.id}-handed'),
+              style: theme.textTheme.labelLarge,
+            ),
           if (r.teams.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(l10n.bodyRequestTeams, style: theme.textTheme.labelLarge),
@@ -424,6 +474,15 @@ class _RequestCardState extends State<_RequestCard> {
               ],
             ),
           ],
+          if (widget.onHandOver != null && r.canHandOver) ...[
+            const SizedBox(height: 8),
+            FilledButton.tonalIcon(
+              key: Key('request-${r.id}-handover'),
+              onPressed: widget.busy ? null : widget.onHandOver,
+              icon: const Icon(Icons.handshake_outlined),
+              label: Text(l10n.bodyHandoverOpen),
+            ),
+          ],
           if (widget.canMessage) ...[
             const SizedBox(height: 8),
             Row(
@@ -457,6 +516,78 @@ class _RequestCardState extends State<_RequestCard> {
           ],
         ],
       ),
+    );
+  }
+}
+
+String bodyHandoverLabel(AppLocalizations l10n, String? what) => switch (what) {
+  'injured' => l10n.bodyHandoverInjured,
+  'fire' => l10n.bodyHandoverFire,
+  'scene' => l10n.bodyHandoverScene,
+  _ => l10n.bodyHandoverOther,
+};
+
+class _HandoverDialog extends StatefulWidget {
+  const _HandoverDialog({required this.peers});
+
+  final List<BodyPeer> peers;
+
+  @override
+  State<_HandoverDialog> createState() => _HandoverDialogState();
+}
+
+class _HandoverDialogState extends State<_HandoverDialog> {
+  String? _to;
+  String _what = 'injured';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.bodyHandoverOpen),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DropdownButtonFormField<String?>(
+            key: const Key('handover-to'),
+            isExpanded: true,
+            initialValue: _to,
+            decoration: InputDecoration(labelText: l10n.bodyRequestTo),
+            items: [
+              DropdownMenuItem(child: Text(l10n.bodyRequestToRoom)),
+              for (final p in widget.peers)
+                DropdownMenuItem(value: p.id, child: Text(p.name)),
+            ],
+            onChanged: (v) => setState(() => _to = v),
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            key: const Key('handover-what'),
+            isExpanded: true,
+            initialValue: _what,
+            decoration: InputDecoration(labelText: l10n.bodyHandoverWhat),
+            items: [
+              for (final w in handoverWhats)
+                DropdownMenuItem(
+                  value: w,
+                  child: Text(bodyHandoverLabel(l10n, w)),
+                ),
+            ],
+            onChanged: (v) => setState(() => _what = v ?? _what),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.actionCancel),
+        ),
+        FilledButton(
+          key: const Key('handover-ok'),
+          onPressed: () => Navigator.pop(context, (_to, _what)),
+          child: Text(l10n.bodyHandoverSend),
+        ),
+      ],
     );
   }
 }

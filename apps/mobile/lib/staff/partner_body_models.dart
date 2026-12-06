@@ -443,6 +443,10 @@ class BodyRequest {
     this.reason,
     this.messages = const [],
     this.teams = const [],
+    this.handoverWhat,
+    this.handoverOf,
+    this.handedTo,
+    this.handedState,
   });
 
   factory BodyRequest.fromJson(Map<String, dynamic> j) => BodyRequest(
@@ -475,10 +479,29 @@ class BodyRequest {
       for (final t in j['teams'] as List? ?? const [])
         BodyTeam.fromJson(t as Map<String, dynamic>),
     ],
+    handoverWhat: j['handover_what'] as String?,
+    handoverOf: j['handover_of'] as String?,
+    handedTo: j['handed_to'] as String?,
+    handedState: j['handed_state'] as String?,
   );
 
   final String id;
   final String kind;
+
+  /// Hand-over (0175): what is handed over (injured, fire, scene, other) and the request handed
+  /// over; on that request, to whom it went and the receiver's step.
+  final String? handoverWhat;
+  final String? handoverOf;
+  final String? handedTo;
+  final String? handedState;
+
+  /// The member may hand this request over: its own report, open, accepted or further, not yet
+  /// handed over (the server refuses otherwise).
+  bool get canHandOver =>
+      !closed &&
+      handedTo == null &&
+      direction == 'in' &&
+      const {'accepted', 'en_route', 'on_scene'}.contains(state);
   final String direction;
   final String fromName;
   final String toName;
@@ -539,3 +562,6 @@ class BodySmsKey {
   final String key;
   final String memberId;
 }
+
+/// What a body hands over, in its order.
+const handoverWhats = ['injured', 'fire', 'scene', 'other'];
