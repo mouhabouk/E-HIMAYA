@@ -110,7 +110,7 @@ blockquote{border-right:4px solid #c9a24a;margin:1em 0;padding:4px 12px;backgrou
 <li><a href="#البنية-المعمارية" id="toc-البنية-المعمارية">3. البنية
 المعمارية</a>
 <ul>
-<li><a href="#قدرات-النواة-1.8.0-يستعملها-كل-نظام" id="toc-قدرات-النواة-1.8.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.8.0
+<li><a href="#قدرات-النواة-1.9.0-يستعملها-كل-نظام" id="toc-قدرات-النواة-1.9.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.9.0
 (يستعملها كل نظام)</a></li>
 </ul></li>
 <li><a href="#الأنظمة" id="toc-الأنظمة">4. الأنظمة</a>
@@ -224,7 +224,11 @@ blockquote{border-right:4px solid #c9a24a;margin:1em 0;padding:4px 12px;backgrou
 </ul></li>
 <li><a href="#تطوير-نظام-جديد-أو-تحسين-نظام" id="toc-تطوير-نظام-جديد-أو-تحسين-نظام">13. تطوير نظام جديد أو تحسين
 نظام</a></li>
-<li><a href="#الاختبارات" id="toc-الاختبارات">14. الاختبارات</a></li>
+<li><a href="#الاختبارات" id="toc-الاختبارات">14. الاختبارات</a>
+<ul>
+<li><a href="#اختبار-التحمل-النواة-1.9.0" id="toc-اختبار-التحمل-النواة-1.9.0">14.1 اختبار التحمّل (النواة
+1.9.0)</a></li>
+</ul></li>
 <li><a href="#النسخ-الاحتياطي-والاسترجاع" id="toc-النسخ-الاحتياطي-والاسترجاع">15. النسخ الاحتياطي
 والاسترجاع</a></li>
 <li><a href="#استكشاف-الأعطال" id="toc-استكشاف-الأعطال">16. استكشاف
@@ -441,7 +445,7 @@ Odoo):</p>
 </tr>
 </tbody>
 </table>
-<h2 id="قدرات-النواة-1.8.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.8.0
+<h2 id="قدرات-النواة-1.9.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.9.0
 (يستعملها كل نظام)</h2>
 <p>أُضيفت إلى النواة عند نقل عمق البلاغات، مرة واحدة، فتخدم كل نظام بعده
 دون أن يكتبها من جديد:</p>
@@ -3009,8 +3013,59 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 ثغرات)؛</li>
 <li>أن القناة هي قناة المنصة؛</li>
 <li>أن كل حزمة تُجلب لها بصمة SHA-256 المكتوبة في الفهرس الموقّع؛</li>
-<li>أن الحزمة لا تحوي مسارات تخرج عن مجلدها.</li>
+<li>أن الحزمة لا تحوي مسارات تخرج عن مجلدها، ولا روابط ولا ملفات خاصة،
+وأنها لا تتجاوز 5000 ملف ولا 256 ميغابايت بعد فكّها.</li>
 </ol>
+<p><strong>مراجعة أمن المتجر (النواة 1.9.0):</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>ما رُوجع</th>
+<th>النتيجة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>التوقيع والصلاحية والتسلسل والقناة وبصمة كل حزمة</td>
+<td>سليمة: Ed25519 على البايتات القانونية للفهرس، ولا رجوع إلى فهرس
+أقدم</td>
+</tr>
+<tr class="even">
+<td>قراءة المتجر</td>
+<td><strong>أُصلح:</strong> عنوان <code>http://</code> مرفوض إلا من
+الجهاز نفسه (<code>localhost</code>)، حتى لا يحجب أحد في الطريق فهرسا
+أحدث دون أن يُرى؛ وما يُقرأ من المتجر لا يتجاوز 64 ميغابايت</td>
+</tr>
+<tr class="odd">
+<td>فك الحزمة</td>
+<td><strong>أُصلح:</strong> يُرفض المسار المطلق، و<code>..</code>، والشرطة
+المائلة العكسية، وحرف القرص، والروابط، والقنابل المضغوطة (العدد والحجم).
+وتُفك الحزمة بجانب مجلد النظام ثم يُستبدل به: حزمة مرفوضة أو تالفة تترك
+النظام المثبّت كما كان، وكانت من قبل تحذف مجلده أولا</td>
+</tr>
+<tr class="even">
+<td>من يثبّت</td>
+<td>المدير وحده، في كل مسارات المتجر (التثبيت، الموافقة، التحديث،
+الرجوع، الحذف)</td>
+</tr>
+<tr class="odd">
+<td>الأثر</td>
+<td><strong>أُضيف:</strong> كل خطوة من خطوات المتجر سطر
+<code>store</code> في سجل التدقيق (القسم 5.8)، باسم المدير وعنوانه،
+إضافة إلى سجل الإصدارات</td>
+</tr>
+<tr class="even">
+<td>مفتاح التوقيع</td>
+<td>مفتاح واحد بلا تدوير ولا إبطال: يبقى خارج الخادم وخارج GitHub.
+<strong>يُقترح</strong> قبل الإنتاج: مفتاح احتياطي ثانٍ تعرفه المنصات
+مسبقا، ليُبطَل الأول إن سُرق</td>
+</tr>
+</tbody>
+</table>
 <h2 id="مكان-المتجر">8.3 مكان المتجر</h2>
 <ul>
 <li><strong>عنوان HTTPS</strong> لخادم المتجر
@@ -4034,7 +4089,7 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <h1 id="الاختبارات">14. الاختبارات</h1>
 <div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
-<p>النتيجة في 2026-12-06: <strong>287 اختبارا و1371 حالة فرعية، ناجحة
+<p>النتيجة في 2026-12-06: <strong>293 اختبارا و1371 حالة فرعية، ناجحة
 على SQLite وعلى PostgreSQL 16.</strong></p>
 <table>
 <colgroup>
@@ -4258,6 +4313,17 @@ SQLite وPostgreSQL</td>
 التدقيق؛ للمدير وحده ولا يقرؤه أي نظام؛ على SQLite وPostgreSQL</td>
 </tr>
 <tr class="even">
+<td><code>tests/test_store_security.py</code></td>
+<td>الحزم التي تخرج عن مجلدها أو تحوي رابطا أو تنفجر عند الفك تُرفض؛
+المتجر عبر HTTP مرفوض، والملف الكبير مرفوض؛ الحزمة المرفوضة تترك النظام
+المثبّت كما كان؛ خطوة المتجر في سجل التدقيق</td>
+</tr>
+<tr class="odd">
+<td><code>tests/test_workers.py</code></td>
+<td>عدة عمليات خادم على قاعدة واحدة: النظام الذي تثبّته واحدة يصل الأخرى،
+وكذلك حذفه؛ على SQLite وPostgreSQL</td>
+</tr>
+<tr class="even">
 <td><code>tests/test_coastal.py</code></td>
 <td>القواعد المعلنة وعواملها ورياح البحر دون رياح البر؛ الخطر المحسوب
 وتنبيه اليوم مرة واحدة وإعادة فتحه بالأحمر؛ الراية وسببها؛ موسم الحراسة
@@ -4272,6 +4338,83 @@ SQLite وPostgreSQL</td>
 </tr>
 </tbody>
 </table>
+<h2 id="اختبار-التحمل-النواة-1.9.0">14.1 اختبار التحمّل (النواة
+1.9.0)</h2>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> tools/load_test.py <span class="at">--users</span> 50 <span class="at">--seconds</span> 120 <span class="at">--workers</span> 4</span></code></pre></div>
+<p>يبني منصة جديدة مؤقتة، ويشغّل الخادم كما في الإنتاج (uvicorn)، ويثبّت
+غرف العمليات، ثم ينشئ حسابا لكل غرفة: الولايات الأربع والعشرون، ثم
+حسابات أخرى على الغرفة المركزية [SIM]. يعمل كل حساب بالتوازي ودون توقف:
+قراءة قائمة الحوادث 60%، وفتح حادث 15%، وتغذية التزامن 10%، وتسجيل حادث
+10%، وتعديله 5%. في النهاية يتحقق من سلسلة سجل التدقيق، ومن أن كل حادث
+سُجّل موجود. لا يُحفظ أي شيء بعد انتهائه.</p>
+<p><strong>النتيجة في 2026-12-06</strong> (حاوية بأربع أنوية، فيها
+الخادم وPostgreSQL 16 ومولّد الحمل معا؛ 50 حسابا بلا توقف لمدة
+دقيقتين):</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>عمّال الخادم</th>
+<th>الطلبات</th>
+<th>في الثانية</th>
+<th>الأخطاء</th>
+<th>الحوادث المسجّلة</th>
+<th>الزمن الوسيط</th>
+<th>95%</th>
+<th>99%</th>
+<th>السلسلة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>7141</td>
+<td>58</td>
+<td>0</td>
+<td>803، لم يضع منها شيء</td>
+<td>0.85 ثانية</td>
+<td>1.1 ثانية</td>
+<td>1.2 ثانية</td>
+<td>سليمة (2463 سطرا)</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>18144</td>
+<td>147</td>
+<td>0</td>
+<td>1935، لم يضع منها شيء</td>
+<td>0.25 ثانية</td>
+<td>0.8 ثانية</td>
+<td>1.0 ثانية</td>
+<td>سليمة (5726 سطرا)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>القراءة:</strong> خمسون حسابا تطلب دون أي توقف حمل أثقل بكثير
+من غرفة حقيقية، فالعون يقرأ ويكتب بين الطلبين. 147 طلبا في الثانية تكفي
+لمئات المستعملين في وقت واحد. لا خطأ واحدا، ولا حادث ضائع، ولا سطر مكسور
+في السلسلة تحت الضغط، ومنها الكتابة المتزامنة في سجل التدقيق بقفل
+PostgreSQL.</p>
+<p><strong>ما كشفه الاختبار وأُصلح:</strong> * <strong>أكثر من
+عامل:</strong> النظام الذي يثبّته عامل لم يكن يصل العمال الآخرين
+(«unknown model»). الآن يتبع كل عامل ما ثُبّت أو حُذف في القاعدة
+(<code>Platform.follow</code>، كل ثانيتين على الأكثر). * <strong>المهام
+الدورية:</strong> مع عدة عمال على PostgreSQL، يشغّلها عامل واحد في كل
+دورة بقفل استشاري، فلا تُنفّذ المهمة مرتين.</p>
+<p><strong>التوصية:</strong> على PostgreSQL، اجعل عدد العمال بعدد
+الأنوية (<code>--workers 4</code> في
+<code>/etc/systemd/system/ehimaya.service</code>). أما على SQLite فيبقى
+عامل واحد.</p>
 <h1 id="النسخ-الاحتياطي-والاسترجاع">15. النسخ الاحتياطي والاسترجاع</h1>
 <ul>
 <li><strong>يوميا</strong> بـ <code>scripts/04-backup.sh</code> (cron):
@@ -4384,6 +4527,55 @@ SQLite وPostgreSQL</td>
 <td><code>systemctl status ehimaya</code>
 و<code>journalctl -u ehimaya -n 100</code></td>
 </tr>
+<tr class="odd">
+<td><code>unknown model &lt;النموذج&gt;</code> لبعض الطلبات بعد تثبيت
+نظام مباشرة</td>
+<td>عدة عمّال (<code>--workers</code> أكبر من 1 في
+<code>systemctl cat ehimaya</code>)، وبعضها لم يقرأ النظام الجديد</td>
+<td><code>sudo systemctl restart ehimaya</code>؛ إن بقي:
+<code>/opt/ehimaya/addons/&lt;النظام&gt;</code> موجود على هذا الجهاز.
+على SQLite يبقى <code>--workers 1</code></td>
+</tr>
+<tr class="even">
+<td><code>unsafe path in the package of …</code> (أو رابط، أو حجم يتجاوز
+الحد)</td>
+<td>الحزمة ليست ما وقّعه الفريق، أو تالفة. النظام المثبت لم يُمسّ</td>
+<td>لا تتجاوز الرفض: أعد جلب مرآة المتجر وقارن SHA-256 بما في
+<code>catalogue.json</code></td>
+</tr>
+<tr class="odd">
+<td><code>./eh audit-verify</code> يطبع <code>broken_at N</code></td>
+<td>سطر من سجل التدقيق عُدّل أو حُذف في القاعدة</td>
+<td>لا تصلحه: احفظ نسخة من القاعدة، دوّن N والرأس المطبوع، وارفع الأمر
+إلى مسؤول الأمن؛ قارن بالرأس المحفوظ خارج الخادم لكشف الأسطر
+المقطوعة</td>
+</tr>
+<tr class="even">
+<td>الواجهة تجيب 409 <code>linked_record</code></td>
+<td>السجل نسخة من المنصة المندمجة ويتغيّر هناك فقط عبر الجسر (§5)</td>
+<td>ليس عطلا: عدّله في المنصة المندمجة</td>
+</tr>
+<tr class="odd">
+<td><code>the store is read over HTTPS</code></td>
+<td><code>EH_STORE</code> عنوان <code>http://</code> لجهاز آخر
+(1.9.0)</td>
+<td>استعمل <code>https://</code> أو مرآة في مجلد
+(<code>scripts/03-store-mirror.sh</code>)؛ <code>http://</code> مسموح من
+الجهاز نفسه فقط</td>
+</tr>
+<tr class="even">
+<td>المهام الدورية لا تعمل أبدا مع عدة عمّال على PostgreSQL</td>
+<td>قفل المهام (727275) عالق عند عملية</td>
+<td><code>SELECT * FROM pg_locks WHERE objid = 727275;</code> ثم
+<code>sudo systemctl restart ehimaya</code></td>
+</tr>
+<tr class="odd">
+<td>غرفة ترى فجأة نظاما آخر أو الغرفة المركزية</td>
+<td>دخول استثنائي مؤقت جارٍ (1.8.0)</td>
+<td>«الأمن والدخول › الدخول الاستثنائي المؤقت»: ينتهي وحده أو بزر «سحب»؛
+كل منح وسحب في سجل التدقيق (<code>op=account</code>،
+<code>ir_grant</code>)</td>
+</tr>
 </tbody>
 </table>
 <h1 id="ما-جرب-وما-بقي">17. ما جُرّب وما بقي</h1>
@@ -4397,13 +4589,14 @@ SQLite وPostgreSQL</td>
 و<code>07-platform-rollback.sh</code> على خادم حقيقي بـ systemd (فُحصت
 صياغتهما وجُرّب فك الإصدار الموقَّع وتشغيله فقط)؛
 <code>01-server-install.sh</code> على خادم Ubuntu حقيقي (نُصّ وفُحصت صياغته
-فقط)؛ الحاويات؛ إرسال حقيقي عبر SMTP وبوابة الرسائل؛ الحمل الكبير؛ مزوّد
-هوية حقيقي (Keycloak) بدل المزوّد المحاكى في الاختبارات.</p>
+فقط)؛ الحاويات؛ إرسال حقيقي عبر SMTP وبوابة الرسائل؛ مزوّد هوية حقيقي
+(Keycloak) بدل المزوّد المحاكى في الاختبارات. جُرّب الحمل (القسم 14.1) على
+حاوية واحدة، لا على خادم الإنتاج.</p>
 <p><strong>ما بقي للتطوير:</strong> نقل عمق كل نظام من المنظومة الحالية
 (القسم 4)؛ مفاتيح الأمان المادية (WebAuthn)؛ صلاحيات على مستوى السجل
 (وحدة لا ترى إلا بلاغات ولايتها)؛ ترجمة تسميات الحقول إلى الفرنسية
-والإنجليزية؛ تطبيق الهاتف؛ أكثر من عامل تشغيل واحد مع طابور أحداث بين
-الأنظمة.</p>
+والإنجليزية؛ تطبيق الهاتف؛ طابور أحداث بين الأنظمة (عدة عمال على قاعدة
+واحدة ممكنون منذ 1.9.0، القسم 14.1).</p>
 <h1 id="اللقطات">18. اللقطات</h1>
 <p>في <code>docs/screens/</code> (من تشغيل حقيقي للمنصة في هذه الجلسة،
 والبلاغات فيها تجريبية [SIM]):</p>

@@ -4,7 +4,8 @@ Every creation, change and deletion of a record goes through the kernel (``ehima
 reset of a system's data), and the kernel writes one line for it in ``ir_audit``:
 
 * the time, the account (id and login), its IP address, the system and the model, the record, the operation
-  (``create``, ``write``, ``delete``, ``wipe``, or ``account`` for the accounts and their sign-in);
+  (``create``, ``write``, ``delete``, ``wipe``, ``account`` for the accounts and their sign-in, or ``store``
+  for what was installed, approved, updated, rolled back or purged from the store);
 * the fields that changed, each with its value before and after. An encrypted field is never copied here: the line
   says only that it changed (``"•••"``), so the log does not undo the encryption; nor are the phone numbers;
 * a chain: each line carries the keyed hash (HMAC-SHA256, with a key derived from the data key in ``var/``) of its
@@ -32,7 +33,7 @@ MASK = "•••"
 GENESIS = "0" * 64
 SKIP = {"create_date", "write_date"}
 MAX_TEXT = 500
-OPS = ("create", "write", "delete", "wipe", "account")
+OPS = ("create", "write", "delete", "wipe", "account", "store")
 _LOCK = 727274  # the advisory lock that keeps the chain in order on PostgreSQL
 
 # the address of the request being served (set by the server for each request, read when a line is written)

@@ -154,6 +154,49 @@ class Platform:
     def log(self, c, action, addon, frm=None, to=None, by=None, detail=None):
         c.execute(sa.insert(self.ir_history).values(at=utcnow(), action=action, addon=addon, from_version=frm,
                                                     to_version=to, by=by, detail=detail))
+        if action in ("install", "approve", "update", "rollback", "purge", "uninstall"):  # the store's steps: audited too
+            from types import SimpleNamespace
+
+            from ehimaya import audit
+            audit.record(self, c, "store", None, None, {"action": [None, action], "version": [frm, to]},
+                         SimpleNamespace(id=None, login=by or "system"), addon=addon)
+
+    def follow(self, every: float = 2.0) -> bool:
+        """Several server processes (``uvicorn --workers N``) share one database: a system installed, updated, rolled
+        back or removed by one of them reaches the others here (called by each request, at most every ``every``
+        seconds). Returns True when something was loaded or removed."""
+        import threading
+        import time
+        now = time.monotonic()
+        if now - self.__dict__.get("_followed", 0.0) < every:
+            return False
+        lock = self.__dict__.setdefault("_follow_lock", threading.Lock())
+        if not lock.acquire(blocking=False):
+            return False
+        try:
+            self._followed = now
+            want = self.installed()
+            if want == self.__dict__.get("_seen"):
+                return False
+            self._seen = want
+            have = {k: m.get("version") for k, m in self.manifests.items()}
+            changed = False
+            for k in set(have) - set(want):
+                for name in [n for n, a in self.model_addon.items() if a == k]:
+                    self._unregister(name)
+                self.manifests.pop(k, None)
+                self.modules.pop(k, None)
+                changed = True
+            for k, v in want.items():
+                if have.get(k) != v and (self.addons_dir / k).exists():
+                    try:
+                        self._load(k)
+                        changed = True
+                    except PlatformError:
+                        pass  # refused by the code check: the process that installed it said so
+            return changed
+        finally:
+            lock.release()
 
     def installed(self) -> dict[str, str]:
         return {r.key: r.version for r in self.q(sa.select(self.ir_module).where(self.ir_module.c.state == "installed"))}
@@ -274,15 +317,23 @@ class Platform:
                                 f"(this one is {__version__}): update the platform first (scripts/06-platform-update.sh)")
 
     def _extract(self, key: str, data: bytes):
+        """Unpack beside the system's folder, then swap: a refused or broken package leaves the old folder as it was."""
+        from ehimaya.store import StoreError, check_package
         dest = self.addons_dir / key
+        tmp = self.addons_dir / f".{key}.new"
+        if tmp.exists():
+            shutil.rmtree(tmp)
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                check_package(z)
+                tmp.mkdir(parents=True)
+                z.extractall(tmp)
+        except (StoreError, zipfile.BadZipFile) as e:
+            shutil.rmtree(tmp, ignore_errors=True)
+            raise PlatformError(f"the package of {key} is refused: {e}") from e
         if dest.exists():
             shutil.rmtree(dest)
-        dest.mkdir(parents=True)
-        with zipfile.ZipFile(io.BytesIO(data)) as z:
-            for n in z.namelist():
-                if n.startswith("/") or ".." in Path(n).parts:
-                    raise PlatformError(f"unsafe path in the package of {key}: {n}")
-            z.extractall(dest)
+        tmp.rename(dest)
 
     def bridges(self, cat: dict, installed: set) -> list[str]:
         """Bridge systems (``auto_install``) whose every dependency is installed and that are not yet installed."""
@@ -713,7 +764,20 @@ class Platform:
         return out
 
     def run_crons(self, now=None, force: bool = False) -> dict:
-        """Run the jobs that are due (or all with ``force``), each in its own transaction, as the system."""
+        """Run the jobs that are due (or all with ``force``), each in its own transaction, as the system. With several
+        server processes on PostgreSQL, one runs them at a time (an advisory lock); the others skip that turn."""
+        if self.engine.dialect.name == "postgresql" and not force:
+            with self.engine.connect() as lk:
+                if not lk.execute(sa.select(sa.func.pg_try_advisory_lock(727275))).scalar():
+                    return {}
+                try:
+                    return self._run_crons(now, force)
+                finally:
+                    lk.execute(sa.select(sa.func.pg_advisory_unlock(727275)))
+                    lk.commit()
+        return self._run_crons(now, force)
+
+    def _run_crons(self, now=None, force: bool = False) -> dict:
         from ehimaya.env import Env, utcnow
         now = now or utcnow()
         done = {}
