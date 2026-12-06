@@ -9164,6 +9164,74 @@
         "title": "BookingOut",
         "type": "object"
       },
+      "BookletList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BookletOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BookletList",
+        "type": "object"
+      },
+      "BookletOut": {
+        "properties": {
+          "audience": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Audience",
+            "type": "object"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "integer"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "summary": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Summary",
+            "type": "object"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "summary",
+          "audience",
+          "pages",
+          "size_bytes",
+          "url"
+        ],
+        "title": "BookletOut",
+        "type": "object"
+      },
       "BudgetIn": {
         "additionalProperties": false,
         "properties": {
@@ -113318,6 +113386,69 @@
         ]
       }
     },
+    "/api/v1/booklets": {
+      "get": {
+        "description": "The booklets the caller may open (anonymous too): the citizen app and the portal show this list as it is.",
+        "operationId": "list_booklets_api_v1_booklets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookletList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Booklets",
+        "tags": [
+          "booklets"
+        ]
+      }
+    },
+    "/api/v1/booklets/community": {
+      "get": {
+        "description": "The printed booklet «شركاء في الوقاية: كتيّب المشاركة المجتمعية والمؤسساتية» (PDF, A5).",
+        "operationId": "booklet_community_api_v1_booklets_community_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Booklet Community",
+        "tags": [
+          "booklets"
+        ]
+      }
+    },
+    "/api/v1/booklets/facilitator": {
+      "get": {
+        "description": "The printed booklet «دليل الميسّر: تنشيط حصص المشاركة المجتمعية والسلامة» (PDF, A5).",
+        "operationId": "booklet_facilitator_api_v1_booklets_facilitator_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Booklet Facilitator",
+        "tags": [
+          "booklets"
+        ]
+      }
+    },
     "/api/v1/camera-events": {
       "post": {
         "description": "An alarm of the camera itself, relayed by its bridge.",
@@ -131166,7 +131297,7 @@
             "description": "Not Found"
           },
           "422": {
-            "description": "Unprocessable Entity"
+            "description": "Unprocessable Content"
           },
           "503": {
             "description": "Service Unavailable"

@@ -210,4 +210,69 @@ void main() {
     expect(h.dialled, [Uri.parse('tel:198')]);
     await unmountApp(tester);
   });
+
+  // Awareness booklets (Yamen 2026-12-06): listed in the emergency centre, opened outside the
+  // app; a booklet the administrator hides leaves the section.
+  Map<String, Object?> booklet(String key, String en) => {
+    'key': key,
+    'title': {'ar': en, 'fr': en, 'en': en},
+    'summary': {'ar': '', 'fr': '', 'en': ''},
+    'audience': {'ar': 'الجميع', 'fr': 'Tous', 'en': 'Everyone'},
+    'pages': 35,
+    'size_bytes': 600000,
+    'url': '/api/v1/booklets/$key',
+  };
+
+  for (final hidden in [
+    <String>[],
+    ['citizen_booklets.facilitator'],
+  ]) {
+    testWidgets('booklets in the emergency centre, hidden: $hidden', (
+      tester,
+    ) async {
+      final opened = <Uri>[];
+      await pumpApp(
+        tester,
+        prefs: {...languageAndIntroDone, 'settings.locale': 'en'},
+        opened: opened,
+        api: (r) => switch (r.path) {
+          '/api/v1/emergency-guide' => FakeResponse(
+            200,
+            json: guideJson(),
+            headers: {'ETag': '"g-3"'},
+          ),
+          '/api/v1/app/features' => FakeResponse(200, json: {'hidden': hidden}),
+          '/api/v1/booklets' => FakeResponse(
+            200,
+            json: {
+              'items': [
+                booklet('community', 'Partners in prevention'),
+                booklet('facilitator', 'Facilitator guide'),
+              ],
+            },
+          ),
+          _ => const FakeResponse(404, json: {'detail': 'not_found'}),
+        },
+        overrides: [bundledGuideLoaderProvider.overrideWithValue(_bundled)],
+      );
+      await tester.tap(find.byKey(const Key('emergency-numbers-action')));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.byKey(const Key('hub-guide')), 200);
+      await tester.tap(find.byKey(const Key('hub-guide')));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('booklet-community')),
+        200,
+      );
+      expect(find.byKey(const Key('guide-booklets')), findsOneWidget);
+      expect(
+        find.byKey(const Key('booklet-facilitator')),
+        hidden.isEmpty ? findsOneWidget : findsNothing,
+      );
+      await tester.tap(find.byKey(const Key('booklet-community')));
+      await tester.pumpAndSettle();
+      expect(opened.single.path, '/api/v1/booklets/community');
+      await unmountApp(tester);
+    });
+  }
 }

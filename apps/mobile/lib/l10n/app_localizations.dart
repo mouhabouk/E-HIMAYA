@@ -17037,6 +17037,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Partially closed'**
   String get bodyMemoryPartial;
+
+  /// No description provided for @bookletsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Awareness booklets'**
+  String get bookletsTitle;
+
+  /// No description provided for @bookletsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Booklets to print and share: community participation in prevention and safety, and the facilitator\'s guide for awareness sessions.'**
+  String get bookletsIntro;
+
+  /// No description provided for @bookletsMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{pages} pages · {size} MB · PDF'**
+  String bookletsMeta(int pages, String size);
+
+  /// No description provided for @bookletsOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The booklet could not be opened.'**
+  String get bookletsOpenFailed;
 }
 
 class _AppLocalizationsDelegate

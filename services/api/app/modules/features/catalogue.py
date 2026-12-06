@@ -4739,6 +4739,26 @@ CATALOGUE: tuple[Spec, ...] = (
         ("* /@public/emergency-guide", "* /@public/safety-tips", "* /@public/weather", "* /@public/alerts"),
         flags="fixed",
     ),
+    # Awareness booklets (Yamen 2026-12-06): shown in the emergency centre of the app and in the institutions' space of
+    # the portal; each booklet is hidden alone, the list leaves it out (app/modules/content/booklets.py).
+    page(
+        "citizen_booklets",
+        "citizen_app",
+        "",
+        ("كتيّبات التوعية", "Livrets de sensibilisation", "Awareness booklets"),
+        ("GET /@public/booklets",),
+        button(
+            "citizen_booklets.community",
+            ("كتيّب «شركاء في الوقاية»", "Livret « Partenaires de la prévention »", "Booklet «Partners in prevention»"),
+            "GET /@public/booklets/community",
+        ),
+        button(
+            "citizen_booklets.facilitator",
+            ("كتيّب «دليل الميسّر»", "Livret « Guide de l'animateur »", "Booklet «Facilitator's guide»"),
+            "GET /@public/booklets/facilitator",
+        ),
+        flags="fixed",
+    ),
     page(
         "app_map_satellite",
         "citizen_app",

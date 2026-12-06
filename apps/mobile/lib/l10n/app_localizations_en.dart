@@ -9626,4 +9626,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bodyMemoryPartial => 'Partially closed';
+
+  @override
+  String get bookletsTitle => 'Awareness booklets';
+
+  @override
+  String get bookletsIntro =>
+      'Booklets to print and share: community participation in prevention and safety, and the facilitator\'s guide for awareness sessions.';
+
+  @override
+  String bookletsMeta(int pages, String size) {
+    return '$pages pages · $size MB · PDF';
+  }
+
+  @override
+  String get bookletsOpenFailed => 'The booklet could not be opened.';
 }

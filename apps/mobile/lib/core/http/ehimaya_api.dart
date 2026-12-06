@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/beaches/beach_models.dart';
 import '../../features/contact/contact_models.dart';
+import '../../features/guide/booklet_models.dart';
 import '../../features/guide/guide_models.dart';
 import '../../features/places/places_models.dart';
 import '../../features/safety/safety_models.dart';
@@ -382,6 +383,19 @@ class EHimayaApi {
   Future<Uri> visitReportUrl(String orgId, String visitId) => _download(
     '${_org(orgId)}/prevention/visits/${Uri.encodeComponent(visitId)}/report',
   );
+
+  /// `GET /api/v1/booklets`: the awareness booklets the caller may open (anonymous too).
+  Future<List<Booklet>> booklets() => guardApi(() async {
+    // With the caller's identity: a booklet hidden for their role leaves the list.
+    final r = await _dio.get<Map<String, Object?>>('/api/v1/booklets');
+    return [
+      for (final b in r.data!['items'] as List? ?? const [])
+        if (b is Map<String, Object?>) Booklet.fromJson(b),
+    ];
+  });
+
+  /// The absolute address of a booklet's PDF, opened outside the app.
+  Uri bookletUrl(Booklet b) => Uri.parse(_dio.options.baseUrl).resolve(b.url);
 
   /// Short-lived link to a certificate PDF (safety or prevention).
   Future<Uri> certificatePdfUrl(String orgId, String certificateId) =>

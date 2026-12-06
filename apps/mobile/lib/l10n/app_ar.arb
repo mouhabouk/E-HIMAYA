@@ -2821,5 +2821,9 @@
   "bodyMemoryEmpty": "لا محور مغلق مفتوح لجهتكم بعد.",
   "bodyMemoryFigures": "التدخلات {incidents} · الوفيات {deceased} · الإصابات {injured} · المُنقَذون {rescued} · المُجلَون {evacuated}",
   "bodyMemoryHours": "المدة {hours} ساعة",
-  "bodyMemoryPartial": "مغلق جزئيًا"
+  "bodyMemoryPartial": "مغلق جزئيًا",
+  "bookletsTitle": "كتيّبات التوعية",
+  "bookletsIntro": "كتيّبات للطباعة والتوزيع: المشاركة المجتمعية في الوقاية والسلامة، ودليل الميسّر لحصص التحسيس.",
+  "bookletsMeta": "{pages} صفحة · {size} م.ب · PDF",
+  "bookletsOpenFailed": "تعذّر فتح الكتيّب."
 }

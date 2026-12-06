@@ -1,0 +1,72 @@
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { loadConfig } from "../../config";
+import { useServices } from "../../context/services";
+import { buildUrl } from "../../lib/api";
+import { useFormat, useLanguage } from "../../lib/hooks";
+import { queryKeys, type Booklet } from "../../lib/portalApi";
+
+const API_BASE = loadConfig().apiBaseUrl;
+
+function textIn(texts: Record<string, string>, lang: string): string {
+  return texts[lang]?.trim() || texts.ar || "";
+}
+
+/** The address of a booklet's PDF (a public download, no token needed). */
+export function bookletHref(b: Booklet, base: string = API_BASE): string {
+  return buildUrl(base, b.url);
+}
+
+/**
+ * Awareness booklets (Yamen 2026-12-06) in the institutions' space, next to the drills and events: «شركاء في الوقاية»
+ * (its unit 5 is prevention and safety in institutions) and the facilitator's guide for the awareness sessions. The
+ * server lists only what the system administrator shows the caller (`citizen_booklets` and one button per booklet);
+ * nothing listed, or the axis stopped, and the card stays out.
+ */
+export function BookletsCard() {
+  const { t } = useTranslation();
+  const { api } = useServices();
+  const lang = useLanguage();
+  const fmt = useFormat();
+  const list = useQuery({
+    queryKey: queryKeys.booklets,
+    queryFn: ({ signal }) => api.booklets(signal),
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
+  const items = list.data?.items ?? [];
+  if (items.length === 0) return null;
+  return (
+    <section
+      className="card"
+      aria-labelledby="booklets-title"
+      data-feature="citizen_booklets"
+    >
+      <div className="section-head">
+        <h2 id="booklets-title">{t("booklets.title")}</h2>
+      </div>
+      <p className="muted">{t("booklets.help")}</p>
+      <ul className="plain-list">
+        {items.map((b) => (
+          <li key={b.key} data-feature={`citizen_booklets.${b.key}`}>
+            <a
+              href={bookletHref(b)}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+            >
+              {textIn(b.title, lang)}
+            </a>
+            <span className="muted cell-sub">
+              {textIn(b.audience, lang)} ·{" "}
+              {t("booklets.meta", {
+                pages: b.pages,
+                size: fmt.bytes(b.size_bytes),
+              })}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
