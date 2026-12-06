@@ -221,6 +221,8 @@ void main() {
     'pages': 35,
     'size_bytes': 600000,
     'url': '/api/v1/booklets/$key',
+    'word_size_bytes': 400000,
+    'word_url': '/api/v1/booklets/$key?format=docx',
   };
 
   for (final hidden in [
@@ -272,6 +274,11 @@ void main() {
       await tester.tap(find.byKey(const Key('booklet-community')));
       await tester.pumpAndSettle();
       expect(opened.single.path, '/api/v1/booklets/community');
+      // The Word edition, from the same source.
+      await tester.tap(find.byKey(const Key('booklet-community-word')));
+      await tester.pumpAndSettle();
+      expect(opened.last.path, '/api/v1/booklets/community');
+      expect(opened.last.queryParameters['format'], 'docx');
       await unmountApp(tester);
     });
   }

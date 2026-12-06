@@ -12,15 +12,19 @@ function textIn(texts: Record<string, string>, lang: string): string {
   return texts[lang]?.trim() || texts.ar || "";
 }
 
-/** The address of a booklet's PDF (a public download, no token needed). */
-export function bookletHref(b: Booklet, base: string = API_BASE): string {
-  return buildUrl(base, b.url);
+/** The address of a booklet's PDF, or of its Word edition (a public download, no token needed). */
+export function bookletHref(
+  b: Booklet,
+  base: string = API_BASE,
+  word = false,
+): string {
+  return buildUrl(base, word ? b.word_url : b.url);
 }
 
 /**
  * Awareness booklets (Yamen 2026-12-06) in the institutions' space, next to the drills and events: «شركاء في الوقاية»
- * (its unit 5 is prevention and safety in institutions) and the facilitator's guide for the awareness sessions. The
- * server lists only what the system administrator shows the caller (`citizen_booklets` and one button per booklet);
+ * (unit 4: what to do in an accident; unit 6: prevention and safety in institutions) and the facilitator's guide for
+ * the awareness sessions, each as a printed PDF and as a Word file. The server lists only what the system administrator shows the caller (`citizen_booklets` and one button per booklet);
  * nothing listed, or the axis stopped, and the card stays out.
  */
 export function BookletsCard() {
@@ -62,7 +66,16 @@ export function BookletsCard() {
               {t("booklets.meta", {
                 pages: b.pages,
                 size: fmt.bytes(b.size_bytes),
-              })}
+              })}{" "}
+              ·{" "}
+              <a
+                href={bookletHref(b, API_BASE, true)}
+                target="_blank"
+                rel="noopener noreferrer"
+                download
+              >
+                {t("booklets.word", { size: fmt.bytes(b.word_size_bytes) })}
+              </a>
             </span>
           </li>
         ))}

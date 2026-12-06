@@ -17061,6 +17061,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The booklet could not be opened.'**
   String get bookletsOpenFailed;
+
+  /// No description provided for @bookletsWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Word'**
+  String get bookletsWord;
 }
 
 class _AppLocalizationsDelegate

@@ -395,7 +395,9 @@ class EHimayaApi {
   });
 
   /// The absolute address of a booklet's PDF, opened outside the app.
-  Uri bookletUrl(Booklet b) => Uri.parse(_dio.options.baseUrl).resolve(b.url);
+  Uri bookletUrl(Booklet b, {bool word = false}) =>
+      Uri.parse(_dio.options.baseUrl)
+          .resolve(word ? (b.wordUrl ?? b.url) : b.url);
 
   /// Short-lived link to a certificate PDF (safety or prevention).
   Future<Uri> certificatePdfUrl(String orgId, String certificateId) =>

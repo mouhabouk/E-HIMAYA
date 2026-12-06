@@ -2825,5 +2825,6 @@
   "bookletsTitle": "كتيّبات التوعية",
   "bookletsIntro": "كتيّبات للطباعة والتوزيع: المشاركة المجتمعية في الوقاية والسلامة، ودليل الميسّر لحصص التحسيس.",
   "bookletsMeta": "{pages} صفحة · {size} م.ب · PDF",
-  "bookletsOpenFailed": "تعذّر فتح الكتيّب."
+  "bookletsOpenFailed": "تعذّر فتح الكتيّب.",
+  "bookletsWord": "Word"
 }

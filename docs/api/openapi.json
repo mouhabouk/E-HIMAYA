@@ -9218,6 +9218,14 @@
           "url": {
             "title": "Url",
             "type": "string"
+          },
+          "word_size_bytes": {
+            "title": "Word Size Bytes",
+            "type": "integer"
+          },
+          "word_url": {
+            "title": "Word Url",
+            "type": "string"
           }
         },
         "required": [
@@ -9227,7 +9235,9 @@
           "audience",
           "pages",
           "size_bytes",
-          "url"
+          "url",
+          "word_size_bytes",
+          "word_url"
         ],
         "title": "BookletOut",
         "type": "object"
@@ -113415,14 +113425,43 @@
     },
     "/api/v1/booklets/community": {
       "get": {
-        "description": "The printed booklet «شركاء في الوقاية: كتيّب المشاركة المجتمعية والمؤسساتية» (PDF, A5).",
+        "description": "The booklet «شركاء في الوقاية: كتيّب المشاركة المجتمعية والمؤسساتية»: printed (PDF, A5) or Word (DOCX).",
         "operationId": "booklet_community_api_v1_booklets_community_get",
+        "parameters": [
+          {
+            "description": "pdf: the printed booklet; docx: the Word edition",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "pdf",
+              "description": "pdf: the printed booklet; docx: the Word edition",
+              "enum": [
+                "pdf",
+                "docx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
-              "application/pdf": {}
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Booklet Community",
@@ -113433,14 +113472,43 @@
     },
     "/api/v1/booklets/facilitator": {
       "get": {
-        "description": "The printed booklet «دليل الميسّر: تنشيط حصص المشاركة المجتمعية والسلامة» (PDF, A5).",
+        "description": "The booklet «دليل الميسّر: تنشيط حصص المشاركة المجتمعية والسلامة»: printed (PDF, A5) or Word (DOCX).",
         "operationId": "booklet_facilitator_api_v1_booklets_facilitator_get",
+        "parameters": [
+          {
+            "description": "pdf: the printed booklet; docx: the Word edition",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "pdf",
+              "description": "pdf: the printed booklet; docx: the Word edition",
+              "enum": [
+                "pdf",
+                "docx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
-              "application/pdf": {}
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Booklet Facilitator",

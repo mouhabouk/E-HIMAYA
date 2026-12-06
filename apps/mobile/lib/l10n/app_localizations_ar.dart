@@ -9537,4 +9537,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bookletsOpenFailed => 'تعذّر فتح الكتيّب.';
+
+  @override
+  String get bookletsWord => 'Word';
 }

@@ -9719,4 +9719,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bookletsOpenFailed => 'Impossible d’ouvrir le livret.';
+
+  @override
+  String get bookletsWord => 'Word';
 }

@@ -198,6 +198,8 @@ describe("drills and events (P2b)", () => {
       pages: 35,
       size_bytes: 600_000,
       url: `/api/v1/booklets/${key}`,
+      word_size_bytes: 400_000,
+      word_url: `/api/v1/booklets/${key}?format=docx`,
     });
     open("/orgs/o-1/activities", { my_role: "member" }, {
       "GET /api/v1/orgs/o-1/activities": { body: [] },
@@ -206,6 +208,8 @@ describe("drills and events (P2b)", () => {
     });
     const link = await screen.findByRole("link", { name: "Partners in prevention" });
     expect(link.getAttribute("href")).toMatch(/\/api\/v1\/booklets\/community$/);
+    const word = screen.getByRole("link", { name: /Word edition/ });
+    expect(word.getAttribute("href")).toMatch(/\/api\/v1\/booklets\/community\?format=docx$/);
     expect(screen.getByRole("heading", { name: "Awareness booklets" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Facilitator guide" })).not.toBeInTheDocument();
   });

@@ -5230,6 +5230,7 @@
   "bookletsIntro": "Booklets to print and share: community participation in prevention and safety, and the facilitator's guide for awareness sessions.",
   "bookletsMeta": "{pages} pages · {size} MB · PDF",
   "bookletsOpenFailed": "The booklet could not be opened.",
+  "bookletsWord": "Word",
   "@bookletsMeta": {
     "placeholders": {
       "pages": {"type": "int"},

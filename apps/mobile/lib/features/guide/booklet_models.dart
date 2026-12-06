@@ -1,5 +1,5 @@
-/// An awareness booklet (Yamen 2026-12-06): a printed PDF the emergency centre offers for
-/// download (`GET /api/v1/booklets`). The server leaves out the booklets the system administrator
+/// An awareness booklet (Yamen 2026-12-06): a printed PDF, and its Word edition built from the
+/// same source, that the emergency centre offers for download (`GET /api/v1/booklets`). The server leaves out the booklets the system administrator
 /// hid for the caller.
 class Booklet {
   const Booklet({
@@ -10,6 +10,8 @@ class Booklet {
     required this.pages,
     required this.sizeBytes,
     required this.url,
+    this.wordSizeBytes = 0,
+    this.wordUrl,
   });
 
   final String key;
@@ -21,6 +23,10 @@ class Booklet {
 
   /// Relative to the API (`/api/v1/booklets/<key>`).
   final String url;
+
+  /// The Word edition (`/api/v1/booklets/<key>?format=docx`), absent from an older server.
+  final String? wordUrl;
+  final int wordSizeBytes;
 
   static Map<String, String> _texts(Object? j) => {
     if (j is Map)
@@ -37,6 +43,7 @@ class Booklet {
 
   /// Size in megabytes with one decimal (0.6).
   String get sizeMb => (sizeBytes / (1024 * 1024)).toStringAsFixed(1);
+  String get wordSizeMb => (wordSizeBytes / (1024 * 1024)).toStringAsFixed(1);
 
   static Booklet fromJson(Map<String, Object?> j) => Booklet(
     key: j['key']! as String,
@@ -46,5 +53,7 @@ class Booklet {
     pages: (j['pages'] as num?)?.toInt() ?? 0,
     sizeBytes: (j['size_bytes'] as num?)?.toInt() ?? 0,
     url: j['url']! as String,
+    wordUrl: j['word_url'] as String?,
+    wordSizeBytes: (j['word_size_bytes'] as num?)?.toInt() ?? 0,
   );
 }

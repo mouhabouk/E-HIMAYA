@@ -16,7 +16,7 @@ final bookletsProvider = FutureProvider.autoDispose<List<Booklet>>(
 );
 
 /// Awareness booklets in the emergency centre (Yamen 2026-12-06): «شركاء في الوقاية» and the
-/// facilitator's guide, printed PDFs opened outside the app. The system administrator hides the
+/// facilitator's guide, printed PDFs (a tap) and Word files (the Word button) opened outside the app. The system administrator hides the
 /// whole section (`citizen_booklets`) or one booklet (`citizen_booklets.<key>`).
 class BookletsSection extends ConsumerWidget {
   const BookletsSection({super.key});
@@ -57,19 +57,32 @@ class BookletsSection extends ConsumerWidget {
                 '${l10n.bookletsMeta(b.pages, b.sizeMb)}',
               ),
               isThreeLine: true,
-              trailing: const Icon(Icons.download_rounded),
-              onTap: () async {
-                final api = ref.read(apiProvider);
-                final ok = await ref.read(urlOpenerProvider)(api.bookletUrl(b));
-                if (!ok && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.bookletsOpenFailed)),
-                  );
-                }
-              },
+              trailing: b.wordUrl == null
+                  ? const Icon(Icons.download_rounded)
+                  : TextButton(
+                      key: Key('booklet-${b.key}-word'),
+                      onPressed: () => _open(context, ref, b, word: true),
+                      child: Text(l10n.bookletsWord),
+                    ),
+              onTap: () => _open(context, ref, b),
             ),
           ),
       ],
     );
+  }
+
+  static Future<void> _open(
+    BuildContext context,
+    WidgetRef ref,
+    Booklet b, {
+    bool word = false,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final api = ref.read(apiProvider);
+    final ok = await ref.read(urlOpenerProvider)(api.bookletUrl(b, word: word));
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.bookletsOpenFailed)));
+    }
   }
 }

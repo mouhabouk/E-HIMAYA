@@ -9641,4 +9641,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookletsOpenFailed => 'The booklet could not be opened.';
+
+  @override
+  String get bookletsWord => 'Word';
 }

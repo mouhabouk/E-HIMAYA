@@ -284,7 +284,10 @@ export interface AdminFeatures {
   announcement: { tone: "info" | "warn"; ar: string; fr: string; en: string } | null;
 }
 
-/** An awareness booklet (printed PDF, A5): its texts by language, its size and its address under the API. */
+/**
+ * An awareness booklet: its texts by language, and its two editions under the API, the printed PDF (A5) and the Word
+ * file built from the same source.
+ */
 export interface Booklet {
   key: string;
   title: Record<string, string>;
@@ -293,6 +296,8 @@ export interface Booklet {
   pages: number;
   size_bytes: number;
   url: string;
+  word_size_bytes: number;
+  word_url: string;
 }
 
 export interface BookletList {
