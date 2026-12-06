@@ -101,7 +101,8 @@ bind_docker() {
   bind_one "$dir" containerd
   as_root systemctl daemon-reload
   as_root mount -a
-  findmnt /var/lib/docker /var/lib/containerd
+  findmnt /var/lib/docker
+  findmnt /var/lib/containerd
   df -h /var/lib/docker /var/lib/containerd
 }
 if [ -n "${DATA_DIR:-}" ] && [ -n "${DATA_DISK:-}" ]; then

@@ -273,12 +273,12 @@ sudo mkdir -p /data/docker /var/lib/docker /data/containerd /var/lib/containerd
 echo '/data/docker /var/lib/docker none bind,x-systemd.requires-mounts-for=/data 0 0' | sudo tee -a /etc/fstab
 echo '/data/containerd /var/lib/containerd none bind,x-systemd.requires-mounts-for=/data 0 0' | sudo tee -a /etc/fstab
 sudo systemctl daemon-reload && sudo mount -a
-findmnt /var/lib/docker /var/lib/containerd         # المصدر: .../ehimaya--data-data[/docker] و [/containerd]
+findmnt -l -o TARGET,SOURCE | grep -E '/data|/var/lib/(docker|containerd)'   # ثلاثة أسطر: [/docker] و [/containerd]
 df -h /var/lib/docker /var/lib/containerd           # حجم /data لا حجم قرص النظام
 ```
 
 الخيار `x-systemd.requires-mounts-for=/data` يضمن ألا يتم الربط إلا بعد تركيب `/data` عند الإقلاع. تحقّق بإعادة
-تشغيل واحدة (`sudo reboot` ثم `findmnt /data /var/lib/docker /var/lib/containerd`). بالسكربت: `DATA_DIR=/data scripts/install/01-system-prepare.sh`.
+تشغيل واحدة (`sudo reboot` ثم `findmnt -l -o TARGET,SOURCE | grep -E '/data|/var/lib/(docker|containerd)'`، والمنتظر ثلاثة أسطر). بالسكربت: `DATA_DIR=/data scripts/install/01-system-prepare.sh`.
 
 #### الحالة ب: قرص ثان فارغ
 
@@ -348,7 +348,7 @@ sudo pvs                                            # ubuntu-vg على sda3 وح
 ```
 
 ثم أوامر الحالة ب (مجموعة `ehimaya-data` على `sdb`)، ثم الحالة أ (ربط Docker)، ثم `sudo reboot` والتحقق:
-`lsblk` يُظهر `ehimaya--data-data` تحت `sdb` وحده، و `findmnt /data /var/lib/docker /var/lib/containerd` يُظهر الثلاثة.
+`lsblk` يُظهر `ehimaya--data-data` تحت `sdb` وحده، و `findmnt -l -o TARGET,SOURCE | grep -E '/data|/var/lib/(docker|containerd)'` يُظهر الثلاثة. (`findmnt` يقبل مجلدا واحدا: مجلدان في سطر واحد يُفهمان مصدرا ووجهة، فلا يظهر شيء.)
 المساحة التي تحرّرت في `ubuntu-vg` تبقى حرة لتوسيع النظام عند الحاجة: `sudo lvextend -r -L +20G ubuntu-vg/ubuntu-lv`.
 
 **التكرار:** حجم LVM الموزّع على قرصين دون RAID (مثل `ubuntu--vg-data` على `sda3` و `sdb`) يفقد معطياته كلها إن
