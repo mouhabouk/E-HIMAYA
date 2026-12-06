@@ -18,7 +18,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from ehimaya import auth, crypto, geo, oidc, sniff
+from ehimaya import audit, auth, crypto, geo, oidc, sniff
 from ehimaya.env import Env, UserError
 from ehimaya.orm import Many2one, applies
 from ehimaya import guard
@@ -47,6 +47,7 @@ async def _refused(_req, exc):
 async def _guard(request: Request, call_next):
     if request.method not in ("GET", "HEAD") and request.url.path.startswith("/api/") and request.headers.get("x-eh") != "1":
         return JSONResponse({"error": "missing X-EH header"}, status_code=403)
+    audit.ip_var.set(client(request)[0])  # the address the audit log writes for the changes of this request
     resp = await call_next(request)
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["Referrer-Policy"] = "same-origin"
@@ -548,10 +549,9 @@ def unlink(model: str, rid: int, u=Depends(user)):
     cls = writable(model, u)
     if cls._delete == "nobody" or (cls._delete == "admin" and not u.is_admin):
         raise HTTPException(403, "these records are kept: they are not deleted" if cls._delete == "nobody" else "for the system administrator only")
-    t = P.tables[model]
     with P.engine.begin() as c:
-        one(c, u, model, rid)
-        c.execute(sa.delete(t).where(t.c.id == rid))
+        env, _ = one(c, u, model, rid)
+        env.unlink(model, rid)
     return {"ok": True}
 
 
@@ -794,13 +794,48 @@ def users(_=Depends(admin)):
             for r in P.q(sa.select(P.ir_user).order_by(P.ir_user.c.id))]
 
 
+# ------------------------------------------------------------------ the audit log of the changes (ehimaya.audit)
+@app.get("/api/audit")
+def audit_lines(model: str | None = None, res_id: int | None = None, login: str | None = None, addon: str | None = None,
+                op: str | None = None, since: str | None = None, until: str | None = None, limit: int = 200,
+                offset: int = 0, _=Depends(admin)):
+    day = lambda s, end=False: dt.datetime.fromisoformat(s + (" 23:59:59" if end and len(s) == 10 else "")) if s else None  # noqa: E731
+    try:
+        res = audit.search(P, model, res_id, login, addon, op, day(since), day(until, True), limit, offset)
+    except ValueError as e:
+        raise HTTPException(400, "dates as YYYY-MM-DD") from e
+    return {**res, "lines": [{k: jsonable(v) for k, v in r.items()} for r in res["lines"]]}
+
+
+@app.get("/api/audit/verify")
+def audit_verify(_=Depends(admin)):
+    return audit.verify(P)
+
+
+@app.get("/api/audit/export.csv")
+def audit_csv(model: str | None = None, login: str | None = None, addon: str | None = None, op: str | None = None,
+              _=Depends(admin)):
+    import csv
+    import io
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["id", "at", "login", "ip", "addon", "model", "res_id", "op", "field", "before", "after"])
+    for r in audit.search(P, model, None, login, addon, op, limit=5000)["lines"]:
+        for f, pair in (r["changes"] or {"": [None, None]}).items():
+            w.writerow([r["id"], r["at"], r["login"], r["ip"], r["addon"], r["model"], r["res_id"], r["op"], f, *pair])
+    return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="audit.csv"'})
+
+
 @app.post("/api/users")
-async def add_user(request: Request, _=Depends(admin)):
+async def add_user(request: Request, u=Depends(admin)):
     b = await request.json()
+    room = room_of(b.get("room"))
     uid = auth.create_user(P, b["name"], b["login"], b.get("phone", ""), b["password"], bool(b.get("is_admin")),
-                           b.get("channel", "email"), b.get("apps", []))
+                           b.get("channel", "email"), b.get("apps", []), by=u)
     with P.engine.begin() as c:
-        c.execute(sa.update(P.ir_user).where(P.ir_user.c.id == uid).values(room=room_of(b.get("room"))))
+        c.execute(sa.update(P.ir_user).where(P.ir_user.c.id == uid).values(room=room))
+        audit.record(P, c, "account", "ir_user", uid, {"room": [None, room]}, u, addon="base")
     return {"id": uid}
 
 
@@ -813,7 +848,7 @@ def room_of(v) -> str:
 
 
 @app.put("/api/users/{uid}")
-async def edit_user(uid: int, request: Request, _=Depends(admin)):
+async def edit_user(uid: int, request: Request, u=Depends(admin)):
     b = await request.json()
     vals = {k: b[k] for k in ("name", "phone", "channel", "active", "is_admin") if k in b}
     if "channel" in vals:  # an account with its authenticator app keeps it; the administrator resets it instead
@@ -826,7 +861,13 @@ async def edit_user(uid: int, request: Request, _=Depends(admin)):
     if "apps" in b:
         vals["apps"] = json.dumps(b["apps"])
     with P.engine.begin() as c:
+        before = c.execute(sa.select(P.ir_user).where(P.ir_user.c.id == uid)).first()
+        if before is None:
+            raise HTTPException(404)
         c.execute(sa.update(P.ir_user).where(P.ir_user.c.id == uid).values(**vals))
+        before = dict(before._mapping)
+        audit.record(P, c, "account", "ir_user", uid,
+                     audit.diff(P, "ir_user", {k: before[k] for k in vals}, vals), u, addon="base")
     return {"ok": True}
 
 

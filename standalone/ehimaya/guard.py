@@ -29,6 +29,9 @@ What a system may do:
   more under ``kernel_read``/``kernel_write``.
 
 A refusal is an ``IsolationError`` (HTTP 403), and is recorded in the history as ``isolation_denied``.
+
+No system touches the sign-in log (``ir_login``) or the audit log of the changes (``ir_audit``): the kernel writes the
+audit line of a change made inside a system's code as the kernel (``kernel``), then gives the system its role back.
 """
 
 from __future__ import annotations
@@ -223,6 +226,26 @@ def running(P, c, key: str | None):
                 _apply(P, c, prev)
             except sa.exc.DBAPIError:
                 pass  # the transaction failed and is being undone: the role ends with it
+
+
+@contextlib.contextmanager
+def kernel(P, c):
+    """Run a block as the kernel, inside a system's code: what the kernel writes for it (the audit log)."""
+    key = current(c)
+    if key is None:
+        yield
+        return
+    st = c.info[STACK]
+    st.append(None)
+    _apply(P, c, None)
+    try:
+        yield
+    finally:
+        st.pop()
+        try:
+            _apply(P, c, key)
+        except sa.exc.DBAPIError:
+            pass  # the transaction failed and is being undone: the role ends with it
 
 
 def attach(P):
