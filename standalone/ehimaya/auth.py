@@ -8,6 +8,20 @@
   platform) the message is written to ``var/outbox.log`` and, only when ``EH_DEV=1``, shown on the screen with
   the amber [SIM] badge.
 * The administrator grants each user the systems he may open (``apps``); the server refuses the others.
+
+Hardening (platform 1.5.0):
+
+* **Authenticator app (TOTP)**: a code from an app on the phone replaces the code by e-mail or SMS once the account has
+  enrolled (``ehimaya.totp``). The policy ``auth.totp_required`` makes it mandatory for the administrators and the
+  operations rooms ("staff", the default), for every account ("all"), the administrators only ("admins") or nobody
+  ("off"). An account that must and has not enrolled yet signs in with its e-mail/SMS code and then gets a session
+  that only lets it enroll. Ten recovery codes, single use, for a lost phone; the administrator can reset it.
+* **Locking**: ``auth.max_failures`` wrong passwords or codes in a row lock the account ``auth.lock_minutes``
+  minutes; the administrator can unlock it earlier.
+* **Sign-in log** (``ir_login``): every attempt, good or bad, with its step, the address and the browser.
+* **Identity provider** (``ehimaya.oidc``): when the administrator turns it on, the other accounts sign in through it
+  and their password here is refused; the administrators keep their password and their authenticator app, to reach
+  the platform when the provider is down.
 """
 
 import datetime as dt
@@ -21,6 +35,8 @@ import urllib.request
 from email.message import EmailMessage
 
 import sqlalchemy as sa
+
+from ehimaya import crypto, totp
 
 CODE_TTL = dt.timedelta(minutes=5)
 SESSION_TTL = dt.timedelta(hours=12)
@@ -37,13 +53,31 @@ def define(p):
                          sa.Column("lang", sa.String(4), default="ar"), sa.Column("create_date", sa.DateTime),
                          # the operations room of the user: "central" (the national room) or a governorate code
                          # ("TN-11" for Tunis): the regional rooms see the records of their governorate only
-                         sa.Column("room", sa.String(16), default="central"))
+                         sa.Column("room", sa.String(16), default="central"),
+                         # the authenticator app: its secret (encrypted), one waiting for confirmation, the last step
+                         # used (a code is never accepted twice) and the hashes of the recovery codes left
+                         sa.Column("totp_secret", sa.Text), sa.Column("totp_pending", sa.Text),
+                         sa.Column("totp_step", sa.Integer), sa.Column("recovery", sa.Text),
+                         # wrong passwords or codes in a row, and the end of a lock
+                         sa.Column("failed", sa.Integer, default=0), sa.Column("locked_until", sa.DateTime))
     p.ir_challenge = sa.Table("ir_challenge", m, sa.Column("token", sa.String(64), primary_key=True),
                               sa.Column("user_id", sa.Integer), sa.Column("code", sa.String(128)),
                               sa.Column("channel", sa.String(8)), sa.Column("expires", sa.DateTime),
-                              sa.Column("attempts", sa.Integer, default=0))
+                              sa.Column("attempts", sa.Integer, default=0),
+                              # the session the challenge opens: "full", or "enroll" (only the enrollment of the app)
+                              sa.Column("scope", sa.String(8), default="full"), sa.Column("method", sa.String(8)))
     p.ir_session = sa.Table("ir_session", m, sa.Column("token", sa.String(64), primary_key=True),
-                            sa.Column("user_id", sa.Integer), sa.Column("expires", sa.DateTime))
+                            sa.Column("user_id", sa.Integer), sa.Column("expires", sa.DateTime),
+                            sa.Column("scope", sa.String(8), default="full"), sa.Column("ip", sa.String(64)))
+    # every sign-in attempt: who, when, which step, from where, and how it ended
+    p.ir_login = sa.Table("ir_login", m, sa.Column("id", sa.Integer, primary_key=True), sa.Column("at", sa.DateTime, index=True),
+                          sa.Column("login", sa.String(128)), sa.Column("user_id", sa.Integer, index=True),
+                          sa.Column("method", sa.String(8)), sa.Column("step", sa.String(16)),
+                          sa.Column("result", sa.String(16)), sa.Column("ip", sa.String(64)),
+                          sa.Column("agent", sa.String(255)), sa.Column("detail", sa.String(255)))
+    # a sign-in sent to the identity provider, until it comes back (state, nonce, PKCE verifier)
+    p.ir_oidc = sa.Table("ir_oidc", m, sa.Column("state", sa.String(64), primary_key=True), sa.Column("nonce", sa.String(64)),
+                         sa.Column("verifier", sa.String(128)), sa.Column("expires", sa.DateTime))
 
 
 def _now():
@@ -119,60 +153,286 @@ def send(p, user, text: str) -> str:
 
 
 def mask(user) -> str:
+    if user.channel == "totp":
+        return "تطبيق المصادقة"
     if user.channel == "phone":
         return "•••• " + (user.phone or "")[-3:]
     name, _, dom = user.login.partition("@")
     return f"{name[:2]}•••@{dom}"
 
 
-def login(p, login_: str, password: str) -> dict:
+# ------------------------------------------------------------------ the policy, set by the administrator
+POLICY = {"totp_required": "staff", "max_failures": 5, "lock_minutes": 15, "oidc_enabled": False, "oidc_issuer": "",
+          "oidc_client_id": "", "oidc_label": "مزوّد الهوية"}
+TOTP_MODES = ("staff", "all", "admins", "off")
+_DUMMY = "scrypt$16384$8$1$00000000000000000000000000000000$" + "0" * 128
+
+
+def policy(p) -> dict:
+    """The policy in force: what the administrator set, else the defaults (the default of the second factor may come
+    from ``EH_AUTH_TOTP_REQUIRED`` on the server, for a test platform)."""
+    defaults = {**POLICY, "totp_required": os.environ.get("EH_AUTH_TOTP_REQUIRED", POLICY["totp_required"])}
+    return {k: p.setting(f"auth.{k}", v) for k, v in defaults.items()}
+
+
+def set_policy(p, vals: dict, by: str) -> dict:
+    cur = policy(p)
+    for k, v in vals.items():
+        if k not in POLICY:
+            raise AuthError(f"لا إعداد {k}")
+        if k == "totp_required" and v not in TOTP_MODES:
+            raise AuthError("المصادقة الثنائية: staff أو all أو admins أو off")
+        if k in ("max_failures", "lock_minutes"):
+            v = int(v)
+            if not (k == "max_failures" and 3 <= v <= 20 or k == "lock_minutes" and 1 <= v <= 1440):
+                raise AuthError("المحاولات من 3 إلى 20، والإيقاف من دقيقة إلى يوم")
+        if k == "oidc_enabled":
+            v = bool(v)
+        cur[k] = v
+    if cur["oidc_enabled"] and not (cur["oidc_issuer"] and cur["oidc_client_id"] and os.environ.get("EH_OIDC_CLIENT_SECRET")):
+        raise AuthError("مزوّد الهوية: العنوان ومعرّف المنظومة في الإعدادات، والسر في EH_OIDC_CLIENT_SECRET على الخادم")
+    for k, v in cur.items():
+        p.set_setting(f"auth.{k}", v)
+    with p.engine.begin() as c:
+        p.log(c, "auth_policy", "base", None, None, by, json.dumps(vals, ensure_ascii=False))
+    return cur
+
+
+def is_staff(u) -> bool:
+    """An administrator, or an account of the operations rooms (the citizens' accounts are not staff)."""
+    return bool(u.is_admin) or "opscentres" in json.loads(u.apps or "[]")
+
+
+def totp_required(p, u) -> bool:
+    mode = policy(p)["totp_required"]
+    return mode == "all" or (mode == "staff" and is_staff(u)) or (mode == "admins" and bool(u.is_admin))
+
+
+# ------------------------------------------------------------------ the sign-in log and the lock
+def log_login(p, c, login_, user_id, step, result, ip=None, agent=None, detail=None, method="local"):
+    c.execute(sa.insert(p.ir_login).values(at=_now(), login=(login_ or "")[:128], user_id=user_id, method=method, step=step,
+                                           result=result, ip=(ip or "")[:64] or None, agent=(agent or "")[:255] or None,
+                                           detail=(detail or "")[:255] or None))
+
+
+def _locked(u) -> int:
+    """Minutes left of the account's lock (0: not locked)."""
+    if u.locked_until and u.locked_until > _now():
+        return max(1, int((u.locked_until - _now()).total_seconds() // 60) + 1)
+    return 0
+
+
+def _failure(p, c, u, step, ip, agent, method="local") -> bool:
+    """Count a wrong password or code; lock the account at the limit. True when it is now locked."""
+    pol = policy(p)
+    n = (u.failed or 0) + 1
+    if n >= int(pol["max_failures"]):
+        c.execute(sa.update(p.ir_user).where(p.ir_user.c.id == u.id).values(
+            failed=0, locked_until=_now() + dt.timedelta(minutes=int(pol["lock_minutes"]))))
+        c.execute(sa.delete(p.ir_challenge).where(p.ir_challenge.c.user_id == u.id))
+        log_login(p, c, u.login, u.id, step, "locked", ip, agent, f"{n} محاولات خاطئة", method)
+        return True
+    c.execute(sa.update(p.ir_user).where(p.ir_user.c.id == u.id).values(failed=n))
+    log_login(p, c, u.login, u.id, step, "fail", ip, agent, None, method)
+    return False
+
+
+def _locked_error(minutes: int) -> "AuthError":
+    return AuthError(f"الحساب موقوف مؤقتا بعد محاولات خاطئة متتالية، أعد المحاولة بعد {minutes} دقيقة أو اطلب من مدير النظام فتحه")
+
+
+# ------------------------------------------------------------------ sign-in
+def login(p, login_: str, password: str, ip: str | None = None, agent: str | None = None) -> dict:
     u = p.q(sa.select(p.ir_user).where(p.ir_user.c.login == (login_ or "").lower()))
-    if not u or not u[0].active or not check_password(password, u[0].password):
+    u = u[0] if u else None
+    if u is None or not u.active:
+        check_password(password or "", _DUMMY)  # the same time whether the account exists or not
+        with p.engine.begin() as c:
+            log_login(p, c, login_, u.id if u else None, "password", "fail", ip, agent, "unknown" if u is None else "inactive")
         raise AuthError("البريد أو كلمة المرور غير صحيحة")
-    u = u[0]
-    code, token = f"{secrets.randbelow(10**6):06d}", secrets.token_urlsafe(24)
+    left = _locked(u)
+    if left:
+        with p.engine.begin() as c:
+            log_login(p, c, u.login, u.id, "password", "locked", ip, agent)
+        raise _locked_error(left)
+    if not check_password(password or "", u.password):
+        with p.engine.begin() as c:
+            locked = _failure(p, c, u, "password", ip, agent)
+        if locked:
+            raise _locked_error(int(policy(p)["lock_minutes"]))
+        raise AuthError("البريد أو كلمة المرور غير صحيحة")
+    if policy(p)["oidc_enabled"] and not u.is_admin:
+        with p.engine.begin() as c:
+            log_login(p, c, u.login, u.id, "password", "refused", ip, agent, "identity provider on")
+        raise AuthError(f"الدخول بكلمة المرور موقوف: ادخل عبر «{policy(p)['oidc_label']}»")
+    with p.engine.begin() as c:
+        c.execute(sa.update(p.ir_user).where(p.ir_user.c.id == u.id).values(failed=0))
+        log_login(p, c, u.login, u.id, "password", "ok", ip, agent)
+    return second_step(p, u, "local")
+
+
+def second_step(p, u, method: str, provider_mfa: bool = False) -> dict:
+    """The second factor after a good password (or a sign-in through the provider): the app's code when the account
+    enrolled, else a code by e-mail or SMS, after which an account that must enroll gets an enrollment session."""
+    token = secrets.token_urlsafe(24)
+    must_enroll = not u.totp_secret and totp_required(p, u) and not provider_mfa
+    if u.totp_secret:
+        with p.engine.begin() as c:
+            c.execute(sa.delete(p.ir_challenge).where(p.ir_challenge.c.user_id == u.id))
+            c.execute(sa.insert(p.ir_challenge).values(token=token, user_id=u.id, code="", channel="totp",
+                                                       expires=_now() + CODE_TTL, attempts=0, scope="full", method=method))
+        return {"challenge": token, "channel": "totp", "to": mask(u), "via": "app"}
+    code = f"{secrets.randbelow(10**6):06d}"
     with p.engine.begin() as c:
         c.execute(sa.delete(p.ir_challenge).where(p.ir_challenge.c.user_id == u.id))
         c.execute(sa.insert(p.ir_challenge).values(token=token, user_id=u.id, code=_sha(token + code), channel=u.channel,
-                                                   expires=_now() + CODE_TTL, attempts=0))
+                                                   expires=_now() + CODE_TTL, attempts=0,
+                                                   scope="enroll" if must_enroll else "full", method=method))
     via = send(p, u, f"رمز النفاذ إلى منظومة ء-حماية: {code} (صالح 5 دقائق)")
-    out = {"challenge": token, "channel": u.channel, "to": mask(u), "via": via}
+    out = {"challenge": token, "channel": u.channel, "to": mask(u), "via": via, "enroll": must_enroll}
     if via == "outbox" and os.environ.get("EH_DEV") == "1":
         out["dev_code"] = code  # [SIM] test platform only
     return out
 
 
-def verify(p, token: str, code: str) -> str:
-    ch = p.q(sa.select(p.ir_challenge).where(p.ir_challenge.c.token == token))
+def verify(p, token: str, code: str, ip: str | None = None, agent: str | None = None) -> tuple[str, str]:
+    """Check the second factor; returns the new session and its scope ("full" or "enroll")."""
+    ch = p.q(sa.select(p.ir_challenge).where(p.ir_challenge.c.token == (token or "")))
     if not ch:
         raise AuthError("انتهت المحاولة، أعد الدخول")
     ch = ch[0]
-    if ch.expires < _now() or ch.attempts >= MAX_ATTEMPTS:
+    u = p.q(sa.select(p.ir_user).where(p.ir_user.c.id == ch.user_id))[0]
+    step = "totp" if ch.channel == "totp" else "code"
+    if ch.expires < _now() or ch.attempts >= MAX_ATTEMPTS or _locked(u):
         with p.engine.begin() as c:
             c.execute(sa.delete(p.ir_challenge).where(p.ir_challenge.c.token == token))
         raise AuthError("انتهت صلاحية الرمز، أعد الدخول")
-    if not hmac.compare_digest(ch.code, _sha(token + (code or "").strip())):
+    ok, used = False, None
+    if ch.channel == "totp":
+        if totp.looks_like_recovery(code):
+            hashes = json.loads(u.recovery or "[]")
+            h = totp.recovery_hash(code)
+            if h in hashes:
+                ok, step = True, "recovery"
+                hashes.remove(h)
+                used = {"recovery": json.dumps(hashes)}
+        else:
+            got = totp.check(crypto.open_(u.totp_secret, "ir_user.totp"), code, u.totp_step)
+            if got is not None:
+                ok, used = True, {"totp_step": got}
+    else:
+        ok = hmac.compare_digest(ch.code, _sha(token + (code or "").strip()))
+    if not ok:
         with p.engine.begin() as c:
             c.execute(sa.update(p.ir_challenge).where(p.ir_challenge.c.token == token).values(attempts=ch.attempts + 1))
+            locked = _failure(p, c, u, step, ip, agent, ch.method or "local")
+        if locked:
+            raise _locked_error(int(policy(p)["lock_minutes"]))
         raise AuthError(f"الرمز غير صحيح ({MAX_ATTEMPTS - ch.attempts - 1} محاولات متبقية)")
     sid = secrets.token_urlsafe(32)
     with p.engine.begin() as c:
         c.execute(sa.delete(p.ir_challenge).where(p.ir_challenge.c.token == token))
-        c.execute(sa.insert(p.ir_session).values(token=_sha(sid), user_id=ch.user_id, expires=_now() + SESSION_TTL))
+        c.execute(sa.update(p.ir_user).where(p.ir_user.c.id == u.id).values(failed=0, **(used or {})))
+        c.execute(sa.insert(p.ir_session).values(token=_sha(sid), user_id=ch.user_id, expires=_now() + SESSION_TTL,
+                                                 scope=ch.scope or "full", ip=(ip or "")[:64] or None))
+        log_login(p, c, u.login, u.id, step, "ok", ip, agent, "enroll" if ch.scope == "enroll" else None, ch.method or "local")
+    return sid, ch.scope or "full"
+
+
+def open_session(p, u, ip=None) -> str:
+    sid = secrets.token_urlsafe(32)
+    with p.engine.begin() as c:
+        c.execute(sa.insert(p.ir_session).values(token=_sha(sid), user_id=u.id, expires=_now() + SESSION_TTL, scope="full",
+                                                 ip=(ip or "")[:64] or None))
     return sid
 
 
-def session_user(p, sid: str | None):
+def session_info(p, sid: str | None):
+    """(user, scope) of a live session, or (None, None)."""
     if not sid:
-        return None
-    r = p.q(sa.select(p.ir_user).join(p.ir_session, p.ir_session.c.user_id == p.ir_user.c.id)
+        return None, None
+    r = p.q(sa.select(p.ir_user, p.ir_session.c.scope.label("session_scope"))
+            .join(p.ir_session, p.ir_session.c.user_id == p.ir_user.c.id)
             .where((p.ir_session.c.token == _sha(sid)) & (p.ir_session.c.expires > _now()) & p.ir_user.c.active))
-    return r[0] if r else None
+    return (r[0], r[0].session_scope or "full") if r else (None, None)
+
+
+def session_user(p, sid: str | None):
+    """The user of a full session (an enrollment session opens nothing but the enrollment)."""
+    u, scope = session_info(p, sid)
+    return u if scope == "full" else None
 
 
 def logout(p, sid: str):
     with p.engine.begin() as c:
         c.execute(sa.delete(p.ir_session).where(p.ir_session.c.token == _sha(sid)))
+
+
+# ------------------------------------------------------------------ the authenticator app
+def totp_start(p, u) -> dict:
+    """A new secret, waiting for the first code from the app: its QR code and its text."""
+    secret = totp.new_secret()
+    with p.engine.begin() as c:
+        c.execute(sa.update(p.ir_user).where(p.ir_user.c.id == u.id).values(totp_pending=crypto.seal(secret, "ir_user.totp")))
+    link = totp.uri(secret, u.login)
+    return {"secret": " ".join(secret[i:i + 4] for i in range(0, len(secret), 4)), "uri": link, "svg": totp.qr_svg(link)}
+
+
+def totp_confirm(p, u, sid: str, code: str, ip=None, agent=None) -> list[str]:
+    """The first code proves the app holds the secret: it becomes the account's, the session becomes full, and the
+    recovery codes are returned (shown once)."""
+    pending = crypto.open_(u.totp_pending, "ir_user.totp") if u.totp_pending else None
+    if not pending:
+        raise AuthError("ابدأ التسجيل من جديد")
+    step = totp.check(pending, code, None)
+    if step is None:
+        with p.engine.begin() as c:
+            log_login(p, c, u.login, u.id, "enroll", "fail", ip, agent)
+        raise AuthError("الرمز غير صحيح: أدخل الرمز الظاهر الآن في التطبيق")
+    codes = totp.new_recovery()
+    with p.engine.begin() as c:
+        c.execute(sa.update(p.ir_user).where(p.ir_user.c.id == u.id).values(
+            totp_secret=u.totp_pending, totp_pending=None, totp_step=step, channel="totp",
+            recovery=json.dumps([totp.recovery_hash(x) for x in codes])))
+        c.execute(sa.update(p.ir_session).where(p.ir_session.c.token == _sha(sid)).values(scope="full"))
+        log_login(p, c, u.login, u.id, "enroll", "ok", ip, agent)
+    return codes
+
+
+def reset_second_factor(p, uid: int, by) -> None:
+    """For a lost phone: the account signs in with its e-mail/SMS code again, then enrolls again if it must."""
+    if uid == by.id:
+        raise AuthError("لا يعيد المدير تهيئة مصادقته بنفسه: يطلبها من مدير آخر، أو يستعمل رمزا احتياطيا")
+    with p.engine.begin() as c:
+        u = c.execute(sa.select(p.ir_user).where(p.ir_user.c.id == uid)).first()
+        if not u:
+            raise AuthError("الحساب غير موجود")
+        c.execute(sa.update(p.ir_user).where(p.ir_user.c.id == uid).values(
+            totp_secret=None, totp_pending=None, totp_step=None, recovery=None,
+            channel="phone" if (u.channel == "totp" and u.phone) else ("email" if u.channel == "totp" else u.channel)))
+        c.execute(sa.delete(p.ir_session).where(p.ir_session.c.user_id == uid))
+        p.log(c, "second_factor_reset", "base", None, None, by.login, u.login)
+
+
+def unlock(p, uid: int, by) -> None:
+    with p.engine.begin() as c:
+        u = c.execute(sa.select(p.ir_user.c.login).where(p.ir_user.c.id == uid)).first()
+        if not u:
+            raise AuthError("الحساب غير موجود")
+        c.execute(sa.update(p.ir_user).where(p.ir_user.c.id == uid).values(failed=0, locked_until=None))
+        p.log(c, "account_unlocked", "base", None, None, by.login, u.login)
+
+
+def logins(p, limit: int = 200, user_id: int | None = None) -> list[dict]:
+    t = p.ir_login
+    stmt = sa.select(t).order_by(t.c.id.desc()).limit(max(1, min(int(limit), 2000)))
+    if user_id:
+        stmt = stmt.where(t.c.user_id == user_id)
+    return [dict(r._mapping) for r in p.q(stmt)]
+
+
+def second_factor_state(u) -> str:
+    return "app" if u.totp_secret else ("pending" if u.totp_pending else "none")
 
 
 def user_apps(user) -> list[str] | None:

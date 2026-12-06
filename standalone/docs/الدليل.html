@@ -110,7 +110,7 @@ blockquote{border-right:4px solid #c9a24a;margin:1em 0;padding:4px 12px;backgrou
 <li><a href="#البنية-المعمارية" id="toc-البنية-المعمارية">3. البنية
 المعمارية</a>
 <ul>
-<li><a href="#قدرات-النواة-1.4.0-يستعملها-كل-نظام" id="toc-قدرات-النواة-1.4.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.4.0
+<li><a href="#قدرات-النواة-1.5.0-يستعملها-كل-نظام" id="toc-قدرات-النواة-1.5.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.5.0
 (يستعملها كل نظام)</a></li>
 </ul></li>
 <li><a href="#الأنظمة" id="toc-الأنظمة">4. الأنظمة</a>
@@ -433,7 +433,7 @@ Odoo):</p>
 </tr>
 </tbody>
 </table>
-<h2 id="قدرات-النواة-1.4.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.4.0
+<h2 id="قدرات-النواة-1.5.0-يستعملها-كل-نظام">3.1 قدرات النواة 1.5.0
 (يستعملها كل نظام)</h2>
 <p>أُضيفت إلى النواة عند نقل عمق البلاغات، مرة واحدة، فتخدم كل نظام بعده
 دون أن يكتبها من جديد:</p>
@@ -552,6 +552,13 @@ Odoo):</p>
 <td>كل شيفرة نظام تعمل باسمه: البيئة وقاعدة البيانات (دور لكل نظام في
 PostgreSQL، ومُخوِّل في SQLite) ترفضان ما لم يُصرَّح به، وفحص الشيفرة يرفض ما
 يخرج عن هذه الحدود قبل التحميل (القسم 5.7)</td>
+</tr>
+<tr class="even">
+<td><strong>تحصين الدخول</strong> (منذ 1.5.0)</td>
+<td>لا شيء: تعمل لكل الأنظمة</td>
+<td>تطبيق المصادقة على الهاتف إجباري للمدير ولغرف العمليات، رموز
+احتياطية، قفل الحساب بعد المحاولات الخاطئة، سجل الدخول، والدخول عبر مزوّد
+هوية الدولة (OIDC) إن فعّله المدير (القسم 7)</td>
 </tr>
 </tbody>
 </table>
@@ -2692,6 +2699,57 @@ SQLite لجهاز تجربة. الكود نفسه يعمل على الاثنتي
 <strong>[SIM]</strong> الكهرمانية فقط إذا شُغّلت المنصة بـ
 <code>EH_DEV=1</code>. <strong>لا يُستعمل <code>EH_DEV=1</code> في
 الإنتاج أبدا.</strong></li>
+<li><strong>تطبيق المصادقة على الهاتف (منذ 1.5.0):</strong> رمز من 6
+أرقام يتجدد كل 30 ثانية في تطبيق مثل Google Authenticator أو Microsoft
+Authenticator أو FreeOTP (المعيار RFC 6238)، دون رسالة ولا شبكة. يحل محل
+رمز البريد والهاتف لمن فعّله:
+<ul>
+<li><strong>التسجيل:</strong> عند أول دخول يُطلب فيه، وبعد رمز البريد أو
+الهاتف، تعرض المنصة رمز QR (يُرسم على الخادم، لا يُحمّل شيء من الخارج) ونص
+المفتاح؛ يمسحه المستعمل ويكتب أول رمز، فتُفتح الجلسة. لا يفتح شيء آخر قبل
+التسجيل.</li>
+<li><strong>رموز احتياطية:</strong> عشرة رموز <code>XXXX-XXXX</code>
+تُعرض مرة واحدة عند التسجيل، تُحفظ مُجزّأة (hash)، ويُستعمل كل منها مرة واحدة
+عند ضياع الهاتف.</li>
+<li><strong>رمز لا يُستعمل مرتين:</strong> يُقبل الرمز في خطوته أو التي
+قبلها أو بعدها (ساعة الهاتف)، وتُحفظ آخر خطوة استُعملت، فرمز رآه أحد على
+الشاشة لا يصلح بعدها. المفتاح نفسه مشفّر في القاعدة بمفتاح البيانات.</li>
+<li><strong>من يُطلب منه:</strong> يختار المدير في «الإعدادات › أمن
+الدخول»: <code>staff</code> (الافتراضي: المدير وكل من له غرف العمليات)،
+<code>all</code> (الجميع)، <code>admins</code> (المدير وحده)،
+<code>off</code> (لا أحد، ويبقى اختياريا لمن فعّله).</li>
+</ul></li>
+<li><strong>القفل:</strong> بعد <strong>5</strong> محاولات خاطئة متتالية
+(كلمة المرور أو الرمز) يُقفل الحساب <strong>15 دقيقة</strong> (يُغيّران من
+الصفحة نفسها). الحساب غير الموجود يستهلك الوقت نفسه في التحقق، فلا تكشف
+المنصة أي البريدات مسجّلة.</li>
+<li><strong>سجل الدخول:</strong> كل محاولة (كلمة المرور، الرمز، التسجيل،
+مزوّد الهوية) بنتيجتها وعنوان IP والمتصفح، في الجدول
+<code>ir_login</code> الذي لا يقرؤه أي نظام (القسم 5.7). يعرضه المدير في
+«أمن الدخول»، ومنه <strong>يفك القفل</strong> أو <strong>يعيد تهيئة
+المصادقة</strong> لمن ضاع هاتفه (فيدخل برمز البريد أو الهاتف ثم يسجّل من
+جديد). لا يعيد المدير تهيئة مصادقته بنفسه: يستعمل رمزا احتياطيا، أو
+مديرا آخر، أو من سطر أوامر الخادم
+<code>./eh reset-2fa &lt;البريد&gt;</code>.</li>
+<li><strong>مزوّد هوية الدولة (OIDC، اختياري، معطّل افتراضيا):</strong>
+Keycloak أو أي مزوّد يتبع OpenID Connect. يكتب المدير عنوان المزوّد
+(<code>issuer</code>) ومعرّف العميل في «أمن الدخول»، وسرّ العميل
+<strong>في بيئة الخادم فقط</strong> (<code>EH_OIDC_CLIENT_SECRET</code>،
+لا في القاعدة)، ثم يفعّله. عندها يظهر زر «الدخول عبر مزوّد الهوية»:
+<ul>
+<li>المسار: رمز التفويض مع PKCE (S256) و<code>state</code>
+و<code>nonce</code> تُحفظ 10 دقائق على الخادم؛</li>
+<li>يُتحقق من توقيع رمز الهوية بمفاتيح المزوّد المنشورة (RS256 أو ES256)،
+ومن المُصدر والجمهور والصلاحية و<code>nonce</code>؛</li>
+<li>يُعرف الحساب من بريده المؤكَّد؛ <strong>المزوّد لا ينشئ حسابا</strong>،
+المدير ينشئه ويمنحه أنظمته؛</li>
+<li>إن قال المزوّد إنه طلب عاملا ثانيا (<code>amr</code>) فُتحت الجلسة،
+وإلا طلبت المنصة عاملها الثاني؛</li>
+<li>عند تفعيله تُرفض كلمة مرور المنصة لغير المدير (يبقى المدير قادرا على
+الدخول إن تعطّل المزوّد). أمام وكيل HTTPS يُضبط <code>EH_PUBLIC_URL</code>
+(عنوان العودة) و<code>EH_BEHIND_PROXY=1</code> (عنوان IP الحقيقي في
+السجل).</li>
+</ul></li>
 <li><strong>الصلاحيات:</strong> يمنح المدير كل حساب الأنظمة التي يفتحها
 (الإعدادات › الحسابات). الخادم يرفض غيرها، والواجهة لا تُظهرها. وقبل أن
 يكشف المدير اللوحة الأم لا يرى المستعملون إلا «المنصة قيد الإعداد».</li>
@@ -3094,44 +3152,49 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <tr class="odd">
 <td>cryptography</td>
 <td>50.0.2</td>
-<td>توقيع المتجر Ed25519</td>
+<td>توقيع المتجر Ed25519، وتوقيعات رمز الهوية (OIDC)</td>
 </tr>
 <tr class="even">
+<td>segno</td>
+<td>1.6.6</td>
+<td>رمز QR لتسجيل تطبيق المصادقة (يُرسم على الخادم)</td>
+</tr>
+<tr class="odd">
 <td>PostgreSQL</td>
 <td>16</td>
 <td>قاعدة الإنتاج</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>nginx</td>
 <td>توزيعة Ubuntu</td>
 <td>HTTPS أمام المنصة</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>uv</td>
 <td>0.x (اختياري)</td>
 <td>تثبيت أسرع للمكتبات</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Docker</td>
 <td>24 فما فوق (اختياري)</td>
 <td>التشغيل في حاويات</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>pytest</td>
 <td>8 فما فوق</td>
 <td>الاختبارات</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Node.js وPlaywright</td>
 <td>22 (اختياري)</td>
 <td>اللقطات فقط، لا يحتاجها التشغيل</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>IBM Plex Sans Arabic</td>
 <td>داخل <code>web/fonts</code> (OFL)</td>
 <td>خط الواجهة</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Material Symbols</td>
 <td>مسارات داخل الأيقونات (Apache 2.0)</td>
 <td>رموز الأيقونات</td>
@@ -3392,6 +3455,22 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td>الخادم</td>
 <td>طريقة عزل الأنظمة وما يلمسه كل نظام مثبت (القسم 5.7)</td>
 </tr>
+<tr class="even">
+<td><code>./eh logins [--limit 50]</code></td>
+<td>الخادم</td>
+<td>آخر محاولات الدخول ونتائجها (القسم 7)</td>
+</tr>
+<tr class="odd">
+<td><code>./eh unlock &lt;البريد&gt;</code></td>
+<td>الخادم</td>
+<td>فك قفل حساب</td>
+</tr>
+<tr class="even">
+<td><code>./eh reset-2fa &lt;البريد&gt;</code></td>
+<td>الخادم</td>
+<td>إعادة تهيئة المصادقة لمن ضاع هاتفه ورموزه الاحتياطية، ومنهم المدير
+الوحيد</td>
+</tr>
 </tbody>
 </table>
 <h2 id="السكريبتات">12.2 السكريبتات</h2>
@@ -3510,6 +3589,26 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td><code>EH_DEV</code></td>
 <td><code>1</code> لجهاز التجربة فقط (يُظهر الرمز بشارة [SIM])</td>
 </tr>
+<tr class="odd">
+<td><code>EH_AUTH_TOTP_REQUIRED</code></td>
+<td>القيمة الافتراضية لمن يُطلب منه تطبيق المصادقة قبل أن يختار المدير:
+<code>staff</code> (دونه)، <code>all</code>، <code>admins</code>،
+<code>off</code></td>
+</tr>
+<tr class="even">
+<td><code>EH_OIDC_CLIENT_SECRET</code></td>
+<td>سرّ العميل لدى مزوّد الهوية (لا يُكتب في القاعدة ولا في المستودع)</td>
+</tr>
+<tr class="odd">
+<td><code>EH_PUBLIC_URL</code></td>
+<td>العنوان العام للمنصة (<code>https://...</code>)، لعنوان العودة من
+مزوّد الهوية</td>
+</tr>
+<tr class="even">
+<td><code>EH_BEHIND_PROXY</code></td>
+<td><code>1</code> إن كانت المنصة خلف nginx: يُؤخذ عنوان IP من
+<code>X-Forwarded-For</code> في سجل الدخول</td>
+</tr>
 </tbody>
 </table>
 <h2 id="الواجهة-البرمجية-للربط-مع-أنظمة-أخرى">12.4 الواجهة البرمجية
@@ -3541,6 +3640,26 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <code>POST /api/auth/verify</code>،
 <code>POST /api/auth/logout</code></td>
 <td>الدخول ورمز النفاذ والخروج</td>
+</tr>
+<tr class="even">
+<td><code>POST /api/auth/totp/start</code>،
+<code>POST /api/auth/totp/confirm</code></td>
+<td>تسجيل تطبيق المصادقة (رمز QR، ثم أول رمز، فالرموز الاحتياطية)</td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/auth/oidc/start</code>،
+<code>GET /api/auth/oidc/callback</code></td>
+<td>الدخول عبر مزوّد الهوية</td>
+</tr>
+<tr class="even">
+<td><code>GET/PUT /api/security</code>،
+<code>GET /api/security/logins</code></td>
+<td>سياسة الدخول وحالة الحسابات وسجل الدخول (المدير)</td>
+</tr>
+<tr class="odd">
+<td><code>POST /api/security/accounts/&lt;id&gt;/unlock</code>،
+<code>POST /api/security/accounts/&lt;id&gt;/reset</code></td>
+<td>فك القفل وإعادة تهيئة المصادقة (المدير)</td>
 </tr>
 <tr class="even">
 <td><code>GET /api/apps</code></td>
@@ -3653,7 +3772,7 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <h1 id="الاختبارات">14. الاختبارات</h1>
 <div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
-<p>النتيجة في 2026-12-05: <strong>253 اختبارا و1371 حالة فرعية، ناجحة
+<p>النتيجة في 2026-12-06: <strong>271 اختبارا و1371 حالة فرعية، ناجحة
 على SQLite وعلى PostgreSQL 16.</strong></p>
 <table>
 <colgroup>
@@ -3847,13 +3966,21 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 PostgreSQL</td>
 </tr>
 <tr class="even">
+<td><code>tests/test_auth.py</code></td>
+<td>رموز RFC 6238؛ التسجيل الإجباري وما لا يُفتح قبله؛ رمز لا يُستعمل
+مرتين؛ الرموز الاحتياطية؛ من يُطلب منه؛ القفل وفكه؛ سجل الدخول وأنه لا
+يقرؤه أي نظام؛ إعادة التهيئة؛ السياسة؛ مزوّد الهوية (التوقيع، المُصدر،
+الجمهور، <code>nonce</code>، الحساب غير الموجود، <code>amr</code>)؛ على
+SQLite وPostgreSQL</td>
+</tr>
+<tr class="odd">
 <td><code>tests/test_coastal.py</code></td>
 <td>القواعد المعلنة وعواملها ورياح البحر دون رياح البر؛ الخطر المحسوب
 وتنبيه اليوم مرة واحدة وإعادة فتحه بالأحمر؛ الراية وسببها؛ موسم الحراسة
 وإعادة الحساب؛ الإنقاذ والغرق في الحالات السابقة؛ القواعد للمركزية
 وفحصها وإعادة الحساب؛ حدود الولاية؛ التحديث من 1.0.0</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>tests/test_geo.py</code></td>
 <td>24 ولاية و279 معتمدية و2083 عمادة؛ أماكن معروفة في ولاياتها؛ النقطة
 المرجعية لكل معتمدية داخلها؛ البحر خارج كل عمادة؛ الملء الآلي للبلاغ؛
@@ -3986,11 +4113,13 @@ PostgreSQL</td>
 و<code>07-platform-rollback.sh</code> على خادم حقيقي بـ systemd (فُحصت
 صياغتهما وجُرّب فك الإصدار الموقَّع وتشغيله فقط)؛
 <code>01-server-install.sh</code> على خادم Ubuntu حقيقي (نُصّ وفُحصت صياغته
-فقط)؛ الحاويات؛ إرسال حقيقي عبر SMTP وبوابة الرسائل؛ الحمل الكبير.</p>
+فقط)؛ الحاويات؛ إرسال حقيقي عبر SMTP وبوابة الرسائل؛ الحمل الكبير؛ مزوّد
+هوية حقيقي (Keycloak) بدل المزوّد المحاكى في الاختبارات.</p>
 <p><strong>ما بقي للتطوير:</strong> نقل عمق كل نظام من المنظومة الحالية
-(القسم 4)؛ تأكيد ثالث بتطبيق TOTP؛ صلاحيات على مستوى السجل (وحدة لا ترى
-إلا بلاغات ولايتها)؛ ترجمة تسميات الحقول إلى الفرنسية والإنجليزية؛ تطبيق
-الهاتف؛ أكثر من عامل تشغيل واحد مع طابور أحداث بين الأنظمة.</p>
+(القسم 4)؛ مفاتيح الأمان المادية (WebAuthn)؛ صلاحيات على مستوى السجل
+(وحدة لا ترى إلا بلاغات ولايتها)؛ ترجمة تسميات الحقول إلى الفرنسية
+والإنجليزية؛ تطبيق الهاتف؛ أكثر من عامل تشغيل واحد مع طابور أحداث بين
+الأنظمة.</p>
 <h1 id="اللقطات">18. اللقطات</h1>
 <p>في <code>docs/screens/</code> (من تشغيل حقيقي للمنصة في هذه الجلسة،
 والبلاغات فيها تجريبية [SIM]):</p>
@@ -4308,23 +4437,30 @@ PostgreSQL</td>
 <td>إعلانات المدير؛ مراجعة الحسابات؛ أسطرها [SIM]</td>
 </tr>
 <tr class="odd">
+<td><code>142-auth-enroll.png</code>،
+<code>143-auth-recovery.png</code>، <code>144-auth-app-code.png</code>،
+<code>145-auth-security.png</code></td>
+<td>تسجيل تطبيق المصادقة برمز QR؛ الرموز الاحتياطية؛ الدخول برمز
+التطبيق؛ صفحة أمن الدخول (السياسة، الحسابات، السجل) [SIM]</td>
+</tr>
+<tr class="even">
 <td><code>21-report-form-located.png</code></td>
 <td>بلاغ بولايته ومعتمديته وعمادته المحددة آليا</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>26-store-versions.png</code>،
 <code>27-versions-dialog.png</code>،
 <code>28-purge-dialog.png</code></td>
 <td>زر «الإصدارات» لكل نظام، نافذة الرجوع إلى إصدار بعينه، حذف النسخ
 القديمة</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>29-update-data-choice.png</code>،
 <code>30-update-delete-data.png</code></td>
 <td>نافذة التحديث: الإبقاء على البيانات أو حذفها، مع عدد السجلات
 والتأكيد</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>22</code> إلى <code>25</code></td>
 <td>تحديث الأسطول من 1.0.0 إلى 1.1.0: التحديث متاح بملاحظاته، الموافقة،
 التحديث، الوسيلة بحقلها الجديد وبياناتها كما هي</td>
