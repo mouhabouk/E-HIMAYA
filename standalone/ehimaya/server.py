@@ -48,6 +48,9 @@ async def _guard(request: Request, call_next):
     if request.method not in ("GET", "HEAD") and request.url.path.startswith("/api/") and request.headers.get("x-eh") != "1":
         return JSONResponse({"error": "missing X-EH header"}, status_code=403)
     audit.ip_var.set(client(request)[0])  # the address the audit log writes for the changes of this request
+    if request.url.path.startswith("/api/"):
+        from starlette.concurrency import run_in_threadpool
+        await run_in_threadpool(P.follow)  # what another server process installed or removed reaches this one
     resp = await call_next(request)
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["Referrer-Policy"] = "same-origin"
@@ -98,7 +101,9 @@ def session(request: Request):
             "sso": pol["oidc_label"] if pol["oidc_enabled"] else None,
             "enroll": scope == "enroll" or None,
             "user": u and scope == "full" and {"id": u.id, "name": u.name, "login": u.login, "is_admin": u.is_admin, "lang": u.lang,
-                                               "room": u.room or "central", "second_factor": auth.second_factor_state(u)}}
+                                               "room": u.room or "central", "second_factor": auth.second_factor_state(u),
+                                               "grants": [{"apps": json.loads(g["apps"] or "[]"), "room": g["room"],
+                                                           "until": jsonable(g["until"])} for g in getattr(u, "grants", [])]}}
 
 
 def client(request: Request) -> tuple[str | None, str | None]:
@@ -244,6 +249,28 @@ def security_unlock(uid: int, u=Depends(admin)):
 @app.post("/api/security/accounts/{uid}/reset")
 def security_reset(uid: int, u=Depends(admin)):
     auth.reset_second_factor(P, uid, u)
+    return {"ok": True}
+
+
+@app.get("/api/security/grants")
+def security_grants(_=Depends(admin)):
+    return [{k: jsonable(v) for k, v in g.items()} for g in auth.grants(P)]
+
+
+@app.post("/api/security/grants")
+async def security_grant(request: Request, u=Depends(admin)):
+    b = await request.json()
+    try:
+        uid = int(b.get("user_id"))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "user_id") from None
+    g = auth.grant(P, uid, b.get("apps") or [], b.get("hours"), b.get("reason"), u, b.get("room"))
+    return {"id": g["id"], "until": jsonable(g["until"])}
+
+
+@app.post("/api/security/grants/{gid}/revoke")
+def security_revoke(gid: int, u=Depends(admin)):
+    auth.revoke(P, gid, u)
     return {"ok": True}
 
 
@@ -964,6 +991,7 @@ def _cron_loop():
         while True:
             time.sleep(int(os.environ.get("EH_CRON_EVERY", "30")))
             try:
+                P.follow(every=0)  # the jobs of a system another process installed
                 P.run_crons()
             except Exception:  # noqa: BLE001 (the loop must outlive one bad run)
                 pass

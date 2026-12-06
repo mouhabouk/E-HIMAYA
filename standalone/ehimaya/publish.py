@@ -21,7 +21,9 @@ def _ver(v):
     return tuple(int(x) for x in v.split("."))
 
 
-def publish(root: Path, channel: str = "stable", days: int = 30) -> dict:
+def publish(root: Path, channel: str = "stable", days: int = 30, with_backup: bool = False, events: list[dict] | None = None) -> dict:
+    """``with_backup``: sign with the backup key; ``events``: the key events of a rotation (``rotate``), added after
+    those of the earlier catalogues, which every catalogue keeps."""
     src, out = root / "addons_src", root / "store"
     pk = out / "packages"
     pk.mkdir(parents=True, exist_ok=True)
@@ -62,9 +64,13 @@ def publish(root: Path, channel: str = "stable", days: int = 30) -> dict:
     doc = {"schema": SCHEMA, "publisher": "e-Himaya development team", "channel": channel, "sequence": prev + 1,
            "issued": issued.isoformat(), "expires": (issued + dt.timedelta(days=days)).isoformat(),
            "platform": platform, "addons": sorted(addons.values(), key=lambda a: a.get("sequence") or 0)}
-    key = root / "keys" / "store-signing.key"
+    prev_doc = json.loads((out / "catalogue.json").read_text()) if (out / "catalogue.json").exists() else {}
+    key_events = (prev_doc.get("key_events") or []) + (events or [])  # never dropped: late platforms replay them
+    if key_events:
+        doc["key_events"] = key_events
+    key = root / "keys" / ("store-backup.key" if with_backup else "store-signing.key")
     if not key.exists():
-        raise SystemExit("no signing key: run 'python -m ehimaya keygen' first (on the publishing machine only)")
+        raise SystemExit(f"no signing key {key.name}: run 'python -m ehimaya keygen' first (on the publishing machine only)")
     (out / "catalogue.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1))
     (out / "catalogue.sig").write_text(json.dumps(sign(doc, key.read_bytes())))
     return {"sequence": doc["sequence"], "systems": len(addons), "new_packages": new}
@@ -124,3 +130,39 @@ def prune(root: Path, keep: int = 3) -> list[str]:
             f.unlink()
             gone.append(f.name)
     return gone
+
+
+def rotate(root: Path, stolen: str, channel: str = "stable", days: int = 30) -> dict:
+    """One of the two store keys is lost or stolen: the other one revokes it and endorses its replacement, made here
+    in the same files; the stolen pair goes to ``keys/revoked/``. Publishes the catalogue that tells every platform."""
+    import shutil
+
+    from ehimaya.store import endorse, key_id, keygen
+    keys = root / "keys"
+    pairs = {"signing": ("store-signing.key", "store.pub"), "backup": ("store-backup.key", "store-backup.pub")}
+    ids = {name: key_id((keys / pub).read_bytes()) for name, (_, pub) in pairs.items() if (keys / pub).exists()}
+    which = next((n for n, k in ids.items() if k == stolen), None)
+    if which is None:
+        raise SystemExit(f"{stolen} is none of the two store keys ({', '.join(f'{n}: {k}' for n, k in ids.items())})")
+    other = "backup" if which == "signing" else "signing"
+    if other not in ids or not (keys / pairs[other][0]).exists():
+        raise SystemExit(f"the {other} key is needed to revoke the {which} key: without it every platform must be given a new store.pub by hand")
+    (keys / "revoked").mkdir(exist_ok=True)
+    for f in pairs[which]:
+        if (keys / f).exists():
+            shutil.move(str(keys / f), str(keys / "revoked" / f"{stolen}-{f}"))
+    new = keygen(keys, backup=(which == "backup"))
+    event = endorse((keys / pairs[which][1]).read_bytes(), (keys / pairs[other][0]).read_bytes())
+    res = publish(root, channel, days, with_backup=(other == "backup"), events=[{"revoke": stolen}, event])
+    return {**res, "revoked": stolen, "new_key": new["key_id"], "new_key_file": new["private"], "signed_by": other}
+
+
+def add_backup(root: Path, channel: str = "stable", days: int = 30) -> dict:
+    """Make the backup key and introduce it to every platform: the signing key endorses it in the next catalogue (a
+    platform installed with only ``store.pub`` learns it there)."""
+    from ehimaya.store import endorse, keygen
+    keys = root / "keys"
+    new = keygen(keys, backup=True)
+    event = endorse((keys / "store-backup.pub").read_bytes(), (keys / "store-signing.key").read_bytes())
+    return {**publish(root, channel, days, events=[event]), "backup_key": new["key_id"], "backup_key_file": new["private"]}
+

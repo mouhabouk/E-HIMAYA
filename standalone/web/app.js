@@ -86,16 +86,16 @@
     sf: 'Second factor', sf_app: 'App', sf_none: 'Not set', sf_pending: 'Pending', required: 'Required', locked: 'Locked', unlock: 'Unlock', reset2: 'Reset the app', recLeft: 'Recovery codes',
     reset2Q: 'The account goes back to the code by e-mail or SMS, then sets up a new app if it must. Its sessions are closed.', logins: 'Sign-in log', step: 'Step', result: 'Result', ip: 'Address', method: 'Method' });
   Object.assign(W.ar, { audit: 'سجل التدقيق', auditSub: 'كل إنشاء وتعديل وحذف في كل نظام: من، متى، من أين، والقيمة قبل وبعد. الحقول المشفرة تظهر «•••» فقط.',
-    verify: 'التحقق من السلسلة', chainOk: 'السلسلة سليمة', linkedRO: 'نسخة من المنصة المندمجة: تتغير هناك وتصل هنا بالتزامن. الملاحظات والمرفقات محلية', chainBad: 'السلسلة مكسورة عند السطر', lines: 'سطر', head: 'رأس السلسلة', allSystems: 'كل الأنظمة',
-    allOps: 'كل العمليات', op_create: 'إنشاء', op_write: 'تعديل', op_delete: 'حذف', op_wipe: 'حذف بيانات نظام', op_account: 'حساب وأمان', since: 'من', until: 'إلى',
+    verify: 'التحقق من السلسلة', chainOk: 'السلسلة سليمة', grants: 'الدخول الاستثنائي المؤقت', grantsSub: 'أنظمة (وغرفة) لحساب لبضع ساعات، بسبب مكتوب: تُفتح فورا وتنتهي وحدها، وكل خطوة في سجل التدقيق', grantWho: 'الحساب', grantApps: 'الأنظمة', grantRoom: 'الغرفة', grantHours: 'المدة (ساعات، حتى 72)', grantReason: 'السبب', grantGive: 'منح', revoke: 'سحب', revokeQ: 'يُغلق هذا الدخول فورا.', g_active: 'جارٍ', g_ended: 'انتهى', g_revoked: 'سُحب', grantUntil: 'حتى', grantBy: 'منحه', grantBanner: 'دخول استثنائي مؤقت', noRoom: 'غرفته', linkedRO: 'نسخة من المنصة المندمجة: تتغير هناك وتصل هنا بالتزامن. الملاحظات والمرفقات محلية', chainBad: 'السلسلة مكسورة عند السطر', lines: 'سطر', head: 'رأس السلسلة', allSystems: 'كل الأنظمة',
+    allOps: 'كل العمليات', op_create: 'إنشاء', op_write: 'تعديل', op_delete: 'حذف', op_wipe: 'حذف بيانات نظام', op_account: 'حساب وأمان', op_store: 'المتجر', since: 'من', until: 'إلى',
     filter: 'تصفية', more: 'المزيد', record: 'السجل', changes: 'التغييرات', who: 'من', downloadCsv: 'تنزيل CSV', none: 'لا شيء', sysL: 'النظام', opL: 'العملية' });
   Object.assign(W.fr, { audit: "Journal d'audit", auditSub: 'Chaque création, modification et suppression, dans chaque système : qui, quand, d\'où, la valeur avant et après. Les champs chiffrés n\'apparaissent que comme «•••».',
-    verify: 'Vérifier la chaîne', chainOk: 'Chaîne intacte', linkedRO: 'Copie de la plateforme intégrée : elle change là-bas et arrive ici par la synchronisation. Notes et pièces jointes locales', chainBad: 'Chaîne rompue à la ligne', lines: 'lignes', head: 'Tête de la chaîne', allSystems: 'Tous les systèmes',
-    allOps: 'Toutes les opérations', op_create: 'Création', op_write: 'Modification', op_delete: 'Suppression', op_wipe: "Données d'un système effacées", op_account: 'Compte et sécurité', since: 'Du', until: 'Au',
+    verify: 'Vérifier la chaîne', chainOk: 'Chaîne intacte', grants: 'Accès exceptionnel temporaire', grantsSub: 'Des systèmes (et une salle) pour quelques heures, avec un motif écrit : ouverts aussitôt, fermés d\'eux-mêmes, chaque étape au journal d\'audit', grantWho: 'Compte', grantApps: 'Systèmes', grantRoom: 'Salle', grantHours: 'Durée (heures, 72 max)', grantReason: 'Motif', grantGive: 'Accorder', revoke: 'Retirer', revokeQ: 'Cet accès est fermé aussitôt.', g_active: 'En cours', g_ended: 'Terminé', g_revoked: 'Retiré', grantUntil: 'jusqu\'au', grantBy: 'Accordé par', grantBanner: 'Accès exceptionnel temporaire', noRoom: 'La sienne', linkedRO: 'Copie de la plateforme intégrée : elle change là-bas et arrive ici par la synchronisation. Notes et pièces jointes locales', chainBad: 'Chaîne rompue à la ligne', lines: 'lignes', head: 'Tête de la chaîne', allSystems: 'Tous les systèmes',
+    allOps: 'Toutes les opérations', op_create: 'Création', op_write: 'Modification', op_delete: 'Suppression', op_wipe: "Données d'un système effacées", op_account: 'Compte et sécurité', op_store: 'Magasin', since: 'Du', until: 'Au',
     filter: 'Filtrer', more: 'Plus', record: 'Enregistrement', changes: 'Modifications', who: 'Qui', downloadCsv: 'Télécharger CSV', none: 'Rien', sysL: 'Système', opL: 'Opération' });
   Object.assign(W.en, { audit: 'Audit log', auditSub: 'Every creation, change and deletion in every system: who, when, from where, and the value before and after. Encrypted fields show only as «•••».',
-    verify: 'Verify the chain', chainOk: 'Chain intact', linkedRO: 'A copy of the integrated platform: it changes there and arrives here by sync. Notes and attachments are local', chainBad: 'Chain broken at line', lines: 'lines', head: 'Head of the chain', allSystems: 'All systems',
-    allOps: 'All operations', op_create: 'Created', op_write: 'Changed', op_delete: 'Deleted', op_wipe: "A system's data wiped", op_account: 'Account and security', since: 'From', until: 'To',
+    verify: 'Verify the chain', chainOk: 'Chain intact', grants: 'Temporary exceptional access', grantsSub: 'Systems (and a room) for a few hours, with a written reason: opened at once, closed by itself, every step in the audit log', grantWho: 'Account', grantApps: 'Systems', grantRoom: 'Room', grantHours: 'Duration (hours, up to 72)', grantReason: 'Reason', grantGive: 'Grant', revoke: 'Revoke', revokeQ: 'This access is closed at once.', g_active: 'Running', g_ended: 'Ended', g_revoked: 'Revoked', grantUntil: 'until', grantBy: 'Granted by', grantBanner: 'Temporary exceptional access', noRoom: 'Their own', linkedRO: 'A copy of the integrated platform: it changes there and arrives here by sync. Notes and attachments are local', chainBad: 'Chain broken at line', lines: 'lines', head: 'Head of the chain', allSystems: 'All systems',
+    allOps: 'All operations', op_create: 'Created', op_write: 'Changed', op_delete: 'Deleted', op_wipe: "A system's data wiped", op_account: 'Account and security', op_store: 'Store', since: 'From', until: 'To',
     filter: 'Filter', more: 'More', record: 'Record', changes: 'Changes', who: 'Who', downloadCsv: 'Download CSV', none: 'Nothing', sysL: 'System', opL: 'Operation' });
   const t = (k) => (W[S.lang] || W.ar)[k] || W.ar[k] || k;
   const nm = (o) => (o && (o[S.lang] || o.ar)) || '';
@@ -261,6 +261,7 @@
     }
     root.innerHTML = topbar() + `<main>
       <div class="hello"><h1>${t('welcome')}</h1><p class="sub">${esc(u.name)} · ${t('office')}</p></div>
+      ${(u.grants || []).map((g) => `<div class="banner"><span>⏳ ${t('grantBanner')}: ${esc(g.apps.map((k) => nm((S.apps.find((x) => x.key === k) || { name: k }).name)).join('، '))}${g.room ? ` · ${t('grantRoom')} ${esc(g.room)}` : ''} · ${t('grantUntil')} <bdi dir="ltr">${esc(String(g.until).replace('T', ' ').slice(0, 16))} UTC</bdi></span></div>`).join('')}
       ${u.is_admin && !rev ? `<div class="banner"><span>${t('adminBanner')}</span><a class="btn gold" href="#/app/admin">${t('reveal')}</a></div>` : ''}
       <div class="grid">${S.apps.map((a) => `<a class="tile" href="#/app/${a.key}"><img src="/api/addons/${a.key}/icon.svg" alt="">${esc(nm(a.name))}</a>`).join('')}
       ${u.is_admin ? `<a class="tile" href="#/store"><img src="data:image/svg+xml,${encodeURIComponent(storeIcon())}" alt="">${t('store')}</a>` : ''}</div></main>`;
@@ -670,7 +671,9 @@
     S.apps = await api('/api/apps');
     const app = S.apps.find((a) => a.key === 'settings');
     root.innerHTML = topbar({ app, menus: appMenus(app, '_security') }) + '<main></main>'; wireTop();
-    const [st, log] = await Promise.all([api('/api/security'), api('/api/security/logins?limit=200')]);
+    const [st, log, gr, govs] = await Promise.all([api('/api/security'), api('/api/security/logins?limit=200'), api('/api/security/grants'),
+      api('/api/m/base.governorate?limit=50').then((r) => r.records).catch(() => [])]);
+    const sysName = (k) => nm((S.apps.find((x) => x.key === k) || { name: k }).name);
     const p = st.policy, main = $('main');
     const sf = (a) => (a.second_factor === 'app' ? `<span class="pill ok">${t('sf_app')}</span>` : `<span class="pill${a.required ? ' warn' : ''}">${t('sf_' + a.second_factor)}${a.required ? ' · ' + t('required') : ''}</span>`);
     main.innerHTML = `<div class="cp"><div class="crumbs">${t('security')}</div></div>
@@ -689,6 +692,18 @@
       ${st.accounts.map((a) => `<tr><td>${esc(a.name)} ${a.is_admin ? `<span class="pill fix">${t('admin')}</span>` : ''}</td><td dir="ltr">${esc(a.login)}</td><td>${sf(a)} ${a.locked ? `<span class="pill bad">${t('locked')} · ${a.locked}′</span>` : ''}</td>
         <td>${a.second_factor === 'app' ? a.recovery_left : '—'}</td><td style="white-space:nowrap">${a.locked ? `<button class="btn" data-unlock="${a.id}">${t('unlock')}</button>` : ''}
         ${a.second_factor !== 'none' && a.id !== S.session.user.id ? `<button class="btn danger" data-reset="${a.id}">${t('reset2')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+      <h2>${t('grants')}</h2><p class="sub">${t('grantsSub')}</p>
+      <form class="card pad" id="gf" style="margin-bottom:10px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end">
+        <label class="f">${t('grantWho')}<select name="user_id" required><option value=""></option>${st.accounts.filter((a) => !a.is_admin).map((a) => `<option value="${a.id}">${esc(a.name)} · ${esc(a.login)}</option>`).join('')}</select></label>
+        <label class="f">${t('grantRoom')}<select name="room"><option value="">${t('noRoom')}</option><option value="central">central</option>${govs.map((g) => `<option value="${esc(g.code)}">${esc(g.code)} · ${esc(g.name)}</option>`).join('')}</select></label>
+        <label class="f">${t('grantHours')}<input name="hours" type="number" min="0.25" max="72" step="0.25" value="8" required></label>
+        <fieldset class="f" style="grid-column:1/-1;border:0;padding:0;margin:0"><span>${t('grantApps')}</span><div style="display:flex;flex-wrap:wrap;gap:6px 16px">${S.apps.filter((a) => !['settings', 'admin'].includes(a.key)).map((a) => `<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="apps" value="${esc(a.key)}" style="width:auto;min-height:0;margin:0"> ${esc(nm(a.name))}</label>`).join('')}</div></fieldset>
+        <label class="f" style="grid-column:1/-1">${t('grantReason')}<textarea name="reason" required minlength="10"></textarea></label>
+        <p class="err" id="ge" style="grid-column:1/-1"></p><div class="row" style="grid-column:1/-1"><button class="btn primary">${t('grantGive')}</button></div></form>
+      <div class="card scroll" style="margin-bottom:14px"><table class="tbl"><thead><tr><th>${t('grantWho')}</th><th>${t('grantApps')}</th><th>${t('grantRoom')}</th><th>${t('grantUntil')}</th><th>${t('grantReason')}</th><th>${t('grantBy')}</th><th></th></tr></thead><tbody>
+      ${gr.map((g) => `<tr><td>${esc(g.name)}<br><small dir="ltr">${esc(g.login)}</small></td><td>${esc(g.apps.map(sysName).join('، ')) || '—'}</td><td>${esc(g.room || '—')}</td>
+        <td dir="ltr">${esc(String(g.until).replace('T', ' ').slice(0, 16))}</td><td>${esc(g.reason)}</td><td dir="ltr">${esc(g.by_login)}${g.revoked_by ? `<br><small>✕ ${esc(g.revoked_by)}</small>` : ''}</td>
+        <td style="white-space:nowrap"><span class="pill ${g.state === 'active' ? 'warn' : g.state === 'revoked' ? 'bad' : ''}">${t('g_' + g.state)}</span> ${g.state === 'active' ? `<button class="btn danger" data-revoke="${g.id}">${t('revoke')}</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="7" class="sub">—</td></tr>`}</tbody></table></div>
       <h2>${t('logins')}</h2><div class="card scroll"><table class="tbl"><thead><tr><th>⌚</th><th>${t('email')}</th><th>${t('method')}</th><th>${t('step')}</th><th>${t('result')}</th><th>${t('ip')}</th></tr></thead><tbody>
       ${log.map((r) => `<tr><td dir="ltr">${esc(String(r.at).replace('T', ' ').slice(0, 19))}</td><td dir="ltr">${esc(r.login)}</td><td>${esc(r.method)}</td><td>${esc(r.step)}</td>
         <td><span class="pill ${r.result === 'ok' ? 'ok' : r.result === 'locked' || r.result === 'refused' ? 'bad' : 'warn'}">${esc(r.result)}</span></td><td dir="ltr" title="${esc(r.agent || '')}">${esc(r.ip || '')}</td></tr>`).join('')}</tbody></table></div>`;
@@ -697,6 +712,15 @@
       body.oidc_enabled = fd.has('oidc_enabled'); body.max_failures = +body.max_failures; body.lock_minutes = +body.lock_minutes;
       try { await api('/api/security', { method: 'PUT', body }); toast(t('saved')); viewSecurity(); } catch (e) { $('#pe').textContent = e.message; }
     };
+    $('#gf').onsubmit = async (ev) => {
+      ev.preventDefault(); const fd = new FormData(ev.target);
+      const body = { user_id: +fd.get('user_id'), room: fd.get('room') || null, hours: +fd.get('hours'), reason: fd.get('reason'), apps: fd.getAll('apps') };
+      try { await api('/api/security/grants', { method: 'POST', body }); toast(t('saved')); viewSecurity(); } catch (e) { $('#ge').textContent = e.message; }
+    };
+    main.querySelectorAll('[data-revoke]').forEach((b) => (b.onclick = () => busy(b, async () => {
+      if (!(await ask(t('revoke'), `<p>${t('revokeQ')}</p>`, t('revoke'), true))) return;
+      await api(`/api/security/grants/${b.dataset.revoke}/revoke`, { method: 'POST' }); toast(t('saved')); viewSecurity();
+    })));
     main.querySelectorAll('[data-unlock]').forEach((b) => (b.onclick = () => busy(b, async () => { await api(`/api/security/accounts/${b.dataset.unlock}/unlock`, { method: 'POST' }); toast(t('saved')); viewSecurity(); })));
     main.querySelectorAll('[data-reset]').forEach((b) => (b.onclick = () => busy(b, async () => {
       if (!(await ask(t('reset2'), `<p>${t('reset2Q')}</p>`, t('reset2'), true))) return;
@@ -711,7 +735,7 @@
     root.innerHTML = topbar({ app, menus: appMenus(app, '_audit') }) + '<main></main>'; wireTop();
     const q = new URLSearchParams(location.hash.split('?')[1] || '');
     const main = $('main');
-    const ops = ['create', 'write', 'delete', 'wipe', 'account'];
+    const ops = ['create', 'write', 'delete', 'wipe', 'account', 'store'];
     const arrow = document.documentElement.dir === 'rtl' ? '←' : '→';  // from the value before to the value after
     const fmt = (v) => (v === null || v === undefined ? '∅' : typeof v === 'object' ? JSON.stringify(v) : String(v));
     main.innerHTML = `<div class="cp"><div class="crumbs">${t('audit')}</div></div><p class="sub">${t('auditSub')}</p>
