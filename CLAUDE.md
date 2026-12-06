@@ -56,6 +56,12 @@
   The thread that answers the question updates the guide, without waiting to be asked (every fix reaches the guide in
   the pull request that carries it), and adds a line to §0.2 «المسار الثابت» when the fix changes how a step must be done;
   the guide stays the one written answer.
+- Faults feed the troubleshooting guide (Yamen, 2026-12-07, standing rule): any fault met in any thread (install, update,
+  deployment, tests, demo) that deserves a technician's intervention goes to `docs/install-guide.md` §19 (question,
+  commands, then a decision table: if the result is X do Y), or to `standalone/docs/الدليل.md` §16 for the standalone
+  platform. The thread «إعداد دليل استكشاف الأعطال الشائعة» keeps §19 and stays open until Yamen says otherwise: send it
+  the symptom, the commands, the result branches and the fix (message_thread), or add the row yourself in the pull request
+  that carries the fix. No real internal address, network name or secret in the rows.
 - Never merge pull requests; the owner merges.
 - GitHub visibility (Yamen, 2026-10-25): the repository stays public while work and CI run, to shorten CI time.
   At the end of every step, tell Yamen in so many words "اجعل الجيت هيب عام" (before pushing or while CI must
