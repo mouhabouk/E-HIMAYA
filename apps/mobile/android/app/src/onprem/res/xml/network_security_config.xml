@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- On-premises release builds only: HTTPS stays required; the phone's own trusted authorities are accepted next to
+     Android's, so the organisation's internal certificate authority (installed in Settings > Security > Encryption &
+     credentials > Install a certificate > CA certificate) signs the platform's addresses. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
