@@ -128,6 +128,16 @@ def verify(P) -> dict:
     return {"ok": True, "lines": n, "head_id": head, "head_hash": prev}
 
 
+def feed(P, since: int, limit: int) -> list[dict]:
+    """The record changes after the line ``since``, in order (the sync cursor); not the accounts' lines."""
+    t = P.ir_audit
+    with P.engine.connect() as c:
+        rows = c.execute(sa.select(t.c.id, t.c.at, t.c.op, t.c.addon, t.c.model, t.c.res_id)
+                         .where(t.c.id > since, t.c.op.in_(("create", "write", "delete", "wipe")))
+                         .order_by(t.c.id).limit(limit))
+        return [dict(r._mapping) for r in rows]
+
+
 def search(P, model=None, res_id=None, login=None, addon=None, op=None, since=None, until=None, limit=200,
            offset=0) -> dict:
     t = P.ir_audit

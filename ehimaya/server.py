@@ -18,7 +18,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from ehimaya import audit, auth, crypto, geo, oidc, sniff
+from ehimaya import audit, auth, crypto, geo, links, oidc, sniff
 from ehimaya.env import Env, UserError
 from ehimaya.orm import Many2one, applies
 from ehimaya import guard
@@ -403,11 +403,13 @@ def names(model: str, q: str = "", u=Depends(user)):
         return [[r[0], str(r[1])] for r in c.execute(scoped(Env(P, c, u), model, stmt))]
 
 
-def one(c, u, model, rid):
+def one(c, u, model, rid, changing=False):
     env = Env(P, c, u)
     rec = env.get(model, rid, scoped=True)
     if rec is None:
         raise HTTPException(404)
+    if changing and links.of(P, c, model, rid):
+        raise HTTPException(409, "linked_record: this record is a copy of the integrated platform's; it changes there")
     return env, rec
 
 
@@ -419,7 +421,7 @@ def read(model: str, rid: int, u=Depends(user)):
         rows = list(c.execute(scoped(Env(P, c, u), model, sa.select(t).where(t.c.id == rid))))
         if not rows:
             raise HTTPException(404)
-        return serialise(c, cls, rows)[0]
+        return {**serialise(c, cls, rows)[0], "_link": links.of(P, c, model, rid)}
 
 
 def values(cls, body: dict) -> dict:
@@ -539,7 +541,7 @@ async def write(model: str, rid: int, request: Request, u=Depends(user)):
     cls = writable(model, u)
     vals = values(cls, await request.json())
     with P.engine.begin() as c:
-        env, _ = one(c, u, model, rid)
+        env, _ = one(c, u, model, rid, changing=True)
         env.write(model, rid, vals)
     return {"ok": True}
 
@@ -550,7 +552,7 @@ def unlink(model: str, rid: int, u=Depends(user)):
     if cls._delete == "nobody" or (cls._delete == "admin" and not u.is_admin):
         raise HTTPException(403, "these records are kept: they are not deleted" if cls._delete == "nobody" else "for the system administrator only")
     with P.engine.begin() as c:
-        env, _ = one(c, u, model, rid)
+        env, _ = one(c, u, model, rid, changing=True)
         env.unlink(model, rid)
     return {"ok": True}
 
@@ -563,7 +565,7 @@ async def move(model: str, rid: int, request: Request, u=Depends(user)):
         raise HTTPException(400, "this model has no workflow")
     b = await request.json()
     with P.engine.begin() as c:
-        env, _ = one(c, u, model, rid)
+        env, _ = one(c, u, model, rid, changing=True)
         env.set_state(model, rid, b["state"], (b.get("note") or "").strip() or None)
     return {"ok": True}
 
@@ -586,7 +588,7 @@ async def do(model: str, rid: int, name: str, request: Request, u=Depends(user))
             raise HTTPException(400, f"{prm['string']}: مطلوب")
         params[prm["name"]] = v
     with P.engine.begin() as c:
-        env, rec = one(c, u, model, rid)
+        env, rec = one(c, u, model, rid, changing=True)
         if (meta["states"] and rec.get(cls._workflow) not in meta["states"]) or not applies(meta["when"], rec):
             raise HTTPException(409, "this button does not apply in this state")
         with guard.running(P, c, P.model_addon.get(model)):
@@ -805,6 +807,54 @@ def audit_lines(model: str | None = None, res_id: int | None = None, login: str 
     except ValueError as e:
         raise HTTPException(400, "dates as YYYY-MM-DD") from e
     return {**res, "lines": [{k: jsonable(v) for k, v in r.items()} for r in res["lines"]]}
+
+
+@app.get("/api/sync/feed")
+def sync_feed(since: int = 0, limit: int = 500, u=Depends(user)):
+    """The changes after the cursor ``since`` (an id of the audit log), for the surfaces that keep a copy (the partner
+    app, a body's platform): each entry says only which record changed, and is given only for what the account may
+    read; the record itself is then read through ``/api/m/...`` under the same scope. ``next`` is the cursor to send
+    back, even when every line read was filtered out. A ``wipe`` asks to read the whole system again."""
+    lines = audit.feed(P, max(0, since), max(1, min(limit, 2000)))
+    allowed: dict[str, bool] = {}
+
+    def may(model):
+        if model not in allowed:
+            try:
+                allowed[model] = model in P.models and bool(model_or_404(model, u))
+            except HTTPException:
+                allowed[model] = False
+        return allowed[model]
+
+    wanted: dict[str, set[int]] = {}
+    for x in lines:
+        if x["model"] and x["op"] != "delete" and may(x["model"]):
+            wanted.setdefault(x["model"], set()).add(x["res_id"])
+    visible: dict[str, set[int]] = {}
+    with P.engine.connect() as c:
+        env = Env(P, c, u)
+        for model, ids in wanted.items():
+            t = P.tables[model]
+            visible[model] = {r.id for r in c.execute(scoped(env, model, sa.select(t.c.id).where(t.c.id.in_(ids))))}
+    out = []
+    for x in lines:
+        if x["op"] == "wipe":
+            ok = x["addon"] and (u.is_admin or can_open(u, x["addon"]))
+        elif x["op"] == "delete":
+            ok = may(x["model"])  # the record is gone: only its model and id are given
+        else:
+            ok = x["res_id"] in visible.get(x["model"], ())
+        if ok:
+            out.append({"seq": x["id"], "at": jsonable(x["at"]), "op": x["op"], "addon": x["addon"], "model": x["model"],
+                        "res_id": x["res_id"]})
+    return {"changes": out, "next": lines[-1]["id"] if lines else since, "more": len(lines) == max(1, min(limit, 2000))}
+
+
+@app.put("/api/sync/link/{model}/{source}/{ext_id}")
+async def sync_link(model: str, source: str, ext_id: str, request: Request, _=Depends(admin)):
+    """The bridge's entry: create or change here the copy of a record of the integrated platform (``ehimaya.links``)."""
+    cls = model_or_404(model, _)
+    return links.upsert(P, model, source, ext_id, values(cls, await request.json()))
 
 
 @app.get("/api/audit/verify")
