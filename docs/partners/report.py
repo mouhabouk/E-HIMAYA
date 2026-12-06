@@ -112,7 +112,7 @@ def main() -> None:
 <header class="cover"><h1>تقرير المرحلة PTN-V: «ء-حماية شريك» في التصور العام</h1>
 <p class="sub">كل جهة شريك · اليوم بلا اتفاقية، وغدا بضغطة زر · تصوّر لا برمجة <span class="sim">[SIM]</span></p>
 <div class="meta"><div><b>التاريخ</b>2026-12-05</div><div><b>الطلب</b>يامن، 2026-12-05</div>
-<div><b>النوع</b>تصوّر ووثائق، لا شيفرة في التطبيقات</div><div><b>اللقطات</b>16 شاشة و5 مخططات</div></div></header>
+<div><b>النوع</b>تصوّر ووثائق، لا شيفرة في التطبيقات</div><div><b>اللقطات</b>17 شاشة و5 مخططات</div></div></header>
 <section>{body}</section>
 <section><h2>معرض الشاشات <span class="sim">[SIM]</span></h2><div class="gallery">{gallery}</div></section>
 </div></body></html>"""
