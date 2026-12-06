@@ -4,3 +4,4 @@ uvicorn[standard]==0.55.0
 sqlalchemy==2.1.9
 cryptography==50.0.2
 psycopg[binary]==3.3.9
+segno==1.6.6
