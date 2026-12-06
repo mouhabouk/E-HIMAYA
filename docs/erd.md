@@ -5702,6 +5702,34 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
+    telephony__call_transcript {
+        uuid id PK
+        uuid call_id FK
+        text status
+        blob text_enc
+        text draft_source
+        text language
+        text model
+        smallint attempts
+        datetime next_at
+        text edited_by
+        datetime edited_at
+        text approved_by
+        datetime approved_at
+        datetime created_at
+        datetime updated_at
+    }
+    telephony__call_transcript_segment {
+        bigint id PK
+        uuid transcript_id FK
+        integer seq
+        text source
+        float offset_s
+        float duration_s
+        blob text_enc
+        text language
+        datetime created_at
+    }
     telephony__conference {
         uuid id PK
         text room
@@ -5743,6 +5771,8 @@ erDiagram
     reports__media ||--o{ telephony__call : "recording_media_id"
     reports__report ||--o{ telephony__call : "report_id"
     reports__report ||--o{ telephony__sms_inbound : "report_id"
+    telephony__call ||--o{ telephony__call_transcript : "call_id"
+    telephony__call_transcript ||--o{ telephony__call_transcript_segment : "transcript_id"
 ```
 
 ## tracking

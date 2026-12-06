@@ -74,6 +74,10 @@ class AriClient(Protocol):
 
     async def channel_ids(self) -> set[str]: ...
 
+    async def start_tap(self, channel_id: str, tap: str, external_host: str) -> tuple[str, int] | None: ...
+
+    async def stop_tap(self, tap: str) -> None: ...
+
 
 def _fields(values: dict[str, str]) -> dict[str, Any]:
     return {"fields": [{"attribute": k, "value": v} for k, v in values.items()]}
@@ -168,6 +172,40 @@ class HttpAriClient:
     async def channel_ids(self) -> set[str]:
         channels = await self._request("GET", "/channels") or []
         return {str(c.get("id")) for c in channels if isinstance(c, dict)}
+
+    async def start_tap(self, channel_id: str, tap: str, external_host: str) -> tuple[str, int] | None:
+        """A copy of the call's audio (both directions) to the worker's audio port: a snoop channel on the call, an
+        ExternalMedia channel (RTP, slin16) towards ``external_host``, both in a mixing bridge. Returns the address and
+        port Asterisk sends from (the worker tells the calls apart by it), None when Asterisk did not say."""
+        safe = quote(channel_id, safe="")
+        await self._request(
+            "POST",
+            f"/channels/{safe}/snoop",
+            params={"spy": "both", "app": self._app, "snoopId": f"{tap}-s"},
+        )
+        media = await self._request(
+            "POST",
+            "/channels/externalMedia",
+            params={
+                "app": self._app,
+                "external_host": external_host,
+                "format": "slin16",
+                "channelId": f"{tap}-x",
+                "direction": "both",
+            },
+        )
+        await self._request("POST", "/bridges", params={"type": "mixing", "bridgeId": f"{tap}-b"})
+        await self._request("POST", f"/bridges/{tap}-b/addChannel", params={"channel": f"{tap}-s,{tap}-x"})
+        variables = (media or {}).get("channelvars") or {}
+        address, port = variables.get("UNICASTRTP_LOCAL_ADDRESS"), variables.get("UNICASTRTP_LOCAL_PORT")
+        if address and str(port or "").isdigit():
+            return str(address), int(str(port))
+        return None
+
+    async def stop_tap(self, tap: str) -> None:
+        for suffix in ("x", "s"):
+            await self._request("DELETE", f"/channels/{tap}-{suffix}", ok_missing=True)
+        await self._request("DELETE", f"/bridges/{tap}-b", ok_missing=True)
 
     def events_url(self) -> str:
         base = str(self._http.base_url).rstrip("/")

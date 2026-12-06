@@ -286,6 +286,16 @@ class Settings(BaseSettings):
     # Calls are recorded (after the recorded-call notice) only when true; must match TELEPHONY_RECORDING_ENABLED of the
     # telephony container. Production: only once the processing is declared to the INPDP (legal point L04).
     telephony_recording_enabled: bool = True
+    # Call transcription (Yamen 2026-12-06, «تفريغ مكالمات 198»): the call's audio reaches an internal audio port of
+    # the worker (Asterisk ExternalMedia, RTP slin16) and is transcribed by the local model a few seconds at a time,
+    # whatever the call came from (SIM, softphone, SIP trunk). Off by default: only once Civil Protection approved
+    # recording and transcribing calls and the caller hears the notice (L04). TELEPHONY_LIVE_HOST is the address
+    # Asterisk sends the audio to (the worker's name and port on the telephony network, e.g. worker:40100).
+    telephony_live_transcription: bool = False
+    telephony_live_host: str | None = None
+    telephony_live_port: int = Field(default=40100, ge=1024, le=65535)
+    # Seconds of audio per live piece (shorter: faster text, less context for the model).
+    telephony_live_chunk_s: float = Field(default=6.0, ge=2.0, le=20.0)
     # Call records (metadata) and their recordings are deleted this long after the call ended: at most 2 years (L04).
     retention_call_days: int = Field(default=730, ge=1, le=730)
     # ┏━━ SIMULATION ━━ token of the smoke test / call-sim checks on GET /internal/sim/calls (calls with source=sim).

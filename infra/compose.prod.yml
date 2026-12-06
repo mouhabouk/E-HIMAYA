@@ -60,6 +60,9 @@ x-api-prod-env: &api-prod-env
   TELEPHONY_SIM_TOKEN: ""
   # Call recording only once the processing is declared to the INPDP (legal point L04): explicit opt-in.
   TELEPHONY_RECORDING_ENABLED: ${TELEPHONY_RECORDING_ENABLED:-false}
+  # Live call transcription: the audio port is held by the worker (one replica). Off until approved, like recording.
+  TELEPHONY_LIVE_TRANSCRIPTION: ${TELEPHONY_LIVE_TRANSCRIPTION:-false}
+  TELEPHONY_LIVE_HOST: ${TELEPHONY_LIVE_HOST:-worker:40100}
   # Events library (phase 8): OpenSearch always runs in production; PostgreSQL answers while it is down.
   OPENSEARCH_URL: https://opensearch:9200
   OPENSEARCH_PASSWORD: ${OPENSEARCH_PASSWORD:?set OPENSEARCH_PASSWORD}

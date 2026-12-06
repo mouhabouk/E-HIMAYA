@@ -15780,5 +15780,40 @@
         "tower": "Towers page"
       }
     }
+  },
+  "transcript": {
+    "title": "Call transcript",
+    "none": "No text for this call yet.",
+    "listening": "Listening… the text appears in a few seconds.",
+    "text": "Call text",
+    "edit": "Edit the text",
+    "approve": "Approve the text",
+    "closed": "Approved: read-only",
+    "show": "Text",
+    "hide": "Hide",
+    "status": {
+      "live": "Live",
+      "draft": "Draft",
+      "final": "Approved"
+    },
+    "source": {
+      "recording": "Source: the whole recording of the call",
+      "live": "Source: the live pieces"
+    },
+    "line": {
+      "open": "Desk-line call",
+      "title": "Desk-line call",
+      "intro": "For 198 calls that reach the desk phone: pick the audio input the handset adapter or line box is plugged into, then start when you answer.",
+      "device": "Audio input",
+      "defaultDevice": "Default input",
+      "deviceN": "Audio input {{n}}",
+      "number": "Caller's number (if shown)",
+      "start": "Start the call",
+      "end": "End the call",
+      "close": "Close",
+      "listening": "Call in progress, being transcribed",
+      "level": "Sound level",
+      "noDevice": "Could not open the audio input: check the adapter and the microphone permission."
+    }
   }
 }

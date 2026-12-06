@@ -79,6 +79,29 @@ citizen reaches help even when the platform, the internet or this server is down
   emergency SMS they sent; `POST /api/v1/me/delete` removes the number from those calls and SMS (calls and recordings
   stay, without the link to the person, until their retention ends).
 
+### 3.1 Call transcription (Yamen 2026-12-06, «تفريغ مكالمات 198»)
+
+198 is a national number owned by a telecom operator, not by Civil Protection: the platform transcribes whatever audio
+reaches it, so the transcription does not depend on where the call came from.
+
+* **Live, calls through Asterisk** (`TELEPHONY_LIVE_TRANSCRIPTION=true`): for every answered call the worker asks ARI
+  for a snoop channel on the call (both directions) and an ExternalMedia channel (`chan_rtp`, RTP slin16) sending to
+  `TELEPHONY_LIVE_HOST` (`api:40100` in development, `worker:40100` in production, never published). Every
+  `TELEPHONY_LIVE_CHUNK_S` seconds (default 6) the piece goes to the local model (faster-whisper, `services/ai`); silent
+  pieces are skipped; the audio of a piece is deleted at once. The sources: [SIM] calls and softphones today, the room's
+  switchboard (SIPREC) or the operator's SIP trunk later, with no code change.
+* **Live, the room's desk phone:** the operator opens «مكالمة على الخط القار» on the calls page and picks the audio
+  input of the computer the handset adapter (USB) or the analog line recorder box is plugged into; the dashboard sends
+  6-second pieces to `POST /api/v1/staff/calls/{id}/transcript/audio`. Needs HTTPS (the browser's microphone).
+* **After the call** (loop `call-transcripts`): the whole recording is transcribed again (better than the pieces), or
+  the live pieces are joined when there is no recording. The operator corrects the draft («تحيين النص») and approves it
+  («اعتماد النص»): an approved text is closed for every surface (409 `closed_record`). Export CSV, Excel, PDF.
+* Texts are encrypted at rest (`telephony.call_transcript`, `telephony.call_transcript_segment`), a read after the call
+  is audited, and they are deleted with the call (`RETENTION_CALL_DAYS`). The system administrator holds the idea
+  «تفريغ المكالمات» (`idea.call_transcription`) and its four buttons in the permissions page.
+* **Before real use:** Civil Protection's approval to record and transcribe calls and the caller's notice (same
+  condition as `TELEPHONY_RECORDING_ENABLED`). Off by default.
+
 ## 4. Ports and firewall
 
 | Port | Who | Production |
@@ -101,6 +124,7 @@ network may need a TURN server (`TELEPHONY_ICE_SERVERS=turn:turn.example.tn:3478
 | `TELEPHONY_TRUNK_ENABLED` | api, worker | `true` once the trunk works: outbound calls and invitations go through it |
 | `TELEPHONY_TRANSFER_198_ENABLED` | api, worker, telephony | scenario 2, §7 |
 | `TELEPHONY_RECORDING_ENABLED` | api, worker, telephony | §3 |
+| `TELEPHONY_LIVE_TRANSCRIPTION`, `TELEPHONY_LIVE_HOST`, `TELEPHONY_LIVE_CHUNK_S` | api, worker | §3.1 |
 | `SMS_INBOUND_SECRET` | api | §8 |
 | `TELEPHONY_SIM_PASSWORD`, `TELEPHONY_SIM_TOKEN` | development only | empty in production (the API refuses the token there) |
 
@@ -187,6 +211,8 @@ docker compose --env-file .env -f infra/compose.yml exec telephony \
 | Softphone does not register | browser console; `asterisk -rx "pjsip show endpoint op-…"` (expired credentials are removed); the dashboard CSP needs `CSP_TELEPHONY_SRC=wss://API_HOST` |
 | One-way or no audio | `TELEPHONY_EXTERNAL_HOST`, RTP range open in UDP, a TURN server for remote operators |
 | Recording `missing` | `TELEPHONY_RECORDING_ENABLED`, the `telrecordings` volume mounted in both telephony and worker (owner 10001) |
+| No live text during a call | `TELEPHONY_LIVE_TRANSCRIPTION=true` on the worker; worker log `telephony.live_port_open`, then `telephony.live_tap_failed` (ARI refused: `asterisk -rx "module show like chan_rtp"`) or `telephony.live_tap_no_port`; the AI service up (`/v1/health`) |
+| Desk-line call: «تعذّر فتح مدخل الصوت» | the dashboard over HTTPS, the browser allowed the microphone, the adapter plugged in and chosen in «مدخل الصوت» |
 | Calls refused by the trunk | `asterisk -rx "pjsip set logger on"` (SIP traces in the container log; contains numbers: personal data) |
 
 Versions: Asterisk 22.11.0 LTS (GPL-2.0, built from the official release tarball pinned by SHA-256, with the bundled

@@ -245,7 +245,7 @@ jobs:
           [ "$(docker exec telephony id -u)" = 10001 ]
           for module in chan_pjsip res_pjsip_transport_websocket res_srtp app_queue app_mixmonitor app_confbridge \
                         res_ari res_ari_channels res_ari_asterisk res_stasis res_pjsip_header_funcs \
-                        res_clioriginate codec_alaw format_wav; do
+                        res_clioriginate codec_alaw format_wav chan_rtp res_stasis_snoop res_ari_bridges; do
             ast "module show like $module" | grep -q "^$module.so .*Running" || { echo "module $module not running"; exit 1; }
           done
           # No module outside the curated set (chan_sip, AMI clients, CDR back-ends ...).

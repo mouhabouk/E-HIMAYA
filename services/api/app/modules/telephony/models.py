@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, LargeBinary, SmallInteger, Text, func
+from sqlalchemy import BigInteger, DateTime, Float, ForeignKey, Integer, LargeBinary, SmallInteger, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -118,3 +118,50 @@ class SmsInbound(Base):
     # Set when the app later synced the same report (its client_uuid was adopted by the SMS report).
     merged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CallTranscript(Base):
+    """The transcript of one call (0175): live pieces while it lasts, a draft once it ended, final once approved."""
+
+    __tablename__ = "call_transcript"
+    __table_args__ = {"schema": "telephony"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    call_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("telephony.call.id", ondelete="CASCADE"), unique=True
+    )
+    # live → draft → final (closed: closed/rules.py).
+    status: Mapped[str] = mapped_column(Text, server_default="live")
+    text: Mapped[str | None] = mapped_column("text_enc", EncryptedText("telephony.call_transcript.text"))
+    # recording: the whole recording transcribed again after the call; live: the live pieces joined.
+    draft_source: Mapped[str | None] = mapped_column(Text)
+    language: Mapped[str | None] = mapped_column(Text)
+    model: Mapped[str | None] = mapped_column(Text)
+    attempts: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    next_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    edited_by: Mapped[str | None] = mapped_column(Text)
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    approved_by: Mapped[str | None] = mapped_column(Text)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CallTranscriptSegment(Base):
+    """One live piece of a call's transcript, a few seconds of audio (0175)."""
+
+    __tablename__ = "call_transcript_segment"
+    __table_args__ = {"schema": "telephony"}
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    transcript_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("telephony.call_transcript.id", ondelete="CASCADE")
+    )
+    seq: Mapped[int] = mapped_column(Integer)
+    # external_media (Asterisk's internal audio port) | line_input (an audio input of the operator's computer).
+    source: Mapped[str] = mapped_column(Text)
+    offset_s: Mapped[float] = mapped_column(Float, server_default="0")
+    duration_s: Mapped[float] = mapped_column(Float, server_default="0")
+    text: Mapped[str | None] = mapped_column("text_enc", EncryptedText("telephony.call_transcript_segment.text"))
+    language: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

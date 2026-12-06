@@ -58,9 +58,15 @@ export interface StaffCall {
   simulated?: boolean;
 }
 
-export type CallLinkBody = { report_id: string } | { tracking_code: string } | { incident_id: string };
+export type CallLinkBody =
+  | { report_id: string }
+  | { tracking_code: string }
+  | { incident_id: string };
 
-export type DialBody = { number: string } | { report_id: string } | { volunteer_id: string };
+export type DialBody =
+  | { number: string }
+  | { report_id: string }
+  | { volunteer_id: string };
 
 /** `POST …/calls/dial`: the API rings the operator's softphone, then bridges the callee. */
 export interface DialResult {
@@ -83,4 +89,30 @@ export interface QueueInfo {
 
 export interface CallFilters {
   status: CallStatus | "";
+}
+
+/** Call transcription (Yamen 2026-12-06, «تفريغ مكالمات 198»): `GET /api/v1/staff/calls/{id}/transcript`. */
+export interface TranscriptSegment {
+  seq: number;
+  /** external_media (the platform's audio port) | line_input (the operator's audio input, desk phone). */
+  source: string;
+  offset_s: number;
+  duration_s: number;
+  text: string;
+  language: string | null;
+}
+
+export interface CallTranscript {
+  call_id: string;
+  /** none | live | draft | final (final is closed: read-only everywhere). */
+  status: "none" | "live" | "draft" | "final";
+  text: string | null;
+  /** recording (the whole recording transcribed again) | live (the live pieces joined). */
+  draft_source: string | null;
+  language: string | null;
+  model: string | null;
+  edited_at: string | null;
+  approved_by: string | null;
+  approved_at: string | null;
+  segments: TranscriptSegment[];
 }

@@ -385,7 +385,9 @@ async def reconcile(session: AsyncSession, live_channels: set[str]) -> int:
     """After a reconnection: calls still active whose channel is gone ended while nobody listened."""
     stale = list(
         await session.scalars(
-            select(Call).where(Call.status.in_(ACTIVE), Call.ended_at.is_(None)).with_for_update(skip_locked=True)
+            select(Call)
+            .where(Call.status.in_(ACTIVE), Call.ended_at.is_(None), Call.source != Source.LINE.value)
+            .with_for_update(skip_locked=True)
         )
     )
     ended = 0

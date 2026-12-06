@@ -216,7 +216,9 @@ from app.modules.sync.router import router as sync_router
 from app.modules.sync.worker import sync_forever
 from app.modules.syslogs.router import router as syslogs_router
 from app.modules.telephony.internal import router as telephony_internal_router
+from app.modules.telephony.live import call_transcripts_forever
 from app.modules.telephony.staff_router import router as telephony_staff_router
+from app.modules.telephony.transcript import router as telephony_transcript_router
 from app.modules.telephony.worker import ari_events_forever, endpoints_forever, recordings_forever
 from app.modules.towers.router import internal_router as towers_internal_router
 from app.modules.towers.router import router as towers_router
@@ -275,6 +277,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("telephony-events", ari_events_forever),
     ("telephony-recordings", recordings_forever),
     ("telephony-endpoints", endpoints_forever),
+    ("call-transcripts", call_transcripts_forever),
     ("knowledge", knowledge_forever),
     ("analytics", analytics_forever),
     ("rewards", rewards_forever),
@@ -493,6 +496,7 @@ def create_app() -> FastAPI:
         forecast_sources_router,
         forecast_router,
         decision_router,
+        telephony_transcript_router,
         telephony_staff_router,
         telephony_internal_router,
         knowledge_router,
