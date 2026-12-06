@@ -121,7 +121,7 @@ class SmsInbound(Base):
 
 
 class CallTranscript(Base):
-    """The transcript of one call (0175): live pieces while it lasts, a draft once it ended, final once approved."""
+    """The transcript of one call (0176): live pieces while it lasts, a draft once it ended, final once approved."""
 
     __tablename__ = "call_transcript"
     __table_args__ = {"schema": "telephony"}
@@ -148,7 +148,7 @@ class CallTranscript(Base):
 
 
 class CallTranscriptSegment(Base):
-    """One live piece of a call's transcript, a few seconds of audio (0175)."""
+    """One live piece of a call's transcript, a few seconds of audio (0176)."""
 
     __tablename__ = "call_transcript_segment"
     __table_args__ = {"schema": "telephony"}

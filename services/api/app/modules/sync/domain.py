@@ -84,7 +84,7 @@ _SECURING_PARTS = (
     "securing_lesson",
 )
 JOURNAL_KINDS: dict[tuple[str, str], str] = {
-    # Call transcription (Yamen 2026-12-06, 0175): the live pieces and the reviewed text of a call, the same on the
+    # Call transcription (Yamen 2026-12-06, 0176): the live pieces and the reviewed text of a call, the same on the
     # softphone, the calls page and the report it is linked to.
     ("telephony", "call_transcript"): "call_transcript",
     ("telephony", "call_transcript_segment"): "call_transcript",

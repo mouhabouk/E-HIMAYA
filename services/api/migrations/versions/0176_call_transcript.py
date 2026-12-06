@@ -11,8 +11,8 @@ the operator reviewed and approved it: closed for every surface (closed/rules.py
 came from: ``external_media`` (an internal audio port of Asterisk, whatever the call's origin: SIM, softphone, SIP
 trunk) or ``line_input`` (an audio input of the operator's computer: the handset adapter of the room's desk phone).
 
-Revision ID: 0175_call_transcript
-Revises: 0174_body_sms
+Revision ID: 0176_call_transcript
+Revises: 0175_body_handover
 Create Date: 2026-12-07
 """
 
@@ -20,8 +20,8 @@ from collections.abc import Sequence
 
 from migrations.sqlutil import run_script
 
-revision: str = "0175_call_transcript"
-down_revision: str | None = "0174_body_sms"
+revision: str = "0176_call_transcript"
+down_revision: str | None = "0175_body_handover"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

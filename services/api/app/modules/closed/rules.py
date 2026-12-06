@@ -48,7 +48,7 @@ CLOSED: dict[str, tuple[str, tuple[str, ...]]] = {
     "crisis.seat_update": ("status", ("archived",)),
     # A closed axis opened to a partner body (Yamen 2026-12-04, 0157): a withdrawn opening is kept as it was.
     "crisis.axis_share": ("status", ("withdrawn",)),
-    # A call's transcript approved by the operator (0175, «تفريغ مكالمات 198»): the text is the record of the call.
+    # A call's transcript approved by the operator (0176, «تفريغ مكالمات 198»): the text is the record of the call.
     "telephony.call_transcript": ("status", ("final",)),
 }
 
