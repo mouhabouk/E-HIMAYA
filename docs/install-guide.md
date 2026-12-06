@@ -5,7 +5,7 @@
 
 | البند | القيمة |
 |---|---|
-| الإصدار | 1.2 (2026-12-06: فقرات «دعم تقني» في كل مرحلة من أول تنصيب فعلي على خادم افتراضي؛ 1.1: تقسيم الأقراص، الجدار الناري عبر VPN، قرص البيانات) |
+| الإصدار | 1.3 (2026-12-06: ربط `/var/lib/containerd` بقرص البيانات، وفقرة «دعم تقني» للقسم 3.6؛ 1.2: فقرات «دعم تقني» في كل مرحلة من أول تنصيب فعلي على خادم افتراضي؛ 1.1: تقسيم الأقراص، الجدار الناري عبر VPN، قرص البيانات) |
 | يعتمد على | الفرع `main` بعد دمج طلب الدمج #374 (تطبيق الهاتف 0.22.0، 173 ترحيلا حتى `0171_formal_arabic`) |
 | الجمهور | مهندس النظم الذي يجهّز الخادم، والمطوّر الذي يجهّز جهازه |
 | المرجع الأعلى للإصدارات | [`docs/versions.md`](versions.md): إذا اختلف رقم هنا عن رقم هناك فالمعتمد ما في `versions.md` |
@@ -244,12 +244,13 @@ sudo sysctl --system
 
 ### 3.6 قرص البيانات (اختياري، موصى به في الإنتاج)
 
-الهدف أن يحفظ Docker كل معطياته (قاعدة البيانات، الوسائط، النسخ الاحتياطية) في `/var/lib/docker` على قرص البيانات لا
-على قرص النظام. نفّذ هذا **قبل تثبيت Docker** (القسم 5). ابدأ دائما بالفحص، ولا تنفّذ `mkfs` قبله:
+الهدف أن يحفظ Docker كل معطياته على قرص البيانات لا على قرص النظام، وهي في مجلدين: `/var/lib/docker` (الأحجام:
+قاعدة البيانات، الوسائط، النسخ الاحتياطية) و `/var/lib/containerd` (الصور والحاويات، نحو 10G: Docker 29 وما بعده يحفظها
+في مخزن containerd، و`docker info` يُظهر `driver-type: io.containerd.snapshotter.v1`). يُربط المجلدان معا. نفّذ هذا **قبل تثبيت Docker** (القسم 5). ابدأ دائما بالفحص، ولا تنفّذ `mkfs` قبله:
 
 ```bash
 lsblk -f                                            # الأقراص والأقسام وأنظمة الملفات و LVM
-findmnt /data; grep -E '/data|docker' /etc/fstab    # هل يوجد حجم بيانات مركّب مسبقا؟
+findmnt /data; grep -E '/data|docker|containerd' /etc/fstab   # هل يوجد حجم بيانات مركّب مسبقا؟
 docker info 2>/dev/null | grep -i 'root dir'        # هل Docker مثبت ويحفظ معطيات؟
 ```
 
@@ -265,18 +266,19 @@ docker info 2>/dev/null | grep -i 'root dir'        # هل Docker مثبت وي�
 
 #### الحالة أ: حجم بيانات مركّب مسبقا على `/data` (ربط bind)
 
-لا تهيئة: يُربط المجلد `/data/docker` بـ `/var/lib/docker`.
+لا تهيئة: يُربط `/data/docker` بـ `/var/lib/docker`، و `/data/containerd` بـ `/var/lib/containerd`.
 
 ```bash
-sudo mkdir -p /data/docker /var/lib/docker
+sudo mkdir -p /data/docker /var/lib/docker /data/containerd /var/lib/containerd
 echo '/data/docker /var/lib/docker none bind,x-systemd.requires-mounts-for=/data 0 0' | sudo tee -a /etc/fstab
+echo '/data/containerd /var/lib/containerd none bind,x-systemd.requires-mounts-for=/data 0 0' | sudo tee -a /etc/fstab
 sudo systemctl daemon-reload && sudo mount -a
-findmnt /var/lib/docker                             # المصدر: .../ubuntu--vg-data[/docker]
-df -h /var/lib/docker                               # حجم /data لا حجم قرص النظام
+findmnt /var/lib/docker /var/lib/containerd         # المصدر: .../ehimaya--data-data[/docker] و [/containerd]
+df -h /var/lib/docker /var/lib/containerd           # حجم /data لا حجم قرص النظام
 ```
 
 الخيار `x-systemd.requires-mounts-for=/data` يضمن ألا يتم الربط إلا بعد تركيب `/data` عند الإقلاع. تحقّق بإعادة
-تشغيل واحدة (`sudo reboot` ثم `findmnt /var/lib/docker`). بالسكربت: `DATA_DIR=/data scripts/install/01-system-prepare.sh`.
+تشغيل واحدة (`sudo reboot` ثم `findmnt /data /var/lib/docker /var/lib/containerd`). بالسكربت: `DATA_DIR=/data scripts/install/01-system-prepare.sh`.
 
 #### الحالة ب: قرص ثان فارغ
 
@@ -293,7 +295,7 @@ echo 'LABEL=ehimaya-data /data ext4 defaults,noatime 0 2' | sudo tee -a /etc/fst
 sudo systemctl daemon-reload && sudo mount /data && df -h /data
 ```
 
-ثم أوامر الحالة أ (ربط `/data/docker` بـ `/var/lib/docker`). بالسكربت، الخطوتان معا:
+ثم أوامر الحالة أ (ربط `/data/docker` و `/data/containerd`). بالسكربت، الخطوتان معا:
 `DATA_DISK=/dev/sdb scripts/install/01-system-prepare.sh` (يرفض القرص إن وجد عليه قسما أو نظام ملفات أو LVM).
 
 **تكبير قرص البيانات لاحقا:** بعد أن يكبّر مسؤول المحطة القرص الافتراضي:
@@ -301,14 +303,22 @@ sudo systemctl daemon-reload && sudo mount /data && df -h /data
 
 #### الحالة ج: Docker مثبت من قبل
 
+المنظومة تتوقف بضع دقائق. يُنقل المجلدان كلاهما (نفّذ داخل `tmux`، سطرا سطرا):
+
 ```bash
-sudo systemctl stop docker docker.socket
-sudo rsync -aHAX /var/lib/docker/ /data/docker/     # أو إلى القرص الجديد بعد تركيبه مؤقتا
+sudo systemctl stop docker docker.socket containerd
+sudo mkdir -p /data/docker /data/containerd
+sudo rsync -aHAX /var/lib/docker/ /data/docker/
+sudo rsync -aHAX /var/lib/containerd/ /data/containerd/
 sudo mv /var/lib/docker /var/lib/docker.old && sudo mkdir /var/lib/docker
-# ثم سطر fstab للحالة أ أو ب، و mount -a، ثم:
-sudo systemctl start docker && docker info | grep -i 'root dir'
-# بعد التأكد أن المنظومة تعمل: sudo rm -rf /var/lib/docker.old
+sudo mv /var/lib/containerd /var/lib/containerd.old && sudo mkdir /var/lib/containerd
+# ثم سطرا fstab للحالة أ، و daemon-reload و mount -a، ثم:
+sudo systemctl start containerd docker && docker info | grep -i 'root dir'
+cd /opt/ehimaya && docker compose --env-file .env -f infra/compose.yml up -d
+# بعد أن ينجح اختبار الدخان (القسم 7): sudo rm -rf /var/lib/docker.old /var/lib/containerd.old
 ```
+
+إن كان `/var/lib/docker` مربوطا من قبل ولم يبق على قرص النظام إلا `/var/lib/containerd`، فانقل هذا وحده بالأوامر نفسها.
 
 #### الحالة د: حجم بيانات يمتد على القرصين (إصلاح التركيبة)
 
@@ -316,15 +326,19 @@ sudo systemctl start docker && docker info | grep -i 'root dir'
 الثاني أُضيف إلى مجموعة النظام. الإصلاح يحذف حجم البيانات ويعيد إنشاءه على `sdb` وحده، فلا يُنفَّذ إلا و**`/data`
 فارغ وDocker غير مثبت** (وإلا انقل المعطيات أولا كما في الحالة ج). خذ لقطة (snapshot) للآلة الافتراضية قبله.
 
+**أوامر هذه الحالة تُنفَّذ مرة واحدة.** السطر `sed -i ... /etc/fstab` في الخطوة 2 يحذف أسطر `/data` والربط: إن أُعيد
+لاحقا من سجل الأوامر (السهم ↑ أو `Ctrl+r`) يمحو أسطر التركيبة الصحيحة، ولا يظهر الأثر إلا بعد إعادة التشغيل (انظر
+«دعم تقني» أسفله).
+
 ```bash
 # 1. فحص: sdb لا يحمل إلا حجم البيانات، و /data فارغ (أو فيه docker/ فارغ فقط)
 sudo pvs && sudo lvs -a -o +devices
 ls -A /data /data/docker
 
 # 2. فكّ التركيب وحذف السطرين من fstab (مع نسخة احتياطية)
-sudo umount /var/lib/docker 2>/dev/null; sudo umount /data
+sudo umount /var/lib/containerd /var/lib/docker 2>/dev/null; sudo umount /data
 sudo cp /etc/fstab /etc/fstab.bak
-sudo sed -i -e '\#[[:space:]]/data[[:space:]]#d' -e '\#[[:space:]]/var/lib/docker[[:space:]]#d' /etc/fstab
+sudo sed -i -e '\#[[:space:]]/data[[:space:]]#d' -e '\#[[:space:]]/var/lib/docker[[:space:]]#d' -e '\#[[:space:]]/var/lib/containerd[[:space:]]#d' /etc/fstab
 
 # 3. حذف حجم البيانات وإخراج sdb من مجموعة النظام
 sudo lvremove ubuntu-vg/data
@@ -334,12 +348,20 @@ sudo pvs                                            # ubuntu-vg على sda3 وح
 ```
 
 ثم أوامر الحالة ب (مجموعة `ehimaya-data` على `sdb`)، ثم الحالة أ (ربط Docker)، ثم `sudo reboot` والتحقق:
-`lsblk` يُظهر `ehimaya--data-data` تحت `sdb` وحده، و `findmnt /data /var/lib/docker` يُظهر الاثنين.
+`lsblk` يُظهر `ehimaya--data-data` تحت `sdb` وحده، و `findmnt /data /var/lib/docker /var/lib/containerd` يُظهر الثلاثة.
 المساحة التي تحرّرت في `ubuntu-vg` تبقى حرة لتوسيع النظام عند الحاجة: `sudo lvextend -r -L +20G ubuntu-vg/ubuntu-lv`.
 
 **التكرار:** حجم LVM الموزّع على قرصين دون RAID (مثل `ubuntu--vg-data` على `sda3` و `sdb`) يفقد معطياته كلها إن
 تعطّل أحد القرصين. في هذه الحالة النسخ الاحتياطي اليومي إلى موقع ثان (القسم 13.1) إلزامي، أو اطلب من مسؤول المحطة
 أقراصا افتراضية على تخزين مكرّر.
+
+#### دعم تقني (القسم 3.6)
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| قرص النظام ممتلئ أكثر من المتوقع (`df -h /` نحو 22G) رغم ربط `/var/lib/docker` | Docker 29 يحفظ الصور في `/var/lib/containerd` (نحو 10G)، وهو على قرص النظام. الفحص: `sudo du -xhd1 /var \| sort -h` ثم `docker info \| grep -i driver-type` (`io.containerd.snapshotter.v1`) | انقل `/var/lib/containerd` إلى `/data/containerd` بأوامر الحالة ج، وأضف سطره في fstab (الحالة أ). المنتظر: `/` ينزل نحو 10G |
+| `docker compose up -d` يقف عند «up 11/16» بعد النقل | خدمات تنتظر أن تصبح القاعدة أو api في حالة healthy (أول تشغيل بعد التوقف) | انتظر حتى 5 دقائق، ثم `Ctrl+C` (آمن، الحاويات تبقى تعمل)، و `docker compose --env-file .env -f infra/compose.yml ps -a` لرؤية الخدمة المتأخرة وسجلّها بـ `logs <الخدمة>` |
+| بعد إعادة التشغيل `/data` غير مركّب، و `grep -E '/data\|docker' /etc/fstab` لا يُظهر شيئا | أسطر fstab حُذفت: غالبا أعيد أمر `sed -i` للحالة د من سجل الأوامر | `ls -l /etc/fstab*` (تاريخ التعديل، والنسخة `fstab.bak`)، ثم أعد الأسطر: `LABEL=ehimaya-data /data ext4 defaults,noatime 0 2` وسطرا الربط (الحالة أ)، ثم `sudo findmnt --verify` (0 أخطاء) و `sudo systemctl daemon-reload && sudo mount -a` |
 
 ## 4. Git و OpenSSL
 

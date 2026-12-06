@@ -81,21 +81,28 @@ ok "vm.max_map_count=$(sysctl -n vm.max_map_count)"
 
 step "7/7 قرص البيانات (اختياري)"
 # يجب أن يسبق تثبيت Docker، حتى تُحفظ كل الأحجام (القاعدة، الوسائط، النسخ الاحتياطية) على قرص البيانات.
-# يربط <dir>/docker بـ /var/lib/docker (الدليل §3.6 الحالة أ)، ولا يتم الربط عند الإقلاع إلا بعد تركيب <dir>.
-bind_docker() {
-  local dir=$1
-  if findmnt -n /var/lib/docker >/dev/null; then
-    ok "/var/lib/docker مركّب من قبل: $(findmnt -n -o SOURCE /var/lib/docker)"
+# يربط <dir>/docker بـ /var/lib/docker و <dir>/containerd بـ /var/lib/containerd (الدليل §3.6 الحالة أ):
+# Docker 29 يحفظ الصور في مخزن containerd، فيبقى نحو 10G على قرص النظام إن رُبط الأول وحده.
+# لا يتم الربط عند الإقلاع إلا بعد تركيب <dir>.
+bind_one() {
+  local dir=$1 name=$2 target=/var/lib/$2
+  if findmnt -n "$target" >/dev/null; then
+    ok "$target مركّب من قبل: $(findmnt -n -o SOURCE "$target")"
     return
   fi
-  as_root mkdir -p "$dir/docker" /var/lib/docker
-  grep -qE "^$dir/docker[[:space:]]+/var/lib/docker[[:space:]]" /etc/fstab ||
-    echo "$dir/docker /var/lib/docker none bind,x-systemd.requires-mounts-for=$dir 0 0" |
+  as_root mkdir -p "$dir/$name" "$target"
+  grep -qE "^$dir/$name[[:space:]]+$target[[:space:]]" /etc/fstab ||
+    echo "$dir/$name $target none bind,x-systemd.requires-mounts-for=$dir 0 0" |
       as_root tee -a /etc/fstab >/dev/null
+}
+bind_docker() {
+  local dir=$1
+  bind_one "$dir" docker
+  bind_one "$dir" containerd
   as_root systemctl daemon-reload
   as_root mount -a
-  findmnt /var/lib/docker
-  df -h /var/lib/docker
+  findmnt /var/lib/docker /var/lib/containerd
+  df -h /var/lib/docker /var/lib/containerd
 }
 if [ -n "${DATA_DIR:-}" ] && [ -n "${DATA_DISK:-}" ]; then
   die "DATA_DIR أو DATA_DISK، لا الاثنان"
@@ -119,7 +126,7 @@ elif [ -n "${DATA_DISK:-}" ]; then
       lsblk -f "$DATA_DISK"
       die "$DATA_DISK ليس فارغا (قسم أو نظام ملفات أو LVM). إن كان حجم /data يمتد عليه وعلى قرص النظام فأصلحه بالدليل §3.6 الحالة د؛ وإن كان قرص بيانات مستقلا مركّبا فاستعمل DATA_DIR=/data"
     fi
-    if confirm "سيُمسح كل ما في $DATA_DISK ويصبح مجموعة LVM «ehimaya-data» على /data، ويُربط به /var/lib/docker. أتابع؟"; then
+    if confirm "سيُمسح كل ما في $DATA_DISK ويصبح مجموعة LVM «ehimaya-data» على /data، ويُربط به /var/lib/docker و /var/lib/containerd. أتابع؟"; then
       # مجموعة LVM مستقلة على قرص البيانات وحده (الدليل §2.5): تُكبَّر لاحقا بـ pvresize و lvextend -r.
       as_root pvcreate "$DATA_DISK"
       as_root vgcreate ehimaya-data "$DATA_DISK"
