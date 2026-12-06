@@ -11580,7 +11580,8 @@
       "two_way": "Automatic two-way link",
       "notify": "Automatic notification only",
       "trial": "Trial channel",
-      "phone": "Phone"
+      "phone": "Phone",
+      "app": "e-Himaya Partner app"
     },
     "field": {
       "kind": "Incident type",
@@ -11679,7 +11680,8 @@
         "title": "Title",
         "state": "State",
         "by": "Decided by",
-        "reason": "Decline reason"
+        "reason": "Decline reason",
+        "to": "To"
       },
       "nearby": "Nearby open report: {{title}} at {{m}} m — linking avoids a duplicate.",
       "decided": "Decision: {{name}} · {{date}}",
@@ -11689,7 +11691,16 @@
       "decline": "Decline",
       "incident": "Report id",
       "reason": "Decline reason",
-      "noTrial": "No body on the trial channel: set it in the body's agreement."
+      "noTrial": "No body on the trial channel: set it in the body's agreement.",
+      "room": "The room",
+      "answer": {
+        "pending": "Not received",
+        "received": "Received by the body",
+        "accepted": "Accepted",
+        "en_route": "En route",
+        "on_scene": "On scene",
+        "declined": "Declined by the body"
+      }
     },
     "exchange": {
       "col": {

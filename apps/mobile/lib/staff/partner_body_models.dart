@@ -351,3 +351,170 @@ class BodyMemoryAxis {
 
   int figure(String key) => figures[key] ?? 0;
 }
+
+/// «ء-حماية شريك» phase 2 (0172): the steps of an answer, in their order (never back).
+const bodyAnswerSteps = [
+  'received',
+  'accepted',
+  'en_route',
+  'on_scene',
+  'declined',
+];
+
+/// A short message of a request, either way.
+class BodyRequestMessage {
+  const BodyRequestMessage({
+    required this.direction,
+    required this.text,
+    required this.at,
+    this.byName,
+  });
+
+  factory BodyRequestMessage.fromJson(Map<String, dynamic> j) =>
+      BodyRequestMessage(
+        direction: j['direction'] as String,
+        text: j['text'] as String,
+        at: DateTime.parse(j['at'] as String),
+        byName: j['by_name'] as String?,
+      );
+
+  final String direction;
+  final String text;
+  final DateTime at;
+  final String? byName;
+}
+
+/// One of the room's means on the report, inside a request addressed to the body only (PTN-03).
+class BodyTeam {
+  const BodyTeam({
+    required this.label,
+    required this.status,
+    this.lat,
+    this.lon,
+  });
+
+  factory BodyTeam.fromJson(Map<String, dynamic> j) => BodyTeam(
+    label: j['label'] as String,
+    status: j['status'] as String,
+    lat: (j['lat'] as num?)?.toDouble(),
+    lon: (j['lon'] as num?)?.toDouble(),
+  );
+
+  final String label;
+  final String status;
+  final double? lat;
+  final double? lon;
+}
+
+/// A request in every direction: a report the room shared with the body (`share`), or a body's
+/// request (`request`) to the room or to another body; `in` when asked of the member's body.
+class BodyRequest {
+  const BodyRequest({
+    required this.id,
+    required this.kind,
+    required this.direction,
+    required this.fromName,
+    required this.toName,
+    required this.nature,
+    required this.title,
+    required this.at,
+    required this.state,
+    required this.closed,
+    required this.canAnswer,
+    required this.canMessage,
+    this.byName,
+    this.category,
+    this.description,
+    this.address,
+    this.lat,
+    this.lon,
+    this.means,
+    this.etaAt,
+    this.reason,
+    this.messages = const [],
+    this.teams = const [],
+  });
+
+  factory BodyRequest.fromJson(Map<String, dynamic> j) => BodyRequest(
+    id: j['id'] as String,
+    kind: j['kind'] as String,
+    direction: j['direction'] as String,
+    fromName: j['from_name'] as String,
+    toName: j['to_name'] as String,
+    byName: j['by_name'] as String?,
+    nature: j['nature'] as String,
+    category: j['category'] as String?,
+    title: j['title'] as String,
+    description: j['description'] as String?,
+    address: j['address'] as String?,
+    lat: (j['lat'] as num?)?.toDouble(),
+    lon: (j['lon'] as num?)?.toDouble(),
+    at: DateTime.parse(j['at'] as String),
+    state: j['state'] as String,
+    means: j['means'] as String?,
+    etaAt: j['eta_at'] == null ? null : DateTime.parse(j['eta_at'] as String),
+    reason: j['reason'] as String?,
+    closed: j['closed'] as bool? ?? false,
+    canAnswer: j['can_answer'] as bool? ?? false,
+    canMessage: j['can_message'] as bool? ?? false,
+    messages: [
+      for (final m in j['messages'] as List? ?? const [])
+        BodyRequestMessage.fromJson(m as Map<String, dynamic>),
+    ],
+    teams: [
+      for (final t in j['teams'] as List? ?? const [])
+        BodyTeam.fromJson(t as Map<String, dynamic>),
+    ],
+  );
+
+  final String id;
+  final String kind;
+  final String direction;
+  final String fromName;
+  final String toName;
+  final String? byName;
+  final String nature;
+  final String? category;
+  final String title;
+  final String? description;
+  final String? address;
+  final double? lat;
+  final double? lon;
+  final DateTime at;
+  final String state;
+  final String? means;
+  final DateTime? etaAt;
+  final String? reason;
+  final bool closed;
+  final bool canAnswer;
+  final bool canMessage;
+  final List<BodyRequestMessage> messages;
+  final List<BodyTeam> teams;
+
+  bool get incoming => direction == 'in';
+
+  /// The steps the answer may still move to (never back; declined at any step but once).
+  List<String> get nextSteps {
+    final at = bodyAnswerSteps.indexOf(state);
+    return [
+      for (final (i, s) in bodyAnswerSteps.indexed)
+        if (s == 'declined'
+            ? state != 'declined'
+            : s == 'received'
+            ? state == 'pending'
+            : i > at && state != 'declined')
+          s,
+    ];
+  }
+}
+
+/// Another body inside the platform a request may be addressed to.
+class BodyPeer {
+  const BodyPeer({required this.id, required this.name});
+
+  factory BodyPeer.fromJson(Map<String, dynamic> j) =>
+      BodyPeer(id: j['id'] as String, name: j['name'] as String);
+
+  final String id;
+  final String name;
+}

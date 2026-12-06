@@ -10,6 +10,7 @@ import {
   ALWAYS_FIELDS,
   CHANNELS,
   CHANNEL_TONE,
+  TALKING,
   PERSONAL_FIELDS,
   SHARE_FIELDS,
   SHARE_STAGES,
@@ -320,7 +321,7 @@ function ShareView({
       setText("");
     },
   });
-  const talks = share.channel === "two_way" || share.channel === "trial";
+  const talks = TALKING.includes(share.channel);
   return (
     <div className="liaison-share-view">
       <StageTrack
@@ -562,7 +563,8 @@ export function AgreementBox({ body }: { body: ContactBody }) {
         <AgreementForm
           bodyId={body.id}
           initial={{
-            channel: a.channel,
+            // A body inside reads as its app; its agreement still chooses a link or the phone.
+            channel: a.channel === "app" ? "phone" : a.channel,
             reference: a.reference,
             signed_on: a.signed_on,
             endpoint: a.endpoint,

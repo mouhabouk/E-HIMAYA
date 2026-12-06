@@ -13,6 +13,7 @@ import '../staff_controller.dart';
 import '../staff_push.dart' show bodyDirectivePushes;
 import 'partner_body_members_screen.dart';
 import 'partner_body_memory_screen.dart';
+import 'partner_body_requests_screen.dart';
 import 'partner_body_seats_screen.dart';
 
 /// The member and the directives of its body, asked again on every pull.
@@ -138,6 +139,23 @@ class _PartnerBodyScreenState extends ConsumerState<PartnerBodyScreen> {
                   ),
                   icon: const Icon(Icons.group_outlined),
                   label: Text(l10n.bodyMembersOpen),
+                ),
+              ),
+            // «ء-حماية شريك» phase 2: the requests in every direction (the same screen as the app's tab).
+            if (widget.links && me != null && me.shows('partner_body_requests'))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: OutlinedButton.icon(
+                  key: const Key('body-requests-open'),
+                  onPressed: () => unawaited(
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PartnerBodyRequestsScreen(me: me),
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.swap_horiz),
+                  label: Text(l10n.bodyRequestsOpen),
                 ),
               ),
             // 0156: the member's representation in the crisis committee (reports routed, updates).

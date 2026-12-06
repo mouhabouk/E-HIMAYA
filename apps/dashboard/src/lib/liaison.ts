@@ -336,8 +336,12 @@ export function rankBodies(
 
 // ---------------------------------------------------------------- OS20-1: the automatic link
 
-/** How a body is reached: its system both ways, notification only, the simulated partner, or the phone. */
-export type Channel = "two_way" | "notify" | "trial" | "phone";
+/**
+ * How a body is reached: its system both ways, notification only, the simulated partner, the phone, or (0172) its
+ * members' app «ء-حماية شريك» when the body is inside the platform without an automatic link. ``app`` is read, never
+ * chosen in an agreement (not in {@link CHANNELS}).
+ */
+export type Channel = "two_way" | "notify" | "trial" | "phone" | "app";
 export const CHANNELS: readonly Channel[] = [
   "two_way",
   "notify",
@@ -349,7 +353,10 @@ export const CHANNEL_TONE: Record<Channel, Tone> = {
   notify: "teal",
   trial: "amber",
   phone: "slate",
+  app: "navy",
 };
+/** The channels whose shares carry short messages both ways. */
+export const TALKING: readonly Channel[] = ["two_way", "trial", "app"];
 export type ShareField =
   | "kind"
   | "location"
@@ -482,6 +489,13 @@ export interface AgreementKey {
 }
 
 export type InboundState = "new" | "created" | "linked" | "declined";
+/** «ء-حماية شريك» (0172): the asked body's answer to a request between two bodies (the steps of a share). */
+export type AnswerState =
+  | "received"
+  | "accepted"
+  | "en_route"
+  | "on_scene"
+  | "declined";
 
 export interface Inbound {
   id: string;
@@ -506,6 +520,21 @@ export interface Inbound {
   nearby_incident_id: string | null;
   nearby_title: string | null;
   nearby_distance_m: number | null;
+  /** «ء-حماية شريك» (0172): a request between two bodies, which the room follows. */
+  to_body_id?: string | null;
+  to_body_name?: string | null;
+  from_name?: string | null;
+  answer_state?: AnswerState | null;
+  answer_means?: string | null;
+  answer_reason?: string | null;
+  answered_by_name?: string | null;
+  messages?: {
+    id: string;
+    direction: "in" | "out";
+    text: string;
+    by_name: string | null;
+    at: string;
+  }[];
 }
 
 export interface SimOffer {

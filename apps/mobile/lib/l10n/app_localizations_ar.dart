@@ -9578,4 +9578,121 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get partnerAccountMember => 'العضو';
+
+  @override
+  String get bodyRequestsOpen => 'طلبات الجهة';
+
+  @override
+  String get bodyRequestsTitle => 'الطلبات';
+
+  @override
+  String get bodyRequestsIntro =>
+      'البلاغات التي شاركتها القاعة مع جهتك، والطلبات الموجّهة إليها من جهة أخرى، وطلبات جهتك. أجب بخطوات الطلب، والقاعة تتابع كل طلب.';
+
+  @override
+  String get bodyRequestsEmpty => 'لا طلب الآن.';
+
+  @override
+  String get bodyRequestsAdd => 'طلب جديد';
+
+  @override
+  String get bodyRequestIn => 'وارد';
+
+  @override
+  String get bodyRequestOut => 'صادر';
+
+  @override
+  String get bodyRequestPending => 'لم يُستلم';
+
+  @override
+  String get bodyRequestReceived => 'استلمت';
+
+  @override
+  String get bodyRequestAccepted => 'قبلت';
+
+  @override
+  String get bodyRequestEnRoute => 'في الطريق';
+
+  @override
+  String get bodyRequestOnScene => 'على عين المكان';
+
+  @override
+  String get bodyRequestDeclined => 'رفضت';
+
+  @override
+  String get bodyRequestRoomNew => 'في انتظار القاعة';
+
+  @override
+  String get bodyRequestRoomCreated => 'فتحت القاعة بلاغا';
+
+  @override
+  String get bodyRequestRoomLinked => 'ألحقته القاعة ببلاغ';
+
+  @override
+  String get bodyRequestClosed => 'مغلق';
+
+  @override
+  String get bodyRequestTeams => 'فرقنا على البلاغ';
+
+  @override
+  String get bodyRequestMessageHint => 'رسالة قصيرة';
+
+  @override
+  String get bodyRequestSend => 'إرسال';
+
+  @override
+  String get bodyRequestTo => 'إلى';
+
+  @override
+  String get bodyRequestToRoom => 'القاعة';
+
+  @override
+  String get bodyRequestNature => 'النوع';
+
+  @override
+  String get bodyRequestSupport => 'طلب دعم';
+
+  @override
+  String get bodyRequestIncident => 'إبلاغ عن حادث';
+
+  @override
+  String get bodyRequestTitleField => 'الموضوع';
+
+  @override
+  String get bodyRequestDescription => 'التفاصيل';
+
+  @override
+  String get bodyRequestAddress => 'العنوان';
+
+  @override
+  String get bodyRequestHere => 'إرفاق موقعي الحالي';
+
+  @override
+  String get bodyRequestMeansField => 'الوسائل';
+
+  @override
+  String get bodyRequestEtaField => 'الوصول بعد (دقائق)';
+
+  @override
+  String get bodyRequestReasonField => 'سبب الرفض';
+
+  @override
+  String bodyRequestFromTo(String from, String to) {
+    return '$from ← $to';
+  }
+
+  @override
+  String bodyRequestMeans(String means) {
+    return 'الوسائل: $means';
+  }
+
+  @override
+  String bodyRequestEta(String time) {
+    return 'الوصول المتوقع: $time';
+  }
+
+  @override
+  String bodyRequestReason(String reason) {
+    return 'السبب: $reason';
+  }
 }

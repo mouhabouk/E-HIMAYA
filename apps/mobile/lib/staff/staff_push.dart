@@ -35,7 +35,12 @@ const bodyDirectivePushType = 'body_directive';
 const _bodyDirectiveChannelId = 'ehimaya_body_directives_v1';
 const _bodyDirectiveNotificationBase = 4500;
 
-/// A directive push received while the app is open: the body's window reloads its directives.
+/// «ء-حماية شريك» phase 2: a request for the member's body (a shared report, another body's
+/// request, an answer or a message): shown like a directive, and the requests reload.
+const bodyRequestPushType = 'body_request';
+const _bodyPushTypes = {bodyDirectivePushType, bodyRequestPushType};
+
+/// A directive or request push received while the app is open: the body's screens reload.
 final bodyDirectivePushes = StreamController<void>.broadcast();
 
 /// The pushes the staff app shows and that refresh the missions (and the orders) at once.
@@ -116,7 +121,7 @@ Future<void> staffBackgroundMessage(RemoteMessage m) async {
   if (m.notification != null ||
       !(_ringing.contains(type) ||
           _reminders.contains(type) ||
-          type == bodyDirectivePushType)) {
+          _bodyPushTypes.contains(type))) {
     return;
   }
   final local = FlutterLocalNotificationsPlugin();
@@ -131,7 +136,7 @@ Future<void> staffBackgroundMessage(RemoteMessage m) async {
     ),
   );
   if (_reminders.contains(type)) return _showReminder(local, m.data);
-  if (type == bodyDirectivePushType) return _showBodyDirective(local, m.data);
+  if (_bodyPushTypes.contains(type)) return _showBodyDirective(local, m.data);
   // The channel was created by the app; its name is the system's copy.
   await _showMission(local, m.data, 'e-Himaya');
 }
@@ -165,7 +170,7 @@ Future<void> _showBodyDirective(
 ) async {
   final title = data['title'];
   final body = data['body'];
-  final directive = data['directive_id'];
+  final directive = data['directive_id'] ?? data['request_id'];
   await local.show(
     // One notification per directive: a second directive does not hide the first.
     id:
@@ -189,7 +194,9 @@ Future<void> _showBodyDirective(
         interruptionLevel: InterruptionLevel.timeSensitive,
       ),
     ),
-    payload: bodyDirectivePushType,
+    payload: data['type'] is String
+        ? data['type'] as String
+        : bodyDirectivePushType,
   );
 }
 
@@ -248,7 +255,7 @@ class FirebaseStaffPush implements StaffPush {
             unawaited(_showReminder(_local, m.data));
           }
           // Phase 3b: a new directive for the member's body: shown, and the window reloads.
-          if (m.data['type'] == bodyDirectivePushType) {
+          if (_bodyPushTypes.contains(m.data['type'])) {
             bodyDirectivePushes.add(null);
             unawaited(_showBodyDirective(_local, m.data));
           }

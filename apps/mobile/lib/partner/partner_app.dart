@@ -13,6 +13,7 @@ import '../l10n/app_localizations.dart';
 import '../staff/partner_body_models.dart';
 import '../staff/screens/partner_body_members_screen.dart';
 import '../staff/screens/partner_body_memory_screen.dart';
+import '../staff/screens/partner_body_requests_screen.dart';
 import '../staff/screens/partner_body_screen.dart';
 import '../staff/screens/partner_body_seats_screen.dart';
 import '../staff/staff_app.dart';
@@ -88,7 +89,8 @@ extension on PartnerTab {
   String get key => 'partner_app.$name';
 
   String? get page => switch (this) {
-    PartnerTab.requests || PartnerTab.map => 'partner_body_seats',
+    PartnerTab.requests => 'partner_body_requests',
+    PartnerTab.map => 'partner_body_seats',
     PartnerTab.directives => 'partner_body_app',
     PartnerTab.account => null,
   };
@@ -145,7 +147,27 @@ class _PartnerShellState extends ConsumerState<PartnerShell> {
     }
     final tab = tabs.contains(_tab) ? _tab : tabs.first;
     final body = switch (tab) {
-      PartnerTab.requests => PartnerBodySeatsScreen(me: me),
+      PartnerTab.requests => PartnerBodyRequestsScreen(
+        me: me,
+        // The representations in the crisis committee stay one tap away (the same screen).
+        extra: me.shows('partner_body_seats')
+            ? Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: OutlinedButton.icon(
+                  key: const Key('partner-seats-open'),
+                  onPressed: () => unawaited(
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PartnerBodySeatsScreen(me: me),
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.groups_outlined),
+                  label: Text(l10n.bodySeatsOpen),
+                ),
+              )
+            : null,
+      ),
       PartnerTab.map => PartnerMapScreen(me: me),
       PartnerTab.directives => const PartnerBodyScreen(links: false),
       PartnerTab.account => PartnerAccountScreen(me: me),

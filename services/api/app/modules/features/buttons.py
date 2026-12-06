@@ -281,6 +281,12 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
         "k:partner_body_members.add",
         "k:partner_body_members.archive",
     ),
+    "partner_body_requests": (
+        "k:partner_body_requests.search",
+        "k:partner_body_requests.answer",
+        "k:partner_body_requests.add",
+        "na:الطلب سجل لا يُحذف: يُرفض بسبب، ويُغلق بغلق بلاغه",
+    ),
     # «ء-حماية شريك»: the frame of four tabs; each tab's buttons are those of its own page (partner_body_*).
     "partner_app": (
         "na:إطار تبويبات؛ البحث في صفحة كل تبويب",

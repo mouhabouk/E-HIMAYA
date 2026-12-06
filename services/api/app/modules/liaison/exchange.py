@@ -72,6 +72,10 @@ DEFAULT_PROFILE: dict[str, str] = {
     "reporter": "never",
 }
 AUTOMATIC = ("two_way", "notify", "trial")
+#: «ء-حماية شريك» (0172): a body inside the platform answers from its members' app; no endpoint, no signature.
+APP = "app"
+#: The channels whose shares carry short messages both ways.
+MESSAGING = ("two_way", "trial", APP)
 KEY_CONTEXT = "liaison.agreement.key"
 RETRY_S = 30
 MAX_ATTEMPTS = 40
@@ -96,7 +100,19 @@ def _now() -> datetime:
 
 
 def channel_of(body: Body) -> str:
-    return body.channel if body.channel in AUTOMATIC else "phone"
+    """The body's channel: its agreement's link, else its own app when the body is inside the platform («ء-حماية
+    شريك», 0172: the share waits in the server and rings its members), else the phone."""
+    if body.channel in AUTOMATIC:
+        return body.channel
+    return APP if body.mode == "inside" and body.status == "active" else "phone"
+
+
+def moves(current: str | None, target: str) -> bool:
+    """A share's or a request's answer never moves it back: received only first, declined at any step but once."""
+    now = current or "pending"
+    if target == "received":
+        return now == "pending"
+    return ORDER.get(target, -1) > ORDER.get(now, 0) or (target == "declined" and now != "declined")
 
 
 # ---------------------------------------------------------------- the profile and the keys
@@ -380,6 +396,13 @@ async def deliver(session: AsyncSession, ex: Exchange) -> bool:
     ok, error = False, None
     if channel_of(body) == "trial":
         ok = True
+    elif channel_of(body) == APP:
+        # Kept in the server for the body's app: received at once, the members' phones rung.
+        ok = True
+        if ex.share_id is not None:
+            from app.modules.liaison import body_push
+
+            await body_push.notify_request(session, body.id, ex.share_id)
     elif channel_of(body) == "phone":
         error = "phone_only"
     else:
@@ -427,7 +450,8 @@ async def _received(session: AsyncSession, ex: Exchange, now: datetime) -> None:
             message.received_at = now
     if ex.share_id is not None and ex.event in ("incident.shared", "incident.notified"):
         share = await session.get(Share, ex.share_id)
-        if share is not None and share.state == "pending":
+        # The app's share stays pending until a member records its receipt (the server holding it is not the body).
+        if share is not None and share.state == "pending" and share.channel != APP:
             share.state, share.received_at, share.updated_at = "received", now, now
 
 
@@ -526,10 +550,11 @@ async def apply_share_event(
     if incident is None or incident.status in CLOSED_INCIDENT:
         return False
     target = event.split(".", 1)[1]
+    if not moves(share.state, target):
+        return False
     if target == "received":
-        if share.state == "pending":
-            share.state, share.received_at = "received", now
-    elif ORDER.get(target, -1) > ORDER[share.state] or (target == "declined" and share.state != "declined"):
+        share.state, share.received_at = "received", now
+    else:
         share.received_at = share.received_at or now
         if target == "accepted":
             share.accepted_at = now
@@ -548,8 +573,6 @@ async def apply_share_event(
             share.declined_at = now
             share.declined_reason = str(data.get("reason") or "")[:300] or None
         share.state = target
-    else:
-        return False
     share.updated_at = now
     return True
 

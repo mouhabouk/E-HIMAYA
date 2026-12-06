@@ -2465,6 +2465,14 @@ erDiagram
         uuid incident_id FK
         text decline_reason
         boolean simulated
+        uuid to_body_id FK
+        text from_name
+        text answer_state
+        datetime answered_at
+        text answer_means
+        datetime answer_eta_at
+        text answer_reason
+        text answered_by_name
     }
     liaison__incident_level {
         uuid incident_id PK,FK
@@ -2477,6 +2485,7 @@ erDiagram
     liaison__message {
         uuid id PK
         uuid share_id FK
+        uuid inbound_id FK
         uuid incident_id FK
         smallint gouvernorat_code FK
         text direction
@@ -2558,10 +2567,12 @@ erDiagram
     liaison__body ||--o{ liaison__body_account : "body_id"
     liaison__body ||--o{ liaison__exchange : "body_id"
     liaison__body ||--o{ liaison__inbound : "body_id"
+    liaison__body ||--o{ liaison__inbound : "to_body_id"
     liaison__body ||--o{ liaison__official : "body_id"
     liaison__body ||--o{ liaison__party : "body_id"
     liaison__body ||--o{ liaison__share : "body_id"
     liaison__exchange ||--o{ liaison__inbound : "exchange_id"
+    liaison__inbound ||--o{ liaison__message : "inbound_id"
     liaison__message ||--o{ liaison__exchange : "message_id"
     liaison__official ||--o{ liaison__call : "official_id"
     liaison__official ||--o{ liaison__party : "official_id"

@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException, status
 from geoalchemy2 import Geometry
-from sqlalchemy import cast, func, or_, select, text
+from sqlalchemy import and_, cast, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import get_cipher
@@ -157,7 +157,7 @@ async def test_link(session: AsyncSession, principal: Principal, body_id: uuid.U
     exchange.national_keeper(principal)
     body = await _body(session, body_id)
     a = await session.get(Agreement, body.id, with_for_update=True)
-    if a is None or exchange.channel_of(body) == "phone":
+    if a is None or exchange.channel_of(body) in ("phone", exchange.APP):
         raise HTTPException(status.HTTP_409_CONFLICT, "no_agreement")
     started = _now()
     ex = await exchange.queue(
@@ -207,17 +207,7 @@ async def share_out(session: AsyncSession, share: Share, now: datetime) -> schem
         call_now=await exchange.call_now(session, share, now),
         simulated=share.simulated,
         by_name=share.by_name,
-        messages=[
-            schemas.MessageOut(
-                id=m.id,
-                direction=m.direction,
-                text=m.text,
-                by_name=m.by_name,
-                at=m.at,
-                received_at=m.received_at,
-            )
-            for m in messages
-        ],
+        messages=[_message_out(m) for m in messages],
     )
 
 
@@ -345,7 +335,7 @@ async def send_message(
 ) -> schemas.ShareOut:
     exchange.require_open(incident)
     row, body = await _share(session, incident, party_id)
-    if exchange.channel_of(body) not in ("two_way", "trial"):
+    if exchange.channel_of(body) not in exchange.MESSAGING:
         raise HTTPException(status.HTTP_409_CONFLICT, "no_messages")
     now = _now()
     name = audit.name_of(principal)
@@ -411,6 +401,12 @@ async def _inbound_out(session: AsyncSession, inbound: Inbound, body: Body) -> s
     near_id, near_title, near_m = (None, None, None)
     if inbound.state == "new":
         near_id, near_title, near_m = await _nearby(session, inbound)
+    to = await session.get(Body, inbound.to_body_id) if inbound.to_body_id is not None else None
+    messages = (
+        list(await session.scalars(select(Message).where(Message.inbound_id == inbound.id).order_by(Message.at)))
+        if inbound.to_body_id is not None
+        else []
+    )
     return schemas.InboundOut(
         id=inbound.id,
         body_id=body.id,
@@ -434,15 +430,39 @@ async def _inbound_out(session: AsyncSession, inbound: Inbound, body: Body) -> s
         nearby_incident_id=near_id,
         nearby_title=near_title,
         nearby_distance_m=near_m,
+        to_body_id=inbound.to_body_id,
+        to_body_name=to.name if to is not None else None,
+        from_name=inbound.from_name,
+        answer_state=inbound.answer_state,
+        answered_at=inbound.answered_at,
+        answer_means=inbound.answer_means,
+        answer_eta_at=inbound.answer_eta_at,
+        answer_reason=inbound.answer_reason,
+        answered_by_name=inbound.answered_by_name,
+        messages=[_message_out(m) for m in messages],
+    )
+
+
+def _message_out(m: Message) -> schemas.MessageOut:
+    return schemas.MessageOut(
+        id=m.id, direction=m.direction, text=m.text, by_name=m.by_name, at=m.at, received_at=m.received_at
     )
 
 
 async def inbox(
-    session: AsyncSession, *, state: str | None = None, q: str | None = None, limit: int = 200
+    session: AsyncSession,
+    *,
+    state: str | None = None,
+    q: str | None = None,
+    limit: int = 200,
+    between: bool | None = None,
 ) -> list[schemas.InboundOut]:
+    """The bodies' offers to the room, and (0172) the requests between two bodies the room follows (``between``)."""
     query = select(Inbound, Body).join(Body, Body.id == Inbound.body_id)
     if state:
         query = query.where(Inbound.state == state)
+    if between is not None:
+        query = query.where(Inbound.to_body_id.is_not(None) if between else Inbound.to_body_id.is_(None))
     if q and q.strip():
         like = f"%{q.strip()}%"
         query = query.where(
@@ -454,7 +474,11 @@ async def inbox(
             )
         )
     rows = (
-        await session.execute(query.order_by((Inbound.state == "new").desc(), Inbound.received_at.desc()).limit(limit))
+        await session.execute(
+            query.order_by(
+                and_(Inbound.state == "new", Inbound.to_body_id.is_(None)).desc(), Inbound.received_at.desc()
+            ).limit(limit)
+        )
     ).all()
     return [await _inbound_out(session, i, b) for i, b in rows]
 
@@ -473,7 +497,7 @@ async def _pending(session: AsyncSession, inbound_id: uuid.UUID) -> tuple[Inboun
 async def _reply(
     session: AsyncSession, body: Body, inbound: Inbound, event: str, data: dict[str, object], by: str | None
 ) -> None:
-    if exchange.channel_of(body) not in ("two_way", "trial"):
+    if exchange.channel_of(body) not in exchange.MESSAGING:
         return
     ex = await exchange.queue(
         session,
@@ -568,6 +592,9 @@ async def decline(
     session: AsyncSession, principal: Principal, inbound_id: uuid.UUID, data: schemas.DeclineIn
 ) -> schemas.InboundOut:
     inbound, body = await _pending(session, inbound_id)
+    if inbound.to_body_id is not None:
+        # A request between two bodies: the asked body answers it; the room follows (or opens a report from it).
+        raise HTTPException(status.HTTP_409_CONFLICT, "between_bodies")
     name = audit.name_of(principal)
     inbound.state, inbound.decided_at, inbound.decided_by_name = "declined", _now(), name
     inbound.decline_reason = data.reason

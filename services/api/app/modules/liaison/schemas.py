@@ -298,11 +298,14 @@ class PickerOut(BaseModel):
 # ---------------------------------------------------------------- OS20-1, the automatic link
 
 Channel = Literal["two_way", "notify", "trial", "phone"]
+#: What a body reads as (0172): ``app`` for a body inside the platform without an automatic link («ء-حماية شريك»).
+ChannelOut = Literal["two_way", "notify", "trial", "phone", "app"]
 #: What a share can carry, in the order of the share panel. The first three are always sent.
 ShareField = Literal["kind", "location", "time", "casualties", "means", "description", "warnings", "photos", "reporter"]
 Rule = Literal["send", "reason", "never"]
 ShareState = Literal["pending", "received", "accepted", "en_route", "on_scene", "declined"]
 InboundState = Literal["new", "created", "linked", "declined"]
+AnswerState = Literal["received", "accepted", "en_route", "on_scene", "declined"]
 
 
 class AgreementIn(BaseModel):
@@ -322,7 +325,7 @@ class AgreementIn(BaseModel):
 
 class AgreementOut(BaseModel):
     body_id: uuid.UUID
-    channel: Channel
+    channel: ChannelOut
     reference: str | None
     signed_on: date | None
     endpoint: str | None
@@ -400,7 +403,7 @@ class ShareOut(BaseModel):
 class ShareOffer(BaseModel):
     """What the share panel opens on: the profile of the body and the fields the room may send."""
 
-    channel: Channel
+    channel: ChannelOut
     profile: dict[str, str]
     #: The message as the body would receive it now (the fields of the profile that are sent).
     preview: dict[str, object]
@@ -430,6 +433,18 @@ class InboundOut(BaseModel):
     nearby_incident_id: uuid.UUID | None
     nearby_title: str | None
     nearby_distance_m: int | None
+    #: «ء-حماية شريك» phase 2 (0172): a request of a body to another body, which the room follows; the member who
+    #: asked; the asked body's answer (the steps of a share) and the short messages between the two bodies.
+    to_body_id: uuid.UUID | None = None
+    to_body_name: str | None = None
+    from_name: str | None = None
+    answer_state: AnswerState | None = None
+    answered_at: datetime | None = None
+    answer_means: str | None = None
+    answer_eta_at: datetime | None = None
+    answer_reason: str | None = None
+    answered_by_name: str | None = None
+    messages: list[MessageOut] = Field(default_factory=list)
 
 
 class LinkIn(BaseModel):

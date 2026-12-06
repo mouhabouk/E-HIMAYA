@@ -25,7 +25,8 @@ from app.modules.crisis import seats, targets
 from app.modules.crisis import service as crisis_service
 from app.modules.crisis.models import Axis, Directive, DirectiveTarget, Seat
 from app.modules.features import service as features
-from app.modules.liaison import body_accounts, body_push
+from app.modules.liaison import body_accounts, body_push, body_requests
+from app.modules.liaison import schemas as liaison_schemas
 from app.modules.liaison.models import Body, BodyAccount
 
 router = APIRouter(prefix=PARTNER_BODY_PREFIX, tags=["partner-body"])
@@ -298,5 +299,72 @@ async def post_seat_update(
         seat = await _own_seat(session, principal, seat_id)
         row = await seats.post_update(session, principal, seat, body, "system")
         (out,) = [u for u in await seats.updates(session, seat.axis_id, seat_id=seat.id) if u.id == str(row.id)]
+    await session.commit()
+    return out
+
+
+# ---------------------------------------------------------------- «ء-حماية شريك» phase 2: requests (0172)
+
+
+@router.get("/requests", response_model=list[body_requests.BodyRequestOut])
+async def requests(
+    principal: Member, session: Session, q: Annotated[str | None, Query(max_length=100)] = None
+) -> list[body_requests.BodyRequestOut]:
+    """The reports the room shared with the body, the requests another body asked of it, and its own."""
+    async with as_system(session):
+        _, body = await _member(session, principal)
+        return await body_requests.listing(session, principal, body, q)
+
+
+@router.get("/requests/export")
+async def export_requests(
+    principal: Member,
+    session: Session,
+    format: table_export.Format,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+) -> Response:
+    async with as_system(session):
+        _, body = await _member(session, principal)
+        rows = await body_requests.listing(session, principal, body, q, limit=2000)
+    return table_export.respond(body_requests.book(rows, body.name), format, "body-requests")
+
+
+@router.get("/peers", response_model=list[body_requests.BodyPeerOut])
+async def peers(principal: Member, session: Session) -> list[body_requests.BodyPeerOut]:
+    """The other bodies inside the platform a request may be addressed to."""
+    async with as_system(session):
+        _, body = await _member(session, principal)
+        return await body_requests.peers(session, body)
+
+
+@router.post("/requests", response_model=body_requests.BodyRequestOut, status_code=status.HTTP_201_CREATED)
+async def ask(principal: Member, session: Session, body: body_requests.BodyRequestIn) -> body_requests.BodyRequestOut:
+    """A request of the body: to the room (its inbox), or to another body inside (the room follows it)."""
+    async with as_system(session):
+        account, partner = await _member(session, principal)
+        out = await body_requests.ask(session, principal, account, partner, body)
+    await session.commit()
+    return out
+
+
+@router.post("/requests/{request_id}/answer", response_model=body_requests.BodyRequestOut)
+async def answer(
+    principal: Member, session: Session, request_id: uuid.UUID, body: body_requests.BodyAnswerIn
+) -> body_requests.BodyRequestOut:
+    """The body's answer to a request asked of it: received, accepted (means, arrival), en route, on scene, declined."""
+    async with as_system(session):
+        account, partner = await _member(session, principal)
+        out = await body_requests.answer(session, principal, account, partner, request_id, body)
+    await session.commit()
+    return out
+
+
+@router.post("/requests/{request_id}/messages", response_model=body_requests.BodyRequestOut)
+async def request_message(
+    principal: Member, session: Session, request_id: uuid.UUID, body: liaison_schemas.MessageIn
+) -> body_requests.BodyRequestOut:
+    async with as_system(session):
+        account, partner = await _member(session, principal)
+        out = await body_requests.message(session, principal, account, partner, request_id, body)
     await session.commit()
     return out

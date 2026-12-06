@@ -4236,6 +4236,31 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /body/members/{account_id}/archive",
         ),
     ),
+    # «ء-حماية شريك» phase 2 (0172, Yamen 2026-12-06, PTN-01/PTN-03): a request in every direction. The member reads
+    # the reports the room shared with its body, the requests another body asked of it and its own; it answers with
+    # the steps of a share, writes short messages, asks the room or another body; our teams' positions only inside a
+    # request addressed to it. The same records as the room's liaison panel and inbox (one source).
+    page(
+        "partner_body_requests",
+        "field_app",
+        "",
+        ("طلبات الجهة", "Demandes de l'organisme", "Body requests"),
+        ("GET /body/requests", "GET /body/requests/export", "GET /body/peers"),
+        button("partner_body_requests.search", ("البحث", "Recherche", "Search")),
+        button("partner_body_requests.add", ("طلب جديد", "Nouvelle demande", "New request"), "POST /body/requests"),
+        button(
+            "partner_body_requests.answer",
+            ("الإجابة عن الطلب", "Répondre à la demande", "Answer the request"),
+            "POST /body/requests/{request_id}/answer",
+        ),
+        button(
+            "partner_body_requests.message",
+            ("رسالة قصيرة", "Message court", "Short message"),
+            "POST /body/requests/{request_id}/messages",
+        ),
+        button("partner_body_requests.teams", ("مواقع فرقنا داخل الطلب", "Positions des équipes", "Team positions")),
+        button("partner_body_requests.push", ("إشعار فوري بالطلبات", "Notification des demandes", "Request alert")),
+    ),
     # «ء-حماية شريك» (Yamen 2026-12-06, PTN-V phase 1): the partner body's own app (flavor ``partners``), the same
     # account and the same /body routes as the window above, laid out in four tabs. The tabs read what the pages
     # above already serve (one source): hiding a tab hides it in the app, hiding its page refuses its routes.
