@@ -1303,6 +1303,25 @@ flutter build apk --release --flavor staff -t lib/main_staff.dart \
 `FIREBASE_APP_ID` الخاص به. يطلب التطبيق إذن «الإشعارات بملء الشاشة» لتظهر المهمة على شاشة القفل، ويتابع موقع المركبة أثناء
 المهمة فقط بخدمة أمامية ظاهرة. تحتفظ قاعدة البيانات بمواقع المركبات `RETENTION_CREW_POSITION_DAYS` يومًا (30 افتراضيًا).
 
+**تطبيق «ء-حماية شريك» (PTN-V)** نسخة ثالثة من نفس المشروع (النكهة `partners`، المعرّف `tn.ehimaya.partners`) لأعضاء الجهات
+الشريكة، بنفس الحساب والدخول ومسارات `/body`:
+
+```bash
+flutter build apk --release --flavor partners -t lib/main_partners.dart \
+  --dart-define=API_BASE_URL=https://api.ehimaya.tn \
+  --dart-define=STAFF_OIDC_ISSUER=https://auth.ehimaya.tn/realms/ehimaya-staff \
+  --dart-define=STAFF_SMS_NUMBER=<رقم بوابة الرسائل> \
+  --dart-define=FIREBASE_API_KEY=... --dart-define=FIREBASE_APP_ID=<معرّف تطبيق الشريك في Firebase> \
+  --dart-define=FIREBASE_MESSAGING_SENDER_ID=<رقم مشروع Firebase> --dart-define=FIREBASE_PROJECT_ID=...
+# الملف: build/app/outputs/flutter-apk/app-partners-release.apk
+```
+
+يُسجَّل تطبيق الشريك في مشروع Firebase نفسه كتطبيق أندرويد ثالث بالمعرّف `tn.ehimaya.partners` (وحدة تحكم Firebase ← إعدادات
+المشروع ← «إضافة تطبيق» ← Android)، فيظهر له `FIREBASE_APP_ID` خاص به بصيغة `1:<رقم المشروع>:android:<رمز>`؛ أما رقم
+المشروع (`FIREBASE_MESSAGING_SENDER_ID`) و`FIREBASE_API_KEY` و`FIREBASE_PROJECT_ID` فهي نفسها للتطبيقات الثلاثة. لا حاجة إلى
+ملف `google-services.json`: القيم تُمرَّر عند البناء، ولا تُكتب في المستودع. `STAFF_SMS_NUMBER` يُظهر الرد برموز SMS القصيرة
+(EH4) عند انقطاع الإنترنت. يُوقَّع بنفس مفتاح الإصدار (`android/key.properties`، خارج المستودع).
+
 **للعرض قبل فتح 198 للرسائل:** هاتف أندرويد بشريحة يقوم مقام بوابة الرسائل، بالخطوات في
 [sms-phone-gateway.md](sms-phone-gateway.md)، ويُبنى التطبيقان برقم شريحته.
 
