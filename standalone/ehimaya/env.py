@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import sqlalchemy as sa
 
-from ehimaya import crypto
+from ehimaya import audit, crypto
 from ehimaya.orm import Many2one
 
 
@@ -121,6 +121,7 @@ class Env:
         rid = self.c.execute(sa.insert(self.table(model)).values(**vals, create_date=self.now, write_date=self.now)
                              ).inserted_primary_key[0]
         rec = self.get(model, rid)
+        audit.record(self.P, self.c, "create", model, rid, audit.diff(self.P, model, None, rec), self.user)
         if cls._workflow:
             self.post(model, rid, "create", None, {"state": rec.get(cls._workflow)})
         self._hook(model, cls.after_create, self, rec)
@@ -139,10 +140,21 @@ class Env:
         if vals:
             t = self.table(model)
             self.c.execute(sa.update(t).where(t.c.id == rid).values(**vals, write_date=self.now))
+            audit.record(self.P, self.c, "write", model, rid, audit.diff(self.P, model, rec, self.get(model, rid)), self.user)
         if hooks and vals:
             self._hook(model, cls.after_write, self, self.get(model, rid), rec)
             self._listeners(model, "write", self.get(model, rid), rec)
         return {**rec, **vals}
+
+    def unlink(self, model: str, rid: int) -> None:
+        """Delete a record (the rule of each foreign key applies to its children); the audit log keeps its values."""
+        self._check_write(model)
+        rec = self.get(model, rid)
+        if rec is None:
+            raise UserError("السجل غير موجود", 404)
+        t = self.table(model)
+        self.c.execute(sa.delete(t).where(t.c.id == rid))
+        audit.record(self.P, self.c, "delete", model, rid, audit.diff(self.P, model, rec, None), self.user)
 
     def set_state(self, model: str, rid: int, new: str, note: str | None = None, check: bool = True) -> dict:
         """Move the workflow field, checked against its transitions, recorded on the record's timeline."""

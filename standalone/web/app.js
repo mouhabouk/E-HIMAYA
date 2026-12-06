@@ -85,6 +85,18 @@
     idpNote: 'Once on, every account signs in through the provider; the administrator keeps the password and the app for when the provider is down.', present: 'present', absent: 'missing',
     sf: 'Second factor', sf_app: 'App', sf_none: 'Not set', sf_pending: 'Pending', required: 'Required', locked: 'Locked', unlock: 'Unlock', reset2: 'Reset the app', recLeft: 'Recovery codes',
     reset2Q: 'The account goes back to the code by e-mail or SMS, then sets up a new app if it must. Its sessions are closed.', logins: 'Sign-in log', step: 'Step', result: 'Result', ip: 'Address', method: 'Method' });
+  Object.assign(W.ar, { audit: 'سجل التدقيق', auditSub: 'كل إنشاء وتعديل وحذف في كل نظام: من، متى، من أين، والقيمة قبل وبعد. الحقول المشفرة تظهر «•••» فقط.',
+    verify: 'التحقق من السلسلة', chainOk: 'السلسلة سليمة', linkedRO: 'نسخة من المنصة المندمجة: تتغير هناك وتصل هنا بالتزامن. الملاحظات والمرفقات محلية', chainBad: 'السلسلة مكسورة عند السطر', lines: 'سطر', head: 'رأس السلسلة', allSystems: 'كل الأنظمة',
+    allOps: 'كل العمليات', op_create: 'إنشاء', op_write: 'تعديل', op_delete: 'حذف', op_wipe: 'حذف بيانات نظام', op_account: 'حساب وأمان', since: 'من', until: 'إلى',
+    filter: 'تصفية', more: 'المزيد', record: 'السجل', changes: 'التغييرات', who: 'من', downloadCsv: 'تنزيل CSV', none: 'لا شيء', sysL: 'النظام', opL: 'العملية' });
+  Object.assign(W.fr, { audit: "Journal d'audit", auditSub: 'Chaque création, modification et suppression, dans chaque système : qui, quand, d\'où, la valeur avant et après. Les champs chiffrés n\'apparaissent que comme «•••».',
+    verify: 'Vérifier la chaîne', chainOk: 'Chaîne intacte', linkedRO: 'Copie de la plateforme intégrée : elle change là-bas et arrive ici par la synchronisation. Notes et pièces jointes locales', chainBad: 'Chaîne rompue à la ligne', lines: 'lignes', head: 'Tête de la chaîne', allSystems: 'Tous les systèmes',
+    allOps: 'Toutes les opérations', op_create: 'Création', op_write: 'Modification', op_delete: 'Suppression', op_wipe: "Données d'un système effacées", op_account: 'Compte et sécurité', since: 'Du', until: 'Au',
+    filter: 'Filtrer', more: 'Plus', record: 'Enregistrement', changes: 'Modifications', who: 'Qui', downloadCsv: 'Télécharger CSV', none: 'Rien', sysL: 'Système', opL: 'Opération' });
+  Object.assign(W.en, { audit: 'Audit log', auditSub: 'Every creation, change and deletion in every system: who, when, from where, and the value before and after. Encrypted fields show only as «•••».',
+    verify: 'Verify the chain', chainOk: 'Chain intact', linkedRO: 'A copy of the integrated platform: it changes there and arrives here by sync. Notes and attachments are local', chainBad: 'Chain broken at line', lines: 'lines', head: 'Head of the chain', allSystems: 'All systems',
+    allOps: 'All operations', op_create: 'Created', op_write: 'Changed', op_delete: 'Deleted', op_wipe: "A system's data wiped", op_account: 'Account and security', since: 'From', until: 'To',
+    filter: 'Filter', more: 'More', record: 'Record', changes: 'Changes', who: 'Who', downloadCsv: 'Download CSV', none: 'Nothing', sysL: 'System', opL: 'Operation' });
   const t = (k) => (W[S.lang] || W.ar)[k] || W.ar[k] || k;
   const nm = (o) => (o && (o[S.lang] || o.ar)) || '';
 
@@ -355,6 +367,7 @@
     app.menus.forEach((x) => m.push({ href: `#/app/${app.key}/${x.model}`, label: nm(x.name), on: cur === x.model }));
     if (app.key === 'settings') m.push({ href: '#/users', label: t('users'), on: cur === '_users' });
     if (app.key === 'settings') m.push({ href: '#/security', label: t('security'), on: cur === '_security' });
+    if (app.key === 'settings') m.push({ href: '#/audit', label: t('audit'), on: cur === '_audit' });
     return m;
   }
   async function viewApp(key, model, rid) {
@@ -496,9 +509,10 @@
     for (const f of meta.fields.filter((f) => f.kind === 'many2one' && !f.readonly)) opts[f.name] = await api(`/api/m/${f.comodel}/names`).catch(() => []);
     const wf = meta.workflow && meta.fields.find((f) => f.name === meta.workflow);
     const st = rec[meta.workflow];
+    const linked = !isNew && rec._link;  // a copy of the integrated platform's record: read-only here
     const input = (f) => {
       const v = rec[f.name], req = f.required ? 'required' : '';
-      if (f.readonly) return `<div class="ro">${f.kind === 'json' ? `<pre>${esc(JSON.stringify(v, null, 1))}</pre>` : cell(f, v)}</div>`;
+      if (f.readonly || linked) return `<div class="ro">${f.kind === 'json' ? `<pre>${esc(JSON.stringify(v, null, 1))}</pre>` : cell(f, v)}</div>`;
       if (f.kind === 'json') return `<textarea name="${f.name}" data-json class="mono" ${req}>${esc(v == null ? '' : JSON.stringify(v, null, 1))}</textarea>`;
       if (f.kind === 'text') return `<textarea name="${f.name}" ${req}>${esc(v)}</textarea>`;
       if (f.kind === 'boolean') return `<select name="${f.name}"><option value="false">—</option><option value="true" ${v ? 'selected' : ''}>✓</option></select>`;
@@ -510,18 +524,19 @@
     };
     const shown = meta.fields.filter((f) => !(isNew && f.readonly) && f.name !== meta.workflow);
     shown.sort((a, b) => (a.readonly ? 1 : 0) - (b.readonly ? 1 : 0));  // what the user fills first, then what the system keeps
-    const nexts = wf && !isNew ? (wf.transitions[st] || []) : [];
+    const nexts = wf && !isNew && !linked ? (wf.transitions[st] || []) : [];
     const applies = (w) => Object.entries(w || {}).every(([k, v]) => { const x = Array.isArray(rec[k]) ? rec[k][0] : rec[k]; const empty = x == null || x === '';
       return v === 'set' ? !empty : v === 'unset' ? empty : v.includes(x); });
-    const acts = isNew ? [] : (meta.actions || []).filter((a) => (!a.states || a.states.includes(st)) && (!a.admin || S.session.user.is_admin) && applies(a.when));
+    const acts = isNew || linked ? [] : (meta.actions || []).filter((a) => (!a.states || a.states.includes(st)) && (!a.admin || S.session.user.is_admin) && applies(a.when));
     main.innerHTML = `<div class="cp"><div class="crumbs"><a href="#/app/${app.key}/${meta.model}">${esc(meta.string)}</a> / ${isNew ? t('newRec') : esc(cell({ kind: 'char' }, Array.isArray(rec[meta.rec_name]) ? rec[meta.rec_name][1] : rec[meta.rec_name]))}</div></div>
       ${wf && !isNew ? `<div class="card pad wfbar"><div class="acts">${nexts.map((k) => `<button class="btn ${k === 'rejected' ? 'danger' : 'primary'}" data-move="${esc(k)}">${esc((wf.options.find((o) => o[0] === k) || [k, k])[1])}</button>`).join('')}
           ${acts.map((a) => `<button class="btn ${a.danger ? 'danger' : ''}" data-act="${esc(a.name)}">${esc(a.string)}</button>`).join('')}</div>
         <ol class="statusbar">${wf.options.filter(([k]) => k === st || !['rejected'].includes(k)).map(([k, l]) => `<li class="${k === st ? 'on' : ''}">${esc(l)}</li>`).join('')}</ol></div>` : ''}
       ${!wf && acts.length ? `<div class="card pad wfbar"><div class="acts">${acts.map((a) => `<button class="btn ${a.danger ? 'danger' : ''}" data-act="${esc(a.name)}">${esc(a.string)}</button>`).join('')}</div></div>` : ''}
+      ${linked ? `<div class="banner"><span>🔗 ${t('linkedRO')}</span></div>` : ''}
       <div class="formgrid"><form class="card pad sheet" id="frm"><div class="fields">${shown.map((f) => `<label class="f ${['text', 'json'].includes(f.kind) ? 'wide' : ''}"><span class="${f.required ? 'req' : ''}">${esc(f.string)}${f.encrypted ? ` <span class="lock" title="${t('encrypted')}">🔒</span>` : ''}</span>${input(f)}</label>`).join('')}</div>
-      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary">${t('save')}</button><a class="btn" href="#/app/${app.key}/${meta.model}">${t('discard')}</a>
-      ${isNew || meta.delete === 'nobody' || (meta.delete === 'admin' && !S.session.user.is_admin) ? '' : `<button type="button" class="btn danger" id="del" style="margin-inline-start:auto">${t('del')}</button>`}</div></form>
+      ${linked ? '' : `<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary">${t('save')}</button><a class="btn" href="#/app/${app.key}/${meta.model}">${t('discard')}</a>
+      ${isNew || meta.delete === 'nobody' || (meta.delete === 'admin' && !S.session.user.is_admin) ? '' : `<button type="button" class="btn danger" id="del" style="margin-inline-start:auto">${t('del')}</button>`}</div>`}</form>
       ${isNew ? '' : '<aside id="side" class="side"></aside>'}</div>`;
     if (!isNew) side($('#side'), meta, rid);
     $('#frm').onsubmit = (ev) => {
@@ -689,6 +704,52 @@
     })));
   }
 
+  // ------------------------------------------------------------------ the audit log of the changes (administrator)
+  async function viewAudit() {
+    S.apps = await api('/api/apps');
+    const app = S.apps.find((a) => a.key === 'settings');
+    root.innerHTML = topbar({ app, menus: appMenus(app, '_audit') }) + '<main></main>'; wireTop();
+    const q = new URLSearchParams(location.hash.split('?')[1] || '');
+    const main = $('main');
+    const ops = ['create', 'write', 'delete', 'wipe', 'account'];
+    const arrow = document.documentElement.dir === 'rtl' ? '←' : '→';  // from the value before to the value after
+    const fmt = (v) => (v === null || v === undefined ? '∅' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+    main.innerHTML = `<div class="cp"><div class="crumbs">${t('audit')}</div></div><p class="sub">${t('auditSub')}</p>
+      <form class="card pad" id="af" style="margin-bottom:14px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end">
+        <label class="f">${t('sysL')}<select name="addon"><option value="">${t('allSystems')}</option>${S.apps.map((a) => `<option value="${esc(a.key)}" ${q.get('addon') === a.key ? 'selected' : ''}>${esc(nm(a.name))}</option>`).join('')}</select></label>
+        <label class="f">${t('opL')}<select name="op"><option value="">${t('allOps')}</option>${ops.map((o) => `<option value="${o}" ${q.get('op') === o ? 'selected' : ''}>${t('op_' + o)}</option>`).join('')}</select></label>
+        <label class="f">${t('email')}<input name="login" dir="ltr" value="${esc(q.get('login') || '')}"></label>
+        <label class="f">${t('since')}<input name="since" type="date" value="${esc(q.get('since') || '')}"></label>
+        <label class="f">${t('until')}<input name="until" type="date" value="${esc(q.get('until') || '')}"></label>
+        <input type="hidden" name="model" value="${esc(q.get('model') || '')}"><input type="hidden" name="res_id" value="${esc(q.get('res_id') || '')}">
+        <div class="row" style="gap:8px;grid-column:1/-1;flex-wrap:wrap;align-items:center"><button class="btn primary">${t('filter')}</button><a class="btn" id="csv">${t('downloadCsv')}</a>
+        <button class="btn" type="button" id="vf">${t('verify')}</button><span id="vr"></span></div></form>
+      <div class="card scroll"><table class="tbl"><thead><tr><th>#</th><th>⌚</th><th>${t('who')}</th><th>${t('ip')}</th><th>${t('record')}</th><th></th><th>${t('changes')}</th></tr></thead><tbody id="ab"></tbody></table></div>
+      <div class="row" style="margin-top:10px"><span class="sub" id="an"></span><button class="btn" id="am" hidden>${t('more')}</button></div>`;
+    const params = () => { const fd = new FormData($('#af')); const o = {}; fd.forEach((v, k) => { if (v) o[k] = v; }); return new URLSearchParams(o); };
+    let offset = 0;
+    const load = async (more) => {
+      offset = more ? offset + 200 : 0;
+      const p = params(); p.set('limit', 200); p.set('offset', offset);
+      const r = await api('/api/audit?' + p);
+      const rows = r.lines.map((l) => `<tr><td>${l.id}</td><td dir="ltr">${esc(String(l.at).replace('T', ' ').slice(0, 19))}</td><td dir="ltr">${esc(l.login || '')}</td><td dir="ltr">${esc(l.ip || '')}</td>
+        <td dir="ltr">${esc(l.model || l.addon || '')}${l.res_id ? ' #' + l.res_id : ''}</td><td><span class="pill ${l.op === 'delete' || l.op === 'wipe' ? 'bad' : l.op === 'account' ? 'warn' : l.op === 'create' ? 'ok' : ''}">${t('op_' + l.op)}</span></td>
+        <td>${Object.entries(l.changes || {}).map(([k, [a, b]]) => `<div><b dir="ltr">${esc(k)}</b>: <bdi dir="auto">${esc(fmt(a))}</bdi> ${arrow} <bdi dir="auto">${esc(fmt(b))}</bdi></div>`).join('') || '—'}</td></tr>`).join('');
+      if (more) $('#ab').insertAdjacentHTML('beforeend', rows); else $('#ab').innerHTML = rows || `<tr><td colspan="7">${t('none')}</td></tr>`;
+      $('#an').textContent = `${Math.min(offset + r.lines.length, r.total)} / ${r.total}`;
+      $('#am').style.display = offset + r.lines.length >= r.total ? 'none' : '';
+      const c = params(); $('#csv').href = '/api/audit/export.csv?' + c;
+    };
+    $('#af').onsubmit = (ev) => { ev.preventDefault(); load(false); };
+    $('#am').onclick = () => load(true);
+    $('#vf').onclick = () => busy($('#vf'), async () => {
+      const v = await api('/api/audit/verify');
+      $('#vr').innerHTML = v.ok ? `<span class="pill ok">${t('chainOk')} · ${v.lines} ${t('lines')}</span> <span class="sub" dir="ltr" title="${t('head')}">#${v.head_id ?? 0} ${esc((v.head_hash || '').slice(0, 16))}…</span>`
+        : `<span class="pill bad">${t('chainBad')} #${v.broken_at}</span>`;
+    });
+    await load(false);
+  }
+
   // ------------------------------------------------------------------ routing
   async function route() {
     const h = location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
@@ -700,6 +761,7 @@
       if (h[0] === 'store') return await viewStore();
       if (h[0] === 'users') return await viewUsers();
       if (h[0] === 'security') return await viewSecurity();
+      if (h[0] === 'audit') return await viewAudit();
       if (h[0] === 'app') return await viewApp(h[1], h[2], h[3]);
       return await viewHome();
     } catch (e) { if (e.message !== '401') toast(e.message, true); }

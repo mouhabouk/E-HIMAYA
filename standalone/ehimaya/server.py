@@ -18,7 +18,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from ehimaya import auth, crypto, geo, oidc, sniff
+from ehimaya import audit, auth, crypto, geo, links, oidc, sniff
 from ehimaya.env import Env, UserError
 from ehimaya.orm import Many2one, applies
 from ehimaya import guard
@@ -47,6 +47,7 @@ async def _refused(_req, exc):
 async def _guard(request: Request, call_next):
     if request.method not in ("GET", "HEAD") and request.url.path.startswith("/api/") and request.headers.get("x-eh") != "1":
         return JSONResponse({"error": "missing X-EH header"}, status_code=403)
+    audit.ip_var.set(client(request)[0])  # the address the audit log writes for the changes of this request
     resp = await call_next(request)
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["Referrer-Policy"] = "same-origin"
@@ -402,11 +403,13 @@ def names(model: str, q: str = "", u=Depends(user)):
         return [[r[0], str(r[1])] for r in c.execute(scoped(Env(P, c, u), model, stmt))]
 
 
-def one(c, u, model, rid):
+def one(c, u, model, rid, changing=False):
     env = Env(P, c, u)
     rec = env.get(model, rid, scoped=True)
     if rec is None:
         raise HTTPException(404)
+    if changing and links.of(P, c, model, rid):
+        raise HTTPException(409, "linked_record: this record is a copy of the integrated platform's; it changes there")
     return env, rec
 
 
@@ -418,7 +421,7 @@ def read(model: str, rid: int, u=Depends(user)):
         rows = list(c.execute(scoped(Env(P, c, u), model, sa.select(t).where(t.c.id == rid))))
         if not rows:
             raise HTTPException(404)
-        return serialise(c, cls, rows)[0]
+        return {**serialise(c, cls, rows)[0], "_link": links.of(P, c, model, rid)}
 
 
 def values(cls, body: dict) -> dict:
@@ -538,7 +541,7 @@ async def write(model: str, rid: int, request: Request, u=Depends(user)):
     cls = writable(model, u)
     vals = values(cls, await request.json())
     with P.engine.begin() as c:
-        env, _ = one(c, u, model, rid)
+        env, _ = one(c, u, model, rid, changing=True)
         env.write(model, rid, vals)
     return {"ok": True}
 
@@ -548,10 +551,9 @@ def unlink(model: str, rid: int, u=Depends(user)):
     cls = writable(model, u)
     if cls._delete == "nobody" or (cls._delete == "admin" and not u.is_admin):
         raise HTTPException(403, "these records are kept: they are not deleted" if cls._delete == "nobody" else "for the system administrator only")
-    t = P.tables[model]
     with P.engine.begin() as c:
-        one(c, u, model, rid)
-        c.execute(sa.delete(t).where(t.c.id == rid))
+        env, _ = one(c, u, model, rid, changing=True)
+        env.unlink(model, rid)
     return {"ok": True}
 
 
@@ -563,7 +565,7 @@ async def move(model: str, rid: int, request: Request, u=Depends(user)):
         raise HTTPException(400, "this model has no workflow")
     b = await request.json()
     with P.engine.begin() as c:
-        env, _ = one(c, u, model, rid)
+        env, _ = one(c, u, model, rid, changing=True)
         env.set_state(model, rid, b["state"], (b.get("note") or "").strip() or None)
     return {"ok": True}
 
@@ -586,7 +588,7 @@ async def do(model: str, rid: int, name: str, request: Request, u=Depends(user))
             raise HTTPException(400, f"{prm['string']}: مطلوب")
         params[prm["name"]] = v
     with P.engine.begin() as c:
-        env, rec = one(c, u, model, rid)
+        env, rec = one(c, u, model, rid, changing=True)
         if (meta["states"] and rec.get(cls._workflow) not in meta["states"]) or not applies(meta["when"], rec):
             raise HTTPException(409, "this button does not apply in this state")
         with guard.running(P, c, P.model_addon.get(model)):
@@ -794,13 +796,96 @@ def users(_=Depends(admin)):
             for r in P.q(sa.select(P.ir_user).order_by(P.ir_user.c.id))]
 
 
+# ------------------------------------------------------------------ the audit log of the changes (ehimaya.audit)
+@app.get("/api/audit")
+def audit_lines(model: str | None = None, res_id: int | None = None, login: str | None = None, addon: str | None = None,
+                op: str | None = None, since: str | None = None, until: str | None = None, limit: int = 200,
+                offset: int = 0, _=Depends(admin)):
+    day = lambda s, end=False: dt.datetime.fromisoformat(s + (" 23:59:59" if end and len(s) == 10 else "")) if s else None  # noqa: E731
+    try:
+        res = audit.search(P, model, res_id, login, addon, op, day(since), day(until, True), limit, offset)
+    except ValueError as e:
+        raise HTTPException(400, "dates as YYYY-MM-DD") from e
+    return {**res, "lines": [{k: jsonable(v) for k, v in r.items()} for r in res["lines"]]}
+
+
+@app.get("/api/sync/feed")
+def sync_feed(since: int = 0, limit: int = 500, u=Depends(user)):
+    """The changes after the cursor ``since`` (an id of the audit log), for the surfaces that keep a copy (the partner
+    app, a body's platform): each entry says only which record changed, and is given only for what the account may
+    read; the record itself is then read through ``/api/m/...`` under the same scope. ``next`` is the cursor to send
+    back, even when every line read was filtered out. A ``wipe`` asks to read the whole system again."""
+    lines = audit.feed(P, max(0, since), max(1, min(limit, 2000)))
+    allowed: dict[str, bool] = {}
+
+    def may(model):
+        if model not in allowed:
+            try:
+                allowed[model] = model in P.models and bool(model_or_404(model, u))
+            except HTTPException:
+                allowed[model] = False
+        return allowed[model]
+
+    wanted: dict[str, set[int]] = {}
+    for x in lines:
+        if x["model"] and x["op"] != "delete" and may(x["model"]):
+            wanted.setdefault(x["model"], set()).add(x["res_id"])
+    visible: dict[str, set[int]] = {}
+    with P.engine.connect() as c:
+        env = Env(P, c, u)
+        for model, ids in wanted.items():
+            t = P.tables[model]
+            visible[model] = {r.id for r in c.execute(scoped(env, model, sa.select(t.c.id).where(t.c.id.in_(ids))))}
+    out = []
+    for x in lines:
+        if x["op"] == "wipe":
+            ok = x["addon"] and (u.is_admin or can_open(u, x["addon"]))
+        elif x["op"] == "delete":
+            ok = may(x["model"])  # the record is gone: only its model and id are given
+        else:
+            ok = x["res_id"] in visible.get(x["model"], ())
+        if ok:
+            out.append({"seq": x["id"], "at": jsonable(x["at"]), "op": x["op"], "addon": x["addon"], "model": x["model"],
+                        "res_id": x["res_id"]})
+    return {"changes": out, "next": lines[-1]["id"] if lines else since, "more": len(lines) == max(1, min(limit, 2000))}
+
+
+@app.put("/api/sync/link/{model}/{source}/{ext_id}")
+async def sync_link(model: str, source: str, ext_id: str, request: Request, _=Depends(admin)):
+    """The bridge's entry: create or change here the copy of a record of the integrated platform (``ehimaya.links``)."""
+    cls = model_or_404(model, _)
+    return links.upsert(P, model, source, ext_id, values(cls, await request.json()))
+
+
+@app.get("/api/audit/verify")
+def audit_verify(_=Depends(admin)):
+    return audit.verify(P)
+
+
+@app.get("/api/audit/export.csv")
+def audit_csv(model: str | None = None, login: str | None = None, addon: str | None = None, op: str | None = None,
+              _=Depends(admin)):
+    import csv
+    import io
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["id", "at", "login", "ip", "addon", "model", "res_id", "op", "field", "before", "after"])
+    for r in audit.search(P, model, None, login, addon, op, limit=5000)["lines"]:
+        for f, pair in (r["changes"] or {"": [None, None]}).items():
+            w.writerow([r["id"], r["at"], r["login"], r["ip"], r["addon"], r["model"], r["res_id"], r["op"], f, *pair])
+    return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="audit.csv"'})
+
+
 @app.post("/api/users")
-async def add_user(request: Request, _=Depends(admin)):
+async def add_user(request: Request, u=Depends(admin)):
     b = await request.json()
+    room = room_of(b.get("room"))
     uid = auth.create_user(P, b["name"], b["login"], b.get("phone", ""), b["password"], bool(b.get("is_admin")),
-                           b.get("channel", "email"), b.get("apps", []))
+                           b.get("channel", "email"), b.get("apps", []), by=u)
     with P.engine.begin() as c:
-        c.execute(sa.update(P.ir_user).where(P.ir_user.c.id == uid).values(room=room_of(b.get("room"))))
+        c.execute(sa.update(P.ir_user).where(P.ir_user.c.id == uid).values(room=room))
+        audit.record(P, c, "account", "ir_user", uid, {"room": [None, room]}, u, addon="base")
     return {"id": uid}
 
 
@@ -813,7 +898,7 @@ def room_of(v) -> str:
 
 
 @app.put("/api/users/{uid}")
-async def edit_user(uid: int, request: Request, _=Depends(admin)):
+async def edit_user(uid: int, request: Request, u=Depends(admin)):
     b = await request.json()
     vals = {k: b[k] for k in ("name", "phone", "channel", "active", "is_admin") if k in b}
     if "channel" in vals:  # an account with its authenticator app keeps it; the administrator resets it instead
@@ -826,7 +911,13 @@ async def edit_user(uid: int, request: Request, _=Depends(admin)):
     if "apps" in b:
         vals["apps"] = json.dumps(b["apps"])
     with P.engine.begin() as c:
+        before = c.execute(sa.select(P.ir_user).where(P.ir_user.c.id == uid)).first()
+        if before is None:
+            raise HTTPException(404)
         c.execute(sa.update(P.ir_user).where(P.ir_user.c.id == uid).values(**vals))
+        before = dict(before._mapping)
+        audit.record(P, c, "account", "ir_user", uid,
+                     audit.diff(P, "ir_user", {k: before[k] for k in vals}, vals), u, addon="base")
     return {"ok": True}
 
 

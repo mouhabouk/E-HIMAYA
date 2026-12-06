@@ -116,8 +116,10 @@ class Platform:
                                       sa.Column("author_id", sa.Integer), sa.Column("author", sa.String(128)))
         self.ir_cron = sa.Table("ir_cron", m, sa.Column("name", sa.String(128), primary_key=True),
                                 sa.Column("last_run", sa.DateTime()), sa.Column("last_result", sa.Text()))
-        from ehimaya import auth
+        from ehimaya import audit, auth, links
         auth.define(self)
+        audit.define(self)
+        links.define(self)
 
     def _upgrade_ir(self):
         """Add the kernel columns a newer platform brings to an existing database (never drop anything)."""
@@ -474,6 +476,13 @@ class Platform:
             try:
                 with self.engine.begin() as c:  # all or nothing, before the code changes
                     deleted = self._wipe(key, c)
+                    from types import SimpleNamespace
+
+                    from ehimaya import audit
+                    audit.record(self, c, "wipe", None, None,  # each table: its records before and after
+                                 {**{t: [n, 0] for t, n in deleted.items()}, "version": [inst[key], target],
+                                  "backup": [None, str(backup).rsplit("/", 1)[-1]]},
+                                 SimpleNamespace(id=None, login=by), addon=key)
             except sa.exc.IntegrityError as e:
                 raise PlatformError(f"the records of {key} are still used by another system whose link forbids "
                                     f"their deletion: nothing was changed ({e.orig})") from e
