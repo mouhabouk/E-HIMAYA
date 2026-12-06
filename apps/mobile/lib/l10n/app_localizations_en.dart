@@ -9812,4 +9812,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bodySmsSend => 'Send by SMS';
+
+  @override
+  String get bodyHandoverOpen => 'Hand the mission over';
+
+  @override
+  String get bodyHandoverWhat => 'What is handed over';
+
+  @override
+  String get bodyHandoverSend => 'Hand over';
+
+  @override
+  String get bodyHandoverInjured => 'Injured handed over';
+
+  @override
+  String get bodyHandoverFire => 'Fire handed over';
+
+  @override
+  String get bodyHandoverScene => 'Scene handed over';
+
+  @override
+  String get bodyHandoverOther => 'Mission handed over';
+
+  @override
+  String bodyHandedTo(String to, String step) {
+    return 'Handed over to $to: $step';
+  }
 }

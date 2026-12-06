@@ -9891,4 +9891,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bodySmsSend => 'Envoyer par SMS';
+
+  @override
+  String get bodyHandoverOpen => 'Passer la mission';
+
+  @override
+  String get bodyHandoverWhat => 'Ce qui est passé';
+
+  @override
+  String get bodyHandoverSend => 'Passer';
+
+  @override
+  String get bodyHandoverInjured => 'Blessé passé';
+
+  @override
+  String get bodyHandoverFire => 'Feu passé';
+
+  @override
+  String get bodyHandoverScene => 'Site passé';
+
+  @override
+  String get bodyHandoverOther => 'Mission passée';
+
+  @override
+  String bodyHandedTo(String to, String step) {
+    return 'Passée à $to : $step';
+  }
 }

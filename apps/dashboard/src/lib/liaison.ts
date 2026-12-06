@@ -440,7 +440,15 @@ export interface Share {
   simulated: boolean;
   by_name: string | null;
   messages: ShareMessage[];
+  /** Hand-over (0175): the room handed the report over to the body (what, and when). */
+  purpose?: "inform" | "handover";
+  handover_what?: HandoverWhat | null;
+  handed_at?: string | null;
 }
+
+/** Hand-over (0175): what is handed over between the room and the bodies, in its order. */
+export const HANDOVER_WHATS = ["injured", "fire", "scene", "other"] as const;
+export type HandoverWhat = (typeof HANDOVER_WHATS)[number];
 
 export interface ShareOffer {
   channel: Channel;
@@ -509,7 +517,9 @@ export interface Inbound {
   body_id: string;
   body_name: string;
   channel: Channel;
-  kind: "incident" | "support";
+  kind: "incident" | "support" | "handover";
+  /** Hand-over (0175): what the body hands over. */
+  handover_what?: HandoverWhat | null;
   category: string | null;
   title: string;
   description: string | null;
@@ -879,6 +889,11 @@ export function liaisonApi(api: ApiClient) {
       api.request<Share>(
         `${L}/incidents/${enc(incidentId)}/parties/${enc(partyId)}/share/update`,
         { method: "POST" },
+      ),
+    liaisonHandOver: (incidentId: string, partyId: string, what: HandoverWhat) =>
+      api.request<Share>(
+        `${L}/incidents/${enc(incidentId)}/parties/${enc(partyId)}/share/handover`,
+        { method: "POST", body: { what } },
       ),
     liaisonMessage: (incidentId: string, partyId: string, text: string) =>
       api.request<Share>(

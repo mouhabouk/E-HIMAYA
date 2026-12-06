@@ -686,6 +686,8 @@ IDEAS: tuple[Idea, ...] = (
             "partner_body_requests.teams",
             "partner_body_requests.push",
             "partner_body_requests.sms",
+            "partner_body_requests.handover",
+            "liaison.handover",
         ),
         also=(
             _n(

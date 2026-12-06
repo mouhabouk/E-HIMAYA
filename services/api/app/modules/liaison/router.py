@@ -406,6 +406,17 @@ async def update_share(
     return out
 
 
+@router.post("/incidents/{incident_id}/parties/{party_id}/share/handover", response_model=schemas.ShareOut)
+async def hand_over(
+    principal: Writer, session: Session, incident_id: uuid.UUID, party_id: uuid.UUID, body: schemas.HandoverIn
+) -> schemas.ShareOut:
+    """The room hands the report over to the body it shared it with (0175)."""
+    incident = await incidents.get_in_scope(session, principal, incident_id)
+    out = await links.hand_over(session, principal, incident, party_id, body)
+    await session.commit()
+    return out
+
+
 @router.post("/incidents/{incident_id}/parties/{party_id}/messages", response_model=schemas.ShareOut)
 async def send_message(
     principal: Writer, session: Session, incident_id: uuid.UUID, party_id: uuid.UUID, body: schemas.MessageIn

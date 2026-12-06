@@ -11671,7 +11671,8 @@
       "empty": "Nothing received.",
       "kind": {
         "incident": "Incident",
-        "support": "Support request"
+        "support": "Support request",
+        "handover": "Mission handed over"
       },
       "col": {
         "received": "Received",
@@ -11796,6 +11797,17 @@
       "orange": "Orange",
       "pink": "Pink",
       "slate": "Slate"
+    },
+    "handover": {
+      "button": "Hand over to {{body}}",
+      "whatLabel": "What is handed over",
+      "at": "Handed over at {{time}}",
+      "what": {
+        "injured": "Injured handed over",
+        "fire": "Fire handed over",
+        "scene": "Scene handed over",
+        "other": "Mission handed over"
+      }
     }
   },
   "par": {

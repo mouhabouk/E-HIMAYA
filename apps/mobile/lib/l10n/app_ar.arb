@@ -2877,5 +2877,13 @@
   "bodyRequestReason": "السبب: {reason}",
   "bodySmsTitle": "رد برسالة قصيرة",
   "bodySmsOffer": "لا يوجد اتصال بالإنترنت. نجهّز جوابك «{step}» برمز قصير ({code}) في رسالة موقّعة إلى رقم المنظومة، ثم تضغط «إرسال» في تطبيق الرسائل.",
-  "bodySmsSend": "أرسل بالـ SMS"
+  "bodySmsSend": "أرسل بالـ SMS",
+  "bodyHandoverOpen": "تسليم المهمة",
+  "bodyHandoverWhat": "ما يُسلَّم",
+  "bodyHandoverSend": "سلّم",
+  "bodyHandoverInjured": "تسليم المصاب",
+  "bodyHandoverFire": "تسليم الحريق",
+  "bodyHandoverScene": "تسليم مكان التدخل",
+  "bodyHandoverOther": "تسليم المهمة",
+  "bodyHandedTo": "سُلّمت إلى {to}: {step}"
 }

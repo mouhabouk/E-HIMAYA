@@ -184,8 +184,10 @@ function InboundCard({
         <Pill tone={STATE_TONE[item.state]}>
           {t(`liaison.inbox.states.${item.state}`)}
         </Pill>
-        <Pill tone={item.kind === "support" ? "purple" : "red"}>
-          {t(`liaison.inbox.kind.${item.kind}`)}
+        <Pill tone={item.kind === "handover" ? "teal" : item.kind === "support" ? "purple" : "red"}>
+          {item.kind === "handover"
+            ? t(`liaison.handover.what.${item.handover_what ?? "other"}`)
+            : t(`liaison.inbox.kind.${item.kind}`)}
         </Pill>
         <strong dir="auto">{item.title}</strong>
         {item.simulated && <span className="tag tag--sim">[SIM]</span>}

@@ -17373,6 +17373,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send by SMS'**
   String get bodySmsSend;
+
+  /// No description provided for @bodyHandoverOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand the mission over'**
+  String get bodyHandoverOpen;
+
+  /// No description provided for @bodyHandoverWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What is handed over'**
+  String get bodyHandoverWhat;
+
+  /// No description provided for @bodyHandoverSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand over'**
+  String get bodyHandoverSend;
+
+  /// No description provided for @bodyHandoverInjured.
+  ///
+  /// In en, this message translates to:
+  /// **'Injured handed over'**
+  String get bodyHandoverInjured;
+
+  /// No description provided for @bodyHandoverFire.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire handed over'**
+  String get bodyHandoverFire;
+
+  /// No description provided for @bodyHandoverScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene handed over'**
+  String get bodyHandoverScene;
+
+  /// No description provided for @bodyHandoverOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission handed over'**
+  String get bodyHandoverOther;
+
+  /// No description provided for @bodyHandedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed over to {to}: {step}'**
+  String bodyHandedTo(String to, String step);
 }
 
 class _AppLocalizationsDelegate
