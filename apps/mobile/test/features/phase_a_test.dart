@@ -198,7 +198,7 @@ void main() {
       );
       expect(
         AppRelease.tryParse(json(channel: 'play'))!.updateUri.toString(),
-        contains('play.google.com/store/apps/details?id=tn.ehimaya.app'),
+        contains('play.google.com/store/apps/details?id=tn.ehimaya.citoyen'),
       );
     });
 

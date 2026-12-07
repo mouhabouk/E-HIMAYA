@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>ء-حماية</string>
+	<string>ء-حماية مواطن</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -28,10 +28,10 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>tn.ehimaya.app.oauth</string>
+			<string>tn.ehimaya.citoyen.oauth</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>tn.ehimaya.app</string>
+				<string>tn.ehimaya.citoyen</string>
 			</array>
 		</dict>
 	</array>
