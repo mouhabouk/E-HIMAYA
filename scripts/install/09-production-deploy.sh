@@ -157,5 +157,6 @@ code() { curl -s "${tls[@]}" -o /dev/null -w '%{http_code}' "$1"; }
 headers=$(curl -sI "${tls[@]}" "https://$(env_value DASHBOARD_HOST)/")
 grep -qi strict-transport <<<"$headers" && grep -qi content-security <<<"$headers" && ok "HSTS و CSP حاضران" ||
   warn "رأس HSTS أو CSP غائب"
-API_URL=$api TUS_URL=$api/api/v1/uploads/ NOTIFY_SIM_URL='' python3 "$ROOT/infra/smoke/smoke_test.py"
+# MediaMTX's HLS port is not published in production (compose.prod ports !override): the stream checks are skipped.
+API_URL=$api TUS_URL=$api/api/v1/uploads/ NOTIFY_SIM_URL='' MEDIAMTX_HLS_URL='' python3 "$ROOT/infra/smoke/smoke_test.py"
 ok "الإنتاج يعمل. التالي: scripts/install/10-monitoring.sh ثم 07-data-load.sh knowledge مع PROD=1"

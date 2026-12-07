@@ -1051,6 +1051,7 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml up
 | تحذير الشهادة في المتصفح مع `CADDY_TLS=internal` | الحاسوب لا يثق بجذر Caddy | من PowerShell بصفة المسؤول: `scp <مستخدم>@<IP الخادم>:/tmp/caddy-root.crt $env:USERPROFILE\Downloads\` ثم `Import-Certificate -FilePath $env:USERPROFILE\Downloads\caddy-root.crt -CertStoreLocation Cert:\LocalMachine\Root`، ثم إغلاق المتصفح كليا (Firefox له مخزنه الخاص) |
 | صفحة Keycloak «Paramètre invalide : redirect_uri» عند فتح اللوحة | الخطوة 6/7 من 09 لم تُنفَّذ (توقف السكربت قبلها)، فعميل اللوحة لا يعرف إلا روابط التطوير | 09 من جديد حتى «6/7» و `✔ ehimaya-dashboard → https://...`، ثم إعادة تحميل الصفحة |
 | 09 يعود إلى السطر بعد «5/7» مباشرة، وآخر ما يظهر `container ehimaya-keycloak-sync-1 exited (0)`، دون «6/7» | `up --wait` يعدّ خروج الخدمة القصيرة `keycloak-sync` (بالرمز 0) فشلا، فيتوقف السكربت قبل روابط Keycloak والفحوص | 09 الحالي ينتظر الخدمات الدائمة وحدها ثم يشغّل `keycloak-sync`. على نسخة قديمة، الخطوتان 6 و7 وحدهما دون بناء: `{ sed -n '1,/^\[ "\${LAN/p' scripts/install/09-production-deploy.sh; sed -n '/^step "6\/7/,$p' scripts/install/09-production-deploy.sh; } \| sed 's\|\$(dirname "\$0")\|scripts/install\|' > /tmp/09-6-7.sh && bash /tmp/09-6-7.sh` |
+| اختبار الدخان في «7/7» ينتهي بـ `check_streams` و `URLError: [Errno 111] Connection refused` | في الإنتاج لا يُنشر منفذ HLS لـ MediaMTX على الخادم (8888)، والاختبار يطرقه افتراضيا؛ ما قبله (البلاغ والرفع) نجح | 09 الحالي يمرّر `MEDIAMTX_HLS_URL=` فيُتجاوز فحص البث. يدويا: نفس الأمر مع `MEDIAMTX_HLS_URL=` |
 
 ### 11.5 فحوص بعد النشر
 
@@ -1059,7 +1060,7 @@ curl -fsS https://api.ehimaya.tn/health/ready                                   
 curl -s -o /dev/null -w '%{http_code}\n' https://api.ehimaya.tn/docs           # 404 (الوثائق مخفية في الإنتاج)
 curl -s -o /dev/null -w '%{http_code}\n' https://api.ehimaya.tn/metrics        # 404 من الخارج
 curl -sI https://dashboard.ehimaya.tn/ | grep -iE 'strict-transport|content-security'
-API_URL=https://api.ehimaya.tn TUS_URL=https://api.ehimaya.tn/api/v1/uploads/ NOTIFY_SIM_URL= \
+API_URL=https://api.ehimaya.tn TUS_URL=https://api.ehimaya.tn/api/v1/uploads/ NOTIFY_SIM_URL= MEDIAMTX_HLS_URL= \
   python3 infra/smoke/smoke_test.py
 docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml run --rm worker \
   python -m app.modules.knowledge.cli backfill --rebuild                        # فهرسة مكتبة الأحداث أول مرة
